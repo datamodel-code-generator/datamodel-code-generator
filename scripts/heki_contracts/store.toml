@@ -1,0 +1,243 @@
+# The contracts of the generation store, written by hand. The graph (the objects that models, fields and data types
+# hold) changes only through the store operations of parser/generation.py: the store module and the methods that
+# write the graph for an operation (`store-writers`) are the only writers, and the pipeline between the passes
+# writes no attribute of it. A write is judged in the scope that holds it.
+#
+# - `graph-writes`: the attributes of the graph. A new attribute is not guarded until it is named here.
+# - `store-op`, `graph-builder`: a store operation is called only in the store module, where `GraphBuilder` calls it for
+#   the passes, and only that module makes a `GraphBuilder`.
+# - `store-call`, `store-read`, `store-write`: the members of the graph only the store may use.
+# - `pass-glue`: the hooks of the pipeline tables (parser/_passes/_tables.py), the parser methods they call, the runner
+#   and the decision phase write no attribute of the graph and no run-state result. What each pass writes, and when,
+#   is the finality check's of the test suite (tests/checks/finality.py).
+
+[groups]
+# The store module and the methods that write the graph for a store operation, overrides included.
+store-writers = [
+  "datamodel_code_generator.parser.generation",
+  "datamodel_code_generator.model.base.DataModel._write_additional_properties_type",
+  "datamodel_code_generator.model.base.DataModel.assign_forward_reference_fields",
+  "datamodel_code_generator.model.base.DataModel.set_base_class",
+  "datamodel_code_generator.model.base.DataModel.set_reference_path",
+  "datamodel_code_generator.model.base.DataModelFieldBase._process_const_as_literal",
+  "datamodel_code_generator.model.base.DataModelFieldBase.replace_data_type",
+  "datamodel_code_generator.model.msgspec.DataModelField.process_const",
+  "datamodel_code_generator.model.msgspec.DataModelField.unconstrain_union_members",
+  "datamodel_code_generator.model.msgspec.Struct.adopt_base_options",
+  "datamodel_code_generator.model.pydantic_v2.base_model._PydanticV2Model._drop_config",
+  "datamodel_code_generator.model.pydantic_v2.dataclass.DataClass.assign_forward_reference_fields",
+  "datamodel_code_generator.model.typed_dict.TypedDict._write_additional_properties_type",
+  "datamodel_code_generator.types.DataType.replace_reference",
+  "datamodel_code_generator.types.DataType.swap_with",
+]
+
+[[call-owners]]
+name = "store-op"
+targets = [{ classes = "datamodel_code_generator.parser.generation.GenerationStore", attributes = "[!_]*", exclude = [
+  { classes = "datamodel_code_generator.parser.generation.GenerationStore", attributes = [
+    "builder", "create_with_results", "current_facts", "enter_phase", "facts_version", "has_users_in_other_modules",
+    "model_key", "refresh", "refresh_now", "renames", "seal_facts",
+  ] },
+] }]
+allowed-callers = ["datamodel_code_generator.parser.generation"]
+unresolved = "report"
+references = "ignore"
+subclasses = true
+own-receiver = "allow"
+
+[[call-owners]]
+name = "graph-builder"
+targets = ["datamodel_code_generator.parser.generation.GraphBuilder"]
+allowed-callers = ["datamodel_code_generator.parser.generation"]
+references = "ignore"
+subclasses = true
+
+[[call-owners]]
+name = "store-call:DataModel"
+targets = [
+  "datamodel_code_generator.model.base.DataModel._write_additional_properties_type",
+  "datamodel_code_generator.model.base.DataModel.adopt_base_options",
+  "datamodel_code_generator.model.base.DataModel.assign_forward_reference_fields",
+  "datamodel_code_generator.model.base.DataModel.mark_root_model_subclass",
+  "datamodel_code_generator.model.base.DataModel.replace_children_in_models",
+  "datamodel_code_generator.model.base.DataModel.set_base_class",
+  "datamodel_code_generator.model.base.DataModel.set_reference_path",
+]
+allowed-callers = [
+  "datamodel_code_generator.parser.generation",
+  "datamodel_code_generator.model.base.DataModel.*",
+  "datamodel_code_generator.model.pydantic_v2.dataclass.DataClass.assign_forward_reference_fields",
+  "datamodel_code_generator.model.typed_dict.TypedDict._write_additional_properties_type",
+]
+references = "calls"
+own-receiver = "allow"
+unresolved = "report"
+subclasses = true
+
+[[call-owners]]
+name = "store-call:DataModelFieldBase"
+targets = [
+  "datamodel_code_generator.model.base.DataModelFieldBase._process_const_as_literal",
+  "datamodel_code_generator.model.base.DataModelFieldBase.process_const",
+  "datamodel_code_generator.model.base.DataModelFieldBase.replace_data_type",
+  "datamodel_code_generator.model.base.DataModelFieldBase.unconstrain_union_members",
+]
+allowed-callers = [
+  "datamodel_code_generator.parser.generation",
+  "datamodel_code_generator.model.base.DataModelFieldBase.*",
+  "datamodel_code_generator.model.dataclass.DataModelField.process_const",
+  "datamodel_code_generator.model.msgspec.DataModelField.process_const",
+  "datamodel_code_generator.model.pydantic_v2.base_model.DataModelField.process_const",
+  "datamodel_code_generator.model.typed_dict.DataModelField.process_const",
+]
+references = "calls"
+own-receiver = "allow"
+unresolved = "report"
+subclasses = true
+
+[[call-owners]]
+name = "store-call:_PydanticV2Model._drop_config"
+targets = ["datamodel_code_generator.model.pydantic_v2.base_model._PydanticV2Model._drop_config"]
+allowed-callers = [
+  "datamodel_code_generator.model.pydantic_v2.base_model._PydanticV2Model.*",
+  "datamodel_code_generator.model.pydantic_v2.root_model",
+]
+references = "calls"
+own-receiver = "allow"
+unresolved = "report"
+subclasses = true
+
+[[call-owners]]
+name = "store-call:Reference.replace_children_references"
+targets = ["datamodel_code_generator.reference.Reference.replace_children_references"]
+allowed-callers = ["datamodel_code_generator.parser.generation"]
+references = "calls"
+own-receiver = "allow"
+unresolved = "report"
+subclasses = true
+
+[[call-owners]]
+name = "store-call:DataType"
+targets = [
+  "datamodel_code_generator.types.DataType._update_type_null",
+  "datamodel_code_generator.types.DataType.remove_reference",
+  "datamodel_code_generator.types.DataType.replace_reference",
+  "datamodel_code_generator.types.DataType.swap_with",
+]
+allowed-callers = [
+  "datamodel_code_generator.parser.generation",
+  "datamodel_code_generator.types.DataType.*",
+  "datamodel_code_generator.model.base.DataModel.replace_children_in_models",
+  "datamodel_code_generator.model.base.DataModelFieldBase.replace_data_type",
+  "datamodel_code_generator.reference.Reference.replace_children_references",
+]
+references = "calls"
+own-receiver = "allow"
+unresolved = "report"
+subclasses = true
+
+# The bookkeeping attributes of a reference.
+[[read-owners]]
+name = "store-read:Reference.children"
+targets = ["Reference.children"]
+allowed-readers = ["datamodel_code_generator.reference"]
+unresolved = "ignore"
+
+[[write-owners]]
+name = "store-write:Reference.children"
+targets = ["Reference.children"]
+allowed-writers = [
+  "datamodel_code_generator.parser.generation",
+  "datamodel_code_generator._graph_links",
+  "datamodel_code_generator.types.DataType.replace_reference",
+]
+fresh-objects = "allow"
+unresolved = "ignore"
+
+[[write-owners]]
+name = "store-write:Reference.loaded +1"
+targets = ["Reference.loaded", "Reference.source"]
+allowed-writers = ["datamodel_code_generator.parser.generation", "datamodel_code_generator.reference"]
+fresh-objects = "allow"
+unresolved = "ignore"
+
+[[effect-boundaries]]
+name = "pass-glue"
+scopes = [
+  "datamodel_code_generator.parser._passes.modules.process_each_module",
+  "datamodel_code_generator.parser._passes.structure.build_structure",
+  "datamodel_code_generator.parser.base.Parser._build_module_structure",
+  "datamodel_code_generator.parser.base.Parser._finalize_modules",
+  "datamodel_code_generator.parser.base.Parser._process_single_module",
+  { modules = ["datamodel_code_generator.parser._pipeline"], exclude = ["datamodel_code_generator.parser._pipeline.<module>"] },
+  { modules = ["datamodel_code_generator.parser._passes.decide"], exclude = ["datamodel_code_generator.parser._passes.decide.<module>"] },
+]
+forbid-writes = [
+  "TemplateBase.*", "DataModelFieldBase.*", "ConstraintsBase.*", "DataType.*", "_AliasAnnotatedValue.*",
+  "_MetaType.*", "_MetaAnnotatedType.*",
+  "Parser._naming_plan", "Parser._recursion_facts", "Parser._reuse_groups", "Parser._tag_plan", "Parser._usage_sides",
+  "Parser.results",
+]
+allow-writes = ["DataType._runtime_expression_imports"]
+message = "The pipeline between the passes writes no fact: move the write into a pass."
+
+[[write-owners]]
+name = "graph-writes"
+targets = [
+  { classes = "datamodel_code_generator.model.pydantic_v2.types.AnnotatedConstraintDataType", attributes = ["constrained_base"] },
+  { classes = "datamodel_code_generator.model.pydantic_v2.base_model.BaseModel", attributes = ["_validator_bindings"] },
+  { classes = "datamodel_code_generator.model.base.ConstraintsBase", attributes = ["_exclude_unset_dump", "has_constraints"] },
+  { classes = "datamodel_code_generator.model.pydantic_v2.dataclass.DataClass", attributes = ["_lookaround_regex_engine_checked"] },
+  { classes = "datamodel_code_generator.model.base.DataModel", attributes = [
+    "_additional_imports", "_builtin_name_bindings", "_custom_template_dir", "_field_name_bindings",
+    "_internal_template_data", "_nested_model_default_factory_order",
+    "_nested_model_default_factory_recursive_keys", "_nullable", "_schema_base_count",
+    "_schema_runtime_validation_module_plan", "_treat_dot_as_module", "_uses_custom_root_template", "base_classes",
+    "class_name", "custom_base_class", "dataclass_arguments", "decorators", "default", "description",
+    "discriminator_tag", "extra_template_data", "fields", "file_path", "frozen", "has_forward_reference",
+    "keyword_only", "methods", "path", "reused_reference", "serialized_as_any", "target_python_version"
+  ] },
+  { classes = "datamodel_code_generator.model.base.DataModelFieldBase", attributes = [
+    "_alias_resolution_class_name", "_built_default", "_default_named_types", "_forced_field_assignment",
+    "_hint_alias_values", "_hint_body_types", "_member_untaken_constraints", "_nullable_without_default",
+    "_overridden_constraints", "_raw_schema_default", "_raw_schema_explicit_field_extras",
+    "_runtime_expression_imports", "_type_dependent_constraints", "_unbound_field", "_unbuilt_default",
+    "_unconstrained_union_members", "_union_sibling_constraints", "_untaken_constraints", "alias", "const",
+    "constraints", "data_type", "default", "extras", "has_default", "name", "nullable",
+    "order_constructor_fields_by_written_defaults", "original_name", "read_only", "required", "serialization_alias",
+    "strip_default_none", "target_python_version", "type_has_null", "use_annotated",
+    "use_default_factory_for_optional_nested_models", "use_default_kwarg", "use_default_with_required",
+    "use_field_description", "use_field_description_example", "use_frozen_field", "use_inline_field_description",
+    "use_missing_sentinel", "use_one_literal_as_default", "use_serialization_alias", "use_serialize_as_any",
+    "validation_aliases", "write_only"
+  ] },
+  'DataModelFieldBase.extras["_compiled_python_pattern"]',
+  'DataModelFieldBase.extras["default_factory"]',
+  'DataModelFieldBase.extras["discriminator"]',
+  'DataModelFieldBase.extras["init"]',
+  'DataModelFieldBase.extras["is_classvar"]',
+  'DataModelFieldBase.extras["kw_only"]',
+  'DataModelFieldBase.extras["union_mode"]',
+  'DataModelFieldBase.extras["validate_default"]',
+  { classes = "datamodel_code_generator.types.DataType", attributes = [
+    "_enum_member_literal_reference", "_is_forward_reference", "_literal_import", "_runtime_expression_imports",
+    "_site_constraints", "_type_null", "alias", "data_types", "dict_key", "discriminator", "enum_member_literals",
+    "enum_member_tag_values", "given_container", "import_", "is_custom_type", "is_dict", "is_frozen_set", "is_func",
+    "is_list", "is_mapping", "is_object_python_type_root", "is_optional", "is_sequence", "is_set", "is_tuple",
+    "kwargs", "literals", "names_unknown_class", "needs_arbitrary_types", "preserve_union_member_order",
+    "python_type", "python_version", "reference", "strict", "treat_dot_as_module", "tuple_item_count", "type",
+    "use_generic_container", "use_serialize_as_any", "use_standard_collections", "use_union_operator"
+  ] },
+  { classes = "datamodel_code_generator.model.enum.Member", attributes = ["alias"] },
+  { classes = "datamodel_code_generator.parser.base.ModuleContext", attributes = ["models"] },
+  { classes = "datamodel_code_generator.parser.base.Parser", attributes = ["results"] },
+  { classes = "datamodel_code_generator.reference.Reference", attributes = ["duplicate_name", "name", "original_name", "path"] },
+  { classes = "datamodel_code_generator.model.pydantic_v2.root_model.RootModel", attributes = ["_literal_values", "_requires_literal_validation"] },
+  { classes = "datamodel_code_generator.model.base.TemplateBase", attributes = ["template", "template_file_path"] },
+  { classes = "datamodel_code_generator.model.typed_dict.TypedDict", attributes = ["use_total_false_for_typed_dict"] },
+  { classes = "datamodel_code_generator.types._AliasAnnotatedValue", attributes = ["annotation", "annotation_imports"] },
+  { classes = "datamodel_code_generator.model.msgspec._MetaAnnotatedType", attributes = ["meta"] },
+  { classes = "datamodel_code_generator.model.msgspec._MetaType", attributes = ["meta_keywords"] },
+  { classes = "datamodel_code_generator.model.base._RenderedDataModelField", attributes = ["annotated", "docstring", "field"] },
+]
+allowed-writers = ["@store-writers"]

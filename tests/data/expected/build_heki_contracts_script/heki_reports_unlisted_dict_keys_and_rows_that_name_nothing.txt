@@ -1,8 +1,0 @@
-exit: 1
-error: `targets` entry `DataModel.gone_cached` of write-owners `cache:no store operation` (from contracts.toml:6; contract at contracts.toml:4) names no attribute, method, or `__dict__` key of `DataModel` in the analyzed files
-error: `targets` entry `DataType._read_only` of write-owners `cache:no store operation` (from contracts.toml:6; contract at contracts.toml:4) names no attribute, method, or `__dict__` key of `DataType` in the analyzed files, unless it is one the code names at run time; `DataType.read` exists
-error: `targets` entry `DataType._gone` of write-owners `presentation:no store operation` (from contracts.toml:16; contract at contracts.toml:14) names no attribute, method, or `__dict__` key of `DataType` in the analyzed files, unless it is one the code names at run time
-error: `targets` entry `DataType.gone_attribute` of write-owners `presentation:no store operation` (from contracts.toml:16; contract at contracts.toml:14) names no attribute, method, or `__dict__` key of `DataType` in the analyzed files, unless it is one the code names at run time
-error: `targets` entry `DataType._gone_bookkeeping` of write-owners `bookkeeping` (from contracts.toml:21; contract at contracts.toml:19) names no attribute, method, or `__dict__` key of `DataType` in the analyzed files, unless it is one the code names at run time; `DataType._bookkeeping` exists
-src/datamodel_code_generator/parser/keys.py:50: MUT201 listed DataType._listed
-src/datamodel_code_generator/parser/keys.py:178: MUT205 computed DataType

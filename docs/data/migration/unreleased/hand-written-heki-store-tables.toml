@@ -1,0 +1,8 @@
+[[change]]
+id = "hand-written-heki-store-tables"
+extends = "heki-0-29-contract-reports"
+covers = [
+    "build_heki_contracts_script/heki_reports_the_seeded_violations[fact_writes].txt",
+    "build_heki_contracts_script/heki_reports_unlisted_dict_keys_and_rows_that_name_nothing.txt",
+    "build_heki_contracts_script/the_inherited_row_check_finds_the_row_of_the_seeded_package.txt",
+]

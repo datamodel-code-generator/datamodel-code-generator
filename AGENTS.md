@@ -48,7 +48,7 @@ becomes final and where a decision belongs.
 - Never change a node that other models share in place: replace it in each holder through the generation store's
   mutation APIs. heki (pre-commit hook `heki`, `scripts/heki.toml`) reports graph writes and store calls outside the
   store; its baseline `scripts/heki_baseline.toml` only shrinks. A new attribute of the graph gets a row in
-  `scripts/fact_tables.py`, then `python scripts/build_heki_contracts.py`.
+  `scripts/fact_tables.py` and its name in `graph-writes` of `scripts/heki_contracts/store.toml`.
 - A pass is an entry of the pipeline tables of `Parser` (`parser/_passes/_tables.py`), by name; nothing else declares
   it. `python -m scripts.where <pass>` prints its phase and scope.
 - The finality check (`DATAMODEL_CODE_GENERATOR_CHECK_FACT_FINALITY`, on in the Python 3.14 coverage shards and on

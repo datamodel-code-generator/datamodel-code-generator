@@ -6,29 +6,12 @@ Usage:
 
 heki (a development dependency) checks the contracts statically: ``heki check --config scripts/heki.toml --baseline
 scripts/heki_baseline.toml src``. scripts/heki.toml, written by hand, holds the settings, the defaults table of each
-contract kind and the contracts written by hand, and includes the file this script writes. Every contract here comes
-from a record that a check of the repository already reads, so the file is never edited by hand. The contracts of
+contract kind and the contracts written by hand (the store contracts among them, ``heki_contracts/store.toml``), and
+includes the file this script writes. Every contract here comes from a record that a check of the repository already
+reads, so the file is never edited by hand. The contracts of
 builders and tables judge each call or read in the scope that holds it (``attribution = "lexical"``), as the guards of
 those records do:
 
-- ``write-owners`` (``MUT201``, ``MUT205``): the ``fact``, ``presentation`` and ``cache`` rows of
-  ``scripts/fact_tables.py`` outside the parser run state, and the run-state rows that name store operations (the
-  model lists ``Parser.results`` and ``ModuleContext.models``), one contract per kind and set of store operations; the
-  operations and the generation store module may write the attributes, and each write is judged in the scope that
-  holds it. A ``__dict__`` key row names the value of its constant; the ``bookkeeping`` contract names the
-  bookkeeping rows, which any function may write. A row whose attribute or key the package no longer has is an error
-  (``unmatched-contract-entries``). heki 0.29.0 has no key for the rest, which the project checks of
-  tests/test_build_heki_contracts_script.py hold: a ``cached_property`` on an owner of a row is one a cache row names,
-  a write of a ``__dict__`` key names a row, and a row names the class that declares its attribute.
-- ``call-owners`` (``MUT204``, ``MUT207``) of the store operations: each operation that
-  ``GENERATION_STORE_MUTATION_METHODS`` names is called only in the store module, where ``GraphBuilder`` calls it for
-  the passes, and only the store module makes a ``GraphBuilder``.
-- ``call-owners``, ``read-owners`` and ``write-owners`` of the members of the graph only the store may use
-  (``STORE_MEMBERS`` of ``scripts/fact_tables.py``): each method that writes the graph for the store operations that
-  run it is callable by the store module, its own class (through its own receiver too) and the other such methods,
-  and may write whatever the store module may write, in every override; a call on a receiver heki cannot tie to a
-  class is reported (``MUT207``), as untyped callbacks reach these methods so; the bookkeeping attributes of a
-  reference are read or written only by the store module, their class's module and the modules their row names.
 - ``call-owners`` (``MUT204``) of the builder records of ``scripts/decision_homes.py``: the parse methods that
   dispatch tables hold, callable only where the tables are built; and the outputs that builder records mark by a call
   of a class or function, built only by the builder and its parts, and under the record's ``within`` directory by no
@@ -68,10 +51,6 @@ those records do:
   left out with their reasons (`MODULE_NAME_READERS`, `MODULE_REGISTRY_READERS`, `ENTRYPOINT_PRIVATE_READERS`,
   `CONFIG_DEFAULTS_BACKEND`). The checker's ``reference-backend-definition`` rule, a naming lint on the classes of
   reference code, has no contract (owner 2026-11-26): a use of a backend there is held by the import contracts.
-- ``effect-boundaries`` (``EFF201``) of the glue between the passes (the hooks of the pipeline tables
-  ``parser/_passes/_tables.py`` and the parser methods they call, the runner, the decision phase): it writes no fact
-  row. The baseline keeps the findings ``KNOWN_FINDINGS`` lists, each with what removes it. What each pass writes, and
-  when, is the finality check's of the test suite (``tests/checks/finality.py``).
 - ``[groups.pass-when-state]``: the classes of the run state whose attributes a ``when`` reads as produced facts (every
   class of `WHEN_STATE` but `WHEN_OPTION_VIEWS`), which the ``pass-when`` boundary of
   ``scripts/heki_contracts/pass_when.toml`` names in its ``forbid-reads``.
@@ -82,8 +61,8 @@ table in scripts/heki.toml says what most of its tables say, and a table states 
 own defaults included (`_table`). A run of entries that several lists of one key share is written once as a named
 group (`shared_lists`).
 
-Each effect boundary's report carries the help of its kind (``GLUE_ADVICE`` and ``DECISION_READ_ADVICE`` of
-``scripts/check_ratchets.py`` for the boundaries written here): the ratchet key that counts the
+Each effect boundary's report carries the help of its kind (``DECISION_READ_ADVICE`` of
+``scripts/check_ratchets.py`` for the boundary written here): the ratchet key that counts the
 baseline sites of these boundaries, one key per kind (``allowlist:heki-baseline:EFF201:<kind>``), prints the message of
 the boundaries of the kind whose sites rose (``boundary_help``).
 """
@@ -95,7 +74,7 @@ import ast
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, NamedTuple, get_args
+from typing import TYPE_CHECKING, Final, get_args
 
 import tomllib
 
@@ -113,23 +92,18 @@ from scripts._package_layers import (
     protocol_bases,
 )
 from scripts._source_model import bases
-from scripts.check_generation_store_usage import GENERATION_STORE_MUTATION_METHODS, PARSER_STATE_OWNERS
+from scripts.check_generation_store_usage import PARSER_STATE_OWNERS
 from scripts.check_ratchets import (
     DECISION_READ_ADVICE,
-    GLUE_ADVICE,
     HEKI_CONFIG,
 )
 from scripts.decision_homes import BUILDER_HOMES, Home
 from scripts.fact_tables import (
     ATTRIBUTE_FACTS,
     DECISION_ACCESSORS,
-    STORE_MEMBERS,
     Access,
     AttributeFact,
     DecisionAccessor,
-    FactKind,
-    MemberUse,
-    StoreMember,
     holds_render_facts,
 )
 from scripts.where import ASSIGNS, PACKAGE, PACKAGE_DIR, Page, Repo
@@ -152,13 +126,8 @@ VERSION_FILE: Final[str] = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))[
 SOURCE_ROOT = ROOT / PACKAGE_DIR
 STORE_MODULE = f"{PACKAGE}.parser.generation"
 """The generation store's module: its functions write the facts the store operations write."""
-GRAPH_BUILDER = f"{STORE_MODULE}.GraphBuilder"
-"""The capability to change the graph, which only the store makes: every store operation is called through it."""
 DECISION_WRITER = f"{PACKAGE}.parser._phases._DecisionWriter"
 """The one writer of the decisions (``parser/_phases.py``), over the store: what a decision calls to write."""
-DECISION_PHASE = "parser/_passes/decide.py"
-"""The decision phase, which runs the decisions with the one decision writer and reads what they changed."""
-WRITE_KINDS = (FactKind.FACT, FactKind.PRESENTATION, FactKind.CACHE)
 HEADER = """\
 # Generated by scripts/build_heki_contracts.py from the records of the repository; do not edit by hand.
 # scripts/heki.toml includes this file: its defaults tables give the keys a table here does not set.
@@ -391,16 +360,14 @@ class _Classes:
         )
 
 
-def _methods(
-    repo: Repo, members: Iterable[StoreMember | DecisionAccessor], table: str
-) -> dict[StoreMember | DecisionAccessor, list[str]]:
+def _methods(repo: Repo, members: Iterable[DecisionAccessor], table: str) -> dict[DecisionAccessor, list[str]]:
     """Return each row of a table that names a method, with the scopes of the method and of its overrides.
 
     An override is a method of that name in a class of the package that derives from the row's class, through bases
     read by origin. A row without a class names a function of its module, which has no override.
     """
     classes = _Classes(repo)
-    methods: dict[StoreMember | DecisionAccessor, list[str]] = {}
+    methods: dict[DecisionAccessor, list[str]] = {}
     for member in members:
         module = _module(member.path)
         qualname = ".".join(filter(None, (member.owner, member.name)))
@@ -411,126 +378,6 @@ def _methods(
             classes.definers(f"{module}.{member.owner}", member.name) if member.owner else [f"{module}.{qualname}"]
         )
     return methods
-
-
-def _store_methods(
-    repo: Repo, members: Iterable[StoreMember] | None = None
-) -> dict[StoreMember | DecisionAccessor, list[str]]:
-    """Return the ``CALL`` rows of ``members``, each with the scopes of the method and of its overrides.
-
-    ``members`` defaults to ``STORE_MEMBERS``, read when the function runs.
-    """
-    rows = STORE_MEMBERS if members is None else members
-    return _methods(repo, (member for member in rows if member.use is MemberUse.CALL), "STORE_MEMBERS")
-
-
-def _store_hooks(repo: Repo, members: Iterable[StoreMember] | None = None) -> list[str]:
-    """Return the scopes of the methods that write the graph for the store operations, overrides included."""
-    return sorted({scope for scopes in _store_methods(repo, members).values() for scope in scopes})
-
-
-def write_owner_contracts(
-    repo: Repo, rows: Iterable[AttributeFact] = ATTRIBUTE_FACTS, members: Iterable[StoreMember] | None = None
-) -> list[str]:
-    """Return the ``write-owners`` contracts of the fact rows.
-
-    The last one, ``bookkeeping``, names the bookkeeping rows and lets every function write them.
-    """
-    hooks = _store_hooks(repo, members)
-    table = tuple(rows)
-    groups: dict[tuple[str, tuple[str, ...]], list[str]] = defaultdict(list)
-    for row in table:
-        if row.kind not in WRITE_KINDS or (row.owner in PARSER_STATE_OWNERS and not row.store_ops):
-            continue
-        groups[row.kind.value, tuple(sorted(row.store_ops))].append(
-            f"{row.owner}.{_attribute(repo, row.attribute, row.access)}"
-        )
-    contracts: list[str] = []
-    for (kind, operations), targets in sorted(groups.items()):
-        contracts.append(
-            _table(
-                "write-owners",
-                name=f"{kind}:{'|'.join(operations) or 'no store operation'}",
-                targets=sorted(targets),
-                allowed_writers=[*(f"GenerationStore.{op}" for op in operations), *_scope(STORE_MODULE, ""), *hooks],
-                unresolved="report",
-                fresh_objects="report",
-                attribution="lexical",
-            )
-        )
-    bookkeeping = {
-        f"{row.owner}.{_attribute(repo, row.attribute, row.access)}"
-        for row in table
-        if row.kind is FactKind.BOOKKEEPING
-    }
-    contracts.append(
-        _table(
-            "write-owners",
-            name="bookkeeping",
-            targets=sorted(bookkeeping),
-            allowed_writers=["*"],
-            unresolved="ignore",
-            fresh_objects="allow",
-            attribution="call-graph",
-        )
-    )
-    return contracts
-
-
-def store_member_contracts(repo: Repo) -> list[str]:
-    """Return the contracts of ``STORE_MEMBERS``: who may call each method, and read or write each attribute."""
-    methods = _store_methods(repo)
-    hooks = sorted({scope for scopes in methods.values() for scope in scopes})
-    bookkeeping = {(row.owner, row.attribute) for row in ATTRIBUTE_FACTS if row.kind is FactKind.BOOKKEEPING}
-    shared: dict[tuple[MemberUse, tuple[str, ...]], list[StoreMember]] = defaultdict(list)
-    for member in STORE_MEMBERS:
-        if member.use is not MemberUse.CALL and (member.owner, member.name) not in bookkeeping:
-            message = f"STORE_MEMBERS: {member.owner}.{member.name} has no bookkeeping row in ATTRIBUTE_FACTS"
-            raise SystemExit(message)
-        owners = sorted({
-            *_scope(STORE_MODULE, ""),
-            *_scope(_module(member.path), member.owner if member.use is MemberUse.CALL else ""),
-            *(pattern for home in member.homes for pattern in _scope(_module(home), "")),
-            *hooks,
-        })
-        shared[member.use, tuple(owners)].append(member)
-    contracts: list[str] = []
-    for (use, owners), members in shared.items():
-        name = _joined([f"store-{use.value}:{member.path}:{member.owner}.{member.name}" for member in members])
-        if use is MemberUse.CALL:
-            contracts.append(
-                _table(
-                    "call-owners",
-                    name=name,
-                    targets=[f"{_module(member.path)}.{member.owner}.{member.name}" for member in members],
-                    allowed_callers=list(owners),
-                    references="calls",
-                    own_receiver="allow",
-                    unresolved="report",
-                    attribution="lexical",
-                    subclasses=True,
-                )
-            )
-            continue
-        kind, keys = (
-            ("read-owners", {"allowed_readers": list(owners)})
-            if use is MemberUse.READ
-            else (
-                "write-owners",
-                {"allowed_writers": list(owners), "fresh_objects": "allow"},
-            )
-        )
-        contracts.append(
-            _table(
-                kind,
-                name=name,
-                targets=[f"{member.owner}.{member.name}" for member in members],
-                **keys,
-                unresolved="ignore",
-                attribution="lexical",
-            )
-        )
-    return contracts
 
 
 def decision_contracts(
@@ -571,38 +418,6 @@ def decision_contracts(
             forbidden_readers=[DECISION_MODULES],
             attribution="lexical",
             unresolved="report",
-        ),
-    ]
-
-
-def store_operation_contracts(operations: Iterable[str] = GENERATION_STORE_MUTATION_METHODS) -> list[str]:
-    """Return the contracts that route every change of the graph through the store's ``GraphBuilder``.
-
-    A store operation (``GENERATION_STORE_MUTATION_METHODS``, the names of ``SITE_EFFECTS`` and ``NO_SITE_EFFECT`` in
-    ``parser/generation.py``) is called only in the store module, where the builder calls it, also on a receiver heki
-    cannot tie to a class (``store-op:``); only the store module makes a ``GraphBuilder`` (``graph-builder``).
-    """
-    builder_module, _, builder = GRAPH_BUILDER.rpartition(".")
-    names = sorted(operations)
-    return [
-        _table(
-            "call-owners",
-            name=_joined([f"store-op:{operation}" for operation in names]),
-            targets=[f"{STORE_MODULE}.GenerationStore.{operation}" for operation in names],
-            allowed_callers=_scope(STORE_MODULE, ""),
-            unresolved="report",
-            attribution="lexical",
-            references="ignore",
-            subclasses=True,
-        ),
-        _table(
-            "call-owners",
-            name="graph-builder",
-            targets=[f"{builder_module}.{builder}"],
-            allowed_callers=_scope(STORE_MODULE, ""),
-            attribution="lexical",
-            references="ignore",
-            subclasses=True,
         ),
     ]
 
@@ -1237,157 +1052,12 @@ def _scopes(scopes: Sequence[Code], every: list[str]) -> tuple[list[Code], list[
     return [*forbidden], exempt
 
 
-TABLES = "parser/_passes/_tables.py"
-"""The pipeline tables of ``Parser``: their steps name the functions each pass and hook runs."""
-PIPELINE_RUNNER = "parser/_pipeline.py"
-"""The module that runs the tables: segments, module loops, hook calls and passes."""
 PARSER_CLASS = f"{PACKAGE}.parser.base.Parser"
 """The parser a table step's ``self`` is: a method it calls is any parser class's method of that name."""
-MODEL_CLASS = f"{PACKAGE}.model.base.DataModel"
-"""The model class a table step's ``self.data_model_type`` is."""
-PASS_CLASS = f"{PACKAGE}.parser._pipeline.PassSpec"
-"""The step of one pass: its name, its run and its ``when``, by position or keyword."""
-STEP_CLASSES = {PASS_CLASS: "pass", f"{PACKAGE}.parser._pipeline.HookCall": "hook"}
-LATE = f"{PACKAGE}.parser._pipeline.late"
-"""The marker of a step whose function the parser instance looks up when the step runs."""
 WHEN_STATE = f"{PACKAGE}.parser._passes._state"
 """The module of the classes of the second parameter of a ``when``: the run state the tables hand their steps."""
 WHEN_OPTION_VIEWS = ("_ParseArgs", "ParseConfigView")
 """The classes of `WHEN_STATE` that hold the arguments and the configuration of the run: options, all they hold."""
-FINALITY_KINDS = (FactKind.FACT, FactKind.PRESENTATION)
-
-
-class KnownFinding(NamedTuple):
-    """A finding of the glue boundary that ``scripts/heki_baseline.toml`` keeps, with what removes it."""
-
-    target: str
-    """The target of the baseline entry: ``pass-glue:<row>``."""
-    removed_by: str
-
-
-KNOWN_FINDINGS: Final = (
-    KnownFinding(
-        "pass-glue:Parser._recursion_facts",
-        "#7417: the module loop settles the update actions of each module, outside every pass",
-    ),
-)
-"""The findings of the glue boundary that the baseline keeps; the baseline holds exactly these."""
-
-
-class _TableSteps:
-    """The functions the steps of the pipeline tables run, read from their sources.
-
-    A step's run is a function (``late(f)`` or ``f``) or a lambda; a lambda runs every function it calls. A method
-    called on the step's parser (its first parameter) is the method of every parser class that defines it, and one
-    called on ``self.data_model_type`` that of every model class. A name that leads outside the package (a builtin,
-    ``typing.cast``) runs nothing of the package; any other call that names no function or class stops the build.
-    """
-
-    def __init__(self, repo: Repo) -> None:
-        """Read the tables module and the classes of the package."""
-        self.repo = repo
-        self.classes = _Classes(repo)
-        self.index = PackageIndex(repo.root / PACKAGE_DIR)
-        self.model = repo.model(f"{PACKAGE_DIR}{TABLES}")
-        self.modules = set(_package_modules(repo).values())
-        self.lambdas = {id(scope.node): scope for scope in self.model.scopes if scope.kind == "lambda"}
-
-    def _symbol(self, dotted: str) -> str | None:
-        """Return a function or class of the package as ``module.qualname``, or None outside the package."""
-        dotted = self.index.resolve(dotted)
-        for module in sorted(self.modules, key=len, reverse=True):
-            if dotted.startswith(f"{module}."):
-                qualname = dotted.removeprefix(f"{module}.")
-                if dotted in self.classes.functions or qualname in self.classes.modules.get(module, ()):
-                    return f"{module}.{qualname}"
-                break
-        if not dotted.startswith(f"{PACKAGE}."):
-            return None
-        message = f"{TABLES}: {dotted} is no function or class of the package"
-        raise SystemExit(message)
-
-    def _callee(self, func: ast.expr, receiver: str | None) -> list[str]:
-        """Return the scopes of the functions a call of ``func`` runs, ``receiver`` being the step's parser."""
-        root = None
-        if isinstance(func, ast.Attribute) and receiver is not None:
-            roots = {receiver: PARSER_CLASS, f"{receiver}.data_model_type": MODEL_CLASS}
-            if (root := roots.get(self.model.source(func.value))) is not None and (
-                found := self.classes.definers(root, func.attr)
-            ):
-                return found
-        if root is None and (origin := self.model.origin(func)) is not None:
-            return [] if (symbol := self._symbol(origin)) is None else [symbol]
-        message = f"{TABLES}: cannot tell which function `{ast.unparse(func)}` calls"
-        raise SystemExit(message)
-
-    def run(self, node: ast.expr) -> list[str]:
-        """Return the scopes of the functions a step's run runs."""
-        if isinstance(node, ast.Call) and self.model.origin(node.func) == LATE and node.args:
-            return self._callee(node.args[0], None)
-        if (scope := self.lambdas.get(id(node))) is not None:
-            receiver = next((name for name, bound in scope.bindings.items() if bound[0].kind == "param"), None)
-            calls = (call.func for call in ast.walk(scope.node) if isinstance(call, ast.Call))
-            return sorted({symbol for func in calls for symbol in self._callee(func, receiver)})
-        return self._callee(node, None)
-
-    def steps(self) -> dict[str, tuple[str, list[str]]]:
-        """Return each pass and hook of the tables by name, with whether it is one and the scopes it runs."""
-        found: dict[str, tuple[str, list[str]]] = {}
-        for call in ast.walk(self.model.tree):
-            if (
-                isinstance(call, ast.Call)
-                and (kind := STEP_CLASSES.get(self.model.origin(call.func) or ""))
-                and isinstance(name := call.args[0], ast.Constant)
-                and isinstance(step := name.value, str)
-            ):
-                found[step] = (kind, self.run(call.args[1]))
-        return found
-
-
-def finality_targets(repo: Repo, rows: Iterable[AttributeFact] = ATTRIBUTE_FACTS) -> dict[str, list[AttributeFact]]:
-    """Return the fact and presentation rows by the target heki names their writes by.
-
-    An ``Access.ITEM`` row is its entry (``extras["init"]``) and its dict attribute too, which a write of the whole
-    dict changes; a ``__dict__`` key row is the value of its constant. A cached property is computed, not written.
-    """
-    targets: dict[str, list[AttributeFact]] = defaultdict(list)
-    for row in rows:
-        if row.kind not in FINALITY_KINDS or row.access is Access.CACHED_PROPERTY:
-            continue
-        if row.access is Access.ITEM:
-            targets[f"{row.owner}.{_container(row)}"].append(row)
-            targets[f"{row.owner}.{row.attribute}"].append(row)
-        else:
-            targets[f"{row.owner}.{_attribute(repo, row.attribute, row.access)}"].append(row)
-    return dict(targets)
-
-
-def glue_contracts(repo: Repo, rows: Iterable[AttributeFact] = ATTRIBUTE_FACTS) -> list[str]:
-    """Return the effect boundary that holds the pipeline between the passes to no fact write.
-
-    The glue is the hooks of the tables, the parser methods they call, the runner and the decision phase. Reading the
-    tables also reads the function every pass runs, so a step the builder cannot read stops the build.
-    """
-    steps = _TableSteps(repo)
-    tables = steps.steps()
-    targets = finality_targets(repo, rows)
-    hooks = [(name, scopes) for name, (kind, scopes) in tables.items() if kind == "hook"]
-    glue = sorted({
-        *(scope for _, scopes in hooks for scope in scopes),
-        *(scope for name, _ in hooks for scope in steps.classes.definers(PARSER_CLASS, f"_{name}")),
-    })
-    fact_targets = sorted(
-        target for target, written in targets.items() if any(r.kind is FactKind.FACT for r in written)
-    )
-    return [
-        _table(
-            "effect-boundaries",
-            name="pass-glue",
-            scopes=[*glue, *(_functions(_module(module)) for module in (PIPELINE_RUNNER, DECISION_PHASE))],
-            forbid_writes=fact_targets,
-            message=GLUE_ADVICE,
-        )
-    ]
 
 
 def when_state_group(repo: Repo) -> list[str]:
@@ -1411,14 +1081,10 @@ def generate() -> str:
     """Return the contents of scripts/heki_contracts/generated.toml."""
     repo = Repo(ROOT, Page([], [], [], []))
     contracts = [
-        *write_owner_contracts(repo),
-        *store_member_contracts(repo),
-        *store_operation_contracts(),
         *decision_contracts(repo),
         *builder_contracts(repo),
         *import_boundary_contracts(repo),
         *architecture_contracts(repo),
-        *glue_contracts(repo),
     ]
     groups, tables = shared_lists(contracts)
     return "\n".join([HEADER, *groups, *when_state_group(repo), *tables])

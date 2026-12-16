@@ -1096,9 +1096,12 @@ that a fingerprint holds (an attribute assignment of a fact or presentation row,
 A write that changes no value is not judged, and it covers presentation rows, which no fingerprint holds.
 
 heki holds the glue between the passes statically: the `pass-glue` effect boundary of
-`scripts/build_heki_contracts.py` (the hooks of the tables, the parser methods they call, `parser/_pipeline.py` and the
-decision phase) may write no fact row, and `scripts/heki_baseline.toml` keeps today's findings that `KNOWN_FINDINGS`
-of the builder lists with what removes each. What each pass writes, and when, is the finality check's alone.
+`scripts/heki_contracts/store.toml` (the hooks of the tables, the parser methods they call, `parser/_pipeline.py` and
+the decision phase) may write no attribute of the graph classes and no fact row of the parser, and
+`scripts/heki_baseline.toml` keeps today's finding (`Parser._recursion_facts`, #7417: the module loop settles the
+update actions of each module, outside every pass). A test of `tests/test_build_heki_contracts_script.py` holds the
+scopes to the hooks of the tables and the forbidden writes to the fact rows. What each pass writes, and when, is the
+finality check's alone.
 
 ### Generation Store
 
@@ -1185,20 +1188,20 @@ kind rules (plan rows, rendered nullability, the schema-validator plan cache). T
 library and `typing_extensions` (`scripts/_package_layers.py` classifies it as the `facts` leaf layer,
 whose import boundary in `scripts/heki.toml` holds that), so the checkers can read it without importing the package.
 
-heki checks the writes against that table: `scripts/build_heki_contracts.py` turns the `fact`, `presentation` and
-`cache` rows of model-graph owners, and the model lists of the parser run state (`Parser.results`,
-`ModuleContext.models`), into `write-owners` contracts of `scripts/heki_contracts/generated.toml` that only the store operations a row
-names, and the store module, may write. heki judges each write in the function that makes it (`attribution =
+heki checks the writes against that table: the `graph-writes` contract of `scripts/heki_contracts/store.toml` names the
+attribute of each `fact`, `presentation` and `cache` row of model-graph owners, and the model lists of the parser run
+state (`Parser.results`, `ModuleContext.models`), so that only the store module and the methods that run for a store
+operation may write them (a test of `tests/test_build_heki_contracts_script.py` holds the contract and the rows equal). heki judges each write in the function that makes it (`attribution =
 "lexical"`): an assignment, `del`, augmented assignment, `setattr` with a literal name, an item write or a list, dict
 or set mutator, also through an alias, a `__dict__` entry whose key a row names, and a `cached_property` on a
 model-graph owner of any row or a class deriving from one (it writes its own name into `__dict__`); a write through an
 object or a name it cannot resolve is a finding of its own. Construction writes to the object being built are allowed. `scripts/heki_baseline.toml` records the writes that bypass the store today by
 path, function, rule and target, with a count each; it only shrinks, so a change that routes a write through the store
 removes its entry, and a new write outside the store fails. The methods a store operation runs to write the graph,
-and the bookkeeping of a reference (`STORE_MEMBERS` of the same file), get contracts of their own: only the store, the
-method's class and the other listed methods may call such a method, which may write what the store writes, and only
-the store, `reference.py` and `_graph_links.py` may read or write the reverse edges and the loading state of a
-reference.
+and the bookkeeping of a reference, get contracts of their own in `store.toml` (`store-call`, `store-read`,
+`store-write`): only the store, the method's class and the callers its contract names may call such a method, which
+may write what the store writes, and only the store, `reference.py` and `_graph_links.py` may read or write the
+reverse edges and the loading state of a reference.
 
 `scripts/check_generation_store_usage.py` (with `tests/parser/test_generation_store_usage.py`) reads the table and
 the store mutations (`SITE_EFFECTS`, `NO_SITE_EFFECT`) through `scripts/_source_model.py` and checks the table itself:
@@ -1206,9 +1209,9 @@ it fails when a row's kind, facts, freeze point or store operations contradict e
 sets an attribute (in any method) without a row, and when an attribute or cached property row names nothing the classes
 declare. A module the source model cannot read is a problem of its own. A write of a `__dict__` key no row names, on a
 class a row describes or on a value heki cannot tie to a class, fails a project check of
-`tests/test_build_heki_contracts_script.py`, which reads the writes `heki inspect --project` lists; the `bookkeeping`
-contract names the bookkeeping rows, which any function may write, and a row whose attribute or key nothing in `src/`
-has is heki's error (`unmatched-contract-entries`).
+`tests/test_build_heki_contracts_script.py`, which reads the writes `heki inspect --project` lists; any function may
+write a key a bookkeeping row names, and a row whose attribute or key no class declares fails another check there
+(heki's `unmatched-contract-entries` also names it for the rows of `graph-writes`).
 
 heki's contracts are the one check of this rule: they judge every write site of `src/`, whether a test reaches it or
 not, and report a write through a receiver heki cannot resolve (`MUT205`) instead of passing it. The write guards of

@@ -285,7 +285,6 @@ def test_fact_vocabulary_and_table_shape() -> None:
         ),
         "FreezePoint": ("B1", "B2", "RENDER"),
         "Access": ("ATTRIBUTE", "CONTAINER", "ITEM", "DICT_KEY", "CACHED_PROPERTY"),
-        "MemberUse": ("CALL", "READ", "WRITE"),
     })
     assert Counter(row.kind.name for row in ATTRIBUTE_FACTS) == snapshot(
         Counter({"FACT": 81, "PRESENTATION": 67, "BOOKKEEPING": 35, "CACHE": 11})
