@@ -3431,7 +3431,7 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
             self._additional_imports,
         )
 
-    def _unrendered_imports(self) -> tuple[Import, ...]:  # ruff: ignore[no-self-use]
+    def _unrendered_imports(self) -> tuple[Import, ...]:  # ruff: ignore[unused-self]
         """Return the part of ``imports`` that the class statement does not render.
 
         The module binds their names, so names and reuse decisions read them, but its import block leaves them out.
@@ -3903,11 +3903,11 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
         ``binds_named_classes`` tells that every class they name is bound when the class statement runs.
         """
 
-    def _setting_data_types(self) -> Iterator[DataType]:  # ruff: ignore[no-self-use]
+    def _setting_data_types(self) -> Iterator[DataType]:  # ruff: ignore[unused-self]
         """Yield the data types that the backend settings of the class write; the neutral model has none."""
         yield from ()
 
-    def _setting_data_types_read_at_definition(self) -> Iterator[DataType]:  # ruff: ignore[no-self-use]
+    def _setting_data_types_read_at_definition(self) -> Iterator[DataType]:  # ruff: ignore[unused-self]
         """Yield the data types of the backend settings the class statement evaluates; the neutral model has none."""
         yield from ()
 

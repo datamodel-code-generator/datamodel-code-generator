@@ -15,24 +15,3 @@ head = 431
 pr = 8080
 decision = ["#8080"]
 reason = "owner approved 2026-12-15: heki 0.30 rule enable set, 17 entries"
-
-[[approved]]
-key = "allowlist:stored-build-exemptions:bug"
-head = 25
-pr = 7939
-decision = ["#7939"]
-reason = "the seeded table of the stored-build check: one line per open issue a stored output waits on; the fixes remove them (25 with the two alias outputs of #7869 that main added)"
-
-[[approved]]
-key = "allowlist:stored-build-exemptions:legacy"
-head = 15
-pr = 7939
-decision = ["#7939"]
-reason = "the seeded table of the stored-build check: released default outputs that a named option or preset builds"
-
-[[approved]]
-key = "allowlist:stored-build-exemptions:upstream"
-head = 5
-pr = 7939
-decision = ["#7939"]
-reason = "the seeded table of the stored-build check: library defects a stored output meets, with the library version"

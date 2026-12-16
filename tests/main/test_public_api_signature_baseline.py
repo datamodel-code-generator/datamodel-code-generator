@@ -430,7 +430,7 @@ def _baseline_generate_runtime_signature(
 
 
 def _baseline_parser_parse_runtime_signature(
-    self,  # ruff: ignore[missing-type-function-argument]
+    self,  # ruff: ignore[unannotated-parameter]
     with_import: bool | None = True,
     format_: bool | None = True,
     settings_path: Path | None = None,
@@ -444,7 +444,7 @@ def _baseline_parser_parse_runtime_signature(
 
 
 def _baseline_process_single_module_runtime_signature(
-    self,  # ruff: ignore[missing-type-function-argument]
+    self,  # ruff: ignore[unannotated-parameter]
     module_: ModulePath,
     models: list[DataModel],
     results: dict[ModulePath, Result],
@@ -458,7 +458,7 @@ def _baseline_process_single_module_runtime_signature(
 
 
 def _baseline_openapi_parser_parse_runtime_signature(
-    self,  # ruff: ignore[missing-type-function-argument]
+    self,  # ruff: ignore[unannotated-parameter]
     *args: Any,
     **kwargs: Any,
 ) -> str | dict[tuple[str, ...], Result]:

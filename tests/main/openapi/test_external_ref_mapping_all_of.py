@@ -677,6 +677,7 @@ def test_python_import_definition_first_request_response(options: tuple[str, ...
     The definitions read ``Pet`` as the class it imports before ``Visit``, which splits, names ``Kennel``, so the
     import types the allOf of ``Pet`` and a description in ``Kennel``, which does not split (#6799).
     """
+    # pets is a module the input's x-python-import names; this test does not ship it.
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "python_import_definition_first_request_response.yaml",
         output_path=output_file,
@@ -698,6 +699,7 @@ def test_python_import_input_document_root_request_response(options: tuple[str, 
     The root of an input document keeps its model, so the allOf of ``a.json`` and a description in ``b.json`` names
     its variants, as up to 0.96.0, while the plain ``$ref`` is typed by the import.
     """
+    # pets is a module the input's x-python-import names; this test does not ship it.
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "python_import_input_root_request_response",
         output_path=output_dir,
@@ -718,6 +720,7 @@ def test_python_import_recursive_input_root_request_response(
     The allOf of ``#`` and a description names the variant of the root's model, as up to 0.96.0; the array items name
     the import.
     """
+    # trees is a module the input's x-python-import names; this test does not ship it.
     input_path = JSON_SCHEMA_DATA_PATH / "python_import_recursive_root_request_response.json"
     args = ["--input-file-type", "jsonschema", "--read-only-write-only-model-type", "request-response", *COMMON_ARGS]
     match entrypoint:
@@ -857,6 +860,7 @@ def test_python_import_inherited_request_response(options: tuple[str, ...], outp
     is a subclass of ``Wrapper`` and ``Holder`` writes no variants. Up to 0.96.0 ``Visit`` failed with "A Parser can
     not resolve classes" (#6800).
     """
+    # pets is a module the input's x-python-import names; this test does not ship it.
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "python_import_inherited_request_response.yaml",
         output_path=output_file,

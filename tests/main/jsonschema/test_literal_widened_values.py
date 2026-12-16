@@ -98,6 +98,9 @@ def test_float_const_bounds(
     not reach items, values or union members, nor does a dataclass or TypedDict write them, nor a field of a
     Pydantic dataclass with --field-constraints and without --use-annotated, so those keep the warning. Members of a
     oneOf that differ by their float consts accept only their own.
+
+    msgspec tags a Struct only by a str or an int, so ``variant``, whose members differ by float consts, stays a plain
+    union that msgspec refuses, with the warning.
     """
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "float_const_bounds.json",

@@ -37,7 +37,7 @@ def _replaced(state: Any, path: tuple[object, ...], value: object) -> dict[str, 
 def _failure(call: Callable[[], object]) -> Any:
     try:
         call()
-    except Exception as error:  # ruff: ignore[blind-except]
+    except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
         return error
     return None
 
@@ -383,7 +383,7 @@ async def _async_resume(harness: Polling, lines: list[str]) -> None:
         handle = await helper.start(body=body)
         try:
             await handle.status()
-        except Exception as error:  # ruff: ignore[blind-except]
+        except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
             _kept(lines, "async long server delay", error, handle)
         lines.append("async remote cancellation")
         tracked = api.protocols.jobs.tracked

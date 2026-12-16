@@ -4,7 +4,8 @@ A local hook runs its entry script, and the script runs every module of ``script
 module level or in a function, directly or through another such module (an import only type checkers run does not
 count). The hook's ``files`` pattern matches each of them, or a change to an imported module skips the hook. Imports
 are read through ``scripts/_source_model.py``. A hook's pinned ``additional_dependencies`` (heki's) are versions
-``uv.lock`` locks, so the dependency group stays the one source of the version.
+``uv.lock`` locks, so the dependency group stays the one source of the version. The ruff that ``uv.lock`` locks and
+``tox.ini`` installs is the version the ruff hook pins, so every run counts suppressions as CI does.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import pytest
 import tomllib
 import yaml
 
+from scripts import check_ratchets
 from scripts._source_model import SourceModule
 from scripts.behaviour_diff import ORACLE_FILES
 from tests.conftest import assert_output
@@ -256,3 +258,21 @@ def test_a_hook_pin_the_lock_does_not_hold_is_reported() -> None:
     found = pin_mismatches(config, {"heki": {"0.2.4"}})
     assert len(found) == 2, found
     assert_output("".join(f"{line}\n" for line in found))
+
+
+TOX = "tox.ini"
+TOX_RUFF = re.compile(r"^\s*ruff==(?P<version>[\w.+-]+)\s*$", re.MULTILINE)
+
+
+@pytest.mark.allow_direct_assert("a ruff pin that is not the hook's version fails on its own")
+def test_ruff_pins_are_the_hook_version(capsys: pytest.CaptureFixture[str]) -> None:
+    """``uv.lock`` and ``tox.ini`` pin the ruff version the ruff hook pins.
+
+    An older ruff does not read the new name of a renamed rule, so its suppression counts differ from CI's.
+    """
+    check_ratchets.main(["--ruff-pin"])
+    hook = capsys.readouterr().out.strip()
+    pins = [f"{TOX}: {match['version']}" for match in TOX_RUFF.finditer((ROOT / TOX).read_text(encoding="utf-8"))]
+    pins += [f"{LOCK}: {version}" for version in sorted(_locked().get("ruff", set()))]
+    assert {pin.partition(":")[0] for pin in pins} == {TOX, LOCK}, pins
+    assert all(pin.endswith(f": {hook}") for pin in pins), (hook, pins)

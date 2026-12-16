@@ -40,7 +40,7 @@ def _drained(lines: list[str], label: str, events: Iterable[Any]) -> None:
     lines.append(f"  {label}")
     try:
         lines.extend(f"    {_event(event)}" for event in events)
-    except Exception as error:  # ruff: ignore[blind-except]
+    except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
         lines.append(f"    ! {describe(error)}")
         return
     lines.append("    end")
@@ -52,7 +52,7 @@ async def _adrained(lines: list[str], label: str, events: AsyncIterator[Any]) ->
     try:
         async for event in events:
             lines.append(f"    {_event(event)}")  # ruff: ignore[manual-list-comprehension] - interleave with what the stream reports as it ends
-    except Exception as error:  # ruff: ignore[blind-except]
+    except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
         lines.append(f"    ! {describe(error)}")
         return
     lines.append("    end")
@@ -77,7 +77,7 @@ def asyncapi_events(package: ModuleType, lines: list[str]) -> None:
         exchange.respond(raw_response(404, b"gone", "text/plain"))
         try:
             client.activity.open()
-        except Exception as error:  # ruff: ignore[blind-except]
+        except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
             lines.append(f"  activity refused ! {describe(error)}")
         exchange.respond(raw_response(200, _TRADES, _STREAM))
         with client.trades.open(since=6) as stream:

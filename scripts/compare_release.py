@@ -167,7 +167,7 @@ def _exit_code(main: Callable[[list[str]], object], argv: list[str]) -> int:
         with contextlib.suppress(MemoryError):
             traceback.print_exc()
         return OUT_OF_MEMORY
-    except Exception:  # ruff: ignore[blind-except] - report any generator crash as a failed run
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception] - report any generator crash as a failed run
         try:
             traceback.print_exc()
         except MemoryError:
@@ -184,7 +184,7 @@ def _import_modules(out: str) -> int:
         for file in files:
             module = ".".join(file.relative_to(root).with_suffix("").parts).removesuffix(".__init__")
             importlib.import_module(module)
-    except Exception as exc:  # ruff: ignore[blind-except] - any import failure is the result
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] - any import failure is the result
         sys.stderr.write(traceback.format_exception_only(type(exc), exc)[-1])
         return 1
     return 0
