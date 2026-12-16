@@ -4,6 +4,7 @@ category = "harness"
 title = "The pass declarations and their checks are gone"
 summary = "Only checks of the repository change: heki loses the per-pass boundaries, the pass declarations and the order check go, and the finality check reads the pipeline tables. The package writes the same output."
 covers = [
+    "build_heki_contracts_script/heki_reports_a_fact_write_between_the_passes.txt",
     "checks_are_run/every_check_runs_on_the_tree.txt",
     "parser/fact_finality/pass_declarations_refuse_contradictions.txt",
     "parser/pipeline/check_order[cycle].txt",

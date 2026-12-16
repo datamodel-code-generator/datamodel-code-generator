@@ -769,7 +769,7 @@ its body iterates or a factor of the set it computes, never on a proxy fact such
 the pass makes runs on every input, and the stored outputs and the finality check see it as they see the writes of every
 other pass.
 
-`DEEP_WARNINGS` of `tests/test_heki_contracts.py` lists the warnings whose `stacklevel` reaches past their
+`DEEP_WARNINGS` of `tests/test_build_heki_contracts_script.py` lists the warnings whose `stacklevel` reaches past their
 caller, with the frame each names. heki's contracts hold the construction of `FinalFacts` to
 `GenerationStore.seal_facts` and the name-mangled members of `Parser` to its body. The test suite keeps the pass traces
 of a few inputs (`tests/parser/test_pipeline.py`: each pass that runs, and a `-- module` line where the pipeline starts
@@ -1100,7 +1100,7 @@ heki holds the glue between the passes statically: the `pass-glue` effect bounda
 parser methods they call, `parser/_pipeline.py` and the decision phase) may write no attribute of the graph classes and
 no fact row of the parser, and `scripts/heki_baseline.toml` keeps today's finding (`Parser._recursion_facts`, #7417:
 the module loop settles the update actions of each module, outside every pass). A test of
-`tests/test_heki_contracts.py` holds the scopes to the parser methods a hook reaches through its host
+`tests/test_build_heki_contracts_script.py` holds the scopes to the parser methods a hook reaches through its host
 Protocol, which heki does not follow, and the forbidden writes to the fact rows. What each pass writes, and when, is the
 finality check's alone.
 
@@ -1192,7 +1192,7 @@ library (`scripts/_package_layers.py` classifies it as the `facts` leaf layer, w
 heki checks the writes against that table: the `graph-writes` contract of `scripts/heki_contracts/store.toml` names the
 attribute of each `fact`, `presentation` and `cache` row of model-graph owners, and the model lists of the parser run
 state (`Parser.results`, `ModuleContext.models`), so that only the store module and the methods that run for a store
-operation may write them (a test of `tests/test_heki_contracts.py` holds the contract and the rows equal). heki judges each write in the function that makes it (`attribution =
+operation may write them (a test of `tests/test_build_heki_contracts_script.py` holds the contract and the rows equal). heki judges each write in the function that makes it (`attribution =
 "lexical"`): an assignment, `del`, augmented assignment, `setattr` with a literal name, an item write or a list, dict
 or set mutator, also through an alias, a `__dict__` entry whose key a row names, and a `cached_property` on a
 model-graph owner of any row or a class deriving from one (it writes its own name into `__dict__`); a write through an
@@ -1210,7 +1210,7 @@ it fails when a row's kind, facts, freeze point or store operations contradict e
 sets an attribute (in any method) without a row, and when an attribute or cached property row names nothing the classes
 declare. A module the source model cannot read is a problem of its own. A write of a `__dict__` key no row names, on a
 class a row describes or on a value heki cannot tie to a class, fails a project check of
-`tests/test_heki_contracts.py`, which reads the writes `heki inspect --project` lists; any function may
+`tests/test_build_heki_contracts_script.py`, which reads the writes `heki inspect --project` lists; any function may
 write a key a bookkeeping row names, and a row whose attribute or key no class declares fails another check there
 (heki's `unmatched-contract-entries` also names it for the rows of `graph-writes`).
 
@@ -1571,7 +1571,7 @@ declares the member: anywhere, a `Reference` (or a subclass) built by its constr
 on a receiver heki cannot type (an unannotated parameter) is not seen; today's bypasses are in
 `scripts/heki_baseline.toml`. A mark that binds a parameter to a constant, under `parser/` a `DataType` (or a subclass)
 built with `is_dict=True` or `_container_flags` asked for the `"dict"` slot, is a test of
-`tests/test_heki_contracts.py` (heki has no argument-list target): a call that `heki inspect --project`
+`tests/test_build_heki_contracts_script.py` (heki has no argument-list target): a call that `heki inspect --project`
 ties to the class or function, or that names the member on any receiver, and binds the parameter to the constant by
 keyword, by position or through a `**` dict display. A flag dict handed on before it reaches the call is not seen;
 today's bypasses are its `BUILDER_MARK_SITES`, which the ratchet counts.

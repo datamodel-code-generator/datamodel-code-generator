@@ -6,6 +6,7 @@ summary = "Only the listings that the checks of the repository print change; the
 covers = [
     "build_heki_contracts_script/heki_reports_a_pass_that_writes_beyond_its_declaration.txt",
     "build_heki_contracts_script/the_ratchet_counts_the_baseline_per_contract[effect-boundaries-shrink].txt",
+    "build_heki_contracts_script/the_ratchet_counts_the_baseline_per_contract[glue-and-decision-boundaries].txt",
     "build_heki_contracts_script/the_ratchet_counts_the_baseline_per_contract[kind-moves].txt",
     "build_heki_contracts_script/the_ratchet_counts_the_baseline_per_contract[kind-swap].txt",
     "build_heki_contracts_script/the_ratchet_counts_the_baseline_per_contract[pass-boundaries].txt",

@@ -1,6 +1,6 @@
 """The modules, classes and functions of the package as heki names them, read once through the source model.
 
-The heki contract tests (``tests/test_heki_contracts.py``) hold the hand-written contracts of
+The heki contract tests (``tests/test_build_heki_contracts_script.py``) hold the hand-written contracts of
 ``scripts/heki_contracts/`` to the code with them: a module by its dotted name, a class with its bases read by origin,
 the members each Protocol declares, and the attribute a fact row names (a ``__dict__`` key constant by its value).
 """

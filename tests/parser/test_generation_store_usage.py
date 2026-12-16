@@ -1,6 +1,6 @@
 """Tests for the attribute-to-fact table check.
 
-heki checks the writes against the contracts built from the table (``tests/test_heki_contracts.py``).
+heki checks the writes against the contracts built from the table (``tests/test_build_heki_contracts_script.py``).
 """
 
 from __future__ import annotations

@@ -42,10 +42,10 @@ from scripts import (
 from scripts.decision_homes import BUILDER_HOMES, Home
 from tests import expected_access
 from tests import test_assert_helper_usage as assert_helper_usage
+from tests import test_build_heki_contracts_script as heki_project_checks
 from tests import test_checks_are_run as checks_are_run
 from tests import test_ci_workflow as ci_workflow
 from tests import test_generated_import_closure as import_closure
-from tests import test_heki_contracts as heki_project_checks
 from tests import test_pre_commit_hooks as pre_commit_hooks
 from tests.checks.template_assignments import field_lines
 from tests.conftest import assert_output
@@ -1363,7 +1363,7 @@ RULES: dict[str, RuleRun] = {
         "scripts._package_classes", frozenset({"bindings", "references"}), _heki_contract_classes
     ),
     "heki-project-checks": RuleRun(
-        "tests.test_heki_contracts", frozenset({"bindings", "references"}), _heki_project_checks
+        "tests.test_build_heki_contracts_script", frozenset({"bindings", "references"}), _heki_project_checks
     ),
     "newest-preset-runs": RuleRun(
         "scripts._newest_preset_runs", frozenset({"bindings", "references", "imports"}), _newest_preset_reads

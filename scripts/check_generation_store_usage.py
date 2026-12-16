@@ -12,7 +12,7 @@ it, and its freeze point is derived there.
 heki checks the writes themselves: the ``graph-writes`` contract of ``scripts/heki_contracts/store.toml`` names the
 attributes of the rows, and ``scripts/heki_baseline.toml`` records the writes outside store operations that
 exist today. A row that names nothing its owner declares is heki's (``unmatched-contract-entries``). The project checks
-of tests/test_heki_contracts.py hold the rest over ``heki inspect --project``: a row that names an
+of tests/test_build_heki_contracts_script.py hold the rest over ``heki inspect --project``: a row that names an
 attribute only a base class declares, a write of a ``__dict__`` key no row names, and a ``cached_property``, which
 writes its own name into ``__dict__``, on a class the table describes or one deriving from it that no cache row names.
 """

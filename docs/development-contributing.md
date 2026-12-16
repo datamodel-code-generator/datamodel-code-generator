@@ -683,7 +683,7 @@ groups that merge are new reports. A cycle of the imports that run while their
 modules load (module or class level, under a version, platform or
 `ImportError` guard too) is refused whatever the baseline holds: the `heki`
 lane runs `IMP101` over those imports alone
-(`tests/test_heki_contracts.py`), as a group reports once and such
+(`tests/test_build_heki_contracts_script.py`), as a group reports once and such
 a cycle inside a group of lazy ones adds no report. `scripts/check_ratchets.py`
 counts the modules on the import cycles of `scripts/` as
 `import-cycle:<measure>@scripts` keys (`scripts/_import_cycles.py`):
@@ -696,7 +696,7 @@ imports none of them.
 heki, a development dependency of its own `heki` group (which `dev` includes;
 of CI, only the `heki` lane of `tox run -e heki` installs it, and the tests that
 run it need the `heki` capability), checks the same records statically:
-`tests/test_heki_contracts.py` runs
+`tests/test_build_heki_contracts_script.py` runs
 `heki check --config scripts/heki.toml --baseline scripts/heki_baseline.toml src`.
 `scripts/heki.toml` is written by hand: the settings, the keys most contracts of
 a kind share, once in the kind's `[<kind>-defaults]` table, and the files of
@@ -784,7 +784,7 @@ run, and neither is a lookup such as `check_ratchets.py --ruff-pin`.
 
 The tests of the layer contracts place the source fixtures of
 `tests/data/architecture_boundaries/` at modules of their layers and run heki on
-them (`tests/test_heki_contracts.py`). Keep the `message` of each
+them (`tests/test_build_heki_contracts_script.py`). Keep the `message` of each
 contract specific enough that a contributor or coding agent can identify the
 owning layer and the expected remediation without reading the contract.
 

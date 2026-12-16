@@ -2,7 +2,7 @@
 
 After L1, the graph classes carry a ``__setattr__`` guard and the list attributes of the parsed graph are guarded lists,
 so that the finality check sees a write where it is made. That writes happen only inside store operations is heki's
-check (``tests/test_heki_contracts.py``).
+check (``tests/test_build_heki_contracts_script.py``).
 """
 
 from __future__ import annotations
