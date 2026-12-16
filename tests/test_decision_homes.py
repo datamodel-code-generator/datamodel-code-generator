@@ -103,7 +103,7 @@ def _problems(records: Iterable[DecisionHome]) -> list[str]:
         for home in record.homes:
             if (gap := missing(home)) is not None:
                 problems.append(f"{key}: {gap}")
-            elif not _named(home, record.core):
+            elif not _named(home, record.core_cell):
                 problems.append(f"{key}: the core cell does not name {':'.join(filter(None, home))}")
         for place in (*record.callers, *record.unrouted):
             if (gap := _gap(place)) is not None:
@@ -157,6 +157,18 @@ def test_decision_homes_are_defined_in_src() -> None:
     problems = _problems(DECISION_HOMES)
 
     assert not problems, "\n".join(problems)
+
+
+@pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
+def test_an_explicit_core_cell_says_more_than_its_homes() -> None:
+    """A record leaves `core` out where the cell is the list of its homes, so none repeats it."""
+    repeated = [
+        f"{record.decision[:60]}..."
+        for record in DECISION_HOMES
+        if record.core and record.core == record._replace(core="").core_cell
+    ]
+
+    assert not repeated, "\n".join(repeated)
 
 
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
