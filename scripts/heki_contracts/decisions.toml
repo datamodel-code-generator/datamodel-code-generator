@@ -174,7 +174,9 @@ forbidden-readers = ["@decision-modules"]
 # the tables hold are called only where the tables are built (the class bodies), so each runs only through its table;
 # they may not call each other. A `Reference` (or a subclass) is built only by the resolver. A mark that binds a
 # parameter to a constant (`DataType(is_dict=True)`) is a test of tests/test_build_heki_contracts_script.py: heki has
-# no argument-list target. The test holds `held:parse-methods` to the entries of the tables.
+# no argument-list target. The test holds `held:parse-methods` to the entries of the tables, and
+# tests/test_decision_homes.py pairs each `table:` contract with the record whose builder reads it and each `builder:`
+# contract with the record whose builder or part calls it.
 
 [[read-owners]]
 name = "table:definition"

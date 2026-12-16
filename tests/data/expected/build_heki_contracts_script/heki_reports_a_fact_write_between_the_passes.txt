@@ -1,2 +1,2 @@
 exit: 1
-src/datamodel_code_generator/parser/base.py:10: EFF201 Parser._process_single_module pass-glue:DataModelFieldBase.read_only
+src/datamodel_code_generator/parser/_passes/steps.py:21: EFF201 process_each_module pass-glue:DataModelFieldBase.read_only

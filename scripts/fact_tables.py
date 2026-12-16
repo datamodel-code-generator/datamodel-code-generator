@@ -1,10 +1,9 @@
 """Which attribute of the generation graph holds which fact, and when that fact becomes final.
 
-``ATTRIBUTE_FACTS`` has one row per owner class and attribute, ``__dict__`` key, dict entry or cached property.
-``scripts/check_generation_store_usage.py`` reads this module with ``ast`` (it never imports the package), so every
-row is a literal ``AttributeFact(...)`` call whose arguments are strings, tuples or members of the enums below and of
-``Phase``, which the generation store enters and ``parser/_facts.py`` defines. Building a row refuses a kind its facts
-contradict, so a bad row fails at import of this module. Later readers: heki's
+``ATTRIBUTE_FACTS`` has one row per owner class and attribute, ``__dict__`` key, dict entry or cached property. Its
+rows name members of the enums below and of ``Phase``, which the generation store enters and ``parser/_facts.py``
+defines. Building a row refuses a kind its facts contradict, so a bad row fails at import of this module. Readers:
+``scripts/check_generation_store_usage.py`` (an attribute of the model graph without a row), heki's
 contracts (``scripts/heki_contracts/``, among them the render facts no decision reads), the write guards of the
 finality check (which attributes to guard per class), the finality fingerprints (the ``fact`` rows) and the Fact
 Finality table of ``docs/architecture.md``.
