@@ -3933,13 +3933,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             )
         return None if site.unsatisfiable else parts
 
-    def _site_schema(self, obj: JsonSchemaObject, *, merge_ref_siblings: bool = False) -> JsonSchemaObject:
-        """Return ``obj`` as a site reads it: an array ``allOf`` as one value schema, a false allOf as ``false``.
-
-        With ``merge_ref_siblings``, a ``$ref`` whose sibling keywords are parts of it is merged with them first.
-        """
-        return _all_of_values.site_schema(self, obj, merge_ref_siblings=merge_ref_siblings)
-
     def _combined_schema_members(
         self, obj: JsonSchemaObject, target_attribute_name: str
     ) -> tuple[list[JsonSchemaObject], list[int]]:
@@ -5723,7 +5716,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 fields.append(_with_field_origin(boolean_field, "property", declaration))
                 continue
 
-            field = self._site_schema(field, merge_ref_siblings=True)  # noqa: PLW2901
+            field = _all_of_values.site_schema(self, field, merge_ref_siblings=True)  # noqa: PLW2901
 
             if original_field_name == variant_key:
                 self.model_resolver.name_past_parent([*path, field_name])
@@ -5798,7 +5791,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         that overrides a parse hook, a titled alias, an enum and a union keep ``parse_item``. The request/response
         walk reads the same decision (``_typed_additional_properties_value``).
         """
-        additional_properties = self._site_schema(additional_properties)
+        additional_properties = _all_of_values.site_schema(self, additional_properties)
         annotated = self._output_model_context.supports_annotated_constraints
         item_counts_site = not annotated and self._writes_item_counts_on_alias(additional_properties)
         if not (annotated or item_counts_site):
@@ -5891,7 +5884,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """
         if value_type.reference is not None or not self._output_model_context.supports_internal_annotated_constraints:
             return value_type
-        schema = self._site_schema(schema)
+        schema = _all_of_values.site_schema(self, schema)
         if not (
             (self.field_constraints or self._writes_item_counts_on_alias(schema))
             and (constrained := self._constrained_value_schema(name, schema)) is not None
@@ -6417,7 +6410,10 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         location = item.schema_location
         with _schema_refs.NO_SCOPE if (scope := _schema_refs.subschema_scope(self, item)) is None else scope:
             choice = self._FIELD_TABLE.choose(
-                self, SchemaSite(name, self._site_schema(item), path, singular_name=singular_name, parent=parent)
+                self,
+                SchemaSite(
+                    name, _all_of_values.site_schema(self, item), path, singular_name=singular_name, parent=parent
+                ),
             )
             with _schema_refs.NO_SCOPE if (merged_scope := choice.site.scope) is None else merged_scope:
                 return _with_unique_items(
@@ -9009,7 +9005,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
 
         The models of the `$ref` sites its parse met are parsed after it (``_schema_refs.parse_ref_sites``).
         """
-        choice = self._DEFINITION_TABLE.choose(self, SchemaSite(name, self._site_schema(obj), path))
+        choice = self._DEFINITION_TABLE.choose(self, SchemaSite(name, _all_of_values.site_schema(self, obj), path))
         choice.build(self, choice.site)
         _schema_refs.parse_ref_sites(self)
 
