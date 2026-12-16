@@ -435,30 +435,26 @@ class _Table(Generic[ClientT]):
         return self.arguments_schema(plan.arguments), _json_object(result)
 
     def arguments_schema(self, arguments: Sequence[ToolArgument]) -> dict[str, JSONValue]:
-        """Return the JSON schema of an arguments object, from the library's schema of each argument's type."""
+        """Return the JSON schema of an arguments object, from the library's schema of each argument's type.
+
+        An argument's schema takes its parameter's description, which a table without `prose` leaves out.
+        """
         schemas, definitions = TypeAdapter.json_schemas(
             [(argument.name, _VALIDATION, pydantic_adapters.adapter(argument.codec.type)) for argument in arguments],
             schema_generator=self._generator,
         )
         properties: dict[str, JSONValue] = {
-            argument.name: self._described(
-                {**_json_object(schemas[argument.name, "validation"]), "default": argument.default}
-                if isinstance(argument, DefaultedArgument)
-                else _json_object(schemas[argument.name, "validation"]),
-                argument,
-            )
+            argument.name: {
+                **_json_object(schemas[argument.name, "validation"]),
+                **({"default": argument.default} if isinstance(argument, DefaultedArgument) else {}),
+                **({"description": argument.description} if argument.description and self.prose else {}),
+            }
             for argument in arguments
         }
         schema: dict[str, JSONValue] = {"type": "object", "properties": properties, "additionalProperties": False}
         if required := [argument.name for argument in arguments if argument.required]:
             schema["required"] = [*required]
         return {**schema, **_json_object(definitions)}
-
-    def _described(self, schema: dict[str, JSONValue], argument: ToolArgument) -> dict[str, JSONValue]:
-        """Return an argument's schema with its parameter's description, which a table without `prose` leaves out."""
-        if not argument.description or not self.prose:
-            return schema
-        return {**schema, "description": argument.description}
 
     @property
     def _generator(self) -> type[GenerateJsonSchema]:

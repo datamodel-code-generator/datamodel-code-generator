@@ -1,8 +1,8 @@
-"""The sections `--client-describe-arguments` adds to an operation method's docstring and to its tool's arguments.
+"""The sections `--client-describe-arguments` adds to an operation method's docstring.
 
 An operation method documents its arguments (`Args:`), its success responses (`Returns:`) and its route (`HTTP:`)
-from what the document declares of them: a parameter's description, else that of its schema; the request body's; and
-each success response's. A tool argument's JSON schema takes the same description of its parameter.
+from what the document declares of them: a parameter's description, else that of its schema (`parameter_notes`); the
+request body's; and each success response's.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from datamodel_code_generator.python_literal import stable_repr
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
 
-    from datamodel_code_generator._client.plan import BodySpec, OperationSpec
+    from datamodel_code_generator._client.plan import OperationSpec
 
 
 def sections(spec: OperationSpec, names: Iterable[str], *, route: bool) -> str:
@@ -27,12 +27,9 @@ def sections(spec: OperationSpec, names: Iterable[str], *, route: bool) -> str:
     """
     taken = set(names)
     blocks = [
-        block
-        for block in (
-            _block("Args", _arguments(spec, taken)),
-            _block("Returns", _returns(spec)),
-        )
-        if block
+        f"{title}:\n" + "\n".join(items)
+        for title, items in (("Args", list(_arguments(spec, taken))), ("Returns", list(_returns(spec))))
+        if items
     ]
     if fact(spec.contract, "deprecated") is True:
         blocks.append("Deprecated.")
@@ -42,47 +39,30 @@ def sections(spec: OperationSpec, names: Iterable[str], *, route: bool) -> str:
 
 
 def _arguments(spec: OperationSpec, taken: set[str]) -> Iterator[str]:
+    """Yield the entries of the parameters, the request body and the body fields among the arguments `taken`.
+
+    The body's text is its own description, else its first described schema's; a field, which stands for that field in
+    each media that has it, takes the first description of them.
+    """
     for parameter in spec.parameters:
-        if parameter.python_name not in taken:
-            continue
-        flags = ["deprecated"] if parameter.deprecated else []
-        flags.extend(_sent_as(parameter.python_name, (parameter.wire_name,)))
-        yield _item(_head(parameter.python_name, flags), parameter.description)
+        if parameter.python_name in taken:
+            flags = ["deprecated"] if parameter.deprecated else []
+            yield _item(parameter.python_name, parameter.description, flags, (parameter.wire_name,))
     fields = [name for name in spec.field_names if name in taken]
-    if "body" in taken and spec.body is not None:
-        flags = ["required unless its fields are given"] if fields and spec.body.required else []
-        yield _item(_head("body", flags), _body_description(spec, spec.body))
+    if "body" in taken and (body := spec.body) is not None:
+        declared = spec.contract.request_body
+        texts = (
+            "" if declared is None else _text(fact(declared, "description")),
+            *(_text(scalar_fact(media.use.keywords, "description")) for media in body.media if media.use is not None),
+        )
+        flags = ["required unless its fields are given"] if fields and body.required else []
+        yield _item("body", next(filter(None, texts), ""), flags)
     for name in fields:
-        yield _field(spec, name)
-
-
-def _body_description(spec: OperationSpec, body: BodySpec) -> str:
-    """Return what the document says of the request body: its own description, else its first described schema's."""
-    if (declared := spec.contract.request_body) is not None and (text := _text(fact(declared, "description"))):
-        return text
-    schemas = (_text(scalar_fact(media.use.keywords, "description")) for media in body.media if media.use is not None)
-    return next(filter(None, schemas), "")
-
-
-def _field(spec: OperationSpec, name: str) -> str:
-    """Return the entry of a body field's argument, which stands for that field in each media that has it."""
-    found = [[field for field in branch.fields if field.python_name == name] for branch in spec.fields]
-    fields = [field for branch in found for field in branch]
-    required = all(any(field.required for field in branch) for branch in found)
-    flags = ["required without body"] if required else []
-    flags.extend(_sent_as(name, dict.fromkeys(field.wire_name for field in fields)))
-    return _item(_head(name, flags), next((text for field in fields if (text := field.description.strip())), ""))
-
-
-def _head(name: str, flags: list[str]) -> str:
-    """Return an argument's name with what the method's signature does not say of it."""
-    return f"{name} ({', '.join(flags)})" if flags else name
-
-
-def _sent_as(name: str, wire_names: Iterable[str]) -> Iterator[str]:
-    """Yield the wire names of an argument when they are not just its own name."""
-    if (names := tuple(wire_names)) != (name,):
-        yield f"sent as {' or '.join(map(stable_repr, names))}"
+        found = [[field for field in branch.fields if field.python_name == name] for branch in spec.fields]
+        named = [field for branch in found for field in branch]
+        flags = ["required without body"] if all(any(field.required for field in branch) for branch in found) else []
+        text = next((text for field in named if (text := field.description.strip())), "")
+        yield _item(name, text, flags, dict.fromkeys(field.wire_name for field in named))
 
 
 def _returns(spec: OperationSpec) -> Iterator[str]:
@@ -93,21 +73,26 @@ def _returns(spec: OperationSpec) -> Iterator[str]:
     described = {response.name: _text(fact(response, "description")) for response in spec.contract.responses}
     successes = [response for response in spec.responses if response.success]
     for response in successes:
-        if response.status == "default" and len(successes) > 1:
-            continue
-        texts = [described.get(response.status, "")]
-        if (use := next((media.use for media in response.media if media.use is not None), None)) is not None:
-            texts.append(_text(scalar_fact(use.keywords, "description")))
-        yield _item(response.status, "\n".join(dict.fromkeys(text for text in texts if text)))
+        if response.status != "default" or len(successes) == 1:
+            schemas = (
+                _text(scalar_fact(media.use.keywords, "description"))
+                for media in response.media
+                if media.use is not None
+            )
+            texts = (described.get(response.status, ""), next(schemas, ""))
+            yield _item(response.status, "\n".join(dict.fromkeys(filter(None, texts))))
 
 
-def _block(title: str, items: Iterator[str]) -> str:
-    lines = list(items)
-    return f"{title}:\n" + "\n".join(lines) if lines else ""
+def _item(name: str, text: str, flags: Iterable[str] = (), wire_names: Iterable[str] = ()) -> str:
+    """Return one entry of a section, its text indented under its head when it spans lines.
 
-
-def _item(head: str, text: str) -> str:
-    """Return one entry of a section, its text indented under its head when it spans lines."""
+    The head is the name with what the method's signature does not say of it: its `flags`, and its wire names when they
+    are not just its name.
+    """
+    notes = list(flags)
+    if (sent := tuple(wire_names)) not in {(), (name,)}:
+        notes.append(f"sent as {' or '.join(map(stable_repr, sent))}")
+    head = f"{name} ({', '.join(notes)})" if notes else name
     if not text:
         return f"    {head}"
     first, *rest = text.splitlines()
