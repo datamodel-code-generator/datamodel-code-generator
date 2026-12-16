@@ -1,7 +1,7 @@
 ci:
   autofix_commit_msg: "style: auto-fix by pre-commit.ci"
   autofix_prs: false
-  skip: [readme, config-types, schema-docs, compiled-templates, heki-contracts]
+  skip: [readme, config-types, schema-docs, compiled-templates]
 
 repos:
 - repo: https://github.com/python-jsonschema/check-jsonschema

@@ -6,5 +6,6 @@ summary = "Only checks of the repository change: the layer contracts move into a
 covers = [
     "build_heki_contracts_script/heki_reports_every_import_of_the_package_root_and_main.txt",
     "build_heki_contracts_script/heki_reports_the_imports_that_cross_a_layer.txt",
+    "pre_commit_hooks/lint_workflow_skips_the_hooks_pre_commit_ci_skips.txt",
     "pre_commit_hooks/local_hooks_run_when_their_scripts_change.txt",
 ]
