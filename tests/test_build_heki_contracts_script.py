@@ -1254,10 +1254,11 @@ def test_the_glue_boundary_reads_the_function_each_step_runs(tmp_path: Path, tab
 @pytest.mark.allow_direct_assert("a boundary without the help of its kind must fail, not be stored as an output")
 def test_each_effect_boundary_carries_the_help_its_ratchet_prints() -> None:
     """The boundaries of each kind print one message, the help that the rise of the kind's baseline sites prints too."""
-    targets = [
-        entry["target"]
+    contracts = [
+        name
         for entry in tomllib.loads(BASELINE.read_text(encoding="utf-8"))["entries"]
         if entry["rule_code"] in check_ratchets.HEKI_OWN_KEY_RULES
+        for name in entry.get("contracts", [])
     ]
     kinds = {
         check_ratchets.boundary_kind(str(boundary["name"]))
@@ -1278,7 +1279,7 @@ def test_each_effect_boundary_carries_the_help_its_ratchet_prints() -> None:
     assert silent == []
     assert {kind: found for kind, found in helps.items() if len(found) != 1} == {}
     assert kinds == check_ratchets.BOUNDARY_KINDS
-    assert {check_ratchets.boundary_kind(target) for target in targets} <= kinds
+    assert {check_ratchets.boundary_kind(name) for name in contracts} <= kinds
 
 
 @pytest.mark.allow_direct_assert("a finding the baseline keeps without a reason must fail, not be stored as an output")
@@ -1289,9 +1290,9 @@ def test_the_baseline_keeps_the_known_glue_findings_only() -> None:
     """
     entries = tomllib.loads(BASELINE.read_text(encoding="utf-8"))["entries"]
     kept = sorted(
-        entry["target"]
+        f"pass-glue:{entry['target']}"
         for entry in entries
-        if entry["rule_code"] == "EFF201" and entry["target"].startswith("pass-glue:")
+        if entry["rule_code"] == "EFF201" and "pass-glue" in entry.get("contracts", [])
     )
 
     assert kept == sorted(finding.target for finding in build_heki_contracts.KNOWN_FINDINGS)
