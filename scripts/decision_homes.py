@@ -6,10 +6,8 @@ Markdown the page shows; ``homes`` is what checks read: every definition of the 
 where it is defined (never where it is imported). The adapters cell lists ``callers``, the places besides the home
 modules that read a home (a def or class, a module, a directory or a layer of ``scripts/_package_layers.py``), and
 ``unrouted``, the places that decide again without the home, which never may; a note says why where a place needs it.
-``tests/test_decision_homes.py`` fails for a home or place that ``src/`` does not define, for one its cell does not
-name, and for a module, directory or layer that holds a read of a home ``scripts/heki_baseline.toml`` records; heki's
-contracts (``scripts/heki_contracts/decisions.toml``) report a reader of a home outside its callers that the baseline
-does not record.
+``tests/test_decision_homes.py`` fails for a home or place that ``src/`` does not define and for one its cell does not
+name.
 
 One ``BuilderHome`` per builder home that the L1 prose of the page states (the parse method a dispatch table
 chooses at each position, the one builder of object maps, the resolver that names models): the builder, the passage of
