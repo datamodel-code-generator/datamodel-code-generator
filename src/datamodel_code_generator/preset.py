@@ -1581,69 +1581,23 @@ def _joined_groups(date: str, released_order: tuple[str, ...] = ()) -> tuple[Pre
     )
 
 
-_STANDARD_20261123_OPTION_GROUPS: tuple[PresetOptionGroup, ...] = (
-    *_STANDARD_20261120_OPTION_GROUPS,
-    *_joined_groups(
-        "20261123",
-        (
-            "--read-mapping-keys-by-schema-tag-type",
-            "--use-root-types-for-mixed-union-map-keys",
-            "--keep-null-of-nullable-items",
-            "--keep-string-keywords-beside-formats",
-            "--intersect-merged-allof-members",
-            "--read-allof-parents-as-their-models",
-            "--read-set-item-fields-in-class-order",
-            "--read-refs-in-their-resources",
-            "--keep-bases-beside-generic-base-class",
-            "--rename-redeclared-fields-hiding-types",
-            "--rename-fields-hiding-types-from-type-checkers",
-            "--use-str-for-formats-msgspec-cannot-decode",
-        ),
+_RELEASED_JOIN_ORDER: dict[str, tuple[str, ...]] = {
+    "20261123": (
+        "--read-mapping-keys-by-schema-tag-type",
+        "--use-root-types-for-mixed-union-map-keys",
+        "--keep-null-of-nullable-items",
+        "--keep-string-keywords-beside-formats",
+        "--intersect-merged-allof-members",
+        "--read-allof-parents-as-their-models",
+        "--read-set-item-fields-in-class-order",
+        "--read-refs-in-their-resources",
+        "--keep-bases-beside-generic-base-class",
+        "--rename-redeclared-fields-hiding-types",
+        "--rename-fields-hiding-types-from-type-checkers",
+        "--use-str-for-formats-msgspec-cannot-decode",
     ),
-)
-"""The 20261120 groups and the groups of the options whose rows join the 20261123 presets, in the order of 0.101.0."""
-
-_STANDARD_20261124_OPTION_GROUPS: tuple[PresetOptionGroup, ...] = (
-    *_STANDARD_20261123_OPTION_GROUPS,
-    *_joined_groups("20261124"),
-)
-"""The 20261123 groups and the groups of the options whose rows join the 20261124 presets."""
-
-_STANDARD_20261125_OPTION_GROUPS: tuple[PresetOptionGroup, ...] = (
-    *_STANDARD_20261124_OPTION_GROUPS,
-    *_joined_groups("20261125"),
-)
-"""The 20261124 groups and the groups of the options whose rows join the 20261125 presets."""
-
-_STANDARD_20261127_OPTION_GROUPS: tuple[PresetOptionGroup, ...] = (
-    *_STANDARD_20261125_OPTION_GROUPS,
-    *_joined_groups("20261127"),
-)
-"""The 20261125 groups and the groups of the options whose rows join the 20261127 presets."""
-
-_STANDARD_20261128_OPTION_GROUPS: tuple[PresetOptionGroup, ...] = (
-    *_STANDARD_20261127_OPTION_GROUPS,
-    *_joined_groups("20261128"),
-)
-"""The 20261127 groups and the groups of the options whose rows join the 20261128 presets."""
-
-_STANDARD_20261206_OPTION_GROUPS: tuple[PresetOptionGroup, ...] = (
-    *_STANDARD_20261128_OPTION_GROUPS,
-    *_joined_groups("20261206"),
-)
-"""The 20261128 groups and the groups of the options whose rows join the 20261206 presets."""
-
-_STANDARD_20261208_OPTION_GROUPS: tuple[PresetOptionGroup, ...] = (
-    *_STANDARD_20261206_OPTION_GROUPS,
-    *_joined_groups("20261208"),
-)
-"""The 20261206 groups and the groups of the options whose rows join the 20261208 presets."""
-
-_STANDARD_20261216_OPTION_GROUPS: tuple[PresetOptionGroup, ...] = (
-    *_STANDARD_20261208_OPTION_GROUPS,
-    *_joined_groups("20261216"),
-)
-"""The 20261208 groups and the groups of the options whose rows join the 20261216 presets."""
+}
+"""The flags of a date released before its groups came from the rows, in the order of that release (0.101.0)."""
 
 _STANDARD_OPTION_GROUPS_BY_DATE: dict[str, tuple[PresetOptionGroup, ...]] = {
     "20260619": _STANDARD_20260619_OPTION_GROUPS,
@@ -1659,15 +1613,19 @@ _STANDARD_OPTION_GROUPS_BY_DATE: dict[str, tuple[PresetOptionGroup, ...]] = {
     "20261113": _STANDARD_20261113_OPTION_GROUPS,
     "20261118": _STANDARD_20261118_OPTION_GROUPS,
     "20261120": _STANDARD_20261120_OPTION_GROUPS,
-    "20261123": _STANDARD_20261123_OPTION_GROUPS,
-    "20261124": _STANDARD_20261124_OPTION_GROUPS,
-    "20261125": _STANDARD_20261125_OPTION_GROUPS,
-    "20261127": _STANDARD_20261127_OPTION_GROUPS,
-    "20261128": _STANDARD_20261128_OPTION_GROUPS,
-    "20261206": _STANDARD_20261206_OPTION_GROUPS,
-    "20261208": _STANDARD_20261208_OPTION_GROUPS,
-    "20261216": _STANDARD_20261216_OPTION_GROUPS,
 }
+
+
+def _chain_joined_dates(groups_by_date: dict[str, tuple[PresetOptionGroup, ...]]) -> None:
+    """Add to ``groups_by_date`` each later date a row joins: the groups of the date before it and the rows' own."""
+    for date in sorted({option.preset.date for option in _OPTIONS if option.preset is not None}):
+        groups_by_date[date] = (
+            *tuple(groups_by_date.values())[-1],
+            *_joined_groups(date, _RELEASED_JOIN_ORDER.get(date, ())),
+        )
+
+
+_chain_joined_dates(_STANDARD_OPTION_GROUPS_BY_DATE)
 
 
 def _group_preset_names() -> dict[tuple[str, str], dict[PythonVersion, PresetName]]:
