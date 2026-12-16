@@ -1,0 +1,38 @@
+openapi: 3.0.3
+info:
+  title: Messages
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Thread:
+      type: object
+      properties:
+        message:
+          $ref: "#/components/schemas/Message"
+    Message:
+      type: object
+      required:
+        - message_type
+      properties:
+        message_type:
+          type: string
+      discriminator:
+        propertyName: message_type
+        mapping:
+          system: "#/components/schemas/SystemMessage"
+          user: "#/components/schemas/UserMessage"
+    SystemMessage:
+      allOf:
+        - $ref: "#/components/schemas/Message"
+        - type: object
+          properties:
+            content:
+              type: string
+    UserMessage:
+      allOf:
+        - $ref: "#/components/schemas/Message"
+        - type: object
+          properties:
+            name:
+              type: string

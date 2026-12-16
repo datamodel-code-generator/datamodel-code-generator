@@ -117,6 +117,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     LEGACY_BLACK_SKIP,
     MSGSPEC_LEGACY_BLACK_SKIP,
+    OPEN_API_DATA_PATH,
     TARGET_PYDANTIC_VERSION_CASES,
     TIMESTAMP,
     _assert_model_json_invalid,
@@ -24599,18 +24600,43 @@ def test_main_jsonschema_serialization_aliases_invalid(output_file: Path, capsys
     )
 
 
-def test_main_jsonschema_discriminator_multiple_aliases_pydantic_v2(output_file: Path) -> None:
-    """Test discriminator with multiple aliases using AliasChoices for Pydantic v2."""
+_MESSAGES = JSON_SCHEMA_DATA_PATH / "discriminator_multiple_aliases.json"
+_MESSAGE_LIST = JSON_SCHEMA_DATA_PATH / "discriminator_multiple_aliases_list_items.json"
+_MESSAGE_ALIASES = ("--aliases", str(ALIASES_DATA_PATH / "discriminator_multiple_aliases.json"))
+_BASE_MODEL = ("--output-model-type", "pydantic_v2.BaseModel")
+
+
+@pytest.mark.parametrize(
+    ("input_path", "extra_args"),
+    [
+        (_MESSAGES, [*_MESSAGE_ALIASES, *_BASE_MODEL]),
+        (_MESSAGES, [*_MESSAGE_ALIASES, "--output-model-type", "pydantic_v2.dataclass"]),
+        (
+            _MESSAGES,
+            ["--aliases", str(ALIASES_DATA_PATH / "discriminator_multiple_aliases_one.json"), *_BASE_MODEL],
+        ),
+        (OPEN_API_DATA_PATH / "discriminator_multiple_aliases_allof.yaml", [*_MESSAGE_ALIASES, *_BASE_MODEL]),
+        (_MESSAGE_LIST, [*_MESSAGE_ALIASES, *_BASE_MODEL]),
+        (_MESSAGE_LIST, [*_MESSAGE_ALIASES, *_BASE_MODEL, "--collapse-root-models"]),
+    ],
+    ids=[
+        "base_model",
+        "dataclass",
+        "one_alias_in_list",
+        "openapi_allof",
+        "root_model_list_items",
+        "collapsed_list_items",
+    ],
+)
+def test_main_jsonschema_discriminator_multiple_aliases_pydantic_v2(
+    output_file: Path, input_path: Path, extra_args: list[str]
+) -> None:
+    """Write a union without discriminator= when its tag field takes several aliases, which Pydantic refuses."""
     run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "discriminator_multiple_aliases.json",
+        input_path=input_path,
         output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
-            "--aliases",
-            str(ALIASES_DATA_PATH / "discriminator_multiple_aliases.json"),
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-        ],
+        input_file_type="openapi" if input_path.suffix == ".yaml" else "jsonschema",
+        extra_args=extra_args,
     )
 
 
