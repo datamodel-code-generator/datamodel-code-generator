@@ -61,6 +61,7 @@ from scripts._source_model import SourceModule, SourceTree
 from scripts.decision_homes import read_places
 from scripts.fact_tables import ATTRIBUTE_FACTS, Fact, RenderFact
 from scripts.related_tests import mirrors
+from tests.checks.finality import judges
 from tests.checks.freezes import freeze_of
 
 if TYPE_CHECKING:
@@ -876,6 +877,9 @@ def fact_block(member: Fact | RenderFact) -> Block:
     for row in ATTRIBUTE_FACTS:
         if member in row.facts:
             name = f"{row.owner}.{row.attribute}"
+            if not judges(row):
+                attributes.append(f"{name} {row.kind.value}, not judged by the finality check")
+                continue
             freeze = freeze_of(name)
             writers = f"; written later by {', '.join(sorted(freeze.writers))}" if freeze.writers else ""
             attributes.append(f"{name} {row.kind.value}, frozen at {freeze.point.name}{writers}")

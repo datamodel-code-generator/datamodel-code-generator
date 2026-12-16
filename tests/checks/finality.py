@@ -64,7 +64,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field, fields, is_dataclass
 from decimal import Decimal
 from enum import Enum, unique
-from functools import wraps
+from functools import cache, wraps
 from inspect import getattr_static
 from itertools import chain, repeat, zip_longest
 from operator import is_, methodcaller
@@ -80,6 +80,8 @@ from typing_extensions import Sentinel, TypeIs, final, override
 import datamodel_code_generator
 from datamodel_code_generator._graph_links import type_children
 from datamodel_code_generator._records import record
+from datamodel_code_generator.enums import DataModelType
+from datamodel_code_generator.model import get_data_model_types
 from datamodel_code_generator.model.base import (
     DataModel,
     DataModelFieldBase,
@@ -145,12 +147,47 @@ _LIST_MUTATORS: Final = (
 )
 
 
+def _guards(row: AttributeFact) -> bool:
+    """Return whether the guards watch writes of ``row`` on its owner's objects."""
+    return row.kind in _GUARDED_KINDS and row.access in _GUARDED_ACCESS
+
+
+def _stores(row: AttributeFact, owner_class: type) -> bool:
+    """Return whether a fingerprint holds ``row`` on the objects of ``owner_class``: a fact it does not compute."""
+    return row.kind is FactKind.FACT and not isinstance(getattr_static(owner_class, row.attribute, None), property)
+
+
+@cache
+def _graph_classes() -> tuple[type, ...]:
+    """Return the guarded classes and every subclass of them, once the model classes of every output are loaded."""
+    for data_model_type in DataModelType:
+        get_data_model_types(data_model_type)
+        get_data_model_types(data_model_type, use_type_alias=True)
+    pending: list[type] = list(_GUARDED_CLASSES)
+    subclasses: set[type] = set()
+    while pending:
+        if (cls := pending.pop()) not in subclasses:
+            subclasses.add(cls)
+            pending.extend(cls.__subclasses__())
+    return tuple(subclasses)
+
+
+def judges(row: AttributeFact) -> bool:
+    """Return whether this check judges ``row``: the guards watch it, or a fingerprint holds it on a class of the graph.
+
+    Presentation rows without a guarded access, bookkeeping and cache rows, rows of parser state and module imports and
+    rows that every class of the graph computes with a property are not judged, so they freeze nowhere.
+    """
+    classes = [cls for cls in _graph_classes() if row.owner in {base.__name__ for base in cls.__mro__}]
+    return bool(classes) and (_guards(row) or any(_stores(row, cls) for cls in classes))
+
+
 def _rows_by_owner() -> dict[str, tuple[frozenset[str], frozenset[str]]]:
     """Return, by owner class name, the guarded attributes and those of them that hold containers."""
     attributes: dict[str, set[str]] = {}
     containers: dict[str, set[str]] = {}
     for row in ATTRIBUTE_FACTS:
-        if row.kind in _GUARDED_KINDS and row.access in _GUARDED_ACCESS:
+        if _guards(row):
             attributes.setdefault(row.owner, set()).add(row.attribute)
             if row.access is Access.CONTAINER:
                 containers.setdefault(row.owner, set()).add(row.attribute)
@@ -641,11 +678,7 @@ class _ClassRows:
         for row in rows:
             if row.access is Access.ITEM and (match := _ITEM_ROW.fullmatch(row.attribute)):
                 item_keys.setdefault(match.group(1), set()).add(match.group(2))
-        readable = tuple(
-            row
-            for row in rows
-            if row.kind is FactKind.FACT and not isinstance(getattr_static(owner_class, row.attribute, None), property)
-        )
+        readable = tuple(row for row in rows if _stores(row, owner_class))
         getters = [_getter(row, dict_keys, frozenset(item_keys.get(row.attribute, ()))) for row in readable]
         return cls(readable, tuple(getter for getter, *_ in getters), tuple((read, name) for _, read, name in getters))
 
@@ -1365,7 +1398,7 @@ class _Finality:
             names = {base.__name__ for base in cls.__mro__ if base.__module__.startswith(f"{_PACKAGE}.")}
             found: dict[str, list[AttributeFact]] = {}
             for row in ATTRIBUTE_FACTS:
-                if row.owner in names and row.kind in _GUARDED_KINDS and row.access in _GUARDED_ACCESS:
+                if row.owner in names and _guards(row):
                     found.setdefault(row.attribute, []).append(row)
             rows = self._guarded_rows[cls] = {attribute: tuple(items) for attribute, items in found.items()}
         return rows

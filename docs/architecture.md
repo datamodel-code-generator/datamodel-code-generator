@@ -1068,7 +1068,7 @@ pass reported changed with `GenerationStore.note_changed_models` or a field's `i
 a changed row as
 
 - `other-module` when a module pass changed a model of another module (whether that module is done is in the report),
-- `frozen` when the pipeline has passed the row's freeze point (B1, entering `RENDER_PREPARATION`, for every row the
+- `frozen` when the pipeline has passed the row's freeze point (B1, entering `RENDER_PREPARATION`, for every judged row the
   freeze list does not name; B2, entering `IMPORTS`, or render, entering `RENDER`, where it says so) and the module of
   the pass is not one of the row's late writers in the list. Late writers write until render; render writes only the
   rows that freeze at render, from their writers.
@@ -1180,9 +1180,11 @@ row per scheme.
 
 `scripts/fact_tables.py` says which attribute holds which fact. `ATTRIBUTE_FACTS` has one row per owner class and
 attribute, `__dict__` key, dict entry (`extras["kw_only"]`) or cached property, with its kind (`fact`, `presentation`,
-`cache` or `bookkeeping`) and the `Fact` and `RenderFact` members a write changes. The finality check freezes each
-row at B1 unless the freeze list `tests/checks/freezes.py` names the row; `python -m scripts.where <fact>` prints the
-freeze of each row that holds the fact. Bookkeeping rows name no fact. The module docstring lists the three allowed exceptions to the
+`cache` or `bookkeeping`) and the `Fact` and `RenderFact` members a write changes. The finality check judges the
+rows that `judges` of `tests/checks/finality.py` accepts (the guards watch them, or a fingerprint holds them on a class of
+the model graph) and freezes each at B1 unless the freeze list `tests/checks/freezes.py` names the row; the other rows
+(parser state, module imports, bookkeeping and cache rows, presentation rows without a guarded access) freeze nowhere.
+`python -m scripts.where <fact>` prints the freeze of each judged row that holds the fact and marks the others. Bookkeeping rows name no fact. The module docstring lists the three allowed exceptions to the
 kind rules (plan rows, rendered nullability, the schema-validator plan cache). The module imports only the standard
 library (`scripts/_package_layers.py` classifies it as the `facts` leaf layer, whose import boundary in
 `scripts/heki_contracts/layers.toml` holds that), so the checkers can read it without importing the package.
