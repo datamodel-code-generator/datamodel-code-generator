@@ -1252,9 +1252,9 @@ def test_render_facts_name_the_render_rows_of_the_fact_tables() -> None:
     )
 
 
-@pytest.mark.allow_direct_assert("a builder home the contracts miss must fail the test, not be stored as an output")
-def test_the_builder_contracts_hold_the_builder_homes() -> None:
-    """The builder contracts of decisions.toml name the tables, held parse methods and marks of ``BUILDER_HOMES``.
+@pytest.mark.allow_direct_assert("a held parse method the contracts miss must fail the test, not be stored as output")
+def test_the_held_parse_methods_are_the_entries_of_the_tables() -> None:
+    """``held:parse-methods`` of decisions.toml names the parse methods the entries of its dispatch tables hold.
 
     Each is named with the same member of every Protocol of the package that declares it, as heki judges a use through
     a value typed with a Protocol by the Protocol's declaration. A mark that binds a parameter to a constant is a
@@ -1263,24 +1263,12 @@ def test_the_builder_contracts_hold_the_builder_homes() -> None:
     repo = default_repo()
     protocols = package_classes.Protocols(repo)
     document = tomllib.loads(DECISIONS.read_text(encoding="utf-8"))
+    named = sorted(
+        target for table in document["call-owners"] if table["name"].startswith("held:") for target in table["targets"]
+    )
+    held = [f"{package_classes.module_name(h.path)}.{h.name}" for h in held_parse_methods(repo)]
 
-    def named(kind: str, prefix: str) -> list[str]:
-        return sorted(
-            target for table in document[kind] if table["name"].startswith(prefix) for target in table["targets"]
-        )
-
-    def homes(dotted: Iterable[str]) -> list[str]:
-        return sorted({target for name in dotted for target in protocols.targets(name)})
-
-    tables = [f"{package_classes.module_name(r.table.path)}.{r.table.name}" for r in BUILDER_HOMES if r.table]
-    held = [f"{package_classes.module_name(h.path)}.{h.name}" for h in held_parse_methods(repo, BUILDER_HOMES)]
-    marks = [mark.callee for record in BUILDER_HOMES for mark in record.marks if not mark.keyword]
-
-    assert [named("read-owners", "table:"), named("call-owners", "held:"), named("call-owners", "builder:")] == [
-        homes(tables),
-        homes(held),
-        homes(marks),
-    ]
+    assert named == sorted({target for name in held for target in protocols.targets(name)})
 
 
 @pytest.mark.allow_direct_assert("a run-state class the when boundary misses must fail the test, not be stored")
@@ -1625,7 +1613,7 @@ def test_keyword_marks_are_made_only_by_their_builders() -> None:
     for record in (record for record in BUILDER_HOMES if record.within):
         allowed = [f"{package_classes.module_name(home.path)}.{home.name}" for home in (record.builder, *record.parts)]
         prefix = package_classes.module_name(f"{record.within}__init__.py")
-        for mark in (mark for mark in record.marks if mark.keyword):
+        for mark in record.marks:
             for rel, module, model in _modules((prefix,)):
                 calls = _calls(rel, model)
                 made = {

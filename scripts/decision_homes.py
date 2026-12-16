@@ -11,9 +11,10 @@ name.
 
 One ``BuilderHome`` per builder home that the L1 prose of the page states (the parse method a dispatch table
 chooses at each position, the one builder of object maps, the resolver that names models): the builder, the passage of
-the page that states it, and the mark of what it builds. The prose stays as written; ``tests/test_decision_homes.py``
-checks the records and heki's contracts (``scripts/heki_contracts/decisions.toml``) report the code that bypasses
-them.
+the page that states it, and the marks of what it builds. The prose stays as written; the dispatch table a builder
+chooses from and the class only a builder makes are named in heki's contracts
+(``scripts/heki_contracts/decisions.toml``), which report the code that bypasses them; ``tests/test_decision_homes.py``
+checks the records against them.
 
 One ``Placement`` per row of the table of the Placement Guide that says where a decision reading some facts goes, in
 its order; ``scripts/build_architecture_docs.py`` writes that table from ``PLACEMENTS``. The two cells stay the Markdown
@@ -179,14 +180,14 @@ class DecisionHome(NamedTuple):
 
 
 class Mark(NamedTuple):
-    """The mark of a built output: a call of ``callee``, with ``keyword`` bound to ``value`` where one is asked."""
+    """The mark of a built output: a call of ``callee`` with ``keyword`` bound to ``value``."""
 
     callee: str
     """The function, method or class called, as the dotted path of its definition (a heki target); a method also
     names that member of each Protocol of the package that declares it."""
-    keyword: str = ""
-    """A parameter the call binds, by keyword or by position as Python binds it (``_container_flags(obj, "dict")``
-    binds ``slot``), also through a ``**`` dict display; ``""``: none is asked."""
+    keyword: str
+    """The parameter the call binds, by keyword or by position as Python binds it (``_container_flags(obj, "dict")``
+    binds ``slot``), also through a ``**`` dict display."""
     value: bool | int | str | None = None
     """The constant the parameter takes."""
 
@@ -194,15 +195,16 @@ class Mark(NamedTuple):
 class BuilderHome(NamedTuple):
     """One builder home: what it builds, the passage of the page that states it, the builder, and how to find a bypass.
 
-    A record with a ``table`` stands for a position of L1: its builder chooses the parse method from that dispatch table
-    (``parser/_schema_dispatch.py``) and is the only reader of the table besides the scopes that only ask it for
-    ``typed_children``, and the parse methods the table's rows hold run only through the tables. A record with ``marks``
-    stands for an output: a call with one of those marks is made only in the builder and its ``parts``. A mark is a call
-    of a class or a subclass or of a function, and where it asks for one, a parameter that the call binds to a constant
-    (heki's argument-list targets); a call of the class also covers its ``model_construct``, ``model_validate`` and
-    ``model_copy``, and a flag dict handed on, merged or chosen by a condition before it reaches the call. A flag
-    computed from a variable slot (``{CONTAINER_FLAGS[slot]: True}``) carries no mark and is not seen, nor is a call on
-    a receiver heki cannot type (an unannotated parameter).
+    A record whose builder a ``table:`` contract of ``scripts/heki_contracts/decisions.toml`` lets read a dispatch table
+    (``parser/_schema_dispatch.py``) stands for a position of L1: its builder chooses the parse method from that table
+    and is the only reader of the table besides the scopes that only ask it for ``typed_children``, and the parse
+    methods the table's rows hold run only through the tables. A record with ``marks``, or whose builder or parts a
+    ``builder:`` contract lets call a class or function, stands for an output: a call of that class (or a subclass) or
+    function, or a call with one of the marks, is made only in the builder and its ``parts``. A mark is a call that
+    binds a parameter to a constant, which heki cannot select; a call of the class also covers its
+    ``model_construct``, ``model_validate`` and ``model_copy``, and a flag dict handed on, merged or chosen by a
+    condition before it reaches the call. A flag computed from a variable slot (``{CONTAINER_FLAGS[slot]: True}``)
+    carries no mark and is not seen, nor is a call on a receiver heki cannot type (an unannotated parameter).
     """
 
     output: str
@@ -212,10 +214,8 @@ class BuilderHome(NamedTuple):
     builder."""
     builder: Home
     """The def that builds the output."""
-    table: Home | None = None
-    """The dispatch table the builder chooses from, as the class attribute that holds it."""
     marks: tuple[Mark, ...] = ()
-    """The marks of the output outside a dispatch table: a call with any of them builds it."""
+    """The marks of the output: a call with any of them builds it."""
     parts: tuple[Home, ...] = ()
     """The defs the builder hands parts of the output to, which the builder reaches by calls through one another."""
     within: str = ""
@@ -5863,13 +5863,11 @@ BUILDER_HOMES: Final[tuple[BuilderHome, ...]] = (
             "the `api` scope)"
         ),
         builder=Home("parser/jsonschema.py", "JsonSchemaParser._parse_schema_obj"),
-        table=Home("parser/jsonschema.py", "JsonSchemaParser._DEFINITION_TABLE"),
     ),
     BuilderHome(
         output="the parse of a field, an item or a map value",
         prose="`_FIELD_TABLE` in `parse_item` (fields, items and map values)",
         builder=Home("parser/jsonschema.py", "JsonSchemaParser.parse_item"),
-        table=Home("parser/jsonschema.py", "JsonSchemaParser._FIELD_TABLE"),
     ),
     BuilderHome(
         output="the parse of a body, a response or a parameter of the legacy OpenAPI scopes",
@@ -5878,7 +5876,6 @@ BUILDER_HOMES: Final[tuple[BuilderHome, ...]] = (
             "legacy scopes)"
         ),
         builder=Home("parser/openapi.py", "OpenAPIParser.parse_schema"),
-        table=Home("parser/openapi.py", "OpenAPIParser._OPENAPI_OPERATION_TABLE"),
     ),
     BuilderHome(
         output="the parse of an object-kind schema",
@@ -5887,7 +5884,6 @@ BUILDER_HOMES: Final[tuple[BuilderHome, ...]] = (
             "object-kind table that `_parse_object_kind_schema` chooses from"
         ),
         builder=Home("parser/jsonschema.py", "JsonSchemaParser._parse_object_kind_schema"),
-        table=Home("parser/jsonschema.py", "JsonSchemaParser._OBJECT_KIND_TABLE"),
     ),
     BuilderHome(
         output="the dict of an object map",
@@ -5914,7 +5910,6 @@ BUILDER_HOMES: Final[tuple[BuilderHome, ...]] = (
         output="the reference that names a model",
         prose="Names come from `ModelResolver.add`.",
         builder=Home("reference.py", "ModelResolver.add"),
-        marks=(Mark(callee="datamodel_code_generator.reference.Reference"),),
         parts=(Home("reference.py", "ModelResolver._register_reference"),),
     ),
 )

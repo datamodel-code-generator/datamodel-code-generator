@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, get_args
 
 import pytest
 
-from scripts._decision_home_reads import builder_problems, default_repo, missing
+from scripts._decision_home_reads import BuilderContract, builder_problems, default_repo, missing
 from scripts._package_layers import SOURCE_ROOT, Layer
 from scripts.build_architecture_docs import (
     DECISION_BEGIN_MARKER,
@@ -365,7 +365,6 @@ SEEDED_BUILDERS = (
         output="seeded: a parse of the table",
         prose="the table that `parse_site` chooses from",
         builder=Home("parser/kinds.py", "Parser.parse_site"),
-        table=Home("parser/kinds.py", "Parser._TABLE"),
     ),
     BuilderHome(
         output="seeded: a map",
@@ -379,10 +378,37 @@ SEEDED_BUILDERS = (
         output="seeded: a named model",
         prose="Names come from `name_model`.",
         builder=Home("model.py", "name_model"),
-        marks=(Mark(f"{PACKAGE}.model.Ref"),),
     ),
 )
 """Records of the seeded package that its page states."""
+
+SEEDED_BUILDER_CONTRACTS: dict[str, list[BuilderContract]] = {
+    "read-owners": [
+        {
+            "name": f"table:{name}",
+            "targets": [f"{PACKAGE}.parser.{table}"],
+            "allowed-readers": [f"{PACKAGE}.{reader}.*"],
+        }
+        for name, table, reader in (
+            ("site", "kinds.Parser._TABLE", "parser.kinds.Parser.parse_site"),
+            ("rows", "kinds.Parser._ROWS", "parser.maps.part"),
+            ("no-module", "no_such_module.Parser._TABLE", "parser.maps.part"),
+            ("no-class", "kinds.NoSuchParser._TABLE", "parser.maps.part"),
+            ("no-builder", "kinds.Parser._TABLE", "parser.kinds.Parser._build_enum"),
+        )
+    ],
+    "call-owners": [
+        {
+            "name": "builder:ref",
+            "targets": [f"{PACKAGE}.model.Ref"],
+            "allowed-callers": [f"{PACKAGE}.model.name_model.*"],
+        },
+        {"name": "held:other", "targets": [f"{PACKAGE}.parser.kinds.Parser._build_enum"], "allowed-callers": []},
+    ],
+}
+"""Builder contracts of the seeded package: the table ``parse_site`` reads and the class ``name_model`` makes; a table
+the builder ``part`` reads that is no dispatch table, in a module or of a class src/ lacks; a table no builder reads;
+and a contract of another kind."""
 
 SEEDED_BUILDER_PAGE = (
     "Each site takes the table that\n`parse_site` chooses from. A map has one builder (`build_map`). Names come from "
@@ -409,27 +435,14 @@ def test_builder_problems_on_seeded_records(tmp_path: Path) -> None:
             output="seeded: a passage the page lacks",
             prose="the builder (`build_map`) of nothing",
             builder=Home("parser/maps.py", "build_map"),
-            marks=(Mark("build"),),
+            marks=(Mark("build", "flag", value=True),),
         ),
         BuilderHome(
             output="seeded: a passage that names another builder",
             prose="one builder (`build_map`)",
             builder=Home("parser/maps.py", "part"),
-            table=Home("parser/kinds.py", "Parser._ROWS"),
-            marks=(Mark("build"),),
+            marks=(Mark("build", "flag", value=True),),
             parts=(Home("parser/maps.py", "unreached"), Home("parser/maps.py", "no_such_part")),
-        ),
-        BuilderHome(
-            output="seeded: tables src/ lacks",
-            prose="one builder (`build_map`)",
-            builder=Home("parser/maps.py", "build_map"),
-            table=Home("parser/no_such_module.py", "Parser._TABLE"),
-        ),
-        BuilderHome(
-            output="seeded: a table of a class src/ lacks",
-            prose="one builder (`build_map`)",
-            builder=Home("parser/maps.py", "build_map"),
-            table=Home("parser/kinds.py", "NoSuchParser._TABLE"),
         ),
         BuilderHome(
             output="seeded: neither a table nor a mark",
@@ -438,18 +451,21 @@ def test_builder_problems_on_seeded_records(tmp_path: Path) -> None:
         ),
     )
 
-    assert builder_problems(_seeded_builder_repo(tmp_path), records, SEEDED_BUILDER_PAGE) == [
+    problems = builder_problems(_seeded_builder_repo(tmp_path), records, SEEDED_BUILDER_PAGE, SEEDED_BUILDER_CONTRACTS)
+
+    assert problems == [
         "seeded: a passage the page lacks...: the page has no passage 'the builder (`build_map`) of nothing'",
         "seeded: a passage that names another builder...: the passage does not name part",
         "seeded: a passage that names another builder...: a record states either a table or a mark",
         "seeded: a passage that names another builder...: parser/maps.py defines no no_such_part",
-        ("seeded: a passage that names another builder...: parser/kinds.py assigns no dispatch table to Parser._ROWS"),
         "seeded: a passage that names another builder...: the builder does not reach parser/maps.py:unreached",
         "seeded: a passage that names another builder...: the builder does not reach parser/maps.py:no_such_part",
-        "seeded: tables src/ lacks...: parser/no_such_module.py assigns no dispatch table to Parser._TABLE",
-        "seeded: a table of a class src/ lacks...: parser/kinds.py assigns no dispatch table to NoSuchParser._TABLE",
         "seeded: neither a table nor a mark...: a record states either a table or a mark",
-        "parser/kinds.py:Parser._OTHER is a dispatch table no record holds",
+        "table:rows: names no dispatch table",
+        "table:no-module: names no dispatch table",
+        "table:no-class: names no dispatch table",
+        "table:no-builder: no builder or part of a record is among its scopes",
+        "parser/kinds.py:Parser._OTHER is a dispatch table no table contract names",
     ]
 
 
