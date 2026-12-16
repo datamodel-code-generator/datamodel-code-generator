@@ -30,7 +30,7 @@ import warnings
 from collections import Counter
 from fnmatch import fnmatchcase
 from pathlib import Path
-from typing import TYPE_CHECKING, get_args
+from typing import TYPE_CHECKING
 
 import pytest
 import tomllib
@@ -38,7 +38,6 @@ import tomllib
 from scripts import _package_classes as package_classes
 from scripts import check_ratchets
 from scripts._decision_home_reads import default_repo, held_parse_methods
-from scripts._package_layers import CONCRETE_BACKEND_ROOTS, Layer
 from scripts.check_generation_store_usage import PARSER_STATE_OWNERS
 from scripts.decision_homes import BUILDER_HOMES, Mark
 from scripts.fact_tables import (
@@ -480,43 +479,6 @@ def test_heki_reports_every_import_of_the_package_root_and_main(tmp_path: Path) 
     found = _layer_import_reports(tmp_path, (), places)
 
     assert_output(found)
-
-
-LAYER_GROUPS = {"target-modules": "target", "shared-model-modules": "shared-model"}
-"""The groups of ``layers.toml`` that name the modules of a layer of `_package_layers.classify_source_path`."""
-
-
-@pytest.mark.allow_direct_assert("a layer the contracts miss must fail the test, not be stored as an expected output")
-def test_the_layer_contracts_name_the_modules_of_their_layers() -> None:
-    """The layers of ``layers.toml`` name the modules `classify_source_path` puts in them, and no other module.
-
-    A ``<layer>-import`` table holds the modules of that layer, the two layer groups theirs, and ``backend-modules``
-    the backends of `CONCRETE_BACKEND_ROOTS`. A ``.*`` pattern names a module and every module below it.
-    """
-    document = tomllib.loads((HAND_WRITTEN / "layers.toml").read_text(encoding="utf-8"))
-    groups = document["groups"]
-    layers = package_classes.import_layers(default_repo())
-    modules = sorted(module for found in layers.values() for module in found)
-
-    def named(patterns: list[str]) -> list[str]:
-        expanded = [entry for pattern in patterns for entry in groups.get(pattern[1:], [pattern])]
-        return [m for m in modules if any(m == p.removesuffix(".*") or fnmatchcase(m, p) for p in expanded)]
-
-    found = {table["name"]: named(table["importers"]) for table in document["import-boundaries"]}
-    found |= {f"@{group}": named([f"@{group}"]) for group in LAYER_GROUPS}
-    expected = {
-        **{
-            name: sorted(layers[name.removesuffix("-import")])
-            for name in found
-            if name.removesuffix("-import") in get_args(Layer)
-        },
-        **{f"@{group}": sorted(layers[layer]) for group, layer in LAYER_GROUPS.items()},
-    }
-
-    assert {name: found[name] for name in expected} == expected
-    assert sorted(groups["backend-modules"]) == [
-        f"{PACKAGE_NAME}.model.{root}.*" for root in sorted(CONCRETE_BACKEND_ROOTS)
-    ]
 
 
 def _layer_import_reports(tmp_path: Path, stubs: tuple[str, ...], places: dict[str, str]) -> str:
@@ -1569,6 +1531,15 @@ def handed_on_flags(
             yield call, _caller(module, model, call)
 
 
+BACKEND_MODULES = [
+    pattern.removesuffix(".*")
+    for pattern in tomllib.loads((HAND_WRITTEN / "layers.toml").read_text(encoding="utf-8"))["groups"][
+        "backend-modules"
+    ]
+]
+"""The modules of the concrete output backends, as ``layers.toml`` names them."""
+
+
 def backend_names(
     module: str, model: SourceModule, calls: Iterable[tuple[ast.Call, frozenset[str]]]
 ) -> Iterator[tuple[ast.Call, str, str]]:
@@ -1576,10 +1547,9 @@ def backend_names(
 
     Each comes with its caller and the argument: ``module='<backend module>'`` or ``construct='<construct>'``.
     """
-    backends = [f"{PACKAGE_NAME}.model.{root}" for root in sorted(CONCRETE_BACKEND_ROOTS)]
     for call, callees in calls:
         named = _constant(_bound(call, "module", callees))
-        if isinstance(named, str) and any(named == b or named.startswith(f"{b}.") for b in backends):
+        if isinstance(named, str) and any(named == b or named.startswith(f"{b}.") for b in BACKEND_MODULES):
             yield call, _caller(module, model, call), f"module={named!r}"
         for reader in (reader for reader in REQUIREMENT_READERS if _names(call, callees, reader)):
             construct = _constant(_bound(call, "construct", [reader]))
@@ -1633,8 +1603,8 @@ def test_keyword_marks_are_made_only_by_their_builders() -> None:
 def test_parser_code_names_no_backend_module_and_asks_no_typed_dict_construct() -> None:
     """Parser code names no output backend by a ``module=`` argument, and asks the target for no TypedDict construct.
 
-    A ``module`` string naming a concrete backend (`CONCRETE_BACKEND_ROOTS` under ``model``) or a module below one,
-    bound by keyword, in a ``**`` dict display or by position where the callee has the parameter, and a call of a
+    A ``module`` string naming a concrete backend (``backend-modules`` of ``layers.toml``) or a module below one, bound
+    by keyword, in a ``**`` dict display or by position where the callee has the parameter, and a call of a
     requirement reader with a ``construct`` of `TYPED_DICT_CONSTRUCTS`, are findings in every module of the parser
     layers (``parser`` and ``parser-passes``, as heki's contract named them): the backend declares a neutral capability
     instead.

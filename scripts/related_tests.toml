@@ -98,7 +98,6 @@ incident = "a new decision module imported a backend and added a store writer th
 paths = ["src/*"]
 tests = [
   "tests/test_architecture_boundaries.py",
-  "tests/test_build_heki_contracts_script.py::test_the_layer_contracts_name_the_modules_of_their_layers",
   "tests/checks/test_checks.py::test_check_seams",
   "tests/test_legacy_rows.py",
 ]

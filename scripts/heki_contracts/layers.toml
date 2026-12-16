@@ -1,6 +1,11 @@
 # The layers of the package (the layers of scripts/_package_layers.py): what each imports, and what it reads, calls or
 # writes of another one beyond its imports.
 #
+# The modules of a layer are the group `<layer>-modules` or, where there is none, the importers of the table
+# `<layer>-import`; the most specific pattern names a module's layer, and a module no pattern names is `shared`
+# (`classify_source_path` of scripts/_package_layers.py reads them here). heki refuses a group no contract uses, so the
+# two layers no contract names, `model-composition` and `output-model`, are the model package in that function.
+#
 # Every import counts: in a function, by a name `importlib.import_module` or `__import__` is given, and under
 # TYPE_CHECKING; an import heki cannot name is reported (IMP202). A leaf imports only the standard library and the
 # modules its table lists. The tables of what most of the package may not do name the package whole and leave out the
@@ -50,12 +55,16 @@ backend-only-methods = [
   "datamodel_code_generator._format_types.PythonVersion.has_typed_dict_closed",
   "datamodel_code_generator._format_types.PythonVersion.has_typed_dict_non_required",
 ]
-parser-entrypoint-modules = [
+entrypoint-modules = [
   "datamodel_code_generator",
   "datamodel_code_generator._facade",
   "datamodel_code_generator._generation",
   "datamodel_code_generator._option_stages",
 ]
+parser-modules = ["datamodel_code_generator.parser.*"]
+config-modules = ["datamodel_code_generator.config"]
+input-model-modules = ["datamodel_code_generator.input_model"]
+reference-modules = ["datamodel_code_generator.reference"]
 
 [[import-boundaries]]
 name = "root-import"
@@ -216,19 +225,19 @@ message = "pass modules must not import parser/base.py or the format parsers, no
 
 [[import-boundaries]]
 name = "backend-import"
-importers = ["datamodel_code_generator.parser.*"]
+importers = ["@parser-modules"]
 forbidden-imports = ["@backend-modules"]
 message = "parser code must depend on neutral model capabilities, not a concrete output backend"
 
 [[import-boundaries]]
 name = "config-backend-import"
-importers = ["datamodel_code_generator.config"]
+importers = ["@config-modules"]
 forbidden-imports = ["@backend-modules"]
 message = "configuration must receive output implementations through a neutral registry or injection"
 
 [[import-boundaries]]
 name = "config-parser-import"
-importers = ["datamodel_code_generator.config"]
+importers = ["@config-modules"]
 forbidden-imports = ["datamodel_code_generator.parser.*"]
 message = "configuration must not depend on parser implementation modules"
 
@@ -240,7 +249,7 @@ message = "shared model code must not depend on a concrete backend; expose a neu
 
 [[import-boundaries]]
 name = "reference-backend-import"
-importers = ["datamodel_code_generator.reference"]
+importers = ["@reference-modules"]
 forbidden-imports = ["@backend-modules", "msgspec.*"]
 message = "reference code must not import concrete output backends except bounded compatibility exports"
 
@@ -308,7 +317,7 @@ message = "parser code must query output capabilities instead of selecting concr
 [[call-owners]]
 name = "input-model-output-policy"
 targets = ["datamodel_code_generator.enums.DataModelType"]
-forbidden-callers = ["datamodel_code_generator.input_model"]
+forbidden-callers = ["@input-model-modules"]
 subclasses = true
 targets-call-each-other = "allow"
 message = "input-model conversion must obtain output-family policy from the output selection registry"
@@ -344,13 +353,13 @@ message = "configuration must receive output implementations through a neutral r
 [[read-owners]]
 name = "entrypoint-parser-private-access"
 targets = ["datamodel_code_generator.parser.base.Parser._[!_]*"]
-forbidden-readers = ["@parser-entrypoint-modules"]
+forbidden-readers = ["@entrypoint-modules"]
 message = "entrypoint code must use the Parser public lifecycle and run-context API"
 
 [[call-owners]]
 name = "entrypoint-parser-private-access"
 targets = ["datamodel_code_generator.parser.base.Parser._[!_]*"]
-forbidden-callers = ["@parser-entrypoint-modules"]
+forbidden-callers = ["@entrypoint-modules"]
 allowed-callers = ["datamodel_code_generator._generation._build_parser.*"]
 references = "ignore"
 subclasses = true
@@ -361,7 +370,7 @@ message = "entrypoint code must use the Parser public lifecycle and run-context 
 [[write-owners]]
 name = "entrypoint-parser-private-access"
 targets = ["datamodel_code_generator.parser.base.Parser._[!_]*"]
-forbidden-writers = ["@parser-entrypoint-modules"]
+forbidden-writers = ["@entrypoint-modules"]
 message = "entrypoint code must use the Parser public lifecycle and run-context API"
 
 [[call-owners]]
