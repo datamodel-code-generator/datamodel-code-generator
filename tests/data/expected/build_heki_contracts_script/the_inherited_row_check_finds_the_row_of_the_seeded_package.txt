@@ -1,1 +1,6 @@
+DataType._GONE_KEY
+DataType._GONE_BOOKKEEPING_KEY
+DataType._READ_ONLY_KEY
+DataModel.gone_cached
+DataType.gone_attribute
 Enum.fields

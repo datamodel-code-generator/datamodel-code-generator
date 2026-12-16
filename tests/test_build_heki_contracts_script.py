@@ -2,7 +2,8 @@
 
 heki is a development dependency: the ``heki`` dependency group, which ``dev`` includes and of CI only the ``heki`` tox
 environment installs, so the tests that run it need the ``heki`` capability. ``scripts/heki.toml`` is written by hand
-and includes ``scripts/heki_contracts/generated.toml``, which ``scripts/build_heki_contracts.py`` writes;
+and includes the contracts written by hand (``scripts/heki_contracts/store.toml`` holds the generation store's) and
+``scripts/heki_contracts/generated.toml``, which ``scripts/build_heki_contracts.py`` writes;
 ``scripts/heki_baseline.toml`` records today's findings, which only shrink (``scripts/check_ratchets.py`` counts their
 sites).
 
@@ -48,10 +49,8 @@ from scripts.fact_tables import (
     DecisionAccessor,
     Fact,
     FactKind,
-    MemberUse,
     Phase,
     RenderFact,
-    StoreMember,
 )
 from tests.capabilities import needs
 from tests.conftest import assert_output
@@ -151,7 +150,7 @@ def test_the_package_has_no_heki_finding_beyond_the_baseline(tmp_path: Path) -> 
 
     assert result.returncode == 0, (
         "heki findings the baseline does not record: keep the write, read or call inside its owners "
-        "(scripts/build_heki_contracts.py names the records each contract comes from); for a read of the "
+        "(scripts/heki_contracts/ holds the contracts); for a read of the "
         "environment (EFF201), key the decision on an option or a static rule (the help of each report). If the "
         "findings only moved "
         "(a function was renamed or moved), delete scripts/heki_baseline.toml and run heki check --config "
@@ -594,27 +593,6 @@ and six rows that name nothing their owner has: a presentation key and a bookkee
 only read, a cached property no class declares, an attribute no class declares and one only a base class declares."""
 
 
-@needs("heki")
-def test_heki_reports_unlisted_dict_keys_and_rows_that_name_nothing(tmp_path: Path) -> None:
-    """A write of a ``__dict__`` key no row names is a finding; a row naming nothing its owner declares is an error.
-
-    The write is a finding in every form. On an owner of a row or a subclass of one the write is ``MUT201``, on a value
-    heki cannot tie to a class ``MUT205``; a key a fact row names is judged by that row's contract, a bookkeeping key
-    any function may write, and the store module any key. A write whose key heki cannot read, or a call on the
-    namespace that may write one, is ``MUT205`` on the class. A mutation of an entry writes no key: the entry exists
-    only after a write of its key, which is judged. The namespaces of a callable, a schema object and a class no row
-    describes are none of the contracts'.
-    """
-    assert_output(
-        _record_reports(
-            "keys",
-            tmp_path,
-            lambda repo: build_heki_contracts.write_owner_contracts(repo, SEEDED_KEY_ROWS, ()),
-            unmatched=True,
-        )
-    )
-
-
 @pytest.mark.allow_direct_assert("the contracts' attribution must fail the test, not be stored as an expected output")
 def test_record_contracts_judge_the_scope_that_makes_the_access() -> None:
     """Builders, held parse methods, dispatch tables, fact rows and store members are judged where they are used.
@@ -631,9 +609,8 @@ def test_record_contracts_judge_the_scope_that_makes_the_access() -> None:
             "builder:",
             "held:",
             "table:",
-            "fact:",
-            "presentation:",
-            "cache:",
+            "graph-writes",
+            "store-op",
             "store-call:",
             "store-read:",
             "store-write:",
@@ -641,15 +618,14 @@ def test_record_contracts_judge_the_scope_that_makes_the_access() -> None:
     ]
 
     assert {name.partition(":")[0] for name, _ in judged} == {
+        "graph-writes",
+        "store-op",
         "store-call",
         "store-read",
         "store-write",
         "builder",
         "held",
         "table",
-        "fact",
-        "presentation",
-        "cache",
     }
     assert [name for name, attribution in judged if attribution != "lexical"] == []
 
@@ -804,35 +780,6 @@ def test_the_ratchet_knows_every_rule_of_the_pinned_heki() -> None:
     assert [code for code in rules.values() if not check_ratchets.HEKI_CODE.fullmatch(code)] == []
 
 
-@pytest.mark.parametrize(
-    ("member", "message"),
-    [
-        pytest.param(
-            StoreMember("types.py", "DataType", "never_defined", MemberUse.CALL),
-            "STORE_MEMBERS: types.py defines no method DataType.never_defined",
-            id="method",
-        ),
-        pytest.param(
-            StoreMember("reference.py", "Reference", "name", MemberUse.WRITE),
-            "STORE_MEMBERS: Reference.name has no bookkeeping row in ATTRIBUTE_FACTS",
-            id="attribute",
-        ),
-    ],
-)
-@pytest.mark.allow_direct_assert("a stale table row must stop the build, not be stored as an expected output")
-def test_store_members_name_a_method_or_a_bookkeeping_row(
-    monkeypatch: pytest.MonkeyPatch, member: StoreMember, message: str
-) -> None:
-    """A ``STORE_MEMBERS`` row names a method its class defines, or a bookkeeping row of ``ATTRIBUTE_FACTS``."""
-    monkeypatch.setattr(build_heki_contracts, "STORE_MEMBERS", (member,))
-    repo = build_heki_contracts.Repo(build_heki_contracts.ROOT, build_heki_contracts.Page([], [], [], []))
-
-    with pytest.raises(SystemExit) as stopped:
-        build_heki_contracts.store_member_contracts(repo)
-
-    assert str(stopped.value) == message
-
-
 @pytest.mark.allow_direct_assert("a stale producer must fail the test, not be stored as an expected output")
 def test_shared_producers_name_a_function_the_package_defines() -> None:
     """Each producer of a ``readonly-returns`` contract names a function the package defines.
@@ -897,7 +844,7 @@ def test_each_decision_writes_through_the_methods_of_its_module() -> None:
     modules = sorted(document["groups"]["decision-modules"]["entries"])
     tables = document["call-owners"]
     prefix = f"{build_heki_contracts.DECISION_WRITER}."
-    phase = build_heki_contracts.DECISION_PHASE.removesuffix(".py").replace("/", ".")
+    phase = "parser._passes.decide"
 
     assert sorted(target.removeprefix(prefix) for table in tables for target in table["targets"]) == methods
     assert sorted(caller for table in tables for caller in table["allowed-callers"]) == sorted([
@@ -1112,7 +1059,13 @@ def test_heki_reports_store_operations_called_outside_the_builder(tmp_path: Path
     """
     _write_seeded_files(tmp_path, SEEDED_STORE_CALLS)
     contracts = tmp_path / "contracts.toml"
-    _contracts_file(contracts, build_heki_contracts.store_operation_contracts(("omit_field_default",)))
+    _contracts_file(
+        contracts,
+        [
+            _hand_written_table("store.toml", "call-owners", "store-op"),
+            _hand_written_table("store.toml", "call-owners", "graph-builder"),
+        ],
+    )
     result = _heki("--output-format", "json", cwd=tmp_path, config=contracts)
 
     found = sorted(
@@ -1172,22 +1125,21 @@ def test_heki_reports_what_bypasses_the_pass_pipeline(tmp_path: Path) -> None:
     ), result.stderr
 
 
-SEEDED_GLUE_ROWS = [row for row in ATTRIBUTE_FACTS if (row.owner, row.attribute) == ("DataModelFieldBase", "read_only")]
-"""The fact row the seeded pass and the parser method its hook calls write: a field's ``read_only`` (``METADATA``)."""
-
-
 @needs("heki")
 def test_heki_reports_a_fact_write_between_the_passes(tmp_path: Path) -> None:
     """The glue between the passes writes no fact: the parser method a hook calls does, a pass may."""
-    assert_output(
-        _record_reports("passes", tmp_path, lambda repo: build_heki_contracts.glue_contracts(repo, SEEDED_GLUE_ROWS))
-    )
+    _seeded("passes", tmp_path)
+    contracts = tmp_path / "contracts.toml"
+    _contracts_file(contracts, [_hand_written_table("store.toml", "effect-boundaries", "pass-glue")])
+
+    assert_output(_reports(_heki("--output-format", "json", cwd=tmp_path, config=contracts)))
 
 
+PARSER_CLASS = f"{build_heki_contracts.PACKAGE}.parser.base.Parser"
 SEEDED_WHEN_OPTIONS = (
-    f"{build_heki_contracts.PARSER_CLASS}.use_annotated",
-    f"{build_heki_contracts.PARSER_CLASS}.run_context",
-    f"{build_heki_contracts.PARSER_CLASS}._run_context",
+    f"{PARSER_CLASS}.use_annotated",
+    f"{PARSER_CLASS}.run_context",
+    f"{PARSER_CLASS}._run_context",
     f"{build_heki_contracts.PACKAGE}.parser.base._DEFAULT_RUN_CONTEXT",
     "*.args",
     "*.config",
@@ -1214,41 +1166,6 @@ def test_heki_reports_a_when_that_reads_what_the_run_produces(tmp_path: Path) ->
     assert_output(
         _record_reports("when_gates", tmp_path, lambda repo: [*build_heki_contracts.when_state_group(repo), seeded])
     )
-
-
-@pytest.mark.parametrize(
-    ("tables", "message"),
-    [
-        (
-            'PIPELINE = (PassSpec("declared", lambda self, run: run.rows.clear()),)\n',
-            f"{build_heki_contracts.TABLES}: cannot tell which function `run.rows.clear` calls",
-        ),
-        (
-            'PIPELINE = (PassSpec("declared", late(steps.never_defined)),)\n',
-            (
-                f"{build_heki_contracts.TABLES}: datamodel_code_generator.parser._passes.steps.never_defined is no "
-                "function or class of the package"
-            ),
-        ),
-    ],
-    ids=["unknown-callee", "undefined-function"],
-)
-@pytest.mark.allow_direct_assert("a table the builder cannot read must stop the build, not be stored as an output")
-def test_the_glue_boundary_reads_the_function_each_step_runs(tmp_path: Path, tables: str, message: str) -> None:
-    """The builder reads the function every pass of the tables runs; one it cannot tell stops the build."""
-    _seeded("passes", tmp_path)
-    (tmp_path / f"{PACKAGE}/parser/_passes/_tables.py").write_text(
-        "from datamodel_code_generator.parser._passes import steps\n"
-        "from datamodel_code_generator.parser._pipeline import PassSpec, late\n\n" + tables,
-        encoding="utf-8",
-    )
-    (tmp_path / "scripts").mkdir()
-    repo = build_heki_contracts.Repo(tmp_path, build_heki_contracts.Page([], [], [], []))
-
-    with pytest.raises(SystemExit) as stopped:
-        build_heki_contracts.glue_contracts(repo, SEEDED_GLUE_ROWS)
-
-    assert str(stopped.value) == message
 
 
 @pytest.mark.allow_direct_assert("a boundary without the help of its kind must fail, not be stored as an output")
@@ -1282,24 +1199,92 @@ def test_each_effect_boundary_carries_the_help_its_ratchet_prints() -> None:
     assert {check_ratchets.boundary_kind(name) for name in contracts} <= kinds
 
 
-@pytest.mark.allow_direct_assert("a finding the baseline keeps without a reason must fail, not be stored as an output")
-def test_the_baseline_keeps_the_known_glue_findings_only() -> None:
-    """The findings of the glue boundary in the baseline are those ``KNOWN_FINDINGS`` lists with what removes them.
+STORE = HAND_WRITTEN / "store.toml"
+GRAPH_WRITTEN = (FactKind.FACT, FactKind.PRESENTATION, FactKind.CACHE)
+"""The kinds of rows whose attributes only the store and its hooks write."""
 
-    A new finding needs its entry there, and a finding the code no longer makes leaves both (heki shrinks the baseline).
+
+def _store_table(kind: str, name: str) -> dict[str, list]:
+    """Return the contract ``name`` of ``scripts/heki_contracts/store.toml``."""
+    (table,) = [table for table in tomllib.loads(STORE.read_text(encoding="utf-8"))[kind] if table["name"] == name]
+    return table
+
+
+@pytest.mark.allow_direct_assert("a row the store contracts miss must fail the test, not be stored as an output")
+def test_graph_writes_names_the_attributes_of_the_fact_tables_and_no_other() -> None:
+    """``graph-writes`` of store.toml names, as (class, attribute), each fact, presentation and cache row written.
+
+    The rows of the parser run state that no store operation writes are the run's own. A row the contract lacks would
+    leave its attribute writable by any function; a name no row holds is a guard of nothing.
     """
-    entries = tomllib.loads(BASELINE.read_text(encoding="utf-8"))["entries"]
-    kept = sorted(
-        f"pass-glue:{entry['target']}"
-        for entry in entries
-        if entry["rule_code"] == "EFF201" and "pass-glue" in entry.get("contracts", [])
+    repo = default_repo()
+    rows = {
+        (row.owner, build_heki_contracts._attribute(repo, row.attribute, row.access))
+        for row in ATTRIBUTE_FACTS
+        if row.kind in GRAPH_WRITTEN and (row.owner not in PARSER_STATE_OWNERS or row.store_ops)
+    }
+    named: set[tuple[str, str]] = set()
+    for target in _store_table("write-owners", "graph-writes")["targets"]:
+        if isinstance(target, str):
+            owner, _, attribute = target.partition(".")
+            named.add((owner, attribute))
+        else:
+            named.update((target["classes"].rpartition(".")[2], attribute) for attribute in target["attributes"])
+
+    assert (sorted(rows - named), sorted(named - rows)) == ([], []), (
+        "name the row in graph-writes of scripts/heki_contracts/store.toml, or drop the name no row holds"
     )
 
-    assert kept == sorted(finding.target for finding in build_heki_contracts.KNOWN_FINDINGS)
+
+@pytest.mark.allow_direct_assert("a fact write the glue contract misses must fail the test, not be stored")
+def test_pass_glue_covers_the_hooks_of_the_pipeline_tables_and_the_fact_rows() -> None:
+    """``pass-glue`` of store.toml scopes every hook of the pipeline tables and forbids every fact row's write.
+
+    A hook is a ``HookCall`` of ``parser/_passes/_tables.py``: the function it runs (``late(f)``), the parser methods
+    its lambda calls on ``self``, and the parser method of its name. A fact row of a class outside the graph classes it
+    names (``Class.*``) is named itself.
+    """
+    glue = _store_table("effect-boundaries", "pass-glue")
+    repo = default_repo()
+    classes = build_heki_contracts._Classes(repo)
+    model = repo.model(f"{PACKAGE}/parser/_passes/_tables.py")
+    pipeline = f"{PACKAGE_NAME}.parser._pipeline"
+    parser = f"{PACKAGE_NAME}.parser.base.Parser"
+    hooks: set[str] = set()
+    for call in ast.walk(model.tree):
+        if isinstance(call, ast.Call) and model.origin(call.func) == f"{pipeline}.HookCall":
+            name, run = call.args[0], call.args[1]
+            assert isinstance(name, ast.Constant)
+            hooks.update(classes.definers(parser, f"_{name.value}"))
+            if isinstance(run, ast.Call) and model.origin(run.func) == f"{pipeline}.late":
+                hooks.add(model.origin(run.args[0]) or "")
+            hooks.update(
+                scope
+                for callee in ast.walk(run)
+                if isinstance(callee, ast.Call) and isinstance(callee.func, ast.Attribute)
+                for scope in classes.definers(parser, callee.func.attr)
+            )
+    scopes = {scope for scope in glue["scopes"] if isinstance(scope, str)}
+    forbidden = set(glue["forbid-writes"])
+    graph = {name.removesuffix(".*") for name in forbidden if name.endswith(".*")}
+    outside = {
+        f"{row.owner}.{row.attribute}"
+        for row in ATTRIBUTE_FACTS
+        if row.kind is FactKind.FACT
+        and row.access is not Access.CACHED_PROPERTY
+        and not any(
+            base.rpartition(".")[2] in graph
+            for name in classes.bases
+            if name.rpartition(".")[2] == row.owner
+            for base in classes.lineage(name)
+        )
+    }
+
+    assert (sorted(hooks - scopes), sorted(outside - forbidden)) == ([], [])
 
 
 PACKAGE_NAME = build_heki_contracts.PACKAGE
-STORE_MODULE = build_heki_contracts.STORE_MODULE
+STORE_MODULE = f"{PACKAGE_NAME}.parser.generation"
 
 DEEP_WARNING_MODULES = (f"{PACKAGE_NAME}.parser", f"{PACKAGE_NAME}.model", f"{PACKAGE_NAME}.types")
 """The packages and modules whose warnings name their caller's frame (``stacklevel=2``)."""
@@ -1736,20 +1721,31 @@ def test_the_dict_key_check_finds_every_form_of_the_seeded_package(tmp_path: Pat
 
 
 def inherited_rows(root: Path, rows: Iterable[AttributeFact]) -> list[str]:
-    """Return the rows, as ``<owner>.<attribute>``, that name an attribute only a base class of the owner declares.
+    """Return the rows, as ``<owner>.<attribute>``, that name an attribute no class of the owner's name declares.
+
+    A class of the owner's name or one deriving from it declares the attribute.
 
     A class declares what its body binds or annotates and what the code writes on a value of the class (``self.x =
-    ...``, a ``__dict__`` item, as ``heki inspect --project`` lists the writes). A row whose classes of its owner's name
-    declare nothing of the name, where a base of one does, names the base's attribute; one that names nothing at all
-    is heki's error (``unmatched-contract-entries``).
+    ...``, a ``__dict__`` item, as ``heki inspect --project`` lists the writes); a ``__dict__`` key written on a value
+    of unknown class is declared by no class, and a row names it. A row whose classes of its owner's name
+    declare nothing of the name names the attribute of a base class, or nothing at all: only the rows that
+    ``graph-writes`` of ``store.toml`` names are also heki's error then (``unmatched-contract-entries``), so the
+    bookkeeping rows are held here.
     """
     repo = build_heki_contracts.Repo(root, build_heki_contracts.Page([], [], [], []))
     classes = build_heki_contracts._Classes(repo)
     declared = {name: set(scope.bindings) for name, (_, scope) in classes._scopes.items()}
+    keys: set[str] = set()
     for scope in _inspect(root):
         for write in scope["writes"]["attrs"]:
             if write["direct"] and write["kind"] in {"direct_attr", "set_attr", "dict_direct"}:
                 declared.setdefault(write["class"], set()).add(write["attr"])
+        lines = Path(root, scope["path"]).read_text(encoding="utf-8").splitlines()
+        keys.update(
+            access["name"]
+            for access in scope["unresolved"]
+            if access["access"] == "write" and "__dict__[" in lines[access["at"]["line"] - 1]
+        )
     by_name: dict[str, list[str]] = {}
     for name in classes.bases:
         by_name.setdefault(name.rpartition(".")[2], []).append(name)
@@ -1760,19 +1756,18 @@ def inherited_rows(root: Path, rows: Iterable[AttributeFact]) -> list[str]:
             if row.access is Access.ITEM
             else build_heki_contracts._attribute(repo, row.attribute, row.access)
         )
-        owners = by_name.get(row.owner, [])
-        bases = {base for owner in owners for base in classes.lineage(owner)[1:]}
-        if not any(attribute in declared.get(owner, ()) for owner in owners) and any(
-            attribute in declared.get(base, ()) for base in bases
-        ):
+        holders = [
+            name for name in classes.bases if any(classes.derives(name, owner) for owner in by_name.get(row.owner, []))
+        ]
+        if attribute not in keys and not any(attribute in declared.get(holder, ()) for holder in holders):
             found.append(f"{row.owner}.{row.attribute}")
     return found
 
 
 @needs("heki")
-@pytest.mark.allow_direct_assert("a row on a class that only inherits its attribute must fail, not be stored")
+@pytest.mark.allow_direct_assert("a row on a class that does not declare its attribute must fail, not be stored")
 def test_each_row_names_the_class_that_declares_its_attribute() -> None:
-    """A row names a class that declares its attribute, not one that only inherits it from a base class."""
+    """A row names a class that declares its attribute, not one that only inherits it or one that has none."""
     assert inherited_rows(ROOT, ATTRIBUTE_FACTS) == [], (
         "name the class that declares the attribute in its row of scripts/fact_tables.py"
     )
@@ -1780,7 +1775,11 @@ def test_each_row_names_the_class_that_declares_its_attribute() -> None:
 
 @needs("heki")
 def test_the_inherited_row_check_finds_the_row_of_the_seeded_package(tmp_path: Path) -> None:
-    """`inherited_rows` finds the row ``Enum.fields`` of the seeded package ``keys``, whose base declares it."""
+    """`inherited_rows` finds the rows of the seeded package ``keys`` whose attribute their class does not declare.
+
+    ``Enum.fields`` is a base class's attribute; the others (a key no code writes, a cached property, an attribute no
+    class has) name nothing.
+    """
     _seeded("keys", tmp_path)
 
     assert_output("".join(f"{row}\n" for row in inherited_rows(tmp_path, SEEDED_KEY_ROWS)))
