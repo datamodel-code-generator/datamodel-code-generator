@@ -1,0 +1,19 @@
+[[change]]
+id = "decision-homes-drop-hand-kept-callers"
+category = "harness"
+title = "The decision homes drop their hand-kept callers"
+summary = "Only checks of the repository change: the decision table lists the places that decide again without a home under Not routed, and scripts.where prints those rows instead of the callers each home listed by hand."
+covers = [
+    "where_script/where_answers[claimed-by-two-rows].txt",
+    "where_script/where_grammar[definition-in-a-conditional-block].txt",
+    "where_script/where_grammar[kind-symbol].txt",
+    "where_script/where_grammar[line-in-a-method].txt",
+    "where_script/where_grammar[line-in-module-scope].txt",
+    "where_script/where_grammar[method-with-users].txt",
+    "where_script/where_grammar[path-from-src].txt",
+    "where_script/where_grammar[path].txt",
+    "where_script/where_grammar[symbol-of-a-file].txt",
+    "where_script/where_grammar[users-through-a-package].txt",
+    "where_script/where_grammar[users-through-a-reexport].txt",
+    "where_script/where_reads_other_inputs[page-without-tables].txt",
+]

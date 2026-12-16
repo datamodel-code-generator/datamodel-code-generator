@@ -1,0 +1,6 @@
+[[change]]
+id = "decision-homes-drop-hand-kept-callers-ambiguous-name"
+extends = "freeze-points-live-in-the-freeze-list"
+covers = [
+    "where_script/where_grammar[ambiguous-name].txt",
+]

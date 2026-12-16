@@ -1,4 +1,4 @@
-"""Tests for the decision homes of scripts/decision_homes.py: homes and callers are definitions their rows name.
+"""Tests for the decision homes of scripts/decision_homes.py: homes and unrouted places are definitions rows name.
 
 The passes a placement row puts its decision after are declared and write a fact the row reads.
 """
@@ -8,12 +8,12 @@ from __future__ import annotations
 import re
 from collections import Counter
 from pathlib import Path
-from typing import TYPE_CHECKING, get_args
+from typing import TYPE_CHECKING
 
 import pytest
 
 from scripts._decision_home_reads import BuilderContract, builder_problems, default_repo, missing
-from scripts._package_layers import SOURCE_ROOT, Layer
+from scripts._package_layers import SOURCE_ROOT
 from scripts.build_architecture_docs import (
     DECISION_BEGIN_MARKER,
     DECISION_END_MARKER,
@@ -25,7 +25,6 @@ from scripts.build_architecture_docs import (
 from scripts.decision_homes import (
     BUILDER_HOMES,
     DECISION_HOMES,
-    LAYER,
     MODULE_SCOPE,
     PLACEMENTS,
     BuilderHome,
@@ -34,7 +33,6 @@ from scripts.decision_homes import (
     Home,
     Mark,
     Placement,
-    intersects,
     read_places,
 )
 from scripts.fact_tables import Fact, RenderFact
@@ -60,16 +58,10 @@ def _named(home: Home, cell: str) -> bool:
 
 
 def _gap(place: Caller) -> str | None:
-    """Return what src/ lacks of a place: its layer, its directory, or its module, definition (`missing`) or class.
+    """Return what src/ lacks of a place: its module, definition (`missing`) or class.
 
     A place may name an attribute of a class src/ defines (a field the decision reads); no code runs in it.
     """
-    if place.path.startswith(LAYER):
-        layer = place.path.removeprefix(LAYER)
-        return None if layer in get_args(Layer) else f"{layer} is no layer of scripts/_package_layers.py"
-    if place.path.endswith("/"):
-        package = (SOURCE_ROOT / place.path / "__init__.py").is_file()
-        return None if package else f"src/{PACKAGE}/{place.path} is no package"
     if place.name == MODULE_SCOPE:
         return missing(Home(place.path))
     owner, _, _ = place.name.rpartition(".")
@@ -92,8 +84,7 @@ def _note_paths(note: str) -> list[str]:
 def _problems(records: Iterable[DecisionHome]) -> list[str]:
     """Return what is wrong with records: a home or place src/ lacks, a home its core cell does not name, or no home.
 
-    A note names no module or directory of the package (the listing names the places), and an unrouted place is no
-    caller, nor overlaps one (it is neither held by a caller nor holds one).
+    A note names no module or directory of the package (the listing names the places).
     """
     problems: list[str] = []
     for record in records:
@@ -105,17 +96,10 @@ def _problems(records: Iterable[DecisionHome]) -> list[str]:
                 problems.append(f"{key}: {gap}")
             elif not _named(home, record.core_cell):
                 problems.append(f"{key}: the core cell does not name {':'.join(filter(None, home))}")
-        for place in (*record.callers, *record.unrouted):
+        for place in record.unrouted:
             if (gap := _gap(place)) is not None:
                 problems.append(f"{key}: {gap}")
             problems.extend(f"{key}: a note names {path}" for path in _note_paths(place.note))
-        problems.extend(
-            f"{key}: {':'.join(filter(None, place[:2]))} is unrouted and overlaps the caller "
-            f"{':'.join(filter(None, caller[:2]))}"
-            for place in record.unrouted
-            for caller in record.callers
-            if intersects(caller, place)
-        )
     return problems
 
 
@@ -172,13 +156,13 @@ def test_an_explicit_core_cell_says_more_than_its_homes() -> None:
 
 
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
-def test_places_of_an_adapters_cell_are_read_back() -> None:
-    """The places a cell lists are the callers and unrouted places of its record, which `where` reads from the page."""
+def test_places_of_a_not_routed_cell_are_read_back() -> None:
+    """The places a cell lists are the unrouted places of its record, which `where` reads from the page."""
     problems = [
         f"{record.decision[:60]}...: the cell lists {read} for {places}"
         for record in DECISION_HOMES
-        if (read := sorted(read_places(record.adapters)))
-        != (places := sorted(Caller(place.path, place.name) for place in (*record.callers, *record.unrouted)))
+        if (read := sorted(read_places(record.not_routed)))
+        != (places := sorted(Caller(place.path, place.name) for place in record.unrouted))
     ]
 
     assert not problems, "\n".join(problems)
@@ -186,34 +170,13 @@ def test_places_of_an_adapters_cell_are_read_back() -> None:
 
 @pytest.mark.allow_direct_assert("a pure rule of two strings, checked as a table")
 def test_a_place_holds_the_scopes_below_it() -> None:
-    """A def holds its scopes within, a module its defs, a directory its modules and a layer the modules it holds."""
+    """A def holds its scopes within and a module its defs."""
     assert [
         Caller("types.py", "DataType").holds("types.py", "DataType.type_hint"),
         Caller("types.py", "DataType").holds("types.py", "Other"),
         Caller("types.py").holds("types.py", "anything"),
         Caller("types.py").holds("model/base.py"),
-        Caller("parser/").holds("parser/_passes/modules.py"),
-        Caller("parser/").holds("types.py"),
-        Caller(f"{LAYER}parser-passes").holds("parser/_passes/modules.py"),
-        Caller(f"{LAYER}parser-passes").holds("parser/jsonschema.py"),
-    ] == [True, False, True, False, True, False, True, False]
-
-
-@pytest.mark.allow_direct_assert("a pure rule of two places, checked as a table")
-def test_places_intersect_in_either_direction() -> None:
-    """A def, class, module, directory or layer shares a scope with what holds it or lies within it, not a sibling."""
-    assert [
-        intersects(Caller("types.py", "DataType.a"), Caller("types.py", "DataType")),
-        intersects(Caller("types.py", "DataType"), Caller("types.py", "DataType.a")),
-        intersects(Caller("types.py", "DataType.a"), Caller("types.py", "DataType.b")),
-        intersects(Caller("types.py"), Caller("types.py", MODULE_SCOPE)),
-        intersects(Caller("types.py", MODULE_SCOPE), Caller("types.py", "DataType")),
-        intersects(Caller("parser/"), Caller("parser/avro.py", "AvroParser")),
-        intersects(Caller("parser/avro.py", "AvroParser"), Caller("parser/")),
-        intersects(Caller(f"{LAYER}parser-passes"), Caller("parser/")),
-        intersects(Caller(f"{LAYER}parser-passes"), Caller("model/")),
-        intersects(Caller(f"{LAYER}parser-passes"), Caller("parser/avro.py")),
-    ] == [True, True, False, True, False, True, True, True, False, False]
+    ] == [True, False, True, False]
 
 
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
@@ -270,77 +233,36 @@ SEEDED = (
         ),
         core="`types.py`: `no_such_decision`, `DataType.no_such_member`; `no_such_module.py:decide`; "
         "`parser/_intersection.py:json_values_equal`",
-        callers=(Caller("types.py", "no_such_site"), Caller("no_such_dir/"), Caller(f"{LAYER}no-such-layer")),
+        unrouted=(Caller("types.py", "no_such_site"),),
     ),
     DecisionHome(
         "seeded: a home the core cell does not name",
         homes=(Home("types.py", "DataType.admits_none"), Home("_json_schema.py")),
         core="`types.py:DataType`",
-        callers=(Caller("types.py", "DataType.admits_none"),),
     ),
     DecisionHome(
         "seeded: a note that names a module",
         homes=(Home("types.py", "DataType"),),
         core="`types.py:DataType`",
-        callers=(Caller("parser/avro.py", note="it reads `NULL_SCHEMA`, as `_json_schema.py` does"),),
+        unrouted=(Caller("parser/avro.py", note="it reads `NULL_SCHEMA`, as `_json_schema.py` does"),),
     ),
-    DecisionHome(
-        "seeded: an unrouted place a caller holds",
-        homes=(Home("types.py", "DataType"),),
-        core="`types.py:DataType`",
-        callers=(Caller("parser/"), Caller("types.py", "DataType")),
-        unrouted=(Caller("parser/avro.py"), Caller("types.py", "DataType")),
-    ),
-    DecisionHome(
-        "seeded: an unrouted place that holds a caller",
-        homes=(Home("types.py", "DataType"),),
-        core="`types.py:DataType`",
-        callers=(
-            Caller("types.py", "DataType.admits_none"),
-            Caller("parser/jsonschema.py", "JsonSchemaParser._get_ref_raw_schema"),
-            Caller(f"{LAYER}parser-passes"),
-            Caller("__main__.py", "_print_json_schema"),
-        ),
-        unrouted=(
-            Caller("types.py", "DataType"),
-            Caller("parser/jsonschema.py", "JsonSchemaParser._parse_file"),
-            Caller("parser/_passes/"),
-            Caller("__main__.py", MODULE_SCOPE),
-            Caller("parser/avro.py"),
-        ),
-    ),
-    DecisionHome("seeded: no home", homes=(), core="", callers=()),
+    DecisionHome("seeded: no home", homes=(), core=""),
 )
-"""Records whose homes or places src/ does not define, that their cells do not name, or whose places overlap."""
+"""Records whose homes or places src/ does not define, or that their cells do not name."""
 
 
 @pytest.mark.allow_direct_assert("the problems of seeded records are the check's verdict, not a stored output")
 def test_decision_home_check_fails_on_seeded_records() -> None:
-    """A missing home or place, an import, an unnamed home, a module a note names, an unrouted caller are problems."""
+    """A missing home or place, an import, an unnamed home and a module a note names are problems."""
     assert _problems(SEEDED) == [
         "seeded: homes src/ lacks...: types.py defines no no_such_decision",
         f"seeded: homes src/ lacks...: src/{PACKAGE}/no_such_module.py does not exist",
         "seeded: homes src/ lacks...: types.py defines no DataType.no_such_member",
         "seeded: homes src/ lacks...: parser/_intersection.py defines no json_values_equal",
         "seeded: homes src/ lacks...: types.py defines no no_such_site",
-        f"seeded: homes src/ lacks...: src/{PACKAGE}/no_such_dir/ is no package",
-        "seeded: homes src/ lacks...: no-such-layer is no layer of scripts/_package_layers.py",
         "seeded: a home the core cell does not name...: the core cell does not name types.py:DataType.admits_none",
         "seeded: a home the core cell does not name...: the core cell does not name _json_schema.py",
         "seeded: a note that names a module...: a note names _json_schema.py",
-        "seeded: an unrouted place a caller holds...: parser/avro.py is unrouted and overlaps the caller parser/",
-        (
-            "seeded: an unrouted place a caller holds...: types.py:DataType is unrouted and overlaps the caller "
-            "types.py:DataType"
-        ),
-        (
-            "seeded: an unrouted place that holds a caller...: types.py:DataType is unrouted and overlaps the caller "
-            "types.py:DataType.admits_none"
-        ),
-        (
-            "seeded: an unrouted place that holds a caller...: parser/_passes/ is unrouted and overlaps the caller "
-            "layer:parser-passes"
-        ),
         "seeded: no home...: no home",
     ]
 
