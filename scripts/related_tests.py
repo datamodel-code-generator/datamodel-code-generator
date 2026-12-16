@@ -1,13 +1,14 @@
 """Print the test node ids, the environments or a row's paths a diff selects: changed tests, mirrors and table rows.
 
-A changed test function or class of the test suite selects itself, and a changed module-level value, helper or import
-the tests that spell the names it binds (through the module's other values and helpers that spell them); a new module,
-a helper module or module-level code that cannot be followed (a fixture, a hook, a call of anything but a builtin
+A changed test function or class of the test suite selects itself, and a changed module-level value, helper or import of
+a test module the tests that spell the names it binds (through the module's other values and helpers that spell them),
+there and in each test-suite module importing them (`_importer_tests`, through its importers in turn); a new module, a
+helper module or module-level code that cannot be followed (a fixture, a hook, a call of anything but a builtin
 constructor of literals, a class whose creation runs a hook of the module, a block, a lazy import, an import of a
-requested fixture or one moved across other code or imports) selects the whole module. An imported base's
-class-creation hook changes only its own module's state, which the tests reach by importing that module. A changed
-source module or script selects its mirror, a module the stored fast-path lists name the fast-path tests, and the rows
-of related_tests.toml the tests they name.
+requested fixture or one moved across other code or imports) selects the whole module. An imported base's class-creation
+hook changes only its own module's state, which the tests reach by importing that module. A changed source module or
+script selects its mirror, a module the stored fast-path lists name the fast-path tests, and the rows of
+related_tests.toml the tests they name.
 
 With `--map FILE`, a per-test dependency map built outside the repository adds tests (it never removes one). The map
 is an SQLite file with these tables (`MAP_SCHEMA`): `meta(key, value)` holds the `commit` it was built on, when
@@ -490,11 +491,11 @@ class _Units:
         """Return the statements the code lines `numbers` fall in (blank and comment-only lines change nothing)."""
         return {index for number in numbers if number in self.code_lines for index in self.lines.get(number, ())}
 
-    def reach(self, names: set[str]) -> set[str] | None:
-        """Return the tests whose statements spell one of the names, or None when an opaque statement spells one.
+    def reach(self, names: set[str]) -> tuple[set[str], set[str]] | None:
+        """Return the tests whose statements spell one of the names and the names reached, or None for all.
 
-        The names the bindings that spell them bind are followed to a fixpoint. A statement that reads the module's
-        names by a computed name (`_dynamic`) spells every name.
+        The names the bindings that spell them bind are followed to a fixpoint; an opaque statement spelling one gives
+        None. A statement that reads the module's names by a computed name (`_dynamic`) spells every name.
         """
         reached = set(names)
         pending = list(names)
@@ -517,7 +518,7 @@ class _Units:
                     pending.extend(new)
                 case _:
                     tests.update([test] if (test := self.tests[index]) else [])
-        return tests
+        return tests, reached
 
 
 def _literal(node: ast.expr) -> bool:
@@ -544,8 +545,8 @@ def _reordered(units: list[_Units]) -> bool:
     return any(after[0][marker] != after[1][marker] for marker in after[0].keys() & after[1].keys())
 
 
-def _reached(units: list[_Units], touched: list[set[int]]) -> set[str] | None:
-    """Return the tests a change of the `touched` statements of the base and head sides reaches, or None for all.
+def _reached(units: list[_Units], touched: list[set[int]]) -> tuple[set[str], set[str]] | None:
+    """Return the tests and module-level names a change of the `touched` statements reaches, or None for all.
 
     A changed test selects itself; a changed binding selects the tests that spell the names it binds; a changed import
     those that spell a name whose meaning differs between the sides, or all when it is kept for its effect
@@ -573,11 +574,13 @@ def _reached(units: list[_Units], touched: list[set[int]]) -> set[str] | None:
                     names |= side.bound[index]
     if imports and _reordered(units):
         return None
+    reached = set(names)
     for side in units:
         if (found := side.reach(names)) is None:
             return None
-        tests |= found
-    return tests
+        tests |= found[0]
+        reached |= found[1]
+    return tests, reached
 
 
 def _source(root: Path, revision: str | None, path: str) -> SourceModule | None:
@@ -591,31 +594,92 @@ def _source(root: Path, revision: str | None, path: str) -> SourceModule | None:
     try:
         encoding, _ = tokenize.detect_encoding(io.BytesIO(data).readline)
         text = io.TextIOWrapper(io.BytesIO(data), encoding).read()
-        return SourceModule(text, path, path.removesuffix(".py").replace("/", "."))
+        return SourceModule(text, path, _dotted(path))
     except (SyntaxError, UnicodeDecodeError, SourceModelError):
         return None
 
 
-def _changed_tests(root: Path, base: str, head: str | None, path: str, letter: str) -> list[str]:
-    """Return the node ids a change of a test-suite module selects.
+def _changed_tests(
+    root: Path, base: str, head: str | None, path: str, letter: str
+) -> tuple[list[str], set[str] | None]:
+    """Return the node ids a change of a test-suite module selects and the module-level names it reaches (None: all).
 
-    A new module, a helper module (not `test_*.py`), a side the source model cannot read or a change `_reached` cannot
-    follow selects the module; otherwise the `test_*` functions and `Test*` classes it reaches that the head holds.
+    A new module or a helper module (not `test_*.py`) selects itself and reaches no name (a new module's importers
+    change their own import lines). A side the source model cannot read or a change `_reached` cannot follow selects the
+    module and reaches every name; otherwise the `test_*` functions and `Test*` classes it reaches that the head holds.
     """
     if letter == "A" or not path.rpartition("/")[2].startswith("test_"):
-        return [path]
+        return [path], set()
     left = _merge_base(root, base, head)
     if (old := _source(root, left, path)) is None or (new := _source(root, head, path)) is None:
-        return [path]
+        return [path], None
     units = [_Units(old), _Units(new)]
     touched: list[set[int]] = [set(), set()]
     for hunk in _hunks(root, left, head, path):
         for side, (first, count) in enumerate((hunk[:2], hunk[2:])):
             touched[side] |= units[side].statements_at(range(first, first + count))
     if (reached := _reached(units, touched)) is None:
-        return [path]
+        return [path], None
     present = {name for name in units[1].tests if name is not None}
-    return [f"{path}::{name}" for name in sorted(present & reached)]
+    return [f"{path}::{name}" for name in sorted(present & reached[0])], reached[1]
+
+
+def _dotted(path: str) -> str:
+    """Return the dotted name of a module file of the repository (`a/b.py` or the package `a/b/__init__.py`)."""
+    return path.removesuffix(".py").removesuffix("/__init__").replace("/", ".")
+
+
+def _importer_reach(units: _Units, module: str, names: set[str] | None) -> tuple[set[str], set[str]] | None:
+    """Return the tests and names a module reaches through what it imports of `module`'s `names` (None: all).
+
+    It binds such a name (`from m import NAME as LOCAL`) or the module itself (`import m as LOCAL`, `from p import m`);
+    the names it binds are followed as a changed import's are in `_reached`. The whole module (None) is reached when
+    such an import cannot be read (a star or computed one) or, where pytest reads fixtures (a test module or a
+    conftest.py), binds a requested fixture or is kept for its effect; elsewhere an unspelled import re-exports.
+    """
+    local: set[str] = set()
+    for item in units.model.imports:
+        if item.source == module and item.kind in {"star", "dynamic"}:
+            return None
+        itself = (item.target if item.kind == "from" else item.source) == module
+        named = item.kind == "from" and item.source == module
+        if itself or (named and (names is None or str(item.target).rpartition(".")[2] in names)):
+            local.update([item.bound] if item.bound is not None else [])
+    fixtures = units.model.path.rpartition("/")[2].startswith(("test_", "conftest."))
+    sites = [index for index, items in enumerate(units.statement_imports) if any(i.bound in local for i in items)]
+    if fixtures and (local & units.requested or any(units.effect_only(index) for index in sites)):
+        return None
+    return units.reach(local)
+
+
+def _importer_tests(root: Path, head: str | None, changed: dict[str, set[str] | None]) -> set[str]:
+    """Return the node ids the changed names of test modules reach in the test-suite modules that import them.
+
+    Each importer of the head is read like the changed module (`_importer_reach`); the names it reaches are followed
+    into its own importers (chains, re-exports), each name once. An importer reached whole selects itself.
+    """
+    nodes: set[str] = set()
+    done: dict[str, set[str] | None] = {}
+    pending = list(changed.items())
+    while pending:
+        path, names = pending.pop()
+        if (known := done.get(path, set())) is None or (names is not None and names <= known):
+            continue
+        done[path] = None if names is None else known | names
+        module = _dotted(path)
+        word = module.rpartition(".")[2]
+        found = _git(
+            root, "grep", "-lwFe", word, *([head] if head else []), "--", "tests/*.py", f":!{TEST_INPUTS}", ok=(0, 1)
+        )
+        for importer in (line.removeprefix(f"{head}:") for line in found.splitlines()):
+            model = _source(root, head, importer)
+            if model is None or (reached := _importer_reach(_Units(model), module, names)) is None:
+                nodes.add(importer)
+                pending.append((importer, None))
+                continue
+            nodes.update(f"{importer}::{test}" for test in reached[0])
+            pending.append((importer, reached[1]))
+    return nodes
 
 
 def _module_name(path: str) -> str | None:
@@ -675,12 +739,16 @@ def select(root: Path, base: str, head: str | None, rules: list[dict]) -> list[s
     """Return the sorted node ids the diff selects: changed tests, mirrors and every row that fires."""
     changed = _changes(root, base, head)
     nodes: set[str] = set()
+    reached: dict[str, set[str] | None] = {}
     for path, letter in changed.items():
         if letter == "D":
             continue
         if own_module(path) and _exists(root, head, path):
-            nodes.update(_changed_tests(root, base, head, path, letter))
+            found, names = _changed_tests(root, base, head, path, letter)
+            nodes.update(found)
+            reached[path] = names
         nodes.update(next(([test] for test in mirrors(path) if _exists(root, head, test)), []))
+    nodes.update(_importer_tests(root, head, reached))
     listed = _fast_path_modules(root, base, head)
     if any(_module_name(path) in listed for path, letter in changed.items() if letter != "D") and _exists(
         root, head, FAST_PATH_TEST
