@@ -1,7 +1,7 @@
 [[change]]
 id = "openapi-include-schemas-discriminator-mapping"
 extends = "openapi-include-schemas"
-refs = ["#8121"]
+refs = ["#8123"]
 covers = [
     "main/main_general/show_help[False].txt",
     "main/main_general/show_help[True].txt",
