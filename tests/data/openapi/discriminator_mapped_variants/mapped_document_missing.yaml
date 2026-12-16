@@ -1,0 +1,40 @@
+openapi: 3.0.3
+info:
+  title: A mapping that names a document that does not exist
+  version: "1"
+paths:
+  /animals:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Animal"
+      responses:
+        "200":
+          description: ok
+components:
+  schemas:
+    Animal:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+      discriminator:
+        propertyName: kind
+        mapping:
+          cat: "missing.yaml#/components/schemas/Cat"
+    Dog:
+      allOf:
+        - $ref: "#/components/schemas/Animal"
+        - type: object
+          properties:
+            bark:
+              type: boolean
+    Keep:
+      type: object
+      properties:
+        name:
+          type: string

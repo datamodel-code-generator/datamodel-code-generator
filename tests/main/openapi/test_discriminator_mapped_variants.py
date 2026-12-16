@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 import pydantic
 import pytest
 
+from datamodel_code_generator import DanglingRefWarning
 from tests.conftest import assert_output
 from tests.main.conftest import OPEN_API_DATA_PATH, _generated_model, run_main_and_assert
 
@@ -148,6 +149,21 @@ def test_mapped_variants_leave_a_mapped_file_unread(output_file: Path) -> None:
         input_file_type="openapi",
         extra_args=[*COMMON_ARGS, OPTION, "--external-ref-mapping", "late_subtype_cat.yaml=shared.models"],
     )
+
+
+def test_mapped_variants_unread_mapped_document_warns_in_the_usage_walk(output_file: Path) -> None:
+    """Warn that the walk of ``--open-enums responses`` cannot read ``Animal`` and still write ``Keep``.
+
+    The mapping names a document that does not exist. Reading its members is a read of the walk like any other, so
+    the walk keeps its conservative result instead of failing before the schemas are selected.
+    """
+    with pytest.warns(DanglingRefWarning, match=r"--open-enums responses cannot read the schema"):
+        run_main_and_assert(
+            input_path=DATA_PATH / "mapped_document_missing.yaml",
+            output_path=output_file,
+            input_file_type="openapi",
+            extra_args=[*COMMON_ARGS, OPTION, "--open-enums", "responses", "--openapi-include-schemas", "Keep"],
+        )
 
 
 def _verdict(adapter: pydantic.TypeAdapter[object], document: object) -> str:

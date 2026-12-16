@@ -1754,10 +1754,10 @@ class OpenAPIParser(JsonSchemaParser):
         locations: dict[str, SchemaLocation | None] = {}
 
         def children(key: str) -> Iterator[str]:
-            subtypes, mapped = self._discriminator_union_refs(key)
-            yield from (self._ref_path(subtype) for subtype in subtypes) if mapped else subtypes
             found: list[str] = []
             try:
+                subtypes, mapped = self._discriminator_union_refs(key)
+                found.extend([self._ref_path(subtype) for subtype in subtypes] if mapped else subtypes)
                 schema = self._load_inherited_schema_object(key)
                 locations[key] = schema.schema_location
                 for child in _rw_split.typed_children_of_key(self, schema, key):
