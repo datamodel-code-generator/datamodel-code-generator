@@ -8,7 +8,7 @@ include = ["heki_contracts/environment.toml", "heki_contracts/pass_when.toml", "
 
 # At least the heki that the heki dependency group of pyproject.toml pins (tests/test_build_heki_contracts_script.py
 # checks it), so an older heki stops with a clear error instead of failing on a key it does not know.
-required-version = ">=0.30"
+required-version = ">=0.31"
 
 # No contract is about the files outside src, so a run over src covers the whole project and can tell that an allowance
 # no code uses any more (`unused-allowances`).
@@ -65,23 +65,6 @@ fail = true
 unresolved = "report"
 
 [effect-boundaries-defaults]
-# The functions that read the call stack to place a warning, which no fact row holds. heki models no frame object
-# (`heki assumptions`: frame introspection), so a pass that warns reaches calls it cannot judge; they write no
-# attribute of the graph, so each pass boundary and the glue allow them.
-allow-calls = [
-  # walks `f_back` from the current frame to the frame a warning names
-  "datamodel_code_generator._warning_control.frame_at",
-  # reads `f_globals` of a frame to skip the wrappers of `--debug`
-  "datamodel_code_generator._warning_control.is_tracer_frame",
-  # warns for a frame: its `f_globals` registry and `warn_explicit`
-  "datamodel_code_generator._warning_control.warn_at_frame",
-  # counts the frames above the package from the current frame
-  "datamodel_code_generator.deprecations._stacklevel_at_caller",
-  # returns the frame that called `Parser.parse()`, `sys._getframe`
-  "datamodel_code_generator.parser._pipeline.parse_caller",
-  # warns for that frame, or counts the stack for `warn()`
-  "datamodel_code_generator.parser._pipeline.warn_at_parse_caller",
-]
 fail = true
 
 [import-boundaries-defaults]
