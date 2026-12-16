@@ -1,16 +1,19 @@
 """The architecture layers of the package's modules.
 
 `classify_source_path` gives each module of ``src/datamodel_code_generator`` its layer: the callers of a decision home
-may name one (``scripts/decision_homes.py``), and ``scripts/heki_contracts/layers.toml`` holds the imports and reads of
-each. `PackageIndex` reads the package's modules once.
+may name one (``scripts/decision_homes.py``). ``scripts/heki_contracts/layers.toml`` holds the modules of each layer
+and its imports and reads. `PackageIndex` reads the package's modules once.
 """
 
 from __future__ import annotations
 
 import contextlib
 import sys
+from functools import cache
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, Literal, TypeAlias
+from typing import TYPE_CHECKING, Final, Literal, TypeAlias, get_args
+
+import tomllib
 
 if TYPE_CHECKING:
     import ast
@@ -22,6 +25,7 @@ from scripts._source_model import SourceModelError, SourceModule, bases
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = ROOT / "src" / "datamodel_code_generator"
+LAYERS_FILE = ROOT / "scripts" / "heki_contracts" / "layers.toml"
 
 Layer: TypeAlias = Literal[
     "entrypoint",
@@ -57,51 +61,7 @@ Layer: TypeAlias = Literal[
     "shared",
 ]
 
-CONCRETE_BACKEND_ROOTS: Final = frozenset({
-    "dataclass",
-    "field_name",
-    "msgspec",
-    "pydantic_base",
-    "pydantic_v2",
-    "typed_dict",
-})
-"""The modules below ``model`` that hold one output backend: a module of a backend is one of them or below one."""
 ROOT_PACKAGE: Final = "datamodel_code_generator"
-TARGET_MODULES: Final = frozenset({
-    "datamodel_code_generator._api_generation",
-    "datamodel_code_generator._api_types",
-    "datamodel_code_generator._client",
-    "datamodel_code_generator._fastapi",
-    "datamodel_code_generator._target_cli",
-    "datamodel_code_generator._target_config",
-    "datamodel_code_generator._target_documents",
-    "datamodel_code_generator._target_format",
-    "datamodel_code_generator._target_operations",
-    "datamodel_code_generator._target_render",
-    "datamodel_code_generator._target_selection",
-    "datamodel_code_generator._target_templates",
-})
-_PARSER_CORE_FILENAMES: Final = frozenset({
-    "_intersection.py",
-    "_model_shapes.py",
-    "_null_facts.py",
-    "_schema_dispatch.py",
-})
-"""Pure parser modules: decisions over dumped schema dicts or frozen schema facts that the parser adapters call."""
-_NEUTRAL_MODEL_FILENAMES: Final = frozenset({
-    "base.py",
-    "enum.py",
-    "imports.py",
-    "output.py",
-    "_field_imports.py",
-    "_render_plan.py",
-    "_rendered_names.py",
-    "runtime_validation.py",
-    "scalar.py",
-    "type_alias.py",
-    "types.py",
-    "union.py",
-})
 _PROTOCOL_ORIGINS: Final = frozenset({"typing.Protocol", "typing_extensions.Protocol"})
 
 
@@ -155,70 +115,35 @@ def protocol_bases(model: SourceModule, scope: Scope) -> list[ast.expr]:
     return [base for base in bases(scope) if model.origin(base) in _PROTOCOL_ORIGINS]
 
 
+@cache
+def _layer_patterns() -> tuple[tuple[str, bool, Layer], ...]:
+    """Return ``(module, below, layer)`` for each module pattern of ``layers.toml``, most specific first.
+
+    A layer is named by the group ``<layer>-modules`` or, where there is none, by the importers of its
+    ``<layer>-import`` table; ``shared`` has no pattern, and the model package is the two layers no contract names.
+    A pattern is a module, or ``<module>.*`` for the module and every module below it (``below``): the longer module
+    wins, and a module alone wins over ``<module>.*``.
+    """
+    document = tomllib.loads(LAYERS_FILE.read_text(encoding="utf-8"))
+    tables = {table["name"]: table["importers"] for table in document["import-boundaries"]}
+    patterns = [
+        (pattern.removesuffix(".*"), pattern.endswith(".*"), layer)
+        for layer in get_args(Layer)
+        for pattern in document["groups"].get(f"{layer}-modules", tables.get(f"{layer}-import", []))
+    ]
+    patterns += [(f"{ROOT_PACKAGE}.model", False, "model-composition"), (f"{ROOT_PACKAGE}.model", True, "output-model")]
+    return tuple(sorted(patterns, key=lambda item: (len(item[0]), not item[1]), reverse=True))
+
+
 def classify_source_path(path: Path) -> Layer:
-    relative = path.resolve().relative_to(SOURCE_ROOT)
-    layer: Layer = "shared"
-    match relative.parts:
-        case ("__init__.py" | "_facade.py" | "_generation.py" | "_option_stages.py",):
-            layer = "entrypoint"
-        case ("parser", "_facts.py"):
-            layer = "facts"
-        case ("parser", "_schema_graph.py"):
-            layer = "schema-graph"
-        case ("parser", "_naming.py"):
-            layer = "naming"
-        case ("parser", "_passes", *_):
-            layer = "parser-passes"
-        case ("parser", filename) if filename in _PARSER_CORE_FILENAMES:
-            layer = "parser-core"
-        case ("parser", *_):
-            layer = "parser"
-        case ("config.py" | "input_model.py" as filename,):
-            layer = "config" if filename == "config.py" else "input-model"
-        case ("reference.py",):
-            layer = "reference"
-        case ("_requirements.py",):
-            layer = "requirements"
-        case ("_constraint_applicability.py",):
-            layer = "constraints"
-        case ("_regex_syntax.py",):
-            layer = "regex"
-        case ("_json_schema.py",):
-            layer = "json-schema"
-        case ("_json_pointer.py",):
-            layer = "json-pointer"
-        case ("_python_syntax.py",):
-            layer = "python-syntax"
-        case ("_free_names.py",):
-            layer = "free-names"
-        case ("_name_words.py",):
-            layer = "name-words"
-        case ("_graph_links.py",):
-            layer = "graph-links"
-        case ("_container_kinds.py",):
-            layer = "container-kinds"
-        case ("_context_scope.py",):
-            layer = "context-scope"
-        case ("_warning_control.py",):
-            layer = "warning-control"
-        case ("_message_text.py",):
-            layer = "message-text"
-        case ("_module_paths.py",):
-            layer = "module-paths"
-        case ("_openapi_paths.py",):
-            layer = "openapi-paths"
-        case ("_runtime", *_):
-            layer = "runtime"
-        case ("_client" | "_fastapi", *_):
-            layer = "target"
-        case (filename,) if f"datamodel_code_generator.{filename.removesuffix('.py')}" in TARGET_MODULES:
-            layer = "target"
-        case ("model", "__init__.py"):
-            layer = "model-composition"
-        case ("model", "_decisions", *_):
-            layer = "shared-model"
-        case ("model", filename) if filename in _NEUTRAL_MODEL_FILENAMES:
-            layer = "shared-model"
-        case ("model", *_):
-            layer = "output-model"
-    return layer
+    """Return the layer ``layers.toml`` names for the module at ``path``; a module it does not name is ``shared``."""
+    parts = path.resolve().relative_to(SOURCE_ROOT).with_suffix("").parts
+    module = ".".join((ROOT_PACKAGE, *parts[: len(parts) - (parts[-1] == "__init__")]))
+    return next(
+        (
+            layer
+            for name, below, layer in _layer_patterns()
+            if module == name or (below and module.startswith(f"{name}."))
+        ),
+        "shared",
+    )

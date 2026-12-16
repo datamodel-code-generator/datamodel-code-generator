@@ -2030,8 +2030,8 @@ paths:
   `types.py` exports, are views of its rows.
 
 heki holds the imports of these rules: `scripts/heki_contracts/layers.toml` holds one `[[import-boundaries]]` contract
-per rule, its importers the modules of a layer that `scripts/_package_layers.py` classifies (a test holds the two
-equal), and every import counts, lazy, by name and under `TYPE_CHECKING` too; an import heki cannot name is
+per rule, its importers the modules of a layer (`scripts/_package_layers.py` classifies a module by reading them
+there), and every import counts, lazy, by name and under `TYPE_CHECKING` too; an import heki cannot name is
 reported (`IMP202`), so the baseline counts the imports of modules only the run knows: a relative import that leaves
 the top-level package, and a call that may be `importlib.import_module` or `__import__` through another object or a
 name bound to it on one path only. A private name imported from a parser module is an `IMP201` of the
