@@ -1733,7 +1733,7 @@ wheels = [
 
 [[package]]
 name = "inline-snapshot"
-version = "0.37.1"
+version = "0.38.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "asttokens" },
@@ -1742,9 +1742,9 @@ dependencies = [
     { name = "rich" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/32/05/89ad61db11e66d8d0b653f16e6d12831ade345b35aeb5b2e816ca245615b/inline_snapshot-0.37.1.tar.gz", hash = "sha256:3d6100f967b5004d7969ca455abeeb1e86c24cded1aa3767a01537e4df1b75e0", size = 2573961, upload-time = "2026-12-06T20:11:16.651Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b9/31/b0fd9b9193b2b5bbf0efe31db63a8d2dcd2afbcb3b903e92710f99ac8df4/inline_snapshot-0.38.0.tar.gz", hash = "sha256:0bc97da311335762c6d32796244c989a7fa52a4ae243dba406a2b50138759586", size = 2578620, upload-time = "2026-12-13T05:29:06.188Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ab/87/a01ed9cacead3dafb4703c3d27836fafae9474f86f2ce2c1d8710f881521/inline_snapshot-0.37.1-py3-none-any.whl", hash = "sha256:c542ee3898af20dc2fbccaa20f35d40739a2ddad54af221f2df7d039b09fc4de", size = 105660, upload-time = "2026-12-06T20:11:15.385Z" },
+    { url = "https://files.pythonhosted.org/packages/74/9a/017b53d6624dc618c902e8593866edc6dc71549aafa23edddb64aaf5a12a/inline_snapshot-0.38.0-py3-none-any.whl", hash = "sha256:d19bbd4489a54ccea0e84f8b0f16a65ef20730d7a07f8d71aaddc0a59f11a2f3", size = 107054, upload-time = "2026-12-13T05:29:04.678Z" },
 ]
 
 [[package]]
