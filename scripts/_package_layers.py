@@ -1,8 +1,8 @@
-"""The architecture layers of the package's modules, which the heki contracts of scripts/heki.toml are built from.
+"""The architecture layers of the package's modules.
 
-`classify_source_path` gives each module of ``src/datamodel_code_generator`` its layer; scripts/build_heki_contracts.py
-writes the import boundaries and the architecture contracts of the layers from it, and reads the package's modules
-once through `PackageIndex`.
+`classify_source_path` gives each module of ``src/datamodel_code_generator`` its layer: the callers of a decision home
+may name one (``scripts/decision_homes.py``), and ``scripts/heki_contracts/layers.toml`` holds the imports and reads of
+each. `PackageIndex` reads the package's modules once.
 """
 
 from __future__ import annotations
@@ -67,11 +67,6 @@ CONCRETE_BACKEND_ROOTS: Final = frozenset({
 })
 """The modules below ``model`` that hold one output backend: a module of a backend is one of them or below one."""
 ROOT_PACKAGE: Final = "datamodel_code_generator"
-ROOT_IMPORT_MESSAGE: Final = (
-    "no module of the package imports the package root, and none but __main__ imports __main__: import the name from "
-    "the module that defines it (the root only re-exports it for users)"
-)
-PRIVATE_PARSER_IMPORT_MESSAGE: Final = "code outside parser must move reusable helpers to a neutral package module"
 TARGET_MODULES: Final = frozenset({
     "datamodel_code_generator._api_generation",
     "datamodel_code_generator._api_types",
@@ -86,8 +81,6 @@ TARGET_MODULES: Final = frozenset({
     "datamodel_code_generator._target_selection",
     "datamodel_code_generator._target_templates",
 })
-PARSER_LAYERS: Final = frozenset({"parser", "parser-passes"})
-"""Layers of parser code: the parser modules and the pass modules under ``parser/_passes/``."""
 _PARSER_CORE_FILENAMES: Final = frozenset({
     "_intersection.py",
     "_model_shapes.py",

@@ -80,6 +80,7 @@ model/union.py:148: MUT203 sys.modules
 model/union.py:153: MUT203 sys.modules
 model/union.py:158: MUT203 sys.modules
 parser/_facts.py:6: IMP201 pydantic.BaseModel
+parser/_facts.py:7: IMP201 typing_extensions.final
 parser/_facts.py:9: IMP201 datamodel_code_generator.DataModelType
 parser/_facts.py:10: IMP201 datamodel_code_generator.parser.generation.GenerationStore
 parser/_facts.py:12: IMP201 datamodel_code_generator.parser.generation

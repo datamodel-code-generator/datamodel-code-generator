@@ -2,6 +2,5 @@
 id = "hand-written-heki-decision-tables"
 extends = "heki-0-29-contract-reports"
 covers = [
-    "build_heki_contracts_script/the_ratchet_counts_the_baseline_per_contract[glue-and-decision-boundaries].txt",
     "build_heki_contracts_script/the_ratchet_counts_the_baseline_per_contract[kind-moves].txt",
 ]

@@ -2,7 +2,7 @@
 # and the schema sites the OpenAPI parser keeps, deep: no function writes an object they return, or a part of it,
 # directly or through the functions that return it.
 # heki 0.18.0 reports a producer full name that names nothing, but not a short `Class.method` one:
-# tests/test_build_heki_contracts_script.py checks that each names a function.
+# tests/test_heki_contracts.py checks that each names a function.
 
 [[readonly-returns]]
 name = "schema-graph-shared-objects"

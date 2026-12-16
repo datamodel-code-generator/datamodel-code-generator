@@ -1,0 +1,21 @@
+[[change]]
+id = "hand-written-heki-layer-tables"
+category = "harness"
+title = "The heki layer contracts are written by hand"
+summary = "Only checks of the repository change: the layer contracts move into a hand-written file, the generator of the heki contracts is gone, and its tests that hold the hand-written contracts moved to a test module of their own. The package writes the same output."
+covers = [
+    "build_heki_contracts_script/heki_reports_every_import_of_the_package_root_and_main.txt",
+    "build_heki_contracts_script/heki_reports_the_imports_that_cross_a_layer.txt",
+    "heki_contracts/heki_reports_a_decision_that_calls_the_write_of_another.txt",
+    "heki_contracts/heki_reports_a_fact_write_between_the_passes.txt",
+    "heki_contracts/heki_reports_private_access_of_the_concern_modules.txt",
+    "heki_contracts/heki_reports_the_seeded_violations[fact_writes].txt",
+    "heki_contracts/heki_reports_what_bypasses_a_builder_home.txt",
+    "heki_contracts/the_dict_key_check_finds_every_form_of_the_seeded_package.txt",
+    "heki_contracts/the_inherited_row_check_finds_the_row_of_the_seeded_package.txt",
+    "heki_contracts/the_ratchet_counts_the_baseline_per_contract[any-contract].txt",
+    "heki_contracts/the_ratchet_counts_the_baseline_per_contract[effect-boundaries-shrink].txt",
+    "heki_contracts/the_ratchet_counts_the_baseline_per_contract[glue-and-decision-boundaries].txt",
+    "heki_contracts/the_ratchet_counts_the_baseline_per_contract[kind-moves].txt",
+    "heki_contracts/the_ratchet_counts_the_baseline_per_contract[kind-swap].txt",
+]

@@ -31,7 +31,7 @@ incident = "a new row in the fact tables failed the test that pins the row count
 paths = ["scripts/fact_tables.py", "scripts/heki_baseline.toml"]
 tests = [
   "tests/parser/test_generation_store_usage.py",
-  "tests/test_build_heki_contracts_script.py::test_the_package_has_no_heki_finding_beyond_the_baseline",
+  "tests/test_heki_contracts.py::test_the_package_has_no_heki_finding_beyond_the_baseline",
 ]
 
 [[rule]]
@@ -98,7 +98,7 @@ incident = "a new decision module imported a backend and added a store writer th
 paths = ["src/*"]
 tests = [
   "tests/test_architecture_boundaries.py",
-  "tests/test_build_heki_contracts_script.py::test_heki_contracts_are_written_from_the_records",
+  "tests/test_heki_contracts.py::test_the_layer_contracts_name_the_modules_of_their_layers",
   "tests/checks/test_checks.py::test_check_seams",
   "tests/test_legacy_rows.py",
 ]
@@ -235,6 +235,7 @@ paths = [
   "scripts/_change_units.py",
   "scripts/_decision_home_reads.py",
   "scripts/_import_cycles.py",
+  "scripts/_package_classes.py",
   "scripts/_package_layers.py",
   "scripts/_source_model.py",
   "scripts/check_generation_store_usage.py",
@@ -471,14 +472,14 @@ tests = ["tests/test_where_script.py"]
 id = "src-heki-baseline"
 incident = "the review of the environment boundary's move to heki: a change under src/ that added a read of the environment passed the local quick check, because no selected test ran heki and the baseline file it counts did not change"
 paths = ["src/*"]
-tests = ["tests/test_build_heki_contracts_script.py::test_the_package_has_no_heki_finding_beyond_the_baseline"]
+tests = ["tests/test_heki_contracts.py::test_the_package_has_no_heki_finding_beyond_the_baseline"]
 
 [[rule]]
 id = "heki-pin"
 prs = [7515]
 incident = "the move to heki 0.4.0 passed the local quick check and failed seven tests that run heki on seeded packages in CI: a pin rewrites scripts/heki.toml, and no row selected those tests"
 paths = ["scripts/heki.toml", "scripts/heki_contracts/*"]
-tests = ["tests/test_build_heki_contracts_script.py"]
+tests = ["tests/test_heki_contracts.py"]
 
 [[rule]]
 id = "environment-facts"

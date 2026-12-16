@@ -104,7 +104,7 @@ subclasses = true
 # `__dict__` key of a graph class whose row of scripts/fact_tables.py holds facts none of which is a `Fact` final at B1
 # (`holds_render_facts`; the rows of the parser's run state are none); heki reads an entry of a dict attribute as the
 # whole attribute, so a dict attribute one of whose entries holds one is one as a whole (`extras`).
-# tests/test_build_heki_contracts_script.py holds the group to those rows.
+# tests/test_heki_contracts.py holds the group to those rows.
 
 [groups.render-facts]
 reason = "the attributes of the graph that hold no fact final at B1"
@@ -173,7 +173,7 @@ forbidden-readers = ["@decision-modules"]
 # `typed_children`; the table of a host Protocol that declares it is the same table. The parse methods the entries of
 # the tables hold are called only where the tables are built (the class bodies), so each runs only through its table;
 # they may not call each other. A `Reference` (or a subclass) is built only by the resolver. A mark that binds a
-# parameter to a constant (`DataType(is_dict=True)`) is a test of tests/test_build_heki_contracts_script.py: heki has
+# parameter to a constant (`DataType(is_dict=True)`) is a test of tests/test_heki_contracts.py: heki has
 # no argument-list target. The test holds `held:parse-methods` to the entries of the tables.
 
 [[read-owners]]

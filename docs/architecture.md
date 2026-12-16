@@ -329,7 +329,7 @@ A JSON object of a loaded document is validated once per parse (`SchemaGraphBuil
 `_load_ref_schema_object`, `_load_inherited_schema_object` and OpenAPI's `resolve_object` load, the response and request
 body targets of `get_ref_model`, and the `if`, `then`, `else` and `not` branches `_get_conditional_schema` reads share
 one object per located value and its type, which no reader writes: heki's `readonly-returns` contract of
-`scripts/build_heki_contracts.py` (`MUT202`) holds `SchemaGraphBuilder.schema`, `SchemaGraphBuilder.pointer_value`,
+`scripts/heki_contracts/shared_objects.toml` (`MUT202`) holds `SchemaGraphBuilder.schema`, `SchemaGraphBuilder.pointer_value`,
 `prepare_schema_resources` and `ApiOpenAPIParser._site_facts` to it, deep. A write that reaches a loaded document
 through a parameter or an attribute is no return heki follows: `DATAMODEL_CODE_GENERATOR_CHECK_SCHEMA_GRAPH`, which
 `tests/conftest.py` sets for the test suite, compares each loaded document at the end of L1 with the fingerprint taken
@@ -769,7 +769,7 @@ its body iterates or a factor of the set it computes, never on a proxy fact such
 the pass makes runs on every input, and the stored outputs and the finality check see it as they see the writes of every
 other pass.
 
-`DEEP_WARNINGS` of `tests/test_build_heki_contracts_script.py` lists the warnings whose `stacklevel` reaches past their
+`DEEP_WARNINGS` of `tests/test_heki_contracts.py` lists the warnings whose `stacklevel` reaches past their
 caller, with the frame each names. heki's contracts hold the construction of `FinalFacts` to
 `GenerationStore.seal_facts` and the name-mangled members of `Parser` to its body. The test suite keeps the pass traces
 of a few inputs (`tests/parser/test_pipeline.py`: each pass that runs, and a `-- module` line where the pipeline starts
@@ -1100,7 +1100,7 @@ heki holds the glue between the passes statically: the `pass-glue` effect bounda
 parser methods they call, `parser/_pipeline.py` and the decision phase) may write no attribute of the graph classes and
 no fact row of the parser, and `scripts/heki_baseline.toml` keeps today's finding (`Parser._recursion_facts`, #7417:
 the module loop settles the update actions of each module, outside every pass). A test of
-`tests/test_build_heki_contracts_script.py` holds the scopes to the parser methods a hook reaches through its host
+`tests/test_heki_contracts.py` holds the scopes to the parser methods a hook reaches through its host
 Protocol, which heki does not follow, and the forbidden writes to the fact rows. What each pass writes, and when, is the
 finality check's alone.
 
@@ -1186,13 +1186,13 @@ it, the `Phase` whose passes write it last today and its freeze point: the lates
 pass pipeline is in place. The finality checks still check each `Fact` at B1 unless the freeze list `tests/checks/freezes.py` names the row.
 Bookkeeping rows name no fact and no store operation. The module docstring lists the three allowed exceptions to the
 kind rules (plan rows, rendered nullability, the schema-validator plan cache). The module imports only the standard
-library and `typing_extensions` (`scripts/_package_layers.py` classifies it as the `facts` leaf layer,
-whose import boundary in `scripts/heki.toml` holds that), so the checkers can read it without importing the package.
+library (`scripts/_package_layers.py` classifies it as the `facts` leaf layer, whose import boundary in
+`scripts/heki_contracts/layers.toml` holds that), so the checkers can read it without importing the package.
 
 heki checks the writes against that table: the `graph-writes` contract of `scripts/heki_contracts/store.toml` names the
 attribute of each `fact`, `presentation` and `cache` row of model-graph owners, and the model lists of the parser run
 state (`Parser.results`, `ModuleContext.models`), so that only the store module and the methods that run for a store
-operation may write them (a test of `tests/test_build_heki_contracts_script.py` holds the contract and the rows equal). heki judges each write in the function that makes it (`attribution =
+operation may write them (a test of `tests/test_heki_contracts.py` holds the contract and the rows equal). heki judges each write in the function that makes it (`attribution =
 "lexical"`): an assignment, `del`, augmented assignment, `setattr` with a literal name, an item write or a list, dict
 or set mutator, also through an alias, a `__dict__` entry whose key a row names, and a `cached_property` on a
 model-graph owner of any row or a class deriving from one (it writes its own name into `__dict__`); a write through an
@@ -1210,7 +1210,7 @@ it fails when a row's kind, facts, freeze point or store operations contradict e
 sets an attribute (in any method) without a row, and when an attribute or cached property row names nothing the classes
 declare. A module the source model cannot read is a problem of its own. A write of a `__dict__` key no row names, on a
 class a row describes or on a value heki cannot tie to a class, fails a project check of
-`tests/test_build_heki_contracts_script.py`, which reads the writes `heki inspect --project` lists; any function may
+`tests/test_heki_contracts.py`, which reads the writes `heki inspect --project` lists; any function may
 write a key a bookkeeping row names, and a row whose attribute or key no class declares fails another check there
 (heki's `unmatched-contract-entries` also names it for the rows of `graph-writes`).
 
@@ -1571,7 +1571,7 @@ declares the member: anywhere, a `Reference` (or a subclass) built by its constr
 on a receiver heki cannot type (an unannotated parameter) is not seen; today's bypasses are in
 `scripts/heki_baseline.toml`. A mark that binds a parameter to a constant, under `parser/` a `DataType` (or a subclass)
 built with `is_dict=True` or `_container_flags` asked for the `"dict"` slot, is a test of
-`tests/test_build_heki_contracts_script.py` (heki has no argument-list target): a call that `heki inspect --project`
+`tests/test_heki_contracts.py` (heki has no argument-list target): a call that `heki inspect --project`
 ties to the class or function, or that names the member on any receiver, and binds the parameter to the constant by
 keyword, by position or through a `**` dict display. A flag dict handed on before it reaches the call is not seen;
 today's bypasses are its `BUILDER_MARK_SITES`, which the ratchet counts.
@@ -2030,13 +2030,13 @@ paths:
   decision): the public tables of `DataTypeManager` and its Pydantic and msgspec subclasses, and the keyword groups
   `types.py` exports, are views of its rows.
 
-heki holds the imports of these rules: `scripts/build_heki_contracts.py` writes one `[[import-boundaries]]` contract
-per rule into `scripts/heki_contracts/generated.toml`, its importers the modules of a layer that `scripts/_package_layers.py`
-classifies, and every import counts, lazy, by name and under `TYPE_CHECKING` too; an import heki cannot name is
+heki holds the imports of these rules: `scripts/heki_contracts/layers.toml` holds one `[[import-boundaries]]` contract
+per rule, its importers the modules of a layer that `scripts/_package_layers.py` classifies (a test holds the two
+equal), and every import counts, lazy, by name and under `TYPE_CHECKING` too; an import heki cannot name is
 reported (`IMP202`), so the baseline counts the imports of modules only the run knows: a relative import that leaves
 the top-level package, and a call that may be `importlib.import_module` or `__import__` through another object or a
 name bound to it on one path only. A private name imported from a parser module is an `IMP201` of the
-`private-parser-import` boundary. The architecture contracts of the same file (`architecture_contracts`) hold what an
+`private-parser-import` boundary. The architecture contracts of the same file hold what an
 import boundary cannot name: parser code reads no member only a backend reads (`getattr` and `hasattr` included),
 asks the target version for no TypedDict construct, names no backend module by a `module=` argument or by the
 `__module__` of a class a backend derives from (three functions read it to tell this package's classes from others,
@@ -2044,8 +2044,8 @@ and the contract allows them), and selects no output family; input-model code se
 reads no module of `sys.modules` (two functions that complete a model with the names of its own module read it, and
 the contract allows them); the functions of the configuration read no backend name, and its module body may read the
 pydantic v2 backend that holds the defaults of `ParserConfig` (it may read any of its names until heki attributes the
-body of a class to the class); the entry point reaches no private member of a parser except in `_build_parser` and
-`_parse_run` (the contract allows those two functions); and no module reads a name through the bound root package. No
+body of a class to the class); the entry point reaches no private member of a parser except in `_build_parser` (the
+contract allows that function); and no module reads a name through the bound root package. No
 module of the package imports the package root, and none but `__main__.py` imports `__main__` (rule `root-import`):
 every import form, relative ones,
 `TYPE_CHECKING` and function-local ones included, and a read of a root name through a bound root package fail; the root
@@ -2058,7 +2058,7 @@ root may select concrete backends, while shared-model modules must remain neutra
 `sys.modules`, including module-name constants and aliases. The requirement table may import only the standard library,
 `typing_extensions`, `_records`, `_message_text` and `enums`, the constraint table only those and the requirement table, `_json_schema.py`, the table of subschema positions every schema
 walker reads (by shape or through a view of its roles) and the kind and equality of JSON values, only the standard library, `typing_extensions` and
-`_json_pointer.py`, the JSON Pointer token codec, itself a leaf of the standard library and `typing_extensions` that
+`_json_pointer.py`, the JSON Pointer token codec, itself a leaf of the standard library that
 every layer may import, as are `_python_syntax.py`, the writer of Python calls, subscripts, keyword arguments, displays, import statements and the text of single-quoted literals, docstrings and comments, `_free_names.py`, the numbering of names a scope already holds, `_name_words.py`, the class name made from the words of a text, `_graph_links.py`, the children of a `Reference` that `reference.py`, `types.py` and the model package keep while they import each other, `_container_kinds.py`, the container slots of a type tree node and the kinds of slot decisions treat alike, `_module_paths.py`, the path the output writes a module's file at, the module a written Python file holds, the dotted name of a name in a module, whether a module lies below a package and the relative import one module writes for a name of another, and `_openapi_paths.py`, the operation fields of a path item, the keys of `paths` that hold one, the paths `--openapi-include-paths` selects and the operation in effect, and the schema graph (`parser/_schema_graph.py`, L0) only those and `reference`: the parsers
 pass it their rules. Pass modules
 (`parser/_passes/`) follow the parser rules and import no parser module but the generation store, the import ledger,

@@ -11,7 +11,7 @@
 # boundary's baseline sites prints too (scripts/check_ratchets.py).
 
 # Every class of the run state but the two views. forbid-reads takes no attribute table, so the classes are named;
-# tests/test_build_heki_contracts_script.py holds the group to the classes of _state.py.
+# tests/test_heki_contracts.py holds the group to the classes of _state.py.
 [groups.pass-when-state]
 reason = "the classes of the run state but the views of the arguments and the configuration"
 entries = [

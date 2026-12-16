@@ -410,7 +410,7 @@ ALLOWLISTS = (
         }),
     ),
     ("tests/generated_import_closure_allowlist.py", frozenset({"UNBOUND_NAME_VIOLATIONS"})),
-    ("tests/test_build_heki_contracts_script.py", frozenset({"DEEP_WARNINGS", "BUILDER_MARK_SITES"})),
+    ("tests/test_heki_contracts.py", frozenset({"DEEP_WARNINGS", "BUILDER_MARK_SITES"})),
     ("tests/test_checks_are_run.py", frozenset({"UNREACHED"})),
 )
 PLAIN_COMMENT_AREAS = frozenset({"src"})
