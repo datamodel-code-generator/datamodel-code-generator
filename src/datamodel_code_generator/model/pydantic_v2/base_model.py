@@ -194,6 +194,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.enums import TargetPydanticVersion
     from datamodel_code_generator.imports import Imports
     from datamodel_code_generator.model._decisions.assignment import WrittenAssignment
+    from datamodel_code_generator.model.base import DataModelArgumentsWithoutMethods
     from datamodel_code_generator.model.pydantic_v2._schema_runtime_validation import (
         SchemaRuntimeValidationModulePlan,
     )
@@ -3452,39 +3453,9 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             original_name=cls.TYPED_EXTRA_FIELD_NAME,
         )
 
-    def __init__(
-        self,
-        *,
-        reference: Reference,
-        fields: list[DataModelFieldBase],
-        decorators: list[str] | None = None,
-        base_classes: list[Reference] | None = None,
-        custom_base_class: str | list[str] | None = None,
-        custom_template_dir: Path | None = None,
-        extra_template_data: defaultdict[str, Any] | None = None,
-        path: Path | None = None,
-        description: str | None = None,
-        default: Any = UNDEFINED,
-        nullable: bool = False,
-        keyword_only: bool = False,
-        treat_dot_as_module: bool | None = None,
-    ) -> None:
+    def __init__(self, **arguments: Unpack[DataModelArgumentsWithoutMethods]) -> None:
         """Initialize BaseModel with ConfigDict generation from template data."""
-        super().__init__(
-            reference=reference,
-            fields=fields,
-            decorators=decorators,
-            base_classes=base_classes,
-            custom_base_class=custom_base_class,
-            custom_template_dir=custom_template_dir,
-            extra_template_data=extra_template_data,
-            path=path,
-            description=description,
-            default=default,
-            nullable=nullable,
-            keyword_only=keyword_only,
-            treat_dot_as_module=treat_dot_as_module,
-        )
+        super().__init__(**arguments)
         self._prepare_schema_runtime_validation_config()
         config_parameters: dict[str, Any] = dict(
             build_base_config_parameters(

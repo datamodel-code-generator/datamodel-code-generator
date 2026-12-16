@@ -52,7 +52,6 @@ from datamodel_code_generator.model._render_plan import (
 )
 from datamodel_code_generator.model.base import (
     _UNTAKEN,
-    UNDEFINED,
     _ArrayValue,
     _BuildRow,
     _built_default,
@@ -79,16 +78,15 @@ from datamodel_code_generator.model.types import DataTypeManager as _DataTypeMan
 from datamodel_code_generator.types import _takes_json_scalar
 
 if TYPE_CHECKING:
-    from collections import defaultdict
     from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
-    from pathlib import Path
 
-    from datamodel_code_generator.enums import DataclassArguments
+    from typing_extensions import Unpack
+
     from datamodel_code_generator.imports import Import
     from datamodel_code_generator.model._decisions.assignment import AssignmentRow, DataclassItems, WrittenData
     from datamodel_code_generator.model._decisions.hashability import SetItemHash
     from datamodel_code_generator.model._render_plan import Omitted
-    from datamodel_code_generator.reference import Reference
+    from datamodel_code_generator.model.base import DataModelArguments
     from datamodel_code_generator.types import DataType, StrictTypes
 
 
@@ -486,47 +484,15 @@ class DataClass(_DataclassReuseMixin, DataModel):
             return False
         return field.extras.pop("init", None) is False
 
-    def __init__(
-        self,
-        *,
-        reference: Reference,
-        fields: list[DataModelFieldBase],
-        decorators: list[str] | None = None,
-        base_classes: list[Reference] | None = None,
-        custom_base_class: str | list[str] | None = None,
-        custom_template_dir: Path | None = None,
-        extra_template_data: defaultdict[str, dict[str, Any]] | None = None,
-        methods: list[str] | None = None,
-        path: Path | None = None,
-        description: str | None = None,
-        default: Any = UNDEFINED,
-        nullable: bool = False,
-        keyword_only: bool = False,
-        frozen: bool = False,
-        treat_dot_as_module: bool | None = None,
-        dataclass_arguments: DataclassArguments | None = None,
-    ) -> None:
+    def __init__(self, **arguments: Unpack[DataModelArguments]) -> None:
         """Initialize dataclass with fields sorted by field assignment requirement."""
-        super().__init__(
-            reference=reference,
-            fields=self.order_fields_for_construction(fields),
-            decorators=decorators,
-            base_classes=base_classes,
-            custom_base_class=custom_base_class,
-            custom_template_dir=custom_template_dir,
-            extra_template_data=extra_template_data,
-            methods=methods,
-            path=path,
-            description=description,
-            default=default,
-            nullable=nullable,
-            keyword_only=keyword_only,
-            frozen=frozen,
-            treat_dot_as_module=treat_dot_as_module,
-            dataclass_arguments=self.resolve_dataclass_arguments(
-                dataclass_arguments, frozen=frozen, keyword_only=keyword_only
-            ),
+        arguments["fields"] = self.order_fields_for_construction(arguments["fields"])
+        arguments["dataclass_arguments"] = self.resolve_dataclass_arguments(
+            arguments.get("dataclass_arguments"),
+            frozen=arguments.get("frozen", False),
+            keyword_only=arguments.get("keyword_only", False),
         )
+        super().__init__(**arguments)
         self._set_deprecated_decorator()
 
 

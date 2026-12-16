@@ -25,7 +25,6 @@ from datamodel_code_generator.model import (
 from datamodel_code_generator.model._render_plan import FieldRenderPlan, RuleId, Why
 from datamodel_code_generator.model.base import (
     _USE_CLOSED_TYPED_DICT_TEMPLATE_DATA_KEY,
-    UNDEFINED,
     _field_source_name,
     _find_base_classes,
     linearize_data_models,
@@ -49,13 +48,14 @@ from datamodel_code_generator.python_literal import (
 from datamodel_code_generator.types import NOT_REQUIRED, READ_ONLY, REQUIRED
 
 if TYPE_CHECKING:
-    from collections import defaultdict
     from collections.abc import Collection, Iterable, Iterator, Mapping
-    from pathlib import Path
+
+    from typing_extensions import Unpack
 
     from datamodel_code_generator._mro import MemberRule
     from datamodel_code_generator.imports import Imports
     from datamodel_code_generator.model._decisions.hashability import SetItemHash
+    from datamodel_code_generator.model.base import DataModelArguments
     from datamodel_code_generator.reference import Reference
     from datamodel_code_generator.types import DataType
 
@@ -212,41 +212,9 @@ class TypedDict(DataModel):
         if _holds(imports, IMPORT_TYPED_DICT_BACKPORT) and _holds(imports, IMPORT_TYPED_DICT):
             _remove_all(imports, IMPORT_TYPED_DICT)
 
-    def __init__(
-        self,
-        *,
-        reference: Reference,
-        fields: list[DataModelFieldBase],
-        decorators: list[str] | None = None,
-        base_classes: list[Reference] | None = None,
-        custom_base_class: str | list[str] | None = None,
-        custom_template_dir: Path | None = None,
-        extra_template_data: defaultdict[str, dict[str, Any]] | None = None,
-        methods: list[str] | None = None,
-        path: Path | None = None,
-        description: str | None = None,
-        default: Any = UNDEFINED,
-        nullable: bool = False,
-        keyword_only: bool = False,
-        treat_dot_as_module: bool | None = None,
-    ) -> None:
+    def __init__(self, **arguments: Unpack[DataModelArguments]) -> None:
         """Initialize TypedDict model."""
-        super().__init__(
-            reference=reference,
-            fields=fields,
-            decorators=decorators,
-            base_classes=base_classes,
-            custom_base_class=custom_base_class,
-            custom_template_dir=custom_template_dir,
-            extra_template_data=extra_template_data,
-            methods=methods,
-            path=path,
-            description=description,
-            default=default,
-            nullable=nullable,
-            keyword_only=keyword_only,
-            treat_dot_as_module=treat_dot_as_module,
-        )
+        super().__init__(**arguments)
         self.use_total_false_for_typed_dict = bool(self.extra_template_data.get("use_total_false_for_typed_dict"))
         self._setup_typed_dict_kwargs()
 
