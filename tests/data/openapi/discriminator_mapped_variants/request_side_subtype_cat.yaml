@@ -1,0 +1,28 @@
+openapi: 3.0.3
+info:
+  title: Cat, and a subtype of Animal with an enum that only this file declares
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Cat:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+        meow:
+          type: boolean
+    Bird:
+      allOf:
+        - $ref: "request_side_subtype.yaml#/components/schemas/Animal"
+        - type: object
+          properties:
+            status:
+              $ref: "#/components/schemas/State"
+    State:
+      type: string
+      enum:
+        - nesting
+        - flying

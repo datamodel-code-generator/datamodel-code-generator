@@ -926,27 +926,42 @@ class OpenAPIParser(JsonSchemaParser):
         subtype, in mapping order, as the paths they resolve to; without it row ``legacy-subtypes-hide-mapping`` leaves
         them out. A key that holds no discriminator has its allOf subtypes, or none. The union of
         ``_get_discriminator_union_type`` and the usage-side walk of ``--open-enums responses`` both read them here.
+
+        Under the option the other documents the mapping names are read first, as ``resolve_ref`` reads them (a
+        target ``--external-ref-mapping`` maps has none): reading one links the allOf subtypes it declares
+        (``_link_discriminator_subtypes``), so every reader gets the final subtypes, whichever reads first. Only the
+        documents are read, nothing is parsed: the walk runs before the parse.
         """
-        subtypes = (
-            self._discriminator_subtypes.get(ref, [])
-            if not self._discriminator_scan.string_discriminators or ref in self._string_discriminators
-            else []
-        )
-        if not (mapping := self._discriminator_schemas.get(ref, {}).get("mapping")):
-            return subtypes, False
-        if not subtypes:
-            return [*_union_tags.discriminator_mapping_refs(self, mapping).values()], True
+        mapping = self._discriminator_schemas.get(ref, {}).get("mapping")
+        targets = _union_tags.discriminator_mapping_refs(self, mapping) if mapping else {}
         members = (
             "mapped-beside-subtypes"
             if self.config.use_mapped_variants_beside_subtypes
             else "legacy-subtypes-hide-mapping"
         )
+        if members == "mapped-beside-subtypes":
+            current_document = self.model_resolver.current_document
+            with self._other_document_context():
+                for value in targets.values():
+                    if (document := document_part(self._ref_path(value))) != current_document and (
+                        self._resolve_external_ref_mapping(value) is None
+                    ):
+                        self._get_ref_body(document)
+        subtypes = (
+            self._discriminator_subtypes.get(ref, [])
+            if not self._discriminator_scan.string_discriminators or ref in self._string_discriminators
+            else []
+        )
+        if not mapping:
+            return subtypes, False
+        if not subtypes:
+            return [*targets.values()], True
         if members == "legacy-subtypes-hide-mapping":
             return subtypes, False
         known = set(subtypes)
         mapped = {
             path: keep_resolved_ref(value, path)
-            for value in _union_tags.discriminator_mapping_refs(self, mapping).values()
+            for value in targets.values()
             if (path := self._ref_path(value)) not in known
         }
         return [*subtypes, *mapped.values()], False
@@ -961,23 +976,6 @@ class OpenAPIParser(JsonSchemaParser):
         ):
             yield
 
-    def _load_mapped_variant_documents(self, ref: str) -> None:
-        """Load the other documents the mapping of the discriminator base at the key ``ref`` names, before its union.
-
-        Under ``--use-mapped-variants-beside-subtypes`` a mapping target that is no subtype joins the union, and
-        loading its document can link another allOf subtype of the base (``_link_discriminator_subtypes``). Loading
-        them first makes every union of the base read the same final members (``_discriminator_union_refs``).
-        """
-        if not self.config.use_mapped_variants_beside_subtypes or not (
-            mapping := self._discriminator_schemas.get(ref, {}).get("mapping")
-        ):
-            return
-        current_document = self.model_resolver.current_document
-        for value in _union_tags.discriminator_mapping_refs(self, mapping).values():
-            if document_part(path := self._ref_path(value)) != current_document:
-                with self._other_document_context():
-                    self.resolve_ref(keep_resolved_ref(value, path))
-
     def _get_discriminator_union_type(self, ref: str) -> DataType | None:
         """Create a union type for discriminator subtypes if available.
 
@@ -986,7 +984,6 @@ class OpenAPIParser(JsonSchemaParser):
         where schemas don't use allOf inheritance but have explicit discriminator mappings.
         """
         current_document = self.model_resolver.current_document
-        self._load_mapped_variant_documents(ref)
         subtypes, mapped = self._discriminator_union_refs(ref)
         if mapped:
             if subtypes and document_part(ref) == current_document:

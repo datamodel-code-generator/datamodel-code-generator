@@ -119,6 +119,37 @@ def test_mapped_variants_one_member_set_per_base(output_file: Path, option_set: 
     )
 
 
+@pytest.mark.parametrize("option_set", OPTION_SETS)
+def test_mapped_variants_one_member_set_for_the_usage_sides(output_file: Path, option_set: str) -> None:
+    """Give the walk of ``--open-enums responses`` the members the union has when the mapped file declares a subtype.
+
+    A request sends ``Animal`` and a response ``Bird``, an allOf subtype of ``Animal`` in the file that the mapping
+    names for ``cat`` and the only holder of the enum ``State``. Under the option the walk reads that file before the
+    members of ``Animal``, so the request reaches ``Bird`` as ``Holder.pet`` does and ``State`` stays an ``Enum``.
+    Without it the walk reads the members of ``Animal`` first and opens ``State``, as in 0.112.0.
+    """
+    run_main_and_assert(
+        input_path=DATA_PATH / "request_side_subtype.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[*COMMON_ARGS, "--open-enums", "responses", *OPTION_SETS[option_set]],
+    )
+
+
+def test_mapped_variants_leave_a_mapped_file_unread(output_file: Path) -> None:
+    """Read no file that ``--external-ref-mapping`` maps for the members of a base: its classes are imported.
+
+    ``Cat`` is imported from ``shared.models`` and the union is ``Dog | Cat``: ``Bird``, which the mapped file
+    declares, is not added, as no other reference reads that file either.
+    """
+    run_main_and_assert(
+        input_path=DATA_PATH / "late_subtype.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[*COMMON_ARGS, OPTION, "--external-ref-mapping", "late_subtype_cat.yaml=shared.models"],
+    )
+
+
 def _verdict(adapter: pydantic.TypeAdapter[object], document: object) -> str:
     """Return the class a document parses to, or the sorted error types it is refused with."""
     try:

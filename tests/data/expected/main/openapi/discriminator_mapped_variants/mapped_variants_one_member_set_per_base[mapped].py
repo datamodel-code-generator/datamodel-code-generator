@@ -8,11 +8,6 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
-class Cat(BaseModel):
-    kind: Literal['cat']
-    meow: bool | None = None
-
-
 class Animal(BaseModel):
     kind: str
 
@@ -20,6 +15,11 @@ class Animal(BaseModel):
 class Dog(Animal):
     bark: bool | None = None
     kind: Literal['dog']
+
+
+class Cat(BaseModel):
+    kind: Literal['cat']
+    meow: bool | None = None
 
 
 class Bird(Animal):
