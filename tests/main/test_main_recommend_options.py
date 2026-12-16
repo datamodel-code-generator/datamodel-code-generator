@@ -313,6 +313,8 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
         pytest.param("parameters_locations.yaml", ["--openapi-scopes", "api"], id="parameters-locations-api"),
         pytest.param("parameters_content.yaml", ["--openapi-scopes", "paths"], id="parameters-content-paths"),
         pytest.param("parameters_content.yaml", ["--openapi-scopes", "api"], id="parameters-content-api"),
+        pytest.param("same_name_two_locations.yaml", ["--openapi-scopes", "api"], id="same-name-two-locations-api"),
+        pytest.param("chain_pathlevel.yaml", ["--openapi-scopes", "paths"], id="chain-pathlevel-paths"),
     ],
 )
 def test_recommend_options_for_schemas(

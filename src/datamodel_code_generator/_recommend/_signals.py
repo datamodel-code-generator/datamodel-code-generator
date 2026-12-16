@@ -422,7 +422,7 @@ def _path_operations(
                 if api
                 else (((method,), operation) for method, operation in operations.items() if method in OPERATION_METHODS)
             )
-            inherited = _parameter_list(document, operations.get("parameters"))
+            inherited = operations.get("parameters")
             for tokens, operation in found:
                 yield section, " ".join(map(str, (path, *tokens))), _in_effect(document, operation, inherited)
 
@@ -432,21 +432,23 @@ def _parameter_list(document: Mapping[str, object], parameters: object) -> list[
     return [as_mapping(_dereferenced(document, found)) for found in parameters] if isinstance(parameters, list) else []
 
 
-def _in_effect(document: Mapping[str, object], operation: object, inherited: list[_Parameter]) -> object:
-    """Return an operation with the parameters in effect, as both walks give it (``effective_parameters``)."""
-    if not inherited or not isinstance(operation, dict):
+def _in_effect(document: Mapping[str, object], operation: object, inherited: object) -> object:
+    """Return an operation with the parameters in effect, as both walks give it (``effective_parameters``).
+
+    The entries stay as written; ``_operation_parts`` resolves each once, as generation does.
+    """
+    if not isinstance(inherited, list) or not inherited or not isinstance(operation, dict):
         return operation
-    own = _parameter_list(document, operation.get("parameters"))
-    parameters = effective_parameters(
-        own,
-        inherited,
-        lambda found: (
-            parameter_identity(name, location)
-            if isinstance(name := found.get("name"), str) and isinstance(location := found.get("in"), str)
-            else None
-        ),
+    own = operation.get("parameters")
+
+    def identity(entry: object) -> tuple[str, str] | None:
+        found = as_mapping(_dereferenced(document, entry))
+        name, location = found.get("name"), found.get("in")
+        return parameter_identity(name, location) if isinstance(name, str) and isinstance(location, str) else None
+
+    return effective_operation(
+        operation, effective_parameters(own if isinstance(own, list) else [], inherited, identity), None
     )
-    return effective_operation(operation, parameters, None)
 
 
 def _invalid_operations(section: str, path: str) -> Callable[[str, tuple[str, ...]], Exception]:
@@ -565,13 +567,22 @@ def _parameters_object(
     key: str, parameters: list[_Parameter], reads: _Reads, walked: dict[int, object]
 ) -> tuple[str, object]:
     """Return as one object's properties the schema or content schemas of the parameters ``reads`` accepts, once."""
-    fields: dict[str, object] = {}
+    fields: dict[tuple[str, str], object] = {}
     for parameter in parameters:
         if isinstance(name := parameter.get("name"), str) and reads(parameter):
             for _, schema in held_schemas(parameter, "parameter"):
                 if id(schema) not in walked:
-                    walked[id(schema)] = fields[name] = schema
-    return key, {"type": "object", "properties": fields} if fields else None
+                    walked[id(schema)] = fields[parameter_identity(name, str(parameter.get("in")))] = schema
+    return key, {
+        "type": "object",
+        "properties": {_property_name(key, fields): schema for key, schema in fields.items()},
+    } if fields else None
+
+
+def _property_name(key: tuple[str, str], fields: Mapping[tuple[str, str], object]) -> str:
+    """Return a parameter's name, with its location when another location of the operation has the name too."""
+    name, location = key
+    return f"{name} in {location}" if sum(other[0] == name for other in fields) > 1 else name
 
 
 def _message_schemas(document: Mapping[str, Any]) -> Iterator[tuple[str, object]]:

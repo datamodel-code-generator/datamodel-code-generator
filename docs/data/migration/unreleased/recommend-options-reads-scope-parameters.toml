@@ -3,13 +3,14 @@ id = "recommend-options-reads-scope-parameters"
 category = "experimental"
 title = "--recommend-options counts the parameters an operation's scope reads"
 summary = "The report counts the parameters each OpenAPI scope's walk reads: those a path item declares and an operation does not override, a parameter that references a component, a parameter whose schema is in content, and in the api scope a component parameter once. It no longer counts the Accept, Content-Type and Authorization headers the api scope ignores, nor parameters in locations the paths scope does not read (headers, cookies, and path parameters without --include-path-parameters)."
-refs = ["#1"]
-decision = ["#1"]
+refs = ["#8132"]
+decision = ["#8132"]
 kind = "experimental"
 action = "none"
 source = "release-note"
 affects = { experimental = ["cli-option.recommend-options"] }
 covers = [
+    "main/main_recommend_options/recommend_options_for_schemas[chain-pathlevel-paths].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[openapi-scopes].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[parameters-content-api].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[parameters-content-paths].stdout.txt",
@@ -21,4 +22,5 @@ covers = [
     "main/main_recommend_options/recommend_options_for_schemas[parameters-shared-api].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[parameters-shared-paths].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[paths-scope].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[same-name-two-locations-api].stdout.txt",
 ]
