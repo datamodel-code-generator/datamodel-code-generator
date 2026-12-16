@@ -101,6 +101,15 @@ older-preset	main/main_recommend_options/recommend_options_for_schemas[older-pre
 one-member-combinators-as-their-member	main/main_recommend_options/recommend_options_for_schemas[one-member-combinators-as-their-member].stdout.txt
 openapi-schema-key-component	main/main_recommend_options/recommend_options_for_schemas[openapi-schema-key-component].stdout.txt
 openapi-scopes	main/main_recommend_options/recommend_options_for_schemas[openapi-scopes].stdout.txt
+parameters-content-api	main/main_recommend_options/recommend_options_for_schemas[parameters-content-api].stdout.txt
+parameters-content-paths	main/main_recommend_options/recommend_options_for_schemas[parameters-content-paths].stdout.txt
+parameters-ignored-headers-api	main/main_recommend_options/recommend_options_for_schemas[parameters-ignored-headers-api].stdout.txt
+parameters-ignored-headers-paths	main/main_recommend_options/recommend_options_for_schemas[parameters-ignored-headers-paths].stdout.txt
+parameters-locations-api	main/main_recommend_options/recommend_options_for_schemas[parameters-locations-api].stdout.txt
+parameters-locations-include-path-parameters	main/main_recommend_options/recommend_options_for_schemas[parameters-locations-include-path-parameters].stdout.txt
+parameters-locations-paths	main/main_recommend_options/recommend_options_for_schemas[parameters-locations-paths].stdout.txt
+parameters-shared-api	main/main_recommend_options/recommend_options_for_schemas[parameters-shared-api].stdout.txt
+parameters-shared-paths	main/main_recommend_options/recommend_options_for_schemas[parameters-shared-paths].stdout.txt
 paths-bodies-api-scope	main/main_recommend_options/recommend_options_for_schemas[paths-bodies-api-scope].stdout.txt
 paths-bodies-as-definitions	main/main_recommend_options/recommend_options_for_schemas[paths-bodies-as-definitions].stdout.txt
 paths-bodies-included-paths	main/main_recommend_options/recommend_options_for_schemas[paths-bodies-included-paths].stdout.txt

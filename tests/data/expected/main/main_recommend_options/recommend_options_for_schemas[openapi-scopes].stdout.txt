@@ -13,7 +13,7 @@ Schema  OpenAPI 3.1.0 (OpenAPI scopes: parameters, paths, requestbodies, webhook
   component keys                   PascalCase (2 of 2); 0 dotted in 0 namespaces
   constraint keywords              uniqueItems 0, patternProperties 0 (0 beyond a typed map), multipleOf 0, OpenAPI 3.0 nullable 0, boolean exclusive bounds 0
   formats                          0 (none), decimal 0; int32/int64 0, ranges not enforced
-  integer/number/boolean schemas   1
+  integer/number/boolean schemas   2
 
 Start from  --preset standard-py314-20261216
 
@@ -33,7 +33,7 @@ Add (1 option)
 
 Optional (policy; not in the command)
   --strict-types int float bool   [policy.strict-scalar-types]
-      Pydantic validates in lax mode, which coerces input into the 1 integer, number and boolean
+      Pydantic validates in lax mode, which coerces input into the 2 integer, number and boolean
       schemas: it accepts the string "5" and true as integers, "1.5" as a number, and "true" or 1 as
       booleans. Strict types reject such input. Whether to accept it depends on the project's
       clients, not on the schema; strict int also rejects 5.0, which JSON Schema counts as an

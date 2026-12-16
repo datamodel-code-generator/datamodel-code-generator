@@ -1,0 +1,11 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths:
+  /pets/{id}:
+    get:
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, enum: [x, y]}}
+        - {name: q, in: query, schema: {type: string, enum: [x, y]}}
+        - {name: X-Mode, in: header, schema: {type: string, enum: [x, y]}}
+        - {name: session, in: cookie, schema: {type: string, enum: [x, y]}}
+      responses: {"200": {description: ok}}
