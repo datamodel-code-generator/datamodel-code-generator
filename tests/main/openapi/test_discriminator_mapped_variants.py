@@ -103,6 +103,22 @@ def test_mapped_variants_leave_other_unions_alone(output_file: Path) -> None:
         )
 
 
+@pytest.mark.parametrize("option_set", OPTION_SETS)
+def test_mapped_variants_one_member_set_per_base(output_file: Path, option_set: str) -> None:
+    """Give every field of the base the same members when the mapped file declares another subtype of it.
+
+    ``Cat`` is in a file that also declares ``Bird``, an allOf subtype of ``Animal``. Under the option ``Holder.pets``
+    and ``Holder.pet`` both hold ``Dog | Bird | Cat``: the mapped file is loaded before the first union reads the
+    subtypes of ``Animal``, so ``pets`` does not miss ``Bird``. Without it both hold ``Dog``, as in 0.112.0.
+    """
+    run_main_and_assert(
+        input_path=DATA_PATH / "late_subtype.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[*COMMON_ARGS, *OPTION_SETS[option_set]],
+    )
+
+
 def _verdict(adapter: pydantic.TypeAdapter[object], document: object) -> str:
     """Return the class a document parses to, or the sorted error types it is refused with."""
     try:

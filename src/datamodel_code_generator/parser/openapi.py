@@ -951,6 +951,33 @@ class OpenAPIParser(JsonSchemaParser):
         }
         return [*subtypes, *mapped.values()], False
 
+    @contextmanager
+    def _other_document_context(self) -> Generator[None]:
+        """Resolve a reference to a schema of another document from the root of the parse, as a subtype is."""
+        with (
+            _schema_documents.base_path_context(self, self.base_path),
+            self.model_resolver.base_url_context(None),
+            self.root_id_context({}),
+        ):
+            yield
+
+    def _load_mapped_variant_documents(self, ref: str) -> None:
+        """Load the other documents the mapping of the discriminator base at the key ``ref`` names, before its union.
+
+        Under ``--use-mapped-variants-beside-subtypes`` a mapping target that is no subtype joins the union, and
+        loading its document can link another allOf subtype of the base (``_link_discriminator_subtypes``). Loading
+        them first makes every union of the base read the same final members (``_discriminator_union_refs``).
+        """
+        if not self.config.use_mapped_variants_beside_subtypes or not (
+            mapping := self._discriminator_schemas.get(ref, {}).get("mapping")
+        ):
+            return
+        current_document = self.model_resolver.current_document
+        for value in _union_tags.discriminator_mapping_refs(self, mapping).values():
+            if document_part(path := self._ref_path(value)) != current_document:
+                with self._other_document_context():
+                    self.resolve_ref(keep_resolved_ref(value, path))
+
     def _get_discriminator_union_type(self, ref: str) -> DataType | None:
         """Create a union type for discriminator subtypes if available.
 
@@ -959,6 +986,7 @@ class OpenAPIParser(JsonSchemaParser):
         where schemas don't use allOf inheritance but have explicit discriminator mappings.
         """
         current_document = self.model_resolver.current_document
+        self._load_mapped_variant_documents(ref)
         subtypes, mapped = self._discriminator_union_refs(ref)
         if mapped:
             if subtypes and document_part(ref) == current_document:
@@ -970,11 +998,7 @@ class OpenAPIParser(JsonSchemaParser):
         for subtype in subtypes:
             document, _, fragment = subtype.partition("#")
             if document != current_document:
-                with (
-                    _schema_documents.base_path_context(self, self.base_path),
-                    self.model_resolver.base_url_context(None),
-                    self.root_id_context({}),
-                ):
+                with self._other_document_context():
                     data_types.append(self._get_discriminator_subtype_data_type(subtype))
             else:
                 data_types.append(self._get_discriminator_subtype_data_type(keep_resolved_ref(subtype, f"#{fragment}")))
