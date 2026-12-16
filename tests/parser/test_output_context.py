@@ -284,7 +284,7 @@ def test_output_context_stores_reference_metadata_for_data_and_root_model_types(
     separate_metadata: dict[str, Any] = {}
     shared_metadata: dict[str, Any] = {}
 
-    context._store_additional_properties_type(legacy_metadata, "Dependency")
+    context.store_additional_properties_type(legacy_metadata, "Dependency")
     context.store_additional_properties_value(separate_metadata, value=True)
     context.store_additional_properties_type(
         separate_metadata,

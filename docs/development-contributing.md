@@ -796,7 +796,7 @@ Build the facts in an adapter and call the core; for a decision without a home,
 add the home in the same change instead of writing a second copy. A new `legacy-*`
 row needs a record in `scripts/legacy_rows.py`: what it keeps, what deletes it
 (`fix`: an issue number or `keep`), the option that writes the new form, if any,
-and the arguments of a generation that reaches it (`witness`, one shell-quoted command line). Run
+and the arguments of a generation that reaches it (`witness`, one command line as `shlex.join` writes it). Run
 `python scripts/build_architecture_docs.py` to write the "Legacy rows" table of
 `docs/architecture.md` from the records; `tests/test_legacy_rows.py` fails for a
 row on one side only.
@@ -1221,8 +1221,9 @@ toggle(
 
 The config is written as `PresetConfig` takes it, so the type checker reads the field and its value. `PresetJoin` also
 takes the `output_model_types`, `input_file_types` and `requires_python_strenum` the group applies to. The date is the
-one unreleased date of `preset_names.py`; when every date is released, the first opt-in pull request of the cycle opens
-the next one, named by its own date, in `preset_names.py`; `preset.py` chains every date a row joins on the date
+one unreleased date of the `PresetName` enum in `preset.py`; when every date is released, the first opt-in pull request
+of the cycle opens the next one, named by its own date, in that enum (`python scripts/build_preset_docs.py` regenerates
+`preset_names.py` from it, never edit that file); `preset.py` chains every date a row joins on the date
 before it. A released date keeps the order of its groups (`_RELEASED_JOIN_ORDER` lists 20261123 as 0.101.0 shipped it,
 before the cells). `test_static_tables_keep_their_invariants` fails for a join whose date does
 not add its group, for a config that sets another field than the row's own, and for a field that two groups of one
