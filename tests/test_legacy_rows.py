@@ -78,10 +78,10 @@ def _problems(row: LegacyRow) -> list[str]:
             f"the fix {row.fix!r} is neither keep nor an issue",
         ),
         (row.option is None or row.option.split()[0] in FLAGS, f"the option {row.option} is no command-line option"),
-        (_witness_input(row.witness) is not None, "the witness reads no input under tests/data"),
-        ("--output" not in _arguments(row.witness), "the witness names --output"),
+        (_witness_input(row.arguments) is not None, "the witness reads no input under tests/data"),
+        ("--output" not in _arguments(row.arguments), "the witness names --output"),
         (
-            row.option is None or row.option.split()[0] not in _arguments(row.witness),
+            row.option is None or row.option.split()[0] not in _arguments(row.arguments),
             "the witness turns the row's option on",
         ),
         (bool(reading_lines().get(row.name)), "src/ names it on no line that reads it"),
@@ -139,7 +139,7 @@ def _witness_problems(rows: Sequence[LegacyRow], directory: Path, lines: Path) -
     The witness runs a line that reads each row, or writes the copied code that names it
     (``scripts/legacy_row_reads.py``), and each option changes its exit status, files or printed text.
     """
-    witness = rows[0].witness
+    witness = rows[0].arguments
     plain = run_witness(witness, directory / "witness", lines)
     problems = [f"{row.name}: its witness runs no line that reads it" for row in rows if row.name not in plain.read]
     for index, row in enumerate(row for row in rows if row.option is not None):
@@ -156,7 +156,7 @@ def _witness_problems(rows: Sequence[LegacyRow], directory: Path, lines: Path) -
     "witness", WITNESSES, ids=[next(row.name for row in LEGACY_ROWS if row.witness == w) for w in WITNESSES]
 )
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
-def test_legacy_row_witnesses(witness: tuple[str, ...], tmp_path: Path, reading_lines_file: Path) -> None:
+def test_legacy_row_witnesses(witness: str, tmp_path: Path, reading_lines_file: Path) -> None:
     """A witness runs a line that reads each row it is the witness of, and each such row's option changes its output."""
     problems = _witness_problems([row for row in LEGACY_ROWS if row.witness == witness], tmp_path, reading_lines_file)
 
@@ -173,12 +173,8 @@ SEEDED_ROWS = (
         "seeded: a witness that loads the table of the intersection rows and runs no line that tests the row",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/inherited_required_names/alias.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/inherited_required_names/alias.json --input-file-type jsonschema "
+            "--formatters builtin"
         ),
     ),
     LegacyRow(
@@ -186,12 +182,8 @@ SEEDED_ROWS = (
         "seeded: a witness that collects the object map rows and runs no line that tests the row",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/type_union_constraints/keys_root.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/type_union_constraints/keys_root.json --input-file-type jsonschema "
+            "--formatters builtin"
         ),
     ),
     LegacyRow(

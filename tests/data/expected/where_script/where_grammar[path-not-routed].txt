@@ -1,0 +1,13 @@
+exit status 0
+path src/datamodel_code_generator/_client/protocols.py
+  Helper configuration of a client target: its JSON value and the validation that normalizes it.
+  rows that claim it as home (1):
+    home: what a protocol helper's configuration stands for at run time, so that the validator checks the r... [Placement Guide]
+  rows that list it as not routed (1):
+    site: whether a JSON value is an integer: an int, a `bool` being none (the generated runtime ... [Placement Guide] (home `_constraint_applicability.py:js...
+  tests (5):
+    mirror: none
+    row client-default-outputs: tests/api_generation/test_client_cli.py, tests/api_generation/test_client_generation.py, tests/api_generation/test_client_pub...
+    row client-runtime-e2e: envs client-e2e
+    row generated-package-typing: envs typing-nocov-e2e, typing-pydantic214-nocov-e2e
+    other rows (by changed lines): legacy-rows, pattern-writing, src-architecture-boundaries, src-public-api, src-schema-docs, src-generation-observation, sr...

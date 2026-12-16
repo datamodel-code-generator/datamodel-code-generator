@@ -36,8 +36,10 @@ negated-flag	where_script/where_grammar[negated-flag].txt	= where_script/where_a
 negated-flag-of-no-toggle	where_script/where_grammar[negated-flag-of-no-toggle].txt
 path	where_script/where_grammar[path].txt
 path-from-src	where_script/where_grammar[path-from-src].txt
+path-not-routed	where_script/where_grammar[path-not-routed].txt
 path-with-no-rows	where_script/where_grammar[path-with-no-rows].txt
 plan-id	where_script/where_grammar[plan-id].txt
+symbol-not-routed	where_script/where_grammar[symbol-not-routed].txt
 symbol-of-a-file	where_script/where_grammar[symbol-of-a-file].txt
 undocumented-option	where_script/where_grammar[undocumented-option].txt
 unknown-flag	where_script/where_grammar[unknown-flag].txt

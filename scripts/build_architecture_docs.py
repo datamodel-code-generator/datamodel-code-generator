@@ -267,8 +267,8 @@ def generate_placement_table() -> str:
 
 def generate_decision_table() -> str:
     """Generate the table of decision homes, in the order ``scripts/decision_homes.py`` lists them."""
-    lines = ["", "| Decision | Pure core | Adapters |", "| --- | --- | --- |"]
-    lines.extend(f"| {row.decision} | {row.core} | {row.adapters} |" for row in decision_homes.DECISION_HOMES)
+    lines = ["", "| Decision | Pure core | Not routed |", "| --- | --- | --- |"]
+    lines.extend(f"| {row.decision} | {row.core_cell} | {row.not_routed} |" for row in decision_homes.DECISION_HOMES)
     return "\n".join(lines) + "\n"
 
 

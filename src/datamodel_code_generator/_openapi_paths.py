@@ -140,13 +140,13 @@ def name_selected(name: str, patterns: Sequence[str] | None) -> bool:
     return not patterns or any(fnmatchcase(name, pattern) for pattern in patterns)
 
 
-def path_selected(path: str, patterns: Sequence[str] | None, rooted: Callable[[str], str] = rooted_path) -> bool:
+def path_selected(path: str, patterns: Sequence[str] | None) -> bool:
     """Return whether ``--openapi-include-paths`` keeps a path: every path without patterns, else one a pattern matches.
 
-    The path and each pattern are compared with a leading slash (``rooted``), by ``name_selected``, as in the path
+    The path and each pattern are compared with a leading slash (``rooted_path``), by ``name_selected``, as in the path
     templates of OpenAPI.
     """
-    return name_selected(rooted(path), patterns and [rooted(pattern) for pattern in patterns])
+    return name_selected(rooted_path(path), patterns and [rooted_path(pattern) for pattern in patterns])
 
 
 def paths_scope_reads(location: object, *, path_parameters: bool, querystring: bool) -> bool:
