@@ -1,0 +1,12 @@
+exit status 0
+symbol DataType._is_bare_none
+  defined (1):
+    src/datamodel_code_generator/types.py:<line> function DataType._is_bare_none
+  users of ._is_bare_none by name (attribute types are not resolved) (2):
+    src/datamodel_code_generator/model/typed_dict.py x1
+    src/datamodel_code_generator/types.py x1
+  rows that list it as not routed (1):
+    site: whether a member of a union is the None it adds: the type None without members of its own [Placement Guide] (home `types.py:_is_plain_none`)
+  tests (2):
+    mirror: tests/test_types.py
+    other rows (by changed lines): legacy-rows, pattern-writing, src-architecture-boundaries, src-public-api, src-schema-docs, src-generation-observation, sr...

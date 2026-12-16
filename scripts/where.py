@@ -75,7 +75,7 @@ PACKAGE = "datamodel_code_generator"
 PACKAGE_DIR = f"src/{PACKAGE}/"
 PAGE = "docs/architecture.md"
 RULES = "scripts/related_tests.toml"
-DECISION_HEADER = "| Decision | Pure core | Adapters |"
+DECISION_HEADER = "| Decision | Pure core | Not routed |"
 LEGACY_HEADER = "| Row | Keeps | Fix |"
 COUPLING_HEADER = "| Pass | Crosses modules by | Consequence |"
 NOTES_HEADING = "### Case Notes"
@@ -650,12 +650,12 @@ def _cited(found: tuple[Cite, ...], sites: list[Found]) -> bool:
 
 
 def _narrowest(cell: str, wanted: Callable[[Caller], bool]) -> int | None:
-    """Return the narrowest `Caller.breadth` of the places an adapters cell lists that are wanted, or None."""
+    """Return the narrowest `Caller.breadth` of the places a not-routed cell lists that are wanted, or None."""
     return min((place.breadth for place in read_places(cell) if wanted(place)), default=None)
 
 
 def _listed(cell: str, sites: list[Found]) -> int | None:
-    """Return how broad the narrowest place an adapters cell lists that holds a definition is: def to layer."""
+    """Return how broad the narrowest place a not-routed cell lists that holds a definition is: def or module."""
     return _narrowest(
         cell,
         lambda place: any(
@@ -706,7 +706,7 @@ def _symbol_rows(page: Page, sites: list[Found]) -> list[Section]:
     claim = f", claimed by {len(homes)} rows" if len(homes) > 1 else ""
     return [
         Section(f"rows that claim it as home{claim}", [_home_line(row) for row in homes], cap=6),
-        Section("rows that list it as a site", [_site_line(row) for row in listed], cap=6),
+        Section("rows that list it as not routed", [_site_line(row) for row in listed], cap=6),
         Section("legacy rows", [_legacy_line(row) for row in legacy], cap=4),
         Section("case notes", [_note_line(row) for row in notes], cap=2),
     ]
@@ -799,7 +799,7 @@ def path_block(repo: Repo, path: str) -> Block:
     doc = (ast.get_docstring(model.tree) or "no module docstring").partition("\n")[0]
     rows = [
         Section("rows that claim it as home", [_home_line(row) for row in homes], cap=40),
-        Section("rows that list it as a site", [_site_line(row) for row in listed], cap=8),
+        Section("rows that list it as not routed", [_site_line(row) for row in listed], cap=8),
         Section("legacy rows", [_legacy_line(row) for row in legacy], cap=5),
     ]
     sections = [Section(None, [doc]), *rows, Section("passes defined in it", defined, cap=8)]
