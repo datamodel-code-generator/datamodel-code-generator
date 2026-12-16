@@ -11,11 +11,16 @@ from typing import Literal, overload
 
 import models
 
-from ..._operations import OPERATION_0, OPERATION_1, OPERATION_2
+from ..._operations import OPERATION_0, OPERATION_1, OPERATION_2, OPERATION_3
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
-from ...types.pets import CreatePetResponse, ListPetsResponse, UpdatePetResponse
+from ...types.pets import (
+    CreatePetResponse,
+    DeletePetResponse,
+    ListPetsResponse,
+    UpdatePetResponse,
+)
 
 
 class PetsResource:
@@ -107,6 +112,27 @@ class PetsResource:
             response_media_type=response_media_type,
         ).data
 
+    def delete_pet(
+        self,
+        *,
+        petId: int,
+        options: RequestOptions | None = None,
+    ) -> DeletePetResponse:
+        """
+        Call DELETE /pets/{petId}.
+
+        Args:
+            petId
+
+        Returns:
+            default: The pet is gone.
+        """
+        return self._core.execute(
+            OPERATION_1,
+            (petId,),
+            options=options,
+        ).data
+
     def list_pets(
         self,
         *,
@@ -130,7 +156,7 @@ class PetsResource:
         Deprecated.
         """
         return self._core.execute(
-            OPERATION_1,
+            OPERATION_2,
             (limit, cursor, sort),
             options=options,
             response_media_type=response_media_type,
@@ -189,7 +215,7 @@ class PetsResource:
                 A pet to register.
         """
         return self._core.execute(
-            OPERATION_2,
+            OPERATION_3,
             (x__,),
             body=body,
             fields=(name, birth_date, note),
@@ -273,6 +299,27 @@ class PetsWithResponse:
             response_media_type=response_media_type,
         )
 
+    def delete_pet(
+        self,
+        *,
+        petId: int,
+        options: RequestOptions | None = None,
+    ) -> Response[DeletePetResponse]:
+        """
+        Call DELETE /pets/{petId}.
+
+        Args:
+            petId
+
+        Returns:
+            default: The pet is gone.
+        """
+        return self._core.execute(
+            OPERATION_1,
+            (petId,),
+            options=options,
+        )
+
     def list_pets(
         self,
         *,
@@ -296,7 +343,7 @@ class PetsWithResponse:
         Deprecated.
         """
         return self._core.execute(
-            OPERATION_1,
+            OPERATION_2,
             (limit, cursor, sort),
             options=options,
             response_media_type=response_media_type,
@@ -355,7 +402,7 @@ class PetsWithResponse:
                 A pet to register.
         """
         return self._core.execute(
-            OPERATION_2,
+            OPERATION_3,
             (x__,),
             body=body,
             fields=(name, birth_date, note),
@@ -439,6 +486,27 @@ class PetsWithRawResponse:
             response_media_type=response_media_type,
         )
 
+    def delete_pet(
+        self,
+        *,
+        petId: int,
+        options: RequestOptions | None = None,
+    ) -> RawResponse:
+        """
+        Call DELETE /pets/{petId}.
+
+        Args:
+            petId
+
+        Returns:
+            default: The pet is gone.
+        """
+        return self._core.execute_raw(
+            OPERATION_1,
+            (petId,),
+            options=options,
+        )
+
     def list_pets(
         self,
         *,
@@ -462,7 +530,7 @@ class PetsWithRawResponse:
         Deprecated.
         """
         return self._core.execute_raw(
-            OPERATION_1,
+            OPERATION_2,
             (limit, cursor, sort),
             options=options,
             response_media_type=response_media_type,
@@ -521,7 +589,7 @@ class PetsWithRawResponse:
                 A pet to register.
         """
         return self._core.execute_raw(
-            OPERATION_2,
+            OPERATION_3,
             (x__,),
             body=body,
             fields=(name, birth_date, note),
@@ -605,6 +673,27 @@ class PetsWithStreamingResponse:
             response_media_type=response_media_type,
         )
 
+    def delete_pet(
+        self,
+        *,
+        petId: int,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]:
+        """
+        Call DELETE /pets/{petId}.
+
+        Args:
+            petId
+
+        Returns:
+            default: The pet is gone.
+        """
+        return self._core.stream(
+            OPERATION_1,
+            (petId,),
+            options=options,
+        )
+
     def list_pets(
         self,
         *,
@@ -628,7 +717,7 @@ class PetsWithStreamingResponse:
         Deprecated.
         """
         return self._core.stream(
-            OPERATION_1,
+            OPERATION_2,
             (limit, cursor, sort),
             options=options,
             response_media_type=response_media_type,
@@ -687,7 +776,7 @@ class PetsWithStreamingResponse:
                 A pet to register.
         """
         return self._core.stream(
-            OPERATION_2,
+            OPERATION_3,
             (x__,),
             body=body,
             fields=(name, birth_date, note),

@@ -10,7 +10,12 @@ from typing import Final
 from .._generated import model_bindings
 from .._runtime.client.tools import ToolArgument, ToolPlan
 from .._runtime.model_codecs.pydantic_models import PydanticCodec
-from ..types.pets import CreatePetResponse, ListPetsResponse, UpdatePetResponse
+from ..types.pets import (
+    CreatePetResponse,
+    DeletePetResponse,
+    ListPetsResponse,
+    UpdatePetResponse,
+)
 
 TOOLS: Final[tuple[ToolPlan, ...]] = (
     ToolPlan(
@@ -40,6 +45,20 @@ TOOLS: Final[tuple[ToolPlan, ...]] = (
         result=PydanticCodec[UpdatePetResponse](UpdatePetResponse),
     ),
     ToolPlan(
+        name='pets_delete_pet',
+        resource='pets',
+        method='delete_pet',
+        route='DELETE /pets/{petId}',
+        tags=('pets',),
+        description='Call DELETE /pets/{petId}.',
+        signature='def pets_delete_pet(\n    *,\n    petId: int,\n) -> DeletePetResponse: ...',
+        idempotent=True,
+        arguments=(
+            ToolArgument(name='petId', codec=model_bindings.codec_5, required=True),
+        ),
+        result=PydanticCodec[DeletePetResponse](DeletePetResponse),
+    ),
+    ToolPlan(
         name='pets_list_pets',
         resource='pets',
         method='list_pets',
@@ -52,15 +71,15 @@ TOOLS: Final[tuple[ToolPlan, ...]] = (
         arguments=(
             ToolArgument(
                 name='limit',
-                codec=model_bindings.codec_5,
+                codec=model_bindings.codec_6,
                 description='At most this many pets.',
             ),
             ToolArgument(
                 name='cursor',
-                codec=model_bindings.codec_6,
+                codec=model_bindings.codec_7,
                 description='Use the next link instead.',
             ),
-            ToolArgument(name='sort', codec=model_bindings.codec_7),
+            ToolArgument(name='sort', codec=model_bindings.codec_8),
         ),
         result=PydanticCodec[ListPetsResponse](ListPetsResponse),
     ),
@@ -75,10 +94,10 @@ TOOLS: Final[tuple[ToolPlan, ...]] = (
         arguments=(
             ToolArgument(
                 name='x__',
-                codec=model_bindings.codec_9,
+                codec=model_bindings.codec_10,
                 description='A name no identifier has.',
             ),
-            ToolArgument(name='body', codec=model_bindings.codec_10, required=True),
+            ToolArgument(name='body', codec=model_bindings.codec_11, required=True),
         ),
         result=PydanticCodec[CreatePetResponse](CreatePetResponse),
     ),

@@ -86,10 +86,14 @@ def _sent_as(name: str, wire_names: Iterable[str]) -> Iterator[str]:
 
 
 def _returns(spec: OperationSpec) -> Iterator[str]:
-    """Yield each success response: what the document says of it, then of the schema of its first media."""
+    """Yield each success response: what the document says of it, then of the schema of its first media.
+
+    `default` is listed only where no other success response is declared.
+    """
     described = {response.name: _text(fact(response, "description")) for response in spec.contract.responses}
-    for response in spec.responses:
-        if not response.success:
+    successes = [response for response in spec.responses if response.success]
+    for response in successes:
+        if response.status == "default" and len(successes) > 1:
             continue
         texts = [described.get(response.status, "")]
         if (use := next((media.use for media in response.media if media.use is not None), None)) is not None:

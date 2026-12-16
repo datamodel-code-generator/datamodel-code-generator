@@ -36,6 +36,11 @@ PetsPetIdPutHeaderXRequestNoteParameter = TypeAliasType(
 )
 
 
+PetsPetIdDeletePathPetIdParameter = TypeAliasType(
+    "PetsPetIdDeletePathPetIdParameter", int
+)
+
+
 PetsGetQueryLimitParameter = TypeAliasType("PetsGetQueryLimitParameter", int)
 
 
