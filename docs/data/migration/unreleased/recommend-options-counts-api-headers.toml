@@ -1,0 +1,19 @@
+[[change]]
+id = "recommend-options-counts-api-headers"
+category = "experimental"
+title = "--recommend-options counts the headers the api scope reads"
+summary = "With --openapi-scopes api the report counts the inline enums and objects of the headers generation writes models for: the headers of responses (in operations and in components), header components, and the part headers of a multipart request body's encodings, or of a multipart response's from OpenAPI 3.2. Content-Type headers, which OpenAPI ignores, stay uncounted, and so do encodings of other media types. A header component's enum was not counted before. The paths, webhooks and request bodies scopes read no header, as before."
+refs = ["#1"]
+decision = ["#1"]
+kind = "experimental"
+action = "none"
+source = "release-note"
+affects = { experimental = ["cli-option.recommend-options"] }
+covers = [
+    "main/main_recommend_options/recommend_options_for_schemas[headers-components-api].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[headers-encoding-api].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[headers-encoding-response-api].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[headers-invalid-media-type-api].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[headers-response-api].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[headers-response-paths].stdout.txt",
+]
