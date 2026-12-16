@@ -328,6 +328,13 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
         pytest.param(
             "headers_invalid_media_type.yaml", ["--openapi-scopes", "api"], id="headers-invalid-media-type-api"
         ),
+        pytest.param("callbacks.yaml", ["--openapi-scopes", "api"], id="callbacks-api"),
+        pytest.param("item_schema_media.yaml", ["--openapi-scopes", "api"], id="item-schema-media-api"),
+        pytest.param("item_schema_media.yaml", ["--openapi-scopes", "paths"], id="item-schema-media-paths"),
+        pytest.param(
+            "item_schema_media.yaml", ["--openapi-scopes", "requestbodies"], id="item-schema-media-requestbodies"
+        ),
+        pytest.param("item_schema_media_31.yaml", ["--openapi-scopes", "api"], id="item-schema-media-31-api"),
     ],
 )
 def test_recommend_options_for_schemas(
@@ -366,6 +373,10 @@ def test_recommend_options_for_schemas(
     of the encodings of a multipart request body, or response from OpenAPI 3.2, but Content-Type; a medium whose media
     type generation refuses holds none. The paths and request bodies scopes read no header. Under api a parameter or a
     header is named by its path whatever ``--naming-strategy`` says, so its name is no property name.
+    The api scope reads the operations of the callbacks of each operation it reads, depth first, and of the path items
+    and callbacks of the components, each path item once and no ``x-`` key of a callback; the paths scope reads no
+    callback. A media type object's ``itemSchema`` counts from OpenAPI 3.2, without a ``schema``, as the array of its
+    items that generation reads, once for a node several bodies name, and is no inline object body.
     """
     extra = [] if "--preset" in args else ["--target-python-version", "3.14"]
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))

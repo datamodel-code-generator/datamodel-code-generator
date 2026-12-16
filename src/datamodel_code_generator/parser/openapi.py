@@ -29,7 +29,7 @@ from datamodel_code_generator._graph import reach
 from datamodel_code_generator._json_pointer import document_part, join_pointer
 from datamodel_code_generator._message_text import install_command
 from datamodel_code_generator._openapi_objects import OBJECT_MEMBERS as _OBJECT_MEMBERS
-from datamodel_code_generator._openapi_objects import parameter_identity
+from datamodel_code_generator._openapi_objects import item_schema_array, media_schema, parameter_identity
 from datamodel_code_generator._openapi_paths import (
     OPERATION_METHODS,
     PATHS_PARAMETERS,
@@ -141,7 +141,6 @@ class ParameterLocation(Enum):
 
 
 BaseModelT = TypeVar("BaseModelT", bound=BaseModel)
-_SchemaT = TypeVar("_SchemaT")
 
 
 class ReferenceObject(BaseModel):
@@ -223,11 +222,6 @@ class RawMediaSchemaSource:
 
     schema: RawSchema
     from_item_schema: bool = False
-
-
-def _item_schema_array(items: RawSchema) -> dict[str, YamlValue]:
-    """Return the array schema OpenAPI 3.2 ``itemSchema`` stands for: an array whose items are the item schema."""
-    return {"type": "array", "items": items}
 
 
 class RawMediaObject(BaseModel):
@@ -1112,23 +1106,7 @@ class OpenAPIParser(JsonSchemaParser):
             raw_item_schema: RawSchema = item_schema
         else:
             raw_item_schema = cast("dict[str, YamlValue]", item_schema.model_dump(by_alias=True, exclude_none=True))
-        return JsonSchemaObject.model_validate(_item_schema_array(raw_item_schema))
-
-    def _pick_media_schema(
-        self, schema: _SchemaT | None, item_schema: _SchemaT | None, location: SchemaLocation | None
-    ) -> tuple[_SchemaT, bool] | None:
-        """Return the schema of a media type object, and whether it is its ``itemSchema``, from the two keys' values.
-
-        The schema is ``schema``, else the ``itemSchema`` of OpenAPI 3.2, as the version of the document at
-        ``location``, the media type object's, reads it (``_features_at``). A key set to null holds nothing, as the
-        models read it, so the ``itemSchema`` beside ``schema: null`` is read. A media type object with neither has
-        none.
-        """
-        if schema is not None:
-            return schema, False
-        if item_schema is not None and self._features_at(location).media_item_schema:
-            return item_schema, True
-        return None
+        return JsonSchemaObject.model_validate(item_schema_array(raw_item_schema))
 
     def _declared(self, value: object) -> SchemaLocation:
         """Return the location L0 recorded for a JSON object of a loaded document; a value below it is ``.child()``."""
@@ -1150,7 +1128,11 @@ class OpenAPIParser(JsonSchemaParser):
         The array that represents an ``itemSchema`` stands for the media type object that holds it.
         """
         location = media_obj.schema_location
-        if (picked := self._pick_media_schema(media_obj.schema_, media_obj.itemSchema, location)) is None:
+        if (
+            picked := media_schema(
+                media_obj.schema_, media_obj.itemSchema, openapi_32=self._features_at(location).media_item_schema
+            )
+        ) is None:
             return None
         schema, from_item_schema = picked
         if from_item_schema:
@@ -1168,12 +1150,16 @@ class OpenAPIParser(JsonSchemaParser):
         raw_media_obj = cast("dict[str, RawSchema | None]", media_obj)
         location = self._raw_location(media_obj)
         if (
-            picked := self._pick_media_schema(raw_media_obj.get("schema"), raw_media_obj.get("itemSchema"), location)
+            picked := media_schema(
+                raw_media_obj.get("schema"),
+                raw_media_obj.get("itemSchema"),
+                openapi_32=self._features_at(location).media_item_schema,
+            )
         ) is None:
             return None
         schema, from_item_schema = picked
         if from_item_schema:
-            return RawMediaSchemaSource(_located(_item_schema_array(schema), location), from_item_schema=True)
+            return RawMediaSchemaSource(_located(item_schema_array(schema), location), from_item_schema=True)
         return RawMediaSchemaSource(schema)
 
     def _media_schema_path(self, path: list[str], *, from_item_schema: bool) -> list[str]:  # noqa: PLR6301
