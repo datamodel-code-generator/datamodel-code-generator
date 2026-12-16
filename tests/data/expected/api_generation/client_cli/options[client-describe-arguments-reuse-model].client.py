@@ -11,11 +11,16 @@ from typing import Literal, overload
 
 import models
 
-from ..._operations import OPERATION_0, OPERATION_1, OPERATION_2
+from ..._operations import OPERATION_0, OPERATION_1, OPERATION_2, OPERATION_3
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
-from ...types.default import CreateCatResponse, CreateDogResponse, CreateFoxResponse
+from ...types.default import (
+    CreateCatResponse,
+    CreateDogResponse,
+    CreateFoxResponse,
+    CreateWolfResponse,
+)
 
 
 class DefaultResource:
@@ -189,6 +194,55 @@ class DefaultResource:
             options=options,
         ).data
 
+    @overload
+    def create_wolf(
+        self,
+        *,
+        body: models.Wolf,
+        name: UNSET = UNSET,
+        age: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> CreateWolfResponse: ...
+    @overload
+    def create_wolf(
+        self,
+        *,
+        body: UNSET = UNSET,
+        name: str,
+        age: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> CreateWolfResponse: ...
+    def create_wolf(
+        self,
+        *,
+        body: models.Wolf | UNSET = UNSET,
+        name: str | UNSET = UNSET,
+        age: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> CreateWolfResponse:
+        """
+        Call POST /wolves.
+
+        Args:
+            body (required unless its fields are given)
+            name (required without body): The fox's name.
+            age: In years.
+
+        Returns:
+            204: ok
+        """
+        return self._core.execute(
+            OPERATION_3,
+            (),
+            body=body,
+            fields=(name, age),
+            media_type=media_type,
+            options=options,
+        ).data
+
 
 class DefaultWithResponse:
     """The default operations, returning each result with its response metadata."""
@@ -339,6 +393,55 @@ class DefaultWithResponse:
         """
         return self._core.execute(
             OPERATION_2,
+            (),
+            body=body,
+            fields=(name, age),
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def create_wolf(
+        self,
+        *,
+        body: models.Wolf,
+        name: UNSET = UNSET,
+        age: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[CreateWolfResponse]: ...
+    @overload
+    def create_wolf(
+        self,
+        *,
+        body: UNSET = UNSET,
+        name: str,
+        age: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[CreateWolfResponse]: ...
+    def create_wolf(
+        self,
+        *,
+        body: models.Wolf | UNSET = UNSET,
+        name: str | UNSET = UNSET,
+        age: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[CreateWolfResponse]:
+        """
+        Call POST /wolves.
+
+        Args:
+            body (required unless its fields are given)
+            name (required without body): The fox's name.
+            age: In years.
+
+        Returns:
+            204: ok
+        """
+        return self._core.execute(
+            OPERATION_3,
             (),
             body=body,
             fields=(name, age),
@@ -503,6 +606,55 @@ class DefaultWithRawResponse:
             options=options,
         )
 
+    @overload
+    def create_wolf(
+        self,
+        *,
+        body: models.Wolf,
+        name: UNSET = UNSET,
+        age: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    @overload
+    def create_wolf(
+        self,
+        *,
+        body: UNSET = UNSET,
+        name: str,
+        age: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    def create_wolf(
+        self,
+        *,
+        body: models.Wolf | UNSET = UNSET,
+        name: str | UNSET = UNSET,
+        age: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse:
+        """
+        Call POST /wolves.
+
+        Args:
+            body (required unless its fields are given)
+            name (required without body): The fox's name.
+            age: In years.
+
+        Returns:
+            204: ok
+        """
+        return self._core.execute_raw(
+            OPERATION_3,
+            (),
+            body=body,
+            fields=(name, age),
+            media_type=media_type,
+            options=options,
+        )
+
 
 class DefaultWithStreamingResponse:
     """The default operations, returning blocks that send each call on entry and stream its response."""
@@ -653,6 +805,55 @@ class DefaultWithStreamingResponse:
         """
         return self._core.stream(
             OPERATION_2,
+            (),
+            body=body,
+            fields=(name, age),
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def create_wolf(
+        self,
+        *,
+        body: models.Wolf,
+        name: UNSET = UNSET,
+        age: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    @overload
+    def create_wolf(
+        self,
+        *,
+        body: UNSET = UNSET,
+        name: str,
+        age: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    def create_wolf(
+        self,
+        *,
+        body: models.Wolf | UNSET = UNSET,
+        name: str | UNSET = UNSET,
+        age: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]:
+        """
+        Call POST /wolves.
+
+        Args:
+            body (required unless its fields are given)
+            name (required without body): The fox's name.
+            age: In years.
+
+        Returns:
+            204: ok
+        """
+        return self._core.stream(
+            OPERATION_3,
             (),
             body=body,
             fields=(name, age),

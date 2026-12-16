@@ -17,9 +17,15 @@ paths:
       operationId: createFox
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Fox'}}}}
       responses: {'204': {description: ok}}
+  /wolves:
+    post:
+      operationId: createWolf
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Wolf'}}}}
+      responses: {'204': {description: ok}}
 components:
   schemas:
     Cat: {type: object, required: [name], properties: {name: {type: string, description: The cat's name.}}}
     Dog: {type: object, required: [name], properties: {name: {type: string, description: The dog's name.}}}
     Base: {type: object, properties: {name: {type: string, description: Any name.}, age: {type: integer, description: In years.}}}
     Fox: {allOf: [{$ref: '#/components/schemas/Base'}, {type: object, required: [name], properties: {name: {type: string, description: The fox's name.}}}]}
+    Wolf: {allOf: [{$ref: '#/components/schemas/Fox'}, {$ref: '#/components/schemas/Base'}]}

@@ -25,3 +25,8 @@ class Base:
 @dataclass
 class Fox(Base):
     name: str = field()
+
+
+@dataclass
+class Wolf(Fox, Base):
+    pass
