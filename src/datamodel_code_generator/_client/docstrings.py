@@ -56,10 +56,12 @@ def _arguments(spec: OperationSpec, taken: set[str]) -> Iterator[str]:
         )
         flags = ["required unless its fields are given"] if fields and body.required else []
         yield _item("body", next(filter(None, texts), ""), flags)
+    optional = spec.body is not None and not spec.body.required
     for name in fields:
         found = [[field for field in branch.fields if field.python_name == name] for branch in spec.fields]
         named = [field for branch in found for field in branch]
-        flags = ["required without body"] if all(any(field.required for field in branch) for branch in found) else []
+        required = all(any(field.required for field in branch) for branch in found)
+        flags = [f"required {'if any body field is given' if optional else 'without body'}"] if required else []
         text = next((text for field in named if (text := field.description.strip())), "")
         yield _item(name, text, flags, dict.fromkeys(field.wire_name for field in named))
 

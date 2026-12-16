@@ -1,0 +1,25 @@
+openapi: 3.1.0
+info: {title: Animals, version: "1"}
+servers: [{url: https://api.example.com}]
+paths:
+  /cats:
+    post:
+      operationId: createCat
+      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/Cat'}}}}
+      responses: {'204': {description: ok}}
+  /dogs:
+    post:
+      operationId: createDog
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Dog'}}}}
+      responses: {'204': {description: ok}}
+  /foxes:
+    post:
+      operationId: createFox
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Fox'}}}}
+      responses: {'204': {description: ok}}
+components:
+  schemas:
+    Cat: {type: object, required: [name], properties: {name: {type: string, description: The cat's name.}}}
+    Dog: {type: object, required: [name], properties: {name: {type: string, description: The dog's name.}}}
+    Base: {type: object, properties: {name: {type: string, description: Any name.}, age: {type: integer, description: In years.}}}
+    Fox: {allOf: [{$ref: '#/components/schemas/Base'}, {type: object, required: [name], properties: {name: {type: string, description: The fox's name.}}}]}

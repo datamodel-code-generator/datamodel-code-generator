@@ -65,6 +65,10 @@ class SiteFacts:
     """Where a string `$ref` leads, None without one or where it leads to no loaded document."""
     annotations: Mapping[str, YamlValue]
     """Each documentation keyword and the default it writes (``ANNOTATION_KEYWORDS``), as written."""
+    properties: tuple[str, ...] = ()
+    """The names of the properties it writes."""
+    all_of: int = 0
+    """How many schemas its `allOf` writes."""
 
 
 EMPTY_SITE: Final = SiteFacts(frozenset(), None, MappingProxyType({}))
@@ -84,4 +88,6 @@ def site_facts_of(
         frozenset(value),
         follow(location.document, ref) if isinstance(ref := value.get("$ref"), str) else None,
         {keyword: value[keyword] for keyword in ANNOTATION_KEYWORDS if keyword in value},
+        tuple(map(str, properties)) if isinstance(properties := value.get("properties"), dict) else (),
+        len(all_of) if isinstance(all_of := value.get("allOf"), list) else 0,
     )

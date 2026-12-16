@@ -73,7 +73,7 @@ class ModelField:
 
     `required` says the model's constructor needs the field, `missing` that it defaults to Pydantic's MISSING and
     `annotation_null` that its annotation accepts None; `explicit` that an `--aliases` entry of its class gave its
-    name; `description` is what its schema says of it; `member` is the field's binding in its consumer.
+    name; `member` is the field's binding in its consumer.
     """
 
     wire_name: str
@@ -86,7 +86,6 @@ class ModelField:
     missing: bool = False
     explicit: bool = False
     annotation_null: bool = False
-    description: str = ""
 
 
 def _declared_root(symbol: FinalModelSymbol) -> bool:
@@ -151,7 +150,6 @@ class ModelFacts:
                 missing=facts.backend.emitted.emitted_default_kind == "pydantic_missing",
                 explicit=facts.explicit_name,
                 annotation_null=facts.annotation_null,
-                description=facts.description,
             )
 
     def root(self, symbol: SymbolId) -> TypeView | None:
