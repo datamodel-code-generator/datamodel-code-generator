@@ -685,18 +685,27 @@ test = "tests/main/jsonschema/test_msgspec_wide_int_tags.py::test_msgspec_wide_i
 params = "tagged_unions"
 kind = "on-purpose"
 objects = ["model:Model"]
-errors = ["TypeError"]
+errors = ["NotImplementedError", "TypeError"]
 quote = "Discriminator 'k' of Model cannot be represented as msgspec tags: Wide cannot take exactly one tag for it; its variants are left untagged."
-reason = "the variants Wide and Wide1 stay untagged, and msgspec refuses a union of untagged Structs before it reads their literals"
+reason = "Model has two refusals, a literal wider than 64 bits and a union of untagged Structs; msgspec raises whichever it meets first, which differs between runs"
 
 [[exempt]]
 test = "tests/main/jsonschema/test_msgspec_wide_int_tags.py::test_msgspec_wide_int_tags"
 params = "default"
 kind = "on-purpose"
-objects = ["model:BigCat", "model:Model", "model:Wide"]
+objects = ["model:BigCat", "model:Wide"]
 errors = ["NotImplementedError"]
 quote = "msgspec cannot decode Wide.k: its Literal value 9223372036854775808 is beyond the 64-bit range, while msgspec decodes Enum and Literal ints only from -2**63 to 2**63 - 1."
 reason = "msgspec cannot hold an integer enum value wider than 64 bits; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_wide_int_tags.py::test_msgspec_wide_int_tags"
+params = "default"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["NotImplementedError", "TypeError"]
+quote = "msgspec cannot decode Wide.k: its Literal value 9223372036854775808 is beyond the 64-bit range, while msgspec decodes Enum and Literal ints only from -2**63 to 2**63 - 1."
+reason = "Model has two refusals, a literal wider than 64 bits and a union with the untagged Struct Wide; msgspec raises whichever it meets first, which differs between runs"
 
 [[exempt]]
 test = "tests/main/jsonschema/test_plain_alias_for_recursive_models.py::test_recursive_model_alias_warns"
