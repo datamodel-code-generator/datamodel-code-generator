@@ -90,6 +90,7 @@ explicit-options	main/main_recommend_options/recommend_options_for_schemas[expli
 formats-needing-extras	main/main_recommend_options/recommend_options_for_schemas[formats-needing-extras].stdout.txt
 formats-needing-extras-msgspec	main/main_recommend_options/recommend_options_for_schemas[formats-needing-extras-msgspec].stdout.txt
 headers-components-api	main/main_recommend_options/recommend_options_for_schemas[headers-components-api].stdout.txt
+headers-components-requestbodies	main/main_recommend_options/recommend_options_for_schemas[headers-components-requestbodies].stdout.txt
 headers-encoding-api	main/main_recommend_options/recommend_options_for_schemas[headers-encoding-api].stdout.txt
 headers-encoding-response-api	main/main_recommend_options/recommend_options_for_schemas[headers-encoding-response-api].stdout.txt
 headers-invalid-media-type-api	main/main_recommend_options/recommend_options_for_schemas[headers-invalid-media-type-api].stdout.txt

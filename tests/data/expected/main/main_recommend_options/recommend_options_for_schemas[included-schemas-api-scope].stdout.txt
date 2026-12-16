@@ -3,7 +3,7 @@ Option recommendations (experimental; quick mode; rules 2026-12-07)
 Schema  OpenAPI 3.1.0 (OpenAPI scopes: api)
   components                       3, 3 operations
   inline objects / enums           2 / 5, nesting depth 1
-  shared property names            2 (status x5, page x2)
+  shared property names            2 (status x4, page x2)
   inline names = component names   0
   repeated inline objects / enums  0 of 0 shapes / 3 of 1 value sets
   titled components                0: 0 shared titles (none), 0 equal another key, 0 equal their own key
@@ -20,7 +20,7 @@ Start from  --preset standard-py314-20261216
 
 Add (2 options)
   --naming-strategy enclosing-model   [naming.qualify-shared-inline-names]
-      Inline schemas under different parents share property names (names: 2, e.g. status x5, page
+      Inline schemas under different parents share property names (names: 2, e.g. status x4, page
       x2; inline names equal to a component name: 0). Numbered names (Status, Status1) depend on
       parse order and shift when the schema grows; enclosing-model names each inline model after the
       model it is built for, once, and leaves definitions their own names.

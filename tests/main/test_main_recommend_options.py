@@ -318,6 +318,11 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
         pytest.param("headers_response.yaml", ["--openapi-scopes", "api"], id="headers-response-api"),
         pytest.param("headers_response.yaml", ["--openapi-scopes", "paths"], id="headers-response-paths"),
         pytest.param("headers_components.yaml", ["--openapi-scopes", "api"], id="headers-components-api"),
+        pytest.param(
+            "headers_request_body_encoding.yaml",
+            ["--openapi-scopes", "requestbodies"],
+            id="headers-components-requestbodies",
+        ),
         pytest.param("headers_encoding.yaml", ["--openapi-scopes", "api"], id="headers-encoding-api"),
         pytest.param("headers_encoding_response.yaml", ["--openapi-scopes", "api"], id="headers-encoding-response-api"),
         pytest.param(
@@ -359,7 +364,8 @@ def test_recommend_options_for_schemas(
     header OpenAPI ignores, the paths scope query parameters and path parameters with ``--include-path-parameters``.
     The api scope also counts headers as its walk reads them: those of responses and of header components, and those
     of the encodings of a multipart request body, or response from OpenAPI 3.2, but Content-Type; a medium whose media
-    type generation refuses holds none. The paths scope reads no header.
+    type generation refuses holds none. The paths and request bodies scopes read no header. Under api a parameter or a
+    header is named by its path whatever ``--naming-strategy`` says, so its name is no property name.
     """
     extra = [] if "--preset" in args else ["--target-python-version", "3.14"]
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))

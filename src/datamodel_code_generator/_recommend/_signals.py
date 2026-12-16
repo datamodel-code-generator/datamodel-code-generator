@@ -146,7 +146,7 @@ SIGNAL_NAMES: frozenset[str] = frozenset(get_args(SignalName))
 _Parameter: TypeAlias = dict[str, YamlValue]
 
 
-@dataclass(frozen=True)
+@dataclass(slots=True)
 class _Reads:
     """What the OpenAPI scopes read, and the nodes read so far by id (``walked`` keeps them from reuse).
 
@@ -503,10 +503,10 @@ def _scoped_schemas(
             key = f"{kind} {name}"
             match kind:
                 case "parameters":
-                    yield _parameters_object(key, _parameter_list(document, [holder]), reads)
+                    yield from _parameters_object(key, _parameter_list(document, [holder]), reads)
                 case "headers":
                     header = as_mapping(_dereferenced(document, holder))
-                    yield _properties_object(key, [((str(name), "header"), header)], reads)
+                    yield from _properties_object(key, [((str(name), "header"), header)], reads)
                 case "requestBodies" | "responses":
                     owner: MediaOwner = "response" if kind == "responses" else "request_body"
                     yield from _message_parts(document, key, holder, owner, reads)
@@ -580,7 +580,7 @@ def _operation_parts(
     yield from _message_parts(document, f"{key} request", operation.get("requestBody"), "request_body", reads)
     for status, response in as_mapping(operation.get("responses")).items():
         yield from _message_parts(document, f"{key} {status}", response, "response", reads)
-    yield _parameters_object(f"{key} parameters", _parameter_list(document, operation.get("parameters")), reads)
+    yield from _parameters_object(f"{key} parameters", _parameter_list(document, operation.get("parameters")), reads)
 
 
 def _message_parts(
@@ -608,7 +608,7 @@ def _message_parts(
                     (f"{key} {media_type} {name}", as_mapping(part).get("headers")) for name, part in encodings.items()
                 )
     for at, held in headers:
-        yield _properties_object(
+        yield from _properties_object(
             at,
             (
                 ((str(name), "header"), as_mapping(_dereferenced(document, header)))
@@ -619,8 +619,8 @@ def _message_parts(
         )
 
 
-def _parameters_object(key: str, parameters: list[_Parameter], reads: _Reads) -> tuple[str, object]:
-    """Return the parameters ``reads`` accepts as one object (``_properties_object``), each by its identity."""
+def _parameters_object(key: str, parameters: list[_Parameter], reads: _Reads) -> Iterator[tuple[str, object]]:
+    """Yield the parameters ``reads`` accepts as one object (``_properties_object``), each by its identity."""
     return _properties_object(
         key,
         (
@@ -634,17 +634,26 @@ def _parameters_object(key: str, parameters: list[_Parameter], reads: _Reads) ->
 
 def _properties_object(
     key: str, holders: Iterable[tuple[tuple[str, str], _Parameter]], reads: _Reads
-) -> tuple[str, object]:
-    """Return as one object's properties the schema or content schemas of parameters or headers, each node once."""
+) -> Iterator[tuple[str, object]]:
+    """Yield the schema or content schemas of parameters or headers, each node once.
+
+    The paths scopes read them as the properties of one object, named by the parameter or header. The api scope names
+    each one by its path whatever the naming strategy, so each is a member of its own with no property name, under a
+    parent of its own that holds the properties of its object.
+    """
     fields: dict[tuple[str, str], object] = {}
     for identity, holder in holders:
         for _, schema in held_schemas(holder, "parameter"):
             if id(schema) not in reads.walked:
                 reads.walked[id(schema)] = fields[identity] = schema
-    return key, {
-        "type": "object",
-        "properties": {_property_name(key, fields): schema for key, schema in fields.items()},
-    } if fields else None
+    if reads.api:
+        for (name, location), schema in fields.items():
+            yield f"{key}/{name} in {location}", {"type": "object", "properties": {"": schema}}
+    elif fields:
+        yield (
+            key,
+            {"type": "object", "properties": {_property_name(key, fields): schema for key, schema in fields.items()}},
+        )
 
 
 def _property_name(key: tuple[str, str], fields: Mapping[tuple[str, str], object]) -> str:
