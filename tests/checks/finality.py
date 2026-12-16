@@ -43,14 +43,15 @@ Presentation rows, parser state, module imports and rows a model class computes 
 
 Machinery: ``parse_checks`` opens the state of one parse, and ``ParseChecks.arm`` arms it at the end of L1
 (``parse.run_steps``): ``DataType``, ``DataModelFieldBase`` and ``DataModel`` get a ``__setattr__`` guard (they inherit
-theirs, so leaving deletes it again), each store operation of the parser's store runs in an operation scope
+theirs, so leaving deletes it again), each mutation method of the parser's store
+(``GENERATION_STORE_MUTATION_METHODS``) runs in an operation scope
 (``ParseChecks.operations``), and the list attributes of the parsed graph, and the lists store operations set, are
 replaced by ``_GuardedList`` copies: a list keeps being shared by the objects that shared it, but not with other
 references to the original list, and ``type(x) is list`` is false for it. The copies outlive the parse; once no
 parse is armed they act as plain lists, and they copy and pickle as plain lists. Writes through ``object.__setattr__``,
 through ``__dict__``, into dict attributes, and into lists that an object got outside a store operation after arming are
 not seen by the guards; the finality check sees their effect at the next comparison. A store operation that writes one
-key of a dict attribute (an ``Access.ITEM`` row) touches the object it writes, as a guarded write does.
+key of a dict attribute (``_ITEM_OPERATIONS``) touches the object it writes, as a guarded write does.
 """
 
 from __future__ import annotations
@@ -63,7 +64,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field, fields, is_dataclass
 from decimal import Decimal
 from enum import Enum, unique
-from functools import wraps
+from functools import cache, wraps
 from inspect import getattr_static
 from itertools import chain, repeat, zip_longest
 from operator import is_, methodcaller
@@ -79,6 +80,8 @@ from typing_extensions import Sentinel, TypeIs, final, override
 import datamodel_code_generator
 from datamodel_code_generator._graph_links import type_children
 from datamodel_code_generator._records import record
+from datamodel_code_generator.enums import DataModelType
+from datamodel_code_generator.model import get_data_model_types
 from datamodel_code_generator.model.base import (
     DataModel,
     DataModelFieldBase,
@@ -87,6 +90,7 @@ from datamodel_code_generator.model.base import (
 )
 from datamodel_code_generator.model.type_alias import TypeAliasBase
 from datamodel_code_generator.parser._facts import Phase
+from datamodel_code_generator.parser.generation import GENERATION_STORE_MUTATION_METHODS
 from datamodel_code_generator.reference import Reference
 from datamodel_code_generator.types import DataType
 from scripts.fact_tables import (
@@ -95,12 +99,11 @@ from scripts.fact_tables import (
     AttributeFact,
     Fact,
     FactKind,
-    FreezePoint,
     RenderFact,
 )
 from tests.checks import areas
 from tests.checks.areas import Area, Mode
-from tests.checks.freezes import FREEZES, ORDERING_READS, Freeze
+from tests.checks.freezes import ORDERING_READS, FreezePoint, freeze_of
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Container, Generator, Iterable, Iterator, Mapping, Sequence
@@ -144,12 +147,47 @@ _LIST_MUTATORS: Final = (
 )
 
 
+def _guards(row: AttributeFact) -> bool:
+    """Return whether the guards watch writes of ``row`` on its owner's objects."""
+    return row.kind in _GUARDED_KINDS and row.access in _GUARDED_ACCESS
+
+
+def _stores(row: AttributeFact, owner_class: type) -> bool:
+    """Return whether a fingerprint holds ``row`` on the objects of ``owner_class``: a fact it does not compute."""
+    return row.kind is FactKind.FACT and not isinstance(getattr_static(owner_class, row.attribute, None), property)
+
+
+@cache
+def _graph_classes() -> tuple[type, ...]:
+    """Return the guarded classes and every subclass of them, once the model classes of every output are loaded."""
+    for data_model_type in DataModelType:
+        get_data_model_types(data_model_type)
+        get_data_model_types(data_model_type, use_type_alias=True)
+    pending: list[type] = list(_GUARDED_CLASSES)
+    subclasses: set[type] = set()
+    while pending:
+        if (cls := pending.pop()) not in subclasses:
+            subclasses.add(cls)
+            pending.extend(cls.__subclasses__())
+    return tuple(subclasses)
+
+
+def judges(row: AttributeFact) -> bool:
+    """Return whether this check judges ``row``: the guards watch it, or a fingerprint holds it on a class of the graph.
+
+    Presentation rows without a guarded access, bookkeeping and cache rows, rows of parser state and module imports and
+    rows that every class of the graph computes with a property are not judged, so they freeze nowhere.
+    """
+    classes = [cls for cls in _graph_classes() if row.owner in {base.__name__ for base in cls.__mro__}]
+    return bool(classes) and (_guards(row) or any(_stores(row, cls) for cls in classes))
+
+
 def _rows_by_owner() -> dict[str, tuple[frozenset[str], frozenset[str]]]:
     """Return, by owner class name, the guarded attributes and those of them that hold containers."""
     attributes: dict[str, set[str]] = {}
     containers: dict[str, set[str]] = {}
     for row in ATTRIBUTE_FACTS:
-        if row.kind in _GUARDED_KINDS and row.access in _GUARDED_ACCESS:
+        if _guards(row):
             attributes.setdefault(row.owner, set()).add(row.attribute)
             if row.access is Access.CONTAINER:
                 containers.setdefault(row.owner, set()).add(row.attribute)
@@ -169,12 +207,7 @@ def _guarded_names(cls: type) -> tuple[frozenset[str], frozenset[str]]:
     return frozenset().union(*(names for names, _ in rows)), frozenset().union(*(containers for _, containers in rows))
 
 
-_STORE_OPERATIONS: Final = frozenset(store_op for row in ATTRIBUTE_FACTS for store_op in row.store_ops)
-
-
-_ITEM_OPERATIONS: Final = frozenset(
-    store_op for row in ATTRIBUTE_FACTS if row.access is Access.ITEM for store_op in row.store_ops
-)
+_ITEM_OPERATIONS: Final = frozenset({"drop_field_discriminator", "drop_field_extra", "set_field_extra"})
 """The store operations that write one key of a dict attribute of their first argument, which no guard sees.
 
 They touch that object first, as a guarded write does, so that the pass running them answers for the change, also on a
@@ -433,7 +466,6 @@ _PHASE_FREEZE_POINTS: Final = {
     FreezePoint.B2: Phase.IMPORTS,
     FreezePoint.RENDER: Phase.RENDER,
 }
-_UNLISTED: Final = Freeze(FreezePoint.B1)
 _SEALED_FROM: Final = min(_PHASE_FREEZE_POINTS.values(), key=lambda phase: phase.value)
 """The first phase in which a freeze point has passed, from which guarded writes are judged when they are made."""
 _ITEM_ROW: Final = re.compile(r'(\w+)\["([^"]+)"\]')
@@ -646,11 +678,7 @@ class _ClassRows:
         for row in rows:
             if row.access is Access.ITEM and (match := _ITEM_ROW.fullmatch(row.attribute)):
                 item_keys.setdefault(match.group(1), set()).add(match.group(2))
-        readable = tuple(
-            row
-            for row in rows
-            if row.kind is FactKind.FACT and not isinstance(getattr_static(owner_class, row.attribute, None), property)
-        )
+        readable = tuple(row for row in rows if _stores(row, owner_class))
         getters = [_getter(row, dict_keys, frozenset(item_keys.get(row.attribute, ()))) for row in readable]
         return cls(readable, tuple(getter for getter, *_ in getters), tuple((read, name) for _, read, name in getters))
 
@@ -943,7 +971,7 @@ def _row_facts(entry: _Entry, row: AttributeFact) -> frozenset[Fact | RenderFact
 
 def _frozen(row: AttributeFact, module: str | None, phase: Phase) -> bool:
     """Return whether code of ``module`` (None outside every pass) may no longer change ``row`` in ``phase``."""
-    freeze = FREEZES.get(_row_name(row), _UNLISTED)
+    freeze = freeze_of(_row_name(row))
     if phase.value < _PHASE_FREEZE_POINTS[freeze.point].value:
         return False
     if phase is Phase.RENDER and freeze.point is not FreezePoint.RENDER:
@@ -1370,7 +1398,7 @@ class _Finality:
             names = {base.__name__ for base in cls.__mro__ if base.__module__.startswith(f"{_PACKAGE}.")}
             found: dict[str, list[AttributeFact]] = {}
             for row in ATTRIBUTE_FACTS:
-                if row.owner in names and row.kind in _GUARDED_KINDS and row.access in _GUARDED_ACCESS:
+                if row.owner in names and _guards(row):
                     found.setdefault(row.attribute, []).append(row)
             rows = self._guarded_rows[cls] = {attribute: tuple(items) for attribute, items in found.items()}
         return rows
@@ -1467,7 +1495,7 @@ class ParseChecks:
         """Guard the classes, the lists of the parsed graph and the store operations, and start the finality check."""
         self._store = store
         _CLASS_GUARDS.install()
-        for name in sorted(_STORE_OPERATIONS):
+        for name in sorted(GENERATION_STORE_MUTATION_METHODS):
             setattr(store, name, _store_operation(self, name, getattr(store, name)))
         lists: dict[int, _GuardedList] = {}
         for owner in _graph_objects(store.models):
@@ -1500,7 +1528,7 @@ class ParseChecks:
             return
         self._store = None
         self.finality = None
-        for name in (*_STORE_OPERATIONS, "enter_phase", "note_changed_models"):
+        for name in {*GENERATION_STORE_MUTATION_METHODS, "enter_phase", "note_changed_models"}:
             store.__dict__.pop(name, None)
         _CLASS_GUARDS.uninstall()
 

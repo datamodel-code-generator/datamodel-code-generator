@@ -1,6 +1,6 @@
 exit status 0
 fact Fact.MODEL_KIND
-  freezes at B1 (facts-final)
+  Semantic facts of the generated models that are final at B1.
 exit status 0
 scripts/other.py:2
   scope chain (2):

@@ -19,7 +19,6 @@ from datamodel_code_generator.model.pydantic_v2 import BaseModel
 from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 from datamodel_code_generator.parser.openapi import OpenAPIParser
 from scripts.check_fact_finality import decision
-from scripts.fact_tables import Phase
 from scripts.where import table_passes
 from tests.checks.trace import MODULE_TRACE_MARK, recording_pass_trace
 from tests.conftest import CHECK_FACT_FINALITY_ENV, assert_output
@@ -161,7 +160,7 @@ def unrun_passes(traces: Iterable[str]) -> list[str]:
     return [
         table_pass.name
         for table_pass in table_passes()
-        if table_pass.phase is not Phase.DECIDE and table_pass.name not in run
+        if table_pass.phase.name != "DECIDE" and table_pass.name not in run
     ]
 
 

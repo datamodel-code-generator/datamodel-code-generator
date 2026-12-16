@@ -1,4 +1,4 @@
-"""#7017, the docs builders and the store check's _literal_names: literal tables (a read-only mapping too), and the writes that make them unreadable.
+"""#7017 and the docs builders: literal tables (a read-only mapping too), and the writes that make them unreadable.
 
 constants: PLAIN NESTED NEGATIVE FINAL WRITTEN APPENDED REBOUND CALLED STARRED UNHASHABLE MALFORMED MISSING TUPLE_CALL READ_ONLY OPAQUE
 """

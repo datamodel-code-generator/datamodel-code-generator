@@ -14,13 +14,14 @@ change between the ordering and B2 (``ordering-input``).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum, unique
 from typing import Final
 
 from typing_extensions import final
 
-from scripts.fact_tables import Fact, FreezePoint, RenderFact
+from scripts.fact_tables import Fact, RenderFact
 
-__all__ = ["FREEZES", "ORDERING_READS", "Freeze"]
+__all__ = ["FREEZES", "ORDERING_READS", "Freeze", "FreezePoint", "freeze_of"]
 
 _TYPE_ALIASES: Final = "parser._passes.type_aliases"
 _DEFAULTS: Final = "parser._passes.defaults"
@@ -30,6 +31,15 @@ _RENDERED_NULLABILITY: Final = "parser._passes.rendered_nullability"
 _IMPORT_ALIASES: Final = "parser._passes._import_aliases"
 _IMPORTS: Final = "parser._passes.imports"
 _PARSER: Final = "parser.base"
+
+
+@unique
+class FreezePoint(Enum):
+    """Where a row stops changing: B1 when ``RENDER_PREPARATION`` begins, B2 when ``IMPORTS`` begins, or render."""
+
+    B1 = "facts-final"
+    B2 = "render-ready"
+    RENDER = "render"
 
 
 @final
@@ -75,6 +85,14 @@ FREEZES: Final[dict[str, Freeze]] = {
     **_group(FreezePoint.RENDER, (_IMPORTS,), "DataModel._field_name_bindings"),
 }
 """The rows that freeze later than B1 or have late writers, by ``Owner.attribute``."""
+
+_UNLISTED: Final = Freeze(FreezePoint.B1)
+
+
+def freeze_of(row: str) -> Freeze:
+    """Return where the row ``Owner.attribute`` freezes: its entry of ``FREEZES``, else B1 with no late writer."""
+    return FREEZES.get(row, _UNLISTED)
+
 
 ORDERING_READS: Final = frozenset({
     Fact.DEFAULTS,

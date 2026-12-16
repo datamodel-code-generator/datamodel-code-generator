@@ -872,9 +872,9 @@ parser file changes; after editing `model/`, `types.py` or the table, run the
 script yourself (the test suite runs it too).
 
 If a new mutation helper is needed, add the method to `SITE_EFFECTS` or
-`NO_SITE_EFFECT` (which make up `GENERATION_STORE_MUTATION_METHODS`), name it in
-the `store_ops` of the rows it writes, and update the checker tests so
-contributors get an actionable message.
+`NO_SITE_EFFECT` (which make up `GENERATION_STORE_MUTATION_METHODS`, the
+operations the finality check runs in an operation scope) and give
+`GraphBuilder` its delegating method.
 
 ## Debug checks
 

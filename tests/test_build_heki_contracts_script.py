@@ -46,7 +46,6 @@ from scripts.fact_tables import (
     AttributeFact,
     Fact,
     FactKind,
-    Phase,
     RenderFact,
     holds_render_facts,
 )
@@ -511,7 +510,7 @@ def _layer_import_reports(tmp_path: Path, stubs: tuple[str, ...], places: dict[s
 def _key_row(owner: str, attribute: str, kind: FactKind, access: Access = Access.DICT_KEY) -> AttributeFact:
     """Return a row of `SEEDED_KEY_ROWS`: a fact or presentation row with its facts, else one with none."""
     facts = {FactKind.FACT: (Fact.FIELD_TYPES,), FactKind.PRESENTATION: (RenderFact.IMPORT_ALIASES,)}.get(kind, ())
-    return AttributeFact(owner, attribute, kind, facts, Phase.MODULES, access=access)
+    return AttributeFact(owner, attribute, kind, facts, access=access)
 
 
 SEEDED_KEY_ROWS = [
@@ -1151,6 +1150,8 @@ def test_each_effect_boundary_carries_the_help_its_ratchet_prints() -> None:
 
 STORE = HAND_WRITTEN / "store.toml"
 GRAPH_WRITTEN = (FactKind.FACT, FactKind.PRESENTATION, FactKind.CACHE)
+STORE_RUN_STATE = frozenset({"ModuleContext.models", "Parser.results"})
+"""The rows of the parser run state that store operations write."""
 """The kinds of rows whose attributes only the store and its hooks write."""
 
 
@@ -1171,7 +1172,8 @@ def test_graph_writes_names_the_attributes_of_the_fact_tables_and_no_other() -> 
     rows = {
         (row.owner, package_classes.attribute_name(repo, row.attribute, row.access))
         for row in ATTRIBUTE_FACTS
-        if row.kind in GRAPH_WRITTEN and (row.owner not in PARSER_STATE_OWNERS or row.store_ops)
+        if row.kind in GRAPH_WRITTEN
+        and (row.owner not in PARSER_STATE_OWNERS or f"{row.owner}.{row.attribute}" in STORE_RUN_STATE)
     }
     named: set[tuple[str, str]] = set()
     for target in _store_table("write-owners", "graph-writes")["targets"]:
