@@ -1,5 +1,11 @@
+from typing import Protocol
+
 from datamodel_code_generator.model.base import DataModelFieldBase
 from datamodel_code_generator.parser.base import Parser
+
+
+class ModulesHost(Protocol):
+    def _process_single_module(self) -> None: ...
 
 
 def _flip(field: DataModelFieldBase) -> None:
@@ -11,5 +17,5 @@ def writes(parser: Parser) -> None:
         _flip(field)
 
 
-def process_each_module(parser: Parser, state: object) -> None:
+def process_each_module(parser: ModulesHost, state: object) -> None:
     parser._process_single_module()

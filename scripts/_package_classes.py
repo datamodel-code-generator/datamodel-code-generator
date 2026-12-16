@@ -105,7 +105,7 @@ def package_functions(repo: Repo) -> set[str]:
 
 
 class Classes:
-    """The classes of the package by dotted name, each with its bases read by origin, and its functions."""
+    """The classes of the package by dotted name, each with its bases read by origin."""
 
     def __init__(self, repo: Repo) -> None:
         """Read the class scopes of the package's modules."""
@@ -123,7 +123,6 @@ class Classes:
                     self.bases[f"{module}.{scope.qualname}"] = [
                         index.resolve(o) for base in bases(scope) if (o := model.origin(base))
                     ]
-        self.functions = package_functions(repo)
 
     def lineage(self, name: str) -> list[str]:
         """Return the class ``name`` and every class it derives from, through bases read by origin."""
@@ -137,15 +136,6 @@ class Classes:
     def derives(self, name: str, root: str) -> bool:
         """Return whether the class ``name`` is ``root`` or derives from it."""
         return root in self.lineage(name)
-
-    def definers(self, root: str, name: str) -> list[str]:
-        """Return the scopes of the methods ``name`` that ``root`` and the classes deriving from it define."""
-        return sorted(
-            f"{module}.{qualname}.{name}"
-            for module, qualnames in self.modules.items()
-            for qualname in qualnames
-            if f"{module}.{qualname}.{name}" in self.functions and self.derives(f"{module}.{qualname}", root)
-        )
 
 
 class Protocols:

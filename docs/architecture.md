@@ -1099,10 +1099,9 @@ heki holds the glue between the passes statically: the `pass-glue` effect bounda
 `scripts/heki_contracts/store.toml` (what a `HookCall` of the tables runs, which heki selects from the tables, the
 parser methods they call, `parser/_pipeline.py` and the decision phase) may write no attribute of the graph classes and
 no fact row of the parser, and `scripts/heki_baseline.toml` keeps today's finding (`Parser._recursion_facts`, #7417:
-the module loop settles the update actions of each module, outside every pass). A test of
-`tests/test_build_heki_contracts_script.py` holds the scopes to the parser methods a hook reaches through its host
-Protocol, which heki does not follow, and the forbidden writes to the fact rows. What each pass writes, and when, is the
-finality check's alone.
+the module loop settles the update actions of each module, outside every pass). heki follows the calls of a hook into
+the parser methods it reaches through its host Protocol, and a test of `tests/test_build_heki_contracts_script.py`
+holds the forbidden writes to the fact rows. What each pass writes, and when, is the finality check's alone.
 
 ### Generation Store
 

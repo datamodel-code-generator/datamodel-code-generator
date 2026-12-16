@@ -1296,28 +1296,14 @@ def test_pass_when_state_names_the_classes_of_the_run_state() -> None:
 
 
 @pytest.mark.allow_direct_assert("a fact write the glue contract misses must fail the test, not be stored")
-def test_pass_glue_covers_the_hooks_of_the_pipeline_tables_and_the_fact_rows() -> None:
-    """``pass-glue`` of store.toml scopes every hook of the pipeline tables and forbids every fact row's write.
+def test_pass_glue_forbids_the_writes_of_the_fact_rows() -> None:
+    """``pass-glue`` of store.toml forbids every fact row's write.
 
-    heki selects what a ``HookCall`` of ``parser/_passes/_tables.py`` runs (``passed-to``): the function of
-    ``late(f)`` and the parser method its lambda calls on ``self``. The parser method of the name of a ``late(f)`` hook,
-    which ``f`` calls through its host Protocol, heki does not reach, so the scopes name it. A fact row of a class
-    outside the graph classes it names (``Class.*``) is named itself.
+    A fact row of a class outside the graph classes it names (``Class.*``) is named itself. The hooks of the pipeline
+    tables are its scopes by what a ``HookCall`` runs (``passed-to``), and heki follows their calls into the parser.
     """
     glue = _store_table("effect-boundaries", "pass-glue")
-    repo = default_repo()
-    classes = package_classes.Classes(repo)
-    model = repo.model(f"{PACKAGE}/parser/_passes/_tables.py")
-    pipeline = f"{PACKAGE_NAME}.parser._pipeline"
-    hooks = {
-        scope
-        for call in ast.walk(model.tree)
-        if isinstance(call, ast.Call) and model.origin(call.func) == f"{pipeline}.HookCall"
-        for name, run in [call.args[:2]]
-        if isinstance(name, ast.Constant) and isinstance(run, ast.Call) and model.origin(run.func) == f"{pipeline}.late"
-        for scope in classes.definers(f"{PACKAGE_NAME}.parser.base.Parser", f"_{name.value}")
-    }
-    scopes = {scope for scope in glue["scopes"] if isinstance(scope, str)}
+    classes = package_classes.Classes(default_repo())
     forbidden = set(glue["forbid-writes"])
     graph = {name.removesuffix(".*") for name in forbidden if name.endswith(".*")}
     outside = {
@@ -1333,7 +1319,7 @@ def test_pass_glue_covers_the_hooks_of_the_pipeline_tables_and_the_fact_rows() -
         )
     }
 
-    assert (sorted(hooks - scopes), sorted(outside - forbidden)) == ([], [])
+    assert sorted(outside - forbidden) == []
 
 
 STORE_MODULE = f"{PACKAGE_NAME}.parser.generation"
