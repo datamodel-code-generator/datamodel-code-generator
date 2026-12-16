@@ -14,7 +14,8 @@ not record.
 One ``BuilderHome`` per builder home that the L1 prose of the page states (the parse method a dispatch table
 chooses at each position, the one builder of object maps, the resolver that names models): the builder, the passage of
 the page that states it, and the mark of what it builds. The prose stays as written; ``tests/test_decision_homes.py``
-checks the records and heki's contracts (``scripts/build_heki_contracts.py``) report the code that bypasses them.
+checks the records and heki's contracts (``scripts/heki_contracts/decisions.toml``) report the code that bypasses
+them.
 
 One ``Placement`` per row of the table of the Placement Guide that says where a decision reading some facts goes, in
 its order; ``scripts/build_architecture_docs.py`` writes that table from ``PLACEMENTS``. The two cells stay the Markdown

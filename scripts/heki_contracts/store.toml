@@ -163,11 +163,12 @@ unresolved = "ignore"
 
 [[effect-boundaries]]
 name = "pass-glue"
+# What a `HookCall` of the tables runs (the function of `late(f)`, the parser method its lambda calls on `self`), the
+# runner and the decision phase. The parser methods of the hooks that a hook function reaches through its host
+# Protocol are named: heki follows no call through a Protocol to the class that implements it.
 scopes = [
-  "datamodel_code_generator.parser._passes.modules.process_each_module",
-  "datamodel_code_generator.parser._passes.structure.build_structure",
+  { passed-to = "datamodel_code_generator.parser._pipeline.HookCall", parameter = "call" },
   "datamodel_code_generator.parser.base.Parser._build_module_structure",
-  "datamodel_code_generator.parser.base.Parser._finalize_modules",
   "datamodel_code_generator.parser.base.Parser._process_single_module",
   { modules = ["datamodel_code_generator.parser._pipeline"], exclude = ["datamodel_code_generator.parser._pipeline.<module>"] },
   { modules = ["datamodel_code_generator.parser._passes.decide"], exclude = ["datamodel_code_generator.parser._passes.decide.<module>"] },
@@ -180,6 +181,12 @@ forbid-writes = [
 ]
 allow-writes = ["DataType._runtime_expression_imports"]
 message = "The pipeline between the passes writes no fact: move the write into a pass."
+
+# The lambda a hook runs takes the parser first, so its call of a parser method is the method of `Parser`.
+[[lambda-parameters]]
+passed-to = "datamodel_code_generator.parser._pipeline.HookCall"
+parameter = "call"
+classes = ["datamodel_code_generator.parser.base.Parser", "_"]
 
 [[write-owners]]
 name = "graph-writes"

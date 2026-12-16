@@ -21,61 +21,6 @@ targets-1 = ["datamodel_code_generator.model.base.DataModel._append_internal_tem
 allowed-readers-1 = ["datamodel_code_generator.parser._facts", "datamodel_code_generator.parser._intersection", "datamodel_code_generator.parser._model_shapes", "datamodel_code_generator.parser._naming", "datamodel_code_generator.parser._null_facts", "datamodel_code_generator.parser._schema_dispatch", "datamodel_code_generator.parser._schema_graph"]
 allowed-callers-1 = ["datamodel_code_generator.parser._facts", "datamodel_code_generator.parser._intersection", "datamodel_code_generator.parser._model_shapes", "datamodel_code_generator.parser._naming", "datamodel_code_generator.parser._null_facts", "datamodel_code_generator.parser._schema_dispatch", "datamodel_code_generator.parser._schema_graph"]
 
-[groups.pass-when-state]
-reason = "the classes of the run state but the views of the arguments and the configuration"
-entries = ["datamodel_code_generator.parser._passes._state.FinishRun.*", "datamodel_code_generator.parser._passes._state.Forwarder.*", "datamodel_code_generator.parser._passes._state.ModuleContextView.*", "datamodel_code_generator.parser._passes._state.ModuleImportsView.*", "datamodel_code_generator.parser._passes._state.ProcessingRun.*", "datamodel_code_generator.parser._passes._state.PydanticFloors.*", "datamodel_code_generator.parser._passes._state.RecursionFacts.*", "datamodel_code_generator.parser._passes._state.ResultView.*", "datamodel_code_generator.parser._passes._state.SettleRun.*", "datamodel_code_generator.parser._passes._state.StructuredRun.*", "datamodel_code_generator.parser._passes._state._ConstNarrowing.*", "datamodel_code_generator.parser._passes._state._FinalizeState.*", "datamodel_code_generator.parser._passes._state._KeptHolder.*", "datamodel_code_generator.parser._passes._state._KeptParentRoot.*", "datamodel_code_generator.parser._passes._state._ModuleNames.*", "datamodel_code_generator.parser._passes._state._ModuleState.*", "datamodel_code_generator.parser._passes._state._PipelineRun.*", "datamodel_code_generator.parser._passes._state._PreparedModule.*", "datamodel_code_generator.parser._passes._state._SettleDiagnostics.*", "datamodel_code_generator.parser._passes._state._StructureState.*"]
-
-[[effect-boundaries]]
-name = "decisions-read-final-facts"
-scopes = [{ modules = ["@decision-modules"], exclude = ["*.<module>"] }]
-forbid-reads = ["BaseModel._validator_bindings", "DataModel._additional_imports", "DataModel._builtin_name_bindings", "DataModel._field_name_bindings", "DataModel._internal_template_data", "DataModel._nested_model_default_factory_order", "DataModel._nested_model_default_factory_recursive_keys", "DataModel._schema_runtime_validation_module_plan", "DataModel.class_name", "DataModel.dataclass_arguments", "DataModel.decorators", "DataModel.extra_template_data", "DataModel.file_path", "DataModel.frozen", "DataModel.has_forward_reference", "DataModel.keyword_only", "DataModel.methods", "DataModelFieldBase._built_default", "DataModelFieldBase._default_named_types", "DataModelFieldBase._forced_field_assignment", "DataModelFieldBase._hint_alias_values", "DataModelFieldBase._hint_body_types", "DataModelFieldBase._runtime_expression_imports", "DataModelFieldBase._unbound_field", "DataModelFieldBase._unbuilt_default", "DataModelFieldBase.extras", "DataModelFieldBase.use_annotated", "DataType._is_forward_reference", "DataType._literal_import", "DataType._runtime_expression_imports", "DataType._type_null", "DataType.alias", "DataType.is_optional", "DataType.use_standard_collections", "DataType.use_union_operator", "Member.alias", "Reference.duplicate_name", "Reference.name", "Reference.original_name", "Reference.path", "RootModel._requires_literal_validation", "_AliasAnnotatedValue.annotation", "_AliasAnnotatedValue.annotation_imports"]
-allow-calls = ["datamodel_code_generator.parser._phases._DecisionWriter", "datamodel_code_generator.model._field_imports.field_admits_none", "datamodel_code_generator.model.base.DataModel.additional_properties_type", "datamodel_code_generator.model.base.DataModel.effective_fields", "datamodel_code_generator.model.base.DataModel.form", "datamodel_code_generator.model.base.DataModel.has_length", "datamodel_code_generator.model.base.DataModel.holds_null", "datamodel_code_generator.model.base.DataModel.set_item_hash", "datamodel_code_generator.model.base.DataModel.value_base", "datamodel_code_generator.model.base.DataModelFieldBase.has_default_factory", "datamodel_code_generator.model.base.DataModelFieldBase.nullable_without_default", "datamodel_code_generator.model.base.DataModelFieldBase.union_sibling_constraints", "datamodel_code_generator.model.base.DataModelFieldBase.written_constraints", "datamodel_code_generator.model.enum.Enum.form", "datamodel_code_generator.model.enum.Enum.holds_null", "datamodel_code_generator.model.enum.Enum.value_base", "datamodel_code_generator.model.pydantic_base.DataModelField.written_constraints", "datamodel_code_generator.model.pydantic_v2.root_model.RootModel.has_length", "datamodel_code_generator.model.typed_dict.TypedDict.additional_properties_type", "datamodel_code_generator.types.DataType._renders_none", "datamodel_code_generator.types.DataType._writes_nothing_of_its_own", "datamodel_code_generator.types.DataType.admits_none"]
-message = "A decision reads only the facts final at B1, never a render fact: read what it needs of such an attribute through a member that DECISION_ACCESSORS of scripts/fact_tables.py lists."
-
-[[read-owners]]
-name = "decisions-read-final-facts"
-targets = ["BaseModel._validator_bindings", "DataModel._additional_imports", "DataModel._builtin_name_bindings", "DataModel._field_name_bindings", "DataModel._internal_template_data", "DataModel._nested_model_default_factory_order", "DataModel._nested_model_default_factory_recursive_keys", "DataModel._schema_runtime_validation_module_plan", "DataModel.class_name", "DataModel.dataclass_arguments", "DataModel.decorators", "DataModel.extra_template_data", "DataModel.file_path", "DataModel.frozen", "DataModel.has_forward_reference", "DataModel.keyword_only", "DataModel.methods", "DataModelFieldBase._built_default", "DataModelFieldBase._default_named_types", "DataModelFieldBase._forced_field_assignment", "DataModelFieldBase._hint_alias_values", "DataModelFieldBase._hint_body_types", "DataModelFieldBase._runtime_expression_imports", "DataModelFieldBase._unbound_field", "DataModelFieldBase._unbuilt_default", "DataModelFieldBase.extras", "DataModelFieldBase.use_annotated", "DataType._is_forward_reference", "DataType._literal_import", "DataType._runtime_expression_imports", "DataType._type_null", "DataType.alias", "DataType.is_optional", "DataType.use_standard_collections", "DataType.use_union_operator", "Member.alias", "Reference.duplicate_name", "Reference.name", "Reference.original_name", "Reference.path", "RootModel._requires_literal_validation", "_AliasAnnotatedValue.annotation", "_AliasAnnotatedValue.annotation_imports"]
-forbidden-readers = ["@decision-modules"]
-
-[[read-owners]]
-name = "table:parser/jsonschema.py:JsonSchemaParser._DEFINITION_TABLE"
-targets = ["datamodel_code_generator.parser._rw_split.RwSplitHost._DEFINITION_TABLE", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._DEFINITION_TABLE"]
-allowed-readers = ["datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_schema_obj.*", "datamodel_code_generator.parser._rw_split.typed_children_of_key"]
-unresolved = "ignore"
-
-[[read-owners]]
-name = "table:parser/jsonschema.py:JsonSchemaParser._FIELD_TABLE"
-targets = ["datamodel_code_generator.parser._rw_split.RwSplitHost._FIELD_TABLE", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._FIELD_TABLE"]
-allowed-readers = ["datamodel_code_generator.parser.jsonschema.JsonSchemaParser.parse_item.*", "datamodel_code_generator.parser._rw_split.typed_field_site"]
-unresolved = "ignore"
-
-[[read-owners]]
-name = "table:parser/openapi.py:OpenAPIParser._OPENAPI_OPERATION_TABLE"
-targets = ["datamodel_code_generator.parser.openapi.OpenAPIParser._OPENAPI_OPERATION_TABLE"]
-allowed-readers = ["datamodel_code_generator.parser.openapi.OpenAPIParser.parse_schema.*"]
-unresolved = "ignore"
-
-[[read-owners]]
-name = "table:parser/jsonschema.py:JsonSchemaParser._OBJECT_KIND_TABLE"
-targets = ["datamodel_code_generator.parser.jsonschema.JsonSchemaParser._OBJECT_KIND_TABLE"]
-allowed-readers = ["datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_object_kind_schema.*"]
-unresolved = "ignore"
-
-[[call-owners]]
-name = "builder:reference.py:ModelResolver.add"
-targets = ["datamodel_code_generator.reference.Reference"]
-allowed-callers = ["datamodel_code_generator.reference.ModelResolver.add.*", "datamodel_code_generator.reference.ModelResolver._register_reference.*"]
-references = "ignore"
-subclasses = true
-targets-call-each-other = "allow"
-
-[[call-owners]]
-name = "held:parser/jsonschema.py:JsonSchemaParser._build_definition_array +31"
-targets = ["datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_definition_array", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_definition_enum", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_definition_ref", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_array", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_constrained_type_union", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_data_type", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_dynamic_ref", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_python_type", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_ref_site", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_schema_validator_object", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_shared_numeric_constraints", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_object_kind_object", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_all_of_field_item", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_constrained_item", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_custom_type_item", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_definition_in_scope", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_enum_item", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_item_counts_alias", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_object_item", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_ref_nullable_only_item", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_typed_nullable_map_item", "datamodel_code_generator.parser.jsonschema._get_ref_data_type_site", "datamodel_code_generator.parser.jsonschema._parse_all_of_site", "datamodel_code_generator.parser.jsonschema._parse_combined_root", "datamodel_code_generator.parser.jsonschema._parse_no_object_kind", "datamodel_code_generator.parser.jsonschema._parse_object_model_site", "datamodel_code_generator.parser.jsonschema._parse_root_type_site", "datamodel_code_generator.parser.openapi.OpenAPIParser._build_operation_array", "datamodel_code_generator.parser.openapi.OpenAPIParser._build_operation_enum", "datamodel_code_generator.parser.openapi.OpenAPIParser._build_operation_inline_object_body", "datamodel_code_generator.parser.openapi.OpenAPIParser._build_operation_object", "datamodel_code_generator.parser.openapi.OpenAPIParser._parse_unmodeled_operation_schema"]
-allowed-callers = ["datamodel_code_generator.parser.jsonschema.<module>", "datamodel_code_generator.parser.openapi.<module>", { modules = ["datamodel_code_generator.parser.jsonschema"], names = ["JsonSchemaParser"], exclude = ["datamodel_code_generator.parser.jsonschema.JsonSchemaParser.?*"] }, { modules = ["datamodel_code_generator.parser.openapi"], names = ["OpenAPIParser"], exclude = ["datamodel_code_generator.parser.openapi.OpenAPIParser.?*"] }]
-references = "calls"
-subclasses = true
-
 [[import-boundaries]]
 name = "root-import"
 importers = ["datamodel_code_generator.*"]

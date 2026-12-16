@@ -6,26 +6,10 @@ Usage:
 
 heki (a development dependency) checks the contracts statically: ``heki check --config scripts/heki.toml --baseline
 scripts/heki_baseline.toml src``. scripts/heki.toml, written by hand, holds the settings, the defaults table of each
-contract kind and the contracts written by hand (the store contracts among them, ``heki_contracts/store.toml``), and
-includes the file this script writes. Every contract here comes from a record that a check of the repository already
-reads, so the file is never edited by hand. The contracts of
-builders and tables judge each call or read in the scope that holds it (``attribution = "lexical"``), as the guards of
-those records do:
+contract kind and the contracts written by hand (``scripts/heki_contracts/``: the store's in ``store.toml``, the
+decisions' and the builder homes' in ``decisions.toml``), and includes the file this script writes. Every contract
+here comes from a record that a check of the repository already reads, so the file is never edited by hand:
 
-- ``call-owners`` (``MUT204``) of the builder records of ``scripts/decision_homes.py``: the parse methods that
-  dispatch tables hold, callable only where the tables are built; and the outputs that builder records mark by a call
-  of a class or function, built only by the builder and its parts, and under the record's ``within`` directory by no
-  other function. A mark that binds a parameter to a constant (``DataType(is_dict=True)``) is a project check of
-  tests/test_build_heki_contracts_script.py: heki 0.29.0 has no argument-list target. A table, parse method or mark
-  that is a member of a class is also named as the member of every Protocol of the package that declares it, since
-  heki judges a use through a value typed with a host Protocol by the Protocol's declaration.
-- ``effect-boundaries`` (``EFF201``) and ``read-owners`` (``MUT203``, ``MUT206``) of the decisions: the modules of the
-  decisions (the ``decision-modules`` group of ``scripts/heki_contracts/decisions.toml``) read no render fact (an
-  attribute or ``__dict__`` key of the graph whose ``ATTRIBUTE_FACTS`` row holds no ``Fact`` final at B1, or a dict
-  attribute one of whose entries is one), also through the functions they call, outside the decision writer and the
-  members ``DECISION_ACCESSORS`` lists, nor such an attribute on a value heki cannot tie to a class.
-- ``read-owners`` (``MUT203``): each recorded dispatch table, read only by its builder and by the scopes that only ask
-  it for ``typed_children`` (`scripts._decision_home_reads.typed_children_readers`).
 - ``IMP101``: no new import cycle of the package, and no module joins a cycle or merges two (``[imports] cycle-edges``
   names every kind: module and class level, in a function, lazy and under ``TYPE_CHECKING``). heki reports each group of
   modules that import each other once, its modules as the target, so the baseline holds today's groups and a changed
@@ -51,20 +35,12 @@ those records do:
   left out with their reasons (`MODULE_NAME_READERS`, `MODULE_REGISTRY_READERS`, `ENTRYPOINT_PRIVATE_READERS`,
   `CONFIG_DEFAULTS_BACKEND`). The checker's ``reference-backend-definition`` rule, a naming lint on the classes of
   reference code, has no contract (owner 2026-11-26): a use of a backend there is held by the import contracts.
-- ``[groups.pass-when-state]``: the classes of the run state whose attributes a ``when`` reads as produced facts (every
-  class of `WHEN_STATE` but `WHEN_OPTION_VIEWS`), which the ``pass-when`` boundary of
-  ``scripts/heki_contracts/pass_when.toml`` names in its ``forbid-reads``.
 
 The rows of a generator that differ only in their ``targets`` share one table, named by the first row and ``+<n>``
 for the others (`_joined`): the file holds one table per distinct setting, not one per target. Each kind's defaults
 table in scripts/heki.toml says what most of its tables say, and a table states only the keys where it differs, heki's
 own defaults included (`_table`). A run of entries that several lists of one key share is written once as a named
 group (`shared_lists`).
-
-Each effect boundary's report carries the help of its kind (``DECISION_READ_ADVICE`` of
-``scripts/check_ratchets.py`` for the boundary written here): the ratchet key that counts the
-baseline sites of these boundaries, one key per kind (``allowlist:heki-baseline:EFF201:<kind>``), prints the message of
-the boundaries of the kind whose sites rose (``boundary_help``).
 """
 
 from __future__ import annotations
@@ -79,7 +55,6 @@ from typing import TYPE_CHECKING, Final, get_args
 import tomllib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts._decision_home_reads import held_parse_methods, typed_children_readers
 from scripts._package_layers import (
     CONCRETE_BACKEND_ROOTS,
     PARSER_LAYERS,
@@ -92,42 +67,23 @@ from scripts._package_layers import (
     protocol_bases,
 )
 from scripts._source_model import bases
-from scripts.check_generation_store_usage import PARSER_STATE_OWNERS
-from scripts.check_ratchets import (
-    DECISION_READ_ADVICE,
-    HEKI_CONFIG,
-)
-from scripts.decision_homes import BUILDER_HOMES, Home
-from scripts.fact_tables import (
-    ATTRIBUTE_FACTS,
-    DECISION_ACCESSORS,
-    Access,
-    AttributeFact,
-    DecisionAccessor,
-    holds_render_facts,
-)
+from scripts.check_ratchets import HEKI_CONFIG
+from scripts.fact_tables import Access, AttributeFact
 from scripts.where import ASSIGNS, PACKAGE, PACKAGE_DIR, Page, Repo
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
 
     from scripts._source_model import Scope, SourceModule
-    from scripts.decision_homes import BuilderHome
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = ROOT / "scripts" / "heki_contracts" / "generated.toml"
-DECISION_MODULES: Final = "@decision-modules"
-"""The group of the modules of the decisions, which ``scripts/heki_contracts/decisions.toml`` writes by hand."""
 PYPROJECT = ROOT / "pyproject.toml"
 VERSION_FILE: Final[str] = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["tool"]["hatch"]["build"]["hooks"][
     "vcs"
 ]["version-file"]
 """The module the build's version hook writes into the package: git ignores it, so heki reads no such module."""
 SOURCE_ROOT = ROOT / PACKAGE_DIR
-STORE_MODULE = f"{PACKAGE}.parser.generation"
-"""The generation store's module: its functions write the facts the store operations write."""
-DECISION_WRITER = f"{PACKAGE}.parser._phases._DecisionWriter"
-"""The one writer of the decisions (``parser/_phases.py``), over the store: what a decision calls to write."""
 HEADER = """\
 # Generated by scripts/build_heki_contracts.py from the records of the repository; do not edit by hand.
 # scripts/heki.toml includes this file: its defaults tables give the keys a table here does not set.
@@ -245,19 +201,6 @@ def _module(path: str) -> str:
     return ".".join([PACKAGE, *parts[: -1 if parts[-1] == "__init__" else None]])
 
 
-def _scope(module: str, name: str) -> list[str]:
-    """Return the pattern of a scope of a module and the scopes inside it, or of the whole module without a name.
-
-    ``m.f.*`` names ``f`` and every scope nested in it; ``m`` names the code of the module, its body too.
-    """
-    return [f"{module}.{name}.*"] if name else [module]
-
-
-def _functions(module: str) -> Code:
-    """Return the scopes of an effect boundary that name the code of a module but its body (``<module>``)."""
-    return {"modules": [module], "exclude": [f"{module}.<module>"]}
-
-
 def _package_modules(repo: Repo) -> dict[str, str]:
     """Return the dotted module of each module path of the package (relative to the repository), as heki reads them.
 
@@ -360,68 +303,6 @@ class _Classes:
         )
 
 
-def _methods(repo: Repo, members: Iterable[DecisionAccessor], table: str) -> dict[DecisionAccessor, list[str]]:
-    """Return each row of a table that names a method, with the scopes of the method and of its overrides.
-
-    An override is a method of that name in a class of the package that derives from the row's class, through bases
-    read by origin. A row without a class names a function of its module, which has no override.
-    """
-    classes = _Classes(repo)
-    methods: dict[DecisionAccessor, list[str]] = {}
-    for member in members:
-        module = _module(member.path)
-        qualname = ".".join(filter(None, (member.owner, member.name)))
-        if f"{module}.{qualname}" not in classes.functions:
-            message = f"{table}: {member.path} defines no method {qualname}"
-            raise SystemExit(message)
-        methods[member] = (
-            classes.definers(f"{module}.{member.owner}", member.name) if member.owner else [f"{module}.{qualname}"]
-        )
-    return methods
-
-
-def decision_contracts(
-    repo: Repo,
-    accessors: Iterable[DecisionAccessor] = DECISION_ACCESSORS,
-    rows: Iterable[AttributeFact] = ATTRIBUTE_FACTS,
-) -> list[str]:
-    """Return the contracts that hold the decisions to the facts final at B1: they read no render fact.
-
-    A render fact is an attribute or ``__dict__`` key of a graph class whose row holds facts none of which is a
-    ``Fact`` final at B1 (``holds_render_facts``). An entry of a dict attribute that holds one makes the whole attribute
-    a target, as heki reads an entry as a read of the whole attribute: the decisions read its other entries through
-    the members ``DECISION_ACCESSORS`` lists. The modules of the decisions (``DECISION_MODULES``, the group that
-    ``scripts/heki_contracts/decisions.toml`` writes) reach none of them, through the functions they call too,
-    outside the decision writer and those members (``effect-boundaries``), and read none on a receiver heki cannot tie
-    to a class (``read-owners``).
-    """
-    targets = sorted({
-        f"{row.owner}.{name}"
-        for row in rows
-        if holds_render_facts(row) and row.owner not in PARSER_STATE_OWNERS
-        for name in [_container(row) if row.access is Access.ITEM else _attribute(repo, row.attribute, row.access)]
-    })
-    callees = sorted({scope for scopes in _methods(repo, accessors, "DECISION_ACCESSORS").values() for scope in scopes})
-    return [
-        _table(
-            "effect-boundaries",
-            name="decisions-read-final-facts",
-            scopes=[{"modules": [DECISION_MODULES], "exclude": ["*.<module>"]}],
-            forbid_reads=targets,
-            allow_calls=[DECISION_WRITER, *callees],
-            message=DECISION_READ_ADVICE,
-        ),
-        _table(
-            "read-owners",
-            name="decisions-read-final-facts",
-            targets=targets,
-            forbidden_readers=[DECISION_MODULES],
-            attribution="lexical",
-            unresolved="report",
-        ),
-    ]
-
-
 class _Protocols:
     """The members the Protocols of the package declare, by name, and the classes of the package, by dotted name."""
 
@@ -453,79 +334,6 @@ class _Protocols:
 def _class_body(module: str, name: str) -> Code:
     """Return the body of a class alone, as a list of code names it: a class name names its methods too."""
     return {"modules": [module], "names": [name], "exclude": [f"{module}.{name}.?*"]}
-
-
-def _table_scopes(tables: Iterable[Home]) -> list[Code]:
-    """Return the scopes that run the definitions of dispatch tables: the module body, or the body of the class."""
-    holders = sorted({(_module(table.path), table.name.rpartition(".")[0]) for table in tables})
-    return [
-        *sorted({f"{module}.<module>" for module, _ in holders}),
-        *(_class_body(module, holder) for module, holder in holders if holder),
-    ]
-
-
-def builder_contracts(repo: Repo, records: Iterable[BuilderHome] = BUILDER_HOMES) -> list[str]:
-    """Return the contracts of the builder records: tables read by their builders, held parse methods, marked outputs.
-
-    A table is read only by its builder and the scopes that only ask it for ``typed_children``. A call with a mark of a
-    record is made only by its builder and parts; under its ``within`` directory, by no other function of those modules.
-    A mark that binds a parameter to a constant is a project check, not a contract. Constructing a subclass of a marked
-    class builds the output too, and every target that is a member of a class also names that member of each Protocol
-    declaring it. The held parse methods share one contract, whose targets may not call each other
-    (``targets-call-each-other``), so each is judged as a contract of its own would.
-    """
-    contracts: list[str] = []
-    protocols = _Protocols(repo)
-    records = list(records)
-    table_scopes = _table_scopes(record.table for record in records if record.table)
-    for record in records:
-        builder = _scope(_module(record.builder.path), record.builder.name)
-        if record.table:
-            readers = [f"{_module(home.path)}.{home.name}" for home in typed_children_readers(repo, record.table)]
-            contracts.append(
-                _table(
-                    "read-owners",
-                    name=f"table:{record.table.path}:{record.table.name}",
-                    targets=protocols.targets(f"{_module(record.table.path)}.{record.table.name}"),
-                    allowed_readers=[*builder, *readers],
-                    attribution="lexical",
-                    unresolved="ignore",
-                )
-            )
-        if marks := [mark for mark in record.marks if not mark.keyword]:
-            parts = [pattern for part in record.parts for pattern in _scope(_module(part.path), part.name)]
-            within = [f"{_module(record.within.rstrip('/'))}.*"] if record.within else []
-            contracts.append(
-                _table(
-                    "call-owners",
-                    name=f"builder:{record.builder.path}:{record.builder.name}",
-                    targets=sorted(target for mark in marks for target in protocols.targets(mark.callee)),
-                    allowed_callers=[*builder, *parts],
-                    **({"forbidden_callers": within} if within else {}),
-                    attribution="lexical",
-                    references="ignore",
-                    subclasses=True,
-                    targets_call_each_other="allow",
-                )
-            )
-    contracts += [
-        _table(
-            "call-owners",
-            name=_joined([f"held:{method.path}:{method.name}" for method in held]),
-            targets=list(
-                dict.fromkeys(
-                    target for method in held for target in protocols.targets(f"{_module(method.path)}.{method.name}")
-                )
-            ),
-            allowed_callers=table_scopes,
-            references="calls",
-            attribution="lexical",
-            subclasses=True,
-        )
-        for held in [held_parse_methods(repo, records)]
-        if held
-    ]
-    return contracts
 
 
 _LEAF_IMPORTS: Final[dict[str, tuple[tuple[str, ...], str]]] = {
@@ -1052,42 +860,11 @@ def _scopes(scopes: Sequence[Code], every: list[str]) -> tuple[list[Code], list[
     return [*forbidden], exempt
 
 
-PARSER_CLASS = f"{PACKAGE}.parser.base.Parser"
-"""The parser a table step's ``self`` is: a method it calls is any parser class's method of that name."""
-WHEN_STATE = f"{PACKAGE}.parser._passes._state"
-"""The module of the classes of the second parameter of a ``when``: the run state the tables hand their steps."""
-WHEN_OPTION_VIEWS = ("_ParseArgs", "ParseConfigView")
-"""The classes of `WHEN_STATE` that hold the arguments and the configuration of the run: options, all they hold."""
-
-
-def when_state_group(repo: Repo) -> list[str]:
-    """Return the group of the classes of the run state whose attributes no ``when`` reads: all but the option views.
-
-    The ``pass-when`` boundary (``scripts/heki_contracts/pass_when.toml``) names it in its ``forbid-reads``, so a read
-    of one of their attributes is judged against its ``allow-reads``, and a read of the views is not.
-    """
-    state = [name for name in _Classes(repo).modules.get(WHEN_STATE, []) if name not in WHEN_OPTION_VIEWS]
-    return [
-        "\n".join([
-            "[groups.pass-when-state]",
-            'reason = "the classes of the run state but the views of the arguments and the configuration"',
-            f"entries = {_array(f'{WHEN_STATE}.{name}.*' for name in sorted(state))}",
-        ])
-        + "\n"
-    ]
-
-
 def generate() -> str:
     """Return the contents of scripts/heki_contracts/generated.toml."""
     repo = Repo(ROOT, Page([], [], [], []))
-    contracts = [
-        *decision_contracts(repo),
-        *builder_contracts(repo),
-        *import_boundary_contracts(repo),
-        *architecture_contracts(repo),
-    ]
-    groups, tables = shared_lists(contracts)
-    return "\n".join([HEADER, *groups, *when_state_group(repo), *tables])
+    groups, tables = shared_lists([*import_boundary_contracts(repo), *architecture_contracts(repo)])
+    return "\n".join([HEADER, *groups, *tables])
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -9,8 +9,8 @@ have, and an attribute a model-graph class declares without a row: heki can judg
 row names. A row whose kind, facts or access contradict each other is refused when ``scripts/fact_tables.py`` builds
 it, and its freeze point is derived there.
 
-heki checks the writes themselves: ``scripts/build_heki_contracts.py`` turns the rows into the ``write-owners``
-contracts of ``scripts/heki.toml``, and ``scripts/heki_baseline.toml`` records the writes outside store operations that
+heki checks the writes themselves: the ``graph-writes`` contract of ``scripts/heki_contracts/store.toml`` names the
+attributes of the rows, and ``scripts/heki_baseline.toml`` records the writes outside store operations that
 exist today. A row that names nothing its owner declares is heki's (``unmatched-contract-entries``). The project checks
 of tests/test_build_heki_contracts_script.py hold the rest over ``heki inspect --project``: a row that names an
 attribute only a base class declares, a write of a ``__dict__`` key no row names, and a ``cached_property``, which

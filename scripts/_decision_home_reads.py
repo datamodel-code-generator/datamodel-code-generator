@@ -1,7 +1,7 @@
 """Read the decision homes of scripts/decision_homes.py in the package: where they are defined, and what builders hold.
 
-The record checks of `tests/test_decision_homes.py` and the heki contracts of `scripts/build_heki_contracts.py` read
-the same builders and held parse methods from here.
+The record checks of `tests/test_decision_homes.py` and the test that holds the builder contracts of
+`scripts/heki_contracts/decisions.toml` to the records read the same builders and held parse methods from here.
 """
 
 from __future__ import annotations
@@ -267,7 +267,8 @@ def _held_builds(reads: _Reads, holders: Iterable[tuple[str, SourceModule, list[
 def held_parse_methods(repo: Repo, records: Iterable[BuilderHome], package: str = PACKAGE_DIR) -> list[Home]:
     """Return the parse methods that the entries of the recorded tables hold, which run only through the tables.
 
-    `scripts/build_heki_contracts.py` writes one heki contract of them: only the modules of the tables call them.
+    The ``held:parse-methods`` contract of ``scripts/heki_contracts/decisions.toml`` names them: only the bodies that
+    build the tables call them.
     """
     return sorted(_held_builds(_Reads(repo, package), _holders(repo, records, package)))
 
@@ -277,7 +278,8 @@ def typed_children_readers(repo: Repo, table: Home, package: str = PACKAGE_DIR) 
 
     Such a scope reads what the rows of the table type, not which row parses a site, so it may read the table besides
     the builder; a scope that also reads the table otherwise (its ``choose``, a name bound to it) is none. heki cannot
-    tell the method a read is followed by, so `scripts/build_heki_contracts.py` names these scopes as readers.
+    tell the method a read is followed by, so the ``table:`` contracts of ``scripts/heki_contracts/decisions.toml``
+    name these scopes as readers.
     """
     reads = _Reads(repo, package)
     parents: dict[str, dict[int, ast.AST]] = {}
