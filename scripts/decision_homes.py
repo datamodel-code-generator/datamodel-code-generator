@@ -3301,9 +3301,9 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "which members of an OpenAPI object of each role (path item, operation, parameter, header, media type, "
             "encoding, request body, response, callback, the root and its components) hold other objects, in one, a "
             "list or a map, and their role; the component kind of each role a reference can name, and the kinds the "
-            "api scope declares models for (`API_DECLARATIONS`, with each model's name suffix) or walks whole "
-            "(`API_COMPONENT_ROOTS`: those and path items and callbacks), which the recommender reads when it measures "
-            "`--openapi-include-schemas`; and the schemas an "
+            "api scope declares models for (`API_DECLARATIONS`, with each model's name suffix), which the recommender "
+            "reads when it measures `--openapi-include-schemas`; the path items a callback maps its expressions to, "
+            "every expression but an `x-` extension, which the api scope walks; and the schemas an "
             "object of a role holds, through the objects between them: a document a reference names at its root holds "
             "the object that reference's position expects (OpenAPI: \"a document containing a referenceable Object at "
             'its root based on the expected type of the reference"), so those schemas declare its `$id` and `$anchor` '
@@ -3315,13 +3315,13 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_openapi_objects.py", "COMPONENT_KINDS"),
             Home("_openapi_objects.py", "COMPONENT_ROLES"),
             Home("_openapi_objects.py", "API_DECLARATIONS"),
-            Home("_openapi_objects.py", "API_COMPONENT_ROOTS"),
             Home("_openapi_objects.py", "object_members"),
             Home("_openapi_objects.py", "held_schemas"),
+            Home("_openapi_objects.py", "callback_path_items"),
         ),
         core=(
             "`_openapi_objects.py`: `OBJECT_MEMBERS`, `COMPONENT_KINDS`, `COMPONENT_ROLES`, `API_DECLARATIONS`, "
-            "`API_COMPONENT_ROOTS`, `object_members`, `held_schemas`"
+            "`object_members`, `held_schemas`, `callback_path_items`"
         ),
         callers=(
             Caller("_recommend/_signals.py"),
@@ -5654,9 +5654,9 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "`itemSchema` of OpenAPI 3.2; a key set to null holds nothing, so `schema: null` reads the `itemSchema` as "
             "an absent `schema` does"
         ),
-        homes=(Home("parser/openapi.py", "OpenAPIParser._pick_media_schema"),),
-        core="`parser/openapi.py:OpenAPIParser._pick_media_schema`",
-        callers=(Caller("parser/openapi_scope.py"),),
+        homes=(Home("_openapi_objects.py", "media_schema"),),
+        core="`_openapi_objects.py:media_schema`",
+        callers=(Caller("_recommend/_signals.py"), Caller("parser/openapi.py"), Caller("parser/openapi_scope.py")),
     ),
     DecisionHome(
         decision=(
@@ -5728,8 +5728,9 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "the array schema OpenAPI 3.2 `itemSchema` stands for: an array whose items are the item schema, for the "
             "media type object a document is read from as a validated object and as a raw one"
         ),
-        homes=(Home("parser/openapi.py", "_item_schema_array"),),
-        core="`parser/openapi.py:_item_schema_array`",
+        homes=(Home("_openapi_objects.py", "item_schema_array"),),
+        core="`_openapi_objects.py:item_schema_array`",
+        callers=(Caller("_recommend/_signals.py"), Caller("parser/openapi.py")),
         unrouted=(
             Caller("parser/openapi_scope.py"),
             Caller("_target_binding.py", "", "they project the stream array over a generated item declaration"),

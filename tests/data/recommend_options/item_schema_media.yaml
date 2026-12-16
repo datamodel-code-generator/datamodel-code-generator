@@ -1,0 +1,64 @@
+openapi: 3.2.0
+info:
+  title: Streams
+  version: "1"
+paths:
+  /events:
+    get:
+      responses:
+        "200":
+          description: stream
+          content:
+            application/jsonl:
+              itemSchema:
+                type: object
+                properties:
+                  kind: {type: string, enum: [start, stop]}
+                  data:
+                    type: object
+                    properties:
+                      id: {type: string}
+        "202":
+          $ref: "#/components/responses/TickStream"
+    post:
+      requestBody:
+        content:
+          application/jsonl:
+            itemSchema:
+              type: object
+              properties:
+                level: {type: string, enum: [low, high]}
+      responses:
+        "200":
+          $ref: "#/components/responses/TickStream"
+      callbacks:
+        onLog:
+          "{$request.body#/logUrl}":
+            post:
+              requestBody:
+                content:
+                  application/jsonl:
+                    itemSchema:
+                      type: object
+                      properties:
+                        stream: {type: string, enum: [stdout, stderr]}
+              responses:
+                "204": {description: done}
+components:
+  responses:
+    TickStream:
+      description: stream
+      content:
+        application/jsonl:
+          itemSchema:
+            type: object
+            properties:
+              pace: {type: string, enum: [slow, steady]}
+  requestBodies:
+    LogUpload:
+      content:
+        application/jsonl:
+          itemSchema:
+            type: object
+            properties:
+              severity: {type: string, enum: [minor, major]}

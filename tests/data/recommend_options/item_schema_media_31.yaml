@@ -1,0 +1,25 @@
+openapi: 3.1.0
+info:
+  title: Streams before 3.2
+  version: "1"
+paths:
+  /events:
+    get:
+      responses:
+        "200":
+          description: stream
+          content:
+            application/jsonl:
+              itemSchema:
+                type: object
+                properties:
+                  kind: {type: string, enum: [start, stop]}
+components:
+  requestBodies:
+    LogUpload:
+      content:
+        application/jsonl:
+          itemSchema:
+            type: object
+            properties:
+              severity: {type: string, enum: [minor, major]}

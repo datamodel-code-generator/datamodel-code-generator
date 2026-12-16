@@ -16,6 +16,7 @@ from datamodel_code_generator._json_pointer import document_part
 from datamodel_code_generator._openapi_objects import (
     API_DECLARATIONS,
     COMPONENT_ROLES,
+    callback_path_items,
     ignored_header_parameter,
     ignores_header,
     parameter_identity,
@@ -942,11 +943,8 @@ class ApiOpenAPIParser(OpenAPIParser):
         target = self._resolve_api_object(raw, path, "callback")
         with self._visit_once(use_site, target) as walks:
             if walks:
-                ordinal = 0
-                for expression, value in target.value.items():
-                    if self._key_name(target.value, expression, target.path, "callback expression").startswith("x-"):
-                        continue
-                    ordinal += 1
+                for ordinal, (expression, value) in enumerate(callback_path_items(target.value), 1):
+                    self._key_name(target.value, expression, target.path, "callback expression")
                     expression_path = [*target.path, expression]
                     child = self._resolve_api_object(_mapping(value, expression_path), expression_path, "pathItem")
                     child_use = use_site.child("callbacks", path[-1], expression)

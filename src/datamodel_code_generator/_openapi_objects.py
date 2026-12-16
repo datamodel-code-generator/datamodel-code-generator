@@ -12,7 +12,7 @@ and `$anchor` values are the ones ``held_schemas`` yields for that role; the par
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Final, TypeAlias
+from typing import TYPE_CHECKING, Any, Final, TypeAlias, TypeVar
 
 from datamodel_code_generator._openapi_paths import PATH_ITEM_METHODS
 from datamodel_code_generator._runtime.model_codecs.parameters import parameter_key
@@ -23,7 +23,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator._source import YamlValue
 
 __all__ = [
-    "API_COMPONENT_ROOTS",
     "API_DECLARATIONS",
     "COMPONENT_KINDS",
     "COMPONENT_ROLES",
@@ -35,6 +34,8 @@ __all__ = [
     "object_members",
 ]
 
+_KeyT = TypeVar("_KeyT")
+_ValueT = TypeVar("_ValueT")
 Member: TypeAlias = "tuple[str, str]"
 """How a member holds objects (``one``, ``list`` or ``map``) and their role."""
 
@@ -97,8 +98,6 @@ API_DECLARATIONS: Final[Mapping[str, str]] = {
     "headers": "Header",
 }
 """The component kinds the api scope generates models for, in its order, with the suffix of each model's name."""
-API_COMPONENT_ROOTS: Final[tuple[str, ...]] = (*API_DECLARATIONS, "pathItems", "callbacks")
-"""The component kinds the api scope walks whole, whatever ``--openapi-include-schemas`` selects among the schemas."""
 _HOLDERS: Final[Mapping[str, Mapping[str, Member]]] = {
     **OBJECT_MEMBERS,
     "root": {"paths": ("map", "pathItem"), "webhooks": ("map", "pathItem"), "components": ("one", "components")},
@@ -113,6 +112,36 @@ def holds_objects(role: str) -> bool:
     An example, a link or a security scheme holds none, so no schema is below it.
     """
     return role == "callback" or role in _HOLDERS
+
+
+def callback_path_items(callback: Mapping[_KeyT, _ValueT]) -> Iterator[tuple[_KeyT, _ValueT]]:
+    """Yield each expression of a Callback Object with the path item it maps to; an ``x-`` key is an extension.
+
+    The api scope walks these path items, for the callbacks of the operations it reads and of the components.
+    """
+    return ((key, item) for key, item in callback.items() if not (isinstance(key, str) and key.startswith("x-")))
+
+
+def media_schema(
+    schema: _ValueT | None, item_schema: _ValueT | None, *, openapi_32: bool
+) -> tuple[_ValueT, bool] | None:
+    """Return the schema of a Media Type Object, and whether it is its ``itemSchema``, from the two keys' values.
+
+    The schema is ``schema``, else the ``itemSchema`` of OpenAPI 3.2 (``openapi_32``, as the version of the document
+    that holds the media type object reads it), which stands for an array of its items (``item_schema_array``). A key
+    set to null holds nothing, as the models read it, so the ``itemSchema`` beside ``schema: null`` is read. A media
+    type object with neither has none.
+    """
+    if schema is not None:
+        return schema, False
+    if item_schema is not None and openapi_32:
+        return item_schema, True
+    return None
+
+
+def item_schema_array(items: YamlValue) -> dict[str, YamlValue]:
+    """Return the array schema OpenAPI 3.2 ``itemSchema`` stands for: an array whose items are the item schema."""
+    return {"type": "array", "items": items}
 
 
 def ignores_header(name: str) -> bool:
