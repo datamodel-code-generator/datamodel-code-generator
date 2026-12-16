@@ -1018,10 +1018,12 @@ servers keep them.
 Document each operation's arguments, responses and route (experimental).
 
 An operation method's docstring is its route, or with `--use-schema-description` the operation's summary and
-description. This option adds an `Args:` section with each parameter's deprecation, wire name when it differs from
-the argument's, and description (the parameter's own, else its schema's), the request body's
-description (its own, else its schema's), and each body field `--client-body-arguments both` takes as an argument; a
-`Returns:` section with the description of each success response and its schema; and the route as an `HTTP:` line.
+description. This option adds an `Args:` section with each parameter's deprecation and description (the parameter's
+own, else its schema's, as `--generate-server` documents it), its wire name when it differs from the
+argument's, the request body's description (its own, else its schema's), and each body field
+`--client-body-arguments both` takes as an argument; a `Returns:` section with the description of each success
+response and its schema, `default` only when no other success response is declared; and, when the docstring does not
+already start with the route, the route as an `HTTP:` line.
 With `--client-tools`, the JSON schema of each tool argument takes its parameter's description too, which agents
 read when they choose arguments; `--untrusted-input` leaves it out. `--no-client-describe-arguments` turns off the
 `client-describe-arguments` key of pyproject.toml.
@@ -1087,6 +1089,18 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
                   schema: {$ref: '#/components/schemas/Pet'}
             '404':
               description: No such pet.
+            default:
+              description: Unexpected error.
+        delete:
+          operationId: deletePet
+          tags: [pets]
+          parameters:
+            - {name: petId, in: path, required: true, schema: {type: integer}}
+          responses:
+            '404':
+              description: No such pet.
+            default:
+              description: The pet is gone.
       /pets:
         get:
           operationId: listPets
@@ -1094,6 +1108,8 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
           deprecated: true
           parameters:
             - {name: limit, in: query, description: At most this many pets., schema: {type: integer, default: 20}}
+            - {name: cursor, in: query, schema: {type: string, deprecated: true, description: Use the next link instead.}}
+            - {name: sort, in: query, description: '', schema: {type: string, description: Not the parameter's own.}}
           responses:
             '200':
               description: The pets.
@@ -1157,11 +1173,16 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
 
     import models
 
-    from ..._operations import OPERATION_0, OPERATION_1, OPERATION_2
+    from ..._operations import OPERATION_0, OPERATION_1, OPERATION_2, OPERATION_3
     from ..._runtime.client.client import ClientCore
     from ...options import UNSET, RequestOptions
     from ...responses import RawResponse, Response
-    from ...types.pets import CreatePetResponse, ListPetsResponse, UpdatePetResponse
+    from ...types.pets import (
+        CreatePetResponse,
+        DeletePetResponse,
+        ListPetsResponse,
+        UpdatePetResponse,
+    )
 
 
     class PetsResource:
@@ -1224,10 +1245,33 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
                 response_media_type=response_media_type,
             ).data
 
+        def delete_pet(
+            self,
+            *,
+            petId: int,
+            options: RequestOptions | None = None,
+        ) -> DeletePetResponse:
+            """
+            Call DELETE /pets/{petId}.
+
+            Args:
+                petId
+
+            Returns:
+                default: The pet is gone.
+            """
+            return self._core.execute(
+                OPERATION_1,
+                (petId,),
+                options=options,
+            ).data
+
         def list_pets(
             self,
             *,
             limit: int = 20,
+            cursor: str | UNSET = UNSET,
+            sort: str | UNSET = UNSET,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
         ) -> ListPetsResponse:
@@ -1236,6 +1280,8 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
 
             Args:
                 limit: At most this many pets.
+                cursor (deprecated): Use the next link instead.
+                sort
 
             Returns:
                 200: The pets.
@@ -1243,8 +1289,8 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             Deprecated.
             """
             return self._core.execute(
-                OPERATION_1,
-                (limit,),
+                OPERATION_2,
+                (limit, cursor, sort),
                 options=options,
                 response_media_type=response_media_type,
             ).data
@@ -1272,7 +1318,7 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             HTTP: POST /pets
             """
             return self._core.execute(
-                OPERATION_2,
+                OPERATION_3,
                 (x__,),
                 body=body,
                 media_type=media_type,
@@ -1326,10 +1372,33 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
                 response_media_type=response_media_type,
             )
 
+        def delete_pet(
+            self,
+            *,
+            petId: int,
+            options: RequestOptions | None = None,
+        ) -> Response[DeletePetResponse]:
+            """
+            Call DELETE /pets/{petId}.
+
+            Args:
+                petId
+
+            Returns:
+                default: The pet is gone.
+            """
+            return self._core.execute(
+                OPERATION_1,
+                (petId,),
+                options=options,
+            )
+
         def list_pets(
             self,
             *,
             limit: int = 20,
+            cursor: str | UNSET = UNSET,
+            sort: str | UNSET = UNSET,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
         ) -> Response[ListPetsResponse]:
@@ -1338,6 +1407,8 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
 
             Args:
                 limit: At most this many pets.
+                cursor (deprecated): Use the next link instead.
+                sort
 
             Returns:
                 200: The pets.
@@ -1345,8 +1416,8 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             Deprecated.
             """
             return self._core.execute(
-                OPERATION_1,
-                (limit,),
+                OPERATION_2,
+                (limit, cursor, sort),
                 options=options,
                 response_media_type=response_media_type,
             )
@@ -1374,7 +1445,7 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             HTTP: POST /pets
             """
             return self._core.execute(
-                OPERATION_2,
+                OPERATION_3,
                 (x__,),
                 body=body,
                 media_type=media_type,
@@ -1428,10 +1499,33 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
                 response_media_type=response_media_type,
             )
 
+        def delete_pet(
+            self,
+            *,
+            petId: int,
+            options: RequestOptions | None = None,
+        ) -> RawResponse:
+            """
+            Call DELETE /pets/{petId}.
+
+            Args:
+                petId
+
+            Returns:
+                default: The pet is gone.
+            """
+            return self._core.execute_raw(
+                OPERATION_1,
+                (petId,),
+                options=options,
+            )
+
         def list_pets(
             self,
             *,
             limit: int = 20,
+            cursor: str | UNSET = UNSET,
+            sort: str | UNSET = UNSET,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
         ) -> RawResponse:
@@ -1440,6 +1534,8 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
 
             Args:
                 limit: At most this many pets.
+                cursor (deprecated): Use the next link instead.
+                sort
 
             Returns:
                 200: The pets.
@@ -1447,8 +1543,8 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             Deprecated.
             """
             return self._core.execute_raw(
-                OPERATION_1,
-                (limit,),
+                OPERATION_2,
+                (limit, cursor, sort),
                 options=options,
                 response_media_type=response_media_type,
             )
@@ -1476,7 +1572,7 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             HTTP: POST /pets
             """
             return self._core.execute_raw(
-                OPERATION_2,
+                OPERATION_3,
                 (x__,),
                 body=body,
                 media_type=media_type,
@@ -1530,10 +1626,33 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
                 response_media_type=response_media_type,
             )
 
+        def delete_pet(
+            self,
+            *,
+            petId: int,
+            options: RequestOptions | None = None,
+        ) -> AbstractContextManager[RawResponse]:
+            """
+            Call DELETE /pets/{petId}.
+
+            Args:
+                petId
+
+            Returns:
+                default: The pet is gone.
+            """
+            return self._core.stream(
+                OPERATION_1,
+                (petId,),
+                options=options,
+            )
+
         def list_pets(
             self,
             *,
             limit: int = 20,
+            cursor: str | UNSET = UNSET,
+            sort: str | UNSET = UNSET,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
         ) -> AbstractContextManager[RawResponse]:
@@ -1542,6 +1661,8 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
 
             Args:
                 limit: At most this many pets.
+                cursor (deprecated): Use the next link instead.
+                sort
 
             Returns:
                 200: The pets.
@@ -1549,8 +1670,8 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             Deprecated.
             """
             return self._core.stream(
-                OPERATION_1,
-                (limit,),
+                OPERATION_2,
+                (limit, cursor, sort),
                 options=options,
                 response_media_type=response_media_type,
             )
@@ -1578,7 +1699,7 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             HTTP: POST /pets
             """
             return self._core.stream(
-                OPERATION_2,
+                OPERATION_3,
                 (x__,),
                 body=body,
                 media_type=media_type,
