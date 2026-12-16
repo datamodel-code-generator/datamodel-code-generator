@@ -24,4 +24,4 @@ class Cat(BaseModel):
 
 
 class Model(BaseModel):
-    pet: Dog | Cat | None = Field(None, discriminator='petType')
+    pet: Dog | Cat | None = None

@@ -1699,22 +1699,6 @@ issue = "#7869"
 reason = "a fix is tracked in the issue; the line goes with the fix"
 
 [[exempt]]
-test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_discriminator_multiple_aliases_pydantic_v2"
-kind = "bug"
-objects = ["model"]
-errors = ["PydanticUserError"]
-issue = "#7868"
-reason = "a fix is tracked in the issue; the line goes with the fix"
-
-[[exempt]]
-test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_discriminator_no_literal_multiple_aliases_pydantic_v2"
-kind = "bug"
-objects = ["model"]
-errors = ["PydanticUserError"]
-issue = "#7868"
-reason = "a fix is tracked in the issue; the line goes with the fix"
-
-[[exempt]]
 test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_number_constraints_on_emitted_types"
 kind = "bug"
 objects = ["model:NumberConstraintsOnCustomTypes"]
