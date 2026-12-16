@@ -15,4 +15,6 @@ covers = [
     "main/main_recommend_options/recommend_options_for_schemas[item-schema-media-api].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[item-schema-media-paths].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[item-schema-media-requestbodies].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[webhooks-shared-path-item-api].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[webhooks-shared-path-item-webhooks].stdout.txt",
 ]

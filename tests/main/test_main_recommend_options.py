@@ -335,6 +335,12 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
             "item_schema_media.yaml", ["--openapi-scopes", "requestbodies"], id="item-schema-media-requestbodies"
         ),
         pytest.param("item_schema_media_31.yaml", ["--openapi-scopes", "api"], id="item-schema-media-31-api"),
+        pytest.param("webhooks_shared_path_item.yaml", ["--openapi-scopes", "api"], id="webhooks-shared-path-item-api"),
+        pytest.param(
+            "webhooks_shared_path_item.yaml",
+            ["--openapi-scopes", "schemas", "webhooks"],
+            id="webhooks-shared-path-item-webhooks",
+        ),
     ],
 )
 def test_recommend_options_for_schemas(
@@ -374,9 +380,10 @@ def test_recommend_options_for_schemas(
     type generation refuses holds none. The paths and request bodies scopes read no header. Under api a parameter or a
     header is named by its path whatever ``--naming-strategy`` says, so its name is no property name.
     The api scope reads the operations of the callbacks of each operation it reads, depth first, and of the path items
-    and callbacks of the components, each path item once and no ``x-`` key of a callback; the paths scope reads no
-    callback. A media type object's ``itemSchema`` counts from OpenAPI 3.2, without a ``schema``, as the array of its
-    items that generation reads, once for a node several bodies name, and is no inline object body.
+    and callbacks of the components, each path item once (two webhooks naming one path item hold one operation; under
+    the webhooks scope they hold two) and no ``x-`` key of a callback; the paths scope reads no callback. A media type
+    object's ``itemSchema`` counts from OpenAPI 3.2, without a ``schema``, as the array of its items that generation
+    reads, once for a node several bodies name, and is no inline object body.
     """
     extra = [] if "--preset" in args else ["--target-python-version", "3.14"]
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))

@@ -153,6 +153,8 @@ unions-shared-variant-tags-msgspec	main/main_recommend_options/recommend_options
 validation-keywords	main/main_recommend_options/recommend_options_for_schemas[validation-keywords].stdout.txt
 validation-keywords-json	main/main_recommend_options/recommend_options_for_schemas[validation-keywords-json].stdout.txt
 validation-options-set	main/main_recommend_options/recommend_options_for_schemas[validation-options-set].stdout.txt
+webhooks-shared-path-item-api	main/main_recommend_options/recommend_options_for_schemas[webhooks-shared-path-item-api].stdout.txt
+webhooks-shared-path-item-webhooks	main/main_recommend_options/recommend_options_for_schemas[webhooks-shared-path-item-webhooks].stdout.txt
 [test_recommend_options_from_stdin]
 	main/main_recommend_options/recommend_options_from_stdin.stdout.txt
 [test_recommend_options_from_url]

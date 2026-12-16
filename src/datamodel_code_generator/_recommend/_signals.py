@@ -438,7 +438,9 @@ def _path_operations(
     ``--skip-path-extension-keys`` skips it: ``path_key_row``). Each operation carries the parameters in effect.
     The api scope also reads the path items of ``components/pathItems`` (section ``pathItems``) and those of the
     callbacks (``callback_path_items``, section ``callbacks``) of ``components/callbacks`` and, depth first, of each
-    operation it reads; such a path item is read once, so a callback that reaches itself ends.
+    operation it reads. Under api each path item is read once, as its walk visits it once (two
+    references to one path item hold one operation, a callback that reaches itself ends); the other scopes read each
+    reference.
     """
     api = row == "openapi"
     read: set[int] = set()
@@ -450,7 +452,7 @@ def _path_operations(
 
     def path_item(section: str, at: tuple[str, ...], item: object) -> Iterator[tuple[str, str, Any]]:
         operations = as_mapping(_dereferenced(document, item))
-        if section != "paths" and id(operations) in read:
+        if api and id(operations) in read:
             return
         read.add(id(operations))
         found = (
