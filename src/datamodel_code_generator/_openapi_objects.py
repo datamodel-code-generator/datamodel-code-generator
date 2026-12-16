@@ -124,6 +124,11 @@ def ignores_header(name: str) -> bool:
     return name.lower() == "content-type"
 
 
+def sends_part_headers(media_type: str) -> bool:
+    """Return whether the encodings of a medium of the type ``media_type`` hold headers: only multipart has parts."""
+    return media_type == "multipart"
+
+
 _IGNORED_HEADER_PARAMETERS: Final = frozenset({"accept", "content-type", "authorization"})
 
 

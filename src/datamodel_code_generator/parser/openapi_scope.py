@@ -19,6 +19,7 @@ from datamodel_code_generator._openapi_objects import (
     ignored_header_parameter,
     ignores_header,
     parameter_identity,
+    sends_part_headers,
 )
 from datamodel_code_generator._openapi_paths import (
     PATHS_PARAMETERS,
@@ -1006,7 +1007,7 @@ class ApiOpenAPIParser(OpenAPIParser):
             encoding = _mapping(value, property_path)
             with self._visiting("encoding", property_name, encoding):
                 headers = encoding.get("headers", {})
-                if parsed_media.type != "multipart":
+                if not sends_part_headers(parsed_media.type):
                     if isinstance(headers, dict):
                         for key in headers:
                             self._ignore_declaration(

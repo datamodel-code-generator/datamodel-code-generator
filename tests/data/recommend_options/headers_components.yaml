@@ -1,0 +1,54 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths:
+  /pets:
+    get:
+      responses:
+        "200": {$ref: '#/components/responses/Paged'}
+        "429":
+          description: too many requests
+          headers:
+            X-RateLimit-Policy: {$ref: '#/components/headers/RateLimitPolicy'}
+  /owners:
+    get:
+      responses:
+        "200": {$ref: '#/components/responses/Paged'}
+    post:
+      requestBody: {$ref: '#/components/requestBodies/Upload'}
+      responses:
+        "204":
+          description: created
+          headers:
+            Content-Type: {$ref: '#/components/headers/Content-Type'}
+webhooks:
+  ownerCreated:
+    post:
+      responses:
+        "200":
+          description: ok
+          headers:
+            X-Delivery-Mode: {schema: {type: string, enum: [push, pull]}}
+components:
+  headers:
+    RateLimitPolicy:
+      schema: {type: string, enum: [fixed, sliding]}
+    Content-Type:
+      schema: {type: string, enum: [application/json, text/csv]}
+  requestBodies:
+    Upload:
+      content:
+        multipart/form-data:
+          schema: {type: object, properties: {photo: {type: string}}}
+          encoding:
+            photo:
+              headers:
+                X-Photo-Kind: {schema: {type: string, enum: [jpeg, png]}}
+  responses:
+    Paged:
+      description: ok
+      headers:
+        X-Page-Order: {schema: {type: string, enum: [asc, desc]}}
+    Gone:
+      description: gone
+      headers:
+        X-Gone-Reason: {schema: {type: string, enum: [deleted, moved]}}

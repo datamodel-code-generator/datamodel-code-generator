@@ -1,0 +1,25 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths:
+  /upload:
+    post:
+      requestBody: {$ref: "#/components/requestBodies/Upload"}
+      responses:
+        "204": {description: ok}
+components:
+  requestBodies:
+    Upload:
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            properties:
+              file: {type: string, format: binary}
+          encoding:
+            file:
+              headers:
+                X-Checksum:
+                  schema:
+                    type: object
+                    properties:
+                      algorithm: {type: string, enum: [md5, sha256]}

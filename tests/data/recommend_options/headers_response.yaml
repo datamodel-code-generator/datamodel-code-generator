@@ -1,0 +1,26 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths:
+  /pets:
+    get:
+      responses:
+        "200":
+          description: ok
+          headers:
+            X-RateLimit-Policy: {schema: {type: string, enum: [fixed, sliding]}}
+            X-Page:
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    properties:
+                      cursor: {type: string}
+                      order: {type: string, enum: [asc, desc]}
+            Content-Type: {schema: {type: string, enum: [application/json, text/csv]}}
+          content:
+            application/json:
+              schema: {type: array, items: {type: string}}
+        "429":
+          description: too many requests
+          headers:
+            X-RateLimit-Policy: {schema: {type: string, enum: [fixed, sliding]}}

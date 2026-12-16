@@ -1,0 +1,15 @@
+openapi: 3.2.0
+info: {title: t, version: "1"}
+paths:
+  /photos:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            multipart/mixed:
+              schema: {type: object, properties: {part: {type: string}}}
+              encoding:
+                part:
+                  headers:
+                    X-Part-Mode: {schema: {type: string, enum: [full, partial]}}

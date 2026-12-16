@@ -5,8 +5,9 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter, defaultdict
+from contextlib import suppress
 from copy import copy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import partial
 from operator import itemgetter
 from typing import TYPE_CHECKING, Any, Literal, Protocol, TypeAlias, cast, get_args
@@ -41,7 +42,9 @@ from datamodel_code_generator._openapi_objects import (
     COMPONENT_ROLES,
     held_schemas,
     ignored_header_parameter,
+    ignores_header,
     parameter_identity,
+    sends_part_headers,
 )
 from datamodel_code_generator._openapi_paths import (
     OPERATION_METHODS,
@@ -57,12 +60,14 @@ from datamodel_code_generator._openapi_paths import (
 )
 from datamodel_code_generator._shared_types import SchemaParseError
 from datamodel_code_generator._source import YamlValue, is_swagger_2
+from datamodel_code_generator.parser.openapi_media import MediaType, encoding_media
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
     from collections.abc import Set as AbstractSet
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaObject
+    from datamodel_code_generator.parser.openapi_media import MediaOwner
     from datamodel_code_generator.parser.schema_version import SchemaKind
 
 SignalName: TypeAlias = Literal[
@@ -139,7 +144,19 @@ FactName: TypeAlias = Literal[
 ]
 SIGNAL_NAMES: frozenset[str] = frozenset(get_args(SignalName))
 _Parameter: TypeAlias = dict[str, YamlValue]
-_Reads: TypeAlias = "Callable[[_Parameter], bool]"
+
+
+@dataclass(slots=True)
+class _Reads:
+    """What the OpenAPI scopes read, and the nodes read so far by id (``walked`` keeps them from reuse).
+
+    ``parameter`` accepts parameters; under ``api`` headers too, encodings as the version applies them (``openapi_32``).
+    """
+
+    parameter: Callable[[_Parameter], bool]
+    api: bool
+    openapi_32: bool
+    walked: dict[int, object] = field(default_factory=dict)
 
 
 class _PathsOptions(Protocol):
@@ -475,38 +492,41 @@ def _scope_operations(
 
 
 def _scoped_schemas(
-    document: Mapping[str, Any],
-    scopes: AbstractSet[str],
-    operations: Iterable[tuple[str, str, Any]],
-    reads: _Reads,
-    walked: dict[int, object],
+    document: Mapping[str, Any], scopes: AbstractSet[str], operations: Iterable[tuple[str, str, Any]], reads: _Reads
 ) -> Iterator[tuple[str, object]]:
     """Yield the schemas the OpenAPI scopes read in each holder: operations, and the component kinds the scope walks."""
     for _, name, operation in operations:
-        yield from _operation_parts(document, name, operation, reads, walked)
+        yield from _operation_parts(document, name, operation, reads)
     components = as_mapping(document.get("components"))
     for kind in API_COMPONENT_ROOTS if "api" in scopes else ("requestBodies",) if "requestbodies" in scopes else ():
         for name, holder in as_mapping(components.get(kind)).items():
-            if kind == "parameters":
-                yield _parameters_object(f"{kind} {name}", _parameter_list(document, [holder]), reads, walked)
-            else:
-                yield from ((f"{kind} {name}", schema) for _, schema in held_schemas(holder, COMPONENT_ROLES[kind]))
+            key = f"{kind} {name}"
+            match kind:
+                case "parameters":
+                    yield from _parameters_object(key, _parameter_list(document, [holder]), reads)
+                case "headers":
+                    header = as_mapping(_dereferenced(document, holder))
+                    yield from _properties_object(key, [((str(name), "header"), header)], reads)
+                case "requestBodies" | "responses":
+                    owner: MediaOwner = "response" if kind == "responses" else "request_body"
+                    yield from _message_parts(document, key, holder, owner, reads)
+                case _:
+                    yield from ((key, schema) for _, schema in held_schemas(holder, COMPONENT_ROLES[kind]))
 
 
 def _operation_schemas(
     document: Mapping[str, Any], scopes: AbstractSet[str], operations: Iterable[tuple[str, str, Any]], reads: _Reads
 ) -> Iterator[tuple[str, object]]:
-    """Yield the request, response, parameter, and request body schemas the OpenAPI scopes generate, each node once.
+    """Yield the request, response, header, parameter, and request body schemas the OpenAPI scopes generate, once each.
 
     A response or request body that several operations, or an operation and the request bodies scope, name is one
-    loaded node, and generation writes its inline models once, as is a parameter's; ``walked`` keeps ids from reuse.
+    loaded node, and generation writes its inline models once, as is a parameter's or a header's (``reads.walked``).
     """
-    walked: dict[int, object] = {}
-    for key, schema in _scoped_schemas(document, scopes, operations, reads, walked):
+    for key, schema in _scoped_schemas(document, scopes, operations, reads):
         if isinstance(schema, dict):
-            if id(schema) in walked:
+            if id(schema) in reads.walked:
                 continue
-            walked[id(schema)] = schema
+            reads.walked[id(schema)] = schema
         yield key, schema
 
 
@@ -547,36 +567,93 @@ def _inline_object_bodies(
 
 
 def _operation_parts(
-    document: Mapping[str, Any], key: str, operation: object, reads: _Reads, walked: dict[int, object]
+    document: Mapping[str, Any], key: str, operation: object, reads: _Reads
 ) -> Iterator[tuple[str, object]]:
-    """Yield the request body, response, and parameter schemas of one operation.
+    """Yield the request body, response, header, and parameter schemas of one operation (``_message_parts``).
 
-    A request body, a response and a parameter may be a local reference.
+    A request body, a response, a header and a parameter may be a local reference.
 
     Generation parses the schema of each parameter its scope reads (``reads``), so inline enums and objects of those
     parameters are models whether or not the parameters scope also emits the operation's parameters model.
     """
     operation = as_mapping(operation)
-    yield from _media_schemas(document, f"{key} request", operation.get("requestBody"))
+    yield from _message_parts(document, f"{key} request", operation.get("requestBody"), "request_body", reads)
     for status, response in as_mapping(operation.get("responses")).items():
-        yield from _media_schemas(document, f"{key} {status}", response)
-    yield _parameters_object(f"{key} parameters", _parameter_list(document, operation.get("parameters")), reads, walked)
+        yield from _message_parts(document, f"{key} {status}", response, "response", reads)
+    yield from _parameters_object(f"{key} parameters", _parameter_list(document, operation.get("parameters")), reads)
 
 
-def _parameters_object(
-    key: str, parameters: list[_Parameter], reads: _Reads, walked: dict[int, object]
-) -> tuple[str, object]:
-    """Return as one object's properties the schema or content schemas of the parameters ``reads`` accepts, once."""
+def _message_parts(
+    document: Mapping[str, object], key: str, container: object, owner: MediaOwner, reads: _Reads
+) -> Iterator[tuple[str, object]]:
+    """Yield the media type schemas of a request body or response, then the headers of it the api scope reads.
+
+    Those are a response's headers and those of the encodings that apply (``encoding_media``) to a multipart medium
+    (``sends_part_headers``), but Content-Type (``ignores_header``); each map is one object, as parameters are.
+    """
+    yield from _media_schemas(document, key, container)
+    if not reads.api:
+        return
+    message = as_mapping(_dereferenced(document, container))
+    headers = [(f"{key} headers", message.get("headers"))]
+    for media_type, medium in as_mapping(message.get("content")).items():
+        encodings = as_mapping(as_mapping(medium).get("encoding"))
+        with suppress(ValueError):
+            if (
+                encodings
+                and isinstance(media := encoding_media(str(media_type), owner, openapi_32=reads.openapi_32), MediaType)
+                and sends_part_headers(media.type)
+            ):
+                headers.extend(
+                    (f"{key} {media_type} {name}", as_mapping(part).get("headers")) for name, part in encodings.items()
+                )
+    for at, held in headers:
+        yield from _properties_object(
+            at,
+            (
+                ((str(name), "header"), as_mapping(_dereferenced(document, header)))
+                for name, header in as_mapping(held).items()
+                if not ignores_header(str(name))
+            ),
+            reads,
+        )
+
+
+def _parameters_object(key: str, parameters: list[_Parameter], reads: _Reads) -> Iterator[tuple[str, object]]:
+    """Yield the parameters ``reads`` accepts as one object (``_properties_object``), each by its identity."""
+    return _properties_object(
+        key,
+        (
+            (parameter_identity(name, str(parameter.get("in"))), parameter)
+            for parameter in parameters
+            if isinstance(name := parameter.get("name"), str) and reads.parameter(parameter)
+        ),
+        reads,
+    )
+
+
+def _properties_object(
+    key: str, holders: Iterable[tuple[tuple[str, str], _Parameter]], reads: _Reads
+) -> Iterator[tuple[str, object]]:
+    """Yield the schema or content schemas of parameters or headers, each node once.
+
+    The paths scopes read them as the properties of one object, named by the parameter or header. The api scope names
+    each one by its path whatever the naming strategy, so each is a member of its own with no property name, under a
+    parent of its own that holds the properties of its object.
+    """
     fields: dict[tuple[str, str], object] = {}
-    for parameter in parameters:
-        if isinstance(name := parameter.get("name"), str) and reads(parameter):
-            for _, schema in held_schemas(parameter, "parameter"):
-                if id(schema) not in walked:
-                    walked[id(schema)] = fields[parameter_identity(name, str(parameter.get("in")))] = schema
-    return key, {
-        "type": "object",
-        "properties": {_property_name(key, fields): schema for key, schema in fields.items()},
-    } if fields else None
+    for identity, holder in holders:
+        for _, schema in held_schemas(holder, "parameter"):
+            if id(schema) not in reads.walked:
+                reads.walked[id(schema)] = fields[identity] = schema
+    if reads.api:
+        for (name, location), schema in fields.items():
+            yield f"{key}/{name} in {location}", {"type": "object", "properties": {"": schema}}
+    elif fields:
+        yield (
+            key,
+            {"type": "object", "properties": {_property_name(key, fields): schema for key, schema in fields.items()}},
+        )
 
 
 def _property_name(key: tuple[str, str], fields: Mapping[tuple[str, str], object]) -> str:
@@ -1154,12 +1231,16 @@ def measure_signals(
                 document,
                 openapi_scopes,
                 operations,
-                (lambda parameter: ignored_header_parameter(parameter) is None)
-                if "api" in openapi_scopes
-                else lambda parameter: paths_scope_reads(
-                    parameter.get("in"),
-                    path_parameters=paths.include_path_parameters,
-                    querystring=walker.dialect.openapi_32,
+                _Reads(
+                    (lambda parameter: ignored_header_parameter(parameter) is None)
+                    if (api := "api" in openapi_scopes)
+                    else lambda parameter: paths_scope_reads(
+                        parameter.get("in"),
+                        path_parameters=paths.include_path_parameters,
+                        querystring=walker.dialect.openapi_32,
+                    ),
+                    api=api,
+                    openapi_32=walker.dialect.openapi_32,
                 ),
             )
         )
