@@ -745,17 +745,6 @@ def test_main_avro_temporal_defaults_unused_by_typed_dict(output_file: Path) -> 
     [
         pytest.param(["--type-overrides", "{}"], id="type_overrides0"),
         pytest.param(["--type-overrides", json.dumps({"Other.value": "builtins.int"})], id="type_overrides1"),
-        pytest.param(
-            [
-                "--class-name",
-                "Renamed",
-                "--aliases",
-                json.dumps({"Renamed.value": "count"}),
-                "--type-overrides",
-                json.dumps({"Renamed.count": "builtins.int"}),
-            ],
-            id="override_of_the_root_class",
-        ),
     ],
 )
 @pytest.mark.parametrize(
@@ -784,8 +773,8 @@ def test_main_avro_unrepresentable_temporal_default(
 ) -> None:
     """Report only temporal range and exactness errors through the real CLI.
 
-    Also where an override names another class, or only the root model that ``--class-name`` names apart from the
-    root type: the type's own class keeps the logical type, which cannot hold the default.
+    Also where an override names another class: the record's class keeps the logical type, which cannot hold the
+    default.
     """
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / f"invalid_temporal_default_{fixture}.avsc",
@@ -795,6 +784,48 @@ def test_main_avro_unrepresentable_temporal_default(
         extra_args=type_options,
         capsys=capsys,
         expected_stderr_contains=message,
+    )
+
+
+@pytest.mark.parametrize(
+    "fixture",
+    [
+        "date_min",
+        "date_max",
+        "date_huge",
+        "time_millis_negative",
+        "time_millis_next_day",
+        "time_micros_negative",
+        "time_micros_next_day",
+        "timestamp_min",
+        "timestamp_max",
+        "local_huge",
+        "nanos_precision",
+        "local_nanos_precision",
+    ],
+)
+def test_main_avro_unrepresentable_temporal_default_of_the_root_class(
+    output_file: Path, capsys: pytest.CaptureFixture[str], fixture: str
+) -> None:
+    """Write the root record once under ``--class-name`` so an override of that class reaches the field.
+
+    The record has no class of its own that keeps the logical type, so the default the logical type cannot hold is
+    not reported.
+    """
+    run_main_and_assert(
+        input_path=AVRO_DATA_PATH / f"invalid_temporal_default_{fixture}.avsc",
+        output_path=output_file,
+        input_file_type="avro",
+        extra_args=[
+            "--class-name",
+            "Renamed",
+            "--aliases",
+            json.dumps({"Renamed.value": "count"}),
+            "--type-overrides",
+            json.dumps({"Renamed.count": "builtins.int"}),
+        ],
+        capsys=capsys,
+        assert_no_stderr=True,
     )
 
 
@@ -1773,6 +1804,61 @@ def test_main_avro_model_override_of_the_only_record_skips_its_module_in_a_direc
             "--formatters",
             "builtin",
         ],
+    )
+
+
+_QUIET_ARGS = ["--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"]
+_NODE_RECORD = {
+    "type": "record",
+    "name": "Node",
+    "fields": [{"name": "n", "type": "int"}, {"name": "next", "type": ["null", "Node"], "default": None}],
+}
+
+
+@pytest.mark.parametrize(
+    ("schema", "extra_args"),
+    [
+        pytest.param(_NODE_RECORD, [], id="self_reference"),
+        pytest.param(
+            _NODE_RECORD, ["--type-overrides", json.dumps({"Foo.n": "float"})], id="type_override_of_the_root"
+        ),
+        pytest.param(_NODE_RECORD, ["--reuse-model"], id="reuse_model"),
+        pytest.param({"type": "enum", "name": "Color", "symbols": ["RED", "GREEN"]}, [], id="root_enum"),
+    ],
+)
+def test_main_avro_class_name_writes_the_root_record_once(
+    tmp_path: Path, output_file: Path, schema: dict[str, object], extra_args: list[str]
+) -> None:
+    """Write the root record, enum or fixed once under ``--class-name`` (#7879).
+
+    The root class takes the name and the record's references point at it, as for a JSON Schema document, so an
+    override of that class reaches the field the references read too.
+    """
+    input_path = tmp_path / "schema.avsc"
+    input_path.write_text(json.dumps(schema), encoding="utf-8")
+
+    run_main_and_assert(
+        input_path=input_path,
+        output_path=output_file,
+        input_file_type="avro",
+        extra_args=["--class-name", "Foo", *_QUIET_ARGS, *extra_args],
+    )
+
+
+def test_main_avro_class_name_writes_one_root_class_per_module_in_a_directory(tmp_path: Path, output_dir: Path) -> None:
+    """Write one ``--class-name`` root class in each module of a directory of Avro files (#7879)."""
+    input_dir = tmp_path / "schemas"
+    input_dir.mkdir()
+    (input_dir / "node.avsc").write_text(json.dumps(_NODE_RECORD), encoding="utf-8")
+    (input_dir / "stop.avsc").write_text(
+        json.dumps({"type": "record", "name": "Stop", "fields": [{"name": "day", "type": "int"}]}), encoding="utf-8"
+    )
+
+    run_main_and_assert(
+        input_path=input_dir,
+        output_path=output_dir,
+        input_file_type="avro",
+        extra_args=["--class-name", "Foo", *_QUIET_ARGS],
     )
 
 

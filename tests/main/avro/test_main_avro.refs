@@ -212,15 +212,12 @@ annotation_unions	main/avro/main_avro/avro_overridden_logical_defaults[annotatio
 annotation_unions	main/avro/main_avro/avro_overridden_logical_defaults[annotation_unions].runtime.txt
 decimal	main/avro/main_avro/avro_overridden_logical_defaults[decimal].py
 decimal	main/avro/main_avro/avro_overridden_logical_defaults[decimal].runtime.txt
-decimal_class_name	main/avro/main_avro/avro_overridden_logical_defaults[decimal_class_name].auxiliary.txt
 decimal_class_name	main/avro/main_avro/avro_overridden_logical_defaults[decimal_class_name].py
 decimal_class_name	main/avro/main_avro/avro_overridden_logical_defaults[decimal_class_name].runtime.txt
-decimal_default_override	main/avro/main_avro/avro_overridden_logical_defaults[decimal_default_override].auxiliary.txt
 decimal_default_override	main/avro/main_avro/avro_overridden_logical_defaults[decimal_default_override].py
-decimal_default_override	main/avro/main_avro/avro_overridden_logical_defaults[decimal_default_override].runtime.txt	= main/avro/main_avro/avro_overridden_logical_defaults[decimal_class_name].runtime.txt
+decimal_default_override	main/avro/main_avro/avro_overridden_logical_defaults[decimal_default_override].runtime.txt
 decimal_mapped	main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped].py
 decimal_mapped	main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped].runtime.txt
-decimal_mapped_class_name	main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped_class_name].auxiliary.txt	= main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped].runtime.txt
 decimal_mapped_class_name	main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped_class_name].py
 decimal_mapped_class_name	main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped_class_name].runtime.txt
 duration	main/avro/main_avro/avro_overridden_logical_defaults[duration].py
@@ -241,9 +238,8 @@ nested	main/avro/main_avro/avro_overridden_logical_defaults[nested].py
 nested	main/avro/main_avro/avro_overridden_logical_defaults[nested].runtime.txt
 representable	main/avro/main_avro/avro_overridden_logical_defaults[representable].py
 representable	main/avro/main_avro/avro_overridden_logical_defaults[representable].runtime.txt
-representable_class_name	main/avro/main_avro/avro_overridden_logical_defaults[representable_class_name].auxiliary.txt
 representable_class_name	main/avro/main_avro/avro_overridden_logical_defaults[representable_class_name].py
-representable_class_name	main/avro/main_avro/avro_overridden_logical_defaults[representable_class_name].runtime.txt	= main/avro/main_avro/avro_overridden_logical_defaults[representable_default_override].runtime.txt
+representable_class_name	main/avro/main_avro/avro_overridden_logical_defaults[representable_class_name].runtime.txt
 representable_default_override	main/avro/main_avro/avro_overridden_logical_defaults[representable_default_override].py
 representable_default_override	main/avro/main_avro/avro_overridden_logical_defaults[representable_default_override].runtime.txt
 text	main/avro/main_avro/avro_overridden_logical_defaults[text].py
@@ -329,6 +325,13 @@ temporal_defaults_simple-cli-DataModelType.TypingTypedDict-typed_dict_datetime-D
 {"type": "record"}	main/avro/main_avro/auto_detection_leaves_json_schema_shapes_as_json_schema[{_type__ _record_}].py	= main/avro/main_avro/auto_detection_leaves_json_schema_shapes_as_json_schema[{_type__ _enum_, _name__ _Broken_}].py
 {"type": 1}	main/avro/main_avro/auto_detection_leaves_json_schema_shapes_as_json_schema[{_type__ 1}].py
 {"type": ["null", "string"]}	main/avro/main_avro/auto_detection_leaves_json_schema_shapes_as_json_schema[{_type__ [_null_, _string_]}].py
+[test_main_avro_class_name_writes_one_root_class_per_module_in_a_directory]
+	main/avro/main_avro/class_name_writes_one_root_class_per_module_in_a_directory/
+[test_main_avro_class_name_writes_the_root_record_once]
+reuse_model	main/avro/main_avro/class_name_writes_the_root_record_once[reuse_model].py
+root_enum	main/avro/main_avro/class_name_writes_the_root_record_once[root_enum].py
+self_reference	main/avro/main_avro/class_name_writes_the_root_record_once[self_reference].py	= main/avro/main_avro/class_name_writes_the_root_record_once[reuse_model].py
+type_override_of_the_root	main/avro/main_avro/class_name_writes_the_root_record_once[type_override_of_the_root].py
 [test_main_avro_constructs]
 	main/avro/main_avro/constructs.py
 	main/avro/main_avro/constructs.py	@python>=3.14	= main/avro/main_avro/constructs@python-ge-3.14.py
@@ -519,3 +522,16 @@ string-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch
 string-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[string-pydantic_v2].txt	= main/avro/main_avro/union_default_reads_first_matching_branch[string-dataclass].txt
 type-overrides	main/avro/main_avro/union_default_reads_first_matching_branch[type-overrides].py
 type-overrides	main/avro/main_avro/union_default_reads_first_matching_branch[type-overrides].txt
+[test_main_avro_unrepresentable_temporal_default_of_the_root_class]
+date_huge	main/avro/main_avro/unrepresentable_temporal_default_of_the_root_class[date_huge].py
+date_max	main/avro/main_avro/unrepresentable_temporal_default_of_the_root_class[date_max].py
+date_min	main/avro/main_avro/unrepresentable_temporal_default_of_the_root_class[date_min].py
+local_huge	main/avro/main_avro/unrepresentable_temporal_default_of_the_root_class[local_huge].py
+local_nanos_precision	main/avro/main_avro/unrepresentable_temporal_default_of_the_root_class[local_nanos_precision].py
+nanos_precision	main/avro/main_avro/unrepresentable_temporal_default_of_the_root_class[nanos_precision].py
+time_micros_negative	main/avro/main_avro/unrepresentable_temporal_default_of_the_root_class[time_micros_negative].py
+time_micros_next_day	main/avro/main_avro/unrepresentable_temporal_default_of_the_root_class[time_micros_next_day].py
+time_millis_negative	main/avro/main_avro/unrepresentable_temporal_default_of_the_root_class[time_millis_negative].py
+time_millis_next_day	main/avro/main_avro/unrepresentable_temporal_default_of_the_root_class[time_millis_next_day].py
+timestamp_max	main/avro/main_avro/unrepresentable_temporal_default_of_the_root_class[timestamp_max].py
+timestamp_min	main/avro/main_avro/unrepresentable_temporal_default_of_the_root_class[timestamp_min].py
