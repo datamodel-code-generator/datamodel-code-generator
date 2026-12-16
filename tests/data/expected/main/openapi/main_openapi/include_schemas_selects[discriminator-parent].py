@@ -8,3 +8,7 @@ from pydantic import BaseModel
 
 class Animal(BaseModel):
     kind: str
+
+
+class Dog(Animal):
+    bark: bool | None = None

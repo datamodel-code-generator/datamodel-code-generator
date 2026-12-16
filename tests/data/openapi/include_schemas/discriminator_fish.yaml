@@ -1,0 +1,19 @@
+openapi: 3.0.3
+info:
+  title: Pet shop fish
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Fish:
+      type: object
+      required:
+        - petType
+      properties:
+        petType:
+          type: string
+        water:
+          type: string
+          enum:
+            - fresh
+            - salt
