@@ -39,15 +39,14 @@ def sections(spec: OperationSpec, names: Iterable[str], *, route: bool) -> str:
 
 
 def _arguments(spec: OperationSpec, taken: set[str]) -> Iterator[str]:
-    """Yield the entries of the parameters, the request body and the body fields among the arguments `taken`.
+    """Yield the entries of the parameters, and of the request body and the body fields among the arguments `taken`.
 
-    The body's text is its own description, else its first described schema's; a field, which stands for that field in
-    each media that has it, takes the first description of them.
+    Every parameter is an argument of each method. The body's text is its own description, else its first described
+    schema's; a field, which stands for that field in each media that has it, takes the first description of them.
     """
     for parameter in spec.parameters:
-        if parameter.python_name in taken:
-            flags = ["deprecated"] if parameter.deprecated else []
-            yield _item(parameter.python_name, parameter.description, flags, (parameter.wire_name,))
+        flags = ["deprecated"] if parameter.deprecated else []
+        yield _item(parameter.python_name, parameter.description, flags, (parameter.wire_name,))
     fields = [name for name in spec.field_names if name in taken]
     if "body" in taken and (body := spec.body) is not None:
         declared = spec.contract.request_body
