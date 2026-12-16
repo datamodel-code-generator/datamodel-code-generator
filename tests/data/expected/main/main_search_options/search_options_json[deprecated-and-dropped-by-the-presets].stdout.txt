@@ -2,7 +2,7 @@
   "version": 1,
   "format": "json",
   "kind": "search-options",
-  "content": "--set-default-enum-member\n  category: Field Customization\n  Deprecated: --set-default-enum-member is deprecated. Use --deserialize-default-values enum\n  instead.\n  pyproject.toml: set-default-enum-member\n  preset standard: since 20260619; 20261208 sets nothing\n  preset practical: since 20260619; 20261208 sets nothing\n  recommender: not set by its rules (compat): Deprecated; use --deserialize-default-values enum.",
+  "content": "--set-default-enum-member\n  category: Field Customization\n  Deprecated: --set-default-enum-member is deprecated. Use --deserialize-default-values enum\n  instead.\n  pyproject.toml: set-default-enum-member\n  preset standard: since 20260619; 20261216 sets nothing\n  preset practical: since 20260619; 20261216 sets nothing\n  recommender: not set by its rules (compat): Deprecated; use --deserialize-default-values enum.",
   "query": "--set-default-enum-member",
   "items": [
     {
@@ -29,13 +29,13 @@
         {
           "kind": "standard",
           "first": "20260619",
-          "newest": "20261208",
+          "newest": "20261216",
           "groups": []
         },
         {
           "kind": "practical",
           "first": "20260619",
-          "newest": "20261208",
+          "newest": "20261216",
           "groups": []
         }
       ],

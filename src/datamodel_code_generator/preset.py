@@ -373,6 +373,19 @@ class PresetName(str, Enum):
     PracticalPy31420261208 = "practical-py314-20261208"
     PracticalPy31520261208 = "practical-py315-20261208"
 
+    StandardPy31020261216 = "standard-py310-20261216"
+    StandardPy31120261216 = "standard-py311-20261216"
+    StandardPy31220261216 = "standard-py312-20261216"
+    StandardPy31320261216 = "standard-py313-20261216"
+    StandardPy31420261216 = "standard-py314-20261216"
+    StandardPy31520261216 = "standard-py315-20261216"
+    PracticalPy31020261216 = "practical-py310-20261216"
+    PracticalPy31120261216 = "practical-py311-20261216"
+    PracticalPy31220261216 = "practical-py312-20261216"
+    PracticalPy31320261216 = "practical-py313-20261216"
+    PracticalPy31420261216 = "practical-py314-20261216"
+    PracticalPy31520261216 = "practical-py315-20261216"
+
 
 @dataclass(frozen=True, slots=True)
 class PresetContext:
@@ -764,6 +777,7 @@ _PRACTICAL_EXTRA_OPTION_GROUPS_BY_DATE: dict[str, tuple[PresetOptionGroup, ...]]
     "20261128": _PRACTICAL_20261113_EXTRA_OPTION_GROUPS,
     "20261206": _PRACTICAL_20261113_EXTRA_OPTION_GROUPS,
     "20261208": _PRACTICAL_20261113_EXTRA_OPTION_GROUPS,
+    "20261216": _PRACTICAL_20261113_EXTRA_OPTION_GROUPS,
 }
 """The practical extras of the dates whose extras are not those of 20260619."""
 
@@ -1625,6 +1639,12 @@ _STANDARD_20261208_OPTION_GROUPS: tuple[PresetOptionGroup, ...] = (
 )
 """The 20261206 groups and the groups of the options whose rows join the 20261208 presets."""
 
+_STANDARD_20261216_OPTION_GROUPS: tuple[PresetOptionGroup, ...] = (
+    *_STANDARD_20261208_OPTION_GROUPS,
+    *_joined_groups("20261216"),
+)
+"""The 20261208 groups and the groups of the options whose rows join the 20261216 presets."""
+
 _STANDARD_OPTION_GROUPS_BY_DATE: dict[str, tuple[PresetOptionGroup, ...]] = {
     "20260619": _STANDARD_20260619_OPTION_GROUPS,
     "20260826": _STANDARD_20260826_OPTION_GROUPS,
@@ -1646,6 +1666,7 @@ _STANDARD_OPTION_GROUPS_BY_DATE: dict[str, tuple[PresetOptionGroup, ...]] = {
     "20261128": _STANDARD_20261128_OPTION_GROUPS,
     "20261206": _STANDARD_20261206_OPTION_GROUPS,
     "20261208": _STANDARD_20261208_OPTION_GROUPS,
+    "20261216": _STANDARD_20261216_OPTION_GROUPS,
 }
 
 

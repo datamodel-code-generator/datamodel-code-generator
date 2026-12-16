@@ -1,0 +1,5 @@
+option = "--use-mapped-variants-beside-subtypes"
+input = "openapi/discriminator_mapped_variants/beside_subtypes.yaml"
+input_file_type = "openapi"
+args = ["--output-model-type", "pydantic_v2.BaseModel"]
+off_args = []

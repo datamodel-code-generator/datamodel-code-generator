@@ -4667,6 +4667,27 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "builtin",
         ),
     ),
+    LegacyRow(
+        "legacy-subtypes-hide-mapping",
+        (
+            "without `--use-mapped-variants-beside-subtypes`, the union of a `$ref` to an OpenAPI discriminator base "
+            "that has allOf subtypes holds only the subtypes, so a schema its mapping names that does not allOf the "
+            "base is left out (`parser/openapi.py:OpenAPIParser._discriminator_union_refs`)"
+        ),
+        fix=KEEP,
+        witness=(
+            "--input",
+            "tests/data/openapi/discriminator_mapped_variants/beside_subtypes.yaml",
+            "--input-file-type",
+            "openapi",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ),
+        option="--use-mapped-variants-beside-subtypes",
+    ),
 )
 """Every ``legacy-*`` row of ``src/``, in the order of the page table."""
 

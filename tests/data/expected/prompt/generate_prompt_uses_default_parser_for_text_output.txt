@@ -194,6 +194,7 @@
 - `--no-use-bounds-for-float-const`
 - `--no-use-field-description`
 - `--no-use-field-description-example`
+- `--no-use-mapped-variants-beside-subtypes`
 - `--no-use-one-model-per-ref-site`
 - `--no-use-root-types-for-mixed-union-map-keys`
 - `--no-use-schema-description`
@@ -220,6 +221,7 @@
 - `--use-field-description`: Include schema descriptions as Field docstrings.
 - `--use-field-description-example`: Add field examples to docstrings.
 - `--use-inline-field-description`: Add field descriptions as inline comments.
+- `--use-mapped-variants-beside-subtypes`: Add the schemas a discriminator mapping names beside the allOf subtyp...
 - `--use-one-model-per-ref-site`: Give an object `$ref` with sibling keywords one model per place it is written.
 - `--use-root-types-for-mixed-union-map-keys`: Type the RootModel members of a union map key with a non-RootMode...
 - `--use-schema-description`: Use schema description as class docstring.

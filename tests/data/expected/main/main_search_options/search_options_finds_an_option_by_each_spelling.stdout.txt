@@ -4,6 +4,6 @@
   default for Pydantic v2 in a future version.
   pyproject.toml: use-annotated
   implies --field-constraints=True
-  preset standard: since 20260619; 20261208 sets True
-  preset practical: since 20260619; 20261208 sets True
+  preset standard: since 20260619; 20261216 sets True
+  preset practical: since 20260619; 20261216 sets True
   recommender: not set by its rules (preset): Set by every dated preset; the recommendation starts from the preset.

@@ -922,7 +922,9 @@ class OpenAPIParser(JsonSchemaParser):
         """Return the references of the union the discriminator schema at the key ``ref`` stands for, and their source.
 
         The allOf subtypes linked to it come first; without them, the references its ``mapping`` names (the flag is
-        then True). A key that holds no discriminator has its allOf subtypes, or none. The union of
+        then True). Beside the subtypes, ``--use-mapped-variants-beside-subtypes`` adds the mapping targets that are no
+        subtype, in mapping order, as the paths they resolve to; without it row ``legacy-subtypes-hide-mapping`` leaves
+        them out. A key that holds no discriminator has its allOf subtypes, or none. The union of
         ``_get_discriminator_union_type`` and the usage-side walk of ``--open-enums responses`` both read them here.
         """
         subtypes = (
@@ -930,9 +932,24 @@ class OpenAPIParser(JsonSchemaParser):
             if not self._discriminator_scan.string_discriminators or ref in self._string_discriminators
             else []
         )
-        if subtypes or not (mapping := self._discriminator_schemas.get(ref, {}).get("mapping")):
+        if not (mapping := self._discriminator_schemas.get(ref, {}).get("mapping")):
             return subtypes, False
-        return [*_union_tags.discriminator_mapping_refs(self, mapping).values()], True
+        if not subtypes:
+            return [*_union_tags.discriminator_mapping_refs(self, mapping).values()], True
+        members = (
+            "mapped-beside-subtypes"
+            if self.config.use_mapped_variants_beside_subtypes
+            else "legacy-subtypes-hide-mapping"
+        )
+        if members == "legacy-subtypes-hide-mapping":
+            return subtypes, False
+        known = set(subtypes)
+        mapped = {
+            path: keep_resolved_ref(value, path)
+            for value in _union_tags.discriminator_mapping_refs(self, mapping).values()
+            if (path := self._ref_path(value)) not in known
+        }
+        return [*subtypes, *mapped.values()], False
 
     def _get_discriminator_union_type(self, ref: str) -> DataType | None:
         """Create a union type for discriminator subtypes if available.
