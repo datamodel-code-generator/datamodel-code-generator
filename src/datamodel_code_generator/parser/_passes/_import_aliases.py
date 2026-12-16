@@ -4,9 +4,10 @@
 types (``_ordinary_field_shadow_aliases``), or the aliases the lazy ``parser/_python_type_imports.py`` resolves when
 the models hold structured imports (bound Python types, runtime expressions). ``_apply_structured_import_aliases``
 writes the aliases into every consumer that carries the import's identity: the types, annotations and runtime
-expressions of the fields, a model's additional imports and its base classes, through the generation store.
-``apply_decided_import_aliases`` first decides the aliases of the imports of a module's bases and field types that
-bind a name another of them binds (``_alias_colliding_imports``), then writes them with the others.
+expressions of the fields, the type a TypedDict writes as ``extra_items``, a model's additional imports and its base
+classes, through the generation store.
+``apply_decided_import_aliases`` first decides the aliases of the imports of a module's bases, field types and
+``extra_items`` that bind a name another of them binds (``_alias_colliding_imports``), then writes them with the others.
 """
 
 from __future__ import annotations
@@ -97,6 +98,10 @@ def _apply_structured_import_aliases(
             _alias_field_runtime_expressions(builder, field, aliased_imports)
             for data_type in field.data_type.all_data_types:
                 _alias_data_type_structured_imports(builder, data_type, aliased_imports)
+        if (extra_items := model.additional_properties_type) is not None:
+            for data_type in extra_items.all_data_types:
+                _alias_data_type_structured_imports(builder, data_type, aliased_imports)
+            builder.replace_additional_properties_type(model, extra_items)
         _alias_additional_imports(model, aliased_imports)
     for model in models:
         _alias_base_class_imports(builder, model, aliased_imports, kept_base_bindings)
@@ -240,9 +245,11 @@ def _colliding_import_aliases(
     }
     classes: dict[str, dict[_ImportKey, dict[_ImportKey, Import]]] = {}
     for model in models:
+        extra_items = model.additional_properties_type
         for import_ in (
             *(base_class.import_ for base_class in model.base_classes),
             *(data_type.import_ for _, _, data_type in iter_models_field_data_types((model,))),
+            *(data_type.import_ for data_type in (() if extra_items is None else extra_items.all_data_types)),
         ):
             if import_ is not None:
                 binding = _module_binding(import_, decided, bare_keys)

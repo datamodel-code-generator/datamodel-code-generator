@@ -34,6 +34,8 @@ covers = [
     "main/jsonschema/import_name_collisions/import_name_collisions[x-python-import-base].py",
     "main/jsonschema/import_name_collisions/in_a_module_of_a_package.classes.txt",
     "main/jsonschema/import_name_collisions/in_a_module_of_a_package/",
+    "main/jsonschema/import_name_collisions/in_extra_items.classes.txt",
+    "main/jsonschema/import_name_collisions/in_extra_items.py",
     "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_import_name_collisions_parent.json].errors.txt",
     "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_import_name_collisions_tag_note.json].errors.txt",
     "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_import_name_collisions_parent.json].errors.txt",

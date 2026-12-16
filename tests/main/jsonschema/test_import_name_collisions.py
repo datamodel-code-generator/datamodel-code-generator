@@ -7,7 +7,7 @@ import json
 import operator
 import sys
 from contextlib import contextmanager
-from typing import TYPE_CHECKING, get_args
+from typing import TYPE_CHECKING, get_args, get_type_hints
 
 import pydantic
 import pytest
@@ -43,6 +43,13 @@ WRITTEN_INPUTS: dict[str, tuple[str, dict[tuple[str, ...], object]]] = {
     "stand_in_shadowed.json": (
         "stand_in.json",
         {("properties", "p"): {"$ref": "#/$defs/Parent"}, ("properties", "Base"): {"type": "string"}},
+    ),
+    "extra_items.json": (
+        "tag_note.json",
+        {
+            ("additionalProperties",): {"$ref": "#/$defs/Extra"},
+            ("$defs", "Extra"): {"type": "object", "x-python-import": {"module": "crm.base", "name": "Money"}},
+        },
     ),
 }
 """The inputs the test writes: a stored input and the value each key path of it takes. A stored input whose every run
@@ -112,15 +119,8 @@ def test_import_name_collisions(
     base named like a generated class still renames the class (``NoteModel``). A stand-in base whose import a field
     named like it aliases is written by that alias: up to 0.112.0 ``class Tag(Base)`` named the field's name.
     """
-    input_path = INPUTS / input_name
-    if (written := WRITTEN_INPUTS.get(input_name)) is not None:
-        source, changes = written
-        schema = json.loads((INPUTS / source).read_text(encoding="utf-8"))
-        for (*parents, key), value in changes.items():
-            functools.reduce(operator.getitem, parents, schema)[key] = value
-        (input_path := tmp_path / input_name).write_text(json.dumps(schema), encoding="utf-8")
     run_main_and_assert(
-        input_path=input_path,
+        input_path=_input_path(input_name, tmp_path),
         output_path=output_file,
         input_file_type="jsonschema",
         extra_args=[*("--formatters", "builtin", "--disable-timestamp"), *options],
@@ -144,6 +144,38 @@ def test_import_name_collisions_in_a_module_of_a_package(
     )
     with _configured_classes(tmp_path, monkeypatch), _generated_package_module(output_dir, "pkg") as module:
         assert_output(_classes_record(module), name="classes")
+
+
+def test_import_name_collisions_in_extra_items(
+    output_file: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Spell the class ``extra_items`` names by the alias of its import, as a field type is (#7436)."""
+    run_main_and_assert(
+        input_path=_input_path("extra_items.json", tmp_path),
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            *("--formatters", "builtin", "--disable-timestamp", "--output-model-type", "typing.TypedDict"),
+            *("--type-overrides", json.dumps({"Root.t": "billing.base.Money"})),
+        ],
+    )
+    with _configured_classes(tmp_path, monkeypatch), _generated_model(output_file, "collisions_output", "Root") as root:
+        assert_output(
+            f"t={_qualified(get_type_hints(root)['t'])}\nextra_items={_qualified(root.__extra_items__)}\n",
+            name="classes",
+        )
+
+
+def _input_path(input_name: str, tmp_path: Path) -> Path:
+    """Return the stored input of a test, or the input it writes into ``tmp_path`` (``WRITTEN_INPUTS``)."""
+    if (written := WRITTEN_INPUTS.get(input_name)) is None:
+        return INPUTS / input_name
+    source, changes = written
+    schema = json.loads((INPUTS / source).read_text(encoding="utf-8"))
+    for (*parents, key), value in changes.items():
+        functools.reduce(operator.getitem, parents, schema)[key] = value
+    (path := tmp_path / input_name).write_text(json.dumps(schema), encoding="utf-8")
+    return path
 
 
 @contextmanager

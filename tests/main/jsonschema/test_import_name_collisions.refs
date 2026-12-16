@@ -26,3 +26,6 @@ x-python-import-base-shadowed-by-a-field	main/jsonschema/import_name_collisions/
 [test_import_name_collisions_in_a_module_of_a_package]
 	main/jsonschema/import_name_collisions/in_a_module_of_a_package.classes.txt
 	main/jsonschema/import_name_collisions/in_a_module_of_a_package/
+[test_import_name_collisions_in_extra_items]
+	main/jsonschema/import_name_collisions/in_extra_items.classes.txt
+	main/jsonschema/import_name_collisions/in_extra_items.py
