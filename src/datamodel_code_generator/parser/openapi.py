@@ -716,10 +716,21 @@ class OpenAPIParser(JsonSchemaParser):
         return components
 
     def _selected_components(self, schemas: dict[str, YamlValue], path: list[str]) -> list[str]:
-        """Return the keys of ``components/schemas`` parsed as roots: those ``--openapi-include-schemas`` selects."""
-        return [
+        """Return the keys of ``components/schemas`` parsed as roots: those ``--openapi-include-schemas`` selects.
+
+        The option selects with each schema the schemas its ``discriminator.mapping`` names, resolved here as a
+        reference to the schema resolves them (``_get_discriminator_union_type``); an ``allOf`` subtype the mapping
+        does not name is not selected.
+        """
+        selected = [
             name for name in self._named_components(schemas, path) if name_selected(name, self.openapi_include_schemas)
         ]
+        if self.openapi_include_schemas:
+            for name in selected:
+                mapping = _as_mapping(_as_mapping(_as_mapping(schemas[name]).get("discriminator")).get("mapping"))
+                for ref in _union_tags.discriminator_mapping_refs(self, mapping).values():
+                    self.resolve_ref(ref)
+        return selected
 
     @property
     def models_not_found_hint(self) -> str:

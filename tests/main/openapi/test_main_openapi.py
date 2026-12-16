@@ -15065,10 +15065,46 @@ def test_main_openapi_include_schemas_selects(output_file: Path, args: list[str]
     """Generate the component schemas ``--openapi-include-schemas`` selects and what they reference, by their keys.
 
     Under the default scopes only those schemas are generated; beside the paths or api scope the operations' schemas
-    too. Letter case counts on every OS, and a discriminator parent is generated without its ``allOf`` subtypes.
+    too. Letter case counts on every OS, and a discriminator parent brings the subtype its ``mapping`` names.
     """
     run_main_and_assert(
         input_path=INCLUDE_SCHEMAS_INPUT,
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[*args, "--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp"],
+        force_exec_validation=True,
+    )
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        pytest.param(["--openapi-include-schemas", "Pet"], id="mapping"),
+        pytest.param(["--openapi-include-schemas", "Owner"], id="property"),
+        pytest.param(["--openapi-scopes", "schemas", "api", "--openapi-include-schemas", "Pet"], id="api-scope"),
+        pytest.param(
+            [
+                "--openapi-scopes",
+                "schemas",
+                "paths",
+                "--openapi-include-paths",
+                "/pets",
+                "--openapi-include-schemas",
+                "Store",
+            ],
+            id="include-paths",
+        ),
+    ],
+)
+def test_main_openapi_include_schemas_selects_discriminator_mapping(output_file: Path, args: list[str]) -> None:
+    """Generate the schemas the ``discriminator.mapping`` of a selected schema names, as a reference to it does.
+
+    A mapping value is a reference, a schema name or a schema of another document; the ``allOf`` subtype it does not
+    name (``Hamster``) is not selected. A schema reached through a property, an operation or the api scope gets the
+    union of its ``allOf`` subtypes, as without the option.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "include_schemas" / "discriminator.yaml",
         output_path=output_file,
         input_file_type="openapi",
         extra_args=[*args, "--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp"],
