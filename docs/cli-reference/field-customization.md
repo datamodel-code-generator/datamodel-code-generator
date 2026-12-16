@@ -6943,6 +6943,12 @@ The `--use-schema-description` flag extracts the `description` property from
 schema definitions and adds it as a docstring to the generated class. This is
 useful for preserving documentation from your schema in the generated code.
 
+With `--generate-client` (experimental), an operation method's docstring takes the operation's summary and
+description, then an `Args:` section with the description of each parameter (its own, else its schema's), of the
+request body and of each body field the method takes, and a `Returns:` section with the description of each success
+response, `default` only when no other success response is declared. With `--client-tools`, the JSON schema of each
+tool argument takes its parameter's description too, which `--untrusted-input` leaves out.
+
 **Related:** [`--use-field-description`](#use-field-description), [`--use-inline-field-description`](#use-inline-field-description)
 
 !!! tip "Usage"

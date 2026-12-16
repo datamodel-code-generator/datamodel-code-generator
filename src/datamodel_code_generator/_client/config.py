@@ -126,7 +126,6 @@ class ClientGenerationConfig(TargetConfig):
     server_base_url: str | None = None
     protocols: Mapping[str, object] | None = None
     deep_object_brackets: bool = False
-    describe_arguments: bool = False
     asyncapi_perspective: AsyncAPIPerspective = "server"
     tools: Tools | None = None
 

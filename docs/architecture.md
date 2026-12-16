@@ -175,8 +175,8 @@ classDiagram
 
 | Config model | Field count | Purpose |
 | --- | ---: | --- |
-| `BaseGenerateConfig` | 299 | Shared generation options. |
-| `GenerateConfig` | 314 | Public `generate()` configuration. |
+| `BaseGenerateConfig` | 298 | Shared generation options. |
+| `GenerateConfig` | 313 | Public `generate()` configuration. |
 | `ParserConfig` | 249 | Base parser dependency injection and parser options. |
 | `JSONSchemaParserConfig` | 251 | JSON Schema parser options. |
 | `OpenAPIParserConfig` | 263 | OpenAPI-specific parser options. |

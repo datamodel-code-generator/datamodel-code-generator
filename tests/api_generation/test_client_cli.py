@@ -1579,50 +1579,26 @@ value does not tell apart stay left out. `--no-client-deep-object-brackets` turn
         ),
         pytest.param(
             "options-described.yaml",
-            ["--client-describe-arguments"],
+            ["--use-schema-description"],
             SYNC,
-            id="client-describe-arguments",
-            marks=pytest.mark.cli_doc(
-                options=["--client-describe-arguments"],
-                option_description="""Document each operation's arguments, responses and route (experimental).
-
-An operation method's docstring is its route, or with `--use-schema-description` the operation's summary and
-description. This option adds an `Args:` section with each parameter's deprecation and description (the parameter's
-own, else its schema's, as `--generate-server` documents it), its wire name when it differs from the
-argument's, the request body's description (its own, else its schema's), and each body field
-`--client-body-arguments both` takes as an argument; a `Returns:` section with the description of each success
-response and its schema, `default` only when no other success response is declared; and, when the docstring does not
-already start with the route, the route as an `HTTP:` line.
-With `--client-tools`, the JSON schema of each tool argument takes its parameter's description too, which agents
-read when they choose arguments; `--untrusted-input` leaves it out. `--no-client-describe-arguments` turns off the
-`client-describe-arguments` key of pyproject.toml.""",
-                input_schema="generation_platform/client/cli/options-described.yaml",
-                cli_args=[*DOC_OPTIONS, "--use-schema-description", "--client-describe-arguments"],
-                golden_output="api_generation/client_cli/options[client-describe-arguments-schema-description].client.py",
-            ),
+            id="use-schema-description",
         ),
         pytest.param(
             "options-described.yaml",
-            ["--use-schema-description", "--client-describe-arguments"],
-            SYNC,
-            id="client-describe-arguments-schema-description",
-        ),
-        pytest.param(
-            "options-described.yaml",
-            ["--client-describe-arguments", "--client-tools", "functions"],
+            ["--use-schema-description", "--client-tools", "functions"],
             "client/_generated/tools.py",
-            id="client-describe-arguments-tools",
+            id="use-schema-description-tools",
         ),
         pytest.param(
             "options-described.yaml",
-            ["--client-describe-arguments", "--client-body-arguments", "both"],
+            ["--use-schema-description", "--client-body-arguments", "both"],
             SYNC,
-            id="client-describe-arguments-body-fields",
+            id="use-schema-description-body-fields",
         ),
         pytest.param(
             "options-described-reuse.yaml",
             [
-                "--client-describe-arguments",
+                "--use-schema-description",
                 "--client-body-arguments",
                 "both",
                 "--output-model-type",
@@ -1630,7 +1606,7 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
                 "--reuse-model",
             ],
             "client/resources/default/_sync.py",
-            id="client-describe-arguments-reuse-model",
+            id="use-schema-description-body-fields-reuse-model",
         ),
         pytest.param(
             "options.yaml",

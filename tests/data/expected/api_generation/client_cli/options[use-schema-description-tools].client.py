@@ -24,7 +24,7 @@ TOOLS: Final[tuple[ToolPlan, ...]] = (
         method='update_pet',
         route='PUT /pets/{petId}',
         tags=('pets',),
-        description='Call PUT /pets/{petId}.',
+        description="Update a pet\n\nReplace the pet's name and tags.",
         signature='def pets_update_pet(\n    *,\n    petId: int,\n    dryRun: bool | UNSET = UNSET,\n    X_Request_Note: str | UNSET = UNSET,\n    body: models.Pet,\n) -> UpdatePetResponse: ...',
         idempotent=True,
         arguments=(
@@ -89,7 +89,7 @@ TOOLS: Final[tuple[ToolPlan, ...]] = (
         method='create_pet',
         route='POST /pets',
         tags=('pets',),
-        description='Call POST /pets.',
+        description='Create a pet',
         signature='def pets_create_pet(\n    *,\n    x__: str | UNSET = UNSET,\n    body: models.NewPet,\n) -> CreatePetResponse: ...',
         arguments=(
             ToolArgument(

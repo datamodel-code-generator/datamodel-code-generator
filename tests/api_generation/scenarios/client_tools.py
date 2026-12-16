@@ -316,7 +316,7 @@ def tool_untrusted(package: ModuleType, lines: list[str]) -> None:
 
 
 def tool_described(package: ModuleType, lines: list[str]) -> None:
-    """Read the argument schemas of a table generated with `--client-describe-arguments`.
+    """Read the argument schemas of a table generated with `--use-schema-description`.
 
     Each argument of a parameter the document describes carries its description, from the parameter or its schema; a
     table generated from untrusted input carries none.

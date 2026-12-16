@@ -105,16 +105,6 @@ client-deep-object-brackets	api_generation/client_cli/options[client-deep-object
 client-deep-object-brackets	api_generation/client_cli/options[client-deep-object-brackets].py
 client-default-base-url	api_generation/client_cli/options[client-default-base-url].client.py
 client-default-base-url	api_generation/client_cli/options[client-default-base-url].py
-client-describe-arguments	api_generation/client_cli/options[client-describe-arguments].client.py
-client-describe-arguments	api_generation/client_cli/options[client-describe-arguments].py
-client-describe-arguments-body-fields	api_generation/client_cli/options[client-describe-arguments-body-fields].client.py
-client-describe-arguments-body-fields	api_generation/client_cli/options[client-describe-arguments-body-fields].py	= api_generation/client_cli/options[client-describe-arguments].py
-client-describe-arguments-reuse-model	api_generation/client_cli/options[client-describe-arguments-reuse-model].client.py
-client-describe-arguments-reuse-model	api_generation/client_cli/options[client-describe-arguments-reuse-model].py
-client-describe-arguments-schema-description	api_generation/client_cli/options[client-describe-arguments-schema-description].client.py
-client-describe-arguments-schema-description	api_generation/client_cli/options[client-describe-arguments-schema-description].py
-client-describe-arguments-tools	api_generation/client_cli/options[client-describe-arguments-tools].client.py
-client-describe-arguments-tools	api_generation/client_cli/options[client-describe-arguments-tools].py	= api_generation/client_cli/options[client-describe-arguments].py
 client-model-package	api_generation/client_cli/options[client-model-package].client.py	= api_generation/client_cli/generate.client.py
 client-model-package	api_generation/client_cli/options[client-model-package].py	= main/generation_platform/client/cli/options/models.py
 client-operations	api_generation/client_cli/options[client-operations].client.py
@@ -133,6 +123,14 @@ client-signature-style	api_generation/client_cli/options[client-signature-style]
 client-signature-style	api_generation/client_cli/options[client-signature-style].py	= main/generation_platform/client/cli/options/models.py
 generate-client	api_generation/client_cli/options[generate-client].client.py	= api_generation/client_cli/generate.client.py
 generate-client	api_generation/client_cli/options[generate-client].py	= main/generation_platform/client/cli/options/models.py
+use-schema-description	api_generation/client_cli/options[use-schema-description].client.py
+use-schema-description	api_generation/client_cli/options[use-schema-description].py
+use-schema-description-body-fields	api_generation/client_cli/options[use-schema-description-body-fields].client.py
+use-schema-description-body-fields	api_generation/client_cli/options[use-schema-description-body-fields].py	= api_generation/client_cli/options[use-schema-description].py
+use-schema-description-body-fields-reuse-model	api_generation/client_cli/options[use-schema-description-body-fields-reuse-model].client.py
+use-schema-description-body-fields-reuse-model	api_generation/client_cli/options[use-schema-description-body-fields-reuse-model].py
+use-schema-description-tools	api_generation/client_cli/options[use-schema-description-tools].client.py
+use-schema-description-tools	api_generation/client_cli/options[use-schema-description-tools].py	= api_generation/client_cli/options[use-schema-description].py
 [test_client_cli_precedence]
 base	api_generation/client_cli/precedence[base].txt
 cli-empty-table	api_generation/client_cli/precedence[cli-empty-table].txt

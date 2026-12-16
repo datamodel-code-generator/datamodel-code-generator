@@ -2034,7 +2034,6 @@ def test_boolean_optional_option_sets_are_pinned() -> None:
         "read_implied_options_from_merged_values",
         "server_include_request",
         "client_deep_object_brackets",
-        "client_describe_arguments",
     ])
 
 

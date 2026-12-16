@@ -1447,18 +1447,18 @@ app/client: Leaving PUT /pets/{petId}/photo (client.pets.upload_photo) out of th
 ```
 
 A tool's description is its method's docstring: the `description` of `--client-operations`, else, with
-`--use-schema-description`, the operation's summary and description, else its route. With
-`--client-describe-arguments` the JSON schema of each argument that stands for a parameter also takes the parameter's
-description, its own or else its schema's. Under `--untrusted-input` the document's summaries and descriptions reach
-no agent: a tool's description is the `description` of `--client-operations`, else its route, generation warns once,
-no argument takes its parameter's description, and `schema()` leaves out the `description`, `title`, and `examples`
-of every JSON schema, while the models keep their `Field(description=..., title=..., examples=...)` and
-docstrings. The tags reach no agent either: the entries of `search`, `search_tools`, and `catalog()` leave them out,
-though a search still ranks by them and its `tag` filter still takes them. The routes, the other keywords of the
-schemas (property and definition names, enum values, defaults, and patterns), and the `operation_id` of an error value
-still come from the document. The tools need Pydantic v2 models
-(`--output-model-type pydantic_v2.BaseModel` or `pydantic_v2.dataclass`), whose library gives the schemas, and the
-option refuses AsyncAPI input.
+`--use-schema-description`, the operation's summary and description, else its route, without the `Args:` and
+`Returns:` sections of the method's docstring. With `--use-schema-description` the JSON schema of each argument that
+stands for a parameter also takes the parameter's description, its own or else its schema's. Under
+`--untrusted-input` the document's summaries and descriptions reach no agent: a tool's description is the
+`description` of `--client-operations`, else its route, generation warns once, no argument takes its parameter's
+description, and `schema()` leaves out the `description`, `title`, and `examples` of every JSON schema, while the
+models keep their `Field(description=..., title=..., examples=...)` and docstrings. The tags reach no agent either:
+the entries of `search`, `search_tools`, and `catalog()` leave them out, though a search still ranks by them and its
+`tag` filter still takes them. The routes, the other keywords of the schemas (property and definition names, enum
+values, defaults, and patterns), and the `operation_id` of an error value still come from the document. The tools
+need Pydantic v2 models (`--output-model-type pydantic_v2.BaseModel` or `pydantic_v2.dataclass`), whose library gives
+the schemas, and the option refuses AsyncAPI input.
 
 ### Serve the tools over MCP
 
@@ -1854,7 +1854,6 @@ Every client setting is an option, a key of `[tool.datamodel-codegen]` in `pypro
 | [`--client-server-base-url`](cli-reference/target-generation-options.md#client-server-base-url) | `client-server-base-url` | `client_server_base_url` | none; see [Base URLs and servers](#base-urls-and-servers) |
 | [`--client-protocols`](cli-reference/target-generation-options.md#client-protocols) | `client-protocols` | `client_protocols` | none; see [Protocol Helpers](python-client-helpers.md) |
 | [`--client-deep-object-brackets`](cli-reference/target-generation-options.md#client-deep-object-brackets) | `client-deep-object-brackets` | `client_deep_object_brackets` | off; see below |
-| [`--client-describe-arguments`](cli-reference/target-generation-options.md#client-describe-arguments) | `client-describe-arguments` | `client_describe_arguments` | off |
 | [`--client-asyncapi-perspective`](cli-reference/target-generation-options.md#client-asyncapi-perspective) | `client-asyncapi-perspective` | `client_asyncapi_perspective` | `"server"`; see [AsyncAPI](asyncapi.md#generate-a-client) |
 | [`--client-tools`](cli-reference/target-generation-options.md#client-tools) | `client-tools` | `client_tools` | off; see [Give the operations to an agent as tools](#give-the-operations-to-an-agent-as-tools) |
 
@@ -1926,7 +1925,7 @@ no client is selected.
 | `name` | The method name |
 | `parameter_names` | Argument names keyed by location and name, such as `{"query:limit": "page_size"}` |
 | `request_media_type`, `response_media_type` | The default media types of the body and of the result |
-| `description` | The method docstring, over the operation's route or, with `--use-schema-description`, its summary and description |
+| `description` | The head of the method docstring, over the operation's route or, with `--use-schema-description`, its summary and description |
 | `tool` | `false` leaves the operation out of the tools of [`--client-tools`](#give-the-operations-to-an-agent-as-tools); it keeps its method |
 | `body_arguments` | `"body"` or `"both"`, over `--client-body-arguments` |
 | `body_field_names` | Keyword names of body fields, keyed by media type, then property, such as `{"application/json": {"petName": "pet_name"}}` |

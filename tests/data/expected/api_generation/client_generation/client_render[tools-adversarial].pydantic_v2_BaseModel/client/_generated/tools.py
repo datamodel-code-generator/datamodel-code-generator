@@ -25,7 +25,11 @@ TOOLS: Final[tuple[ToolPlan, ...]] = (
         idempotent=True,
         arguments=(
             ToolArgument(name='id', codec=model_bindings.codec_0, required=True),
-            ToolArgument(name='q_uote_s', codec=model_bindings.codec_1),
+            ToolArgument(
+                name='q_uote_s',
+                codec=model_bindings.codec_1,
+                description="A {{ parameter }} with '''quotes'''.",
+            ),
             ToolArgument(name='猫', codec=model_bindings.codec_2),
         ),
         result=PydanticCodec[OddOperationResponse](OddOperationResponse),

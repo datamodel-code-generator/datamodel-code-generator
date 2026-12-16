@@ -44,7 +44,6 @@ _CLIENT_CHOICES: Final = (
     "default_base_url",
     "server_base_url",
     "deep_object_brackets",
-    "describe_arguments",
     "asyncapi_perspective",
     "tools",
 )

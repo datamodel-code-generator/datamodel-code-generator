@@ -7243,12 +7243,12 @@
   "tools-described": {
     "input": "tools-described.yaml",
     "model": {"use_schema_description": true},
-    "config": {"tools": "functions", "describe_arguments": true}
+    "config": {"tools": "functions"}
   },
   "tools-described-untrusted": {
     "input": "tools-described.yaml",
     "model": {"use_schema_description": true, "untrusted_input": true},
-    "config": {"tools": "functions", "describe_arguments": true}
+    "config": {"tools": "functions"}
   },
   "tools-adversarial": {
     "input": "tools-adversarial.yaml",

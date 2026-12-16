@@ -88,7 +88,9 @@ class PetsResource:
         options: RequestOptions | None = None,
     ) -> UpdatePetResponse:
         """
-        Call PUT /pets/{petId}.
+        Update a pet
+
+        Replace the pet's name and tags.
 
         Args:
             petId: The pet's id.
@@ -201,7 +203,7 @@ class PetsResource:
         options: RequestOptions | None = None,
     ) -> CreatePetResponse:
         """
-        Call POST /pets.
+        Create a pet
 
         Args:
             x__ (sent as 'x-🫨'): A name no identifier has.
@@ -275,7 +277,9 @@ class PetsWithResponse:
         options: RequestOptions | None = None,
     ) -> Response[UpdatePetResponse]:
         """
-        Call PUT /pets/{petId}.
+        Update a pet
+
+        Replace the pet's name and tags.
 
         Args:
             petId: The pet's id.
@@ -388,7 +392,7 @@ class PetsWithResponse:
         options: RequestOptions | None = None,
     ) -> Response[CreatePetResponse]:
         """
-        Call POST /pets.
+        Create a pet
 
         Args:
             x__ (sent as 'x-🫨'): A name no identifier has.
@@ -462,7 +466,9 @@ class PetsWithRawResponse:
         options: RequestOptions | None = None,
     ) -> RawResponse:
         """
-        Call PUT /pets/{petId}.
+        Update a pet
+
+        Replace the pet's name and tags.
 
         Args:
             petId: The pet's id.
@@ -575,7 +581,7 @@ class PetsWithRawResponse:
         options: RequestOptions | None = None,
     ) -> RawResponse:
         """
-        Call POST /pets.
+        Create a pet
 
         Args:
             x__ (sent as 'x-🫨'): A name no identifier has.
@@ -649,7 +655,9 @@ class PetsWithStreamingResponse:
         options: RequestOptions | None = None,
     ) -> AbstractContextManager[RawResponse]:
         """
-        Call PUT /pets/{petId}.
+        Update a pet
+
+        Replace the pet's name and tags.
 
         Args:
             petId: The pet's id.
@@ -762,7 +770,7 @@ class PetsWithStreamingResponse:
         options: RequestOptions | None = None,
     ) -> AbstractContextManager[RawResponse]:
         """
-        Call POST /pets.
+        Create a pet
 
         Args:
             x__ (sent as 'x-🫨'): A name no identifier has.

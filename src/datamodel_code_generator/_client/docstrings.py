@@ -1,15 +1,15 @@
-"""The sections `--client-describe-arguments` adds to an operation method's docstring.
+"""The sections `--use-schema-description` adds to an operation method's docstring.
 
-An operation method documents its arguments (`Args:`), its success responses (`Returns:`) and its route (`HTTP:`)
-from what the document declares of them: a parameter's description, else that of its schema (`parameter_notes`); the
-request body's; and each success response's.
+An operation method documents its arguments (`Args:`) and its success responses (`Returns:`) from what the document
+declares of them: a parameter's description, else that of its schema (`parameter_notes`); the request body's; and each
+success response's.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from datamodel_code_generator._target_contract import fact, label, scalar_fact
+from datamodel_code_generator._target_contract import fact, scalar_fact
 from datamodel_code_generator.python_literal import stable_repr
 
 if TYPE_CHECKING:
@@ -18,12 +18,11 @@ if TYPE_CHECKING:
     from datamodel_code_generator._client.plan import OperationSpec
 
 
-def sections(spec: OperationSpec, names: Iterable[str], *, route: bool) -> str:
-    """Return the Args, Returns and HTTP sections of an operation method that takes the keyword arguments `names`.
+def sections(spec: OperationSpec, names: Iterable[str]) -> str:
+    """Return the Args and Returns sections of an operation method that takes the keyword arguments `names`.
 
     An argument is listed when it stands for a parameter, the whole request body (`body`) or one of its fields; the
-    call options a method takes beside them are not. Without `route`, for a docstring whose head is the route, no
-    HTTP line is added.
+    call options a method takes beside them are not. A deprecated operation ends with `Deprecated.`.
     """
     taken = set(names)
     blocks = [
@@ -33,8 +32,6 @@ def sections(spec: OperationSpec, names: Iterable[str], *, route: bool) -> str:
     ]
     if fact(spec.contract, "deprecated") is True:
         blocks.append("Deprecated.")
-    if route:
-        blocks.append(f"HTTP: {label(spec.contract)}")
     return "\n\n".join(blocks)
 
 

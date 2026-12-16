@@ -641,10 +641,6 @@
       "not_recommended": "platform",
       "reason": "Server and client generation settings; they do not change the models."
     },
-    "client_describe_arguments": {
-      "not_recommended": "platform",
-      "reason": "Server and client generation settings; they do not change the models."
-    },
     "client_default_base_url": {
       "not_recommended": "platform",
       "reason": "Server and client generation settings; they do not change the models."

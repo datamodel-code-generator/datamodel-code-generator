@@ -1,0 +1,27 @@
+[[change]]
+id = "client-method-docstrings-describe-arguments"
+category = "experimental"
+title = "Document client method arguments and responses with --use-schema-description"
+summary = "With --use-schema-description, each generated client method's docstring gains an Args: section naming each parameter with its description (its own, else its schema's), the request body and each body field the method takes, and a Returns: section naming each success response with its description, default only when no other success response is declared. With --client-tools, the JSON schema of each tool argument that stands for a parameter takes the parameter's description, except under --untrusted-input. Clients generated without --use-schema-description, the tool descriptions, the servers and the models are unchanged."
+refs = ["#8113"]
+decision = ["#8114"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+covers = [
+    "api_generation/client_cli/options[use-schema-description-body-fields-reuse-model].client.py",
+    "api_generation/client_cli/options[use-schema-description-body-fields-reuse-model].py",
+    "api_generation/client_cli/options[use-schema-description-body-fields].client.py",
+    "api_generation/client_cli/options[use-schema-description-body-fields].py",
+    "api_generation/client_cli/options[use-schema-description-tools].client.py",
+    "api_generation/client_cli/options[use-schema-description-tools].py",
+    "api_generation/client_cli/options[use-schema-description].client.py",
+    "api_generation/client_cli/options[use-schema-description].py",
+    "api_generation/client_generation/client_render[docstrings].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[tools-adversarial].pydantic_v2_BaseModel/",
+    "api_generation/client_runtime/client_runtime[tools-described-untrusted].txt",
+    "api_generation/client_runtime/client_runtime[tools-described].txt",
+    "api_generation/client_runtime/client_runtime[tools-mcp-adversarial].txt",
+    "main/main_watch/watch_cli_regenerates_client_job_on_change.py",
+]
