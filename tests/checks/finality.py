@@ -43,14 +43,15 @@ Presentation rows, parser state, module imports and rows a model class computes 
 
 Machinery: ``parse_checks`` opens the state of one parse, and ``ParseChecks.arm`` arms it at the end of L1
 (``parse.run_steps``): ``DataType``, ``DataModelFieldBase`` and ``DataModel`` get a ``__setattr__`` guard (they inherit
-theirs, so leaving deletes it again), each store operation of the parser's store runs in an operation scope
+theirs, so leaving deletes it again), each mutation method of the parser's store
+(``GENERATION_STORE_MUTATION_METHODS``) runs in an operation scope
 (``ParseChecks.operations``), and the list attributes of the parsed graph, and the lists store operations set, are
 replaced by ``_GuardedList`` copies: a list keeps being shared by the objects that shared it, but not with other
 references to the original list, and ``type(x) is list`` is false for it. The copies outlive the parse; once no
 parse is armed they act as plain lists, and they copy and pickle as plain lists. Writes through ``object.__setattr__``,
 through ``__dict__``, into dict attributes, and into lists that an object got outside a store operation after arming are
 not seen by the guards; the finality check sees their effect at the next comparison. A store operation that writes one
-key of a dict attribute (an ``Access.ITEM`` row) touches the object it writes, as a guarded write does.
+key of a dict attribute (``_ITEM_OPERATIONS``) touches the object it writes, as a guarded write does.
 """
 
 from __future__ import annotations
@@ -87,6 +88,7 @@ from datamodel_code_generator.model.base import (
 )
 from datamodel_code_generator.model.type_alias import TypeAliasBase
 from datamodel_code_generator.parser._facts import Phase
+from datamodel_code_generator.parser.generation import GENERATION_STORE_MUTATION_METHODS
 from datamodel_code_generator.reference import Reference
 from datamodel_code_generator.types import DataType
 from scripts.fact_tables import (
@@ -95,12 +97,11 @@ from scripts.fact_tables import (
     AttributeFact,
     Fact,
     FactKind,
-    FreezePoint,
     RenderFact,
 )
 from tests.checks import areas
 from tests.checks.areas import Area, Mode
-from tests.checks.freezes import FREEZES, ORDERING_READS, Freeze
+from tests.checks.freezes import ORDERING_READS, FreezePoint, freeze_of
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Container, Generator, Iterable, Iterator, Mapping, Sequence
@@ -169,12 +170,7 @@ def _guarded_names(cls: type) -> tuple[frozenset[str], frozenset[str]]:
     return frozenset().union(*(names for names, _ in rows)), frozenset().union(*(containers for _, containers in rows))
 
 
-_STORE_OPERATIONS: Final = frozenset(store_op for row in ATTRIBUTE_FACTS for store_op in row.store_ops)
-
-
-_ITEM_OPERATIONS: Final = frozenset(
-    store_op for row in ATTRIBUTE_FACTS if row.access is Access.ITEM for store_op in row.store_ops
-)
+_ITEM_OPERATIONS: Final = frozenset({"drop_field_discriminator", "drop_field_extra", "set_field_extra"})
 """The store operations that write one key of a dict attribute of their first argument, which no guard sees.
 
 They touch that object first, as a guarded write does, so that the pass running them answers for the change, also on a
@@ -433,7 +429,6 @@ _PHASE_FREEZE_POINTS: Final = {
     FreezePoint.B2: Phase.IMPORTS,
     FreezePoint.RENDER: Phase.RENDER,
 }
-_UNLISTED: Final = Freeze(FreezePoint.B1)
 _SEALED_FROM: Final = min(_PHASE_FREEZE_POINTS.values(), key=lambda phase: phase.value)
 """The first phase in which a freeze point has passed, from which guarded writes are judged when they are made."""
 _ITEM_ROW: Final = re.compile(r'(\w+)\["([^"]+)"\]')
@@ -943,7 +938,7 @@ def _row_facts(entry: _Entry, row: AttributeFact) -> frozenset[Fact | RenderFact
 
 def _frozen(row: AttributeFact, module: str | None, phase: Phase) -> bool:
     """Return whether code of ``module`` (None outside every pass) may no longer change ``row`` in ``phase``."""
-    freeze = FREEZES.get(_row_name(row), _UNLISTED)
+    freeze = freeze_of(_row_name(row))
     if phase.value < _PHASE_FREEZE_POINTS[freeze.point].value:
         return False
     if phase is Phase.RENDER and freeze.point is not FreezePoint.RENDER:
@@ -1467,7 +1462,7 @@ class ParseChecks:
         """Guard the classes, the lists of the parsed graph and the store operations, and start the finality check."""
         self._store = store
         _CLASS_GUARDS.install()
-        for name in sorted(_STORE_OPERATIONS):
+        for name in sorted(GENERATION_STORE_MUTATION_METHODS):
             setattr(store, name, _store_operation(self, name, getattr(store, name)))
         lists: dict[int, _GuardedList] = {}
         for owner in _graph_objects(store.models):
@@ -1500,7 +1495,7 @@ class ParseChecks:
             return
         self._store = None
         self.finality = None
-        for name in (*_STORE_OPERATIONS, "enter_phase", "note_changed_models"):
+        for name in {*GENERATION_STORE_MUTATION_METHODS, "enter_phase", "note_changed_models"}:
             store.__dict__.pop(name, None)
         _CLASS_GUARDS.uninstall()
 

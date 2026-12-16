@@ -1,12 +1,9 @@
 """Check the attribute-to-fact table against the sources.
 
 The checker imports the attribute-to-fact table (``ATTRIBUTE_FACTS`` in ``scripts/fact_tables.py``) and reads the
-store mutation API (``GENERATION_STORE_MUTATION_METHODS``, the names of ``SITE_EFFECTS`` and ``NO_SITE_EFFECT`` in
-``parser/generation.py``) and the declarations of the model graph through ``scripts/_source_model.py``. It refuses a
-row that names a store operation the store does not have and a second row of one attribute, and reports an attribute
-a model-graph class declares without a row: heki can judge a write only of an attribute some row names. A row whose
-kind, facts or access contradict each other is refused when ``scripts/fact_tables.py`` builds it, and its freeze
-point is derived there.
+declarations of the model graph through ``scripts/_source_model.py``. It refuses a second row of one attribute, and
+reports an attribute a model-graph class declares without a row: heki can judge a write only of an attribute some row
+names. A row whose kind, facts or access contradict each other is refused when ``scripts/fact_tables.py`` builds it.
 
 heki checks the writes themselves: the ``graph-writes`` contract of ``scripts/heki_contracts/store.toml`` names the
 attributes of the rows, and ``scripts/heki_baseline.toml`` records the writes outside store operations that
@@ -21,7 +18,6 @@ from __future__ import annotations
 import argparse
 import ast
 import sys
-from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -35,14 +31,13 @@ if TYPE_CHECKING:
     from scripts.fact_tables import AttributeFact
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts._source_model import SourceModelError, SourceModule, Unreadable
+from scripts._source_model import SourceModelError, SourceModule
 from scripts.fact_tables import ATTRIBUTE_FACTS as TABLE_ROWS
 from scripts.fact_tables import Access
 
 ROOT = Path(__file__).resolve().parents[1]
 
 SOURCE_ROOT = Path("src/datamodel_code_generator")
-GENERATION_STORE_MODULE = SOURCE_ROOT / "parser" / "generation.py"
 FACTS_MODULE = Path("scripts/fact_tables.py")
 DECLARATION_MODULES = (SOURCE_ROOT / "types.py", SOURCE_ROOT / "reference.py", SOURCE_ROOT / "model")
 COMPILED_TEMPLATE_DIRECTORY = "_compiled_templates"
@@ -94,45 +89,10 @@ def _model_or_error(path: Path) -> SourceModule | SourceModelError:
         return error
 
 
-def _literal_names(model: SourceModule, name: str) -> frozenset[str]:
-    """Return the strings of the literal set, or the keys of the literal dict, that a module binds ``name`` to once.
-
-    The literal may be built with ``frozenset(...)``, ``dict(...)`` or ``MappingProxyType(...)``.
-    """
-    if isinstance(value := model.constant(name), Unreadable) and not model.bindings(name, model.module_scope):
-        msg = f"{name} was not found"
-        raise RuntimeError(msg)
-    if isinstance(value, Unreadable) or not isinstance(value, (set, frozenset, Mapping)):
-        msg = f"{name} must be a literal set or dict of strings"
-        raise TypeError(msg)
-    if not all(isinstance(item, str) for item in value):
-        msg = f"{name} must contain only literal strings"
-        raise TypeError(msg)
-    return frozenset(value)
-
-
-def _load_generation_store_mutation_methods() -> frozenset[str]:
-    """Return the store mutations: the keys of ``SITE_EFFECTS`` and the names of ``NO_SITE_EFFECT``."""
-    model = read_model(ROOT / GENERATION_STORE_MODULE)
-    return _literal_names(model, "SITE_EFFECTS") | _literal_names(model, "NO_SITE_EFFECT")
-
-
-GENERATION_STORE_MUTATION_METHODS = _load_generation_store_mutation_methods()
-
-
-def _ensure_generation_store_api(method_name: str) -> str:
-    if method_name not in GENERATION_STORE_MUTATION_METHODS:
-        msg = f"{method_name!r} is not a registered GenerationStore mutation API"
-        raise RuntimeError(msg)
-    return method_name
-
-
 def checked_rows(rows: tuple[AttributeFact, ...]) -> tuple[AttributeFact, ...]:
-    """Return the rows; refuse a row naming an operation the store does not have, or a second row of one attribute."""
+    """Return the rows; refuse a second row of one attribute."""
     seen: set[tuple[str, str]] = set()
     for row in rows:
-        for store_op in row.store_ops:
-            _ensure_generation_store_api(store_op)
         if (row.owner, row.attribute) in seen:
             msg = f"ATTRIBUTE_FACTS has two rows for {row.owner}.{row.attribute}"
             raise ValueError(msg)

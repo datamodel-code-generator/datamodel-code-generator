@@ -1009,7 +1009,8 @@ collapse replacing a member of a shared list.
 ### Fact Finality
 
 "Final after" names the last pass that can still change the fact. A decision that reads the fact belongs after it.
-`scripts/fact_tables.py` holds the same information per attribute (`final_after`, `frozen_at`) for the checkers.
+The finality check enforces it per attribute: `FREEZES` in `tests/checks/freezes.py` names the attributes that freeze
+after B1 or that later passes may still write, and every other attribute freezes at B1.
 
 | Fact | Final after |
 | --- | --- |
@@ -1179,11 +1180,9 @@ row per scheme.
 
 `scripts/fact_tables.py` says which attribute holds which fact. `ATTRIBUTE_FACTS` has one row per owner class and
 attribute, `__dict__` key, dict entry (`extras["kw_only"]`) or cached property, with its kind (`fact`, `presentation`,
-`cache` or `bookkeeping`), the `Fact` and `RenderFact` members a write changes, the store operations allowed to write
-it, the `Phase` whose passes write it last today and its freeze point: the latest freeze point among its facts (every
-`Fact` at B1, every `RenderFact` at its `RENDER_FACT_FREEZE_POINTS` entry), after which nothing may write it once the
-pass pipeline is in place. The finality checks still check each `Fact` at B1 unless the freeze list `tests/checks/freezes.py` names the row.
-Bookkeeping rows name no fact and no store operation. The module docstring lists the three allowed exceptions to the
+`cache` or `bookkeeping`) and the `Fact` and `RenderFact` members a write changes. The finality check freezes each
+row at B1 unless the freeze list `tests/checks/freezes.py` names the row; `python -m scripts.where <fact>` prints the
+freeze of each row that holds the fact. Bookkeeping rows name no fact. The module docstring lists the three allowed exceptions to the
 kind rules (plan rows, rendered nullability, the schema-validator plan cache). The module imports only the standard
 library (`scripts/_package_layers.py` classifies it as the `facts` leaf layer, whose import boundary in
 `scripts/heki_contracts/layers.toml` holds that), so the checkers can read it without importing the package.
@@ -1220,8 +1219,8 @@ attributes at run time, but only to learn which models a pass touched and, from 
 where it is made: at the end of L1 `DataType`, `DataModelFieldBase` and `DataModel` get a `__setattr__` guard for the
 fact and presentation attributes of `ATTRIBUTE_FACTS`, the lists those attributes hold become guarded copies (shared
 where the originals were shared; they are not `list` exactly and outlive the parse, acting as plain lists afterwards),
-and each store operation named in a row's `store_ops` runs in an operation scope, so that the lists it sets are
-guarded too. With the area off nothing is installed.
+and each mutation method of the store (`GENERATION_STORE_MUTATION_METHODS`) runs in an operation scope, so that the
+lists it sets are guarded too. With the area off nothing is installed.
 
 Current behaviour that a decision reading the index must allow for:
 
