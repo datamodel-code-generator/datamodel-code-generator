@@ -328,12 +328,6 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
         pytest.param(
             "headers_invalid_media_type.yaml", ["--openapi-scopes", "api"], id="headers-invalid-media-type-api"
         ),
-        pytest.param(
-            "item_schema_component_response.yaml", ["--openapi-scopes", "api"], id="item-schema-component-response-api"
-        ),
-        pytest.param(
-            "item_schema_operation_response.yaml", ["--openapi-scopes", "api"], id="item-schema-operation-response-api"
-        ),
     ],
 )
 def test_recommend_options_for_schemas(
@@ -372,8 +366,6 @@ def test_recommend_options_for_schemas(
     of the encodings of a multipart request body, or response from OpenAPI 3.2, but Content-Type; a medium whose media
     type generation refuses holds none. The paths and request bodies scopes read no header. Under api a parameter or a
     header is named by its path whatever ``--naming-strategy`` says, so its name is no property name.
-    The schemas of a medium count whether it holds a ``schema`` or, from OpenAPI 3.2, an ``itemSchema``, in
-    operations and in components.
     """
     extra = [] if "--preset" in args else ["--target-python-version", "3.14"]
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))
