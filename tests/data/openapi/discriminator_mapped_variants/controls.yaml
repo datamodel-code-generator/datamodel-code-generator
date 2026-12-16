@@ -1,0 +1,104 @@
+openapi: 3.0.3
+info:
+  title: Unions the option leaves as they are
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Garage:
+      type: object
+      properties:
+        vehicle:
+          $ref: "#/components/schemas/Vehicle"
+        shape:
+          $ref: "#/components/schemas/Shape"
+        plant:
+          $ref: "#/components/schemas/Plant"
+    Vehicle:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+      discriminator:
+        propertyName: type
+        mapping:
+          car: "#/components/schemas/Car"
+          bike: Bike
+    Car:
+      allOf:
+        - $ref: "#/components/schemas/Vehicle"
+        - type: object
+          properties:
+            doors:
+              type: integer
+    Bike:
+      allOf:
+        - $ref: "#/components/schemas/Vehicle"
+        - type: object
+          properties:
+            gears:
+              type: integer
+    Boat:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+        sails:
+          type: integer
+    Shape:
+      type: object
+      required:
+        - form
+      properties:
+        form:
+          type: string
+      discriminator:
+        propertyName: form
+        mapping:
+          circle: "#/components/schemas/Circle"
+          square: Square
+    Circle:
+      type: object
+      required:
+        - form
+      properties:
+        form:
+          type: string
+        radius:
+          type: number
+    Square:
+      type: object
+      required:
+        - form
+      properties:
+        form:
+          type: string
+        side:
+          type: number
+    Plant:
+      type: object
+      required:
+        - family
+      properties:
+        family:
+          type: string
+      discriminator:
+        propertyName: family
+    Tree:
+      allOf:
+        - $ref: "#/components/schemas/Plant"
+        - type: object
+          properties:
+            height:
+              type: number
+    Fern:
+      allOf:
+        - $ref: "#/components/schemas/Plant"
+        - type: object
+          properties:
+            fronds:
+              type: integer

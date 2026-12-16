@@ -1,0 +1,5 @@
+{"pet": {"kind": "dog", "bark": true}}: accepted Owner(pet=Dog(kind='dog', bark=True))
+{"pet": {"kind": "cat"}}: accepted Owner(pet=Cat(kind='cat', color=None))
+{"pet": {"kind": "Bird", "fly": true}}: accepted Owner(pet=Bird(kind='Bird', fly=True))
+{"pet": {"kind": "Dog"}}: refused union_tag_invalid
+{"pet": {"kind": "Cat"}}: refused union_tag_invalid

@@ -175,16 +175,16 @@ classDiagram
 
 | Config model | Field count | Purpose |
 | --- | ---: | --- |
-| `BaseGenerateConfig` | 298 | Shared generation options. |
-| `GenerateConfig` | 313 | Public `generate()` configuration. |
-| `ParserConfig` | 249 | Base parser dependency injection and parser options. |
-| `JSONSchemaParserConfig` | 251 | JSON Schema parser options. |
-| `OpenAPIParserConfig` | 263 | OpenAPI-specific parser options. |
-| `AsyncAPIParserConfig` | 266 | AsyncAPI-specific parser options. |
-| `XMLSchemaParserConfig` | 252 | XML Schema-specific parser options. |
-| `ProtobufParserConfig` | 252 | Protocol Buffers-specific parser options. |
-| `AvroParserConfig` | 251 | Avro-specific parser options. |
-| `GraphQLParserConfig` | 252 | GraphQL-specific parser options. |
+| `BaseGenerateConfig` | 299 | Shared generation options. |
+| `GenerateConfig` | 314 | Public `generate()` configuration. |
+| `ParserConfig` | 250 | Base parser dependency injection and parser options. |
+| `JSONSchemaParserConfig` | 252 | JSON Schema parser options. |
+| `OpenAPIParserConfig` | 264 | OpenAPI-specific parser options. |
+| `AsyncAPIParserConfig` | 267 | AsyncAPI-specific parser options. |
+| `XMLSchemaParserConfig` | 253 | XML Schema-specific parser options. |
+| `ProtobufParserConfig` | 253 | Protocol Buffers-specific parser options. |
+| `AvroParserConfig` | 252 | Avro-specific parser options. |
+| `GraphQLParserConfig` | 253 | GraphQL-specific parser options. |
 
 ### Formatter Names
 
@@ -1814,6 +1814,7 @@ A table or collection of rows, an annotation, and a class or module docstring re
 | `legacy-imported-container-text` | the schema and lexical vocabularies of `TypeTables.json_kinds` read a container class imported from a module (an abstract class or a `typing` alias) that a type names alone, as `--type-overrides` with `--type-overrides-replace-whole-type` does (`collections.abc.Mapping`), as a string, where the codec reads its slot | keep |
 | `legacy-running-packages-load` | the refusal of a class beside a module of its name in its package reads an import of the module by an ancestor package, which has started before the package's `__init__.py`, as a load of that `__init__.py`, and writes the output where the classes do not evaluate their annotations as they are defined (output other than Pydantic, with deferred annotations) (`parser/_passes/_import_edges.py:init_loads`, `parser/_passes/imports.py:_class_named_like_submodule`) | keep |
 | `legacy-forwarder-export-loads` | the refusal of a class beside a module of its name in its package reads the `__init__.py` that an import cycle merge leaves as a forwarder of the class with the `--all-exports-scope` re-exports it does not write, as a load of the module, and writes the output there as 0.90.0 and later do; the modules that read the module import its models from it (#7573) (`parser/_passes/_import_edges.py:init_load_edges`, `parser/_passes/imports.py:_class_named_like_submodule`, `parser/_passes/imports.py:submodules_hidden_by_packages`) | keep |
+| `legacy-subtypes-hide-mapping` | without `--use-mapped-variants-beside-subtypes`, the union of a `$ref` to an OpenAPI discriminator base that has allOf subtypes holds only the subtypes, so a schema its mapping names that does not allOf the base is left out (`parser/openapi.py:OpenAPIParser._discriminator_union_refs`) | keep |
 <!-- END AUTO-GENERATED LEGACY ROWS -->
 
 **Scope on schema objects, not parse paths.** When an option applies to part of a document, the walk that defines the

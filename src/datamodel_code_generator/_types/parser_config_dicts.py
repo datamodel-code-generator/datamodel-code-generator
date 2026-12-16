@@ -216,6 +216,7 @@ class ParserConfigDict(TypedDict):
     merge_shared_variant_tags: NotRequired[bool]
     use_unmapped_variant_tag_values: NotRequired[bool]
     read_mapping_keys_by_schema_tag_type: NotRequired[bool]
+    use_mapped_variants_beside_subtypes: NotRequired[bool]
     use_root_types_for_mixed_union_map_keys: NotRequired[bool]
     rename_redeclared_fields_hiding_types: NotRequired[bool]
     rename_fields_hiding_types_from_type_checkers: NotRequired[bool]
