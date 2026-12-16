@@ -815,7 +815,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("model/base.py"),
             Caller("model/pydantic_v2/base_model.py"),
             Caller("parser/_passes/_shared.py"),
-            Caller("parser/_passes/render_prep.py"),
+            Caller("parser/_passes/backend_config.py"),
         ),
     ),
     DecisionHome(
@@ -1181,7 +1181,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("_target_binding.py"),
             Caller("model/msgspec.py"),
             Caller("model/pydantic_v2/base_model.py"),
-            Caller("parser/_passes/render_prep.py"),
+            Caller("parser/_passes/type_aliases.py"),
             Caller("parser/generation.py"),
             Caller("parser/graphql.py"),
             Caller("types.py"),
@@ -1246,7 +1246,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("model/pydantic_v2/base_model.py"),
             Caller("model/pydantic_v2/dataclass.py"),
             Caller("parser/_passes/_shared.py"),
-            Caller("parser/_passes/render_prep.py"),
+            Caller("parser/_passes/defaults.py"),
         ),
     ),
     DecisionHome(
@@ -1810,7 +1810,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("parser/_field_copies.py"),
             Caller("parser/_passes/decide.py"),
             Caller("parser/_passes/modules.py"),
-            Caller("parser/_passes/render_prep.py"),
+            Caller("parser/_passes/type_aliases.py"),
             Caller("parser/_type_overrides.py"),
             Caller("parser/generation.py"),
             Caller("parser/jsonschema.py"),
@@ -1932,7 +1932,8 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("parser/_held_null.py"),
             Caller("parser/_passes/_shared.py"),
             Caller("parser/_passes/modules.py"),
-            Caller("parser/_passes/render_prep.py"),
+            Caller("parser/_passes/type_aliases.py"),
+            Caller("parser/_passes/defaults.py"),
             Caller("parser/_type_overrides.py"),
             Caller("parser/_union_constraints.py"),
             Caller("parser/generation.py", "GenerationIndex.inlined_holders_of"),
@@ -2397,7 +2398,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("model/pydantic_v2/base_model.py"),
             Caller("parser/_passes/_default_reading.py"),
             Caller("parser/_passes/_shared.py"),
-            Caller("parser/_passes/render_prep.py"),
+            Caller("parser/_passes/defaults.py"),
         ),
     ),
     DecisionHome(
@@ -2652,7 +2653,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         core="`parser/_passes/_shared.py:definition_reads`",
         callers=(
             Caller("parser/_passes/imports.py"),
-            Caller("parser/_passes/render_prep.py"),
+            Caller("parser/_passes/type_aliases.py"),
         ),
     ),
     DecisionHome(
@@ -2682,7 +2683,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         callers=(
             Caller("parser/_passes/_shared.py"),
             Caller("parser/_passes/modules.py"),
-            Caller("parser/_passes/render_prep.py"),
+            Caller("parser/_passes/type_aliases.py"),
             Caller("parser/base.py"),
         ),
         unrouted=(
@@ -5279,6 +5280,8 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("parser/_passes/decide.py"),
             Caller("parser/_passes/imports.py"),
             Caller("parser/_passes/modules.py"),
+            Caller("parser/_passes/defaults.py"),
+            Caller("parser/_passes/type_aliases.py"),
             Caller("parser/_passes/render_prep.py"),
         ),
     ),

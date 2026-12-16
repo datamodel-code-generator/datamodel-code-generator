@@ -159,7 +159,7 @@ class _AvroSchemaConverter:
         """Convert Avro schemas; ``register_runtime_expression`` is the mark of the parser that writes their defaults.
 
         A parser writes each logical default in the form its field's final type takes
-        (``render_prep.write_converted_defaults_in_final_types``), so a default the logical class cannot hold is
+        (``defaults.write_converted_defaults_in_final_types``), so a default the logical class cannot hold is
         kept with its error for that decision (``_UnrepresentableDefault``). Without a parser
         (``convert_avro_schema_data``) the logical object is the default and such a default raises at once.
         """

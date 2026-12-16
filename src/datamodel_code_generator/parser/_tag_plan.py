@@ -113,7 +113,7 @@ from datamodel_code_generator.parser._passes._shared import (
     enum_member_literal_values,
     union_structs,
 )
-from datamodel_code_generator.parser._passes.render_prep import validates_structured_default
+from datamodel_code_generator.parser._passes.defaults import validates_structured_default
 from datamodel_code_generator.python_literal import stable_repr
 from datamodel_code_generator.reference import Reference, _is_special_path
 from datamodel_code_generator.types import ANY, NONE

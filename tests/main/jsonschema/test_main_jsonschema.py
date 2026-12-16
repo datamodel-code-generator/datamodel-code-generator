@@ -20705,6 +20705,18 @@ def test_allof_inherited_required_use_default(output_file: Path) -> None:
     )
 
 
+@pytest.mark.parametrize("output_model_type", ["dataclasses.dataclass", "pydantic_v2.dataclass"])
+def test_allof_required_override_of_inherited_init_excluded_default(output_file: Path, output_model_type: str) -> None:
+    """A child that requires an inherited ``init: false`` property with a default takes it in its constructor."""
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "allof_inherited_required_init_excluded.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=["--output-model-type", output_model_type, "--field-extra-keys", "init", "--formatters", "builtin"],
+        force_exec_validation=True,
+    )
+
+
 def test_force_optional_required(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "force_optional_required.json",

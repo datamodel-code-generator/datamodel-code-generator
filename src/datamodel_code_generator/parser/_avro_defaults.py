@@ -2,7 +2,7 @@
 
 An Avro file (``AvroParser``) and an Avro schema an AsyncAPI document embeds (``AsyncAPIParser``) are converted with
 the same configuration: whether the output writes the logical defaults it would convert at all, and the parser that
-writes them in the form their fields' final types take (``render_prep.write_converted_defaults_in_final_types``).
+writes them in the form their fields' final types take (``defaults.write_converted_defaults_in_final_types``).
 Kept apart from the converter so that a parser reading documents that may embed Avro does not load the converter until
 it meets an Avro schema.
 """

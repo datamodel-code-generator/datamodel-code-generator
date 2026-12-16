@@ -23,8 +23,6 @@ from datamodel_code_generator.model.dataclass import DataClass as DataclassModel
 from datamodel_code_generator.model.dataclass import DataModelField as DataclassField
 from datamodel_code_generator.model.msgspec import DataModelField as MsgspecField
 from datamodel_code_generator.model.pydantic_v2 import BaseModel, DataModelField
-from datamodel_code_generator.model.pydantic_v2.dataclass import DataClass as PydanticDataclassModel
-from datamodel_code_generator.model.pydantic_v2.dataclass import DataModelField as PydanticDataclassField
 from datamodel_code_generator.model.pydantic_v2.root_model import RootModel
 from datamodel_code_generator.model.runtime_validation import (
     PropertyCountRule,
@@ -36,6 +34,7 @@ from datamodel_code_generator.parser._passes._shared import (
     _get_discriminator_field_value,
     _restore_inherited_field_names_for_unique_aliases,
     exact_import,
+    get_inherited_constructor_info,
     is_ancestor_package_reference,
 )
 from datamodel_code_generator.parser.base import (
@@ -56,7 +55,6 @@ from datamodel_code_generator.parser.base import (
     override_required_field,
     plans,
     relative,
-    render_prep,
     sort_data_models,
     structure,
     to_hashable,
@@ -530,65 +528,6 @@ def test_parser_resolves_effective_default_policy(parser_fixture: C) -> None:
     ) == ("default", True, True)
 
 
-@pytest.mark.parametrize(
-    ("model_type", "field_type", "expected_assignment", "expected_new_extras", "keyword_only"),
-    [
-        pytest.param(DataclassModel, DataclassField, "field()", {}, False, id="stdlib"),
-        pytest.param(DataclassModel, DataclassField, "field()", {}, True, id="stdlib-model-kw-only"),
-        pytest.param(
-            PydanticDataclassModel,
-            PydanticDataclassField,
-            "Field(...)",
-            {"kw_only": True},
-            False,
-            id="pydantic-v2",
-        ),
-        pytest.param(
-            PydanticDataclassModel,
-            PydanticDataclassField,
-            "Field(...)",
-            {},
-            True,
-            id="pydantic-v2-model-kw-only",
-        ),
-    ],
-)
-def test_dataclass_required_override_of_inherited_default_uses_exact_assignment(
-    parser_fixture: C,
-    model_type: type[DataModel],
-    field_type: type[DataModelFieldBase],
-    expected_assignment: str,
-    expected_new_extras: dict[str, bool],
-    *,
-    keyword_only: bool,
-) -> None:
-    """Clear only the leaking inherited default without restricting later positional fields."""
-    base_reference = _reference("Base")
-    model_type(
-        fields=[
-            field_type(name="defaulted", data_type=DataType(type="str"), required=False),
-            field_type(name="required", data_type=DataType(type="str"), required=True),
-        ],
-        reference=base_reference,
-    )
-    required_override = field_type(name="defaulted", data_type=DataType(type="str"), required=True)
-    unchanged_override = field_type(name="required", data_type=DataType(type="str"), required=True)
-    new_required = field_type(name="child", data_type=DataType(type="str"), required=True)
-    child = model_type(
-        fields=[required_override, unchanged_override, new_required],
-        base_classes=[base_reference],
-        reference=_reference("Child"),
-        keyword_only=keyword_only,
-    )
-
-    render_prep.fix_constructor_field_ordering(parser_fixture, [child])
-
-    assert required_override.extras == {}
-    assert str(required_override) == expected_assignment
-    assert unchanged_override.extras == {}
-    assert new_required.extras == expected_new_extras
-
-
 def test_apply_type_overrides_fast_path_preserves_models(parser_fixture: C) -> None:
     """An empty override policy leaves model fields and bases untouched."""
     field = DataModelField(name="value", data_type=DataType(type="str"))
@@ -602,70 +541,26 @@ def test_apply_type_overrides_fast_path_preserves_models(parser_fixture: C) -> N
     assert model.fields == [field]
 
 
-def test_dataclass_inherited_init_cleanup_without_other_adjustments(parser_fixture: C) -> None:
-    """Clearing inherited init metadata alone refreshes ordering and skips unnamed base fields."""
+def test_inherited_constructor_info_skips_unnamed_base_fields(parser_fixture: C) -> None:
+    """Skip a base field without a name: a root model has one, and no keyword-only backend bases a class on it."""
     base_reference = _reference("InitBase")
-    inherited_field = DataclassField(
-        name="value",
-        data_type=DataType(type="str"),
-        required=True,
-        extras={"init": False},
-    )
     DataclassModel(
         fields=[
             DataclassField(name=None, data_type=DataType(type="str"), required=True),
-            inherited_field,
+            DataclassField(name="value", data_type=DataType(type="str"), default="x", required=False),
         ],
         reference=base_reference,
     )
-    required_override = DataclassField(
-        name="value",
-        data_type=DataType(type="str"),
-        required=True,
-        extras={"init": False},
-    )
-    DataclassModel.prepare_required_inherited_field(required_override, inherited_field)
-    unnamed_child = DataclassField(name=None, data_type=DataType(type="str"), required=True)
     child = DataclassModel(
-        fields=[required_override, unnamed_child],
+        fields=[DataclassField(name="value", data_type=DataType(type="str"), required=True)],
         base_classes=[base_reference],
         reference=_reference("InitChild"),
     )
 
-    render_prep.fix_constructor_field_ordering(parser_fixture, [child])
+    info = get_inherited_constructor_info(parser_fixture, child)
 
-    assert required_override.extras == {}
-    assert not str(required_override)
-    assert unnamed_child.extras == {}
-
-
-def test_dataclass_metadata_assignment_without_default_stays_positional(parser_fixture: C) -> None:
-    """Do not treat metadata-only field() assignments as constructor defaults."""
-    base_reference = _reference("MetadataBase")
-    metadata_field = DataclassField(
-        name="metadata",
-        data_type=DataType(type="str"),
-        default=None,
-        required=False,
-        strip_default_none=True,
-        extras={"repr": False},
-    )
-    DataclassModel(fields=[metadata_field], reference=base_reference)
-    child_field = DataclassField(
-        name="child",
-        data_type=DataType(type="str"),
-        required=True,
-    )
-    child = DataclassModel(
-        fields=[child_field],
-        base_classes=[base_reference],
-        reference=_reference("MetadataChild"),
-    )
-
-    render_prep.fix_constructor_field_ordering(parser_fixture, [child])
-
-    assert str(metadata_field) == "field(repr=False)"
-    assert child_field.extras == {}
+    assert info is not None
+    assert info.required_assignment_names == {"value"}
 
 
 def _create_override_required_models(

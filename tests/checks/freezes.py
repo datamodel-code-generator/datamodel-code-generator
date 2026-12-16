@@ -22,7 +22,11 @@ from scripts.fact_tables import Fact, FreezePoint, RenderFact
 
 __all__ = ["FREEZES", "ORDERING_READS", "Freeze"]
 
-_RENDER_PREP: Final = "parser._passes.render_prep"
+_TYPE_ALIASES: Final = "parser._passes.type_aliases"
+_DEFAULTS: Final = "parser._passes.defaults"
+_CONSTRUCTOR_ORDER: Final = "parser._passes.constructor_order"
+_BACKEND_CONFIG: Final = "parser._passes.backend_config"
+_RENDERED_NULLABILITY: Final = "parser._passes.rendered_nullability"
 _IMPORT_ALIASES: Final = "parser._passes._import_aliases"
 _IMPORTS: Final = "parser._passes.imports"
 _PARSER: Final = "parser.base"
@@ -43,31 +47,28 @@ def _group(point: FreezePoint, writers: tuple[str, ...], *rows: str) -> dict[str
 
 
 FREEZES: Final[dict[str, Freeze]] = {
-    # Render preparation writes rendered nullability once, orders constructor fields, assigns forward references and
-    # writes type alias bodies, with the presentation they need.
+    # Render preparation writes rendered nullability once.
+    **_group(FreezePoint.B1, (_RENDERED_NULLABILITY,), "DataType.is_optional"),
+    # Constructor ordering orders the fields, and lets a model write fields by assignment.
+    **_group(FreezePoint.B1, (_CONSTRUCTOR_ORDER,), "DataModel.fields", "DataModelFieldBase.use_annotated"),
+    # Type alias updates write alias bodies and quote forward references, with the presentation they need.
     **_group(
         FreezePoint.B1,
-        (_RENDER_PREP,),
-        "DataType.is_optional",
+        (_TYPE_ALIASES,),
         "DataType.use_standard_collections",
         "DataType.use_union_operator",
-        "DataModel.fields",
         "DataModel.has_forward_reference",
         "DataModelFieldBase.data_type",
-        "DataModelFieldBase.use_annotated",
     ),
     # The structured imports of the parser and the decided import aliases rewrite the types that name an import.
     **_group(FreezePoint.B1, (_IMPORT_ALIASES, _PARSER), "DataType.import_", "DataType.python_type", "DataType.type"),
-    # Defaults and keyword arguments that name an import follow its alias; render preparation builds the defaults.
-    **_group(
-        FreezePoint.B1,
-        (_IMPORT_ALIASES, _PARSER, _RENDER_PREP),
-        "DataType.kwargs",
-        "DataModelFieldBase.default",
-        "DataModel._additional_imports",
-    ),
+    # Defaults and keyword arguments that name an import follow its alias; render preparation validates, converts and
+    # builds the defaults.
+    **_group(FreezePoint.B1, (_IMPORT_ALIASES, _PARSER, _DEFAULTS), "DataType.kwargs", "DataModelFieldBase.default"),
+    # The imports a model adds follow the decided aliases; the backend adds those its hints and interfaces name.
+    **_group(FreezePoint.B1, (_IMPORT_ALIASES, _PARSER, _BACKEND_CONFIG), "DataModel._additional_imports"),
     # The alias a type is written under: decided aliases, type alias bodies and the import collection's renames.
-    **_group(FreezePoint.B1, (_IMPORT_ALIASES, _RENDER_PREP, _IMPORTS), "DataType.alias"),
+    **_group(FreezePoint.B1, (_IMPORT_ALIASES, _TYPE_ALIASES, _IMPORTS), "DataType.alias"),
     # Import collection names enum member classes and builtins that a submodule hides.
     **_group(FreezePoint.B1, (_IMPORTS,), "DataType.enum_member_literals", "DataModel._builtin_name_bindings"),
     # The module render binds the field names that hide an import on the text it writes (#6526).
