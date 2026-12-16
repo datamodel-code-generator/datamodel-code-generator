@@ -7,12 +7,12 @@ option --use-annotated (config field use_annotated)
   preset practical: since 20260619; 20261216 sets True
   recommender: not set by its rules (preset): Set by every dated preset; the recommendation starts from the preset.
   docs: docs/cli-reference/typing-customization.md#use-annotated
-  declared as a field in (8):
+  declared as a field in (7):
     src/datamodel_code_generator/_types/generate_config_dict.py
     src/datamodel_code_generator/_types/parser_config_dicts.py
     src/datamodel_code_generator/base_config.py
-    src/datamodel_code_generator/config.py
-    ... 4 more (--all)
+    src/datamodel_code_generator/model/base.py
+    ... 3 more (--all)
   readers by name (attribute types are not resolved) (17):
     src/datamodel_code_generator/__main__.py .use_annotated x1
     src/datamodel_code_generator/base_config.py .use_annotated x1

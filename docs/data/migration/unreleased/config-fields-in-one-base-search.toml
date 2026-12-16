@@ -1,0 +1,6 @@
+[[change]]
+id = "config-fields-in-one-base-search"
+extends = "search-options-where"
+covers = [
+    "where_script/where_grammar[undocumented-option].txt",
+]
