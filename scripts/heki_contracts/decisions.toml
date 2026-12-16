@@ -4,8 +4,8 @@
 # decision phase. A call on a receiver heki cannot tie to a class is reported. A new public method of the writer gets
 # the table of the module whose decision writes through it.
 #
-# `decision-modules` lists those modules: scripts/build_heki_contracts.py reads it for the decisions-read-final-facts
-# contracts of generated.toml, whose targets come from the rows of scripts/fact_tables.py.
+# `decision-modules` lists those modules. They read no render fact (`decisions-read-final-facts`, below), and the
+# builder homes of scripts/decision_homes.py (`BUILDER_HOMES`) have their contracts at the end of this file.
 
 [groups.decision-modules]
 reason = "the modules of the decisions of Parser's registry"
@@ -97,3 +97,168 @@ attribution = "call-graph"
 unresolved = "report"
 references = "ignore"
 subclasses = true
+
+# `decisions-read-final-facts`: a decision reads only the facts final at B1. The modules of the decisions read no render
+# fact (`render-facts`), also through the functions they call, outside the decision writer and the accessors of
+# `allow-calls`, nor such an attribute on a value heki cannot tie to a class. A render fact is an attribute or
+# `__dict__` key of a graph class whose row of scripts/fact_tables.py holds facts none of which is a `Fact` final at B1
+# (`holds_render_facts`; the rows of the parser's run state are none); heki reads an entry of a dict attribute as the
+# whole attribute, so a dict attribute one of whose entries holds one is one as a whole (`extras`).
+# tests/test_build_heki_contracts_script.py holds the group to those rows.
+
+[groups.render-facts]
+reason = "the attributes of the graph that hold no fact final at B1"
+entries = [
+  "BaseModel._validator_bindings",
+  "DataModel._additional_imports", "DataModel._builtin_name_bindings", "DataModel._field_name_bindings",
+  "DataModel._internal_template_data", "DataModel._nested_model_default_factory_order",
+  "DataModel._nested_model_default_factory_recursive_keys", "DataModel._schema_runtime_validation_module_plan",
+  "DataModel.class_name", "DataModel.dataclass_arguments", "DataModel.decorators", "DataModel.extra_template_data",
+  "DataModel.file_path", "DataModel.frozen", "DataModel.has_forward_reference", "DataModel.keyword_only",
+  "DataModel.methods",
+  "DataModelFieldBase._built_default", "DataModelFieldBase._default_named_types",
+  "DataModelFieldBase._forced_field_assignment", "DataModelFieldBase._hint_alias_values",
+  "DataModelFieldBase._hint_body_types", "DataModelFieldBase._runtime_expression_imports",
+  "DataModelFieldBase._unbound_field", "DataModelFieldBase._unbuilt_default", "DataModelFieldBase.extras",
+  "DataModelFieldBase.use_annotated",
+  "DataType._is_forward_reference", "DataType._literal_import", "DataType._runtime_expression_imports",
+  "DataType._type_null", "DataType.alias", "DataType.is_optional", "DataType.use_standard_collections",
+  "DataType.use_union_operator",
+  "Member.alias",
+  "Reference.duplicate_name", "Reference.name", "Reference.original_name", "Reference.path",
+  "RootModel._requires_literal_validation",
+  "_AliasAnnotatedValue.annotation", "_AliasAnnotatedValue.annotation_imports",
+]
+
+[[effect-boundaries]]
+name = "decisions-read-final-facts"
+scopes = [{ modules = ["@decision-modules"], exclude = ["*.<module>"] }]
+forbid-reads = ["@render-facts"]
+# The decision writer, and the accessors that read render facts but only what is final at B1, each with what it reads.
+allow-calls = [
+  "datamodel_code_generator.parser._phases._DecisionWriter",
+  # whether the field is required, nullable or names a default factory, whether its type holds a null, the fall-back
+  # option and the rendered nullability of its type, the facts DataModel.holds_null reads
+  "datamodel_code_generator.model._field_imports.field_admits_none",
+  # the model kind, and the nullability of its root type or its enum members
+  "datamodel_code_generator.model.base.DataModel.holds_null",
+  # the model kind, the dataclass decorator, the struct options of its chain and the class and field types of a frozen
+  # Pydantic class
+  "datamodel_code_generator.model.base.DataModel.set_item_hash",
+  # whether the field names a default factory (the default_factory entry of extras, DEFAULTS)
+  "datamodel_code_generator.model.base.DataModelFieldBase.has_default_factory",
+  # the CONSTRAINTS its call writes for its field type
+  "datamodel_code_generator.model.pydantic_base.DataModelField.written_constraints",
+  # the type of the additional properties that the parser stores for the settings of the class (TypedDict
+  # extra_items), whose nodes are field types
+  "datamodel_code_generator.model.typed_dict.TypedDict.additional_properties_type",
+  # the type, the name a type override gives it, the reference, the literals and the container kind of the type and
+  # of its one member: the names import binding and forward references give later go to types that name a model
+  "datamodel_code_generator.types.DataType._renders_none",
+  # the type, the name a type override gives it, the reference and the container kind: the names import binding and
+  # forward references give later go to types that name a model
+  "datamodel_code_generator.types.DataType._writes_nothing_of_its_own",
+  # rendered nullability, which is final at B1 (model/_decisions/nullability.py)
+  "datamodel_code_generator.types.DataType.admits_none",
+]
+message = "A decision reads only the facts final at B1, never a render fact: read what it needs of such an attribute through an accessor that allow-calls of decisions-read-final-facts in scripts/heki_contracts/decisions.toml lists."
+
+[[read-owners]]
+name = "decisions-read-final-facts"
+targets = ["@render-facts"]
+forbidden-readers = ["@decision-modules"]
+
+# The builder homes of scripts/decision_homes.py (`BUILDER_HOMES`), each judged in the scope that holds the access.
+# A dispatch table is read only by the builder that chooses from it and by the scopes that only ask it for
+# `typed_children`; the table of a host Protocol that declares it is the same table. The parse methods the entries of
+# the tables hold are called only where the tables are built (the class bodies), so each runs only through its table;
+# they may not call each other. A `Reference` (or a subclass) is built only by the resolver. A mark that binds a
+# parameter to a constant (`DataType(is_dict=True)`) is a test of tests/test_build_heki_contracts_script.py: heki has
+# no argument-list target. The test holds `held:parse-methods` to the entries of the tables.
+
+[[read-owners]]
+name = "table:definition"
+targets = [
+  "datamodel_code_generator.parser._rw_split.RwSplitHost._DEFINITION_TABLE",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._DEFINITION_TABLE",
+]
+allowed-readers = [
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_schema_obj.*",
+  "datamodel_code_generator.parser._rw_split.typed_children_of_key",
+]
+unresolved = "ignore"
+
+[[read-owners]]
+name = "table:field"
+targets = [
+  "datamodel_code_generator.parser._rw_split.RwSplitHost._FIELD_TABLE",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._FIELD_TABLE",
+]
+allowed-readers = [
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser.parse_item.*",
+  "datamodel_code_generator.parser._rw_split.typed_field_site",
+]
+unresolved = "ignore"
+
+[[read-owners]]
+name = "table:openapi-operation"
+targets = ["datamodel_code_generator.parser.openapi.OpenAPIParser._OPENAPI_OPERATION_TABLE"]
+allowed-readers = ["datamodel_code_generator.parser.openapi.OpenAPIParser.parse_schema.*"]
+unresolved = "ignore"
+
+[[read-owners]]
+name = "table:object-kind"
+targets = ["datamodel_code_generator.parser.jsonschema.JsonSchemaParser._OBJECT_KIND_TABLE"]
+allowed-readers = ["datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_object_kind_schema.*"]
+unresolved = "ignore"
+
+[[call-owners]]
+name = "held:parse-methods"
+targets = [
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_definition_array",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_definition_enum",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_definition_ref",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_array",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_constrained_type_union",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_data_type",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_dynamic_ref",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_python_type",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_ref_site",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_schema_validator_object",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_shared_numeric_constraints",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_object_kind_object",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_all_of_field_item",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_constrained_item",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_custom_type_item",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_definition_in_scope",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_enum_item",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_item_counts_alias",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_object_item",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_ref_nullable_only_item",
+  "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_typed_nullable_map_item",
+  "datamodel_code_generator.parser.jsonschema._get_ref_data_type_site",
+  "datamodel_code_generator.parser.jsonschema._parse_all_of_site",
+  "datamodel_code_generator.parser.jsonschema._parse_combined_root",
+  "datamodel_code_generator.parser.jsonschema._parse_no_object_kind",
+  "datamodel_code_generator.parser.jsonschema._parse_object_model_site",
+  "datamodel_code_generator.parser.jsonschema._parse_root_type_site",
+  "datamodel_code_generator.parser.openapi.OpenAPIParser._build_operation_array",
+  "datamodel_code_generator.parser.openapi.OpenAPIParser._build_operation_enum",
+  "datamodel_code_generator.parser.openapi.OpenAPIParser._build_operation_inline_object_body",
+  "datamodel_code_generator.parser.openapi.OpenAPIParser._build_operation_object",
+  "datamodel_code_generator.parser.openapi.OpenAPIParser._parse_unmodeled_operation_schema",
+]
+allowed-callers = [
+  { modules = ["datamodel_code_generator.parser.jsonschema"], names = ["JsonSchemaParser"], exclude = ["datamodel_code_generator.parser.jsonschema.JsonSchemaParser.?*"] },
+  { modules = ["datamodel_code_generator.parser.openapi"], names = ["OpenAPIParser"], exclude = ["datamodel_code_generator.parser.openapi.OpenAPIParser.?*"] },
+]
+references = "calls"
+subclasses = true
+
+[[call-owners]]
+name = "builder:reference"
+targets = ["datamodel_code_generator.reference.Reference"]
+allowed-callers = ["datamodel_code_generator.reference.ModelResolver._register_reference.*"]
+references = "ignore"
+subclasses = true
+targets-call-each-other = "allow"

@@ -203,13 +203,6 @@ def boundary_help(kind: str) -> str:
     return " ".join(sorted(heki_messages("effect-boundaries", lambda name: boundary_kind(name) == kind)))
 
 
-GLUE_ADVICE = "The pipeline between the passes writes no fact: move the write into a pass."
-"""How to fix a fact write between the passes: the help of heki's ``pass-glue`` boundary."""
-DECISION_READ_ADVICE = (
-    "A decision reads only the facts final at B1, never a render fact: read what it needs of such an attribute through "
-    "a member that DECISION_ACCESSORS of scripts/fact_tables.py lists."
-)
-"""How to fix a read of a render fact in a decision: the help of heki's ``decisions-read-final-facts`` boundary."""
 BOUNDARY_KINDS = frozenset({"no-environment-reads", "pass-glue", "decisions-read-final-facts", "pass-when"})
 """The kinds of heki effect boundary (a name up to the first ``:``) the baseline tally knows: a rise of a kind's key
 prints the message of its boundaries in scripts/heki.toml (`boundary_help`)."""

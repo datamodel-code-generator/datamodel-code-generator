@@ -29,7 +29,6 @@ import sys
 import sysconfig
 import warnings
 from collections import Counter
-from dataclasses import replace
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -38,26 +37,26 @@ import pytest
 import tomllib
 
 from scripts import build_heki_contracts, check_ratchets
-from scripts._decision_home_reads import default_repo
+from scripts._decision_home_reads import default_repo, held_parse_methods
 from scripts._package_layers import CONCRETE_BACKEND_ROOTS
 from scripts.check_generation_store_usage import PARSER_STATE_OWNERS
-from scripts.decision_homes import BUILDER_HOMES, BuilderHome, Home, Mark
+from scripts.decision_homes import BUILDER_HOMES, Mark
 from scripts.fact_tables import (
     ATTRIBUTE_FACTS,
     Access,
     AttributeFact,
-    DecisionAccessor,
     Fact,
     FactKind,
     Phase,
     RenderFact,
+    holds_render_facts,
 )
 from tests.capabilities import needs
 from tests.conftest import assert_output
 from tests.test_check_ratchets_script import _repository, _stable
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Iterator
+    from collections.abc import Iterable, Iterator
 
     from scripts._source_model import Scope as ModelScope
     from scripts._source_model import SourceModule
@@ -318,21 +317,6 @@ def _reports(result: subprocess.CompletedProcess[str]) -> str:
             for path, line, rule, qualname, target, sites in found
         ),
     ])
-
-
-def _record_reports(
-    case: str, path: Path, build: Callable[[build_heki_contracts.Repo], list[str]], *, unmatched: bool = False
-) -> str:
-    """Return the reports of the contracts ``build`` writes from seeded records over the seeded package ``case``."""
-    _seeded(case, path)
-    (path / "scripts").mkdir()
-    contracts = path / "contracts.toml"
-    _contracts_file(
-        contracts,
-        build(build_heki_contracts.Repo(path, build_heki_contracts.Page([], [], [], []))),
-        unmatched=unmatched,
-    )
-    return _reports(_heki("--output-format", "json", cwd=path, config=contracts))
 
 
 @needs("heki")
@@ -630,46 +614,50 @@ def test_record_contracts_judge_the_scope_that_makes_the_access() -> None:
     assert [name for name, attribution in judged if attribution != "lexical"] == []
 
 
-SEEDED_BUILDER_RECORDS = (
-    BuilderHome(
-        output="seeded: a parse of the table",
-        prose="",
-        builder=Home("parser/kinds.py", "Parser.parse_site"),
-        table=Home("parser/kinds.py", "Parser._TABLE"),
-    ),
-    BuilderHome(
-        output="seeded: a map",
-        prose="",
-        builder=Home("parser/maps.py", "build_map"),
-        marks=(
-            Mark("datamodel_code_generator.types.DataType", "is_dict", value=True),
-            Mark("datamodel_code_generator.parser.maps.MapParser._container_flags", "slot", "dict"),
-        ),
-        parts=(Home("parser/maps.py", "part"),),
-        within="parser/",
-    ),
-    BuilderHome(
-        output="seeded: a named model",
-        prose="",
-        builder=Home("model.py", "name_model"),
-        marks=(Mark("datamodel_code_generator.model.Ref"),),
-    ),
-)
+SEEDED_KINDS = f"{build_heki_contracts.PACKAGE}.parser.kinds"
+SEEDED_BUILDERS = {
+    ("read-owners", "table:definition"): {
+        "targets": [f"{SEEDED_KINDS}.KindsHost._TABLE", f"{SEEDED_KINDS}.Parser._TABLE"],
+        "allowed_readers": [f"{SEEDED_KINDS}.Parser.parse_site.*", f"{SEEDED_KINDS}.typed"],
+    },
+    ("call-owners", "held:parse-methods"): {
+        "targets": [
+            f"{SEEDED_KINDS}.Parser._build_array",
+            f"{SEEDED_KINDS}.Parser._build_default",
+            f"{SEEDED_KINDS}.KindsHost._build_enum",
+            f"{SEEDED_KINDS}.Parser._build_enum",
+            f"{SEEDED_KINDS}._shared",
+        ],
+        "allowed_callers": [
+            f"{SEEDED_KINDS}.<module>",
+            {"modules": [SEEDED_KINDS], "names": ["Parser"], "exclude": [f"{SEEDED_KINDS}.Parser.?*"]},
+        ],
+    },
+    ("call-owners", "builder:reference"): {
+        "targets": [f"{build_heki_contracts.PACKAGE}.model.Ref"],
+        "allowed_callers": [f"{build_heki_contracts.PACKAGE}.model.name_model.*"],
+    },
+}
+"""The builder contracts of decisions.toml over the seeded package ``builders``: a dispatch table, also as the member of
+a host Protocol, read by its builder and a scope that only asks it for ``typed_children``; the parse methods its
+entries hold, the Protocol's one too; and a marked output, built by its builder."""
 
 
 @needs("heki")
 def test_heki_reports_what_bypasses_a_builder_home(tmp_path: Path) -> None:
     """A parse method called outside its tables, a table read outside its builder, a marked output built elsewhere.
 
-    Those are findings; the builders and their parts are none. A mark with an argument list is a call that binds the
-    parameter to the constant, by keyword, by position or through a ``**`` dict display, under the record's ``within``
-    only.
+    Those are findings; the builders and their parts are none, and so are a call with a mark that binds a parameter to
+    a constant, which a project test holds (`test_keyword_marks_are_made_only_by_their_builders`).
     """
-    assert_output(
-        _record_reports(
-            "builders", tmp_path, lambda repo: build_heki_contracts.builder_contracts(repo, SEEDED_BUILDER_RECORDS)
-        )
+    _seeded("builders", tmp_path)
+    contracts = tmp_path / "contracts.toml"
+    _contracts_file(
+        contracts,
+        [_hand_written_table("decisions.toml", kind, name, **keys) for (kind, name), keys in SEEDED_BUILDERS.items()],
     )
+
+    assert_output(_reports(_heki("--output-format", "json", cwd=tmp_path, config=contracts)))
 
 
 def _hand_written_table(file: str, kind: str, name: str, **changes: object) -> str:
@@ -794,6 +782,8 @@ def test_shared_producers_name_a_function_the_package_defines() -> None:
     assert producers - build_heki_contracts._package_functions(repo) == set()
 
 
+DECISION_WRITER = f"{build_heki_contracts.PACKAGE}.parser._phases._DecisionWriter"
+"""The one writer of the decisions, over the store: what a decision calls to write."""
 SEEDED_DECISION_WRITERS = (
     "decision-writer:held-null",
     "decision-writer:incomplete-defaults",
@@ -827,7 +817,7 @@ def test_each_decision_writes_through_the_methods_of_its_module() -> None:
     ``decision-modules`` is each module that makes a ``DecisionPass``; the decision phase calls the rest.
     """
     models = {module: model for _, module, model in _modules((f"{PACKAGE_NAME}.parser",))}
-    writer_module, _, writer = build_heki_contracts.DECISION_WRITER.rpartition(".")
+    writer_module, _, writer = DECISION_WRITER.rpartition(".")
     methods = sorted(
         binding.name
         for binding in models[writer_module].bindings()
@@ -842,8 +832,8 @@ def test_each_decision_writes_through_the_methods_of_its_module() -> None:
     )
     document = tomllib.loads((HAND_WRITTEN / "decisions.toml").read_text(encoding="utf-8"))
     modules = sorted(document["groups"]["decision-modules"]["entries"])
-    tables = document["call-owners"]
-    prefix = f"{build_heki_contracts.DECISION_WRITER}."
+    tables = [table for table in document["call-owners"] if table["name"].startswith("decision-writer:")]
+    prefix = f"{DECISION_WRITER}."
     phase = "parser._passes.decide"
 
     assert sorted(target.removeprefix(prefix) for table in tables for target in table["targets"]) == methods
@@ -899,17 +889,16 @@ SEEDED_DECISION_READS = {
 """A decision module that reads the facts of a model, the rendered nullability through an accessor, an accessor function
 and the decision writer, whether a field names a default factory through an accessor, and render facts: directly, the
 name of a model, through a helper of another module, on an untyped value and an entry of a dict attribute."""
-SEEDED_DECISION_ROWS = [
-    replace(row, owner=owner)
-    for row in ATTRIBUTE_FACTS
-    for owner, attribute in (
-        ("DataType", "is_optional"),
-        ("DataModel", "class_name"),
-        ("DataType", "type"),
-        ("DataModelFieldBase", 'extras["kw_only"]'),
-    )
-    if (row.owner, row.attribute) == (owner, attribute)
+SEEDED_RENDER_FACTS = ["DataModel.class_name", "DataModelFieldBase.extras", "DataType.is_optional"]
+"""The render facts of the seeded package: a model's name, the rendered nullability of a type and the dict attribute
+one of whose keys is a render fact (``extras["kw_only"]``); ``DataType.type`` is a fact final at B1."""
+SEEDED_ACCESSORS = [
+    f"{build_heki_contracts.PACKAGE}.parser._phases._DecisionWriter",
+    f"{build_heki_contracts.PACKAGE}.model.base.DataModelFieldBase.has_default_factory",
+    f"{build_heki_contracts.PACKAGE}.model.helpers.admits",
+    f"{build_heki_contracts.PACKAGE}.types.DataType.admits_none",
 ]
+"""The decision writer and the accessors of the seeded package: two members and a function."""
 
 
 @needs("heki")
@@ -917,22 +906,24 @@ SEEDED_DECISION_ROWS = [
 def test_heki_reports_a_decision_that_reads_a_render_fact(tmp_path: Path) -> None:
     """A decision reads only the facts final at B1: a render fact it reads, also through a helper, is a finding.
 
-    Reads inside the decision writer and an accessor ``DECISION_ACCESSORS`` lists (a member or a function) are theirs; a
-    read of a render fact's attribute on an untyped value is one heki cannot tell, which it reports. An entry that holds
-    a render fact makes its whole dict attribute one, as heki reads an entry as the attribute.
+    Reads inside the decision writer and an accessor ``allow-calls`` lists (a member or a function) are theirs; a read
+    of a render fact's attribute on an untyped value is one heki cannot tell, which it reports. An entry that holds a
+    render fact makes its whole dict attribute one, as heki reads an entry as the attribute.
     """
     _write_seeded_files(tmp_path, SEEDED_DECISION_READS)
-    repo = build_heki_contracts.Repo(tmp_path, build_heki_contracts.Page([], [], [], []))
     contracts = tmp_path / "contracts.toml"
     modules = f'[groups]\ndecision-modules = ["{build_heki_contracts.PACKAGE}.parser._held_null"]\n'
-    accessors = [
-        DecisionAccessor("types.py", "DataType", "admits_none", "the rendered nullability"),
-        DecisionAccessor("model/base.py", "DataModelFieldBase", "has_default_factory", "the default factory entry"),
-        DecisionAccessor("model/helpers.py", None, "admits", "the rendered nullability"),
-    ]
-    _contracts_file(
-        contracts, [modules, *build_heki_contracts.decision_contracts(repo, accessors, SEEDED_DECISION_ROWS)]
+    boundary = _hand_written_table(
+        "decisions.toml",
+        "effect-boundaries",
+        "decisions-read-final-facts",
+        forbid_reads=SEEDED_RENDER_FACTS,
+        allow_calls=SEEDED_ACCESSORS,
     )
+    reads = _hand_written_table(
+        "decisions.toml", "read-owners", "decisions-read-final-facts", targets=SEEDED_RENDER_FACTS
+    )
+    _contracts_file(contracts, [modules, boundary, reads])
     result = _heki("--output-format", "json", cwd=tmp_path, config=contracts)
 
     found = sorted(
@@ -1145,7 +1136,7 @@ SEEDED_WHEN_OPTIONS = (
     "*.config",
     "*.with_import",
     f"{build_heki_contracts.PACKAGE}.parser._passes.helpers",
-    f"{build_heki_contracts.WHEN_STATE}._FLOORS",
+    f"{build_heki_contracts.PACKAGE}.parser._passes._state._FLOORS",
 )
 """The options of the seeded ``when`` gates: two attributes of the parser, the one of its resolver, the settings of the
 run state, the module of the helpers and one context variable."""
@@ -1163,9 +1154,13 @@ def test_heki_reports_a_when_that_reads_what_the_run_produces(tmp_path: Path) ->
     seeded = _hand_written_table(
         "pass_when.toml", "effect-boundaries", "pass-when", allow_reads=sorted(SEEDED_WHEN_OPTIONS)
     )
-    assert_output(
-        _record_reports("when_gates", tmp_path, lambda repo: [*build_heki_contracts.when_state_group(repo), seeded])
-    )
+    state = tomllib.loads((HAND_WRITTEN / "pass_when.toml").read_text(encoding="utf-8"))["groups"]["pass-when-state"]
+    group = f"[groups.pass-when-state]\nentries = {build_heki_contracts._value(state['entries'])}\n"
+    _seeded("when_gates", tmp_path)
+    contracts = tmp_path / "contracts.toml"
+    _contracts_file(contracts, [group, seeded])
+
+    assert_output(_reports(_heki("--output-format", "json", cwd=tmp_path, config=contracts)))
 
 
 @pytest.mark.allow_direct_assert("a boundary without the help of its kind must fail, not be stored as an output")
@@ -1233,6 +1228,77 @@ def test_graph_writes_names_the_attributes_of_the_fact_tables_and_no_other() -> 
 
     assert (sorted(rows - named), sorted(named - rows)) == ([], []), (
         "name the row in graph-writes of scripts/heki_contracts/store.toml, or drop the name no row holds"
+    )
+
+
+DECISIONS = HAND_WRITTEN / "decisions.toml"
+
+
+@pytest.mark.allow_direct_assert("a render fact the decision contracts miss must fail the test, not be stored")
+def test_render_facts_name_the_render_rows_of_the_fact_tables() -> None:
+    """``render-facts`` of decisions.toml names each row of a graph class that holds no fact final at B1.
+
+    A row of one entry of a dict attribute names the attribute, as heki reads an entry as the whole attribute; the
+    rows of the parser's run state are not the graph's.
+    """
+    repo = default_repo()
+    rows = {
+        f"{row.owner}.{name}"
+        for row in ATTRIBUTE_FACTS
+        if holds_render_facts(row) and row.owner not in PARSER_STATE_OWNERS
+        for name in [
+            build_heki_contracts._container(row)
+            if row.access is Access.ITEM
+            else build_heki_contracts._attribute(repo, row.attribute, row.access)
+        ]
+    }
+    named = set(tomllib.loads(DECISIONS.read_text(encoding="utf-8"))["groups"]["render-facts"]["entries"])
+
+    assert (sorted(rows - named), sorted(named - rows)) == ([], []), (
+        "name the row in render-facts of scripts/heki_contracts/decisions.toml, or drop the name no row holds"
+    )
+
+
+@pytest.mark.allow_direct_assert("a builder home the contracts miss must fail the test, not be stored as an output")
+def test_the_builder_contracts_hold_the_builder_homes() -> None:
+    """The builder contracts of decisions.toml name the tables, held parse methods and marks of ``BUILDER_HOMES``.
+
+    Each is named with the same member of every Protocol of the package that declares it, as heki judges a use through
+    a value typed with a Protocol by the Protocol's declaration. A mark that binds a parameter to a constant is a
+    project test (`test_keyword_marks_are_made_only_by_their_builders`).
+    """
+    repo = default_repo()
+    protocols = build_heki_contracts._Protocols(repo)
+    document = tomllib.loads(DECISIONS.read_text(encoding="utf-8"))
+
+    def named(kind: str, prefix: str) -> list[str]:
+        return sorted(
+            target for table in document[kind] if table["name"].startswith(prefix) for target in table["targets"]
+        )
+
+    def homes(dotted: Iterable[str]) -> list[str]:
+        return sorted({target for name in dotted for target in protocols.targets(name)})
+
+    tables = [f"{build_heki_contracts._module(r.table.path)}.{r.table.name}" for r in BUILDER_HOMES if r.table]
+    held = [f"{build_heki_contracts._module(h.path)}.{h.name}" for h in held_parse_methods(repo, BUILDER_HOMES)]
+    marks = [mark.callee for record in BUILDER_HOMES for mark in record.marks if not mark.keyword]
+
+    assert [named("read-owners", "table:"), named("call-owners", "held:"), named("call-owners", "builder:")] == [
+        homes(tables),
+        homes(held),
+        homes(marks),
+    ]
+
+
+@pytest.mark.allow_direct_assert("a run-state class the when boundary misses must fail the test, not be stored")
+def test_pass_when_state_names_the_classes_of_the_run_state() -> None:
+    """``pass-when-state`` of pass_when.toml names every class of ``parser/_passes/_state.py`` but the two views."""
+    state = f"{PACKAGE_NAME}.parser._passes._state"
+    classes = build_heki_contracts._Classes(default_repo()).modules[state]
+    document = tomllib.loads((HAND_WRITTEN / "pass_when.toml").read_text(encoding="utf-8"))
+
+    assert sorted(document["groups"]["pass-when-state"]["entries"]) == sorted(
+        f"{state}.{name}.*" for name in classes if name not in {"_ParseArgs", "ParseConfigView"}
     )
 
 

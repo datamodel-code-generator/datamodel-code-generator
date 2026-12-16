@@ -702,9 +702,8 @@ run it need the `heki` capability), checks the same records statically:
 a kind share, once in the kind's `[<kind>-defaults]` table, and the files of
 `scripts/heki_contracts/` it includes. Those files hold the contracts written by
 hand, and `generated.toml` the contracts that `scripts/build_heki_contracts.py`
-writes from the fact rows of `scripts/fact_tables.py`, the builders of
-`scripts/decision_homes.py` and the concern modules above; it writes a run of
-entries that several lists of one key share once, as a named group of
+writes from the layers of the package; it writes a run of entries that several
+lists of one key share once, as a named group of
 `[groups]` that the lists name as `@<group>`.
 Its effect boundary `no-environment-reads` (`scripts/heki_contracts/environment.toml`)
 keeps every function and module body
@@ -833,10 +832,10 @@ helpers. Read dependency information through `GenerationIndex` queries instead
 of using `Reference.children` as a reverse index.
 
 heki checks every write of a fact, presentation or cache attribute of the
-graph: `scripts/build_heki_contracts.py` writes a `write-owners` contract of
-`scripts/heki_contracts/generated.toml` for the rows of `scripts/fact_tables.py` (and for the model
-lists of the parser run state, `Parser.results` and `ModuleContext.models`)
-that only the store operations the rows name may write. Each write is judged in
+graph: the `graph-writes` contract of `scripts/heki_contracts/store.toml` names
+the attributes of the rows of `scripts/fact_tables.py` (and the model lists of
+the parser run state, `Parser.results` and `ModuleContext.models`), which only
+the store module and its writers may write. Each write is judged in
 the function that makes it, whether a test reaches it or not; no run-time check
 of the test suite repeats it. Writes that bypassed the store when the contracts
 were written are recorded in `scripts/heki_baseline.toml` (see the heki

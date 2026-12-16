@@ -960,7 +960,7 @@ never the `is_optional` that render preparation writes nor a presentation attrib
 `decisions-read-final-facts` contracts report a read of a render fact (an attribute or `__dict__` key whose row in
 `scripts/fact_tables.py` holds no `Fact` final at B1; heki reads a key of `extras` as the whole attribute, so a dict
 attribute one of whose keys is a render fact is one as a whole) in the modules of the decisions (the
-`decision-modules` group of `scripts/heki_contracts/decisions.toml`), also through the functions they call, except inside the decision writer and the members `DECISION_ACCESSORS` lists with what they read, and a read
+`decision-modules` group of `scripts/heki_contracts/decisions.toml`), also through the functions they call, except inside the decision writer and the accessors its `allow-calls` lists with what they read, and a read
 of such an attribute on a value heki cannot tie to a class. Every decision writes through `_DecisionWriter`, the
 one writer over the store, which records the models it changes (`DecisionOutcome`); a decision calls only its own
 writes: heki's `decision-writer:` contracts (`scripts/heki_contracts/decisions.toml`, one per decision module) hold

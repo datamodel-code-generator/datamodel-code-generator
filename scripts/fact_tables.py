@@ -5,7 +5,7 @@
 row is a literal ``AttributeFact(...)`` call whose arguments are strings, tuples or members of the enums below and of
 ``Phase``, which the generation store enters and ``parser/_facts.py`` defines. Building a row refuses a kind its facts
 contradict, so a bad row fails at import of this module. Later readers: heki's
-contracts (``scripts/build_heki_contracts.py``, among them the render facts no decision reads), the write guards of the
+contracts (``scripts/heki_contracts/``, among them the render facts no decision reads), the write guards of the
 finality check (which attributes to guard per class), the finality fingerprints (the ``fact`` rows) and the Fact
 Finality table of ``docs/architecture.md``.
 
@@ -46,10 +46,6 @@ passes read) are fact rows that name only ``RenderFact.PLANS``; rows holding ren
 and the record of where a type's None comes from) name ``Fact.NULLABLE`` and freeze at B2: render preparation writes
 rendered nullability once, and only the null a msgspec field strips from its copied types is written at L7; the
 schema-validator plan cache names ``RenderFact.MODULE_CODE``, the code it holds.
-
-``DECISION_ACCESSORS`` lists the methods and properties of the graph classes, and the functions, that a decision may
-call although they read render facts, each with what it reads, all of it final at B1;
-``scripts/build_heki_contracts.py`` lets the decisions reach their reads.
 """
 
 from __future__ import annotations
@@ -69,11 +65,9 @@ if TYPE_CHECKING:
 
 __all__ = [
     "ATTRIBUTE_FACTS",
-    "DECISION_ACCESSORS",
     "RENDER_FACT_FREEZE_POINTS",
     "Access",
     "AttributeFact",
-    "DecisionAccessor",
     "Fact",
     "FactKind",
     "FreezePoint",
@@ -1256,113 +1250,3 @@ def holds_render_facts(row: AttributeFact) -> bool:
     return bool(row.facts) and not any(
         isinstance(fact, Fact) and freeze_point(row, fact) is FreezePoint.B1 for fact in row.facts
     )
-
-
-@final
-@record
-class DecisionAccessor:
-    """One row of ``DECISION_ACCESSORS``: a method or property of a graph class, or a function, by its module's path."""
-
-    path: str
-    owner: str | None
-    """The class that defines the member, or None for a function of the module."""
-    name: str
-    reads: str
-    """What it reads, each final at B1."""
-
-
-DECISION_ACCESSORS: tuple[DecisionAccessor, ...] = (
-    DecisionAccessor(
-        "types.py",
-        "DataType",
-        "admits_none",
-        "rendered nullability, which is final at B1 (model/_decisions/nullability.py)",
-    ),
-    DecisionAccessor(
-        "types.py",
-        "DataType",
-        "_renders_none",
-        "the type, the name a type override gives it, the reference, the literals and the container kind of the type"
-        " and of its one member, final at B1: the names import binding and forward references give later go to types"
-        " that name a model",
-    ),
-    DecisionAccessor(
-        "types.py",
-        "DataType",
-        "_writes_nothing_of_its_own",
-        "the type, the name a type override gives it, the reference and the container kind, final at B1: the names"
-        " import binding and forward references give later go to types that name a model",
-    ),
-    DecisionAccessor(
-        "model/base.py",
-        "DataModelFieldBase",
-        "nullable_without_default",
-        "the nullability the parse records without the default (NULLABLE_WITHOUT_DEFAULT_KEY), else NULLABLE, final"
-        " at B1",
-    ),
-    DecisionAccessor(
-        "model/base.py",
-        "DataModelFieldBase",
-        "has_default_factory",
-        "whether the field names a default factory (the default_factory entry of extras, DEFAULTS), final at B1",
-    ),
-    DecisionAccessor(
-        "model/base.py",
-        "DataModelFieldBase",
-        "union_sibling_constraints",
-        "the constraints written beside a union (UNION_SIBLING_CONSTRAINTS_KEY)",
-    ),
-    DecisionAccessor(
-        "model/base.py",
-        "DataModelFieldBase",
-        "written_constraints",
-        "the CONSTRAINTS its call writes for its field type, final at B1",
-    ),
-    DecisionAccessor(
-        "model/base.py",
-        "DataModel",
-        "effective_fields",
-        "the fields of the model and of its bases in C3 order (BASES, FIELD_SET), final at B1",
-    ),
-    DecisionAccessor(
-        "model/base.py",
-        "DataModel",
-        "additional_properties_type",
-        "the type of the additional properties that the parser stores for the settings of the class (TypedDict"
-        " extra_items), whose nodes are field types, final at B1",
-    ),
-    DecisionAccessor("model/base.py", "DataModel", "form", "the model kind, final at B1"),
-    DecisionAccessor(
-        "model/base.py",
-        "DataModel",
-        "has_length",
-        "the sequence interface a root model takes where it is parsed (L1) and the container kind of its root type,"
-        " final at B1",
-    ),
-    DecisionAccessor(
-        "model/base.py",
-        "DataModel",
-        "holds_null",
-        "the model kind, and the nullability of its root type or its enum members, final at B1",
-    ),
-    DecisionAccessor(
-        "model/base.py",
-        "DataModel",
-        "set_item_hash",
-        "the model kind, the dataclass decorator, the struct options of its chain and the class and field types of a"
-        " frozen Pydantic class, final at B1",
-    ),
-    DecisionAccessor(
-        "model/base.py", "DataModel", "value_base", "the model kind and the base classes of an enum, final at B1"
-    ),
-    DecisionAccessor(
-        "model/_field_imports.py",
-        None,
-        "field_admits_none",
-        "whether the field is required, nullable or names a default factory, whether its type holds a null, the"
-        " fall-back option and the rendered nullability of its type, the facts DataModel.holds_null reads, final at B1",
-    ),
-)
-"""The members of the graph classes and the functions a decision may call although they read render facts: each reads
-only facts final at B1. ``scripts/build_heki_contracts.py`` makes them, with their overrides, the allowed callees of the
-decisions' boundary, so the reads inside count as theirs, not the decision's."""
