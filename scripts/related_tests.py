@@ -669,9 +669,9 @@ def _importer_tests(root: Path, head: str | None, changed: dict[str, set[str] | 
         module = _dotted(path)
         word = module.rpartition(".")[2]
         found = _git(
-            root, "grep", "-lwFe", word, *([head] if head else []), "--", "tests/*.py", f":!{TEST_INPUTS}", ok=(0, 1)
+            root, "grep", "-zlwFe", word, *([head] if head else []), "--", "tests/*.py", f":!{TEST_INPUTS}", ok=(0, 1)
         )
-        for importer in (line.removeprefix(f"{head}:") for line in found.splitlines()):
+        for importer in (line.removeprefix(f"{head}:") for line in found.split("\0") if line):
             model = _source(root, head, importer)
             if model is None or (reached := _importer_reach(_Units(model), module, names)) is None:
                 nodes.add(importer)
