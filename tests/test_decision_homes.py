@@ -1,6 +1,6 @@
 """Tests for the decision homes of scripts/decision_homes.py: homes and callers are definitions their rows name.
 
-heki's contracts (`scripts/build_heki_contracts.py`) keep the reads of a row's homes inside its home modules and
+heki's contracts (`scripts/heki_contracts/decisions.toml`) keep the reads of a row's homes inside its home modules and
 callers. The passes a placement row puts its decision after are declared and write a fact the row reads.
 """
 

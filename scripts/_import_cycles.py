@@ -1,6 +1,6 @@
 """The import cycles of ``scripts/``, read from the import graph of `scripts/_source_model.py`.
 
-The import cycles of the package are heki's ``IMP101`` (``scripts/build_heki_contracts.py``, ``scripts/heki.toml``).
+The import cycles of the package are heki's ``IMP101`` (``scripts/heki.toml``).
 
 A cycle is a strongly connected component of more than one module. `import_cycles` measures ``scripts`` three ways,
 each a key ``import-cycle:<measure>@scripts`` of ``scripts/check_ratchets.py``:

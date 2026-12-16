@@ -25,10 +25,10 @@ from scripts import _behaviour_classify as behaviour_classify
 from scripts import _decision_home_reads as home_reads
 from scripts import _import_cycles as import_cycles
 from scripts import _newest_preset_runs as newest_preset_runs
+from scripts import _package_classes as package_classes
 from scripts import _package_layers as package_layers
 from scripts import _source_model as source_model
 from scripts import (
-    build_heki_contracts,
     check_generation_store_usage,
     check_ratchets,
     check_source_rules,
@@ -1136,7 +1136,7 @@ def _package_layer_reads(form: Path) -> list[Finding]:
         repo = _form_as_package(form, Path(folder))
         index = package_layers.PackageIndex(repo.root / where.PACKAGE_DIR)
         found = []
-        for rel in sorted(build_heki_contracts._package_modules(repo)):
+        for rel in sorted(package_classes.package_modules(repo)):
             place = rel.removeprefix(where.PACKAGE_DIR)
             model = repo.model(rel)
             found += [
@@ -1165,10 +1165,10 @@ def _heki_contract_classes(form: Path) -> list[Finding]:
     """
     with tempfile.TemporaryDirectory() as folder:
         repo = _form_as_package(form, Path(folder))
-        classes = build_heki_contracts._Classes(repo)
-        protocols = build_heki_contracts._Protocols(repo)
+        classes = package_classes.Classes(repo)
+        protocols = package_classes.Protocols(repo)
         found = []
-        for rel, module in sorted(build_heki_contracts._package_modules(repo).items()):
+        for rel, module in sorted(package_classes.package_modules(repo).items()):
             place = rel.removeprefix(where.PACKAGE_DIR)
             for scope in repo.model(rel).scopes:
                 if scope.kind != "class" or "<locals>" in scope.qualname:
@@ -1216,7 +1216,7 @@ def _heki_project_checks(form: Path) -> list[Finding]:
     with tempfile.TemporaryDirectory() as folder:
         repo = _form_as_package(form, Path(folder))
         found = []
-        for rel, module in sorted(build_heki_contracts._package_modules(repo).items()):
+        for rel, module in sorted(package_classes.package_modules(repo).items()):
             place = rel.removeprefix(where.PACKAGE_DIR)
             model = repo.model(rel)
             calls = list(heki_project_checks.model_calls(model))
@@ -1360,7 +1360,7 @@ RULES: dict[str, RuleRun] = {
         "scripts._package_layers", frozenset({"bindings", "references"}), _package_layer_reads
     ),
     "heki-contract-classes": RuleRun(
-        "scripts.build_heki_contracts", frozenset({"bindings", "references"}), _heki_contract_classes
+        "scripts._package_classes", frozenset({"bindings", "references"}), _heki_contract_classes
     ),
     "heki-project-checks": RuleRun(
         "tests.test_build_heki_contracts_script", frozenset({"bindings", "references"}), _heki_project_checks
