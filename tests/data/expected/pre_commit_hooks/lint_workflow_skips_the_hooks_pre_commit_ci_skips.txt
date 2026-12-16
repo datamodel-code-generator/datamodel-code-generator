@@ -1,4 +1,5 @@
 compiled-templates
 config-types
+generation-store-usage
 readme
 schema-docs

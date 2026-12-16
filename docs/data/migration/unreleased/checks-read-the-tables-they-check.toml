@@ -19,4 +19,5 @@ covers = [
     "parser/generation_store_usage/attribute_facts_rows_are_validated[store-ops-string].txt",
     "parser/generation_store_usage/attribute_facts_rows_are_validated[unknown-store-op].txt",
     "parser/generation_store_usage/attribute_facts_rows_are_validated[wrong-enum].txt",
+    "pre_commit_hooks/lint_workflow_skips_the_hooks_pre_commit_ci_skips.txt",
 ]

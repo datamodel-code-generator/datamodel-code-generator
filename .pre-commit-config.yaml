@@ -1,7 +1,7 @@
 ci:
   autofix_commit_msg: "style: auto-fix by pre-commit.ci"
   autofix_prs: false
-  skip: [readme, config-types, schema-docs, compiled-templates]
+  skip: [readme, config-types, schema-docs, compiled-templates, generation-store-usage]
 
 repos:
 - repo: https://github.com/python-jsonschema/check-jsonschema
@@ -58,8 +58,8 @@ repos:
     pass_filenames: false
   - id: generation-store-usage
     name: Check parser GenerationStore usage
-    entry: python scripts/check_generation_store_usage.py
-    language: python
+    entry: bash -c 'test -x .tox/dev/bin/python || test -x .tox/dev/Scripts/python || tox run -e dev --notest -qq; [ -x .tox/dev/bin/python ] && PYTHON=.tox/dev/bin/python || PYTHON=.tox/dev/Scripts/python; "$PYTHON" scripts/check_generation_store_usage.py'
+    language: system
     files: ^(src/datamodel_code_generator/parser/.*\.py|scripts/check_generation_store_usage\.py|scripts/fact_tables\.py|scripts/_source_model\.py|src/datamodel_code_generator/model/.*\.py|src/datamodel_code_generator/types\.py)$
     pass_filenames: false
   - id: source-rules
