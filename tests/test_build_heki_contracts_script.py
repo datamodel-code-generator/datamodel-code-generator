@@ -1240,30 +1240,24 @@ def test_graph_writes_names_the_attributes_of_the_fact_tables_and_no_other() -> 
 def test_pass_glue_covers_the_hooks_of_the_pipeline_tables_and_the_fact_rows() -> None:
     """``pass-glue`` of store.toml scopes every hook of the pipeline tables and forbids every fact row's write.
 
-    A hook is a ``HookCall`` of ``parser/_passes/_tables.py``: the function it runs (``late(f)``), the parser methods
-    its lambda calls on ``self``, and the parser method of its name. A fact row of a class outside the graph classes it
-    names (``Class.*``) is named itself.
+    heki selects what a ``HookCall`` of ``parser/_passes/_tables.py`` runs (``passed-to``): the function of
+    ``late(f)`` and the parser method its lambda calls on ``self``. The parser method of the name of a ``late(f)`` hook,
+    which ``f`` calls through its host Protocol, heki does not reach, so the scopes name it. A fact row of a class
+    outside the graph classes it names (``Class.*``) is named itself.
     """
     glue = _store_table("effect-boundaries", "pass-glue")
     repo = default_repo()
     classes = build_heki_contracts._Classes(repo)
     model = repo.model(f"{PACKAGE}/parser/_passes/_tables.py")
     pipeline = f"{PACKAGE_NAME}.parser._pipeline"
-    parser = f"{PACKAGE_NAME}.parser.base.Parser"
-    hooks: set[str] = set()
-    for call in ast.walk(model.tree):
-        if isinstance(call, ast.Call) and model.origin(call.func) == f"{pipeline}.HookCall":
-            name, run = call.args[0], call.args[1]
-            assert isinstance(name, ast.Constant)
-            hooks.update(classes.definers(parser, f"_{name.value}"))
-            if isinstance(run, ast.Call) and model.origin(run.func) == f"{pipeline}.late":
-                hooks.add(model.origin(run.args[0]) or "")
-            hooks.update(
-                scope
-                for callee in ast.walk(run)
-                if isinstance(callee, ast.Call) and isinstance(callee.func, ast.Attribute)
-                for scope in classes.definers(parser, callee.func.attr)
-            )
+    hooks = {
+        scope
+        for call in ast.walk(model.tree)
+        if isinstance(call, ast.Call) and model.origin(call.func) == f"{pipeline}.HookCall"
+        for name, run in [call.args[:2]]
+        if isinstance(name, ast.Constant) and isinstance(run, ast.Call) and model.origin(run.func) == f"{pipeline}.late"
+        for scope in classes.definers(f"{PACKAGE_NAME}.parser.base.Parser", f"_{name.value}")
+    }
     scopes = {scope for scope in glue["scopes"] if isinstance(scope, str)}
     forbidden = set(glue["forbid-writes"])
     graph = {name.removesuffix(".*") for name in forbidden if name.endswith(".*")}

@@ -912,7 +912,7 @@ of it (`tests/checks/parse.py:run_pass`): the phase of its segment, whether it r
 module of its code. A test that fails with "... frozen: ..." made a write after the row's freeze point from a module
 that `tests/checks/freezes.py` does not name as a late writer of the row. A new pass is an entry of the pipeline
 tables, nothing else. heki holds only the glue between the passes (the `pass-glue` boundary of
-`scripts/heki_contracts/generated.toml`: no fact write outside a pass); what a pass writes, and when, is
+`scripts/heki_contracts/store.toml`: no fact write outside a pass); what a pass writes, and when, is
 `FACT_FINALITY`'s, on the shards and runs that keep the value checks on. It fingerprints the facts of models, their
 fields and their data types (the `fact` rows of `ATTRIBUTE_FACTS`); a parser attribute such as
 `Parser._recursion_facts` is outside it, so a late write there is not reported.
