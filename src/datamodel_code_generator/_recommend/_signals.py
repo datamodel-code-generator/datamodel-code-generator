@@ -43,6 +43,7 @@ from datamodel_code_generator._openapi_objects import (
     held_schemas,
     ignored_header_parameter,
     ignores_header,
+    object_members,
     parameter_identity,
     sends_part_headers,
 )
@@ -403,9 +404,14 @@ def _component_refs(kind: SchemaKind, components: Iterable[str]) -> dict[tuple[s
 
 
 def _media_schemas(document: Mapping[str, Any], key: str, container: object) -> Iterator[tuple[str, object]]:
-    """Yield the media type schemas of a request body or response, which may be a local reference."""
+    """Yield the schemas of the media of a request body or response, which may be a local reference.
+
+    A medium holds the schemas its role names (``schema`` and, from OpenAPI 3.2, ``itemSchema``).
+    """
     for media_type, media in as_mapping(as_mapping(_dereferenced(document, container)).get("content")).items():
-        yield f"{key} {media_type}", as_mapping(media).get("schema")
+        for _, schema, role in object_members(as_mapping(media), "mediaType"):
+            if role == "schema":
+                yield f"{key} {media_type}", schema
 
 
 def _path_operations(

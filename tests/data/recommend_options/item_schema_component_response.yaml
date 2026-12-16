@@ -1,0 +1,17 @@
+openapi: 3.2.0
+info:
+  title: Item schema of a component response
+  version: 1.0.0
+paths: {}
+components:
+  responses:
+    Events:
+      description: Event stream
+      content:
+        application/json-seq:
+          itemSchema:
+            type: object
+            properties:
+              kind:
+                type: string
+                enum: [created, deleted]

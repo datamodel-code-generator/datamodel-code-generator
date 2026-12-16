@@ -1,0 +1,18 @@
+openapi: 3.2.0
+info:
+  title: Item schema of an operation response
+  version: 1.0.0
+paths:
+  /events:
+    get:
+      responses:
+        "200":
+          description: Event stream
+          content:
+            application/json-seq:
+              itemSchema:
+                type: object
+                properties:
+                  kind:
+                    type: string
+                    enum: [created, deleted]

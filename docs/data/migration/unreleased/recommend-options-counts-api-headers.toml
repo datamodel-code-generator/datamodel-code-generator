@@ -2,7 +2,7 @@
 id = "recommend-options-counts-api-headers"
 category = "experimental"
 title = "--recommend-options counts the headers the api scope reads"
-summary = "With --openapi-scopes api the report counts the inline enums and objects of the headers generation writes models for: the headers of responses (in operations and in components), header components, and the part headers of a multipart request body's encodings, or of a multipart response's from OpenAPI 3.2. Content-Type headers, which OpenAPI ignores, stay uncounted, and so do encodings of other media types. A header component's enum was not counted before. The api scope also stops counting the names of parameters and headers as property names, since generation names them by their path whatever --naming-strategy says. The paths and webhooks scopes read no header, as before; the request bodies scope no longer counts the encoding headers of request body components, which generation does not read."
+summary = "With --openapi-scopes api the report counts the inline enums and objects of the headers generation writes models for: the headers of responses (in operations and in components), header components, and the part headers of a multipart request body's encodings, or of a multipart response's from OpenAPI 3.2. Content-Type headers, which OpenAPI ignores, stay uncounted, and so do encodings of other media types. A header component's enum was not counted before. The api scope also stops counting the names of parameters and headers as property names, since generation names them by their path whatever --naming-strategy says. It also counts the itemSchema of a medium, in operations and in the components it reads, as it counts schema. The paths and webhooks scopes read no header, as before; the request bodies scope no longer counts the encoding headers of request body components, which generation does not read."
 refs = ["#8138"]
 decision = ["#8138"]
 kind = "experimental"
@@ -18,5 +18,7 @@ covers = [
     "main/main_recommend_options/recommend_options_for_schemas[headers-response-api].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[headers-response-paths].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[included-schemas-api-scope].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[item-schema-component-response-api].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[item-schema-operation-response-api].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[parameters-shared-api].stdout.txt",
 ]

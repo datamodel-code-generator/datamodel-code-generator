@@ -100,6 +100,8 @@ included-schemas	main/main_recommend_options/recommend_options_for_schemas[inclu
 included-schemas-api-components	main/main_recommend_options/recommend_options_for_schemas[included-schemas-api-components].stdout.txt
 included-schemas-api-scope	main/main_recommend_options/recommend_options_for_schemas[included-schemas-api-scope].stdout.txt
 integer-definition-keys	main/main_recommend_options/recommend_options_for_schemas[integer-definition-keys].stdout.txt
+item-schema-component-response-api	main/main_recommend_options/recommend_options_for_schemas[item-schema-component-response-api].stdout.txt
+item-schema-operation-response-api	main/main_recommend_options/recommend_options_for_schemas[item-schema-operation-response-api].stdout.txt
 json	main/main_recommend_options/recommend_options_for_schemas[json].stdout.txt
 jsonschema	main/main_recommend_options/recommend_options_for_schemas[jsonschema].stdout.txt
 jsonschema-naming-strategy-set	main/main_recommend_options/recommend_options_for_schemas[jsonschema-naming-strategy-set].stdout.txt
