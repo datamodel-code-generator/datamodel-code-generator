@@ -296,6 +296,25 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
         pytest.param("avro_shared_names.yaml", [], id="asyncapi-avro-shared-names"),
         pytest.param("avro_merged_names.yaml", [], id="asyncapi-avro-merged-names"),
         pytest.param("schema_key_component.yaml", [], id="openapi-schema-key-component"),
+        pytest.param(
+            "parameters_ignored_headers.yaml", ["--openapi-scopes", "api"], id="parameters-ignored-headers-api"
+        ),
+        pytest.param(
+            "parameters_ignored_headers.yaml", ["--openapi-scopes", "paths"], id="parameters-ignored-headers-paths"
+        ),
+        pytest.param("parameters_shared.yaml", ["--openapi-scopes", "paths"], id="parameters-shared-paths"),
+        pytest.param("parameters_shared.yaml", ["--openapi-scopes", "api"], id="parameters-shared-api"),
+        pytest.param("parameters_locations.yaml", ["--openapi-scopes", "paths"], id="parameters-locations-paths"),
+        pytest.param(
+            "parameters_locations.yaml",
+            ["--openapi-scopes", "paths", "--include-path-parameters"],
+            id="parameters-locations-include-path-parameters",
+        ),
+        pytest.param("parameters_locations.yaml", ["--openapi-scopes", "api"], id="parameters-locations-api"),
+        pytest.param("parameters_content.yaml", ["--openapi-scopes", "paths"], id="parameters-content-paths"),
+        pytest.param("parameters_content.yaml", ["--openapi-scopes", "api"], id="parameters-content-api"),
+        pytest.param("same_name_two_locations.yaml", ["--openapi-scopes", "api"], id="same-name-two-locations-api"),
+        pytest.param("chain_pathlevel.yaml", ["--openapi-scopes", "paths"], id="chain-pathlevel-paths"),
     ],
 )
 def test_recommend_options_for_schemas(
@@ -327,7 +346,9 @@ def test_recommend_options_for_schemas(
     site, which suggests reading it as its member for a preset that does not set that. The component schemas
     ``--openapi-include-schemas`` selects count, with those they and the declarations of the api scope (operations and
     the parameters, request bodies, responses, headers, path items and callbacks of the components) reference, and no
-    other.
+    other. The parameters of an operation count as its scope's walk reads them: with those of its path item it does not
+    override, a local reference resolved, the schema of their content, each schema once; the api scope reads all but a
+    header OpenAPI ignores, the paths scope query parameters and path parameters with ``--include-path-parameters``.
     """
     extra = [] if "--preset" in args else ["--target-python-version", "3.14"]
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))

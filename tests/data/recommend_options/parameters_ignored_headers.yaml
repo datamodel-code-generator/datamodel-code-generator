@@ -1,0 +1,19 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths:
+  /a:
+    parameters:
+      - {name: Authorization, in: header, schema: {type: string, enum: [basic, bearer]}}
+    get:
+      parameters:
+        - {name: Accept, in: header, schema: {type: string, enum: [application/json, text/plain]}}
+        - {name: kind, in: query, schema: {type: string, enum: [x, y]}}
+      responses: {"200": {description: ok}}
+  /b:
+    get:
+      parameters:
+        - $ref: '#/components/parameters/ContentType'
+      responses: {"200": {description: ok}}
+components:
+  parameters:
+    ContentType: {name: content-type, in: header, schema: {type: string, enum: [application/json]}}

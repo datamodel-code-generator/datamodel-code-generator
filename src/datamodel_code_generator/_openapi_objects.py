@@ -15,6 +15,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, Final, TypeAlias
 
 from datamodel_code_generator._openapi_paths import PATH_ITEM_METHODS
+from datamodel_code_generator._runtime.model_codecs.parameters import parameter_key
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping
@@ -137,6 +138,16 @@ def ignored_header_parameter(parameter: Mapping[str, object]) -> str | None:
     if parameter.get("in") != "header" or not isinstance(name, str):
         return None
     return name if name.lower() in _IGNORED_HEADER_PARAMETERS else None
+
+
+def parameter_identity(name: str, location: str) -> tuple[str, str]:
+    """Return what identifies a parameter among those of an operation: its name and its location.
+
+    A header's name is read without regard to case (``parameter_key``), so an operation's header overrides the path
+    item's one that another case spells. Both walks of an operation's parameters and the recommender identify a
+    parameter by this pair.
+    """
+    return parameter_key(location, name)[1], location
 
 
 def object_members(node: Mapping[str, YamlValue], role: str) -> Iterator[tuple[tuple[str, ...], YamlValue, str]]:
