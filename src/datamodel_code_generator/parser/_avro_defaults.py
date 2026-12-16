@@ -9,9 +9,11 @@ it meets an Avro schema.
 
 from __future__ import annotations
 
+from functools import partial
 from typing import TYPE_CHECKING, TypedDict
 
 from datamodel_code_generator.imports import Import
+from datamodel_code_generator.parser._passes._shared import register_runtime_expression
 from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
 if TYPE_CHECKING:
@@ -51,5 +53,5 @@ class AvroConvertingParser(JsonSchemaParser):
         """Return the converter arguments that configure Avro defaults for this parser's output."""
         return AvroConverterOptions(
             convert_logical_defaults=self.data_model_type.SUPPORTS_DESERIALIZED_DEFAULT_VALUES,
-            register_runtime_expression=self._register_runtime_expression,
+            register_runtime_expression=partial(register_runtime_expression, self),
         )

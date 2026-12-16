@@ -21,6 +21,7 @@ from datamodel_code_generator.parser._passes._shared import (
     _hidden_type_names,
     _ModelPositions,
     definition_reads,
+    register_runtime_expression,
     run_unused_models,
 )
 from datamodel_code_generator.types import DataType, _copy_data_type, _groups_members
@@ -532,4 +533,4 @@ def prepare_type_alias_fields(parser: RenderPrepHost, state: _FinalizeState[Any]
                     [import_ for import_ in previous_imports if import_ not in current_imports],
                     ImportProducer("type-alias-fields", model, field),
                 )
-                parser._register_runtime_expression()
+                register_runtime_expression(parser)

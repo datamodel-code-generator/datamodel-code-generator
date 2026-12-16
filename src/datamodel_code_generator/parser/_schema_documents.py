@@ -530,9 +530,6 @@ class SchemaDocumentsHost(SchemaResourcesHost, Protocol):
     def _index_document(self, raw: dict[str, Any], path_parts: list[str]) -> dict[str, Any]:
         """Return a loaded document as a tree whose JSON objects the schema graph locates (L0)."""
 
-    def _iter_local_source_paths(self) -> Iterator[Path]:
-        """Yield the paths of the local input files."""
-
     def _iter_source_uncached(self) -> Iterator[Source]:
         """Iterate over the input sources without the cache of local sources."""
 
@@ -1316,9 +1313,7 @@ def get_context_source_path_parts(parser: SchemaDocumentsHost) -> Iterator[tuple
     if isinstance(parser.source, list) or (isinstance(parser.source, Path) and parser.source.is_dir()):
         parser.current_source_path = Path()
         parser._cache_local_sources = parser._cache_local_sources_during_parse
-        parser.model_resolver.after_load_files = {
-            path.resolve().as_posix() for path in parser._iter_local_source_paths()
-        }
+        parser.model_resolver.after_load_files = {path.resolve().as_posix() for path in iter_local_source_paths(parser)}
 
     for source in parser.iter_source:
         if isinstance(parser.source, ParseResult):

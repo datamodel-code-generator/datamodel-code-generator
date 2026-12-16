@@ -499,7 +499,6 @@ LEGACY_VIOLATIONS: dict[str, tuple[str, ...]] = {
         "private-import:tests/parser/test_generation.py::datamodel_code_generator.parser.generation._GenerationModelList",
         "private-import:tests/parser/test_graph.py::datamodel_code_generator._graph",
         "private-import:tests/parser/test_jsonschema.py::datamodel_code_generator._builtin_formatter",
-        "private-import:tests/parser/test_jsonschema.py::datamodel_code_generator._python_type_annotation",
         "private-import:tests/parser/test_jsonschema.py::datamodel_code_generator.http._get_http_stack",
         "private-import:tests/parser/test_jsonschema.py::datamodel_code_generator.http._get_httpx",
         "private-import:tests/parser/test_jsonschema.py::datamodel_code_generator.model.runtime_validation._make_internal_schema_runtime_validation",

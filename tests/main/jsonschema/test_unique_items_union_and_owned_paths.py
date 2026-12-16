@@ -137,3 +137,41 @@ def test_main_jsonschema_unique_items_owned_by_child_models(output_file: Path) -
         disable_timestamp=True,
         formatters=[Formatter.BUILTIN],
     )
+
+
+def test_main_jsonschema_unique_items_owned_by_one_tuple_position(output_file: Path) -> None:
+    """Keep a tuple position's rule beside a position whose model checks the rule of its own.
+
+    The first position of `pair` is a model that checks its array, so the holder leaves that path to it. The second
+    is a model that checks nothing beside a parent rule, so the holder keeps its path although the path of the
+    first has the same length.
+    """
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$defs": {
+            "Tags": UNIQUE_STRINGS,
+            "Plain": {"type": "array", "items": {"type": "string"}},
+            "Holder": {
+                "type": "object",
+                "properties": {
+                    "pair": {
+                        "type": "array",
+                        "prefixItems": [{"$ref": "#/$defs/Tags"}, _item_with_parent_rule("Plain")],
+                        "minItems": 2,
+                        "maxItems": 2,
+                    },
+                },
+            },
+        },
+    }
+    run_generate_and_assert(
+        input_=schema,
+        output=output_file,
+        input_file_type=InputFileType.JsonSchema,
+        input_filename="unique_items_owned_by_one_tuple_position.json",
+        output_model_type=DataModelType.PydanticV2BaseModel,
+        generate_schema_validators=True,
+        use_tuple_for_fixed_length_arrays=True,
+        disable_timestamp=True,
+        formatters=[Formatter.BUILTIN],
+    )

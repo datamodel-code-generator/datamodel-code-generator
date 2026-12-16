@@ -1734,7 +1734,9 @@ class OpenAPIParser(JsonSchemaParser):
                         continue
                     if child.position == "key":
                         found.append(reference)
-                    elif child.position == "ref" and (nested := self._resolve_rw_model_reference(reference, key)):
+                    elif child.position == "ref" and (
+                        nested := _rw_split.resolve_rw_model_reference(self, reference, key)
+                    ):
                         found.append(nested)
             except (Error, OSError) as error:
                 self._warn_unread_usage_side(unread, "schema", key, error)
