@@ -1,5 +1,5 @@
 scripts/check_fact_finality.py: test tests/parser/test_fact_finality.py::test_known_violations_are_made_by_their_witnesses
-scripts/check_generation_store_usage.py: hook .pre-commit-config.yaml
+scripts/check_generation_store_usage.py: hook .pre-commit-config.yaml, test tests/parser/test_generation_store_usage.py::test_generation_sources_match_the_table
 scripts/check_overview_sync.py: tox docs-check-all (run by .github/workflows/llms-txt.yaml), tox generated-docs (run by .github/workflows/generated-docs-sync.yaml)
 scripts/check_ratchets.py: workflow .github/workflows/test.yaml
 scripts/check_sdist_test_support.py: tox pkg_meta (run by .github/workflows/test.yaml)

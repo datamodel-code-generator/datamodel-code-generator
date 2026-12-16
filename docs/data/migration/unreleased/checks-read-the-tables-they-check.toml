@@ -1,0 +1,20 @@
+[[change]]
+id = "checks-read-the-tables-they-check"
+category = "harness"
+title = "Checks of the repository read the tables they check where they are declared"
+summary = "Only checks of the repository change: the attribute table check imports the table instead of reading it a second time, so the tests of that reader go. The package writes the same output."
+covers = [
+    "parser/generation_store_usage/attribute_facts_rows_are_validated[access].txt",
+    "parser/generation_store_usage/attribute_facts_rows_are_validated[annotated].txt",
+    "parser/generation_store_usage/attribute_facts_rows_are_validated[assigned].txt",
+    "parser/generation_store_usage/attribute_facts_rows_are_validated[duplicate].txt",
+    "parser/generation_store_usage/attribute_facts_rows_are_validated[list].txt",
+    "parser/generation_store_usage/attribute_facts_rows_are_validated[missing-fields].txt",
+    "parser/generation_store_usage/attribute_facts_rows_are_validated[missing].txt",
+    "parser/generation_store_usage/attribute_facts_rows_are_validated[not-a-call].txt",
+    "parser/generation_store_usage/attribute_facts_rows_are_validated[not-literal].txt",
+    "parser/generation_store_usage/attribute_facts_rows_are_validated[owner-none].txt",
+    "parser/generation_store_usage/attribute_facts_rows_are_validated[store-ops-string].txt",
+    "parser/generation_store_usage/attribute_facts_rows_are_validated[unknown-store-op].txt",
+    "parser/generation_store_usage/attribute_facts_rows_are_validated[wrong-enum].txt",
+]

@@ -1,1 +1,0 @@
-(FactRow(owner='Reference', attribute='name', store_ops=('rename_model',), access='ATTRIBUTE'),)

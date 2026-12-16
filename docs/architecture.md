@@ -1204,7 +1204,7 @@ and the bookkeeping of a reference, get contracts of their own in `store.toml` (
 may write what the store writes, and only the store, `reference.py` and `_graph_links.py` may read or write the
 reverse edges and the loading state of a reference.
 
-`scripts/check_generation_store_usage.py` (with `tests/parser/test_generation_store_usage.py`) reads the table and
+`scripts/check_generation_store_usage.py` (with `tests/parser/test_generation_store_usage.py`) imports the table, reads
 the store mutations (`SITE_EFFECTS`, `NO_SITE_EFFECT`) through `scripts/_source_model.py` and checks the table itself:
 it fails when a row's kind, facts, freeze point or store operations contradict each other, when a model-graph class
 sets an attribute (in any method) without a row, and when an attribute or cached property row names nothing the classes
