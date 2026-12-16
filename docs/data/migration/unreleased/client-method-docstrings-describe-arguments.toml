@@ -10,6 +10,8 @@ action = "review"
 source = "release-note"
 affects = { experimental = ["cli-option.generate-client"] }
 covers = [
+    "api_generation/client_cli/options[use-schema-description-body-fields-ref-alone].client.py",
+    "api_generation/client_cli/options[use-schema-description-body-fields-ref-alone].py",
     "api_generation/client_cli/options[use-schema-description-body-fields-reuse-model].client.py",
     "api_generation/client_cli/options[use-schema-description-body-fields-reuse-model].py",
     "api_generation/client_cli/options[use-schema-description-body-fields].client.py",

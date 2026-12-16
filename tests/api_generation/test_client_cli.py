@@ -1609,6 +1609,19 @@ value does not tell apart stay left out. `--no-client-deep-object-brackets` turn
             id="use-schema-description-body-fields-reuse-model",
         ),
         pytest.param(
+            "options-described-reuse.yaml",
+            [
+                "--use-schema-description",
+                "--client-body-arguments",
+                "both",
+                "--schema-version",
+                "3.0",
+                "--ignore-ref-siblings-by-schema-version",
+            ],
+            "client/resources/default/_sync.py",
+            id="use-schema-description-body-fields-ref-alone",
+        ),
+        pytest.param(
             "options.yaml",
             ["--client-protocols", "protocols.json"],
             "client/protocols/_helpers.py",

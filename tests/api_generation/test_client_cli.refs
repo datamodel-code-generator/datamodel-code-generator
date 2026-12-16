@@ -127,6 +127,8 @@ use-schema-description	api_generation/client_cli/options[use-schema-description]
 use-schema-description	api_generation/client_cli/options[use-schema-description].py
 use-schema-description-body-fields	api_generation/client_cli/options[use-schema-description-body-fields].client.py
 use-schema-description-body-fields	api_generation/client_cli/options[use-schema-description-body-fields].py	= api_generation/client_cli/options[use-schema-description].py
+use-schema-description-body-fields-ref-alone	api_generation/client_cli/options[use-schema-description-body-fields-ref-alone].client.py	= api_generation/client_cli/options[use-schema-description-body-fields-reuse-model].client.py
+use-schema-description-body-fields-ref-alone	api_generation/client_cli/options[use-schema-description-body-fields-ref-alone].py
 use-schema-description-body-fields-reuse-model	api_generation/client_cli/options[use-schema-description-body-fields-reuse-model].client.py
 use-schema-description-body-fields-reuse-model	api_generation/client_cli/options[use-schema-description-body-fields-reuse-model].py
 use-schema-description-tools	api_generation/client_cli/options[use-schema-description-tools].client.py
