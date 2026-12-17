@@ -16,6 +16,7 @@ import warnings
 from collections import defaultdict
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast, get_type_hints
+from urllib.parse import urlparse
 
 import black
 import msgspec
@@ -48,6 +49,7 @@ from datamodel_code_generator.config import GenerateConfig
 from datamodel_code_generator.enums import NamingStrategy
 from datamodel_code_generator.format import Formatter
 from datamodel_code_generator.model import base as model_base
+from datamodel_code_generator.parser.base import Parser
 from datamodel_code_generator.parser.openapi import OpenAPIParser
 from tests.capabilities import needs
 from tests.conftest import (
@@ -6288,6 +6290,20 @@ def test_main_http_openapi_with_query_reads_local_refs_from_the_fetched_document
     )
 
     assert_httpx_get_kwargs(httpx_get_mock, expected_url="https://example.com/api.yaml?token=secret", call_count=1)
+
+
+@pytest.mark.allow_direct_assert("A public classmethod's return is compared with the value 0.113.0 returned.")
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        ("https://example.com/api.yaml?token=secret", ["https://example.com", "api.yaml"]),
+        ("https://example.com/schemas/api.yaml", ["https://example.com", "schemas", "api.yaml"]),
+        ("https://example.com/schemas/", ["https://example.com", "schemas", ""]),
+    ],
+)
+def test_get_url_path_parts_splits_host_and_path_without_the_query(url: str, expected: list[str]) -> None:
+    """The public hook returns the scheme and host, then the path segments; the query is not one of them."""
+    assert Parser.get_url_path_parts(urlparse(url)) == expected
 
 
 @pytest.mark.cli_doc(
