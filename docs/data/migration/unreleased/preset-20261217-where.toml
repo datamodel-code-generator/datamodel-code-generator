@@ -2,7 +2,7 @@
 id = "preset-20261217-where"
 category = "internal"
 title = "scripts/where.py names the 20261217 presets as the newest that set an option"
-refs = ["#8226"]
+refs = ["#8230"]
 covers = [
     "where_script/where_answers[option].txt",
     "where_script/where_grammar[config-field].txt",
