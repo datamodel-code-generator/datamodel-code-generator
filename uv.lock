@@ -3611,15 +3611,15 @@ wheels = [
 
 [[package]]
 name = "sse-starlette"
-version = "3.7.2"
+version = "3.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
     { name = "starlette" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d1/28/93214967c6ef99229c723f1c6926a5406be36a1c78838c67bdcce5aa60cb/sse_starlette-3.7.2.tar.gz", hash = "sha256:31885cef90bbc1aec78dbad5d2661491a469b97999bd08ca7f2c4e27d55887c6", size = 45873, upload-time = "2026-12-12T19:59:47.124Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fc/fe/dc5725f402fa77c758f00846eac8b4f6c0f407dcc44b2df60c8d51601a7c/sse_starlette-3.8.0.tar.gz", hash = "sha256:cc5261ce8a4bb397131ea72b41cdc23b570c5aee279b66e08ee5e2a324094b65", size = 50694, upload-time = "2026-12-13T15:09:51.967Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d7/b8/6d2b3cb3f73697b86ff2605d99448ba5edfab74f72cd462f2ab8dbe11741/sse_starlette-3.7.2-py3-none-any.whl", hash = "sha256:f5a4e7cce37f2ed317662dfd67c839b1f8091650ae95b69ca9fcb024e2df5557", size = 19004, upload-time = "2026-12-12T19:59:45.976Z" },
+    { url = "https://files.pythonhosted.org/packages/45/9a/449458319e8dd1277178a39faae3d853395b372f74fdc39b858068cf3649/sse_starlette-3.8.0-py3-none-any.whl", hash = "sha256:c368af8b8ce94ec2d61fd4ac0fb9203c4278ca963db27f1d084906dea9b771f0", size = 20150, upload-time = "2026-12-13T15:09:50.902Z" },
 ]
 
 [[package]]
