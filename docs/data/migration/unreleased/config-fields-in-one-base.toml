@@ -1,0 +1,15 @@
+[[change]]
+id = "config-fields-in-one-base"
+category = "api"
+title = "GenerateConfig and ParserConfig share their settings through one base class"
+summary = "The two config models inherit the settings they declare alike from one base class; no field, default, validator or option changes. The order of their model_fields changes (the shared settings come first), and the TypedDict written from GenerateConfig gains the matching base."
+refs = ["#8064"]
+decision = ["#8064"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.config.GenerateConfig", "datamodel_code_generator.config.ParserConfig"] }
+covers = [
+    "input_model/config_class.txt",
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]

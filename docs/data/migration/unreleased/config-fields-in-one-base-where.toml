@@ -1,0 +1,11 @@
+[[change]]
+id = "config-fields-in-one-base-where"
+category = "internal"
+title = "scripts/where.py counts a setting the two config models share as one field declaration"
+refs = ["#8156", "#8064"]
+covers = [
+    "where_script/where_answers[option].txt",
+    "where_script/where_grammar[config-field].txt",
+    "where_script/where_grammar[negated-flag].txt",
+    "where_script/where_grammar[undocumented-option].txt",
+]

@@ -420,23 +420,105 @@ namespace = Namespace()
 __all__ = [
     'BaseGenerateConfig',
 ]
-class BaseGenerateConfig(BaseModel)
-    model_config = ConfigDict(extra='forbid', arbitrary_types_allowed=True, protected_namespaces=(), defer_build=True)
+class BaseGenerateConfig(ConfigFields)
     input_file_type: InputFileType = InputFileType.Auto
     output: Path | None = None
     emit_model_metadata: Path | None = None
     output_model_type: DataModelType = DataModelType.PydanticV2BaseModel
     preset: PresetNameValue | None = None
     read_implied_options_from_merged_values: bool = False
+    base_class: str = ''
+    schema_validator_type: SchemaValidatorType | None = None
+    disable_timestamp: bool = False
+    enable_version_header: bool = False
+    enable_command_header: bool = False
+    enable_generated_header_marker: bool = False
+    use_standard_collections: bool = True
+    reuse_scope: ReuseScope = ReuseScope.Module
+    include_path_parameters: bool = False
+    openapi_include_paths: list[str] | None = None
+    openapi_include_schemas: list[str] | None = None
+    openapi_include_info_version: bool = False
+    openapi_as_definitions: Sequence[OpenAPIAsDefinitions] = ()
+    graphql_no_typename: bool = False
+    lockfile: Path | None = None
+    update_lock: bool = False
+    locked: bool = False
+    @property
+    def remote_lock(self) -> Any | None
+    @property
+    def remote_lock_resolved(self) -> bool
+    def resolve_remote_lock(self, remote_lock: Any | None) -> None
+    read_input_model_dataclass_fields_by_alias: bool = False
+    reuse_every_reached_input_model_type: bool = False
+    keep_typed_input_model_root_python_types: bool = False
+    use_union_operator: bool = True
+    use_type_alias_type: bool = False
+    use_root_model_type_alias: bool = False
+    custom_file_header: str | None = None
+    custom_file_header_path: Path | None = None
+    custom_file_header_mode: CustomFileHeaderMode = CustomFileHeaderMode.Replace
+    union_mode: UnionMode | None = None
+    output_datetime_class: DatetimeClassType | None = None
+    output_date_class: DateClassType | None = None
+    disable_future_imports: bool = False
+    use_status_code_in_response_name: bool = False
+    keep_first_character_of_path_keys: bool = False
+    keep_content_parameter_refs: bool = False
+    skip_path_extension_keys: bool = False
+    use_enum_field_as_literal_in_operations: bool = False
+    name_converted_payloads_by_message: bool = False
+    merge_message_trait_headers: bool = False
+    all_exports_scope: AllExportsScope | None = None
+    all_exports_collision_strategy: AllExportsCollisionStrategy | None = None
+    module_split_mode: ModuleSplitMode | None = None
+    schema_version: str | None = None
+    schema_version_mode: VersionMode | None = None
+    generate_server: ServerType | None = None
+    server_output: Path | None = None
+    server_package: str | None = None
+    server_model_package: str | None = None
+    server_layout: ServerLayout | None = None
+    server_handler_mode: ServerHandlerMode | None = None
+    server_handler_modes: Mapping[str, ServerHandlerMode] | None = None
+    server_include_request: bool | None = None
+    server_body_mode: ServerBodyMode | None = None
+    server_body_modes: Mapping[str, ServerBodyMode] | None = None
+    server_primary_responses: Mapping[str, Any] | None = None
+    server_operation_names: Mapping[str, str] | None = None
+    server_router_names: Mapping[str, str] | None = None
+    server_parameter_names: Mapping[str, Mapping[str, str]] | None = None
+    generate_client: ClientType | None = None
+    client_output: Path | None = None
+    client_package: str | None = None
+    client_model_package: str | None = None
+    client_signature_style: ClientSignatureStyle | None = None
+    client_body_arguments: ClientBodyArguments | None = None
+    client_resource_names: Mapping[str, str] | None = None
+    client_operations: Mapping[str, Mapping[str, Any]] | None = None
+    client_default_base_url: str | None = None
+    client_server_base_url: str | None = None
+    client_deep_object_brackets: bool | None = None
+    client_asyncapi_perspective: ClientAsyncAPIPerspective | None = None
+    client_protocols: Mapping[str, Any] | None = None
+    client_tools: ClientTools | None = None
+    @model_validator(mode='after')
+    def normalize_schema_validator_type(self) -> Self
+    @model_validator(mode='after')
+    def validate_remote_lock_mode(self) -> Self
+    @model_validator(mode='after')
+    def validate_target_selection(self) -> Self
+    @model_validator(mode='after')
+    def normalize_use_type_alias_type(self) -> Self
+class ConfigFields(BaseModel)
+    model_config = ConfigDict(extra='forbid', arbitrary_types_allowed=True, protected_namespaces=(), defer_build=True)
     target_python_version: PythonVersion = PythonVersionMin
     target_pydantic_version: TargetPydanticVersion | None = None
-    base_class: str = ''
     base_class_map: dict[str, str | list[str]] | None = None
     model_name_map: dict[str, str] | None = None
     additional_imports: list[str] | None = None
     class_decorators: list[str] | None = None
     custom_template_dir: Path | None = None
-    schema_validator_type: SchemaValidatorType | None = None
     generate_schema_validators: bool = False
     check_pattern_maps_strictly: bool = False
     schema_validator_base_class_name: str | None = None
@@ -446,10 +528,6 @@ class BaseGenerateConfig(BaseModel)
     pin_aliases_with_alias_generator: bool = False
     snake_case_field: bool = False
     strip_default_none: bool = False
-    disable_timestamp: bool = False
-    enable_version_header: bool = False
-    enable_command_header: bool = False
-    enable_generated_header_marker: bool = False
     allow_population_by_field_name: bool = False
     allow_extra_fields: bool = False
     extra_fields: str | None = None
@@ -464,7 +542,6 @@ class BaseGenerateConfig(BaseModel)
     class_name_prefix: str | None = None
     class_name_suffix: str | None = None
     class_name_affix_scope: ClassNameAffixScope = ClassNameAffixScope.All
-    use_standard_collections: bool = True
     use_schema_description: bool = False
     use_field_description: bool = False
     use_field_description_example: bool = False
@@ -477,7 +554,6 @@ class BaseGenerateConfig(BaseModel)
     deserialize_default_values: Sequence[DefaultValueType] = ()
     use_missing_sentinel: bool = False
     reuse_model: bool = False
-    reuse_scope: ReuseScope = ReuseScope.Module
     shared_module_name: str = DEFAULT_SHARED_MODULE_NAME
     encoding: str = DEFAULT_ENCODING
     enum_field_as_literal: LiteralType | None = None
@@ -547,12 +623,6 @@ class BaseGenerateConfig(BaseModel)
     field_extra_keys_without_x_prefix: set[str] | None = None
     model_extra_keys: set[str] | None = None
     model_extra_keys_without_x_prefix: set[str] | None = None
-    include_path_parameters: bool = False
-    openapi_include_paths: list[str] | None = None
-    openapi_include_schemas: list[str] | None = None
-    openapi_include_info_version: bool = False
-    openapi_as_definitions: Sequence[OpenAPIAsDefinitions] = ()
-    graphql_no_typename: bool = False
     wrap_string_literal: bool | None = None
     use_title_as_name: bool = False
     infer_union_variant_names: bool = False
@@ -579,14 +649,6 @@ class BaseGenerateConfig(BaseModel)
     http_local_ref_path: Path | None = None
     http_ignore_tls: bool = False
     http_timeout: float | None = None
-    lockfile: Path | None = None
-    update_lock: bool = False
-    locked: bool = False
-    @property
-    def remote_lock(self) -> Any | None
-    @property
-    def remote_lock_resolved(self) -> bool
-    def resolve_remote_lock(self, remote_lock: Any | None) -> None
     use_annotated: bool = False
     use_serialize_as_any: bool = False
     use_serialize_as_any_for_every_subclass: bool = False
@@ -603,14 +665,10 @@ class BaseGenerateConfig(BaseModel)
     read_object_keywords_by_type: bool = False
     read_msgspec_union_bounds_exactly: bool = False
     keep_string_keywords_beside_formats: bool = False
-    read_input_model_dataclass_fields_by_alias: bool = False
-    reuse_every_reached_input_model_type: bool = False
-    keep_typed_input_model_root_python_types: bool = False
     use_site_models_for_constrained_refs: bool = False
     use_one_model_per_ref_site: bool = False
     original_field_name_delimiter: str | None = None
     use_double_quotes: bool = False
-    use_union_operator: bool = True
     collapse_root_models: bool = False
     collapse_root_models_name_strategy: CollapseRootModelsNameStrategy | None = None
     collapse_shared_parent_wrappers: bool = False
@@ -628,8 +686,6 @@ class BaseGenerateConfig(BaseModel)
     skip_root_model: bool = False
     use_root_model_sequence_interface: bool = False
     use_type_alias: bool = False
-    use_type_alias_type: bool = False
-    use_root_model_type_alias: bool = False
     use_validate_default_for_root_model_type_aliases: bool = False
     keep_constrained_map_roots_as_classes: bool = False
     keep_root_model_bases_of_fieldless_children: bool = False
@@ -640,9 +696,6 @@ class BaseGenerateConfig(BaseModel)
     capitalise_numbered_enum_members: bool = False
     keep_model_order: bool = False
     order_constructor_fields_by: Sequence[ConstructorFieldOrder] = ()
-    custom_file_header: str | None = None
-    custom_file_header_path: Path | None = None
-    custom_file_header_mode: CustomFileHeaderMode = CustomFileHeaderMode.Replace
     custom_formatters: list[str] | None = None
     use_pendulum: bool = False
     use_standard_primitive_types: bool = False
@@ -655,9 +708,6 @@ class BaseGenerateConfig(BaseModel)
     rename_submodules_hidden_by_classes: bool = False
     use_exact_imports: bool = False
     use_type_checking_imports: bool | None = None
-    union_mode: UnionMode | None = None
-    output_datetime_class: DatetimeClassType | None = None
-    output_date_class: DateClassType | None = None
     keyword_only: bool = False
     frozen_dataclasses: bool = False
     no_alias: bool = False
@@ -672,7 +722,6 @@ class BaseGenerateConfig(BaseModel)
     use_duplicate_name_suffix_for_every_collision: bool = False
     dataclass_arguments: DataclassArguments | None = None
     keep_false_dataclass_arguments: bool = False
-    disable_future_imports: bool = False
     import_overrides: dict[str, str] | None = None
     type_mappings: list[str] | None = None
     type_overrides: dict[str, str] | None = None
@@ -684,59 +733,11 @@ class BaseGenerateConfig(BaseModel)
     read_only_write_only_model_type: ReadOnlyWriteOnlyModelType | None = None
     dedupe_request_response_variants: bool = False
     dedupe_numbered_request_response_variants: bool = False
-    use_status_code_in_response_name: bool = False
-    keep_first_character_of_path_keys: bool = False
-    keep_content_parameter_refs: bool = False
-    skip_path_extension_keys: bool = False
-    use_enum_field_as_literal_in_operations: bool = False
-    name_converted_payloads_by_message: bool = False
-    merge_message_trait_headers: bool = False
-    all_exports_scope: AllExportsScope | None = None
-    all_exports_collision_strategy: AllExportsCollisionStrategy | None = None
     field_type_collision_strategy: FieldTypeCollisionStrategy | None = None
-    module_split_mode: ModuleSplitMode | None = None
-    schema_version: str | None = None
-    schema_version_mode: VersionMode | None = None
     external_ref_mapping: dict[str, str] | None = None
-    generate_server: ServerType | None = None
-    server_output: Path | None = None
-    server_package: str | None = None
-    server_model_package: str | None = None
-    server_layout: ServerLayout | None = None
-    server_handler_mode: ServerHandlerMode | None = None
-    server_handler_modes: Mapping[str, ServerHandlerMode] | None = None
-    server_include_request: bool | None = None
-    server_body_mode: ServerBodyMode | None = None
-    server_body_modes: Mapping[str, ServerBodyMode] | None = None
-    server_primary_responses: Mapping[str, Any] | None = None
-    server_operation_names: Mapping[str, str] | None = None
-    server_router_names: Mapping[str, str] | None = None
-    server_parameter_names: Mapping[str, Mapping[str, str]] | None = None
-    generate_client: ClientType | None = None
-    client_output: Path | None = None
-    client_package: str | None = None
-    client_model_package: str | None = None
-    client_signature_style: ClientSignatureStyle | None = None
-    client_body_arguments: ClientBodyArguments | None = None
-    client_resource_names: Mapping[str, str] | None = None
-    client_operations: Mapping[str, Mapping[str, Any]] | None = None
-    client_default_base_url: str | None = None
-    client_server_base_url: str | None = None
-    client_deep_object_brackets: bool | None = None
-    client_asyncapi_perspective: ClientAsyncAPIPerspective | None = None
-    client_protocols: Mapping[str, Any] | None = None
-    client_tools: ClientTools | None = None
     @field_validator('additional_imports')
     @classmethod
     def validate_additional_imports(cls, value: list[str] | None) -> list[str] | None
-    @model_validator(mode='after')
-    def normalize_schema_validator_type(self) -> Self
-    @model_validator(mode='after')
-    def validate_remote_lock_mode(self) -> Self
-    @model_validator(mode='after')
-    def validate_target_selection(self) -> Self
-    @model_validator(mode='after')
-    def normalize_use_type_alias_type(self) -> Self
 OPEN_ENUM_BASE_CLASS_KEYS: Final = ('Enum', 'StrEnum', 'IntEnum')
 PresetNameValue = builtins.str
 def implied_model_settings(config: Any, explicit: AbstractSet[str]) -> dict[str, bool]
@@ -867,8 +868,7 @@ class ParseConfig(BaseModel)
     all_exports_collision_strategy: AllExportsCollisionStrategy | None = None
     module_split_mode: ModuleSplitMode | None = None
     collect_model_metadata: bool = False
-class ParserConfig(BaseModel)
-    model_config = ConfigDict(extra='forbid', arbitrary_types_allowed=True, protected_namespaces=(), defer_build=True)
+class ParserConfig(ConfigFields)
     @property
     def repair_invalid_dotted_stdout(self) -> bool
     @property
@@ -878,254 +878,28 @@ class ParserConfig(BaseModel)
     data_type_manager_type: type[DataTypeManager] = pydantic_v2.DataTypeManager
     data_model_field_type: type[DataModelFieldBase] = pydantic_v2.DataModelField
     base_class: str | None = None
-    base_class_map: dict[str, str | list[str]] | None = None
-    model_name_map: dict[str, str] | None = None
-    additional_imports: list[str] | None = None
-    class_decorators: list[str] | None = None
-    custom_template_dir: Path | None = None
     extra_template_data: ExtraTemplateDataType | None = None
     validators: Mapping[str, ModelValidators] | None = None
-    generate_schema_validators: bool = False
-    check_pattern_maps_strictly: bool = False
-    schema_validator_base_class_name: str | None = None
-    target_python_version: PythonVersion = PythonVersionMin
     dump_resolve_reference_action: DumpResolveReferenceAction | None = None
-    validation: bool = False
-    field_constraints: bool = False
-    alias_generator: AliasGenerator | None = None
-    pin_aliases_with_alias_generator: bool = False
-    snake_case_field: bool = False
-    strip_default_none: bool = False
     aliases: Mapping[str, str | list[str]] | None = None
     serialization_aliases: Mapping[str, str] | None = None
-    allow_population_by_field_name: bool = False
     apply_default_values_for_required_fields: bool = False
-    allow_extra_fields: bool = False
-    extra_fields: str | None = None
-    use_generic_base_class: bool = False
-    keep_bases_beside_generic_base_class: bool = False
-    keep_bases_of_typed_dicts_listed_before_their_parents: bool = False
-    keep_inherited_dataclass_config: bool = False
-    merge_config_of_generated_bases: bool = False
-    use_root_model_any_for_custom_type_path: bool = False
     force_optional_for_required_fields: bool = False
-    class_name: str | None = None
-    allow_leading_underscore_class_name: bool = False
-    class_name_prefix: str | None = None
-    class_name_suffix: str | None = None
-    class_name_affix_scope: ClassNameAffixScope = ClassNameAffixScope.All
     use_standard_collections: bool = False
     base_path: Path | None = None
-    use_schema_description: bool = False
-    use_field_description: bool = False
-    use_field_description_example: bool = False
-    use_attribute_docstrings: bool = False
-    use_inline_field_description: bool = False
-    use_single_line_docstring: bool = False
-    use_default_kwarg: bool = False
-    apply_field_options_to_every_field: bool = False
-    apply_default_values_to_true_properties: bool = False
-    deserialize_default_values: Sequence[DefaultValueType] = ()
-    use_missing_sentinel: bool = False
-    reuse_model: bool = False
     reuse_scope: ReuseScope | None = None
-    shared_module_name: str = DEFAULT_SHARED_MODULE_NAME
-    encoding: str = DEFAULT_ENCODING
-    enum_field_as_literal: LiteralType | None = None
-    enum_field_as_literal_map: dict[str, str] | None = None
-    open_enums: OpenEnums | None = None
-    open_enum_base_class_map: dict[str, str] | None = None
-    ignore_enum_constraints: bool = False
-    set_default_enum_member: bool = False
-    use_subclass_enum: bool = False
-    use_specialized_enum: bool = True
-    strict_nullable: bool = False
-    omit_redundant_reference_null: bool = False
-    keep_reference_null_on_merged_models: bool = False
-    use_generic_container_types: bool = False
-    enable_faux_immutability: bool = False
     remote_text_cache: DefaultPutDictSchema | None = None
-    disable_appending_item_suffix: bool = False
-    singularize_last_word_of_item_names: bool = False
-    keep_singular_words_in_item_names: bool | None = None
     strict_types: Sequence[StrictTypes] | None = None
-    empty_enum_field_name: str | None = None
     custom_class_name_generator: CallableSchema | None = None
-    field_extra_keys: set[str] | None = None
-    field_include_all_keys: bool = False
-    field_extra_keys_without_x_prefix: set[str] | None = None
-    model_extra_keys: set[str] | None = None
-    model_extra_keys_without_x_prefix: set[str] | None = None
-    wrap_string_literal: bool | None = None
-    use_title_as_name: bool = False
-    infer_union_variant_names: bool = False
-    use_tag_as_union_variant_name: bool = False
-    infer_union_discriminators: bool = False
-    name_allof_union_members_after_branches: bool = False
-    use_operation_id_as_name: bool = False
-    use_unique_items_as_set: bool = False
-    use_unique_items_as_set_by_value: bool = False
-    read_set_item_fields_in_class_order: bool = False
-    use_tuple_for_fixed_items: bool = False
-    use_tuple_for_closed_arrays: bool = False
-    use_tuple_for_fixed_length_arrays: bool = False
-    use_total_false_for_typed_dict: bool = False
-    use_closed_typed_dict: bool = True
-    allof_merge_mode: AllOfMergeMode = AllOfMergeMode.Constraints
-    allof_class_hierarchy: AllOfClassHierarchy = AllOfClassHierarchy.IfNoConflict
-    allow_remote_refs: bool | None = None
-    strict_refs: bool = False
-    untrusted_input: bool = False
-    allow_private_network: bool = False
-    http_backend: HTTPBackend = HTTPBackend.AUTO
-    http_headers: Sequence[tuple[str, str]] | None = None
-    http_local_ref_path: Path | None = None
-    http_ignore_tls: bool = False
-    http_timeout: float | None = None
-    use_annotated: bool = False
-    use_serialize_as_any: bool = False
-    use_serialize_as_any_for_every_subclass: bool = False
-    use_non_positive_negative_number_constrained_types: bool = False
-    use_decimal_for_multiple_of: bool = False
-    use_decimal_in_field_forms: bool = False
-    use_encoded_str_for_constrained_base64: bool = False
-    use_strict_str_for_base64: bool = False
-    use_msgspec_meta_for_map_keys: bool = False
-    merge_msgspec_str_like_union_members: bool = False
-    order_bool_before_float_union_members: bool = False
-    omit_redundant_constraints: bool = False
-    read_length_keywords_by_type: bool = False
-    read_object_keywords_by_type: bool = False
-    read_msgspec_union_bounds_exactly: bool = False
-    keep_string_keywords_beside_formats: bool = False
-    use_site_models_for_constrained_refs: bool = False
-    use_one_model_per_ref_site: bool = False
-    original_field_name_delimiter: str | None = None
-    use_double_quotes: bool = False
     use_union_operator: bool = False
     allow_responses_without_content: bool = False
-    collapse_root_models: bool = False
-    collapse_root_models_name_strategy: CollapseRootModelsNameStrategy | None = None
-    collapse_shared_parent_wrappers: bool = False
-    keep_constrained_root_models_in_every_container: bool = False
-    keep_enum_literal_aliases: bool = False
-    keep_reference_null_on_collapsed_root_models: bool = False
-    keep_shared_members_on_collapsed_root_models: bool = False
-    keep_discriminators_on_collapsed_root_models: bool = False
-    collapse_constrained_root_models_as_annotated: bool = False
-    remove_unused_models_beside_type_overrides: bool = False
-    keep_self_referencing_array_items: bool = False
-    keep_defaults_of_inherited_required_fields: bool = False
-    omit_incomplete_model_defaults: bool = False
-    collapse_reuse_models: bool = False
-    skip_root_model: bool = False
-    use_root_model_sequence_interface: bool = False
-    use_type_alias: bool = False
-    use_validate_default_for_root_model_type_aliases: bool = False
-    keep_constrained_map_roots_as_classes: bool = False
-    keep_root_model_bases_of_fieldless_children: bool = False
-    use_plain_alias_for_recursive_models: bool = False
-    special_field_name_prefix: str | None = None
-    remove_special_field_name_prefix: bool = False
-    capitalise_enum_members: bool = False
-    capitalise_numbered_enum_members: bool = False
-    keep_model_order: bool = False
-    order_constructor_fields_by: Sequence[ConstructorFieldOrder] = ()
-    use_one_literal_as_default: bool = False
-    use_enum_values_in_discriminator: bool = False
-    merge_shared_variant_tags: bool = False
-    use_unmapped_variant_tag_values: bool = False
-    read_mapping_keys_by_schema_tag_type: bool = False
-    use_mapped_variants_beside_subtypes: bool = False
-    use_root_types_for_mixed_union_map_keys: bool = False
-    rename_redeclared_fields_hiding_types: bool = False
-    rename_fields_hiding_types_from_type_checkers: bool = False
-    read_schema_version_per_document: bool = False
-    read_escaped_ref_pointers: bool = False
-    read_dynamic_anchors_in_document_order: bool = False
-    read_ids_with_empty_fragment: bool = False
-    read_refs_in_their_resources: bool = False
-    read_single_allof_refs_in_their_documents: bool = False
-    read_ref_siblings_in_closed_allof_members: bool = False
-    read_one_member_combinators_as_their_member: bool = False
-    ignore_ref_siblings_by_schema_version: bool = False
-    read_yaml_1_1_numbers_as_text: bool = False
-    use_msgspec_tagged_unions: bool = False
-    tag_msgspec_by_payload_name: bool = False
-    use_msgspec_nullable_enum_alias: bool = False
-    use_msgspec_forbid_unknown_fields: bool = False
-    use_typed_nullable_map_values: bool = False
-    use_typed_map_values_beside_other_types: bool = False
-    use_single_dict_for_object_maps: bool = False
-    read_unevaluated_properties: bool = False
-    read_kubernetes_extensions: bool = False
-    use_single_value_enum_as_const: bool = False
-    read_const_beside_enum: bool = False
-    read_format_as_annotation: bool = False
-    read_uuid6_uuid7_uuid8_formats: bool = False
-    filter_literal_values: bool = False
-    intersect_allof_keywords: bool = False
-    intersect_combined_schema_keywords: bool = False
-    distribute_allof_over_unions: bool = False
-    distribute_allof_over_object_branches: bool = False
-    intersect_merged_allof_members: bool = False
-    read_allof_parents_as_their_models: bool = False
-    read_allof_parents_in_mro_order: bool = False
-    read_inherited_property_schemas_in_mro_order: bool = False
-    read_nullable_beside_type_list: bool = False
-    keep_null_of_nullable_items: bool = False
-    keep_field_defaults_off_branch_roots: bool = False
-    keep_enum_member_values: bool = False
     known_third_party: list[str] | None = None
-    custom_formatters: list[str] | None = None
     custom_formatters_kwargs: dict[str, Any] | None = None
-    use_pendulum: bool = False
-    use_standard_primitive_types: bool = False
-    use_str_for_formats_msgspec_cannot_decode: bool = False
-    use_object_type: bool = False
-    untyped_value_type: str | None = None
-    http_query_parameters: Sequence[tuple[str, str]] | None = None
-    treat_dot_as_module: bool | None = None
-    strict_dotted_module_names: bool = False
-    rename_submodules_hidden_by_classes: bool = False
-    use_exact_imports: bool = False
-    use_type_checking_imports: bool | None = None
     default_field_extras: dict[str, Any] | None = None
     target_datetime_class: DatetimeClassType | None = None
     target_date_class: DateClassType | None = None
-    keyword_only: bool = False
-    frozen_dataclasses: bool = False
-    no_alias: bool = False
-    use_serialization_alias: bool = False
-    use_frozen_field: bool = False
-    use_default_factory_for_optional_nested_models: bool = False
-    formatters: list[Formatter] | None = None
-    builtin_format_line_length: int | None = None
     defer_formatting: bool = False
-    parent_scoped_naming: bool = False
-    naming_strategy: NamingStrategy | None = None
-    duplicate_name_suffix: dict[str, str] | None = None
-    use_duplicate_name_suffix_for_every_collision: bool = False
-    dataclass_arguments: DataclassArguments | None = None
-    keep_false_dataclass_arguments: bool = False
-    import_overrides: dict[str, str] | None = None
-    type_mappings: list[str] | None = None
-    type_overrides: dict[str, str] | None = None
-    type_overrides_replace_whole_type: bool = False
-    use_x_python_type_as_written: bool = False
-    use_x_python_import_for_every_ref: bool = False
-    use_bytes_for_content_media_type: bool = False
-    use_bounds_for_float_const: bool = False
-    read_only_write_only_model_type: ReadOnlyWriteOnlyModelType | None = None
-    dedupe_request_response_variants: bool = False
-    dedupe_numbered_request_response_variants: bool = False
-    field_type_collision_strategy: FieldTypeCollisionStrategy | None = None
-    target_pydantic_version: TargetPydanticVersion | None = None
     default_value_overrides: Mapping[str, Any] | None = None
-    external_ref_mapping: dict[str, str] | None = None
-    @field_validator('additional_imports')
-    @classmethod
-    def validate_additional_imports(cls, value: list[str] | None) -> list[str] | None
 class ProtobufParserConfig(JSONSchemaParserConfig)  [built by _define_format_parser_configs()]
     protobuf_version: ProtobufVersion | None = None
 class XMLSchemaParserConfig(JSONSchemaParserConfig)  [built by _define_format_parser_configs()]
@@ -6181,257 +5955,34 @@ class AvroConvertingParser(JsonSchemaParser)
 # named by the signature of datamodel_code_generator.parser.avro.AvroParser
 class AvroParserConfigDict(JSONSchemaParserConfigDict, closed=True)
 # named by the signature of datamodel_code_generator.parser.base.Parser
-class ParserConfigDict(TypedDict)
+class ParserConfigDict(ConfigFieldsDict)
     data_model_type: NotRequired[type[DataModel]]
     data_model_root_type: NotRequired[type[DataModel]]
     data_type_manager_type: NotRequired[type[DataTypeManager]]
     data_model_field_type: NotRequired[type[DataModelFieldBase]]
     base_class: NotRequired[str | None]
-    base_class_map: NotRequired[dict[str, str | list[str]] | None]
-    model_name_map: NotRequired[dict[str, str] | None]
-    additional_imports: NotRequired[list[str] | None]
-    class_decorators: NotRequired[list[str] | None]
-    custom_template_dir: NotRequired[Path | None]
     extra_template_data: NotRequired[defaultdict[str, dict[str, Any]] | None]
     validators: NotRequired[Mapping[str, ModelValidators] | None]
-    generate_schema_validators: NotRequired[bool]
-    check_pattern_maps_strictly: NotRequired[bool]
-    schema_validator_base_class_name: NotRequired[str | None]
-    target_python_version: NotRequired[PythonVersion]
     dump_resolve_reference_action: NotRequired[Callable[[Iterable[str]], str] | None]
-    validation: NotRequired[bool]
-    field_constraints: NotRequired[bool]
-    alias_generator: NotRequired[AliasGenerator | None]
-    pin_aliases_with_alias_generator: NotRequired[bool]
-    snake_case_field: NotRequired[bool]
-    strip_default_none: NotRequired[bool]
     aliases: NotRequired[Mapping[str, str | list[str]] | None]
     serialization_aliases: NotRequired[Mapping[str, str] | None]
-    allow_population_by_field_name: NotRequired[bool]
     apply_default_values_for_required_fields: NotRequired[bool]
-    allow_extra_fields: NotRequired[bool]
-    extra_fields: NotRequired[str | None]
-    use_generic_base_class: NotRequired[bool]
-    keep_bases_beside_generic_base_class: NotRequired[bool]
-    keep_bases_of_typed_dicts_listed_before_their_parents: NotRequired[bool]
-    keep_inherited_dataclass_config: NotRequired[bool]
-    merge_config_of_generated_bases: NotRequired[bool]
-    use_root_model_any_for_custom_type_path: NotRequired[bool]
     force_optional_for_required_fields: NotRequired[bool]
-    class_name: NotRequired[str | None]
-    allow_leading_underscore_class_name: NotRequired[bool]
-    class_name_prefix: NotRequired[str | None]
-    class_name_suffix: NotRequired[str | None]
-    class_name_affix_scope: NotRequired[ClassNameAffixScope]
     use_standard_collections: NotRequired[bool]
     base_path: NotRequired[Path | None]
-    use_schema_description: NotRequired[bool]
-    use_field_description: NotRequired[bool]
-    use_field_description_example: NotRequired[bool]
-    use_attribute_docstrings: NotRequired[bool]
-    use_inline_field_description: NotRequired[bool]
-    use_single_line_docstring: NotRequired[bool]
-    use_default_kwarg: NotRequired[bool]
-    apply_field_options_to_every_field: NotRequired[bool]
-    apply_default_values_to_true_properties: NotRequired[bool]
-    deserialize_default_values: NotRequired[Sequence[DefaultValueType]]
-    use_missing_sentinel: NotRequired[bool]
-    reuse_model: NotRequired[bool]
     reuse_scope: NotRequired[ReuseScope | None]
-    shared_module_name: NotRequired[str]
-    encoding: NotRequired[str]
-    enum_field_as_literal: NotRequired[LiteralType | None]
-    enum_field_as_literal_map: NotRequired[dict[str, str] | None]
-    open_enums: NotRequired[OpenEnums | None]
-    open_enum_base_class_map: NotRequired[dict[str, str] | None]
-    ignore_enum_constraints: NotRequired[bool]
-    set_default_enum_member: NotRequired[bool]
-    use_subclass_enum: NotRequired[bool]
-    use_specialized_enum: NotRequired[bool]
-    strict_nullable: NotRequired[bool]
-    omit_redundant_reference_null: NotRequired[bool]
-    keep_reference_null_on_merged_models: NotRequired[bool]
-    use_generic_container_types: NotRequired[bool]
-    enable_faux_immutability: NotRequired[bool]
     remote_text_cache: NotRequired[DefaultPutDict[str, str] | None]
-    disable_appending_item_suffix: NotRequired[bool]
-    singularize_last_word_of_item_names: NotRequired[bool]
-    keep_singular_words_in_item_names: NotRequired[bool | None]
     strict_types: NotRequired[Sequence[StrictTypes] | None]
-    empty_enum_field_name: NotRequired[str | None]
     custom_class_name_generator: NotRequired[Callable[[str], str] | None]
-    field_extra_keys: NotRequired[set[str] | None]
-    field_include_all_keys: NotRequired[bool]
-    field_extra_keys_without_x_prefix: NotRequired[set[str] | None]
-    model_extra_keys: NotRequired[set[str] | None]
-    model_extra_keys_without_x_prefix: NotRequired[set[str] | None]
-    wrap_string_literal: NotRequired[bool | None]
-    use_title_as_name: NotRequired[bool]
-    infer_union_variant_names: NotRequired[bool]
-    use_tag_as_union_variant_name: NotRequired[bool]
-    infer_union_discriminators: NotRequired[bool]
-    name_allof_union_members_after_branches: NotRequired[bool]
-    use_operation_id_as_name: NotRequired[bool]
-    use_unique_items_as_set: NotRequired[bool]
-    use_unique_items_as_set_by_value: NotRequired[bool]
-    read_set_item_fields_in_class_order: NotRequired[bool]
-    use_tuple_for_fixed_items: NotRequired[bool]
-    use_tuple_for_closed_arrays: NotRequired[bool]
-    use_tuple_for_fixed_length_arrays: NotRequired[bool]
-    use_total_false_for_typed_dict: NotRequired[bool]
-    use_closed_typed_dict: NotRequired[bool]
-    allof_merge_mode: NotRequired[AllOfMergeMode]
-    allof_class_hierarchy: NotRequired[AllOfClassHierarchy]
-    allow_remote_refs: NotRequired[bool | None]
-    strict_refs: NotRequired[bool]
-    untrusted_input: NotRequired[bool]
-    allow_private_network: NotRequired[bool]
-    http_backend: NotRequired[HTTPBackend]
-    http_headers: NotRequired[Sequence[tuple[str, str]] | None]
-    http_local_ref_path: NotRequired[Path | None]
-    http_ignore_tls: NotRequired[bool]
-    http_timeout: NotRequired[float | None]
-    use_annotated: NotRequired[bool]
-    use_serialize_as_any: NotRequired[bool]
-    use_serialize_as_any_for_every_subclass: NotRequired[bool]
-    use_non_positive_negative_number_constrained_types: NotRequired[bool]
-    use_decimal_for_multiple_of: NotRequired[bool]
-    use_decimal_in_field_forms: NotRequired[bool]
-    use_encoded_str_for_constrained_base64: NotRequired[bool]
-    use_strict_str_for_base64: NotRequired[bool]
-    use_msgspec_meta_for_map_keys: NotRequired[bool]
-    merge_msgspec_str_like_union_members: NotRequired[bool]
-    order_bool_before_float_union_members: NotRequired[bool]
-    omit_redundant_constraints: NotRequired[bool]
-    read_length_keywords_by_type: NotRequired[bool]
-    read_object_keywords_by_type: NotRequired[bool]
-    read_msgspec_union_bounds_exactly: NotRequired[bool]
-    keep_string_keywords_beside_formats: NotRequired[bool]
-    use_site_models_for_constrained_refs: NotRequired[bool]
-    use_one_model_per_ref_site: NotRequired[bool]
-    original_field_name_delimiter: NotRequired[str | None]
-    use_double_quotes: NotRequired[bool]
     use_union_operator: NotRequired[bool]
     allow_responses_without_content: NotRequired[bool]
-    collapse_root_models: NotRequired[bool]
-    collapse_root_models_name_strategy: NotRequired[CollapseRootModelsNameStrategy | None]
-    collapse_shared_parent_wrappers: NotRequired[bool]
-    keep_constrained_root_models_in_every_container: NotRequired[bool]
-    keep_enum_literal_aliases: NotRequired[bool]
-    keep_reference_null_on_collapsed_root_models: NotRequired[bool]
-    keep_shared_members_on_collapsed_root_models: NotRequired[bool]
-    keep_discriminators_on_collapsed_root_models: NotRequired[bool]
-    collapse_constrained_root_models_as_annotated: NotRequired[bool]
-    remove_unused_models_beside_type_overrides: NotRequired[bool]
-    keep_self_referencing_array_items: NotRequired[bool]
-    keep_defaults_of_inherited_required_fields: NotRequired[bool]
-    omit_incomplete_model_defaults: NotRequired[bool]
-    collapse_reuse_models: NotRequired[bool]
-    skip_root_model: NotRequired[bool]
-    use_root_model_sequence_interface: NotRequired[bool]
-    use_type_alias: NotRequired[bool]
-    use_validate_default_for_root_model_type_aliases: NotRequired[bool]
-    keep_constrained_map_roots_as_classes: NotRequired[bool]
-    keep_root_model_bases_of_fieldless_children: NotRequired[bool]
-    use_plain_alias_for_recursive_models: NotRequired[bool]
-    special_field_name_prefix: NotRequired[str | None]
-    remove_special_field_name_prefix: NotRequired[bool]
-    capitalise_enum_members: NotRequired[bool]
-    capitalise_numbered_enum_members: NotRequired[bool]
-    keep_model_order: NotRequired[bool]
-    order_constructor_fields_by: NotRequired[Sequence[ConstructorFieldOrder]]
-    use_one_literal_as_default: NotRequired[bool]
-    use_enum_values_in_discriminator: NotRequired[bool]
-    merge_shared_variant_tags: NotRequired[bool]
-    use_unmapped_variant_tag_values: NotRequired[bool]
-    read_mapping_keys_by_schema_tag_type: NotRequired[bool]
-    use_mapped_variants_beside_subtypes: NotRequired[bool]
-    use_root_types_for_mixed_union_map_keys: NotRequired[bool]
-    rename_redeclared_fields_hiding_types: NotRequired[bool]
-    rename_fields_hiding_types_from_type_checkers: NotRequired[bool]
-    read_schema_version_per_document: NotRequired[bool]
-    read_escaped_ref_pointers: NotRequired[bool]
-    read_dynamic_anchors_in_document_order: NotRequired[bool]
-    read_ids_with_empty_fragment: NotRequired[bool]
-    read_refs_in_their_resources: NotRequired[bool]
-    read_single_allof_refs_in_their_documents: NotRequired[bool]
-    read_ref_siblings_in_closed_allof_members: NotRequired[bool]
-    read_one_member_combinators_as_their_member: NotRequired[bool]
-    ignore_ref_siblings_by_schema_version: NotRequired[bool]
-    read_yaml_1_1_numbers_as_text: NotRequired[bool]
-    use_msgspec_tagged_unions: NotRequired[bool]
-    tag_msgspec_by_payload_name: NotRequired[bool]
-    use_msgspec_nullable_enum_alias: NotRequired[bool]
-    use_msgspec_forbid_unknown_fields: NotRequired[bool]
-    use_typed_nullable_map_values: NotRequired[bool]
-    use_typed_map_values_beside_other_types: NotRequired[bool]
-    use_single_dict_for_object_maps: NotRequired[bool]
-    read_unevaluated_properties: NotRequired[bool]
-    read_kubernetes_extensions: NotRequired[bool]
-    use_single_value_enum_as_const: NotRequired[bool]
-    read_const_beside_enum: NotRequired[bool]
-    read_format_as_annotation: NotRequired[bool]
-    read_uuid6_uuid7_uuid8_formats: NotRequired[bool]
-    filter_literal_values: NotRequired[bool]
-    intersect_allof_keywords: NotRequired[bool]
-    intersect_combined_schema_keywords: NotRequired[bool]
-    distribute_allof_over_unions: NotRequired[bool]
-    distribute_allof_over_object_branches: NotRequired[bool]
-    intersect_merged_allof_members: NotRequired[bool]
-    read_allof_parents_as_their_models: NotRequired[bool]
-    read_allof_parents_in_mro_order: NotRequired[bool]
-    read_inherited_property_schemas_in_mro_order: NotRequired[bool]
-    read_nullable_beside_type_list: NotRequired[bool]
-    keep_null_of_nullable_items: NotRequired[bool]
-    keep_field_defaults_off_branch_roots: NotRequired[bool]
-    keep_enum_member_values: NotRequired[bool]
     known_third_party: NotRequired[list[str] | None]
-    custom_formatters: NotRequired[list[str] | None]
     custom_formatters_kwargs: NotRequired[dict[str, Any] | None]
-    use_pendulum: NotRequired[bool]
-    use_standard_primitive_types: NotRequired[bool]
-    use_str_for_formats_msgspec_cannot_decode: NotRequired[bool]
-    use_object_type: NotRequired[bool]
-    untyped_value_type: NotRequired[str | None]
-    http_query_parameters: NotRequired[Sequence[tuple[str, str]] | None]
-    treat_dot_as_module: NotRequired[bool | None]
-    strict_dotted_module_names: NotRequired[bool]
-    rename_submodules_hidden_by_classes: NotRequired[bool]
-    use_exact_imports: NotRequired[bool]
-    use_type_checking_imports: NotRequired[bool | None]
     default_field_extras: NotRequired[dict[str, Any] | None]
     target_datetime_class: NotRequired[DatetimeClassType | None]
     target_date_class: NotRequired[DateClassType | None]
-    keyword_only: NotRequired[bool]
-    frozen_dataclasses: NotRequired[bool]
-    no_alias: NotRequired[bool]
-    use_serialization_alias: NotRequired[bool]
-    use_frozen_field: NotRequired[bool]
-    use_default_factory_for_optional_nested_models: NotRequired[bool]
-    formatters: NotRequired[list[Formatter] | None]
-    builtin_format_line_length: NotRequired[int | None]
     defer_formatting: NotRequired[bool]
-    parent_scoped_naming: NotRequired[bool]
-    naming_strategy: NotRequired[NamingStrategy | None]
-    duplicate_name_suffix: NotRequired[dict[str, str] | None]
-    use_duplicate_name_suffix_for_every_collision: NotRequired[bool]
-    dataclass_arguments: NotRequired[DataclassArguments | None]
-    keep_false_dataclass_arguments: NotRequired[bool]
-    import_overrides: NotRequired[dict[str, str] | None]
-    type_mappings: NotRequired[list[str] | None]
-    type_overrides: NotRequired[dict[str, str] | None]
-    type_overrides_replace_whole_type: NotRequired[bool]
-    use_x_python_type_as_written: NotRequired[bool]
-    use_x_python_import_for_every_ref: NotRequired[bool]
-    use_bytes_for_content_media_type: NotRequired[bool]
-    use_bounds_for_float_const: NotRequired[bool]
-    read_only_write_only_model_type: NotRequired[ReadOnlyWriteOnlyModelType | None]
-    dedupe_request_response_variants: NotRequired[bool]
-    dedupe_numbered_request_response_variants: NotRequired[bool]
-    field_type_collision_strategy: NotRequired[FieldTypeCollisionStrategy | None]
-    target_pydantic_version: NotRequired[TargetPydanticVersion | None]
     default_value_overrides: NotRequired[Mapping[str, Any] | None]
-    external_ref_mapping: NotRequired[dict[str, str] | None]
 # named by the signature of datamodel_code_generator.parser.base.PydanticFloors
 @final
 @record
@@ -6582,264 +6133,43 @@ _VersionT = TypeVar('_VersionT')
 class XMLSchemaParserConfigDict(JSONSchemaParserConfigDict, closed=True)
     xmlschema_version: NotRequired[XMLSchemaVersion | None]
 # named by the signature of datamodel_code_generator.preset.PresetConfig
-class BaseGenerateConfig(TypedDict)
+class BaseGenerateConfig(ConfigFields)
     input_file_type: NotRequired[InputFileType]
     output: NotRequired[Path | None]
     emit_model_metadata: NotRequired[Path | None]
     output_model_type: NotRequired[DataModelType]
     preset: NotRequired[PresetName | None]
     read_implied_options_from_merged_values: NotRequired[bool]
-    target_python_version: NotRequired[PythonVersion]
-    target_pydantic_version: NotRequired[TargetPydanticVersion | None]
     base_class: NotRequired[str]
-    base_class_map: NotRequired[dict[str, str | list[str]] | None]
-    model_name_map: NotRequired[dict[str, str] | None]
-    additional_imports: NotRequired[list[str] | None]
-    class_decorators: NotRequired[list[str] | None]
-    custom_template_dir: NotRequired[Path | None]
     schema_validator_type: NotRequired[SchemaValidatorType | None]
-    generate_schema_validators: NotRequired[bool]
-    check_pattern_maps_strictly: NotRequired[bool]
-    schema_validator_base_class_name: NotRequired[str | None]
-    validation: NotRequired[bool]
-    field_constraints: NotRequired[bool]
-    alias_generator: NotRequired[AliasGenerator | None]
-    pin_aliases_with_alias_generator: NotRequired[bool]
-    snake_case_field: NotRequired[bool]
-    strip_default_none: NotRequired[bool]
     disable_timestamp: NotRequired[bool]
     enable_version_header: NotRequired[bool]
     enable_command_header: NotRequired[bool]
     enable_generated_header_marker: NotRequired[bool]
-    allow_population_by_field_name: NotRequired[bool]
-    allow_extra_fields: NotRequired[bool]
-    extra_fields: NotRequired[str | None]
-    use_generic_base_class: NotRequired[bool]
-    keep_bases_beside_generic_base_class: NotRequired[bool]
-    keep_bases_of_typed_dicts_listed_before_their_parents: NotRequired[bool]
-    keep_inherited_dataclass_config: NotRequired[bool]
-    merge_config_of_generated_bases: NotRequired[bool]
-    use_root_model_any_for_custom_type_path: NotRequired[bool]
-    class_name: NotRequired[str | None]
-    allow_leading_underscore_class_name: NotRequired[bool]
-    class_name_prefix: NotRequired[str | None]
-    class_name_suffix: NotRequired[str | None]
-    class_name_affix_scope: NotRequired[ClassNameAffixScope]
     use_standard_collections: NotRequired[bool]
-    use_schema_description: NotRequired[bool]
-    use_field_description: NotRequired[bool]
-    use_field_description_example: NotRequired[bool]
-    use_attribute_docstrings: NotRequired[bool]
-    use_inline_field_description: NotRequired[bool]
-    use_single_line_docstring: NotRequired[bool]
-    use_default_kwarg: NotRequired[bool]
-    apply_field_options_to_every_field: NotRequired[bool]
-    apply_default_values_to_true_properties: NotRequired[bool]
-    deserialize_default_values: NotRequired[Sequence[DefaultValueType]]
-    use_missing_sentinel: NotRequired[bool]
-    reuse_model: NotRequired[bool]
     reuse_scope: NotRequired[ReuseScope]
-    shared_module_name: NotRequired[str]
-    encoding: NotRequired[str]
-    enum_field_as_literal: NotRequired[LiteralType | None]
-    enum_field_as_literal_map: NotRequired[dict[str, str] | None]
-    open_enums: NotRequired[OpenEnums | None]
-    open_enum_base_class_map: NotRequired[dict[str, str] | None]
-    ignore_enum_constraints: NotRequired[bool]
-    use_one_literal_as_default: NotRequired[bool]
-    use_enum_values_in_discriminator: NotRequired[bool]
-    merge_shared_variant_tags: NotRequired[bool]
-    use_unmapped_variant_tag_values: NotRequired[bool]
-    read_mapping_keys_by_schema_tag_type: NotRequired[bool]
-    use_mapped_variants_beside_subtypes: NotRequired[bool]
-    use_root_types_for_mixed_union_map_keys: NotRequired[bool]
-    rename_redeclared_fields_hiding_types: NotRequired[bool]
-    rename_fields_hiding_types_from_type_checkers: NotRequired[bool]
-    read_schema_version_per_document: NotRequired[bool]
-    read_escaped_ref_pointers: NotRequired[bool]
-    read_dynamic_anchors_in_document_order: NotRequired[bool]
-    read_ids_with_empty_fragment: NotRequired[bool]
-    read_refs_in_their_resources: NotRequired[bool]
-    read_single_allof_refs_in_their_documents: NotRequired[bool]
-    read_ref_siblings_in_closed_allof_members: NotRequired[bool]
-    read_one_member_combinators_as_their_member: NotRequired[bool]
-    ignore_ref_siblings_by_schema_version: NotRequired[bool]
-    read_yaml_1_1_numbers_as_text: NotRequired[bool]
-    use_msgspec_tagged_unions: NotRequired[bool]
-    tag_msgspec_by_payload_name: NotRequired[bool]
-    use_msgspec_nullable_enum_alias: NotRequired[bool]
-    use_msgspec_forbid_unknown_fields: NotRequired[bool]
-    use_typed_nullable_map_values: NotRequired[bool]
-    use_typed_map_values_beside_other_types: NotRequired[bool]
-    use_single_dict_for_object_maps: NotRequired[bool]
-    read_unevaluated_properties: NotRequired[bool]
-    read_kubernetes_extensions: NotRequired[bool]
-    use_single_value_enum_as_const: NotRequired[bool]
-    read_const_beside_enum: NotRequired[bool]
-    read_format_as_annotation: NotRequired[bool]
-    read_uuid6_uuid7_uuid8_formats: NotRequired[bool]
-    filter_literal_values: NotRequired[bool]
-    intersect_allof_keywords: NotRequired[bool]
-    intersect_combined_schema_keywords: NotRequired[bool]
-    distribute_allof_over_unions: NotRequired[bool]
-    distribute_allof_over_object_branches: NotRequired[bool]
-    intersect_merged_allof_members: NotRequired[bool]
-    read_allof_parents_as_their_models: NotRequired[bool]
-    read_allof_parents_in_mro_order: NotRequired[bool]
-    read_inherited_property_schemas_in_mro_order: NotRequired[bool]
-    read_nullable_beside_type_list: NotRequired[bool]
-    keep_null_of_nullable_items: NotRequired[bool]
-    keep_field_defaults_off_branch_roots: NotRequired[bool]
-    keep_enum_member_values: NotRequired[bool]
-    set_default_enum_member: NotRequired[bool]
-    use_subclass_enum: NotRequired[bool]
-    use_specialized_enum: NotRequired[bool]
-    strict_nullable: NotRequired[bool]
-    omit_redundant_reference_null: NotRequired[bool]
-    keep_reference_null_on_merged_models: NotRequired[bool]
-    use_generic_container_types: NotRequired[bool]
-    enable_faux_immutability: NotRequired[bool]
-    disable_appending_item_suffix: NotRequired[bool]
-    singularize_last_word_of_item_names: NotRequired[bool]
-    keep_singular_words_in_item_names: NotRequired[bool | None]
-    empty_enum_field_name: NotRequired[str | None]
-    field_extra_keys: NotRequired[set[str] | None]
-    field_include_all_keys: NotRequired[bool]
-    field_extra_keys_without_x_prefix: NotRequired[set[str] | None]
-    model_extra_keys: NotRequired[set[str] | None]
-    model_extra_keys_without_x_prefix: NotRequired[set[str] | None]
     include_path_parameters: NotRequired[bool]
     openapi_include_paths: NotRequired[list[str] | None]
     openapi_include_schemas: NotRequired[list[str] | None]
     openapi_include_info_version: NotRequired[bool]
     openapi_as_definitions: NotRequired[Sequence[OpenAPIAsDefinitions]]
     graphql_no_typename: NotRequired[bool]
-    wrap_string_literal: NotRequired[bool | None]
-    use_title_as_name: NotRequired[bool]
-    infer_union_variant_names: NotRequired[bool]
-    use_tag_as_union_variant_name: NotRequired[bool]
-    infer_union_discriminators: NotRequired[bool]
-    name_allof_union_members_after_branches: NotRequired[bool]
-    use_operation_id_as_name: NotRequired[bool]
-    use_unique_items_as_set: NotRequired[bool]
-    use_unique_items_as_set_by_value: NotRequired[bool]
-    read_set_item_fields_in_class_order: NotRequired[bool]
-    use_tuple_for_fixed_items: NotRequired[bool]
-    use_tuple_for_closed_arrays: NotRequired[bool]
-    use_tuple_for_fixed_length_arrays: NotRequired[bool]
-    use_total_false_for_typed_dict: NotRequired[bool]
-    use_closed_typed_dict: NotRequired[bool]
-    allof_merge_mode: NotRequired[AllOfMergeMode]
-    allof_class_hierarchy: NotRequired[AllOfClassHierarchy]
-    allow_remote_refs: NotRequired[bool | None]
-    strict_refs: NotRequired[bool]
-    untrusted_input: NotRequired[bool]
-    allow_private_network: NotRequired[bool]
-    http_backend: NotRequired[HTTPBackend]
-    http_headers: NotRequired[Sequence[tuple[str, str]] | None]
-    http_local_ref_path: NotRequired[Path | None]
-    http_ignore_tls: NotRequired[bool]
-    http_timeout: NotRequired[float | None]
     lockfile: NotRequired[Path | None]
     update_lock: NotRequired[bool]
     locked: NotRequired[bool]
-    use_annotated: NotRequired[bool]
-    use_serialize_as_any: NotRequired[bool]
-    use_serialize_as_any_for_every_subclass: NotRequired[bool]
-    use_non_positive_negative_number_constrained_types: NotRequired[bool]
-    use_decimal_for_multiple_of: NotRequired[bool]
-    use_decimal_in_field_forms: NotRequired[bool]
-    use_encoded_str_for_constrained_base64: NotRequired[bool]
-    use_strict_str_for_base64: NotRequired[bool]
-    use_msgspec_meta_for_map_keys: NotRequired[bool]
-    merge_msgspec_str_like_union_members: NotRequired[bool]
-    order_bool_before_float_union_members: NotRequired[bool]
-    omit_redundant_constraints: NotRequired[bool]
-    read_length_keywords_by_type: NotRequired[bool]
-    read_object_keywords_by_type: NotRequired[bool]
-    read_msgspec_union_bounds_exactly: NotRequired[bool]
-    keep_string_keywords_beside_formats: NotRequired[bool]
     read_input_model_dataclass_fields_by_alias: NotRequired[bool]
     reuse_every_reached_input_model_type: NotRequired[bool]
     keep_typed_input_model_root_python_types: NotRequired[bool]
-    use_site_models_for_constrained_refs: NotRequired[bool]
-    use_one_model_per_ref_site: NotRequired[bool]
-    original_field_name_delimiter: NotRequired[str | None]
-    use_double_quotes: NotRequired[bool]
     use_union_operator: NotRequired[bool]
-    collapse_root_models: NotRequired[bool]
-    collapse_root_models_name_strategy: NotRequired[CollapseRootModelsNameStrategy | None]
-    collapse_shared_parent_wrappers: NotRequired[bool]
-    keep_constrained_root_models_in_every_container: NotRequired[bool]
-    keep_enum_literal_aliases: NotRequired[bool]
-    keep_reference_null_on_collapsed_root_models: NotRequired[bool]
-    keep_shared_members_on_collapsed_root_models: NotRequired[bool]
-    keep_discriminators_on_collapsed_root_models: NotRequired[bool]
-    collapse_constrained_root_models_as_annotated: NotRequired[bool]
-    remove_unused_models_beside_type_overrides: NotRequired[bool]
-    keep_self_referencing_array_items: NotRequired[bool]
-    keep_defaults_of_inherited_required_fields: NotRequired[bool]
-    omit_incomplete_model_defaults: NotRequired[bool]
-    collapse_reuse_models: NotRequired[bool]
-    skip_root_model: NotRequired[bool]
-    use_root_model_sequence_interface: NotRequired[bool]
-    use_type_alias: NotRequired[bool]
     use_type_alias_type: NotRequired[bool]
     use_root_model_type_alias: NotRequired[bool]
-    use_validate_default_for_root_model_type_aliases: NotRequired[bool]
-    keep_constrained_map_roots_as_classes: NotRequired[bool]
-    keep_root_model_bases_of_fieldless_children: NotRequired[bool]
-    use_plain_alias_for_recursive_models: NotRequired[bool]
-    special_field_name_prefix: NotRequired[str | None]
-    remove_special_field_name_prefix: NotRequired[bool]
-    capitalise_enum_members: NotRequired[bool]
-    capitalise_numbered_enum_members: NotRequired[bool]
-    keep_model_order: NotRequired[bool]
-    order_constructor_fields_by: NotRequired[Sequence[ConstructorFieldOrder]]
     custom_file_header: NotRequired[str | None]
     custom_file_header_path: NotRequired[Path | None]
     custom_file_header_mode: NotRequired[CustomFileHeaderMode]
-    custom_formatters: NotRequired[list[str] | None]
-    use_pendulum: NotRequired[bool]
-    use_standard_primitive_types: NotRequired[bool]
-    use_str_for_formats_msgspec_cannot_decode: NotRequired[bool]
-    use_object_type: NotRequired[bool]
-    untyped_value_type: NotRequired[str | None]
-    http_query_parameters: NotRequired[Sequence[tuple[str, str]] | None]
-    treat_dot_as_module: NotRequired[bool | None]
-    strict_dotted_module_names: NotRequired[bool]
-    rename_submodules_hidden_by_classes: NotRequired[bool]
-    use_exact_imports: NotRequired[bool]
-    use_type_checking_imports: NotRequired[bool | None]
     union_mode: NotRequired[UnionMode | None]
     output_datetime_class: NotRequired[DatetimeClassType | None]
     output_date_class: NotRequired[DateClassType | None]
-    keyword_only: NotRequired[bool]
-    frozen_dataclasses: NotRequired[bool]
-    no_alias: NotRequired[bool]
-    use_serialization_alias: NotRequired[bool]
-    use_frozen_field: NotRequired[bool]
-    use_default_factory_for_optional_nested_models: NotRequired[bool]
-    formatters: NotRequired[list[Formatter] | None]
-    builtin_format_line_length: NotRequired[int | None]
-    parent_scoped_naming: NotRequired[bool]
-    naming_strategy: NotRequired[NamingStrategy | None]
-    duplicate_name_suffix: NotRequired[dict[str, str] | None]
-    use_duplicate_name_suffix_for_every_collision: NotRequired[bool]
-    dataclass_arguments: NotRequired[DataclassArguments | None]
-    keep_false_dataclass_arguments: NotRequired[bool]
     disable_future_imports: NotRequired[bool]
-    import_overrides: NotRequired[dict[str, str] | None]
-    type_mappings: NotRequired[list[str] | None]
-    type_overrides: NotRequired[dict[str, str] | None]
-    type_overrides_replace_whole_type: NotRequired[bool]
-    use_x_python_type_as_written: NotRequired[bool]
-    use_x_python_import_for_every_ref: NotRequired[bool]
-    use_bytes_for_content_media_type: NotRequired[bool]
-    use_bounds_for_float_const: NotRequired[bool]
-    read_only_write_only_model_type: NotRequired[ReadOnlyWriteOnlyModelType | None]
-    dedupe_request_response_variants: NotRequired[bool]
-    dedupe_numbered_request_response_variants: NotRequired[bool]
     use_status_code_in_response_name: NotRequired[bool]
     keep_first_character_of_path_keys: NotRequired[bool]
     keep_content_parameter_refs: NotRequired[bool]
@@ -6849,11 +6179,9 @@ class BaseGenerateConfig(TypedDict)
     merge_message_trait_headers: NotRequired[bool]
     all_exports_scope: NotRequired[AllExportsScope | None]
     all_exports_collision_strategy: NotRequired[AllExportsCollisionStrategy | None]
-    field_type_collision_strategy: NotRequired[FieldTypeCollisionStrategy | None]
     module_split_mode: NotRequired[ModuleSplitMode | None]
     schema_version: NotRequired[str | None]
     schema_version_mode: NotRequired[VersionMode | None]
-    external_ref_mapping: NotRequired[dict[str, str] | None]
     generate_server: NotRequired[ServerType | None]
     server_output: NotRequired[Path | None]
     server_package: NotRequired[str | None]
@@ -6948,3 +6276,453 @@ class _DefaultReading(Protocol)
     def copied_items(self, node: DataType, value: _ArrayValue, items: list[object]) -> object
     def other_kind_value(self, walk: _DefaultWalker, node: DataType, value: object, holder: DataModel) -> object
     def leaf_value(self, node: DataType, value: object, holder: DataModel) -> object
+# a base of datamodel_code_generator.parser.base.Parser
+class ConfigFieldsDict(TypedDict)
+    target_python_version: NotRequired[PythonVersion]
+    target_pydantic_version: NotRequired[TargetPydanticVersion | None]
+    base_class_map: NotRequired[dict[str, str | list[str]] | None]
+    model_name_map: NotRequired[dict[str, str] | None]
+    additional_imports: NotRequired[list[str] | None]
+    class_decorators: NotRequired[list[str] | None]
+    custom_template_dir: NotRequired[Path | None]
+    generate_schema_validators: NotRequired[bool]
+    check_pattern_maps_strictly: NotRequired[bool]
+    schema_validator_base_class_name: NotRequired[str | None]
+    validation: NotRequired[bool]
+    field_constraints: NotRequired[bool]
+    alias_generator: NotRequired[AliasGenerator | None]
+    pin_aliases_with_alias_generator: NotRequired[bool]
+    snake_case_field: NotRequired[bool]
+    strip_default_none: NotRequired[bool]
+    allow_population_by_field_name: NotRequired[bool]
+    allow_extra_fields: NotRequired[bool]
+    extra_fields: NotRequired[str | None]
+    use_generic_base_class: NotRequired[bool]
+    keep_bases_beside_generic_base_class: NotRequired[bool]
+    keep_bases_of_typed_dicts_listed_before_their_parents: NotRequired[bool]
+    keep_inherited_dataclass_config: NotRequired[bool]
+    merge_config_of_generated_bases: NotRequired[bool]
+    use_root_model_any_for_custom_type_path: NotRequired[bool]
+    class_name: NotRequired[str | None]
+    allow_leading_underscore_class_name: NotRequired[bool]
+    class_name_prefix: NotRequired[str | None]
+    class_name_suffix: NotRequired[str | None]
+    class_name_affix_scope: NotRequired[ClassNameAffixScope]
+    use_schema_description: NotRequired[bool]
+    use_field_description: NotRequired[bool]
+    use_field_description_example: NotRequired[bool]
+    use_attribute_docstrings: NotRequired[bool]
+    use_inline_field_description: NotRequired[bool]
+    use_single_line_docstring: NotRequired[bool]
+    use_default_kwarg: NotRequired[bool]
+    apply_field_options_to_every_field: NotRequired[bool]
+    apply_default_values_to_true_properties: NotRequired[bool]
+    deserialize_default_values: NotRequired[Sequence[DefaultValueType]]
+    use_missing_sentinel: NotRequired[bool]
+    reuse_model: NotRequired[bool]
+    shared_module_name: NotRequired[str]
+    encoding: NotRequired[str]
+    enum_field_as_literal: NotRequired[LiteralType | None]
+    enum_field_as_literal_map: NotRequired[dict[str, str] | None]
+    open_enums: NotRequired[OpenEnums | None]
+    open_enum_base_class_map: NotRequired[dict[str, str] | None]
+    ignore_enum_constraints: NotRequired[bool]
+    use_one_literal_as_default: NotRequired[bool]
+    use_enum_values_in_discriminator: NotRequired[bool]
+    merge_shared_variant_tags: NotRequired[bool]
+    use_unmapped_variant_tag_values: NotRequired[bool]
+    read_mapping_keys_by_schema_tag_type: NotRequired[bool]
+    use_mapped_variants_beside_subtypes: NotRequired[bool]
+    use_root_types_for_mixed_union_map_keys: NotRequired[bool]
+    rename_redeclared_fields_hiding_types: NotRequired[bool]
+    rename_fields_hiding_types_from_type_checkers: NotRequired[bool]
+    read_schema_version_per_document: NotRequired[bool]
+    read_escaped_ref_pointers: NotRequired[bool]
+    read_dynamic_anchors_in_document_order: NotRequired[bool]
+    read_ids_with_empty_fragment: NotRequired[bool]
+    read_refs_in_their_resources: NotRequired[bool]
+    read_single_allof_refs_in_their_documents: NotRequired[bool]
+    read_ref_siblings_in_closed_allof_members: NotRequired[bool]
+    read_one_member_combinators_as_their_member: NotRequired[bool]
+    ignore_ref_siblings_by_schema_version: NotRequired[bool]
+    read_yaml_1_1_numbers_as_text: NotRequired[bool]
+    use_msgspec_tagged_unions: NotRequired[bool]
+    tag_msgspec_by_payload_name: NotRequired[bool]
+    use_msgspec_nullable_enum_alias: NotRequired[bool]
+    use_msgspec_forbid_unknown_fields: NotRequired[bool]
+    use_typed_nullable_map_values: NotRequired[bool]
+    use_typed_map_values_beside_other_types: NotRequired[bool]
+    use_single_dict_for_object_maps: NotRequired[bool]
+    read_unevaluated_properties: NotRequired[bool]
+    read_kubernetes_extensions: NotRequired[bool]
+    use_single_value_enum_as_const: NotRequired[bool]
+    read_const_beside_enum: NotRequired[bool]
+    read_format_as_annotation: NotRequired[bool]
+    read_uuid6_uuid7_uuid8_formats: NotRequired[bool]
+    filter_literal_values: NotRequired[bool]
+    intersect_allof_keywords: NotRequired[bool]
+    intersect_combined_schema_keywords: NotRequired[bool]
+    distribute_allof_over_unions: NotRequired[bool]
+    distribute_allof_over_object_branches: NotRequired[bool]
+    intersect_merged_allof_members: NotRequired[bool]
+    read_allof_parents_as_their_models: NotRequired[bool]
+    read_allof_parents_in_mro_order: NotRequired[bool]
+    read_inherited_property_schemas_in_mro_order: NotRequired[bool]
+    read_nullable_beside_type_list: NotRequired[bool]
+    keep_null_of_nullable_items: NotRequired[bool]
+    keep_field_defaults_off_branch_roots: NotRequired[bool]
+    keep_enum_member_values: NotRequired[bool]
+    set_default_enum_member: NotRequired[bool]
+    use_subclass_enum: NotRequired[bool]
+    use_specialized_enum: NotRequired[bool]
+    strict_nullable: NotRequired[bool]
+    omit_redundant_reference_null: NotRequired[bool]
+    keep_reference_null_on_merged_models: NotRequired[bool]
+    use_generic_container_types: NotRequired[bool]
+    enable_faux_immutability: NotRequired[bool]
+    disable_appending_item_suffix: NotRequired[bool]
+    singularize_last_word_of_item_names: NotRequired[bool]
+    keep_singular_words_in_item_names: NotRequired[bool | None]
+    empty_enum_field_name: NotRequired[str | None]
+    field_extra_keys: NotRequired[set[str] | None]
+    field_include_all_keys: NotRequired[bool]
+    field_extra_keys_without_x_prefix: NotRequired[set[str] | None]
+    model_extra_keys: NotRequired[set[str] | None]
+    model_extra_keys_without_x_prefix: NotRequired[set[str] | None]
+    wrap_string_literal: NotRequired[bool | None]
+    use_title_as_name: NotRequired[bool]
+    infer_union_variant_names: NotRequired[bool]
+    use_tag_as_union_variant_name: NotRequired[bool]
+    infer_union_discriminators: NotRequired[bool]
+    name_allof_union_members_after_branches: NotRequired[bool]
+    use_operation_id_as_name: NotRequired[bool]
+    use_unique_items_as_set: NotRequired[bool]
+    use_unique_items_as_set_by_value: NotRequired[bool]
+    read_set_item_fields_in_class_order: NotRequired[bool]
+    use_tuple_for_fixed_items: NotRequired[bool]
+    use_tuple_for_closed_arrays: NotRequired[bool]
+    use_tuple_for_fixed_length_arrays: NotRequired[bool]
+    use_total_false_for_typed_dict: NotRequired[bool]
+    use_closed_typed_dict: NotRequired[bool]
+    allof_merge_mode: NotRequired[AllOfMergeMode]
+    allof_class_hierarchy: NotRequired[AllOfClassHierarchy]
+    allow_remote_refs: NotRequired[bool | None]
+    strict_refs: NotRequired[bool]
+    untrusted_input: NotRequired[bool]
+    allow_private_network: NotRequired[bool]
+    http_backend: NotRequired[HTTPBackend]
+    http_headers: NotRequired[Sequence[tuple[str, str]] | None]
+    http_local_ref_path: NotRequired[Path | None]
+    http_ignore_tls: NotRequired[bool]
+    http_timeout: NotRequired[float | None]
+    use_annotated: NotRequired[bool]
+    use_serialize_as_any: NotRequired[bool]
+    use_serialize_as_any_for_every_subclass: NotRequired[bool]
+    use_non_positive_negative_number_constrained_types: NotRequired[bool]
+    use_decimal_for_multiple_of: NotRequired[bool]
+    use_decimal_in_field_forms: NotRequired[bool]
+    use_encoded_str_for_constrained_base64: NotRequired[bool]
+    use_strict_str_for_base64: NotRequired[bool]
+    use_msgspec_meta_for_map_keys: NotRequired[bool]
+    merge_msgspec_str_like_union_members: NotRequired[bool]
+    order_bool_before_float_union_members: NotRequired[bool]
+    omit_redundant_constraints: NotRequired[bool]
+    read_length_keywords_by_type: NotRequired[bool]
+    read_object_keywords_by_type: NotRequired[bool]
+    read_msgspec_union_bounds_exactly: NotRequired[bool]
+    keep_string_keywords_beside_formats: NotRequired[bool]
+    use_site_models_for_constrained_refs: NotRequired[bool]
+    use_one_model_per_ref_site: NotRequired[bool]
+    original_field_name_delimiter: NotRequired[str | None]
+    use_double_quotes: NotRequired[bool]
+    collapse_root_models: NotRequired[bool]
+    collapse_root_models_name_strategy: NotRequired[CollapseRootModelsNameStrategy | None]
+    collapse_shared_parent_wrappers: NotRequired[bool]
+    keep_constrained_root_models_in_every_container: NotRequired[bool]
+    keep_enum_literal_aliases: NotRequired[bool]
+    keep_reference_null_on_collapsed_root_models: NotRequired[bool]
+    keep_shared_members_on_collapsed_root_models: NotRequired[bool]
+    keep_discriminators_on_collapsed_root_models: NotRequired[bool]
+    collapse_constrained_root_models_as_annotated: NotRequired[bool]
+    remove_unused_models_beside_type_overrides: NotRequired[bool]
+    keep_self_referencing_array_items: NotRequired[bool]
+    keep_defaults_of_inherited_required_fields: NotRequired[bool]
+    omit_incomplete_model_defaults: NotRequired[bool]
+    collapse_reuse_models: NotRequired[bool]
+    skip_root_model: NotRequired[bool]
+    use_root_model_sequence_interface: NotRequired[bool]
+    use_type_alias: NotRequired[bool]
+    use_validate_default_for_root_model_type_aliases: NotRequired[bool]
+    keep_constrained_map_roots_as_classes: NotRequired[bool]
+    keep_root_model_bases_of_fieldless_children: NotRequired[bool]
+    use_plain_alias_for_recursive_models: NotRequired[bool]
+    special_field_name_prefix: NotRequired[str | None]
+    remove_special_field_name_prefix: NotRequired[bool]
+    capitalise_enum_members: NotRequired[bool]
+    capitalise_numbered_enum_members: NotRequired[bool]
+    keep_model_order: NotRequired[bool]
+    order_constructor_fields_by: NotRequired[Sequence[ConstructorFieldOrder]]
+    custom_formatters: NotRequired[list[str] | None]
+    use_pendulum: NotRequired[bool]
+    use_standard_primitive_types: NotRequired[bool]
+    use_str_for_formats_msgspec_cannot_decode: NotRequired[bool]
+    use_object_type: NotRequired[bool]
+    untyped_value_type: NotRequired[str | None]
+    http_query_parameters: NotRequired[Sequence[tuple[str, str]] | None]
+    treat_dot_as_module: NotRequired[bool | None]
+    strict_dotted_module_names: NotRequired[bool]
+    rename_submodules_hidden_by_classes: NotRequired[bool]
+    use_exact_imports: NotRequired[bool]
+    use_type_checking_imports: NotRequired[bool | None]
+    keyword_only: NotRequired[bool]
+    frozen_dataclasses: NotRequired[bool]
+    no_alias: NotRequired[bool]
+    use_serialization_alias: NotRequired[bool]
+    use_frozen_field: NotRequired[bool]
+    use_default_factory_for_optional_nested_models: NotRequired[bool]
+    formatters: NotRequired[list[Formatter] | None]
+    builtin_format_line_length: NotRequired[int | None]
+    parent_scoped_naming: NotRequired[bool]
+    naming_strategy: NotRequired[NamingStrategy | None]
+    duplicate_name_suffix: NotRequired[dict[str, str] | None]
+    use_duplicate_name_suffix_for_every_collision: NotRequired[bool]
+    dataclass_arguments: NotRequired[DataclassArguments | None]
+    keep_false_dataclass_arguments: NotRequired[bool]
+    import_overrides: NotRequired[dict[str, str] | None]
+    type_mappings: NotRequired[list[str] | None]
+    type_overrides: NotRequired[dict[str, str] | None]
+    type_overrides_replace_whole_type: NotRequired[bool]
+    use_x_python_type_as_written: NotRequired[bool]
+    use_x_python_import_for_every_ref: NotRequired[bool]
+    use_bytes_for_content_media_type: NotRequired[bool]
+    use_bounds_for_float_const: NotRequired[bool]
+    read_only_write_only_model_type: NotRequired[ReadOnlyWriteOnlyModelType | None]
+    dedupe_request_response_variants: NotRequired[bool]
+    dedupe_numbered_request_response_variants: NotRequired[bool]
+    field_type_collision_strategy: NotRequired[FieldTypeCollisionStrategy | None]
+    external_ref_mapping: NotRequired[dict[str, str] | None]
+# a base of datamodel_code_generator.preset.PresetConfig
+class ConfigFields(TypedDict)
+    target_python_version: NotRequired[PythonVersion]
+    target_pydantic_version: NotRequired[TargetPydanticVersion | None]
+    base_class_map: NotRequired[dict[str, str | list[str]] | None]
+    model_name_map: NotRequired[dict[str, str] | None]
+    additional_imports: NotRequired[list[str] | None]
+    class_decorators: NotRequired[list[str] | None]
+    custom_template_dir: NotRequired[Path | None]
+    generate_schema_validators: NotRequired[bool]
+    check_pattern_maps_strictly: NotRequired[bool]
+    schema_validator_base_class_name: NotRequired[str | None]
+    validation: NotRequired[bool]
+    field_constraints: NotRequired[bool]
+    alias_generator: NotRequired[AliasGenerator | None]
+    pin_aliases_with_alias_generator: NotRequired[bool]
+    snake_case_field: NotRequired[bool]
+    strip_default_none: NotRequired[bool]
+    allow_population_by_field_name: NotRequired[bool]
+    allow_extra_fields: NotRequired[bool]
+    extra_fields: NotRequired[str | None]
+    use_generic_base_class: NotRequired[bool]
+    keep_bases_beside_generic_base_class: NotRequired[bool]
+    keep_bases_of_typed_dicts_listed_before_their_parents: NotRequired[bool]
+    keep_inherited_dataclass_config: NotRequired[bool]
+    merge_config_of_generated_bases: NotRequired[bool]
+    use_root_model_any_for_custom_type_path: NotRequired[bool]
+    class_name: NotRequired[str | None]
+    allow_leading_underscore_class_name: NotRequired[bool]
+    class_name_prefix: NotRequired[str | None]
+    class_name_suffix: NotRequired[str | None]
+    class_name_affix_scope: NotRequired[ClassNameAffixScope]
+    use_schema_description: NotRequired[bool]
+    use_field_description: NotRequired[bool]
+    use_field_description_example: NotRequired[bool]
+    use_attribute_docstrings: NotRequired[bool]
+    use_inline_field_description: NotRequired[bool]
+    use_single_line_docstring: NotRequired[bool]
+    use_default_kwarg: NotRequired[bool]
+    apply_field_options_to_every_field: NotRequired[bool]
+    apply_default_values_to_true_properties: NotRequired[bool]
+    deserialize_default_values: NotRequired[Sequence[DefaultValueType]]
+    use_missing_sentinel: NotRequired[bool]
+    reuse_model: NotRequired[bool]
+    shared_module_name: NotRequired[str]
+    encoding: NotRequired[str]
+    enum_field_as_literal: NotRequired[LiteralType | None]
+    enum_field_as_literal_map: NotRequired[dict[str, str] | None]
+    open_enums: NotRequired[OpenEnums | None]
+    open_enum_base_class_map: NotRequired[dict[str, str] | None]
+    ignore_enum_constraints: NotRequired[bool]
+    use_one_literal_as_default: NotRequired[bool]
+    use_enum_values_in_discriminator: NotRequired[bool]
+    merge_shared_variant_tags: NotRequired[bool]
+    use_unmapped_variant_tag_values: NotRequired[bool]
+    read_mapping_keys_by_schema_tag_type: NotRequired[bool]
+    use_mapped_variants_beside_subtypes: NotRequired[bool]
+    use_root_types_for_mixed_union_map_keys: NotRequired[bool]
+    rename_redeclared_fields_hiding_types: NotRequired[bool]
+    rename_fields_hiding_types_from_type_checkers: NotRequired[bool]
+    read_schema_version_per_document: NotRequired[bool]
+    read_escaped_ref_pointers: NotRequired[bool]
+    read_dynamic_anchors_in_document_order: NotRequired[bool]
+    read_ids_with_empty_fragment: NotRequired[bool]
+    read_refs_in_their_resources: NotRequired[bool]
+    read_single_allof_refs_in_their_documents: NotRequired[bool]
+    read_ref_siblings_in_closed_allof_members: NotRequired[bool]
+    read_one_member_combinators_as_their_member: NotRequired[bool]
+    ignore_ref_siblings_by_schema_version: NotRequired[bool]
+    read_yaml_1_1_numbers_as_text: NotRequired[bool]
+    use_msgspec_tagged_unions: NotRequired[bool]
+    tag_msgspec_by_payload_name: NotRequired[bool]
+    use_msgspec_nullable_enum_alias: NotRequired[bool]
+    use_msgspec_forbid_unknown_fields: NotRequired[bool]
+    use_typed_nullable_map_values: NotRequired[bool]
+    use_typed_map_values_beside_other_types: NotRequired[bool]
+    use_single_dict_for_object_maps: NotRequired[bool]
+    read_unevaluated_properties: NotRequired[bool]
+    read_kubernetes_extensions: NotRequired[bool]
+    use_single_value_enum_as_const: NotRequired[bool]
+    read_const_beside_enum: NotRequired[bool]
+    read_format_as_annotation: NotRequired[bool]
+    read_uuid6_uuid7_uuid8_formats: NotRequired[bool]
+    filter_literal_values: NotRequired[bool]
+    intersect_allof_keywords: NotRequired[bool]
+    intersect_combined_schema_keywords: NotRequired[bool]
+    distribute_allof_over_unions: NotRequired[bool]
+    distribute_allof_over_object_branches: NotRequired[bool]
+    intersect_merged_allof_members: NotRequired[bool]
+    read_allof_parents_as_their_models: NotRequired[bool]
+    read_allof_parents_in_mro_order: NotRequired[bool]
+    read_inherited_property_schemas_in_mro_order: NotRequired[bool]
+    read_nullable_beside_type_list: NotRequired[bool]
+    keep_null_of_nullable_items: NotRequired[bool]
+    keep_field_defaults_off_branch_roots: NotRequired[bool]
+    keep_enum_member_values: NotRequired[bool]
+    set_default_enum_member: NotRequired[bool]
+    use_subclass_enum: NotRequired[bool]
+    use_specialized_enum: NotRequired[bool]
+    strict_nullable: NotRequired[bool]
+    omit_redundant_reference_null: NotRequired[bool]
+    keep_reference_null_on_merged_models: NotRequired[bool]
+    use_generic_container_types: NotRequired[bool]
+    enable_faux_immutability: NotRequired[bool]
+    disable_appending_item_suffix: NotRequired[bool]
+    singularize_last_word_of_item_names: NotRequired[bool]
+    keep_singular_words_in_item_names: NotRequired[bool | None]
+    empty_enum_field_name: NotRequired[str | None]
+    field_extra_keys: NotRequired[set[str] | None]
+    field_include_all_keys: NotRequired[bool]
+    field_extra_keys_without_x_prefix: NotRequired[set[str] | None]
+    model_extra_keys: NotRequired[set[str] | None]
+    model_extra_keys_without_x_prefix: NotRequired[set[str] | None]
+    wrap_string_literal: NotRequired[bool | None]
+    use_title_as_name: NotRequired[bool]
+    infer_union_variant_names: NotRequired[bool]
+    use_tag_as_union_variant_name: NotRequired[bool]
+    infer_union_discriminators: NotRequired[bool]
+    name_allof_union_members_after_branches: NotRequired[bool]
+    use_operation_id_as_name: NotRequired[bool]
+    use_unique_items_as_set: NotRequired[bool]
+    use_unique_items_as_set_by_value: NotRequired[bool]
+    read_set_item_fields_in_class_order: NotRequired[bool]
+    use_tuple_for_fixed_items: NotRequired[bool]
+    use_tuple_for_closed_arrays: NotRequired[bool]
+    use_tuple_for_fixed_length_arrays: NotRequired[bool]
+    use_total_false_for_typed_dict: NotRequired[bool]
+    use_closed_typed_dict: NotRequired[bool]
+    allof_merge_mode: NotRequired[AllOfMergeMode]
+    allof_class_hierarchy: NotRequired[AllOfClassHierarchy]
+    allow_remote_refs: NotRequired[bool | None]
+    strict_refs: NotRequired[bool]
+    untrusted_input: NotRequired[bool]
+    allow_private_network: NotRequired[bool]
+    http_backend: NotRequired[HTTPBackend]
+    http_headers: NotRequired[Sequence[tuple[str, str]] | None]
+    http_local_ref_path: NotRequired[Path | None]
+    http_ignore_tls: NotRequired[bool]
+    http_timeout: NotRequired[float | None]
+    use_annotated: NotRequired[bool]
+    use_serialize_as_any: NotRequired[bool]
+    use_serialize_as_any_for_every_subclass: NotRequired[bool]
+    use_non_positive_negative_number_constrained_types: NotRequired[bool]
+    use_decimal_for_multiple_of: NotRequired[bool]
+    use_decimal_in_field_forms: NotRequired[bool]
+    use_encoded_str_for_constrained_base64: NotRequired[bool]
+    use_strict_str_for_base64: NotRequired[bool]
+    use_msgspec_meta_for_map_keys: NotRequired[bool]
+    merge_msgspec_str_like_union_members: NotRequired[bool]
+    order_bool_before_float_union_members: NotRequired[bool]
+    omit_redundant_constraints: NotRequired[bool]
+    read_length_keywords_by_type: NotRequired[bool]
+    read_object_keywords_by_type: NotRequired[bool]
+    read_msgspec_union_bounds_exactly: NotRequired[bool]
+    keep_string_keywords_beside_formats: NotRequired[bool]
+    use_site_models_for_constrained_refs: NotRequired[bool]
+    use_one_model_per_ref_site: NotRequired[bool]
+    original_field_name_delimiter: NotRequired[str | None]
+    use_double_quotes: NotRequired[bool]
+    collapse_root_models: NotRequired[bool]
+    collapse_root_models_name_strategy: NotRequired[CollapseRootModelsNameStrategy | None]
+    collapse_shared_parent_wrappers: NotRequired[bool]
+    keep_constrained_root_models_in_every_container: NotRequired[bool]
+    keep_enum_literal_aliases: NotRequired[bool]
+    keep_reference_null_on_collapsed_root_models: NotRequired[bool]
+    keep_shared_members_on_collapsed_root_models: NotRequired[bool]
+    keep_discriminators_on_collapsed_root_models: NotRequired[bool]
+    collapse_constrained_root_models_as_annotated: NotRequired[bool]
+    remove_unused_models_beside_type_overrides: NotRequired[bool]
+    keep_self_referencing_array_items: NotRequired[bool]
+    keep_defaults_of_inherited_required_fields: NotRequired[bool]
+    omit_incomplete_model_defaults: NotRequired[bool]
+    collapse_reuse_models: NotRequired[bool]
+    skip_root_model: NotRequired[bool]
+    use_root_model_sequence_interface: NotRequired[bool]
+    use_type_alias: NotRequired[bool]
+    use_validate_default_for_root_model_type_aliases: NotRequired[bool]
+    keep_constrained_map_roots_as_classes: NotRequired[bool]
+    keep_root_model_bases_of_fieldless_children: NotRequired[bool]
+    use_plain_alias_for_recursive_models: NotRequired[bool]
+    special_field_name_prefix: NotRequired[str | None]
+    remove_special_field_name_prefix: NotRequired[bool]
+    capitalise_enum_members: NotRequired[bool]
+    capitalise_numbered_enum_members: NotRequired[bool]
+    keep_model_order: NotRequired[bool]
+    order_constructor_fields_by: NotRequired[Sequence[ConstructorFieldOrder]]
+    custom_formatters: NotRequired[list[str] | None]
+    use_pendulum: NotRequired[bool]
+    use_standard_primitive_types: NotRequired[bool]
+    use_str_for_formats_msgspec_cannot_decode: NotRequired[bool]
+    use_object_type: NotRequired[bool]
+    untyped_value_type: NotRequired[str | None]
+    http_query_parameters: NotRequired[Sequence[tuple[str, str]] | None]
+    treat_dot_as_module: NotRequired[bool | None]
+    strict_dotted_module_names: NotRequired[bool]
+    rename_submodules_hidden_by_classes: NotRequired[bool]
+    use_exact_imports: NotRequired[bool]
+    use_type_checking_imports: NotRequired[bool | None]
+    keyword_only: NotRequired[bool]
+    frozen_dataclasses: NotRequired[bool]
+    no_alias: NotRequired[bool]
+    use_serialization_alias: NotRequired[bool]
+    use_frozen_field: NotRequired[bool]
+    use_default_factory_for_optional_nested_models: NotRequired[bool]
+    formatters: NotRequired[list[Formatter] | None]
+    builtin_format_line_length: NotRequired[int | None]
+    parent_scoped_naming: NotRequired[bool]
+    naming_strategy: NotRequired[NamingStrategy | None]
+    duplicate_name_suffix: NotRequired[dict[str, str] | None]
+    use_duplicate_name_suffix_for_every_collision: NotRequired[bool]
+    dataclass_arguments: NotRequired[DataclassArguments | None]
+    keep_false_dataclass_arguments: NotRequired[bool]
+    import_overrides: NotRequired[dict[str, str] | None]
+    type_mappings: NotRequired[list[str] | None]
+    type_overrides: NotRequired[dict[str, str] | None]
+    type_overrides_replace_whole_type: NotRequired[bool]
+    use_x_python_type_as_written: NotRequired[bool]
+    use_x_python_import_for_every_ref: NotRequired[bool]
+    use_bytes_for_content_media_type: NotRequired[bool]
+    use_bounds_for_float_const: NotRequired[bool]
+    read_only_write_only_model_type: NotRequired[ReadOnlyWriteOnlyModelType | None]
+    dedupe_request_response_variants: NotRequired[bool]
+    dedupe_numbered_request_response_variants: NotRequired[bool]
+    field_type_collision_strategy: NotRequired[FieldTypeCollisionStrategy | None]
+    external_ref_mapping: NotRequired[dict[str, str] | None]
