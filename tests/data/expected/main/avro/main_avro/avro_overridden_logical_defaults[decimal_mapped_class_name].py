@@ -13,10 +13,3 @@ class Decimals(BaseModel):
     negative: bytes | None = b'\xfe\xfe'
     zero: bytes | None = b'\x00'
     trailing: bytes | None = b'\x04\xb0'
-
-
-class DecimalDefaults(BaseModel):
-    positive: bytes | None = b'\x01\x02'
-    negative: bytes | None = b'\xfe\xfe'
-    zero: bytes | None = b'\x00'
-    trailing: bytes | None = b'\x04\xb0'

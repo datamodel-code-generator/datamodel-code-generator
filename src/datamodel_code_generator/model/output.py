@@ -531,14 +531,6 @@ class OutputModelContext:
     def _has_additional_properties_type(extra_template_data: dict[str, Any]) -> bool:
         return "additionalPropertiesType" in extra_template_data
 
-    def _store_additional_properties_type(
-        self,
-        extra_template_data: dict[str, Any],
-        type_hint: str,
-        reference_classes: set[str] | None = None,
-    ) -> None:
-        self.store_additional_properties_type(extra_template_data, type_hint, reference_classes)
-
     def _store_additional_properties_reference_classes(
         self,
         extra_template_data: dict[str, Any],

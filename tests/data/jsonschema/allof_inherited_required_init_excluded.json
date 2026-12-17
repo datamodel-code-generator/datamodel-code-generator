@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "label": {"type": "string", "init": false, "default": "draft"},
+    "id": {"type": "integer"}
+  },
+  "$defs": {
+    "ConfirmedOrder": {
+      "allOf": [
+        {"$ref": "#"},
+        {"type": "object", "properties": {"note": {"type": "string"}}, "required": ["label", "note"]}
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+openapi: 3.0.3
+info:
+  title: Pet variants kept in another file
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Cat:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+        meow:
+          type: boolean

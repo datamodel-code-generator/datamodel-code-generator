@@ -700,12 +700,11 @@ run it need the `heki` capability), checks the same records statically:
 `heki check --config scripts/heki.toml --baseline scripts/heki_baseline.toml src`.
 `scripts/heki.toml` is written by hand: the settings, the keys most contracts of
 a kind share, once in the kind's `[<kind>-defaults]` table, and the files of
-`scripts/heki_contracts/` it includes. Those files hold the contracts written by
-hand, and `generated.toml` the contracts that `scripts/build_heki_contracts.py`
-writes from the fact rows of `scripts/fact_tables.py`, the builders of
-`scripts/decision_homes.py` and the concern modules above; it writes a run of
-entries that several lists of one key share once, as a named group of
-`[groups]` that the lists name as `@<group>`.
+`scripts/heki_contracts/` it includes, which hold the contracts by family, also
+written by hand (`layers.toml` the layers of the package). A list that several
+contracts share is a named group of `[groups]` that they name as `@<group>`. A
+new attribute of the generation graph, a new layer or a new decision is written
+straight into the contract that holds its family.
 Its effect boundary `no-environment-reads` (`scripts/heki_contracts/environment.toml`)
 keeps every function and module body
 of the package from reading the environment it runs in: the interpreter's
@@ -787,7 +786,7 @@ The tests of the layer contracts place the source fixtures of
 `tests/data/architecture_boundaries/` at modules of their layers and run heki on
 them (`tests/test_build_heki_contracts_script.py`). Keep the `message` of each
 contract specific enough that a contributor or coding agent can identify the
-owning layer and the expected remediation without reading the builder.
+owning layer and the expected remediation without reading the contract.
 
 ## Decision homes
 
@@ -797,7 +796,7 @@ Build the facts in an adapter and call the core; for a decision without a home,
 add the home in the same change instead of writing a second copy. A new `legacy-*`
 row needs a record in `scripts/legacy_rows.py`: what it keeps, what deletes it
 (`fix`: an issue number or `keep`), the option that writes the new form, if any,
-and the arguments of a generation that reaches it (`witness`). Run
+and the arguments of a generation that reaches it (`witness`, one command line as `shlex.join` writes it). Run
 `python scripts/build_architecture_docs.py` to write the "Legacy rows" table of
 `docs/architecture.md` from the records; `tests/test_legacy_rows.py` fails for a
 row on one side only.
@@ -833,10 +832,10 @@ helpers. Read dependency information through `GenerationIndex` queries instead
 of using `Reference.children` as a reverse index.
 
 heki checks every write of a fact, presentation or cache attribute of the
-graph: `scripts/build_heki_contracts.py` writes a `write-owners` contract of
-`scripts/heki_contracts/generated.toml` for the rows of `scripts/fact_tables.py` (and for the model
-lists of the parser run state, `Parser.results` and `ModuleContext.models`)
-that only the store operations the rows name may write. Each write is judged in
+graph: the `graph-writes` contract of `scripts/heki_contracts/store.toml` names
+the attributes of the rows of `scripts/fact_tables.py` (and the model lists of
+the parser run state, `Parser.results` and `ModuleContext.models`), which only
+the store module and its writers may write. Each write is judged in
 the function that makes it, whether a test reaches it or not; no run-time check
 of the test suite repeats it. Writes that bypassed the store when the contracts
 were written are recorded in `scripts/heki_baseline.toml` (see the heki
@@ -854,9 +853,10 @@ The methods that write the graph for the store operations that run them (the
 hooks such as `process_const` and `set_base_class`, and the reference mutators
 such as `replace_data_type` and `replace_reference`) and the bookkeeping of a
 reference (`Reference.children`, `loaded`, `source`) are listed in
-`STORE_MEMBERS` of `scripts/fact_tables.py`. Each method gets a `call-owners`
-contract: only the store module, the method's own class and the other listed
-methods may call it, and it may write what the store module writes. A call of
+`scripts/heki_contracts/store.toml`. Each method gets a `call-owners`
+contract: only the store module, the method's own class and the callers the
+contract names may call it, and it may write what the store module writes
+(`store-writers`). A call of
 one from a parser pass is a `MUT204` finding (`MUT207` on a receiver whose class
 heki cannot tell, such as an unannotated parameter or a callback), and a read of
 `Reference.children` outside `reference.py`, `_graph_links.py` and the store a
@@ -872,9 +872,9 @@ parser file changes; after editing `model/`, `types.py` or the table, run the
 script yourself (the test suite runs it too).
 
 If a new mutation helper is needed, add the method to `SITE_EFFECTS` or
-`NO_SITE_EFFECT` (which make up `GENERATION_STORE_MUTATION_METHODS`), name it in
-the `store_ops` of the rows it writes, and update the checker tests so
-contributors get an actionable message.
+`NO_SITE_EFFECT` (which make up `GENERATION_STORE_MUTATION_METHODS`, the
+operations the finality check runs in an operation scope) and give
+`GraphBuilder` its delegating method.
 
 ## Debug checks
 
@@ -911,7 +911,7 @@ of it (`tests/checks/parse.py:run_pass`): the phase of its segment, whether it r
 module of its code. A test that fails with "... frozen: ..." made a write after the row's freeze point from a module
 that `tests/checks/freezes.py` does not name as a late writer of the row. A new pass is an entry of the pipeline
 tables, nothing else. heki holds only the glue between the passes (the `pass-glue` boundary of
-`scripts/heki_contracts/generated.toml`: no fact write outside a pass); what a pass writes, and when, is
+`scripts/heki_contracts/store.toml`: no fact write outside a pass); what a pass writes, and when, is
 `FACT_FINALITY`'s, on the shards and runs that keep the value checks on. It fingerprints the facts of models, their
 fields and their data types (the `fact` rows of `ATTRIBUTE_FACTS`); a parser attribute such as
 `Parser._recursion_facts` is outside it, so a late write there is not reported.
@@ -1221,10 +1221,11 @@ toggle(
 
 The config is written as `PresetConfig` takes it, so the type checker reads the field and its value. `PresetJoin` also
 takes the `output_model_types`, `input_file_types` and `requires_python_strenum` the group applies to. The date is the
-one unreleased date of `preset_names.py`; when every date is released, the first opt-in pull request of the cycle opens
-the next one, named by its own date, in `preset_names.py` and with a tuple in `preset.py` that reads its groups with
-`_joined_groups`. A released date keeps the order of its groups (20261123 keeps that of 0.101.0, which shipped before
-the cells). `test_static_tables_keep_their_invariants` fails for a join whose date does
+one unreleased date of the `PresetName` enum in `preset.py`; when every date is released, the first opt-in pull request
+of the cycle opens the next one, named by its own date, in that enum (`python scripts/build_preset_docs.py` regenerates
+`preset_names.py` from it, never edit that file); `preset.py` chains every date a row joins on the date
+before it. A released date keeps the order of its groups (`_RELEASED_JOIN_ORDER` lists 20261123 as 0.101.0 shipped it,
+before the cells). `test_static_tables_keep_their_invariants` fails for a join whose date does
 not add its group, for a config that sets another field than the row's own, and for a field that two groups of one
 preset set, both for every output model type or both for the same one.
 

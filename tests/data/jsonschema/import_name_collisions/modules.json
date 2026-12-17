@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Root",
+  "type": "object",
+  "properties": {
+    "t": {"$ref": "#/$defs/pkg.Tag"},
+    "n": {"$ref": "#/$defs/pkg.Note"},
+    "o": {"$ref": "#/$defs/other.Item"}
+  },
+  "$defs": {
+    "pkg.Tag": {"type": "object", "properties": {"name": {"type": "string"}}},
+    "pkg.Note": {"type": "object", "properties": {"text": {"type": "string"}}},
+    "other.Item": {"type": "object", "properties": {"count": {"type": "integer"}}}
+  }
+}

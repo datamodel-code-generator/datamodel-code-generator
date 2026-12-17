@@ -5,10 +5,37 @@
 # the `lambda-parameters` table below types the lambdas for every contract, so a read the other contracts judge in a
 # `when` belongs to the baseline of those. What a `when` reaches reads only `allow-reads` of the parser, of the run state
 # (every class of _state.py but the two views of the arguments and the configuration, `_ParseArgs` and
-# `ParseConfigView`: options, all they hold; scripts/build_heki_contracts.py writes them as the group pass-when-state)
+# `ParseConfigView`: options, all they hold; the group pass-when-state)
 # and of the module variables of the package (`forbid-reads`). Nothing it cannot judge passes (`unresolved`), an entry that allows
 # nothing is an error, and the baseline never holds one of its sites. The message is the help the ratchet of the
 # boundary's baseline sites prints too (scripts/check_ratchets.py).
+
+# Every class of the run state but the two views. forbid-reads takes no attribute table, so the classes are named;
+# tests/test_build_heki_contracts_script.py holds the group to the classes of _state.py.
+[groups.pass-when-state]
+reason = "the classes of the run state but the views of the arguments and the configuration"
+entries = [
+  "datamodel_code_generator.parser._passes._state.FinishRun.*",
+  "datamodel_code_generator.parser._passes._state.Forwarder.*",
+  "datamodel_code_generator.parser._passes._state.ModuleContextView.*",
+  "datamodel_code_generator.parser._passes._state.ModuleImportsView.*",
+  "datamodel_code_generator.parser._passes._state.ProcessingRun.*",
+  "datamodel_code_generator.parser._passes._state.PydanticFloors.*",
+  "datamodel_code_generator.parser._passes._state.RecursionFacts.*",
+  "datamodel_code_generator.parser._passes._state.ResultView.*",
+  "datamodel_code_generator.parser._passes._state.SettleRun.*",
+  "datamodel_code_generator.parser._passes._state.StructuredRun.*",
+  "datamodel_code_generator.parser._passes._state._ConstNarrowing.*",
+  "datamodel_code_generator.parser._passes._state._FinalizeState.*",
+  "datamodel_code_generator.parser._passes._state._KeptHolder.*",
+  "datamodel_code_generator.parser._passes._state._KeptParentRoot.*",
+  "datamodel_code_generator.parser._passes._state._ModuleNames.*",
+  "datamodel_code_generator.parser._passes._state._ModuleState.*",
+  "datamodel_code_generator.parser._passes._state._PipelineRun.*",
+  "datamodel_code_generator.parser._passes._state._PreparedModule.*",
+  "datamodel_code_generator.parser._passes._state._SettleDiagnostics.*",
+  "datamodel_code_generator.parser._passes._state._StructureState.*",
+]
 
 [[effect-boundaries]]
 name = "pass-when"

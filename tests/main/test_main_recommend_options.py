@@ -296,6 +296,51 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
         pytest.param("avro_shared_names.yaml", [], id="asyncapi-avro-shared-names"),
         pytest.param("avro_merged_names.yaml", [], id="asyncapi-avro-merged-names"),
         pytest.param("schema_key_component.yaml", [], id="openapi-schema-key-component"),
+        pytest.param(
+            "parameters_ignored_headers.yaml", ["--openapi-scopes", "api"], id="parameters-ignored-headers-api"
+        ),
+        pytest.param(
+            "parameters_ignored_headers.yaml", ["--openapi-scopes", "paths"], id="parameters-ignored-headers-paths"
+        ),
+        pytest.param("parameters_shared.yaml", ["--openapi-scopes", "paths"], id="parameters-shared-paths"),
+        pytest.param("parameters_shared.yaml", ["--openapi-scopes", "api"], id="parameters-shared-api"),
+        pytest.param("parameters_locations.yaml", ["--openapi-scopes", "paths"], id="parameters-locations-paths"),
+        pytest.param(
+            "parameters_locations.yaml",
+            ["--openapi-scopes", "paths", "--include-path-parameters"],
+            id="parameters-locations-include-path-parameters",
+        ),
+        pytest.param("parameters_locations.yaml", ["--openapi-scopes", "api"], id="parameters-locations-api"),
+        pytest.param("parameters_content.yaml", ["--openapi-scopes", "paths"], id="parameters-content-paths"),
+        pytest.param("parameters_content.yaml", ["--openapi-scopes", "api"], id="parameters-content-api"),
+        pytest.param("same_name_two_locations.yaml", ["--openapi-scopes", "api"], id="same-name-two-locations-api"),
+        pytest.param("chain_pathlevel.yaml", ["--openapi-scopes", "paths"], id="chain-pathlevel-paths"),
+        pytest.param("headers_response.yaml", ["--openapi-scopes", "api"], id="headers-response-api"),
+        pytest.param("headers_response.yaml", ["--openapi-scopes", "paths"], id="headers-response-paths"),
+        pytest.param("headers_components.yaml", ["--openapi-scopes", "api"], id="headers-components-api"),
+        pytest.param(
+            "headers_request_body_encoding.yaml",
+            ["--openapi-scopes", "requestbodies"],
+            id="headers-components-requestbodies",
+        ),
+        pytest.param("headers_encoding.yaml", ["--openapi-scopes", "api"], id="headers-encoding-api"),
+        pytest.param("headers_encoding_response.yaml", ["--openapi-scopes", "api"], id="headers-encoding-response-api"),
+        pytest.param(
+            "headers_invalid_media_type.yaml", ["--openapi-scopes", "api"], id="headers-invalid-media-type-api"
+        ),
+        pytest.param("callbacks.yaml", ["--openapi-scopes", "api"], id="callbacks-api"),
+        pytest.param("item_schema_media.yaml", ["--openapi-scopes", "api"], id="item-schema-media-api"),
+        pytest.param("item_schema_media.yaml", ["--openapi-scopes", "paths"], id="item-schema-media-paths"),
+        pytest.param(
+            "item_schema_media.yaml", ["--openapi-scopes", "requestbodies"], id="item-schema-media-requestbodies"
+        ),
+        pytest.param("item_schema_media_31.yaml", ["--openapi-scopes", "api"], id="item-schema-media-31-api"),
+        pytest.param("webhooks_shared_path_item.yaml", ["--openapi-scopes", "api"], id="webhooks-shared-path-item-api"),
+        pytest.param(
+            "webhooks_shared_path_item.yaml",
+            ["--openapi-scopes", "schemas", "webhooks"],
+            id="webhooks-shared-path-item-webhooks",
+        ),
     ],
 )
 def test_recommend_options_for_schemas(
@@ -327,7 +372,18 @@ def test_recommend_options_for_schemas(
     site, which suggests reading it as its member for a preset that does not set that. The component schemas
     ``--openapi-include-schemas`` selects count, with those they and the declarations of the api scope (operations and
     the parameters, request bodies, responses, headers, path items and callbacks of the components) reference, and no
-    other.
+    other. The parameters of an operation count as its scope's walk reads them: with those of its path item it does not
+    override, a local reference resolved, the schema of their content, each schema once; the api scope reads all but a
+    header OpenAPI ignores, the paths scope query parameters and path parameters with ``--include-path-parameters``.
+    The api scope also counts headers as its walk reads them: those of responses and of header components, and those
+    of the encodings of a multipart request body, or response from OpenAPI 3.2, but Content-Type; a medium whose media
+    type generation refuses holds none. The paths and request bodies scopes read no header. Under api a parameter or a
+    header is named by its path whatever ``--naming-strategy`` says, so its name is no property name.
+    The api scope reads the operations of the callbacks of each operation it reads, depth first, and of the path items
+    and callbacks of the components, each path item once (two webhooks naming one path item hold one operation; under
+    the webhooks scope they hold two) and no ``x-`` key of a callback; the paths scope reads no callback. A media type
+    object's ``itemSchema`` counts from OpenAPI 3.2, without a ``schema``, as the array of its items that generation
+    reads, once for a node several bodies name, and is no inline object body.
     """
     extra = [] if "--preset" in args else ["--target-python-version", "3.14"]
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))

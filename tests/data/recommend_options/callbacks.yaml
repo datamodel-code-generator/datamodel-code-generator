@@ -1,0 +1,113 @@
+openapi: 3.1.0
+info:
+  title: Subscriptions
+  version: "1"
+paths:
+  /subscriptions:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                callbackUrl: {type: string}
+      responses:
+        "201": {description: created}
+      callbacks:
+        onEvent:
+          x-draft:
+            post:
+              parameters:
+                - name: draft
+                  in: query
+                  schema: {type: string, enum: [early, late]}
+          "{$request.body#/callbackUrl}":
+            post:
+              parameters:
+                - name: mode
+                  in: query
+                  schema: {type: string, enum: [fast, slow]}
+              requestBody:
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      properties:
+                        event: {type: string, enum: [created, deleted]}
+              responses:
+                "200":
+                  description: ok
+                  headers:
+                    X-Ack:
+                      schema: {type: string, enum: [accepted, refused]}
+                  content:
+                    application/json:
+                      schema:
+                        type: object
+                        properties:
+                          status: {type: string, enum: [ok, retry]}
+              callbacks:
+                onRetry:
+                  "{$request.body#/retryUrl}":
+                    post:
+                      requestBody:
+                        content:
+                          application/json:
+                            schema:
+                              type: object
+                              properties:
+                                attempt: {type: string, enum: [first, last]}
+                      responses:
+                        "204": {description: done}
+        onAudit:
+          $ref: "#/components/callbacks/Audit"
+  /alerts:
+    post:
+      responses:
+        "201": {description: created}
+      callbacks:
+        onAudit:
+          $ref: "#/components/callbacks/Audit"
+webhooks:
+  newPet:
+    post:
+      responses:
+        "200": {description: ok}
+      callbacks:
+        onAdopted:
+          "{$request.body#/adoptionUrl}":
+            post:
+              requestBody:
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      properties:
+                        adopter: {type: string, enum: [person, shelter]}
+              responses:
+                "200": {description: ok}
+components:
+  callbacks:
+    Audit:
+      "{$request.body#/auditUrl}":
+        post:
+          parameters:
+            - name: level
+              in: header
+              schema: {type: string, enum: [info, warn]}
+          responses:
+            "200": {description: ok}
+  pathItems:
+    Ping:
+      get:
+        parameters:
+          - name: depth
+            in: query
+            schema: {type: string, enum: [shallow, deep]}
+        responses:
+          "200":
+            description: ok
+            headers:
+              X-Trace:
+                schema: {type: string, enum: [enabled, disabled]}

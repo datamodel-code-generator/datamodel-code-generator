@@ -1,0 +1,61 @@
+openapi: 3.0.3
+info:
+  title: Pet shop
+  version: "1"
+paths:
+  /pets:
+    get:
+      operationId: getPet
+      responses:
+        "200":
+          description: A pet.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pet"
+components:
+  schemas:
+    Pet:
+      type: object
+      required:
+        - petType
+      properties:
+        petType:
+          type: string
+      discriminator:
+        propertyName: petType
+        mapping:
+          dog: "#/components/schemas/Dog"
+          cat: Cat
+          fish: "discriminator_fish.yaml#/components/schemas/Fish"
+    Dog:
+      allOf:
+        - $ref: "#/components/schemas/Pet"
+        - type: object
+          properties:
+            bark:
+              type: boolean
+    Cat:
+      allOf:
+        - $ref: "#/components/schemas/Pet"
+        - type: object
+          properties:
+            indoor:
+              type: boolean
+    Hamster:
+      allOf:
+        - $ref: "#/components/schemas/Pet"
+        - type: object
+          properties:
+            wheel:
+              type: boolean
+    Owner:
+      type: object
+      properties:
+        pet:
+          $ref: "#/components/schemas/Pet"
+    Store:
+      type: object
+      properties:
+        name:
+          type: string

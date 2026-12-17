@@ -94,8 +94,9 @@ models.
 
 Adding other scopes alongside `api` does not repeat schema generation. `--openapi-include-paths` filters root paths and their reachable
 callbacks; webhooks and standalone components retain their declarations. `--openapi-include-schemas` selects the component
-schemas to start from, with what they reach; the operations and standalone components that the `api` scope walks still
-generate the schemas they reference.
+schemas to start from, with what they reach and the schemas their `discriminator.mapping` names; the operations and the
+parameters, request bodies, responses, headers, path items and callbacks under `components` that the `api` scope walks
+still generate the schemas they reference.
 
 Use standard JSON Pointer escaping in references: `~1` represents a slash in a key and
 `~0` represents a tilde. API scope rejects malformed or ambiguous pointer spellings.

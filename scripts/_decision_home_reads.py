@@ -1,7 +1,7 @@
 """Read the decision homes of scripts/decision_homes.py in the package: where they are defined, and what builders hold.
 
-The record checks of `tests/test_decision_homes.py` and the heki contracts of `scripts/build_heki_contracts.py` read
-the same builders and held parse methods from here.
+The record checks of `tests/test_decision_homes.py` and the test that holds the builder contracts of
+`scripts/heki_contracts/decisions.toml` to the records read the same builders and held parse methods from here.
 """
 
 from __future__ import annotations
@@ -9,13 +9,16 @@ from __future__ import annotations
 import ast
 from functools import cache
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NotRequired, TypedDict
 
+import tomllib
+
+from scripts._package_classes import module_name
 from scripts.decision_homes import BuilderHome, Home
 from scripts.where import PACKAGE_DIR, SPAN, Page, Repo, scope_name
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Iterable, Mapping
 
     from scripts._source_model import Reference, Scope, SourceModule
 
@@ -213,49 +216,107 @@ def _unreached(reads: _Reads, record: BuilderHome) -> list[Home]:
     return left
 
 
-def builder_problems(repo: Repo, records: Iterable[BuilderHome], page: str, package: str = PACKAGE_DIR) -> list[str]:
-    """Return what is wrong with builder records and the dispatch tables of a package.
+BuilderContract = TypedDict(
+    "BuilderContract",
+    {
+        "name": str,
+        "targets": list[str],
+        "allowed-readers": NotRequired[list[str]],
+        "allowed-callers": NotRequired[list[str]],
+    },
+)
+"""What the checks read of a ``table:`` (``allowed-readers``) or ``builder:`` (``allowed-callers``) contract."""
+
+
+@cache
+def default_contracts() -> dict[str, list[BuilderContract]]:
+    """Return the decision contracts of the repository, ``scripts/heki_contracts/decisions.toml``."""
+    return tomllib.loads((ROOT / "scripts" / "heki_contracts" / "decisions.toml").read_text(encoding="utf-8"))
+
+
+def _dotted(home: Home) -> str:
+    """Return the dotted name of a home, as heki names a target."""
+    return f"{module_name(home.path)}.{home.name}"
+
+
+def _builder_contracts(contracts: Mapping[str, list[BuilderContract]]) -> list[tuple[str, set[str], list[str]]]:
+    """Return the name, the allowed scopes and the targets of each builder contract of decisions.toml.
+
+    A ``table:`` contract names a dispatch table and the scopes that may read it, a ``builder:`` contract an output's
+    class and the scopes that may call it; a scope ``<def>.*`` is the def and what it holds.
+    """
+    kinds = (("read-owners", "table:", "allowed-readers"), ("call-owners", "builder:", "allowed-callers"))
+    return [
+        (contract["name"], {scope.removesuffix(".*") for scope in contract[allowed]}, contract["targets"])
+        for kind, prefix, allowed in kinds
+        for contract in contracts.get(kind, [])
+        if contract["name"].startswith(prefix)
+    ]
+
+
+def builder_problems(
+    repo: Repo,
+    records: Iterable[BuilderHome],
+    page: str,
+    contracts: Mapping[str, list[BuilderContract]] | None = None,
+    package: str = PACKAGE_DIR,
+) -> list[str]:
+    """Return what is wrong with builder records, their contracts and the dispatch tables of a package.
 
     A record is wrong where its passage is not on the page or does not name its builder (a code span that ends the
     builder's qualified name), where it states neither or both of a table and a mark, where src/ lacks its builder or a
-    part, where its table is no dispatch table and where the builder does not reach a part. A dispatch table of the
-    package that no record holds is wrong too.
+    part and where the builder does not reach a part. A record states a table where a ``table:`` contract of the
+    contracts (``scripts/heki_contracts/decisions.toml`` unless given) lets its builder read it, and a mark where it
+    holds one or a ``builder:`` contract lets the builder or a part call its target. A contract that lets no record's
+    builder (or part, for a ``builder:`` contract) read or call its targets is wrong, a ``table:`` contract that names
+    no dispatch table too, and a dispatch table of the package that no ``table:`` contract names.
     """
     problems: list[str] = []
     reads = _Reads(repo, package)
     flat = " ".join(page.split())
-    for record in (records := list(records)):
+    held = _builder_contracts(default_contracts() if contracts is None else contracts)
+    places: dict[str, set[str]] = {"table": set(), "builder": set()}
+    for record in records:
         key, name = f"{record.output[:60]}...", record.builder.name
         if " ".join(record.prose.split()) not in flat:
             problems.append(f"{key}: the page has no passage {record.prose!r}")
         elif not any(name == span or name.endswith(f".{span}") for span in SPAN.findall(record.prose)):
             problems.append(f"{key}: the passage does not name {name}")
-        if (record.table is None) is (not record.marks):
+        own = {
+            "table": {_dotted(record.builder)},
+            "builder": {_dotted(home) for home in (record.builder, *record.parts)},
+        }
+        for kind, scopes in own.items():
+            places[kind] |= scopes
+        kinds = {kind for contract, scopes, _ in held for kind in [contract.partition(":")[0]] if scopes & own[kind]}
+        if ("table" in kinds) is bool(record.marks or "builder" in kinds):
             problems.append(f"{key}: a record states either a table or a mark")
         problems += [f"{key}: {gap}" for home in (record.builder, *record.parts) if (gap := missing(home, repo))]
-        if record.table and ((value := _class_value(repo, record.table)) is None or not _is_table(*value)):
-            problems.append(f"{key}: {record.table.path} assigns no dispatch table to {record.table.name}")
         problems += [f"{key}: the builder does not reach {part.path}:{part.name}" for part in _unreached(reads, record)]
-    held = {record.table for record in records if record.table}
+    tables = {_dotted(table): table for table in _tables(reads)}
+    for contract, scopes, targets in held:
+        if not scopes & places[contract.partition(":")[0]]:
+            problems.append(f"{contract}: no builder or part of a record is among its scopes")
+        if contract.startswith("table:") and not tables.keys() & set(targets):
+            problems.append(f"{contract}: names no dispatch table")
+    named = {target for _, _, targets in held for target in targets}
     problems += [
-        f"{table.path}:{table.name} is a dispatch table no record holds"
-        for table in _tables(reads)
-        if table not in held
+        f"{table.path}:{table.name} is a dispatch table no table contract names"
+        for dotted, table in tables.items()
+        if dotted not in named
     ]
     return problems
 
 
-def _holders(
-    repo: Repo, records: Iterable[BuilderHome], package: str
-) -> list[tuple[str, SourceModule, list[ast.expr]]]:
-    """Return the module path, the model and the held values (`_held`) of each recorded table of a package."""
+def _holders(repo: Repo, tables: Iterable[Home], package: str) -> list[tuple[str, SourceModule, list[ast.expr]]]:
+    """Return the module path, the model and the held values (`_held`) of each table of a package."""
     return [
         (rel, model, held)
-        for record in records
-        if record.table and (value := _class_value(repo, record.table)) is not None
-        for model, table in [value]
-        for rel in [f"{package}{record.table.path}"]
-        for held in [_held(model, table)]
+        for table in tables
+        if (value := _class_value(repo, table)) is not None
+        for model, assigned in [value]
+        for rel in [f"{package}{table.path}"]
+        for held in [_held(model, assigned)]
     ]
 
 
@@ -264,12 +325,16 @@ def _held_builds(reads: _Reads, holders: Iterable[tuple[str, SourceModule, list[
     return {home for rel, model, held in holders for name in _builds(held, model) if (home := reads.home_of(rel, name))}
 
 
-def held_parse_methods(repo: Repo, records: Iterable[BuilderHome], package: str = PACKAGE_DIR) -> list[Home]:
-    """Return the parse methods that the entries of the recorded tables hold, which run only through the tables.
+def held_parse_methods(repo: Repo, package: str = PACKAGE_DIR) -> list[Home]:
+    """Return the parse methods that the entries of the dispatch tables the ``table:`` contracts name hold.
 
-    `scripts/build_heki_contracts.py` writes one heki contract of them: only the modules of the tables call them.
+    The ``held:parse-methods`` contract of ``scripts/heki_contracts/decisions.toml`` names them: only the bodies that
+    build the tables call them, so each runs only through its table.
     """
-    return sorted(_held_builds(_Reads(repo, package), _holders(repo, records, package)))
+    reads = _Reads(repo, package)
+    held = _builder_contracts(default_contracts())
+    named = {target for contract, _, targets in held if contract.startswith("table:") for target in targets}
+    return sorted(_held_builds(reads, _holders(repo, [t for t in _tables(reads) if _dotted(t) in named], package)))
 
 
 def typed_children_readers(repo: Repo, table: Home, package: str = PACKAGE_DIR) -> list[Home]:
@@ -277,7 +342,8 @@ def typed_children_readers(repo: Repo, table: Home, package: str = PACKAGE_DIR) 
 
     Such a scope reads what the rows of the table type, not which row parses a site, so it may read the table besides
     the builder; a scope that also reads the table otherwise (its ``choose``, a name bound to it) is none. heki cannot
-    tell the method a read is followed by, so `scripts/build_heki_contracts.py` names these scopes as readers.
+    tell the method a read is followed by, so the ``table:`` contracts of ``scripts/heki_contracts/decisions.toml``
+    name these scopes as readers.
     """
     reads = _Reads(repo, package)
     parents: dict[str, dict[int, ast.AST]] = {}

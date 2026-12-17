@@ -1,5 +1,10 @@
 exit: 1
 __init__.py:5: IMP201 datamodel_code_generator.__main__.run
+__main__.py:3: IMP201 datamodel_code_generator
+__main__.py:4: IMP201 datamodel_code_generator.Error
+__main__.py:5: IMP201 datamodel_code_generator.__main__.run
+__main__.py:7: IMP201 datamodel_code_generator.shadowed
+__main__.py:11: MUT204 datamodel_code_generator.?*
 _caches.py:6: IMP201 datamodel_code_generator
 _caches.py:7: IMP201 datamodel_code_generator
 _caches.py:8: IMP201 datamodel_code_generator.__main__

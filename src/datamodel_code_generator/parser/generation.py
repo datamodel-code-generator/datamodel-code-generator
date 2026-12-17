@@ -29,11 +29,10 @@ Contributor guide:
   list-method contract test deliberately fails when Python adds an unclassified
   method so new mutation paths cannot silently leave facts stale.
 
-heki's write-owner contracts (``scripts/heki.toml``, built from the rows of
-``scripts/fact_tables.py``) guard the package against writes outside these
-operations. When adding a new store mutation API, add it to ``SITE_EFFECTS`` or
-``NO_SITE_EFFECT``, which make up ``GENERATION_STORE_MUTATION_METHODS`` (a row may
-name only those in its ``store_ops``), and give ``GraphBuilder`` its delegating method.
+heki's write-owner contracts (``scripts/heki_contracts/store.toml``) guard the
+package against writes outside these operations. When adding a new store mutation
+API, add it to ``SITE_EFFECTS`` or ``NO_SITE_EFFECT``, which make up
+``GENERATION_STORE_MUTATION_METHODS``, and give ``GraphBuilder`` its delegating method.
 """
 
 # ruff: noqa: D105, FURB189

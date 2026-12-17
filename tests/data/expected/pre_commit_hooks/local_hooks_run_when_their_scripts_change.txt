@@ -4,6 +4,5 @@ schema-docs: none missing
 generation-store-usage: none missing
 source-rules: none missing
 compiled-templates: none missing
-heki-contracts: none missing
 heki: none missing
 zizmor: none missing

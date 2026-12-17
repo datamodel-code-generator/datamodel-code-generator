@@ -1,7 +1,7 @@
 exit status 0
 fact Fact.BASES
-  freezes at B1 (facts-final)
+  Semantic facts of the generated models that are final at B1.
   attribute rows (3):
-    DataModel.base_classes fact, final after CROSS_MODULE, frozen at B1; store ops: reset_base_classes, set_base_classes
-    DataModel.custom_base_class fact, final after PARSE, frozen at B1; store ops: -
-    DataModel._schema_base_count fact, final after PARSE, frozen at B1; store ops: -
+    DataModel.base_classes fact, frozen at B1
+    DataModel.custom_base_class fact, frozen at B1
+    DataModel._schema_base_count fact, frozen at B1

@@ -1,0 +1,20 @@
+[[change]]
+id = "recommend-options-counts-callbacks-item-schema"
+category = "experimental"
+title = "--recommend-options counts callbacks and itemSchema media as generation reads them"
+summary = "With --openapi-scopes api the report counts the inline enums and objects of the operations under callbacks: those of the operations it reads, depth first, of webhooks, and of callback and path item components, with their parameters and headers, which were not counted before. An x- key of a callback is not read. From OpenAPI 3.2 a media type object without a schema counts its itemSchema as the array of its items that generation writes, under the api, paths and request bodies scopes, once when several bodies name one, and such a body is never an inline object body for --openapi-as-definitions paths-bodies. Before OpenAPI 3.2 an itemSchema stays uncounted, as generation ignores it. The paths and webhooks scopes read no callback, as before."
+refs = ["#8137"]
+decision = ["#8137"]
+kind = "experimental"
+action = "none"
+source = "release-note"
+affects = { experimental = ["cli-option.recommend-options"] }
+covers = [
+    "main/main_recommend_options/recommend_options_for_schemas[callbacks-api].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[item-schema-media-31-api].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[item-schema-media-api].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[item-schema-media-paths].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[item-schema-media-requestbodies].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[webhooks-shared-path-item-api].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[webhooks-shared-path-item-webhooks].stdout.txt",
+]

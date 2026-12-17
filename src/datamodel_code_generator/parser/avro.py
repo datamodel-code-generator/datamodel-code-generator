@@ -136,39 +136,31 @@ def _primitive_default_fits(value: object, type_name: str) -> bool:
     )
 
 
-class _FileClasses(NamedTuple):
-    """The class decisions the parser of an Avro file makes for its converter."""
-
-    root_model_takes_name: Callable[[str], bool]
-    """Answers, for the definition name of the document's root type, whether the root model takes that name.
-
-    The root model is then the class of that type: the type is converted once, as the document root, and its
-    references point at the root. Otherwise, as for a payload model named apart from its type, the root type is
-    also a definition.
-    """
-
-
 class _AvroSchemaConverter:
     def __init__(
         self,
         *,
         convert_logical_defaults: bool = True,
         register_runtime_expression: Callable[[], None] | None = None,
-        file_classes: _FileClasses | None = None,
+        root_is_document: bool = False,
     ) -> None:
         """Convert Avro schemas; ``register_runtime_expression`` is the mark of the parser that writes their defaults.
 
         A parser writes each logical default in the form its field's final type takes
-        (``render_prep.write_converted_defaults_in_final_types``), so a default the logical class cannot hold is
+        (``defaults.write_converted_defaults_in_final_types``), so a default the logical class cannot hold is
         kept with its error for that decision (``_UnrepresentableDefault``). Without a parser
         (``convert_avro_schema_data``) the logical object is the default and such a default raises at once.
+
+        ``root_is_document`` is set by the parser of an Avro file: the document's root record, enum or fixed is then
+        converted once, as the root model, and its references point at the root. A payload model named apart from
+        its type leaves it off, so the root type is also a definition.
         """
         self.named_schemas: dict[str, JsonSchema] = {}
         self.names: dict[str, _Name] = {}
         self.definition_names: dict[str, str] = {}
         self.definitions: dict[str, JsonSchema] = {}
         self._building_definitions: set[str] = set()
-        self._root_model_takes_name = file_classes.root_model_takes_name if file_classes is not None else None
+        self._root_is_document = root_is_document
         self._document_root_type: str | None = None
         self._convert_logical_defaults = convert_logical_defaults
         self._register_runtime_expression = register_runtime_expression
@@ -318,9 +310,7 @@ class _AvroSchemaConverter:
             case "record" | "enum" | "fixed":
                 fullname = self._fullname_from_named_schema(schema, namespace)
                 if root:
-                    if self._root_model_takes_name is not None and self._root_model_takes_name(
-                        self.definition_names[fullname]
-                    ):
+                    if self._root_is_document:
                         self._document_root_type = fullname
                     return self._build_definition(fullname, as_root=True)
                 self._ensure_definition(fullname)
@@ -865,18 +855,8 @@ class AvroParser(AvroConvertingParser):
         """Parse all Avro schema input sources into data models."""
         _schema_documents.parse_converted_sources(
             self,
-            lambda: _AvroSchemaConverter(
-                **self._avro_converter_options(), file_classes=_FileClasses(self._root_model_takes_name)
-            ),
+            lambda: _AvroSchemaConverter(**self._avro_converter_options(), root_is_document=True),
         )
-
-    def _root_model_takes_name(self, name: str) -> bool:
-        """Return whether the root model of an Avro file whose root type has the definition name ``name`` asks for it.
-
-        The root model and that type's definition then ask for one class name; without ``--class-name`` (or with the
-        type's own name) they are one class, which the type overrides of that name must reach whole.
-        """
-        return _schema_documents.resolve_root_model_name(self, {"title": name})[0] == name
 
 
 def convert_avro_schema_data(data: YamlValue, *, placeholder_title: bool = True) -> dict[str, YamlValue]:

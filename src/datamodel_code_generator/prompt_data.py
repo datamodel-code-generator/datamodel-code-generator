@@ -282,6 +282,7 @@ OPTION_DESCRIPTIONS: dict[str, str] = {
     "--use-generic-base-class": "Generate a shared base class with model configuration to avoid repetition (DRY).",
     "--use-generic-container-types": "Use generic container types (Sequence, Mapping) for type hinting.",
     "--use-inline-field-description": "Add field descriptions as inline comments.",
+    "--use-mapped-variants-beside-subtypes": "Add the schemas a discriminator mapping names beside the allOf subtyp...",
     "--use-missing-sentinel": "Use Pydantic's MISSING sentinel for unset optional BaseModel or dataclass fields.",
     "--use-msgspec-forbid-unknown-fields": "Reject the unknown fields of a msgspec Struct whose schema admits no pr...",
     "--use-msgspec-meta-for-map-keys": "Check the keys of a msgspec map whose keys propertyNames or patternProperti...",

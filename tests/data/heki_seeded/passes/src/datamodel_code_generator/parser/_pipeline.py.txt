@@ -1,8 +1,20 @@
+import sys
 from collections.abc import Callable
+from typing import Any, ParamSpec, TypeVar, cast
+
+Q = ParamSpec("Q")
+R = TypeVar("R")
 
 
-def late(function: Callable[..., None]) -> Callable[..., None]:
-    return function
+def late(function: Callable[Q, R]) -> Callable[Q, R]:
+    named = cast("Any", function)
+    module = named.__module__
+    name = named.__name__
+
+    def call(*args: Q.args, **kwargs: Q.kwargs) -> R:
+        return cast("Callable[Q, R]", getattr(sys.modules[module], name))(*args, **kwargs)
+
+    return call
 
 
 class PassSpec:
@@ -11,5 +23,5 @@ class PassSpec:
 
 
 class HookCall:
-    def __init__(self, name: str, run: Callable[..., None]) -> None:
-        self.name, self.run = name, run
+    def __init__(self, name: str, call: Callable[..., None]) -> None:
+        self.name, self.call = name, call

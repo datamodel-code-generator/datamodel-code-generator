@@ -675,19 +675,37 @@ reason = "msgspec cannot hold an integer enum value wider than 64 bits; the test
 test = "tests/main/jsonschema/test_msgspec_wide_int_tags.py::test_msgspec_wide_int_tags"
 params = "tagged_unions"
 kind = "on-purpose"
-objects = ["model:BigCat", "model:Model", "model:Wide"]
+objects = ["model:BigCat", "model:Wide"]
 errors = ["NotImplementedError"]
 quote = "Discriminator 'k' of Model cannot be represented as msgspec tags: Wide cannot take exactly one tag for it; its variants are left untagged."
 reason = "msgspec cannot hold an integer enum value wider than 64 bits; the test pins the refusal"
 
 [[exempt]]
 test = "tests/main/jsonschema/test_msgspec_wide_int_tags.py::test_msgspec_wide_int_tags"
+params = "tagged_unions"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["NotImplementedError", "TypeError"]
+quote = "Discriminator 'k' of Model cannot be represented as msgspec tags: Wide cannot take exactly one tag for it; its variants are left untagged."
+reason = "Model has two refusals, a literal wider than 64 bits and a union of untagged Structs; msgspec raises whichever it meets first, which differs between runs"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_wide_int_tags.py::test_msgspec_wide_int_tags"
 params = "default"
 kind = "on-purpose"
-objects = ["model:BigCat", "model:Model", "model:Wide"]
+objects = ["model:BigCat", "model:Wide"]
 errors = ["NotImplementedError"]
 quote = "msgspec cannot decode Wide.k: its Literal value 9223372036854775808 is beyond the 64-bit range, while msgspec decodes Enum and Literal ints only from -2**63 to 2**63 - 1."
 reason = "msgspec cannot hold an integer enum value wider than 64 bits; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_wide_int_tags.py::test_msgspec_wide_int_tags"
+params = "default"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["NotImplementedError", "TypeError"]
+quote = "msgspec cannot decode Wide.k: its Literal value 9223372036854775808 is beyond the 64-bit range, while msgspec decodes Enum and Literal ints only from -2**63 to 2**63 - 1."
+reason = "Model has two refusals, a literal wider than 64 bits and a union with the untagged Struct Wide; msgspec raises whichever it meets first, which differs between runs"
 
 [[exempt]]
 test = "tests/main/jsonschema/test_plain_alias_for_recursive_models.py::test_recursive_model_alias_warns"
@@ -1678,22 +1696,6 @@ kind = "bug"
 objects = ["model:Again", "model:EventRef", "model:Model"]
 errors = ["PydanticUndefinedAnnotation", "TypeError"]
 issue = "#7869"
-reason = "a fix is tracked in the issue; the line goes with the fix"
-
-[[exempt]]
-test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_discriminator_multiple_aliases_pydantic_v2"
-kind = "bug"
-objects = ["model"]
-errors = ["PydanticUserError"]
-issue = "#7868"
-reason = "a fix is tracked in the issue; the line goes with the fix"
-
-[[exempt]]
-test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_discriminator_no_literal_multiple_aliases_pydantic_v2"
-kind = "bug"
-objects = ["model"]
-errors = ["PydanticUserError"]
-issue = "#7868"
 reason = "a fix is tracked in the issue; the line goes with the fix"
 
 [[exempt]]

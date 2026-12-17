@@ -260,7 +260,6 @@ from datamodel_code_generator.model.runtime_validation import (
     PropertyCountRule,
     RequiredGroupsRule,
     SchemaRuntimeValidation,
-    UniqueItemsPath,
     _is_internal_schema_runtime_validation,
     _make_internal_schema_runtime_validation,
     _record_pattern_matcher,
@@ -2075,10 +2074,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 return (TypedChild("root", built.schema),)
         return _rw_split.typed_field_site(self, built.schema, defining_ref, parent=built.parent)
 
-    def _resolve_rw_model_reference(self, ref: str, defining_ref: str) -> str | None:
-        """Resolve a type-producing ref while keeping configured imports as graph leaves."""
-        return _rw_split.resolve_rw_model_reference(self, ref, defining_ref)
-
     def _get_rw_model_variant_reference(
         self,
         base_reference: Reference,
@@ -2226,7 +2221,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         ]
         if target:
             self.extra_template_data[target_path]["schema_runtime_validation"] = target
-        self._add_path_rules_validator(target_path, obj, fields, [], is_root_model=is_root_model)
+        _schema_validators.add_path_rules_validator(self, target_path, obj, fields, [], is_root_model=is_root_model)
 
     def _generate_forced_base_models(self) -> None:
         """Retain the late parser extension hook used by schema subclasses."""
@@ -3933,13 +3928,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             )
         return None if site.unsatisfiable else parts
 
-    def _site_schema(self, obj: JsonSchemaObject, *, merge_ref_siblings: bool = False) -> JsonSchemaObject:
-        """Return ``obj`` as a site reads it: an array ``allOf`` as one value schema, a false allOf as ``false``.
-
-        With ``merge_ref_siblings``, a ``$ref`` whose sibling keywords are parts of it is merged with them first.
-        """
-        return _all_of_values.site_schema(self, obj, merge_ref_siblings=merge_ref_siblings)
-
     def _combined_schema_members(
         self, obj: JsonSchemaObject, target_attribute_name: str
     ) -> tuple[list[JsonSchemaObject], list[int]]:
@@ -4268,15 +4256,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """Parse oneOf schema into a list of data types."""
         return self.parse_combined_schema(name, obj, path, "oneOf")
 
-    def _is_required_only_schema(
-        self,
-        item: JsonSchemaObject | bool,  # noqa: FBT001
-        *,
-        allow_empty: bool = False,
-    ) -> TypeIs[JsonSchemaObject]:
-        """Return whether a combined-schema branch is only a property presence rule."""
-        return _schema_validators.is_required_only_schema(self, item, allow_empty=allow_empty)
-
     def _has_pattern_properties_validator(self, obj: JsonSchemaObject) -> bool:
         return _schema_validators.has_pattern_properties_validator(self, obj)
 
@@ -4303,27 +4282,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
 
     def _schema_literal_values(self, obj: JsonSchemaObject) -> tuple[object, ...] | None:
         return _schema_validators.schema_literal_values(self, obj)
-
-    def _get_executable_unique_items_paths(
-        self,
-        data_type: DataType,
-        path: UniqueItemsPath,
-        visited: set[int] | None = None,
-    ) -> set[UniqueItemsPath]:
-        return _schema_validators.get_executable_unique_items_paths(self, data_type, path, visited)
-
-    def _add_path_rules_validator(
-        self,
-        reference_path: str,
-        obj: JsonSchemaObject,
-        fields: Sequence[DataModelFieldBase],
-        base_classes: Sequence[Reference],
-        *,
-        is_root_model: bool,
-    ) -> None:
-        _schema_validators.add_path_rules_validator(
-            self, reference_path, obj, fields, base_classes, is_root_model=is_root_model
-        )
 
     def _plain_pattern_root_annotations(self, obj: JsonSchemaObject, patterns: list[tuple[str, DataType]]) -> bool:
         """Recognize inert root annotations only in the standard generation context."""
@@ -4993,7 +4951,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             _with_type_origin(_with_field_origin(field, "root", location).data_type, location)
         requested_root_model_type = data_model_root_type
         if self.generate_schema_validators:
-            self._add_path_rules_validator(reference.path, obj, fields, [], is_root_model=True)
+            _schema_validators.add_path_rules_validator(self, reference.path, obj, fields, [], is_root_model=True)
         data_model_root_type = self._concrete_root_model_type(data_model_root_type, fields, reference.path)
         if _rw_split.splits_root_model(self, reference, fields):
             self._request_response_fields[reference.path] = tuple(_rw_split.copy_unregistered_fields(self, fields))
@@ -5723,7 +5681,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 fields.append(_with_field_origin(boolean_field, "property", declaration))
                 continue
 
-            field = self._site_schema(field, merge_ref_siblings=True)  # noqa: PLW2901
+            field = _all_of_values.site_schema(self, field, merge_ref_siblings=True)  # noqa: PLW2901
 
             if original_field_name == variant_key:
                 self.model_resolver.name_past_parent([*path, field_name])
@@ -5798,7 +5756,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         that overrides a parse hook, a titled alias, an enum and a union keep ``parse_item``. The request/response
         walk reads the same decision (``_typed_additional_properties_value``).
         """
-        additional_properties = self._site_schema(additional_properties)
+        additional_properties = _all_of_values.site_schema(self, additional_properties)
         annotated = self._output_model_context.supports_annotated_constraints
         item_counts_site = not annotated and self._writes_item_counts_on_alias(additional_properties)
         if not (annotated or item_counts_site):
@@ -5891,7 +5849,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """
         if value_type.reference is not None or not self._output_model_context.supports_internal_annotated_constraints:
             return value_type
-        schema = self._site_schema(schema)
+        schema = _all_of_values.site_schema(self, schema)
         if not (
             (self.field_constraints or self._writes_item_counts_on_alias(schema))
             and (constrained := self._constrained_value_schema(name, schema)) is not None
@@ -6417,7 +6375,10 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         location = item.schema_location
         with _schema_refs.NO_SCOPE if (scope := _schema_refs.subschema_scope(self, item)) is None else scope:
             choice = self._FIELD_TABLE.choose(
-                self, SchemaSite(name, self._site_schema(item), path, singular_name=singular_name, parent=parent)
+                self,
+                SchemaSite(
+                    name, _all_of_values.site_schema(self, item), path, singular_name=singular_name, parent=parent
+                ),
             )
             with _schema_refs.NO_SCOPE if (merged_scope := choice.site.scope) is None else merged_scope:
                 return _with_unique_items(
@@ -9009,7 +8970,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
 
         The models of the `$ref` sites its parse met are parsed after it (``_schema_refs.parse_ref_sites``).
         """
-        choice = self._DEFINITION_TABLE.choose(self, SchemaSite(name, self._site_schema(obj), path))
+        choice = self._DEFINITION_TABLE.choose(self, SchemaSite(name, _all_of_values.site_schema(self, obj), path))
         choice.build(self, choice.site)
         _schema_refs.parse_ref_sites(self)
 
@@ -9552,9 +9513,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         Default("root-type", _then_parse_refs(_parse_root_type_site)),
         typed=_typed_model_children,
     )
-
-    def _iter_local_source_paths(self) -> Iterator[Path]:
-        return _schema_documents.iter_local_source_paths(self)
 
     @override
     def _source_from_path(self, path: Path, *, data: bytes | None = None) -> Source:

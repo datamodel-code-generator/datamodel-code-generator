@@ -1,0 +1,14 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths:
+  /pets:
+    parameters:
+      - {name: kind, in: query, schema: {type: string, enum: [x, y]}}
+    get:
+      parameters:
+        - $ref: '#/components/parameters/StatusAlias'
+      responses: {"200": {description: ok}}
+components:
+  parameters:
+    StatusAlias: {$ref: '#/components/parameters/Status'}
+    Status: {name: status, in: query, schema: {type: string, enum: [available, sold]}}

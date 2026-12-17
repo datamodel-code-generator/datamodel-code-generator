@@ -1663,6 +1663,24 @@ OPTIONS: Final[tuple[Option, ...]] = (
     ),
     toggle(
         (Section.TYPING, _C.FIELD),
+        "--use-mapped-variants-beside-subtypes",
+        help="Give the union of a `$ref` to an OpenAPI discriminator base that has allOf subtypes also the schemas its "
+        "mapping names that do not allOf the base (a stand-alone schema or one in another file), after the subtypes "
+        "in mapping order, so the union decodes the documents their mapping keys tag; without it such a union holds "
+        "only the subtypes and refuses those documents, as in 0.112.0. A subtype the mapping does not name stays in "
+        "the union either way",
+        preset=PresetJoin(
+            "20261216",
+            {"use_mapped_variants_beside_subtypes": True},
+            title="Mapped variants beside allOf subtypes",
+            description=(
+                "The union of a discriminator base that has allOf subtypes also holds the schemas its mapping names "
+                "that do not allOf the base, so a document tagged by their mapping keys is accepted."
+            ),
+        ),
+    ),
+    toggle(
+        (Section.TYPING, _C.FIELD),
         "--use-root-types-for-mixed-union-map-keys",
         help="Type the RootModel members of a map key that is a union with a non-RootModel member (`propertyNames` "
         "`anyOf` of an enum, or of a `str` with a `maxLength`, and a RootModel) by their root types, as the key of a "
@@ -2467,9 +2485,9 @@ OPTIONS: Final[tuple[Option, ...]] = (
         nargs="+",
         metavar="PATTERN",
         help="Include only OpenAPI paths matching fnmatch patterns. "
-        "Use wildcards: '*' matches any chars, '?' matches single char. "
+        "Use wildcards: '*' matches any chars, '?' matches single char; letter case counts on every OS. "
         "Example: '/users/*' '/products'. "
-        "Requires '--openapi-scopes' to include 'paths'.",
+        "Requires '--openapi-scopes' to include 'paths' or 'api'.",
     ),
     value(
         (Section.OPENAPI, _G.OPENAPI_SCOPES),
@@ -2477,7 +2495,7 @@ OPTIONS: Final[tuple[Option, ...]] = (
         nargs="+",
         metavar="PATTERN",
         help="Include only the component schemas whose names match fnmatch patterns, with the schemas they reference. "
-        "Use wildcards: '*' matches any chars, '?' matches single char. "
+        "Use wildcards: '*' matches any chars, '?' matches single char; letter case counts on every OS. "
         "Example: 'User' 'Order*'. "
         "Requires '--openapi-scopes' to include 'schemas' (the default) or 'api' (Only OpenAPI).",
     ),

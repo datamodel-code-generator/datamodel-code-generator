@@ -10,7 +10,8 @@ recommender apply to such a key, ``name_selected`` the match it shares with ``--
 ``operation_responses`` tells which entries of an operation's Responses Object are
 responses. ``effective_parameters``, ``inherited_security`` and ``effective_operation`` give an operation as the paths
 scope's walk and the API walk hand it on: with the parameters of its path item it does not override and the document's
-security requirement unless it declares its own. This module imports only the standard library, so every layer may use
+security requirement unless it declares its own; ``paths_scope_reads`` tells which of its parameters the paths scope
+reads into the operation's model. This module imports only the standard library, so every layer may use
 it.
 """
 
@@ -39,6 +40,7 @@ __all__ = [
     "path_item_operations",
     "path_key_row",
     "path_selected",
+    "paths_scope_reads",
     "rooted_path",
 ]
 
@@ -138,13 +140,24 @@ def name_selected(name: str, patterns: Sequence[str] | None) -> bool:
     return not patterns or any(fnmatchcase(name, pattern) for pattern in patterns)
 
 
-def path_selected(path: str, patterns: Sequence[str] | None, rooted: Callable[[str], str] = rooted_path) -> bool:
+def path_selected(path: str, patterns: Sequence[str] | None) -> bool:
     """Return whether ``--openapi-include-paths`` keeps a path: every path without patterns, else one a pattern matches.
 
-    The path and each pattern are compared with a leading slash (``rooted``), by ``name_selected``, as in the path
+    The path and each pattern are compared with a leading slash (``rooted_path``), by ``name_selected``, as in the path
     templates of OpenAPI.
     """
-    return name_selected(rooted(path), patterns and [rooted(pattern) for pattern in patterns])
+    return name_selected(rooted_path(path), patterns and [rooted_path(pattern) for pattern in patterns])
+
+
+def paths_scope_reads(location: object, *, path_parameters: bool, querystring: bool) -> bool:
+    """Return whether the paths and webhooks scopes read a parameter in ``location`` into an operation's model.
+
+    They read a query parameter, a path parameter with ``--include-path-parameters`` (``path_parameters``) and the
+    ``querystring`` parameter of OpenAPI 3.2 (``querystring``), never a header or a cookie.
+    """
+    return (
+        location == "query" or (location == "path" and path_parameters) or (location == "querystring" and querystring)
+    )
 
 
 def effective_parameters(own: Sequence[_T], inherited: Iterable[_T], key: Callable[[_T], Hashable | None]) -> list[_T]:

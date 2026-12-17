@@ -262,7 +262,7 @@ def failure(call: Callable[[], object]) -> str:
     """Name the class of a call's failure, whose message Python words differently across versions."""
     try:
         call()
-    except Exception as error:  # ruff: ignore[blind-except]
+    except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
         return type(error).__name__
     return "none"
 
@@ -271,7 +271,7 @@ def outcome(call: Callable[[], Any]) -> str:
     """Describe a verification's result or its failure."""
     try:
         result = call()
-    except Exception as error:  # ruff: ignore[blind-except]
+    except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
         return describe(error)
     return shown(result)
 
@@ -555,7 +555,7 @@ def _secrecy(hooks: Webhooks) -> None:
     ):
         try:
             helper.verify(vector.body, headers, keys, now=vector.now)
-        except Exception as error:  # ruff: ignore[blind-except]  # noqa: PERF203
+        except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: PERF203
             hooks.lines.append(f"  {label} ! {describe(error)} context={error.__context__!r}")
             texts.extend(reachable(error, set()))
     hooks.lines.append(f"  markers shown={[text for text in texts if 'MARKER' in text]}")

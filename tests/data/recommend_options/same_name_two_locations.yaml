@@ -1,0 +1,9 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths:
+  /reports/{format}:
+    get:
+      parameters:
+        - {name: format, in: path, required: true, schema: {type: string, enum: [pdf, csv]}}
+        - {name: format, in: query, schema: {type: string, enum: [long, short]}}
+      responses: {"200": {description: ok}}

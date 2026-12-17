@@ -2,16 +2,18 @@
 
 An Avro file (``AvroParser``) and an Avro schema an AsyncAPI document embeds (``AsyncAPIParser``) are converted with
 the same configuration: whether the output writes the logical defaults it would convert at all, and the parser that
-writes them in the form their fields' final types take (``render_prep.write_converted_defaults_in_final_types``).
+writes them in the form their fields' final types take (``defaults.write_converted_defaults_in_final_types``).
 Kept apart from the converter so that a parser reading documents that may embed Avro does not load the converter until
 it meets an Avro schema.
 """
 
 from __future__ import annotations
 
+from functools import partial
 from typing import TYPE_CHECKING, TypedDict
 
 from datamodel_code_generator.imports import Import
+from datamodel_code_generator.parser._passes._shared import register_runtime_expression
 from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
 if TYPE_CHECKING:
@@ -51,5 +53,5 @@ class AvroConvertingParser(JsonSchemaParser):
         """Return the converter arguments that configure Avro defaults for this parser's output."""
         return AvroConverterOptions(
             convert_logical_defaults=self.data_model_type.SUPPORTS_DESERIALIZED_DEFAULT_VALUES,
-            register_runtime_expression=self._register_runtime_expression,
+            register_runtime_expression=partial(register_runtime_expression, self),
         )

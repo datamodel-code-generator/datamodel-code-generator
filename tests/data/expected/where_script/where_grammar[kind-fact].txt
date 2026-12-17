@@ -1,9 +1,9 @@
 exit status 0
 fact RenderFact.PLANS
-  freezes at B1 (facts-final)
+  What render preparation, final naming and import collection write.
   attribute rows (5):
-    Parser._usage_sides fact, final after PARSE, frozen at B1; store ops: -
-    Parser._tag_plan fact, final after CROSS_MODULE, frozen at B1; store ops: -
-    Parser._recursion_facts fact, final after MODULES, frozen at B1; store ops: -
-    Parser._reuse_groups fact, final after SETTLE, frozen at B1; store ops: -
-    Parser._naming_plan fact, final after SETTLE, frozen at B1; store ops: -
+    Parser._usage_sides fact, not judged by the finality check
+    Parser._tag_plan fact, not judged by the finality check
+    Parser._recursion_facts fact, not judged by the finality check
+    Parser._reuse_groups fact, not judged by the finality check
+    Parser._naming_plan fact, not judged by the finality check

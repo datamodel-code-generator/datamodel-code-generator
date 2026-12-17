@@ -1,0 +1,4 @@
+exit status 0
+tests/test_middle.py::test_wrapped
+tests/test_shared.py::test_name
+tests/test_user.py::test_wrapped

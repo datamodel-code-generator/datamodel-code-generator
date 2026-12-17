@@ -16,8 +16,11 @@ from datamodel_code_generator._json_pointer import document_part
 from datamodel_code_generator._openapi_objects import (
     API_DECLARATIONS,
     COMPONENT_ROLES,
+    callback_path_items,
     ignored_header_parameter,
     ignores_header,
+    parameter_identity,
+    sends_part_headers,
 )
 from datamodel_code_generator._openapi_paths import (
     PATHS_PARAMETERS,
@@ -57,7 +60,6 @@ from datamodel_code_generator.parser.openapi import (
     _mapping,
     _missing_operation_id,
     _parameter_array,
-    _parameter_identity,
 )
 from datamodel_code_generator.parser.openapi_media import (
     MediaOwner,
@@ -591,7 +593,7 @@ class ApiOpenAPIParser(OpenAPIParser):
         ):
             self.parse_raw_obj(name, array_schema, projected_path)
 
-    def _visiting(self, kind: ApiObjectKind, key: object, target: _Visited) -> AbstractContextManager[None]:  # ruff: ignore[no-self-use, unused-method-argument]
+    def _visiting(self, kind: ApiObjectKind, key: object, target: _Visited) -> AbstractContextManager[None]:  # ruff: ignore[unused-self, unused-method-parameter]
         """Return the context the walk visits an object of an operation in; ``key`` names it in its holder.
 
         ``key`` is as the document spells it, so a YAML status such as ``200:`` is a number.
@@ -726,7 +728,7 @@ class ApiOpenAPIParser(OpenAPIParser):
                 msg = "API_INVALID_OBJECT: parameter name/in required"
                 raise SchemaParseError(msg, path=parameter.path)
             name, location = key
-            key = _parameter_identity(name, location)
+            key = parameter_identity(name, location)
             if key in seen:
                 msg = "API_INVALID_OBJECT: duplicate parameter identity"
                 raise SchemaParseError(msg, path=parameter_path)
@@ -941,11 +943,8 @@ class ApiOpenAPIParser(OpenAPIParser):
         target = self._resolve_api_object(raw, path, "callback")
         with self._visit_once(use_site, target) as walks:
             if walks:
-                ordinal = 0
-                for expression, value in target.value.items():
-                    if self._key_name(target.value, expression, target.path, "callback expression").startswith("x-"):
-                        continue
-                    ordinal += 1
+                for ordinal, (expression, value) in enumerate(callback_path_items(target.value), 1):
+                    self._key_name(target.value, expression, target.path, "callback expression")
                     expression_path = [*target.path, expression]
                     child = self._resolve_api_object(_mapping(value, expression_path), expression_path, "pathItem")
                     child_use = use_site.child("callbacks", path[-1], expression)
@@ -1006,7 +1005,7 @@ class ApiOpenAPIParser(OpenAPIParser):
             encoding = _mapping(value, property_path)
             with self._visiting("encoding", property_name, encoding):
                 headers = encoding.get("headers", {})
-                if parsed_media.type != "multipart":
+                if not sends_part_headers(parsed_media.type):
                     if isinstance(headers, dict):
                         for key in headers:
                             self._ignore_declaration(

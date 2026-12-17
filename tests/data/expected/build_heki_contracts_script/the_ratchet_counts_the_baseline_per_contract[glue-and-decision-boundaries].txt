@@ -15,7 +15,7 @@ ruff-config:ignore:INP                                          1       1       
 ruff-config:per-file:tests/**/*.py:S101                         1       1       0
 ruff:PLC0415@src                                                1       1       0
 
-allowlist:heki-baseline:EFF201:decisions-read-final-facts rose by 1 (0 -> 1). A decision reads only the facts final at B1, never a render fact: read what it needs of such an attribute through a member that DECISION_ACCESSORS of scripts/fact_tables.py lists.
+allowlist:heki-baseline:EFF201:decisions-read-final-facts rose by 1 (0 -> 1). A decision reads only the facts final at B1, never a render fact: read what it needs of such an attribute through an accessor that allow-calls of decisions-read-final-facts in scripts/heki_contracts/decisions.toml lists.
   scripts/heki_baseline.toml: 0 -> 1
 
 allowlist:heki-baseline:EFF201:pass-glue rose by 1 (0 -> 1). The pipeline between the passes writes no fact: move the write into a pass.

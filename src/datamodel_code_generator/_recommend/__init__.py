@@ -250,7 +250,7 @@ def _measure(document: dict[str, Any], kind: SchemaKind, config: Any) -> Signals
             kind,
             openapi_scopes=frozenset(scope.value for scope in _openapi_scopes_or_default(config.openapi_scopes)),
             include={"paths": config.openapi_include_paths or (), "schemas": config.openapi_include_schemas or ()},
-            skip_path_extension_keys=config.skip_path_extension_keys,
+            paths=config,
         )
 
 

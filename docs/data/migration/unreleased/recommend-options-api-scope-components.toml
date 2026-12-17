@@ -1,0 +1,11 @@
+[[change]]
+id = "recommend-options-api-scope-components"
+category = "experimental"
+title = "--recommend-options measures the component schemas the api scope generates"
+summary = "With --openapi-scopes api, --recommend-options measured only the operations and the request bodies under components. It now also measures the schemas under components parameters, responses, headers, pathItems and callbacks, which the api scope generates, with or without --openapi-include-schemas. The measured counts and the recommended options can change for such documents; the generated code is the same."
+refs = ["#8082"]
+decision = ["#8082"]
+kind = "experimental"
+action = "review"
+affects = { experimental = ["cli-option.recommend-options"] }
+source = "release-note"

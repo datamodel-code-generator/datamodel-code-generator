@@ -1,0 +1,19 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths:
+  /pets:
+    parameters:
+      - {name: kind, in: query, schema: {type: string, enum: [x, y]}}
+      - {name: order, in: query, schema: {type: string, enum: [asc, desc]}}
+    get:
+      parameters:
+        - $ref: '#/components/parameters/Status'
+        - {name: order, in: query, schema: {type: string, enum: [up, down]}}
+      responses: {"200": {description: ok}}
+    post:
+      parameters:
+        - $ref: '#/components/parameters/Status'
+      responses: {"200": {description: ok}}
+components:
+  parameters:
+    Status: {name: status, in: query, schema: {type: string, enum: [available, sold]}}

@@ -1,0 +1,21 @@
+openapi: 3.1.0
+info: {title: t, version: '1'}
+paths: {}
+webhooks:
+  orderCreated:
+    $ref: '#/components/pathItems/OrderEvent'
+  orderUpdated:
+    $ref: '#/components/pathItems/OrderEvent'
+components:
+  pathItems:
+    OrderEvent:
+      post:
+        requestBody:
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, enum: [open, closed]}
+        responses:
+          '200': {description: ok}

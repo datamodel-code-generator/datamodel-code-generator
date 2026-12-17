@@ -234,6 +234,38 @@ def _reset():
 
 _RESET = _reset()
 """
+SHARED = "tests/test_shared.py"
+SHARED_MODULE = """import pytest
+
+NAME = [1]
+OTHER = 2
+
+
+def _helper():
+    return NAME
+
+
+@pytest.fixture
+def shared_server():
+    return OTHER
+
+
+def test_name():
+    assert NAME
+"""
+NAME_CHANGED = {SHARED: SHARED_MODULE.replace("NAME = [1]", "NAME = [1, 2]")}
+
+
+def _tests(header: str, **bodies: str) -> str:
+    """Return a test module: the header, then a `test_<name>` asserting each body."""
+    return header + "".join(f"\n\ndef test_{name}():\n    assert {body}\n" for name, body in bodies.items())
+
+
+def _importers(modules: dict[str, str]) -> dict[str, str]:
+    """Return the base of an importer case: the shared test module and the importing modules under tests/."""
+    return {SHARED: SHARED_MODULE, **{f"tests/{path}": text for path, text in modules.items()}}
+
+
 BASE = {
     f"{SRC}/__init__.py": "",
     f"{SRC}/parser/jsonschema.py": "value = 1\n",
@@ -439,6 +471,97 @@ CASES: dict[str, dict[str, dict[str, str | None]]] = {
     "added-test-helper": {"head": {"tests/helpers.py": "value = 1\n"}},
     "deleted-test-module": {"head": {"tests/test_guide.py": None}},
     "test-input-under-data": {"head": {"tests/data/python/model.py": "value = 1\n"}},
+    "imported-name-used-in-a-test": {
+        "base": _importers({
+            "test_user.py": _tests("from tests.test_shared import NAME, OTHER\n", name="NAME", other="OTHER")
+        }),
+        "head": NAME_CHANGED,
+    },
+    "imported-name-in-a-value-of-the-importer": {
+        "base": _importers({
+            "test_user.py": _tests(
+                "from tests.test_shared import NAME\n\nCASES = [NAME]\n", cases="CASES", plain="True"
+            )
+        }),
+        "head": NAME_CHANGED,
+    },
+    "imported-helper-called-by-a-helper-of-the-importer": {
+        "base": _importers({
+            "test_user.py": _tests(
+                "from tests.test_shared import _helper\n\n\ndef _wrap():\n    return _helper()\n",
+                wrap="_wrap()",
+                plain="True",
+            )
+        }),
+        "head": {SHARED: SHARED_MODULE.replace("return NAME", "return [*NAME]")},
+    },
+    "imported-name-under-an-alias": {
+        "base": _importers({
+            "test_user.py": _tests("from tests.test_shared import NAME as ALIAS\n", alias="ALIAS", plain="True")
+        }),
+        "head": NAME_CHANGED,
+    },
+    "imported-module": {
+        "base": _importers({
+            "test_user.py": _tests("import tests.test_shared\n", attribute="tests.test_shared.NAME", plain="True")
+        }),
+        "head": NAME_CHANGED,
+    },
+    "imported-module-by-a-star-import": {
+        "base": _importers({"test_user.py": _tests("from tests.test_shared import *\n", star="NAME", plain="True")}),
+        "head": NAME_CHANGED,
+    },
+    "imported-module-under-an-alias": {
+        "base": _importers({
+            "test_user.py": _tests("import tests.test_shared as shared\n", attribute="shared.NAME", plain="True")
+        }),
+        "head": NAME_CHANGED,
+    },
+    "module-imported-from-its-package": {
+        "base": _importers({
+            "test_user.py": _tests("from tests import test_shared\n", attribute="test_shared.NAME", plain="True")
+        }),
+        "head": NAME_CHANGED,
+    },
+    "imported-name-by-a-relative-import": {
+        "base": _importers({"test_user.py": _tests("from .test_shared import NAME\n", name="NAME", plain="True")}),
+        "head": NAME_CHANGED,
+    },
+    "imported-name-through-a-chain-of-test-modules": {
+        "base": _importers({
+            "test_middle.py": _tests(
+                "from tests.test_shared import NAME\n\nWRAPPED = [NAME]\n", wrapped="WRAPPED", plain="True"
+            ),
+            "test_user.py": _tests("from tests.test_middle import WRAPPED\n", wrapped="WRAPPED", plain="True"),
+        }),
+        "head": NAME_CHANGED,
+    },
+    "imported-name-re-exported-by-a-package": {
+        "base": _importers({
+            "support/__init__.py": "from tests.test_shared import NAME\n\nVALUE = 1\n",
+            "test_user.py": _tests("from tests.support import NAME, VALUE\n", name="NAME", value="VALUE"),
+        }),
+        "head": NAME_CHANGED,
+    },
+    "imported-fixture-requested-by-the-importer": {
+        "base": _importers({
+            "test_user.py": (
+                "from tests.test_shared import shared_server\n\n\n"
+                "def test_server(shared_server):\n    assert shared_server\n"
+            )
+        }),
+        "head": {SHARED: SHARED_MODULE.replace("return OTHER", "return OTHER + 1")},
+    },
+    "imported-name-in-a-fixture-of-a-conftest": {
+        "base": _importers({
+            "conftest.py": (
+                "import pytest\n\nfrom tests.test_shared import NAME\n\n\n"
+                "@pytest.fixture\ndef name():\n    return NAME\n"
+            ),
+            "test_user.py": "def test_name(name):\n    assert name\n",
+        }),
+        "head": NAME_CHANGED,
+    },
     "nothing-changed": {"head": {}},
 }
 ENV_CASES: dict[str, dict[str, dict[str, str | None]]] = {

@@ -2,7 +2,7 @@
 id = "openapi-include-schemas"
 category = "new-surface"
 title = "Select component schemas by name with --openapi-include-schemas"
-summary = "--openapi-include-schemas keeps only the component schemas of an OpenAPI input document whose keys match its fnmatch patterns (letter case counts), with the schemas they reference. It filters the schemas scope, the default, and the api scope, and warns that it has no effect without either; beside --openapi-include-paths it adds the schemas no selected path uses. A discriminator parent is generated without its allOf subtypes unless they are selected too, and a referenced document's components are all generated, as with --openapi-include-paths. Without the option the output is unchanged."
+summary = "--openapi-include-schemas keeps only the component schemas of an OpenAPI input document whose keys match its fnmatch patterns (letter case counts), with the schemas they reference. It filters the schemas scope, the default, and the api scope, and warns that it has no effect without either; beside --openapi-include-paths it adds the schemas no selected path uses. A selected schema brings the schemas its discriminator.mapping names (a reference, a schema name or a schema of another document); an allOf subtype the mapping does not name is generated only when it is selected too, and a referenced document's components are all generated, as with --openapi-include-paths. Without the option the output is unchanged."
 refs = ["#8082"]
 surface = ["--openapi-include-schemas"]
 covers = [

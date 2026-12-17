@@ -1,0 +1,12 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths:
+  /pets:
+    get:
+      parameters:
+        - name: filter
+          in: query
+          content:
+            application/json:
+              schema: {type: object, properties: {mode: {type: string, enum: [x, y]}}}
+      responses: {"200": {description: ok}}

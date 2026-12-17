@@ -416,9 +416,6 @@ class RwSplitHost(AllOfValuesHost, GenerationStoreHost, Protocol):
     ) -> str | list[str] | None:
         """Resolve base class(es) with priority: base_class_map (each name of a scope) > customBasePath > base_class."""
 
-    def _resolve_rw_model_reference(self, ref: str, defining_ref: str) -> str | None:
-        """Resolve a type-producing ref while keeping configured imports as graph leaves."""
-
     def _update_variant_additional_properties_metadata(
         self,
         reference_path: str,
@@ -1135,7 +1132,7 @@ def get_ref_schema_rw_model_reference_facts(
                     return result
                 has_inline_variant = True
             case "ref":
-                if nested_ref := parser._resolve_rw_model_reference(cast("str", child.reference), resolved_ref):
+                if nested_ref := resolve_rw_model_reference(parser, cast("str", child.reference), resolved_ref):
                     references.setdefault(nested_ref, None)
             case "key":
                 references.setdefault(cast("str", child.reference), None)
@@ -1178,7 +1175,7 @@ def _member_base_refs(parser: RwSplitHost, child: TypedChild[JsonSchemaObject], 
         return
     schema = cast("JsonSchemaObject", child.schema)
     for ref in (schema.ref, schema.recursiveRef, schema.dynamicRef):
-        if ref and (nested_ref := parser._resolve_rw_model_reference(ref, defining_ref)):
+        if ref and (nested_ref := resolve_rw_model_reference(parser, ref, defining_ref)):
             yield nested_ref
 
 

@@ -10,7 +10,7 @@ This documentation is auto-generated from test cases.
 |----------|---------|-------------|
 | 📁 [Base Options](base-options.md) | 26 | Input/output configuration |
 | 🔧 [Typing Customization](typing-customization.md) | 69 | Type annotation and import behavior |
-| 🏷️ [Field Customization](field-customization.md) | 47 | Field naming and docstring behavior |
+| 🏷️ [Field Customization](field-customization.md) | 48 | Field naming and docstring behavior |
 | 🏗️ [Model Customization](model-customization.md) | 85 | Model generation behavior |
 | 🎨 [Template Customization](template-customization.md) | 30 | Output formatting and custom rendering |
 | 📘 [OpenAPI-only Options](openapi-only-options.md) | 16 | OpenAPI-specific features |
@@ -465,6 +465,7 @@ These links are generated from CLI option metadata and summarize options that im
 - [`--use-generic-base-class`](model-customization.md#use-generic-base-class)
 - [`--use-generic-container-types`](typing-customization.md#use-generic-container-types)
 - [`--use-inline-field-description`](field-customization.md#use-inline-field-description)
+- [`--use-mapped-variants-beside-subtypes`](field-customization.md#use-mapped-variants-beside-subtypes)
 - [`--use-missing-sentinel`](model-customization.md#use-missing-sentinel)
 - [`--use-msgspec-forbid-unknown-fields`](model-customization.md#use-msgspec-forbid-unknown-fields)
 - [`--use-msgspec-meta-for-map-keys`](model-customization.md#use-msgspec-meta-for-map-keys)

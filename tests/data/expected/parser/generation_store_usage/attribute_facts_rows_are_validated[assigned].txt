@@ -1,1 +1,0 @@
-(FactRow(owner='DataType', attribute='type', store_ops=(), access='ATTRIBUTE'),)

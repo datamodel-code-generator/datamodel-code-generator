@@ -35,6 +35,7 @@ from tests.conftest import (
     TEST_DEFAULT_FORMATTER_ENV,
     assert_inputs_not_mutated,
     assert_output,
+    forget_modules,
     freeze_time,
 )
 from tests.data.python.input_model import (
@@ -1089,7 +1090,7 @@ def test_input_model_unserializable_fields_of_held_classes(
     """
     monkeypatch.chdir(tmp_path)
     for module, source in _UNSERIALIZABLE_HOLDERS.items():
-        monkeypatch.delitem(sys.modules, module, raising=False)
+        forget_modules(monkeypatch, module)
         (tmp_path / f"{module}.py").write_text(source, encoding="utf-8")
     first, *others = input_models
     run_input_model_and_assert(
@@ -1327,7 +1328,7 @@ def test_input_model_unserializable_fields_of_typed_roots(
     property name Pydantic writes, as for a held class (#7706). The input module is written for the test.
     """
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delitem(sys.modules, "typed_roots", raising=False)
+    forget_modules(monkeypatch, "typed_roots")
     (tmp_path / "typed_roots.py").write_text(_TYPED_ROOTS, encoding="utf-8")
     run_input_model_and_assert(
         input_model=f"typed_roots:{root}",
@@ -1371,7 +1372,7 @@ def test_input_model_keep_typed_input_model_root_python_types(
     branch, ``kind: Any``. The input module is written for the test.
     """
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delitem(sys.modules, "typed_roots", raising=False)
+    forget_modules(monkeypatch, "typed_roots")
     (tmp_path / "typed_roots.py").write_text(_TYPED_ROOTS, encoding="utf-8")
     run_input_model_and_assert(
         input_model="typed_roots:Settings",
@@ -1410,7 +1411,7 @@ def test_input_model_typed_root_python_types_option(
     as written and does not build.
     """
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delitem(sys.modules, "typed_roots", raising=False)
+    forget_modules(monkeypatch, "typed_roots")
     (tmp_path / "typed_roots.py").write_text(_TYPED_ROOTS, encoding="utf-8")
     for name, option in (("released", []), ("option", ["--keep-typed-input-model-root-python-types"])):
         with (
@@ -1434,7 +1435,7 @@ def test_input_model_typed_root_callable_defaults(tmp_path: Path, monkeypatch: p
     """
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
-    monkeypatch.delitem(sys.modules, "typed_roots", raising=False)
+    forget_modules(monkeypatch, "typed_roots")
     (tmp_path / "typed_roots.py").write_text(_TYPED_ROOTS, encoding="utf-8")
     with pytest.warns(PydanticJsonSchemaWarning, match=r"Default value <built-in function print> is not JSON"):
         run_input_model_and_assert(
@@ -1809,7 +1810,7 @@ def test_input_model_read_dataclass_fields_by_alias(
     test, as tests/data/python holds no new modules.
     """
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delitem(sys.modules, "dataclass_field_aliases", raising=False)
+    forget_modules(monkeypatch, "dataclass_field_aliases")
     (tmp_path / "dataclass_field_aliases.py").write_text(
         "from collections import deque\n\n"
         "from pydantic import BaseModel, Field\n"
@@ -1842,7 +1843,7 @@ def test_input_model_dataclass_fields_of_one_alias(
     ``--read-input-model-dataclass-fields-by-alias`` as without it, not the ``deque[int]`` of the first field.
     """
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delitem(sys.modules, "dataclass_fields_of_one_alias", raising=False)
+    forget_modules(monkeypatch, "dataclass_fields_of_one_alias")
     (tmp_path / "dataclass_fields_of_one_alias.py").write_text(
         "from collections import deque\n\n"
         "from pydantic import Field\n"
@@ -1879,7 +1880,7 @@ def test_input_model_abstract_containers_as_written(
     The input module is written for the test, as tests/data/python holds no new modules.
     """
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delitem(sys.modules, "abstract_containers", raising=False)
+    forget_modules(monkeypatch, "abstract_containers")
     (tmp_path / "abstract_containers.py").write_text(
         "from collections.abc import MutableMapping, MutableSequence, MutableSet, Sequence\n"
         "from typing import AbstractSet, Annotated\n\n"
@@ -1907,7 +1908,7 @@ def test_input_model_collection_classes_beside_the_preserved_ones(
 ) -> None:
     """Write a ``collections`` class no preserved row names, and a bare ``deque``, as the model types them."""
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delitem(sys.modules, "collection_classes", raising=False)
+    forget_modules(monkeypatch, "collection_classes")
     (tmp_path / "collection_classes.py").write_text(
         "from collections import UserDict\n"
         "from typing import Deque\n\n"
@@ -1941,7 +1942,7 @@ def test_input_model_variadic_tuple_as_written(
     item types by position.
     """
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delitem(sys.modules, "variadic_tuples", raising=False)
+    forget_modules(monkeypatch, "variadic_tuples")
     (tmp_path / "variadic_tuples.py").write_text(
         "from typing import Annotated\n\n"
         "from pydantic import BaseModel, Field\n\n\n"
@@ -2057,7 +2058,7 @@ def test_input_model_reuse_every_reached_input_model_type(
     written for the test, as tests/data/python holds no new modules.
     """
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delitem(sys.modules, "reached_types", raising=False)
+    forget_modules(monkeypatch, "reached_types")
     (tmp_path / "reached_types.py").write_text(
         "from collections.abc import Mapping\n"
         "from dataclasses import dataclass\n"
@@ -2125,8 +2126,7 @@ def test_input_model_reuse_same_named_classes(
     holds no new modules.
     """
     monkeypatch.chdir(tmp_path)
-    for module in ("shop", "legacy"):
-        monkeypatch.delitem(sys.modules, module, raising=False)
+    forget_modules(monkeypatch, "shop", "legacy")
     (tmp_path / "legacy.py").write_text(
         "from enum import Enum\n\n"
         "from pydantic import BaseModel\n\n\n"
@@ -2207,8 +2207,7 @@ def test_input_model_reuse_same_named_discriminator_mapping(tmp_path: Path, monk
     """
     monkeypatch.chdir(tmp_path)
     monkeypatch.syspath_prepend(str(tmp_path))
-    for module in ("pets", "legacy_pets"):
-        monkeypatch.delitem(sys.modules, module, raising=False)
+    forget_modules(monkeypatch, "pets", "legacy_pets")
     (tmp_path / "legacy_pets.py").write_text(
         "from typing import Literal\n\n"
         "from pydantic import BaseModel\n\n\n"
@@ -4021,12 +4020,12 @@ def test_python_generic_reuse(  # noqa: PLR0912, PLR0914
                 "results": {},
             }
             leaf_ids = {}
-            for label, annotations in [
+            for label, field_annotations in [
                 ("native", native_annotations),
                 ("generated", generated_annotations),
             ]:
                 leaf_ids[label] = {}
-                for field, annotation in annotations.items():
+                for field, annotation in field_annotations.items():
                     pending = [annotation]
                     leaves = []
                     while pending:

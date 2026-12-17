@@ -8,6 +8,7 @@ here are the rows ``src/`` names, no more and no fewer.
 
 from __future__ import annotations
 
+import shlex
 from typing import Final, Literal, NamedTuple, TypeAlias
 
 __all__ = ["KEEP", "LEGACY_ROWS", "UNTESTED", "Fix", "LegacyRow"]
@@ -25,11 +26,17 @@ class LegacyRow(NamedTuple):
     keeps: str
     """What the row keeps, as the Markdown of its cell in the page table."""
     fix: Fix
-    witness: tuple[str, ...]
-    """The ``datamodel-codegen`` arguments, without ``--output``, of the smallest input under ``tests/data`` whose
+    witness: str
+    """The ``datamodel-codegen`` arguments as ``shlex.join`` writes them (read back with ``shlex.split``, not as shell
+    text), without the command itself and without ``--output``, of the smallest input under ``tests/data`` whose
     generation reaches the row, with the row's option off."""
     option: str | None = None
     """The option that writes the new form instead, ``--name`` or ``--name value``, or None where none does."""
+
+    @property
+    def arguments(self) -> tuple[str, ...]:
+        """The arguments of the witness."""
+        return tuple(shlex.split(self.witness))
 
 
 LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
@@ -38,14 +45,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "the schema models read an int constraint as a float where one equals it and is written as it",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/root_alias_constraints/null_numeric.json",
-            "--input-file-type",
-            "jsonschema",
-            "--disable-timestamp",
-            "--use-root-model-type-alias",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/root_alias_constraints/null_numeric.json --input-file-type jsonschema "
+            "--disable-timestamp --use-root-model-type-alias --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -57,15 +58,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/default_values_true_properties/settings.json",
-            "--input-file-type",
-            "jsonschema",
-            "--disable-timestamp",
-            "--default-values",
-            '{"Settings.retry-count": 3}',
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/default_values_true_properties/settings.json --input-file-type jsonschema "
+            "--disable-timestamp --default-values '{\"Settings.retry-count\": 3}' --formatters builtin"
         ),
         option="--apply-default-values-to-true-properties",
     ),
@@ -80,18 +74,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/generic_base_class_bases/api.json",
-            "--input-file-type",
-            "jsonschema",
-            "--disable-timestamp",
-            "--use-generic-base-class",
-            "--extra-fields",
-            "forbid",
-            "--base-class-map",
-            '{"Tag": "mypkg.base.TagBase"}',
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/generic_base_class_bases/api.json --input-file-type jsonschema "
+            '--disable-timestamp --use-generic-base-class --extra-fields forbid --base-class-map \'{"Tag": '
+            '"mypkg.base.TagBase"}\' --formatters builtin'
         ),
         option="--keep-bases-beside-generic-base-class",
     ),
@@ -106,18 +91,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=7436,
         witness=(
-            "--input",
-            "tests/data/jsonschema/generic_base_class_library_base/class.json",
-            "--input-file-type",
-            "jsonschema",
-            "--disable-timestamp",
-            "--use-generic-base-class",
-            "--extra-fields",
-            "forbid",
-            "--base-class",
-            "mypkg.base._BaseModel",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/generic_base_class_library_base/class.json --input-file-type jsonschema "
+            "--disable-timestamp --use-generic-base-class --extra-fields forbid --base-class mypkg.base._BaseModel "
+            "--formatters builtin"
         ),
     ),
     LegacyRow(
@@ -130,16 +106,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/use_standard_primitive_types.json",
-            "--input-file-type",
-            "jsonschema",
-            "--disable-timestamp",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--use-standard-primitive-types",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/use_standard_primitive_types.json --input-file-type jsonschema "
+            "--disable-timestamp --output-model-type msgspec.Struct --use-standard-primitive-types --formatters "
+            "builtin"
         ),
         option="--use-str-for-formats-msgspec-cannot-decode",
     ),
@@ -153,14 +122,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/msgspec_number_limits/union_integer_bounds.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            "msgspec.Struct",
+            "--input tests/data/jsonschema/msgspec_number_limits/union_integer_bounds.json --input-file-type "
+            "jsonschema --formatters builtin --output-model-type msgspec.Struct"
         ),
         option="--read-msgspec-union-bounds-exactly",
     ),
@@ -173,19 +136,10 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/discriminator_mapped_variant_several_values.json",
-            "--input-file-type",
-            "jsonschema",
-            "--preset",
-            "standard-py312-20261113",
-            "--disable-timestamp",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-validate-default-for-root-model-type-aliases",
-            "--read-ref-siblings-in-closed-allof-members",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/discriminator_mapped_variant_several_values.json --input-file-type "
+            "jsonschema --preset standard-py312-20261113 --disable-timestamp --output-model-type "
+            "pydantic_v2.BaseModel --use-validate-default-for-root-model-type-aliases "
+            "--read-ref-siblings-in-closed-allof-members --formatters builtin"
         ),
         option="--use-unmapped-variant-tag-values",
     ),
@@ -200,15 +154,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/variant_tag_values/mapping_key_after_union.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/variant_tag_values/mapping_key_after_union.yaml --input-file-type openapi "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
         option="--read-mapping-keys-by-schema-tag-type",
     ),
@@ -221,15 +168,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/variant_tag_values/nested_union_of_several_values.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/openapi/variant_tag_values/nested_union_of_several_values.yaml --input-file-type "
+            "openapi --output-model-type pydantic_v2.BaseModel --formatters builtin --disable-timestamp"
         ),
     ),
     LegacyRow(
@@ -242,15 +182,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/serde_tagged_draft7.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/serde_tagged_draft7.json --input-file-type jsonschema --output-model-type "
+            "msgspec.Struct --formatters builtin --disable-timestamp"
         ),
         option="--infer-union-discriminators",
     ),
@@ -263,17 +196,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/read_only_write_only_external_root_inline_object/main.json",
-            "--input-file-type",
-            "jsonschema",
-            "--disable-timestamp",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--read-only-write-only-model-type",
-            "request-response",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/read_only_write_only_external_root_inline_object/main.json "
+            "--input-file-type jsonschema --disable-timestamp --output-model-type pydantic_v2.BaseModel "
+            "--read-only-write-only-model-type request-response --formatters builtin"
         ),
         option="--dedupe-request-response-variants",
     ),
@@ -285,17 +210,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/read_only_write_only_external_root_inline_object/main.json",
-            "--input-file-type",
-            "jsonschema",
-            "--disable-timestamp",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--read-only-write-only-model-type",
-            "request-response",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/read_only_write_only_external_root_inline_object/main.json "
+            "--input-file-type jsonschema --disable-timestamp --output-model-type pydantic_v2.BaseModel "
+            "--read-only-write-only-model-type request-response --formatters builtin"
         ),
         option="--dedupe-request-response-variants",
     ),
@@ -309,15 +226,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/python_import_inherited_request_response.yaml",
-            "--input-file-type",
-            "openapi",
-            "--read-only-write-only-model-type",
-            "request-response",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/python_import_inherited_request_response.yaml --input-file-type openapi "
+            "--read-only-write-only-model-type request-response --disable-timestamp --formatters builtin"
         ),
         option="--use-x-python-import-for-every-ref",
     ),
@@ -331,15 +241,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/python_import_inherited_request_response.yaml",
-            "--input-file-type",
-            "openapi",
-            "--read-only-write-only-model-type",
-            "request-response",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/python_import_inherited_request_response.yaml --input-file-type openapi "
+            "--read-only-write-only-model-type request-response --disable-timestamp --formatters builtin"
         ),
         option="--use-x-python-import-for-every-ref",
     ),
@@ -353,16 +256,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/legacy_rows/request_response_all_of_ref.yaml",
-            "--input-file-type",
-            "openapi",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--read-only-write-only-model-type",
-            "request-response",
-            "--use-annotated",
+            "--input tests/data/legacy_rows/request_response_all_of_ref.yaml --input-file-type openapi --formatters "
+            "builtin --disable-timestamp --read-only-write-only-model-type request-response --use-annotated"
         ),
     ),
     LegacyRow(
@@ -373,14 +268,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/avro/official_schema_pass/map.avsc",
-            "--input-file-type",
-            "avro",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
+            "--input tests/data/avro/official_schema_pass/map.avsc --input-file-type avro --target-python-version "
+            "3.14 --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -391,15 +280,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/schema_intersection/enum_refs_null.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/schema_intersection/enum_refs_null.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
         option="--intersect-allof-keywords",
     ),
@@ -413,13 +295,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/allof_inherited_property_nearer_base.json",
-            "--input-file-type",
-            "jsonschema",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/allof_inherited_property_nearer_base.json --input-file-type jsonschema "
+            "--disable-timestamp --formatters builtin"
         ),
         option="--read-allof-parents-in-mro-order",
     ),
@@ -444,13 +321,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/inherited_property_schemas/sibling.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--intersect-combined-schema-keywords",
+            "--input tests/data/jsonschema/inherited_property_schemas/sibling.json --input-file-type jsonschema "
+            "--formatters builtin --intersect-combined-schema-keywords"
         ),
         option="--read-inherited-property-schemas-in-mro-order",
     ),
@@ -469,13 +341,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/inherited_property_schemas/sibling.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--intersect-combined-schema-keywords",
+            "--input tests/data/jsonschema/inherited_property_schemas/sibling.json --input-file-type jsonschema "
+            "--formatters builtin --intersect-combined-schema-keywords"
         ),
         option="--read-inherited-property-schemas-in-mro-order",
     ),
@@ -490,12 +357,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/allof_parents_as_models/ref_sibling_parents.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/allof_parents_as_models/ref_sibling_parents.json --input-file-type "
+            "jsonschema --formatters builtin"
         ),
         option="--read-allof-parents-as-their-models",
     ),
@@ -509,12 +372,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/allof_parents_as_models/required_names.yaml",
-            "--input-file-type",
-            "openapi",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/allof_parents_as_models/required_names.yaml --input-file-type openapi "
+            "--formatters builtin"
         ),
         option="--read-allof-parents-as-their-models",
     ),
@@ -529,13 +388,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/allof_parents_as_models/alias_parent.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--intersect-combined-schema-keywords",
+            "--input tests/data/jsonschema/allof_parents_as_models/alias_parent.json --input-file-type jsonschema "
+            "--formatters builtin --intersect-combined-schema-keywords"
         ),
         option="--read-allof-parents-as-their-models",
     ),
@@ -553,16 +407,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=7197,
         witness=(
-            "--input",
-            "tests/data/legacy_rows/inherited_reads_at_first_ask",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--intersect-combined-schema-keywords",
+            "--input tests/data/legacy_rows/inherited_reads_at_first_ask --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --formatters builtin --disable-timestamp "
+            "--intersect-combined-schema-keywords"
         ),
     ),
     LegacyRow(
@@ -577,15 +424,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/inherited_placeholder_module_order/child_first/schema.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "typing.TypedDict",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/openapi/inherited_placeholder_module_order/child_first/schema.yaml --input-file-type "
+            "openapi --output-model-type typing.TypedDict --formatters builtin --disable-timestamp"
         ),
         option="--keep-bases-of-typed-dicts-listed-before-their-parents",
     ),
@@ -594,15 +434,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "patterns are joined by lookaheads with no warning; an allOf member merge keeps the later pattern",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/schema_intersection/ref_siblings_oas30.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/schema_intersection/ref_siblings_oas30.yaml --input-file-type openapi "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
         option="--intersect-allof-keywords",
     ),
@@ -616,15 +449,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/schema_intersection/enum_refs_null.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/schema_intersection/enum_refs_null.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
         option="--intersect-allof-keywords",
     ),
@@ -636,15 +462,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/schema_intersection/enum_refs_null.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/schema_intersection/enum_refs_null.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
         option="--intersect-allof-keywords",
     ),
@@ -656,13 +475,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/inherited_required_names/items.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/inherited_required_names/items.json --input-file-type jsonschema "
+            "--formatters builtin --disable-timestamp"
         ),
         option="--intersect-combined-schema-keywords",
     ),
@@ -674,12 +488,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/inherited_required_names/alias.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/inherited_required_names/alias.json --input-file-type jsonschema "
+            "--formatters builtin"
         ),
         option="--intersect-combined-schema-keywords",
     ),
@@ -692,13 +502,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/inherited_property_overrides/binary_values.yaml",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/inherited_property_overrides/binary_values.yaml --input-file-type "
+            "jsonschema --formatters builtin --disable-timestamp"
         ),
         option="--intersect-combined-schema-keywords",
     ),
@@ -711,13 +516,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/inherited_required_names/deep.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/inherited_required_names/deep.json --input-file-type jsonschema "
+            "--formatters builtin --disable-timestamp"
         ),
         option="--intersect-combined-schema-keywords",
     ),
@@ -729,17 +529,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/schema_intersection/inherited_tuple_shape_oas31.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-            "--allof-merge-mode",
-            "none",
+            "--input tests/data/openapi/schema_intersection/inherited_tuple_shape_oas31.yaml --input-file-type "
+            "openapi --output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin "
+            "--allof-merge-mode none"
         ),
         option="--intersect-combined-schema-keywords",
     ),
@@ -751,12 +543,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/inherited_required_names/alias.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/inherited_required_names/alias.json --input-file-type jsonschema "
+            "--formatters builtin"
         ),
         option="--intersect-combined-schema-keywords",
     ),
@@ -768,12 +556,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/inherited_required_names/alias.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/inherited_required_names/alias.json --input-file-type jsonschema "
+            "--formatters builtin"
         ),
         option="--intersect-combined-schema-keywords",
     ),
@@ -785,15 +569,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/schema_intersection/combined_option_edges_draft04.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "dataclasses.dataclass",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/schema_intersection/combined_option_edges_draft04.json --input-file-type "
+            "jsonschema --output-model-type dataclasses.dataclass --disable-timestamp --formatters builtin"
         ),
         option="--intersect-combined-schema-keywords",
     ),
@@ -806,15 +583,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/schema_intersection/ref_siblings_oas30.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/schema_intersection/ref_siblings_oas30.yaml --input-file-type openapi "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
         option="--intersect-combined-schema-keywords",
     ),
@@ -827,13 +597,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/allof_union_through_ref_files/loop.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/allof_union_through_ref_files/loop.json --input-file-type jsonschema "
+            "--formatters builtin --disable-timestamp"
         ),
         option="--distribute-allof-over-unions",
     ),
@@ -845,18 +610,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/schema_intersection/allof_beside_union_oas31.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-            "--openapi-scopes",
-            "schemas",
-            "paths",
+            "--input tests/data/openapi/schema_intersection/allof_beside_union_oas31.yaml --input-file-type openapi "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin --openapi-scopes "
+            "schemas paths"
         ),
         option="--distribute-allof-over-unions",
     ),
@@ -869,13 +625,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/allof_union_through_ref_files/loop.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/allof_union_through_ref_files/loop.json --input-file-type jsonschema "
+            "--formatters builtin --disable-timestamp"
         ),
         option="--distribute-allof-over-unions",
     ),
@@ -887,13 +638,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/allof_union_through_ref_files/loop.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/allof_union_through_ref_files/loop.json --input-file-type jsonschema "
+            "--formatters builtin --disable-timestamp"
         ),
         option="--distribute-allof-over-unions",
     ),
@@ -906,13 +652,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/allof_union_through_ref_files/loop.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/allof_union_through_ref_files/loop.json --input-file-type jsonschema "
+            "--formatters builtin --disable-timestamp"
         ),
         option="--distribute-allof-over-unions",
     ),
@@ -926,12 +667,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/allof_union_object_branches/other_document/model.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/allof_union_object_branches/other_document/model.json --input-file-type "
+            "jsonschema --formatters builtin"
         ),
         option="--distribute-allof-over-object-branches",
     ),
@@ -944,12 +681,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/allof_union_object_branches/required_names.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/allof_union_object_branches/required_names.json --input-file-type "
+            "jsonschema --formatters builtin"
         ),
         option="--distribute-allof-over-object-branches",
     ),
@@ -962,13 +695,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/allof_merged_member_values.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/allof_merged_member_values.json --input-file-type jsonschema --formatters "
+            "builtin --disable-timestamp"
         ),
         option="--intersect-merged-allof-members",
     ),
@@ -980,13 +708,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/allof_enum_member_of_constrained_ref.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/allof_enum_member_of_constrained_ref.json --input-file-type jsonschema "
+            "--formatters builtin --disable-timestamp"
         ),
         option="--intersect-merged-allof-members",
     ),
@@ -998,15 +721,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/allof_enum_member_of_constrained_ref.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "dataclasses.dataclass",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/allof_enum_member_of_constrained_ref.json --input-file-type jsonschema "
+            "--output-model-type dataclasses.dataclass --formatters builtin --disable-timestamp"
         ),
         option="--intersect-merged-allof-members",
     ),
@@ -1018,13 +734,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/allof_map_member_counts.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/allof_map_member_counts.json --input-file-type jsonschema --formatters "
+            "builtin --disable-timestamp"
         ),
         option="--intersect-merged-allof-members",
     ),
@@ -1036,17 +747,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/allof_base64_member_constraints.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--field-constraints",
-            "--use-encoded-str-for-constrained-base64",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/allof_base64_member_constraints.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --field-constraints --use-encoded-str-for-constrained-base64 "
+            "--formatters builtin --disable-timestamp"
         ),
         option="--intersect-merged-allof-members",
     ),
@@ -1060,16 +763,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=7887,
         witness=(
-            "--input",
-            "tests/data/parser/jsonschema/allof_site_constraints_python_engine_kept.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--use-site-models-for-constrained-refs",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/parser/jsonschema/allof_site_constraints_python_engine_kept.json --input-file-type "
+            "jsonschema --output-model-type msgspec.Struct --use-site-models-for-constrained-refs --formatters "
+            "builtin --disable-timestamp"
         ),
     ),
     LegacyRow(
@@ -1080,15 +776,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/schema_intersection/allof_4716.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/schema_intersection/allof_4716.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
         option="--use-single-dict-for-object-maps",
     ),
@@ -1100,15 +789,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/schema_intersection/allof_4716.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/schema_intersection/allof_4716.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
         option="--use-single-dict-for-object-maps",
     ),
@@ -1122,14 +804,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/type_union_constraints/keys_root.json",
-            "--input-file-type",
-            "jsonschema",
-            "--custom-file-header",
-            "# Type-specific union constraints",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/type_union_constraints/keys_root.json --input-file-type jsonschema "
+            "--custom-file-header '# Type-specific union constraints' --formatters builtin"
         ),
         option="--use-single-dict-for-object-maps",
     ),
@@ -1142,17 +818,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/additional_pattern_intersections/boolean_integer.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-            "--use-single-dict-for-object-maps",
-            "--generate-schema-validators",
+            "--input tests/data/jsonschema/additional_pattern_intersections/boolean_integer.json --input-file-type "
+            "jsonschema --output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin "
+            "--use-single-dict-for-object-maps --generate-schema-validators"
         ),
         option="--check-pattern-maps-strictly",
     ),
@@ -1167,16 +835,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/root_model_type_alias_map_roots/root.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-            "--use-root-model-type-alias",
+            "--input tests/data/jsonschema/root_model_type_alias_map_roots/root.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin "
+            "--use-root-model-type-alias"
         ),
         option="--keep-constrained-map-roots-as-classes",
     ),
@@ -1192,15 +853,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=7628,
         witness=(
-            "--input",
-            "tests/data/jsonschema/root_model_class_bases/pod_labels.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/root_model_class_bases/pod_labels.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
         option="--keep-root-model-bases-of-fieldless-children",
     ),
@@ -1212,14 +866,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=5120,
         witness=(
-            "--input",
-            "tests/data/legacy_rows/nullable_root.yaml",
-            "--input-file-type",
-            "openapi",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--strict-nullable",
+            "--input tests/data/legacy_rows/nullable_root.yaml --input-file-type openapi --formatters builtin "
+            "--disable-timestamp --strict-nullable"
         ),
     ),
     LegacyRow(
@@ -1231,18 +879,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=4816,
         witness=(
-            "--input",
-            "tests/data/jsonschema/keep_reference_null_on_merged_models.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--strict-nullable",
-            "--reuse-model",
-            "--target-python-version",
-            "3.10",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/keep_reference_null_on_merged_models.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --strict-nullable --reuse-model --target-python-version 3.10 "
+            "--formatters builtin"
         ),
         option="--keep-reference-null-on-merged-models",
     ),
@@ -1251,13 +890,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "a root model ignores `nullable` and reads only its `type`",
         fix=5426,
         witness=(
-            "--input",
-            "tests/data/legacy_rows/nullable_root.yaml",
-            "--input-file-type",
-            "openapi",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/legacy_rows/nullable_root.yaml --input-file-type openapi --formatters builtin "
+            "--disable-timestamp"
         ),
     ),
     LegacyRow(
@@ -1265,13 +899,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "a reference reads only a `type` of null (or strict `nullable`) of its target, not a type list",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/legacy_rows/jsonschema_witnesses/null_target.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/legacy_rows/jsonschema_witnesses/null_target.json --input-file-type jsonschema "
+            "--formatters builtin --disable-timestamp"
         ),
     ),
     LegacyRow(
@@ -1279,16 +908,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "a `nullable` copied into a combined branch leaves its map without null (the owner kept it)",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/nullable_object_maps.yaml",
-            "--input-file-type",
-            "openapi",
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--strict-nullable",
-            "--use-single-dict-for-object-maps",
+            "--input tests/data/openapi/nullable_object_maps.yaml --input-file-type openapi --formatters builtin "
+            "--output-model-type msgspec.Struct --strict-nullable --use-single-dict-for-object-maps"
         ),
     ),
     LegacyRow(
@@ -1300,16 +921,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/nullable_item_forms.yaml",
-            "--input-file-type",
-            "openapi",
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--strict-nullable",
-            "--disable-timestamp",
+            "--input tests/data/openapi/nullable_item_forms.yaml --input-file-type openapi --formatters builtin "
+            "--output-model-type pydantic_v2.BaseModel --strict-nullable --disable-timestamp"
         ),
         option="--keep-null-of-nullable-items",
     ),
@@ -1323,15 +936,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/property_names_root_model_mixed_union_keys.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/property_names_root_model_mixed_union_keys.json --input-file-type "
+            "jsonschema --output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
         option="--use-root-types-for-mixed-union-map-keys",
     ),
@@ -1345,15 +951,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/field_named_like_type_redeclared.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/field_named_like_type_redeclared.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
         option="--rename-redeclared-fields-hiding-types",
     ),
@@ -1366,15 +965,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/field_named_like_type_assigned.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "dataclasses.dataclass",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/field_named_like_type_assigned.json --input-file-type jsonschema "
+            "--output-model-type dataclasses.dataclass --disable-timestamp --formatters builtin"
         ),
         option="--rename-fields-hiding-types-from-type-checkers",
     ),
@@ -1383,16 +975,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "a root field is nullable by `nullable` without `--strict-nullable`",
         fix=5054,
         witness=(
-            "--input",
-            "tests/data/openapi/redundant_reference_null_inline.yaml",
-            "--input-file-type",
-            "openapi",
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-annotated",
-            "--field-constraints",
+            "--input tests/data/openapi/redundant_reference_null_inline.yaml --input-file-type openapi --formatters "
+            "builtin --output-model-type pydantic_v2.BaseModel --use-annotated --field-constraints"
         ),
         option="--strict-nullable",
     ),
@@ -1404,14 +988,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/schema_intersection/null_multiple_types_oas30.yaml",
-            "--input-file-type",
-            "openapi",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-            "--use-missing-sentinel",
+            "--input tests/data/openapi/schema_intersection/null_multiple_types_oas30.yaml --input-file-type openapi "
+            "--disable-timestamp --formatters builtin --use-missing-sentinel"
         ),
         option="--read-nullable-beside-type-list",
     ),
@@ -1419,14 +997,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "legacy-array-nullable-ungated",
         "an array field is nullable by `nullable` without `--strict-nullable`",
         fix=5054,
-        witness=(
-            "--input",
-            "tests/data/openapi/nullable.yaml",
-            "--input-file-type",
-            "openapi",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/openapi/nullable.yaml --input-file-type openapi --formatters builtin",
         option="--strict-nullable",
     ),
     LegacyRow(
@@ -1438,11 +1009,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/string_enum.json",
-            "--input-file-type",
-            "jsonschema",
-            "--no-use-specialized-enum",
+            "--input tests/data/jsonschema/string_enum.json --input-file-type jsonschema --no-use-specialized-enum"
         ),
     ),
     LegacyRow(
@@ -1454,11 +1021,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/string_enum.json",
-            "--input-file-type",
-            "jsonschema",
-            "--no-use-specialized-enum",
+            "--input tests/data/jsonschema/string_enum.json --input-file-type jsonschema --no-use-specialized-enum"
         ),
     ),
     LegacyRow(
@@ -1466,19 +1029,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "a `Literal` enum admits null by its null value alone",
         fix=5054,
         witness=(
-            "--input",
-            "tests/data/jsonschema/nullable_enum_literal_length.json",
-            "--input-file-type",
-            "jsonschema",
-            "--field-constraints",
-            "--filter-literal-values",
-            "--enum-field-as-literal",
-            "all",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--target-python-version",
-            "3.10",
+            "--input tests/data/jsonschema/nullable_enum_literal_length.json --input-file-type jsonschema "
+            "--field-constraints --filter-literal-values --enum-field-as-literal all --formatters builtin "
+            "--disable-timestamp --target-python-version 3.10"
         ),
     ),
     LegacyRow(
@@ -1486,43 +1039,21 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "msgspec reads `is_optional` for the top-level None before render preparation writes rendered nullability",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/boolean_property.json",
-            "--input-file-type",
-            "jsonschema",
-            "--target-python-version",
-            "3.10",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/boolean_property.json --input-file-type jsonschema --target-python-version "
+            "3.10 --output-model-type msgspec.Struct --formatters builtin"
         ),
     ),
     LegacyRow(
         "legacy-member-null-from-hint-text",
         "a union takes the None of a member by rendering the member's hint",
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-l3-import-nullability",
         "L3 deduplication renders write nullability that overrides and constructor ordering read",
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-consumed-at-object-property",
@@ -1532,17 +1063,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/redundant_constraints.json",
-            "--input-file-type",
-            "jsonschema",
-            "--use-non-positive-negative-number-constrained-types",
-            "--use-single-value-enum-as-const",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--target-python-version",
-            "3.10",
+            "--input tests/data/jsonschema/redundant_constraints.json --input-file-type jsonschema "
+            "--use-non-positive-negative-number-constrained-types --use-single-value-enum-as-const --formatters "
+            "builtin --disable-timestamp --target-python-version 3.10"
         ),
         option="--omit-redundant-constraints",
     ),
@@ -1554,14 +1077,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "warns that `Meta` takes no length on a tuple"
         ),
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-property-counts-beside-models",
@@ -1572,14 +1088,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "since #6035); a root field writes none there"
         ),
         fix=6051,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-root-records-by-option",
@@ -1588,14 +1097,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "under `--field-constraints`, where an object property records them once it takes any"
         ),
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-all-of-root-format-kinds",
@@ -1606,15 +1108,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/format_string_keywords_all_of.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/format_string_keywords_all_of.json --input-file-type jsonschema "
+            "--output-model-type msgspec.Struct --disable-timestamp --formatters builtin"
         ),
         option="--keep-string-keywords-beside-formats",
     ),
@@ -1623,12 +1118,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "the `Literal` of a const or enum takes no keyword of an undeclared kind",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/oneof_const_enum_infer_type.yaml",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/oneof_const_enum_infer_type.yaml --input-file-type jsonschema --formatters "
+            "builtin"
         ),
     ),
     LegacyRow(
@@ -1636,24 +1127,12 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "`--type-overrides` keeps the string keywords the replaced type took",
         fix=5987,
         witness=(
-            "--input",
-            "tests/data/jsonschema/type_overrides_replace_whole_type.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--type-overrides",
-            (
-                '{"Inventory.counts": "builtins.dict", "Inventory.sized": "builtins.dict", '
-                '"Inventory.amounts": "typing.Any", "Inventory.keyed": "collections.abc.Mapping", '
-                '"Inventory.labels": "dict[str, str]", "Inventory.tags": "builtins.tuple", '
-                '"Inventory.notes": "builtins.str", "Inventory.code": "builtins.bytes"}'
-            ),
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--target-python-version",
-            "3.10",
+            "--input tests/data/jsonschema/type_overrides_replace_whole_type.json --input-file-type jsonschema "
+            '--output-model-type pydantic_v2.BaseModel --type-overrides \'{"Inventory.counts": "builtins.dict", '
+            '"Inventory.sized": "builtins.dict", "Inventory.amounts": "typing.Any", "Inventory.keyed": '
+            '"collections.abc.Mapping", "Inventory.labels": "dict[str, str]", "Inventory.tags": "builtins.tuple", '
+            '"Inventory.notes": "builtins.str", "Inventory.code": "builtins.bytes"}\' --formatters builtin '
+            "--disable-timestamp --target-python-version 3.10"
         ),
         option="--type-overrides-replace-whole-type",
     ),
@@ -1667,24 +1146,12 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=5987,
         witness=(
-            "--input",
-            "tests/data/jsonschema/type_overrides_replace_whole_type.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--type-overrides",
-            (
-                '{"Inventory.counts": "builtins.dict", "Inventory.sized": "builtins.dict", '
-                '"Inventory.amounts": "typing.Any", "Inventory.keyed": "collections.abc.Mapping", '
-                '"Inventory.labels": "dict[str, str]", "Inventory.tags": "builtins.tuple", '
-                '"Inventory.notes": "builtins.str", "Inventory.code": "builtins.bytes"}'
-            ),
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--target-python-version",
-            "3.10",
+            "--input tests/data/jsonschema/type_overrides_replace_whole_type.json --input-file-type jsonschema "
+            '--output-model-type pydantic_v2.BaseModel --type-overrides \'{"Inventory.counts": "builtins.dict", '
+            '"Inventory.sized": "builtins.dict", "Inventory.amounts": "typing.Any", "Inventory.keyed": '
+            '"collections.abc.Mapping", "Inventory.labels": "dict[str, str]", "Inventory.tags": "builtins.tuple", '
+            '"Inventory.notes": "builtins.str", "Inventory.code": "builtins.bytes"}\' --formatters builtin '
+            "--disable-timestamp --target-python-version 3.10"
         ),
         option="--type-overrides-replace-whole-type",
     ),
@@ -1697,17 +1164,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/content_media_type_bytes.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--target-python-version",
-            "3.10",
+            "--input tests/data/openapi/content_media_type_bytes.yaml --input-file-type openapi --output-model-type "
+            "pydantic_v2.BaseModel --formatters builtin --disable-timestamp --target-python-version 3.10"
         ),
         option="--use-bytes-for-content-media-type",
     ),
@@ -1720,14 +1178,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/float_const_decimal_multiple_of.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--use-decimal-for-multiple-of",
-            "--field-constraints",
+            "--input tests/data/jsonschema/float_const_decimal_multiple_of.json --input-file-type jsonschema "
+            "--formatters builtin --use-decimal-for-multiple-of --field-constraints"
         ),
         option="--use-bounds-for-float-const",
     ),
@@ -1741,17 +1193,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/x_python_type_unions.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--target-python-version",
-            "3.10",
+            "--input tests/data/jsonschema/x_python_type_unions.json --input-file-type jsonschema --output-model-type "
+            "pydantic_v2.BaseModel --formatters builtin --disable-timestamp --target-python-version 3.10"
         ),
         option="--use-x-python-type-as-written",
     ),
@@ -1766,17 +1209,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/x_python_type_unions.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--target-python-version",
-            "3.10",
+            "--input tests/data/jsonschema/x_python_type_unions.json --input-file-type jsonschema --output-model-type "
+            "pydantic_v2.BaseModel --formatters builtin --disable-timestamp --target-python-version 3.10"
         ),
         option="--use-x-python-type-as-written",
     ),
@@ -1789,16 +1223,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/legacy_rows/jsonschema_witnesses/anyurl_keywords.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--field-constraints",
+            "--input tests/data/legacy_rows/jsonschema_witnesses/anyurl_keywords.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --formatters builtin --disable-timestamp --field-constraints"
         ),
         option="--keep-string-keywords-beside-formats",
     ),
@@ -1811,15 +1237,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/format_string_keywords.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/format_string_keywords.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --formatters builtin --disable-timestamp"
         ),
         option="--keep-string-keywords-beside-formats",
     ),
@@ -1832,17 +1251,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=5821,
         witness=(
-            "--input",
-            "tests/data/jsonschema/length_keywords_by_type.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--target-python-version",
-            "3.11",
+            "--input tests/data/jsonschema/length_keywords_by_type.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --formatters builtin --disable-timestamp "
+            "--target-python-version 3.11"
         ),
         option="--read-length-keywords-by-type",
     ),
@@ -1855,19 +1266,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/encoded_str_for_constrained_base64.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--strict-types",
-            "str",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--target-python-version",
-            "3.11",
+            "--input tests/data/jsonschema/encoded_str_for_constrained_base64.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --strict-types str --formatters builtin --disable-timestamp "
+            "--target-python-version 3.11"
         ),
         option="--use-strict-str-for-base64",
     ),
@@ -1880,13 +1281,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/malformed/dangling_local_ref.json",
-            "--input-file-type",
-            "jsonschema",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/malformed/dangling_local_ref.json --input-file-type jsonschema --disable-timestamp "
+            "--formatters builtin"
         ),
     ),
     LegacyRow(
@@ -1897,14 +1293,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/enum_value_base_kinds.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/enum_value_base_kinds.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --formatters builtin"
         ),
         option="--keep-enum-member-values",
     ),
@@ -1913,15 +1303,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "msgspec keeps the 0.86.0 value base so that the class decodes its members",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/enum_value_base_kinds.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--keep-enum-member-values",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/enum_value_base_kinds.json --input-file-type jsonschema "
+            "--output-model-type msgspec.Struct --keep-enum-member-values --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -1929,15 +1312,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "an enum merged from allOf takes the class of the first enum",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/single_allof_refs/main.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/single_allof_refs/main.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -1948,14 +1324,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/single_allof_refs/main.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/single_allof_refs/main.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -1967,17 +1337,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/msgspec_enum_diagnostics/float_integer_alias.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--target-python-version",
-            "3.10",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/msgspec_enum_diagnostics/float_integer_alias.json --input-file-type "
+            "jsonschema --output-model-type msgspec.Struct --target-python-version 3.10 --disable-timestamp "
+            "--formatters builtin"
         ),
     ),
     LegacyRow(
@@ -1985,14 +1347,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "a required or defaulted const drops the null its schema admits",
         fix=4873,
         witness=(
-            "--input",
-            "tests/data/jsonschema/const.json",
-            "--output-model-type",
-            "typing.TypedDict",
-            "--target-python-version",
-            "3.10",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/const.json --output-model-type typing.TypedDict --target-python-version "
+            "3.10 --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2000,15 +1356,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "an optional const that no `Literal` holds is not nullable but defaults to None",
         fix=4804,
         witness=(
-            "--input",
-            "tests/data/jsonschema/float_const_decimal_multiple_of.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--use-decimal-for-multiple-of",
-            "--field-constraints",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/float_const_decimal_multiple_of.json --input-file-type jsonschema "
+            "--formatters builtin --use-decimal-for-multiple-of --field-constraints --disable-timestamp"
         ),
     ),
     LegacyRow(
@@ -2016,15 +1365,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "a msgspec const is never nullable and takes no default",
         fix=5054,
         witness=(
-            "--input",
-            "tests/data/jsonschema/const.json",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--target-python-version",
-            "3.10",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/const.json --output-model-type msgspec.Struct --target-python-version 3.10 "
+            "--formatters builtin --disable-timestamp"
         ),
     ),
     LegacyRow(
@@ -2032,48 +1374,24 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "a one-literal default drops the null of a type list that a tag keeps",
         fix=5054,
         witness=(
-            "--input",
-            "tests/data/jsonschema/generic_base_class_literal_default_order.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--use-generic-base-class",
-            "--allow-population-by-field-name",
-            "--use-one-literal-as-default",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/generic_base_class_literal_default_order.json --input-file-type jsonschema "
+            "--output-model-type msgspec.Struct --use-generic-base-class --allow-population-by-field-name "
+            "--use-one-literal-as-default --formatters builtin --disable-timestamp"
         ),
     ),
     LegacyRow(
         "legacy-non-array-first",
         "the branches beside `array` of a type array go before it",
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/yaml/root_list.yaml",
-            "--input-file-type",
-            "yaml",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/yaml/root_list.yaml --input-file-type yaml --formatters builtin",
     ),
     LegacyRow(
         "legacy-replacement-last",
         "the member that collapse replaces goes last in its union",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/schema_intersection/allof_4716.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-            "--collapse-root-models",
+            "--input tests/data/jsonschema/schema_intersection/allof_4716.json --input-file-type jsonschema "
+            "--output-model-type msgspec.Struct --disable-timestamp --formatters builtin --collapse-root-models"
         ),
     ),
     LegacyRow(
@@ -2081,18 +1399,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "the GraphQL union template writes `Union[...]` whatever the union operator",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/graphql/union.graphql",
-            "--input-file-type",
-            "graphql",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--target-python-version",
-            "3.10",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--use-union-operator",
+            "--input tests/data/graphql/union.graphql --input-file-type graphql --output-model-type "
+            "pydantic_v2.BaseModel --target-python-version 3.10 --formatters builtin --disable-timestamp "
+            "--use-union-operator"
         ),
     ),
     LegacyRow(
@@ -2104,20 +1413,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=5588,
         witness=(
-            "--input",
-            "tests/data/graphql/field_options_every_field.graphql",
-            "--input-file-type",
-            "graphql",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--target-python-version",
-            "3.12",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--target-python-version",
-            "3.10",
-            "--use-default-factory-for-optional-nested-models",
+            "--input tests/data/graphql/field_options_every_field.graphql --input-file-type graphql "
+            "--output-model-type pydantic_v2.BaseModel --target-python-version 3.12 --formatters builtin "
+            "--disable-timestamp --target-python-version 3.10 --use-default-factory-for-optional-nested-models"
         ),
         option="--apply-field-options-to-every-field",
     ),
@@ -2131,18 +1429,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=5588,
         witness=(
-            "--input",
-            "tests/data/openapi/field_options_every_field.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--target-python-version",
-            "3.12",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--use-default-kwarg",
+            "--input tests/data/openapi/field_options_every_field.yaml --input-file-type openapi --output-model-type "
+            "pydantic_v2.BaseModel --target-python-version 3.12 --formatters builtin --disable-timestamp "
+            "--use-default-kwarg"
         ),
         option="--apply-field-options-to-every-field",
     ),
@@ -2155,18 +1444,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=5588,
         witness=(
-            "--input",
-            "tests/data/openapi/field_options_every_field.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--target-python-version",
-            "3.12",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--use-annotated",
+            "--input tests/data/openapi/field_options_every_field.yaml --input-file-type openapi --output-model-type "
+            "pydantic_v2.BaseModel --target-python-version 3.12 --formatters builtin --disable-timestamp "
+            "--use-annotated"
         ),
         option="--apply-field-options-to-every-field",
     ),
@@ -2175,14 +1455,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "rendering compares a member's text before stripping its None",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/avro/official_schema_pass/union.avsc",
-            "--input-file-type",
-            "avro",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
+            "--input tests/data/avro/official_schema_pass/union.avsc --input-file-type avro --target-python-version "
+            "3.14 --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2190,15 +1464,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "Pydantic writes `MISSING` after the hint and keeps a nested union",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/missing_sentinel_nullable.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-missing-sentinel",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/missing_sentinel_nullable.yaml --input-file-type openapi --output-model-type "
+            "pydantic_v2.BaseModel --use-missing-sentinel --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2206,15 +1473,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "the msgspec layout prediction of L4 matches mapping paths by all four key kinds",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/discriminator_mapping_unlisted_schema/main.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/discriminator_mapping_unlisted_schema/main.json --input-file-type "
+            "jsonschema --output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2222,17 +1482,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "the redeclared tag field is picked in string-hash order when both its names are tag fields",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/discriminator_enum_const_outside_enum.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--use-enum-values-in-discriminator",
-            "--use-subclass-enum",
-            "--formatters",
-            "builtin",
-            "--disable-warnings",
+            "--input tests/data/jsonschema/discriminator_enum_const_outside_enum.json --input-file-type jsonschema "
+            "--output-model-type msgspec.Struct --use-enum-values-in-discriminator --use-subclass-enum --formatters "
+            "builtin --disable-warnings"
         ),
     ),
     LegacyRow(
@@ -2240,14 +1492,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "L6 reads a redeclared tag field only as a one-value `Literal`",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/discriminator_mapping_other_document/a/openapi.yaml",
-            "--input-file-type",
-            "openapi",
-            "--allow-remote-refs",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/discriminator_mapping_other_document/a/openapi.yaml --input-file-type openapi "
+            "--allow-remote-refs --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2259,14 +1505,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=6044,
         witness=(
-            "--input",
-            "tests/data/openapi/discriminator_mapping_other_document/a/openapi.yaml",
-            "--input-file-type",
-            "openapi",
-            "--allow-remote-refs",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/discriminator_mapping_other_document/a/openapi.yaml --input-file-type openapi "
+            "--allow-remote-refs --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2274,14 +1514,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "the L1 tag property replaces a declared one",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/nullable_object_narrowed_in_oneof.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            "msgspec.Struct",
+            "--input tests/data/jsonschema/nullable_object_narrowed_in_oneof.json --input-file-type jsonschema "
+            "--formatters builtin --output-model-type msgspec.Struct"
         ),
     ),
     LegacyRow(
@@ -2289,14 +1523,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "`1 == True` share a tag at L5 and L6 but not at L1",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/discriminator_mapping_other_document/a/openapi.yaml",
-            "--input-file-type",
-            "openapi",
-            "--allow-remote-refs",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/discriminator_mapping_other_document/a/openapi.yaml --input-file-type openapi "
+            "--allow-remote-refs --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2309,13 +1537,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/graphql/field-default-enum.graphql",
-            "--input-file-type",
-            "graphql",
-            "--set-default-enum-member",
-            "--formatters",
-            "builtin",
+            "--input tests/data/graphql/field-default-enum.graphql --input-file-type graphql "
+            "--set-default-enum-member --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2329,13 +1552,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/graphql/field-default-enum.graphql",
-            "--input-file-type",
-            "graphql",
-            "--set-default-enum-member",
-            "--formatters",
-            "builtin",
+            "--input tests/data/graphql/field-default-enum.graphql --input-file-type graphql "
+            "--set-default-enum-member --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2343,15 +1561,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "msgspec `tag_field` by Python name without `--use-msgspec-tagged-unions` or `--tag-msgspec-by-payload-name`",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/discriminator_msgspec_wire_name.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/discriminator_msgspec_wire_name.json --input-file-type jsonschema "
+            "--output-model-type msgspec.Struct --disable-timestamp --formatters builtin"
         ),
         option="--tag-msgspec-by-payload-name",
     ),
@@ -2359,31 +1570,16 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "legacy-same-name-dedup",
         "same-name deduplication leaves union tags out and renders models under their own class name",
         fix=4816,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-collapse-reuse",
         "collapse-reuse skips root models, renders each round anew and tells bases apart by reference",
         fix=4834,
         witness=(
-            "--input",
-            "tests/data/openapi/yaml_1_1_numbers/ratio.yaml",
-            "--input-file-type",
-            "openapi",
-            "--preset",
-            "practical-py312-20261113",
-            "--disable-timestamp",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/yaml_1_1_numbers/ratio.yaml --input-file-type openapi --preset "
+            "practical-py312-20261113 --disable-timestamp --output-model-type pydantic_v2.BaseModel --formatters "
+            "builtin"
         ),
     ),
     LegacyRow(
@@ -2391,15 +1587,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "tree-scope reuse compares models by its own key",
         fix=4834,
         witness=(
-            "--input",
-            "tests/data/jsonschema/reuse_scope_tree_no_dup",
-            "--input-file-type",
-            "jsonschema",
-            "--reuse-model",
-            "--reuse-scope",
-            "tree",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/reuse_scope_tree_no_dup --input-file-type jsonschema --reuse-model "
+            "--reuse-scope tree --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2407,17 +1596,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "`--reuse-model` compares models by its own key",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/yaml_1_1_numbers/ratio.yaml",
-            "--input-file-type",
-            "openapi",
-            "--preset",
-            "practical-py312-20261113",
-            "--disable-timestamp",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/yaml_1_1_numbers/ratio.yaml --input-file-type openapi --preset "
+            "practical-py312-20261113 --disable-timestamp --output-model-type pydantic_v2.BaseModel --formatters "
+            "builtin"
         ),
     ),
     LegacyRow(
@@ -2425,14 +1606,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "users compare a dedup key memoized by an earlier pass",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/same_name_objects.yaml",
-            "--input-file-type",
-            "openapi",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/same_name_objects.yaml --input-file-type openapi --target-python-version 3.14 "
+            "--formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2440,17 +1615,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "GraphQL names get affixes only: no uniqueness, map, strategy or singularization",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/graphql/alias_generator_empty_union.graphql",
-            "--input-file-type",
-            "graphql",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--alias-generator",
-            "to_camel",
-            "--graphql-no-typename",
-            "--formatters",
-            "builtin",
+            "--input tests/data/graphql/alias_generator_empty_union.graphql --input-file-type graphql "
+            "--output-model-type pydantic_v2.BaseModel --alias-generator to_camel --graphql-no-typename --formatters "
+            "builtin"
         ),
     ),
     LegacyRow(
@@ -2458,57 +1625,26 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "recursion facts follow paths through `_internal` relocation",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/collapse_root_models_parent_class_keys.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--collapse-root-models",
-            "--collapse-root-models-name-strategy",
-            "parent",
-            "--base-class-map",
-            '{"Wrap": "base.Base"}',
-            "--aliases",
-            '{"Wrap.name": "label"}',
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/collapse_root_models_parent_class_keys.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --collapse-root-models --collapse-root-models-name-strategy "
+            'parent --base-class-map \'{"Wrap": "base.Base"}\' --aliases \'{"Wrap.name": "label"}\' '
+            "--disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
         "legacy-keyless-reference-by-path",
         "a reference that no model was built with names the model at its path",
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-module-follows-path",
         "module entries follow paths",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/dotted_module_exports_cycle_collision",
-            "--input-file-type",
-            "jsonschema",
-            "--target-python-version",
-            "3.10",
-            "--treat-dot-as-module",
-            "--all-exports-scope",
-            "recursive",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-exact-imports",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/dotted_module_exports_cycle_collision --input-file-type jsonschema "
+            "--target-python-version 3.10 --treat-dot-as-module --all-exports-scope recursive --output-model-type "
+            "pydantic_v2.BaseModel --use-exact-imports --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2516,15 +1652,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "a false dependency on a same-named model of another module",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/keep_model_order_same_short_name.yaml",
-            "--input-file-type",
-            "openapi",
-            "--keep-model-order",
-            "--disable-future-imports",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/keep_model_order_same_short_name.yaml --input-file-type openapi "
+            "--keep-model-order --disable-future-imports --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2535,13 +1664,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/malformed/dangling_local_ref.json",
-            "--input-file-type",
-            "jsonschema",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/malformed/dangling_local_ref.json --input-file-type jsonschema --disable-timestamp "
+            "--formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2549,29 +1673,12 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "a collapsed root and its inner model name each other",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/graphql/field_type_collision.graphql",
-            "--input-file-type",
-            "graphql",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--field-type-collision-strategy",
-            "rename-type",
-            "--base-class-map",
-            '{"Pet_1": "base.Base"}',
-            "--extra-template-data",
-            '{"Pet_1": {"config": {"frozen": true}}}',
-            "--validators",
-            '{"Pet_1": {"validators": [{"field": "name", "function": "base.check"}]}}',
-            "--aliases",
-            '{"Pet_1.name": "label"}',
-            "--serialization-aliases",
-            '{"Pet_1.name": "wire_name"}',
-            "--default-values",
-            '{"Pet_1.name": "x"}',
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/graphql/field_type_collision.graphql --input-file-type graphql --output-model-type "
+            'pydantic_v2.BaseModel --field-type-collision-strategy rename-type --base-class-map \'{"Pet_1": '
+            '"base.Base"}\' --extra-template-data \'{"Pet_1": {"config": {"frozen": true}}}\' --validators '
+            '\'{"Pet_1": {"validators": [{"field": "name", "function": "base.check"}]}}\' --aliases \'{"Pet_1.name": '
+            '"label"}\' --serialization-aliases \'{"Pet_1.name": "wire_name"}\' --default-values \'{"Pet_1.name": '
+            '"x"}\' --disable-timestamp --formatters builtin'
         ),
     ),
     LegacyRow(
@@ -2579,29 +1686,15 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "the assignment is read with the nested factories it has then, before L6 records the recursive paths",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/person.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.dataclass",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/person.json --input-file-type jsonschema --output-model-type "
+            "pydantic_v2.dataclass --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
         "legacy-nested-factory-order-before-nullability",
         "a Pydantic dataclass under `--strip-default-none` keeps the required-fields answer of the first read",
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-warning-reads-parsed-bases",
@@ -2612,16 +1705,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/csv/backend_matrix.csv",
-            "--input-file-type",
-            "csv",
-            "--target-python-version",
-            "3.10",
-            "--output-model-type",
-            "dataclasses.dataclass",
-            "--formatters",
-            "builtin",
+            "--input tests/data/csv/backend_matrix.csv --input-file-type csv --target-python-version 3.10 "
+            "--output-model-type dataclasses.dataclass --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2633,16 +1718,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/msgspec_restated_keyword_only/use_default.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--use-default",
-            "--keep-defaults-of-inherited-required-fields",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/msgspec_restated_keyword_only/use_default.json --input-file-type "
+            "jsonschema --output-model-type msgspec.Struct --use-default --keep-defaults-of-inherited-required-fields "
+            "--formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2654,45 +1732,22 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "writes (`_written_type_names`) see the enum"
         ),
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy.L-NF",
         "the import snapshot reads fields as if the nested factory were written",
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-stdlib-annotated",
         "a stdlib dataclass `field(...)` under `--use-annotated` counts as unassigned",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/dataclass_inheritance_field_ordering.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "dataclasses.dataclass",
-            "--target-python-version",
-            "3.10",
-            "--use-annotated",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/openapi/dataclass_inheritance_field_ordering.yaml --input-file-type openapi "
+            "--output-model-type dataclasses.dataclass --target-python-version 3.10 --use-annotated --formatters "
+            "builtin --disable-timestamp"
         ),
     ),
     LegacyRow(
@@ -2704,16 +1759,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/graphql/field-default-enum.graphql",
-            "--input-file-type",
-            "graphql",
-            "--output-model-type",
-            "typing.TypedDict",
-            "--collapse-root-models",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/graphql/field-default-enum.graphql --input-file-type graphql --output-model-type "
+            "typing.TypedDict --collapse-root-models --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2721,20 +1768,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "import names in the order that L5 and L6 repairs asked for them",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/decimal_strict_aliased_import.json",
-            "--input-file-type",
-            "jsonschema",
-            "--use-decimal-for-multiple-of",
-            "--use-decimal-in-field-forms",
-            "--strict-types",
-            "float",
-            "--field-constraints",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--target-python-version",
-            "3.11",
+            "--input tests/data/jsonschema/decimal_strict_aliased_import.json --input-file-type jsonschema "
+            "--use-decimal-for-multiple-of --use-decimal-in-field-forms --strict-types float --field-constraints "
+            "--formatters builtin --disable-timestamp --target-python-version 3.11"
         ),
     ),
     LegacyRow(
@@ -2742,11 +1778,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "an enum's `Field` import is bound but not written",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/string_enum.json",
-            "--input-file-type",
-            "jsonschema",
-            "--no-use-specialized-enum",
+            "--input tests/data/jsonschema/string_enum.json --input-file-type jsonschema --no-use-specialized-enum"
         ),
     ),
     LegacyRow(
@@ -2758,16 +1790,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/boolean_property.json",
-            "--input-file-type",
-            "jsonschema",
-            "--target-python-version",
-            "3.10",
-            "--output-model-type",
-            "pydantic_v2.dataclass",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/boolean_property.json --input-file-type jsonschema --target-python-version "
+            "3.10 --output-model-type pydantic_v2.dataclass --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2778,17 +1802,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/graphql/alias_generator_empty_union.graphql",
-            "--input-file-type",
-            "graphql",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--alias-generator",
-            "to_camel",
-            "--graphql-no-typename",
-            "--formatters",
-            "builtin",
+            "--input tests/data/graphql/alias_generator_empty_union.graphql --input-file-type graphql "
+            "--output-model-type pydantic_v2.BaseModel --alias-generator to_camel --graphql-no-typename --formatters "
+            "builtin"
         ),
     ),
     LegacyRow(
@@ -2798,14 +1814,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "created or the final name, the whole input is parsed again with the final names"
         ),
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-number-before-case",
@@ -2816,16 +1825,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/capitalise_numbered_enum_members.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--capitalise-enum-members",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/capitalise_numbered_enum_members.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --capitalise-enum-members --disable-timestamp --formatters "
+            "builtin"
         ),
         option="--capitalise-numbered-enum-members",
     ),
@@ -2838,19 +1840,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/paths_key_without_leading_slash.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--openapi-scopes",
-            "schemas",
-            "paths",
-            "parameters",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/paths_key_without_leading_slash.yaml --input-file-type openapi "
+            "--output-model-type pydantic_v2.BaseModel --openapi-scopes schemas paths parameters --disable-timestamp "
+            "--formatters builtin"
         ),
         option="--keep-first-character-of-path-keys",
     ),
@@ -2865,19 +1857,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=6322,
         witness=(
-            "--input",
-            "tests/data/openapi/content_parameter_refs.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--openapi-scopes",
-            "schemas",
-            "paths",
-            "parameters",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/openapi/content_parameter_refs.yaml --input-file-type openapi --output-model-type "
+            "pydantic_v2.BaseModel --openapi-scopes schemas paths parameters --formatters builtin --disable-timestamp"
         ),
         option="--keep-content-parameter-refs",
     ),
@@ -2891,14 +1872,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/asyncapi/converted_payload_names.yaml",
-            "--input-file-type",
-            "asyncapi",
-            "--target-python-version",
-            "3.10",
-            "--formatters",
-            "builtin",
+            "--input tests/data/asyncapi/converted_payload_names.yaml --input-file-type asyncapi "
+            "--target-python-version 3.10 --formatters builtin"
         ),
         option="--name-converted-payloads-by-message",
     ),
@@ -2911,13 +1886,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/xmlschema/field_name_collisions/global_elements.xsd",
-            "--input-file-type",
-            "xmlschema",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/xmlschema/field_name_collisions/global_elements.xsd --input-file-type xmlschema "
+            "--disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2930,16 +1900,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/asyncapi_invalid/multiple-trait-headers.yaml",
-            "--input-file-type",
-            "asyncapi",
-            "--target-python-version",
-            "3.10",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
+            "--input tests/data/asyncapi_invalid/multiple-trait-headers.yaml --input-file-type asyncapi "
+            "--target-python-version 3.10 --output-model-type pydantic_v2.BaseModel --formatters builtin"
         ),
         option="--merge-message-trait-headers",
     ),
@@ -2953,17 +1915,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/asyncapi_invalid/multiple-trait-headers.yaml",
-            "--input-file-type",
-            "asyncapi",
-            "--target-python-version",
-            "3.10",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--merge-message-trait-headers",
-            "--formatters",
-            "builtin",
+            "--input tests/data/asyncapi_invalid/multiple-trait-headers.yaml --input-file-type asyncapi "
+            "--target-python-version 3.10 --output-model-type pydantic_v2.BaseModel --merge-message-trait-headers "
+            "--formatters builtin"
         ),
     ),
     LegacyRow(
@@ -2975,15 +1929,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/singularize_last_word_of_item_names.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/singularize_last_word_of_item_names.yaml --input-file-type openapi "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
         option="--singularize-last-word-of-item-names",
     ),
@@ -2998,15 +1945,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/keep_singular_words_in_item_names.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/keep_singular_words_in_item_names.yaml --input-file-type openapi "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
         option="--keep-singular-words-in-item-names",
     ),
@@ -3019,17 +1959,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/duplicate_name_suffix_every_collision.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--duplicate-name-suffix",
-            '{"model": "Schema", "enum": "Kind"}',
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/duplicate_name_suffix_every_collision.json --input-file-type jsonschema "
+            '--output-model-type pydantic_v2.BaseModel --duplicate-name-suffix \'{"model": "Schema", "enum": '
+            '"Kind"}\' --disable-timestamp --formatters builtin'
         ),
         option="--use-duplicate-name-suffix-for-every-collision",
     ),
@@ -3042,14 +1974,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=4826,
         witness=(
-            "--input",
-            "tests/data/avro/official_schema_pass/union.avsc",
-            "--input-file-type",
-            "avro",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
+            "--input tests/data/avro/official_schema_pass/union.avsc --input-file-type avro --target-python-version "
+            "3.14 --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -3060,14 +1986,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "numbered after an inline model of its name (`ModelResolver.add`)"
         ),
         fix=4825,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-external-only-primary-first",
@@ -3078,16 +1997,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=4825,
         witness=(
-            "--input",
-            "tests/data/openapi/typed_dict_extra_items_final_name/renamed.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "typing.TypedDict",
-            "--formatters",
-            "builtin",
-            "--naming-strategy",
-            "primary-first",
+            "--input tests/data/openapi/typed_dict_extra_items_final_name/renamed.yaml --input-file-type openapi "
+            "--output-model-type typing.TypedDict --formatters builtin --naming-strategy primary-first"
         ),
     ),
     LegacyRow(
@@ -3100,12 +2011,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "order of the main file (`ModelResolver._add_ref_at`)"
         ),
         fix=6855,
-        witness=(
-            "--input",
-            "tests/data/malformed/dangling_local_ref.json",
-            "--input-file-type",
-            "jsonschema",
-        ),
+        witness="--input tests/data/malformed/dangling_local_ref.json --input-file-type jsonschema",
     ),
     LegacyRow(
         "legacy-closest-registered-parent",
@@ -3117,23 +2023,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=4855,
         witness=(
-            "--input",
-            "tests/data/jsonschema/dynamic_ref_generic_specialization/probe.schema.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-title-as-name",
-            "--strict-types",
-            "str",
-            "bytes",
-            "int",
-            "float",
-            "bool",
-            "--naming-strategy",
-            "full-path",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/dynamic_ref_generic_specialization/probe.schema.json --input-file-type "
+            "jsonschema --output-model-type pydantic_v2.BaseModel --use-title-as-name --strict-types str bytes int "
+            "float bool --naming-strategy full-path --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -3144,14 +2036,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "containers the parser reads (`JsonSchemaParser._is_named_schema_definition_path`)"
         ),
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-allof-members-under-holder",
@@ -3161,14 +2046,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=4847,
         witness=(
-            "--input",
-            "tests/data/jsonschema/allof_union_through_ref_files/loop.json",
-            "--input-file-type",
-            "jsonschema",
-            "--distribute-allof-over-unions",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/allof_union_through_ref_files/loop.json --input-file-type jsonschema "
+            "--distribute-allof-over-unions --formatters builtin --disable-timestamp"
         ),
     ),
     LegacyRow(
@@ -3179,14 +2058,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "(`replace_duplicate_name_in_module`, `NamingPlan.base_of`)"
         ),
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-both-prefixes",
@@ -3196,14 +2068,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "names of generated API code take both too (`ModelResolver._naming_rows`)"
         ),
         fix=5666,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-predicted-rename",
@@ -3214,17 +2079,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/circular_ref_ref_with_schema_keywords.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--collapse-root-models",
-            "--collapse-root-models-name-strategy",
-            "parent",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/circular_ref_ref_with_schema_keywords.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --collapse-root-models --collapse-root-models-name-strategy "
+            "parent --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -3232,18 +2089,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "a discriminated union is tagged when its module is processed, not after the module loop",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/discriminator_msgspec_tagged_unions_modules_variants_first.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--use-msgspec-tagged-unions",
-            "--target-python-version",
-            "3.10",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/discriminator_msgspec_tagged_unions_modules_variants_first.yaml "
+            "--input-file-type openapi --output-model-type msgspec.Struct --use-msgspec-tagged-unions "
+            "--target-python-version 3.10 --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -3254,17 +2102,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/discriminator_merged_collapsed_variant_tags.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--reuse-model",
-            "--collapse-reuse-models",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/discriminator_merged_collapsed_variant_tags.yaml --input-file-type openapi "
+            "--output-model-type pydantic_v2.BaseModel --reuse-model --collapse-reuse-models --disable-timestamp "
+            "--formatters builtin"
         ),
         option="--merge-shared-variant-tags",
     ),
@@ -3273,14 +2113,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "the inline variants that take the tag they inherit are decided at the first collapse or apply that asks",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/discriminator_mapping_other_document/a/openapi.yaml",
-            "--input-file-type",
-            "openapi",
-            "--allow-remote-refs",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/discriminator_mapping_other_document/a/openapi.yaml --input-file-type openapi "
+            "--allow-remote-refs --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -3288,17 +2122,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "L4 layout flattening reads a superset of the msgspec tag fields (`possible_tag_names`)",
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/msgspec_inheritance/graphql_independent.graphql",
-            "--input-file-type",
-            "graphql",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--target-python-version",
-            "3.10",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/msgspec_inheritance/graphql_independent.graphql --input-file-type graphql "
+            "--output-model-type msgspec.Struct --target-python-version 3.10 --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -3312,16 +2137,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/schema_intersection/allof_4716.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-            "--collapse-root-models",
+            "--input tests/data/jsonschema/schema_intersection/allof_4716.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin "
+            "--collapse-root-models"
         ),
     ),
     LegacyRow(
@@ -3333,16 +2151,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/collapse_root_models_lookaround_root.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--collapse-root-models",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/collapse_root_models_lookaround_root.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --collapse-root-models --disable-timestamp --formatters "
+            "builtin"
         ),
     ),
     LegacyRow(
@@ -3356,16 +2167,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/collapse_nested_discriminators.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--collapse-root-models",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/collapse_nested_discriminators.yaml --input-file-type openapi "
+            "--output-model-type pydantic_v2.BaseModel --collapse-root-models --disable-timestamp --formatters "
+            "builtin"
         ),
         option="--keep-discriminators-on-collapsed-root-models",
     ),
@@ -3386,17 +2190,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/one_member_combinators.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--field-constraints",
-            "--collapse-root-models",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/one_member_combinators.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --field-constraints --collapse-root-models --disable-timestamp "
+            "--formatters builtin"
         ),
         option="--read-one-member-combinators-as-their-member",
     ),
@@ -3412,17 +2208,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=6865,
         witness=(
-            "--input",
-            "tests/data/openapi/discriminator_enum_single_value_anyof.yaml",
-            "--input-file-type",
-            "openapi",
-            "--target-python-version",
-            "3.10",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-enum-values-in-discriminator",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/discriminator_enum_single_value_anyof.yaml --input-file-type openapi "
+            "--target-python-version 3.10 --output-model-type pydantic_v2.BaseModel "
+            "--use-enum-values-in-discriminator --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -3439,14 +2227,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/discriminator_mapping_other_document/a/openapi.yaml",
-            "--input-file-type",
-            "openapi",
-            "--allow-remote-refs",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/discriminator_mapping_other_document/a/openapi.yaml --input-file-type openapi "
+            "--allow-remote-refs --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -3458,14 +2240,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/discriminator_mapping_other_document/a/openapi.yaml",
-            "--input-file-type",
-            "openapi",
-            "--allow-remote-refs",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/discriminator_mapping_other_document/a/openapi.yaml --input-file-type openapi "
+            "--allow-remote-refs --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -3480,17 +2256,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/msgspec_number_limits/union_integer_bounds.json",
-            "--input-file-type",
-            "jsonschema",
-            "--preset",
-            "practical-py312-20261104",
-            "--disable-timestamp",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/msgspec_number_limits/union_integer_bounds.json --input-file-type "
+            "jsonschema --preset practical-py312-20261104 --disable-timestamp --output-model-type msgspec.Struct "
+            "--formatters builtin"
         ),
     ),
     LegacyRow(
@@ -3505,17 +2273,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/yaml_1_1_numbers/ratio.yaml",
-            "--input-file-type",
-            "openapi",
-            "--preset",
-            "practical-py312-20261113",
-            "--disable-timestamp",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/yaml_1_1_numbers/ratio.yaml --input-file-type openapi --preset "
+            "practical-py312-20261113 --disable-timestamp --output-model-type pydantic_v2.BaseModel --formatters "
+            "builtin"
         ),
     ),
     LegacyRow(
@@ -3529,18 +2289,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/unique_items_by_value_inherited_fields.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "dataclasses.dataclass",
-            "--frozen-dataclasses",
-            "--use-unique-items-as-set",
-            "--use-unique-items-as-set-by-value",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/unique_items_by_value_inherited_fields.json --input-file-type jsonschema "
+            "--output-model-type dataclasses.dataclass --frozen-dataclasses --use-unique-items-as-set "
+            "--use-unique-items-as-set-by-value --disable-timestamp --formatters builtin"
         ),
         option="--read-set-item-fields-in-class-order",
     ),
@@ -3553,15 +2304,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/schema_intersection/allof_4716.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/schema_intersection/allof_4716.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -3574,14 +2318,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "where the other walkers read no subschema there"
         ),
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-read-document-every-key",
@@ -3593,15 +2330,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "is read, where `$ref` edges read the listed keywords only"
         ),
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/json/simple.json",
-            "--input-file-type",
-            "json",
-            "--snake-case-field",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/json/simple.json --input-file-type json --snake-case-field --formatters builtin",
     ),
     LegacyRow(
         "legacy-split-pointer-tokens",
@@ -3615,13 +2344,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/json_pointer.yaml",
-            "--input-file-type",
-            "openapi",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/openapi/json_pointer.yaml --input-file-type openapi --formatters builtin "
+            "--disable-timestamp"
         ),
     ),
     LegacyRow(
@@ -3639,14 +2363,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/single_allof_refs/main.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/single_allof_refs/main.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --formatters builtin"
         ),
         option="--read-single-allof-refs-in-their-documents",
     ),
@@ -3663,15 +2381,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/asyncapi/external-message-ref.yaml",
-            "--input-file-type",
-            "asyncapi",
-            "--target-python-version",
-            "3.10",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/asyncapi/external-message-ref.yaml --input-file-type asyncapi --target-python-version "
+            "3.10 --formatters builtin --disable-timestamp"
         ),
     ),
     LegacyRow(
@@ -3684,26 +2395,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/responses_extensions.yaml",
-            "--input-file-type",
-            "openapi",
-            "--openapi-scopes",
-            "schemas",
-            "api",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--generate-client",
-            "httpx2",
-            "--client-output",
-            "client",
-            "--client-package",
-            "client",
-            "--client-model-package",
-            "models",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/responses_extensions.yaml --input-file-type openapi --openapi-scopes schemas "
+            "api --output-model-type pydantic_v2.BaseModel --disable-timestamp --generate-client httpx2 "
+            "--client-output client --client-package client --client-model-package models --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -3714,13 +2408,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=5637,
         witness=(
-            "--input",
-            "tests/data/jsonschema/root_alias_constraints/lookaround.json",
-            "--input-file-type",
-            "jsonschema",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/root_alias_constraints/lookaround.json --input-file-type jsonschema "
+            "--disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -3733,14 +2422,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "(`models_reaching_string_pattern_aliases`)"
         ),
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-dataclass-own-config-drops-taken-config",
@@ -3753,15 +2435,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=7497,
         witness=(
-            "--input",
-            "tests/data/openapi/inherited_dataclass_config/schema.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.dataclass",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/inherited_dataclass_config/schema.yaml --input-file-type openapi "
+            "--output-model-type pydantic_v2.dataclass --disable-timestamp --formatters builtin"
         ),
         option="--keep-inherited-dataclass-config",
     ),
@@ -3774,15 +2449,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=7579,
         witness=(
-            "--input",
-            "tests/data/jsonschema/second_base_own_engine.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.dataclass",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/second_base_own_engine.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.dataclass --disable-timestamp --formatters builtin"
         ),
         option="--merge-config-of-generated-bases",
     ),
@@ -3796,15 +2464,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=7749,
         witness=(
-            "--input",
-            "tests/data/jsonschema/model_instances_in_defaults.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "dataclasses.dataclass",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/model_instances_in_defaults.json --input-file-type jsonschema "
+            "--output-model-type dataclasses.dataclass --disable-timestamp --formatters builtin"
         ),
         option="--deserialize-default-values model",
     ),
@@ -3821,17 +2482,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/custom_type_path_overridden.json",
-            "--input-file-type",
-            "jsonschema",
-            "--disable-timestamp",
-            "--target-python-version",
-            "3.11",
-            "--type-overrides",
-            '{"Model.kind": "decimal.Decimal", "A": "uuid.UUID"}',
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/custom_type_path_overridden.json --input-file-type jsonschema "
+            '--disable-timestamp --target-python-version 3.11 --type-overrides \'{"Model.kind": "decimal.Decimal", '
+            '"A": "uuid.UUID"}\' --formatters builtin'
         ),
     ),
     LegacyRow(
@@ -3844,15 +2497,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=7593,
         witness=(
-            "--input",
-            "tests/data/jsonschema/custom_type_path_roots/root.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/custom_type_path_roots/root.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
         ),
         option="--use-root-model-any-for-custom-type-path",
     ),
@@ -3864,16 +2510,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/module_import_named_like_builtin_type_alias.json",
-            "--input-file-type",
-            "jsonschema",
-            "--use-type-alias",
-            "--target-python-version",
-            "3.12",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/module_import_named_like_builtin_type_alias.json --input-file-type "
+            "jsonschema --use-type-alias --target-python-version 3.12 --formatters builtin --disable-timestamp"
         ),
     ),
     LegacyRow(
@@ -3883,14 +2521,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "members, like a union, where every other container is its own leaf"
         ),
         fix=5821,
-        witness=(
-            "--input",
-            "tests/data/yaml/root_list.yaml",
-            "--input-file-type",
-            "yaml",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/yaml/root_list.yaml --input-file-type yaml --formatters builtin",
     ),
     LegacyRow(
         "legacy-object-extension-paths",
@@ -3904,14 +2535,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=5746,
         witness=(
-            "--input",
-            "tests/data/malformed/invalid_operation.yaml",
-            "--input-file-type",
-            "openapi",
-            "--openapi-scopes",
-            "paths",
-            "--formatters",
-            "builtin",
+            "--input tests/data/malformed/invalid_operation.yaml --input-file-type openapi --openapi-scopes paths "
+            "--formatters builtin"
         ),
     ),
     LegacyRow(
@@ -3923,14 +2548,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/malformed/invalid_operation.yaml",
-            "--input-file-type",
-            "openapi",
-            "--openapi-scopes",
-            "paths",
-            "--formatters",
-            "builtin",
+            "--input tests/data/malformed/invalid_operation.yaml --input-file-type openapi --openapi-scopes paths "
+            "--formatters builtin"
         ),
     ),
     LegacyRow(
@@ -3943,19 +2562,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/anchor_object_documents/held_by_cyclic_path_item/api.yaml",
-            "--input-file-type",
-            "openapi",
-            "--openapi-scopes",
-            "schemas",
-            "paths",
-            "parameters",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/openapi/anchor_object_documents/held_by_cyclic_path_item/api.yaml --input-file-type "
+            "openapi --openapi-scopes schemas paths parameters --output-model-type pydantic_v2.BaseModel --formatters "
+            "builtin --disable-timestamp"
         ),
     ),
     LegacyRow(
@@ -3966,14 +2575,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "characters as they are"
         ),
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/jsonschema/person.json",
-            "--input-file-type",
-            "jsonschema",
-            "--recommend-options",
-            "quick",
-        ),
+        witness="--input tests/data/jsonschema/person.json --input-file-type jsonschema --recommend-options quick",
     ),
     LegacyRow(
         "legacy-keyword-directory-kept",
@@ -3984,15 +2586,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=6054,
         witness=(
-            "--input",
-            "tests/data/jsonschema/collapsed_unimportable_directory_reference",
-            "--input-file-type",
-            "jsonschema",
-            "--treat-dot-as-module",
-            "--collapse-root-models",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/collapsed_unimportable_directory_reference --input-file-type jsonschema "
+            "--treat-dot-as-module --collapse-root-models --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -4003,14 +2598,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "alias, the fields of the functional TypedDict or annotations the module evaluates"
         ),
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-keep-order-type-statement",
@@ -4020,14 +2608,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "__future__ import annotations`, not by the target"
         ),
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-evaluated-without-root-model",
@@ -4038,14 +2619,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "whatever the target defers"
         ),
         fix=KEEP,
-        witness=(
-            "--input",
-            "tests/data/avro/root_string.avsc",
-            "--target-python-version",
-            "3.14",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/avro/root_string.avsc --target-python-version 3.14 --formatters builtin",
     ),
     LegacyRow(
         "legacy-ref-spelling-keys",
@@ -4057,13 +2631,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=4952,
         witness=(
-            "--input",
-            "tests/data/jsonschema/escaped_ref_pointer_split_name.json",
-            "--input-file-type",
-            "jsonschema",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/escaped_ref_pointer_split_name.json --input-file-type jsonschema "
+            "--disable-timestamp --formatters builtin"
         ),
         option="--read-escaped-ref-pointers",
     ),
@@ -4076,15 +2645,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=5079,
         witness=(
-            "--input",
-            "tests/data/jsonschema/ref_site_changed_copy.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/ref_site_changed_copy.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --formatters builtin --disable-timestamp"
         ),
         option="--use-one-model-per-ref-site",
     ),
@@ -4097,19 +2659,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=5131,
         witness=(
-            "--input",
-            "tests/data/openapi/dynamic_anchor_held_document/api.yaml",
-            "--input-file-type",
-            "openapi",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--openapi-scopes",
-            "schemas",
-            "paths",
-            "parameters",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/openapi/dynamic_anchor_held_document/api.yaml --input-file-type openapi "
+            "--output-model-type pydantic_v2.BaseModel --openapi-scopes schemas paths parameters --formatters builtin "
+            "--disable-timestamp"
         ),
         option="--read-dynamic-anchors-in-document-order",
     ),
@@ -4122,14 +2674,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "of a document declare"
         ),
         fix=5131,
-        witness=(
-            "--input",
-            "tests/data/jsonschema/missing_anchor.json",
-            "--input-file-type",
-            "jsonschema",
-            "--formatters",
-            "builtin",
-        ),
+        witness="--input tests/data/jsonschema/missing_anchor.json --input-file-type jsonschema --formatters builtin",
     ),
     LegacyRow(
         "legacy-external-anchor-search",
@@ -4146,13 +2691,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/external_anchor_declarations/root.json",
-            "--input-file-type",
-            "jsonschema",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/external_anchor_declarations/root.json --input-file-type jsonschema "
+            "--disable-timestamp --formatters builtin"
         ),
         option="--read-refs-in-their-resources",
     ),
@@ -4169,13 +2709,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/embedded_resource_definitions.json",
-            "--input-file-type",
-            "jsonschema",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/embedded_resource_definitions.json --input-file-type jsonschema "
+            "--disable-timestamp --formatters builtin"
         ),
         option="--read-refs-in-their-resources",
     ),
@@ -4190,16 +2725,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/operation_schema_resources.yaml",
-            "--input-file-type",
-            "openapi",
-            "--openapi-scopes",
-            "schemas",
-            "paths",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/operation_schema_resources.yaml --input-file-type openapi --openapi-scopes "
+            "schemas paths --disable-timestamp --formatters builtin"
         ),
         option="--read-refs-in-their-resources",
     ),
@@ -4214,16 +2741,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/component_embedded_ids/api.yaml",
-            "--input-file-type",
-            "openapi",
-            "--openapi-scopes",
-            "schemas",
-            "paths",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/component_embedded_ids/api.yaml --input-file-type openapi --openapi-scopes "
+            "schemas paths --disable-timestamp --formatters builtin"
         ),
         option="--read-refs-in-their-resources",
     ),
@@ -4237,14 +2756,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/held_root_ids/after",
-            "--input-file-type",
-            "jsonschema",
-            "--no-allow-remote-refs",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/held_root_ids/after --input-file-type jsonschema --no-allow-remote-refs "
+            "--disable-timestamp --formatters builtin"
         ),
         option="--read-refs-in-their-resources",
     ),
@@ -4260,15 +2773,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/recursive_anchor_external_defs/root.json",
-            "--input-file-type",
-            "jsonschema",
-            "--schema-version-mode",
-            "strict",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/recursive_anchor_external_defs/root.json --input-file-type jsonschema "
+            "--schema-version-mode strict --disable-timestamp --formatters builtin"
         ),
         option="--read-schema-version-per-document",
     ),
@@ -4281,15 +2787,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/recursive_anchor_external_defs/root.json",
-            "--input-file-type",
-            "jsonschema",
-            "--schema-version-mode",
-            "strict",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/recursive_anchor_external_defs/root.json --input-file-type jsonschema "
+            "--schema-version-mode strict --disable-timestamp --formatters builtin"
         ),
         option="--read-schema-version-per-document",
     ),
@@ -4306,17 +2805,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/allof_unevaluated_closed_member_ref_siblings.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--target-python-version",
-            "3.10",
+            "--input tests/data/jsonschema/allof_unevaluated_closed_member_ref_siblings.json --input-file-type "
+            "jsonschema --output-model-type pydantic_v2.BaseModel --formatters builtin --disable-timestamp "
+            "--target-python-version 3.10"
         ),
         option="--read-ref-siblings-in-closed-allof-members",
     ),
@@ -4328,47 +2819,22 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/collapse_constrained_roots_in_containers.json",
-            "--input-file-type",
-            "jsonschema",
-            "--preset",
-            "practical-py312-20261027",
-            "--disable-timestamp",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--collapse-root-models",
-            "--field-constraints",
-            "--merge-shared-variant-tags",
-            "--use-encoded-str-for-constrained-base64",
-            "--read-length-keywords-by-type",
-            "--read-msgspec-union-bounds-exactly",
-            "--naming-strategy",
-            "definitions-first",
-            "--name-allof-union-members-after-branches",
-            "--use-duplicate-name-suffix-for-every-collision",
-            "--capitalise-numbered-enum-members",
-            "--keep-first-character-of-path-keys",
-            "--name-converted-payloads-by-message",
-            "--singularize-last-word-of-item-names",
-            "--read-schema-version-per-document",
-            "--ignore-ref-siblings-by-schema-version",
-            "--intersect-combined-schema-keywords",
-            "--distribute-allof-over-unions",
-            "--keep-reference-null-on-merged-models",
-            "--use-msgspec-meta-for-map-keys",
-            "--rename-submodules-hidden-by-classes",
-            "--use-serialize-as-any-for-every-subclass",
-            "--read-escaped-ref-pointers",
-            "--read-dynamic-anchors-in-document-order",
-            "--use-one-model-per-ref-site",
-            "--keep-constrained-root-models-in-every-container",
-            "--keep-enum-literal-aliases",
-            "--read-input-model-dataclass-fields-by-alias",
-            "--use-plain-alias-for-recursive-models",
-            "--type-overrides-replace-whole-type",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/collapse_constrained_roots_in_containers.json --input-file-type jsonschema "
+            "--preset practical-py312-20261027 --disable-timestamp --output-model-type pydantic_v2.BaseModel "
+            "--collapse-root-models --field-constraints --merge-shared-variant-tags "
+            "--use-encoded-str-for-constrained-base64 --read-length-keywords-by-type "
+            "--read-msgspec-union-bounds-exactly --naming-strategy definitions-first "
+            "--name-allof-union-members-after-branches --use-duplicate-name-suffix-for-every-collision "
+            "--capitalise-numbered-enum-members --keep-first-character-of-path-keys "
+            "--name-converted-payloads-by-message --singularize-last-word-of-item-names "
+            "--read-schema-version-per-document --ignore-ref-siblings-by-schema-version "
+            "--intersect-combined-schema-keywords --distribute-allof-over-unions "
+            "--keep-reference-null-on-merged-models --use-msgspec-meta-for-map-keys "
+            "--rename-submodules-hidden-by-classes --use-serialize-as-any-for-every-subclass "
+            "--read-escaped-ref-pointers --read-dynamic-anchors-in-document-order --use-one-model-per-ref-site "
+            "--keep-constrained-root-models-in-every-container --keep-enum-literal-aliases "
+            "--read-input-model-dataclass-fields-by-alias --use-plain-alias-for-recursive-models "
+            "--type-overrides-replace-whole-type --formatters builtin"
         ),
         option="--use-unique-items-as-set-by-value",
     ),
@@ -4382,18 +2848,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/keep_false_dataclass_arguments.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "dataclasses.dataclass",
-            "--dataclass-arguments",
-            '{"eq": false, "frozen": true}',
-            "--use-unique-items-as-set",
-            "--formatters",
-            "builtin",
-            "--keep-false-dataclass-arguments",
+            "--input tests/data/jsonschema/keep_false_dataclass_arguments.json --input-file-type jsonschema "
+            '--output-model-type dataclasses.dataclass --dataclass-arguments \'{"eq": false, "frozen": true}\' '
+            "--use-unique-items-as-set --formatters builtin --keep-false-dataclass-arguments"
         ),
         option="--use-unique-items-as-set-by-value",
     ),
@@ -4405,16 +2862,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/collapse_enum_literal_aliases.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "typing.TypedDict",
-            "--collapse-root-models",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/collapse_enum_literal_aliases.json --input-file-type jsonschema "
+            "--output-model-type typing.TypedDict --collapse-root-models --formatters builtin --disable-timestamp"
         ),
         option="--keep-enum-literal-aliases",
     ),
@@ -4427,16 +2876,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/collapse_constrained_roots_in_containers.json",
-            "--input-file-type",
-            "jsonschema",
-            "--collapse-root-models",
-            "--field-constraints",
-            "--use-unique-items-as-set",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/collapse_constrained_roots_in_containers.json --input-file-type jsonschema "
+            "--collapse-root-models --field-constraints --use-unique-items-as-set --formatters builtin "
+            "--disable-timestamp"
         ),
         option="--keep-constrained-root-models-in-every-container",
     ),
@@ -4450,15 +2892,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/self_referencing_array_items.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            "--input tests/data/jsonschema/self_referencing_array_items.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --formatters builtin --disable-timestamp"
         ),
         option="--keep-self-referencing-array-items",
     ),
@@ -4472,15 +2907,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input-model",
-            "tests.data.python.input_model.generic_reuse:AnnotatedAliasRoot",
-            "--disable-timestamp",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--input-model-ref-strategy",
-            "reuse-all",
-            "--formatters",
-            "builtin",
+            "--input-model tests.data.python.input_model.generic_reuse:AnnotatedAliasRoot --disable-timestamp "
+            "--output-model-type pydantic_v2.BaseModel --input-model-ref-strategy reuse-all --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -4494,11 +2922,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input-model",
-            "tests.data.python.input_model.dataclass_models:Settings",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input-model tests.data.python.input_model.dataclass_models:Settings --disable-timestamp --formatters "
+            "builtin"
         ),
         option="--keep-typed-input-model-root-python-types",
     ),
@@ -4512,11 +2937,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=7829,
         witness=(
-            "--input-model",
-            "tests.data.python.input_model.wire_types:SetBesideCallable",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input-model tests.data.python.input_model.wire_types:SetBesideCallable --disable-timestamp "
+            "--formatters builtin"
         ),
     ),
     LegacyRow(
@@ -4531,16 +2953,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=6906,
         witness=(
-            "--input",
-            "tests/data/legacy_rows/jsonschema_witnesses/host_repr_reference.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--field-include-all-keys",
+            "--input tests/data/legacy_rows/jsonschema_witnesses/host_repr_reference.json --input-file-type "
+            "jsonschema --output-model-type pydantic_v2.BaseModel --formatters builtin --disable-timestamp "
+            "--field-include-all-keys"
         ),
     ),
     LegacyRow(
@@ -4552,10 +2967,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "17, in its name is written as its dotted path, without its import"
         ),
         fix=6907,
-        witness=(
-            "--input-model",
-            "tests.data.python.input_model.pydantic_models:ModelWithPythonTypes",
-        ),
+        witness="--input-model tests.data.python.input_model.pydantic_models:ModelWithPythonTypes",
     ),
     LegacyRow(
         "legacy-wire-null-unknown-type",
@@ -4567,26 +2979,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/responses_extensions.yaml",
-            "--input-file-type",
-            "openapi",
-            "--openapi-scopes",
-            "schemas",
-            "api",
-            "--target-python-version",
-            "3.11",
-            "--disable-timestamp",
-            "--generate-client",
-            "httpx2",
-            "--client-output",
-            "client",
-            "--client-package",
-            "client",
-            "--client-model-package",
-            "models",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/responses_extensions.yaml --input-file-type openapi --openapi-scopes schemas "
+            "api --target-python-version 3.11 --disable-timestamp --generate-client httpx2 --client-output client "
+            "--client-package client --client-model-package models --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -4599,26 +2994,10 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/openapi/single_value_enum_as_const/api.yaml",
-            "--input-file-type",
-            "openapi",
-            "--openapi-scopes",
-            "schemas",
-            "api",
-            "--output-model-type",
-            "dataclasses.dataclass",
-            "--disable-timestamp",
-            "--generate-client",
-            "httpx2",
-            "--client-output",
-            "client",
-            "--client-package",
-            "client",
-            "--client-model-package",
-            "models",
-            "--formatters",
-            "builtin",
+            "--input tests/data/openapi/single_value_enum_as_const/api.yaml --input-file-type openapi "
+            "--openapi-scopes schemas api --output-model-type dataclasses.dataclass --disable-timestamp "
+            "--generate-client httpx2 --client-output client --client-package client --client-model-package models "
+            "--formatters builtin"
         ),
     ),
     LegacyRow(
@@ -4632,15 +3011,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/submodule_named_like_package_class_root_import.json",
-            "--input-file-type",
-            "jsonschema",
-            "--output-model-type",
-            "dataclasses.dataclass",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/submodule_named_like_package_class_root_import.json --input-file-type "
+            "jsonschema --output-model-type dataclasses.dataclass --disable-timestamp --formatters builtin"
         ),
     ),
     LegacyRow(
@@ -4656,16 +3028,23 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         fix=KEEP,
         witness=(
-            "--input",
-            "tests/data/jsonschema/submodule_named_like_forwarded_class.json",
-            "--input-file-type",
-            "jsonschema",
-            "--disable-timestamp",
-            "--all-exports-scope",
-            "children",
-            "--formatters",
-            "builtin",
+            "--input tests/data/jsonschema/submodule_named_like_forwarded_class.json --input-file-type jsonschema "
+            "--disable-timestamp --all-exports-scope children --formatters builtin"
         ),
+    ),
+    LegacyRow(
+        "legacy-subtypes-hide-mapping",
+        (
+            "without `--use-mapped-variants-beside-subtypes`, the union of a `$ref` to an OpenAPI discriminator base "
+            "that has allOf subtypes holds only the subtypes, so a schema its mapping names that does not allOf the "
+            "base is left out (`parser/openapi.py:OpenAPIParser._discriminator_union_refs`)"
+        ),
+        fix=KEEP,
+        witness=(
+            "--input tests/data/openapi/discriminator_mapped_variants/beside_subtypes.yaml --input-file-type openapi "
+            "--output-model-type pydantic_v2.BaseModel --disable-timestamp --formatters builtin"
+        ),
+        option="--use-mapped-variants-beside-subtypes",
     ),
 )
 """Every ``legacy-*`` row of ``src/``, in the order of the page table."""

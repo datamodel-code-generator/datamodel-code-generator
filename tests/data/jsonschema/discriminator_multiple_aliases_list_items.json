@@ -1,0 +1,46 @@
+{
+  "$defs": {
+    "SystemMessage": {
+      "type": "object",
+      "properties": {
+        "message_type": {
+          "type": "string",
+          "const": "system"
+        },
+        "content": {
+          "type": "string"
+        }
+      },
+      "required": ["message_type", "content"]
+    },
+    "UserMessage": {
+      "type": "object",
+      "properties": {
+        "message_type": {
+          "type": "string",
+          "const": "user"
+        },
+        "content": {
+          "type": "string"
+        }
+      },
+      "required": ["message_type", "content"]
+    },
+    "Message": {
+      "discriminator": {
+        "propertyName": "message_type"
+      },
+      "oneOf": [
+        {"$ref": "#/$defs/SystemMessage"},
+        {"$ref": "#/$defs/UserMessage"}
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "messages": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/Message"}
+    }
+  }
+}

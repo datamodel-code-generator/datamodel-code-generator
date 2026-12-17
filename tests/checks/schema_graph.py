@@ -5,8 +5,8 @@ first prepared, and the check compares the documents with them at the end of L1:
 document. The wrapper of ``pointer_value`` reads a value the record of a document keeps for a pointer anew from its tree
 at every ask and compares the two. That no reader writes an object ``SchemaGraphBuilder.schema``, ``pointer_value``,
 ``prepare_schema_resources`` or ``ApiOpenAPIParser._site_facts`` returns is heki's ``MUT202`` (``readonly-returns`` of
-``scripts/build_heki_contracts.py``); a write reached through a parameter or an attribute, which heki does not follow
-to those functions, is this check's.
+``scripts/heki_contracts/shared_objects.toml``); a write reached through a parameter or an attribute, which heki does
+not follow to those functions, is this check's.
 
 ``ApiOpenAPIParser._site_facts`` reads the site of a location once, for the target bindings. Its wrapper reads a kept
 site anew from the documents at every read and compares the two, and the wrapper of ``site_facts_of`` reports a string

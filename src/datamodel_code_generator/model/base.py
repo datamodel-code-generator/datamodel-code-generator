@@ -2490,6 +2490,9 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
     TEMPLATE_FILE_PATH: ClassVar[str] = ""
     BASE_CLASS: ClassVar[str] = ""
     DEFAULT_IMPORTS: ClassVar[tuple[Import, ...]] = ()
+    ONE_CLASS_IMPORTS: ClassVar[tuple[tuple[Import, ...], ...]] = ()
+    """Groups of imports that bind one class for the output, the one a module keeps first: no import takes an alias
+    beside another of its group, and the output's ``resolve_module_import_conflicts`` keeps one of them."""
     IS_ALIAS: ClassVar[bool] = False
     IS_ROOT_MODEL: ClassVar[bool] = False
     DEFERS_RECURSIVE_TYPE_HINT: ClassVar[bool] = False
@@ -3431,7 +3434,7 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
             self._additional_imports,
         )
 
-    def _unrendered_imports(self) -> tuple[Import, ...]:  # ruff: ignore[no-self-use]
+    def _unrendered_imports(self) -> tuple[Import, ...]:  # ruff: ignore[unused-self]
         """Return the part of ``imports`` that the class statement does not render.
 
         The module binds their names, so names and reuse decisions read them, but its import block leaves them out.
@@ -3903,11 +3906,11 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
         ``binds_named_classes`` tells that every class they name is bound when the class statement runs.
         """
 
-    def _setting_data_types(self) -> Iterator[DataType]:  # ruff: ignore[no-self-use]
+    def _setting_data_types(self) -> Iterator[DataType]:  # ruff: ignore[unused-self]
         """Yield the data types that the backend settings of the class write; the neutral model has none."""
         yield from ()
 
-    def _setting_data_types_read_at_definition(self) -> Iterator[DataType]:  # ruff: ignore[no-self-use]
+    def _setting_data_types_read_at_definition(self) -> Iterator[DataType]:  # ruff: ignore[unused-self]
         """Yield the data types of the backend settings the class statement evaluates; the neutral model has none."""
         yield from ()
 
@@ -4850,7 +4853,8 @@ _ClassVarRow: TypeAlias = Literal["declared", "no-place"]
 
 * ``declared``: like any other declaration, so one overrides an inherited field of its name.
 * ``no-place``: not at all, as msgspec leaves class variables out of a struct's fields: a field named like an inherited
-  class variable comes after the inherited fields (`parser/_passes/render_prep.py:fix_tag_opt_out_field_ordering`).
+  class variable comes after the inherited fields
+  (`parser/_passes/constructor_order.py:fix_tag_opt_out_field_ordering`).
 """
 
 

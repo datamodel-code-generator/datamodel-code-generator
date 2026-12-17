@@ -29,6 +29,7 @@ from datamodel_code_generator._graph import reach
 from datamodel_code_generator._json_pointer import document_part, join_pointer
 from datamodel_code_generator._message_text import install_command
 from datamodel_code_generator._openapi_objects import OBJECT_MEMBERS as _OBJECT_MEMBERS
+from datamodel_code_generator._openapi_objects import item_schema_array, media_schema, parameter_identity
 from datamodel_code_generator._openapi_paths import (
     OPERATION_METHODS,
     PATHS_PARAMETERS,
@@ -40,10 +41,9 @@ from datamodel_code_generator._openapi_paths import (
     path_item_operations,
     path_key_row,
     path_selected,
-    rooted_path,
+    paths_scope_reads,
 )
 from datamodel_code_generator._records import record
-from datamodel_code_generator._runtime.model_codecs.parameters import parameter_key
 from datamodel_code_generator._shared_types import DanglingRefWarning, Error, SchemaParseError
 from datamodel_code_generator._source import YamlValue, is_swagger_2
 from datamodel_code_generator._url_redaction import redact_reference
@@ -57,7 +57,7 @@ from datamodel_code_generator.enums import (
     VersionMode,
     _openapi_scopes_or_default,
 )
-from datamodel_code_generator.parser import _rw_split, _schema_documents, _schema_refs, _union_tags
+from datamodel_code_generator.parser import _all_of_values, _rw_split, _schema_documents, _schema_refs, _union_tags
 from datamodel_code_generator.parser._api_reference import pointer_fragment as _pointer_fragment
 from datamodel_code_generator.parser._naming import composed_name
 from datamodel_code_generator.parser._pipeline import warn_at_parse_caller
@@ -140,7 +140,6 @@ class ParameterLocation(Enum):
 
 
 BaseModelT = TypeVar("BaseModelT", bound=BaseModel)
-_SchemaT = TypeVar("_SchemaT")
 
 
 class ReferenceObject(BaseModel):
@@ -222,11 +221,6 @@ class RawMediaSchemaSource:
 
     schema: RawSchema
     from_item_schema: bool = False
-
-
-def _item_schema_array(items: RawSchema) -> dict[str, YamlValue]:
-    """Return the array schema OpenAPI 3.2 ``itemSchema`` stands for: an array whose items are the item schema."""
-    return {"type": "array", "items": items}
 
 
 class RawMediaObject(BaseModel):
@@ -506,15 +500,6 @@ def is_object_map_body(obj: JsonSchemaObject) -> bool:
     return obj.is_object and not obj.properties and _has_map_key_keywords(obj) and not _is_closed_pattern_map_body(obj)
 
 
-def _parameter_identity(name: str, location: str) -> tuple[str, str]:
-    """Return what identifies a parameter among those of an operation: its name and its location.
-
-    A header's name is read without regard to case (``parameter_key``), so an operation's header overrides the path
-    item's one that another case spells. Both walks of an operation's parameters identify a parameter by this pair.
-    """
-    return parameter_key(location, name)[1], location
-
-
 def _missing_operation_id(path_name: str) -> Error:
     """Return the error for an operation at ``path_name`` without the operationId --use-operation-id-as-name needs."""
     return Error(
@@ -651,7 +636,7 @@ class OpenAPIParser(JsonSchemaParser):
         ):
             if patterns and scope not in self.open_api_scopes and OpenAPIScope.Api not in self.open_api_scopes:
                 warn(
-                    f"--openapi-include-{scope.value} has no effect without --openapi-scopes {scope.value}",
+                    f"--openapi-include-{scope.value} has no effect without --openapi-scopes {scope.value} or api",
                     stacklevel=2,
                 )
         self._discriminator_documents: set[str] = set()
@@ -716,10 +701,21 @@ class OpenAPIParser(JsonSchemaParser):
         return components
 
     def _selected_components(self, schemas: dict[str, YamlValue], path: list[str]) -> list[str]:
-        """Return the keys of ``components/schemas`` parsed as roots: those ``--openapi-include-schemas`` selects."""
-        return [
+        """Return the keys of ``components/schemas`` parsed as roots: those ``--openapi-include-schemas`` selects.
+
+        The option selects with each schema the schemas its ``discriminator.mapping`` names, resolved here as a
+        reference to the schema resolves them (``_get_discriminator_union_type``); an ``allOf`` subtype the mapping
+        does not name is not selected.
+        """
+        selected = [
             name for name in self._named_components(schemas, path) if name_selected(name, self.openapi_include_schemas)
         ]
+        if self.openapi_include_schemas:
+            for name in selected:
+                mapping = _as_mapping(_as_mapping(_as_mapping(schemas[name]).get("discriminator")).get("mapping"))
+                for ref in _union_tags.discriminator_mapping_refs(self, mapping).values():
+                    self.resolve_ref(ref)
+        return selected
 
     @property
     def models_not_found_hint(self) -> str:
@@ -911,17 +907,59 @@ class OpenAPIParser(JsonSchemaParser):
         """Return the references of the union the discriminator schema at the key ``ref`` stands for, and their source.
 
         The allOf subtypes linked to it come first; without them, the references its ``mapping`` names (the flag is
-        then True). A key that holds no discriminator has its allOf subtypes, or none. The union of
+        then True). Beside the subtypes, ``--use-mapped-variants-beside-subtypes`` adds the mapping targets that are no
+        subtype, in mapping order, as the paths they resolve to; without it row ``legacy-subtypes-hide-mapping`` leaves
+        them out. A key that holds no discriminator has its allOf subtypes, or none. The union of
         ``_get_discriminator_union_type`` and the usage-side walk of ``--open-enums responses`` both read them here.
+
+        Under the option the other documents the mapping names are read first, as ``resolve_ref`` reads them (a
+        target ``--external-ref-mapping`` maps has none): reading one links the allOf subtypes it declares
+        (``_link_discriminator_subtypes``), so every reader gets the final subtypes, whichever reads first. Only the
+        documents are read, nothing is parsed: the walk runs before the parse.
         """
+        mapping = self._discriminator_schemas.get(ref, {}).get("mapping")
+        targets = _union_tags.discriminator_mapping_refs(self, mapping) if mapping else {}
+        members = (
+            "mapped-beside-subtypes"
+            if self.config.use_mapped_variants_beside_subtypes
+            else "legacy-subtypes-hide-mapping"
+        )
+        if members == "mapped-beside-subtypes":
+            current_document = self.model_resolver.current_document
+            with self._other_document_context():
+                for value in targets.values():
+                    if (document := document_part(self._ref_path(value))) != current_document and (
+                        self._resolve_external_ref_mapping(value) is None
+                    ):
+                        self._get_ref_body(document)
         subtypes = (
             self._discriminator_subtypes.get(ref, [])
             if not self._discriminator_scan.string_discriminators or ref in self._string_discriminators
             else []
         )
-        if subtypes or not (mapping := self._discriminator_schemas.get(ref, {}).get("mapping")):
+        if not mapping:
             return subtypes, False
-        return [*_union_tags.discriminator_mapping_refs(self, mapping).values()], True
+        if not subtypes:
+            return [*targets.values()], True
+        if members == "legacy-subtypes-hide-mapping":
+            return subtypes, False
+        known = set(subtypes)
+        mapped = {
+            path: keep_resolved_ref(value, path)
+            for value in targets.values()
+            if (path := self._ref_path(value)) not in known
+        }
+        return [*subtypes, *mapped.values()], False
+
+    @contextmanager
+    def _other_document_context(self) -> Generator[None]:
+        """Resolve a reference to a schema of another document from the root of the parse, as a subtype is."""
+        with (
+            _schema_documents.base_path_context(self, self.base_path),
+            self.model_resolver.base_url_context(None),
+            self.root_id_context({}),
+        ):
+            yield
 
     def _get_discriminator_union_type(self, ref: str) -> DataType | None:
         """Create a union type for discriminator subtypes if available.
@@ -942,11 +980,7 @@ class OpenAPIParser(JsonSchemaParser):
         for subtype in subtypes:
             document, _, fragment = subtype.partition("#")
             if document != current_document:
-                with (
-                    _schema_documents.base_path_context(self, self.base_path),
-                    self.model_resolver.base_url_context(None),
-                    self.root_id_context({}),
-                ):
+                with self._other_document_context():
                     data_types.append(self._get_discriminator_subtype_data_type(subtype))
             else:
                 data_types.append(self._get_discriminator_subtype_data_type(keep_resolved_ref(subtype, f"#{fragment}")))
@@ -1071,23 +1105,7 @@ class OpenAPIParser(JsonSchemaParser):
             raw_item_schema: RawSchema = item_schema
         else:
             raw_item_schema = cast("dict[str, YamlValue]", item_schema.model_dump(by_alias=True, exclude_none=True))
-        return JsonSchemaObject.model_validate(_item_schema_array(raw_item_schema))
-
-    def _pick_media_schema(
-        self, schema: _SchemaT | None, item_schema: _SchemaT | None, location: SchemaLocation | None
-    ) -> tuple[_SchemaT, bool] | None:
-        """Return the schema of a media type object, and whether it is its ``itemSchema``, from the two keys' values.
-
-        The schema is ``schema``, else the ``itemSchema`` of OpenAPI 3.2, as the version of the document at
-        ``location``, the media type object's, reads it (``_features_at``). A key set to null holds nothing, as the
-        models read it, so the ``itemSchema`` beside ``schema: null`` is read. A media type object with neither has
-        none.
-        """
-        if schema is not None:
-            return schema, False
-        if item_schema is not None and self._features_at(location).media_item_schema:
-            return item_schema, True
-        return None
+        return JsonSchemaObject.model_validate(item_schema_array(raw_item_schema))
 
     def _declared(self, value: object) -> SchemaLocation:
         """Return the location L0 recorded for a JSON object of a loaded document; a value below it is ``.child()``."""
@@ -1109,7 +1127,11 @@ class OpenAPIParser(JsonSchemaParser):
         The array that represents an ``itemSchema`` stands for the media type object that holds it.
         """
         location = media_obj.schema_location
-        if (picked := self._pick_media_schema(media_obj.schema_, media_obj.itemSchema, location)) is None:
+        if (
+            picked := media_schema(
+                media_obj.schema_, media_obj.itemSchema, openapi_32=self._features_at(location).media_item_schema
+            )
+        ) is None:
             return None
         schema, from_item_schema = picked
         if from_item_schema:
@@ -1127,12 +1149,16 @@ class OpenAPIParser(JsonSchemaParser):
         raw_media_obj = cast("dict[str, RawSchema | None]", media_obj)
         location = self._raw_location(media_obj)
         if (
-            picked := self._pick_media_schema(raw_media_obj.get("schema"), raw_media_obj.get("itemSchema"), location)
+            picked := media_schema(
+                raw_media_obj.get("schema"),
+                raw_media_obj.get("itemSchema"),
+                openapi_32=self._features_at(location).media_item_schema,
+            )
         ) is None:
             return None
         schema, from_item_schema = picked
         if from_item_schema:
-            return RawMediaSchemaSource(_located(_item_schema_array(schema), location), from_item_schema=True)
+            return RawMediaSchemaSource(_located(item_schema_array(schema), location), from_item_schema=True)
         return RawMediaSchemaSource(schema)
 
     def _media_schema_path(self, path: list[str], *, from_item_schema: bool) -> list[str]:  # noqa: PLR6301
@@ -1140,17 +1166,9 @@ class OpenAPIParser(JsonSchemaParser):
             return get_special_path("itemSchema", path)
         return path
 
-    def _normalize_path(self, path: str) -> str:  # noqa: PLR6301
-        """Normalize path for consistent matching.
-
-        Note: This is an instance method (not static) due to the snooper_to_methods
-        class decorator which does not preserve staticmethod descriptors.
-        """
-        return rooted_path(path)
-
     def _matches_path_pattern(self, path: str) -> bool:
         """Check if path matches any of the include patterns."""
-        return path_selected(path, self.openapi_include_paths, self._normalize_path)
+        return path_selected(path, self.openapi_include_paths)
 
     def _process_path_items(
         self,
@@ -1223,8 +1241,8 @@ class OpenAPIParser(JsonSchemaParser):
                     self.parse_operation(operation, [*path, operation_name], location=self._raw_location(raw_operation))
 
     def _declared_identity(self, parameter: Any) -> tuple[str, str] | None:
-        """Return what identifies a parameter among its operation's (`_parameter_identity`), or None without it."""
-        return None if (declared := self._parameter_key(parameter)) is None else _parameter_identity(*declared)
+        """Return what identifies a parameter among its operation's (`parameter_identity`), or None without it."""
+        return None if (declared := self._parameter_key(parameter)) is None else parameter_identity(*declared)
 
     def _parameter_key(self, parameter: Any) -> tuple[str, str] | None:
         """Return the name and location a parameter declares, its reference resolved, or None without both."""
@@ -1243,7 +1261,7 @@ class OpenAPIParser(JsonSchemaParser):
         path: list[str],
     ) -> DataType:
         """Parse a JSON schema object into a data type (``_OPENAPI_OPERATION_TABLE``)."""
-        site = SchemaSite(name, self._site_schema(obj), path)
+        site = SchemaSite(name, _all_of_values.site_schema(self, obj), path)
         choice = self._OPENAPI_OPERATION_TABLE.choose(self, site)
         data_type = choice.build(self, choice.site)
         self.parse_ref(site.obj, path)
@@ -1409,12 +1427,14 @@ class OpenAPIParser(JsonSchemaParser):
         """
         schema = source.schema
         if isinstance(schema, bool):
-            return self._site_schema(self._schema_value(schema=schema, path=path, location=source.location))
+            return _all_of_values.site_schema(
+                self, self._schema_value(schema=schema, path=path, location=source.location)
+            )
         if isinstance(schema, ReferenceObject) and self.keep_content_parameter_refs:
             return _locate(JsonSchemaObject.model_validate({"$ref": schema.ref}), source.location)
-        return self._site_schema(self.resolve_object(schema, JsonSchemaObject))
+        return _all_of_values.site_schema(self, self.resolve_object(schema, JsonSchemaObject))
 
-    def parse_all_parameters(  # noqa: PLR0912, PLR0914, PLR0915
+    def parse_all_parameters(  # noqa: PLR0912, PLR0914
         self,
         name: str,
         parameters: list[ReferenceObject | ParameterObject],
@@ -1436,16 +1456,13 @@ class OpenAPIParser(JsonSchemaParser):
         output_names = self.model_resolver.output_names(reference.path)
         for parameter_ in parameters:
             parameter = self.resolve_object(parameter_, ParameterObject, "parameter")
-            match parameter.in_:
-                case ParameterLocation.querystring if self._features_at(None).querystring_parameter:
-                    parameter_name = parameter.name or "querystring"
-                case ParameterLocation.query | ParameterLocation.path:
-                    if not (parameter_name := parameter.name):
-                        continue
-                case _:
-                    continue
-
-            if parameter.in_ == ParameterLocation.path and not self.include_path_parameters:
+            in_ = parameter.in_.value if parameter.in_ else None
+            querystring = in_ == ParameterLocation.querystring.value
+            if not paths_scope_reads(
+                in_,
+                path_parameters=self.include_path_parameters,
+                querystring=querystring and self._features_at(None).querystring_parameter,
+            ) or not (parameter_name := parameter.name or ("querystring" if querystring else None)):
                 continue
 
             if parameter_name in seen_parameter_names:
@@ -1463,7 +1480,8 @@ class OpenAPIParser(JsonSchemaParser):
             if parameter.schema_ is not None:
                 schema_path = [*path, name, parameter_name]
                 schema_location = (declared := parameter.schema_location) and declared.child("schema")
-                field_schema = self._site_schema(
+                field_schema = _all_of_values.site_schema(
+                    self,
                     self._schema_value(schema=parameter.schema_, path=schema_path, location=schema_location),
                     merge_ref_siblings=True,
                 )
@@ -1705,10 +1723,10 @@ class OpenAPIParser(JsonSchemaParser):
         locations: dict[str, SchemaLocation | None] = {}
 
         def children(key: str) -> Iterator[str]:
-            subtypes, mapped = self._discriminator_union_refs(key)
-            yield from (self._ref_path(subtype) for subtype in subtypes) if mapped else subtypes
             found: list[str] = []
             try:
+                subtypes, mapped = self._discriminator_union_refs(key)
+                found.extend([self._ref_path(subtype) for subtype in subtypes] if mapped else subtypes)
                 schema = self._load_inherited_schema_object(key)
                 locations[key] = schema.schema_location
                 for child in _rw_split.typed_children_of_key(self, schema, key):
@@ -1716,7 +1734,9 @@ class OpenAPIParser(JsonSchemaParser):
                         continue
                     if child.position == "key":
                         found.append(reference)
-                    elif child.position == "ref" and (nested := self._resolve_rw_model_reference(reference, key)):
+                    elif child.position == "ref" and (
+                        nested := _rw_split.resolve_rw_model_reference(self, reference, key)
+                    ):
                         found.append(nested)
             except (Error, OSError) as error:
                 self._warn_unread_usage_side(unread, "schema", key, error)

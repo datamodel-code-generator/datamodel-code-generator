@@ -513,7 +513,7 @@ def _secrecy(hooks: PublicKeyWebhooks) -> None:
     ):
         try:
             helper.verify(body, list(vector.headers), keys, now=vector.now)
-        except Exception as error:  # ruff: ignore[blind-except]  # noqa: PERF203
+        except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: PERF203
             hooks.lines.append(f"  {label} ! {describe(error)} context={error.__context__!r}")
             texts.extend(reachable(error, set()))
     hooks.lines.append(f"  markers shown={[text for text in texts if _MARKER in text]} calls={recorded.calls}")

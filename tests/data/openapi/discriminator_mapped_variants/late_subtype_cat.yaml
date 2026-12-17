@@ -1,0 +1,23 @@
+openapi: 3.0.3
+info:
+  title: Cat, and a subtype of Animal that only this file declares
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Cat:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+        meow:
+          type: boolean
+    Bird:
+      allOf:
+        - $ref: "late_subtype.yaml#/components/schemas/Animal"
+        - type: object
+          properties:
+            fly:
+              type: boolean

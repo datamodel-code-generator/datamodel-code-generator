@@ -297,7 +297,7 @@ def _list_pets(package: ModuleType, api: Any, exchange: Exchange, lines: list[st
             exchange.respond(raw_response(302, b"", Location="https://elsewhere.example.com"))
             try:
                 api.pets.list_pets(X_Trace=trace)
-            except Exception as failure:  # ruff: ignore[blind-except]
+            except Exception as failure:  # ruff: ignore[catch-exception-or-base-exception]
                 lines.append(f"  redirect info {failure.status_code} {failure.headers!r}")
         if error is None and label == "error":
             exchange.respond(*((json_response(500, {"code": 7}),) * 3))

@@ -1,4 +1,4 @@
-"""The command line: the one module above the root, so it may read the root's names."""
+"""The command line: held to the rule like every other module, so each import of the root is a finding."""
 
 import datamodel_code_generator
 from datamodel_code_generator import Error

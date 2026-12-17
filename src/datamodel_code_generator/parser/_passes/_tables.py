@@ -1,9 +1,9 @@
 """The pipeline of ``Parser.parse()``: the tables of its post-parse passes, in execution order.
 
 Each layer's passes live in a module of ``parser/_passes/`` (``settle``, ``structure``, ``plans``, ``modules``,
-``cross_module``, ``decide``, ``render_prep``, ``imports``) as functions of the parser and the state they run on; the
-helpers several layers call live in ``_shared``, the run state in ``_state``. The package itself imports none of them,
-so that no pass module is in an import cycle with it. ``Parser`` runs ``PIPELINE`` from
+``cross_module``, ``decide``, ``render_prep`` and the modules it names, ``imports``) as functions of the parser and the
+state they run on; the helpers several layers call live in ``_shared``, the run state in ``_state``. The package
+itself imports none of them, so that no pass module is in an import cycle with it. ``Parser`` runs ``PIPELINE`` from
 ``parse()``, and its hooks ``_build_module_structure``, ``_process_single_module`` and ``_finalize_modules`` run
 ``STRUCTURE_BODY``, ``MODULE_BODY`` and ``FINALIZE_SEGMENTS``. The tables take the parser through ``PipelineHost``,
 which ``Parser`` satisfies structurally, and call each pass through its module (``late`` or a module attribute), so
@@ -22,15 +22,20 @@ from datamodel_code_generator.model.base import DataModel, _refresh_custom_templ
 from datamodel_code_generator.parser import _type_overrides
 from datamodel_code_generator.parser._facts import Phase
 from datamodel_code_generator.parser._passes import (
+    backend_config,
+    constructor_order,
     cross_module,
     decide,
+    defaults,
     imports,
     modules,
     naming,
     plans,
     render_prep,
+    rendered_nullability,
     settle,
     structure,
+    type_aliases,
 )
 from datamodel_code_generator.parser._passes._import_aliases import (
     alias_module_shadowed_imports,
@@ -319,7 +324,7 @@ MODULE_BODY: tuple[StepLike[PipelineHost, _ModuleState[Any]], ...] = (
     PassSpec("type_dict_keys_by_root_types", late(modules.type_dict_keys_by_root_types)),
     PassSpec(
         "fix_constructor_field_ordering_early",
-        lambda self, s: render_prep.fix_constructor_field_ordering(
+        lambda self, s: constructor_order.fix_constructor_field_ordering(
             self, s.model_list_before_override_removal, early=True
         ),
         when=lambda self, _: not self.order_constructor_fields_by_final_names,
@@ -337,7 +342,7 @@ MODULE_BODY: tuple[StepLike[PipelineHost, _ModuleState[Any]], ...] = (
 MODULE_FORWARD_REFERENCE_ASSIGNMENT: tuple[StepLike[PipelineHost, _PreparedModule[Any]], ...] = (
     PassSpec(
         "assign_forward_reference_fields",
-        lambda self, s: render_prep.assign_module_forward_reference_fields(self, s.model_list),
+        lambda self, s: constructor_order.assign_module_forward_reference_fields(self, s.model_list),
         when=lambda self, s: self.use_annotated and s.config.use_deferred_annotations,
     ),
 )
@@ -350,15 +355,15 @@ def _models_before_override_removal(parser: PipelineHost, _: object) -> list[Dat
 
 MODULE_RENDER_PREPARATION_BODY: tuple[StepLike[PipelineHost, _PreparedModule[Any]], ...] = (
     PassSpec("unbind_hidden_type_fields", render_prep.unbind_hidden_type_fields),
-    PassSpec("update_type_aliases", late(render_prep.update_module_type_aliases)),
+    PassSpec("update_type_aliases", late(type_aliases.update_module_type_aliases)),
     PassSpec("collect_live_models", lambda _, s: render_prep.collect_live_models(s)),
     PassSpec(
         "set_validate_default_on_fields",
-        lambda self, s: render_prep.set_validate_default_on_fields(self, s.live_models),
+        lambda self, s: defaults.set_validate_default_on_fields(self, s.live_models),
     ),
     PassSpec(
         "warn_required_assignments_after_defaults",
-        lambda self, s: render_prep.warn_required_assignments_after_defaults(self, s.live_models),
+        lambda self, s: constructor_order.warn_required_assignments_after_defaults(self, s.live_models),
     ),
 )
 """The render preparation of one output module, after the constructor order of every module."""
@@ -370,37 +375,35 @@ FINALIZE_SEGMENTS: tuple[StepLike[PipelineHost, _FinalizeState[Any]], ...] = (
         Phase.RENDER_PREPARATION,
         _same_state,
         (
-            PassSpec("finalize_rendered_nullability", late(render_prep.finalize_rendered_nullability)),
+            PassSpec("finalize_rendered_nullability", late(rendered_nullability.finalize_rendered_nullability)),
             PassSpec("collect_all_models", lambda _, s: render_prep.collect_all_models(s)),
             PassSpec(
                 "prepare_type_alias_fields",
-                late(render_prep.prepare_type_alias_fields),
+                late(type_aliases.prepare_type_alias_fields),
                 when=lambda self, _: self.data_model_field_type.PREPARE_TYPE_ALIAS_FIELD is not None,
             ),
-            PassSpec("finalize_type_alias_users", late(render_prep.finalize_type_alias_users)),
+            PassSpec("finalize_type_alias_users", late(backend_config.finalize_type_alias_users)),
             PassSpec(
                 "decide_nested_model_default_factories",
-                late(render_prep.decide_nested_model_default_factories),
+                late(defaults.decide_nested_model_default_factories),
                 when=lambda self, _: self.use_default_factory_for_optional_nested_models,
             ),
-            PassSpec(
-                "write_converted_defaults_in_final_types", late(render_prep.write_converted_defaults_in_final_types)
-            ),
-            PassSpec("build_default_values", late(render_prep.build_default_values)),
+            PassSpec("write_converted_defaults_in_final_types", late(defaults.write_converted_defaults_in_final_types)),
+            PassSpec("build_default_values", late(defaults.build_default_values)),
             PassSpec(
                 "mark_set_item_models_hashable",
-                lambda self, s: render_prep.mark_set_item_models_hashable(self, s.all_models),
+                lambda self, s: backend_config.mark_set_item_models_hashable(self, s.all_models),
             ),
             PassSpec("apply_decided_import_aliases", apply_decided_import_aliases),
             PassSpec("finalize_structured_imports", lambda self, s: self._finalize_structured_imports(s.contexts)),
             PassSpec(
                 "finalize_sequence_interface",
-                lambda _, s: render_prep.finalize_sequence_interface(s),
+                lambda _, s: backend_config.finalize_sequence_interface(s),
                 when=lambda self, _: self.use_root_model_sequence_interface,
             ),
             PassSpec(
                 "order_constructor_fields_by_decided_nested_factories",
-                late(render_prep.order_constructor_fields_by_decided_nested_factories),
+                late(constructor_order.order_constructor_fields_by_decided_nested_factories),
                 when=lambda self, _: (
                     self.use_default_factory_for_optional_nested_models
                     and self.order_constructor_fields_by_written_defaults
@@ -731,10 +734,12 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
             ),
             PassSpec(
                 "fix_constructor_field_ordering",
-                lambda self, run: render_prep.fix_constructor_field_ordering_bases_first(
+                lambda self, run: constructor_order.fix_constructor_field_ordering_bases_first(
                     self,
                     _models_before_override_removal(self, run),
-                    render_prep.InheritedFieldCopies(run.contexts, run.internal_modules, run.model_path_to_module_name),
+                    constructor_order.InheritedFieldCopies(
+                        run.contexts, run.internal_modules, run.model_path_to_module_name
+                    ),
                 ),
             ),
             PassSpec(
@@ -748,11 +753,11 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
             ),
             PassSpec(
                 "keep_string_alias_names_out_of_union_operator",
-                lambda self, run: render_prep.keep_string_alias_names_out_of_union_operator(self, run.contexts),
+                lambda self, run: type_aliases.keep_string_alias_names_out_of_union_operator(self, run.contexts),
             ),
             PassSpec(
                 "fix_tag_opt_out_field_ordering",
-                lambda self, run: render_prep.fix_tag_opt_out_field_ordering(
+                lambda self, run: constructor_order.fix_tag_opt_out_field_ordering(
                     self, self._tag_plan.opted_out, run.contexts
                 ),
                 when=lambda self, _: self._tag_capabilities.struct_tags,

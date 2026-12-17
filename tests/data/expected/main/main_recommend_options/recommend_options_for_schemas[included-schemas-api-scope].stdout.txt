@@ -3,7 +3,7 @@ Option recommendations (experimental; quick mode; rules 2026-12-07)
 Schema  OpenAPI 3.1.0 (OpenAPI scopes: api)
   components                       3, 3 operations
   inline objects / enums           2 / 5, nesting depth 1
-  shared property names            2 (status x5, page x2)
+  shared property names            2 (status x4, page x2)
   inline names = component names   0
   repeated inline objects / enums  0 of 0 shapes / 3 of 1 value sets
   titled components                0: 0 shared titles (none), 0 equal another key, 0 equal their own key
@@ -15,12 +15,12 @@ Schema  OpenAPI 3.1.0 (OpenAPI scopes: api)
   formats                          0 (none), decimal 0; int32/int64 0, ranges not enforced
   integer/number/boolean schemas   2
 
-Start from  --preset standard-py314-20261208
+Start from  --preset standard-py314-20261216
   already sets --use-single-value-enum-as-const --read-const-beside-enum   [enums.read-as-their-const]
 
 Add (2 options)
   --naming-strategy enclosing-model   [naming.qualify-shared-inline-names]
-      Inline schemas under different parents share property names (names: 2, e.g. status x5, page
+      Inline schemas under different parents share property names (names: 2, e.g. status x4, page
       x2; inline names equal to a component name: 0). Numbered names (Status, Status1) depend on
       parse order and shift when the schema grows; enclosing-model names each inline model after the
       model it is built for, once, and leaves definitions their own names.
@@ -55,7 +55,7 @@ Notes
   - The rules were calibrated on the 20261017 presets.
 
 Command
-  datamodel-codegen --enum-field-as-literal all --input operations.yaml --naming-strategy enclosing-model --openapi-include-schemas Unused --openapi-scopes api --preset standard-py314-20261208 --target-python-version 3.14
+  datamodel-codegen --enum-field-as-literal all --input operations.yaml --naming-strategy enclosing-model --openapi-include-schemas Unused --openapi-scopes api --preset standard-py314-20261216 --target-python-version 3.14
 
 pyproject.toml
   [tool.datamodel-codegen]
@@ -64,5 +64,5 @@ pyproject.toml
   naming-strategy = "enclosing-model"
   openapi-include-schemas = ["Unused"]
   openapi-scopes = ["api"]
-  preset = "standard-py314-20261208"
+  preset = "standard-py314-20261216"
   target-python-version = "3.14"

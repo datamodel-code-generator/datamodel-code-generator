@@ -1,16 +1,12 @@
 """Check the attribute-to-fact table against the sources.
 
-The checker reads Python through ``scripts/_source_model.py``, so it never imports the package. It reads two tables:
-the store mutation API
-(``GENERATION_STORE_MUTATION_METHODS``, the names of ``SITE_EFFECTS`` and ``NO_SITE_EFFECT`` in
-``parser/generation.py``) and the attribute-to-fact table (``ATTRIBUTE_FACTS`` in ``scripts/fact_tables.py``, whose rows
-name the ``Phase`` members of ``parser/_facts.py``). It reports a row that names a store operation the store does not
-have, and an attribute a model-graph class declares without a row: heki can judge a write only of an attribute some
-row names. A row whose kind, facts or access contradict each other is refused when ``scripts/fact_tables.py`` builds
-it, and its freeze point is derived there.
+The checker imports the attribute-to-fact table (``ATTRIBUTE_FACTS`` in ``scripts/fact_tables.py``) and reads the
+declarations of the model graph through ``scripts/_source_model.py``. It refuses a second row of one attribute, and
+reports an attribute a model-graph class declares without a row: heki can judge a write only of an attribute some row
+names. A row whose kind, facts or access contradict each other is refused when ``scripts/fact_tables.py`` builds it.
 
-heki checks the writes themselves: ``scripts/build_heki_contracts.py`` turns the rows into the ``write-owners``
-contracts of ``scripts/heki.toml``, and ``scripts/heki_baseline.toml`` records the writes outside store operations that
+heki checks the writes themselves: the ``graph-writes`` contract of ``scripts/heki_contracts/store.toml`` names the
+attributes of the rows, and ``scripts/heki_baseline.toml`` records the writes outside store operations that
 exist today. A row that names nothing its owner declares is heki's (``unmatched-contract-entries``). The project checks
 of tests/test_build_heki_contracts_script.py hold the rest over ``heki inspect --project``: a row that names an
 attribute only a base class declares, a write of a ``__dict__`` key no row names, and a ``cached_property``, which
@@ -21,9 +17,7 @@ from __future__ import annotations
 
 import argparse
 import ast
-import re
 import sys
-from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -34,16 +28,17 @@ if TYPE_CHECKING:
 
     from scripts._source_model import Reference
     from scripts._source_model import Scope as ModelScope
+    from scripts.fact_tables import AttributeFact
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts._source_model import SourceModelError, SourceModule, Unreadable
+from scripts._source_model import SourceModelError, SourceModule
+from scripts.fact_tables import ATTRIBUTE_FACTS as TABLE_ROWS
+from scripts.fact_tables import Access
 
 ROOT = Path(__file__).resolve().parents[1]
 
 SOURCE_ROOT = Path("src/datamodel_code_generator")
-GENERATION_STORE_MODULE = SOURCE_ROOT / "parser" / "generation.py"
 FACTS_MODULE = Path("scripts/fact_tables.py")
-PHASE_MODULE = SOURCE_ROOT / "parser" / "_facts.py"
 DECLARATION_MODULES = (SOURCE_ROOT / "types.py", SOURCE_ROOT / "reference.py", SOURCE_ROOT / "model")
 COMPILED_TEMPLATE_DIRECTORY = "_compiled_templates"
 
@@ -55,9 +50,6 @@ PARSER_STATE_OWNERS = frozenset({"ModuleContext", "Parser"})
 
 GRAPH_ROOT_CLASSES = frozenset({"DataModel", "DataModelFieldBase", "DataType", "Reference"})
 PACKAGE = "datamodel_code_generator"
-
-ROW_ENUMS = {"access": frozenset({"Access"})}
-ITEM_ATTRIBUTE = re.compile(r'(\w+)\["([^"]+)"\]')
 
 
 _MODELS: dict[tuple[Path, str], SourceModule] = {}
@@ -97,192 +89,23 @@ def _model_or_error(path: Path) -> SourceModule | SourceModelError:
         return error
 
 
-def _module_value(model: SourceModule, name: str) -> ast.expr | None:
-    """Return the value of the first module-level assignment of ``name``."""
-    return next((item.value for item in model.bindings(name, model.module_scope) if item.value is not None), None)
-
-
-def _literal_names(model: SourceModule, name: str) -> frozenset[str]:
-    """Return the strings of the literal set, or the keys of the literal dict, that a module binds ``name`` to once.
-
-    The literal may be built with ``frozenset(...)``, ``dict(...)`` or ``MappingProxyType(...)``.
-    """
-    if isinstance(value := model.constant(name), Unreadable) and not model.bindings(name, model.module_scope):
-        msg = f"{name} was not found"
-        raise RuntimeError(msg)
-    if isinstance(value, Unreadable) or not isinstance(value, (set, frozenset, Mapping)):
-        msg = f"{name} must be a literal set or dict of strings"
-        raise TypeError(msg)
-    if not all(isinstance(item, str) for item in value):
-        msg = f"{name} must contain only literal strings"
-        raise TypeError(msg)
-    return frozenset(value)
-
-
-def _load_generation_store_mutation_methods() -> frozenset[str]:
-    """Return the store mutations: the keys of ``SITE_EFFECTS`` and the names of ``NO_SITE_EFFECT``."""
-    model = read_model(ROOT / GENERATION_STORE_MODULE)
-    return _literal_names(model, "SITE_EFFECTS") | _literal_names(model, "NO_SITE_EFFECT")
-
-
-GENERATION_STORE_MUTATION_METHODS = _load_generation_store_mutation_methods()
-
-
-def _ensure_generation_store_api(method_name: str) -> str:
-    if method_name not in GENERATION_STORE_MUTATION_METHODS:
-        msg = f"{method_name!r} is not a registered GenerationStore mutation API"
-        raise RuntimeError(msg)
-    return method_name
-
-
-@dataclass(frozen=True)
-class FactRow:
-    """What the checker reads of one ``ATTRIBUTE_FACTS`` row; an enum value keeps its member name.
-
-    The row refuses its own contradictions when ``scripts/fact_tables.py`` builds it.
-    """
-
-    owner: str
-    attribute: str
-    store_ops: tuple[str, ...]
-    access: str
-
-    @property
-    def item(self) -> tuple[str, str] | None:
-        """Return ``(attribute, key)`` for a row of one dict entry."""
-        match = ITEM_ATTRIBUTE.fullmatch(self.attribute)
-        return (match.group(1), match.group(2)) if match else None
-
-    @property
-    def declared_name(self) -> str:
-        """Return the attribute a class declares for this row."""
-        return item[0] if (item := self.item) else self.attribute
-
-
-def _module_classes(model: SourceModule) -> list[ModelScope]:
-    return [scope for scope in model.scopes if scope.kind == "class" and scope.parent is model.module_scope]
-
-
-def _enum_members(model: SourceModule) -> dict[str, tuple[str, ...]]:
-    """Return the members of each module-level ``enum.Enum`` subclass: the names its body assigns, in order."""
-    return {
-        scope.code_name: tuple(binding.name for binding in model.bindings(scope=scope) if binding.kind == "assign")
-        for scope in _module_classes(model)
-        if any(model.origin(base) == "enum.Enum" for base in scope.node.bases)
-    }
-
-
-def _not_an_argument(value: ast.expr | None) -> bool:
-    """Return whether a field's default is ``field(init=False)``: the row derives it, a call does not pass it."""
-    return isinstance(value, ast.Call) and any(
-        keyword.arg == "init" and isinstance(keyword.value, ast.Constant) and keyword.value.value is False
-        for keyword in value.keywords
-    )
-
-
-def _row_fields(model: SourceModule) -> tuple[list[str], dict[str, ast.expr]]:
-    for scope in _module_classes(model):
-        if scope.code_name == "AttributeFact":
-            fields = [
-                binding
-                for binding in model.bindings(scope=scope)
-                if binding.kind in {"annassign", "annotation-only"} and not _not_an_argument(binding.value)
-            ]
-            return [binding.name for binding in fields], {
-                binding.name: binding.value for binding in fields if binding.value is not None
-            }
-    msg = "AttributeFact was not found"
-    raise RuntimeError(msg)
-
-
-def _row_value(model: SourceModule, node: ast.expr, field_name: str, enums: dict[str, tuple[str, ...]]) -> object:
-    match node:
-        case ast.Constant(value=str() | None as literal):
-            return literal
-        case ast.Tuple(elts=items):
-            return tuple(_row_value(model, item, field_name, enums) for item in items)
-        case ast.Attribute(value=receiver, attr=member) if (enum_name := model.source(receiver)) in ROW_ENUMS.get(
-            field_name, frozenset()
-        ) and member in enums.get(enum_name, ()):
-            return f"{enum_name}.{member}"
-    msg = f"ATTRIBUTE_FACTS field {field_name!r} must be a literal of its type: {ast.unparse(node)}"
-    raise TypeError(msg)
-
-
-def _strings(value: object, field_name: str) -> tuple[str, ...]:
-    if isinstance(value, tuple) and all(isinstance(item, str) for item in value):
-        return value
-    msg = f"ATTRIBUTE_FACTS field {field_name!r} must be a tuple"
-    raise TypeError(msg)
-
-
-def _string(value: object, field_name: str) -> str:
-    if isinstance(value, str):
-        return value
-    msg = f"ATTRIBUTE_FACTS field {field_name!r} must be a string or an enum member"
-    raise TypeError(msg)
-
-
-def _member(value: str) -> str:
-    return value.partition(".")[2]
-
-
-def _make_row(values: dict[str, object]) -> FactRow:
-    row = FactRow(
-        owner=_string(values["owner"], "owner"),
-        attribute=_string(values["attribute"], "attribute"),
-        store_ops=_strings(values["store_ops"], "store_ops"),
-        access=_member(_string(values["access"], "access")),
-    )
-    for store_op in row.store_ops:
-        _ensure_generation_store_api(store_op)
-    return row
-
-
-def _vocabulary(model: SourceModule) -> dict[str, tuple[str, ...]]:
-    """Return the members of every enum of a module and of ``Phase`` in ``parser/_facts.py``, the module's first."""
-    return {**_enum_members(read_model(ROOT / PHASE_MODULE)), **_enum_members(model)}
-
-
-def fact_vocabulary(path: Path | None = None) -> dict[str, tuple[str, ...]]:
-    """Return the members of every enum of the fact tables, ``Phase`` included, in declaration order."""
-    return _vocabulary(read_model(path or ROOT / FACTS_MODULE))
-
-
-def load_attribute_facts(path: Path | None = None) -> tuple[FactRow, ...]:
-    """Read ``ATTRIBUTE_FACTS`` from ``scripts/fact_tables.py`` without importing it."""
-    model = read_model(path or ROOT / FACTS_MODULE)
-    enums = _vocabulary(model)
-    names, defaults = _row_fields(model)
-    if not isinstance(table := _module_value(model, "ATTRIBUTE_FACTS"), ast.Tuple):
-        msg = "ATTRIBUTE_FACTS must be a literal tuple"
-        raise TypeError(msg)
-    rows: list[FactRow] = []
+def checked_rows(rows: tuple[AttributeFact, ...]) -> tuple[AttributeFact, ...]:
+    """Return the rows; refuse a second row of one attribute."""
     seen: set[tuple[str, str]] = set()
-    for entry in table.elts:
-        if not (isinstance(entry, ast.Call) and model.source(entry.func) == "AttributeFact"):
-            msg = f"ATTRIBUTE_FACTS rows must be AttributeFact(...) calls: {ast.unparse(entry)}"
-            raise TypeError(msg)
-        arguments = {
-            **dict(zip(names, entry.args, strict=False)),
-            **{keyword.arg: keyword.value for keyword in entry.keywords if keyword.arg is not None},
-        }
-        if missing := [name for name in names if name not in arguments and name not in defaults]:
-            msg = f"ATTRIBUTE_FACTS row {ast.unparse(entry)} misses {', '.join(missing)}"
-            raise TypeError(msg)
-        row = _make_row({
-            name: _row_value(model, arguments.get(name) or defaults[name], name, enums)
-            for name in ("owner", "attribute", "store_ops", "access")
-        })
+    for row in rows:
         if (row.owner, row.attribute) in seen:
             msg = f"ATTRIBUTE_FACTS has two rows for {row.owner}.{row.attribute}"
             raise ValueError(msg)
         seen.add((row.owner, row.attribute))
-        rows.append(row)
-    return tuple(rows)
+    return rows
 
 
-ATTRIBUTE_FACTS = load_attribute_facts()
+ATTRIBUTE_FACTS = checked_rows(TABLE_ROWS)
+
+
+def _declared_name(row: AttributeFact) -> str:
+    """Return the attribute a class declares for a row: the dict of a ``name["key"]`` row, else the attribute."""
+    return row.attribute.partition("[")[0] if row.access is Access.ITEM else row.attribute
 
 
 @dataclass(frozen=True)
@@ -454,7 +277,7 @@ def _self_attribute_writes(model: SourceModule, function: ast.AST) -> Iterator[t
 
 
 def table_problems(
-    *, rows: tuple[FactRow, ...] | None = None, declaration_paths: Iterable[Path] | None = None
+    *, rows: tuple[AttributeFact, ...] | None = None, declaration_paths: Iterable[Path] | None = None
 ) -> list[Violation]:
     """Report model-graph attributes without a row.
 
@@ -467,7 +290,7 @@ def table_problems(
     declarations = _class_declarations((path, model) for path, model in read if isinstance(model, SourceModule))
     rows_by_owner: dict[str, set[str]] = {}
     for row in table:
-        rows_by_owner.setdefault(row.owner, set()).add(row.declared_name)
+        rows_by_owner.setdefault(row.owner, set()).add(_declared_name(row))
     for name, entries in sorted(declarations.items()):
         ancestry = _graph_ancestry(name, declarations)
         for declaration in entries:

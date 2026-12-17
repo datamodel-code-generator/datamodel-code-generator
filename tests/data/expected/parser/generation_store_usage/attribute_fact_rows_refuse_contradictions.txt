@@ -1,5 +1,4 @@
-bookkeeping-facts: row DataType.parent: bookkeeping rows name no facts and no store operations
-bookkeeping-store-ops: row DataType.parent: bookkeeping rows name no facts and no store operations
+bookkeeping-facts: row DataType.parent: bookkeeping rows name no facts
 fact-without-fact: row DataType.type: fact rows name a Fact; only plan rows name RenderFact.PLANS alone
 fact-without-facts: row DataType.type: fact rows name a Fact; only plan rows name RenderFact.PLANS alone
 presentation-with-fact: row DataType.alias: presentation rows name RenderFacts; only rendered nullability names Fact.NULLABLE

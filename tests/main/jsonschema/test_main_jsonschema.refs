@@ -2126,6 +2126,9 @@ uuid4_length-False-none-True-external-api	main/jsonschema/main_jsonschema/allof_
 uuid4_length-False-none-True-external-cli	main/jsonschema/main_jsonschema/allof_outer_constraints[uuid4_length-False-none-True-external-cli].dump.txt	= main/jsonschema/main_jsonschema/allof_outer_constraints[uuid4_length-False-all-False-builtin-api].dump.txt
 uuid4_length-False-none-True-external-cli	main/jsonschema/main_jsonschema/allof_outer_constraints[uuid4_length-False-none-True-external-cli].fields.txt	= main/jsonschema/main_jsonschema/allof_outer_constraints[const-False-all-False-builtin-api].fields.txt
 uuid4_length-False-none-True-external-cli	main/jsonschema/main_jsonschema/allof_outer_constraints[uuid4_length-False-none-True-external-cli].py	= main/jsonschema/main_jsonschema/allof_outer_constraints[uuid4_length-False-all-False-builtin-api].py
+[test_allof_required_override_of_inherited_init_excluded_default]
+dataclasses.dataclass	main/jsonschema/main_jsonschema/allof_required_override_of_inherited_init_excluded_default[dataclasses.dataclass].py
+pydantic_v2.dataclass	main/jsonschema/main_jsonschema/allof_required_override_of_inherited_init_excluded_default[pydantic_v2.dataclass].py
 [test_allof_required_use_default]
 	main/jsonschema/main_jsonschema/allof_required_use_default.py
 [test_compound_property_name_generation]
@@ -7006,7 +7009,12 @@ msgspec-tagged-unions	main/jsonschema/main_jsonschema/discriminator_mapping_unli
 pydantic_v2	main/jsonschema/main_jsonschema/discriminator_mapping_unlisted_schema[pydantic_v2].py
 pydantic_v2	main/jsonschema/main_jsonschema/discriminator_mapping_unlisted_schema[pydantic_v2].txt	= main/jsonschema/main_jsonschema/discriminator_mapping_unlisted_schema[msgspec-tagged-unions].txt
 [test_main_jsonschema_discriminator_multiple_aliases_pydantic_v2]
-	main/jsonschema/main_jsonschema/discriminator_multiple_aliases_pydantic_v2.py
+base_model	main/jsonschema/main_jsonschema/discriminator_multiple_aliases_pydantic_v2[base_model].py
+collapsed_list_items	main/jsonschema/main_jsonschema/discriminator_multiple_aliases_pydantic_v2[collapsed_list_items].py
+dataclass	main/jsonschema/main_jsonschema/discriminator_multiple_aliases_pydantic_v2[dataclass].py
+one_alias_in_list	main/jsonschema/main_jsonschema/discriminator_multiple_aliases_pydantic_v2[one_alias_in_list].py
+openapi_allof	main/jsonschema/main_jsonschema/discriminator_multiple_aliases_pydantic_v2[openapi_allof].py
+root_model_list_items	main/jsonschema/main_jsonschema/discriminator_multiple_aliases_pydantic_v2[root_model_list_items].py
 [test_main_jsonschema_discriminator_no_literal_multiple_aliases_pydantic_v2]
 	main/jsonschema/main_jsonschema/discriminator_no_literal_multiple_aliases_pydantic_v2.py
 [test_main_jsonschema_discriminator_tag_of_earlier_module]

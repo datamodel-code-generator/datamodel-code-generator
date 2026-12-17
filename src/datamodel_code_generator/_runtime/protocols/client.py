@@ -529,7 +529,7 @@ class _ProtocolCore(Core[AdapterT, HandleT]):
             headers = HeadersView(items)
         return build_request(method=prepared.method, url=url, headers=headers, body=request_body(prepared)), deferred
 
-    async def _execute_page(  # ruff: ignore[too-many-arguments]
+    async def _execute_page(  # ruff: ignore[too-many-parameters]
         self,
         operation: OperationPlan[T],
         request: Callable[[], tuple[tuple[object, ...], object, str | None]],
@@ -569,7 +569,7 @@ class _ProtocolCore(Core[AdapterT, HandleT]):
         try:
             _, result = await self._run(call, body, prepare, receive)
 
-        except BaseException as error:  # ruff: ignore[blind-except]
+        except BaseException as error:  # ruff: ignore[catch-exception-or-base-exception]
             failure = call.failure(error)
             if failed is not None:
                 failed(failure, call.furthest())
@@ -613,13 +613,13 @@ class _ProtocolCore(Core[AdapterT, HandleT]):
         try:
             _, result = await self._run(call, UNSET, lambda: (request, UNSET), receive)
 
-        except BaseException as error:  # ruff: ignore[blind-except]
+        except BaseException as error:  # ruff: ignore[catch-exception-or-base-exception]
             failure = call.failure(error)
             raise failure from failure.__cause__
         else:
             return result
 
-    async def _open_socket(  # ruff: ignore[too-many-arguments]
+    async def _open_socket(  # ruff: ignore[too-many-parameters]
         self,
         operation: OperationPlan[object],
         arguments: tuple[object, ...],
@@ -669,7 +669,7 @@ class _ProtocolCore(Core[AdapterT, HandleT]):
                 await refuse(result)
             accept(result.info)
             call.handoff()
-        except BaseException as error:  # ruff: ignore[blind-except]
+        except BaseException as error:  # ruff: ignore[catch-exception-or-base-exception]
             failure = call.failure(error)
             if result is not None:
                 await released(result, failure)
@@ -693,7 +693,7 @@ class ClientCore(_ProtocolCore["httpx2.Client", "RawResponse"], NativeClientCore
         """Return the closes of the WebSocket sessions open on the HTTP client, which closing its creator runs first."""
         return self._shared.sockets
 
-    def execute_page(  # ruff: ignore[too-many-arguments]
+    def execute_page(  # ruff: ignore[too-many-parameters]
         self,
         operation: OperationPlan[T],
         request: Callable[[], tuple[tuple[object, ...], object, str | None]],
@@ -756,7 +756,7 @@ class ClientCore(_ProtocolCore["httpx2.Client", "RawResponse"], NativeClientCore
         """Send a cache fetch's prepared request as one logical call, building what its response gives."""
         return run_sync(self._execute_cached(operation, request, settings, modified, not_modified))
 
-    def open_socket(  # ruff: ignore[too-many-arguments]
+    def open_socket(  # ruff: ignore[too-many-parameters]
         self,
         operation: OperationPlan[object],
         arguments: tuple[object, ...],
@@ -793,7 +793,7 @@ class AsyncClientCore(_ProtocolCore["httpx2.AsyncClient", "AsyncRawResponse"], N
         """Bind the declared helpers to the ordinary client's shared resources and option view."""
         return core.helper_view(cls)
 
-    async def execute_page(  # ruff: ignore[too-many-arguments]
+    async def execute_page(  # ruff: ignore[too-many-parameters]
         self,
         operation: OperationPlan[T],
         request: Callable[[], tuple[tuple[object, ...], object, str | None]],
@@ -850,7 +850,7 @@ class AsyncClientCore(_ProtocolCore["httpx2.AsyncClient", "AsyncRawResponse"], N
         """Send a cache fetch's prepared request as one logical asyncio call, building what its response gives."""
         return await self._execute_cached(operation, request, settings, modified, not_modified)
 
-    async def open_socket(  # ruff: ignore[too-many-arguments]
+    async def open_socket(  # ruff: ignore[too-many-parameters]
         self,
         operation: OperationPlan[object],
         arguments: tuple[object, ...],

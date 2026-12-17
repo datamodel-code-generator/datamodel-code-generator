@@ -119,9 +119,22 @@ fast-path-listed-package	related_tests_script/related_tests_select_the_diff[fast
 fast-path-listed-top-package	related_tests_script/related_tests_select_the_diff[fast-path-listed-top-package].txt	= related_tests_script/related_tests_read_the_working_tree_without_a_head[untracked-listed-module].txt
 fast-path-unlisted-module	related_tests_script/related_tests_select_the_diff[fast-path-unlisted-module].txt	= related_tests_script/related_tests_select_the_diff[mirror-of-a-private-module].txt
 import-binding-another-object	related_tests_script/related_tests_select_the_diff[import-binding-another-object].txt
+imported-fixture-requested-by-the-importer	related_tests_script/related_tests_select_the_diff[imported-fixture-requested-by-the-importer].txt
+imported-helper-called-by-a-helper-of-the-importer	related_tests_script/related_tests_select_the_diff[imported-helper-called-by-a-helper-of-the-importer].txt
+imported-module	related_tests_script/related_tests_select_the_diff[imported-module].txt
+imported-module-by-a-star-import	related_tests_script/related_tests_select_the_diff[imported-module-by-a-star-import].txt
+imported-module-under-an-alias	related_tests_script/related_tests_select_the_diff[imported-module-under-an-alias].txt	= related_tests_script/related_tests_select_the_diff[imported-module].txt
+imported-name-by-a-relative-import	related_tests_script/related_tests_select_the_diff[imported-name-by-a-relative-import].txt
+imported-name-in-a-fixture-of-a-conftest	related_tests_script/related_tests_select_the_diff[imported-name-in-a-fixture-of-a-conftest].txt
+imported-name-in-a-value-of-the-importer	related_tests_script/related_tests_select_the_diff[imported-name-in-a-value-of-the-importer].txt
+imported-name-re-exported-by-a-package	related_tests_script/related_tests_select_the_diff[imported-name-re-exported-by-a-package].txt	= related_tests_script/related_tests_select_the_diff[imported-name-by-a-relative-import].txt
+imported-name-through-a-chain-of-test-modules	related_tests_script/related_tests_select_the_diff[imported-name-through-a-chain-of-test-modules].txt
+imported-name-under-an-alias	related_tests_script/related_tests_select_the_diff[imported-name-under-an-alias].txt
+imported-name-used-in-a-test	related_tests_script/related_tests_select_the_diff[imported-name-used-in-a-test].txt	= related_tests_script/related_tests_select_the_diff[imported-name-by-a-relative-import].txt
 mirror-of-a-module	related_tests_script/related_tests_select_the_diff[mirror-of-a-module].txt
 mirror-of-a-private-module	related_tests_script/related_tests_select_the_diff[mirror-of-a-private-module].txt
 mirror-of-a-script	related_tests_script/related_tests_select_the_diff[mirror-of-a-script].txt
+module-imported-from-its-package	related_tests_script/related_tests_select_the_diff[module-imported-from-its-package].txt	= related_tests_script/related_tests_select_the_diff[imported-module].txt
 module-without-a-mirror	related_tests_script/related_tests_select_the_diff[module-without-a-mirror].txt	= related_tests_script/related_tests_rows_of_the_repository_name_existing_targets.txt
 moved-import	related_tests_script/related_tests_select_the_diff[moved-import].txt	= related_tests_script/related_tests_select_the_diff[added-module-level-call].txt
 moved-import-across-a-statement	related_tests_script/related_tests_select_the_diff[moved-import-across-a-statement].txt	= related_tests_script/related_tests_select_the_diff[added-module-level-call].txt

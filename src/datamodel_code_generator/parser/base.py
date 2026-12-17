@@ -218,7 +218,6 @@ from datamodel_code_generator.parser._passes._shared import (
     enum_discriminator_members,
     field_name_model_type_of,
     normalize_default_value_constraints,
-    register_runtime_expression,
     unique_items_positions,
 )
 from datamodel_code_generator.parser._passes._shared import add_model_path_to_list as add_model_path_to_list
@@ -290,7 +289,6 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator._format_types import Formatter, PythonVersion
     from datamodel_code_generator._python_type_annotation import PythonTypeExpr
-    from datamodel_code_generator._python_type_binding import BoundPythonType
     from datamodel_code_generator._types import ParserConfigDict
     from datamodel_code_generator.config import ParserConfig
     from datamodel_code_generator.format import CodeFormatter
@@ -2046,15 +2044,6 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         """Resolve a type name by the definitions of the document, which only a JSON Schema document has."""
         return None
 
-    def _bind_python_type(self, expression: PythonTypeExpr) -> BoundPythonType:
-        """Bind names/imports without returning to runtime-dependent text parsing.
-
-        ``expression`` was parsed only at the external JSON Schema boundary.
-        Keep the IR through internal stages: rendering and reparsing here would
-        incorrectly make the host AST/tokenizer an authority for target syntax.
-        """
-        return _type_overrides.bind_python_type(self, expression)
-
     @property
     def _result_modules_postprocessor(self) -> Callable[..., dict[tuple[str, ...], Result]]:
         """Resolve the legacy postprocessor dynamically for each render."""
@@ -2078,10 +2067,6 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
                 init_file = (*subfolder, "__init__.py")
                 results.setdefault(init_file, init_result)
         return results
-
-    def _register_runtime_expression(self) -> None:
-        """Mark a parser-owned expression created after the initial import scan."""
-        register_runtime_expression(self)
 
     @staticmethod
     def _make_prefixed_name(

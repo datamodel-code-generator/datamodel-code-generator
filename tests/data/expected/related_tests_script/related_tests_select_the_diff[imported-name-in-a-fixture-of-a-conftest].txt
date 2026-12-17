@@ -1,0 +1,3 @@
+exit status 0
+tests/conftest.py
+tests/test_shared.py::test_name

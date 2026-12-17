@@ -2128,17 +2128,20 @@ def _load_observations(directory: Path) -> Observations:
     return cast("Observations", {"facts": facts, "collected": sorted(collected), "items": list(items.values())})
 
 
+def _diff_text(value: object) -> str:
+    """Return the text a diff shows for a unit or one of its entries: text as is, a decoded JSON value indented."""
+    return value if isinstance(value, str) else json.dumps(value, indent=2, ensure_ascii=False)
+
+
 def _unit_diff(stored: object | None, value: object, path: str) -> str:
     """Show how a value differs from a stored unit: file diffs, or a tree's missing, extra, and changed files."""
     if not isinstance(value, dict) or not isinstance(stored, (dict, type(None))):
-        old = stored if isinstance(stored, str) else json.dumps(stored, indent=2, ensure_ascii=False)
-        new = value if isinstance(value, str) else json.dumps(value, indent=2, ensure_ascii=False)
-        return _format_diff(old, new, path)
+        return _format_diff(_diff_text(stored), _diff_text(value), path)
     stored = stored or {}
     parts = [f"missing: {relative}" for relative in sorted(set(stored) - set(value))]
     parts += [f"new: {relative}" for relative in sorted(set(value) - set(stored))]
     parts += [
-        f"{relative}:\n{_format_diff(stored[relative], value[relative], relative)}"
+        f"{relative}:\n{_format_diff(_diff_text(stored[relative]), _diff_text(value[relative]), relative)}"
         for relative in sorted(set(stored) & set(value))
         if stored[relative] != value[relative]
     ]
@@ -2289,6 +2292,17 @@ def _own_storage(ledger: _Ledger, item: pytest.Item, name: str) -> str | None:
         if selected and (line := _applicable(candidates, ledger.facts)) is not None:
             return (PurePosixPath(split_label(line.stored)[0]) / inside).as_posix()
     return None
+
+
+def forget_modules(monkeypatch: pytest.MonkeyPatch, *names: str) -> None:
+    """Remove modules from ``sys.modules`` for the test and again at its end, whatever the test imports under them.
+
+    ``monkeypatch.delitem(..., raising=False)`` records nothing for a name that is not there, so a module the test
+    imports from its temporary folder would stay and shadow the next test's package of that name.
+    """
+    for name in names:
+        monkeypatch.setitem(sys.modules, name, ModuleType(name))
+        monkeypatch.delitem(sys.modules, name)
 
 
 def stored_expected(path: Path) -> Path:

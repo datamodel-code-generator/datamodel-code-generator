@@ -1,0 +1,65 @@
+openapi: 3.0.3
+info:
+  title: Pets
+  version: "1"
+paths:
+  /owners/{id}:
+    get:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The owner and their pet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Owner"
+components:
+  schemas:
+    Owner:
+      type: object
+      properties:
+        pet:
+          $ref: "#/components/schemas/Animal"
+    Animal:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+      discriminator:
+        propertyName: kind
+        mapping:
+          dog: "#/components/schemas/Dog"
+          cat: Cat
+    Dog:
+      allOf:
+        - $ref: "#/components/schemas/Animal"
+        - type: object
+          properties:
+            bark:
+              type: boolean
+    Cat:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+        color:
+          type: string
+          enum:
+            - black
+            - white
+    Bird:
+      allOf:
+        - $ref: "#/components/schemas/Animal"
+        - type: object
+          properties:
+            fly:
+              type: boolean

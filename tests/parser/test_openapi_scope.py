@@ -459,7 +459,7 @@ def test_api_rejects_unresolved_anchor_from_resolver() -> None:
     """
 
     class BrokenResolver(ApiModelResolver):
-        def resolve_ref(self, path: Sequence[str] | str) -> str:  # ruff: ignore[unused-method-argument]
+        def resolve_ref(self, path: Sequence[str] | str) -> str:  # ruff: ignore[unused-method-parameter]
             return "reference-cycle.json#missing"
 
     class BrokenResolverParser(ApiOpenAPIParser):

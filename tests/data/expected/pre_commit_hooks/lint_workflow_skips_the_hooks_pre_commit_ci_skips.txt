@@ -1,5 +1,5 @@
 compiled-templates
 config-types
-heki-contracts
+generation-store-usage
 readme
 schema-docs

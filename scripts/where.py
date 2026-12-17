@@ -48,6 +48,7 @@ from datamodel_code_generator.cli_options import (
     OPTIONS,
     get_cli_option_doc_path,
 )
+from datamodel_code_generator.parser._facts import Phase  # ruff: ignore[import-private-name] - the phases
 from datamodel_code_generator.parser._passes import _tables  # ruff: ignore[import-private-name] - the pipeline
 from datamodel_code_generator.parser._pipeline import (  # ruff: ignore[import-private-name] - its steps
     ForEachModule,
@@ -58,8 +59,10 @@ from datamodel_code_generator.parser._pipeline import (  # ruff: ignore[import-p
 from datamodel_code_generator.parser.base import Parser
 from scripts._source_model import SourceModule, SourceTree
 from scripts.decision_homes import read_places
-from scripts.fact_tables import ATTRIBUTE_FACTS, RENDER_FACT_FREEZE_POINTS, Fact, FreezePoint, Phase, RenderFact
+from scripts.fact_tables import ATTRIBUTE_FACTS, Fact, RenderFact
 from scripts.related_tests import mirrors
+from tests.checks.finality import judges
+from tests.checks.freezes import freeze_of
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
@@ -72,7 +75,7 @@ PACKAGE = "datamodel_code_generator"
 PACKAGE_DIR = f"src/{PACKAGE}/"
 PAGE = "docs/architecture.md"
 RULES = "scripts/related_tests.toml"
-DECISION_HEADER = "| Decision | Pure core | Adapters |"
+DECISION_HEADER = "| Decision | Pure core | Not routed |"
 LEGACY_HEADER = "| Row | Keeps | Fix |"
 COUPLING_HEADER = "| Pass | Crosses modules by | Consequence |"
 NOTES_HEADING = "### Case Notes"
@@ -647,12 +650,12 @@ def _cited(found: tuple[Cite, ...], sites: list[Found]) -> bool:
 
 
 def _narrowest(cell: str, wanted: Callable[[Caller], bool]) -> int | None:
-    """Return the narrowest `Caller.breadth` of the places an adapters cell lists that are wanted, or None."""
+    """Return the narrowest `Caller.breadth` of the places a not-routed cell lists that are wanted, or None."""
     return min((place.breadth for place in read_places(cell) if wanted(place)), default=None)
 
 
 def _listed(cell: str, sites: list[Found]) -> int | None:
-    """Return how broad the narrowest place an adapters cell lists that holds a definition is: def to layer."""
+    """Return how broad the narrowest place a not-routed cell lists that holds a definition is: def or module."""
     return _narrowest(
         cell,
         lambda place: any(
@@ -703,7 +706,7 @@ def _symbol_rows(page: Page, sites: list[Found]) -> list[Section]:
     claim = f", claimed by {len(homes)} rows" if len(homes) > 1 else ""
     return [
         Section(f"rows that claim it as home{claim}", [_home_line(row) for row in homes], cap=6),
-        Section("rows that list it as a site", [_site_line(row) for row in listed], cap=6),
+        Section("rows that list it as not routed", [_site_line(row) for row in listed], cap=6),
         Section("legacy rows", [_legacy_line(row) for row in legacy], cap=4),
         Section("case notes", [_note_line(row) for row in notes], cap=2),
     ]
@@ -796,7 +799,7 @@ def path_block(repo: Repo, path: str) -> Block:
     doc = (ast.get_docstring(model.tree) or "no module docstring").partition("\n")[0]
     rows = [
         Section("rows that claim it as home", [_home_line(row) for row in homes], cap=40),
-        Section("rows that list it as a site", [_site_line(row) for row in listed], cap=8),
+        Section("rows that list it as not routed", [_site_line(row) for row in listed], cap=8),
         Section("legacy rows", [_legacy_line(row) for row in legacy], cap=5),
     ]
     sections = [Section(None, [doc]), *rows, Section("passes defined in it", defined, cap=8)]
@@ -869,21 +872,19 @@ def pass_block(repo: Repo, table_pass: TablePass) -> Block:
 
 
 def fact_block(member: Fact | RenderFact) -> Block:
-    """Return the answer for a fact: where it freezes and the attributes that hold it."""
-    rows = [row for row in ATTRIBUTE_FACTS if member in row.facts]
-    frozen = RENDER_FACT_FREEZE_POINTS[member] if isinstance(member, RenderFact) else FreezePoint.B1
-    head = [f"freezes at {frozen.name} ({frozen.value})"]
+    """Return the answer for a fact: the attributes that hold it, and where the finality check freezes each."""
     attributes = []
-    for row in rows:
-        freeze = f", frozen at {row.frozen_at.name}" if row.frozen_at else ""
-        attributes.append(
-            f"{row.owner}.{row.attribute} {row.kind.value}, final after {row.final_after.name}{freeze};"
-            f" store ops: {', '.join(row.store_ops) or '-'}"
-        )
-    sections = [
-        Section(None, head, cap=6),
-        Section("attribute rows", attributes, cap=8),
-    ]
+    for row in ATTRIBUTE_FACTS:
+        if member in row.facts:
+            name = f"{row.owner}.{row.attribute}"
+            if not judges(row):
+                attributes.append(f"{name} {row.kind.value}, not judged by the finality check")
+                continue
+            freeze = freeze_of(name)
+            writers = f"; written later by {', '.join(sorted(freeze.writers))}" if freeze.writers else ""
+            attributes.append(f"{name} {row.kind.value}, frozen at {freeze.point.name}{writers}")
+    kind = (type(member).__doc__ or "").strip().partition("\n")[0]
+    sections = [Section(None, [kind], cap=6), Section("attribute rows", attributes, cap=8)]
     return Block(Kind.FACT, f"fact {type(member).__name__}.{member.name}", sections)
 
 
