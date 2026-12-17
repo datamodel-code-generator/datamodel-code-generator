@@ -2,7 +2,7 @@
 id = "input-declared-ids-not-requested"
 category = "decided-change"
 title = "A URL another document of the run declares as an $id names that document unless it serves another schema"
-summary = "A $ref to a URL that another document of the run declares as an $id of its own (a root $id, or id, an anchor or a JSON pointer below it), such as an extension schema of a folder referring to its base schema by the base's published URL, is resolved to the document that declares it where the URL serves nothing or a copy equal to the declared schema. The URL is still requested without --read-refs-in-their-resources, as before, and where it serves a different copy (a live URL, or a copy under --http-local-ref-path) that copy is read as up to 0.113.0. Up to 0.113.0 an equal copy was read too, so a second model was written from it into the referring module; that module now imports the model from the module of the document that declares the URL. A nested $id of a $defs member of another document and an $id of a component of another OpenAPI document are resolved before any request, as where the declaring file came first; up to 0.113.0 a run in which the referring file came first requested the URL and read its copy. A URL the referring document declares itself is loaded as before (--read-ids-with-empty-fragment). Under --read-refs-in-their-resources nothing is requested, as before."
+summary = "A $ref to a URL that another document of the run declares as an $id of its own (a root $id, or id, an anchor or a JSON pointer below it), such as an extension schema of a folder referring to its base schema by the base's published URL, is resolved to the document that declares it where the URL serves nothing or a copy equal to the declared schema. The URL is still requested without --read-refs-in-their-resources, as before, and where it serves a different copy (a live URL, or a copy under --http-local-ref-path) that copy is read as up to 0.113.0. Up to 0.113.0 an equal copy was read too, so a second model was written from it into the referring module; that module now imports the model from the module of the document that declares the URL. A nested $id of a $defs member of another document and an $id of a component of another OpenAPI document are resolved before any request, as where the declaring file came first; up to 0.113.0 a run in which the referring file came first requested the URL and read its copy. Where that copy differs from the declaration of the input, the model now has the fields of the input: a base class built from the served copy comes from the input that declares the $id, for a nested $id in a bundle and for an OpenAPI component $id. A URL the referring document declares itself is loaded as before (--read-ids-with-empty-fragment), and read as declared where nothing can be read there. Under --read-refs-in-their-resources nothing is requested, as before."
 refs = ["#7965"]
 decision = ["#7965"]
 kind = "default-output"
@@ -12,6 +12,14 @@ keep = { note = "A served copy that differs from the declared schema is still re
 covers = [
     "main/jsonschema/ids_with_empty_fragment/ids_with_empty_fragment[1.1-directory-same].txt",
     "main/jsonschema/ids_with_empty_fragment/ids_with_empty_fragment[1.1-directory-same]/",
+    "main/jsonschema/ids_with_empty_fragment/unreadable_url[404-directory].txt",
+    "main/jsonschema/ids_with_empty_fragment/unreadable_url[404-directory]/",
+    "main/jsonschema/ids_with_empty_fragment/unreadable_url[404-file].py",
+    "main/jsonschema/ids_with_empty_fragment/unreadable_url[404-file].txt",
+    "main/jsonschema/ids_with_empty_fragment/unreadable_url[no-remote-refs-directory].txt",
+    "main/jsonschema/ids_with_empty_fragment/unreadable_url[no-remote-refs-directory]/",
+    "main/jsonschema/ids_with_empty_fragment/unreadable_url[no-remote-refs-file].py",
+    "main/jsonschema/ids_with_empty_fragment/unreadable_url[no-remote-refs-file].txt",
     "main/jsonschema/main_jsonschema/held_embedded_id_read_without_request[default]/",
     "main/jsonschema/main_jsonschema/held_embedded_id_read_without_request[option]/",
     "main/jsonschema/main_jsonschema/held_root_ids_published_copy[after-differs]/",

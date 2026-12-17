@@ -1020,19 +1020,23 @@ def held_resource_location(parser: SchemaResourcesHost, key: str) -> str | None:
     request. Without it, row ``legacy-held-resource-fetched``: the URL is read as its load reads it
     (``_url_document``), and the document found there is loaded, as released, where it differs from the schema the
     run holds; where the read finds nothing or an equal document the held schema is read. A URL the referring
-    document declares itself is left to the load, so the reading of its own `$id` stays as released
-    (``--read-ids-with-empty-fragment``). A reference to an embedded schema's `$id` resolves through the registry
-    before its key reaches here, and a lenient (OpenAPI) document keeps one for the load under the same row
+    document declares itself is left to the load where the load finds a document, so the reading of its own `$id`
+    stays as released (``--read-ids-with-empty-fragment``), and is read as held where it finds nothing. A reference
+    to an embedded schema's `$id` resolves through the registry before its key reaches here, and a lenient (OpenAPI)
+    document keeps one for the load under the same row
     (``resolve_lenient_resource_ref``).
     """
-    if not key.startswith(("http://", "https://")) or (location := declared_location(parser, key)) is None:
+    if (
+        not key.startswith(("http://", "https://"))
+        or (location := declared_location(parser, key, current_document(parser))) is None
+    ):
         return None
     if (document := document_part(location)) == document_part(key):
         return None
     if resource_row(parser, "legacy-held-resource-fetched") is None:
         return location
     if document == current_document(parser):
-        return None
+        return None if loads_document(parser, key) else location
     registry = parser._schema_resource_registry
     resource = registry.location(document_part(key)) or location
     held = ref_value_in(parser, registry.loaded[document_part(resource)], resource)

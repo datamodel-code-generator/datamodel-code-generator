@@ -121,6 +121,42 @@ def test_ids_with_empty_fragment(
     )
 
 
+@pytest.mark.usefixtures("warnings_on_stderr")
+@pytest.mark.parametrize("input_kind", ["file", "directory"])
+@pytest.mark.parametrize("unreadable", ["404", "no-remote-refs"])
+def test_ids_with_empty_fragment_unreadable_url(
+    input_kind: str,
+    unreadable: str,
+    mock_httpx_get: HttpxGetMockFactory,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """A `$ref` to the document's own `$id` still reads the `$id` where the URL cannot be read (#6878).
+
+    The server answers 404, or --no-allow-remote-refs refuses the request: the run warns, reads the schema the input
+    declares and writes it, as before, for the one input and for a directory of inputs that holds it.
+    """
+    responses = [MockHttpxResponse(URL.format(version=version), "", status_code=404) for version in ("1.0", "1.1")]
+    httpx_get_mock = mock_httpx_get(*(responses if unreadable == "404" else []))
+    run_main_and_assert(
+        input_path=INPUT_PATH / "ninjs_1_0.json" if input_kind == "file" else INPUT_PATH,
+        output_path=tmp_path / "out" / ("model.py" if input_kind == "file" else "models"),
+        input_file_type="jsonschema",
+        extra_args=[
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+            "--allow-remote-refs" if unreadable == "404" else "--no-allow-remote-refs",
+        ],
+    )
+    if unreadable != "404":
+        assert_httpx_get_kwargs(httpx_get_mock, called=False)
+    lines = capsys.readouterr().err.splitlines(keepends=True)
+    assert_output(
+        "".join(line for line in lines if not line.startswith(UNRELATED_OUTPUT) and "errors.pydantic.dev" not in line)
+    )
+
+
 @pytest.mark.parametrize("option", [False, True], ids=["default", "option"])
 def test_ids_without_empty_fragment(option: bool, output_file: Path, mock_httpx_get: HttpxGetMockFactory) -> None:
     """A `$ref` to the document's own `$id` written without a fragment resolves inside it, with or without the option.
