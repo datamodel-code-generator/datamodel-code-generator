@@ -798,6 +798,9 @@ def __dir__() -> list[str]
     | hooks = {'__dir__', '__getattr__', '_FORMAT_PARSER_CONFIGS', '_define_format_parser_configs'}
     | return sorted(globals().keys() - hooks | _FORMAT_PARSER_CONFIGS)
     uses _FORMAT_PARSER_CONFIGS = frozenset({'AsyncAPIParserConfig', 'AvroParserConfig', 'GraphQLParserConfig', 'OpenAPIParserConfig', 'ProtobufParserConfig', 'XMLSchemaParserConfig'})
+AliasGenerator = datamodel_code_generator.enums.AliasGenerator
+AllOfClassHierarchy = datamodel_code_generator.enums.AllOfClassHierarchy
+AllOfMergeMode = datamodel_code_generator.enums.AllOfMergeMode
 class AsyncAPIParserConfig(JSONSchemaParserConfig)  [built by _define_format_parser_configs()]
     openapi_scopes: list[OpenAPIScope] | None = None
     include_path_parameters: bool = False
@@ -816,9 +819,16 @@ class AsyncAPIParserConfig(JSONSchemaParserConfig)  [built by _define_format_par
     merge_message_trait_headers: bool = False
 class AvroParserConfig(JSONSchemaParserConfig)  [built by _define_format_parser_configs()]
 CallableSchema = Callable[[str], str]
+ClassNameAffixScope = datamodel_code_generator.enums.ClassNameAffixScope
+CollapseRootModelsNameStrategy = datamodel_code_generator.enums.CollapseRootModelsNameStrategy
+DEFAULT_ENCODING = datamodel_code_generator.arguments.DEFAULT_ENCODING
+DEFAULT_SHARED_MODULE_NAME = datamodel_code_generator.enums.DEFAULT_SHARED_MODULE_NAME
+DataclassArguments = datamodel_code_generator.enums.DataclassArguments
 DefaultPutDictSchema = DefaultPutDict[str, str]
 DumpResolveReferenceAction = Callable[[Iterable[str]], str]
 ExtraTemplateDataType = defaultdict[str, Annotated[dict[str, Any], Field(default_factory=dict)]]
+FieldTypeCollisionStrategy = datamodel_code_generator.enums.FieldTypeCollisionStrategy
+Formatter = datamodel_code_generator.format.Formatter
 class GenerateConfig(BaseGenerateConfig)
     input_filename: str | None = None
     extra_template_data: ExtraTemplateDataType | None = None
@@ -842,9 +852,12 @@ class GraphQLParserConfig(ParserConfig)  [built by _define_format_parser_configs
     data_model_scalar_type: type[DataModel] = DataTypeScalar
     data_model_union_type: type[DataModel] = DataTypeUnion
     graphql_no_typename: bool = False
+HTTPBackend = datamodel_code_generator.enums.HTTPBackend
 class JSONSchemaParserConfig(ParserConfig)
     jsonschema_version: JsonSchemaVersion | None = None
     schema_version_mode: VersionMode | None = None
+LiteralType = datamodel_code_generator.parser.LiteralType
+NamingStrategy = datamodel_code_generator.enums.NamingStrategy
 class OpenAPIParserConfig(JSONSchemaParserConfig)  [built by _define_format_parser_configs()]
     openapi_scopes: list[OpenAPIScope] | None = None
     include_path_parameters: bool = False
@@ -858,6 +871,7 @@ class OpenAPIParserConfig(JSONSchemaParserConfig)  [built by _define_format_pars
     openapi_include_info_version: bool = False
     openapi_as_definitions: Sequence[OpenAPIAsDefinitions] = ()
     openapi_version: OpenAPIVersion | None = None
+OpenEnums = datamodel_code_generator.enums.OpenEnums
 class ParseConfig(BaseModel)
     model_config = ConfigDict(extra='forbid', arbitrary_types_allowed=True, defer_build=True)
     with_import: bool | None = True
@@ -902,9 +916,14 @@ class ParserConfig(ConfigFields)
     default_value_overrides: Mapping[str, Any] | None = None
 class ProtobufParserConfig(JSONSchemaParserConfig)  [built by _define_format_parser_configs()]
     protobuf_version: ProtobufVersion | None = None
+PythonVersion = datamodel_code_generator.format.PythonVersion
+PythonVersionMin = datamodel_code_generator._format_types.PythonVersion.PY_310
+ReadOnlyWriteOnlyModelType = datamodel_code_generator.enums.ReadOnlyWriteOnlyModelType
+TargetPydanticVersion = datamodel_code_generator.enums.TargetPydanticVersion
 class XMLSchemaParserConfig(JSONSchemaParserConfig)  [built by _define_format_parser_configs()]
     xmlschema_version: XMLSchemaVersion | None = None
 def validate_schema_validator_base_class_name(value: str | None) -> str | None
+validate_untyped_value_type = datamodel_code_generator.base_config.validate_untyped_value_type
 
 [datamodel_code_generator.deprecations]
 DEPRECATIONS: dict[DeprecationId, Deprecation] = <dict of 21>
