@@ -41,5 +41,8 @@ class Model(Struct):
         UNSET
     )
     word_only: Annotated[str, Meta(pattern='^\\w+$')] | UnsetType = UNSET
+    start_code: (
+        Annotated[str, Meta(pattern='(?=(?=^[A-Z]+$)(?=^.{2,3}$))(?=^A)')] | UnsetType
+    ) = UNSET
     items: list[Item] | UnsetType = UNSET
     values: dict[str, Longer] | UnsetType = UNSET

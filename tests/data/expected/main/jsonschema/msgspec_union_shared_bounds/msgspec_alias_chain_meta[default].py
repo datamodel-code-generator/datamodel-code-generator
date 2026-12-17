@@ -79,6 +79,11 @@ Code: TypeAlias = Annotated[str, Meta(pattern='^[A-Z]+$')]
 ShortCode: TypeAlias = Annotated[str, Meta(pattern='(?=^.{2,3}$)(?=^[A-Z]+$)')]
 
 
+StartCode: TypeAlias = Annotated[
+    str, Meta(pattern='(?=(?=^A)(?=^.{2,3}$))(?=^[A-Z]+$)')
+]
+
+
 Word: TypeAlias = Annotated[str, Meta(pattern='(?<!x)y')]
 
 
@@ -104,5 +109,6 @@ class Model(Struct):
     half: Half | UnsetType = UNSET
     short_code: ShortCode | UnsetType = UNSET
     word_only: WordOnly | UnsetType = UNSET
+    start_code: StartCode | UnsetType = UNSET
     items: list[Item] | UnsetType = UNSET
     values: dict[str, Longer] | UnsetType = UNSET

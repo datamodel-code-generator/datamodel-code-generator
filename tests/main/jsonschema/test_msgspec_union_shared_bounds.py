@@ -86,7 +86,7 @@ def test_msgspec_alias_chain_meta(output_file: Path, option_set: tuple[str, ...]
 def test_msgspec_alias_chain_meta_modular(output_dir: Path) -> None:
     """Keep an alias that narrows an alias of another module as written, so that its module still imports.
 
-    ``b.More`` narrows ``a.Items``, a list of ``a.Item``, with a ``minItems`` of its own. Writing the list the chain
+    ``b.More`` narrows ``a.Items``, a list of ``a.Item``, with a ``maxItems`` of its own. Writing the list the chain
     ends in into module ``b`` would name ``Item``, which module ``b`` does not import, and fail every model of ``b`` at
     import: ``More`` keeps naming ``a.Items``, and ``b.Other`` imports and decodes.
     """

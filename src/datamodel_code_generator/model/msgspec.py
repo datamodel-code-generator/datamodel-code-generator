@@ -1804,18 +1804,18 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         if not {_BOUND_SIDES.get(key, key) for key in own} & {_BOUND_SIDES.get(key, key) for key, _ in chain}:
             return None
         joint, untaken = dict(own), list[str]()
+        if len(patterns := [value for key, value in (*own.items(), *chain) if key == "pattern"]) > 1:
+            conjunction = _conjoin_patterns(patterns)
+            joint["pattern"] = conjunction.pattern
+            untaken.extend(conjunction.untaken)
         for key, value in chain:
             if (held := joint.get(key)) is None:
                 joint[key] = value
-            elif key == "pattern":
-                conjunction = _conjoin_patterns((held, value))
-                joint[key] = conjunction.pattern
-                untaken.extend(conjunction.untaken)
             elif key == "multiple_of":
                 a, b = Fraction(str(held)), Fraction(str(value))
                 step = Fraction(lcm(a.numerator, b.numerator), gcd(a.denominator, b.denominator))
                 joint[key] = int(step) if isinstance(held, int) and isinstance(value, int) else float(step)
-            else:
+            elif key != "pattern":
                 joint[key] = max(held, value) if key in {"ge", "gt", "min_length"} else min(held, value)
         for key, value in joint.items():
             if value != own.get(key):

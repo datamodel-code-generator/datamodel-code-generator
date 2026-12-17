@@ -9,7 +9,7 @@ from msgspec import UNSET, Meta, Struct, UnsetType
 
 from . import a
 
-More: TypeAlias = Annotated[a.Items, Meta(min_length=2)]
+More: TypeAlias = Annotated[a.Items, Meta(max_length=3)]
 
 
 class Other(Struct):

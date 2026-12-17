@@ -51,6 +51,9 @@
     "word_only": [
       "ay"
     ],
+    "start_code": [
+      "ABC"
+    ],
     "items": [
       [
         "abc"
@@ -115,6 +118,11 @@
     "word_only": [
       "xy",
       "a-y"
+    ],
+    "start_code": [
+      "BAA",
+      "aBC",
+      "ABCD"
     ],
     "items": [
       [

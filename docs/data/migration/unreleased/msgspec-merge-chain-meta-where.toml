@@ -1,0 +1,11 @@
+[[change]]
+id = "msgspec-merge-chain-meta-where"
+category = "internal"
+title = "where script stores the option-read counts of msgspec.py"
+summary = "The where script stores how often each option attribute is read in src; the msgspec alias-chain join reads use_annotated twice more."
+refs = ["#1"]
+covers = [
+    "where_script/where_answers[option].txt",
+    "where_script/where_grammar[config-field].txt",
+    "where_script/where_grammar[negated-flag].txt",
+]

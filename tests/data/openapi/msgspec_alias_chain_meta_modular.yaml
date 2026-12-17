@@ -18,7 +18,7 @@ components:
     b.More:
       anyOf:
         - $ref: '#/components/schemas/a.Items'
-      minItems: 2
+      maxItems: 3
     b.Other:
       type: object
       properties:

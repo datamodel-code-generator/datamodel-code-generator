@@ -162,6 +162,14 @@
       ],
       "pattern": "^.{2,3}$"
     },
+    "StartCode": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ShortCode"
+        }
+      ],
+      "pattern": "^A"
+    },
     "Word": {
       "type": "string",
       "pattern": "(?<!x)y"
@@ -220,6 +228,9 @@
     },
     "word_only": {
       "$ref": "#/$defs/WordOnly"
+    },
+    "start_code": {
+      "$ref": "#/$defs/StartCode"
     },
     "items": {
       "type": "array",

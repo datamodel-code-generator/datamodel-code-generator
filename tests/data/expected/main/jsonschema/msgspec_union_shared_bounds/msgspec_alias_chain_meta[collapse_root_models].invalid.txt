@@ -19,5 +19,8 @@ short_code "ab": accepted
 short_code "ABCD": rejected
 word_only "xy": accepted
 word_only "a-y": rejected
+start_code "BAA": rejected
+start_code "aBC": rejected
+start_code "ABCD": accepted
 items ["ab"]: rejected
 values {"k": "ab"}: rejected
