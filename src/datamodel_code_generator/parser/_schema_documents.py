@@ -35,7 +35,13 @@ from urllib.parse import ParseResult, unquote, urljoin, urlparse, urlunparse
 from typing_extensions import Protocol
 
 from datamodel_code_generator._document_reader import held_schema, member_key, refuse_oversized_document
-from datamodel_code_generator._json_pointer import document_part, is_pointer_fragment, pointer_tokens
+from datamodel_code_generator._json_pointer import (
+    document_part,
+    fragment_part,
+    is_pointer_fragment,
+    pointer_tokens,
+    uri_entry,
+)
 from datamodel_code_generator._json_schema import (
     DEFINITION_KEYS,
     NAMESPACE_DEFINITION_KEYS,
@@ -459,8 +465,8 @@ class SchemaResourcesHost(DocumentNamesHost, Protocol):
     def _get_ref_body(self, resolved_ref: str) -> dict[str, YamlValue]:
         """Get the body of a reference from URL or remote file."""
 
-    def _reads_document(self, url: str) -> bool:
-        """Return whether reading the document at a URL as its load reads it finds one, once per parse."""
+    def _url_document(self, url: str) -> Mapping[str, object] | None:
+        """Return the document reading a URL as its load reads it finds, before it is prepared, once per parse."""
 
     def _is_version_definition_namespace_name(self, name: str) -> bool:
         """Return whether a name of a definitions namespace is a version, like ``v1`` or ``v2_0``."""
@@ -908,10 +914,11 @@ def duplicate_name_location(parser: SchemaResourcesHost, uri: str) -> str | None
     source = document_source(parser, document)
     declarations = ", ".join(stable_repr(redact_url(_document_location(location, document))) for location in locations)
     first = parser.config.read_dynamic_anchors_in_document_order
-    parser._resource_ref_warnings.add(
+    warn_resource_ref(
+        parser,
         f"The anchor {stable_repr(name)} is declared by more than one schema in {source} ({declarations}), so a "
         f"reference to {stable_repr(f'#{name}')} names {'the first' if first else 'one'} of them, which JSON Schema "
-        "leaves undefined. Give each schema an anchor of its own."
+        "leaves undefined. Give each schema an anchor of its own.",
     )
     return locations[0] if first else None
 
@@ -922,13 +929,50 @@ def document_source(parser: SchemaResourcesHost, document: str) -> str:
     return redact_url("/".join(path_parts) or parser._source_path_for_diagnostics())
 
 
-def declared_location(parser: SchemaResourcesHost, absolute: str) -> str | None:
+def declared_location(parser: SchemaResourcesHost, absolute: str, document: str = "") -> str | None:
     """Return the location of the schema an absolute reference names in a registered schema resource, if any.
 
     A plain name several schemas of a document declare names the first under --read-dynamic-anchors-in-document-order
-    (``duplicate_name_location``).
+    (``duplicate_name_location``). A URL that other documents of the run declare too names, for a reference of
+    ``document`` that declares it itself, its own declaration without --read-refs-in-their-resources (row
+    ``legacy-inputs-prepared-as-parsed``), as where each input was prepared when it was parsed.
     """
-    return duplicate_name_location(parser, absolute) or parser._schema_resource_registry.location(absolute)
+    registry = parser._schema_resource_registry
+    declared = registry.duplicate_ids.get(url := document_part(absolute), ())
+    own = next((at for at in reversed(declared) if document_part(at) == document), None)
+    if own and resource_row(parser, "legacy-inputs-prepared-as-parsed") and (found := uri_entry({url: own}, absolute)):
+        return "".join(found)
+    note_duplicate_id(parser, registry, absolute)
+    return duplicate_name_location(parser, absolute) or registry.location(absolute)
+
+
+def warn_resource_ref(parser: SchemaResourcesHost, message: str) -> None:
+    """Record a warning about a reference to a registered schema resource, printed once the schemas are parsed."""
+    parser._resource_ref_warnings.add(message)
+
+
+def note_duplicate_id(parser: SchemaResourcesHost, registry: ResourceRegistry, absolute: str) -> None:
+    """Warn that an absolute reference names a URL that more than one document of the run declares as an `$id`.
+
+    The reference names the last of them in input order (``SchemaResourceRegistry.register``); a URL no reference
+    names stays silent, and so does a reference that reads an equal schema under each declaration (one document the
+    run reaches twice, or bundles that embed one resource), as the choice changes nothing it reads. A pointer fragment
+    is read below each declaration; an anchor compares the resources.
+    """
+    if not (locations := registry.duplicate_ids.get(url := document_part(absolute))):
+        return
+    below = fragment if is_pointer_fragment(fragment := fragment_part(absolute) or "") else ""
+    read = [
+        ref_value_in(parser, registry.loaded[document_part(at)], f"{at}{below}", or_missing=True) for at in locations
+    ]
+    if all(schema == read[0] for schema in read[1:]):
+        return
+    sources = [stable_repr(document_source(parser, document_part(location))) for location in locations]
+    warn_resource_ref(
+        parser,
+        f"The $id {stable_repr(redact_url(url))} is declared by more than one document ({', '.join(sources)}), so a "
+        f"reference to it names the last of them in input order, {sources[-1]}. Give each document an $id of its own.",
+    )
 
 
 def resolve_schema_resource_ref(
@@ -939,7 +983,7 @@ def resolve_schema_resource_ref(
         return resolve_lenient_resource_ref(parser, reference, base, document)
     absolute = urljoin(base, reference)
     resource, _, fragment = absolute.partition("#")
-    if (location := declared_location(parser, absolute)) is not None:
+    if (location := declared_location(parser, absolute, document)) is not None:
         return _document_location(location, document)
     if (
         not is_pointer_fragment(fragment)
@@ -972,17 +1016,27 @@ def held_resource_location(parser: SchemaResourcesHost, key: str) -> str | None:
     """Return the location of the schema a URL key names in another document the run holds, where it is read there.
 
     A key that is a URL loads its document from that URL. When a document of the run declares the URL instead (an
-    `$id`, an anchor below it), the reference names that schema, without a request, under
-    --read-refs-in-their-resources; without it, row ``legacy-held-resource-fetched``, only where the load finds no
-    document (``loads_document``), and the document at the URL is read where it does, as in 0.100.0.
+    `$id`, an anchor below it), the reference names that schema, under --read-refs-in-their-resources without a
+    request. Without it, row ``legacy-held-resource-fetched``: the URL is read as its load reads it
+    (``_url_document``), and the document found there is loaded, as released, where it differs from the schema the
+    run holds; where the read finds nothing or an equal document the held schema is read. A URL the referring
+    document declares itself is left to the load, so the reading of its own `$id` stays as released
+    (``--read-ids-with-empty-fragment``). A reference to an embedded schema's `$id` resolves through the registry
+    before its key reaches here, and a lenient (OpenAPI) document keeps one for the load under the same row
+    (``resolve_lenient_resource_ref``).
     """
     if not key.startswith(("http://", "https://")) or (location := declared_location(parser, key)) is None:
         return None
-    if document_part(location) == document_part(key):
+    if (document := document_part(location)) == document_part(key):
         return None
-    if resource_row(parser, "legacy-held-resource-fetched") is None or not loads_document(parser, key):
+    if resource_row(parser, "legacy-held-resource-fetched") is None:
         return location
-    return None
+    if document == current_document(parser):
+        return None
+    registry = parser._schema_resource_registry
+    resource = registry.location(document_part(key)) or location
+    held = ref_value_in(parser, registry.loaded[document_part(resource)], resource)
+    return None if loads_document(parser, key, other_than=held) else location
 
 
 def resolve_lenient_resource_ref(parser: SchemaResourcesHost, reference: str, base: str, document: str) -> str:
@@ -1022,7 +1076,7 @@ def resolve_lenient_resource_ref(parser: SchemaResourcesHost, reference: str, ba
             f"but JSON Schema resolves it to the schema with that $id at {stable_repr(redact_url(target))}. "
             "--read-refs-in-their-resources reads it there."
         )
-    parser._resource_ref_warnings.add(f"{message} Update the reference or the $id so that both name one schema.")
+    warn_resource_ref(parser, f"{message} Update the reference or the $id so that both name one schema.")
     return reference
 
 
@@ -1060,17 +1114,17 @@ def lenient_pointer_exists(parser: SchemaResourcesHost, document: str, reference
     return ref_value_in(parser, lenient, reference, or_missing=True) is not _MISSING_JSON_POINTER
 
 
-def loads_document(parser: SchemaResourcesHost, absolute: str) -> bool:
-    """Return whether loading an absolute reference as a document would find one.
+def loads_document(parser: SchemaResourcesHost, absolute: str, *, other_than: object = _MISSING_JSON_POINTER) -> bool:
+    """Return whether loading an absolute reference as a document would find one, one other than ``other_than``.
 
-    A file URI finds the file; a URL is read as its load reads it (``_get_ref_body``: refused, read from
-    --http-local-ref-path or fetched, and kept for that load), once per parse: a read that fails finds nothing.
+    A file URI finds the file; a URL is read as its load reads it (``_url_document``), once per parse: a read that
+    fails finds nothing.
     """
     if absolute.startswith("file://"):
         return file_uri_path(document_part(absolute)).is_file()
     if not is_url(absolute):
         return False
-    return parser._reads_document(document_part(absolute))
+    return (found := parser._url_document(document_part(absolute))) is not None and found != other_than
 
 
 def rewrite_schema_resource_refs(  # noqa: PLR0917
@@ -1216,7 +1270,7 @@ def prepare_schema_resources(parser: SchemaDocumentsHost, raw: dict[str, Any], p
         children=partial(iter_schema_resource_children, parser),
         identifier=partial(schema_resource_identifier, parser, document=document),
     )
-    registry.register(resources)
+    registry.register(resources, raw)
     record.implicit = resources.implicit_resources
     if resources.implicit_resources and resources.embeds_resources:
         record.lenient = raw

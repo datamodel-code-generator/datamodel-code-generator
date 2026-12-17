@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/whole-document/2-0-2/Base.json",
+  "title": "BaseFacet",
+  "type": "object",
+  "properties": {
+    "producer": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "producer"
+  ]
+}

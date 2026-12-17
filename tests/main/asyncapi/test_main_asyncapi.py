@@ -127,6 +127,31 @@ def test_main_asyncapi_3_json(output_file: Path) -> None:
     )
 
 
+@pytest.mark.parametrize("option", ["default", "option"])
+def test_held_root_ids_late_asyncapi(option: str, output_dir: Path) -> None:
+    """Read the input that declares the `$id` a component of another AsyncAPI input refers to, parsed later.
+
+    `MyFacet` of `afacet.yaml` refers to `BaseFacet` of `zbase.yaml` by its `$id` URL, which no request reads under
+    --no-allow-remote-refs. Every input is read before the first is parsed, so `MyFacet` imports `BaseFacet`; up to
+    0.111.0 the run failed on the refused read, as `zbase.yaml` was parsed later, also under
+    --read-refs-in-their-resources.
+    """
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "held_root_ids_late",
+        output_path=output_dir,
+        input_file_type="asyncapi",
+        extra_args=[
+            "--no-allow-remote-refs",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+            *(["--read-refs-in-their-resources"] if option == "option" else []),
+        ],
+    )
+
+
 def test_main_asyncapi_discriminator_state_isolated_per_document(output_dir: Path) -> None:
     """Reset document-local discriminator metadata for directory inputs."""
     run_main_and_assert(

@@ -470,8 +470,13 @@ class ResourceRegistry:
     duplicate_names: dict[str, Mapping[str, tuple[str, ...]]] = field(default_factory=dict)
     """The plain-name URIs that more than one schema of a document declares, by the document
     (``DocumentResources.duplicate_names``)."""
+    duplicate_ids: dict[str, list[str]] = field(default_factory=dict)
+    """The URLs that more than one document of the run declares, to the location each declares them at, in the order
+    the documents were registered; the last is the one ``locations`` names."""
     keys: dict[str, set[str]] = field(default_factory=dict)
     """The URIs each document registered, which a later registration of the document drops while they name it."""
+    loaded: dict[str, Mapping[str, object]] = field(default_factory=dict)
+    """Each registered document as it was loaded, where the schema a location of ``duplicate_ids`` names is read."""
     embeds: bool = False
 
     def forget(self, document: str) -> None:
@@ -485,15 +490,28 @@ class ResourceRegistry:
             self.embedded.pop((document, resource), None)
         self.first_dynamic_anchors.pop(document, None)
         self.duplicate_names.pop(document, None)
+        self.loaded.pop(document, None)
+        remaining = {
+            uri: [at for at in declared if document_part(at) != document]
+            for uri, declared in self.duplicate_ids.items()
+        }
+        self.duplicate_ids = {uri: declared for uri, declared in remaining.items() if len(declared) > 1}
 
-    def register(self, resources: DocumentResources) -> None:
-        """Register the resources of a document, as the walk over the document registered them before the graph."""
+    def register(self, resources: DocumentResources, loaded: Mapping[str, object]) -> None:
+        """Register the resources of a document, as the walk over the document registered them before the graph.
+
+        ``loaded`` is the document the walk read.
+        """
         document = resources.document
+        self.loaded[document] = loaded
         for uri, location in resources.names.items():
             if uri in resources.defaults:
                 self.locations.setdefault(uri, location)
-            else:
-                self.locations[uri] = location
+                continue
+            earlier = self.locations.get(uri)
+            if earlier is not None and "#" not in uri and document_part(earlier) != document:
+                self.duplicate_ids.setdefault(uri, [earlier]).append(location)
+            self.locations[uri] = location
         self.root_bases[document] = resources.root_base
         self.resources[document] = set(resources.resources)
         for resource, base in resources.bases.items():

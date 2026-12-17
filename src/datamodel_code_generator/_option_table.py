@@ -2656,7 +2656,8 @@ OPTIONS: Final[tuple[Option, ...]] = (
         "anchor of another document names the schema that declares it, and a $ref to a resource the run holds is never "
         "fetched. Without it a $defs member without schema keywords is read for its entries alone, only "
         "components/schemas are OpenAPI resources, an anchor of another document is found by the released search, and "
-        "a URL another document of the run declares is fetched where that succeeds, as in 0.100.0.",
+        "a URL another document of the run declares is fetched where that succeeds and read where it serves another "
+        "schema than the declaring document, as in 0.100.0.",
         preset=PresetJoin(
             "20261123",
             {"read_refs_in_their_resources": True},

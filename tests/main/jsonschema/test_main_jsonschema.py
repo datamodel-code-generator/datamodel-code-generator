@@ -44741,17 +44741,17 @@ def test_local_document_entered_from_remote(document: str, output_file: Path) ->
 def test_held_root_ids_named_by_url(
     order: str, option: str, mock_httpx_get: HttpxGetMockFactory, output_dir: Path
 ) -> None:
-    """Read the input that declares the `$id` URL another input of the directory refers to, without fetching it.
+    """Read the input that declares the `$id` URL another input of the directory refers to where the URL answers 404.
 
-    `owner.json` refers to the `$id` of a sibling input by its absolute URL, which answers 404. Up to 0.100.0 the run
-    fetched the URL and failed. Without the option the sibling is read where it is parsed first (`before`) and the
-    URL is still requested; where it is parsed later (`after`) the run fails as before (row
-    `legacy-inputs-prepared-as-parsed`). Under --read-refs-in-their-resources every input is read first and nothing
-    is requested.
+    `owner.json` refers to the `$id` of a sibling input by its absolute URL. Up to 0.100.0 the run fetched the URL
+    and failed. Every input is read before the first is parsed, so the sibling is read whether it is parsed before
+    `owner.json` (`before`) or after it (`after`, which failed up to 0.111.0). Without the option the URL is still
+    requested and warned about, as released (row `legacy-held-resource-fetched`); under
+    --read-refs-in-their-resources nothing is requested.
     """
     url = f"https://example.com/schemas/{'pet' if order == 'before' else 'animal'}.json"
     fetches = option == "default"
-    httpx_get_mock = mock_httpx_get(*([MockHttpxResponse(url, "", 404)] * 2 if fetches else []))
+    httpx_get_mock = mock_httpx_get(*([MockHttpxResponse(url, "", 404)] if fetches else []))
     with pytest.warns(FutureWarning, match="Remote \\$ref fetching") if fetches else nullcontext():
         run_main_and_assert(
             input_path=JSON_SCHEMA_DATA_PATH / "held_root_ids" / order,
@@ -44765,9 +44765,204 @@ def test_held_root_ids_named_by_url(
                 "builtin",
                 *(["--read-refs-in-their-resources"] if option == "option" else []),
             ],
-            expected_exit=Exit.ERROR if fetches and order == "after" else Exit.OK,
         )
     assert_httpx_get_kwargs(httpx_get_mock, called=fetches)
+
+
+@pytest.mark.parametrize("copy", ["differs", "equal"])
+@pytest.mark.parametrize("order", ["before", "after"])
+def test_held_root_ids_published_copy(
+    order: str, copy: str, mock_httpx_get: HttpxGetMockFactory, output_dir: Path
+) -> None:
+    """Read the copy the `$id` URL of a sibling input serves only where it differs from the sibling.
+
+    The URL of the sibling's `$id` serves a copy under --allow-remote-refs, in both file orders. A copy with one more
+    property (`differs`) is read as released: `owner.py` holds a second model with that property (row
+    `legacy-held-resource-fetched`). An equal copy (`equal`) names the sibling's schema, so `owner.json` imports the
+    sibling's model, where up to 0.111.0 it wrote a second model from the copy.
+    """
+    name = "pet" if order == "before" else "animal"
+    sibling = "a_pet.json" if order == "before" else "z_animal.json"
+    published = (JSON_SCHEMA_DATA_PATH / "held_root_ids" / order / sibling).read_text()
+    if copy == "differs":
+        published = published.replace('"properties": {', '"properties": {"published": {"type": "integer"}, ', 1)
+    httpx_get_mock = mock_httpx_get(*[MockHttpxResponse(f"https://example.com/schemas/{name}.json", published)] * 2)
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "held_root_ids" / order,
+        output_path=output_dir,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--allow-remote-refs",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ],
+    )
+    assert_httpx_get_kwargs(httpx_get_mock, called=True)
+
+
+@pytest.mark.parametrize(
+    "shape",
+    [
+        "pointer",
+        "trailing_hash",
+        "whole_document",
+        "nested_id",
+        "draft4_id",
+        "yaml",
+        "relative_to_id",
+        "anchor",
+    ],
+)
+def test_held_root_ids_late(shape: str, mock_httpx_get: HttpxGetMockFactory, output_dir: Path) -> None:
+    """Read the input that declares the `$id` another input refers to where it is parsed after the referring input.
+
+    `AFacet` refers to `BaseFacet` of `ZBase` by `ZBase`'s `$id` URL, which no request reads under
+    --no-allow-remote-refs. Up to 0.111.0 the run failed on the refused read, as `ZBase` was parsed later: by a JSON
+    pointer below the `$id` (`pointer`), an `$id` ending in `#` (`trailing_hash`), the whole document
+    (`whole_document`), a nested `$id` (`nested_id`), a draft 4 `id` (`draft4_id`), YAML inputs (`yaml`), a reference
+    relative to `AFacet`'s own `$id` (`relative_to_id`) and an `$anchor` (`anchor`).
+    """
+    httpx_get_mock = mock_httpx_get()
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "held_root_ids_late" / shape,
+        output_path=output_dir,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--no-allow-remote-refs",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ],
+    )
+    assert_httpx_get_kwargs(httpx_get_mock, called=False)
+
+
+@pytest.mark.parametrize(
+    ("order", "bases"),
+    [("first", ("ZBase1", "ZBase2")), ("between", ("Base1", "ZBase2")), ("last", ("Base1", "Base2"))],
+    ids=["first", "between", "last"],
+)
+def test_held_root_id_declared_by_two_inputs(
+    order: str, bases: tuple[str, str], mock_httpx_get: HttpxGetMockFactory, output_dir: Path
+) -> None:
+    """Read the last input in file order of two that declare the `$id` another input refers to, and warn.
+
+    The facet refers to a base URL that two bases declare, the last with one more property. It comes before both
+    bases (`first`), between them (`between`, where up to 0.111.0 the first base was read) or after both (`last`). The
+    last base in file order is read in each order, without a request, and the warning names both documents and says to
+    give each its own `$id`.
+    """
+    httpx_get_mock = mock_httpx_get()
+    with pytest.warns(SchemaResourceRefWarning) as warning_records:
+        run_main_and_assert(
+            input_path=JSON_SCHEMA_DATA_PATH / "held_root_ids_twice" / order,
+            output_path=output_dir,
+            input_file_type="jsonschema",
+            extra_args=[
+                "--no-allow-remote-refs",
+                "--output-model-type",
+                "pydantic_v2.BaseModel",
+                "--disable-timestamp",
+                "--formatters",
+                "builtin",
+            ],
+        )
+    assert_warnings_contain(
+        warning_records,
+        f"The $id 'https://example.com/{'duplicate-id' if order == 'first' else f'twice-{order}'}/2-0-2/Base.json' is "
+        f"declared by more than one document ('{bases[0]}.json', '{bases[1]}.json'), so a reference to it names the "
+        f"last of them in input order, '{bases[1]}.json'. Give each document an $id of its own.",
+    )
+    assert_httpx_get_kwargs(httpx_get_mock, called=False)
+
+
+def test_held_root_id_declared_twice_for_one_schema(mock_httpx_get: HttpxGetMockFactory, output_dir: Path) -> None:
+    """Warn of nothing where two inputs declare the `$id` another input refers to for one schema.
+
+    The facet sits between two copies of one base document. The reference reads the same schema whichever copy it
+    names, so the run warns of nothing and makes no request.
+    """
+    httpx_get_mock = mock_httpx_get()
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "held_root_ids_twice" / "equal",
+        output_path=output_dir,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--no-allow-remote-refs",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ],
+    )
+    assert_httpx_get_kwargs(httpx_get_mock, called=False)
+
+
+@pytest.mark.parametrize("option", ["default", "option"])
+def test_held_root_id_served_by_local_store_late(option: str, output_dir: Path) -> None:
+    """Read the copy --http-local-ref-path serves of the `$id` URL of a later input where it differs, as released.
+
+    `account.json` refers to the `$id` of `z_kept.json`, which is parsed after it, and the store holds a copy of that
+    URL with one more property. Without the option the store copy is read, as where the input is parsed first (row
+    `legacy-held-resource-fetched`); under --read-refs-in-their-resources `z_kept.json` is read.
+    """
+    root = JSON_SCHEMA_DATA_PATH / "held_root_ids_store"
+    run_main_and_assert(
+        input_path=root / "late",
+        output_path=output_dir,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--no-allow-remote-refs",
+            "--http-local-ref-path",
+            str(root / "store"),
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+            *(["--read-refs-in-their-resources"] if option == "option" else []),
+        ],
+    )
+
+
+@pytest.mark.parametrize("option", ["default", "option"])
+def test_held_embedded_id_read_without_request(
+    option: str, mock_httpx_get: HttpxGetMockFactory, output_dir: Path
+) -> None:
+    """Read the schema below the root of another input that declares the URL a reference names, without a request.
+
+    `AFacet` refers to `https://example.com/nested-id/2-0-2/BaseFacet.json`, the `$id` of `BaseFacet` below the root
+    of `ZBase`, and the URL serves a copy with one more property. The reference names the schema that declares the
+    `$id` before anything is loaded, so nothing is requested and `AFacet` imports `BaseFacet` with and without
+    --read-refs-in-their-resources; up to 0.111.0 the run read the published copy and wrote a second model from it.
+    """
+    url = "https://example.com/nested-id/2-0-2/BaseFacet.json"
+    published = (
+        '{"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "' + url + '", "title": "BaseFacet", '
+        '"type": "object", "properties": {"producer": {"type": "string"}, "published": {"type": "integer"}}}'
+    )
+    httpx_get_mock = mock_httpx_get(MockHttpxResponse(url, published))
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "held_root_ids_late" / "nested_id",
+        output_path=output_dir,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--allow-remote-refs",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+            *(["--read-refs-in-their-resources"] if option == "option" else []),
+        ],
+    )
+    assert_httpx_get_kwargs(httpx_get_mock, called=False)
 
 
 @pytest.mark.parametrize("option", ["default", "option"])
@@ -44775,8 +44970,9 @@ def test_held_root_id_served_by_local_store(option: str, output_dir: Path) -> No
     """Read the `$id` URL another input declares from --http-local-ref-path where the store serves it, as released.
 
     `user.json` refers to the `$id` of the sibling input `a_kept.json`, and the store holds a copy of that URL with one
-    more property. Without the option the store copy is read even under --no-allow-remote-refs, as in 0.100.0 (row
-    `legacy-held-resource-fetched`); under --read-refs-in-their-resources the input that declares the URL is read.
+    more property. Without the option the store copy, which differs from the input, is read even under
+    --no-allow-remote-refs, as in 0.100.0 (row `legacy-held-resource-fetched`); under --read-refs-in-their-resources
+    the input that declares the URL is read.
     """
     root = JSON_SCHEMA_DATA_PATH / "held_root_ids_store"
     run_main_and_assert(

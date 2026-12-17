@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/relative-to-id/Facet.json",
+  "$defs": {
+    "MyFacet": {
+      "allOf": [
+        {
+          "$ref": "2-0-2/Base.json#/$defs/BaseFacet"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -40,7 +40,6 @@ from __future__ import annotations
 
 import sys
 from dataclasses import dataclass
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, Final, Literal, TypeAlias, cast
 
 from datamodel_code_generator._requirements import REQUIREMENTS, python_target_meets
@@ -125,11 +124,6 @@ class OptionRelation:
     action: Literal["error", "value-error", "refuse", "warn"] = "error"
     text: str | None = None
     documented: bool = True
-
-
-def _several_documents(input_: object) -> bool:
-    """Return whether a run input is a directory or a list of paths: documents that are parsed one after another."""
-    return isinstance(input_, list) or (isinstance(input_, Path) and input_.is_dir())
 
 
 def _before_strenum(config: Any) -> bool:
@@ -281,20 +275,6 @@ OPTION_RELATIONS: Final[tuple[OptionRelation, ...]] = (
         ),
         text="--open-enums responses reads the operations of an OpenAPI document; the input is "
         "{record.input_file_type.value}",
-    ),
-    OptionRelation(
-        ("--open-enums", "requires", "--read-refs-in-their-resources"),
-        "`--open-enums responses` on a directory or list input requires `--read-refs-in-their-resources`.",
-        value=True,
-        when=OpenEnums.Responses.value,
-        stage="parser-options",
-        applies=lambda config, record: (
-            config.open_enums is OpenEnums.Responses
-            and not config.read_refs_in_their_resources
-            and _several_documents(record.input_)
-        ),
-        text="--open-enums responses on a directory or list input requires --read-refs-in-their-resources: the "
-        "operations of every input are read before the first is parsed",
     ),
     OptionRelation(
         ("--use-generic-base-class", "requires", "--output-model-type"),

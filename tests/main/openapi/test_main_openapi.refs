@@ -390,6 +390,12 @@ text	main/openapi/main_openapi/generate_invalid_dotted_retry_preserves_relative_
 	main/openapi/main_openapi/generate_openapi_keeps_referenced_path_item_original_unchanged.py
 [test_generate_strict_dotted_module_names]
 	main/openapi/main_openapi/generate_strict_dotted_module_names.py
+[test_held_component_id_of_another_document_late]
+	main/openapi/main_openapi/held_component_id_of_another_document_late/
+[test_held_root_id_served_late_openapi]
+	main/openapi/main_openapi/held_root_id_served_late_openapi/
+[test_held_root_ids_late_openapi]
+	main/openapi/main_openapi/held_root_ids_late_openapi/
 [test_internal_cycle_rebuilds_forward_class]
 inherit	main/openapi/main_openapi/internal_cycle_rebuilds_forward_class[inherit]/
 issue	main/openapi/main_openapi/internal_cycle_rebuilds_forward_class[issue]/

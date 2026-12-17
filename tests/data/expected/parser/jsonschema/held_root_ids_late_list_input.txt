@@ -1,0 +1,27 @@
+# __init__.py
+
+# ZBase.py
+from __future__ import annotations
+from typing import Any
+from pydantic import BaseModel, RootModel
+
+
+class Model(RootModel[Any]):
+    root: Any
+
+
+class BaseFacet(BaseModel):
+    producer: str
+# AFacet.py
+from __future__ import annotations
+from typing import Any, Optional
+from pydantic import RootModel
+from .ZBase import BaseFacet
+
+
+class Model(RootModel[Any]):
+    root: Any
+
+
+class MyFacet(BaseFacet):
+    name: Optional[str] = None

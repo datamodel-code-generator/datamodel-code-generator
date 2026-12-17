@@ -4,6 +4,9 @@
 	main/asyncapi/main_asyncapi/asyncapi_parser_renders_non_finite_embedded_schemas.py
 [test_generate_asyncapi]
 	main/asyncapi/main_asyncapi/generate_asyncapi.py
+[test_held_root_ids_late_asyncapi]
+default	main/asyncapi/main_asyncapi/held_root_ids_late_asyncapi[default]/
+option	main/asyncapi/main_asyncapi/held_root_ids_late_asyncapi[option]/	= main/asyncapi/main_asyncapi/held_root_ids_late_asyncapi[default]/
 [test_main_asyncapi_2_yaml]
 	main/asyncapi/main_asyncapi/2_yaml.py	= main/asyncapi/main_asyncapi/generate_asyncapi.py
 [test_main_asyncapi_3_json]

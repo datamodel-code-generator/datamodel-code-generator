@@ -1,0 +1,49 @@
+[[change]]
+id = "input-declared-ids-not-requested"
+category = "decided-change"
+title = "A URL another document of the run declares as an $id names that document unless it serves another schema"
+summary = "A $ref to a URL that another document of the run declares as an $id of its own (a root $id, or id, an anchor or a JSON pointer below it), such as an extension schema of a folder referring to its base schema by the base's published URL, is resolved to the document that declares it where the URL serves nothing or a copy equal to the declared schema. The URL is still requested without --read-refs-in-their-resources, as before, and where it serves a different copy (a live URL, or a copy under --http-local-ref-path) that copy is read as up to 0.113.0. Up to 0.113.0 an equal copy was read too, so a second model was written from it into the referring module; that module now imports the model from the module of the document that declares the URL. A nested $id of a $defs member of another document and an $id of a component of another OpenAPI document are resolved before any request, as where the declaring file came first; up to 0.113.0 a run in which the referring file came first requested the URL and read its copy. A URL the referring document declares itself is loaded as before (--read-ids-with-empty-fragment). Under --read-refs-in-their-resources nothing is requested, as before."
+refs = ["#7965"]
+decision = ["#7965"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+keep = { note = "A served copy that differs from the declared schema is still read; nothing restores the second model written from an equal copy: point the $ref at a URL no document of the run declares, or generate the referring schema without the document that declares it." }
+covers = [
+    "main/jsonschema/ids_with_empty_fragment/ids_with_empty_fragment[1.1-directory-same].txt",
+    "main/jsonschema/ids_with_empty_fragment/ids_with_empty_fragment[1.1-directory-same]/",
+    "main/jsonschema/main_jsonschema/held_embedded_id_read_without_request[default]/",
+    "main/jsonschema/main_jsonschema/held_embedded_id_read_without_request[option]/",
+    "main/jsonschema/main_jsonschema/held_root_ids_published_copy[after-differs]/",
+    "main/jsonschema/main_jsonschema/held_root_ids_published_copy[after-equal]/",
+    "main/jsonschema/main_jsonschema/held_root_ids_published_copy[before-differs]/",
+    "main/jsonschema/main_jsonschema/held_root_ids_published_copy[before-equal]/",
+    "main/main_general/show_help[False].txt",
+    "main/main_general/show_help[True].txt",
+    "main/openapi/main_openapi/held_component_id_of_another_document_late/",
+    "main/openapi/main_openapi/held_root_id_served_late_openapi/",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_held_compone~6bd27781.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_held_component_i~5c107f0d.errors.txt",
+    "main_kr/generate_prompt_basic.stdout.txt",
+    "main_kr/generate_prompt_json.stdout.txt",
+    "main_kr/generate_prompt_with_list_options.stdout.txt",
+    "main_kr/generate_prompt_with_options.stdout.txt",
+    "main_kr/generate_prompt_with_question.stdout.txt",
+    "main_kr/help_shows_new_options.txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_held_component_id_late_b.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_held_component_id_late_z.yaml].txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/held_root_anchor",
+    "tests/data/jsonschema/held_root_ids",
+    "tests/data/jsonschema/held_root_ids_store",
+    "tests/data/jsonschema/ids_with_empty_fragment",
+    "tests/data/jsonschema/dynamic_ref_remote_generic_specialization",
+    "tests/data/jsonschema/held_root_ids_late",
+    "tests/data/openapi/held_component_id_late",
+]
+backends = "*"
+options = "*"
+match = "^\\[(exit|warning|message)\\] "

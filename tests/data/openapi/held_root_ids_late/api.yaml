@@ -1,0 +1,14 @@
+openapi: 3.1.0
+info:
+  title: Facets
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    MyFacet:
+      allOf:
+        - $ref: https://example.com/openapi/2-0-2/Base.json#/$defs/BaseFacet
+        - type: object
+          properties:
+            name:
+              type: string

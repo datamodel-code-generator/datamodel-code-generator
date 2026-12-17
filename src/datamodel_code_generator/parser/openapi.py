@@ -1677,9 +1677,8 @@ class OpenAPIParser(JsonSchemaParser):
         """Yield each input specification the run has prepared when the first is parsed, in its context.
 
         Those of a directory or list input are the documents ``_prepare_input_documents`` read, every one of them (it
-        refuses an input that is no mapping), which ``--open-enums responses`` requires there
-        (--read-refs-in-their-resources). A single input is read and prepared
-        here as its parse prepares it, and its parse is handed the same dictionary (``_input_documents``).
+        refuses an input that is no mapping). A single input is read and prepared here as its parse prepares it, and
+        its parse is handed the same dictionary (``_input_documents``).
         """
         for source, path_parts in _schema_documents.get_context_source_path_parts(self):
             document = source.path.as_posix()

@@ -1,0 +1,13 @@
+asyncapi: 3.0.0
+info:
+  title: Facet
+  version: 1.0.0
+components:
+  schemas:
+    MyFacet:
+      allOf:
+        - $ref: https://example.com/asyncapi/BaseFacet.json
+        - type: object
+          properties:
+            name:
+              type: string

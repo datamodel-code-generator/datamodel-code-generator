@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "id": "https://example.com/draft4-id/facets/1-0-0/Facet.json",
+  "definitions": {
+    "MyFacet": {
+      "allOf": [
+        {
+          "$ref": "https://example.com/draft4-id/2-0-2/Base.json#/definitions/BaseFacet"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

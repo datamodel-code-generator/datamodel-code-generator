@@ -2865,6 +2865,86 @@ def test_main_invalid_dotted_schema_name_json_stdout(capsys: pytest.CaptureFixtu
     )
 
 
+def test_held_root_ids_late_openapi(output_dir: Path) -> None:
+    """Read the JSON Schema input that declares the `$id` a component of an OpenAPI input refers to, parsed later.
+
+    `MyFacet` of `api.yaml` refers to `BaseFacet` of `zbase.json` by `zbase.json`'s `$id` URL, which no request reads
+    under --no-allow-remote-refs. Up to 0.111.0 the run failed on the refused read, as `zbase.json` was parsed after
+    `api.yaml`.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "held_root_ids_late",
+        output_path=output_dir,
+        input_file_type="openapi",
+        extra_args=[
+            "--no-allow-remote-refs",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ],
+    )
+
+
+def test_held_root_id_served_late_openapi(mock_httpx_get: HttpxGetMockFactory, output_dir: Path) -> None:
+    """Read the copy the root `$id` URL of a sibling serves where it differs, for an OpenAPI component, as released.
+
+    `MyFacet` of `api.yaml` refers to the `$id` URL of `zbase.json`, parsed later, and the URL serves a copy with one
+    more property. The URL is requested and the copy is read, so `api.py` holds a second model with that property, as
+    up to 0.111.0 (row `legacy-held-resource-fetched`).
+    """
+    url = "https://example.com/openapi/2-0-2/Base.json"
+    published = (
+        '{"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "' + url + '", "$defs": {"BaseFacet": '
+        '{"type": "object", "properties": {"producer": {"type": "string"}, "published": {"type": "integer"}}}}}'
+    )
+    httpx_get_mock = mock_httpx_get(MockHttpxResponse(url, published))
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "held_root_ids_late",
+        output_path=output_dir,
+        input_file_type="openapi",
+        extra_args=[
+            "--allow-remote-refs",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ],
+    )
+    assert_httpx_get_kwargs(httpx_get_mock, called=True)
+
+
+def test_held_component_id_of_another_document_late(mock_httpx_get: HttpxGetMockFactory, output_dir: Path) -> None:
+    """Read the component of another OpenAPI input that declares the `$id` a reference names, parsed later.
+
+    `Owner` of `b.yaml` refers to the `$id` of the component `Pet` of `z.yaml`, and the URL serves a copy with one
+    more property. Nothing is requested and `b.yaml` imports `Pet` from `z.yaml`; up to 0.111.0 the run read the
+    published copy and wrote a second model from it.
+    """
+    url = "https://example.com/component-id/schemas/pet.json"
+    published = (
+        '{"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "' + url + '", "type": "object", '
+        '"properties": {"name": {"type": "string"}, "published": {"type": "integer"}}}'
+    )
+    httpx_get_mock = mock_httpx_get(MockHttpxResponse(url, published))
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "held_component_id_late",
+        output_path=output_dir,
+        input_file_type="openapi",
+        extra_args=[
+            "--allow-remote-refs",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ],
+    )
+    assert_httpx_get_kwargs(httpx_get_mock, called=False)
+
+
 def test_main_invalid_dotted_schema_name_default_directory(output_dir: Path) -> None:
     """Preserve legacy modular output and imports for default directory generation."""
     with freeze_time(TIMESTAMP):

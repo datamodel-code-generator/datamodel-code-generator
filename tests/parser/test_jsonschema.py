@@ -1183,6 +1183,21 @@ def test_json_schema_path_list_input_reads_each_source_once(tmp_path: Path, monk
     }
 
 
+def test_held_root_ids_late_list_input() -> None:
+    """Read the input of a list that declares the `$id` an earlier input of the list refers to.
+
+    `AFacet.json`, first in the list, refers to `BaseFacet` of `ZBase.json` by `ZBase.json`'s `$id` URL, which no
+    request reads with remote references refused. Every input of the list is read before the first is parsed, so
+    `AFacet` imports `BaseFacet`; up to 0.111.0 the parse failed on the refused read.
+    """
+    folder = DATA_PATH / "held_root_ids_late" / "pointer"
+    result = JsonSchemaParser(
+        source=[folder / "AFacet.json", folder / "ZBase.json"], base_path=folder, allow_remote_refs=False
+    ).parse(format_=False)
+    assert isinstance(result, dict)
+    assert_output("\n".join(f"# {'/'.join(name)}\n{module.body}" for name, module in result.items()))
+
+
 def test_json_schema_parser_warns_for_non_dict_text_source() -> None:
     """Test non-dict text sources are skipped with a warning."""
     with pytest.warns(UserWarning, match=r"\. is empty or not a dict\. Skipping this file"):

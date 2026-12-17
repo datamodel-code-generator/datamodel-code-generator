@@ -31,6 +31,8 @@ REFUSED_COPY = '{"type": "object", "properties": {"uri": {"type": "string", "req
 """A remote copy the generator refuses: an older text of the schema, with ``required: true`` inside a property."""
 READABLE_COPY = '{"$schema": "http://json-schema.org/draft-04/schema#", "type": "object", "title": "NewsItem"}'
 """A remote copy the generator reads, which becomes a module of its own."""
+SAME_COPY = "same"
+"""The URL serves the input document itself."""
 UNRELATED_OUTPUT = ("DeprecationWarning: Pydantic v2 with --use-annotated is recommended",)
 """The lines the stored text leaves out: the notice every Pydantic v2 run without --use-annotated shows."""
 
@@ -61,6 +63,7 @@ inside the document and nothing is fetched.""",
         pytest.param("1.0", "directory", False, REFUSED_COPY, Exit.ERROR, id="1.0-directory"),
         pytest.param("1.1", "file", False, READABLE_COPY, Exit.ERROR, id="1.1-file"),
         pytest.param("1.1", "directory", False, READABLE_COPY, Exit.OK, id="1.1-directory"),
+        pytest.param("1.1", "directory", False, SAME_COPY, Exit.OK, id="1.1-directory-same"),
         pytest.param("1.0", "file", True, None, Exit.OK, id="1.0-file-option"),
         pytest.param("1.0", "directory", True, None, Exit.OK, id="1.0-directory-option"),
         pytest.param("1.1", "file", True, None, Exit.OK, id="1.1-file-option"),
@@ -81,16 +84,18 @@ def test_ids_with_empty_fragment(
     """A `$ref` to the document's own `$id` written with an empty fragment (#6878), the shapes of the issue.
 
     Without the option the document at the URL is loaded, served here: the refused copy of 1.0 fails both output
-    kinds, the readable copy of 1.1 fails a single output file and is written as a second module of a directory, and
-    each run warns before the fetch and names the option. With the option nothing is fetched and every run writes the
-    one model the document holds, also into a directory (one module, written as a file). The stored text is what the
-    run printed, its exit status and the files it wrote.
+    kinds, the readable copy of 1.1 fails a single output file and is written as a second module of a directory, as
+    is a copy equal to the input (`same`), and each run warns before the fetch and names the option. With the option
+    nothing is fetched and every run writes the one model the document holds, also into a directory (one module,
+    written as a file). The stored text is what the run printed, its exit status and the files it wrote.
     """
     url = URL.format(version=version)
+    input_path = INPUT_PATH / f"ninjs_{version.replace('.', '_')}.json"
+    remote = input_path.read_text() if remote == SAME_COPY else remote
     httpx_get_mock = mock_httpx_get(*([] if remote is None else [MockHttpxResponse(url, remote)]))
     output_path = tmp_path / "out" / ("model.py" if output == "file" else "models")
     run_main_and_assert(
-        input_path=INPUT_PATH / f"ninjs_{version.replace('.', '_')}.json",
+        input_path=input_path,
         output_path=output_path,
         input_file_type="jsonschema",
         extra_args=[

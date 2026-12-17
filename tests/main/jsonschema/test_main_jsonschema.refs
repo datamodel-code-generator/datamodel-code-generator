@@ -5530,16 +5530,43 @@ legacy-option-custom-template	main/jsonschema/main_jsonschema/generate_jsonschem
 	main/jsonschema/main_jsonschema/generate_schema_validator_type_public_api.py	= main/jsonschema/main_jsonschema/generate_schema_validators.py
 [test_generate_strict_dotted_custom_generator_nested]
 	main/jsonschema/main_jsonschema/generate_strict_dotted_custom_generator_nested/
+[test_held_embedded_id_read_without_request]
+default	main/jsonschema/main_jsonschema/held_embedded_id_read_without_request[default]/	= main/jsonschema/main_jsonschema/held_root_ids_late[nested_id]/
+option	main/jsonschema/main_jsonschema/held_embedded_id_read_without_request[option]/	= main/jsonschema/main_jsonschema/held_root_ids_late[nested_id]/
 [test_held_root_anchor_named_by_url]
 default	main/jsonschema/main_jsonschema/held_root_anchor_named_by_url[default]/
 option	main/jsonschema/main_jsonschema/held_root_anchor_named_by_url[option]/	= main/jsonschema/main_jsonschema/held_root_anchor_named_by_url[default]/
+[test_held_root_id_declared_by_two_inputs]
+between	main/jsonschema/main_jsonschema/held_root_id_declared_by_two_inputs[between]/
+first	main/jsonschema/main_jsonschema/held_root_id_declared_by_two_inputs[first]/
+last	main/jsonschema/main_jsonschema/held_root_id_declared_by_two_inputs[last]/
+[test_held_root_id_declared_twice_for_one_schema]
+	main/jsonschema/main_jsonschema/held_root_id_declared_twice_for_one_schema/
 [test_held_root_id_served_by_local_store]
 default	main/jsonschema/main_jsonschema/held_root_id_served_by_local_store[default]/
 option	main/jsonschema/main_jsonschema/held_root_id_served_by_local_store[option]/
+[test_held_root_id_served_by_local_store_late]
+default	main/jsonschema/main_jsonschema/held_root_id_served_by_local_store_late[default]/
+option	main/jsonschema/main_jsonschema/held_root_id_served_by_local_store_late[option]/
+[test_held_root_ids_late]
+anchor	main/jsonschema/main_jsonschema/held_root_ids_late[anchor]/
+draft4_id	main/jsonschema/main_jsonschema/held_root_ids_late[draft4_id]/
+nested_id	main/jsonschema/main_jsonschema/held_root_ids_late[nested_id]/
+pointer	main/jsonschema/main_jsonschema/held_root_ids_late[pointer]/
+relative_to_id	main/jsonschema/main_jsonschema/held_root_ids_late[relative_to_id]/
+trailing_hash	main/jsonschema/main_jsonschema/held_root_ids_late[trailing_hash]/
+whole_document	main/jsonschema/main_jsonschema/held_root_ids_late[whole_document]/
+yaml	main/jsonschema/main_jsonschema/held_root_ids_late[yaml]/
 [test_held_root_ids_named_by_url]
+after-default	main/jsonschema/main_jsonschema/held_root_ids_named_by_url[after-default]/	= main/jsonschema/main_jsonschema/held_root_ids_named_by_url[after-option]/
 after-option	main/jsonschema/main_jsonschema/held_root_ids_named_by_url[after-option]/
 before-default	main/jsonschema/main_jsonschema/held_root_ids_named_by_url[before-default]/
 before-option	main/jsonschema/main_jsonschema/held_root_ids_named_by_url[before-option]/	= main/jsonschema/main_jsonschema/held_root_ids_named_by_url[before-default]/
+[test_held_root_ids_published_copy]
+after-differs	main/jsonschema/main_jsonschema/held_root_ids_published_copy[after-differs]/
+after-equal	main/jsonschema/main_jsonschema/held_root_ids_published_copy[after-equal]/	= main/jsonschema/main_jsonschema/held_root_ids_named_by_url[after-option]/
+before-differs	main/jsonschema/main_jsonschema/held_root_ids_published_copy[before-differs]/
+before-equal	main/jsonschema/main_jsonschema/held_root_ids_published_copy[before-equal]/	= main/jsonschema/main_jsonschema/held_root_ids_named_by_url[before-default]/
 [test_inline_allof_validators]
 anyof-api-builtin	main/jsonschema/main_jsonschema/inline_allof_validators[anyof-api-builtin].native.txt
 anyof-api-builtin	main/jsonschema/main_jsonschema/inline_allof_validators[anyof-api-builtin].py
