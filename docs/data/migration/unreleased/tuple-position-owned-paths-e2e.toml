@@ -1,9 +1,0 @@
-[[change]]
-id = "tuple-position-owned-paths-e2e"
-category = "harness"
-title = "Cover the tuple position a holder keeps with an end-to-end case"
-summary = "New e2e case for a branch only a unit test of a removed private delegate reached, with no change to what dcg generates."
-refs = ["#8064"]
-covers = [
-    "main/jsonschema/unique_items_union_and_owned_paths/main_jsonschema_unique_items_owned_by_one_tuple_position.py",
-]
