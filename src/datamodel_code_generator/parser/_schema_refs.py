@@ -654,8 +654,17 @@ def ref_path(parser: SchemaRefsHost, ref: str) -> str:
 
 
 def outside_home(parser: SchemaRefsHost, ref: str) -> bool:
-    """Return whether a reference with an edge is read outside the document that holds it, the one parsed now."""
-    return isinstance(ref, ResolvedRef) and ref.edge.document != current_document(parser)
+    """Return whether a reference with an edge is read outside the document it resolves in, the one parsed now.
+
+    That is the document that holds it, or for a schema converted from another format, the document of its own the
+    schema is kept in (``home``).
+    """
+    if not isinstance(ref, ResolvedRef):
+        return False
+    edge = ref.edge
+    return (edge.document if edge.home is None else schema_resource_document(parser, [edge.home])) != current_document(
+        parser
+    )
 
 
 def is_local_ref(parser: SchemaRefsHost, ref: str) -> bool:

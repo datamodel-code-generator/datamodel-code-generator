@@ -1,0 +1,108 @@
+asyncapi: 3.0.0
+info:
+  title: Message trait headers in Avro merged with JSON Schema headers
+  version: 1.0.0
+channels:
+  orders:
+    address: orders
+    messages:
+      orderCreated:
+        payload:
+          type: string
+        headers:
+          type: object
+          required:
+            - tenant
+          properties:
+            tenant:
+              type: string
+        traits:
+          - headers:
+              schemaFormat: application/vnd.apache.avro;version=1.9.0
+              schema:
+                type: record
+                name: Trace
+                fields:
+                  - name: traceId
+                    type: string
+                  - name: span
+                    type:
+                      type: record
+                      name: Span
+                      fields:
+                        - name: id
+                          type: long
+                  - name: kind
+                    type:
+                      type: enum
+                      name: Kind
+                      symbols:
+                        - PRODUCER
+                        - CONSUMER
+                  - name: note
+                    type:
+                      - 'null'
+                      - string
+                    default: null
+      orderAudited:
+        payload:
+          type: string
+        headers:
+          schemaFormat: application/vnd.apache.avro;version=1.9.0
+          schema:
+            type: record
+            name: Audit
+            fields:
+              - name: auditor
+                type: string
+        traits:
+          - headers:
+              schemaFormat: application/schema+json;version=draft-07
+              schema:
+                type: object
+                properties:
+                  traceId:
+                    type: string
+      orderShipped:
+        payload:
+          type: string
+        headers:
+          type: object
+          properties:
+            carrier:
+              type: string
+        traits:
+          - $ref: '#/components/messageTraits/Origin'
+      orderCancelled:
+        payload:
+          type: string
+        headers:
+          type: object
+          properties:
+            reason:
+              type: string
+        traits:
+          - $ref: '#/components/messageTraits/Origin'
+operations:
+  receiveOrders:
+    action: receive
+    channel:
+      $ref: '#/channels/orders'
+components:
+  messageTraits:
+    Origin:
+      headers:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          type: record
+          name: OriginHeaders
+          fields:
+            - name: region
+              type: string
+            - name: service
+              type:
+                type: record
+                name: Service
+                fields:
+                  - name: name
+                    type: string

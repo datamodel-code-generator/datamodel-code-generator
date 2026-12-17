@@ -1,0 +1,25 @@
+[[change]]
+id = "asyncapi-merged-avro-header-layers"
+category = "experimental"
+title = "Merged AsyncAPI message headers read an Avro Multi Format Schema Object as the JSON Schema it converts to"
+summary = "Under `--merge-message-trait-headers` (and the dated presets that set it), headers of a message trait or of the message given in Avro (`schemaFormat: application/vnd.apache.avro...`) are merged as the JSON Schema dcg converts them to, with their nested records and enums, as when the Avro headers are the only ones. The headers of the other traits or of the message were dropped before, or the Avro ones were. As with JSON Schema headers, the message's own `required` list replaces the trait's. Where two layers hold a recursive record or a recursive JSON Schema `$ref`, the merge keeps the later layer's reference where the same two schemas meet again; generation stopped at the recursion limit for such layers before, in JSON Schema as well. Headers in Protocol Buffers or XML Schema that have to be merged with other headers now stop generation with an error instead of writing a class that lacks the other headers."
+refs = ["#8212"]
+decision = ["#8212"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["input-format.asyncapi"], input_file_types = ["asyncapi"], options = ["--merge-message-trait-headers"] }
+covers = [
+    "main/asyncapi/main_asyncapi/merge_message_trait_headers_in_avro.py",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_merged_trait_headers_avro.yaml].txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/asyncapi/merged_trait_headers",
+    "tests/data/asyncapi/merged_trait_headers/avro.yaml",
+    "tests/data/asyncapi/merged_trait_headers/recursive_avro.yaml",
+    "tests/data/asyncapi/merged_trait_headers/recursive_json_schema.yaml",
+]
+backends = "*"
+options = "*"

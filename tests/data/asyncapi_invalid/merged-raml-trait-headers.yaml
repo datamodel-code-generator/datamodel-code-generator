@@ -1,0 +1,28 @@
+asyncapi: 3.0.0
+info:
+  title: Message trait headers in RAML merged with JSON Schema headers
+  version: 1.0.0
+channels:
+  orders:
+    address: orders
+    messages:
+      orderCreated:
+        payload:
+          type: string
+        headers:
+          type: object
+          properties:
+            tenant:
+              type: string
+        traits:
+          - headers:
+              schemaFormat: application/raml+yaml;version=1.0
+              schema:
+                type: object
+                properties:
+                  traceId: string
+operations:
+  receiveOrders:
+    action: receive
+    channel:
+      $ref: '#/channels/orders'
