@@ -56,3 +56,109 @@ backends = ["msgspec.Struct"]
 options = "*"
 aspects = ["message", "warning"]
 match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."
+
+[[change.cells]]
+input = [
+    "tests/data/openapi/*",
+    "tests/data/openapi/*/**",
+]
+backends = ["msgspec.Struct"]
+options = [[]]
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."
+
+[[change.cells]]
+input = [
+    "tests/data/asyncapi/*",
+    "tests/data/asyncapi/*/**",
+]
+backends = ["msgspec.Struct"]
+options = [[]]
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/[a-d]*",
+    "tests/data/jsonschema/[a-d]*/**",
+]
+backends = ["msgspec.Struct"]
+options = [[]]
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/[e-m]*",
+    "tests/data/jsonschema/[e-m]*/**",
+]
+backends = ["msgspec.Struct"]
+options = [[]]
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."
+
+[[change.cells]]
+input = [
+    "tests/data/asyncapi/string_discriminator",
+    "tests/data/jsonschema/discriminator_enum_const_outside_enum.json",
+    "tests/data/jsonschema/discriminator_enum_unnamed_tags.json",
+    "tests/data/jsonschema/discriminator_inherited_schema_tag.json",
+    "tests/data/jsonschema/serde_tagged_all_of_parts.json",
+    "tests/data/openapi/discriminator_allof.yaml",
+    "tests/data/openapi/discriminator_enum_duplicate.yaml",
+    "tests/data/openapi/discriminator_enum_modules.yaml",
+    "tests/data/openapi/discriminator_enum_sanitized.yaml",
+    "tests/data/openapi/discriminator_enum.yaml",
+    "tests/data/openapi/discriminator_field_aliases",
+    "tests/data/openapi/discriminator_inline_variants.yaml",
+    "tests/data/openapi/discriminator_mapped_variants",
+    "tests/data/openapi/discriminator_mapping_other_document",
+    "tests/data/openapi/discriminator_merged_variant_tag_limits.yaml",
+    "tests/data/openapi/discriminator_merged_variant_tags_nested_clash.yaml",
+    "tests/data/openapi/discriminator_msgspec_tagged_unions_inherited.yaml",
+    "tests/data/openapi/discriminator_multiple_aliases_allof.yaml",
+    "tests/data/openapi/discriminator_no_mapping.yaml",
+    "tests/data/openapi/discriminator_partial_mapping.yaml",
+    "tests/data/openapi/discriminator_pattern_mismatch.yaml",
+]
+backends = ["msgspec.Struct"]
+options = "*"
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."
+
+[[change.cells]]
+input = [
+    "tests/data/openapi/discriminator_reuse_variant_module_base_fields.yaml",
+    "tests/data/openapi/discriminator_shared_written_tag",
+    "tests/data/openapi/discriminator_with_properties.yaml",
+    "tests/data/openapi/include_schemas",
+    "tests/data/openapi/inherited_placeholder_module_order",
+    "tests/data/openapi/msgspec_enum_values_in_discriminator_modules",
+    "tests/data/openapi/msgspec_enum_values_in_discriminator.yaml",
+    "tests/data/openapi/schema_intersection",
+    "tests/data/openapi/variant_tag_values",
+]
+backends = ["msgspec.Struct"]
+options = "*"
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."
+
+[[change.cells]]
+input = [
+    "payload:openapi/**",
+]
+input_file_type = "openapi"
+backends = ["msgspec.Struct"]
+options = "*"
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."
+
+[[change.cells]]
+input = [
+    "payload:jsonschema/**",
+]
+input_file_type = "jsonschema"
+backends = ["msgspec.Struct"]
+options = "*"
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."

@@ -1,0 +1,8 @@
+[[change]]
+id = "gate-cells-of-msgspec-warning-records"
+category = "internal"
+title = "The behaviour gate runs the cells the msgspec warning records declare beside the cells of its own test inputs"
+refs = ["#7927", "#8091"]
+covers = [
+    "behaviour_diff_script/gate_shards_judge_the_stale_entries_of_an_unsharded_run.txt",
+]

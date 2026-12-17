@@ -1,15 +1,15 @@
 shard 1/1: exit=1
 allowlist: allowlist entry 1 (['tests/data/jsonschema/const.json', 'tests/data/jsonschema/duration.json']) is stale: it accepted no change
 allowlist: allowlist entry 2 (tests/data/jsonschema/boolean_property.json) is stale: it accepted no change
-cells: 144 (tier nightly, shard 1/1)
-shard 1/3: exit=1
+cells: 147 (tier nightly, shard 1/1)
+shard 1/3: exit=0
+cells: 47 (tier nightly, shard 1/3)
+shard 2/3: exit=1
 allowlist: allowlist entry 1 (['tests/data/jsonschema/const.json', 'tests/data/jsonschema/duration.json']) is stale: it accepted no change
 allowlist: allowlist entry 2 (tests/data/jsonschema/boolean_property.json) is stale: it accepted no change
-probed: allowlist entry 1: 63 cells of other shards ran to judge it
-probed: allowlist entry 2: 35 cells of other shards ran to judge it
-cells: 46 (tier nightly, shard 1/3)
-shard 2/3: exit=0
-cells: 47 (tier nightly, shard 2/3)
+probed: allowlist entry 1: 68 cells of other shards ran to judge it
+probed: allowlist entry 2: 30 cells of other shards ran to judge it
+cells: 49 (tier nightly, shard 2/3)
 shard 3/3: exit=0
 cells: 51 (tier nightly, shard 3/3)
 shards == unsharded: True

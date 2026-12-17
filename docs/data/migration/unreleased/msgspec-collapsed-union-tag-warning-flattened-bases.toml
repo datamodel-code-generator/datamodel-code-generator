@@ -24,3 +24,43 @@ backends = ["msgspec.Struct"]
 options = "*"
 aspects = ["message", "warning"]
 match = "\\S+ is a variant of discriminated unions that map '\\S+' to different tags: it keeps '\\S+' from \\S+, so these unions cannot decode it: .*"
+
+[[change.cells]]
+input = [
+    "tests/data/openapi/*",
+    "tests/data/openapi/*/**",
+]
+backends = ["msgspec.Struct"]
+options = [[]]
+aspects = ["message", "warning"]
+match = "\\S+ is a variant of discriminated unions that map '\\S+' to different tags: it keeps '\\S+' from \\S+, so these unions cannot decode it: .*"
+
+[[change.cells]]
+input = [
+    "tests/data/asyncapi/*",
+    "tests/data/asyncapi/*/**",
+]
+backends = ["msgspec.Struct"]
+options = [[]]
+aspects = ["message", "warning"]
+match = "\\S+ is a variant of discriminated unions that map '\\S+' to different tags: it keeps '\\S+' from \\S+, so these unions cannot decode it: .*"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/[a-d]*",
+    "tests/data/jsonschema/[a-d]*/**",
+]
+backends = ["msgspec.Struct"]
+options = [[]]
+aspects = ["message", "warning"]
+match = "\\S+ is a variant of discriminated unions that map '\\S+' to different tags: it keeps '\\S+' from \\S+, so these unions cannot decode it: .*"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/[e-m]*",
+    "tests/data/jsonschema/[e-m]*/**",
+]
+backends = ["msgspec.Struct"]
+options = [[]]
+aspects = ["message", "warning"]
+match = "\\S+ is a variant of discriminated unions that map '\\S+' to different tags: it keeps '\\S+' from \\S+, so these unions cannot decode it: .*"
