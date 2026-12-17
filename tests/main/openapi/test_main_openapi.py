@@ -811,10 +811,16 @@ def test_main_openapi_use_msgspec_tagged_unions(output_file: Path) -> None:
     [
         pytest.param("discriminator_field_aliases/direct.json", id="fields"),
         pytest.param("discriminator_mapping_msgspec_untagged.yaml", id="shared-variants"),
+        pytest.param("discriminator_msgspec_shared_variant_two_tags.yaml", id="two-tags-plain-first"),
+        pytest.param("discriminator_msgspec_shared_variant_two_tags_const_first.yaml", id="two-tags-const-first"),
     ],
 )
 def test_main_openapi_discriminator_msgspec_default(input_file: str, output_file: Path) -> None:
-    """Keep the released msgspec discriminator output without --use-msgspec-tagged-unions."""
+    """Keep the released msgspec discriminator output without --use-msgspec-tagged-unions.
+
+    The warnings say what the option does with each untagged union. Of two unions that tag one struct by different
+    properties the option tags the first declared, also where the run without it tags the other by a const.
+    """
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
         run_main_and_assert(
@@ -835,6 +841,7 @@ def test_main_openapi_discriminator_msgspec_default(input_file: str, output_file
             f"{message}\n"
             for message in dict.fromkeys(str(record.message) for record in recorded if record.category is UserWarning)
         ),
+        name="warnings",
     )
 
 
@@ -1507,6 +1514,44 @@ def test_main_openapi_msgspec_tagged_unions_modules(name: str, output_dir: Path)
             "--disable-timestamp",
         ],
         force_exec_validation=True,
+    )
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "msgspec_tagged_unions_modules",
+        "msgspec_tagged_unions_modules_variants_first",
+        "msgspec_untagged_unions_modules_related",
+    ],
+)
+def test_main_openapi_msgspec_untagged_unions_modules(name: str, output_dir: Path) -> None:
+    """Suggest --use-msgspec-tagged-unions for variants whose base struct a union of another module lets it tag.
+
+    Without the option the unions stay untagged, and the warning names the option because it tags them, whichever
+    module is generated first, also where an earlier module tags by a const a union of the same struct that the option
+    leaves untagged.
+    """
+    with warnings.catch_warnings(record=True) as recorded:
+        warnings.simplefilter("always")
+        run_main_and_assert(
+            input_path=OPEN_API_DATA_PATH / f"discriminator_{name}.yaml",
+            output_path=output_dir,
+            input_file_type="openapi",
+            extra_args=[
+                "--output-model-type",
+                "msgspec.Struct",
+                "--target-python-version",
+                "3.10",
+                "--disable-timestamp",
+            ],
+        )
+    assert_output(
+        "".join(
+            f"{message}\n"
+            for message in dict.fromkeys(str(record.message) for record in recorded if record.category is UserWarning)
+        ),
+        name="warnings",
     )
 
 

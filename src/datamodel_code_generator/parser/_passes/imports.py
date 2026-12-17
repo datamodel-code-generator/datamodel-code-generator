@@ -965,13 +965,24 @@ def _msgspec_refused_union_structs(
     return refusal
 
 
-def _msgspec_union_message(name: str, refusal: _MsgspecRefusal, *, discriminated: bool) -> str:
-    """Describe a union of Struct types that msgspec refuses to decode."""
+def _msgspec_union_message(
+    name: str, refusal: _MsgspecRefusal, *, discriminated: bool, untagged_by_option: str | None = None
+) -> str:
+    """Describe a union of Struct types that msgspec refuses to decode.
+
+    A discriminated union names ``--use-msgspec-tagged-unions`` only where the option tags it, else why it does not
+    (``UnionTagDecision.untagged_by_option``).
+    """
     structs, clash = refusal
     names = ", ".join(struct.class_name for struct in structs)
     union = f"the discriminated union {name}" if discriminated else f"the union {name}"
     if clash is not None:
         return f"msgspec cannot decode {union}: its Struct types {names} {clash}."
+    if discriminated and untagged_by_option is not None:
+        return (
+            f"msgspec cannot decode {union}: its Struct types {names} are not all tagged, and "
+            f"--use-msgspec-tagged-unions cannot tag them: {untagged_by_option}."
+        )
     if discriminated:
         return (
             f"msgspec cannot decode {union}: its Struct types {names} are not all tagged. "
@@ -2018,6 +2029,7 @@ def warn_about_msgspec_decoding(  # noqa: PLR0912
     models = _context_models(contexts)
     named = {model.class_name: model for model in models}
     literal_enum_ids = parser._literal_under_all_enum_reference_ids
+    union_decisions = parser._tag_plan.unions
     for model in models:
         if isinstance(model, Enum):
             for message in filter(
@@ -2062,8 +2074,16 @@ def warn_about_msgspec_decoding(  # noqa: PLR0912
             if member is not None:
                 warn_as_parser_base(_msgspec_literal_member_message(name, member), UserWarning, stacklevel=2)
             if refused:
+                decision = union_decisions.get(id(field))
                 warn_as_parser_base(
-                    _msgspec_union_message(name, refusal, discriminated=discriminated), UserWarning, stacklevel=2
+                    _msgspec_union_message(
+                        name,
+                        refusal,
+                        discriminated=discriminated,
+                        untagged_by_option=decision.untagged_by_option if decision is not None else None,
+                    ),
+                    UserWarning,
+                    stacklevel=2,
                 )
             for clash in clashes.values():
                 warn_as_parser_base(_msgspec_enum_union_message(name, clash), UserWarning, stacklevel=2)

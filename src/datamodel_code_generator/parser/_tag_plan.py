@@ -1628,18 +1628,20 @@ def _base_fields(model: DataModel) -> Iterator[DataModelFieldBase]:
 def _has_related_instance_field(
     model: DataModel,
     source_name: str,
-    tagged_fields: set[int],
+    class_vars: Mapping[int, bool],
     derived_models: Mapping[ModelKey, list[DataModel]],
     *,
     flattens_reused: bool,
 ) -> bool:
     """Return whether a base or derived struct keeps an instance field of that name once the unions are tagged.
 
+    A field whose id ``class_vars`` holds is a class variable where it says so, whatever the field's extras say.
+
     With ``flattens_reused``, the base of a model that reuse made an empty subclass does not count: the model declares
     the fields of its base when it is tagged beside other structs (``tag_fields_of_tagged_bases``).
     """
     return any(
-        id(field_) not in tagged_fields and _keeps_instance_field(field_, source_name)
+        _keeps_instance_field(field_, source_name, is_class_var=class_vars.get(id(field_)))
         for field_ in chain(
             () if flattens_reused and model.reused_reference is not None else _base_fields(model),
             _iter_derived_fields(model, derived_models, _ModelKeys()),
@@ -1656,6 +1658,12 @@ class UnionTagDecision:
     """The final names of the union, None where the end of L5 drops the discriminator of a site L5 did not see."""
     status: SiteStatus
     msgspec: MsgspecOutcome | None = None
+    untagged_by_option: str | None = None
+    """Why ``--use-msgspec-tagged-unions`` leaves the struct tags of a msgspec union out, with or without it given."""
+    tagged_by_option: tuple[DataModelFieldBase, ...] = ()
+    """The tag fields ``--use-msgspec-tagged-unions`` makes struct tags of the union, with or without it given."""
+    tagged_without_option: tuple[DataModelFieldBase, ...] = ()
+    """The tag fields made struct tags of the union without ``--use-msgspec-tagged-unions``."""
 
 
 @final
@@ -1673,17 +1681,19 @@ def tag_msgspec_unions(
     derived_models: Mapping[ModelKey, list[DataModel]],
     *,
     defers_related: bool,
+    class_vars: Mapping[int, bool],
 ) -> list[tuple[MsgspecUnion, MsgspecOutcome, str]]:
     """Return what becomes of each msgspec union's struct tags, whatever the order the unions are declared in, and why.
 
     msgspec refuses a tag field that a base or derived struct keeps as an instance field, so unions are left out
     until the remaining ones agree. A struct that two tag fields claim keeps the first one. While other modules
     remain (``defers_related``), the unions left out for such a struct wait, as a union of a later module may tag it
-    (row ``legacy-decide-in-union-module``).
+    (row ``legacy-decide-in-union-module``). A field whose id ``class_vars`` holds is a class variable where it says so,
+    whatever its extras say: the option's state of the tag fields decided before.
     """
     related: dict[int, list[str]] = {}
     while True:
-        tagged_fields: set[int] = set()
+        tagged_fields = dict(class_vars)
         untaggable: dict[int, list[str]] = {}
         for index, union in enumerate(unions):
             if index in related:
@@ -1694,13 +1704,13 @@ def tag_msgspec_unions(
                 for model, tag_field, value in union.tags
                 if struct_tag_conflicts(value, _iter_mapping_discriminator_values(model, mapping))
                 or any(
-                    other is not tag_field and (other.extras.get("is_classvar") or id(other) in tagged_fields)
+                    other is not tag_field and tagged_fields.get(id(other), bool(other.extras.get("is_classvar")))
                     for other in model.fields
                 )
             ]:
                 untaggable[index] = names
             else:
-                tagged_fields.update(id(tag_field) for _, tag_field, _ in union.tags)
+                tagged_fields.update((id(tag_field), True) for _, tag_field, _ in union.tags)
         if not (
             found := {
                 index: names

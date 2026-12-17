@@ -254,6 +254,7 @@ if TYPE_CHECKING:
     )
     from datamodel_code_generator.parser._tag_plan import (
         DiscriminatorTag,
+        MsgspecOutcome,
         TagPlan,
     )
     from datamodel_code_generator.parser.generation import GraphBuilder
@@ -1044,25 +1045,18 @@ def _reached_ids(data_type: DataType) -> set[int]:
     return reached
 
 
-def _tag_discriminator_unions(
-    builder: GraphBuilder,
-    unions: list[MsgspecUnion],
-    derived_models: Mapping[ModelKey, list[DataModel]],
-    *,
-    defers_related: bool,
-) -> list[MsgspecUnion]:
+def _tag_discriminator_unions(builder: GraphBuilder, outcomes: list[tuple[MsgspecUnion, MsgspecOutcome, str]]) -> None:
     """Tag the msgspec unions the tag plan lets take struct tags (``tag_msgspec_unions``), recording each outcome.
 
-    The unions it leaves untagged are warned about; those that wait for a later module are returned.
+    The unions it leaves untagged are warned about; those that wait for a later module are left as they are.
     """
-    deferred: list[MsgspecUnion] = []
-    for union, outcome, reason in tag_msgspec_unions(unions, derived_models, defers_related=defers_related):
+    for union, outcome, reason in outcomes:
         union.decision.msgspec = outcome
         match outcome:
             case "applied":
                 _apply_discriminator_tags(builder, union.tags, union.tag_field)
             case "deferred":
-                deferred.append(union)
+                continue
             case _:
                 warn_as_parser_base(
                     f"Discriminator {stable_repr(union.tag_field)} of {union.decision.site.model.class_name} cannot be "
@@ -1070,7 +1064,6 @@ def _tag_discriminator_unions(
                     UserWarning,
                     stacklevel=2,
                 )
-    return deferred
 
 
 def _apply_discriminator_tags(builder: GraphBuilder, tags: list[DiscriminatorTag], tag_field: str) -> None:
@@ -2298,13 +2291,16 @@ def apply_discriminator_type(  # noqa: PLR0912, PLR0914, PLR0915
     """Write the tags that the discriminated unions of a module give their variants, and tag msgspec unions.
 
     The tag plan decides; this pass writes each decision through the store as it reads the next, since a variant may
-    read a tag field the write for an earlier variant changed, and records the decisions in the plan.
+    read a tag field the write for an earlier variant changed, and records the decisions in the plan. Without
+    ``--use-msgspec-tagged-unions`` it asks the option's decision too, applying nothing, to record why it would leave a
+    union untagged: the tag fields the run without it made class variables are instance fields to that decision.
     """
     tagged_unions = parser.use_msgspec_tagged_unions
     tag_by_payload_name = tagged_unions or parser.tag_msgspec_by_payload_name
     unions: list[MsgspecUnion] = []
     plan = parser._tag_plan
     builder = parser._graph_builder
+    discriminator_data_type = parser._create_discriminator_data_type
     namer = field_namer(parser.model_resolver, parser.field_name_model_type)
     for site in iter_union_sites(models):
         model, field = site.model, site.field
@@ -2346,6 +2342,7 @@ def apply_discriminator_type(  # noqa: PLR0912, PLR0914, PLR0915
         field_name = names.field_name
 
         tags: list[DiscriminatorTag] = []
+        option_tags: list[DiscriminatorTag] = []
         union_name = site_display_name(parser, model, field)
         collapsed_unions: list[tuple[str, list[DataType], dict[str, str]]] = []
         for _, duplicate, removed in parser._collapsed_reuse_unions.get(id(field), ()):
@@ -2414,7 +2411,7 @@ def apply_discriminator_type(  # noqa: PLR0912, PLR0914, PLR0915
                             if field_data_type.reference:
                                 builder.detach_data_type_ref(field_data_type)
 
-                        new_discriminator_data_type = parser._create_discriminator_data_type(
+                        new_discriminator_data_type = discriminator_data_type(
                             enum_source,
                             discriminator_values,
                             discriminator_model,
@@ -2425,13 +2422,13 @@ def apply_discriminator_type(  # noqa: PLR0912, PLR0914, PLR0915
                         tag_fields.append((discriminator_model, discriminator_field, discriminator_values))
                         plan.record_reused_tag_field(discriminator_field, annotates_tag=annotates_new_tag)
                         literal_default = None
-                        if tagged_unions and struct_tags:
-                            tags.append((
+                        if struct_tags:
+                            (tags if tagged_unions else option_tags).append((
                                 discriminator_model,
                                 discriminator_field,
                                 mapped_struct_tag(discriminator_values, enum_source),
                             ))
-                        elif parser.force_optional_for_required_fields:
+                        if not (tagged_unions and struct_tags) and parser.force_optional_for_required_fields:
                             literal_default = _get_single_discriminator_default(
                                 new_discriminator_data_type, enum_source, decided.first_tag
                             )
@@ -2442,7 +2439,7 @@ def apply_discriminator_type(  # noqa: PLR0912, PLR0914, PLR0915
                             ImportProducer("discriminator", discriminator_model, discriminator_field),
                         )
             if not has_one_literal:
-                new_data_type = parser._create_discriminator_data_type(
+                new_data_type = discriminator_data_type(
                     base_enum_source := view.inherited_enum(discriminator_model),
                     discriminator_values,
                     discriminator_model,
@@ -2478,36 +2475,58 @@ def apply_discriminator_type(  # noqa: PLR0912, PLR0914, PLR0915
                         [discriminator_field], discriminator_model.reference, parser.field_name_model_type
                     )
                 plan.record_reused_tag_field(discriminator_field, annotates_tag=annotates_new_tag)
-                if appended_takes_struct_tag(
-                    discriminator_model,
-                    view,
-                    union_size=len(field.data_type.data_types),
-                    tagged_unions=tagged_unions,
-                    struct_tags=struct_tags,
-                ):
-                    tags.append((
+                if struct_tags:
+                    (
+                        tags
+                        if appended_takes_struct_tag(
+                            discriminator_model,
+                            view,
+                            union_size=len(field.data_type.data_types),
+                            tagged_unions=tagged_unions,
+                            struct_tags=struct_tags,
+                        )
+                        else option_tags
+                    ).append((
                         discriminator_model,
                         discriminator_field,
                         mapped_struct_tag(discriminator_values, base_enum_source),
                     ))
         _drop_discriminator_tag_patterns(builder, tag_fields, union_name=union_name, property_name=names.property_name)
-        if not tags:
-            continue
-        tag_field = struct_tag_field(
-            property_name=names.property_name, field_name=field_name, by_payload_name=tag_by_payload_name
-        )
-        if tagged_unions:
-            unions.append(MsgspecUnion(decision, tags, tag_field))
-        else:
+        if tags and not tagged_unions:
             decision.msgspec = "applied"
-            _apply_discriminator_tags(builder, tags, tag_field)
+            decision.tagged_without_option = tuple(tag_field for _, tag_field, _ in tags)
+            _apply_discriminator_tags(
+                builder,
+                tags,
+                struct_tag_field(
+                    property_name=names.property_name, field_name=field_name, by_payload_name=tag_by_payload_name
+                ),
+            )
+        if tags or option_tags:
+            unions.append(
+                MsgspecUnion(
+                    decision,
+                    [*tags, *option_tags],
+                    struct_tag_field(property_name=names.property_name, field_name=field_name, by_payload_name=True),
+                )
+            )
     if (deferred := plan.deferred_msgspec) or unions:
-        plan.deferred_msgspec = _tag_discriminator_unions(
-            builder,
+        outcomes = tag_msgspec_unions(
             [*deferred, *unions],
             _derived_models(_parsed_and_module_models(parser, models)),
             defers_related=plan.defers_related,
+            class_vars={
+                **{id(tag_field): False for site in plan.unions.values() for tag_field in site.tagged_without_option},
+                **{id(tag_field): True for site in plan.unions.values() for tag_field in site.tagged_by_option},
+            },
         )
+        plan.deferred_msgspec = [union for union, outcome, _ in outcomes if outcome == "deferred"]
+        for union, outcome, reason in outcomes:
+            union.decision.untagged_by_option = reason or None
+            if outcome == "applied":
+                union.decision.tagged_by_option = tuple(tag_field for _, tag_field, _ in union.tags)
+        if tagged_unions:
+            _tag_discriminator_unions(builder, outcomes)
 
 
 def set_tag_literal_default(

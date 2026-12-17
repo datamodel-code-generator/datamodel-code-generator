@@ -1248,9 +1248,13 @@ pydantic_v2.dataclass-extra_args5-None	main/openapi/main_openapi/discriminator_m
 pydantic_v2.dataclass-extra_args7-None	main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.dataclass-extra_args7-None].py
 [test_main_openapi_discriminator_msgspec_default]
 fields	main/openapi/main_openapi/discriminator_msgspec_default[fields].py
-fields	main/openapi/main_openapi/discriminator_msgspec_default[fields].txt	= main/openapi/discriminator_field_aliases/msgspec_warnings.txt
+fields	main/openapi/main_openapi/discriminator_msgspec_default[fields].warnings.txt	= main/openapi/discriminator_field_aliases/msgspec_warnings.txt
 shared-variants	main/openapi/main_openapi/discriminator_msgspec_default[shared-variants].py
-shared-variants	main/openapi/main_openapi/discriminator_msgspec_default[shared-variants].txt
+shared-variants	main/openapi/main_openapi/discriminator_msgspec_default[shared-variants].warnings.txt
+two-tags-const-first	main/openapi/main_openapi/discriminator_msgspec_default[two-tags-const-first].py
+two-tags-const-first	main/openapi/main_openapi/discriminator_msgspec_default[two-tags-const-first].warnings.txt
+two-tags-plain-first	main/openapi/main_openapi/discriminator_msgspec_default[two-tags-plain-first].py
+two-tags-plain-first	main/openapi/main_openapi/discriminator_msgspec_default[two-tags-plain-first].warnings.txt
 [test_main_openapi_discriminator_msgspec_inferred_property]
 default	main/openapi/main_openapi/discriminator_msgspec_inferred_property[default].py
 tagged-unions	main/openapi/main_openapi/discriminator_msgspec_inferred_property[tagged-unions].py	= main/openapi/main_openapi/discriminator_msgspec_inferred_property[default].py
@@ -1752,6 +1756,13 @@ msgspec_tagged_unions_modules_variants_first	main/openapi/main_openapi/msgspec_t
 [test_main_openapi_msgspec_union_tag_clashes]
 	main/openapi/main_openapi/msgspec_union_tag_clashes.msgspec_union_tag_clashes_warnings.txt
 	main/openapi/main_openapi/msgspec_union_tag_clashes.py
+[test_main_openapi_msgspec_untagged_unions_modules]
+msgspec_tagged_unions_modules	main/openapi/main_openapi/msgspec_untagged_unions_modules[msgspec_tagged_unions_modules].warnings.txt
+msgspec_tagged_unions_modules	main/openapi/main_openapi/msgspec_untagged_unions_modules[msgspec_tagged_unions_modules]/
+msgspec_tagged_unions_modules_variants_first	main/openapi/main_openapi/msgspec_untagged_unions_modules[msgspec_tagged_unions_modules_variants_first].warnings.txt
+msgspec_tagged_unions_modules_variants_first	main/openapi/main_openapi/msgspec_untagged_unions_modules[msgspec_tagged_unions_modules_variants_first]/
+msgspec_untagged_unions_modules_related	main/openapi/main_openapi/msgspec_untagged_unions_modules[msgspec_untagged_unions_modules_related].warnings.txt	= main/openapi/main_openapi/discriminator_msgspec_default[two-tags-plain-first].warnings.txt
+msgspec_untagged_unions_modules_related	main/openapi/main_openapi/msgspec_untagged_unions_modules[msgspec_untagged_unions_modules_related]/
 [test_main_openapi_msgspec_use_annotated_with_field_constraints]
 	main/openapi/main_openapi/msgspec_use_annotated_with_field_constraints.msgspec_numeric_unions_runtime.txt
 	main/openapi/main_openapi/msgspec_use_annotated_with_field_constraints.py

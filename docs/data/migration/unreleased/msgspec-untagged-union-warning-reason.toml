@@ -1,0 +1,50 @@
+[[change]]
+id = "msgspec-untagged-union-warning-reason"
+category = "notice"
+title = "msgspec output says why --use-msgspec-tagged-unions cannot tag a discriminated union it warns about"
+summary = "The warning that msgspec cannot decode a discriminated union whose Struct types are not all tagged suggested passing `--use-msgspec-tagged-unions` also where that option leaves the variants untagged, for example when the variants take the tag field from a shared base (the usual `allOf` polymorphism of OpenAPI documents) or a variant takes more than one tag. Such a warning now says that the option cannot tag them and why, with the reason the option itself prints. Where the option tags the union, the warning still suggests it. The generated models are the same."
+refs = ["#7927"]
+kind = "warning"
+action = "none"
+source = "release-note"
+covers = [
+    "main/jsonschema/msgspec_tag_below_instance_field/msgspec_tag_below_instance_field[default].warnings.txt",
+    "main/jsonschema/msgspec_tag_below_instance_field/msgspec_tag_below_instance_field[payload_name].warnings.txt",
+    "main/jsonschema/msgspec_wide_int_tags/msgspec_wide_int_tags[default].warnings.txt",
+    "main/openapi/main_openapi/discriminator_msgspec_default[shared-variants].warnings.txt",
+    "main/openapi/main_openapi/discriminator_msgspec_default[two-tags-const-first].warnings.txt",
+    "main/openapi/main_openapi/discriminator_variant_tag_warnings[discriminator_shared_variant_tags-msgspec.Struct-extra_args1]._warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[discriminator_narrowing-msgspec.Struct-collapse-root-models].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[discriminator_narrowing-msgspec.Struct-default].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[discriminator_narrowing-msgspec.Struct-use-site-models-for-constrained-refs~9009fef9].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[discriminator_narrowing_inline-msgspec.Struct-collapse-root-models].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[discriminator_narrowing_inline-msgspec.Struct-default].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[discriminator_narrowing_inline-msgspec.Struct-u~2d16aeb0.warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[ref_branches_beside_properties-msgspec.Struct-collapse-root-models].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[ref_branches_beside_properties-msgspec.Struct-default].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[ref_branches_beside_properties-msgspec.Struct-u~94e49329.warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[discriminator_narrowing-msgspec.Struct-collapse-root-models~7b21f0ed].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[discriminator_narrowing-msgspec.Struct-default].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[discriminator_narrowing-msgspec.~a50b8b95.warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[discriminator_narrowing_inline-msgspec.Struct-default].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[discriminator_narrowing_inline-m~2ca8ddd1.warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[discriminator_narrowing_inline-m~e747080a.warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[ref_branches_beside_properties-msgspec.Struct-default].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[ref_branches_beside_properties-m~29c4323c.warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[ref_branches_beside_properties-m~664ae03c.warnings.txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/msgspec_tag_below_instance_field.json",
+    "tests/data/jsonschema/msgspec_wide_int_tags.json",
+    "tests/data/openapi/discriminator_mapping_msgspec_untagged.yaml",
+    "tests/data/openapi/discriminator_msgspec_shared_variant_two_tags_const_first.yaml",
+    "tests/data/openapi/discriminator_shared_variant_tags.yaml",
+    "tests/data/openapi/schema_intersection/discriminator_narrowing.yaml",
+    "tests/data/openapi/schema_intersection/discriminator_narrowing_inline.yaml",
+    "tests/data/openapi/schema_intersection/ref_branches_beside_properties.yaml",
+]
+backends = ["msgspec.Struct"]
+options = "*"
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\.$"
