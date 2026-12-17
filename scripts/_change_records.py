@@ -10,7 +10,7 @@ paths with the exact versions of other packages its cells run with where only th
 (`requires`); the `cells` of its category's rule (`CellRule`) say whether it must, may or must not name cells and
 which kinds of a cell's difference it admits, and `scripts/_behaviour_classify.py` judges a differing cell by them.
 The behaviour gate (`scripts/behaviour_diff.py`) judges its cells by the records and asks `rule_problems` for the
-cells the records a change adds must name.
+cells the records a change adds must name (see "Cells" below).
 
 `scripts/build_migration_docs.py` reads every entry through `parse_entry`, and `scripts/declared_changes.py` reads the
 records of any revision the same way. Standard library only, so the static check needs no environment.
@@ -447,9 +447,12 @@ is in a function body, a decorator or a configuration key the signature does not
 Cells: an `output-text` record admits an output difference, a `crash-fix` one also an exit difference and messages, a
 `notice` warnings and messages, an `api` one the refusal of a removed option (its output, exit and messages), and a
 decision (`default-fix`, `decided-change`) or `experimental` record any difference. An added `output-text`,
-`crash-fix` or `notice` record must name the cells it covers (`rule_problems` with `added`, for the records a change
-adds, so released records need none); the others may. `new-surface` names none, as no comparator run judges surface
-the latest release lacks, nor do the categories without output (`docs-text`, `internal`, `harness`).
+`crash-fix` or `notice` record must name the cells it covers, unless it covers only outputs the change adds: cells
+name the comparator cells a change moves of outputs the base has; for an output the change adds the stored output is
+the evidence, and the behaviour gate still refuses a moved cell it runs that no record names (`rule_problems` with
+`added`, for the records a change adds that cover an output the base has, so released records need none); the others
+may. `new-surface` names none, as no comparator run judges surface the latest release lacks, nor do the categories
+without output (`docs-text`, `internal`, `harness`).
 """
 
 
@@ -852,9 +855,10 @@ def rule_problems(
     or another record (`extends`: the same change, more covers and cells). Released entries without a category are
     guide entries that need `refs`; no released entry names cells, as the stamp drops them. The facts, when given,
     check the features, surface items and scheduled removals the record names, and that its cells name no surface the
-    latest release lacks. `added` for a record the change adds: a category whose cells are required needs them.
-    `records`, the fragments by id, resolve an extending record (`resolved_record`): the rule of the category it takes
-    then applies to its own covers and cells.
+    latest release lacks. `added` for a record the change adds that covers an output the base has, which has comparator
+    cells to name (`declared_changes.cells_required`): a category whose cells are required needs them. `records`, the
+    fragments by id, resolve an extending record (`resolved_record`): the rule of the category it takes then applies to
+    its own covers and cells.
     """
     where = f"entry {record.id}"
     if record.cells and not fragment:

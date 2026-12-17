@@ -744,6 +744,12 @@ CELL_RULE_CASES: dict[str, dict[str, str]] = {
     ),
     "an internal record names cells": _record("internal", [], cells=CELLS, category="internal"),
     "a crash fix names its cells": _record("crash", [], cells=CELLS, category="crash-fix", refs=["#1"]),
+    "a crash fix covering only added outputs names no cells": SRC
+    | NEW_OUTPUT
+    | _record("crash", ["models/new.py"], category="crash-fix", refs=["#1"]),
+    "a crash fix covering an output the base has names no cells": SRC
+    | {f"{EXPECTED}/models/b.py": "B = 2\n"}
+    | _record("crash", ["models/b.py"], category="crash-fix", refs=["#1"]),
 }
 
 
