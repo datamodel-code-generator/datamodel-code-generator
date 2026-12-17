@@ -290,11 +290,15 @@ class ToolCodec(ArgumentCodec, Protocol):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ToolArgument:
-    """One argument of a tool: its name, the keyword of its method, the codec of its model type, and requiredness."""
+    """One argument of a tool: its name, the keyword of its method, the codec of its model type, and requiredness.
+
+    `description` is what the document says of the argument's parameter, which its JSON schema states.
+    """
 
     name: str
     codec: ArgumentCodec
     required: bool = False
+    description: str = ""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -431,15 +435,20 @@ class _Table(Generic[ClientT]):
         return self.arguments_schema(plan.arguments), _json_object(result)
 
     def arguments_schema(self, arguments: Sequence[ToolArgument]) -> dict[str, JSONValue]:
-        """Return the JSON schema of an arguments object, from the library's schema of each argument's type."""
+        """Return the JSON schema of an arguments object, from the library's schema of each argument's type.
+
+        An argument's schema takes its parameter's description, which a table without `prose` leaves out.
+        """
         schemas, definitions = TypeAdapter.json_schemas(
             [(argument.name, _VALIDATION, pydantic_adapters.adapter(argument.codec.type)) for argument in arguments],
             schema_generator=self._generator,
         )
         properties: dict[str, JSONValue] = {
-            argument.name: {**_json_object(schemas[argument.name, "validation"]), "default": argument.default}
-            if isinstance(argument, DefaultedArgument)
-            else _json_object(schemas[argument.name, "validation"])
+            argument.name: {
+                **_json_object(schemas[argument.name, "validation"]),
+                **({"default": argument.default} if isinstance(argument, DefaultedArgument) else {}),
+                **({"description": argument.description} if argument.description and self.prose else {}),
+            }
             for argument in arguments
         }
         schema: dict[str, JSONValue] = {"type": "object", "properties": properties, "additionalProperties": False}

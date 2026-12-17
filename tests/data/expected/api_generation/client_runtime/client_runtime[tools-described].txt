@@ -1,0 +1,3 @@
+# tools-described pydantic_v2.BaseModel
+  pets_update_pet properties = {"X_Request_Note": {"$ref": "#/$defs/PetsPetIdPutHeaderXRequestNoteParameter"}, "body": {"$ref": "#/$defs/Pet"}, "dryRun": {"$ref": "#/$defs/PetsPetIdPutQueryDryRunParameter", "description": "Validate only; change nothing."}, "petId": {"$ref": "#/$defs/PetsPetIdPutPathPetIdParameter", "description": "The pet's id."}}
+  pets_list_pets properties = {"limit": {"$ref": "#/$defs/PetsGetQueryLimitParameter", "description": "At most this many pets."}}

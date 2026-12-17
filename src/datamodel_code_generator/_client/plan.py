@@ -83,6 +83,7 @@ from datamodel_code_generator._target_operations import (
     group_tag,
     json_null,
     local,
+    parameter_notes,
     placeholder_problems,
     raise_planned,
     resolve_settings,
@@ -192,6 +193,7 @@ class MediaSpec:
 class ParameterSpec:
     """One effective parameter: its location and names, requiredness, type use, and wire plan.
 
+    `description` (stripped) and `deprecated` are what the parameter or its schema says of it (`parameter_notes`).
     `argument` is the type its argument takes: the model type, with each alias and root model by the type it stands
     for. A call `converts` an argument that stands for a root model into it before it encodes it, and sends any other
     as given. `default` is the schema's default of a builtin scalar argument.
@@ -206,6 +208,8 @@ class ParameterSpec:
     argument: TypeView | None = None
     default: LiteralScalar | None = None
     converts: bool = False
+    description: str = ""
+    deprecated: bool = False
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -260,12 +264,16 @@ class ServerSpec:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class FieldArgument:
-    """One field of a body that a call may give as its own keyword argument, typed as its final field type."""
+    """One field of a body that a call may give as its own keyword argument, typed as its final field type.
+
+    `description` is what the document says of the field.
+    """
 
     python_name: str
     wire_name: str
     required: bool
     type: TypeView
+    description: str = ""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -660,6 +668,7 @@ class Planner:
             required = plan.required
             use = self.use(type_uses(declaration))
             argument = None if use is None or use.type is None else self.facts.argument(use.type)
+            description, deprecated = parameter_notes(declaration, use)
             specs.append(
                 ParameterSpec(
                     location=location,
@@ -673,6 +682,8 @@ class Planner:
                     converts=use is not None
                     and use.type is not None
                     and argument != self.facts.argument(use.type, is_alias),
+                    description=(description or "").strip(),
+                    deprecated=deprecated,
                 )
             )
         self.problems.extend(

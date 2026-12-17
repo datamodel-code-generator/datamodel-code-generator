@@ -1,0 +1,4 @@
+# tools-described-untrusted pydantic_v2.BaseModel
+  warning UserWarning: <root>/tools_described_untrusted_pydantic_v2_basemodel: Tool descriptions name each operation's route only and the JSON schemas of schema() leave out every description, title and examples keyword, since --untrusted-input keeps the operations' summaries and descriptions and the schemas' descriptions, titles and examples out of what agents read; the models keep their Field(description=..., title=..., examples=...) and docstrings
+  pets_update_pet properties = {"X_Request_Note": {"$ref": "#/$defs/PetsPetIdPutHeaderXRequestNoteParameter"}, "body": {"$ref": "#/$defs/Pet"}, "dryRun": {"$ref": "#/$defs/PetsPetIdPutQueryDryRunParameter"}, "petId": {"$ref": "#/$defs/PetsPetIdPutPathPetIdParameter"}}
+  pets_list_pets properties = {"limit": {"$ref": "#/$defs/PetsGetQueryLimitParameter"}}

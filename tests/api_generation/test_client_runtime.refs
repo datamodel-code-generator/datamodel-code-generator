@@ -175,6 +175,8 @@ stream-lifetimes	api_generation/client_runtime/client_runtime[stream-lifetimes].
 stream-resume	api_generation/client_runtime/client_runtime[stream-resume].txt
 streams	api_generation/client_runtime/client_runtime[streams].txt
 tools	api_generation/client_runtime/client_runtime[tools].txt
+tools-described	api_generation/client_runtime/client_runtime[tools-described].txt
+tools-described-untrusted	api_generation/client_runtime/client_runtime[tools-described-untrusted].txt
 tools-extras	api_generation/client_runtime/client_runtime[tools-extras].txt
 tools-mcp	api_generation/client_runtime/client_runtime[tools-mcp].txt
 tools-mcp-adversarial	api_generation/client_runtime/client_runtime[tools-mcp-adversarial].txt

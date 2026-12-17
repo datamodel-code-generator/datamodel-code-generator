@@ -315,6 +315,21 @@ def tool_untrusted(package: ModuleType, lines: list[str]) -> None:
     ))
 
 
+def tool_described(package: ModuleType, lines: list[str]) -> None:
+    """Read the argument schemas of a table generated with `--use-schema-description`.
+
+    Each argument of a parameter the document describes carries its description, from the parameter or its schema; a
+    table generated from untrusted input carries none.
+    """
+    module = import_generated(f"{package.__name__}.tools", copied=True)
+    with package.Client() as api:
+        table = module.Toolset(api)
+        lines.extend(
+            f"  {name} properties = {_shown(table.schema(name)['input_schema']['properties'])}"
+            for name in ("pets_update_pet", "pets_list_pets")
+        )
+
+
 def tool_not_tools(package: ModuleType, lines: list[str]) -> None:
     """Leave operations out of the tools by their `tool` setting: they have no tool and keep their client methods."""
     module = import_generated(f"{package.__name__}.tools", copied=True)

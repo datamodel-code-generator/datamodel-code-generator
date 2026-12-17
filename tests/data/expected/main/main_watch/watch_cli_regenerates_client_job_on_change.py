@@ -51,6 +51,13 @@ class PetsResource:
     ) -> ListPetsResponse:
         """
         List every pet.
+
+        Args:
+            limit
+            cursor
+
+        Returns:
+            200: A page of pets.
         """
         return self._core.execute(
             OPERATION_0,
@@ -69,6 +76,12 @@ class PetsResource:
     ) -> CreatePetResponse:
         """
         Create a pet.
+
+        Args:
+            body
+
+        Returns:
+            201: The created pet.
         """
         return self._core.execute(
             OPERATION_1,
@@ -98,6 +111,13 @@ class PetsWithResponse:
     ) -> Response[ListPetsResponse]:
         """
         List every pet.
+
+        Args:
+            limit
+            cursor
+
+        Returns:
+            200: A page of pets.
         """
         return self._core.execute(
             OPERATION_0,
@@ -116,6 +136,12 @@ class PetsWithResponse:
     ) -> Response[CreatePetResponse]:
         """
         Create a pet.
+
+        Args:
+            body
+
+        Returns:
+            201: The created pet.
         """
         return self._core.execute(
             OPERATION_1,
@@ -145,6 +171,13 @@ class PetsWithRawResponse:
     ) -> RawResponse:
         """
         List every pet.
+
+        Args:
+            limit
+            cursor
+
+        Returns:
+            200: A page of pets.
         """
         return self._core.execute_raw(
             OPERATION_0,
@@ -163,6 +196,12 @@ class PetsWithRawResponse:
     ) -> RawResponse:
         """
         Create a pet.
+
+        Args:
+            body
+
+        Returns:
+            201: The created pet.
         """
         return self._core.execute_raw(
             OPERATION_1,
@@ -192,6 +231,13 @@ class PetsWithStreamingResponse:
     ) -> AbstractContextManager[RawResponse]:
         """
         List every pet.
+
+        Args:
+            limit
+            cursor
+
+        Returns:
+            200: A page of pets.
         """
         return self._core.stream(
             OPERATION_0,
@@ -210,6 +256,12 @@ class PetsWithStreamingResponse:
     ) -> AbstractContextManager[RawResponse]:
         """
         Create a pet.
+
+        Args:
+            body
+
+        Returns:
+            201: The created pet.
         """
         return self._core.stream(
             OPERATION_1,
