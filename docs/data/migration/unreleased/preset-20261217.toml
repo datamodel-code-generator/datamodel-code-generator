@@ -2,7 +2,7 @@
 id = "preset-20261217"
 category = "new-surface"
 title = "Dated presets 20261217"
-refs = ["#1"]
+refs = ["#8226"]
 surface = ["preset:20261217"]
 covers = [
     "main/main_recommend_options/recommend_options.stdout.txt",
