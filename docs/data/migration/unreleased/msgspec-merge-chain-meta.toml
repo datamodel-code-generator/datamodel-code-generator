@@ -28,6 +28,7 @@ covers = [
 input = [
     "tests/data/jsonschema/msgspec_alias_chain_meta.json",
     "tests/data/jsonschema/msgspec_union_shared_bounds.json",
+    "tests/data/jsonschema/one_member_combinators.json",
     "tests/data/openapi/msgspec_alias_chain_meta_modular.yaml",
 ]
 backends = ["msgspec.Struct"]
