@@ -54,6 +54,14 @@ class FutureMixedReverseRoot:
 class MixedFutureRoot(BaseModel):
     mixed: FutureMixedRoot
 
+_KEPT = [Box[Positive | float]]
+
+class FutureElsewhereModel(BaseModel):
+    box: Box[Positive | float]
+
+class FutureElsewhereTyped(TypedDict):
+    box: Box[Positive | float]
+
 import sys
 import types
 class NestedOwner:
@@ -74,7 +82,7 @@ sys.modules[__name__].__class__ = _ExportModule
 # Bind explicit forward-reference modules for the declared Pydantic 2.0 minimum.
 for _model in (
     FutureAliasRoot, FutureExportRoot, FutureListRoot, FutureUnionRoot, FutureInlineRoot,
-    FutureInlineTyped, FutureLocalEnumRoot, FutureMixedRoot, FutureMixedReverseRoot,
+    FutureInlineTyped, FutureElsewhereTyped, FutureLocalEnumRoot, FutureMixedRoot, FutureMixedReverseRoot,
 ):
     for _name, _annotation in _model.__annotations__.items():
         _reference = ForwardRef(

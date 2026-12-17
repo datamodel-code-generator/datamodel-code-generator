@@ -1670,7 +1670,11 @@ def _filter_defs_by_strategy(  # ruff: ignore[too-many-positional-parameters]
                         )
                         continue
                     modules = list(
-                        dict.fromkeys([nested_type.__module__, *(model.__module__ for model in model_classes or ())])
+                        dict.fromkeys([
+                            metadata["origin"].__module__,
+                            nested_type.__module__,
+                            *(model.__module__ for model in model_classes or ()),
+                        ])
                     )
                     expression = _exported_generic_expression(nested_type, modules)
                     if expression is None:
