@@ -1191,7 +1191,7 @@ jobs:
             coverage: false
             os_selection: tests/os_selection.toml
             shard: 1
-            shard_total: 2
+            shard_total: 3
           - tox_env: py315-nocov-parallel
             name: "3.15"
             profile: "macos"
@@ -1199,7 +1199,15 @@ jobs:
             coverage: false
             os_selection: tests/os_selection.toml
             shard: 2
-            shard_total: 2
+            shard_total: 3
+          - tox_env: py315-nocov-parallel
+            name: "3.15"
+            profile: "macos"
+            os: macos-latest
+            coverage: false
+            os_selection: tests/os_selection.toml
+            shard: 3
+            shard_total: 3
           - tox_env: py311-nocov-parallel
             name: "3.11"
             profile: "macos"
@@ -1207,7 +1215,7 @@ jobs:
             coverage: false
             os_selection: tests/os_selection.toml
             shard: 1
-            shard_total: 2
+            shard_total: 3
           - tox_env: py311-nocov-parallel
             name: "3.11"
             profile: "macos"
@@ -1215,7 +1223,15 @@ jobs:
             coverage: false
             os_selection: tests/os_selection.toml
             shard: 2
-            shard_total: 2
+            shard_total: 3
+          - tox_env: py311-nocov-parallel
+            name: "3.11"
+            profile: "macos"
+            os: macos-latest
+            coverage: false
+            os_selection: tests/os_selection.toml
+            shard: 3
+            shard_total: 3
     runs-on: ${{ matrix.os }}
     env: *test-shard-env
     steps: *test-shard-steps
