@@ -306,37 +306,6 @@ class FieldImportsHost(Protocol[_D]):
     ) -> FieldNullSource | None:
         """Return why the field writes None around the hint of ``data_type``."""
 
-    def _import_state_target(self, *, needs_annotated: bool, data_type: _D) -> _D | None:
-        """Return the data type ``imports`` collects from, or None when it collects without a type hint."""
-
-    @staticmethod
-    def _import_key(import_: Import | None) -> tuple[str, str | None, str | None, str | None] | None:
-        """Return what tells an import apart."""
-
-    @staticmethod
-    def _reference_source_import_key(reference: Any) -> tuple[bool, bool] | None:
-        """Return what of a reference's source changes the imports."""
-
-    @staticmethod
-    def _has_explicit_typing_import_requirements(data_type: _D) -> bool:
-        """Return whether the annotations ``data_type`` writes itself name a typing import."""
-
-    @staticmethod
-    def _add_explicit_typing_import_names(data_type: _D, names: _TypingImportNames) -> None:
-        """Add the typing imports the annotations ``data_type`` writes itself name."""
-
-    @classmethod
-    def _data_type_writes_hint(cls, data_type: _D) -> bool:
-        """Return whether a data type writes a hint: a renderable structure or a hint of its own."""
-
-    @classmethod
-    def _mapping_writes_value(cls, data_type: _D) -> bool:
-        """Return whether a mapping writes a value type of its own."""
-
-    @staticmethod
-    def _data_type_has_renderable_structure(data_type: _D) -> bool:
-        """Return whether ``data_type`` has a structure its hint writes."""
-
     def _data_type_renders_none(self, data_type: _D) -> bool:
         """Return whether ``data_type`` writes None."""
 
@@ -379,8 +348,8 @@ def collect_field_imports_without_type_hint(field: FieldImportsHost[_D], *, data
 
 def import_state_data_type(field: FieldImportsHost[_D]) -> _D | None:
     """Return the data type ``imports`` collects from, or None when it collects without a type hint."""
-    return field._import_state_target(
-        needs_annotated=field.use_annotated and field.needs_annotated_import, data_type=field.data_type
+    return import_state_target(
+        field, needs_annotated=field.use_annotated and field.needs_annotated_import, data_type=field.data_type
     )
 
 
@@ -437,7 +406,7 @@ def can_collect_imports_without_type_hint(
     if data_type.use_serialize_as_any:
         return False
 
-    if field._has_explicit_typing_import_requirements(data_type):
+    if has_explicit_typing_import_requirements(data_type):
         return False
 
     return not (
@@ -472,7 +441,7 @@ def typing_import_requirements(
 
 def add_typing_import_names(field: FieldImportsHost[_D], data_type: _D, names: _TypingImportNames) -> None:
     """Add the typing imports the hint of ``data_type`` needs to ``names``."""
-    field._add_explicit_typing_import_names(data_type, names)
+    add_explicit_typing_import_names(data_type, names)
 
     if data_type.is_union:
         add_union_typing_import_names(field, data_type, names)
@@ -481,7 +450,7 @@ def add_typing_import_names(field: FieldImportsHost[_D], data_type: _D, names: _
 
     if data_type.dict_key:
         add_typing_import_names(field, data_type.dict_key, names)
-        if not field._mapping_writes_value(data_type):
+        if not mapping_writes_value(data_type):
             names.any_ = True
 
     if data_type.discriminator:
@@ -501,7 +470,7 @@ def add_union_typing_import_names(field: FieldImportsHost[_D], data_type: _D, na
             has_none = True
             continue
         branch_keys.add(data_type_import_key(field, child))
-        writes_member = writes_member or field._data_type_writes_hint(child)
+        writes_member = writes_member or data_type_writes_hint(child)
 
     if has_none and not data_type.preserve_union_member_order and not data_type.use_union_operator:
         names.add(IMPORT_OPTIONAL.import_)
@@ -543,17 +512,17 @@ def needs_field_optional_import_from_structure(field: FieldImportsHost[_D], *, d
 def data_type_renders_importable_hint(field: FieldImportsHost[_D], data_type: _D) -> bool:
     if field._data_type_renders_none(data_type):
         return False
-    return field._data_type_has_renderable_structure(data_type)
+    return data_type_has_renderable_structure(data_type)
 
 
-def data_type_writes_hint(field_type: type[FieldImportsHost[_D]], data_type: _D) -> bool:
+def data_type_writes_hint(data_type: _DataTypeView) -> bool:
     """Return whether a data type writes a hint: a renderable structure or a hint of its own."""
-    return field_type._data_type_has_renderable_structure(data_type) or bool(data_type.type_hint)
+    return data_type_has_renderable_structure(data_type) or bool(data_type.type_hint)
 
 
-def mapping_writes_value(field_type: type[FieldImportsHost[_D]], data_type: _D) -> bool:
+def mapping_writes_value(data_type: _DataTypeView) -> bool:
     """Return whether a mapping writes a value type of its own; one with a key type writes ``Any`` otherwise."""
-    return bool(data_type._own_text) or any(field_type._data_type_writes_hint(child) for child in data_type.data_types)
+    return bool(data_type._own_text) or any(data_type_writes_hint(child) for child in data_type.data_types)
 
 
 def data_type_has_renderable_structure(data_type: _DataTypeView) -> bool:
@@ -598,9 +567,9 @@ def data_type_import_key(field: FieldImportsHost[_D], data_type: _D) -> tuple[An
         data_type.alias,
         data_type.type,
         data_type.python_type,
-        field._import_key(data_type.import_),
+        import_key(data_type.import_),
         data_type.reference.path if data_type.reference else None,
-        field._reference_source_import_key(data_type.reference),
+        reference_source_import_key(data_type.reference),
         tuple(data_type_import_key(field, child) for child in data_type.data_types),
         data_type_import_key(field, data_type.dict_key) if data_type.dict_key else None,
         tuple(data_type.literals),

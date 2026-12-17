@@ -125,7 +125,7 @@ from datamodel_code_generator.model._decisions.hashability import (
 )
 from datamodel_code_generator.model._decisions.literal_default import const_type, decide_literal_default
 from datamodel_code_generator.model._field_imports import (
-    _TypingImportNames,  # noqa: TC001  # Preserve the established model.base export.
+    _TypingImportNames as _TypingImportNames,
 )
 from datamodel_code_generator.model._render_plan import (
     DEFAULT_VALUE,
@@ -1046,36 +1046,6 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
 
     def _import_state_target(self, *, needs_annotated: bool, data_type: DataType) -> DataType | None:
         return _field_imports.import_state_target(self, needs_annotated=needs_annotated, data_type=data_type)
-
-    @staticmethod
-    def _import_key(import_: Import | None) -> tuple[str, str | None, str | None, str | None] | None:
-        return _field_imports.import_key(import_)
-
-    @staticmethod
-    def _reference_source_import_key(reference: Reference | None) -> tuple[bool, bool] | None:
-        return _field_imports.reference_source_import_key(reference)
-
-    @staticmethod
-    def _has_explicit_typing_import_requirements(data_type: DataType) -> bool:
-        return _field_imports.has_explicit_typing_import_requirements(data_type)
-
-    @staticmethod
-    def _add_explicit_typing_import_names(data_type: DataType, names: _TypingImportNames) -> None:
-        _field_imports.add_explicit_typing_import_names(data_type, names)
-
-    @classmethod
-    def _data_type_writes_hint(cls, data_type: DataType) -> bool:
-        """Return whether a data type writes a hint: a renderable structure or a hint of its own."""
-        return _field_imports.data_type_writes_hint(cls, data_type)
-
-    @classmethod
-    def _mapping_writes_value(cls, data_type: DataType) -> bool:
-        """Return whether a mapping writes a value type of its own; one with a key type writes ``Any`` otherwise."""
-        return _field_imports.mapping_writes_value(cls, data_type)
-
-    @staticmethod
-    def _data_type_has_renderable_structure(data_type: DataType) -> bool:
-        return _field_imports.data_type_has_renderable_structure(data_type)
 
     def _data_type_renders_none(self, data_type: DataType) -> bool:  # noqa: PLR6301
         return data_type._renders_none  # noqa: SLF001
