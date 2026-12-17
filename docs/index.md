@@ -475,21 +475,6 @@ See [CI/CD Integration](ci-cd.md) for more options.
 
 ---
 
-## 💖 Sponsors
-
-<table>
-  <tr>
-    <td valign="top" align="center">
-      <a href="https://github.com/openai">
-        <img src="https://avatars.githubusercontent.com/u/14957082?s=200&v=4" alt="OpenAI Logo" style="width: 100px;">
-        <p>OpenAI</p>
-      </a>
-    </td>
-  </tr>
-</table>
-
----
-
 ## 🏢 Used by
 
 These public examples are grouped by how each project uses datamodel-code-generator.
