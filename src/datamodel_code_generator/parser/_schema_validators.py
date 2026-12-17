@@ -178,33 +178,6 @@ class SchemaValidatorsHost(
     ) -> DataType:
         """Parse a schema into the data type of a field or a value."""
 
-    def _add_path_rules_validator(
-        self,
-        reference_path: str,
-        obj: JsonSchemaObject,
-        fields: Sequence[DataModelFieldBase],
-        base_classes: Sequence[Reference],
-        *,
-        is_root_model: bool,
-    ) -> None:
-        """Register the ``uniqueItems`` and the constant checks as compact paths through raw input data."""
-
-    def _get_executable_unique_items_paths(
-        self,
-        data_type: DataType,
-        path: UniqueItemsPath,
-        visited: set[int] | None = None,
-    ) -> set[UniqueItemsPath]:
-        """Return raw paths delegated by every applicable generated type branch."""
-
-    def _is_required_only_schema(
-        self,
-        item: JsonSchemaObject | bool,  # noqa: FBT001
-        *,
-        allow_empty: bool = False,
-    ) -> TypeIs[JsonSchemaObject]:
-        """Return whether a combined-schema branch is only a property presence rule."""
-
     def _parse_additional_properties_value(
         self,
         name: str,
@@ -336,7 +309,7 @@ def get_required_groups(
 
     groups: list[tuple[str, ...]] = []
     for item in items:
-        if not parser._is_required_only_schema(item):
+        if not is_required_only_schema(item, parser):
             return ()
         groups.append(tuple(item.required))
     return tuple(groups)
@@ -345,7 +318,7 @@ def get_required_groups(
 def get_not_required_groups(parser: SchemaValidatorsHost, obj: JsonSchemaObject) -> tuple[tuple[str, ...], ...]:
     """Return the required-only property group `not` forbids, or an empty tuple."""
     not_schema = get_conditional_schema(parser, obj, "not")
-    if not_schema is None or not parser._is_required_only_schema(not_schema, allow_empty=True):
+    if not_schema is None or not is_required_only_schema(not_schema, parser, allow_empty=True):
         return ()
     return (tuple(not_schema.required),)
 
@@ -982,7 +955,6 @@ def get_common_executable_unique_items_paths(
     parser: SchemaValidatorsHost,
     data_types: Sequence[DataType],
     path: UniqueItemsPath,
-    visited: set[int],
     *,
     filter_array_branches: bool = True,
 ) -> set[UniqueItemsPath]:
@@ -994,9 +966,9 @@ def get_common_executable_unique_items_paths(
     )
     if not executable_data_types:
         return set()
-    common_paths = parser._get_executable_unique_items_paths(executable_data_types[0], path, visited)
+    common_paths = get_executable_unique_items_paths(parser, executable_data_types[0], path)
     for data_type in executable_data_types[1:]:
-        common_paths.intersection_update(parser._get_executable_unique_items_paths(data_type, path, visited))
+        common_paths.intersection_update(get_executable_unique_items_paths(parser, data_type, path))
         if not common_paths:
             return common_paths
     return common_paths
@@ -1032,64 +1004,51 @@ def data_type_may_accept_array(
     return True
 
 
-def get_executable_unique_items_paths(  # noqa: PLR0911, PLR0912
+def get_executable_unique_items_paths(  # noqa: PLR0911
     parser: SchemaValidatorsHost,
     data_type: DataType,
     path: UniqueItemsPath,
-    visited: set[int] | None = None,
 ) -> set[UniqueItemsPath]:
     """Return raw paths delegated by every applicable generated type branch."""
-    if visited is None:
-        visited = set()
-    data_type_id = id(data_type)
-    if data_type_id in visited:
-        return set()
-    visited.add(data_type_id)
-    try:
-        if data_type.reference and isinstance(data_type.reference.source, DataModel):
-            source = data_type.reference.source
-            runtime_validation = source.schema_runtime_validation
-            if not _is_internal_schema_runtime_validation(runtime_validation):
-                runtime_validation = parser.extra_template_data[data_type.reference.path].get(
-                    "schema_runtime_validation"
-                )
-            if (
-                not source.is_alias
-                and source.SUPPORTS_SCHEMA_RUNTIME_VALIDATION
-                and isinstance(runtime_validation, SchemaRuntimeValidation)
-                and _is_internal_schema_runtime_validation(runtime_validation)
-            ):
-                if parser.collapse_root_models and source.IS_ROOT_MODEL:
-                    return set()
-                return {(*path, *rule.path) for rule in runtime_validation.unique_items}
+    if data_type.reference and isinstance(data_type.reference.source, DataModel):
+        source = data_type.reference.source
+        runtime_validation = source.schema_runtime_validation
+        if not _is_internal_schema_runtime_validation(runtime_validation):
+            runtime_validation = parser.extra_template_data[data_type.reference.path].get("schema_runtime_validation")
+        if (
+            not source.is_alias
+            and source.SUPPORTS_SCHEMA_RUNTIME_VALIDATION
+            and isinstance(runtime_validation, SchemaRuntimeValidation)
+            and _is_internal_schema_runtime_validation(runtime_validation)
+        ):
+            if parser.collapse_root_models and source.IS_ROOT_MODEL:
+                return set()
+            return {(*path, *rule.path) for rule in runtime_validation.unique_items}
 
-        match data_type:
-            case DataType() if data_type in ITEM_CONTAINERS:
-                return get_common_executable_unique_items_paths(
-                    parser, data_type.data_types, (*path, None), visited, filter_array_branches=False
-                )
-            case DataType(is_tuple=True, tuple_item_count=int() as item_count):
-                owned_paths = cast("set[UniqueItemsPath]", set())
-                for index, child in enumerate(data_type.data_types[:item_count]):
-                    owned_paths.update(parser._get_executable_unique_items_paths(child, (*path, index), visited))
-                return owned_paths
-            case DataType(is_tuple=True):
-                return get_common_executable_unique_items_paths(
-                    parser, data_type.data_types, (*path, None), visited, filter_array_branches=False
-                )
-            case DataType() if data_type in MAPPINGS:
-                return get_common_executable_unique_items_paths(
-                    parser,
-                    data_type.data_types,
-                    (*path, UNIQUE_ITEMS_MAPPING_VALUES_PATH_STEP),
-                    visited,
-                    filter_array_branches=False,
-                )
-            case _:
-                pass
-        return get_common_executable_unique_items_paths(parser, data_type.data_types, path, visited)
-    finally:
-        visited.remove(data_type_id)
+    match data_type:
+        case DataType() if data_type in ITEM_CONTAINERS:
+            return get_common_executable_unique_items_paths(
+                parser, data_type.data_types, (*path, None), filter_array_branches=False
+            )
+        case DataType(is_tuple=True, tuple_item_count=int() as item_count):
+            owned_paths = cast("set[UniqueItemsPath]", set())
+            for index, child in enumerate(data_type.data_types[:item_count]):
+                owned_paths.update(get_executable_unique_items_paths(parser, child, (*path, index)))
+            return owned_paths
+        case DataType(is_tuple=True):
+            return get_common_executable_unique_items_paths(
+                parser, data_type.data_types, (*path, None), filter_array_branches=False
+            )
+        case DataType() if data_type in MAPPINGS:
+            return get_common_executable_unique_items_paths(
+                parser,
+                data_type.data_types,
+                (*path, UNIQUE_ITEMS_MAPPING_VALUES_PATH_STEP),
+                filter_array_branches=False,
+            )
+        case _:
+            pass
+    return get_common_executable_unique_items_paths(parser, data_type.data_types, path)
 
 
 def _model_input_names(parser: SchemaValidatorsHost, model: DataModel) -> dict[str, tuple[str, ...]]:
@@ -1577,7 +1536,7 @@ def add_path_rules_validator(
 
     if is_root_model:
         root_type = fields[0].data_type if fields else None
-        owned_paths = parser._get_executable_unique_items_paths(root_type, ()) if root_type is not None else None
+        owned_paths = get_executable_unique_items_paths(parser, root_type, ()) if root_type is not None else None
         add_rules(
             obj,
             (),
@@ -1603,7 +1562,7 @@ def add_path_rules_validator(
                 if (input_names := names_by_property.get(property_name)) is not None:
                     field = fields_by_property.get(property_name)
                     owned_paths = (
-                        parser._get_executable_unique_items_paths(field.data_type, (input_names,))
+                        get_executable_unique_items_paths(parser, field.data_type, (input_names,))
                         if field is not None
                         and any(data_type.reference for data_type in field.data_type.all_data_types)
                         else None
@@ -2084,7 +2043,7 @@ def add_schema_validators(  # noqa: PLR0917
     add_conditional_group_rules_validator(parser, reference_path, obj, names_by_property)
     if include_property_count:
         add_property_count_validator(parser, reference_path, obj)
-    parser._add_path_rules_validator(reference_path, obj, fields, base_classes, is_root_model=False)
+    add_path_rules_validator(parser, reference_path, obj, fields, base_classes, is_root_model=False)
     if not obj.allOf:
         return
     # Inline rules belong to this model even when it has no other runtime rules.
@@ -2117,8 +2076,8 @@ def add_group_validators(
 
 
 def is_required_only_schema(
-    parser: SchemaValidatorsHost,
     item: JsonSchemaObject | bool,  # noqa: FBT001
+    parser: SchemaValidatorsHost,
     *,
     allow_empty: bool = False,
 ) -> TypeIs[JsonSchemaObject]:

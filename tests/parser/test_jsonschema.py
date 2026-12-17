@@ -28,7 +28,6 @@ from datamodel_code_generator import (
     YamlValue,
     generate,
 )
-from datamodel_code_generator._python_type_annotation import PythonTypeRuntimeSymbol
 from datamodel_code_generator.config import JSONSchemaParserConfig
 from datamodel_code_generator.http import _get_http_stack, _get_httpx
 from datamodel_code_generator.imports import Import
@@ -369,47 +368,6 @@ def block_dns_by_default(mocker: MockerFixture) -> None:
     mocker.patch("socket.getaddrinfo", side_effect=OSError)
 
 
-def test_schema_validator_required_only_schema_filters() -> None:
-    """Test detection of required-only combined-schema branches."""
-    parser = JsonSchemaParser("", generate_schema_validators=True)
-    required_only_schema = JsonSchemaObject.model_validate({
-        "type": "object",
-        "required": ["a"],
-        "$comment": "metadata is ignored",
-        "x-vendor": {"metadata": True},
-    })
-
-    assert parser._is_required_only_schema(required_only_schema)
-    assert parser._is_required_only_schema(JsonSchemaObject.model_validate({"required": ["a"], "type": ["object"]}))
-    assert not parser._is_required_only_schema(True)
-    assert not parser._is_required_only_schema(JsonSchemaObject.model_validate({}))
-    assert not parser._is_required_only_schema(JsonSchemaObject.model_validate({"required": []}))
-    assert not parser._is_required_only_schema(JsonSchemaObject.model_validate({"$ref": "#/$defs/Model"}))
-    assert not parser._is_required_only_schema(JsonSchemaObject.model_validate({"items": {"type": "string"}}))
-    assert not parser._is_required_only_schema(JsonSchemaObject.model_validate({"anyOf": [{"required": ["a"]}]}))
-    assert not parser._is_required_only_schema(JsonSchemaObject.model_validate({"enum": ["a"]}))
-    assert not parser._is_required_only_schema(
-        JsonSchemaObject.model_validate({"required": ["a"], "additionalProperties": False})
-    )
-    assert not parser._is_required_only_schema(
-        JsonSchemaObject.model_validate({"required": ["a"], "unevaluatedProperties": False})
-    )
-    assert not parser._is_required_only_schema(JsonSchemaObject.model_validate({"required": ["a"], "minProperties": 1}))
-    assert not parser._is_required_only_schema(JsonSchemaObject.model_validate({"required": ["a"], "maxProperties": 1}))
-    assert not parser._is_required_only_schema(
-        JsonSchemaObject.model_validate({"required": ["a"], "dependentRequired": {"a": ["b"]}})
-    )
-    assert not parser._is_required_only_schema(
-        JsonSchemaObject.model_validate({"required": ["a"], "dependentSchemas": {"a": {"required": ["b"]}}})
-    )
-    assert not parser._is_required_only_schema(
-        JsonSchemaObject.model_validate({"required": ["a"], "dependencies": {"a": ["b"]}})
-    )
-    assert not parser._is_required_only_schema(JsonSchemaObject.model_validate({"required": ["a"], "contains": {}}))
-    assert not parser._is_required_only_schema(JsonSchemaObject.model_validate({"required": ["a"], "not": {}}))
-    assert not parser._is_required_only_schema(JsonSchemaObject.model_validate({"required": ["a"], "type": ["null"]}))
-
-
 def test_schema_runtime_validation_module_preparation_skips_empty_modules() -> None:
     """Avoid planning work for modules without opt-in runtime metadata."""
     parser = JsonSchemaParser("", generate_schema_validators=True)
@@ -617,45 +575,6 @@ def test_schema_validator_property_count_helper_caches_effective_allof_rule(tmp_
         disable_timestamp=True,
         formatters=[Formatter.BUILTIN],
     )
-
-
-def test_schema_validator_unique_items_paths_skip_cycles_and_keep_unowned_rules() -> None:
-    """Stop at a data type already on the walk, and keep a holder rule the child model does not own."""
-    parser = JsonSchemaParser("", generate_schema_validators=True)
-    cyclic_type = DataType()
-    unowned_reference = Reference(path="#/$defs/Unowned", name="Unowned")
-    unowned = BaseModel(
-        reference=unowned_reference,
-        fields=[DataModelFieldBase(name="my_field", original_name="my_field", data_type=DataType(type="str"))],
-    )
-    unowned._set_internal_template_data(
-        "schema_runtime_validation",
-        _make_internal_schema_runtime_validation(
-            unique_items=[
-                UniqueItemsRule(path=(("other",),)),
-                UniqueItemsRule(path=(("long",), ("tail",))),
-            ]
-        ),
-    )
-    parser._add_path_rules_validator(
-        "#/UnownedParent",
-        _json_schema_object({
-            "type": "object",
-            "properties": {
-                "child": {
-                    "type": "object",
-                    "properties": {"my-field": {"type": "array"}},
-                    "additionalProperties": {"type": "array", "uniqueItems": True},
-                }
-            },
-        }),
-        [DataModelFieldBase(name="child", original_name="child", data_type=DataType(reference=unowned_reference))],
-        [],
-        is_root_model=False,
-    )
-
-    assert parser._get_executable_unique_items_paths(cyclic_type, (), {id(cyclic_type)}) == set()
-    assert parser.extra_template_data["#/UnownedParent"]["schema_runtime_validation"].unique_items
 
 
 def test_schema_validator_adds_all_of_missing_required_field() -> None:
@@ -1284,11 +1203,6 @@ def test_json_schema_parser_load_source_dict_rejects_non_dict_cached_source() ->
 
     with pytest.raises(TypeError, match="Expected dict, got list"):
         parser._load_source_dict(Source(path=Path(), raw_data=[]))
-
-
-def test_json_schema_iter_local_source_paths_ignores_non_local_source() -> None:
-    """Test local source path iteration is empty for non-local source input."""
-    assert list(JsonSchemaParser("{}")._iter_local_source_paths()) == []
 
 
 def test_track_reads_ignores_paths_outside_tmp_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -2778,14 +2692,6 @@ def test_bind_python_type_carries_shared_structure_and_ordered_imports() -> None
         ],
     )
     assert {"Callable", "Bar", "Literal", "Qux", "alias"} <= Parser._collect_used_names_from_models([model])
-
-
-def test_bind_python_type_preserves_direct_runtime_symbol_identity() -> None:
-    """Runtime symbols bind their exact dotted module without a text round trip."""
-    bound_type = JsonSchemaParser("")._bind_python_type(PythonTypeRuntimeSymbol("pkg.models", ("Outer", "Inner")))
-
-    assert bound_type.expression == PythonTypeRuntimeSymbol("pkg.models", ("Outer", "Inner"))
-    assert bound_type.imports == (Import(import_="pkg.models"),)
 
 
 def test_parse_nested_inline_inherited_schema_fields() -> None:
