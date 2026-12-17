@@ -16,16 +16,15 @@ from datamodel_code_generator.imports import (
     IMPORT_TYPE_ALIAS_TYPE,
     Import,
 )
-from datamodel_code_generator.model.base import UNDEFINED
+from datamodel_code_generator.model.base import UNDEFINED as UNDEFINED
 from datamodel_code_generator.model.type_alias import TypeAliasBase
 from datamodel_code_generator.python_literal import represent_untrusted_public_type_name
 
 if TYPE_CHECKING:
-    from pathlib import Path
+    from typing_extensions import Unpack
 
     from datamodel_code_generator._requirements import PydanticConstruct
-    from datamodel_code_generator.model import DataModelFieldBase
-    from datamodel_code_generator.reference import Reference
+    from datamodel_code_generator.model.base import DataModelArguments
 
 _INT: str = "int"
 _FLOAT: str = "float"
@@ -46,26 +45,10 @@ DEFAULT_GRAPHQL_SCALAR_TYPES: dict[str, str] = {
 class _DataTypeScalarBase(TypeAliasBase):
     """Base class for GraphQL scalar types with shared __init__ logic."""
 
-    def __init__(
-        self,
-        *,
-        reference: Reference,
-        fields: list[DataModelFieldBase],
-        decorators: list[str] | None = None,
-        base_classes: list[Reference] | None = None,
-        custom_base_class: str | list[str] | None = None,
-        custom_template_dir: Path | None = None,
-        extra_template_data: defaultdict[str, dict[str, Any]] | None = None,
-        methods: list[str] | None = None,
-        path: Path | None = None,
-        description: str | None = None,
-        default: Any = UNDEFINED,
-        nullable: bool = False,
-        keyword_only: bool = False,
-        treat_dot_as_module: bool | None = None,
-    ) -> None:
+    def __init__(self, **arguments: Unpack[DataModelArguments]) -> None:
         """Initialize GraphQL scalar type with Python type mapping."""
-        extra_template_data = extra_template_data or defaultdict(dict)
+        reference = arguments["reference"]
+        extra_template_data = arguments.get("extra_template_data") or defaultdict(dict)
 
         scalar_name = class_key("reference-name", reference)
         if scalar_name not in extra_template_data:
@@ -77,22 +60,8 @@ class _DataTypeScalarBase(TypeAliasBase):
         )
         extra_template_data[scalar_name]["py_type"] = py_type
 
-        super().__init__(
-            reference=reference,
-            fields=fields,
-            decorators=decorators,
-            base_classes=base_classes,
-            custom_base_class=custom_base_class,
-            custom_template_dir=custom_template_dir,
-            extra_template_data=extra_template_data,
-            methods=methods,
-            path=path,
-            description=description,
-            default=default,
-            nullable=nullable,
-            keyword_only=keyword_only,
-            treat_dot_as_module=treat_dot_as_module,
-        )
+        arguments["extra_template_data"] = extra_template_data
+        super().__init__(**arguments)
 
     @override
     def _builtin_template_data(self) -> dict[str, Any]:

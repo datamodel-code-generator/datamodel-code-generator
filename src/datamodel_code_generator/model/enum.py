@@ -24,18 +24,23 @@ from datamodel_code_generator.imports import (
     Import,
 )
 from datamodel_code_generator.model import DataModel, DataModelFieldBase
-from datamodel_code_generator.model.base import UNDEFINED, BaseClassDataType, field_imports, forget_model_memos
+from datamodel_code_generator.model.base import UNDEFINED as UNDEFINED
+from datamodel_code_generator.model.base import (
+    BaseClassDataType,
+    DataModelArguments,
+    field_imports,
+    forget_model_memos,
+)
 from datamodel_code_generator.python_literal import _semantic_value_text
 from datamodel_code_generator.types import DataType, Types
 
 if TYPE_CHECKING:
-    from collections import defaultdict
     from collections.abc import Iterable, Iterator, Mapping
-    from pathlib import Path
+
+    from typing_extensions import Unpack
 
     from datamodel_code_generator.model._decisions.enum_kind import EnumBase, EnumKind
     from datamodel_code_generator.model._decisions.hashability import SetItemHash
-    from datamodel_code_generator.reference import Reference
     from datamodel_code_generator.types import ModelForm
 
 
@@ -175,43 +180,10 @@ class Enum(DataModel):
         """
         return self._compared_class_hash(frozen=True)
 
-    def __init__(
-        self,
-        *,
-        reference: Reference,
-        fields: list[DataModelFieldBase],
-        decorators: list[str] | None = None,
-        base_classes: list[Reference] | None = None,
-        custom_base_class: str | list[str] | None = None,
-        custom_template_dir: Path | None = None,
-        extra_template_data: defaultdict[str, dict[str, Any]] | None = None,
-        methods: list[str] | None = None,
-        path: Path | None = None,
-        description: str | None = None,
-        type_: Types | None = None,
-        default: Any = UNDEFINED,
-        nullable: bool = False,
-        keyword_only: bool = False,
-        treat_dot_as_module: bool | None = None,
-    ) -> None:
+    def __init__(self, *, type_: Types | None = None, **arguments: Unpack[DataModelArguments]) -> None:
         """Initialize Enum with optional specialized base class based on type."""
-        super().__init__(
-            reference=reference,
-            fields=fields,
-            decorators=decorators,
-            base_classes=base_classes,
-            custom_base_class=custom_base_class,
-            custom_template_dir=custom_template_dir,
-            extra_template_data=extra_template_data,
-            methods=methods,
-            path=path,
-            description=description,
-            default=default,
-            nullable=nullable,
-            keyword_only=keyword_only,
-            treat_dot_as_module=treat_dot_as_module,
-        )
-        if not base_classes and type_ and (base_class := SUBCLASS_BASE_CLASSES.get(type_)):
+        super().__init__(**arguments)
+        if not arguments.get("base_classes") and type_ and (base_class := SUBCLASS_BASE_CLASSES.get(type_)):
             self.base_classes: list[BaseClassDataType] = [
                 BaseClassDataType(type=base_class),
                 *self.base_classes,

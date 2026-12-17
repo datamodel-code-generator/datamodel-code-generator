@@ -36,13 +36,14 @@ from typing import (
     Optional,
     Protocol,
     TypeAlias,
+    TypedDict,
     TypeVar,
     cast,
 )
 from warnings import warn
 
 from pydantic import ConfigDict, Field
-from typing_extensions import Self, Sentinel, deprecated, final, override
+from typing_extensions import Required, Self, Sentinel, deprecated, final, override
 
 from datamodel_code_generator import _mro
 from datamodel_code_generator._caches import BoundedLru, cached_path_exists
@@ -2472,6 +2473,32 @@ def _get_field_default_info(field: DataModelFieldBase) -> tuple[bool, bool]:
 
 def _field_participates_in_constructor(field: DataModelFieldBase) -> bool:
     return participates_in_constructor("model", init_excluded=excluded_from_init(field), class_var=field.is_class_var)
+
+
+class DataModelArgumentsWithoutMethods(TypedDict, total=False):
+    """The keyword arguments of ``DataModel.__init__`` but ``methods``, for subclasses that pass them on."""
+
+    reference: Required[Reference]
+    fields: Required[list[DataModelFieldBase]]
+    decorators: list[str] | None
+    base_classes: list[Reference] | None
+    custom_base_class: str | list[str] | None
+    custom_template_dir: Path | None
+    extra_template_data: defaultdict[str, dict[str, Any]] | None
+    path: Path | None
+    description: str | None
+    default: Any
+    nullable: bool
+    keyword_only: bool
+    frozen: bool
+    treat_dot_as_module: bool | None
+    dataclass_arguments: DataclassArguments | None
+
+
+class DataModelArguments(DataModelArgumentsWithoutMethods, total=False):
+    """The keyword arguments of ``DataModel.__init__``, for subclasses that pass them on."""
+
+    methods: list[str] | None
 
 
 class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904

@@ -79,10 +79,11 @@ from datamodel_code_generator.types import (
 from datamodel_code_generator.types import UnionIntFloat as _UnionIntFloat
 
 if TYPE_CHECKING:
-    from collections import defaultdict
     from collections.abc import Callable, Iterable, Mapping
 
-    from datamodel_code_generator.reference import Reference
+    from typing_extensions import Unpack
+
+    from datamodel_code_generator.model.base import DataModelArgumentsWithoutMethods
 
 # Preserve names that were historically importable from this module.
 Field = _Field
@@ -1134,42 +1135,10 @@ class BaseModelBase(DataModel, ABC):
     REQUIRES_RUNTIME_IMPORTS_WITH_RUFF_CHECK: ClassVar[bool] = True
     _FREEZES_FIELD_RENDER_PLANS: ClassVar[bool] = True
 
-    def __init__(
-        self,
-        *,
-        reference: Reference,
-        fields: list[DataModelFieldBase],
-        decorators: list[str] | None = None,
-        base_classes: list[Reference] | None = None,
-        custom_base_class: str | list[str] | None = None,
-        custom_template_dir: Path | None = None,
-        extra_template_data: defaultdict[str, Any] | None = None,
-        path: Path | None = None,
-        description: str | None = None,
-        default: Any = UNDEFINED,
-        nullable: bool = False,
-        keyword_only: bool = False,
-        treat_dot_as_module: bool | None = None,
-    ) -> None:
+    def __init__(self, **arguments: Unpack[DataModelArgumentsWithoutMethods]) -> None:
         """Initialize the BaseModel with fields and configuration."""
-        methods: list[str] = [field.method for field in fields if field.method]
-
-        super().__init__(
-            fields=fields,
-            reference=reference,
-            decorators=decorators,
-            base_classes=base_classes,
-            custom_base_class=custom_base_class,
-            custom_template_dir=custom_template_dir,
-            extra_template_data=extra_template_data,
-            methods=methods,
-            path=path,
-            description=description,
-            default=default,
-            nullable=nullable,
-            keyword_only=keyword_only,
-            treat_dot_as_module=treat_dot_as_module,
-        )
+        methods = [field.method for field in arguments["fields"] if field.method]
+        super().__init__(**arguments, methods=methods)
 
     @cached_property
     @override

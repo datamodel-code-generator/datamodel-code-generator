@@ -70,7 +70,6 @@ from datamodel_code_generator.model._render_plan import (
 from datamodel_code_generator.model.base import (
     _IMPORT_CAST,
     _UNBUILT_CAST,
-    UNDEFINED,
     BaseLayoutView,
     _apply_literal_default,
     _base_walk,
@@ -93,6 +92,7 @@ from datamodel_code_generator.model.base import (
     _ValueFactory,
     linearize_data_models,
 )
+from datamodel_code_generator.model.base import UNDEFINED as UNDEFINED
 from datamodel_code_generator.model.field_name import MsgspecFieldNameResolver
 from datamodel_code_generator.model.imports import (
     IMPORT_MSGSPEC_CONVERT,
@@ -417,15 +417,17 @@ class _LeafRead(NamedTuple):
 
 
 if TYPE_CHECKING:
-    from collections import defaultdict
     from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
     from pathlib import Path
+
+    from typing_extensions import Unpack
 
     from datamodel_code_generator._constraint_applicability import ConstraintOptions
     from datamodel_code_generator._model_keys import ModelKey
     from datamodel_code_generator.model._decisions.assignment import AssignmentRow
     from datamodel_code_generator.model._decisions.hashability import SetItemHash
     from datamodel_code_generator.model._render_plan import OmitReason
+    from datamodel_code_generator.model.base import DataModelArguments
     from datamodel_code_generator.reference import Reference
     from datamodel_code_generator.types import UnionIntFloat
 
@@ -744,41 +746,10 @@ class Struct(DataModel):
         ("use_attribute_docstrings", True): None,
     }
 
-    def __init__(
-        self,
-        *,
-        reference: Reference,
-        fields: list[DataModelFieldBase],
-        decorators: list[str] | None = None,
-        base_classes: list[Reference] | None = None,
-        custom_base_class: str | list[str] | None = None,
-        custom_template_dir: Path | None = None,
-        extra_template_data: defaultdict[str, dict[str, Any]] | None = None,
-        methods: list[str] | None = None,
-        path: Path | None = None,
-        description: str | None = None,
-        default: Any = UNDEFINED,
-        nullable: bool = False,
-        keyword_only: bool = False,
-        treat_dot_as_module: bool | None = None,
-    ) -> None:
+    def __init__(self, **arguments: Unpack[DataModelArguments]) -> None:
         """Initialize msgspec Struct with fields sorted by field assignment requirement."""
-        super().__init__(
-            reference=reference,
-            fields=self.order_fields_for_construction(fields),
-            decorators=decorators,
-            base_classes=base_classes,
-            custom_base_class=custom_base_class,
-            custom_template_dir=custom_template_dir,
-            extra_template_data=extra_template_data,
-            methods=methods,
-            path=path,
-            description=description,
-            default=default,
-            nullable=nullable,
-            keyword_only=keyword_only,
-            treat_dot_as_module=treat_dot_as_module,
-        )
+        arguments["fields"] = self.order_fields_for_construction(arguments["fields"])
+        super().__init__(**arguments)
         self.extra_template_data.setdefault("base_class_kwargs", {})
         self._set_internal_template_data("base_class_kwargs", {})
         if self.keyword_only:

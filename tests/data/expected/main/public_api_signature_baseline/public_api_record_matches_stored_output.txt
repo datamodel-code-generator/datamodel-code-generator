@@ -1831,6 +1831,24 @@ class DataModel(TemplateBase, Nullable, ABC)
     self.methods
     self.description
     self.default
+class DataModelArguments(DataModelArgumentsWithoutMethods, total=False)
+    methods: list[str] | None
+class DataModelArgumentsWithoutMethods(TypedDict, total=False)
+    reference: Required[Reference]
+    fields: Required[list[DataModelFieldBase]]
+    decorators: list[str] | None
+    base_classes: list[Reference] | None
+    custom_base_class: str | list[str] | None
+    custom_template_dir: Path | None
+    extra_template_data: defaultdict[str, dict[str, Any]] | None
+    path: Path | None
+    description: str | None
+    default: Any
+    nullable: bool
+    keyword_only: bool
+    frozen: bool
+    treat_dot_as_module: bool | None
+    dataclass_arguments: DataclassArguments | None
 class DataModelFieldBase(_BaseModel)
     PARSER_CONSTRUCTOR: ClassVar[Callable[..., DataModelFieldBase] | None] = None
     PREPARE_PYTHON_PATTERNS: ClassVar[Callable[[DataModelFieldBase, str, dict[str, PythonRuntimeExpression]], None] | None] = None
@@ -2040,7 +2058,7 @@ class DataClass(_DataclassReuseMixin, DataModel)
     @classmethod
     @override
     def restore_required_inherited_field_state(cls, field: DataModelFieldBase) -> bool
-    def __init__(self, *, reference: Reference, fields: list[DataModelFieldBase], decorators: list[str] | None=None, base_classes: list[Reference] | None=None, custom_base_class: str | list[str] | None=None, custom_template_dir: Path | None=None, extra_template_data: defaultdict[str, dict[str, Any]] | None=None, methods: list[str] | None=None, path: Path | None=None, description: str | None=None, default: Any=UNDEFINED, nullable: bool=False, keyword_only: bool=False, frozen: bool=False, treat_dot_as_module: bool | None=None, dataclass_arguments: DataclassArguments | None=None) -> None
+    def __init__(self, **arguments: Unpack[DataModelArguments]) -> None
 class DataModelField(_FieldCallWriter, DataModelFieldBase)
     constraints: Optional[Constraints] = None
     @override
@@ -2050,6 +2068,7 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase)
     def field(self) -> str | None
 class DataTypeManager(_DataTypeManager)
     def __init__(self, python_version: PythonVersion=PythonVersionMin, use_standard_collections: bool=False, use_generic_container_types: bool=False, strict_types: Sequence[StrictTypes] | None=None, use_non_positive_negative_number_constrained_types: bool=False, use_decimal_for_multiple_of: bool=False, use_union_operator: bool=False, use_pendulum: bool=False, use_standard_primitive_types: bool=False, use_object_type: bool=False, target_datetime_class: DatetimeClassType=DatetimeClassType.Datetime, target_date_class: DateClassType | None=None, treat_dot_as_module: bool | None=None, use_serialize_as_any: bool=False) -> None
+UNDEFINED = datamodel_code_generator.model.base.UNDEFINED
 def field_participates_in_constructor(field: DataModelFieldBase) -> bool
 def get_field_default_info(field: DataModelFieldBase) -> tuple[bool, bool]
 def has_field_assignment(field: DataModelFieldBase) -> bool
@@ -2060,7 +2079,7 @@ class Enum(DataModel)
     BASE_CLASS: ClassVar[str] = 'enum.Enum'
     DEFAULT_IMPORTS: ClassVar[tuple[Import, ...]] = (IMPORT_ENUM,)
     SUPPORTS_GENERIC_BASE_CLASS: ClassVar[bool] = False
-    def __init__(self, *, reference: Reference, fields: list[DataModelFieldBase], decorators: list[str] | None=None, base_classes: list[Reference] | None=None, custom_base_class: str | list[str] | None=None, custom_template_dir: Path | None=None, extra_template_data: defaultdict[str, dict[str, Any]] | None=None, methods: list[str] | None=None, path: Path | None=None, description: str | None=None, type_: Types | None=None, default: Any=UNDEFINED, nullable: bool=False, keyword_only: bool=False, treat_dot_as_module: bool | None=None) -> None
+    def __init__(self, *, type_: Types | None=None, **arguments: Unpack[DataModelArguments]) -> None
     @classmethod
     def get_data_type(cls, types: Types, **kwargs: Any) -> DataType
     @property
@@ -2110,6 +2129,7 @@ SUBCLASS_BASE_CLASSES: dict[Types, str] = {Types.int32: _INT, Types.int64: _INT,
 class StrEnum(Enum)
     BASE_CLASS: ClassVar[str] = 'enum.StrEnum'
     DEFAULT_IMPORTS: ClassVar[tuple[Import, ...]] = (IMPORT_STR_ENUM,)
+UNDEFINED = datamodel_code_generator.model.base.UNDEFINED
 def enum_class_base(enum_class: type[Enum]) -> EnumBase
 def enum_value_base(enum_class: type[Enum], bases: Iterable[DataType]=(), /, *, row: EnumValueBaseRow='value-base') -> str | None
 escape_characters = str.maketrans({'\x00': '\\x00', '\\': '\\\\', **QUOTE_AND_CONTROL_ESCAPES, **{chr(code): f"\\u{code:04x}" for code in _SURROGATES}})
@@ -2231,7 +2251,7 @@ class Struct(DataModel)
         uses _ANNOTATED_CONSTRAINTS_CONTEXT: object = Sentinel('_ANNOTATED_CONSTRAINTS_CONTEXT')
     REQUIRES_EXPLICIT_DEFERRED_ANNOTATIONS_FOR_FORWARD_REFS: ClassVar[bool] = True
     CONFIG_MAPPING: ClassVar[dict[tuple[str, Any], tuple[str, Any] | None]] = {('allow_mutation', False): ('frozen', True), ('extra_fields', 'forbid'): ('forbid_unknown_fields', True), ('extra_fields', 'allow'): None, ('extra_fields', 'ignore'): None, ('allow_extra_fields', True): None, ('allow_population_by_field_name', True): None, ('use_attribute_docstrings', True): None}
-    def __init__(self, *, reference: Reference, fields: list[DataModelFieldBase], decorators: list[str] | None=None, base_classes: list[Reference] | None=None, custom_base_class: str | list[str] | None=None, custom_template_dir: Path | None=None, extra_template_data: defaultdict[str, dict[str, Any]] | None=None, methods: list[str] | None=None, path: Path | None=None, description: str | None=None, default: Any=UNDEFINED, nullable: bool=False, keyword_only: bool=False, treat_dot_as_module: bool | None=None) -> None
+    def __init__(self, **arguments: Unpack[DataModelArguments]) -> None
     @classmethod
     @override
     def render_module_code(cls, models: list[DataModel]) -> str
@@ -2256,6 +2276,7 @@ class Struct(DataModel)
     @classmethod
     @override
     def create_base_class_model(cls, config: dict[str, Any], reference: Reference, custom_template_dir: Path | None=None, keyword_only: bool=False, treat_dot_as_module: bool | None=None) -> Struct | None
+UNDEFINED = datamodel_code_generator.model.base.UNDEFINED
 UNSET = _UNSET()
 def get_field_default_info(field: DataModelFieldBase) -> tuple[bool, bool]
 def has_field_assignment(field: DataModelFieldBase) -> bool
@@ -2292,7 +2313,7 @@ def prepare_output_model_config(extra_template_data: defaultdict[str, dict[str, 
 [datamodel_code_generator.model.pydantic_base]
 class BaseModelBase(DataModel, ABC)
     REQUIRES_RUNTIME_IMPORTS_WITH_RUFF_CHECK: ClassVar[bool] = True
-    def __init__(self, *, reference: Reference, fields: list[DataModelFieldBase], decorators: list[str] | None=None, base_classes: list[Reference] | None=None, custom_base_class: str | list[str] | None=None, custom_template_dir: Path | None=None, extra_template_data: defaultdict[str, Any] | None=None, path: Path | None=None, description: str | None=None, default: Any=UNDEFINED, nullable: bool=False, keyword_only: bool=False, treat_dot_as_module: bool | None=None) -> None
+    def __init__(self, **arguments: Unpack[DataModelArgumentsWithoutMethods]) -> None
     @cached_property
     @override
     def template_file_path(self) -> Path
@@ -2439,7 +2460,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase)
     @classmethod
     @override
     def create_typed_extra_field(cls, *, field_model: type[DataModelFieldBase], data_type: DataType) -> DataModelFieldBase
-    def __init__(self, *, reference: Reference, fields: list[DataModelFieldBase], decorators: list[str] | None=None, base_classes: list[Reference] | None=None, custom_base_class: str | list[str] | None=None, custom_template_dir: Path | None=None, extra_template_data: defaultdict[str, Any] | None=None, path: Path | None=None, description: str | None=None, default: Any=UNDEFINED, nullable: bool=False, keyword_only: bool=False, treat_dot_as_module: bool | None=None) -> None
+    def __init__(self, **arguments: Unpack[DataModelArgumentsWithoutMethods]) -> None
     @classmethod
     @override
     def resolve_module_import_conflicts(cls, models: Iterable[DataModel], model_imports: Mapping[DataModel, tuple[Import, ...]], imports: Imports) -> None
@@ -2530,7 +2551,7 @@ class DataClass(_DataclassReuseMixin, _PydanticV2Model)
     SUPPORTS_ANNOTATED_CONSTRAINTS: ClassVar[bool] = True
     ANNOTATED_CONSTRAINTS_CONTEXT: ClassVar[object | None] = _ANNOTATED_CONSTRAINTS_CONTEXT
         uses ANNOTATED_CONSTRAINTS_CONTEXT: object = Sentinel('ANNOTATED_CONSTRAINTS_CONTEXT')
-    def __init__(self, *, reference: Reference, fields: list[DataModelFieldBase], decorators: list[str] | None=None, base_classes: list[Reference] | None=None, custom_base_class: str | list[str] | None=None, custom_template_dir: Path | None=None, extra_template_data: defaultdict[str, dict[str, Any]] | None=None, methods: list[str] | None=None, path: Path | None=None, description: str | None=None, default: Any=UNDEFINED, nullable: bool=False, keyword_only: bool=False, frozen: bool=False, treat_dot_as_module: bool | None=None, dataclass_arguments: DataclassArguments | None=None) -> None
+    def __init__(self, **arguments: Unpack[DataModelArguments]) -> None
     @classmethod
     @override
     def config_left_without_generic_base_class(cls, config: dict[str, object]) -> Mapping[str, object]
@@ -2909,6 +2930,7 @@ class DataTypeScalarTypeBackport(_DataTypeScalarBase)
     DEFAULT_IMPORTS: ClassVar[tuple[Import, ...]] = (IMPORT_TYPE_ALIAS_TYPE,)
 class DataTypeScalarTypeStatement(_DataTypeScalarBase)
     TEMPLATE_FILE_PATH: ClassVar[str] = 'ScalarTypeStatement.jinja2'
+UNDEFINED = datamodel_code_generator.model.base.UNDEFINED
 
 [datamodel_code_generator.model.type_alias]
 class TypeAlias(TypeAliasBase)
@@ -2973,7 +2995,7 @@ class TypedDict(DataModel)
     @classmethod
     @override
     def resolve_module_import_conflicts(cls, models: Iterable[DataModel], model_imports: Mapping[DataModel, tuple[Import, ...]], imports: Imports) -> None
-    def __init__(self, *, reference: Reference, fields: list[DataModelFieldBase], decorators: list[str] | None=None, base_classes: list[Reference] | None=None, custom_base_class: str | list[str] | None=None, custom_template_dir: Path | None=None, extra_template_data: defaultdict[str, dict[str, Any]] | None=None, methods: list[str] | None=None, path: Path | None=None, description: str | None=None, default: Any=UNDEFINED, nullable: bool=False, keyword_only: bool=False, treat_dot_as_module: bool | None=None) -> None
+    def __init__(self, **arguments: Unpack[DataModelArguments]) -> None
     @property
     @override
     def additional_properties_type(self) -> DataType | None
@@ -2994,6 +3016,7 @@ class TypedDict(DataModel)
     @override
     def render(self, *, class_name: str | None=None) -> str
     self.use_total_false_for_typed_dict
+UNDEFINED = datamodel_code_generator.model.base.UNDEFINED
 escape_characters = datamodel_code_generator.model.enum.escape_characters
 
 [datamodel_code_generator.model.types]
@@ -3008,6 +3031,7 @@ def standard_primitive_type_map_factory(data_type: type[DataType]) -> dict[Types
 def type_map_factory(data_type: type[DataType], *, use_object_type: bool=False) -> dict[Types, DataType]
 
 [datamodel_code_generator.model.union]
+DataModelFieldBase = datamodel_code_generator.model.base.DataModelFieldBase
 class DataTypeUnion(_DataTypeUnionBase)
     TEMPLATE_FILE_PATH: ClassVar[str] = 'UnionTypeAliasAnnotation.jinja2'
     DEFAULT_IMPORTS: ClassVar[tuple[Import, ...]] = (IMPORT_TYPE_ALIAS, IMPORT_UNION)
@@ -3017,6 +3041,7 @@ class DataTypeUnionTypeBackport(_DataTypeUnionBase)
 class DataTypeUnionTypeStatement(_DataTypeUnionBase)
     TEMPLATE_FILE_PATH: ClassVar[str] = 'UnionTypeStatement.jinja2'
     DEFAULT_IMPORTS: ClassVar[tuple[Import, ...]] = (IMPORT_UNION,)
+UNDEFINED = datamodel_code_generator.model.base.UNDEFINED
 
 [datamodel_code_generator.model_metadata]
 class GeneratedModelMetadata(TypedDict, closed=True)
@@ -5945,11 +5970,11 @@ class _RuntimeAnnotatedDataType(PydanticV2DataType)
     def imports(self) -> Iterator[Import]
 # a base of datamodel_code_generator.model.scalar.DataTypeScalar
 class _DataTypeScalarBase(TypeAliasBase)
-    def __init__(self, *, reference: Reference, fields: list[DataModelFieldBase], decorators: list[str] | None=None, base_classes: list[Reference] | None=None, custom_base_class: str | list[str] | None=None, custom_template_dir: Path | None=None, extra_template_data: defaultdict[str, dict[str, Any]] | None=None, methods: list[str] | None=None, path: Path | None=None, description: str | None=None, default: Any=UNDEFINED, nullable: bool=False, keyword_only: bool=False, treat_dot_as_module: bool | None=None) -> None
+    def __init__(self, **arguments: Unpack[DataModelArguments]) -> None
 # a base of datamodel_code_generator.model.union.DataTypeUnion
 class _DataTypeUnionBase(DataModel)
     FORMAT_DESCRIPTION_AS_DOCSTRING: ClassVar[bool] = False
-    def __init__(self, *, reference: Reference, fields: list[DataModelFieldBase], decorators: list[str] | None=None, base_classes: list[Reference] | None=None, custom_base_class: str | list[str] | None=None, custom_template_dir: Path | None=None, extra_template_data: defaultdict[str, dict[str, Any]] | None=None, methods: list[str] | None=None, path: Path | None=None, description: str | None=None, default: Any=UNDEFINED, nullable: bool=False, keyword_only: bool=False, treat_dot_as_module: bool | None=None) -> None
+    def __init__(self, **arguments: Unpack[DataModelArguments]) -> None
 # named by the signature of datamodel_code_generator.parser.DefaultPutDict
 TV = TypeVar('TV')
 # named by the signature of datamodel_code_generator.parser.asyncapi.AsyncAPIParser
