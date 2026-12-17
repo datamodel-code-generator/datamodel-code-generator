@@ -1,0 +1,37 @@
+asyncapi: 3.0.0
+info:
+  title: XML Schema union member default
+  version: 1.0.0
+channels:
+  trips:
+    address: trips
+    messages:
+      trip:
+        payload:
+          schemaFormat: application/xml
+          schema: |
+            <?xml version="1.0"?>
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:element name="TripsTripPayload">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="window" minOccurs="0" default="2022-01-08">
+                      <xs:simpleType>
+                        <xs:union memberTypes="xs:date">
+                          <xs:simpleType>
+                            <xs:restriction base="xs:int">
+                              <xs:minInclusive value="1"/>
+                            </xs:restriction>
+                          </xs:simpleType>
+                        </xs:union>
+                      </xs:simpleType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:schema>
+operations:
+  receiveTrip:
+    action: receive
+    channel:
+      $ref: '#/channels/trips'

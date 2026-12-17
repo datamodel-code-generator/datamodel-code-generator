@@ -150,6 +150,12 @@ without-option	main/xmlschema/main_xmlschema/single_value_enum_as_const_keeps_co
 	main/xmlschema/main_xmlschema/unicode_ncname_alias.py
 [test_main_xmlschema_union_defaults]
 	main/xmlschema/main_xmlschema/union_defaults.py
+[test_main_xmlschema_union_member_root_keeps_the_converted_default]
+dataclass-preset	main/xmlschema/main_xmlschema/union_member_root_keeps_the_converted_default[dataclass-preset].py
+msgspec-preset	main/xmlschema/main_xmlschema/union_member_root_keeps_the_converted_default[msgspec-preset].py
+pydantic	main/xmlschema/main_xmlschema/union_member_root_keeps_the_converted_default[pydantic].py
+pydantic-preset	main/xmlschema/main_xmlschema/union_member_root_keeps_the_converted_default[pydantic-preset].py
+typed-dict	main/xmlschema/main_xmlschema/union_member_root_keeps_the_converted_default[typed-dict].py
 [test_main_xmlschema_unprefixed_names_in_default_namespace]
 prefixed	main/xmlschema/main_xmlschema/unprefixed_names_in_default_namespace[prefixed].payload.txt
 prefixed	main/xmlschema/main_xmlschema/unprefixed_names_in_default_namespace[prefixed].py

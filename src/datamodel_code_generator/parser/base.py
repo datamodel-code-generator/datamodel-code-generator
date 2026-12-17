@@ -2585,7 +2585,8 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         """Merge producer-registered imports only on the runtime-expression path.
 
         A model whose output takes no deserialized default value (``SUPPORTS_DESERIALIZED_DEFAULT_VALUES``, a
-        TypedDict) writes no field default, so it adds none of the imports that only a default of its fields names.
+        TypedDict) and a type alias (``IS_ALIAS``) write no field default, so they add none of the imports that only a
+        default of their fields names.
         """
         if not self._has_runtime_expressions:
             return
@@ -2594,7 +2595,9 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
                 runtime_imports: list[Import] = []
                 for field, hint_type in _hint_data_types(model):
                     unwritten = (
-                        () if model.SUPPORTS_DESERIALIZED_DEFAULT_VALUES else runtime_expression_imports(field.default)
+                        ()
+                        if model.SUPPORTS_DESERIALIZED_DEFAULT_VALUES and not model.IS_ALIAS
+                        else runtime_expression_imports(field.default)
                     )
                     runtime_imports.extend(
                         import_ for import_ in field.runtime_expression_imports if import_ not in unwritten
