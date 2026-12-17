@@ -540,6 +540,17 @@ def test_main_asyncapi_xml_schema_temporal_defaults_as_text(output_file: Path) -
     assert_output(f"{rendered}\n")
 
 
+def test_main_asyncapi_xml_schema_union_member_default(output_file: Path) -> None:
+    """Give the root model of a union member of an embedded XML Schema the date default of its element (#7925)."""
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "xml-schema-union-member-default.yaml",
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=[*PY310_TARGET_ARGS, "--formatters", "builtin", "--field-constraints"],
+        force_exec_validation=True,
+    )
+
+
 def test_main_asyncapi_v2_message_schema_format(output_file: Path) -> None:
     """Apply AsyncAPI 2.x message-level schemaFormat to the payload schema."""
     run_main_and_assert(

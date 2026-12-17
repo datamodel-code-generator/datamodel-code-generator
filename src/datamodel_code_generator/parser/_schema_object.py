@@ -9,6 +9,7 @@ public names.
 
 from __future__ import annotations
 
+import copy
 import enum as _enum
 from functools import cached_property, lru_cache
 from typing import TYPE_CHECKING, Any, ClassVar, Final, Optional, TypeVar, Union, cast
@@ -180,9 +181,13 @@ def _is_false_all_of(schema: object) -> bool:
 def _locate_dump(obj: JsonSchemaObject, data: dict[str, Any]) -> dict[str, Any]:
     """Give the dump of a schema object, and the dumps of its schema children, the locations of their sources.
 
-    The correspondence is the object's own structure (field, key, index), never a match across merge inputs.
+    The correspondence is the object's own structure (field, key, index), never a match across merge inputs. A
+    default is the value the object holds, which a schema converter may have built (``python_literal._LogicalDefault``):
+    a dump would write a dataclass as a dict.
     """
     fields = obj.__dict__
+    if "default" in data:
+        data["default"] = copy.deepcopy(obj.default)
     for name in obj.model_fields_set.intersection(_MODELED_POSITIONS):
         value, dumped = fields[name], data.get(name)
         if isinstance(dumped, dict):

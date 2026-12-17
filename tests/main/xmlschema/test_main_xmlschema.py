@@ -466,6 +466,46 @@ def test_main_xmlschema_typed_dict_imports_nothing_for_the_defaults_it_drops(out
     )
 
 
+@pytest.mark.parametrize(
+    ("output_model_type", "extra_args"),
+    [
+        pytest.param("pydantic_v2.BaseModel", [*BACKEND_GOLDEN_TARGET_ARGS, "--field-constraints"], id="pydantic"),
+        pytest.param(
+            "pydantic_v2.BaseModel",
+            ["--preset", "standard-py312-20261017", "--target-python-version", "3.12"],
+            id="pydantic-preset",
+        ),
+        pytest.param(
+            "dataclasses.dataclass",
+            ["--preset", "standard-py312-20261017", "--target-python-version", "3.12"],
+            id="dataclass-preset",
+        ),
+        pytest.param(
+            "msgspec.Struct",
+            ["--preset", "standard-py312-20261017", "--target-python-version", "3.12"],
+            id="msgspec-preset",
+        ),
+        pytest.param("typing.TypedDict", [*BACKEND_GOLDEN_TARGET_ARGS], id="typed-dict"),
+    ],
+)
+def test_main_xmlschema_union_member_root_keeps_the_converted_default(
+    output_file: Path, output_model_type: str, extra_args: list[str]
+) -> None:
+    """Give the root model of a union member the date default of its element, not a dump of it (#7925).
+
+    The member of an inline ``xs:union`` of ``xs:date`` and a restricted ``xs:int`` becomes a root model that takes the
+    element's default (under ``--field-constraints`` and the presets before 20261027), also as list items and in a named
+    complex type. A type alias member (dataclass, msgspec) and a TypedDict write no default and import nothing for it.
+    """
+    run_main_and_assert(
+        input_path=XML_SCHEMA_DATA_PATH / "union_member_root_default.xsd",
+        output_path=output_file,
+        input_file_type="xmlschema",
+        extra_args=["--formatters", "builtin", "--output-model-type", output_model_type, *extra_args],
+        force_exec_validation=True,
+    )
+
+
 def test_main_xmlschema_single_root_same_name(output_file: Path) -> None:
     """Inline a single root type when no other definition references it."""
     run_main_and_assert(
