@@ -441,8 +441,9 @@ def test_heki_reports_the_imports_that_cross_a_layer(tmp_path: Path) -> None:
     findings, through ``getattr`` and ``hasattr`` too, and on a value heki cannot tie to a class by name. An import
     counts in a function, under ``TYPE_CHECKING``, guarded and by name (``importlib.import_module`` with a constant,
     an alias, a relative name and its package, ``__import__``); a by-name import of a name the code does not fix is
-    ``IMP202``. The ``allowed.py`` fixtures and the composition root give none; a name bound to ``importlib`` on one
-    branch and to another module on the other is no import heki can name.
+    ``IMP202``. The ``allowed.py`` fixtures and the composition root give none; a call of a name bound to
+    ``importlib`` on one branch and to another module on the other may be
+    ``importlib.import_module``: an ``IMP202`` too.
     """
     found = _layer_import_reports(tmp_path, SEEDED_LAYER_STUBS, SEEDED_LAYERS)
 

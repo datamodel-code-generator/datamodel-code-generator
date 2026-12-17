@@ -41,6 +41,7 @@ model/base.py:14: IMP201 datamodel_code_generator.model.pydantic_v2.base_model
 model/base.py:16: IMP201 datamodel_code_generator.model.pydantic_v2.base_model
 model/base.py:18: IMP201 datamodel_code_generator.model.pydantic_v2.base_model
 model/base.py:24: IMP201 datamodel_code_generator.model.pydantic_v2.base_model
+model/base.py:37: IMP202 *
 model/pydantic_v2/seeded.py:1: IMP201 datamodel_code_generator.parser._graph.stable_toposort
 model/types.py:8: MUT203 sys.modules
 model/types.py:16: MUT203 sys.modules
