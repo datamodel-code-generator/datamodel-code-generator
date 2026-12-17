@@ -184,10 +184,10 @@ jobs:
             gh pr list \
               --repo "$TARGET_REPO" \
               --base "$TARGET_REF" \
-              --head "${target_owner}:${SYNC_BRANCH}" \
+              --head "${SYNC_BRANCH}" \
               --state open \
-              --json number \
-              --jq '.[0].number // empty'
+              --json number,headRepositoryOwner \
+              --jq "[.[] | select(.headRepositoryOwner.login == \"${target_owner}\")][0].number // empty"
           )"
 
           if [ -n "$existing_pr" ]; then

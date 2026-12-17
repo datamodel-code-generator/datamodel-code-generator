@@ -1,0 +1,207 @@
+name: Re-record CI Shard Weights
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 18 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shard-weights-main
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      has_changes: ${{ steps.patch.outputs.has_changes }}
+      date: ${{ steps.runs.outputs.date }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # The Test jobs keep their JUnit reports for three days (retention-days in test.yaml).
+      - name: Download the JUnit reports of the newest green main runs
+        id: runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JUNIT_DIR: ${{ runner.temp }}/junit
+        run: |
+          set -euo pipefail
+          since="$(date -u -d '3 days ago' +%Y-%m-%dT%H:%M:%SZ)"
+          listed="$(
+            gh run list --repo "$GITHUB_REPOSITORY" --workflow test.yaml --branch main --event push \
+              --status success --created ">=$since" --limit 3 --json databaseId,headSha \
+              --jq '.[] | "\(.databaseId) \(.headSha)"'
+          )"
+          runs=()
+          [ -z "$listed" ] || mapfile -t runs <<< "$listed"
+          if [ "${#runs[@]}" -eq 0 ]; then
+            echo "::notice::No green main Test run since $since has JUnit reports left."
+            exit 0
+          fi
+          ids=()
+          for run in "${runs[@]}"; do
+            id="${run%% *}"
+            ids+=("$id")
+            gh run download "$id" --repo "$GITHUB_REPOSITORY" --pattern 'junit.py3*' --dir "$JUNIT_DIR/$id"
+          done
+          {
+            echo "ids=$(IFS=,; echo "${ids[*]}")"
+            echo "sha=${runs[0]#* }"
+            echo "date=$(date -u +%Y-%m-%d)"
+          } >> "$GITHUB_OUTPUT"
+      # Each profile is recorded from the shard groups of the main-run jobs that select with it (test-shard and
+      # test-shard-nocov-main in test.yaml): one group per Python and OS, every group once per run.
+      - name: Record the weights of every profile
+        if: steps.runs.outputs.ids != ''
+        env:
+          JUNIT_DIR: ${{ runner.temp }}/junit
+          RUN_IDS: ${{ steps.runs.outputs.ids }}
+          SHA: ${{ steps.runs.outputs.sha }}
+        run: |
+          set -euo pipefail
+          IFS=, read -ra run_ids <<< "$RUN_IDS"
+          record() {
+            local profile="$1" run spec group
+            shift
+            local args=()
+            for run in "${run_ids[@]}"; do
+              for spec in "$@"; do
+                mapfile -t group < <(find "$JUNIT_DIR/$run" -path "*/junit.${spec%%@*}-shard*-${spec#*@}/*.xml" | sort)
+                if [ "${#group[@]}" -eq 0 ]; then
+                  echo "::error::Run $run has no JUnit reports of ${spec%%@*} on ${spec#*@}."
+                  exit 1
+                fi
+                args+=(--junit "${group[@]}")
+              done
+            done
+            uv run --no-project --python 3.14 python scripts/select_ci_test_shard.py --profile "$profile" \
+              "${args[@]}" --run-id "$RUN_IDS" --sha "$SHA"
+          }
+          record 3.11 py311-parallel@ubuntu-24.04
+          record 3.12 py312-nocov-parallel@ubuntu-24.04
+          record 3.13 py313-nocov-parallel@ubuntu-24.04
+          record 3.14 py314-parallel@ubuntu-24.04
+          record 3.15 py315-parallel@ubuntu-24.04
+          record windows py311-nocov-parallel@windows-latest py312-nocov-parallel@windows-latest \
+            py313-nocov-parallel@windows-latest py314-nocov-parallel@windows-latest py315-nocov-parallel@windows-latest
+          record macos py311-nocov-parallel@macos-latest py312-nocov-parallel@macos-latest \
+            py313-nocov-parallel@macos-latest py314-nocov-parallel@macos-latest py315-nocov-parallel@macos-latest
+      # The tests store no measured weights (#8165), so they compare as on any PR.
+      - name: Check the tests that read the weights
+        if: steps.runs.outputs.ids != ''
+        run: |
+          set -euo pipefail
+          uv sync --locked --python 3.14 --extra all --group dev
+          .venv/bin/python -m pytest -p no:cacheprovider tests/test_select_ci_test_shard_script.py \
+            tests/test_conftest_helpers.py::test_collection_runs_measured_slow_tests_first
+      - name: Create weights patch
+        id: patch
+        if: steps.runs.outputs.ids != ''
+        env:
+          PATCH_PATH: ${{ runner.temp }}/shard-weights.patch
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- scripts/ci_shard_weights.json; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --binary -- scripts/ci_shard_weights.json > "$PATCH_PATH"
+          echo "has_changes=true" >> "$GITHUB_OUTPUT"
+      - name: Upload weights patch
+        if: steps.patch.outputs.has_changes == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shard-weights-patch
+          path: ${{ runner.temp }}/shard-weights.patch
+          if-no-files-found: error
+
+  create-pr:
+    needs: record
+    if: needs.record.outputs.has_changes == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Download weights patch
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: shard-weights-patch
+          path: ${{ runner.temp }}
+      # The branch is rebuilt from main and force-pushed: the push may carry main's workflow changes, so the token
+      # keeps the installation's permissions, as in generated-docs-sync.yaml.
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.GENERATED_DOCS_APP_ID }}
+          private-key: ${{ secrets.GENERATED_DOCS_APP_PRIVATE_KEY }}
+      - name: Create or update the weights PR
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TARGET_REPO: ${{ github.repository }}
+          PATCH_PATH: ${{ runner.temp }}/shard-weights.patch
+          RECORDED: ${{ needs.record.outputs.date }}
+          SYNC_BRANCH: ci/shard-weights
+        run: |
+          set -euo pipefail
+          git apply --index --whitespace=nowarn "$PATCH_PATH"
+          if git diff --staged --quiet; then
+            exit 0
+          fi
+          title="Re-record the CI shard weights from the main runs of $RECORDED"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "$title"
+
+          remote_url="https://x-access-token:${GH_TOKEN}@github.com/${TARGET_REPO}.git"
+          remote_sha="$(git ls-remote --heads "$remote_url" "$SYNC_BRANCH" | awk '{print $1}')"
+          if [ -n "$remote_sha" ]; then
+            git push --force-with-lease="refs/heads/${SYNC_BRANCH}:${remote_sha}" \
+              "$remote_url" \
+              "HEAD:refs/heads/${SYNC_BRANCH}"
+          else
+            git push "$remote_url" "HEAD:refs/heads/${SYNC_BRANCH}"
+          fi
+
+          pr_body="$(mktemp)"
+          cat > "$pr_body" <<EOF
+          The CI shard weights are re-measured from the newest green Test runs on main.
+
+          This PR was created automatically by ${GITHUB_WORKFLOW} at ${GITHUB_SHA}.
+          EOF
+
+          target_owner="${TARGET_REPO%%/*}"
+          existing_pr="$(
+            gh pr list \
+              --repo "$TARGET_REPO" \
+              --base main \
+              --head "${SYNC_BRANCH}" \
+              --state open \
+              --json number,headRepositoryOwner \
+              --jq "[.[] | select(.headRepositoryOwner.login == \"${target_owner}\")][0].number // empty"
+          )"
+
+          if [ -n "$existing_pr" ]; then
+            gh pr edit "$existing_pr" --repo "$TARGET_REPO" --title "$title" --body-file "$pr_body"
+          else
+            gh pr create \
+              --repo "$TARGET_REPO" \
+              --base main \
+              --head "${target_owner}:${SYNC_BRANCH}" \
+              --title "$title" \
+              --body-file "$pr_body"
+          fi

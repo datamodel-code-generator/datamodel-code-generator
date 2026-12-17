@@ -8,8 +8,9 @@ rules:
     # still rejects the `$/` form; revisit when it accepts it.
     disable: true
   github-app:
-    # These two jobs rebuild a sync branch from main and force-push it; main's commits change workflow files, so the
+    # These three jobs rebuild a sync branch from main and force-push it; main's commits change workflow files, so the
     # push may need the App's workflows permission, which is not known here. They keep the installation's permissions.
     ignore:
       - generated-docs-sync.yaml:144
       - release-benchmarks.yaml:271
+      - shard-weights.yaml:148
