@@ -37,11 +37,13 @@ jobs:
         run: |
           set -euo pipefail
           since="$(date -u -d '3 days ago' +%Y-%m-%dT%H:%M:%SZ)"
-          mapfile -t runs < <(
+          listed="$(
             gh run list --repo "$GITHUB_REPOSITORY" --workflow test.yaml --branch main --event push \
               --status success --created ">=$since" --limit 3 --json databaseId,headSha \
               --jq '.[] | "\(.databaseId) \(.headSha)"'
-          )
+          )"
+          runs=()
+          [ -z "$listed" ] || mapfile -t runs <<< "$listed"
           if [ "${#runs[@]}" -eq 0 ]; then
             echo "::notice::No green main Test run since $since has JUnit reports left."
             exit 0
@@ -187,7 +189,7 @@ jobs:
             gh pr list \
               --repo "$TARGET_REPO" \
               --base main \
-              --head "${target_owner}:${SYNC_BRANCH}" \
+              --head "${SYNC_BRANCH}" \
               --state open \
               --json number \
               --jq '.[0].number // empty'

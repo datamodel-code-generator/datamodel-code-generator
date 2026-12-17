@@ -184,7 +184,7 @@ jobs:
             gh pr list \
               --repo "$TARGET_REPO" \
               --base "$TARGET_REF" \
-              --head "${target_owner}:${SYNC_BRANCH}" \
+              --head "${SYNC_BRANCH}" \
               --state open \
               --json number \
               --jq '.[0].number // empty'
