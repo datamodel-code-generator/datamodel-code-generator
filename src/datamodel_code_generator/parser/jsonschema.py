@@ -450,6 +450,7 @@ from datamodel_code_generator.parser.base import (
     Parser,
     Source,
     _ConstNarrowing,
+    record_parsed_root,
 )
 from datamodel_code_generator.parser.base import get_special_path as get_special_path
 from datamodel_code_generator.parser.base import title_to_class_name as title_to_class_name
@@ -8960,6 +8961,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         Model roots parsed here are shared definitions, so $dynamicRef resolves without the bindings
         of any referencing schema.
         """
+        record_parsed_root("schema", obj.schema_location, path)
         if not (self._schema_resource_registry.embeds or self._schema_resource_registry.dynamic_anchors):
             self._parse_schema_obj(name, obj, path)
             return

@@ -5,12 +5,11 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter, defaultdict
-from contextlib import suppress
 from copy import copy
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import partial
 from operator import itemgetter
-from typing import TYPE_CHECKING, Any, Literal, Protocol, TypeAlias, cast, get_args
+from typing import TYPE_CHECKING, Any, Literal, TypeAlias, cast, get_args
 
 from pydantic import ValidationError
 
@@ -20,16 +19,9 @@ from datamodel_code_generator._constraint_applicability import (
     NUMBER_KEYWORDS,
     json_number,
 )
-from datamodel_code_generator._document_reader import (
-    CHANNEL_OPERATIONS,
-    as_mapping,
-    descend,
-    held_schema,
-    string_key,
-    string_keys,
-)
+from datamodel_code_generator._document_reader import CHANNEL_OPERATIONS, as_mapping, descend, held_schema, string_keys
 from datamodel_code_generator._graph import reach
-from datamodel_code_generator._json_pointer import join_pointer, reference_tokens
+from datamodel_code_generator._json_pointer import reference_tokens
 from datamodel_code_generator._json_schema import (
     DEFINITION_KEYS,
     SCHEMA_VALUE_SHAPES,
@@ -37,39 +29,17 @@ from datamodel_code_generator._json_schema import (
     json_nodes,
     schema_positions,
 )
-from datamodel_code_generator._openapi_objects import (
-    API_DECLARATIONS,
-    callback_path_items,
-    held_schemas,
-    ignored_header_parameter,
-    ignores_header,
-    item_schema_array,
-    media_schema,
-    parameter_identity,
-    sends_part_headers,
-)
-from datamodel_code_generator._openapi_paths import (
-    OPERATION_METHODS,
-    PathKeyRow,
-    effective_operation,
-    effective_parameters,
-    holds_path_item,
-    name_selected,
-    path_item_operations,
-    path_key_row,
-    path_selected,
-    paths_scope_reads,
-)
-from datamodel_code_generator._shared_types import SchemaParseError
-from datamodel_code_generator._source import YamlValue, is_swagger_2
-from datamodel_code_generator.parser.openapi_media import MediaType, encoding_media
+from datamodel_code_generator._openapi_objects import item_schema_array
+from datamodel_code_generator._openapi_paths import OPERATION_METHODS
+from datamodel_code_generator._source import is_swagger_2
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+    from collections.abc import Iterable, Iterator, Mapping, Sequence
     from collections.abc import Set as AbstractSet
 
+    from datamodel_code_generator._source import YamlValue
+    from datamodel_code_generator.parser.base import ParsedRoot
     from datamodel_code_generator.parser.jsonschema import JsonSchemaObject
-    from datamodel_code_generator.parser.openapi_media import MediaOwner
     from datamodel_code_generator.parser.schema_version import SchemaKind
 
 SignalName: TypeAlias = Literal[
@@ -146,29 +116,9 @@ FactName: TypeAlias = Literal[
     "format_examples",
 ]
 SIGNAL_NAMES: frozenset[str] = frozenset(get_args(SignalName))
-_Parameter: TypeAlias = dict[str, YamlValue]
-
-
-@dataclass(slots=True)
-class _Reads:
-    """What the OpenAPI scopes read, and the nodes read so far by id (``walked`` keeps them from reuse).
-
-    ``parameter`` accepts parameters; under ``api`` headers too, encodings as the version applies them (``openapi_32``).
-    """
-
-    parameter: Callable[[_Parameter], bool]
-    api: bool
-    openapi_32: bool
-    walked: dict[int, object] = field(default_factory=dict)
-
-
-class _PathsOptions(Protocol):
-    """The options of how the paths and webhooks scopes read the keys of ``paths`` and the parameters of operations."""
-
-    skip_path_extension_keys: bool
-    include_path_parameters: bool
-
-
+_COMPONENT_SCHEMAS = ("components", "schemas")
+_PATH_OPERATION_TOKENS = 4
+"""The most tokens of an operation of a path item ``paths`` holds: the path, additionalOperations and the name."""
 _SCHEMA_MAP_KEYWORDS = schema_positions("applicator", shapes=("map",), without=("dependencies",))
 _LITERAL_CHECKED_KEYWORDS = NUMBER_KEYWORDS | LENGTH_KEYWORDS
 _SUBSCHEMA_KEYWORDS = schema_positions("applicator", shapes=SCHEMA_VALUE_SHAPES, without=("extends",))
@@ -388,190 +338,79 @@ def _unwrap(node: object, schema_format: object = None) -> object:
     return _ConvertedDocument(convert_avro_schema_data(cast("Any", node), placeholder_title=False))
 
 
-def _uses_definitions(kind: SchemaKind) -> bool:
-    """Return whether named schemas live in definitions/$defs, as in JSON Schema and Swagger 2.0 read as JSON Schema."""
-    return kind == "jsonschema"
-
-
 def definition_schemas(document: Mapping[str, Any]) -> dict[str, Any]:
     """Return the schemas of ``$defs`` and ``definitions`` by the text of their keys, as generation names them."""
     return {str(key): value for keyword in DEFINITION_KEYS for key, value in as_mapping(document.get(keyword)).items()}
 
 
-def _components(document: Mapping[str, Any], kind: SchemaKind, *, read: bool = True) -> dict[str, Any]:
+def _components(document: Mapping[str, Any], kind: SchemaKind) -> dict[str, Any]:
     """Return the named schemas of a document: $defs and definitions, or components/schemas.
 
-    A definition is named by the text of its key, as JSON Schema generation names it; the name of an OpenAPI or AsyncAPI
-    component generation reads must be a string, and generation ends in an error at a key that is not. Components that
-    the selected scopes do not read are named by the text of their key.
+    A definition or an OpenAPI component is named by the text of its key, as generation names it (OpenAPI generation
+    refuses a key that is no string where it reads the component); the name of an AsyncAPI component must be a string,
+    and generation ends in an error at a key that is not.
     """
-    if _uses_definitions(kind):
+    if kind == "jsonschema":
         return definition_schemas(document)
     schemas = as_mapping(as_mapping(document.get("components")).get("schemas"))
-    if read:
-        string_keys(schemas, "component name" if kind == "openapi" else "name", _key_path("#/components/schemas"))
+    if kind == "asyncapi":
+        string_keys(schemas, "name", lambda key: ["#/components/schemas", str(key)])
     return {str(key): _unwrap(value) if kind == "asyncapi" else value for key, value in schemas.items()}
-
-
-def _key_path(pointer: str) -> Callable[[object], list[str]]:
-    """Return how an error locates a key of the map at a pointer."""
-    return lambda key: [pointer, str(key)]
 
 
 def _component_refs(kind: SchemaKind, components: Iterable[str]) -> dict[tuple[str, ...], str]:
     """Return the component each local reference names, by the tokens of its pointer."""
-    prefixes = (("$defs",), ("definitions",)) if _uses_definitions(kind) else (("components", "schemas"),)
+    prefixes = (("$defs",), ("definitions",)) if kind == "jsonschema" else (("components", "schemas"),)
     return {(*prefix, key): key for key in components for prefix in prefixes}
 
 
-def _media_schemas(
-    document: Mapping[str, Any], key: str, container: object, *, openapi_32: bool
-) -> Iterator[tuple[str, object, object]]:
-    """Yield the media type schemas of a request body or response (a local reference too) as generation reads them.
+def _parsed_schemas(
+    document: Mapping[str, Any], components: Mapping[str, Any], parsed: Iterable[ParsedRoot], *, api: bool
+) -> tuple[list[tuple[str, object]], dict[str, Any], int, int]:
+    """Return what an OpenAPI generation parses, by the parser's record of it (``parsed_roots_recorded``).
 
-    Each is the node a medium holds (``media_schema``: its ``itemSchema`` from OpenAPI 3.2, ``openapi_32``) and the
-    schema generation parses for it: the node, or the array of its items an ``itemSchema`` stands for.
+    The schemas beside the components come first, as the walk reads them, each node once, in the order generation
+    first parses it; a schema of another document is not read. An ``itemSchema`` is the array of its items generation
+    parses (``item_schema_array``). The paths scope reads the parameters of an operation as the properties of one
+    object, named by the parameter; the api scope names each parameter or header by its path whatever the naming
+    strategy, so each is a member of its own with no property name. Then come the components generation parses, the
+    paths and webhooks bodies whose model ``--openapi-as-definitions paths-bodies`` changes, and the operations of the
+    api scope's walk held by ``paths``: a path item there, then a method or an additional operation and its name.
     """
-    for media_type, media in as_mapping(as_mapping(_dereferenced(document, container)).get("content")).items():
-        medium = as_mapping(media)
-        if (picked := media_schema(medium.get("schema"), medium.get("itemSchema"), openapi_32=openapi_32)) is not None:
-            held, items = picked
-            yield f"{key} {media_type}", held, item_schema_array(held) if items else held
-
-
-def _path_operations(
-    document: Mapping[str, Any],
-    sections: Iterable[str],
-    include_paths: Sequence[str],
-    *,
-    row: PathKeyRow,
-    openapi_32: bool,
-) -> Iterator[tuple[str, str, Any]]:
-    """Yield the section, the name and the operation of each operation of the paths and webhooks of the sections.
-
-    The paths ``--openapi-include-paths`` keeps are read, and a path item that is a local reference is the item it
-    names, as generation resolves it; remote ones are not read. A key that is no string is an error, as it is in
-    generation. The api scope (row ``openapi``) reads the keys of ``paths`` and the fields of a path item as its walk
-    does (``holds_path_item``, ``path_item_operations``: ``query`` and ``additionalOperations`` from OpenAPI 3.2).
-    The paths and webhooks scopes skip a key of ``paths`` that holds no path item and read the methods before
-    OpenAPI 3.2 (row ``legacy-object-extension-paths`` reads an ``x-`` key that holds an object as a path, unless
-    ``--skip-path-extension-keys`` skips it: ``path_key_row``). Each operation carries the parameters in effect.
-    The api scope also reads the path items of ``components/pathItems`` (section ``pathItems``) and those of the
-    callbacks (``callback_path_items``, section ``callbacks``) of ``components/callbacks`` and, depth first, of each
-    operation it reads. Under api each path item is read once, as its walk visits it once (two
-    references to one path item hold one operation, a callback that reaches itself ends); the other scopes read each
-    reference.
-    """
-    api = row == "openapi"
-    read: set[int] = set()
-
-    def callbacks(at: tuple[str, ...], held: object) -> Iterator[tuple[str, str, Any]]:
-        for name, callback in as_mapping(held).items():
-            for expression, item in callback_path_items(as_mapping(_dereferenced(document, callback))):
-                yield from path_item("callbacks", (*at, name, expression), item)
-
-    def path_item(section: str, at: tuple[str, ...], item: object) -> Iterator[tuple[str, str, Any]]:
-        operations = as_mapping(_dereferenced(document, item))
-        if api and id(operations) in read:
-            return
-        read.add(id(operations))
-        found = (
-            path_item_operations(operations, openapi_32=openapi_32, invalid=_invalid_operations(at))
-            if api
-            else (((method,), operation) for method, operation in operations.items() if method in OPERATION_METHODS)
+    main = next(location.document for role, location, _ in parsed if role == "document" and location is not None)
+    roots: list[tuple[str, object]] = []
+    parameters: dict[tuple[str, ...], dict[str, object]] = {}
+    emitted: dict[str, Any] = {}
+    walked: set[int] = set()
+    bodies = operations = 0
+    for role, location, key in parsed:
+        if location is None:
+            continue
+        node = descend(cast("Any", document), location.tokens, "canonical") if location.document == main else None
+        bodies += role == "body" and node is not None and _is_inline_object_body(node)
+        operations += (
+            role == "operation" and location.tokens[:1] == ("paths",) and len(location.tokens) <= _PATH_OPERATION_TOKENS
         )
-        inherited = operations.get("parameters")
-        for tokens, operation in found:
-            yield section, " ".join(map(str, (*at[1:], *tokens))), _in_effect(document, operation, inherited)
-            if api:
-                yield from callbacks((*at, *tokens, "callbacks"), as_mapping(operation).get("callbacks"))
-
-    for section in sections:
-        kind, error_path = ("path" if section == "paths" else "webhook name"), _key_path(f"#/{section}")
-        for path, item in as_mapping(document.get(section)).items():
-            string_key(path, kind, error_path)
-            if section == "paths" and not (holds_path_item(path, item, row) and path_selected(path, include_paths)):
-                continue
-            yield from path_item(section, (section, path), item)
-    if api:
-        components = as_mapping(document.get("components"))
-        for name, item in as_mapping(components.get("pathItems")).items():
-            yield from path_item("pathItems", ("components", "pathItems", name), item)
-        yield from callbacks(("components", "callbacks"), components.get("callbacks"))
+        if role == "schema" and node is not None and location.tokens[:-1] == _COMPONENT_SCHEMAS:
+            emitted[location.tokens[-1]] = components[location.tokens[-1]]
+        if role in {"document", "operation", "schema"} or node is None or id(node) in walked:
+            continue
+        walked.add(id(node))
+        if role != "parameter" or api:
+            roots.append((f"{role} {len(roots)}", _as_walked(role, node)))
+        elif (model := tuple(key[:-1])) in parameters:
+            parameters[model][key[-1]] = node
+        else:
+            parameters[model] = {key[-1]: node}
+            roots.append((f"parameters {len(roots)}", {"type": "object", "properties": parameters[model]}))
+    return roots, emitted, bodies, operations
 
 
-def _parameter_list(document: Mapping[str, object], parameters: object) -> list[_Parameter]:
-    """Return the parameters of a list, each local reference resolved; none unless it is a list."""
-    return [as_mapping(_dereferenced(document, found)) for found in parameters] if isinstance(parameters, list) else []
-
-
-def _in_effect(document: Mapping[str, object], operation: object, inherited: object) -> object:
-    """Return an operation with the parameters in effect, as both walks give it (``effective_parameters``).
-
-    The entries stay as written; ``_operation_parts`` resolves each once, as generation does.
-    """
-    if not isinstance(inherited, list) or not inherited or not isinstance(operation, dict):
-        return operation
-    own = operation.get("parameters")
-
-    def identity(entry: object) -> tuple[str, str] | None:
-        found = as_mapping(_dereferenced(document, entry))
-        name, location = found.get("name"), found.get("in")
-        return parameter_identity(name, location) if isinstance(name, str) and isinstance(location, str) else None
-
-    return effective_operation(
-        operation, effective_parameters(own if isinstance(own, list) else [], inherited, identity), None
-    )
-
-
-def _invalid_operations(at: tuple[str, ...]) -> Callable[[str, tuple[str, ...]], Exception]:
-    """Return the error for a field of the path item at ``at`` that the api scope refuses, located by its pointer."""
-    return lambda message, tokens: SchemaParseError(message, path=[f"#{join_pointer([*at, *tokens])}"])
-
-
-def _scope_operations(
-    document: Mapping[str, Any],
-    scopes: AbstractSet[str],
-    include_paths: Sequence[str],
-    *,
-    openapi_32: bool,
-    skip_extension_keys: bool,
-) -> list[tuple[str, str, Any]]:
-    """Return the section, the name and the operation of each operation the OpenAPI scopes read, in one walk.
-
-    The api scope reads the paths and webhooks as its walk does, the paths and webhooks scopes those they name.
-    """
-    api = "api" in scopes
-    sections = (section for section in ("paths", "webhooks") if api or section in scopes)
-    row = "openapi" if api else path_key_row(skip_extension_keys=skip_extension_keys)
-    return list(_path_operations(document, sections, include_paths, row=row, openapi_32=openapi_32))
-
-
-def _operation_schemas(
-    document: Mapping[str, Any], scopes: AbstractSet[str], operations: Iterable[tuple[str, str, Any]], reads: _Reads
-) -> Iterator[tuple[str, object]]:
-    """Yield the request, response, header, parameter, and request body schemas the OpenAPI scopes generate, once each.
-
-    They are those of the operations, and of the component kinds the scope walks but path items and callbacks, whose
-    operations are among ``operations``. A schema that several holders name is one loaded node, and generation writes
-    its inline models once (``reads.walked``).
-    """
-    for _, name, operation in operations:
-        yield from _operation_parts(document, name, operation, reads)
-    components = as_mapping(document.get("components"))
-    for kind in API_DECLARATIONS if "api" in scopes else ("requestBodies",) if "requestbodies" in scopes else ():
-        for name, holder in as_mapping(components.get(kind)).items():
-            key = f"{kind} {name}"
-            match kind:
-                case "parameters":
-                    yield from _parameters_object(key, _parameter_list(document, [holder]), reads)
-                case "headers":
-                    header = as_mapping(_dereferenced(document, holder))
-                    yield from _properties_object(key, [((str(name), "header"), header)], reads)
-                case _:
-                    yield from _message_parts(
-                        document, key, holder, "response" if kind == "responses" else "request_body", reads
-                    )
+def _as_walked(role: str, node: YamlValue) -> object:
+    """Return a schema generation parses in a role as the walk reads it, apart from a parameter of the paths scope."""
+    if role == "item":
+        return item_schema_array(node)
+    return node if role in {"body", "request_body", "response_body"} else {"type": "object", "properties": {"": node}}
 
 
 def _schema_object_type() -> type[JsonSchemaObject]:
@@ -582,134 +421,14 @@ def _schema_object_type() -> type[JsonSchemaObject]:
 
 
 def _is_inline_object_body(schema: object) -> bool:
-    """Return whether ``--openapi-as-definitions paths-bodies`` changes the model of a paths or webhooks body."""
+    """Return whether ``--openapi-as-definitions paths-bodies`` changes the model of a paths or webhooks body.
+
+    The body is one generation parsed, so it is a valid schema.
+    """
     from datamodel_code_generator.parser.openapi import is_inline_object_body, is_object_map_body  # noqa: PLC0415
 
-    try:
-        obj = _schema_object_type().model_validate(schema)
-        return is_inline_object_body(obj) or is_object_map_body(obj)
-    except ValidationError:
-        return False
-
-
-def _inline_object_bodies(
-    document: Mapping[str, Any],
-    scopes: AbstractSet[str],
-    operations: Iterable[tuple[str, str, Any]],
-    *,
-    openapi_32: bool,
-) -> int:
-    """Count the request and response bodies whose model ``--openapi-as-definitions paths-bodies`` changes.
-
-    They are the bodies of the operations the paths and webhooks scopes parse; api reads them as definitions. The body
-    of an ``itemSchema`` is the array of its items, which is never an inline object.
-    """
-    return sum(
-        _is_inline_object_body(schema)
-        for _, _, item in (() if "api" in scopes else operations)
-        for operation in (as_mapping(item),)
-        for holder in (operation.get("requestBody"), *as_mapping(operation.get("responses")).values())
-        for _, _, schema in _media_schemas(document, "", holder, openapi_32=openapi_32)
-    )
-
-
-def _operation_parts(
-    document: Mapping[str, Any], key: str, operation: object, reads: _Reads
-) -> Iterator[tuple[str, object]]:
-    """Yield the request body, response, header, and parameter schemas of one operation (``_message_parts``).
-
-    A request body, a response, a header and a parameter may be a local reference.
-
-    Generation parses the schema of each parameter its scope reads (``reads``), so inline enums and objects of those
-    parameters are models whether or not the parameters scope also emits the operation's parameters model.
-    """
-    operation = as_mapping(operation)
-    yield from _message_parts(document, f"{key} request", operation.get("requestBody"), "request_body", reads)
-    for status, response in as_mapping(operation.get("responses")).items():
-        yield from _message_parts(document, f"{key} {status}", response, "response", reads)
-    yield from _parameters_object(f"{key} parameters", _parameter_list(document, operation.get("parameters")), reads)
-
-
-def _message_parts(
-    document: Mapping[str, object], key: str, container: object, owner: MediaOwner, reads: _Reads
-) -> Iterator[tuple[str, object]]:
-    """Yield the media type schemas of a request body or response, then the headers of it the api scope reads.
-
-    Those are a response's headers and those of the encodings that apply (``encoding_media``) to a multipart medium
-    (``sends_part_headers``), but Content-Type (``ignores_header``); each map is one object, as parameters are.
-    """
-    for at, held, schema in _media_schemas(document, key, container, openapi_32=reads.openapi_32):
-        if id(held) not in reads.walked:
-            reads.walked[id(held)] = held
-            yield at, schema
-    if not reads.api:
-        return
-    message = as_mapping(_dereferenced(document, container))
-    headers = [(f"{key} headers", message.get("headers"))]
-    for media_type, medium in as_mapping(message.get("content")).items():
-        encodings = as_mapping(as_mapping(medium).get("encoding"))
-        with suppress(ValueError):
-            if (
-                encodings
-                and isinstance(media := encoding_media(str(media_type), owner, openapi_32=reads.openapi_32), MediaType)
-                and sends_part_headers(media.type)
-            ):
-                headers.extend(
-                    (f"{key} {media_type} {name}", as_mapping(part).get("headers")) for name, part in encodings.items()
-                )
-    for at, held in headers:
-        yield from _properties_object(
-            at,
-            (
-                ((str(name), "header"), as_mapping(_dereferenced(document, header)))
-                for name, header in as_mapping(held).items()
-                if not ignores_header(str(name))
-            ),
-            reads,
-        )
-
-
-def _parameters_object(key: str, parameters: list[_Parameter], reads: _Reads) -> Iterator[tuple[str, object]]:
-    """Yield the parameters ``reads`` accepts as one object (``_properties_object``), each by its identity."""
-    return _properties_object(
-        key,
-        (
-            (parameter_identity(name, str(parameter.get("in"))), parameter)
-            for parameter in parameters
-            if isinstance(name := parameter.get("name"), str) and reads.parameter(parameter)
-        ),
-        reads,
-    )
-
-
-def _properties_object(
-    key: str, holders: Iterable[tuple[tuple[str, str], _Parameter]], reads: _Reads
-) -> Iterator[tuple[str, object]]:
-    """Yield the schema or content schemas of parameters or headers, each node once.
-
-    The paths scopes read them as the properties of one object, named by the parameter or header. The api scope names
-    each one by its path whatever the naming strategy, so each is a member of its own with no property name, under a
-    parent of its own that holds the properties of its object.
-    """
-    fields: dict[tuple[str, str], object] = {}
-    for identity, holder in holders:
-        for _, schema in held_schemas(holder, "parameter"):
-            if id(schema) not in reads.walked:
-                reads.walked[id(schema)] = fields[identity] = schema
-    if reads.api:
-        for (name, location), schema in fields.items():
-            yield f"{key}/{name} in {location}", {"type": "object", "properties": {"": schema}}
-    elif fields:
-        yield (
-            key,
-            {"type": "object", "properties": {_property_name(key, fields): schema for key, schema in fields.items()}},
-        )
-
-
-def _property_name(key: tuple[str, str], fields: Mapping[tuple[str, str], object]) -> str:
-    """Return a parameter's name, with its location when another location of the operation has the name too."""
-    name, location = key
-    return f"{name} in {location}" if sum(other[0] == name for other in fields) > 1 else name
+    obj = _schema_object_type().model_validate(schema)
+    return is_inline_object_body(obj) or is_object_map_body(obj)
 
 
 def _message_schemas(document: Mapping[str, Any]) -> Iterator[tuple[str, object]]:
@@ -738,21 +457,12 @@ def _operation_message(channel: object, operation: str) -> object:
     return as_mapping(as_mapping(channel).get(operation)).get("message")
 
 
-def _count_operations(
-    document: Mapping[str, Any],
-    kind: SchemaKind,
-    scopes: AbstractSet[str],
-    operations: Iterable[tuple[str, str, Any]],
-) -> int:
-    """Count OpenAPI path operations, or AsyncAPI channel and top-level operations.
+def _count_operations(document: Mapping[str, Any], kind: SchemaKind) -> int:
+    """Count the methods of every key of OpenAPI ``paths``, a key that is no string included, or AsyncAPI operations.
 
-    The api scope counts the operations of its walk (``operations``) in the ``paths`` that ``--openapi-include-paths``
-    selects; the other scopes count the methods of every key of ``paths``, a key that is no string included, for the
-    size note.
+    AsyncAPI counts its channel and top-level operations.
     """
     if kind == "openapi":
-        if "api" in scopes:
-            return sum(section == "paths" for section, _, _ in operations)
         return sum(
             method in OPERATION_METHODS
             for item in as_mapping(document.get("paths")).values()
@@ -1226,21 +936,19 @@ def _count_names(counts: Counter[str], walker: _Walker, keys: AbstractSet[str]) 
     return shared
 
 
-def _walk_components(
-    walker: _Walker, components: Mapping[str, Any], roots: Iterable[str] | None, selected: Iterable[str] = ()
-) -> dict[str, Any]:
-    """Walk the named schemas generation emits: all of them, or the selected ones and those the roots reference."""
+def _walk_components(walker: _Walker, components: Mapping[str, Any], roots: Iterable[str] | None) -> dict[str, Any]:
+    """Walk the named schemas generation emits: all of them, or those the roots reference, and those they reference."""
     pending = (
         sorted(components)
         if roots is None
-        else sorted({*selected, *(target for root in roots for target in walker.references[root])})
+        else sorted({target for root in roots for target in walker.references[root]})
     )
     walked: dict[str, Any] = {}
 
     def visit(key: str) -> list[str]:
         if walker.walk_named(key, node := components[key]):
             walked[key] = node
-        return sorted(walker.references[key] - walked.keys())
+        return sorted(walker.references[key] & components.keys() - walked.keys())
 
     reach(pending, visit)
     return dict(sorted(walked.items()))
@@ -1251,68 +959,32 @@ def measure_signals(
     kind: SchemaKind,
     *,
     openapi_scopes: AbstractSet[str],
-    include: Mapping[str, Sequence[str]],
-    paths: _PathsOptions,
+    parsed: Iterable[ParsedRoot] = (),
 ) -> Signals:
     """Measure the naming-relevant signals of one OpenAPI, AsyncAPI, or JSON Schema document.
 
-    For OpenAPI, the scopes select what is measured as generation would emit it: component schemas with the schemas
-    scope (otherwise only those the operations reference), and request, response, and parameter schemas with the
-    path scopes. ``include`` holds the patterns that filter a scope by its name: those of ``--openapi-include-paths``
-    under ``paths`` and those of ``--openapi-include-schemas`` under ``schemas``, which keep only the component schemas
-    they select and those the operations reference. ``paths`` holds ``--skip-path-extension-keys`` and
-    ``--include-path-parameters``; the parameters measured are those the scope's walk reads.
+    For OpenAPI, what is measured is what a generation of the configuration parses, by the parser's record of it
+    (``parsed``, ``_parsed_schemas``): the component schemas, and the request, response, parameter and header schemas
+    of the scopes.
     """
-    whole = kind != "openapi" or bool({"schemas", "api"} & openapi_scopes)
-    all_components = _components(document, kind, read=whole)
+    all_components = _components(document, kind)
     walker = _Walker(document, _component_refs(kind, all_components), _dialect(document, kind))
     counts = walker.counts
     extra: list[tuple[str, object]] = []
-    operations: list[tuple[str, str, Any]] = []
+    emitted = all_components
+    counts["operations"] = _count_operations(document, kind)
     if kind == "openapi":
-        operations = _scope_operations(
-            document,
-            openapi_scopes,
-            include.get("paths", ()),
-            openapi_32=walker.dialect.openapi_32,
-            skip_extension_keys=paths.skip_path_extension_keys,
+        extra, emitted, counts["inline_object_bodies"], operations = _parsed_schemas(
+            document, all_components, parsed, api="api" in openapi_scopes
         )
-        extra = list(
-            _operation_schemas(
-                document,
-                openapi_scopes,
-                operations,
-                _Reads(
-                    (lambda parameter: ignored_header_parameter(parameter) is None)
-                    if (api := "api" in openapi_scopes)
-                    else lambda parameter: paths_scope_reads(
-                        parameter.get("in"),
-                        path_parameters=paths.include_path_parameters,
-                        querystring=walker.dialect.openapi_32,
-                    ),
-                    api=api,
-                    openapi_32=walker.dialect.openapi_32,
-                ),
-            )
-        )
-        counts["inline_object_bodies"] = _inline_object_bodies(
-            document, openapi_scopes, operations, openapi_32=walker.dialect.openapi_32
-        )
+        if "api" in openapi_scopes:
+            counts["operations"] = operations
     elif kind == "asyncapi":
         extra = list(_message_schemas(document))
     for key, node in extra:
         walker.walk_named(key, node)
     components = sorted(
-        [
-            *_walk_components(
-                walker,
-                all_components,
-                None if whole and not (kind == "openapi" and include.get("schemas")) else [key for key, _ in extra],
-                [key for key in all_components if whole and name_selected(key, include.get("schemas"))],
-            ).items(),
-            *walker.converted_components,
-        ],
-        key=itemgetter(0),
+        [*_walk_components(walker, emitted, None).items(), *walker.converted_components], key=itemgetter(0)
     )
     named = [(key, node) for key, node in components if isinstance(node, dict)]
     counts["component_enums"] = sum(_is_enum(node) for _, node in named)
@@ -1326,7 +998,6 @@ def measure_signals(
         counts["root_is_object"] = _is_object(root) or root.get("type") == "object"
         root_title = _title(root)
         counts["root_title_words"] = len(root_title.split())
-    counts["operations"] = _count_operations(document, kind, openapi_scopes, operations)
     counts["components"] = len(components)
     counts["all_enums"] = counts["inline_enums"] + counts["component_enums"]
     counts["max_inline_depth"] = walker.max_depth

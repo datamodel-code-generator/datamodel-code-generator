@@ -47,7 +47,7 @@ from datamodel_code_generator.parser._api_reference import (
     pointer_tokens,
 )
 from datamodel_code_generator.parser._schema_refs import hold_document_root, ref_file_document
-from datamodel_code_generator.parser.base import Result  # noqa: TC001 - Public annotations support get_type_hints().
+from datamodel_code_generator.parser.base import Result, record_parsed_root
 from datamodel_code_generator.parser.jsonschema import (
     JsonSchemaObject,
     _locate,
@@ -540,6 +540,7 @@ class ApiOpenAPIParser(OpenAPIParser):
         except that a reference beside only ``nullable: true`` keeps its derived model here instead of becoming
         ``Optional``. ``declaration`` is the location the schema's holder gives it.
         """
+        record_parsed_root(role, declaration, path)
         if declaration in self._processed_declarations:
             return
         with self._schema_frame(name, path, self.raw_obj, declaration=declaration, raw_schema=raw, role=role):
@@ -572,6 +573,7 @@ class ApiOpenAPIParser(OpenAPIParser):
     ) -> None:
         """Generate an item declaration, located by its media type object, and its stream-array projection."""
         item_path = [*path, "itemSchema"]
+        record_parsed_root("item", declaration, path)
         if declaration in self._projected_declarations:
             return
         self._acquire_schema(
@@ -857,6 +859,7 @@ class ApiOpenAPIParser(OpenAPIParser):
         common: tuple[list[ApiParameterDeclaration], list[ApiParameterDeclaration]],
     ) -> None:
         """Process an operation's schema uses before depth-first callbacks and tags."""
+        record_parsed_root("operation", use_site, path)
         parameters = self._parameter_declarations(operation.get("parameters", []), [*path, "parameters"])
         common_parameters = (*common[0], *common[1])
         effective = effective_parameters(parameters, common_parameters, lambda entry: entry.key)

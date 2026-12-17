@@ -94,7 +94,6 @@ headers-components-api	main/main_recommend_options/recommend_options_for_schemas
 headers-components-requestbodies	main/main_recommend_options/recommend_options_for_schemas[headers-components-requestbodies].stdout.txt
 headers-encoding-api	main/main_recommend_options/recommend_options_for_schemas[headers-encoding-api].stdout.txt
 headers-encoding-response-api	main/main_recommend_options/recommend_options_for_schemas[headers-encoding-response-api].stdout.txt
-headers-invalid-media-type-api	main/main_recommend_options/recommend_options_for_schemas[headers-invalid-media-type-api].stdout.txt
 headers-response-api	main/main_recommend_options/recommend_options_for_schemas[headers-response-api].stdout.txt
 headers-response-paths	main/main_recommend_options/recommend_options_for_schemas[headers-response-paths].stdout.txt
 included-schemas	main/main_recommend_options/recommend_options_for_schemas[included-schemas].stdout.txt

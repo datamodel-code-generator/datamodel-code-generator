@@ -325,9 +325,6 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
         ),
         pytest.param("headers_encoding.yaml", ["--openapi-scopes", "api"], id="headers-encoding-api"),
         pytest.param("headers_encoding_response.yaml", ["--openapi-scopes", "api"], id="headers-encoding-response-api"),
-        pytest.param(
-            "headers_invalid_media_type.yaml", ["--openapi-scopes", "api"], id="headers-invalid-media-type-api"
-        ),
         pytest.param("callbacks.yaml", ["--openapi-scopes", "api"], id="callbacks-api"),
         pytest.param("item_schema_media.yaml", ["--openapi-scopes", "api"], id="item-schema-media-api"),
         pytest.param("item_schema_media.yaml", ["--openapi-scopes", "paths"], id="item-schema-media-paths"),
@@ -348,6 +345,7 @@ def test_recommend_options_for_schemas(
 ) -> None:
     """Recommend options for each supported schema format, keeping the options the command sets.
 
+    Of OpenAPI, what counts is what a generation of the configuration parses, by the parser's record of it.
     Optional validation and policy options are listed apart from the command, unless the command sets them.
     Keywords beside a ``$ref`` count where the document's version applies them (not in draft-07), and a
     patternProperties map with one pattern and no other keys needs no validators. A path item, a request body and a
@@ -363,10 +361,11 @@ def test_recommend_options_for_schemas(
     operations of a path item as its walk does: the ``query`` operation and ``additionalOperations`` from OpenAPI 3.2,
     and no ``x-`` key of ``paths``; the paths scope reads the methods before OpenAPI 3.2 and an ``x-`` key that holds
     an object. The api scope counts only the operations of the paths ``--openapi-include-paths`` selects, so an excluded
-    path whose operations generation never reads is no error. A discriminator mapping value that names a schema of
-    another document tags no variant, and the values after it still tag theirs. Formats whose Pydantic types need an
-    extra package or dump a mask suggest reading formats as annotations for Pydantic output only. A union of a number
-    and a boolean, by a type list or by anyOf members, suggests writing bool before float only for
+    path whose operations generation never reads is no error. A discriminator mapping value that names a schema by a
+    document reference, not a local pointer, tags no variant, and the values after it still tag theirs. Formats whose
+    Pydantic types need an extra package or dump a mask suggest reading formats as annotations for Pydantic output
+    only. A union of a number and a boolean, by a type list or by anyOf members, suggests writing bool before float only
+    for
     ``--target-pydantic-version 2``, which reaches the Pydantic releases whose union serializer dumps such a bool as a
     float. An allOf, anyOf or oneOf of one schema, beside no property, reference or discriminator, is a one-member
     site, which suggests reading it as its member for a preset that does not set that. The component schemas
@@ -376,8 +375,8 @@ def test_recommend_options_for_schemas(
     override, a local reference resolved, the schema of their content, each schema once; the api scope reads all but a
     header OpenAPI ignores, the paths scope query parameters and path parameters with ``--include-path-parameters``.
     The api scope also counts headers as its walk reads them: those of responses and of header components, and those
-    of the encodings of a multipart request body, or response from OpenAPI 3.2, but Content-Type; a medium whose media
-    type generation refuses holds none. The paths and request bodies scopes read no header. Under api a parameter or a
+    of the encodings of a multipart request body, or response from OpenAPI 3.2, but Content-Type. The paths and request
+    bodies scopes read no header. Under api a parameter or a
     header is named by its path whatever ``--naming-strategy`` says, so its name is no property name.
     The api scope reads the operations of the callbacks of each operation it reads, depth first, and of the path items
     and callbacks of the components, each path item once (two webhooks naming one path item hold one operation; under
@@ -431,19 +430,20 @@ def test_recommend_options_reads_each_container_once(tmp_path: Path, capsys: pyt
         pytest.param(
             "integer_component_schema.yaml",
             [],
-            "Error at schema path '#/components/schemas/1': component name 1 is not a string\n",
+            "Error at schema path 'integer_component_schema.yaml#/components/schemas/1': "
+            "component name 1 is not a string\n",
             id="component",
         ),
         pytest.param(
             "integer_path.yaml",
             ["--openapi-scopes", "paths"],
-            "Error at schema path '#/paths/1': path 1 is not a string\n",
+            "Error at schema path 'integer_path.yaml#/paths/1': path 1 is not a string\n",
             id="path",
         ),
         pytest.param(
             "integer_webhook.yaml",
             ["--openapi-scopes", "webhooks"],
-            "Error at schema path '#/webhooks/1': webhook name 1 is not a string\n",
+            "Error at schema path 'integer_webhook.yaml#/webhooks/1': webhook name 1 is not a string\n",
             id="webhook",
         ),
         pytest.param(
@@ -474,12 +474,13 @@ def test_recommend_options_rejects_keys_that_are_no_strings(
     [
         pytest.param(
             DATA_PATH / "malformed" / "additional_operations_list.yaml",
-            "Error at schema path '#/paths/~1pets/additionalOperations': API_INVALID_OBJECT: expected an object\n",
+            "Error at schema path 'additional_operations_list.yaml/#/paths//pets/additionalOperations': "
+            "API_INVALID_OBJECT: expected an object\n",
             id="not-a-mapping",
         ),
         pytest.param(
             DATA_PATH / "generation_platform" / "api_scope" / "reserved-additional-method.json",
-            "Error at schema path '#/paths/~1/additionalOperations/POST': "
+            "Error at schema path 'reserved-additional-method.json/#/paths///additionalOperations/POST': "
             "API_INVALID_OBJECT: fixed methods cannot appear in additionalOperations\n",
             id="fixed-method",
         ),

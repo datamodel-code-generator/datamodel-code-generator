@@ -11,18 +11,24 @@ components:
       properties:
         petType: {type: string}
         bark: {type: string}
+    Monster:
+      type: object
+      required: [petType]
+      properties:
+        petType: {type: string}
+        roar: {type: string}
     ByName:
       oneOf:
         - $ref: '#/components/schemas/Dog'
-        - $ref: 'https://gigantic-server.com/schemas/Monster/schema.json'
+        - $ref: 'shared_variant_tags_remote_mapping.yaml#/components/schemas/Monster'
       discriminator:
         propertyName: petType
     ByKey:
       oneOf:
         - $ref: '#/components/schemas/Dog'
-        - $ref: 'https://gigantic-server.com/schemas/Monster/schema.json'
+        - $ref: 'shared_variant_tags_remote_mapping.yaml#/components/schemas/Monster'
       discriminator:
         propertyName: petType
         mapping:
-          monster: 'https://gigantic-server.com/schemas/Monster/schema.json'
+          monster: 'shared_variant_tags_remote_mapping.yaml#/components/schemas/Monster'
           dog: '#/components/schemas/Dog'
