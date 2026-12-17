@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
@@ -11,7 +12,7 @@ from pydantic import Field, TypeAdapter, model_validator
 
 from datamodel_code_generator import DataModelType, InputFileType, PythonVersion, generate
 from datamodel_code_generator.format import Formatter
-from datamodel_code_generator.model_metadata import dump_model_metadata
+from datamodel_code_generator.model_metadata import JSON_SCHEMA_DRAFT_2020_12, ModelMetadata, dump_model_metadata
 from datamodel_code_generator.parser.jsonschema import JsonSchemaObject, JsonSchemaParser
 from datamodel_code_generator.parser.openapi import OpenAPIParser
 from datamodel_code_generator.reference import binary_content_of, field_origin_of, type_origin_of
@@ -35,8 +36,6 @@ from tests.main.conftest import (
 )
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from datamodel_code_generator.model import DataModel
     from datamodel_code_generator.reference import SchemaLocation
     from datamodel_code_generator.types import DataType
@@ -533,3 +532,13 @@ def test_fields_and_types_record_the_schema_they_are_built_from(
     parser = parser_class(input_path, base_path=tmp_path, formatters=[Formatter.BUILTIN], type_mappings=type_mappings)
     parser.parse()
     assert_output(_origin_lines(parser.results, document))
+
+
+def test_the_model_metadata_schema_resource_is_the_schema_of_the_payload_types() -> None:
+    """`resources/model_metadata.schema.json` is what the payload types (`ModelMetadata`) describe.
+
+    After a change to them, write this schema to the resource (the failure shows the difference).
+    """
+    schema = {"$schema": JSON_SCHEMA_DRAFT_2020_12, **TypeAdapter(ModelMetadata).json_schema()}
+    resource = Path(__file__).resolve().parents[3] / "src/datamodel_code_generator/resources/model_metadata.schema.json"
+    assert_output(schema, against=resource)

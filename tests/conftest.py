@@ -2128,17 +2128,20 @@ def _load_observations(directory: Path) -> Observations:
     return cast("Observations", {"facts": facts, "collected": sorted(collected), "items": list(items.values())})
 
 
+def _diff_text(value: object) -> str:
+    """Return the text a diff shows for a unit or one of its entries: text as is, a decoded JSON value indented."""
+    return value if isinstance(value, str) else json.dumps(value, indent=2, ensure_ascii=False)
+
+
 def _unit_diff(stored: object | None, value: object, path: str) -> str:
     """Show how a value differs from a stored unit: file diffs, or a tree's missing, extra, and changed files."""
     if not isinstance(value, dict) or not isinstance(stored, (dict, type(None))):
-        old = stored if isinstance(stored, str) else json.dumps(stored, indent=2, ensure_ascii=False)
-        new = value if isinstance(value, str) else json.dumps(value, indent=2, ensure_ascii=False)
-        return _format_diff(old, new, path)
+        return _format_diff(_diff_text(stored), _diff_text(value), path)
     stored = stored or {}
     parts = [f"missing: {relative}" for relative in sorted(set(stored) - set(value))]
     parts += [f"new: {relative}" for relative in sorted(set(value) - set(stored))]
     parts += [
-        f"{relative}:\n{_format_diff(stored[relative], value[relative], relative)}"
+        f"{relative}:\n{_format_diff(_diff_text(stored[relative]), _diff_text(value[relative]), relative)}"
         for relative in sorted(set(stored) & set(value))
         if stored[relative] != value[relative]
     ]
