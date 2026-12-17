@@ -30,7 +30,7 @@ from itertools import chain
 from operator import is_not
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar, Final, Literal, TypeAlias, cast
-from urllib.parse import ParseResult, unquote, urljoin, urlparse
+from urllib.parse import ParseResult, unquote, urljoin, urlparse, urlunparse
 
 from typing_extensions import Protocol
 
@@ -1330,13 +1330,13 @@ def get_context_source_path_parts(parser: SchemaDocumentsHost) -> Iterator[tuple
 
 
 def _url_source_path_parts(parser: SchemaDocumentsHost, url: ParseResult) -> list[str]:
-    """Return the root parts of an input URL: the parts of ``get_url_path_parts``, the last one with the URL's query.
+    """Return the root parts of an input URL: ``get_url_path_parts``, the last part with its parameters and query.
 
-    The query is part of the document a ``$ref`` names (``document_part``), so a local reference reads the fetched
-    document rather than the URL without its query.
+    Both are part of the document a ``$ref`` names (``document_part``), so a local reference reads the fetched document
+    rather than the URL without them.
     """
     *head, last = type(parser).get_url_path_parts(url)
-    return [*head, f"{last}?{url.query}" if url.query else last]
+    return [*head, last + urlunparse(("", "", "", url.params, url.query, ""))]
 
 
 @contextmanager

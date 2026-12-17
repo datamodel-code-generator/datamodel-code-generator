@@ -1,0 +1,12 @@
+[[change]]
+id = "url-input-keeps-parameters"
+category = "crash-fix"
+title = "A `--url` input with path parameters (`;name=value`) is fetched once, with them"
+summary = "A `--url` input whose server needs path parameters (`https://example.com/api.yaml;version=2`) failed with `HTTP 403 error fetching` when a local `$ref` read a schema not parsed yet: the URL was fetched again without its parameters, as it was without its query before. The input is now fetched once."
+refs = ["#8174"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/openapi/main_openapi/main_http_openapi_with_url_parameters_reads_local_refs_from_the_fetched_document.py",
+]

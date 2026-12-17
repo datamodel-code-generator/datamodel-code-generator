@@ -6292,6 +6292,23 @@ def test_main_http_openapi_with_query_reads_local_refs_from_the_fetched_document
     assert_httpx_get_kwargs(httpx_get_mock, expected_url="https://example.com/api.yaml?token=secret", call_count=1)
 
 
+def test_main_http_openapi_with_url_parameters_reads_local_refs_from_the_fetched_document(
+    mock_httpx_get: HttpxGetMockFactory, output_file: Path
+) -> None:
+    """A URL with path parameters and a query is fetched once: a local ref to a later schema reads that document."""
+    url = "https://example.com/api.yaml;version=2?token=secret"
+    httpx_get_mock = mock_httpx_get(MockHttpxResponse(url, OPEN_API_DATA_PATH / "lazy_resolved_models.yaml"))
+
+    run_main_url_and_assert(
+        url=url,
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=["--disable-timestamp"],
+    )
+
+    assert_httpx_get_kwargs(httpx_get_mock, expected_url=url, call_count=1)
+
+
 @pytest.mark.allow_direct_assert("A public classmethod's return is compared with the value 0.113.0 returned.")
 @pytest.mark.parametrize(
     ("url", "expected"),
