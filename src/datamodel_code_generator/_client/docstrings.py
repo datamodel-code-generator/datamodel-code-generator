@@ -51,7 +51,8 @@ def _arguments(spec: OperationSpec, taken: set[str]) -> Iterator[str]:
             "" if declared is None else _text(fact(declared, "description")),
             *(_text(scalar_fact(media.use.keywords, "description")) for media in body.media if media.use is not None),
         )
-        flags = ["required unless its fields are given"] if fields and body.required else []
+        buildable = not any(field.required for branch in spec.fields for field in branch.fields)
+        flags = ["required unless its fields are given"] if fields and body.required and not buildable else []
         yield _item("body", next(filter(None, texts), ""), flags)
     optional = spec.body is not None and not spec.body.required
     for name in fields:

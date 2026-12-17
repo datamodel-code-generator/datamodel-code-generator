@@ -700,8 +700,10 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
     def _described_properties(self, location: SchemaLocation, seen: set[SchemaLocation]) -> dict[str, str]:
         """Return what a schema says of each property it describes, by wire name.
 
-        They are its own, then those of its `allOf`, the last first, and of the schema it references. They are read
-        from the document, so models that reuse, collapse or share fields do not change them.
+        They are its own, then those of its `allOf`, the last first, of the one schema of its `anyOf` or `oneOf` that
+        admits more than null (the union a nullable body is, which the field arguments read through), and of the
+        schema it references. They are read from the document, so models that reuse, collapse or share fields do not
+        change them.
         """
         if location in seen:
             return {}
@@ -709,6 +711,10 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
         site = self._site_facts(location)
         found: dict[str, str] = {}
         if site.ref is None or self._reads_ref_siblings_at(location):
+            for keyword, count in (("anyOf", site.any_of), ("oneOf", site.one_of)):
+                branches = [location.child(keyword, str(index)) for index in range(count)]
+                if len(present := [branch for branch in branches if not self._site_facts(branch).null_only]) == 1:
+                    found.update(self._described_properties(present[0], seen))
             for index in range(site.all_of):
                 found.update(self._described_properties(location.child("allOf", str(index)), seen))
             for name in site.properties:

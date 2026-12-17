@@ -1596,6 +1596,12 @@ value does not tell apart stay left out. `--no-client-deep-object-brackets` turn
             id="use-schema-description-body-fields",
         ),
         pytest.param(
+            "options-described-bodies.yaml",
+            ["--use-schema-description", "--client-body-arguments", "both"],
+            "client/resources/bodies/_sync.py",
+            id="use-schema-description-body-shapes",
+        ),
+        pytest.param(
             "options-described-reuse.yaml",
             [
                 "--use-schema-description",
