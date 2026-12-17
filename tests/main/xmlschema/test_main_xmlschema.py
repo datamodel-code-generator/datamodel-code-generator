@@ -470,9 +470,21 @@ def test_main_xmlschema_typed_dict_imports_nothing_for_the_defaults_it_drops(out
     ("output_model_type", "extra_args"),
     [
         pytest.param("pydantic_v2.BaseModel", [*BACKEND_GOLDEN_TARGET_ARGS, "--field-constraints"], id="pydantic"),
-        pytest.param("pydantic_v2.BaseModel", ["--preset", "standard-py312-20261017"], id="pydantic-preset"),
-        pytest.param("dataclasses.dataclass", ["--preset", "standard-py312-20261017"], id="dataclass-preset"),
-        pytest.param("msgspec.Struct", ["--preset", "standard-py312-20261017"], id="msgspec-preset"),
+        pytest.param(
+            "pydantic_v2.BaseModel",
+            ["--preset", "standard-py312-20261017", "--target-python-version", "3.12"],
+            id="pydantic-preset",
+        ),
+        pytest.param(
+            "dataclasses.dataclass",
+            ["--preset", "standard-py312-20261017", "--target-python-version", "3.12"],
+            id="dataclass-preset",
+        ),
+        pytest.param(
+            "msgspec.Struct",
+            ["--preset", "standard-py312-20261017", "--target-python-version", "3.12"],
+            id="msgspec-preset",
+        ),
         pytest.param("typing.TypedDict", [*BACKEND_GOLDEN_TARGET_ARGS], id="typed-dict"),
     ],
 )
