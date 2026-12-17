@@ -1,0 +1,3 @@
+Note(pydantic.main.BaseModel): text=builtins.str
+Root(pydantic.main.BaseModel): t=billing.base.Money, n=crm.base.Money
+Tag(pydantic.main.BaseModel): name=builtins.str

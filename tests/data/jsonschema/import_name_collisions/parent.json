@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Root",
+  "type": "object",
+  "properties": {
+    "t": {"$ref": "#/$defs/Tag"},
+    "n": {"$ref": "#/$defs/Note"}
+  },
+  "$defs": {
+    "Parent": {"type": "object", "properties": {"origin": {"type": "string"}}},
+    "Tag": {"allOf": [{"$ref": "#/$defs/Parent"}, {"type": "object", "properties": {"name": {"type": "string"}}}]},
+    "Note": {"type": "object", "properties": {"text": {"type": "string"}}}
+  }
+}

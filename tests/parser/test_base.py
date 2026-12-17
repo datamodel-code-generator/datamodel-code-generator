@@ -100,8 +100,6 @@ def test_parser() -> None:
     assert c.base_class == "Base"
     # Test schema_features property of test stub
     assert c.schema_features.prefix_items is True
-    c._register_runtime_expression()
-    assert c._has_runtime_expressions is True
 
 
 def test_parser_aliases_plain_shadowed_imports_without_structured_consumers(parser_fixture: C) -> None:

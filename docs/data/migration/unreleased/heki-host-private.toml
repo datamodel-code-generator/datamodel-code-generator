@@ -1,6 +1,0 @@
-[[change]]
-id = "heki-host-private"
-extends = "heki-0-29-contract-reports"
-covers = [
-    "build_heki_contracts_script/heki_reports_private_access_of_the_concern_modules.txt",
-]

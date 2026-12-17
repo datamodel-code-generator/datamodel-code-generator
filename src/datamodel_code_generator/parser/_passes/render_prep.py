@@ -100,9 +100,6 @@ class RenderPrepHost(
     ) -> NestedFactoryMetadata:
         """Decide the declaration order and the reference cycles that the nested models' default factories read."""
 
-    def _register_runtime_expression(self) -> None:
-        """Mark a parser-owned expression created after the initial import scan."""
-
 
 def unbind_hidden_type_fields(parser: RenderPrepHost, state: _PreparedModule[Any]) -> None:
     """Leave fields unbound where they hide a type of their class's annotations and the model can."""

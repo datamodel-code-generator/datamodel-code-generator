@@ -27,8 +27,9 @@ class LegacyRow(NamedTuple):
     """What the row keeps, as the Markdown of its cell in the page table."""
     fix: Fix
     witness: str
-    """The ``datamodel-codegen`` command line, shell-quoted and without ``--output``, of the smallest input under
-    ``tests/data`` whose generation reaches the row, with the row's option off."""
+    """The ``datamodel-codegen`` arguments as ``shlex.join`` writes them (read back with ``shlex.split``, not as shell
+    text), without the command itself and without ``--output``, of the smallest input under ``tests/data`` whose
+    generation reaches the row, with the row's option off."""
     option: str | None = None
     """The option that writes the new form instead, ``--name`` or ``--name value``, or None where none does."""
 

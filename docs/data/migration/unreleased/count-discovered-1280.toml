@@ -1,6 +1,0 @@
-[[change]]
-id = "count-discovered-1280"
-extends = "fix-internal-cycle-rebuild-input-count"
-covers = [
-    "main/payload_validation/cases_cover_discovered_schema_files.txt",
-]

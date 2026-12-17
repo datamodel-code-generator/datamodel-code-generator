@@ -843,7 +843,9 @@ def test_line_covers_the_messages_it_names(tmp_path: Path, capsys: pytest.Captur
             + _line("bug", ["<unit>"], ("Timeout",), ("while validating values",), issue="1")
         },
     )
-    code, _out, rows = _check(repo, capsys, "--all", "--values", "--timeout", "6", "--draw-budget", "2")
+    # The draw budget is longer than the unit's time, so only the unit's time can end the unit: a slow first draw ends
+    # in the same phase as the validator's sleep does (the phase is named before the draw), never in `not-drawn`.
+    code, _out, rows = _check(repo, capsys, "--all", "--values", "--timeout", "6", "--draw-budget", "60")
     assert (code, {key: [columns[0], columns[5]] for key, columns in rows.items()}) == (
         1,
         {
@@ -950,10 +952,9 @@ why = "r"
 @pytest.mark.allow_direct_assert("the verdicts and problems of a run on a temporary repository are the contract")
 def test_timeout_line_gives_a_unit_more_time(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """A `[[timeout]]` line gives the units of its test item the seconds it names; other units keep the run's."""
-    sleep = "import time\n\ntime.sleep(2)\n"
     repo = _repo(
         tmp_path,
-        {"slow.py": sleep, "slower.py": sleep},
+        {"slow.py": "import time\n\ntime.sleep(2)\n", "slower.py": "import time\n\ntime.sleep(60)\n"},
         {"test_models": ["a\tmodels/slow.py"], "test_plain": ["\tmodels/slower.py"]},
     )
     _write(repo, {check_stored_builds.EXEMPTIONS: TIMEOUT_LINES})

@@ -2517,6 +2517,9 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
     TEMPLATE_FILE_PATH: ClassVar[str] = ""
     BASE_CLASS: ClassVar[str] = ""
     DEFAULT_IMPORTS: ClassVar[tuple[Import, ...]] = ()
+    ONE_CLASS_IMPORTS: ClassVar[tuple[tuple[Import, ...], ...]] = ()
+    """Groups of imports that bind one class for the output, the one a module keeps first: no import takes an alias
+    beside another of its group, and the output's ``resolve_module_import_conflicts`` keeps one of them."""
     IS_ALIAS: ClassVar[bool] = False
     IS_ROOT_MODEL: ClassVar[bool] = False
     DEFERS_RECURSIVE_TYPE_HINT: ClassVar[bool] = False

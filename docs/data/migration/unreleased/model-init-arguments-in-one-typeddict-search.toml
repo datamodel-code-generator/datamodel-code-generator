@@ -1,6 +1,0 @@
-[[change]]
-id = "model-init-arguments-in-one-typeddict-search"
-extends = "search-options-where"
-covers = [
-    "where_script/where_grammar[undocumented-option].txt",
-]

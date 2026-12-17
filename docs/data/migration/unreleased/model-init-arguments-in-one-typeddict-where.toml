@@ -1,0 +1,8 @@
+[[change]]
+id = "model-init-arguments-in-one-typeddict-where"
+category = "internal"
+title = "scripts/where.py reads the constructor keywords of the output model classes from DataModelArguments"
+refs = ["#8159", "#8064"]
+covers = [
+    "where_script/where_grammar[undocumented-option].txt",
+]

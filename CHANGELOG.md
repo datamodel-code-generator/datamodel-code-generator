@@ -5,6 +5,119 @@ This changelog is automatically generated from GitHub Releases.
 
 ---
 
+## [0.113.0](https://github.com/datamodel-code-generator/datamodel-code-generator/releases/tag/0.113.0) - 2026-12-17
+
+## Breaking Changes
+
+### Code Generation Changes
+* The root record of an Avro file is written once under --class-name - Experimental: `input-format.avro`. An Avro file whose root is a record, an enum or a fixed type and that is read with --class-name wrote two classes: the root model under the name --class-name gives, and the record's own class under the record's name, with the record's references (a field that refers back to the record) naming the second one. The type is now converted once, as the document root, as for the same JSON Schema document: the class under the record's own name is no longer written, the references to the record name the root model, and an override or a default keyed by the record's own name (--type-overrides, --default-values, --model-name-map) matches no model, so it reaches nothing (--type-overrides and --model-name-map warn that the key matched no model; --default-values does not warn); a key that names the --class-name class reaches the root model and every place the record is used. A type override of the root class therefore also reaches the field of the record that refers to itself, and a default the logical type of a field cannot hold is no longer reported when an override of the root class replaces that type: the run that stopped with exit code 2 now writes the model. Code that imports the class under the record's name fails. Class names of the kept classes, field names, required-ness and the values of valid payloads stay the same. (#8150, #7879, #7886)
+* Write a union without discriminator= when its tag field takes several aliases - A union tagged by a property that takes a list of aliases (--aliases with several names) was written with discriminator=, which Pydantic refuses: the module failed to import with a PydanticUserError. The union is now written without discriminator=, and the module imports and takes every alias. (#8125, #7868)
+* A class another module imports is rebuilt at the end of its module - Pydantic v2 BaseModel output now calls `model_rebuild()` at the end of a module for each class that names a model the module writes after it, or names itself through a `type` statement. Such a class stayed incomplete after import, and a class of another module that used it completed it from that module's names, where a class with the name of the later model took its place: `shipping.Order` read the `lastOrder` of a `Customer` as itself and rejected valid payloads. A class that names a class written after it is rebuilt at the end of its module, so a same-named class in another module or in the user's code no longer captures the reference. Class and field names and parsed values do not change. (#7961, #7948)
+* --recommend-options measures the component schemas the api scope generates - Experimental: `cli-option.recommend-options`. With --openapi-scopes api, --recommend-options measured only the operations and the request bodies under components. It now also measures the schemas under components parameters, responses, headers, pathItems and callbacks, which the api scope generates, with or without --openapi-include-schemas. The measured counts and the recommended options can change for such documents; the generated code is the same. (#8149, #8082)
+* Two classes of one name from two modules are imported under two names - Where a module imported two classes that share a name from two modules (`--base-class-map` naming `billing.base.Base` for one model and `crm.base.Base` for another, `--base-class` or `customBasePath` beside such an entry, or `--type-overrides` naming `billing.base.Money` and `crm.base.Money`), both imports were written and the later one bound the name for every class: a model inherited, or a field took, the other module's class than its configuration names, and a model listing both bases failed to import. The second class is now imported as `<name>_aliased`, or `<name>_aliased_` when that name is taken (`from crm.base import Base as Base_aliased`), and every model and field uses the class it was configured with; Pydantic's `BaseModel` keeps its name beside a configured class named `BaseModel`. A base that an `x-python-import` class or a model type override replaces no longer keeps the plain name in `class Tag(Base)` where a field of the module named like it aliases its import, which made the module fail to import. This affects projects that configure classes of one name from two packages: a model or field that used the wrong class until now inherits or validates as configured. (#8155, #7436, #8146)
+
+### API/CLI Changes
+* GenerateConfig.openapi_include_schemas for --openapi-include-schemas - GenerateConfig and the OpenAPI and AsyncAPI parser configs have the field openapi_include_schemas, the value of --openapi-include-schemas. (#8082)
+* Public names for --search-options - The option adds a row to the option table, a manual documentation entry and an experimental feature id; nothing is removed or changed. (#8071, #8058)
+* Config field for --use-mapped-variants-beside-subtypes - The option adds its config field use_mapped_variants_beside_subtypes (default False) to the generate config and the parser config. Nothing is removed or changed. (#8126)
+
+## New Options
+
+* New option `--openapi-include-schemas`: Include only the component schemas whose names match fnmatch patterns, with the schemas they reference. Use wildcards: '*' matches any chars, '?' matches single char; letter case counts on every OS. Example: 'User' 'Order*'. Requires '--openapi-scopes' to include 'schemas' (the default) or 'api' (Only OpenAPI). (#8082)
+* New option `--search-options`: Print the options whose flag, config field, category, group, help or choices match QUERY, with their relations, the dated presets that set them and the recommender's decision, then exit (experimental). A flag or a config field finds that option; words find the options that contain all of them. With --output-format json the options are JSON items. (#8071, #8058)
+* New option `--use-mapped-variants-beside-subtypes` (`--no-use-mapped-variants-beside-subtypes`): Give the union of a `$ref` to an OpenAPI discriminator base that has allOf subtypes also the schemas its mapping names that do not allOf the base (a stand-alone schema or one in another file), after the subtypes in mapping order, so the union decodes the documents their mapping keys tag; without it such a union holds only the subtypes and refuses those documents, as in 0.112.0. A subtype the mapping does not name stays in the union either way (#8126, #8122)
+
+## New Dated Presets
+
+* `standard-py3XX-20261216` and `practical-py3XX-20261216`: they keep the 20261208 options and add Mapped variants beside allOf subtypes (`--use-mapped-variants-beside-subtypes`): The union of a discriminator base that has allOf subtypes also holds the schemas its mapping names that do not allOf the base, so a document tagged by their mapping keys is accepted. (#8126)
+
+## Experimental Features
+
+* `--search-options and its search-options JSON payload` is experimental. The option search is experimental; how a query matches and the preset and recommender keys of its items may change.
+
+## Changes That Need No Action
+
+* Generated clients follow httpx2 2.18.1 on unusable redirects and failed WebSocket readers - Experimental: `cli-option.generate-client`. The generated client is unchanged. With httpx2 2.17 or later, a redirect whose Location cannot be used gives its status (APIStatusError or the raw response) when redirects are not followed, where older httpx2 raised a connection error; with 2.18.1 a failed WebSocket reader is reported with WebSocketNetworkError as the cause. (#7976)
+* --recommend-options counts the headers the api scope reads - Experimental: `cli-option.recommend-options`. With --openapi-scopes api the report counts the inline enums and objects of the headers generation writes models for: the headers of responses (in operations and in components), header components, and the part headers of a multipart request body's encodings, or of a multipart response's from OpenAPI 3.2. Content-Type headers, which OpenAPI ignores, stay uncounted, and so do encodings of other media types. A header component's enum was not counted before. The api scope also stops counting the names of parameters and headers as property names, since generation names them by their path whatever --naming-strategy says. The paths and webhooks scopes read no header, as before; the request bodies scope no longer counts the encoding headers of request body components, which generation does not read. (#8138)
+* --recommend-options counts callbacks and itemSchema media as generation reads them - Experimental: `cli-option.recommend-options`. With --openapi-scopes api the report counts the inline enums and objects of the operations under callbacks: those of the operations it reads, depth first, of webhooks, and of callback and path item components, with their parameters and headers, which were not counted before. An x- key of a callback is not read. From OpenAPI 3.2 a media type object without a schema counts its itemSchema as the array of its items that generation writes, under the api, paths and request bodies scopes, once when several bodies name one, and such a body is never an inline object body for --openapi-as-definitions paths-bodies. Before OpenAPI 3.2 an itemSchema stays uncounted, as generation ignores it. The paths and webhooks scopes read no callback, as before. (#8145, #8137)
+* --recommend-options counts the parameters an operation's scope reads - Experimental: `cli-option.recommend-options`. The report counts the parameters each OpenAPI scope's walk reads: those a path item declares and an operation does not override, a parameter that references a component, a parameter whose schema is in content, and in the api scope a component parameter once. It no longer counts the Accept, Content-Type and Authorization headers the api scope ignores, nor parameters in locations the paths scope does not read (headers, cookies, and path parameters without --include-path-parameters). (#8132)
+* Import the runtime expressions of a default at every depth - A default that holds an object inside an object, or a record inside a record, with a date, time or date-time at the bottom was written without the datetime import, so the generated module failed to import with a NameError. The imports are now collected at every depth. (#8085, #8084)
+* A Pydantic dataclass default holding a nested record imports the datetime module its factory names - A default of a record inside a record with a date, time or date-time at the bottom was written into a default_factory lambda that names datetime_module, and the module was not imported, so building the model without the field raised NameError. The import is now written; the module, its fields and defaults are the same. (#8085, #8084)
+* The experimental features a server generation lists include --search-options - Experimental: `cli-option.generate-server`. --list-experimental beside --generate-server lists the cli-option.search-options entry like every other listing of the registry. (#8071, #8058)
+* A comment in the generated runtime names the renamed ruff rule - Experimental: `cli-option.generate-server`. The generated server runtime carries a ruff ignore comment. Ruff 0.17.7 renames the rule in it from set-attr-with-constant to setattr-with-constant. Only the comment changes. (#8112, #8079)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+* Upload the combined behaviour cells when the summary is cut by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/7998
+* Run the PR tier of the behaviour diff in four shards by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8049
+* Rebuild the classes left incomplete at the end of their module by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/7961
+* Stamp the upgrade guide entries of 0.112.0 by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8077
+* Add --search-options to look up the command line's own options by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8071
+* Store the skipped payload cases, not totals every new schema changes by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8087
+* Collect the imports of a default's runtime expressions at every depth by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8085
+* Follow the aliases a type names alone in one place by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8081
+* Read the pattern engines from the pattern sites by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8083
+* Walk the JSON nodes of an input model through json_nodes by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8086
+* Test the nullable union shapes of collapse and strict nullable by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8047
+* Read heki 0.29.0 baselines and approve the rises of its update by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/7994
+* Name the installed httpx2 as a test environment fact by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/7980
+* Update the locked dependencies to the 2026-12-10 set by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/7976
+* Fix main after the 2026-12-10 lock update by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8093
+* Approve the seeded stored-build exemption tables for #7939 by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/7940
+* Read the alias chain of a recursive class from the alias links by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8095
+* Record the collapsed duplicate's union fields where reuse merges it by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8096
+* Split the pull request OS selection jobs that end last into more shards by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8107
+* Approve the 24th stored-build exemption of #7939 by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8098
+* Update heki to 0.29.0 by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/7995
+* Keep the built model shape out of the target and client modules by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8066
+* Update heki to 0.30.0 and turn on its other rules by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8080
+* Write the host-private heki contract by hand by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8094
+* Replace the heki home tables with private names and one import rule by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8099
+* Judge pass writes in the finality check by the pipeline tables and a freeze list by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8102
+* Delete the pass declarations the finality check no longer reads by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8104
+* Approve the 25th stored-build exemption of #7939 by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8111
+* Call value, shape and field import helpers without one-call delegates by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8101
+* Call the parser helpers without the delegates kept for unit tests by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8105
+* Remove host protocol members nothing reads by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8108
+* Select component schemas by name with --openapi-include-schemas by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8082
+* Check that stored Python outputs build with the libraries they target by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/7939
+* Update the pre-commit hooks and apply ruff 0.17.7's rule renames by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8112
+* Exempt the TypeError msgspec 0.23 raises for the untagged wide-int union by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8120
+* Split render preparation into modules by the rows each pass writes by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8116
+* Accept either msgspec refusal of the wide-int Model by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8121
+* Update twelve development dependencies in uv.lock by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8124
+* Select the discriminator mapping targets with --openapi-include-schemas by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8123
+* Drop discriminator= from a union whose tag field takes several aliases by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8125
+* Add mapped variants beside allOf subtypes to discriminator unions by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8126
+* Update heki to 0.31.0 and upgrade its baseline to version 8 by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8129
+* Count the parameters each OpenAPI scope reads in --recommend-options by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8132
+* Update inline-snapshot to 0.38.0 by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8133
+* Write the heki store contracts by hand instead of generating them by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8134
+* Write the heki decision and builder contracts by hand by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8135
+* Count the api scope's headers in --recommend-options by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8138
+* Count callbacks and itemSchema media in --recommend-options by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8145
+* Write the heki layer contracts by hand and drop the contract generator by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8136
+* Read the attribute and builder tables where the checks need them by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8141
+* Read layer membership from the heki layer contracts by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8143
+* Keep freeze points only in the freeze list of the finality check by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8144
+* Declare what --recommend-options measures under the api scope by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8149
+* Select the tests of modules that import a changed test-module name by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8148
+* Write an Avro file's root record once under --class-name by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8150
+* Render the core cells of the decision homes that only list their homes by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8151
+* Write each legacy row witness as one command-line string by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8152
+* Call module functions directly instead of one-line delegates by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8153
+* Chain the dated preset option groups in one loop over the joined dates by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8154
+* Drop the hand-kept callers of the decision homes by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8157
+* Import two classes of one name from two modules under two names by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8155
+* Share the external e2e helpers and test the metadata schema resource by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8162
+* Drop parser delegates that only unit tests and one caller used by @koxudaxi in https://github.com/datamodel-code-generator/datamodel-code-generator/pull/8164
+
+
+**Full Changelog**: https://github.com/datamodel-code-generator/datamodel-code-generator/compare/0.112.0...0.113.0
+
+---
+
 ## [0.112.0](https://github.com/datamodel-code-generator/datamodel-code-generator/releases/tag/0.112.0) - 2026-12-14
 
 ## Breaking Changes
