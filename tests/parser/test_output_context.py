@@ -293,7 +293,6 @@ def test_output_context_stores_reference_metadata_for_data_and_root_model_types(
         use_backport=True,
     )
     assert context.has_additional_properties_type(separate_metadata)
-    assert OutputModelContext._has_additional_properties_type(separate_metadata)
     OutputModelContext.from_generation_types(
         data_model_type=data_model_type,
         data_model_root_type=data_model_type,
@@ -301,7 +300,7 @@ def test_output_context_stores_reference_metadata_for_data_and_root_model_types(
         data_type_manager_type=model_types.data_type_manager,
         configured_types_are_builtin=False,
         use_annotated=False,
-    )._store_additional_properties_reference_classes(shared_metadata, reference_classes)
+    ).store_additional_properties_reference_classes(shared_metadata, reference_classes)
 
     data_model = data_model_type(
         fields=[],
