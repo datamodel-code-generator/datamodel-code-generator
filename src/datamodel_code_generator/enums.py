@@ -67,6 +67,7 @@ class DataModelType(Enum):
     DataclassesDataclass = "dataclasses.dataclass"
     TypingTypedDict = "typing.TypedDict"
     MsgspecStruct = "msgspec.Struct"
+    PanderaDataFrameModel = "pandera.DataFrameModel"
 
 
 _PYDANTIC_MODEL_TYPES: Final = frozenset({DataModelType.PydanticV2BaseModel, DataModelType.PydanticV2Dataclass})
@@ -79,6 +80,7 @@ class _OutputModelFamily(str, Enum):
     DATACLASS = "dataclass"
     TYPEDDICT = "typeddict"
     MSGSPEC = "msgspec"
+    PANDERA = "pandera"
 
 
 def _get_output_model_family(data_model_type: DataModelType | None) -> _OutputModelFamily:
@@ -92,6 +94,8 @@ def _get_output_model_family(data_model_type: DataModelType | None) -> _OutputMo
             return _OutputModelFamily.TYPEDDICT
         case DataModelType.MsgspecStruct:
             return _OutputModelFamily.MSGSPEC
+        case DataModelType.PanderaDataFrameModel:
+            return _OutputModelFamily.PANDERA
     assert_never(data_model_type)
 
 

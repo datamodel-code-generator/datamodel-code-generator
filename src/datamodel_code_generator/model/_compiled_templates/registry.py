@@ -25,6 +25,7 @@ _RENDERER_MODULES: dict[str, str] = {
     "UnionTypeStatement.jinja2": ".uniontypestatement",
     "dataclass.jinja2": ".dataclass",
     "msgspec.jinja2": ".msgspec",
+    "pandera.jinja2": ".pandera",
     "pydantic_v2/BaseModel.jinja2": ".pydantic_v2_basemodel",
     "pydantic_v2/ConfigDict.jinja2": ".pydantic_v2_configdict",
     "pydantic_v2/RootModel.jinja2": ".pydantic_v2_rootmodel",
