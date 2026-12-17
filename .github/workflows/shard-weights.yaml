@@ -191,8 +191,8 @@ jobs:
               --base main \
               --head "${SYNC_BRANCH}" \
               --state open \
-              --json number \
-              --jq '.[0].number // empty'
+              --json number,headRepositoryOwner \
+              --jq "[.[] | select(.headRepositoryOwner.login == \"${target_owner}\")][0].number // empty"
           )"
 
           if [ -n "$existing_pr" ]; then
