@@ -1310,10 +1310,13 @@ def parse_id(parser: SchemaDocumentsHost, obj: JsonSchemaObject, path: list[str]
 
 def get_context_source_path_parts(parser: SchemaDocumentsHost) -> Iterator[tuple[Source, list[str]]]:
     """Get source and path parts for each input file with context managers."""
-    if isinstance(parser.source, list) or (isinstance(parser.source, Path) and parser.source.is_dir()):
+    source = parser.source
+    if isinstance(source, list) or (isinstance(source, Path) and source.is_dir()):
         parser.current_source_path = Path()
         parser._cache_local_sources = parser._cache_local_sources_during_parse
-        parser.model_resolver.after_load_files = {path.resolve().as_posix() for path in iter_local_source_paths(parser)}
+        parser.model_resolver.after_load_files = {
+            path.resolve().as_posix() for path in iter_local_source_paths(parser, source)
+        }
 
     for source in parser.iter_source:
         if isinstance(parser.source, ParseResult):
@@ -1372,16 +1375,15 @@ def is_input_document_root(parser: SchemaDocumentsHost, key: str) -> bool:
     return location == schema_resource_document(parser, path_parts)
 
 
-def iter_local_source_paths(parser: SchemaDocumentsHost) -> Iterator[Path]:
+def iter_local_source_paths(parser: SchemaDocumentsHost, source: Path | list[Path]) -> Iterator[Path]:
+    """Yield the paths of the local input files: the files of an input directory, or the listed input files."""
     if parser._cache_local_sources and parser._source_context.directory_input_filter is not None:
         parser._local_source_cache = tuple(parser._iter_source_uncached())
-        yield from (parser.base_path / source.path for source in parser._local_source_cache)
-        return
-    match parser.source:
-        case Path() as path if path.is_dir():
-            yield from input_files_under(path, order="name", encoding=parser.encoding)
-        case list() as paths:
-            yield from ((parser.base_path / path) for path in paths)
+        yield from (parser.base_path / cached.path for cached in parser._local_source_cache)
+    elif isinstance(source, list):
+        yield from (parser.base_path / path for path in source)
+    else:
+        yield from input_files_under(source, order="name", encoding=parser.encoding)
 
 
 def load_source_dict(parser: SchemaDocumentsHost, source: Source) -> dict[str, YamlValue]:
