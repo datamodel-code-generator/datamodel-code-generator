@@ -71,6 +71,7 @@ datamodel-codegen [OPTIONS]
 | [`--output-datetime-class`](typing-customization.md#output-datetime-class) | Specify datetime class type for date-time schema fields. |
 | [`--read-allof-parents-as-their-models`](typing-customization.md#read-allof-parents-as-their-models) | Read each allOf parent as its model holds it. |
 | [`--read-allof-parents-in-mro-order`](typing-customization.md#read-allof-parents-in-mro-order) | Read the allOf parents of every inherited schema in the order of the class bases... |
+| [`--read-const-at-roots`](typing-customization.md#read-const-at-roots) | Read the `const` of a schema that has no `type` and sits where a model is built. |
 | [`--read-const-beside-enum`](typing-customization.md#read-const-beside-enum) | Read a `const` beside an `enum` as JSON Schema does. |
 | [`--read-format-as-annotation`](typing-customization.md#read-format-as-annotation) | Read the format of a schema as an annotation, as JSON Schema does. |
 | [`--read-inherited-property-schemas-in-mro-order`](typing-customization.md#read-inherited-property-schemas-in-mro-order) | Give a required inherited property the schema its allOf parents declare. |
@@ -606,6 +607,7 @@ All options sorted alphabetically:
 - [`--profile`](utility-options.md#profile) - Use a named profile from pyproject.toml
 - [`--read-allof-parents-as-their-models`](typing-customization.md#read-allof-parents-as-their-models) - Read each allOf parent as its model holds it.
 - [`--read-allof-parents-in-mro-order`](typing-customization.md#read-allof-parents-in-mro-order) - Read the allOf parents of every inherited schema in the orde...
+- [`--read-const-at-roots`](typing-customization.md#read-const-at-roots) - Read the `const` of a schema that has no `type` and sits whe...
 - [`--read-const-beside-enum`](typing-customization.md#read-const-beside-enum) - Read a `const` beside an `enum` as JSON Schema does.
 - [`--read-dynamic-anchors-in-document-order`](base-options.md#read-dynamic-anchors-in-document-order) - Resolve a `$dynamicRef` to the first `$dynamicAnchor` of its...
 - [`--read-escaped-ref-pointers`](base-options.md#read-escaped-ref-pointers) - Read the escapes of a `$ref` JSON pointer as the characters ...

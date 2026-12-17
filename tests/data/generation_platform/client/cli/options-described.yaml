@@ -1,0 +1,108 @@
+openapi: 3.1.0
+info:
+  title: Pets
+  version: 1.0.0
+servers:
+  - url: https://api.example.com
+paths:
+  /pets/{petId}:
+    put:
+      operationId: updatePet
+      tags: [pets]
+      summary: Update a pet
+      description: Replace the pet's name and tags.
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          description: The pet's id.
+          schema: {type: integer}
+        - name: dryRun
+          in: query
+          schema:
+            type: boolean
+            description: Validate only; change nothing.
+        - name: X-Request-Note
+          in: header
+          deprecated: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        description: |-
+          The new pet.
+          Every field is replaced.
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Pet'}
+      responses:
+        '200':
+          description: The updated pet.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Pet'}
+        '404':
+          description: No such pet.
+        default:
+          description: Unexpected error.
+    delete:
+      operationId: deletePet
+      tags: [pets]
+      parameters:
+        - {name: petId, in: path, required: true, schema: {type: integer}}
+      responses:
+        '404':
+          description: No such pet.
+        default:
+          description: The pet is gone.
+  /pets:
+    get:
+      operationId: listPets
+      tags: [pets]
+      deprecated: true
+      parameters:
+        - {name: limit, in: query, description: At most this many pets., schema: {type: integer, default: 20}}
+        - {name: cursor, in: query, schema: {type: string, deprecated: true, description: Use the next link instead.}}
+        - {name: sort, in: query, description: '', schema: {type: string, description: Not the parameter's own.}}
+      responses:
+        '200':
+          description: The pets.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Pet'}
+    post:
+      operationId: createPet
+      tags: [pets]
+      summary: Create a pet
+      parameters:
+        - {name: "x-\U0001FAE8", in: query, description: A name no identifier has., schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NewPet'}
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NewPet'}
+components:
+  schemas:
+    Pet:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string}
+        tags:
+          type: array
+          items: {type: string}
+    NewPet:
+      type: object
+      description: A pet to register.
+      required: [name]
+      properties:
+        name: {type: string, description: The pet's call name.}
+        birth-date: {type: string, description: Leave out when unknown.}
+        note: {type: string}

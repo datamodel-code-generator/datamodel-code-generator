@@ -549,7 +549,9 @@ class TypeUseBinding:
 
     `default` is the JSON boolean, number, or string default a parameter's schema declares, `parts` what the
     schema of a multipart body says of its parts, `encoding` how a parameter, header or form schema is written as
-    text, and `keywords` the title, description, deprecation, examples and default a parameter's schema declares.
+    text, and `keywords` the title, description, deprecation, examples and default the schema of a parameter or
+    of a request or response body declares. `described` is what a request body's schema says of each property it
+    describes, by wire name.
     `argument` spells the type a parameter's argument takes: its type with each alias and root model by the type it
     stands for. `binary` is where the first value the models hold as raw octets sits that the use carries as text:
     in a JSON, text or URL-encoded media, an item schema, a parameter or header, or a multipart part that holds no
@@ -569,6 +571,7 @@ class TypeUseBinding:
     parts: PartFacts | None = None
     encoding: EncodingFacts | None = None
     keywords: tuple[tuple[str, FrozenLiteral], ...] = ()
+    described: tuple[tuple[str, str], ...] = ()
     argument: ModelHint | None = None
     binary: SourceLocation | None = None
     octets: bool = False

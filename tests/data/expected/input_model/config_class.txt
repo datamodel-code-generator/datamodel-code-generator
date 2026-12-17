@@ -270,6 +270,7 @@ class ConfigFields(TypedDict):
     read_kubernetes_extensions: NotRequired[bool]
     use_single_value_enum_as_const: NotRequired[bool]
     read_const_beside_enum: NotRequired[bool]
+    read_const_at_roots: NotRequired[bool]
     read_format_as_annotation: NotRequired[bool]
     read_uuid6_uuid7_uuid8_formats: NotRequired[bool]
     filter_literal_values: NotRequired[bool]

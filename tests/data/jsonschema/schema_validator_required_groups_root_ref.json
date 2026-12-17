@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Config",
+  "$ref": "#/$defs/OpenObject",
+  "oneOf": [{"required": ["url"]}, {"required": ["filePath"]}],
+  "$defs": {
+    "OpenObject": {"type": "object"}
+  }
+}

@@ -196,6 +196,7 @@ _HEADER_ROLES: Final[frozenset[TypeUseRole]] = frozenset({
     "request_encoding_header",
     "response_encoding_header",
 })
+_DESCRIBED_ROLES: Final[frozenset[TypeUseRole]] = frozenset({"parameter", "request_body", "response_body"})
 _DOCUMENT_FACTS: Final = ("info", "tags", "servers")
 _DEFAULT_KINDS: Final = cast(
     "dict[type, Literal['bool', 'int', 'float', 'str']]", {kind: kind.__name__ for kind in (bool, int, float, str)}
@@ -688,8 +689,33 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
         super().__init__(source, config=config)
 
     def _schema_record(self, declaration: SchemaLocation, role: TypeUseRole) -> _SchemaRecord:
-        """Record what an acquired parameter schema says that its model types do not: its default and keywords."""
-        return _UNRECORDED if role != "parameter" else _record(self.ref_annotations(declaration, self._site_facts))
+        """Record what an acquired parameter or body schema says that its model types do not: default and keywords."""
+        if role not in _DESCRIBED_ROLES:
+            return _UNRECORDED
+        record = _record(self.ref_annotations(declaration, self._site_facts))
+        if role != "request_body":
+            return record
+        return replace(record, described=tuple(self._described_properties(declaration, set()).items()))
+
+    def _described_properties(self, location: SchemaLocation, seen: set[SchemaLocation]) -> dict[str, str]:
+        """Return what a schema says of each property it describes, by wire name.
+
+        They are its own, then those of its `allOf`, the last first, and of the schema it references. They are read
+        from the document, so models that reuse, collapse or share fields do not change them.
+        """
+        if location in seen:
+            return {}
+        seen.add(location)
+        site = self._site_facts(location)
+        found: dict[str, str] = {}
+        if site.ref is None or self._reads_ref_siblings_at(location):
+            for index in range(site.all_of):
+                found.update(self._described_properties(location.child("allOf", str(index)), seen))
+            for name in site.properties:
+                text = self.ref_annotations(location.child("properties", name), self._site_facts).get("description")
+                if isinstance(text, str):
+                    found[name] = text
+        return found if site.ref is None else {**self._described_properties(site.ref, seen), **found}
 
     def _resolve_local_ref_path(self, path: Path, ref: str) -> Path:
         """Refuse a local file that a served source document would publish, before reading it.
@@ -824,8 +850,8 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
     ) -> None:
         """Record the declaration's engine key, even when it was already generated, and what its schema says.
 
-        Once a parameter's schema is generated, its default and keywords are recorded as the documents spell them,
-        since its model types do not say them.
+        Once a parameter's or a body's schema is generated, its default and keywords are recorded as the documents
+        spell them, since its model types do not say them.
         """
         self.acquisitions.setdefault((declaration, "value"), self.model_resolver.join_path(tuple(path)))
         if (visited := self._visited()) is not None:
@@ -1088,10 +1114,11 @@ def _held(others: _Others, extra: Literal["allow", "forbid", "ignore"] | None) -
 
 @dataclass(frozen=True, slots=True)
 class _SchemaRecord:
-    """What the walk recorded of an acquired parameter schema that its model types do not say."""
+    """What the walk recorded of an acquired parameter or body schema that its model types do not say."""
 
     default: LiteralScalar | None
     keywords: tuple[tuple[str, FrozenLiteral], ...]
+    described: tuple[tuple[str, str], ...] = ()
 
 
 def _media_kind(media: str) -> MediaKind | None:
@@ -4048,11 +4075,12 @@ class _Contracts(_Octets):
     ) -> tuple[TypeUseId, ...]:
         """Record what the models say of a media's own schema keyword, or a parameter's or header's, on its uses.
 
-        A multipart media's uses get its parts (``parts``) and a parameter's schema or content its default and
-        keywords; the uses of a parameter's, a header's or a form's media get the text encoding of their values
-        (``encodings``). A body's models decide how it travels (``whole``), and a use that carries its values as text
-        is refused where the first raw binary string sits in them (``first``), as a multipart body is in a part
-        holding no files. A schema with no media (`media` None) is a parameter's or a header's own.
+        A multipart media's uses get its parts (``parts``), a parameter's schema or content its default, and a
+        parameter's or a body's its keywords; the uses of a parameter's, a header's or a form's media get the text
+        encoding of their values (``encodings``). A body's models decide how it travels (``whole``), and a use that
+        carries its values as text is refused where the first raw binary string sits in them (``first``), as a
+        multipart body is in a part holding no files. A schema with no media (`media` None) is a parameter's or a
+        header's own.
         """
         multipart = media is not None and _multipart(media)
         record = self.record(schema)
@@ -4077,6 +4105,7 @@ class _Contracts(_Octets):
                 parts=parts,
                 default=record.default if role == "parameter" else None,
                 keywords=record.keywords,
+                described=record.described,
                 binary=None if octets else refused or (use.schema_site if partly else None),
                 octets=octets,
                 checked=checked,

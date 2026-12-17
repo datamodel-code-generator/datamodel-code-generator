@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 from ast import literal_eval
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Final
 
 from datamodel_code_generator._client.plan import STREAMED
@@ -50,11 +50,15 @@ _RESULTS: Final = frozenset({"json", "text"})
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ToolArgumentSpec:
-    """One argument of a tool: its name, the keyword of the operation's method, its type use, and requiredness."""
+    """One argument of a tool: its name, the keyword of the operation's method, its type use, and requiredness.
+
+    `description` is what the document says of its parameter, which `--use-schema-description` puts in its schema.
+    """
 
     name: str
     use: TypeUseBinding
     required: bool
+    description: str = ""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -80,8 +84,9 @@ def plan_tools(
     """Return the tools of a client plan's operations, and each operation left out with why, in operation order.
 
     `coded` holds the uses that have a codec, through which a tool validates an argument, and `schema` puts the
-    operation's summary and description in its tool's, as `--use-schema-description` does in docstrings. An operation
-    whose `tool` setting is False has no tool and takes no tool name, without a reason.
+    operation's summary and description in its tool's, and each parameter's description in its argument's, as
+    `--use-schema-description` does in docstrings. An operation whose `tool` setting is False has no tool and takes no
+    tool name, without a reason.
     """
     headers, queries = secret_names(plan.security_schemes)
     cookies = protected_positions(plan.security_schemes)[2]
@@ -94,7 +99,7 @@ def plan_tools(
             continue
         name = "_".join((*spec.resource.split("."), spec.name))
         arguments = [
-            item
+            replace(item, description=parameter.description) if schema else item
             for parameter in spec.parameters
             if not _credential(parameter, secret)
             and (item := _argument(parameter.python_name, parameter.use, coded, required=parameter.required))

@@ -389,6 +389,20 @@ def test_recommend_options_for_schemas(
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))
 
 
+def test_recommend_options_reads_consts_at_roots(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Suggest --read-const-at-roots for the definitions that hold a const and no type (#7714).
+
+    The count has no `type`, `$ref`, `enum`, array, combinator or map keyword beside the const: the string const of a
+    definition counts too, since a msgspec model writes it as any value without the option.
+    """
+    _recommend(
+        tmp_path,
+        capsys,
+        ["--input", "const_roots.json", "--preset", "standard-py314-20261216"],
+        inputs={"const_roots.json": DATA_PATH / "jsonschema" / "const_roots.json"},
+    )
+
+
 def test_recommend_options_quotes_arguments(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Quote file names in the printed command, and list the arguments of the JSON payload as they are."""
     _recommend(

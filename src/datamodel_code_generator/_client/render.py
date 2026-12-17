@@ -24,6 +24,7 @@ from datamodel_code_generator._client._compiled_templates import tools as tools_
 from datamodel_code_generator._client._compiled_templates import types as types_template
 from datamodel_code_generator._client.caching import CacheSpec
 from datamodel_code_generator._client.codec_render import render_model_bindings
+from datamodel_code_generator._client.docstrings import sections
 from datamodel_code_generator._client.facade import Attribute, Lazy, Subclass, facade_module, name_set
 from datamodel_code_generator._client.naming import (
     CLIENT_KEYWORDS,
@@ -1398,7 +1399,8 @@ class _Resources(_Typing):
         unprefixed.
 
         An operation method's docstring is its configured description, else, with `use_schema_description`, the
-        operation's summary and description, else its route, formatted as the models' docstrings are.
+        operation's summary and description, else its route; with `use_schema_description` the sections of its
+        arguments and responses (`sections`) follow. It is formatted as the models' docstrings are.
         """
         super().__init__(plan, accessors, types=types)
         self.records = _Records(self) if unpacked else None
@@ -1409,7 +1411,7 @@ class _Resources(_Typing):
         self.raw_body: RawBody = raw_body
         self.use_schema_description = use_schema_description
         self.use_single_line_docstring = use_single_line_docstring
-        self.docstrings: dict[int, str] = {}
+        self.docstrings: dict[tuple[int, tuple[str, ...]], str] = {}
 
     def defaults(self, module: TargetModule) -> Plan:
         """Return the generated defaults of the clients."""
@@ -1947,20 +1949,25 @@ class _Resources(_Typing):
             spec.name,
             view,
             asynchronous and view != "streaming",
-            self.docstring(spec),
+            self.docstring(spec, tuple(argument.name for argument in implementation.parameters)),
             signatures[:-1],
             signatures[-1],
             check,
             _core_call(module, spec, media=media, values=values),
         )
 
-    def docstring(self, spec: OperationSpec) -> str:
-        """Return the docstring of an operation's methods, formatted once for every view of either client."""
-        if (found := self.docstrings.get(spec.index)) is None:
+    def docstring(self, spec: OperationSpec, names: tuple[str, ...]) -> str:
+        """Return the docstring of an operation's methods, formatted once for every view of either client.
+
+        `names` are the keyword arguments of the method, which `use_schema_description` documents.
+        """
+        if (found := self.docstrings.get((spec.index, names))) is None:
             text = operation_docstring(
                 spec.contract, schema=self.use_schema_description, verb=CLIENT.verb, description=spec.description
             )
-            found = self.docstrings[spec.index] = format_docstring(
+            if self.use_schema_description and (described := sections(spec, names)):
+                text = f"{text}\n\n{described}"
+            found = self.docstrings[spec.index, names] = format_docstring(
                 text, 8, use_single_line_docstring=self.use_single_line_docstring
             )
         return found
@@ -2258,6 +2265,7 @@ class _Tools:
                                     ("name", stable_repr(item.name)),
                                     ("codec", self.resources.codec(module, item.use)),
                                     *((("required", "True"),) if item.required else ()),
+                                    *((("description", stable_repr(item.description)),) if item.description else ()),
                                 ),
                             )
                             for item in tool.arguments

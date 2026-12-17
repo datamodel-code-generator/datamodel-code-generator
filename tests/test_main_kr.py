@@ -418,7 +418,13 @@ strict-types = ["str"]
 
 The `--use-schema-description` flag extracts the `description` property from
 schema definitions and adds it as a docstring to the generated class. This is
-useful for preserving documentation from your schema in the generated code.""",
+useful for preserving documentation from your schema in the generated code.
+
+With `--generate-client` (experimental), an operation method's docstring takes the operation's summary and
+description, then an `Args:` section with the description of each parameter (its own, else its schema's), of the
+request body and of each body field the method takes, and a `Returns:` section with the description of each success
+response, `default` only when no other success response is declared. With `--client-tools`, the JSON schema of each
+tool argument takes its parameter's description too, which `--untrusted-input` leaves out.""",
     input_schema="openapi/api_multiline_docstrings.yaml",
     cli_args=["--use-schema-description"],
     golden_output="main_kr/main_use_schema_description.py",
@@ -431,6 +437,12 @@ def test_main_use_schema_description(output_file: Path) -> None:
     The `--use-schema-description` flag extracts the `description` property from
     schema definitions and adds it as a docstring to the generated class. This is
     useful for preserving documentation from your schema in the generated code.
+
+    With `--generate-client` (experimental), an operation method's docstring takes the operation's summary and
+    description, then an `Args:` section with the description of each parameter (its own, else its schema's), of the
+    request body and of each body field the method takes, and a `Returns:` section with the description of each success
+    response, `default` only when no other success response is declared. With `--client-tools`, the JSON schema of each
+    tool argument takes its parameter's description too, which `--untrusted-input` leaves out.
     """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api_multiline_docstrings.yaml",

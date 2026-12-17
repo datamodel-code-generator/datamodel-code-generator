@@ -19,6 +19,7 @@ from datamodel_code_generator._target_contract import (
     literal_text,
     operation_literal,
     parameter_location,
+    scalar_fact,
 )
 from datamodel_code_generator._target_naming import NameScope, explicit_name, operation_basis, path_placeholders
 from datamodel_code_generator.python_literal import stable_repr
@@ -215,6 +216,14 @@ def operation_docstring(
     before the route.
     """
     return description or (schema and described(operation)) or f"{verb} {label(operation)}."
+
+
+def parameter_notes(declaration: WireDeclaration, use: TypeUseBinding | None) -> tuple[str | None, bool]:
+    """Return a parameter's description, its own or else its schema's, and whether it or its schema deprecates it."""
+    keywords = () if use is None or use.schema is None else use.keywords
+    own, schema = fact(declaration, "description"), scalar_fact(keywords, "description")
+    description = own if isinstance(own, str) else schema if isinstance(schema, str) else None
+    return description, fact(declaration, "deprecated") is True or scalar_fact(keywords, "deprecated") is True
 
 
 def response_bodyless(operation: OperationContract, key: str) -> bool:

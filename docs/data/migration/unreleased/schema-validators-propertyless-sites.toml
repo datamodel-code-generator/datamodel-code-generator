@@ -1,0 +1,41 @@
+[[change]]
+id = "schema-validators-propertyless-sites"
+category = "experimental"
+title = "Schema validators check the required groups of objects that list no properties"
+summary = "With `--generate-schema-validators` (or `--schema-validator-type pydantic-v2`), an object that lists no properties, which is written as `dict[str, Any]`, `Any` or a `RootModel` of a mapping (a property, an array item, a map or pattern property value, a union branch, a `$defs` entry or the root), had its `required`, `oneOf`, `anyOf` and `not` required groups and its if/then/else required names left unchecked: `{\"x-a\": {\"a\": 1, \"b\": 2}}` and `{\"x-a\": {}}` were accepted for a `^x-` pattern property whose value says `oneOf: [{required: [a]}, {required: [b]}]`. Its holder now checks them at the value's path by the names of the input, as it checks the groups beside a `$ref`, and a root model of such an object checks them on its own input, taking the validation base as its first base. Values the schema accepts are accepted as before. A union with an object model branch is still not checked, nor is a value that is not an object at a site without `type`; with `--allow-population-by-field-name`, an alias generator or `--use-serialization-alias`, a site typed as a union of models (its oneOf or anyOf branches are classes, however they are composed) is left unchecked as a `$ref` site is, so that input by field name stays accepted, and a warning names each site left unchecked. The warning for a custom `schema_runtime_validation_helpers.jinja2` now names these sites. Class names, fields and types are unchanged, and without the option nothing changes."
+refs = ["#8218", "#7923"]
+decision = ["#8218"]
+kind = "experimental"
+action = "review"
+affects = { experimental = ["cli-option.generate-schema-validators", "cli-option.schema-validator-type"] }
+source = "release-note"
+covers = [
+    "main/jsonschema/schema_validator_required_groups/custom_helper.warnings.txt",
+    "main/jsonschema/schema_validator_required_groups/mapped_site[population_by_field_name].warnings.txt",
+    "main/jsonschema/schema_validator_required_groups/sites[default].payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/sites[default].py",
+    "main/jsonschema/schema_validator_required_groups/sites[field_names].payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/sites[field_names].py",
+    "main/jsonschema/schema_validator_required_groups/sites[field_names].warnings.txt",
+    "main/jsonschema/schema_validator_required_groups/sites[population_by_field_name].payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/sites[population_by_field_name].py",
+    "main/jsonschema/schema_validator_required_groups/sites[population_by_field_name].warnings.txt",
+    "main/jsonschema/schema_validator_required_groups/sites[snake_case_field].payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/sites[snake_case_field].py",
+    "main/jsonschema/schema_validator_required_groups/sites[strict_types].payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/sites[strict_types].py",
+    "main/jsonschema/schema_validator_required_groups/unbuilt_root[issue_7923].payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/unbuilt_root[issue_7923].py",
+    "main/jsonschema/schema_validator_required_groups/unbuilt_root[root].payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/unbuilt_root[root].py",
+    "main/jsonschema/schema_validator_required_groups/unbuilt_root[root_ref].payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/unbuilt_root[root_ref].py",
+    "main/jsonschema/schema_validator_required_groups/unbuilt_root[root_union].payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/unbuilt_root[root_union].py",
+    "main/jsonschema/schema_validators_presence/schema_validators_presence[builtin_jinja-schema_validators_dynamic_if].py",
+    "main/jsonschema/schema_validators_presence/schema_validators_presence[builtin_jinja-schema_validators_dynamic_not].py",
+    "main/jsonschema/schema_validators_presence/schema_validators_presence[compiled-schema_validators_dynamic_if].py",
+    "main/jsonschema/schema_validators_presence/schema_validators_presence[compiled-schema_validators_dynamic_not].py",
+    "main/jsonschema/schema_validators_presence/schema_validators_presence[custom_directory-schema_validators_dynamic_if].py",
+    "main/jsonschema/schema_validators_presence/schema_validators_presence[custom_directory-schema_validators_dynamic_not].py",
+]

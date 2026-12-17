@@ -5,12 +5,22 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping as _Mapping
-from typing import Any, ClassVar
+from enum import Enum as _Enum
+from typing import Any, ClassVar, Dict
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    RootModel,
+    TypeAdapter,
+    model_validator,
+)
 
 
 class _JsonSchemaRuntimeValidationBaseCore(BaseModel):
+    __json_schema_one_of_required_groups__: ClassVar[tuple[Any, ...]] = ()
+    __json_schema_any_of_required_groups__: ClassVar[tuple[Any, ...]] = ()
     __json_schema_not_required_groups__: ClassVar[tuple[Any, ...]] = ()
 
     @model_validator(mode='before')
@@ -18,7 +28,20 @@ class _JsonSchemaRuntimeValidationBaseCore(BaseModel):
     def _validate_json_schema_required_group_rules(cls, data: Any) -> Any:
         cls._validate_json_schema_group_rules(
             data,
-            (*(('not', groups) for groups in cls.__json_schema_not_required_groups__),),
+            (
+                *(
+                    ('oneOf', groups)
+                    for groups in cls.__json_schema_one_of_required_groups__
+                ),
+                *(
+                    ('anyOf', groups)
+                    for groups in cls.__json_schema_any_of_required_groups__
+                ),
+                *(
+                    ('not', groups)
+                    for groups in cls.__json_schema_not_required_groups__
+                ),
+            ),
             (),
         )
         return data
@@ -65,6 +88,124 @@ class _JsonSchemaRuntimeValidationBaseCore(BaseModel):
                 ),
                 (),
             )
+
+    @classmethod
+    def _json_schema_condition_matches(
+        cls, data: Any, condition: tuple[Any, ...]
+    ) -> bool:
+        return all(
+            next(
+                (
+                    not expected
+                    or cls._json_schema_conditional_any(data[name], expected)
+                    for name in names
+                    if name in data
+                ),
+                False,
+            )
+            for names, expected in condition
+        )
+
+    @classmethod
+    def _json_schema_json_value(cls, value: Any) -> Any:
+        if isinstance(value, _Enum):
+            return cls._json_schema_json_value(value.value)
+        if isinstance(value, (list, tuple)):
+            return type(value)(cls._json_schema_json_value(item) for item in value)
+        if isinstance(value, dict) or isinstance(value, _Mapping):
+            return {
+                key: cls._json_schema_json_value(item) for key, item in value.items()
+            }
+        return value
+
+    @classmethod
+    def _json_schema_conditional_any(cls, value: Any, expected: Any) -> bool:
+        value = cls._json_schema_json_value(value)
+        return any(cls._json_schema_conditional_equal(value, item) for item in expected)
+
+    @classmethod
+    def _json_schema_conditional_equal(cls, value: Any, expected: Any) -> bool:
+        match expected:
+            case bool():
+                return isinstance(value, bool) and value == expected
+            case int() | float():
+                return not isinstance(value, bool) and value == expected
+            case dict():
+                return (
+                    (isinstance(value, dict) or isinstance(value, _Mapping))
+                    and len(value) == len(expected)
+                    and all(
+                        key in value
+                        and cls._json_schema_conditional_equal(value[key], item)
+                        for key, item in expected.items()
+                    )
+                )
+            case list():
+                return (
+                    isinstance(value, list)
+                    and len(value) == len(expected)
+                    and all(
+                        cls._json_schema_conditional_equal(item, other)
+                        for item, other in zip(value, expected, strict=True)
+                    )
+                )
+        return value == expected
+
+    __json_schema_pattern_properties__: ClassVar[tuple[Any, ...]] = ()
+
+    @model_validator(mode='before')
+    @classmethod
+    def _validate_json_schema_runtime_rules(cls, data: Any) -> Any:
+        data = cls._validate_json_schema_pattern_properties(data)
+        return data
+
+    @classmethod
+    def _validate_json_schema_pattern_properties(cls, data: Any) -> Any:
+        if not (isinstance(data, dict) or isinstance(data, _Mapping)):
+            return data
+        values = data
+        for rule in cls.__json_schema_pattern_properties__:
+            pattern_adapters = None
+            additional_adapter = None
+            for key, value in data.items():
+                if key in rule['declared_properties']:
+                    continue
+                if any(
+                    re.search(pattern, key) for pattern in rule['rejected_patterns']
+                ):
+                    raise ValueError(
+                        f'Property {key!r} is not allowed by patternProperties'
+                    )
+                matched = False
+                for index, (pattern, value_type) in enumerate(
+                    rule['pattern_properties'],
+                ):
+                    if not re.search(pattern, key):
+                        continue
+                    matched = True
+                    if pattern_adapters is None:
+                        pattern_adapters = {}
+                    if (adapter := pattern_adapters.get(index)) is None:
+                        adapter = TypeAdapter(value_type)
+                        pattern_adapters[index] = adapter
+                    value = adapter.validate_python(value)
+                if matched:
+                    if values is data:
+                        values = dict(data)
+                    values[key] = value
+                    continue
+                if rule['additional_property_type'] is not None:
+                    if additional_adapter is None:
+                        additional_adapter = TypeAdapter(
+                            rule['additional_property_type'],
+                        )
+                    if values is data:
+                        values = dict(data)
+                    values[key] = additional_adapter.validate_python(value)
+                    continue
+                if not rule['allow_unmatched']:
+                    raise ValueError(f'Unexpected property {key!r}')
+        return values
 
 
 class _JsonSchemaRuntimeValidationBase(_JsonSchemaRuntimeValidationBaseCore):
@@ -175,6 +316,105 @@ class _JsonSchemaRuntimeValidationBaseCoreRequiredGroupPaths(
                         return
 
 
+class Extensions(_JsonSchemaRuntimeValidationBaseCoreRequiredGroupPaths):
+    model_config = ConfigDict(
+        extra='allow',
+        populate_by_name=True,
+    )
+    __json_schema_required_groups_paths__: ClassVar[tuple[tuple[object, ...], ...]] = (
+        (
+            (('__json_schema_mapping_pattern_values__', '^x-', None),),
+            ((('oneOf', ((('url',),), (('filePath',),))),), ()),
+        ),
+    )
+
+    __json_schema_pattern_properties__: ClassVar[tuple[Any, ...]] = (
+        {
+            'declared_properties': (),
+            'rejected_patterns': (),
+            'pattern_properties': (('^x-', dict[str, Any]),),
+            'additional_property_type': None,
+            'allow_unmatched': True,
+        },
+    )
+
+
+class SourceTable(_JsonSchemaRuntimeValidationBaseCoreRequiredGroupPaths):
+    model_config = ConfigDict(
+        extra='allow',
+        populate_by_name=True,
+    )
+    __annotations__ = {
+        '__pydantic_extra__': Dict[str, dict[str, Any]],
+    }
+    __json_schema_required_groups_paths__: ClassVar[tuple[tuple[object, ...], ...]] = (
+        (
+            (('__json_schema_mapping_additional_values__', (('name',),), ()),),
+            ((('oneOf', ((('url',),), (('filePath',),))),), ()),
+        ),
+    )
+
+    name: str | None = None
+
+
+class SourceOrModel(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    label: str | None = None
+
+
+class ModelSource(_JsonSchemaRuntimeValidationBaseCore):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+
+    __json_schema_one_of_required_groups__: ClassVar[tuple[Any, ...]] = (
+        ((('url',),), (('filePath',),)),
+    )
+
+    url: str | None = None
+    filePath: str | None = None
+
+
+class ComposedSource(_JsonSchemaRuntimeValidationBaseCore):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+
+    __json_schema_one_of_required_groups__: ClassVar[tuple[Any, ...]] = (
+        ((('url',),), (('filePath',),)),
+    )
+
+
+class Theme(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    lightMode: str
+
+
+class BranchTheme(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    lightMode: str
+
+
+class AllOfTheme(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    lightMode: str
+
+
+class NestedTheme(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    lightMode: str
+
+
 class Ladder(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -213,6 +453,42 @@ class Probe(_JsonSchemaRuntimeValidationBaseCoreRequiredGroupPaths):
     scheme: Ladder | None = None
 
 
+class Source(
+    _JsonSchemaRuntimeValidationBaseCoreRequiredGroupPaths, RootModel[dict[str, Any]]
+):
+    __json_schema_required_groups_paths__: ClassVar[tuple[tuple[object, ...], ...]] = (
+        ((), ((('oneOf', ((('url',),), (('filePath',),))),), ())),
+    )
+
+    root: dict[str, Any]
+
+
+class OpenObject(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+
+
+class Cat(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    petType: str | None = None
+    meowVolume: int
+
+
+class Dog(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    petType: str | None = None
+    barkVolume: int
+
+
+class Pet(RootModel[Cat | Dog]):
+    root: Cat | Dog
+
+
 class Nested(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -243,10 +519,49 @@ class Extended(_JsonSchemaRuntimeValidationBaseCore, Ladder):
     note: str | None = None
 
 
-class Sites(BaseModel):
+class Sites(_JsonSchemaRuntimeValidationBaseCoreRequiredGroupPaths):
     model_config = ConfigDict(
         populate_by_name=True,
     )
+    __json_schema_required_groups_paths__: ClassVar[tuple[tuple[object, ...], ...]] = (
+        ((('source',),), ((('oneOf', ((('url',),), (('filePath',),))),), ())),
+        (
+            (('sourceMap',), '__json_schema_mapping_values__'),
+            ((('oneOf', ((('url',),), (('filePath',),))),), ()),
+        ),
+        (
+            (
+                ('sourceMaps',),
+                '__json_schema_mapping_values__',
+                '__json_schema_mapping_values__',
+            ),
+            ((('oneOf', ((('url',),), (('filePath',),))),), ()),
+        ),
+        ((('sources',), None), ((('oneOf', ((('url',),), (('filePath',),))),), ())),
+        ((('anySource',),), ((('anyOf', ((('url',),), (('filePath',),))),), ())),
+        ((('notBoth',),), ((('not', ((('url',), ('filePath',)),)),), ())),
+        ((('notAny',),), ((('not', ((('url',),), (('filePath',),))),), ())),
+        ((('needsUrl',),), ((('required', ((('url',),),)),), ())),
+        ((('untyped',),), ((('oneOf', ((('url',),), (('filePath',),))),), ())),
+        (
+            (('conditional',),),
+            (
+                (),
+                (
+                    {
+                        'condition': ((('url',), ()),),
+                        'then_required_groups': (),
+                        'else_required_groups': (),
+                        'then_group_rules': (('required', ((('filePath',),),)),),
+                        'else_group_rules': (),
+                    },
+                ),
+            ),
+        ),
+        ((('sourceOrText',),), ((('oneOf', ((('url',),), (('filePath',),))),), ())),
+        ((('keywords',),), ((('oneOf', ((('a-b',),), (('class',),))),), ())),
+    )
+
     direct: Ladder | None = None
     open: Ladder | None = None
     sibling: Ladder | None = None
@@ -263,3 +578,31 @@ class Sites(BaseModel):
     named: OpenLadder | None = None
     restated: Ladder | None = None
     probe: Probe | None = None
+    source: dict[str, Any] | None = None
+    extensions: Extensions | None = None
+    sourceTable: SourceTable | None = None
+    sourceMap: dict[str, dict[str, Any]] | None = None
+    sourceMaps: dict[str, dict[str, dict[str, Any]]] | None = None
+    sources: list[dict[str, Any]] | None = None
+    anySource: dict[str, Any] | None = None
+    notBoth: dict[str, Any] | None = None
+    notAny: dict[str, Any] | None = None
+    needsUrl: dict[str, Any] | None = None
+    untyped: Any | None = None
+    conditional: dict[str, Any] | None = None
+    sourceOrText: dict[str, Any] | str | None = None
+    sourceOrModel: dict[str, Any] | SourceOrModel | None = None
+    keywords: dict[str, Any] | None = None
+    namedSource: Source | None = None
+    namedSources: list[Source] | None = None
+    modelSource: ModelSource | None = None
+    composedSource: ComposedSource | None = None
+    refSource: dict[str, Any] | None = None
+    theme: Theme | None = None
+    plain: dict[str, Any] | None = None
+    pet: Pet | None = None
+    inlinePet: Cat | Dog | None = None
+    branchTheme: BranchTheme | str | None = None
+    allOfTheme: AllOfTheme | str | None = None
+    nestedTheme: NestedTheme | str | None = None
+    allOfRefPet: Cat | str | None = None

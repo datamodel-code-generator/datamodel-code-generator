@@ -1,0 +1,14 @@
+[[change]]
+id = "preset-20261217-options"
+extends = "preset-20261217"
+covers = [
+    "main/main_search_options/search_options_by_config_field_set_by_two_flags.field.txt",
+    "main/main_search_options/search_options_by_config_field_set_by_two_flags.flag.txt",
+    "main/main_search_options/search_options_by_words[json].stdout.txt",
+    "main/main_search_options/search_options_by_words[text].stdout.txt",
+    "main/main_search_options/search_options_finds_an_option_by_each_spelling.stdout.txt",
+    "main/main_search_options/search_options_json[conditional-preset-groups].stdout.txt",
+    "main/main_search_options/search_options_json[decided-by-the-presets].stdout.txt",
+    "main/main_search_options/search_options_json[deprecated-and-dropped-by-the-presets].stdout.txt",
+    "main/main_search_options/search_options_json[python-preset-group].stdout.txt",
+]

@@ -1,0 +1,10 @@
+[
+  "/empty const [[]]: invalid, model accepts",
+  "/empty const null: invalid, model accepts",
+  "/kind const null: invalid, model accepts",
+  "/pair const null: invalid, model accepts",
+  "/ratio const \"1.5\": invalid, model accepts",
+  "/ratio const null: invalid, model accepts",
+  "/ratio const true: invalid, model accepts",
+  "/tag const null: invalid, model accepts"
+]

@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "rules_revision": "2026-12-07",
+  "rules_revision": "2026-12-17",
   "calibrated_presets": "20261017",
   "families": [
     "standard",
@@ -183,6 +183,24 @@
         "OpenAI API description: two unions of one-value enum branches became enum classes (Target, Reason5) and four numbered names shifted (Model14 -> Model15); 2894 -> 2897 types",
         "GitHub REST API description: two unions of one-value enum branches became enum classes (BudgetType, BudgetType1); 3263 -> 3265 types",
         "SchemaStore workflow schema: an enum class no field uses disappears (Type20); the 15 other corpus schemas are unchanged"
+      ]
+    },
+    {
+      "id": "consts.read-at-roots",
+      "decision": "const-at-roots",
+      "when": {
+        "signal": "untyped_const_roots",
+        "op": ">=",
+        "value": 1
+      },
+      "set": {
+        "read_const_at_roots": true
+      },
+      "reason": "A named schema or the document root holds a const and no type ({untyped_const_roots}), such as a coordinate pair or a version tuple defined once and reused by $ref. A property with that const is typed by its value, but without the option the root accepts any value. Read at the root, the model is typed by the const (list[int] for [1, 2], a dict for an object const, float, or a Literal where the output model type writes one), so a document of another type is refused.",
+      "evidence": [
+        "{const: [1, 2]} as a definition used by a property: RootModel[Any] accepts the string 'text'; RootModel[list[int]] with the option refuses it, as the same const on a property does",
+        "{const: {kind: tag, v: 1}} as a definition: Any becomes dict[str, str | int]",
+        "{const: v1} as a definition under msgspec.Struct: Any becomes Literal['v1']; the pydantic, dataclass and TypedDict models already write the Literal"
       ]
     },
     {
@@ -1213,6 +1231,11 @@
     "read_allof_parents_as_their_models": {
       "not_recommended": "preset",
       "reason": "Set by the 20261123 presets; the recommendation starts from a preset."
+    },
+    "read_const_at_roots": {
+      "rules": [
+        "consts.read-at-roots"
+      ]
     },
     "read_const_beside_enum": {
       "rules": [

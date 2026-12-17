@@ -2825,6 +2825,19 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         option="--use-mapped-variants-beside-subtypes",
     ),
+    LegacyRow(
+        "legacy-root-const-unread",
+        (
+            "without `--read-const-at-roots`, a root schema that holds a `const` and no `type` (a `$defs` or "
+            "components entry, or the document) is typed as any value, where the same const on a property types it by "
+            "its value (`parser/jsonschema.py:JsonSchemaParser._root_type_row`)"
+        ),
+        witness=(
+            "--input tests/data/jsonschema/const_roots.json --input-file-type jsonschema --output-model-type "
+            "msgspec.Struct --formatters builtin"
+        ),
+        option="--read-const-at-roots",
+    ),
 )
 """Every ``legacy-*`` row of ``src/``, in the order of the page table."""
 

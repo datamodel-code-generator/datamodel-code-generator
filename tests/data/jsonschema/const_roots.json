@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "properties": {
+    "pair": {"$ref": "#/$defs/Pair"},
+    "tag": {"$ref": "#/$defs/Tag"},
+    "ratio": {"$ref": "#/$defs/Ratio"},
+    "empty": {"$ref": "#/$defs/Empty"},
+    "kind": {"$ref": "#/$defs/Kind"},
+    "pairs": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/Pair"}
+    }
+  },
+  "$defs": {
+    "Pair": {"const": [1, 2]},
+    "Tag": {"const": {"kind": "tag", "v": 1}},
+    "Ratio": {"const": 1.5},
+    "Empty": {"const": []},
+    "Kind": {"const": "a"}
+  }
+}

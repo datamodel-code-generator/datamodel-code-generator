@@ -1,4 +1,4 @@
-Option recommendations (experimental; quick mode; rules 2026-12-07)
+Option recommendations (experimental; quick mode; rules 2026-12-17)
 
 Schema  OpenAPI 3.1.0 (OpenAPI scopes: schemas)
   components                       4, 0 operations
@@ -30,7 +30,7 @@ Add (1 option)
       decodes its own tag
 
 Your configuration
-  --preset standard-py314-20261027: a newer preset is available, standard-py314-20261216
+  --preset standard-py314-20261027: a newer preset is available, standard-py314-20261217
 
 Notes
   - The rules were calibrated on the 20261017 presets.

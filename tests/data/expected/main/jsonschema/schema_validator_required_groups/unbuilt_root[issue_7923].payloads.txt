@@ -1,0 +1,4 @@
+{"x-a": {"a": 1}} (valid): accepted/accepted
+{"x-a": {"a": 1, "b": 2}} (invalid): rejected/rejected
+{"x-a": {}} (invalid): rejected/rejected
+{"x-a": {"b": 2}} (valid): accepted/accepted

@@ -9,7 +9,7 @@ This documentation is auto-generated from test cases.
 | Category | Options | Description |
 |----------|---------|-------------|
 | 📁 [Base Options](base-options.md) | 26 | Input/output configuration |
-| 🔧 [Typing Customization](typing-customization.md) | 69 | Type annotation and import behavior |
+| 🔧 [Typing Customization](typing-customization.md) | 70 | Type annotation and import behavior |
 | 🏷️ [Field Customization](field-customization.md) | 48 | Field naming and docstring behavior |
 | 🏗️ [Model Customization](model-customization.md) | 85 | Model generation behavior |
 | 🎨 [Template Customization](template-customization.md) | 30 | Output formatting and custom rendering |
@@ -357,6 +357,7 @@ These links are generated from CLI option metadata and summarize options that im
 
 - [`--read-allof-parents-as-their-models`](typing-customization.md#read-allof-parents-as-their-models)
 - [`--read-allof-parents-in-mro-order`](typing-customization.md#read-allof-parents-in-mro-order)
+- [`--read-const-at-roots`](typing-customization.md#read-const-at-roots)
 - [`--read-const-beside-enum`](typing-customization.md#read-const-beside-enum)
 - [`--read-dynamic-anchors-in-document-order`](base-options.md#read-dynamic-anchors-in-document-order)
 - [`--read-escaped-ref-pointers`](base-options.md#read-escaped-ref-pointers)

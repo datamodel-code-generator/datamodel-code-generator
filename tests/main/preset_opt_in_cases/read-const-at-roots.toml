@@ -1,0 +1,5 @@
+option = "--read-const-at-roots"
+input = "jsonschema/const_roots.json"
+input_file_type = "jsonschema"
+args = ["--output-model-type", "pydantic_v2.BaseModel"]
+off_args = []

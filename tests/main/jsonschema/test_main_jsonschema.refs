@@ -6890,6 +6890,11 @@ one_of	main/jsonschema/main_jsonschema/combined_branch_enum_intersection[one_of]
 	main/jsonschema/main_jsonschema/complex_any_of.py
 [test_main_jsonschema_complex_one_of]
 	main/jsonschema/main_jsonschema/complex_one_of.py
+[test_main_jsonschema_const_roots]
+read-msgspec.Struct	main/jsonschema/main_jsonschema/const_roots[read-msgspec.Struct].py
+read-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/const_roots[read-pydantic_v2.BaseModel].py
+released-msgspec.Struct	main/jsonschema/main_jsonschema/const_roots[released-msgspec.Struct].py
+released-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/const_roots[released-pydantic_v2.BaseModel].py
 [test_main_jsonschema_constrained_types_keyword_order]
 	main/jsonschema/main_jsonschema/constrained_types_keyword_order.py
 [test_main_jsonschema_container_nullable_item_union]

@@ -31096,8 +31096,15 @@ if/then/else branches that sit beside the `$ref`, where the referenced schema
 does not hold them itself. The names are the input names of the referenced class
 once it is generated, else the names of the schema; with
 `--allow-population-by-field-name`, `--alias-generator` or
-`--use-serialization-alias` such a site gets no check. A site in a union that
+`--use-serialization-alias` such a site gets no check and a warning that names it. A site in a union that
 has another object branch is not checked either.
+An object that lists no properties and so has no model of its own (a property,
+array item, map or pattern property value, a `$defs` entry written as a
+`RootModel` of a mapping, or the root) is checked the same way for its own
+required names, oneOf, anyOf and `not` groups and if/then/else branches, by the
+names of the input; with the three options above one typed as a union of models
+(its oneOf or anyOf branches are classes, however they are composed) is left
+unchecked in the same way.
 The minContains (1 when absent) and maxContains of a contains are checked by
 counting the items the contains schema accepts, read as JSON Schema reads it,
 where that schema, its subschemas and the schemas it references hold only type,
@@ -45053,6 +45060,50 @@ def test_main_jsonschema_nested_object_default_runtime_imports(shape: str, outpu
             "pydantic_v2.BaseModel",
             "--strict-types",
             "datetime",
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+        ],
+        force_exec_validation=True,
+    )
+
+
+@pytest.mark.cli_doc(
+    options=["--read-const-at-roots"],
+    option_description="""Read the `const` of a schema that has no `type` and sits where a model is built.
+
+A `$defs` or components entry, or the document itself, that holds a `const` and no `type` (a coordinate pair
+`{"const": [1, 2]}`, a constant tag object, a fixed ratio) is typed as any value, so a field that refers to it accepts
+a document the same const written on the property refuses. With `--read-const-at-roots` the root is typed by the
+const's value: `list[int]` for `[1, 2]`, `dict[str, str | int]` for an object, `float` for `1.5`, and a `Literal` or
+`None` for a scalar where the output model type writes one. A value of the const's type other than the const stays
+accepted, as on a property, with the warning the property gets. Without the option such a root accepts any value, as in
+0.113.0. A `const` beside `type`, `items`, an `enum` or a combinator is read as before.""",
+    input_schema="jsonschema/const_roots.json",
+    cli_args=["--read-const-at-roots"],
+    golden_output="main/jsonschema/main_jsonschema/const_roots[read-pydantic_v2.BaseModel].py",
+    comparison_output="main/jsonschema/main_jsonschema/const_roots[released-pydantic_v2.BaseModel].py",
+)
+@pytest.mark.parametrize("output_model_type", ["pydantic_v2.BaseModel", "msgspec.Struct"])
+@pytest.mark.parametrize(
+    "extra_args", [pytest.param([], id="released"), pytest.param(["--read-const-at-roots"], id="read")]
+)
+def test_main_jsonschema_const_roots(output_file: Path, output_model_type: str, extra_args: list[str]) -> None:
+    """Type a root schema that holds a `const` and no `type` by the const's value, opt-in (#7714).
+
+    The roots are the `$defs` entries of `const_roots.json`, each used by one property of ``Model``, and ``Pair`` is
+    also an array item. Without the option each is any value, except ``Kind``, a string const, which the pydantic
+    output writes as a ``Literal`` already. With it ``Pair`` is ``list[int]``, ``Tag`` ``dict[str, str | int]``,
+    ``Ratio`` ``float``, ``Empty`` ``list[Any]`` and ``Kind`` a ``Literal`` on both outputs.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "const_roots.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--output-model-type",
+            output_model_type,
+            *extra_args,
             "--formatters",
             "builtin",
             "--disable-timestamp",

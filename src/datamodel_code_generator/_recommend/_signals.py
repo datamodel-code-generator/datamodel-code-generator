@@ -110,6 +110,7 @@ SignalName: TypeAlias = Literal[
     "single_value_enums",
     "single_value_enum_union_branches",
     "enums_beside_const",
+    "untyped_const_roots",
     "dotted_keys",
     "dotted_key_namespaces",
     "dotted_namespace_reference_cycles",
@@ -180,6 +181,20 @@ _REF_ANNOTATION_KEYWORDS = _SHAPE_IGNORED_KEYWORDS | {
     "readOnly",
     "writeOnly",
 }
+_ROOT_TYPE_KEYWORDS = frozenset({
+    "type",
+    "$ref",
+    "enum",
+    "items",
+    "prefixItems",
+    "anyOf",
+    "oneOf",
+    "allOf",
+    "patternProperties",
+    "propertyNames",
+    "additionalProperties",
+})
+"""The keywords whose rows take a root before a const does, or that make it a map."""
 _CONSTRAINT_ONLY_KEYWORDS = frozenset({"type", "properties", "required", "description", "title", "$comment"})
 _COERCIBLE_TYPES = frozenset({"integer", "number", "boolean"})
 _NUMBER_OR_BOOLEAN = frozenset({"number", "boolean"})
@@ -216,6 +231,11 @@ def _is_object(node: Mapping[str, Any]) -> bool:
 
 def _is_enum(node: Mapping[str, Any]) -> bool:
     return isinstance(values := node.get("enum"), list) and any(value is not None for value in values)
+
+
+def _untyped_const_root(node: Mapping[str, object]) -> bool:
+    """Return whether a root schema holds a const and no keyword that builds its type first (``_root_type_row``)."""
+    return "const" in node and node.keys().isdisjoint(_ROOT_TYPE_KEYWORDS)
 
 
 def _is_null(node: Mapping[str, Any]) -> bool:
@@ -892,6 +912,7 @@ class _Walker:
             return False
         if isinstance(node, dict) and not self.count_reference(node, key):
             self.count_keywords(node)
+            self.counts["untyped_const_roots"] += _untyped_const_root(node)
             self.walk_children(node, parent=key, name="", depth=0, component=key)
         return True
 
@@ -1300,6 +1321,7 @@ def measure_signals(
     if kind == "jsonschema":
         root = {key: value for key, value in document.items() if key not in DEFINITION_KEYS}
         walker.count_keywords(root)
+        counts["untyped_const_roots"] += _untyped_const_root(root)
         walker.walk_children(root, parent="#", name="", depth=0, component="")
         counts["root_is_object"] = _is_object(root) or root.get("type") == "object"
         root_title = _title(root)

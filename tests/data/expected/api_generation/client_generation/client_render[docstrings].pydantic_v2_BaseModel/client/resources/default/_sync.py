@@ -48,6 +48,9 @@ class DefaultResource:
 
         Every note the caller may read, newest first.
         A note's "body" may hold \\ backslashes and \"\"\" quotes.
+
+        Returns:
+            204: Listed.
         """
         return self._core.execute(
             OPERATION_0,
@@ -60,7 +63,12 @@ class DefaultResource:
         *,
         options: RequestOptions | None = None,
     ) -> CreateNoteResponse:
-        """Create a note."""
+        """
+        Create a note.
+
+        Returns:
+            204: Created.
+        """
         return self._core.execute(
             OPERATION_1,
             (),
@@ -73,7 +81,15 @@ class DefaultResource:
         noteId: int,
         options: RequestOptions | None = None,
     ) -> DeleteNoteResponse:
-        """Call DELETE /notes/{noteId}."""
+        """
+        Call DELETE /notes/{noteId}.
+
+        Args:
+            noteId
+
+        Returns:
+            204: Deleted.
+        """
         return self._core.execute(
             OPERATION_2,
             (noteId,),
@@ -99,6 +115,9 @@ class DefaultWithResponse:
 
         Every note the caller may read, newest first.
         A note's "body" may hold \\ backslashes and \"\"\" quotes.
+
+        Returns:
+            204: Listed.
         """
         return self._core.execute(
             OPERATION_0,
@@ -111,7 +130,12 @@ class DefaultWithResponse:
         *,
         options: RequestOptions | None = None,
     ) -> Response[CreateNoteResponse]:
-        """Create a note."""
+        """
+        Create a note.
+
+        Returns:
+            204: Created.
+        """
         return self._core.execute(
             OPERATION_1,
             (),
@@ -124,7 +148,15 @@ class DefaultWithResponse:
         noteId: int,
         options: RequestOptions | None = None,
     ) -> Response[DeleteNoteResponse]:
-        """Call DELETE /notes/{noteId}."""
+        """
+        Call DELETE /notes/{noteId}.
+
+        Args:
+            noteId
+
+        Returns:
+            204: Deleted.
+        """
         return self._core.execute(
             OPERATION_2,
             (noteId,),
@@ -150,6 +182,9 @@ class DefaultWithRawResponse:
 
         Every note the caller may read, newest first.
         A note's "body" may hold \\ backslashes and \"\"\" quotes.
+
+        Returns:
+            204: Listed.
         """
         return self._core.execute_raw(
             OPERATION_0,
@@ -162,7 +197,12 @@ class DefaultWithRawResponse:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse:
-        """Create a note."""
+        """
+        Create a note.
+
+        Returns:
+            204: Created.
+        """
         return self._core.execute_raw(
             OPERATION_1,
             (),
@@ -175,7 +215,15 @@ class DefaultWithRawResponse:
         noteId: int,
         options: RequestOptions | None = None,
     ) -> RawResponse:
-        """Call DELETE /notes/{noteId}."""
+        """
+        Call DELETE /notes/{noteId}.
+
+        Args:
+            noteId
+
+        Returns:
+            204: Deleted.
+        """
         return self._core.execute_raw(
             OPERATION_2,
             (noteId,),
@@ -201,6 +249,9 @@ class DefaultWithStreamingResponse:
 
         Every note the caller may read, newest first.
         A note's "body" may hold \\ backslashes and \"\"\" quotes.
+
+        Returns:
+            204: Listed.
         """
         return self._core.stream(
             OPERATION_0,
@@ -213,7 +264,12 @@ class DefaultWithStreamingResponse:
         *,
         options: RequestOptions | None = None,
     ) -> AbstractContextManager[RawResponse]:
-        """Create a note."""
+        """
+        Create a note.
+
+        Returns:
+            204: Created.
+        """
         return self._core.stream(
             OPERATION_1,
             (),
@@ -226,7 +282,15 @@ class DefaultWithStreamingResponse:
         noteId: int,
         options: RequestOptions | None = None,
     ) -> AbstractContextManager[RawResponse]:
-        """Call DELETE /notes/{noteId}."""
+        """
+        Call DELETE /notes/{noteId}.
+
+        Args:
+            noteId
+
+        Returns:
+            204: Deleted.
+        """
         return self._core.stream(
             OPERATION_2,
             (noteId,),

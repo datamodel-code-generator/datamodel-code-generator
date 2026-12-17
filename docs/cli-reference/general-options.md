@@ -2707,7 +2707,7 @@ reported when the rules suggest another value. Add `--output-format json` for a 
     <!-- fmt: off -->
 
     ```
-    Option recommendations (experimental; full mode; rules 2026-12-07)
+    Option recommendations (experimental; full mode; rules 2026-12-17)
 
     Schema  OpenAPI 3.1.0 (OpenAPI scopes: schemas)
       components                       6, 2 operations
@@ -2724,7 +2724,7 @@ reported when the rules suggest another value. Add `--output-format json` for a 
       formats                          0 (none), decimal 0; int32/int64 0, ranges not enforced
       integer/number/boolean schemas   5
 
-    Start from  --preset standard-py310-20261216
+    Start from  --preset standard-py310-20261217
 
     Add (5 options)
       --enum-field-as-literal all   [enums.inline-value-sets-as-literal]
@@ -2852,7 +2852,7 @@ reported when the rules suggest another value. Add `--output-format json` for a 
       - The rules were calibrated on the 20261017 presets.
 
     Command
-      datamodel-codegen --collapse-reuse-models --enum-field-as-literal all --input api.yaml --input-file-type openapi --preset standard-py310-20261216 --reuse-model --no-treat-dot-as-module --use-tag-as-union-variant-name
+      datamodel-codegen --collapse-reuse-models --enum-field-as-literal all --input api.yaml --input-file-type openapi --preset standard-py310-20261217 --reuse-model --no-treat-dot-as-module --use-tag-as-union-variant-name
 
     pyproject.toml
       [tool.datamodel-codegen]
@@ -2860,7 +2860,7 @@ reported when the rules suggest another value. Add `--output-format json` for a 
       enum-field-as-literal = "all"
       input = "api.yaml"
       input-file-type = "openapi"
-      preset = "standard-py310-20261216"
+      preset = "standard-py310-20261217"
       reuse-model = true
       treat-dot-as-module = false
       use-tag-as-union-variant-name = true
@@ -3503,7 +3503,7 @@ and the command exits with an error that says why.
       input = "api.yaml"
       input-file-type = "openapi"
       naming-strategy = "enclosing-model"
-      preset = "standard-py310-20261216"
+      preset = "standard-py310-20261217"
       reuse-model = true
       treat-dot-as-module = false
       use-tag-as-union-variant-name = true
