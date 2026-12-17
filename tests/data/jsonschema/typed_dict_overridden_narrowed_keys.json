@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Id": {"type": "string"},
+    "Base": {
+      "type": "object",
+      "properties": {
+        "x": {"$ref": "#/$defs/Id"},
+        "y": {"type": "string"},
+        "w": {"type": "string"}
+      }
+    },
+    "Narrowed": {
+      "allOf": [{"$ref": "#/$defs/Base"}, {"type": "object", "properties": {"y": {"enum": ["a"]}}}]
+    },
+    "RequiredX": {
+      "allOf": [{"$ref": "#/$defs/Base"}, {"type": "object", "required": ["x"]}]
+    },
+    "DescribedX": {
+      "allOf": [
+        {"$ref": "#/$defs/Base"},
+        {"type": "object", "properties": {"x": {"description": "The id."}, "y": {"enum": ["a"]}}}
+      ]
+    },
+    "Retyped": {
+      "allOf": [{"$ref": "#/$defs/Base"}, {"type": "object", "properties": {"w": {"$ref": "#/$defs/Id"}}}]
+    },
+    "Grand": {
+      "allOf": [{"$ref": "#/$defs/Narrowed"}, {"type": "object", "properties": {"z": {"type": "integer"}}}]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "base": {"$ref": "#/$defs/Base"},
+    "narrowed": {"$ref": "#/$defs/Narrowed"},
+    "required_x": {"$ref": "#/$defs/RequiredX"},
+    "described_x": {"$ref": "#/$defs/DescribedX"},
+    "retyped": {"$ref": "#/$defs/Retyped"},
+    "grand": {"$ref": "#/$defs/Grand"}
+  }
+}

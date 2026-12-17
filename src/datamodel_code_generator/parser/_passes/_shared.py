@@ -109,6 +109,7 @@ from datamodel_code_generator.types import (
     _sole_member,
     _type_manager_writes_import,
     _union_members,
+    _writes_nothing,
     _written_union_members,
     union_members,
 )
@@ -987,12 +988,14 @@ def placeholder_identity(placeholder: DataModelFieldBase) -> FieldIdentity:
 
 
 def _inherited_placeholder_name(field: DataModelFieldBase) -> str | None:
-    """Return the name of the inherited property that a placeholder field without a type of its own names, or None."""
+    """Return the name of the inherited property that a placeholder field without a type of its own names, or None.
+
+    A field whose type an override wrote, which it writes by its alias, has a type of its own.
+    """
     data_type = field.data_type
     if (
-        data_type.data_types  # noqa: PLR0916
-        or data_type.reference
-        or data_type.type
+        not _writes_nothing(data_type)
+        or data_type.data_types
         or data_type.literals
         or data_type.enum_member_literals
         or data_type.dict_key

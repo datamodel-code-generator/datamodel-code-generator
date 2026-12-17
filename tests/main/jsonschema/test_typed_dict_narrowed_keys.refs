@@ -15,3 +15,14 @@ default	main/jsonschema/typed_dict_narrowed_keys/typed_dict_narrowed_keys[defaul
 [test_typed_dict_narrowed_keys_of_one_python_name]
 	main/jsonschema/typed_dict_narrowed_keys/of_one_python_name.payloads.txt
 	main/jsonschema/typed_dict_narrowed_keys/of_one_python_name.py
+[test_typed_dict_overridden_inherited_keys]
+key-of-base	main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[key-of-base].payloads.txt
+key-of-base	main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[key-of-base].py
+key-of-subclass	main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[key-of-subclass].payloads.txt
+key-of-subclass	main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[key-of-subclass].py
+model	main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[model].payloads.txt
+model	main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[model].py
+whole-type	main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[whole-type].payloads.txt	= main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[model].payloads.txt
+whole-type	main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[whole-type].py	= main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[model].py
+[test_typed_dict_overridden_inherited_keys_modules]
+	main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys_modules/
