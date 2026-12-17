@@ -1942,6 +1942,7 @@ def test_boolean_optional_option_sets_are_pinned() -> None:
         "merge_message_trait_headers",
         "use_single_value_enum_as_const",
         "read_const_beside_enum",
+        "read_const_at_roots",
         "filter_literal_values",
         "intersect_allof_keywords",
         "intersect_combined_schema_keywords",

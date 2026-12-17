@@ -19,7 +19,7 @@ wrote report.md, scores.json, calibration.json, rules.diff
       "title-source"
     ]
   },
-  "rules_revision": "2026-12-07",
+  "rules_revision": "2026-12-17",
   "schemas": {
     "enums": {
       "best": {
@@ -28,7 +28,7 @@ wrote report.md, scores.json, calibration.json, rules.diff
           "all"
         ],
         "median_length": 8,
-        "preset": "standard-py314-20261216",
+        "preset": "standard-py314-20261217",
         "problems": 0
       },
       "diff_against": null,
@@ -37,7 +37,7 @@ wrote report.md, scores.json, calibration.json, rules.diff
           "--naming-strategy",
           "enclosing-model",
           "--preset",
-          "standard-py314-20261216"
+          "standard-py314-20261217"
         ],
         "median_length": 9,
         "problems": 0
@@ -51,7 +51,7 @@ wrote report.md, scores.json, calibration.json, rules.diff
   },
   "settings": {
     "output_model_type": "pydantic_v2.BaseModel",
-    "preset": "standard-py314-20261216",
+    "preset": "standard-py314-20261217",
     "target_python_version": "3.14"
   }
 }
@@ -59,9 +59,9 @@ wrote report.md, scores.json, calibration.json, rules.diff
 --- report.md
 # Recommender calibration
 
-- Rules: revision 2026-12-07, calibrated on 20261017 presets
+- Rules: revision 2026-12-17, calibrated on 20261017 presets
 - Settings: pydantic_v2.BaseModel, target Python 3.14
-- Grid: 8 configurations over naming-strategy, enum-shape, title-source, each on top of standard-py314-20261216
+- Grid: 8 configurations over naming-strategy, enum-shape, title-source, each on top of standard-py314-20261217
 - Schemas: 1 (1 calibration, 0 holdout)
 
 ## Schemas
@@ -84,6 +84,7 @@ A rule should fire on a schema when the grid's best configuration with its value
 
 - Not covered: naming.qualify-shared-inline-names (its values are not a grid value)
 - Not covered: enums.read-as-their-const (decision enum-const-reading has no grid axis)
+- Not covered: consts.read-at-roots (decision const-at-roots has no grid axis)
 - Not covered: openapi.paths-bodies-as-definitions (decision paths-bodies-as-definitions has no grid axis)
 - Not covered: constraints.omit-redundant (decision redundant-constraints has no grid axis)
 - Not covered: reuse.identical-inline-shapes (decision reuse has no grid axis)
@@ -146,7 +147,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
         "title-source"
       ]
     },
-    "rules_revision": "2026-12-07",
+    "rules_revision": "2026-12-17",
     "schemas": {
       "enums": {
         "best": {
@@ -155,7 +156,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
             "all"
           ],
           "median_length": 8,
-          "preset": "standard-py314-20261216",
+          "preset": "standard-py314-20261217",
           "problems": 0
         },
         "diff_against": null,
@@ -164,7 +165,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
             "--naming-strategy",
             "enclosing-model",
             "--preset",
-            "standard-py314-20261216"
+            "standard-py314-20261217"
           ],
           "median_length": 9,
           "problems": 0
@@ -178,7 +179,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
     },
     "settings": {
       "output_model_type": "pydantic_v2.BaseModel",
-      "preset": "standard-py314-20261216",
+      "preset": "standard-py314-20261217",
       "target_python_version": "3.14"
     }
   },
@@ -310,7 +311,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
             "union_variants_numbered": 0,
             "union_variants_parent_numbered": 0
           },
-          "preset": "standard-py314-20261216",
+          "preset": "standard-py314-20261217",
           "renamed": null
         },
         {
@@ -344,7 +345,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
             "union_variants_numbered": 0,
             "union_variants_parent_numbered": 0
           },
-          "preset": "standard-py314-20261216",
+          "preset": "standard-py314-20261217",
           "renamed": null
         },
         {
@@ -379,7 +380,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
             "union_variants_numbered": 0,
             "union_variants_parent_numbered": 0
           },
-          "preset": "standard-py314-20261216",
+          "preset": "standard-py314-20261217",
           "renamed": null
         },
         {
@@ -416,7 +417,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
             "union_variants_numbered": 0,
             "union_variants_parent_numbered": 0
           },
-          "preset": "standard-py314-20261216",
+          "preset": "standard-py314-20261217",
           "renamed": null
         },
         {
@@ -451,7 +452,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
             "union_variants_numbered": 0,
             "union_variants_parent_numbered": 0
           },
-          "preset": "standard-py314-20261216",
+          "preset": "standard-py314-20261217",
           "renamed": null
         },
         {
@@ -488,7 +489,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
             "union_variants_numbered": 0,
             "union_variants_parent_numbered": 0
           },
-          "preset": "standard-py314-20261216",
+          "preset": "standard-py314-20261217",
           "renamed": null
         },
         {
@@ -526,7 +527,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
             "union_variants_numbered": 0,
             "union_variants_parent_numbered": 0
           },
-          "preset": "standard-py314-20261216",
+          "preset": "standard-py314-20261217",
           "renamed": null
         },
         {
@@ -566,7 +567,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
             "union_variants_numbered": 0,
             "union_variants_parent_numbered": 0
           },
-          "preset": "standard-py314-20261216",
+          "preset": "standard-py314-20261217",
           "renamed": null
         }
       ],
@@ -579,7 +580,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
           "--output-model-type",
           "pydantic_v2.BaseModel",
           "--preset",
-          "standard-py314-20261216",
+          "standard-py314-20261217",
           "--target-python-version",
           "3.14"
         ],
@@ -587,7 +588,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
           "configured": false,
           "covers": [],
           "family": "standard",
-          "preset": "standard-py314-20261216"
+          "preset": "standard-py314-20261217"
         },
         "calibrated_presets": "20261017",
         "context": {
@@ -669,7 +670,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
             }
           }
         ],
-        "rules_revision": "2026-12-07",
+        "rules_revision": "2026-12-17",
         "signals": {
           "all_enums": 14,
           "boolean_exclusive_bounds": 0,
@@ -730,6 +731,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
           "unions": 0,
           "unique_items": 0,
           "unmodeled_pattern_properties": 0,
+          "untyped_const_roots": 0,
           "variants_with_differing_tags": 0
         },
         "trial": {
@@ -795,7 +797,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
                 "union_variants_numbered": 0,
                 "union_variants_parent_numbered": 0
               },
-              "preset": "standard-py314-20261216",
+              "preset": "standard-py314-20261217",
               "selectable": true,
               "set": {},
               "stability": null
@@ -831,7 +833,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
                 "union_variants_numbered": 0,
                 "union_variants_parent_numbered": 0
               },
-              "preset": "standard-py314-20261216",
+              "preset": "standard-py314-20261217",
               "selectable": true,
               "set": {
                 "naming_strategy": "enclosing-model"
@@ -930,6 +932,11 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
       "rule": "enums.read-as-their-const"
     },
     {
+      "covered": "decision const-at-roots has no grid axis",
+      "decision": "const-at-roots",
+      "rule": "consts.read-at-roots"
+    },
+    {
       "covered": "decision paths-bodies-as-definitions has no grid axis",
       "decision": "paths-bodies-as-definitions",
       "rule": "openapi.paths-bodies-as-definitions"
@@ -1025,7 +1032,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
           "union_variants_numbered": 0,
           "union_variants_parent_numbered": 0
         },
-        "preset": "standard-py314-20261216",
+        "preset": "standard-py314-20261217",
         "renamed": null,
         "values": {
           "enum_field_as_literal": "all",
@@ -1038,7 +1045,7 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
           "--naming-strategy",
           "enclosing-model",
           "--preset",
-          "standard-py314-20261216"
+          "standard-py314-20261217"
         ],
         "metrics": {
           "component": 14,

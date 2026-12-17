@@ -1340,6 +1340,21 @@ OPTIONS: Final[tuple[Option, ...]] = (
     ),
     toggle(
         Section.TYPING,
+        "--read-const-at-roots",
+        help="Read the `const` of a schema that has no `type` and sits where a model is built, such as a `$defs` or "
+        "components entry reused by `$ref`, and of a document root, as a property reads it: the root is typed by the "
+        "const's value (`list[int]` for `[1, 2]`, `dict[str, str | int]` for an object, `float`, a Literal or None "
+        "where the output model type writes one) instead of any value; without it such a root accepts any value, as "
+        "in 0.113.0",
+        preset=PresetJoin(
+            "20261217",
+            {"read_const_at_roots": True},
+            title="Const of a root",
+            description="A root whose schema holds a `const` and no `type` is typed by the const, as a property is.",
+        ),
+    ),
+    toggle(
+        Section.TYPING,
         "--filter-literal-values",
         help="Keep only the values of a `const` or an `enum` that meet the `minLength`, `maxLength`, `pattern`, bound "
         "and `multipleOf` constraints beside them in its `Literal` or Enum, as JSON Schema validates them; a schema "

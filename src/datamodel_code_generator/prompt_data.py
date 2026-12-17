@@ -185,6 +185,7 @@ OPTION_DESCRIPTIONS: dict[str, str] = {
     "--preset": "Apply an immutable built-in option preset.",
     "--read-allof-parents-as-their-models": "Read each allOf parent as its model holds it.",
     "--read-allof-parents-in-mro-order": "Read the allOf parents of every inherited schema in the order of the clas...",
+    "--read-const-at-roots": "Read the `const` of a schema that has no `type` and sits where a model is built.",
     "--read-const-beside-enum": "Read a `const` beside an `enum` as JSON Schema does.",
     "--read-dynamic-anchors-in-document-order": "Resolve a `$dynamicRef` to the first `$dynamicAnchor` of its name ...",
     "--read-escaped-ref-pointers": "Read the escapes of a `$ref` JSON pointer as the characters they encode.",
