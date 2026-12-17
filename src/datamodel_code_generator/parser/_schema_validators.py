@@ -25,6 +25,7 @@ from datamodel_code_generator._json_pointer import document_part
 from datamodel_code_generator._json_schema import (
     admitted_types,
     json_value_key,
+    json_values_equal,
 )
 from datamodel_code_generator._regex_syntax import python_rejects, schema_pattern_finds
 from datamodel_code_generator.enums import AliasGenerator
@@ -68,7 +69,12 @@ from datamodel_code_generator.parser._passes._shared import (
     DataModelTypeHost,
     TargetPythonVersionHost,
 )
-from datamodel_code_generator.parser._schema_object import JsonSchemaObject, _is_false_all_of
+from datamodel_code_generator.parser._schema_object import (
+    JsonSchemaObject,
+    _dump_location,
+    _is_false_all_of,
+    _located,
+)
 from datamodel_code_generator.parser._schema_reading import (
     _constraint_values,
     _is_object_only_type,
@@ -2131,9 +2137,11 @@ def merge_conditional_properties(parser: SchemaValidatorsHost, obj: JsonSchemaOb
     """Return ``obj`` with the properties its then and else declare, each typed by what either outcome allows.
 
     A property of ``obj`` keeps its schema. Each outcome allows a key its branch declares by that schema, none where
-    the branch is ``false`` or forbids undeclared keys, and any value where it leaves the key unconstrained (no
-    branch, a ``true`` branch, or a key it does not declare in an open object). The property is the anyOf of the
-    distinct declared schemas, followed by ``{}`` when an outcome is unconstrained.
+    the branch is ``false``, and any value where there is no branch or a ``true`` one. A key an outcome does not
+    declare is allowed by the schemas of all its patternProperties whose pattern the generated validator finds in
+    the key (``schema_pattern_finds``), else by its additionalProperties (absent: any value). The property is the
+    anyOf of the distinct declared schemas (``json_values_equal``), followed by ``{}`` when an outcome is
+    unconstrained.
     """
     merged_properties: dict[str, Any] = {key: _schema_dump(value) for key, value in (obj.properties or {}).items()}
     outcomes = [get_conditional_schema(parser, obj, keyword) for keyword in ("then", "else")]
@@ -2147,13 +2155,32 @@ def merge_conditional_properties(parser: SchemaValidatorsHost, obj: JsonSchemaOb
                 elif key in (properties := outcome.properties or {}):
                     schema = _schema_dump(properties[key])
                 else:
-                    schema = outcome.additionalProperties is not False or bool(outcome.patternProperties)
+                    additional = True if outcome.additionalProperties is None else outcome.additionalProperties
+                    governing = [
+                        _schema_dump(value)
+                        for pattern, value in (outcome.patternProperties or {}).items()
+                        if schema_pattern_finds(pattern, key, uncompiled=False)
+                    ] or [_schema_dump(additional)]
+                    members = [value for value in governing if value is not True and value != {}]
+                    schema = (
+                        False
+                        if False in governing
+                        else _located({"allOf": members}, _dump_location(members[0]))
+                        if len(members) > 1
+                        else next(iter(members), True)
+                    )
                 if schema is True or schema == {}:
                     unconstrained = True
-                elif schema is not False and schema not in allowed:
+                elif schema is not False and not any(json_values_equal(schema, known) for known in allowed):
                     allowed.append(schema)
             allowed += [{}] if unconstrained else []
-            merged_properties[key] = allowed[0] if len(allowed) == 1 else {"anyOf": allowed} if allowed else False
+            merged_properties[key] = (
+                allowed[0]
+                if len(allowed) == 1
+                else _located({"anyOf": allowed}, _dump_location(allowed[0]))
+                if allowed
+                else False
+            )
 
     if not merged_properties or set(merged_properties) == set(obj.properties or {}):
         return obj
