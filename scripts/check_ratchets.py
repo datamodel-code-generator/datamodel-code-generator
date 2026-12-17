@@ -1841,7 +1841,7 @@ def _compare(base_ref: str, head_root: Path, ruff: list[str], ruff_args: list[st
         # The counts of the two trees read nothing of each other, nor do the copy's: two run side by side (a counter
         # holds a tree's models, about 3 GB), and this process lists the candidates meanwhile.
         copy_runs = copy.is_file() and not _code_is_unchanged(base_root, head_root)
-        with ProcessPoolExecutor(2, mp_context=multiprocessing.get_context("fork")) as pool:
+        with ProcessPoolExecutor(2, mp_context=multiprocessing.get_context("spawn")) as pool:
             base_count = pool.submit(count_tree, base_root, ruff, historical=True, sites=base_sites)
             head_count = pool.submit(count_tree, head_root, ruff, sites=head_sites)
             copy_count = [
