@@ -29,6 +29,7 @@ from datamodel_code_generator.model.base import (
     _find_base_classes,
     linearize_data_models,
 )
+from datamodel_code_generator.model.base import UNDEFINED as UNDEFINED
 from datamodel_code_generator.model.imports import (
     IMPORT_NOT_REQUIRED,
     IMPORT_NOT_REQUIRED_BACKPORT,

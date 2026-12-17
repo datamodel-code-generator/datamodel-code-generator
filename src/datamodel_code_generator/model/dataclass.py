@@ -73,6 +73,7 @@ from datamodel_code_generator.model.base import (
     _ValueFactory,
     get_effective_fields,
 )
+from datamodel_code_generator.model.base import UNDEFINED as UNDEFINED
 from datamodel_code_generator.model.imports import IMPORT_DATACLASS, IMPORT_FIELD
 from datamodel_code_generator.model.types import DataTypeManager as _DataTypeManager
 from datamodel_code_generator.types import _takes_json_scalar

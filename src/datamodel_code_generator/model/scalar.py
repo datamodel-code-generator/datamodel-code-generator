@@ -16,6 +16,7 @@ from datamodel_code_generator.imports import (
     IMPORT_TYPE_ALIAS_TYPE,
     Import,
 )
+from datamodel_code_generator.model.base import UNDEFINED as UNDEFINED
 from datamodel_code_generator.model.type_alias import TypeAliasBase
 from datamodel_code_generator.python_literal import represent_untrusted_public_type_name
 

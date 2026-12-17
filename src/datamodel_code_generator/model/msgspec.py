@@ -92,6 +92,7 @@ from datamodel_code_generator.model.base import (
     _ValueFactory,
     linearize_data_models,
 )
+from datamodel_code_generator.model.base import UNDEFINED as UNDEFINED
 from datamodel_code_generator.model.field_name import MsgspecFieldNameResolver
 from datamodel_code_generator.model.imports import (
     IMPORT_MSGSPEC_CONVERT,

@@ -15,6 +15,8 @@ from datamodel_code_generator.imports import (
     Import,
 )
 from datamodel_code_generator.model import DataModel
+from datamodel_code_generator.model import DataModelFieldBase as DataModelFieldBase
+from datamodel_code_generator.model.base import UNDEFINED as UNDEFINED
 
 if TYPE_CHECKING:
     from typing_extensions import Unpack

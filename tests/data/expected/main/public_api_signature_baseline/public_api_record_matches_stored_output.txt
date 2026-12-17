@@ -2049,6 +2049,7 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase)
     def field(self) -> str | None
 class DataTypeManager(_DataTypeManager)
     def __init__(self, python_version: PythonVersion=PythonVersionMin, use_standard_collections: bool=False, use_generic_container_types: bool=False, strict_types: Sequence[StrictTypes] | None=None, use_non_positive_negative_number_constrained_types: bool=False, use_decimal_for_multiple_of: bool=False, use_union_operator: bool=False, use_pendulum: bool=False, use_standard_primitive_types: bool=False, use_object_type: bool=False, target_datetime_class: DatetimeClassType=DatetimeClassType.Datetime, target_date_class: DateClassType | None=None, treat_dot_as_module: bool | None=None, use_serialize_as_any: bool=False) -> None
+UNDEFINED = datamodel_code_generator.model.base.UNDEFINED
 def field_participates_in_constructor(field: DataModelFieldBase) -> bool
 def get_field_default_info(field: DataModelFieldBase) -> tuple[bool, bool]
 def has_field_assignment(field: DataModelFieldBase) -> bool
@@ -2109,6 +2110,7 @@ SUBCLASS_BASE_CLASSES: dict[Types, str] = {Types.int32: _INT, Types.int64: _INT,
 class StrEnum(Enum)
     BASE_CLASS: ClassVar[str] = 'enum.StrEnum'
     DEFAULT_IMPORTS: ClassVar[tuple[Import, ...]] = (IMPORT_STR_ENUM,)
+UNDEFINED = datamodel_code_generator.model.base.UNDEFINED
 def enum_class_base(enum_class: type[Enum]) -> EnumBase
 def enum_value_base(enum_class: type[Enum], bases: Iterable[DataType]=(), /, *, row: EnumValueBaseRow='value-base') -> str | None
 escape_characters = str.maketrans({'\x00': '\\x00', '\\': '\\\\', **QUOTE_AND_CONTROL_ESCAPES, **{chr(code): f"\\u{code:04x}" for code in _SURROGATES}})
@@ -2255,6 +2257,7 @@ class Struct(DataModel)
     @classmethod
     @override
     def create_base_class_model(cls, config: dict[str, Any], reference: Reference, custom_template_dir: Path | None=None, keyword_only: bool=False, treat_dot_as_module: bool | None=None) -> Struct | None
+UNDEFINED = datamodel_code_generator.model.base.UNDEFINED
 UNSET = _UNSET()
 def get_field_default_info(field: DataModelFieldBase) -> tuple[bool, bool]
 def has_field_assignment(field: DataModelFieldBase) -> bool
@@ -2908,6 +2911,7 @@ class DataTypeScalarTypeBackport(_DataTypeScalarBase)
     DEFAULT_IMPORTS: ClassVar[tuple[Import, ...]] = (IMPORT_TYPE_ALIAS_TYPE,)
 class DataTypeScalarTypeStatement(_DataTypeScalarBase)
     TEMPLATE_FILE_PATH: ClassVar[str] = 'ScalarTypeStatement.jinja2'
+UNDEFINED = datamodel_code_generator.model.base.UNDEFINED
 
 [datamodel_code_generator.model.type_alias]
 class TypeAlias(TypeAliasBase)
@@ -2993,6 +2997,7 @@ class TypedDict(DataModel)
     @override
     def render(self, *, class_name: str | None=None) -> str
     self.use_total_false_for_typed_dict
+UNDEFINED = datamodel_code_generator.model.base.UNDEFINED
 escape_characters = datamodel_code_generator.model.enum.escape_characters
 
 [datamodel_code_generator.model.types]
@@ -3007,6 +3012,7 @@ def standard_primitive_type_map_factory(data_type: type[DataType]) -> dict[Types
 def type_map_factory(data_type: type[DataType], *, use_object_type: bool=False) -> dict[Types, DataType]
 
 [datamodel_code_generator.model.union]
+DataModelFieldBase = datamodel_code_generator.model.base.DataModelFieldBase
 class DataTypeUnion(_DataTypeUnionBase)
     TEMPLATE_FILE_PATH: ClassVar[str] = 'UnionTypeAliasAnnotation.jinja2'
     DEFAULT_IMPORTS: ClassVar[tuple[Import, ...]] = (IMPORT_TYPE_ALIAS, IMPORT_UNION)
@@ -3016,6 +3022,7 @@ class DataTypeUnionTypeBackport(_DataTypeUnionBase)
 class DataTypeUnionTypeStatement(_DataTypeUnionBase)
     TEMPLATE_FILE_PATH: ClassVar[str] = 'UnionTypeStatement.jinja2'
     DEFAULT_IMPORTS: ClassVar[tuple[Import, ...]] = (IMPORT_UNION,)
+UNDEFINED = datamodel_code_generator.model.base.UNDEFINED
 
 [datamodel_code_generator.model_metadata]
 class GeneratedModelMetadata(TypedDict, closed=True)
