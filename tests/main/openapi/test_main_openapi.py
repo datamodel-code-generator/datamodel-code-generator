@@ -6272,6 +6272,24 @@ def test_main_http_openapi_with_custom_port(mock_httpx_get: HttpxGetMockFactory,
     assert_httpx_get_kwargs(httpx_get_mock, expected_url="https://example.com:8123/openapi.json")
 
 
+def test_main_http_openapi_with_query_reads_local_refs_from_the_fetched_document(
+    mock_httpx_get: HttpxGetMockFactory, output_file: Path
+) -> None:
+    """A URL whose query carries a token is fetched once: a local ref to a later schema reads the fetched document."""
+    httpx_get_mock = mock_httpx_get(
+        MockHttpxResponse("https://example.com/api.yaml?token=secret", OPEN_API_DATA_PATH / "lazy_resolved_models.yaml")
+    )
+
+    run_main_url_and_assert(
+        url="https://example.com/api.yaml?token=secret",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=["--disable-timestamp"],
+    )
+
+    assert_httpx_get_kwargs(httpx_get_mock, expected_url="https://example.com/api.yaml?token=secret", call_count=1)
+
+
 @pytest.mark.cli_doc(
     options=["--disable-appending-item-suffix"],
     option_description="""Disable appending 'Item' suffix to array item types.

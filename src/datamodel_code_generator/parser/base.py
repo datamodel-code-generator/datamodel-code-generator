@@ -53,7 +53,7 @@ from datamodel_code_generator._context_scope import context_values
 from datamodel_code_generator._graph import reaching
 from datamodel_code_generator._internal_utils import HashableComparable
 from datamodel_code_generator._internal_utils import get_most_of_parent as _get_most_of_parent
-from datamodel_code_generator._json_pointer import fragment_tokens
+from datamodel_code_generator._json_pointer import document_part, fragment_tokens
 from datamodel_code_generator._lazy_exports import module_hooks as _module_hooks
 from datamodel_code_generator._model_keys import ModelKey, is_item_counts_site, model_key_of
 from datamodel_code_generator._module_paths import (
@@ -1898,11 +1898,8 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
 
     @classmethod
     def get_url_path_parts(cls, url: ParseResult) -> list[str]:
-        """Split URL into scheme/host and path components."""
-        return [
-            f"{url.scheme}://{url.netloc}",
-            *url.path.split("/")[1:],
-        ]
+        """Return the root parts of the document at an input URL: the URL with its query, as a `$ref` names it."""
+        return [document_part(url.geturl())]
 
     @property
     def data_type(self) -> type[DataType]:
