@@ -55,7 +55,6 @@ SUPPORTED_FILTERS = frozenset({
     "selectattr",
 })
 SUPPORTED_TESTS = frozenset({"defined", "equalto", "false", "none"})
-SUPPORTED_GLOBALS = frozenset({"namespace"})
 SUPPORTED_LOOP_ATTRIBUTES = frozenset({"last"})
 SUPPORTED_ASSIGNMENTS = frozenset({"Name", "NSRef"})
 SUPPORTED_CALLS = frozenset({
@@ -595,27 +594,3 @@ def _check_include_cycles(graph: dict[Path, set[Path]]) -> None:
 
     for path in graph:
         visit(path)
-
-
-def formatted_inventory(inventory: TemplateInventory) -> str:
-    """Provide deterministic diagnostic output for the generation command."""
-    lines: list[str] = []
-    for name in (
-        "nodes",
-        "filters",
-        "tests",
-        "globals",
-        "loop_attributes",
-        "assignments",
-        "for_targets",
-        "macros",
-        "includes",
-        "imports_and_inheritance",
-        "undefined_usage",
-        "namespaces",
-        "mapping_dot_accesses",
-    ):
-        entries: dict[str, tuple[str, ...]] = getattr(inventory, name)
-        lines.append(f"{name}:")
-        lines.extend(f"  {key}: {', '.join(value)}" for key, value in sorted(entries.items()))
-    return "\n".join(lines)

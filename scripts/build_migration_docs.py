@@ -183,10 +183,6 @@ JSON_KEYS = (
     "source",
 )
 DATE_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}")
-RELEASES_HEADER = (
-    "# Every published release since the oldest one the upgrade guide covers, oldest first.\n"
-    "# `scripts/build_migration_docs.py --stamp` appends a row when a release is published.\n"
-)
 CHANGELOG_URL = f"{REPO_URL}/blob/main/CHANGELOG.md"
 DERIVED_HEADER = (
     "# Facts the source tree cannot know, written by `scripts/build_migration_docs.py --stamp`: the first release of\n"
