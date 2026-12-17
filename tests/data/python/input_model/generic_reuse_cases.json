@@ -1586,5 +1586,45 @@
     "strategies": [
       "reuse-all"
     ]
+  },
+  {
+    "name": "future_elsewhere_model",
+    "sources": [
+      "generic_reuse_future:FutureElsewhereModel"
+    ],
+    "payloads": [
+      {
+        "box": {
+          "value": 4
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "box": {
+          "value": -1
+        }
+      }
+    ]
+  },
+  {
+    "name": "future_elsewhere_typed_dict",
+    "sources": [
+      "generic_reuse_future:FutureElsewhereTyped"
+    ],
+    "payloads": [
+      {
+        "box": {
+          "value": 4
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "box": {
+          "value": -1
+        }
+      }
+    ]
   }
 ]
