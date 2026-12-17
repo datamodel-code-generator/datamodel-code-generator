@@ -945,6 +945,38 @@ def test_main_asyncapi_merge_message_trait_headers_in_schema_format_wrapper_of_a
     )
 
 
+@pytest.mark.parametrize(
+    ("input_name", "extra_args"),
+    [
+        pytest.param("api.yaml", ["--merge-message-trait-headers"], id="merged-headers-and-payload"),
+        pytest.param("unreferenced.yaml", [], id="unreferenced"),
+    ],
+)
+def test_main_asyncapi_schema_format_wrapper_components_of_another_document(
+    output_file: Path, input_name: str, extra_args: list[str]
+) -> None:
+    """Read a wrapper component of a shared file as the schema it holds, as that of the input document (#7874).
+
+    A message's headers merged with its trait's and another message's payload name the same wrapper, which is one
+    class with the fields of its schema and its `$ref` to a sibling component; a wrapper the input names nowhere is
+    written the same way when the shared file is loaded for another component.
+    """
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "merged_trait_headers" / "shared_wrapper" / input_name,
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=[*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel", *extra_args],
+    )
+    assert_generated_model_json_validation(
+        output_file,
+        module_name=f"asyncapi_schema_format_wrapper_components_of_another_document_{input_name[:-5]}",
+        model_name="Trace",
+        valid_json='{"span": {"spanId": "a1"}}',
+        invalid_json='{"span": {}}',
+        expected_error_type="missing",
+    )
+
+
 def test_main_asyncapi_merge_message_trait_headers_of_one_mapped_reference(output_file: Path) -> None:
     """Import the class a mapped `$ref` names for the one source of a message's headers, without reading its document.
 

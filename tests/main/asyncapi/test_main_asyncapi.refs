@@ -110,6 +110,9 @@ per-document	main/asyncapi/main_asyncapi/read_schema_version_per_document_extern
 	main/asyncapi/main_asyncapi/root_message_ref.py
 [test_main_asyncapi_schema_format_bare_json_schema_media_type]
 	main/asyncapi/main_asyncapi/schema_format_bare_json_schema_media_type.py
+[test_main_asyncapi_schema_format_wrapper_components_of_another_document]
+merged-headers-and-payload	main/asyncapi/main_asyncapi/schema_format_wrapper_components_of_another_document[merged-headers-and-payload].py
+unreferenced	main/asyncapi/main_asyncapi/schema_format_wrapper_components_of_another_document[unreferenced].py
 [test_main_asyncapi_schema_version]
 	main/asyncapi/main_asyncapi/schema_version.py	= main/asyncapi/main_asyncapi/3_json.py
 [test_main_asyncapi_single_value_enum_as_const]

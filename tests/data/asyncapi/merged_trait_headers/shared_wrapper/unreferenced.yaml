@@ -1,0 +1,16 @@
+asyncapi: 3.0.0
+info:
+  title: Payload in a shared file that also holds a Multi Format Schema Object
+  version: 1.0.0
+channels:
+  spans:
+    address: spans
+    messages:
+      span:
+        payload:
+          $ref: ./shared.yaml#/components/schemas/Span
+operations:
+  receiveSpans:
+    action: receive
+    channel:
+      $ref: '#/channels/spans'
