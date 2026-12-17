@@ -3,8 +3,8 @@ id = "schema-validators-propertyless-sites"
 category = "experimental"
 title = "Schema validators check the required groups of objects that list no properties"
 summary = "With `--generate-schema-validators` (or `--schema-validator-type pydantic-v2`), an object that lists no properties, which is written as `dict[str, Any]`, `Any` or a `RootModel` of a mapping (a property, an array item, a map or pattern property value, a union branch, a `$defs` entry or the root), had its `required`, `oneOf`, `anyOf` and `not` required groups and its if/then/else required names left unchecked: `{\"x-a\": {\"a\": 1, \"b\": 2}}` and `{\"x-a\": {}}` were accepted for a `^x-` pattern property whose value says `oneOf: [{required: [a]}, {required: [b]}]`. Its holder now checks them at the value's path by the names of the input, as it checks the groups beside a `$ref`, and a root model of such an object checks them on its own input, taking the validation base as its first base. Values the schema accepts are accepted as before. A union with an object model branch is still not checked, nor is a value that is not an object at a site without `type`; with `--allow-population-by-field-name`, an alias generator or `--use-serialization-alias`, a site typed as a union of models (a oneOf or anyOf branch that is a `$ref` or lists properties) is left unchecked as a `$ref` site is, so that input by field name stays accepted. The warning for a custom `schema_runtime_validation_helpers.jinja2` now names these sites. Class names, fields and types are unchanged, and without the option nothing changes."
-refs = ["#8216", "#7923"]
-decision = ["#8216"]
+refs = ["#8218", "#7923"]
+decision = ["#8218"]
 kind = "experimental"
 action = "review"
 affects = { experimental = ["cli-option.generate-schema-validators", "cli-option.schema-validator-type"] }
