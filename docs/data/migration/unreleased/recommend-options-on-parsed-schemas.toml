@@ -1,0 +1,15 @@
+[[change]]
+id = "recommend-options-on-parsed-schemas"
+category = "experimental"
+title = "--recommend-options reports on what generation parses"
+summary = "--recommend-options on an OpenAPI input reads the schemas the parser parsed instead of walking the document a second time, so the signals follow generation. Where generation itself fails on the input (a missing external file, a failing remote document, an invalid body type) the recommender reports generation's error instead of counting the schema anyway."
+refs = ["#8064"]
+decision = ["#8064"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.recommend-options"] }
+covers = [
+    "main/main_recommend_options/recommend_options_for_schemas[union-edges].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[unions-merge-shared-variant-tags-remote-mapping-value].stdout.txt",
+]

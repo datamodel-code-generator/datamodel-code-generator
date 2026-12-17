@@ -158,6 +158,7 @@ from datamodel_code_generator._module_paths import dotted_name
 from datamodel_code_generator._mro import linearize as linearize
 from datamodel_code_generator._mro import sort_descendants_first as sort_descendants_first
 from datamodel_code_generator._option_rules import implied_options
+from datamodel_code_generator._parsed_roots import record_parsed_root
 from datamodel_code_generator._paths import file_uri_path
 from datamodel_code_generator._python_syntax import subscript_text
 from datamodel_code_generator._records import record
@@ -450,7 +451,6 @@ from datamodel_code_generator.parser.base import (
     Parser,
     Source,
     _ConstNarrowing,
-    record_parsed_root,
 )
 from datamodel_code_generator.parser.base import get_special_path as get_special_path
 from datamodel_code_generator.parser.base import title_to_class_name as title_to_class_name

@@ -37,8 +37,8 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator, Mapping, Sequence
     from collections.abc import Set as AbstractSet
 
+    from datamodel_code_generator._parsed_roots import ParsedRoot
     from datamodel_code_generator._source import YamlValue
-    from datamodel_code_generator.parser.base import ParsedRoot
     from datamodel_code_generator.parser.jsonschema import JsonSchemaObject
     from datamodel_code_generator.parser.schema_version import SchemaKind
 

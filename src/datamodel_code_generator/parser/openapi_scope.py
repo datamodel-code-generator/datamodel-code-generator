@@ -30,6 +30,7 @@ from datamodel_code_generator._openapi_paths import (
     operation_responses,
     path_item_operations,
 )
+from datamodel_code_generator._parsed_roots import record_parsed_root
 from datamodel_code_generator._records import record
 from datamodel_code_generator._shared_types import Error, SchemaParseError
 from datamodel_code_generator._site_facts import EMPTY_SITE, Projection, TypeUseRole, site_facts_of
@@ -47,7 +48,6 @@ from datamodel_code_generator.parser._api_reference import (
     pointer_tokens,
 )
 from datamodel_code_generator.parser._schema_refs import hold_document_root, ref_file_document
-from datamodel_code_generator.parser.base import Result, record_parsed_root
 from datamodel_code_generator.parser.jsonschema import (
     JsonSchemaObject,
     _locate,
@@ -74,6 +74,7 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator._site_facts import SiteFacts
     from datamodel_code_generator.model import DataModel
+    from datamodel_code_generator.parser.base import Result
 
 _PARAMETER_LOCATIONS = frozenset(location.value for location in ParameterLocation)
 

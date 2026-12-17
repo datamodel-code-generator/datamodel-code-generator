@@ -17,11 +17,12 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from datamodel_code_generator._generation import _collect_model_metadata
+from datamodel_code_generator._parsed_roots import parsed_roots_recorded
 from datamodel_code_generator._recommend._metrics import name_metrics, name_records, name_stability
 from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator._source import enable_parsed_source_cache
 from datamodel_code_generator._warning_control import quiet
-from datamodel_code_generator.parser.base import dropped_constraints_recorded, parsed_roots_recorded
+from datamodel_code_generator.parser.base import dropped_constraints_recorded
 from datamodel_code_generator.remote_lock import RemoteLockError
 
 if TYPE_CHECKING:
@@ -29,11 +30,11 @@ if TYPE_CHECKING:
     from pathlib import Path
     from urllib.parse import ParseResult
 
+    from datamodel_code_generator._parsed_roots import ParsedRoot
     from datamodel_code_generator._recommend._metrics import NameMetrics, NameRecord, NameStability, SchemaVocabulary
     from datamodel_code_generator._recommend_vocabulary import OptionValue
     from datamodel_code_generator._shared_types import DefaultPutDict
     from datamodel_code_generator.enums import InputFileType
-    from datamodel_code_generator.parser.base import ParsedRoot
 
     TrialInput = Path | str | ParseResult | Mapping[str, Any]
 

@@ -43,6 +43,7 @@ from datamodel_code_generator._openapi_paths import (
     path_selected,
     paths_scope_reads,
 )
+from datamodel_code_generator._parsed_roots import record_parsed_root
 from datamodel_code_generator._records import record
 from datamodel_code_generator._shared_types import DanglingRefWarning, Error, SchemaParseError
 from datamodel_code_generator._source import YamlValue, is_swagger_2
@@ -68,7 +69,7 @@ from datamodel_code_generator.parser._schema_object import _has_map_key_keywords
 from datamodel_code_generator.parser._schema_refs import read_ref_value as read_ref_value
 from datamodel_code_generator.parser._schema_refs import ref_file_document as ref_file_document
 from datamodel_code_generator.parser._usage_sides import Side, path_item_schema_roots, reached_sides
-from datamodel_code_generator.parser.base import Result, get_special_path, record_parsed_root
+from datamodel_code_generator.parser.base import Result, get_special_path
 from datamodel_code_generator.parser.jsonschema import (
     Discriminator,
     JsonSchemaObject,
