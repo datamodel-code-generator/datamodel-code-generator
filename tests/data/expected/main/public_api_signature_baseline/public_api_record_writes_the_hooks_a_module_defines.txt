@@ -1,7 +1,7 @@
 # The public API of package, written from its source by tests/main/public_api_record.py.
 
 [package]
-submodules: cyclic, plain
+submodules: computed, cyclic, plain
 def __getattr__(name: str) -> object
     | _REGISTERED.setdefault(name, Served)
     | if name in _SERVED:
@@ -16,6 +16,17 @@ Loaded = lazy _load_loaded()  [lazy]
     | return Loaded
 class Pair  [lazy]
     # identity package._table.Served
+
+[package.computed]
+__all__ = computed by __getattr__
+def __getattr__(name: str) -> object
+    | if name == '__all__':
+    |     return [member for member in globals() if not member.startswith('_')]
+    | raise AttributeError(name)
+class Other
+    # identity package._table.Other
+Pair = package.Pair  [lazy]
+VALUE = 1
 
 [package.cyclic]
 def public(factory=_a)

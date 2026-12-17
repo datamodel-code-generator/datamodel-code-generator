@@ -17,6 +17,7 @@ datamodel_code_generator.util	main/public_api_signature_baseline/lazy_public_nam
 [test_public_api_record_matches_stored_output]
 	main/public_api_signature_baseline/public_api_record_matches_stored_output.txt
 [test_public_api_record_moves_with_an_edit_of_a_hook]
+a-computed-all-hands-out-another-import	main/public_api_signature_baseline/public_api_record_moves_with_an_edit_of_a_hook[a-computed-all-hands-out-another-import].txt
 a-constant-the-hook-reads-gains-a-name	main/public_api_signature_baseline/public_api_record_moves_with_an_edit_of_a_hook[a-constant-the-hook-reads-gains-a-name].txt
 a-module-gains-a-hook	main/public_api_signature_baseline/public_api_record_moves_with_an_edit_of_a_hook[a-module-gains-a-hook].txt
 the-hook-registers-another-class	main/public_api_signature_baseline/public_api_record_moves_with_an_edit_of_a_hook[the-hook-registers-another-class].txt
