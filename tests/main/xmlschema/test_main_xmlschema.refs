@@ -144,6 +144,8 @@ without-option	main/xmlschema/main_xmlschema/single_value_enum_as_const_keeps_co
 	main/xmlschema/main_xmlschema/type_alias_with_field_description_py312.py
 [test_main_xmlschema_type_element_symbol_spaces]
 	main/xmlschema/main_xmlschema/type_element_symbol_spaces.py
+[test_main_xmlschema_typed_dict_imports_nothing_for_the_defaults_it_drops]
+	main/xmlschema/main_xmlschema/typed_dict_imports_nothing_for_the_defaults_it_drops.py
 [test_main_xmlschema_unicode_ncname_alias]
 	main/xmlschema/main_xmlschema/unicode_ncname_alias.py
 [test_main_xmlschema_union_defaults]
