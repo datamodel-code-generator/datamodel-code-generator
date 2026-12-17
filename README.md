@@ -685,26 +685,39 @@ Check your agent's current documentation for exact search paths.
 
 These public examples are grouped by how each project uses datamodel-code-generator.
 
-### Code generation and runtime integration
+### SDKs and API models from OpenAPI and JSON Schema
 
 - [openai/codex](https://github.com/openai/codex) - *[Generate public Python SDK types from protocol schemas](https://github.com/openai/codex/blob/205d37a20f742b0bf8e191622bd07c43f567ea49/sdk/python/scripts/update_sdk_artifacts.py#L558-L590)*
-- [pydantic/pydantic-ai](https://github.com/pydantic/pydantic-ai) - *[Compile agent-authored JSON Schemas into Pydantic output models at runtime](https://github.com/pydantic/pydantic-ai/blob/82802747e680a6faadf6cacecd64e658efd5efca/src/pydantic_ai_harness/pydantic_ai_harness/dynamic_output/_codegen.py#L580-L627)*
 - [kirodotdev/KiroCrew](https://github.com/kirodotdev/KiroCrew) (by AWS) - *[Generate the Crew API Python client models from the OpenAPI spec](https://github.com/kirodotdev/KiroCrew/blob/7715d9af5042b888169026f731f84ccecc665d5b/packages/crew-sdk/tools/regenerate.sh#L64-L70)*
 - [modelcontextprotocol/python-sdk](https://github.com/modelcontextprotocol/python-sdk) - *[Generate MCP protocol models from vendored JSON Schemas](https://github.com/modelcontextprotocol/python-sdk/blob/main/scripts/gen_surface_types.py)*
 - [typesafe-ai/typesafe-sdk-python](https://github.com/typesafe-ai/typesafe-sdk-python) - *[Generate official Jev Python SDK models from the TypeSafe OpenAPI schema](https://github.com/typesafe-ai/typesafe-sdk-python/blob/0ffd094c72ed9445223060b24ffd7a56aa781fb4/src/typesafe_sdk/_schemas/models.py#L1-L2)*
-- [modular/modular](https://github.com/modular/modular) - *[Generate MAX Serve KServe schemas from OpenAPI with datamodel-codegen](https://github.com/modular/modular/blob/0735fa29762a5c53d65a0456d0b53eac1472180f/max/python/max/serve/schemas/README.md#L20-L33)*
+- [google-agentic-commerce/AP2](https://github.com/google-agentic-commerce/AP2) - *[Generate the SDK's Pydantic models from the protocol JSON Schemas](https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/schemas/generate.py#L35-L58)*
+- [apache/iceberg](https://github.com/apache/iceberg) - *[Generate the REST catalog models from its OpenAPI spec](https://github.com/apache/iceberg/blob/b1c7c83ab81e3761ab9b19517e24b154a000d9f5/open-api/Makefile#L34-L44)*
+- [e2b-dev/E2B](https://github.com/e2b-dev/E2B) - *[Generate MCP server TypedDict models via Makefile](https://github.com/e2b-dev/E2B/blob/main/packages/python-sdk/Makefile)*
+
+### Data and observability platforms
+
 - [apache/airflow](https://github.com/apache/airflow) - *[Generate OpenAPI datamodels for airflow-ctl and task-sdk via pyproject codegen config](https://github.com/apache/airflow/blob/f1ac27af8b53e7d3ca7ff710c4f4413599bd1535/airflow-ctl/pyproject.toml#L148-L172)*
 - [PostHog/posthog](https://github.com/PostHog/posthog) - *[Generate Pydantic models from JSON Schema](https://github.com/PostHog/posthog/blob/master/bin/build-schema-python.sh#L5-L14)*
 - [airbytehq/airbyte](https://github.com/airbytehq/airbyte) - *[Generate Python, Java/Kotlin, and Typescript protocol models](https://github.com/airbytehq/airbyte-protocol/tree/main/protocol-models/bin)*
 - [open-metadata/OpenMetadata](https://github.com/open-metadata/OpenMetadata) - *[datamodel_generation.py](https://github.com/open-metadata/OpenMetadata/blob/main/scripts/datamodel_generation.py)*
-- [topoteretes/cognee](https://github.com/topoteretes/cognee) - *[Runtime generation of graph data models from JSON Schema](https://github.com/topoteretes/cognee/blob/main/cognee/shared/graph_model_utils.py)*
-- [e2b-dev/E2B](https://github.com/e2b-dev/E2B) - *[Generate MCP server TypedDict models via Makefile](https://github.com/e2b-dev/E2B/blob/main/packages/python-sdk/Makefile)*
-- [DataDog/integrations-core](https://github.com/DataDog/integrations-core) - *[Config models](https://github.com/DataDog/integrations-core/blob/master/docs/developer/meta/config-models.md)*
 - [open-telemetry/opentelemetry-python](https://github.com/open-telemetry/opentelemetry-python) - *[Generate SDK configuration dataclasses from JSON Schema](https://github.com/open-telemetry/opentelemetry-python/blob/main/tox.ini)*
+- [Arize-ai/phoenix](https://github.com/Arize-ai/phoenix) - *[Generate Pydantic models of the OpenTelemetry GenAI semantic conventions](https://github.com/Arize-ai/phoenix/blob/7b780dd2b42fea371d751ab06a667e00b5351837/scripts/generate_otel_gen_ai_models.py#L135-L162)*
+- [Flagsmith/flagsmith](https://github.com/Flagsmith/flagsmith) - *[Generate TypedDict types of the LaunchDarkly and Grafana APIs for integrations](https://github.com/Flagsmith/flagsmith/blob/ca804fea054ce887ec56d9eb0ae64e706d4b6ab5/api/Makefile#L130-L156)*
 
-### Development, testing, and evaluation
+### Models generated at runtime with the Python API
 
-- [browser-use/browser-use](https://github.com/browser-use/browser-use) - *[Evaluation dependency](https://github.com/browser-use/browser-use/blob/de14b9aa31d167696a7ea7185d71876dbd7e6c94/pyproject.toml#L74-L79)*
+- [pydantic/pydantic-ai](https://github.com/pydantic/pydantic-ai) - *[Compile agent-authored JSON Schemas into Pydantic output models at runtime](https://github.com/pydantic/pydantic-ai/blob/82802747e680a6faadf6cacecd64e658efd5efca/src/pydantic_ai_harness/pydantic_ai_harness/dynamic_output/_codegen.py#L580-L627)*
+- [topoteretes/cognee](https://github.com/topoteretes/cognee) - *[Runtime generation of graph data models from JSON Schema](https://github.com/topoteretes/cognee/blob/main/cognee/shared/graph_model_utils.py)*
+- [Stirling-Tools/Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF) - *[Generate tool models with the Python API](https://github.com/Stirling-Tools/Stirling-PDF/blob/2e86661f8649c13c9184e6255393905709ed02e2/engine/scripts/generate_tool_models.py#L341-L361)*
+
+### Configuration models
+
+- [DataDog/integrations-core](https://github.com/DataDog/integrations-core) - *[Config models](https://github.com/DataDog/integrations-core/blob/master/docs/developer/meta/config-models.md)*
+- [genkit-ai/genkit](https://github.com/genkit-ai/genkit) - *[Generate the Python SDK's core types from the Genkit JSON Schema via pyproject config](https://github.com/genkit-ai/genkit/blob/9c149f5daec8f16b39b41618ad2024e22514fb31/py/pyproject.toml#L322-L340)*
+
+### Testing and evaluation
+
 - [vllm-project/vllm](https://github.com/vllm-project/vllm) - *[Test dependency for MiniCPM3 tests](https://github.com/vllm-project/vllm/blob/46f01a50acd6862806ed67b88176c96c2b161142/requirements/test/cuda.in#L40)*
 - [stanfordnlp/dspy](https://github.com/stanfordnlp/dspy) - *[Generate Pydantic models from JSON Schema for reliability tests](https://github.com/stanfordnlp/dspy/blob/main/tests/reliability/generate/utils.py)*
 
