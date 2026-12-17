@@ -26,3 +26,59 @@
 {"restated": {"start": 1}} (valid): accepted/accepted
 {"probe": {"scheme": {"start": 1}}} (valid): accepted/accepted
 {"probe": {"scheme": {"start": 1, "endValue": 2}}} (invalid): rejected/rejected
+{"source": {"url": "u"}} (valid): accepted/accepted
+{"source": {"url": "u", "filePath": "p"}} (invalid): rejected/rejected
+{"source": {}} (invalid): rejected/rejected
+{"extensions": {"x-a": {"url": "u"}}} (valid): accepted/accepted
+{"extensions": {"x-a": {"url": "u", "filePath": "p"}}} (invalid): rejected/rejected
+{"extensions": {"x-a": {}}} (invalid): rejected/rejected
+{"sourceTable": {"name": "n", "s": {"filePath": "p"}}} (valid): accepted/accepted
+{"sourceTable": {"name": "n", "s": {}}} (invalid): rejected/rejected
+{"sourceMap": {"s": {"filePath": "p"}}} (valid): accepted/accepted
+{"sourceMap": {"s": {"url": "u", "filePath": "p"}}} (invalid): rejected/rejected
+{"sourceMaps": {"m": {"s": {"url": "u"}}}} (valid): accepted/accepted
+{"sourceMaps": {"m": {"s": {}}}} (invalid): rejected/rejected
+{"sources": [{"url": "u"}]} (valid): accepted/accepted
+{"sources": [{"url": "u"}, {}]} (invalid): rejected/rejected
+{"anySource": {"url": "u", "filePath": "p"}} (valid): accepted/accepted
+{"anySource": {}} (invalid): rejected/rejected
+{"notBoth": {"url": "u"}} (valid): accepted/accepted
+{"notBoth": {"url": "u", "filePath": "p"}} (invalid): rejected/rejected
+{"notAny": {}} (valid): accepted/accepted
+{"notAny": {"filePath": "p"}} (invalid): rejected/rejected
+{"needsUrl": {"url": "u"}} (valid): accepted/accepted
+{"needsUrl": {}} (invalid): rejected/rejected
+{"untyped": {"filePath": "p"}} (valid): accepted/accepted
+{"untyped": {"url": "u", "filePath": "p"}} (invalid): rejected/rejected
+{"untyped": "s"} (invalid): accepted/accepted
+{"conditional": {"url": "u", "filePath": "p"}} (valid): accepted/accepted
+{"conditional": {}} (valid): accepted/accepted
+{"conditional": {"url": "u"}} (invalid): rejected/rejected
+{"sourceOrText": "s"} (valid): accepted/accepted
+{"sourceOrText": {"url": "u"}} (valid): accepted/accepted
+{"sourceOrText": {}} (invalid): rejected/rejected
+{"sourceOrModel": {"label": "l"}} (valid): accepted/accepted
+{"sourceOrModel": {"url": "u", "filePath": "p"}} (valid): accepted/accepted
+{"keywords": {"a-b": 1}} (valid): accepted/accepted
+{"keywords": {"a-b": 1, "class": 1}} (invalid): rejected/rejected
+{"keywords": {}} (invalid): rejected/rejected
+{"namedSource": {"url": "u"}} (valid): accepted/accepted
+{"namedSource": {}} (invalid): rejected/rejected
+{"namedSources": [{"filePath": "p"}]} (valid): accepted/accepted
+{"namedSources": [{"url": "u", "filePath": "p"}]} (invalid): rejected/rejected
+{"modelSource": {"url": "u", "filePath": "p"}} (invalid): rejected/rejected
+{"composedSource": {"url": "u", "filePath": "p"}} (invalid): rejected/rejected
+{"refSource": {"url": "u", "filePath": "p"}} (invalid): rejected/rejected
+{"theme": {"lightMode": "l"}} (valid): accepted/accepted
+{"theme": {}} (invalid): rejected/rejected
+{"plain": {}} (valid): accepted/accepted
+{"pet": {"petType": "c", "meowVolume": 1}} (valid): accepted/accepted
+{"pet": {"meowVolume": 1}} (invalid): rejected/rejected
+{"pet": {"pet_type": "c", "meow_volume": 1}} (invalid): rejected/rejected
+{"inlinePet": {"petType": "d", "barkVolume": 1}} (valid): accepted/accepted
+{"inlinePet": {"barkVolume": 1}} (invalid): rejected/rejected
+{"inlinePet": {"pet_type": "d", "bark_volume": 1}} (invalid): rejected/rejected
+{"inline_pet": {"pet_type": "d", "bark_volume": 1}} (valid): accepted/accepted
+{"branchTheme": {"lightMode": "l"}} (valid): accepted/accepted
+{"branchTheme": {}} (invalid): rejected/rejected
+{"branchTheme": {"light_mode": "l"}} (invalid): rejected/rejected

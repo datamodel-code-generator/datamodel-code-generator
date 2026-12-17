@@ -31098,6 +31098,12 @@ once it is generated, else the names of the schema; with
 `--allow-population-by-field-name`, `--alias-generator` or
 `--use-serialization-alias` such a site gets no check. A site in a union that
 has another object branch is not checked either.
+An object that lists no properties and so has no model of its own (a property,
+array item, map or pattern property value, a `$defs` entry written as a
+`RootModel` of a mapping, or the root) is checked the same way for its own
+required names, oneOf, anyOf and `not` groups and if/then/else branches, by the
+names of the input; with the three options above one typed as a union of models
+(a oneOf or anyOf branch that is a `$ref` or lists properties) gets no check.
 The minContains (1 when absent) and maxContains of a contains are checked by
 counting the items the contains schema accepts, read as JSON Schema reads it,
 where that schema, its subschemas and the schemas it references hold only type,

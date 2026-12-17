@@ -333,8 +333,8 @@ def _custom_helper_drops(parser: SchemaValidatorsHost, rule: object) -> bool:
     if not rule or not _overrides_runtime_validation_helper(parser.custom_template_dir):
         return False
     warn(
-        "The required-group checks of oneOf, anyOf and not inside if/then/else, of properties typed as a referenced "
-        "class and of not with anyOf are not generated with a custom schema runtime validation helper template "
+        "The required-group checks of oneOf, anyOf and not inside if/then/else, of a site without a model of its own "
+        "and of not with anyOf are not generated with a custom schema runtime validation helper template "
         f"({_SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH} in --custom-template-dir): the template writes the "
         "checks of 0.106.0. Remove it to generate them.",
         stacklevel=1,
@@ -1073,21 +1073,23 @@ def _site_group_rules(
     path: UniqueItemsPath,
     site_owners: tuple[JsonSchemaObject, ...],
 ) -> RequiredGroupsPathRule | None:
-    """Return the group rules a site typed as the class it references hands its holder at ``path``, None for none.
+    """Return the group rules a site of which no model is built hands its holder at ``path``, None for none.
 
-    The site is a ``$ref`` beside keywords its draft applies, or an allOf whose ``$ref`` members name one schema, of
-    which no model is built (a schema validator rule or a field of its own keeps a site a model, which checks its
-    rules itself), nor of an object whose map values hold it. The rules are those of its parts besides the ``$ref``
-    (``iter_schema_validation_sources`` without references): their ``required`` names the referenced schema does not
-    require already, their oneOf, anyOf and not groups and their if/then/else group rules, by the input names of the
-    class where its model is built already, else by JSON names; none then where an option lets a class take its field
-    names (--allow-population-by-field-name, an alias generator, serialization aliases: ``field_input_names``).
+    No model is built of the site (a schema validator rule or a field of its own keeps a site a model, which checks
+    its rules itself), nor of an object whose map values hold it. The site is a ``$ref`` beside keywords its draft
+    applies, an allOf whose ``$ref`` members name one schema, or a schema with no ``$ref`` that declares no
+    properties or patternProperties (written as a mapping, ``Any`` or a root model of either). The rules are those of
+    its parts besides the ``$ref`` (``iter_schema_validation_sources`` without references): their ``required`` names
+    the referenced schema does not require already, their oneOf, anyOf and not groups and their if/then/else group
+    rules, by the input names of the class where its model is built already, else by JSON names; for a ``$ref`` site,
+    or one a oneOf or anyOf branch of which is a ``$ref`` or lists properties (a union of models), none then where an
+    option lets a class take its field names (--allow-population-by-field-name, an alias generator, serialization
+    aliases: ``field_input_names``).
     """
-    if site.ref:
-        refs = (site.ref,) if _ref_siblings_read(parser, site) else ()
-    else:
-        refs = tuple(_inherited_schemas.iter_allof_refs(parser, site)) if site.allOf else ()
-    if len(ref_paths := {_schema_refs.ref_path(parser, ref) for ref in refs}) != 1:
+    refs = (site.ref,) if site.ref else tuple(_inherited_schemas.iter_allof_refs(parser, site)) if site.allOf else ()
+    if (site.ref and not _ref_siblings_read(parser, site)) or len(
+        ref_paths := {_schema_refs.ref_path(parser, ref) for ref in refs}
+    ) > 1:
         return None
     sources = list(iter_schema_validation_sources(parser, site, include_references=False))
     if not any(
@@ -1095,10 +1097,23 @@ def _site_group_rules(
         for source in sources
     ) or any(_builds_model(parser, schema) for schema in (site, *site_owners)):
         return None
-    reference = parser.model_resolver.references.get(ref_path := ref_paths.pop())
-    if reference is not None and isinstance(model := reference.source, DataModel):
+    ref_path = ref_paths.pop() if ref_paths else None
+    if ref_path is None and any(source.properties or source.patternProperties for source in sources):
+        return None
+    if (
+        ref_path is not None
+        and (reference := parser.model_resolver.references.get(ref_path)) is not None
+        and isinstance(model := reference.source, DataModel)
+    ):
         names_by_property = _model_input_names(parser, model)
     elif (
+        ref_path is not None
+        or any(
+            isinstance(branch, JsonSchemaObject) and (branch.ref or branch.properties)
+            for source in sources
+            for branch in (*source.oneOf, *source.anyOf)
+        )
+    ) and (
         parser.config.allow_population_by_field_name
         or parser.config.alias_generator
         or parser.config.use_serialization_alias
@@ -1108,7 +1123,7 @@ def _site_group_rules(
         names_by_property = {}
     base_required = (
         frozenset()
-        if parser._resolve_external_ref_mapping(refs[0]) is not None
+        if ref_path is None or parser._resolve_external_ref_mapping(refs[0]) is not None
         else _inherited_schemas.required_names_at(parser, ref_path)
     )
     group_rules: list[tuple[GroupKeyword, _Groups]] = []
@@ -1153,8 +1168,8 @@ def iter_path_rules(  # noqa: PLR0912
 
     A ``uniqueItems`` array yields a ``UniqueItemsRule``, a ``contains`` the matcher reads a ``ContainsRule``
     (``_contains_rule``), and a const or enum a ``ConstantTypesRule``, also that of a schema it references: an Enum
-    class cannot check it. At a path other than the holder's own input, a site typed as the class it references
-    yields the group rules of its other parts (``_site_group_rules``) while the ``scope`` has site owners.
+    class cannot check it. At a path other than the holder's own input, a site of which no model is built yields
+    its group rules (``_site_group_rules``) while the ``scope`` has site owners.
     """
     if (
         (site_owners := scope.site_owners) is not None
@@ -1535,6 +1550,8 @@ def add_path_rules_validator(
                 rules.append(rule)
 
     if is_root_model:
+        if (site_rule := _site_group_rules(parser, obj, (), ())) and not _custom_helper_drops(parser, site_rule):
+            rules.append(site_rule)
         root_type = fields[0].data_type if fields else None
         owned_paths = get_executable_unique_items_paths(parser, root_type, ()) if root_type is not None else None
         add_rules(

@@ -1,4 +1,4 @@
-"""Check the group rules of if/then/else branches and of sites typed as a referenced class (#7700, #7701, #7702)."""
+"""Check the group rules of if/then/else branches and of sites no model is built of (#7700, #7701, #7702, #7923)."""
 
 from __future__ import annotations
 
@@ -28,6 +28,9 @@ READ_ONLY_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_read_
 SITES_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_sites.json"
 SITES_DRAFT_7_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_sites_draft7.json"
 ISSUE_7702_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_issue_7702.json"
+ISSUE_7923_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_issue_7923.json"
+ROOT_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_root.json"
+ROOT_REF_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_root_ref.json"
 BOOLEAN_NUMBER_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_conditional_boolean_number.json"
 MAPPED_SITE_PATH = JSON_SCHEMA_DATA_PATH / "mapped_ref_schema_validators/order_site_rules.json"
 DOCUMENTS = (
@@ -375,6 +378,62 @@ SITE_DOCUMENTS = (
     {"restated": {"start": 1}},
     {"probe": {"scheme": {"start": 1}}},
     {"probe": {"scheme": {"start": 1, "endValue": 2}}},
+    {"source": {"url": "u"}},
+    {"source": {"url": "u", "filePath": "p"}},
+    {"source": {}},
+    {"extensions": {"x-a": {"url": "u"}}},
+    {"extensions": {"x-a": {"url": "u", "filePath": "p"}}},
+    {"extensions": {"x-a": {}}},
+    {"sourceTable": {"name": "n", "s": {"filePath": "p"}}},
+    {"sourceTable": {"name": "n", "s": {}}},
+    {"sourceMap": {"s": {"filePath": "p"}}},
+    {"sourceMap": {"s": {"url": "u", "filePath": "p"}}},
+    {"sourceMaps": {"m": {"s": {"url": "u"}}}},
+    {"sourceMaps": {"m": {"s": {}}}},
+    {"sources": [{"url": "u"}]},
+    {"sources": [{"url": "u"}, {}]},
+    {"anySource": {"url": "u", "filePath": "p"}},
+    {"anySource": {}},
+    {"notBoth": {"url": "u"}},
+    {"notBoth": {"url": "u", "filePath": "p"}},
+    {"notAny": {}},
+    {"notAny": {"filePath": "p"}},
+    {"needsUrl": {"url": "u"}},
+    {"needsUrl": {}},
+    {"untyped": {"filePath": "p"}},
+    {"untyped": {"url": "u", "filePath": "p"}},
+    {"untyped": "s"},
+    {"conditional": {"url": "u", "filePath": "p"}},
+    {"conditional": {}},
+    {"conditional": {"url": "u"}},
+    {"sourceOrText": "s"},
+    {"sourceOrText": {"url": "u"}},
+    {"sourceOrText": {}},
+    {"sourceOrModel": {"label": "l"}},
+    {"sourceOrModel": {"url": "u", "filePath": "p"}},
+    {"keywords": {"a-b": 1}},
+    {"keywords": {"a-b": 1, "class": 1}},
+    {"keywords": {}},
+    {"namedSource": {"url": "u"}},
+    {"namedSource": {}},
+    {"namedSources": [{"filePath": "p"}]},
+    {"namedSources": [{"url": "u", "filePath": "p"}]},
+    {"modelSource": {"url": "u", "filePath": "p"}},
+    {"composedSource": {"url": "u", "filePath": "p"}},
+    {"refSource": {"url": "u", "filePath": "p"}},
+    {"theme": {"lightMode": "l"}},
+    {"theme": {}},
+    {"plain": {}},
+    {"pet": {"petType": "c", "meowVolume": 1}},
+    {"pet": {"meowVolume": 1}},
+    {"pet": {"pet_type": "c", "meow_volume": 1}},
+    {"inlinePet": {"petType": "d", "barkVolume": 1}},
+    {"inlinePet": {"barkVolume": 1}},
+    {"inlinePet": {"pet_type": "d", "bark_volume": 1}},
+    {"inline_pet": {"pet_type": "d", "bark_volume": 1}},
+    {"branchTheme": {"lightMode": "l"}},
+    {"branchTheme": {}},
+    {"branchTheme": {"light_mode": "l"}},
 )
 
 
@@ -384,9 +443,10 @@ SITE_DOCUMENTS = (
         (),
         ("--snake-case-field",),
         ("--allow-population-by-field-name",),
+        ("--snake-case-field", "--allow-population-by-field-name"),
         ("--strict-types", "str", "bytes", "int", "float", "bool", "--use-title-as-name"),
     ],
-    ids=["default", "snake_case_field", "population_by_field_name", "strict_types"],
+    ids=["default", "snake_case_field", "population_by_field_name", "field_names", "strict_types"],
 )
 def test_schema_validator_required_groups_sites(output_file: Path, option: tuple[str, ...]) -> None:
     """Check the group rules of a site typed as the class it references, which the class leaves unchecked.
@@ -397,6 +457,14 @@ def test_schema_validator_required_groups_sites(output_file: Path, option: tuple
     kept as a class of its own checks them itself and adds no row to its holder. A union branch without the rule
     leaves the site unchecked (``mixed``: the model accepts what the schema rejects there, never the reverse); so does
     --allow-population-by-field-name where the referenced class is not built yet when its holder is.
+
+    An object that lists no properties (a property, a pattern or additional property value, an item, a union branch,
+    a ``$defs`` entry written as a ``RootModel`` of a mapping) is a mapping keyed by the input names: its holder, or
+    its root model, checks its ``required``, groups and if/then/else by those names (#7923). An untyped site leaves a
+    value that is not an object unchecked; a union with an object model branch (``sourceOrModel``) leaves it unchecked.
+    A site typed as a union of models (``pet``, ``inlinePet``: oneOf of ``$ref`` classes; ``branchTheme``: properties
+    in a branch) takes its field names under --allow-population-by-field-name, as a ``$ref`` site does, so it is
+    checked by JSON names only without that option (``field_names``).
     """
     run_main_and_assert(
         input_path=SITES_PATH,
@@ -483,6 +551,49 @@ def test_schema_validator_required_groups_issue_7702(output_file: Path) -> None:
             + f"Ladder(start=1, end=5): {_accepts(ladder.model_validate, {'start': 1, 'end': 5})}\n",
             name="payloads",
         )
+
+
+@pytest.mark.parametrize(
+    ("input_path", "documents"),
+    [
+        (ISSUE_7923_PATH, ({"x-a": {"a": 1}}, {"x-a": {"a": 1, "b": 2}}, {"x-a": {}}, {"x-a": {"b": 2}})),
+        (
+            ROOT_PATH,
+            (
+                {"name": "n", "url": "u"},
+                {"name": "n", "url": "u", "filePath": "p"},
+                {"name": "n"},
+                {"url": "u"},
+            ),
+        ),
+        (ROOT_REF_PATH, ({"url": "u"}, {"url": "u", "filePath": "p"}, {})),
+    ],
+    ids=["issue_7923", "root", "root_ref"],
+)
+def test_schema_validator_required_groups_unbuilt_root(
+    output_file: Path, input_path: Path, documents: tuple[object, ...]
+) -> None:
+    """Check the group rules of a root object that lists no properties, written as a mapping, on its own input.
+
+    The root of #7923 holds its ``x-`` values, whose oneOf groups it checks at their path; a root whose own ``required``
+    and oneOf groups sit beside no properties, or beside a ``$ref`` to an open object, is a ``RootModel`` of a
+    mapping that checks them on its input.
+    """
+    run_main_and_assert(
+        input_path=input_path,
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+            "--generate-schema-validators",
+        ],
+    )
+    with _generated_model(output_file, input_path.stem, "Config") as model:
+        assert_output(_verdicts(input_path, model, documents), name="payloads")
 
 
 @pytest.mark.parametrize(
