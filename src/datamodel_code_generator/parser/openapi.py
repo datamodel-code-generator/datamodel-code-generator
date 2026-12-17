@@ -216,6 +216,11 @@ class MediaSchemaSource:
     location: SchemaLocation | None = None
 
 
+def _declaration(media_obj: MediaObject, *, from_item_schema: bool) -> SchemaLocation | None:
+    """Return where the media type object declares the ``schema`` or ``itemSchema`` its parsed schema is read from."""
+    return (medium := media_obj.schema_location) and medium.child("itemSchema" if from_item_schema else "schema")
+
+
 @record(slots=False)
 class RawMediaSchemaSource:
     """Schema extracted from a raw OpenAPI media type object."""
@@ -1358,8 +1363,7 @@ class OpenAPIParser(JsonSchemaParser):
         if (media_schema := self._get_media_schema(media_obj)) is None:
             return None
         item = media_schema.from_item_schema
-        held = (medium := media_obj.schema_location) and medium.child("itemSchema" if item else "schema")
-        record_parsed_root("item" if item else "body", held, path)
+        record_parsed_root("item" if item else "body", _declaration(media_obj, from_item_schema=item), path)
         return self._parse_schema_or_ref(
             name,
             media_schema.schema,
@@ -1427,14 +1431,18 @@ class OpenAPIParser(JsonSchemaParser):
         camel_path_name = snake_to_upper_camel(normalized, target_python_version=target)
         return f"{camel_path_name}{method.capitalize()}{suffix}"
 
-    def _content_parameter_schema(self, source: MediaSchemaSource, path: list[str], key: list[str]) -> JsonSchemaObject:
+    def _content_parameter_schema(
+        self, source: MediaSchemaSource, path: list[str], key: list[str], declaration: SchemaLocation | None
+    ) -> JsonSchemaObject:
         """Return the schema a parameter reads from the media schema of its content, at ``path``; ``key`` names it.
+
+        ``declaration`` locates the ``schema`` or ``itemSchema`` of the media type object the schema is read from.
 
         Row ``legacy-content-parameter-copy``: a media schema that is a Reference Object reads as a copy of the schema
         it names, which gets a model of its own or, for a scalar, the inline type, default and description of the
         target; under --keep-content-parameter-refs it stays the ``$ref``, as a parameter's own schema does.
         """
-        record_parsed_root("parameter", source.location, key)
+        record_parsed_root("parameter", declaration, key)
         schema = source.schema
         if isinstance(schema, bool):
             return _all_of_values.site_schema(
@@ -1507,7 +1515,12 @@ class OpenAPIParser(JsonSchemaParser):
                     schema_path = self._media_schema_path(
                         [*path, name, parameter_name, media_type], from_item_schema=schema_result.from_item_schema
                     )
-                    field_schema = self._content_parameter_schema(schema_result, schema_path, [*path, parameter_name])
+                    field_schema = self._content_parameter_schema(
+                        schema_result,
+                        schema_path,
+                        [*path, parameter_name],
+                        _declaration(media_obj, from_item_schema=schema_result.from_item_schema),
+                    )
                     data_types.append(self.parse_item(field_name, field_schema, schema_path))
                     field_schemas.append((field_schema, schema_path))
                 if not data_types:

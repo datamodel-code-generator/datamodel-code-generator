@@ -330,6 +330,17 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
             ["--openapi-scopes", "schemas", "paths"],
             id="paths-bodies-boolean-schema",
         ),
+        pytest.param(
+            "model_name_map_class_key.yaml",
+            ["--openapi-scopes", "api", "--model-name-map", '{"Pet": "Animal"}'],
+            id="model-name-map-class-key-api",
+        ),
+        pytest.param("components_boolean_schema.yaml", ["--openapi-scopes", "schemas"], id="components-boolean-schema"),
+        pytest.param(
+            "parameters_content_item_schema.yaml",
+            ["--openapi-scopes", "paths"],
+            id="parameters-content-item-schema-paths",
+        ),
         pytest.param("callbacks.yaml", ["--openapi-scopes", "api"], id="callbacks-api"),
         pytest.param("item_schema_media.yaml", ["--openapi-scopes", "api"], id="item-schema-media-api"),
         pytest.param("item_schema_media.yaml", ["--openapi-scopes", "paths"], id="item-schema-media-paths"),
@@ -385,7 +396,9 @@ def test_recommend_options_for_schemas(
     depth first, and of the path items and callbacks of the components, each path item once (two webhooks naming one
     path item hold one operation; under the webhooks scope they hold two) and no ``x-`` key of a callback; the paths
     scope reads no callback. A media type object's ``itemSchema`` counts from OpenAPI 3.2, without a ``schema``, as the
-    array of its items that generation reads, once for a node several bodies name, and is no inline object body.
+    array of its items that generation reads, once for a node several bodies name, and is no inline object body. A
+    generation that parses the input twice, because ``--model-name-map`` holds a class name, counts each operation once,
+    and a boolean component counts like ``{}``. A content parameter with an ``itemSchema`` counts its schema.
     """
     extra = [] if "--preset" in args else ["--target-python-version", "3.14"]
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))

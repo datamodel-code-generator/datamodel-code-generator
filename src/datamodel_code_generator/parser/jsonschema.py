@@ -8646,6 +8646,10 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             return _source_location(raw)
         return held[1] if (held := self._held_value) is not None and held[0] is raw else None
 
+    def _held_location(self) -> SchemaLocation | None:
+        """Return the location its holder gives the value held while it is handled (``_value_held_at``), if any."""
+        return None if (held := self._held_value) is None else held[1]
+
     @contextmanager
     def _value_held_at(self, raw: YamlValue, location: SchemaLocation | None) -> Generator[None, None, None]:
         """Give a raw schema value that is not a JSON object the location of its holder while it is handled."""
@@ -8961,7 +8965,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         Model roots parsed here are shared definitions, so $dynamicRef resolves without the bindings
         of any referencing schema.
         """
-        record_parsed_root("schema", obj.schema_location, path)
+        record_parsed_root(
+            "schema", obj.schema_location if obj.schema_location is not None else self._held_location(), path
+        )
         if not (self._schema_resource_registry.embeds or self._schema_resource_registry.dynamic_anchors):
             self._parse_schema_obj(name, obj, path)
             return

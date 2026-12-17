@@ -377,15 +377,13 @@ def _parsed_schemas(
     paths and webhooks bodies whose model ``--openapi-as-definitions paths-bodies`` changes, and the operations of the
     api scope's walk held by ``paths``: a path item there, then a method or an additional operation and its name.
     """
-    main = next(location.document for role, location, _ in parsed if role == "document" and location is not None)
+    main = next(location.document for role, location, _ in parsed if role == "document")
     roots: list[tuple[str, object]] = []
     parameters: dict[tuple[str, ...], dict[str, object]] = {}
     emitted: dict[str, Any] = {}
     walked: set[int] = set()
     bodies = operations = 0
     for role, location, key in parsed:
-        if location is None:
-            continue
         node = descend(cast("Any", document), location.tokens, "canonical") if location.document == main else None
         bodies += role == "body" and isinstance(node, dict) and _is_inline_object_body(node)
         operations += (
