@@ -1,6 +1,0 @@
-[[change]]
-id = "build-stored-python-outputs"
-category = "harness"
-title = "Build the stored outputs with the libraries they target"
-summary = "The package writes the same output; a new check builds the stored Python outputs a pull request changes with the libraries they target, and the list of checks run on the tree names it."
-refs = ["#7939"]

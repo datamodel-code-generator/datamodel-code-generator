@@ -1,9 +1,0 @@
-[[change]]
-id = "zizmor-1-33"
-category = "internal"
-title = "Pin the zizmor hook to 1.33.1"
-summary = "The pre-commit zizmor hook installs zizmor 1.33.1, the version the lock pins; the package writes the same output."
-refs = ["#7976"]
-covers = [
-    "pre_commit_hooks/hook_dependency_pins_are_locked_versions.txt",
-]

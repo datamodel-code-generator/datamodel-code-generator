@@ -1,9 +1,0 @@
-[[change]]
-id = "related-tests-follow-importers"
-category = "harness"
-title = "related_tests.py follows a changed test-module name into its importers"
-summary = "Only the test tooling changes: a stored where report quotes the line count of scripts/related_tests.py, which grew. The package writes the same output."
-refs = ["#7639"]
-covers = [
-    "where_script/where_reads_other_inputs[line-past-the-file].txt",
-]

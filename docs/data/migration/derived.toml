@@ -23,6 +23,7 @@
 "20261128" = "0.105.0"
 "20261206" = "0.109.0"
 "20261208" = "0.110.0"
+"20261216" = "0.113.0"
 
 [options]
 "--apply-default-values-to-true-properties" = "0.102.0"
@@ -46,6 +47,7 @@
 "--open-enum-base-class-map" = "0.97.0"
 "--open-enums" = "0.97.0"
 "--open-enums=responses" = "0.112.0"
+"--openapi-include-schemas" = "0.113.0"
 "--order-bool-before-float-union-members" = "0.108.0"
 "--read-allof-parents-as-their-models" = "0.101.0"
 "--read-format-as-annotation" = "0.97.0"
@@ -63,10 +65,12 @@
 "--read-yaml-1-1-numbers-as-text" = "0.97.0"
 "--rename-fields-hiding-types-from-type-checkers" = "0.101.0"
 "--rename-redeclared-fields-hiding-types" = "0.101.0"
+"--search-options" = "0.113.0"
 "--strict-types=date" = "0.101.0"
 "--strict-types=datetime" = "0.101.0"
 "--strict-types=time" = "0.101.0"
 "--untyped-value-type" = "0.97.0"
+"--use-mapped-variants-beside-subtypes" = "0.113.0"
 "--use-root-model-any-for-custom-type-path" = "0.105.0"
 "--use-root-types-for-mixed-union-map-keys" = "0.101.0"
 "--use-str-for-formats-msgspec-cannot-decode" = "0.101.0"

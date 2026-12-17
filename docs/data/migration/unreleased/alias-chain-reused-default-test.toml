@@ -1,9 +1,0 @@
-[[change]]
-id = "alias-chain-reused-default-test"
-category = "harness"
-title = "Test a default read through an alias --reuse-model makes"
-summary = "A field default read through an alias that --reuse-model makes of a duplicate, at the head and in the middle of a chain of aliases; only a test input is added and the output is the same as on main."
-refs = ["#8064"]
-covers = [
-    "main/jsonschema/main_jsonschema/type_alias_reused_default.py",
-]

@@ -11,6 +11,7 @@
   "cli-option.install-skill": "0.76.0",
   "cli-option.recommend-options": "0.86.0",
   "cli-option.schema-validator-type": "0.66.1",
+  "cli-option.search-options": "0.113.0",
   "cli-option.untrusted-input": "0.92.0",
   "cli-option.use-missing-sentinel": "0.66.1",
   "cli-option.use-type-alias": "0.36.0",
@@ -178,6 +179,7 @@
   "openapi_as_definitions",
   "openapi_include_info_version",
   "openapi_include_paths",
+  "openapi_include_schemas",
   "openapi_scopes",
   "order_bool_before_float_union_members",
   "order_constructor_fields_by",
@@ -286,6 +288,7 @@
   "use_generic_base_class",
   "use_generic_container_types",
   "use_inline_field_description",
+  "use_mapped_variants_beside_subtypes",
   "use_missing_sentinel",
   "use_msgspec_forbid_unknown_fields",
   "use_msgspec_meta_for_map_keys",
@@ -1231,6 +1234,10 @@
    "aliases": [],
    "choices": null
   },
+  "--openapi-include-schemas": {
+   "aliases": [],
+   "choices": null
+  },
   "--openapi-scopes": {
    "aliases": [],
    "choices": [
@@ -1347,6 +1354,7 @@
     "practical-py310-20261128",
     "practical-py310-20261206",
     "practical-py310-20261208",
+    "practical-py310-20261216",
     "practical-py311-20260619",
     "practical-py311-20260826",
     "practical-py311-20260909",
@@ -1367,6 +1375,7 @@
     "practical-py311-20261128",
     "practical-py311-20261206",
     "practical-py311-20261208",
+    "practical-py311-20261216",
     "practical-py312-20260619",
     "practical-py312-20260826",
     "practical-py312-20260909",
@@ -1387,6 +1396,7 @@
     "practical-py312-20261128",
     "practical-py312-20261206",
     "practical-py312-20261208",
+    "practical-py312-20261216",
     "practical-py313-20260619",
     "practical-py313-20260826",
     "practical-py313-20260909",
@@ -1407,6 +1417,7 @@
     "practical-py313-20261128",
     "practical-py313-20261206",
     "practical-py313-20261208",
+    "practical-py313-20261216",
     "practical-py314-20260619",
     "practical-py314-20260826",
     "practical-py314-20260909",
@@ -1427,6 +1438,7 @@
     "practical-py314-20261128",
     "practical-py314-20261206",
     "practical-py314-20261208",
+    "practical-py314-20261216",
     "practical-py315-20261015",
     "practical-py315-20261017",
     "practical-py315-20261027",
@@ -1444,6 +1456,7 @@
     "practical-py315-20261128",
     "practical-py315-20261206",
     "practical-py315-20261208",
+    "practical-py315-20261216",
     "standard-py310-20260619",
     "standard-py310-20260826",
     "standard-py310-20260909",
@@ -1464,6 +1477,7 @@
     "standard-py310-20261128",
     "standard-py310-20261206",
     "standard-py310-20261208",
+    "standard-py310-20261216",
     "standard-py311-20260619",
     "standard-py311-20260826",
     "standard-py311-20260909",
@@ -1484,6 +1498,7 @@
     "standard-py311-20261128",
     "standard-py311-20261206",
     "standard-py311-20261208",
+    "standard-py311-20261216",
     "standard-py312-20260619",
     "standard-py312-20260826",
     "standard-py312-20260909",
@@ -1504,6 +1519,7 @@
     "standard-py312-20261128",
     "standard-py312-20261206",
     "standard-py312-20261208",
+    "standard-py312-20261216",
     "standard-py313-20260619",
     "standard-py313-20260826",
     "standard-py313-20260909",
@@ -1524,6 +1540,7 @@
     "standard-py313-20261128",
     "standard-py313-20261206",
     "standard-py313-20261208",
+    "standard-py313-20261216",
     "standard-py314-20260619",
     "standard-py314-20260826",
     "standard-py314-20260909",
@@ -1544,6 +1561,7 @@
     "standard-py314-20261128",
     "standard-py314-20261206",
     "standard-py314-20261208",
+    "standard-py314-20261216",
     "standard-py315-20261015",
     "standard-py315-20261017",
     "standard-py315-20261027",
@@ -1560,7 +1578,8 @@
     "standard-py315-20261127",
     "standard-py315-20261128",
     "standard-py315-20261206",
-    "standard-py315-20261208"
+    "standard-py315-20261208",
+    "standard-py315-20261216"
    ]
   },
   "--profile": {
@@ -1795,6 +1814,10 @@
     "lenient",
     "strict"
    ]
+  },
+  "--search-options": {
+   "aliases": [],
+   "choices": null
   },
   "--serialization-aliases": {
    "aliases": [],
@@ -2118,6 +2141,12 @@
   },
   "--use-inline-field-description": {
    "aliases": [],
+   "choices": null
+  },
+  "--use-mapped-variants-beside-subtypes": {
+   "aliases": [
+    "--no-use-mapped-variants-beside-subtypes"
+   ],
    "choices": null
   },
   "--use-missing-sentinel": {
@@ -2689,6 +2718,20 @@
    "standard-py313-20261208": "dc9cbe84476c2c06",
    "standard-py314-20261208": "dc9cbe84476c2c06",
    "standard-py315-20261208": "dc9cbe84476c2c06"
+  },
+  "20261216": {
+   "practical-py310-20261216": "7e49ea87428538cb",
+   "practical-py311-20261216": "51b98041aaafcad0",
+   "practical-py312-20261216": "51b98041aaafcad0",
+   "practical-py313-20261216": "51b98041aaafcad0",
+   "practical-py314-20261216": "51b98041aaafcad0",
+   "practical-py315-20261216": "51b98041aaafcad0",
+   "standard-py310-20261216": "7f6fba564852d068",
+   "standard-py311-20261216": "51b08a79738148e2",
+   "standard-py312-20261216": "51b08a79738148e2",
+   "standard-py313-20261216": "51b08a79738148e2",
+   "standard-py314-20261216": "51b08a79738148e2",
+   "standard-py315-20261216": "51b08a79738148e2"
   }
  },
  "python_api": [
