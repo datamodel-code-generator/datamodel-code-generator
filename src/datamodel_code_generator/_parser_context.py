@@ -82,6 +82,3 @@ _SOURCE_OPTION_NAMES = (
     "http_timeout",
     "external_ref_mapping",
 )
-
-
-__all__ = ["ParserSourceContext"]

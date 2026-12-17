@@ -8,8 +8,6 @@ from __future__ import annotations
 
 from typing import Literal, TypeAlias
 
-__all__ = ["DisagreementKind", "InputSource", "OptionValue", "RecommendMode"]
-
 RecommendMode: TypeAlias = Literal["quick", "full"]
 """The mode a recommendation runs in."""
 InputSource: TypeAlias = Literal["file", "url", "stdin", "directory", "input-model"]

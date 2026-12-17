@@ -147,30 +147,3 @@ def names_file(name: str, value: object) -> bool:
     (``[aliases].json``), as the JSON options read a file by that name before they read the value as JSON.
     """
     return names_path(name, value) or (isinstance(value, str | Path) and json_file(value) is not None)
-
-
-__all__ = [
-    "CALLER_RELATIVE_PATH_FIELDS",
-    "CLI_RESOLVED_PATH_FIELDS",
-    "DEFAULT_ENCODING",
-    "DEFAULT_WATCH_DELAY",
-    "JSON_FIELDS",
-    "MODEL_JSON_FIELDS",
-    "OUTPUT_PATH_FIELDS",
-    "PATH_FIELDS",
-    "PATH_FIELD_NAMES",
-    "PYPROJECT_API_PATH_FIELDS",
-    "PYPROJECT_PATH_FIELDS",
-    "TARGET_JSON_FIELDS",
-    "TARGET_SELECTORS",
-    "WATCHED_DIRECTORY_FIELDS",
-    "WATCHED_FILE_FIELDS",
-    "WATCHED_OUTPUT_FIELDS",
-    "WATCHED_PATH_FIELDS",
-    "PathField",
-    "WatchedAs",
-    "json_file",
-    "names_file",
-    "names_path",
-    "option_path",
-]

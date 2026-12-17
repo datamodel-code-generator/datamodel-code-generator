@@ -15,8 +15,6 @@ from typing import Final
 
 from datamodel_code_generator._warning_control import frame_at, warn_at_frame
 
-__all__ = ["warn_as_module", "warn_as_parser_base"]
-
 _PARSER_BASE_MODULE: Final = "datamodel_code_generator.parser.base"
 
 

@@ -38,8 +38,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.reference import Reference
     from datamodel_code_generator.types import DataType
 
-__all__ = ["OMIT_UNTAKEN_UNION_CONSTRAINTS"]
-
 
 def _keeps_check(  # noqa: PLR0917
     facts: FinalFacts,

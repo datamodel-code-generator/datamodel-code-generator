@@ -49,7 +49,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.reference import Reference
     from datamodel_code_generator.types import DataType
 
-__all__ = ["ORDER_BOOL_BEFORE_FLOAT_UNION_MEMBERS"]
 
 _NONE: Final = "None"
 

@@ -46,21 +46,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator._target_contract import LiteralScalar, TypeView
     from datamodel_code_generator.types import DataType
 
-__all__ = (
-    "Members",
-    "ReadChannel",
-    "ReadDocument",
-    "ReadHandshakeParameter",
-    "ReadMember",
-    "ReadMessage",
-    "ReadParameter",
-    "ReadScheme",
-    "ReadServer",
-    "Requirement",
-    "Walk",
-    "WalkedMessage",
-    "read",
-)
 
 Action: TypeAlias = Literal["send", "receive"]
 Requirement: TypeAlias = tuple[tuple[str, tuple[str, ...]], ...]

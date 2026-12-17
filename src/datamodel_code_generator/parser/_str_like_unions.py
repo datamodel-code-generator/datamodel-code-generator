@@ -42,7 +42,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.reference import Reference
     from datamodel_code_generator.types import DataType
 
-__all__ = ["MERGE_MSGSPEC_STR_LIKE_UNION_MEMBERS"]
 
 _Slot: TypeAlias = "tuple[DataType, str | None]"
 """A written member of a union and the str-like member msgspec counts it as, or None."""

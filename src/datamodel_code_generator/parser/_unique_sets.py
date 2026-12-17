@@ -58,7 +58,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser._phases import FinalFacts, _DecisionWriter
     from datamodel_code_generator.types import DataType
 
-__all__ = ["WRITE_UNIQUE_ITEMS_AS_SETS"]
 
 _ANY_TYPES = frozenset({"Any", "object"})
 """The types whose values are any value, some of which do not hash."""

@@ -8,8 +8,6 @@ from __future__ import annotations
 
 from enum import Enum, unique
 
-__all__ = ["Phase"]
-
 
 @unique
 class Phase(Enum):

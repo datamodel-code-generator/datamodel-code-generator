@@ -132,6 +132,3 @@ def stable_toposort(
             sorted((node for node in nodes if node not in emitted), key=lambda node: (key(node), order_index[node]))
         )
     return result
-
-
-__all__ = ["post_order", "reach", "reaching", "stable_toposort"]

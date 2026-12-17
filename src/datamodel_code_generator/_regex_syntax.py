@@ -24,33 +24,6 @@ from datamodel_code_generator._records import record
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 
-__all__ = [
-    "PATTERN_SEARCH",
-    "EngineRow",
-    "PatternConjunction",
-    "PatternEngine",
-    "asks_python_engine",
-    "asks_surrogate_engine",
-    "conjoin_patterns",
-    "control_escapes_keep_meaning",
-    "has_lookaround",
-    "is_portable_pattern",
-    "literal_pattern_value",
-    "lookahead_patterns",
-    "may_exceed_size_limit",
-    "pairwise_patterns",
-    "pattern_admits",
-    "pattern_engine",
-    "pattern_implies",
-    "patterns_conjoin_on_every_engine",
-    "python_rejects",
-    "read_pattern",
-    "runs_on_default_engine",
-    "scan_regex_syntax",
-    "schema_pattern_finds",
-    "searches_alike",
-    "selects_python_engine",
-]
 
 EngineRow: TypeAlias = Literal["model", "adapter"]
 """What selects the ``python-re`` engine of a pattern: the config of a model, or a schema validator's adapter."""

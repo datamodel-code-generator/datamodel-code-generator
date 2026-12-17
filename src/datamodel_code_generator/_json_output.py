@@ -105,18 +105,3 @@ def json_schema_text(name: str) -> str:
     """Return the JSON Schema ``--output-format-json-schema`` prints for ``name``, importing only the module with it."""
     source = _JSON_SCHEMAS[name]
     return getattr(importlib.import_module(f"datamodel_code_generator.{source.module}"), source.function)()
-
-
-__all__ = [
-    "JSON_SCHEMA_DRAFT_2020_12",
-    "JSON_SCHEMA_NAMES",
-    "OUTPUT_HEAD",
-    "JsonSchemaPath",
-    "JsonStyle",
-    "OutputHead",
-    "dump_json",
-    "json_schema_path",
-    "json_schema_text",
-    "schema_document",
-    "write_streamed_json",
-]

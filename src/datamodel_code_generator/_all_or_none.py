@@ -24,6 +24,3 @@ def all_or_none(values: Iterable[_T | None], /) -> tuple[_T, ...] | None:
             return None
         found.append(value)
     return tuple(found)
-
-
-__all__ = ["all_or_none"]

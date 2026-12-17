@@ -70,36 +70,6 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
     from collections.abc import Set as AbstractSet
 
-__all__ = [
-    "ClassKeyRow",
-    "ClassScope",
-    "ConstructionKeys",
-    "ModelNameKeys",
-    "ModelNameRecord",
-    "ModelNames",
-    "RecordedOverrides",
-    "ScopedKeyRow",
-    "TypeOverrideLookups",
-    "TypeOverrideRow",
-    "class_field_key",
-    "class_key",
-    "class_name_keys",
-    "class_scope",
-    "closest_type_override_key",
-    "field_keys",
-    "first_given",
-    "first_present",
-    "mapped_base_class",
-    "model_level_type_override",
-    "model_name_path_keys",
-    "model_type_override",
-    "names_model_by_schema",
-    "record_written_as",
-    "scoped_key",
-    "template_data_keys",
-    "translate_class_keys",
-    "type_override_classes",
-]
 
 _ValueT = TypeVar("_ValueT")
 

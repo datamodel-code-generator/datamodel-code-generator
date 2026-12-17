@@ -15,7 +15,6 @@ from typing import TYPE_CHECKING, Final
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-__all__ = ["ASCII_WORD", "first_upper", "pascal_words"]
 
 ASCII_WORD: Final = re.compile(r"[A-Za-z0-9]+")
 """A word of a text: a run of ASCII letters and digits."""

@@ -9,20 +9,6 @@ from __future__ import annotations
 
 from typing import Final
 
-__all__ = (
-    "ASSIGNED",
-    "CASE_CHANGES",
-    "COMPOSITION_CHANGES",
-    "IDENTIFIER_CONTINUE",
-    "IDENTIFIER_START",
-    "NORMALIZATION_CHANGES",
-    "NUMERIC",
-    "TARGETS",
-    "UNICODE_VERSIONS",
-    "UNPRINTABLE",
-    "WORD",
-)
-
 TARGETS: Final = ("3.10", "3.11", "3.12", "3.13", "3.14", "3.15")
 """The target Python versions, oldest first."""
 UNICODE_VERSIONS: Final = ("13.0.0", "14.0.0", "15.0.0", "15.1.0", "16.0.0", "17.0.0")

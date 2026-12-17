@@ -40,16 +40,6 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator.enums import AllOfMergeMode
 
-__all__ = [
-    "LightweightTypesHost",
-    "build_lightweight_array_type",
-    "contains_false_schema",
-    "is_false_schema_item",
-    "is_list_with_any_item_type",
-    "merge_primitive_schemas",
-    "merge_primitive_schemas_for_allof",
-    "merge_schema_constraints",
-]
 
 _ALL_OF_MEMBER_SUFFIX: Final = re.compile(r"/allOf/\d+$")
 """The end of an allOf member's location, which a warning about the site leaves out."""

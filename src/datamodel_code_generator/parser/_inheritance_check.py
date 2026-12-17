@@ -28,8 +28,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.model.base import BaseClassDataType, DataModel
     from datamodel_code_generator.parser._passes._state import ModuleContextView
 
-__all__ = ["InheritanceCheckHost", "check_model_inheritance"]
-
 
 class InheritanceCheckHost(Protocol):
     """The options and run state of the parser that the inheritance check reads."""

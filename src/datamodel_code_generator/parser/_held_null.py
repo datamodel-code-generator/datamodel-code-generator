@@ -22,8 +22,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser._phases import FinalFacts, _DecisionWriter
     from datamodel_code_generator.types import DataType
 
-__all__ = ["OMIT_HELD_NULL"]
-
 
 def _types(data_type: DataType) -> Iterator[DataType]:
     """Yield ``data_type`` and every type nested in it (``type_children``), each after the types it holds."""

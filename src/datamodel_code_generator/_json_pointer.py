@@ -19,25 +19,6 @@ from urllib.parse import unquote
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
-__all__ = [
-    "NONCANONICAL_ESCAPE",
-    "NONCANONICAL_PERCENT",
-    "OpeningRow",
-    "decode_token",
-    "document_part",
-    "escape_token",
-    "fragment_part",
-    "fragment_pointer",
-    "fragment_tokens",
-    "is_array_index",
-    "is_pointer_fragment",
-    "join_pointer",
-    "pointer_opening",
-    "pointer_tokens",
-    "reference_tokens",
-    "unescape_token",
-    "uri_entry",
-]
 
 _T = TypeVar("_T")
 
