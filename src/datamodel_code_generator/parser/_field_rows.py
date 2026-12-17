@@ -128,7 +128,7 @@ class InheritedCopyOptions(TypedDict):
     register_references: bool
 
 
-class FieldFacts(TypedDict, total=False):
+class FieldFacts(FieldCopyFacts, total=False):
     """The values of one field that its builder passes: its own facts, and the options it sets itself.
 
     A field is built with exactly the keys its builder passes (they are its ``model_fields_set``); ``alias``, the
@@ -137,17 +137,7 @@ class FieldFacts(TypedDict, total=False):
 
     name: str | None
     alias: str | list[str] | None
-    default: Any
-    required: bool
-    nullable: bool | None
-    constraints: Any
-    extras: dict[str, Any]
-    has_default: bool
     original_name: str | None
-    type_has_null: bool | None
-    read_only: bool
-    write_only: bool
-    use_default_with_required: bool
     use_one_literal_as_default: bool
     use_annotated: bool
     use_field_description: bool

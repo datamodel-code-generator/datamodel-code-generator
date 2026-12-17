@@ -2681,7 +2681,7 @@ def test_bind_python_type_carries_shared_structure_and_ordered_imports() -> None
         Import.from_full_path("baz.Qux"),
     )
     assert deepcopy(data_type).python_type is data_type.python_type
-    assert DataModelFieldBase._has_explicit_typing_import_requirements(data_type)
+    assert tuple(DataModelFieldBase(name="value", data_type=data_type).imports) == tuple(data_type.python_type.imports)
 
     aliased_type = DataType(type=data_type.type, alias="alias.Model", python_type=data_type.python_type)
     model = BaseModel(

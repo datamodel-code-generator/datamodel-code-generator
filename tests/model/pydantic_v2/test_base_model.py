@@ -577,8 +577,14 @@ def test_parser_simple_field_call_keywords_match_model_fields() -> None:
     assert len(option_names) == len(option_dict.keys)
 
     rows_tree = ast.parse((Path(inspect.getfile(Parser)).parent / "_field_rows.py").read_text(encoding="utf-8"))
-    facts = next(node for node in rows_tree.body if isinstance(node, ast.ClassDef) and node.name == "FieldFacts")
-    fact_names = {node.target.id for node in facts.body if isinstance(node, ast.AnnAssign)}
+    classes = {node.name: node for node in rows_tree.body if isinstance(node, ast.ClassDef)}
+    fact_names = {
+        node.target.id
+        for name in ("FieldFacts", *map(ast.unparse, classes["FieldFacts"].bases))
+        if name in classes
+        for node in classes[name].body
+        if isinstance(node, ast.AnnAssign)
+    }
     left_out_names = {
         element.value
         for statement in rows_tree.body

@@ -27,7 +27,12 @@ from datamodel_code_generator._reference_graph import EdgeKind
 from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator._target_unicode import is_identifier
 from datamodel_code_generator.imports import IMPORT_UNION, Import
-from datamodel_code_generator.model import DataModel, DataModelFieldBase, _rebuild_model_with_datamodel_namespace
+from datamodel_code_generator.model import (
+    DataModel,
+    DataModelFieldBase,
+    _field_imports,
+    _rebuild_model_with_datamodel_namespace,
+)
 from datamodel_code_generator.model._constraints import PatternConstraints as _Constraints
 from datamodel_code_generator.model._decisions.assignment import (
     MsgspecWritten,
@@ -1274,12 +1279,13 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
     def _data_type_is_plain_union(data_type: DataType) -> bool:
         return bool(union_members(data_type))
 
-    def _data_type_spreads_members(self, data_type: DataType) -> bool:
+    @staticmethod
+    def _data_type_spreads_members(data_type: DataType) -> bool:
         """Return whether a field's unset union writes the members of its union type one by one.
 
         A union none of whose members writes anything renders ``Any`` whole, as every other hint of it does.
         """
-        return any(self._data_type_writes_hint(member) for member in union_members(data_type))
+        return any(_field_imports.data_type_writes_hint(member) for member in union_members(data_type))
 
     @staticmethod
     def _copy_data_type(data_type: DataType) -> DataType:
@@ -1310,7 +1316,7 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         has_none = self._field_has_top_level_none()
         if not has_none and self._data_type_spreads_members(written):
             data_types = [self._copy_data_type(child) for child in written.data_types]
-        elif self._data_type_has_renderable_structure(
+        elif _field_imports.data_type_has_renderable_structure(
             base_data_type := self._annotated_base_data_type()
         ) and not self._data_type_renders_none(base_data_type):
             data_types = [base_data_type]
@@ -1384,7 +1390,7 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
             or data_type.is_func
         ):
             return None
-        if self._has_explicit_typing_import_requirements(data_type) or self.type_has_null is True:
+        if _field_imports.has_explicit_typing_import_requirements(data_type) or self.type_has_null is True:
             return None
         if type_hint == NONE:
             return None
