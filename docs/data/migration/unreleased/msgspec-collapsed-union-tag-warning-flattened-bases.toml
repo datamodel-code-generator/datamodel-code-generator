@@ -11,3 +11,9 @@ covers = [
     "main/openapi/main_openapi/discriminator_reuse_variant_mapping[discriminator_reuse_variant_flattened_bases-extra_args13]._warnings.txt",
     "main/openapi/main_openapi/discriminator_reuse_variant_mapping[discriminator_reuse_variant_flattened_bases-extra_args14]._warnings.txt",
 ]
+
+[[change.cells]]
+input = ["tests/data/openapi/discriminator_reuse_variant_flattened_bases.yaml"]
+backends = ["msgspec.Struct"]
+options = "*"
+match = "\\S+ is a variant of discriminated unions that map '\\S+' to different tags: it keeps '\\S+' from \\S+, so these unions cannot decode it: .*\\.$"
