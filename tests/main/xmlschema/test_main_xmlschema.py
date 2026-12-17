@@ -445,6 +445,27 @@ def test_main_xmlschema_converted_defaults_take_the_type_of_their_field(
     assert_output("".join(f"{value!r}\n" for value in parsed))
 
 
+def test_main_xmlschema_typed_dict_imports_nothing_for_the_defaults_it_drops(output_file: Path) -> None:
+    """Import nothing for the temporal defaults of a TypedDict, which writes no default (#7840).
+
+    A field whose type keeps the logical class (``datetime``, ``timedelta``) holds the expression that builds its
+    default, and the module imported ``datetime as datetime_module`` for it although no line used it.
+    """
+    run_main_and_assert(
+        input_path=XML_SCHEMA_DATA_PATH / "temporal_default_types.xsd",
+        output_path=output_file,
+        input_file_type="xmlschema",
+        extra_args=[
+            *BACKEND_GOLDEN_TARGET_ARGS,
+            "--formatters",
+            "builtin",
+            "--output-model-type",
+            "typing.TypedDict",
+        ],
+        force_exec_validation=True,
+    )
+
+
 def test_main_xmlschema_single_root_same_name(output_file: Path) -> None:
     """Inline a single root type when no other definition references it."""
     run_main_and_assert(

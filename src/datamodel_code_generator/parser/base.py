@@ -2582,14 +2582,23 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         contexts: list[ModuleContext],
         model_imports: dict[DataModel, tuple[Import, ...]],
     ) -> None:
-        """Merge producer-registered imports only on the runtime-expression path."""
+        """Merge producer-registered imports only on the runtime-expression path.
+
+        A model whose output takes no deserialized default value (``SUPPORTS_DESERIALIZED_DEFAULT_VALUES``, a
+        TypedDict) writes no field default, so it adds none of the imports that only a default of its fields names.
+        """
         if not self._has_runtime_expressions:
             return
         for ctx in contexts:
             for model in ctx.models:
                 runtime_imports: list[Import] = []
                 for field, hint_type in _hint_data_types(model):
-                    runtime_imports.extend(field.runtime_expression_imports)
+                    unwritten = (
+                        () if model.SUPPORTS_DESERIALIZED_DEFAULT_VALUES else runtime_expression_imports(field.default)
+                    )
+                    runtime_imports.extend(
+                        import_ for import_ in field.runtime_expression_imports if import_ not in unwritten
+                    )
                     for data_type in hint_type.all_data_types:
                         runtime_imports.extend(data_type.runtime_expression_imports)
                 if runtime_imports:
