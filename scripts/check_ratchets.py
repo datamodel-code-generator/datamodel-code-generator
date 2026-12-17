@@ -118,7 +118,6 @@ import datetime as dt
 import io
 import itertools
 import json
-import multiprocessing
 import os
 import re
 import shutil
@@ -129,7 +128,6 @@ import tarfile
 import tempfile
 import tokenize
 from collections import Counter, defaultdict
-from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
@@ -524,16 +522,13 @@ ADVICE = {
 }
 
 
-def _file_lines() -> defaultdict[str, list[int]]:
-    """Return the empty file -> line numbers of a key (a function, so that a `Tally` crosses a process boundary)."""
-    return defaultdict(list)
-
-
 @dataclass
 class Tally:
     """The sites of every key: key -> file -> line numbers (0 where an entry has no line)."""
 
-    sites: defaultdict[str, defaultdict[str, list[int]]] = field(default_factory=lambda: defaultdict(_file_lines))
+    sites: defaultdict[str, defaultdict[str, list[int]]] = field(
+        default_factory=lambda: defaultdict(lambda: defaultdict(list))
+    )
 
     def add(self, key: str, path: str, line: int = 0) -> None:
         """Count one hatch of ``key`` in ``path``."""
@@ -1363,9 +1358,9 @@ def _import_cycle_tally(tally: Tally, root: Path, files: list[str]) -> None:
             tally.add(key, path, line)
 
 
-def _source_rule_tally(tally: Tally, root: Path, files: list[str]) -> None:
+def _source_rule_tally(tally: Tally, root: Path, files: list[str], models: Models | None) -> None:
     """Count the sites of every source rule that runs without a base, in the Python files of the tree."""
-    tree = SourceTree(root, frozenset(files))
+    tree = SourceTree(root, frozenset(files), models)
     findings = run_source_rules(tree, SOURCE_RULES, None)
     for finding in (finding for found in findings.values() for finding in found):
         tally.add(f"source-rule:{finding.rule}", finding.path, finding.line)
@@ -1373,9 +1368,8 @@ def _source_rule_tally(tally: Tally, root: Path, files: list[str]) -> None:
         tally.add("source-rule:unreadable", f"{path} ({error})")
 
 
-def _candidate_lines(base_root: Path, head_root: Path) -> list[str]:
+def _candidate_lines(base_root: Path, head_root: Path, models: Models) -> list[str]:
     """List the candidates of the base-relative source rules for the head against the base; they never fail."""
-    models: Models = {}
     head = SourceTree(head_root, frozenset(_tree_files(head_root)), models)
     findings = run_source_rules(head, REPORTED_RULES, SourceTree(base_root, models=models))
     lines: list[str] = []
@@ -1396,10 +1390,11 @@ def count_tree(
     *,
     historical: bool = False,
     sites: FileSites | None = None,
+    models: Models | None = None,
 ) -> Tally:
     """Count every escape hatch of the tree at ``root``; ``historical`` for a base revision (`_stored_list_tally`).
 
-    ``sites`` holds what `_file_sites` counted in this tree already.
+    ``sites`` holds what `_file_sites` counted in this tree already; ``models`` the source files already read.
     """
     path = root / "pyproject.toml"
     pyproject = tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
@@ -1414,7 +1409,7 @@ def count_tree(
     _stored_list_tally(tally, root, historical=historical)
     _named_output_tally(tally, root)
     _import_cycle_tally(tally, root, files)
-    _source_rule_tally(tally, root, files)
+    _source_rule_tally(tally, root, files, models)
     return tally
 
 
@@ -1836,28 +1831,21 @@ def _compare(base_ref: str, head_root: Path, ruff: list[str], ruff_args: list[st
         with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
             tar.extractall(base_root, filter="data")
         copy = base_root / SCRIPT
+        models: Models = {}
         head_sites = _file_sites(head_root, _tree_files(head_root))
         base_sites = _file_sites(base_root, _tree_files(base_root), head_sites)
-        # The counts of the two trees read nothing of each other, nor do the copy's: two run side by side (a counter
-        # holds a tree's models, about 3 GB), and this process lists the candidates meanwhile.
-        copy_runs = copy.is_file() and not _code_is_unchanged(base_root, head_root)
-        with ProcessPoolExecutor(2, mp_context=multiprocessing.get_context("spawn")) as pool:
-            base_count = pool.submit(count_tree, base_root, ruff, historical=True, sites=base_sites)
-            head_count = pool.submit(count_tree, head_root, ruff, sites=head_sites)
-            copy_count = [
-                pool.submit(_copy_counts, copy, root, ruff_args, what, fork)
-                for root, what in ((base_root, "the base revision"), (head_root, "the working tree"))
-                if copy_runs
-            ]
-            candidates = _candidate_lines(base_root, head_root)
-            base, head = base_count.result(), head_count.result()
-            if not copy.is_file():
-                copy_counts: tuple[dict[str, dict[str, int]], dict[str, dict[str, int]]] = ({}, {})
-            elif copy_runs:
-                copy_counts = (copy_count[0].result(), copy_count[1].result())
-            else:
-                # The copy's code is this run's: its counts are this run's, so it runs no second time.
-                copy_counts = (base.counts(), head.counts())
+        base = count_tree(base_root, ruff, historical=True, sites=base_sites, models=models)
+        head = count_tree(head_root, ruff, sites=head_sites, models=models)
+        if not copy.is_file():
+            copy_counts: tuple[dict[str, dict[str, int]], dict[str, dict[str, int]]] = ({}, {})
+        elif _code_is_unchanged(base_root, head_root):
+            # The copy's code is this run's: its counts are this run's, so it runs no second time.
+            copy_counts = (base.counts(), head.counts())
+        else:
+            copy_counts = (
+                _copy_counts(copy, base_root, ruff_args, "the base revision", fork),
+                _copy_counts(copy, head_root, ruff_args, "the working tree", fork),
+            )
         judging = Judging(ABSOLUTE_KEYS | _absolute_keys(base_root), tuple(read_lanes(head_root)[0]))
         approvals = Approvals(_read_approvals(base_root, judging.absolute)[0], _judged_pull_requests(head_root, fork))
         head_rises = set(_rises(base.counts(), head.counts(), approvals, judging))
@@ -1873,6 +1861,7 @@ def _compare(base_ref: str, head_root: Path, ruff: list[str], ruff_args: list[st
             lambda key, total: key in seen or approvals.covering(key, total) is not None,
             judging,
         )
+        candidates = _candidate_lines(base_root, head_root, models)
     rose = bool(head_rises or copy_lines or unreadable)
     verdict = (
         "Some keys rose: the budget is the base. Exit status 0 unless --enforce is given. "
