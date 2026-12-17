@@ -2,22 +2,23 @@
 
 from __future__ import annotations
 
-import argparse
-import ast
 import sys
-import tempfile
 import time
-from contextlib import contextmanager
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 from datamodel_code_generator import InputFileType, generate
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts._external_e2e import import_module_from_path, remove_imported_modules
-
-if TYPE_CHECKING:
-    from collections.abc import Generator
+from scripts._external_e2e import (
+    build_parser,
+    count_mismatch,
+    finish,
+    import_module_from_code,
+    remove_imported_modules,
+    report_progress,
+    resolve_root,
+    syntax_failure,
+)
 
 
 def iter_schema_paths(schema_pass_root: Path) -> list[Path]:
@@ -25,57 +26,20 @@ def iter_schema_paths(schema_pass_root: Path) -> list[Path]:
     return sorted(path for path in schema_pass_root.iterdir() if path.is_file())
 
 
-@contextmanager
-def generated_module_path(module_code: str, module_name: str) -> Generator[Path]:
-    """Write generated code to a temporary importable module."""
-    with tempfile.TemporaryDirectory(prefix="dcg-apache-avro-") as temporary_directory:
-        module_path = Path(temporary_directory) / f"{module_name}.py"
-        module_path.write_text(module_code, encoding="utf-8")
-        yield module_path
-
-
-def parse_args() -> argparse.Namespace:
-    """Parse command-line arguments."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "schema_pass_root",
-        type=Path,
-        help="Path to apache/avro lang/c/tests/schema_tests/pass",
-    )
-    parser.add_argument(
-        "--expected-schemas",
-        type=int,
-        help="Expected number of schema pass files in the pinned Apache Avro corpus.",
-    )
-    parser.add_argument(
-        "--progress-interval",
-        type=int,
-        default=10,
-        help="Print progress after this many schemas. Use 0 to disable.",
-    )
-    parser.add_argument(
-        "--max-failures",
-        type=int,
-        default=20,
-        help="Maximum failures to print before returning a non-zero exit status.",
-    )
-    return parser.parse_args()
-
-
 def main() -> int:
     """Run the Apache Avro schema pass e2e check."""
-    args = parse_args()
-    schema_pass_root = args.schema_pass_root.resolve()
-    if not schema_pass_root.is_dir():
-        print(f"Apache Avro schema pass directory does not exist: {schema_pass_root}", file=sys.stderr)
+    args = build_parser(
+        __doc__,
+        "schema_pass_root",
+        "Path to apache/avro lang/c/tests/schema_tests/pass",
+        {"--expected-schemas": "Expected number of schema pass files in the pinned Apache Avro corpus."},
+        progress=(10, "schemas"),
+    ).parse_args()
+    if (schema_pass_root := resolve_root(args.schema_pass_root, "Apache Avro schema pass")) is None:
         return 2
 
     schema_paths = iter_schema_paths(schema_pass_root)
-    if args.expected_schemas is not None and len(schema_paths) != args.expected_schemas:
-        print(
-            f"Expected {args.expected_schemas} Apache Avro schema pass files, found {len(schema_paths)}.",
-            file=sys.stderr,
-        )
+    if count_mismatch(args.expected_schemas, len(schema_paths), "Apache Avro schema pass files"):
         return 1
 
     failures: list[str] = []
@@ -97,36 +61,29 @@ def main() -> int:
             failures.append(f"{relative_schema_path}: generate returned no module code")
             continue
 
-        try:
-            ast.parse(generated)
-        except SyntaxError as exc:
-            failures.append(f"{relative_schema_path}: invalid Python syntax at {exc.lineno}:{exc.offset}: {exc.msg}")
+        if failure := syntax_failure(generated, str(relative_schema_path)):
+            failures.append(failure)
             continue
 
         module_name = f"generated_avro_schema_{index}"
         try:
-            with generated_module_path(generated, module_name) as module_path:
-                import_module_from_path(module_name, module_path)
+            import_module_from_code(module_name, generated, "dcg-apache-avro-")
         except Exception as exc:  # noqa: BLE001
             failures.append(f"{relative_schema_path}: generated module failed to import: {type(exc).__name__}: {exc}")
         finally:
             remove_imported_modules(module_name)
 
-        if args.progress_interval and index % args.progress_interval == 0:
-            elapsed = time.monotonic() - started_at
-            print(
-                f"checked {index}/{len(schema_paths)} Apache Avro schema pass files "
-                f"({len(failures)} failures, {elapsed:.1f}s)"
-            )
+        report_progress(
+            args.progress_interval, index, f"{len(schema_paths)} Apache Avro schema pass files", failures, started_at
+        )
 
-    elapsed = time.monotonic() - started_at
-    print(f"checked {len(schema_paths)} Apache Avro schema pass files in {elapsed:.1f}s")
-    if failures:
-        print(f"{len(failures)} Apache Avro schema pass e2e failures:", file=sys.stderr)
-        for failure in failures[: args.max_failures]:
-            print(f"  {failure}", file=sys.stderr)
-        return 1
-    return 0
+    return finish(
+        f"checked {len(schema_paths)} Apache Avro schema pass files",
+        started_at,
+        failures,
+        "Apache Avro schema pass",
+        args.max_failures,
+    )
 
 
 if __name__ == "__main__":

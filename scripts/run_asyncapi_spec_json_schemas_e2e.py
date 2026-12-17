@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
-import ast
 import json
 import re
 import sys
@@ -17,9 +15,14 @@ from datamodel_code_generator import InputFileType, generate, load_data
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts._external_e2e import (
+    build_parser,
+    count_mismatch,
+    finish,
     import_generated_modules,
     iter_generated_modules,
+    module_failures,
     remove_imported_modules,
+    resolve_root,
     write_generated_module,
 )
 
@@ -63,39 +66,19 @@ def json_dumps(value: object) -> str:
     return json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True)
 
 
-def parse_args() -> argparse.Namespace:
-    """Parse command-line arguments."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "schemas_root",
-        type=Path,
-        help="Path to asyncapi/spec-json-schemas/schemas",
-    )
-    parser.add_argument(
-        "--expected-schemas",
-        type=int,
-        help="Expected number of stable schema files in the pinned AsyncAPI schema suite.",
-    )
-    parser.add_argument(
-        "--max-failures",
-        type=int,
-        default=20,
-        help="Maximum failures to print before returning a non-zero exit status.",
-    )
-    return parser.parse_args()
-
-
 def main() -> int:
     """Run the AsyncAPI spec JSON Schemas e2e check."""
-    args = parse_args()
-    schemas_root = args.schemas_root.resolve()
-    if not schemas_root.is_dir():
-        print(f"AsyncAPI spec JSON Schemas directory does not exist: {schemas_root}", file=sys.stderr)
+    args = build_parser(
+        __doc__,
+        "schemas_root",
+        "Path to asyncapi/spec-json-schemas/schemas",
+        {"--expected-schemas": "Expected number of stable schema files in the pinned AsyncAPI schema suite."},
+    ).parse_args()
+    if (schemas_root := resolve_root(args.schemas_root, "AsyncAPI spec JSON Schemas")) is None:
         return 2
 
     schema_paths = list(iter_stable_schema_paths(schemas_root))
-    if args.expected_schemas is not None and len(schema_paths) != args.expected_schemas:
-        print(f"Expected {args.expected_schemas} stable schemas, found {len(schema_paths)}.", file=sys.stderr)
+    if count_mismatch(args.expected_schemas, len(schema_paths), "stable schemas"):
         return 1
 
     failures: list[str] = []
@@ -121,17 +104,7 @@ def main() -> int:
             failures.append(f"{schema_path.name}: generate returned no modules")
             continue
 
-        for module_path, module_code in generated_modules:
-            module_name = "/".join(module_path) if module_path else "<single module>"
-            if not isinstance(module_code, str) or not module_code.strip():
-                failures.append(f"{schema_path.name} {module_name}: generated module is empty")
-                continue
-            try:
-                ast.parse(module_code)
-            except SyntaxError as exc:
-                failures.append(
-                    f"{schema_path.name} {module_name}: invalid Python syntax at {exc.lineno}:{exc.offset}: {exc.msg}"
-                )
+        failures.extend(module_failures(schema_path.name, generated_modules))
 
         module_prefix = f"generated_asyncapi_schema_{index}"
         try:
@@ -141,14 +114,13 @@ def main() -> int:
         finally:
             remove_imported_modules(module_prefix)
 
-    elapsed = time.monotonic() - started_at
-    print(f"checked {len(schema_paths)} stable AsyncAPI spec JSON Schemas in {elapsed:.1f}s")
-    if failures:
-        print(f"{len(failures)} AsyncAPI spec JSON Schemas e2e failures:", file=sys.stderr)
-        for failure in failures[: args.max_failures]:
-            print(f"  {failure}", file=sys.stderr)
-        return 1
-    return 0
+    return finish(
+        f"checked {len(schema_paths)} stable AsyncAPI spec JSON Schemas",
+        started_at,
+        failures,
+        "AsyncAPI spec JSON Schemas",
+        args.max_failures,
+    )
 
 
 if __name__ == "__main__":
