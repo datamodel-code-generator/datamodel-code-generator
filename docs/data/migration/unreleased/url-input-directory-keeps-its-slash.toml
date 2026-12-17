@@ -1,0 +1,14 @@
+[[change]]
+id = "url-input-directory-keeps-its-slash"
+category = "crash-fix"
+title = "A `--url` input whose path ends in `/` or holds an empty segment is fetched once"
+summary = "A `--url` input such as `https://host/schemas/` or `https://host/api//openapi.yaml` failed with `HTTP 404 error fetching` when a local `$ref` read a schema not parsed yet: the document was fetched again at a URL without the trailing slash or the empty segment. A host root (`https://host/`) was fetched twice. The input is now fetched once, as a document named by a `$ref` already was. This has failed since `--url` was added (0.9.1)."
+refs = ["#8194", "#8208"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/openapi/url_directory_input/main_http_openapi_reads_local_refs_from_the_fetched_document_at_any_url_path[directory].py",
+    "main/openapi/url_directory_input/main_http_openapi_reads_local_refs_from_the_fetched_document_at_any_url_path[double-slash].py",
+    "main/openapi/url_directory_input/main_http_openapi_reads_local_refs_from_the_fetched_document_at_any_url_path[host-root].py",
+]
