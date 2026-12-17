@@ -1,0 +1,130 @@
+{
+  "valid": {
+    "longer": [
+      "abc"
+    ],
+    "longer_one_of": [
+      "abc"
+    ],
+    "looser": [
+      "abc"
+    ],
+    "same": [
+      "ab"
+    ],
+    "longest": [
+      "abcdefghij"
+    ],
+    "longer_or_null": [
+      "abc",
+      null
+    ],
+    "bounded": [
+      "abcde"
+    ],
+    "many": [
+      [
+        "a",
+        "b"
+      ]
+    ],
+    "positive": [
+      1
+    ],
+    "above": [
+      1
+    ],
+    "small": [
+      10,
+      0
+    ],
+    "six": [
+      6,
+      0
+    ],
+    "half": [
+      0.5
+    ],
+    "short_code": [
+      "AB"
+    ],
+    "word_only": [
+      "ay"
+    ],
+    "items": [
+      [
+        "abc"
+      ]
+    ],
+    "values": [
+      {
+        "k": "abc"
+      }
+    ]
+  },
+  "invalid": {
+    "longer": [
+      "ab"
+    ],
+    "longer_one_of": [
+      "ab"
+    ],
+    "looser": [
+      "ab"
+    ],
+    "same": [
+      "a"
+    ],
+    "longest": [
+      "ab",
+      "abcdefghijk"
+    ],
+    "longer_or_null": [
+      "ab"
+    ],
+    "bounded": [
+      "a",
+      "abcdef"
+    ],
+    "many": [
+      [
+        "a"
+      ]
+    ],
+    "positive": [
+      0
+    ],
+    "above": [
+      0
+    ],
+    "small": [
+      11,
+      -1
+    ],
+    "six": [
+      4,
+      3
+    ],
+    "half": [
+      0.75
+    ],
+    "short_code": [
+      "ab",
+      "ABCD"
+    ],
+    "word_only": [
+      "xy",
+      "a-y"
+    ],
+    "items": [
+      [
+        "ab"
+      ]
+    ],
+    "values": [
+      {
+        "k": "ab"
+      }
+    ]
+  }
+}

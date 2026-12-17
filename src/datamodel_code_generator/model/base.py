@@ -1201,8 +1201,14 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
         alias of its own, and an alias without a field, stand for themselves; a type whose shape decides its keywords
         itself (``_stops_constraint_walk``) stands for itself.
         """
+        return self.constraint_chain(data_type, seen)[0]
+
+    def constraint_chain(
+        self, data_type: DataType, seen: frozenset[int] = frozenset()
+    ) -> tuple[DataType | None, tuple[DataModelFieldBase, ...]]:
+        """Return ``constrained_value_type`` of ``data_type`` and the root fields of the aliases it passes."""
         if self._stops_constraint_walk(data_type):
-            return data_type
+            return data_type, ()
         if (
             (reference := data_type.reference) is not None
             and (source := reference.source) is not None
@@ -1212,13 +1218,14 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
             if source.fields or not is_alias:
                 alias_field = source.fields[0] if is_alias else None
                 if alias_field is None or self._alias_value_admits_null(alias_field):
-                    return None
-                return self.constrained_value_type(alias_field.data_type, seen | {id(source)})
+                    return None, ()
+                end, passed = self.constraint_chain(alias_field.data_type, seen | {id(source)})
+                return end, (alias_field, *passed)
         if len(data_type.data_types) == 1 and not (
             data_type.type or data_type.reference or data_type.python_type or data_type._is_container  # noqa: SLF001
         ):
-            return self.constrained_value_type(data_type.data_types[0], seen)
-        return data_type
+            return self.constraint_chain(data_type.data_types[0], seen)
+        return data_type, ()
 
     def _stops_constraint_walk(self, data_type: DataType) -> bool:  # noqa: ARG002, PLR6301
         """Return whether ``constrained_value_type`` takes ``data_type`` as it is: none here."""

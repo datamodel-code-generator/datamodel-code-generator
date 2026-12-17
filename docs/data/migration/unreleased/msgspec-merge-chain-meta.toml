@@ -1,0 +1,35 @@
+[[change]]
+id = "msgspec-merge-chain-meta"
+category = "crash-fix"
+kind = "default-output"
+action = "none"
+source = "release-note"
+title = "msgspec output decodes an alias that narrows a bound of the alias it names"
+summary = "A schema such as `Longer: {anyOf: [{$ref: Short}], minLength: 3}` with `Short: {type: string, minLength: 2}` was written `Longer = Annotated[Short, Meta(min_length=3)]`, which msgspec refuses to decode (`Multiple Meta annotations setting min_length`, or `Cannot set both gt and ge`), and so was every Struct that used it. Such an alias now writes the type the chain ends in with one `Meta` that checks both: the tighter bound or length, both patterns joined, the least common multiple (`Longer = Annotated[str, Meta(min_length=3)]`). Where no single pattern checks both, the narrowing alias keeps its own pattern with a warning. Output where the two set different keywords is unchanged."
+refs = ["#1"]
+covers = [
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_alias_chain_meta[collapse_root_models].invalid.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_alias_chain_meta[collapse_root_models].py",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_alias_chain_meta[collapse_root_models].warnings.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_alias_chain_meta[default].invalid.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_alias_chain_meta[default].py",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_alias_chain_meta[default].warnings.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_alias_chain_meta[preset].invalid.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_alias_chain_meta[preset].py",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_alias_chain_meta[preset].warnings.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_union_shared_bounds[default].py",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_union_shared_bounds[read_bounds_exactly].py",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/msgspec_alias_chain_meta.json",
+    "tests/data/jsonschema/msgspec_union_shared_bounds.json",
+]
+backends = ["msgspec.Struct"]
+options = "*"
+
+[[change.cells]]
+input = ["tests/data/jsonschema/field_constraint_sites", "tests/data/jsonschema/field_constraint_sites/*"]
+backends = ["msgspec.Struct"]
+options = "*"

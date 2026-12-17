@@ -1,0 +1,2 @@
+msgspec.Meta does not take min_length on Short | LongerOrNull1; LongerOrNull is generated without this constraint.
+msgspec.Meta takes one pattern, and no single pattern checks '(?<!x)y' of the aliases it names with its own; WordOnly is generated without this constraint.
