@@ -918,6 +918,14 @@ def test_main_openapi_discriminator_variant_tag_warnings(
             "discriminator_reuse_variant_base_fields",
             ["--output-model-type", "msgspec.Struct", "--use-msgspec-tagged-unions"],
         ),
+        (
+            "discriminator_reuse_variant_flattened_bases",
+            ["--collapse-reuse-models", "--output-model-type", "msgspec.Struct"],
+        ),
+        (
+            "discriminator_reuse_variant_flattened_bases",
+            ["--collapse-reuse-models", "--output-model-type", "msgspec.Struct", "--use-msgspec-tagged-unions"],
+        ),
     ],
 )
 def test_main_openapi_discriminator_reuse_variant_mapping(output_file: Path, name: str, extra_args: list[str]) -> None:
@@ -926,7 +934,8 @@ def test_main_openapi_discriminator_reuse_variant_mapping(output_file: Path, nam
     Reuse keeps apart discriminated unions whose discriminators name another property or map other tags, so each
     keeps its own discriminator; a variant they map to different tags keeps one union's tags, with a warning. So does
     a variant that unions without a mapping tag by schema name when collapsed reuse merges it and the union of a
-    collapsed duplicate names it. Unions that map the same tags to variants that collapse still collapse.
+    collapsed duplicate names it, also where msgspec flattens the bases of the merged models into them. Unions that
+    map the same tags to variants that collapse still collapse.
     """
     import msgspec
 

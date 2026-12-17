@@ -1,0 +1,4 @@
+Cage {"title": "a", "pet": {"kind": "Cat", "name": "Tom"}}: Cage
+Cage {"pet": {"kind": "Dog", "barks": true}}: Cage
+Cage {"pet": {"kind": "Kitten", "name": "Tom"}}: rejected
+Basket: not generated

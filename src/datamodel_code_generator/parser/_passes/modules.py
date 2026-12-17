@@ -2349,8 +2349,6 @@ def apply_discriminator_type(  # noqa: PLR0912, PLR0914, PLR0915
         union_name = site_display_name(parser, model, field)
         collapsed_unions: list[tuple[str, list[DataType], dict[str, str]]] = []
         for _, duplicate, removed in parser._collapsed_reuse_unions.get(id(field), ()):
-            if len(duplicate.fields) != len(model.fields):
-                continue  # pragma: no cover - #8091: a flattened layout skips the union's tags
             if len(types := removed.data_type.data_types) != len(field.data_type.data_types):
                 continue  # pragma: no cover - not proven unreachable
             collapsed_unions.append((

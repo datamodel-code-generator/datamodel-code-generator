@@ -1,0 +1,65 @@
+openapi: 3.1.0
+info:
+  title: Collapsed unions whose models have two bases with fields
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Cat:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+        name:
+          type: string
+    Kitten:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+        name:
+          type: string
+    Dog:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+        barks:
+          type: boolean
+    Named:
+      type: object
+      properties:
+        title:
+          type: string
+    Stamped:
+      type: object
+      properties:
+        created:
+          type: string
+    Cage:
+      allOf:
+        - $ref: "#/components/schemas/Named"
+        - $ref: "#/components/schemas/Stamped"
+        - type: object
+          properties:
+            pet:
+              oneOf:
+                - $ref: "#/components/schemas/Cat"
+                - $ref: "#/components/schemas/Dog"
+              discriminator:
+                propertyName: kind
+    Basket:
+      allOf:
+        - $ref: "#/components/schemas/Named"
+        - $ref: "#/components/schemas/Stamped"
+        - type: object
+          properties:
+            pet:
+              oneOf:
+                - $ref: "#/components/schemas/Kitten"
+                - $ref: "#/components/schemas/Dog"
+              discriminator:
+                propertyName: kind
