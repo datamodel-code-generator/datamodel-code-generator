@@ -30,7 +30,7 @@ from itertools import chain
 from operator import is_not
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar, Final, Literal, TypeAlias, cast
-from urllib.parse import ParseResult, unquote, urljoin, urlparse
+from urllib.parse import ParseResult, unquote, urljoin, urlparse, urlunparse
 
 from typing_extensions import Protocol
 
@@ -1320,13 +1320,23 @@ def get_context_source_path_parts(parser: SchemaDocumentsHost) -> Iterator[tuple
 
     for source in parser.iter_source:
         if isinstance(parser.source, ParseResult):
-            path_parts = type(parser).get_url_path_parts(parser.source)
+            path_parts = _url_source_path_parts(parser, parser.source)
         else:
             path_parts = list(source.path.parts)
         if parser.current_source_path is not None:
             parser.current_source_path = source.path
         with source_context(parser, source, path_parts):
             yield source, path_parts
+
+
+def _url_source_path_parts(parser: SchemaDocumentsHost, url: ParseResult) -> list[str]:
+    """Return the root parts of an input URL: ``get_url_path_parts``, the last part with its parameters and query.
+
+    Both are part of the document a ``$ref`` names (``document_part``), so a local reference reads the fetched document
+    rather than the URL without them.
+    """
+    *head, last = type(parser).get_url_path_parts(url)
+    return [*head, last + urlunparse(("", "", "", url.params, url.query, ""))]
 
 
 @contextmanager
@@ -1369,7 +1379,7 @@ def is_input_document_root(parser: SchemaDocumentsHost, key: str) -> bool:
         return location in parser.model_resolver.after_load_files
     path_parts: list[str] = []
     if isinstance(parser.source, ParseResult):
-        path_parts = type(parser).get_url_path_parts(parser.source)
+        path_parts = _url_source_path_parts(parser, parser.source)
     elif isinstance(parser.source, Path):
         path_parts = list(parser.source.relative_to(parser.base_path).parts)
     return location == schema_resource_document(parser, path_parts)
