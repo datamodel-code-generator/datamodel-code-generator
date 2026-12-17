@@ -605,9 +605,14 @@ def _revalidated(stem: str, records: dict[str, Record], base_records: dict[str, 
     return {label for other in records.values() if other is record or other.extends == stem for label in other.covers}
 
 
-def _added(record: Record, base: Side) -> bool:
-    """Return whether the change adds the record: the gate holds a category's required cells to the records it adds."""
-    return record.id not in base.records
+def cells_required(record: Record, base: Side) -> bool:
+    """Return whether the change adds the record and the base has an output it covers: it must then name its cells.
+
+    Cells name the comparator cells a change moves of outputs the base has; for an output the change adds the stored
+    output is the evidence, and the behaviour gate still refuses a moved cell it runs that no record names. A record
+    that covers only outputs the change adds needs none; one that covers nothing is held to them.
+    """
+    return record.id not in base.records and not (record.covers and base.by_label.keys().isdisjoint(record.covers))
 
 
 def _record_problems(
@@ -623,7 +628,7 @@ def _record_problems(
     if record is None:
         return problems
     where = f"unreleased/{stem}.toml"
-    problems = rule_problems(record, fragment=True, added=_added(record, base), records=records)
+    problems = rule_problems(record, fragment=True, added=cells_required(record, base), records=records)
     if not covers_written(text, record):
         problems.append(f"{where}: its covers are not written as '{SCRIPT} declare' writes them")
     problems += [f"{where}: {problem}" for label in record.covers if (problem := label_problem(label))]
@@ -1016,7 +1021,7 @@ def declare(repo: Path, ns: argparse.Namespace) -> int:
     assert record is not None, "_new_fragment writes an entry that parses"
     print(f"{path.relative_to(repo).as_posix()} covers {len(labels)} more stored outputs")
     records = _unreleased(head, tag) | {record.id: record}
-    found = rule_problems(record, fragment=True, added=_added(record, base), records=records)
+    found = rule_problems(record, fragment=True, added=cells_required(record, base), records=records)
     print("".join(f"  still needed: {problem}\n" for problem in found), end="")
     return 0
 

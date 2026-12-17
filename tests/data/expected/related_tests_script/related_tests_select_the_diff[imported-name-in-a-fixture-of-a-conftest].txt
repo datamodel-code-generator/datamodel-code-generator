@@ -1,3 +1,11 @@
 exit status 0
 tests/conftest.py
+tests/main/test_cli_fast_paths.py
+tests/parser/test_jsonschema.py
+tests/parser/test_names.py
+tests/test_build_it_script.py
+tests/test_ci_workflow.py
+tests/test_guide.py
+tests/test_shared.py
 tests/test_shared.py::test_name
+tests/test_user.py

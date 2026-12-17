@@ -254,6 +254,8 @@ def test_name():
     assert NAME
 """
 NAME_CHANGED = {SHARED: SHARED_MODULE.replace("NAME = [1]", "NAME = [1, 2]")}
+HELPERS = "tests/helpers.py"
+HELPERS_CHANGED = {HELPERS: "NAME = [1, 2]\nOTHER = 2\n"}
 
 
 def _tests(header: str, **bodies: str) -> str:
@@ -561,6 +563,78 @@ CASES: dict[str, dict[str, dict[str, str | None]]] = {
             "test_user.py": "def test_name(name):\n    assert name\n",
         }),
         "head": NAME_CHANGED,
+    },
+    "changed-name-of-a-helper-module-imported-by-a-conftest": {
+        "base": {
+            HELPERS: "NAME = [1]\nOTHER = 2\n",
+            "tests/sub/conftest.py": (
+                "import pytest\n\nfrom tests.helpers import NAME\n\n\n@pytest.fixture\ndef name():\n    return NAME\n"
+            ),
+            "tests/sub/test_near.py": "def test_near(name):\n    assert name\n",
+            "tests/sub/deeper/test_far.py": "def test_far():\n    assert True\n",
+            "tests/test_outside.py": "def test_outside():\n    assert True\n",
+        },
+        "head": HELPERS_CHANGED,
+    },
+    "changed-name-of-a-helper-module-used-in-a-test": {
+        "base": {
+            HELPERS: "NAME = [1]\nOTHER = 2\n",
+            "tests/test_user.py": _tests("from tests.helpers import NAME, OTHER\n", name="NAME", other="OTHER"),
+            "tests/test_unrelated.py": _tests("", plain="True"),
+        },
+        "head": HELPERS_CHANGED,
+    },
+    "changed-name-of-a-helper-module-imported-by-another-helper": {
+        "base": {
+            HELPERS: "NAME = [1]\nOTHER = 2\n",
+            "tests/support.py": "from tests.helpers import NAME\n\nVALUE = [NAME]\n",
+            "tests/test_user.py": _tests("from tests.support import VALUE\n", value="VALUE", plain="True"),
+        },
+        "head": HELPERS_CHANGED,
+    },
+    "changed-helper-module-that-runs-code-at-import": {
+        "base": {
+            HELPERS: "NAME = [1]\nprint('a')\n",
+            "tests/test_user.py": _tests("from tests.helpers import NAME\n", name="NAME", plain="True"),
+        },
+        "head": {HELPERS: "NAME = [1]\nprint('b')\n"},
+    },
+    "changed-conftest-below-a-directory": {
+        "base": {
+            "tests/sub/conftest.py": "import pytest\n\n\n@pytest.fixture\ndef value():\n    return 1\n",
+            "tests/sub/test_near.py": "def test_near(value):\n    assert value\n",
+            "tests/sub/deeper/test_far.py": "def test_far():\n    assert True\n",
+            "tests/sub/support.py": "VALUE = 1\n",
+            "tests/test_outside.py": "def test_outside():\n    assert True\n",
+        },
+        "head": {"tests/sub/conftest.py": "import pytest\n\n\n@pytest.fixture\ndef value():\n    return 2\n"},
+    },
+    "changed-plugin-module-registered-by-a-conftest": {
+        "base": {
+            "tests/sub/conftest.py": 'pytest_plugins = ("tests.sub.plugin",)\n',
+            "tests/sub/plugin.py": "def pytest_configure(config):\n    pass\n",
+            "tests/sub/test_near.py": "def test_near():\n    assert True\n",
+            "tests/sub/deeper/test_far.py": "def test_far():\n    assert True\n",
+            "tests/test_outside.py": "def test_outside():\n    assert True\n",
+        },
+        "head": {"tests/sub/plugin.py": "def pytest_configure(config):\n    config.value = 1\n"},
+    },
+    "changed-plugin-module-registered-as-a-string": {
+        "base": {
+            "tests/sub/conftest.py": 'pytest_plugins = "tests.sub.plugin"\n',
+            "tests/sub/plugin.py": "VALUE = 1\n",
+            "tests/sub/test_near.py": "def test_near():\n    assert True\n",
+        },
+        "head": {"tests/sub/plugin.py": "VALUE = 2\n"},
+    },
+    "changed-module-that-no-conftest-registers": {
+        "base": {
+            "tests/sub/conftest.py": 'pytest_plugins = ("tests.sub.plugin",)\n',
+            "tests/sub/plugin.py": "VALUE = 1\n",
+            "tests/sub/other.py": "def pytest_configure(config):\n    pass\n",
+            "tests/sub/test_near.py": "def test_near():\n    assert True\n",
+        },
+        "head": {"tests/sub/other.py": "def pytest_configure(config):\n    config.value = 1\n"},
     },
     "nothing-changed": {"head": {}},
 }
