@@ -609,6 +609,33 @@ CASES: dict[str, dict[str, dict[str, str | None]]] = {
         },
         "head": {"tests/sub/conftest.py": "import pytest\n\n\n@pytest.fixture\ndef value():\n    return 2\n"},
     },
+    "changed-plugin-module-registered-by-a-conftest": {
+        "base": {
+            "tests/sub/conftest.py": 'pytest_plugins = ("tests.sub.plugin",)\n',
+            "tests/sub/plugin.py": "def pytest_configure(config):\n    pass\n",
+            "tests/sub/test_near.py": "def test_near():\n    assert True\n",
+            "tests/sub/deeper/test_far.py": "def test_far():\n    assert True\n",
+            "tests/test_outside.py": "def test_outside():\n    assert True\n",
+        },
+        "head": {"tests/sub/plugin.py": "def pytest_configure(config):\n    config.value = 1\n"},
+    },
+    "changed-plugin-module-registered-as-a-string": {
+        "base": {
+            "tests/sub/conftest.py": 'pytest_plugins = "tests.sub.plugin"\n',
+            "tests/sub/plugin.py": "VALUE = 1\n",
+            "tests/sub/test_near.py": "def test_near():\n    assert True\n",
+        },
+        "head": {"tests/sub/plugin.py": "VALUE = 2\n"},
+    },
+    "changed-module-that-no-conftest-registers": {
+        "base": {
+            "tests/sub/conftest.py": 'pytest_plugins = ("tests.sub.plugin",)\n',
+            "tests/sub/plugin.py": "VALUE = 1\n",
+            "tests/sub/other.py": "def pytest_configure(config):\n    pass\n",
+            "tests/sub/test_near.py": "def test_near():\n    assert True\n",
+        },
+        "head": {"tests/sub/other.py": "def pytest_configure(config):\n    config.value = 1\n"},
+    },
     "nothing-changed": {"head": {}},
 }
 ENV_CASES: dict[str, dict[str, dict[str, str | None]]] = {

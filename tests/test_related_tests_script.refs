@@ -104,10 +104,13 @@ changed-import-kept-for-its-effect	related_tests_script/related_tests_select_the
 changed-module-constant	related_tests_script/related_tests_select_the_diff[changed-module-constant].txt
 changed-module-docstring	related_tests_script/related_tests_select_the_diff[changed-module-docstring].txt	= related_tests_script/related_tests_rows_of_the_repository_name_existing_targets.txt
 changed-module-level-code	related_tests_script/related_tests_select_the_diff[changed-module-level-code].txt	= related_tests_script/related_tests_select_the_diff[row-by-path].txt
+changed-module-that-no-conftest-registers	related_tests_script/related_tests_select_the_diff[changed-module-that-no-conftest-registers].txt
 changed-name-of-a-helper-module-imported-by-a-conftest	related_tests_script/related_tests_select_the_diff[changed-name-of-a-helper-module-imported-by-a-conftest].txt	= related_tests_script/related_tests_select_the_diff[changed-conftest-below-a-directory].txt
 changed-name-of-a-helper-module-imported-by-another-helper	related_tests_script/related_tests_select_the_diff[changed-name-of-a-helper-module-imported-by-another-helper].txt
 changed-name-of-a-helper-module-used-in-a-test	related_tests_script/related_tests_select_the_diff[changed-name-of-a-helper-module-used-in-a-test].txt
 changed-parametrized-test	related_tests_script/related_tests_select_the_diff[changed-parametrized-test].txt
+changed-plugin-module-registered-as-a-string	related_tests_script/related_tests_select_the_diff[changed-plugin-module-registered-as-a-string].txt
+changed-plugin-module-registered-by-a-conftest	related_tests_script/related_tests_select_the_diff[changed-plugin-module-registered-by-a-conftest].txt
 changed-statements-on-one-line	related_tests_script/related_tests_select_the_diff[changed-statements-on-one-line].txt	= related_tests_script/related_tests_select_the_diff[changed-module-constant].txt
 changed-test-class	related_tests_script/related_tests_select_the_diff[changed-test-class].txt
 changed-test-function	related_tests_script/related_tests_select_the_diff[changed-test-function].txt	= related_tests_script/related_tests_select_the_diff[row-pattern-added-line].txt

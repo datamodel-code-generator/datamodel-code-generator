@@ -3,11 +3,11 @@
 A changed test function or class of the test suite selects itself, and a changed module-level value, helper or import of
 a test module or a helper module of the suite the tests that spell the names it binds (through the module's other values
 and helpers that spell them), there and in each test-suite module importing them (`_importer_tests`, through its
-importers in turn); a changed conftest.py, or one importing a changed name, also selects the test modules below
-it, which reach its fixtures by name. A new module or module-level code that cannot be followed (a fixture, a hook, a
-call of anything but a builtin constructor of literals, a class whose creation runs a hook of the module, a block, a
-lazy import, an import of a
-requested fixture or one moved across other code or imports) selects the whole module. An imported base's class-creation
+importers in turn); a changed conftest.py, or one importing a changed name or listing a changed module in
+`pytest_plugins`, also selects the test modules below it, which reach its fixtures by name. A new module or
+module-level code that cannot be followed (a fixture, a hook, a call of anything but a builtin constructor of literals,
+a class whose creation runs a hook of the module, a block, a lazy import, an import of a requested fixture or one moved
+across other code or imports) selects the whole module. An imported base's class-creation
 hook changes only its own module's state, which the tests reach by importing that module. A changed source module or
 script selects its mirror, a module the stored fast-path lists name the fast-path tests, and the rows of
 related_tests.toml the tests they name.
@@ -632,6 +632,15 @@ def _dotted(path: str) -> str:
     return path.removesuffix(".py").removesuffix("/__init__").replace("/", ".")
 
 
+def _plugins(units: _Units) -> set[str]:
+    """Return the module names a conftest.py lists in its module-level `pytest_plugins` (a string or a sequence)."""
+    if units.model.path.rpartition("/")[2] != "conftest.py":
+        return set()
+    value = units.model.constant("pytest_plugins")
+    names = [value] if isinstance(value, str) else value if isinstance(value, (tuple, list)) else []
+    return {name for name in names if isinstance(name, str)}
+
+
 def _importer_reach(units: _Units, module: str, names: set[str] | None) -> tuple[set[str], set[str]] | None:
     """Return the tests and names a module reaches through what it imports of `module`'s `names` (None: all).
 
@@ -660,7 +669,8 @@ def _importer_tests(root: Path, head: str | None, changed: dict[str, set[str] | 
 
     Each importer of the head is read like the changed module (`_importer_reach`); the names it reaches are followed
     into its own importers (chains, re-exports), each name once; each importer is read once. An importer reached whole
-    selects itself; a conftest.py reached at all selects the test modules below it (`_below`).
+    selects itself; a conftest.py reached at all, or one registering the module in `pytest_plugins` (loaded whole),
+    selects the test modules below it (`_below`).
     """
     nodes: set[str] = set()
     done: dict[str, set[str] | None] = {}
@@ -680,7 +690,10 @@ def _importer_tests(root: Path, head: str | None, changed: dict[str, set[str] | 
             if importer not in read:
                 model = _source(root, head, importer)
                 read[importer] = None if model is None else _Units(model)
-            if (units := read[importer]) is None or (reached := _importer_reach(units, module, names)) is None:
+            if (units := read[importer]) is not None and module in _plugins(units):
+                nodes.update({importer}, _below(root, head, importer))  # loaded whole; the conftest's own names stay
+                continue
+            if units is None or (reached := _importer_reach(units, module, names)) is None:
                 nodes.update({importer}, _below(root, head, importer))
                 pending.append((importer, None))
                 continue

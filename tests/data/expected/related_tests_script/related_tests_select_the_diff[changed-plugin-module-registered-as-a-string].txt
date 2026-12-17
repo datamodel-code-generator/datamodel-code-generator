@@ -1,0 +1,3 @@
+exit status 0
+tests/sub/conftest.py
+tests/sub/test_near.py
