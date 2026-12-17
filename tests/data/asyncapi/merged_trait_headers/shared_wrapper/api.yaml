@@ -1,0 +1,27 @@
+asyncapi: 3.0.0
+info:
+  title: Message headers in a Multi Format Schema Object of a shared file
+  version: 1.0.0
+channels:
+  notes:
+    address: notes
+    messages:
+      note:
+        payload:
+          type: string
+        headers:
+          $ref: ./shared.yaml#/components/schemas/Trace
+        traits:
+          - headers:
+              type: object
+              properties:
+                source:
+                  type: string
+      trace:
+        payload:
+          $ref: ./shared.yaml#/components/schemas/Trace
+operations:
+  receiveNotes:
+    action: receive
+    channel:
+      $ref: '#/channels/notes'

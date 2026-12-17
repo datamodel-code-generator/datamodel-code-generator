@@ -9,6 +9,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import replace
 from functools import partial, reduce
+from itertools import starmap
 from typing import TYPE_CHECKING, Any, ClassVar, cast
 
 from pydantic import Field, StrictStr, ValidationError
@@ -261,6 +262,11 @@ def _held_schema_object(value: YamlValue) -> YamlValue:
     return schema
 
 
+def _component_entry(key: str, value: YamlValue, path: list[str]) -> tuple[str, YamlValue, list[str]]:
+    """Return a definitions entry as the schema a Multi Format Schema Object holds, at its ``schema``, else as is."""
+    return (key, value, path) if (held := _held_schema_object(value)) is value else (key, held, [*path, "schema"])
+
+
 def _unsupported_schema_format_error(schema_format: str, path: list[str]) -> Error:
     msg = (
         f"Unsupported AsyncAPI schemaFormat {stable_repr(schema_format)} at {_path_to_string(path)}. Supported "
@@ -352,6 +358,18 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         self._discriminator_subtypes.clear()
         self._string_discriminators.clear()
         self._collect_discriminator_document(self.raw_obj)
+
+    @override
+    def _definition_entries_read(
+        self, schema_path: str, definitions: dict[str, YamlValue], path_parts: list[str]
+    ) -> tuple[list[tuple[str, YamlValue, list[str]]], list[tuple[str, YamlValue, list[str]]]]:
+        """Return the entries of a loaded document's ``components.schemas``, each read as the walk reads a component.
+
+        A Multi Format Schema Object that holds a schema object is that schema at its ``schema`` member
+        (``_held_schema_object``), where ``_iter_schema_format_schemas`` parses the component of an input document.
+        """
+        validated, parsed = super()._definition_entries_read(schema_path, definitions, path_parts)
+        return list(starmap(_component_entry, validated)), list(starmap(_component_entry, parsed))
 
     @override
     def _index_document(self, raw: dict[str, Any], path_parts: list[str]) -> dict[str, Any]:
