@@ -459,7 +459,7 @@ cells only, in the cell's environment (with its `requires`), and not on an input
 the tag's version: the records judge those differing cells. A PR that changes a file the gate runs also runs the base's gate. A
 release run judges the records the latest tag lacks,
 adds their selectors' cells to the tier, and judges stale selectors. Release-time records need no backfill: only the
-records a PR adds must name cells.
+records a PR adds that cover an output the merge base has must name cells.
 
 ### Categories and cells
 
@@ -473,7 +473,8 @@ records a PR adds must name cells.
 | `api` | optional | output, exit, messages | the cell sets an option `affects.options` names and the head no longer has; the head refuses the cell |
 | `new-surface`, `docs-text`, `internal`, `harness` | forbidden | none | none |
 
-"Required" applies to the records a PR adds. Several records may cover one cell, and they explain it together: every
+"Required" applies to the records a PR adds that cover a stored output the merge base has;
+a record whose covers are all outputs the PR adds names none (`declared_changes.cells_required`). Several records may cover one cell, and they explain it together: every
 kind it differs by (and the kind of each change line: `[exit]`, `[warning]`, `[message]`, output for the others) must be
 admitted by one of them, and every kind and every change line must be explained by the covering records whose evidence
 holds. A `default-fix`, `decided-change` or `notice` record explains the change lines one of its covering selectors

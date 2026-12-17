@@ -1665,8 +1665,10 @@ def plan_records(ns: argparse.Namespace, candidate: Candidate) -> Plan:
             if record_id in before and set(record.cells) - set(before[record_id].cells)
         ]
         plan.landed = landed_records(repo, plan, added)
+    base_side = declared_changes.Side(repo, plan.base) if plan.base is not None and not plan.release else None
     for record in added:
-        problems += rule_problems(record, fragment=True, added=not plan.release, records=head)
+        needs_cells = base_side is not None and declared_changes.cells_required(record, base_side)
+        problems += rule_problems(record, fragment=True, added=needs_cells, records=head)
         resolved, _ = resolved_record(record, head)
         plan.judged += [resolved] if resolved is not None else []
     if tag_commit:
