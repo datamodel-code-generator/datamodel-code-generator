@@ -21,6 +21,7 @@ from ..._operations import (
     OPERATION_6,
     OPERATION_7,
     OPERATION_8,
+    OPERATION_9,
 )
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
@@ -29,6 +30,7 @@ from ...types.bodies import (
     AnyOfNullFirstResponse,
     AnyOfNullLastResponse,
     CreateNamedResponse,
+    FormOrJsonResponse,
     InlineModelResponse,
     NestedInAllOfResponse,
     OneOfNullFirstResponse,
@@ -477,6 +479,79 @@ class BodiesResource:
             options=options,
         ).data
 
+    @overload
+    def form_or_json(
+        self,
+        *,
+        body: models.FormOrJsonPostRequest,
+        query: UNSET = UNSET,
+        name: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> FormOrJsonResponse: ...
+    @overload
+    def form_or_json(
+        self,
+        *,
+        body: models.FormOrJsonPostRequest1,
+        query: UNSET = UNSET,
+        name: UNSET = UNSET,
+        media_type: Literal['application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> FormOrJsonResponse: ...
+    @overload
+    def form_or_json(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        name: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> FormOrJsonResponse: ...
+    @overload
+    def form_or_json(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: UNSET = UNSET,
+        name: str,
+        media_type: Literal['application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> FormOrJsonResponse: ...
+    def form_or_json(
+        self,
+        *,
+        body: (
+            models.FormOrJsonPostRequest | models.FormOrJsonPostRequest1 | UNSET
+        ) = UNSET,
+        query: str | UNSET = UNSET,
+        name: str | UNSET = UNSET,
+        media_type: (
+            Literal['application/json', 'application/x-www-form-urlencoded'] | None
+        ) = None,
+        options: RequestOptions | None = None,
+    ) -> FormOrJsonResponse:
+        """
+        Call POST /form-or-json.
+
+        Args:
+            body
+            query: Text to look for.
+            name: The name to register.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute(
+            OPERATION_9,
+            (),
+            body=body,
+            fields=(query, name),
+            media_type=media_type,
+            options=options,
+        ).data
+
 
 class BodiesWithResponse:
     """The bodies operations, returning each result with its response metadata."""
@@ -898,6 +973,79 @@ class BodiesWithResponse:
             OPERATION_8,
             (),
             body=body,
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def form_or_json(
+        self,
+        *,
+        body: models.FormOrJsonPostRequest,
+        query: UNSET = UNSET,
+        name: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[FormOrJsonResponse]: ...
+    @overload
+    def form_or_json(
+        self,
+        *,
+        body: models.FormOrJsonPostRequest1,
+        query: UNSET = UNSET,
+        name: UNSET = UNSET,
+        media_type: Literal['application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> Response[FormOrJsonResponse]: ...
+    @overload
+    def form_or_json(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        name: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[FormOrJsonResponse]: ...
+    @overload
+    def form_or_json(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: UNSET = UNSET,
+        name: str,
+        media_type: Literal['application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> Response[FormOrJsonResponse]: ...
+    def form_or_json(
+        self,
+        *,
+        body: (
+            models.FormOrJsonPostRequest | models.FormOrJsonPostRequest1 | UNSET
+        ) = UNSET,
+        query: str | UNSET = UNSET,
+        name: str | UNSET = UNSET,
+        media_type: (
+            Literal['application/json', 'application/x-www-form-urlencoded'] | None
+        ) = None,
+        options: RequestOptions | None = None,
+    ) -> Response[FormOrJsonResponse]:
+        """
+        Call POST /form-or-json.
+
+        Args:
+            body
+            query: Text to look for.
+            name: The name to register.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute(
+            OPERATION_9,
+            (),
+            body=body,
+            fields=(query, name),
             media_type=media_type,
             options=options,
         )
@@ -1327,6 +1475,79 @@ class BodiesWithRawResponse:
             options=options,
         )
 
+    @overload
+    def form_or_json(
+        self,
+        *,
+        body: models.FormOrJsonPostRequest,
+        query: UNSET = UNSET,
+        name: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    @overload
+    def form_or_json(
+        self,
+        *,
+        body: models.FormOrJsonPostRequest1,
+        query: UNSET = UNSET,
+        name: UNSET = UNSET,
+        media_type: Literal['application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    @overload
+    def form_or_json(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        name: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    @overload
+    def form_or_json(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: UNSET = UNSET,
+        name: str,
+        media_type: Literal['application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    def form_or_json(
+        self,
+        *,
+        body: (
+            models.FormOrJsonPostRequest | models.FormOrJsonPostRequest1 | UNSET
+        ) = UNSET,
+        query: str | UNSET = UNSET,
+        name: str | UNSET = UNSET,
+        media_type: (
+            Literal['application/json', 'application/x-www-form-urlencoded'] | None
+        ) = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse:
+        """
+        Call POST /form-or-json.
+
+        Args:
+            body
+            query: Text to look for.
+            name: The name to register.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute_raw(
+            OPERATION_9,
+            (),
+            body=body,
+            fields=(query, name),
+            media_type=media_type,
+            options=options,
+        )
+
 
 class BodiesWithStreamingResponse:
     """The bodies operations, returning blocks that send each call on entry and stream its response."""
@@ -1748,6 +1969,79 @@ class BodiesWithStreamingResponse:
             OPERATION_8,
             (),
             body=body,
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def form_or_json(
+        self,
+        *,
+        body: models.FormOrJsonPostRequest,
+        query: UNSET = UNSET,
+        name: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    @overload
+    def form_or_json(
+        self,
+        *,
+        body: models.FormOrJsonPostRequest1,
+        query: UNSET = UNSET,
+        name: UNSET = UNSET,
+        media_type: Literal['application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    @overload
+    def form_or_json(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        name: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    @overload
+    def form_or_json(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: UNSET = UNSET,
+        name: str,
+        media_type: Literal['application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    def form_or_json(
+        self,
+        *,
+        body: (
+            models.FormOrJsonPostRequest | models.FormOrJsonPostRequest1 | UNSET
+        ) = UNSET,
+        query: str | UNSET = UNSET,
+        name: str | UNSET = UNSET,
+        media_type: (
+            Literal['application/json', 'application/x-www-form-urlencoded'] | None
+        ) = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]:
+        """
+        Call POST /form-or-json.
+
+        Args:
+            body
+            query: Text to look for.
+            name: The name to register.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.stream(
+            OPERATION_9,
+            (),
+            body=body,
+            fields=(query, name),
             media_type=media_type,
             options=options,
         )

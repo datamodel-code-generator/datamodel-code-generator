@@ -130,6 +130,26 @@ paths:
                 - {$ref: '#/components/schemas/Filter'}
       responses:
         '204': {description: Done.}
+  /form-or-json:
+    post:
+      operationId: formOrJson
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query: {type: string, description: Text to look for.}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, description: The name to register.}
+      responses:
+        '204': {description: Done.}
 components:
   schemas:
     Filter:

@@ -1597,7 +1597,13 @@ value does not tell apart stay left out. `--no-client-deep-object-brackets` turn
         ),
         pytest.param(
             "options-described-bodies.yaml",
-            ["--use-schema-description", "--client-body-arguments", "both"],
+            [
+                "--use-schema-description",
+                "--client-body-arguments",
+                "both",
+                "--client-operations",
+                '{"/paths/~1form-or-json/post": {"request_media_type": "application/json"}}',
+            ],
             "client/resources/bodies/_sync.py",
             id="use-schema-description-body-shapes",
         ),

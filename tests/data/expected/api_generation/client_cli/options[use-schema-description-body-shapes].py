@@ -55,3 +55,11 @@ class NestedInAllOfPostRequest(RootModel[NestedInAllOfPostRequest2]):
 
 class TwoModelsPostRequest(RootModel[Named | Filter]):
     root: Named | Filter
+
+
+class FormOrJsonPostRequest(BaseModel):
+    query: str | None = Field(None, description='Text to look for.')
+
+
+class FormOrJsonPostRequest1(BaseModel):
+    name: str = Field(..., description='The name to register.')
