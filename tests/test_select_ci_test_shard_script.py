@@ -217,17 +217,24 @@ def test_discovery_includes_new_files_and_methods(tmp_path: Path, profile: str) 
     reversed_out = StringIO()
     with redirect_stdout(reversed_out):
         select_ci_test_shard.main(["1", "2", "--recipe", str(reversed_recipe)])
+    recorded = json.loads(select_ci_test_shard.WEIGHTS_PATH.read_text(encoding="utf-8"))["profiles"][profile]
+    recorded_weights = {**recorded["files"], **recorded["nodes"]}
+
+    def is_recorded(nodeid: str) -> bool:
+        return any(key == nodeid or key.startswith(f"{nodeid}::") for key in recorded_weights)
+
     assert_output(
         json.dumps(
             {
-                "nodeids": sorted(item["nodeid"] for item in items),
+                "weight_from": {
+                    item["nodeid"]: "recorded" if is_recorded(item["nodeid"]) else "estimated" for item in items
+                },
                 "positive_weights": all(item["weight"] > 0 for item in items),
-                "measured_weight": next(
-                    item["weight"]
+                "recorded_weights_used": all(
+                    item["weight"] == recorded_weights[item["nodeid"]]
                     for item in items
-                    if item["nodeid"].endswith("::test_default_output_differences_are_frozen")
+                    if item["nodeid"] in recorded_weights
                 ),
-                "case_grouped_item": next(item for item in items if item["nodeid"] == PAYLOAD_VALIDATION_FILE),
                 "source_size_independent": items == padded_items,
                 "order_independent": out.getvalue() == reversed_out.getvalue(),
             },
