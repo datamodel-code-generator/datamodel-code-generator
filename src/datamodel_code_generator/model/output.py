@@ -525,19 +525,6 @@ class OutputModelContext:
             root_model_type=self._data_model_root_type,
         )
 
-    # Preserve the established private methods for custom integrations while
-    # parser code migrates to the public output-model protocol above.
-    @staticmethod
-    def _has_additional_properties_type(extra_template_data: dict[str, Any]) -> bool:
-        return "additionalPropertiesType" in extra_template_data
-
-    def _store_additional_properties_reference_classes(
-        self,
-        extra_template_data: dict[str, Any],
-        reference_classes: set[str],
-    ) -> None:
-        self.store_additional_properties_reference_classes(extra_template_data, reference_classes)
-
 
 # Preserve the established compatibility import identity for repr and pickling.
 OutputModelContext.__module__ = "datamodel_code_generator.parser._output_context"
