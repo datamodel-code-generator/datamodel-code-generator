@@ -112,6 +112,7 @@ How do I convert enums to Literal types?
 - `--no-use-validate-default-for-root-model-type-aliases`
 - `--no-use-x-python-import-for-every-ref`
 - `--no-use-x-python-type-as-written`
+- `--no-use-x-python-type-for-every-object`
 - `--open-enums`: Accept the values an enum does not list.
 - `--output-date-class`: Specify date class type for date schema fields.
 - `--output-datetime-class`: Specify datetime class type for date-time schema fields.
@@ -163,6 +164,7 @@ How do I convert enums to Literal types?
 - `--use-validate-default-for-root-model-type-aliases`: Validate the default of a field that names a root model ...
 - `--use-x-python-import-for-every-ref`: Type every reference to a schema with `x-python-import` by the class it...
 - `--use-x-python-type-as-written`: Write a field's `x-python-type` as given: unions of every spelling and conta...
+- `--use-x-python-type-for-every-object`: Type an object by its x-python-type wherever the object is built.
 
 ### Field Customization
 - `--aliases`: Apply custom field and class name aliases via inline JSON or a JSON file path.
@@ -1472,6 +1474,19 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         type, and the field takes the schema's type, and such
                         a container is written as list, Sequence, set,
                         frozenset or Mapping, as in 0.90.0
+  --use-x-python-type-for-every-object, --no-use-x-python-type-for-every-object
+                        Type an object schema whose x-python-type is no type
+                        of its own, such as OrderedDict[str, int] or
+                        collections.Counter, by that class wherever the object
+                        is built: a definition that is a map, an
+                        additionalProperties value of an open TypedDict, and
+                        its minProperties and maxProperties count the keys of
+                        the field or root where the output checks the length
+                        of that class (Pydantic checks it on dict, Mapping,
+                        OrderedDict, Counter and defaultdict, msgspec on dict
+                        and Mapping); without it such a definition is a dict
+                        root that drops the x-python-type and such a class
+                        takes no count of the keys, as in 0.113.0
 
 [36;1mField customization[0m:
   --apply-default-values-to-true-properties, --no-apply-default-values-to-true-properties

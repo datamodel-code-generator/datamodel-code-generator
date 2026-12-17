@@ -487,6 +487,7 @@ from datamodel_code_generator.types import (
     EmptyDataType,
     Types,
     UnionIntFloat,
+    _counts_keys_of,
     _with_binary_content,
     _with_enum_literal,
     _with_json_number,
@@ -3180,6 +3181,27 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             _PythonTypeRootCandidate(model, name, obj, path, held, location.document)
         )
 
+    def _map_site_python_type(self, obj: JsonSchemaObject) -> PythonTypeExpr | None:
+        """Return the x-python-type that types an object schema where a map site reads it."""
+        if "legacy-object-x-python-type-skipped-by-map-sites" in self._legacy_object_maps:
+            return None
+        return self._overriding_python_type(obj)
+
+    def _python_type_root_type(self, named_by: JsonSchemaObject, python_type: PythonTypeExpr) -> DataType:
+        """Return the type of a root that an x-python-type of ``named_by`` gives."""
+        bound_type = self._bind_x_python_type(python_type)
+        return _type_overrides.bound_python_type_data_type(
+            self, bound_type, reading=self._python_type_arbitrary_types(named_by, bound_type), root=True
+        )
+
+    def _python_type_map_root(self, obj: JsonSchemaObject) -> DataType | None:
+        """Return the root type of an object map whose x-python-type types it and keeps its counts, else None."""
+        if (python_type := self._map_site_python_type(obj)) is None or self._has_pattern_properties_validator(obj):
+            return None
+        root_type = self._python_type_root_type(obj, python_type)
+        counted = bool(_value_keywords.get_property_count_constraints(type(self), obj))
+        return root_type if not counted or _counts_keys_of(self.data_type_manager, root_type) else None
+
     def _fitting_python_class(self, obj: JsonSchemaObject, python_type: PythonTypeExpr) -> str | None:
         """Return the class a schema's x-python-type names if it fits its type (``_compatible_python_class``)."""
         return self._compatible_python_class(type_ if isinstance(type_ := _read_type(obj), str) else None, python_type)
@@ -3644,7 +3666,11 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 _all_of_values.allof_lightweight_items(self, schema), depth, visited, max_depth, max_union_elements
             )
 
-        if isinstance(schema.type, list) or (schema.type and schema.type != "object"):
+        if (
+            isinstance(schema.type, list)
+            or (schema.type and schema.type != "object")
+            or self._map_site_python_type(schema) is not None
+        ):
             return self.get_data_type(schema)
 
         combined_items = schema.anyOf or schema.oneOf
@@ -6023,7 +6049,11 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             if not should_parse_dict_root:
                 data_model_type_class = self.data_model_type
             else:
-                fields.append(_object_maps.get_additional_properties_root_field(self, name, obj, path))
+                fields.append(
+                    _object_maps.get_additional_properties_root_field(
+                        self, name, obj, path, python_type_root=self._python_type_map_root(obj)
+                    )
+                )
                 data_model_type_class = self.data_model_root_type
 
             self._record_schema_object(reference, obj)
@@ -7609,9 +7639,14 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         elif kept := _value_keywords.type_list_keywords(obj):
             constraints = kept
             type_list_unique = True
-        if data_type in MAPPINGS and (
-            property_counts := _value_keywords.get_property_count_constraints(type(self), obj)
-        ):
+        if (
+            data_type in MAPPINGS
+            or (
+                data_type.python_type is not None
+                and "legacy-object-x-python-type-skipped-by-map-sites" not in self._legacy_object_maps
+                and _counts_keys_of(self.data_type_manager, data_type)
+            )
+        ) and (property_counts := _value_keywords.get_property_count_constraints(type(self), obj)):
             constraints = constraints or {}
             constraints.update(property_counts)
         keeps_lengths = (
@@ -9458,13 +9493,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                             obj.schema_location
                         )
                     else:
-                        bound_type = self._bind_x_python_type(held.python_type)
-                        root_type = _type_overrides.bound_python_type_data_type(
-                            self,
-                            bound_type,
-                            reading=self._python_type_arbitrary_types(held.named_by, bound_type),
-                            root=True,
-                        )
+                        root_type = self._python_type_root_type(held.named_by, held.python_type)
                     with self._unrecorded_naming_frames(), self._graph_builder.replace_parsed_model(model) as taken:
                         JsonSchemaParser._parse_root_type_with_context(
                             self,

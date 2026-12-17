@@ -969,6 +969,19 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         type, and the field takes the schema's type, and such
                         a container is written as list, Sequence, set,
                         frozenset or Mapping, as in 0.90.0
+  --use-x-python-type-for-every-object, --no-use-x-python-type-for-every-object
+                        Type an object schema whose x-python-type is no type
+                        of its own, such as OrderedDict[str, int] or
+                        collections.Counter, by that class wherever the object
+                        is built: a definition that is a map, an
+                        additionalProperties value of an open TypedDict, and
+                        its minProperties and maxProperties count the keys of
+                        the field or root where the output checks the length
+                        of that class (Pydantic checks it on dict, Mapping,
+                        OrderedDict, Counter and defaultdict, msgspec on dict
+                        and Mapping); without it such a definition is a dict
+                        root that drops the x-python-type and such a class
+                        takes no count of the keys, as in 0.113.0
 
 [36;1mField customization[0m:
   --apply-default-values-to-true-properties, --no-apply-default-values-to-true-properties

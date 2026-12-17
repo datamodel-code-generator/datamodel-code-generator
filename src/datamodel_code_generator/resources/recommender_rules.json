@@ -1728,6 +1728,10 @@
       "not_recommended": "preset",
       "reason": "Under --use-root-model-type-alias only: set by the 20261118 presets; the recommendation starts from a preset."
     },
+    "use_x_python_type_for_every_object": {
+      "not_recommended": "preset",
+      "reason": "Set by the 20261217 presets; the recommendation starts from a preset."
+    },
     "validation": {
       "not_recommended": "compat",
       "reason": "Deprecated; use --field-constraints."

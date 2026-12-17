@@ -333,6 +333,7 @@ OPTION_DESCRIPTIONS: dict[str, str] = {
     "--use-validate-default-for-root-model-type-aliases": "Validate the default of a field that names a root model ...",
     "--use-x-python-import-for-every-ref": "Type every reference to a schema with `x-python-import` by the class it...",
     "--use-x-python-type-as-written": "Write a field's `x-python-type` as given: unions of every spelling and conta...",
+    "--use-x-python-type-for-every-object": "Type an object by its x-python-type wherever the object is built.",
     "--validation": "Enable validation constraints (deprecated, use --field-constraints).",
     "--validators": "Add custom field validators to generated Pydantic v2 models.",
     "--watch": "Watch input file(s) for changes and regenerate output automatically.",

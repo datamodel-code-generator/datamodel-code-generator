@@ -45367,3 +45367,97 @@ def test_main_jsonschema_const_roots(output_file: Path, output_model_type: str, 
         ],
         force_exec_validation=True,
     )
+
+
+_EVERY_OBJECT_PAYLOADS: tuple[tuple[str, object], ...] = (
+    ("counts", {}),
+    ("counts", {"a": 1}),
+    ("counts", {"a": "x"}),
+    ("plain", {}),
+    ("max_counts", {"a": 1, "b": 2, "c": 3, "d": 4}),
+    ("max_counts", {"a": 1}),
+    ("fit_counts", {}),
+    ("typed_values", {"a": "x"}),
+    ("typed_values_counted", {}),
+    ("typed_values_counted", {"a": 1}),
+    ("typed_lists", {"a": [1], "b": [2], "c": [3]}),
+    ("typed_lists", {"a": [1]}),
+    ("nullable_counts", None),
+    ("nullable_counts", {}),
+    ("wrapped_definition", {}),
+    ("wrapped_definition", {"a": 1}),
+    ("wrapped", {}),
+    ("wrapped", {"a": 1}),
+    ("ordered_counts", {}),
+    ("ordered_counts", {"a": 1}),
+    ("ordered_closed", {}),
+    ("ordered_closed", {"a": 1}),
+    ("ordered_nullable", {}),
+    ("ordered_nullable", None),
+    ("ordered_sibling_count", {}),
+    ("tally", {}),
+    ("tally", {"a": 1}),
+    ("defaults", {"a": [1], "b": [2], "c": [3]}),
+    ("defaults", {"a": [1]}),
+    ("plain_counts", {}),
+    ("bare", {}),
+)
+"""A value of each shape of ``x_python_type_every_object.json`` and the field of ``Model`` that holds it."""
+
+
+@pytest.mark.cli_doc(
+    options=["--use-x-python-type-for-every-object"],
+    option_description="""Type an object by its x-python-type wherever the object is built.
+
+An object schema whose `x-python-type` names a class the schema's own type does not fit, such as
+`OrderedDict[str, int]`, `collections.Counter[str]` or `collections.defaultdict[str, list[int]]` on `"type": "object"`
+(the form a model exporter writes), types a field by that class already. A `$defs` entry or a component that is such an
+object was a `dict` root that dropped the class, the value type of an `additionalProperties` of an open TypedDict
+ignored it, and `minProperties`, `maxProperties` and `additionalProperties: false` were dropped from a field or root
+typed by the class. With `--use-x-python-type-for-every-object` the definition is a root of the class, the extra items
+of a TypedDict are the class, and the counts of the keys apply where the output checks the length of the class:
+Pydantic on `dict`, `Mapping`, `OrderedDict`, `Counter` and `defaultdict`, msgspec on `dict` and `Mapping`. A value
+that the class does not hold, such as `{"a": "x"}` for `OrderedDict[str, int]`, is refused as for a field. Without the
+option such an object is typed as in 0.113.0.""",
+    input_schema="jsonschema/x_python_type_every_object.json",
+    cli_args=["--use-x-python-type-for-every-object"],
+    golden_output="main/jsonschema/main_jsonschema/x_python_type_every_object[every-object-pydantic_v2.BaseModel].py",
+    comparison_output="main/jsonschema/main_jsonschema/x_python_type_every_object[released-pydantic_v2.BaseModel].py",
+)
+@pytest.mark.parametrize("output_model_type", ["pydantic_v2.BaseModel", "typing.TypedDict", "msgspec.Struct"])
+@pytest.mark.parametrize(
+    "extra_args",
+    [pytest.param([], id="released"), pytest.param(["--use-x-python-type-for-every-object"], id="every-object")],
+)
+def test_main_jsonschema_x_python_type_every_object(
+    output_file: Path, output_model_type: str, extra_args: list[str]
+) -> None:
+    """Type an object schema by its x-python-type on every site, opt-in (#7864, #7865, #7876).
+
+    ``Counts`` and the other definitions are roots of their class, the counts of ``counts``, ``wrapped``,
+    ``ordered_counts``, ``ordered_closed``, ``tally`` and ``defaults`` apply to their class, and ``Holder`` writes the
+    class as the extra items of its TypedDict. A map of classes or a list of them (``ordered_values``,
+    ``ordered_list``) keeps dropping the counts, as a map of dicts does, and so do ``KeyPattern``, whose key pattern a
+    class cannot carry, and ``ReadOnlyCounts``, whose class the output does not count the keys of: both stay the dict
+    they were. For Pydantic the payload lines tell which value each shape refuses.
+    """
+    name = "x_python_type_every_object"
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / f"{name}.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=["--output-model-type", output_model_type, *extra_args, "--formatters", "builtin"],
+        force_exec_validation=True,
+    )
+    if output_model_type != "pydantic_v2.BaseModel":
+        return
+    lines = []
+    with _generated_model(output_file, name, "Model") as model:
+        for field, value in _EVERY_OBJECT_PAYLOADS:
+            try:
+                model.model_validate({field: value})
+                verdict = "accepted"
+            except ValidationError:
+                verdict = "rejected"
+            lines.append(f"{field} {json.dumps(value)}: {verdict}\n")
+    assert_output("".join(lines), name="payloads")

@@ -74,6 +74,7 @@
 | [`--use-validate-default-for-root-model-type-aliases`](#use-validate-default-for-root-model-type-aliases) | Validate the default of a field that names a root model writ... |
 | [`--use-x-python-import-for-every-ref`](#use-x-python-import-for-every-ref) | Type every reference to a schema with `x-python-import` by t... |
 | [`--use-x-python-type-as-written`](#use-x-python-type-as-written) | Write a field's `x-python-type` as given: unions of every sp... |
+| [`--use-x-python-type-for-every-object`](#use-x-python-type-for-every-object) | Type an object by its x-python-type wherever the object is b... |
 
 ---
 
@@ -13827,6 +13828,356 @@ their constraints (`tuple[constr(max_length=3), ...]`), where without the option
             modes: list[str] | None = None
             by_key: dict[str, str] | None = None
             kind: Kind | None = None
+        ```
+
+        <!-- fmt: on -->
+
+---
+
+## `--use-x-python-type-for-every-object` {#use-x-python-type-for-every-object}
+
+Type an object by its x-python-type wherever the object is built.
+
+An object schema whose `x-python-type` names a class the schema's own type does not fit, such as
+`OrderedDict[str, int]`, `collections.Counter[str]` or `collections.defaultdict[str, list[int]]` on `"type": "object"`
+(the form a model exporter writes), types a field by that class already. A `$defs` entry or a component that is such an
+object was a `dict` root that dropped the class, the value type of an `additionalProperties` of an open TypedDict
+ignored it, and `minProperties`, `maxProperties` and `additionalProperties: false` were dropped from a field or root
+typed by the class. With `--use-x-python-type-for-every-object` the definition is a root of the class, the extra items
+of a TypedDict are the class, and the counts of the keys apply where the output checks the length of the class:
+Pydantic on `dict`, `Mapping`, `OrderedDict`, `Counter` and `defaultdict`, msgspec on `dict` and `Mapping`. A value
+that the class does not hold, such as `{"a": "x"}` for `OrderedDict[str, int]`, is refused as for a field. Without the
+option such an object is typed as in 0.113.0.
+
+!!! tip "Usage"
+
+    ```bash
+    datamodel-codegen --input x_python_type_every_object.json --use-x-python-type-for-every-object # (1)!
+    ```
+
+    1. :material-arrow-left: `--use-x-python-type-for-every-object` - the option documented here
+
+??? example "Examples"
+
+    **Input Schema:**
+
+    ```json
+    {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Model",
+      "type": "object",
+      "properties": {
+        "counts": {"$ref": "#/$defs/Counts"},
+        "plain": {"$ref": "#/$defs/Plain"},
+        "max_counts": {"$ref": "#/$defs/MaxCounts"},
+        "fit_counts": {"$ref": "#/$defs/FitCounts"},
+        "typed_values": {"$ref": "#/$defs/TypedValues"},
+        "typed_values_counted": {"$ref": "#/$defs/TypedValuesCounted"},
+        "typed_lists": {"$ref": "#/$defs/TypedLists"},
+        "nullable_counts": {"$ref": "#/$defs/NullableCounts"},
+        "wrapped_definition": {"$ref": "#/$defs/WrappedDefinition"},
+        "wrapped": {"allOf": [{"type": "object", "x-python-type": "dict[str, int]"}], "minProperties": 1},
+        "ordered_counts": {"type": "object", "x-python-type": "OrderedDict[str, int]", "minProperties": 1},
+        "ordered_closed": {"type": "object", "x-python-type": "OrderedDict[str, int]", "additionalProperties": false},
+        "ordered_nullable": {"type": ["object", "null"], "x-python-type": "OrderedDict[str, int]", "minProperties": 1},
+        "ordered_sibling_count": {"$ref": "#/$defs/Plain", "minProperties": 1},
+        "tally": {"type": "object", "x-python-type": "collections.Counter[str]", "minProperties": 1},
+        "defaults": {"type": "object", "x-python-type": "collections.defaultdict[str, list[int]]", "maxProperties": 2},
+        "plain_counts": {"type": "object", "additionalProperties": {"type": "integer"}, "minProperties": 1},
+        "ordered_values": {
+          "type": "object",
+          "additionalProperties": {"type": "object", "x-python-type": "OrderedDict[str, int]", "minProperties": 1}
+        },
+        "ordered_list": {
+          "type": "array",
+          "items": {"type": "object", "x-python-type": "OrderedDict[str, int]", "minProperties": 1}
+        },
+        "bare": {"allOf": [{"type": "object"}], "minProperties": 1},
+        "key_pattern": {"$ref": "#/$defs/KeyPattern"},
+        "read_only_counts": {"$ref": "#/$defs/ReadOnlyCounts"},
+        "holder": {"$ref": "#/$defs/Holder"}
+      },
+      "$defs": {
+        "Counts": {"type": "object", "x-python-type": "OrderedDict[str, int]", "minProperties": 1},
+        "Plain": {"type": "object", "x-python-type": "OrderedDict[str, int]"},
+        "MaxCounts": {"type": "object", "x-python-type": "collections.defaultdict[str, int]", "maxProperties": 3},
+        "FitCounts": {"type": "object", "x-python-type": "dict[str, int]", "minProperties": 1},
+        "TypedValues": {
+          "type": "object",
+          "x-python-type": "OrderedDict[str, int]",
+          "additionalProperties": {"type": "integer"}
+        },
+        "TypedValuesCounted": {
+          "type": "object",
+          "x-python-type": "OrderedDict[str, int]",
+          "additionalProperties": {"type": "integer"},
+          "minProperties": 1
+        },
+        "TypedLists": {
+          "type": "object",
+          "x-python-type": "collections.defaultdict[str, list[int]]",
+          "additionalProperties": {"type": "array", "items": {"type": "integer"}},
+          "maxProperties": 2
+        },
+        "KeyPattern": {"type": "object", "x-python-type": "OrderedDict[str, int]", "propertyNames": {"pattern": "^a"}},
+        "ReadOnlyCounts": {"type": "object", "x-python-type": "types.MappingProxyType[str, int]", "minProperties": 1},
+        "NullableCounts": {"type": ["object", "null"], "x-python-type": "OrderedDict[str, int]", "minProperties": 1},
+        "WrappedDefinition": {
+          "allOf": [{"type": "object", "x-python-type": "dict[str, int]"}],
+          "minProperties": 1
+        },
+        "Holder": {
+          "type": "object",
+          "properties": {
+            "own": {"type": "object", "x-python-type": "collections.OrderedDict[str, int]"}
+          },
+          "additionalProperties": {"type": "object", "x-python-type": "collections.OrderedDict[str, int]"}
+        }
+      }
+    }
+    ```
+
+    **Output:**
+
+    === "With Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  x_python_type_every_object.json
+        #   timestamp: 2019-07-26T00:00:00+00:00
+
+        from __future__ import annotations
+
+        from collections import Counter, OrderedDict, defaultdict
+        from typing import Any, Dict
+
+        from pydantic import BaseModel, ConfigDict, Field, RootModel, constr
+
+
+        class Wrapped(RootModel[dict[str, int]]):
+            root: dict[str, int] = Field(..., min_length=1)
+
+
+        class Bare(BaseModel):
+            pass
+
+
+        class Counts(RootModel[Any]):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            root: OrderedDict[str, int] = Field(..., min_length=1)
+
+
+        class Plain(RootModel[Any]):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            root: OrderedDict[str, int]
+
+
+        class MaxCounts(RootModel[Any]):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            root: defaultdict[str, int] = Field(..., max_length=3)
+
+
+        class FitCounts(RootModel[dict[str, Any]]):
+            root: dict[str, Any] = Field(..., min_length=1)
+
+
+        class TypedValues(RootModel[Any]):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            root: OrderedDict[str, int]
+
+
+        class TypedValuesCounted(RootModel[Any]):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            root: OrderedDict[str, int] = Field(..., min_length=1)
+
+
+        class TypedLists(RootModel[Any]):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            root: defaultdict[str, list[int]] = Field(..., max_length=2)
+
+
+        class KeyPattern(RootModel[dict[constr(pattern=r'^a'), Any]]):
+            root: dict[constr(pattern=r'^a'), Any]
+
+
+        class ReadOnlyCounts(RootModel[dict[str, Any]]):
+            root: dict[str, Any] = Field(..., min_length=1)
+
+
+        class NullableCounts(RootModel[OrderedDict[str, int]]):
+            root: OrderedDict[str, int] = Field(..., min_length=1)
+
+
+        class WrappedDefinition(RootModel[dict[str, int]]):
+            root: dict[str, int] = Field(..., min_length=1)
+
+
+        class Holder(BaseModel):
+            model_config = ConfigDict(
+                extra='allow',
+                arbitrary_types_allowed=True,
+            )
+            __annotations__ = {
+                '__pydantic_extra__': Dict[str, OrderedDict[str, int]],
+            }
+            own: OrderedDict[str, int] | None = None
+
+
+        class Model(BaseModel):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            counts: Counts | None = None
+            plain: Plain | None = None
+            max_counts: MaxCounts | None = None
+            fit_counts: FitCounts | None = None
+            typed_values: TypedValues | None = None
+            typed_values_counted: TypedValuesCounted | None = None
+            typed_lists: TypedLists | None = None
+            nullable_counts: NullableCounts | None = None
+            wrapped_definition: WrappedDefinition | None = None
+            wrapped: Wrapped | None = None
+            ordered_counts: OrderedDict[str, int] | None = Field(None, min_length=1)
+            ordered_closed: OrderedDict[str, int] | None = Field(None, max_length=0)
+            ordered_nullable: OrderedDict[str, int] | None = Field(None, min_length=1)
+            ordered_sibling_count: OrderedDict[str, int] | None = Field(None, min_length=1)
+            tally: Counter[str] | None = Field(None, min_length=1)
+            defaults: defaultdict[str, list[int]] | None = Field(None, max_length=2)
+            plain_counts: dict[str, int] | None = Field(None, min_length=1)
+            ordered_values: dict[str, OrderedDict[str, int]] | None = None
+            ordered_list: list[OrderedDict[str, int]] | None = None
+            bare: Bare | None = None
+            key_pattern: KeyPattern | None = None
+            read_only_counts: ReadOnlyCounts | None = None
+            holder: Holder | None = None
+        ```
+
+        <!-- fmt: on -->
+
+    === "Without Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  x_python_type_every_object.json
+        #   timestamp: 2019-07-26T00:00:00+00:00
+
+        from __future__ import annotations
+
+        from collections import Counter, OrderedDict, defaultdict
+        from typing import Any, Dict
+
+        from pydantic import BaseModel, ConfigDict, Field, RootModel, constr
+
+
+        class Wrapped(RootModel[dict[str, int]]):
+            root: dict[str, int]
+
+
+        class Bare(BaseModel):
+            pass
+
+
+        class Counts(RootModel[dict[str, Any]]):
+            root: dict[str, Any] = Field(..., min_length=1)
+
+
+        class Plain(RootModel[Any]):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            root: OrderedDict[str, int]
+
+
+        class MaxCounts(RootModel[dict[str, Any]]):
+            root: dict[str, Any] = Field(..., max_length=3)
+
+
+        class FitCounts(RootModel[dict[str, Any]]):
+            root: dict[str, Any] = Field(..., min_length=1)
+
+
+        class TypedValues(RootModel[dict[str, int]]):
+            root: dict[str, int]
+
+
+        class TypedValuesCounted(RootModel[dict[str, int]]):
+            root: dict[str, int] = Field(..., min_length=1)
+
+
+        class TypedLists(RootModel[dict[str, list[int]]]):
+            root: dict[str, list[int]] = Field(..., max_length=2)
+
+
+        class KeyPattern(RootModel[dict[constr(pattern=r'^a'), Any]]):
+            root: dict[constr(pattern=r'^a'), Any]
+
+
+        class ReadOnlyCounts(RootModel[dict[str, Any]]):
+            root: dict[str, Any] = Field(..., min_length=1)
+
+
+        class NullableCounts(RootModel[OrderedDict[str, int]]):
+            root: OrderedDict[str, int]
+
+
+        class WrappedDefinition(RootModel[dict[str, int]]):
+            root: dict[str, int]
+
+
+        class Holder(BaseModel):
+            model_config = ConfigDict(
+                extra='allow',
+                arbitrary_types_allowed=True,
+            )
+            __annotations__ = {
+                '__pydantic_extra__': Dict[str, OrderedDict[str, int]],
+            }
+            own: OrderedDict[str, int] | None = None
+
+
+        class Model(BaseModel):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            counts: Counts | None = None
+            plain: Plain | None = None
+            max_counts: MaxCounts | None = None
+            fit_counts: FitCounts | None = None
+            typed_values: TypedValues | None = None
+            typed_values_counted: TypedValuesCounted | None = None
+            typed_lists: TypedLists | None = None
+            nullable_counts: NullableCounts | None = None
+            wrapped_definition: WrappedDefinition | None = None
+            wrapped: Wrapped | None = None
+            ordered_counts: OrderedDict[str, int] | None = None
+            ordered_closed: OrderedDict[str, int] | None = None
+            ordered_nullable: OrderedDict[str, int] | None = None
+            ordered_sibling_count: OrderedDict[str, int] | None = None
+            tally: Counter[str] | None = None
+            defaults: defaultdict[str, list[int]] | None = None
+            plain_counts: dict[str, int] | None = Field(None, min_length=1)
+            ordered_values: dict[str, OrderedDict[str, int]] | None = None
+            ordered_list: list[OrderedDict[str, int]] | None = None
+            bare: Bare | None = None
+            key_pattern: KeyPattern | None = None
+            read_only_counts: ReadOnlyCounts | None = None
+            holder: Holder | None = None
         ```
 
         <!-- fmt: on -->

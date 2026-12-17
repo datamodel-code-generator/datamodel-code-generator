@@ -334,7 +334,7 @@ class DirectoryChangedFile(NamedTuple)
     diff_lines: list[str]
 EXCLUDED_CONFIG_OPTIONS: frozenset[str] = COMMAND_DESTS | {'check', 'diff_against', 'debug', 'disable_warnings', 'list_deprecations', 'list_experimental', 'watch', 'watch_delay'}
     uses COMMAND_DESTS: Final = frozenset((option.dest for option in OPTIONS if not option.config))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 337>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 338>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
@@ -728,6 +728,7 @@ class ConfigFields(BaseModel)
     type_overrides: dict[str, str] | None = None
     type_overrides_replace_whole_type: bool = False
     use_x_python_type_as_written: bool = False
+    use_x_python_type_for_every_object: bool = False
     use_x_python_import_for_every_ref: bool = False
     use_bytes_for_content_media_type: bool = False
     use_bounds_for_float_const: bool = False
@@ -760,7 +761,7 @@ class CLIOptionMeta
     requires: tuple[CLIOptionRelation, ...] = ()
     conflicts: tuple[CLIOptionRelation, ...] = ()
 CLI_OPTION_META: dict[str, CLIOptionMeta] = _with_relation_rows(_documented_options(OPTIONS))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 337>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 338>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
@@ -2272,6 +2273,7 @@ class DataTypeManager(_DataTypeManager)
     LITERALS_TAKE_CONSTRAINTS: ClassVar[bool] = _applicability.MSGSPEC_OUTPUT.literals_take
     REFUSED_LITERAL_TYPES: ClassVar[tuple[type, ...]] = _applicability.MSGSPEC_OUTPUT.refused_literal_types
     MAPPING_CLASS_PATHS: ClassVar[frozenset[str]] = _applicability.MSGSPEC_OUTPUT.mapping_classes
+    OPTION_MAPPING_CLASS_PATHS: ClassVar[frozenset[str]] = _applicability.MSGSPEC_OUTPUT.option_mapping_classes
     REGEX_ENGINES: ClassVar[frozenset[str]] = _applicability.MSGSPEC_OUTPUT.regex_engines
     WRITES_UNTYPED_VALUE_TYPE: ClassVar[bool] = False
     @property
@@ -3457,6 +3459,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT])
     self.type_overrides
     self.type_overrides_replace_whole_type
     self.use_x_python_type_as_written
+    self.use_x_python_type_for_every_object
     self.use_bytes_for_content_media_type
     self.use_bounds_for_float_const
     self.read_only_write_only_model_type
@@ -5146,7 +5149,7 @@ class OptionMetadataPayload(_Payload)
     deprecated_message: str | None
 PROMPT_EXCLUDED_OPTIONS: frozenset[str] = COMMAND_DESTS - {'profile', 'job', 'all_jobs', 'ignore_pyproject', 'fail_on_multi_module_stdout'}
     uses COMMAND_DESTS: Final = frozenset((option.dest for option in OPTIONS if not option.config))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 337>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 338>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
@@ -5168,7 +5171,7 @@ def option_arguments(field: str, value: object, *, negative: Callable[[str], str
     # identity datamodel_code_generator._option_names.option_arguments
 
 [datamodel_code_generator.prompt_data]
-OPTION_DESCRIPTIONS: dict[str, str] = <dict of 332>
+OPTION_DESCRIPTIONS: dict[str, str] = <dict of 333>
 
 [datamodel_code_generator.python_literal]
 class PythonCode(str)
@@ -5726,6 +5729,7 @@ class DataTypeManager(ABC)
     LITERALS_TAKE_CONSTRAINTS: ClassVar[bool] = _applicability.BASE_OUTPUT.literals_take
     REFUSED_LITERAL_TYPES: ClassVar[tuple[type, ...]] = _applicability.BASE_OUTPUT.refused_literal_types
     MAPPING_CLASS_PATHS: ClassVar[frozenset[str]] = _applicability.BASE_OUTPUT.mapping_classes
+    OPTION_MAPPING_CLASS_PATHS: ClassVar[frozenset[str]] = _applicability.BASE_OUTPUT.option_mapping_classes
     REGEX_ENGINES: ClassVar[frozenset[str]] = _applicability.BASE_OUTPUT.regex_engines
     WRITES_UNTYPED_VALUE_TYPE: ClassVar[bool] = True
     type_map: dict[Types, DataType]
@@ -6743,6 +6747,7 @@ class ConfigFieldsDict(TypedDict)
     type_overrides: NotRequired[dict[str, str] | None]
     type_overrides_replace_whole_type: NotRequired[bool]
     use_x_python_type_as_written: NotRequired[bool]
+    use_x_python_type_for_every_object: NotRequired[bool]
     use_x_python_import_for_every_ref: NotRequired[bool]
     use_bytes_for_content_media_type: NotRequired[bool]
     use_bounds_for_float_const: NotRequired[bool]
@@ -6969,6 +6974,7 @@ class ConfigFields(TypedDict)
     type_overrides: NotRequired[dict[str, str] | None]
     type_overrides_replace_whole_type: NotRequired[bool]
     use_x_python_type_as_written: NotRequired[bool]
+    use_x_python_type_for_every_object: NotRequired[bool]
     use_x_python_import_for_every_ref: NotRequired[bool]
     use_bytes_for_content_media_type: NotRequired[bool]
     use_bounds_for_float_const: NotRequired[bool]

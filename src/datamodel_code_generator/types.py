@@ -2398,6 +2398,18 @@ def _annotation_base_path(expression: PythonTypeExpr, target_version: tuple[int,
     )
 
 
+def _counts_keys_of(manager: DataTypeManager, data_type: DataType) -> bool:
+    """Return whether the output counts the keys of the class of an x-python-type: an object's counts apply to it."""
+    target_version = manager.python_version.version_key
+    if manager.constraint_keywords(data_type, target_version, counts_keys=True) == _applicability.LENGTH_KEYWORDS:
+        return True
+    return (
+        data_type.python_type is not None
+        and _annotation_base_path(data_type.python_type.expression, target_version)[1]
+        in manager.OPTION_MAPPING_CLASS_PATHS
+    )
+
+
 def _qualified_type_path(expression: PythonTypeExpr, target_version: tuple[int, int]) -> str:
     """Return the path that classifies the type an annotation names, that of the type Annotated or Final qualifies."""
     from datamodel_code_generator._python_type_annotation import python_type_expr_arguments  # noqa: PLC0415
@@ -2641,6 +2653,7 @@ class DataTypeManager(ABC):
     REFUSED_LITERAL_TYPES: ClassVar[tuple[type, ...]] = _applicability.BASE_OUTPUT.refused_literal_types
     MAPPING_CLASS_PATHS: ClassVar[frozenset[str]] = _applicability.BASE_OUTPUT.mapping_classes
     """The classes, by their classifying path, whose length counts their keys and on which the output checks one."""
+    OPTION_MAPPING_CLASS_PATHS: ClassVar[frozenset[str]] = _applicability.BASE_OUTPUT.option_mapping_classes
     REGEX_ENGINES: ClassVar[frozenset[str]] = _applicability.BASE_OUTPUT.regex_engines
     """The regex engines the models compile a schema's ``pattern`` on (``_regex_syntax.read_pattern``)."""
     _WRITES_CONSTRAINED_TYPES: ClassVar[bool] = _applicability.BASE_OUTPUT.writes_constrained_types

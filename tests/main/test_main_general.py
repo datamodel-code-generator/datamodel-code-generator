@@ -1994,6 +1994,7 @@ def test_boolean_optional_option_sets_are_pinned() -> None:
         "read_uuid6_uuid7_uuid8_formats",
         "type_overrides_replace_whole_type",
         "use_x_python_type_as_written",
+        "use_x_python_type_for_every_object",
         "use_x_python_import_for_every_ref",
         "use_bytes_for_content_media_type",
         "capitalise_numbered_enum_members",
