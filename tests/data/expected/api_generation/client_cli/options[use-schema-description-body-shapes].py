@@ -16,6 +16,11 @@ class Named(BaseModel):
     note: str | None = Field(None, description='A free note.')
 
 
+class FilterChange(BaseModel):
+    query: str | None = Field(None, description='Text to look for.')
+    limit: int | None = Field(None, description='At most this many results.')
+
+
 class AnyOfNullLastPostRequest(RootModel[Named | None]):
     root: Named | None
 
@@ -63,3 +68,7 @@ class FormOrJsonPostRequest(BaseModel):
 
 class FormOrJsonPostRequest1(BaseModel):
     name: str = Field(..., description='The name to register.')
+
+
+class TextOrFormPostRequest(RootModel[str]):
+    root: str

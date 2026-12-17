@@ -689,39 +689,52 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
         super().__init__(source, config=config)
 
     def _schema_record(self, declaration: SchemaLocation, role: TypeUseRole) -> _SchemaRecord:
-        """Record what an acquired parameter or body schema says that its model types do not: default and keywords."""
+        """Record what an acquired parameter or body schema says that its model types do not: default and keywords.
+
+        A request body's adds what the schemas its fields are read from (``_body_sites``) say of each property, the
+        later one's first, and the largest `minProperties` they write.
+        """
         if role not in _DESCRIBED_ROLES:
             return _UNRECORDED
         record = _record(self.ref_annotations(declaration, self._site_facts))
         if role != "request_body":
             return record
-        return replace(record, described=tuple(self._described_properties(declaration, set()).items()))
+        sites = self._body_sites(declaration, set())
+        described = {
+            name: text
+            for location, site in sites
+            for name in site.properties
+            if isinstance(
+                text := self.ref_annotations(location.child("properties", name), self._site_facts).get("description"),
+                str,
+            )
+        }
+        least = max((site.min_properties for _, site in sites), default=0)
+        return replace(record, described=tuple(described.items()), min_properties=least)
 
-    def _described_properties(self, location: SchemaLocation, seen: set[SchemaLocation]) -> dict[str, str]:
-        """Return what a schema says of each property it describes, by wire name.
+    def _body_sites(
+        self, location: SchemaLocation, seen: set[SchemaLocation]
+    ) -> list[tuple[SchemaLocation, SiteFacts]]:
+        """Return the schemas a request body's fields are read from, each after the ones it overrides.
 
-        They are its own, then those of its `allOf`, the last first, of the one schema of its `anyOf` or `oneOf` that
-        admits more than null (the union a nullable body is, which the field arguments read through), and of the
-        schema it references. They are read from the document, so models that reuse, collapse or share fields do not
-        change them.
+        They are the schema it references, the one schema of its `anyOf` or `oneOf` that admits more than null (the
+        union a nullable body is, which the field arguments read through), those of its `allOf`, and itself. They are
+        read from the document, so models that reuse, collapse or share fields do not change them.
         """
         if location in seen:
-            return {}
+            return []
         seen.add(location)
         site = self._site_facts(location)
-        found: dict[str, str] = {}
+        own: list[tuple[SchemaLocation, SiteFacts]] = []
         if site.ref is None or self._reads_ref_siblings_at(location):
             for keyword, count in (("anyOf", site.any_of), ("oneOf", site.one_of)):
                 branches = [location.child(keyword, str(index)) for index in range(count)]
                 if len(present := [branch for branch in branches if not self._site_facts(branch).null_only]) == 1:
-                    found.update(self._described_properties(present[0], seen))
+                    own.extend(self._body_sites(present[0], seen))
             for index in range(site.all_of):
-                found.update(self._described_properties(location.child("allOf", str(index)), seen))
-            for name in site.properties:
-                text = self.ref_annotations(location.child("properties", name), self._site_facts).get("description")
-                if isinstance(text, str):
-                    found[name] = text
-        return found if site.ref is None else {**self._described_properties(site.ref, seen), **found}
+                own.extend(self._body_sites(location.child("allOf", str(index)), seen))
+            own.append((location, site))
+        return own if site.ref is None else [*self._body_sites(site.ref, seen), *own]
 
     def _resolve_local_ref_path(self, path: Path, ref: str) -> Path:
         """Refuse a local file that a served source document would publish, before reading it.
@@ -1125,6 +1138,7 @@ class _SchemaRecord:
     default: LiteralScalar | None
     keywords: tuple[tuple[str, FrozenLiteral], ...]
     described: tuple[tuple[str, str], ...] = ()
+    min_properties: int = 0
 
 
 def _media_kind(media: str) -> MediaKind | None:
@@ -4112,6 +4126,7 @@ class _Contracts(_Octets):
                 default=record.default if role == "parameter" else None,
                 keywords=record.keywords,
                 described=record.described,
+                min_properties=record.min_properties,
                 binary=None if octets else refused or (use.schema_site if partly else None),
                 octets=octets,
                 checked=checked,

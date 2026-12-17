@@ -2,7 +2,7 @@
 id = "nullable-body-docstring-fields"
 category = "experimental"
 title = "Document the request body fields of nullable bodies and drop a wrong required note"
-summary = "With --use-schema-description and --client-body-arguments both, the Args: section of a client method lists the field descriptions of a request body that is a nullable or single-model anyOf or oneOf, as it does for a body that is a reference, and writes 'required unless its fields are given' for the body only when a body field is required: a body whose fields are all optional is built empty and is not required. Clients generated without --use-schema-description, the tool descriptions, the servers and the models are unchanged."
+summary = "With --use-schema-description and --client-body-arguments both, the Args: section of a client method lists the field descriptions of a request body that is a nullable or single-model anyOf or oneOf, as it does for a body that is a reference, and notes a required body only when a call without arguments sends no valid body: 'required unless its fields are given' when the media sent without media_type has a required field or a minProperties, and 'required unless media_type selects its fields' when no media is sent without media_type or that media has no fields. A body whose fields are all optional is built empty and gets no note. Clients generated without --use-schema-description, the tool descriptions, the servers and the models are unchanged."
 refs = ["#8227"]
 decision = ["#8234"]
 kind = "experimental"

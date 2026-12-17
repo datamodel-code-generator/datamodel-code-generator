@@ -1602,7 +1602,10 @@ value does not tell apart stay left out. `--no-client-deep-object-brackets` turn
                 "--client-body-arguments",
                 "both",
                 "--client-operations",
-                '{"/paths/~1form-or-json/post": {"request_media_type": "application/json"}}',
+                (
+                    '{"/paths/~1form-or-json/post": {"request_media_type": "application/json"}, '
+                    '"/paths/~1text-or-form/post": {"request_media_type": "text/plain"}}'
+                ),
             ],
             "client/resources/bodies/_sync.py",
             id="use-schema-description-body-shapes",

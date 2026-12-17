@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, Literal
 
 from datamodel_code_generator._client.naming import HELPER_ARGUMENTS, RESERVED_ARGUMENTS
 from datamodel_code_generator._client.plan import FieldArgument, FieldBranch
@@ -66,6 +66,10 @@ class _Fields:
     def operation(self, spec: OperationSpec) -> OperationSpec:
         """Plan an operation's field branches and why other media have none, refusing names that name no field.
 
+        A required body records what a call gives instead of it when one giving neither its fields nor media_type sends
+        no valid body (`BodySpec.alternative`): that call sends the default media's empty object, which a required field
+        or `minProperties` refuses, and nothing valid without a default media that has fields.
+
         Explicit names, configured or `--aliases` entries, must be new beside the method's other arguments. A media's
         field takes the explicit name its own media gives it, the configured one first; a field its media does not name
         takes the explicit name of the first media that names that property, so media that name it differently keep
@@ -77,11 +81,15 @@ class _Fields:
         names = {(normalize_media_type(item.media_type), item.name): item.python_name for item in spec.body_field_names}
         declared: list[tuple[str, tuple[ModelField, ...]]] = []
         body_only: list[tuple[str, str]] = []
+        alternative: Literal["fields", "media_type"] | None = "media_type" if spec.body.required else None
         for media in spec.body.media:
             if isinstance(fields := self.model(media), str):
                 body_only.append((media.media_type, fields))
-            else:
-                declared.append((media.media_type, fields))
+                continue
+            declared.append((media.media_type, fields))
+            if alternative and media.media_type == spec.body.default and media.use is not None:
+                refused = media.use.min_properties > 0 or any(item.required for item in fields)
+                alternative = "fields" if refused else None
         explicit = {
             (media_type, item.wire_name): given
             for media_type, fields in declared
@@ -147,7 +155,9 @@ class _Fields:
             )
             for media_type, fields in declared
         )
-        return replace(spec, fields=branches, body_only=tuple(body_only))
+        return replace(
+            spec, body=replace(spec.body, alternative=alternative), fields=branches, body_only=tuple(body_only)
+        )
 
     def base(self, field: ModelField) -> str:
         """Return the name a field's argument derives from: its model field's name, or for a key, a field's name."""

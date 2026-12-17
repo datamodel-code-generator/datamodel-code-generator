@@ -551,7 +551,7 @@ class TypeUseBinding:
     schema of a multipart body says of its parts, `encoding` how a parameter, header or form schema is written as
     text, and `keywords` the title, description, deprecation, examples and default the schema of a parameter or
     of a request or response body declares. `described` is what a request body's schema says of each property it
-    describes, by wire name.
+    describes, by wire name, and `min_properties` the largest `minProperties` of the schemas it reads them from.
     `argument` spells the type a parameter's argument takes: its type with each alias and root model by the type it
     stands for. `binary` is where the first value the models hold as raw octets sits that the use carries as text:
     in a JSON, text or URL-encoded media, an item schema, a parameter or header, or a multipart part that holds no
@@ -577,6 +577,7 @@ class TypeUseBinding:
     octets: bool = False
     checked: bool = False
     text: bool = False
+    min_properties: int = 0
 
 
 @dataclass(frozen=True, slots=True)

@@ -150,6 +150,43 @@ paths:
                 name: {type: string, description: The name to register.}
       responses:
         '204': {description: Done.}
+  /json-or-form:
+    post:
+      operationId: jsonOrForm
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Filter'}
+          application/x-www-form-urlencoded:
+            schema: {$ref: '#/components/schemas/Filter'}
+      responses:
+        '204': {description: Done.}
+  /text-or-form:
+    post:
+      operationId: textOrForm
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema: {type: string}
+          application/x-www-form-urlencoded:
+            schema: {$ref: '#/components/schemas/Filter'}
+      responses:
+        '204': {description: Done.}
+  /changes:
+    patch:
+      operationId: changeFilter
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FilterChange'}
+      responses:
+        '204': {description: Done.}
 components:
   schemas:
     Filter:
@@ -163,3 +200,9 @@ components:
       properties:
         name: {type: string, description: The name to register.}
         note: {type: string, description: A free note.}
+    FilterChange:
+      type: object
+      minProperties: 1
+      properties:
+        query: {type: string, description: Text to look for.}
+        limit: {type: integer, description: At most this many results.}

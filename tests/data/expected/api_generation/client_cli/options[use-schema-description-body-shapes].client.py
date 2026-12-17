@@ -22,6 +22,9 @@ from ..._operations import (
     OPERATION_7,
     OPERATION_8,
     OPERATION_9,
+    OPERATION_10,
+    OPERATION_11,
+    OPERATION_12,
 )
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
@@ -29,13 +32,16 @@ from ...responses import RawResponse, Response
 from ...types.bodies import (
     AnyOfNullFirstResponse,
     AnyOfNullLastResponse,
+    ChangeFilterResponse,
     CreateNamedResponse,
     FormOrJsonResponse,
     InlineModelResponse,
+    JsonOrFormResponse,
     NestedInAllOfResponse,
     OneOfNullFirstResponse,
     OneOfNullLastResponse,
     SearchFiltersResponse,
+    TextOrFormResponse,
     TwoModelsResponse,
 )
 
@@ -552,6 +558,167 @@ class BodiesResource:
             options=options,
         ).data
 
+    @overload
+    def json_or_form(
+        self,
+        *,
+        body: models.Filter,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['application/json', 'application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> JsonOrFormResponse: ...
+    @overload
+    def json_or_form(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json', 'application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> JsonOrFormResponse: ...
+    def json_or_form(
+        self,
+        *,
+        body: models.Filter | UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: (
+            Literal['application/json', 'application/x-www-form-urlencoded'] | None
+        ) = None,
+        options: RequestOptions | None = None,
+    ) -> JsonOrFormResponse:
+        """
+        Call POST /json-or-form.
+
+        Args:
+            body (required unless media_type selects its fields)
+            query: Text to look for.
+            limit: At most this many results.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute(
+            OPERATION_10,
+            (),
+            body=body,
+            fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        ).data
+
+    @overload
+    def text_or_form(
+        self,
+        *,
+        body: models.TextOrFormPostRequest,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['text/plain'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> TextOrFormResponse: ...
+    @overload
+    def text_or_form(
+        self,
+        *,
+        body: models.Filter,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> TextOrFormResponse: ...
+    @overload
+    def text_or_form(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> TextOrFormResponse: ...
+    def text_or_form(
+        self,
+        *,
+        body: models.TextOrFormPostRequest | models.Filter | UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: (
+            Literal['text/plain', 'application/x-www-form-urlencoded'] | None
+        ) = None,
+        options: RequestOptions | None = None,
+    ) -> TextOrFormResponse:
+        """
+        Call POST /text-or-form.
+
+        Args:
+            body (required unless media_type selects its fields)
+            query: Text to look for.
+            limit: At most this many results.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute(
+            OPERATION_11,
+            (),
+            body=body,
+            fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        ).data
+
+    @overload
+    def change_filter(
+        self,
+        *,
+        body: models.FilterChange,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> ChangeFilterResponse: ...
+    @overload
+    def change_filter(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> ChangeFilterResponse: ...
+    def change_filter(
+        self,
+        *,
+        body: models.FilterChange | UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> ChangeFilterResponse:
+        """
+        Call PATCH /changes.
+
+        Args:
+            body (required unless its fields are given)
+            query: Text to look for.
+            limit: At most this many results.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute(
+            OPERATION_12,
+            (),
+            body=body,
+            fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        ).data
+
 
 class BodiesWithResponse:
     """The bodies operations, returning each result with its response metadata."""
@@ -1046,6 +1213,167 @@ class BodiesWithResponse:
             (),
             body=body,
             fields=(query, name),
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def json_or_form(
+        self,
+        *,
+        body: models.Filter,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['application/json', 'application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> Response[JsonOrFormResponse]: ...
+    @overload
+    def json_or_form(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json', 'application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> Response[JsonOrFormResponse]: ...
+    def json_or_form(
+        self,
+        *,
+        body: models.Filter | UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: (
+            Literal['application/json', 'application/x-www-form-urlencoded'] | None
+        ) = None,
+        options: RequestOptions | None = None,
+    ) -> Response[JsonOrFormResponse]:
+        """
+        Call POST /json-or-form.
+
+        Args:
+            body (required unless media_type selects its fields)
+            query: Text to look for.
+            limit: At most this many results.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute(
+            OPERATION_10,
+            (),
+            body=body,
+            fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def text_or_form(
+        self,
+        *,
+        body: models.TextOrFormPostRequest,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['text/plain'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[TextOrFormResponse]: ...
+    @overload
+    def text_or_form(
+        self,
+        *,
+        body: models.Filter,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> Response[TextOrFormResponse]: ...
+    @overload
+    def text_or_form(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> Response[TextOrFormResponse]: ...
+    def text_or_form(
+        self,
+        *,
+        body: models.TextOrFormPostRequest | models.Filter | UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: (
+            Literal['text/plain', 'application/x-www-form-urlencoded'] | None
+        ) = None,
+        options: RequestOptions | None = None,
+    ) -> Response[TextOrFormResponse]:
+        """
+        Call POST /text-or-form.
+
+        Args:
+            body (required unless media_type selects its fields)
+            query: Text to look for.
+            limit: At most this many results.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute(
+            OPERATION_11,
+            (),
+            body=body,
+            fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def change_filter(
+        self,
+        *,
+        body: models.FilterChange,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[ChangeFilterResponse]: ...
+    @overload
+    def change_filter(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[ChangeFilterResponse]: ...
+    def change_filter(
+        self,
+        *,
+        body: models.FilterChange | UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[ChangeFilterResponse]:
+        """
+        Call PATCH /changes.
+
+        Args:
+            body (required unless its fields are given)
+            query: Text to look for.
+            limit: At most this many results.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute(
+            OPERATION_12,
+            (),
+            body=body,
+            fields=(query, limit),
             media_type=media_type,
             options=options,
         )
@@ -1548,6 +1876,167 @@ class BodiesWithRawResponse:
             options=options,
         )
 
+    @overload
+    def json_or_form(
+        self,
+        *,
+        body: models.Filter,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['application/json', 'application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    @overload
+    def json_or_form(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json', 'application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    def json_or_form(
+        self,
+        *,
+        body: models.Filter | UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: (
+            Literal['application/json', 'application/x-www-form-urlencoded'] | None
+        ) = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse:
+        """
+        Call POST /json-or-form.
+
+        Args:
+            body (required unless media_type selects its fields)
+            query: Text to look for.
+            limit: At most this many results.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute_raw(
+            OPERATION_10,
+            (),
+            body=body,
+            fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def text_or_form(
+        self,
+        *,
+        body: models.TextOrFormPostRequest,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['text/plain'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    @overload
+    def text_or_form(
+        self,
+        *,
+        body: models.Filter,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    @overload
+    def text_or_form(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    def text_or_form(
+        self,
+        *,
+        body: models.TextOrFormPostRequest | models.Filter | UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: (
+            Literal['text/plain', 'application/x-www-form-urlencoded'] | None
+        ) = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse:
+        """
+        Call POST /text-or-form.
+
+        Args:
+            body (required unless media_type selects its fields)
+            query: Text to look for.
+            limit: At most this many results.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute_raw(
+            OPERATION_11,
+            (),
+            body=body,
+            fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def change_filter(
+        self,
+        *,
+        body: models.FilterChange,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    @overload
+    def change_filter(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    def change_filter(
+        self,
+        *,
+        body: models.FilterChange | UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse:
+        """
+        Call PATCH /changes.
+
+        Args:
+            body (required unless its fields are given)
+            query: Text to look for.
+            limit: At most this many results.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute_raw(
+            OPERATION_12,
+            (),
+            body=body,
+            fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        )
+
 
 class BodiesWithStreamingResponse:
     """The bodies operations, returning blocks that send each call on entry and stream its response."""
@@ -2042,6 +2531,167 @@ class BodiesWithStreamingResponse:
             (),
             body=body,
             fields=(query, name),
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def json_or_form(
+        self,
+        *,
+        body: models.Filter,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['application/json', 'application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    @overload
+    def json_or_form(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json', 'application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    def json_or_form(
+        self,
+        *,
+        body: models.Filter | UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: (
+            Literal['application/json', 'application/x-www-form-urlencoded'] | None
+        ) = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]:
+        """
+        Call POST /json-or-form.
+
+        Args:
+            body (required unless media_type selects its fields)
+            query: Text to look for.
+            limit: At most this many results.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.stream(
+            OPERATION_10,
+            (),
+            body=body,
+            fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def text_or_form(
+        self,
+        *,
+        body: models.TextOrFormPostRequest,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['text/plain'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    @overload
+    def text_or_form(
+        self,
+        *,
+        body: models.Filter,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    @overload
+    def text_or_form(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/x-www-form-urlencoded'],
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    def text_or_form(
+        self,
+        *,
+        body: models.TextOrFormPostRequest | models.Filter | UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: (
+            Literal['text/plain', 'application/x-www-form-urlencoded'] | None
+        ) = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]:
+        """
+        Call POST /text-or-form.
+
+        Args:
+            body (required unless media_type selects its fields)
+            query: Text to look for.
+            limit: At most this many results.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.stream(
+            OPERATION_11,
+            (),
+            body=body,
+            fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def change_filter(
+        self,
+        *,
+        body: models.FilterChange,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    @overload
+    def change_filter(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    def change_filter(
+        self,
+        *,
+        body: models.FilterChange | UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]:
+        """
+        Call PATCH /changes.
+
+        Args:
+            body (required unless its fields are given)
+            query: Text to look for.
+            limit: At most this many results.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.stream(
+            OPERATION_12,
+            (),
+            body=body,
+            fields=(query, limit),
             media_type=media_type,
             options=options,
         )
