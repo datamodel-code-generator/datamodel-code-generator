@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Config",
+  "type": "object",
+  "patternProperties": {
+    "^x-": {
+      "type": "object",
+      "oneOf": [{"required": ["a"]}, {"required": ["b"]}]
+    }
+  }
+}

@@ -37,7 +37,81 @@
     },
     "named": {"$ref": "#/$defs/OpenLadder"},
     "restated": {"allOf": [{"$ref": "#/$defs/Ladder"}, {"required": ["start"]}]},
-    "probe": {"$ref": "#/$defs/Probe"}
+    "probe": {"$ref": "#/$defs/Probe"},
+    "source": {"type": "object", "oneOf": [{"required": ["url"]}, {"required": ["filePath"]}]},
+    "extensions": {
+      "type": "object",
+      "patternProperties": {"^x-": {"type": "object", "oneOf": [{"required": ["url"]}, {"required": ["filePath"]}]}}
+    },
+    "sourceTable": {
+      "type": "object",
+      "properties": {"name": {"type": "string"}},
+      "additionalProperties": {"type": "object", "oneOf": [{"required": ["url"]}, {"required": ["filePath"]}]}
+    },
+    "sourceMap": {
+      "type": "object",
+      "additionalProperties": {"type": "object", "oneOf": [{"required": ["url"]}, {"required": ["filePath"]}]}
+    },
+    "sourceMaps": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {"type": "object", "oneOf": [{"required": ["url"]}, {"required": ["filePath"]}]}
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {"type": "object", "oneOf": [{"required": ["url"]}, {"required": ["filePath"]}]}
+    },
+    "anySource": {"type": "object", "anyOf": [{"required": ["url"]}, {"required": ["filePath"]}]},
+    "notBoth": {"type": "object", "not": {"required": ["url", "filePath"]}},
+    "notAny": {"type": "object", "not": {"anyOf": [{"required": ["url"]}, {"required": ["filePath"]}]}},
+    "needsUrl": {"type": "object", "required": ["url"]},
+    "untyped": {"oneOf": [{"required": ["url"]}, {"required": ["filePath"]}]},
+    "conditional": {"type": "object", "if": {"required": ["url"]}, "then": {"required": ["filePath"]}},
+    "sourceOrText": {
+      "anyOf": [{"type": "object", "oneOf": [{"required": ["url"]}, {"required": ["filePath"]}]}, {"type": "string"}]
+    },
+    "sourceOrModel": {
+      "anyOf": [
+        {"type": "object", "oneOf": [{"required": ["url"]}, {"required": ["filePath"]}]},
+        {"type": "object", "properties": {"label": {"type": "string"}}}
+      ]
+    },
+    "keywords": {"type": "object", "oneOf": [{"required": ["a-b"]}, {"required": ["class"]}]},
+    "namedSource": {"$ref": "#/$defs/Source"},
+    "namedSources": {"type": "array", "items": {"$ref": "#/$defs/Source"}},
+    "modelSource": {
+      "type": "object",
+      "properties": {"url": {"type": "string"}, "filePath": {"type": "string"}},
+      "oneOf": [{"required": ["url"]}, {"required": ["filePath"]}]
+    },
+    "composedSource": {"allOf": [{"type": "object"}, {"oneOf": [{"required": ["url"]}, {"required": ["filePath"]}]}]},
+    "refSource": {"$ref": "#/$defs/OpenObject", "oneOf": [{"required": ["url"]}, {"required": ["filePath"]}]},
+    "theme": {
+      "oneOf": [{"type": ["string", "null"]}, {"type": "object"}],
+      "properties": {"lightMode": {"type": "string"}},
+      "required": ["lightMode"]
+    },
+    "plain": {"type": "object"},
+    "pet": {"$ref": "#/$defs/Pet"},
+    "inlinePet": {"type": "object", "required": ["petType"], "oneOf": [{"$ref": "#/$defs/Cat"}, {"$ref": "#/$defs/Dog"}]},
+    "branchTheme": {
+      "oneOf": [{"type": "object", "properties": {"lightMode": {"type": "string"}}}, {"type": "string"}],
+      "required": ["lightMode"]
+    },
+    "allOfTheme": {
+      "oneOf": [{"allOf": [{"type": "object", "properties": {"lightMode": {"type": "string"}}}]}, {"type": "string"}],
+      "required": ["lightMode"]
+    },
+    "nestedTheme": {
+      "oneOf": [{"oneOf": [{"type": "object", "properties": {"lightMode": {"type": "string"}}}]}, {"type": "string"}],
+      "required": ["lightMode"]
+    },
+    "allOfRefPet": {
+      "oneOf": [{"allOf": [{"$ref": "#/$defs/Cat"}]}, {"type": "string"}],
+      "required": ["petType"]
+    }
   },
   "$defs": {
     "Ladder": {
@@ -51,6 +125,19 @@
     "Probe": {
       "type": "object",
       "properties": {"scheme": {"allOf": [{"$ref": "#/$defs/Ladder"}, {"not": {"required": ["endValue"]}}]}}
-    }
+    },
+    "Source": {"type": "object", "oneOf": [{"required": ["url"]}, {"required": ["filePath"]}]},
+    "OpenObject": {"type": "object"},
+    "Cat": {
+      "type": "object",
+      "properties": {"petType": {"type": "string"}, "meowVolume": {"type": "integer"}},
+      "required": ["meowVolume"]
+    },
+    "Dog": {
+      "type": "object",
+      "properties": {"petType": {"type": "string"}, "barkVolume": {"type": "integer"}},
+      "required": ["barkVolume"]
+    },
+    "Pet": {"type": "object", "required": ["petType"], "oneOf": [{"$ref": "#/$defs/Cat"}, {"$ref": "#/$defs/Dog"}]}
   }
 }

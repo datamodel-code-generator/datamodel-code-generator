@@ -31096,8 +31096,15 @@ if/then/else branches that sit beside the `$ref`, where the referenced schema
 does not hold them itself. The names are the input names of the referenced class
 once it is generated, else the names of the schema; with
 `--allow-population-by-field-name`, `--alias-generator` or
-`--use-serialization-alias` such a site gets no check. A site in a union that
+`--use-serialization-alias` such a site gets no check and a warning that names it. A site in a union that
 has another object branch is not checked either.
+An object that lists no properties and so has no model of its own (a property,
+array item, map or pattern property value, a `$defs` entry written as a
+`RootModel` of a mapping, or the root) is checked the same way for its own
+required names, oneOf, anyOf and `not` groups and if/then/else branches, by the
+names of the input; with the three options above one typed as a union of models
+(its oneOf or anyOf branches are classes, however they are composed) is left
+unchecked in the same way.
 The minContains (1 when absent) and maxContains of a contains are checked by
 counting the items the contains schema accepts, read as JSON Schema reads it,
 where that schema, its subschemas and the schemas it references hold only type,
