@@ -6,10 +6,12 @@ the change records differ between them as a pull request, a stack layer or a rel
 
 from __future__ import annotations
 
+import io
 import json
 import shlex
 import subprocess
 import sys
+import tarfile
 from itertools import takewhile
 from typing import TYPE_CHECKING, Any
 
@@ -1063,6 +1065,24 @@ WEAKENED = {
     )
 }
 """A change of the check that makes it pass every change (the head's own copy then passes the undeclared output)."""
+TIGHTENED = {
+    "scripts/declared_changes.py": CHECK_TREE["scripts/declared_changes.py"].replace(
+        "        return bool(\n            self.undeclared",
+        "        return True or bool(\n            self.undeclared",
+        1,
+    )
+}
+"""A change of the check that makes it fail every change (the base's copy still passes it)."""
+TIGHTENED_AT_BASE = {
+    "scripts/declared_changes.py": CHECK_TREE["scripts/declared_changes.py"].replace(
+        "        return bool(\n            self.undeclared",
+        "        return self.base == 'base' or bool(\n            self.undeclared",
+        1,
+    )
+}
+"""A change of the check that makes it fail the change that starts at the commit `base` only."""
+ANOTHER_SCRIPT = {"scripts/another_tool.py": "VALUE = 1\n"}
+STRAY = {"scripts/.heki_cache/CACHEDIR.TAG": "Signature: 8a477f597d28d172789f06886806bc55\n"}
 CI_CASES: dict[str, Mapping[str, Mapping[str, str | None] | Sequence[str] | str]] = {
     "the verdicts file is missing where the gate wrote none": {
         "release": CHECK_TREE,
@@ -1106,15 +1126,7 @@ CI_CASES: dict[str, Mapping[str, Mapping[str, str | None] | Sequence[str] | str]
     },
     "the head tightens the check and the base's copy passes": {
         "release": CHECK_TREE,
-        "head": UNDECLARED_B
-        | _record("b-two", ["models/b.py"], **OUTPUT_TEXT)
-        | {
-            "scripts/declared_changes.py": CHECK_TREE["scripts/declared_changes.py"].replace(
-                "        return bool(\n            self.undeclared",
-                "        return True or bool(\n            self.undeclared",
-                1,
-            )
-        },
+        "head": UNDECLARED_B | _record("b-two", ["models/b.py"], **OUTPUT_TEXT) | TIGHTENED,
     },
     "the verdicts reach the base's copy": {
         "release": CHECK_TREE,
@@ -1153,3 +1165,91 @@ def test_declared_changes_check_in_ci(case: str, tmp_path: Path) -> None:
     )
     shown = f"$ {args[0]} --ci {' '.join(args[1:])}\nexit {run.returncode}\n{run.stdout}{run.stderr}"
     assert_output(shown.replace(tmp_path.as_posix(), "TMP"))
+
+
+PUSH_CASES: dict[str, Mapping[str, Mapping[str, str | None] | Sequence[Mapping[str, str | None]] | str]] = {
+    "the lower commit loosens the check and the upper one relies on it, judged by the base's copy": {
+        "release": CHECK_TREE,
+        "pushed": [WEAKENED],
+        "head": UNDECLARED_B,
+        "copy": "base",
+    },
+    "the lower commit loosens the check and the upper one relies on it, judged by the head's copy": {
+        "release": CHECK_TREE,
+        "pushed": [WEAKENED],
+        "head": UNDECLARED_B,
+        "copy": "head",
+    },
+    "the upper commit loosens the check and relies on it, judged by the base's copy": {
+        "release": CHECK_TREE,
+        "pushed": [SRC],
+        "head": UNDECLARED_B | WEAKENED,
+        "copy": "base",
+    },
+    "a pull request tightens the check and violates it, judged by the head's copy": {
+        "release": CHECK_TREE,
+        "head": SRC | TIGHTENED,
+        "copy": "head",
+    },
+    "the lower commit tightens the check and the upper one violates it, judged by the base's copy": {
+        "release": CHECK_TREE,
+        "pushed": [TIGHTENED],
+        "head": UNDECLARED_B,
+        "copy": "base",
+    },
+    "the lower commit tightens the check, another script changes above, judged by the head's copy": {
+        "release": CHECK_TREE,
+        "pushed": [SRC | TIGHTENED_AT_BASE],
+        "head": ANOTHER_SCRIPT,
+        "copy": "head",
+    },
+    "the archive of the check leaves out a file git lists": {
+        "release": CHECK_TREE | {".gitattributes": "scripts/notes.txt export-ignore\n", "scripts/notes.txt": "notes\n"},
+        "pushed": [TIGHTENED],
+        "head": UNDECLARED_B,
+        "copy": "base",
+    },
+    "a pull request tightens the check and violates it beside a file the revisions do not track": {
+        "release": CHECK_TREE,
+        "head": SRC | TIGHTENED,
+        "worktree": STRAY,
+        "copy": "head",
+    },
+}
+
+
+@pytest.mark.parametrize("case", sorted(PUSH_CASES))
+def test_declared_changes_check_a_push_to_main(case: str, tmp_path: Path) -> None:
+    """A step whose commits both hold another copy of the check than the running one is judged by its parent's copy.
+
+    The CI step runs the merge base's copy of the check (`copy` base) and the head's own (`copy` head) over the change:
+    a lower commit's change of the check serves the commits above it for the base's copy, the head's copy judges a
+    change that tightens the check by the tightened check, and a commit's own loosening serves nothing.
+    """
+    spec = PUSH_CASES[case]
+    repository = _repository(tmp_path, spec)
+    script = repository / declared_changes.SCRIPT
+    if spec["copy"] == "base":
+        archive = subprocess.run(
+            [*GIT, "archive", "--format=tar", "base", "--", *declared_changes.COPY_PATHS],
+            cwd=repository,
+            check=True,
+            capture_output=True,
+        ).stdout
+        (copy := tmp_path / "copy").mkdir()
+        with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+            tar.extractall(copy, filter="data")
+        script = copy / declared_changes.SCRIPT
+    run = subprocess.run(
+        [sys.executable, str(script), "check", "--base", "base", "--head", "HEAD", "--main"],
+        cwd=repository,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    shown = f"exit {run.returncode}\n{run.stdout}{run.stderr}"
+    for number in range(1, len(spec.get("pushed", [])) + 1):
+        commit = subprocess.check_output([*GIT, "rev-parse", f"HEAD~{number}"], cwd=repository, text=True)
+        shown = shown.replace(commit.strip(), f"HEAD~{number}")
+    base = subprocess.check_output([*GIT, "rev-parse", "base"], cwd=repository, text=True)
+    assert_output(shown.replace(base.strip(), "base"))

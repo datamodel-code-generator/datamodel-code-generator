@@ -44,6 +44,10 @@ CI skips the gate where the change leaves `src/`, the change records and `script
 requests to main is judged one squash commit at a time (`change_steps`), as each pull request was. When the change
 touches `COPY_PATHS` and the base has this check, the base's copy judges it first and the head's own check after it,
 and either one fails the step: a change cannot weaken the check that judges it, and a change that tightens it obeys it.
+A running copy judges a step itself when its `COPY_PATHS` files, among those the step's revisions track, are those of
+the step's first or last revision; a step it holds neither of (a lower commit of the push changed the check) is judged
+by the check as it stands at the step's first revision and, when the last revision's check files differ, at its last
+one (`judged by the check at <revision>`), and those runs' exit statuses count.
 """
 
 from __future__ import annotations
@@ -64,7 +68,7 @@ import tarfile
 import tempfile
 from bisect import bisect_left
 from dataclasses import dataclass, field
-from functools import cached_property
+from functools import cache, cached_property
 from itertools import count, takewhile
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
@@ -1081,24 +1085,79 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def _judged(repo: Path, ns: argparse.Namespace) -> list[Report]:
-    """Return the reports of `status` or `check`, with the gate's verdicts `--verdicts` names.
+@cache
+def _own_files(repo: Path, root: Path) -> dict[str, str]:
+    """Return the git blob id of each file of the copy of this check at `root` under `COPY_PATHS`, by path.
 
-    There is one report per change as main takes them (`change_steps`), so a push of several pull requests to main is
-    judged as each of them was; `--main` judges the last one, whose head main holds.
+    Git hashes the files, as it would store them in `repo`, so that they compare with those of a revision.
+    """
+    names = []
+    for name in COPY_PATHS:
+        path = root / name
+        names += [path] if path.is_file() else sorted(path.rglob("*"))
+    files = [file for file in names if file.is_file() and "__pycache__" not in file.parts]
+    ids = git(repo, "hash-object", "--stdin-paths", stdin="".join(f"{file}\n" for file in files).encode()).decode()
+    return {file.relative_to(root).as_posix(): blob for file, blob in zip(files, ids.split(), strict=True)}
+
+
+def _files_at(repo: Path, rev: str) -> dict[str, str]:
+    """Return the git blob id of each file of the check at a revision under `COPY_PATHS`, by path."""
+    entries = git(repo, "ls-tree", "-r", "-z", rev, "--", *COPY_PATHS).decode().split("\0")
+    return {path: meta.split()[2] for meta, _, path in (entry.partition("\t") for entry in entries if entry)}
+
+
+def _judged_at(repo: Path, old: str, arguments: list[str]) -> tuple[str, bool]:
+    """Run `check` with the copy of this check that `old` holds; return its output and whether it failed.
+
+    The copy is told only what every version of `check` takes: the revisions, `--tag`, `--main`, `--report-only` and
+    the verdicts. An archive that is not what `git ls-tree` lists would not judge the step itself and would hand it to
+    `old` again, so it is refused.
+    """
+    archive = git(repo, "archive", "--format=tar", old, "--", *COPY_PATHS)
+    with tempfile.TemporaryDirectory() as directory:
+        with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+            tar.extractall(directory, filter="data")
+        if _own_files(repo, Path(directory)) != _files_at(repo, old):
+            msg = f"the archive of the check at {old} differs from the files git lists there"
+            raise CheckError(msg)
+        command = [sys.executable, str(Path(directory) / SCRIPT), "check", *arguments]
+        run = subprocess.run(command, cwd=repo, check=False, capture_output=True, text=True)
+    return f"judged by the check at {old}\n{run.stdout}{run.stderr}", run.returncode != 0
+
+
+def _judged(repo: Path, ns: argparse.Namespace) -> list[tuple[str, bool]]:
+    """Return the output of `status` or `check` for each change as main takes them, and whether the change failed.
+
+    There is one change per step of `change_steps`, so a push of several pull requests to main is judged as each of
+    them was; `--main` judges the last one, whose head main holds. A step of `check` whose first and last revision both
+    hold another copy of this check than the running one (a lower commit of the push changed it; files the revisions
+    do not track do not count) is judged by the copy of its first revision and, when the last revision's check files
+    differ, by the copy of its last one (`_judged_at`).
     """
     base, head, tag = _sides(repo, ns)
     sides = {base.rev: base, head.rev: head}
     verdicts = load_verdicts(ns.verdicts) if ns.verdicts else {}
     steps = change_steps(repo, base.rev or "HEAD", head.rev)
-    reports = []
+    own = _own_files(repo, ROOT) if ns.command == "check" else {}
+    outputs = []
     for number, (old, new) in enumerate(steps, 1):
+        main = getattr(ns, "main", False) and number == len(steps)
+        copy, later = (_files_at(repo, old), _files_at(repo, new)) if ns.command == "check" and new else ({}, {})
+        mine = {path: blob for path, blob in own.items() if path in copy.keys() | later.keys()}
+        if new is not None and SCRIPT in copy and mine not in (copy, later):
+            arguments = ["--base", old, "--head", new, *(["--tag", tag.rev] if tag.rev else [])]
+            arguments += ["--main"] if main else []
+            arguments += ["--report-only"] if ns.report_only else []
+            arguments += ["--verdicts", str(ns.verdicts)] if ns.verdicts else []
+            revisions = (old, new) if SCRIPT in later and later != copy else (old,)
+            outputs += [_judged_at(repo, rev, arguments) for rev in revisions]
+            continue
         for rev in {old, new} - sides.keys():
             sides[rev] = Side(repo, rev)
-        report = evaluate(repo, sides[old], sides[new], tag, main=getattr(ns, "main", False) and number == len(steps))
+        report = evaluate(repo, sides[old], sides[new], tag, main=main)
         report.verdicts = verdicts
-        reports.append(report)
-    return reports
+        outputs.append((format_report(report), report.failed))
+    return outputs
 
 
 def _judged_by_base(repo: Path, ns: argparse.Namespace) -> int | None:
@@ -1142,12 +1201,12 @@ def main(argv: list[str] | None = None, repo: Path | None = None) -> int:
             case "prune":
                 return prune(repo, ns)
         base_code = _judged_by_base(repo, ns) if getattr(ns, "ci", False) else None
-        reports = _judged(repo, ns)
+        outputs = _judged(repo, ns)
     except CheckError as error:
         print(f"{SCRIPT}: {error}", file=sys.stderr)
         return 2
-    print("".join(map(format_report, reports)), end="")
-    own_code = 1 if ns.command == "check" and any(report.failed for report in reports) and not ns.report_only else 0
+    print("".join(text for text, _ in outputs), end="")
+    own_code = 1 if ns.command == "check" and any(failed for _, failed in outputs) and not ns.report_only else 0
     return base_code or own_code
 
 
