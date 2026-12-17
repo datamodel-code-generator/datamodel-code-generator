@@ -8,8 +8,8 @@ affects = { output_model_types = ["typing.TypedDict"], options = ["--type-overri
 title = "A TypedDict keeps a key of its base whose type --type-overrides writes"
 summary = "Since 0.90.0, where a TypedDict subclass narrows a key of its base (or requires one) and writes the keys of its base itself, a key whose type --type-overrides writes (an override of the model it references, of the key itself, or with --type-overrides-replace-whole-type) was dropped from the base and from the subclass, so documents lost that key when decoded and an invalid value was not checked. The key is kept again, typed as the override says, and a key the base requires is required again, so msgspec rejects a document without it. A subclass key that narrowed a key of its base to a reference that --type-overrides maps took the type of the base and was required. A subclass key named by a scoped override (\"Child.x\") now takes the override instead of the type of the base. Decided by the owner on 2026-12-17: the dropped key is fixed in the default output."
 keep = { note = "No option restores the dropped key: it lost the values of documents that held it." }
-refs = ["#8215"]
-decision = ["#8215"]
+refs = ["#8216"]
+decision = ["#8216"]
 covers = [
     "main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[key-of-base].payloads.txt",
     "main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[key-of-base].py",
