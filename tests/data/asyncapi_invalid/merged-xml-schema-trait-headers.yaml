@@ -1,0 +1,34 @@
+asyncapi: 3.0.0
+info:
+  title: Message trait headers in XML Schema merged with JSON Schema headers
+  version: 1.0.0
+channels:
+  orders:
+    address: orders
+    messages:
+      orderCreated:
+        payload:
+          type: string
+        headers:
+          type: object
+          properties:
+            tenant:
+              type: string
+        traits:
+          - headers:
+              schemaFormat: application/xml
+              schema: |
+                <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+                  <xs:element name="Trace">
+                    <xs:complexType>
+                      <xs:sequence>
+                        <xs:element name="traceId" type="xs:string"/>
+                      </xs:sequence>
+                    </xs:complexType>
+                  </xs:element>
+                </xs:schema>
+operations:
+  receiveOrders:
+    action: receive
+    channel:
+      $ref: '#/channels/orders'

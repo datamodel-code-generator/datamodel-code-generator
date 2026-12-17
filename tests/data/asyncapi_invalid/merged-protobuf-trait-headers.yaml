@@ -1,0 +1,27 @@
+asyncapi: 3.0.0
+info:
+  title: Message trait headers in Protocol Buffers merged with JSON Schema headers
+  version: 1.0.0
+channels:
+  orders:
+    address: orders
+    messages:
+      orderCreated:
+        payload:
+          type: string
+        headers:
+          type: object
+          properties:
+            tenant:
+              type: string
+        traits:
+          - headers:
+              schemaFormat: application/vnd.google.protobuf;version=3
+              schema: |
+                syntax = "proto3";
+                message Trace { string trace_id = 1; }
+operations:
+  receiveOrders:
+    action: receive
+    channel:
+      $ref: '#/channels/orders'

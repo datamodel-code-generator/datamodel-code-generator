@@ -966,6 +966,78 @@ def test_main_asyncapi_schema_format_wrapper_components_of_another_document(
     )
 
 
+def test_main_asyncapi_merge_message_trait_headers_in_avro(output_file: Path) -> None:
+    """Merge headers given in Avro as the JSON Schema they convert to (#7873).
+
+    An inline trait's Avro record with a nested record, an enum and an optional union, a message's own Avro headers
+    under a JSON Schema trait, and a shared Avro trait of two messages keep the other side's fields; the nested record
+    and the enum are written once, as when the Avro headers are read alone.
+    """
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "merged_trait_headers" / "avro.yaml",
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=[
+            *PY310_TARGET_ARGS,
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--merge-message-trait-headers",
+        ],
+    )
+    assert_generated_model_json_validation(
+        output_file,
+        module_name="asyncapi_merge_message_trait_headers_in_avro",
+        model_name="OrdersOrderCreatedHeaders",
+        valid_json='{"tenant": "acme", "traceId": "t1", "span": {"id": 1}, "kind": "PRODUCER"}',
+        invalid_json='{"tenant": "acme", "span": {}}',
+        expected_error_type="missing",
+    )
+
+
+@pytest.mark.parametrize(
+    ("fixture_name", "expected_stderr_contains"),
+    [
+        pytest.param(
+            "merged-protobuf-trait-headers.yaml",
+            "AsyncAPI headers in schemaFormat 'application/vnd.google.protobuf;version=3' at "
+            "merged-protobuf-trait-headers.yaml/#/channels/orders/messages/orderCreated/traits/0/headers cannot be "
+            "merged",
+            id="protobuf",
+        ),
+        pytest.param(
+            "merged-xml-schema-trait-headers.yaml",
+            "AsyncAPI headers in schemaFormat 'application/xml' at "
+            "merged-xml-schema-trait-headers.yaml/#/channels/orders/messages/orderCreated/traits/0/headers cannot be "
+            "merged",
+            id="xml-schema",
+        ),
+        pytest.param(
+            "merged-raml-trait-headers.yaml",
+            "Unsupported AsyncAPI schemaFormat 'application/raml+yaml;version=1.0' at "
+            "merged-raml-trait-headers.yaml/#/channels/orders/messages/orderCreated/headers/schema.",
+            id="raml",
+        ),
+    ],
+)
+def test_main_asyncapi_merge_message_trait_headers_refuses_converted_layers(
+    fixture_name: str, expected_stderr_contains: str, output_file: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Refuse to merge trait headers in Protocol Buffers or XML Schema with other headers (#7873).
+
+    They convert to a schema per message or element, not to one schema of the headers. Headers in a format dcg does
+    not read merge as written and are refused where the merged headers are read, as they were before.
+    """
+    run_main_and_assert(
+        input_path=DATA_PATH / "asyncapi_invalid" / fixture_name,
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=["--merge-message-trait-headers"],
+        expected_exit=Exit.ERROR,
+        expected_stderr_contains=expected_stderr_contains,
+        capsys=capsys,
+    )
+
+
 def test_main_asyncapi_merge_message_trait_headers_of_one_mapped_reference(output_file: Path) -> None:
     """Import the class a mapped `$ref` names for the one source of a message's headers, without reading its document.
 

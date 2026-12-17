@@ -52,7 +52,7 @@ from datamodel_code_generator.python_literal import stable_repr
 from datamodel_code_generator.util import BaseModel
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Generator, Iterator
+    from collections.abc import Callable, Generator, Iterator, Sequence
     from pathlib import Path
     from urllib.parse import ParseResult
 
@@ -162,7 +162,9 @@ def _iter_trait_items(traits: Any, path: list[str]) -> Iterator[tuple[dict[str, 
         yield trait, [*path, str(index)] if is_trait_list else path
 
 
-def _merge_patch(target: YamlValue, patch: YamlValue, *, deref: Callable[[YamlValue], YamlValue]) -> YamlValue:
+def _merge_patch(
+    target: YamlValue, patch: YamlValue, *, deref: Callable[[YamlValue], AsyncAPIResolvedRef]
+) -> YamlValue:
     """Return ``target`` with ``patch`` applied as a JSON Merge Patch (RFC 7386), reading references by ``deref``.
 
     Where both are objects, each is read as the object a reference names, the members of ``patch`` replace those of
@@ -171,7 +173,7 @@ def _merge_patch(target: YamlValue, patch: YamlValue, *, deref: Callable[[YamlVa
     """
     if not isinstance(patch, dict) or not isinstance(target, dict):
         return patch
-    read_target, read_patch = deref(target), deref(patch)
+    read_target, read_patch = deref(target).value, deref(patch).value
     if read_target is not target or read_patch is not patch:
         return _merge_patch(read_target, read_patch, deref=deref)
     merged = dict(target)
@@ -496,6 +498,29 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         """
         return _schema_documents.mount_converted_schema(self, {"$ref": f"{reference['$ref']}/schema"}, location)
 
+    def _converted_avro_schema(
+        self, name: str, raw_schema: YamlValue, path: list[str], location: SchemaLocation | None
+    ) -> tuple[dict[str, YamlValue], AsyncAPIContext]:
+        """Return an Avro schema at ``path`` converted to JSON Schema, and the context of the document it is kept in.
+
+        That document is its own, named after ``path`` under the root of the document being read, so the `$ref`s to the
+        records and enums it names resolve there wherever the schema is read; the schema is located at ``location``.
+        """
+        from datamodel_code_generator.parser.avro import _AvroSchemaConverter  # noqa: PLC0415
+
+        converted_schema = _AvroSchemaConverter(**self._avro_converter_options()).convert_raw(
+            raw_schema, placeholder_title=self._placeholder_titles
+        )
+        if self._placeholder_titles:
+            converted_schema.setdefault("title", name)
+        root_parts = self._converted_schema_root_parts(path)
+        home = _schema_documents.document_key(self, root_parts)
+        converted_schema = _schema_documents.mount_converted_schema(self, converted_schema, location, home=home)
+        self.remote_object_cache[str((self.base_path / home).resolve())] = converted_schema
+        return converted_schema, replace(
+            self._current_asyncapi_context(), raw_obj=converted_schema, root_parts=root_parts
+        )
+
     def _iter_schema_format_schemas(
         self,
         name: str,
@@ -545,21 +570,7 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
                     raise Error(msg)
                 return [self._schema(name, raw_schema, path, location=location)]
             case "avro":
-                from datamodel_code_generator.parser.avro import _AvroSchemaConverter  # noqa: PLC0415
-
-                converted_schema = _AvroSchemaConverter(**self._avro_converter_options()).convert_raw(
-                    raw_schema, placeholder_title=self._placeholder_titles
-                )
-                if self._placeholder_titles:
-                    converted_schema.setdefault("title", name)
-                home = _schema_documents.document_key(self, self._converted_schema_root_parts(path))
-                converted_schema = _schema_documents.mount_converted_schema(self, converted_schema, location, home=home)
-                context = replace(
-                    self._current_asyncapi_context(),
-                    raw_obj=converted_schema,
-                    root_parts=self._converted_schema_root_parts(path),
-                )
-                self.remote_object_cache[str((self.base_path / home).resolve())] = converted_schema
+                converted_schema, context = self._converted_avro_schema(name, raw_schema, path, location)
                 return [self._schema(name, converted_schema, context.root_parts, context, parse_as_file=True)]
             case "protobuf":
                 from datamodel_code_generator.parser.protobuf import _convert_protobuf_schema_data  # noqa: PLC0415
@@ -719,9 +730,10 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         self._walked_message(message, schemas[0] if schemas else None)
         headers_name = _make_model_name(name, "Headers")
         trait_headers_name = None if "headers" in message else headers_name
-        if self.config.merge_message_trait_headers and len(headers := self._message_headers(message)) > 1:
+        if self.config.merge_message_trait_headers and len(headers := self._message_headers(message, path)) > 1:
             trait_headers_name = None
-            merged = reduce(partial(_merge_patch, deref=self._dereferenced), map(self._merged_header_layer, headers))
+            layers = map(partial(self._merged_header_layer, headers_name), headers)
+            merged = reduce(partial(_merge_patch, deref=self._dereferenced), layers)
             if merged is not None:
                 schemas.extend(self._merged_headers_schemas(headers_name, merged, message, path))
         else:
@@ -739,26 +751,54 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         keeps nothing of it; the target walk records it.
         """
 
-    def _message_headers(self, message: dict[str, Any]) -> list[YamlValue]:
-        """Return the headers of each trait of a message that defines them, in order, then the message's own.
+    def _message_headers(self, message: dict[str, Any], path: list[str]) -> list[AsyncAPIResolvedRef]:
+        """Return the headers of each trait of a message at ``path`` that defines them, in order, then its own.
 
         Under ``--merge-message-trait-headers`` they are merged in this order (``trait_layers``), a JSON Merge Patch
         each; a trait that is a reference is its target. The message's own headers win under AsyncAPI 2 as well (row
         ``legacy-own-headers-win-v2``), where AsyncAPI 2 lets each trait's win over the message's. The layers are as
-        written; only a message with two or more of them reads them (``_merged_header_layer``).
+        written, each at its path in its document; only a message with two or more of them reads them
+        (``_merged_header_layer``).
         """
-        traits = (self._dereferenced(trait, siblings=True) for trait, _ in _iter_trait_items(message.get("traits"), []))
-        layers = trait_layers(message, (trait for trait in traits if isinstance(trait, dict)), own_wins=True)
-        return [layer["headers"] for layer in layers if "headers" in layer]
+        traits = (
+            self._dereferenced(trait, trait_path, siblings=True)
+            for trait, trait_path in _iter_trait_items(message.get("traits"), [*path, "traits"])
+        )
+        own = AsyncAPIResolvedRef(message, path, self._current_asyncapi_context())
+        layers = trait_layers(own, (trait for trait in traits if isinstance(trait.value, dict)), own_wins=True)
+        return [
+            replace(layer, value=as_mapping(layer.value)["headers"], path=[*layer.path, "headers"])
+            for layer in layers
+            if "headers" in as_mapping(layer.value)
+        ]
 
-    def _merged_header_layer(self, headers: YamlValue) -> YamlValue:
+    def _merged_header_layer(self, name: str, layer: AsyncAPIResolvedRef) -> YamlValue:
         """Return the headers of a message or trait as they merge, where they are, else as written.
 
-        Read through references, a Multi Format Schema Object that holds a schema object merges as that schema
-        (``_held_schema_object``); any other value merges as written, and ``_merge_patch`` reads its references.
+        Read through references, a Multi Format Schema Object merges as the JSON Schema the reader of headers named
+        ``name`` reads it as: one that holds a schema object as that schema (``_held_schema_object``), one that holds
+        Avro as the schema it converts it to, in the same document of its own (``_converted_avro_schema``). One in
+        Protocol Buffers or XML Schema, which the reader converts to a schema of each message or element, cannot be
+        merged. Any other value merges as written, and ``_merge_patch`` reads its references.
         """
-        read = self._dereferenced(headers)
-        return headers if (held := _held_schema_object(read)) is read else held
+        with self._asyncapi_context(layer.context):
+            read = self._dereferenced(layer.value, layer.path)
+        if (held := _held_schema_object(read.value)) is not read.value:
+            return held
+        if (wrapped := held_schema(read.value)) is None or not isinstance(schema_format := wrapped[1], str):
+            return layer.value
+        match schema_format_kind(schema_format):
+            case "avro":
+                with self._asyncapi_context(read.context):
+                    location = self._member_location(as_mapping(read.value), "schema")
+                    return self._converted_avro_schema(name, wrapped[0], [*read.path, "schema"], location)[0]
+            case "protobuf" | "xmlschema":
+                msg = (
+                    f"AsyncAPI headers in schemaFormat {stable_repr(schema_format)} at {_path_to_string(read.path)} "
+                    "cannot be merged with the other headers of the message"
+                )
+                raise Error(msg)
+        return layer.value
 
     def _merged_headers_schemas(
         self, name: str, merged: YamlValue, message: dict[str, Any], path: list[str]
@@ -770,21 +810,29 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         return self._iter_schema_format_schemas(name, merged, [*path, "headers"], location=location)
 
     def _dereferenced(
-        self, value: YamlValue, seen_paths: frozenset[tuple[str, ...]] = frozenset(), *, siblings: bool = False
-    ) -> YamlValue:
-        """Return the value a reference names, following references to references, else ``value``.
+        self,
+        value: YamlValue,
+        path: Sequence[str] = (),
+        seen_paths: frozenset[tuple[str, ...]] = frozenset(),
+        *,
+        siblings: bool = False,
+    ) -> AsyncAPIResolvedRef:
+        """Return the value a reference names, following references to references, else ``value`` at ``path``.
 
-        An object that holds ``$ref`` alone is a reference, and with ``siblings`` one beside other keywords too, as a
-        trait is read; a reference to one already met ends there.
+        It comes with its path and the context of its document. An object that holds ``$ref`` alone is a reference,
+        and with ``siblings`` one beside other keywords too, as a trait is read; a reference to one already met ends
+        there.
         """
         if (
             not isinstance(value, dict)
             or (len(value) > 1 and not siblings)
             or (resolved := self._resolve_ref_object(value, set(seen_paths))) is None
         ):
-            return value
+            return AsyncAPIResolvedRef(value, list(path), self._current_asyncapi_context())
         with self._asyncapi_context(resolved.context):
-            return self._dereferenced(resolved.value, seen_paths | {tuple(resolved.path)}, siblings=siblings)
+            return self._dereferenced(
+                resolved.value, resolved.path, seen_paths | {tuple(resolved.path)}, siblings=siblings
+            )
 
     def _iter_binding_schemas(
         self,
