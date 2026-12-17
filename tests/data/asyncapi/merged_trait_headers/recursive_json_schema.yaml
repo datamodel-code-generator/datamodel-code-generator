@@ -1,0 +1,44 @@
+asyncapi: 3.0.0
+info:
+  title: Recursive JSON Schema in two header layers
+  version: 1.0.0
+channels:
+  tree:
+    address: tree
+    messages:
+      nodeAdded:
+        payload:
+          type: string
+        headers:
+          type: object
+          properties:
+            label:
+              type: string
+            children:
+              type: array
+              items:
+                $ref: '#/components/schemas/Node'
+        traits:
+          - headers:
+              type: object
+              properties:
+                weight:
+                  type: integer
+                children:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Node'
+operations:
+  receiveTree:
+    action: receive
+    channel:
+      $ref: '#/channels/tree'
+components:
+  schemas:
+    Node:
+      type: object
+      properties:
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/Node'

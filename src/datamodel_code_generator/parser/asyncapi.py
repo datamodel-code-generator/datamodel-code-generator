@@ -163,25 +163,33 @@ def _iter_trait_items(traits: Any, path: list[str]) -> Iterator[tuple[dict[str, 
 
 
 def _merge_patch(
-    target: YamlValue, patch: YamlValue, *, deref: Callable[[YamlValue], AsyncAPIResolvedRef]
+    target: YamlValue,
+    patch: YamlValue,
+    *,
+    deref: Callable[[YamlValue], AsyncAPIResolvedRef],
+    reading: frozenset[tuple[int, int]] = frozenset(),
 ) -> YamlValue:
     """Return ``target`` with ``patch`` applied as a JSON Merge Patch (RFC 7386), reading references by ``deref``.
 
     Where both are objects, each is read as the object a reference names, the members of ``patch`` replace those of
     ``target`` member by member, and a member of ``patch`` that is null removes it. A value that meets no object of
-    ``target`` is kept as written, so it keeps its location in its document.
+    ``target`` is kept as written, so it keeps its location in its document. ``reading`` holds the pairs of objects
+    being merged that references named: a pair met again, by a recursive schema in both, keeps the reference of
+    ``patch`` instead of merging the same two objects once more.
     """
     if not isinstance(patch, dict) or not isinstance(target, dict):
         return patch
     read_target, read_patch = deref(target).value, deref(patch).value
     if read_target is not target or read_patch is not patch:
-        return _merge_patch(read_target, read_patch, deref=deref)
+        if (pair := (id(read_target), id(read_patch))) in reading:
+            return patch
+        return _merge_patch(read_target, read_patch, deref=deref, reading=reading | {pair})
     merged = dict(target)
     for key, value in patch.items():
         if value is None:
             merged.pop(key, None)
         else:
-            merged[key] = _merge_patch(merged.get(key), value, deref=deref)
+            merged[key] = _merge_patch(merged.get(key), value, deref=deref, reading=reading)
     return merged
 
 

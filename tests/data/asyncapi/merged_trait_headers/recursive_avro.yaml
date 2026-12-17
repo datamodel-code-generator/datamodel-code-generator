@@ -1,0 +1,41 @@
+asyncapi: 3.0.0
+info:
+  title: Recursive Avro records in message trait headers
+  version: 1.0.0
+channels:
+  tree:
+    address: tree
+    messages:
+      nodeAdded:
+        payload:
+          type: string
+        headers:
+          schemaFormat: application/vnd.apache.avro;version=1.9.0
+          schema:
+            type: record
+            name: Node
+            fields:
+              - name: label
+                type: string
+              - name: children
+                type:
+                  type: array
+                  items: Node
+        traits:
+          - headers:
+              schemaFormat: application/vnd.apache.avro;version=1.9.0
+              schema:
+                type: record
+                name: Node
+                fields:
+                  - name: weight
+                    type: int
+                  - name: children
+                    type:
+                      type: array
+                      items: Node
+operations:
+  receiveTree:
+    action: receive
+    channel:
+      $ref: '#/channels/tree'

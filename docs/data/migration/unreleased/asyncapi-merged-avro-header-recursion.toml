@@ -1,0 +1,9 @@
+[[change]]
+id = "asyncapi-merged-avro-header-recursion"
+extends = "asyncapi-merged-avro-header-layers"
+covers = [
+    "main/asyncapi/main_asyncapi/merge_message_trait_headers_of_recursive_schemas[avro].py",
+    "main/asyncapi/main_asyncapi/merge_message_trait_headers_of_recursive_schemas[json-schema].py",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_merged_trait_headers_recursive_avro.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_merged_trait_headers_recursive_json_schema.yaml].txt",
+]

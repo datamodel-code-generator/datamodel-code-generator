@@ -995,6 +995,42 @@ def test_main_asyncapi_merge_message_trait_headers_in_avro(output_file: Path) ->
 
 
 @pytest.mark.parametrize(
+    "input_name",
+    [
+        pytest.param("recursive_avro.yaml", id="avro"),
+        pytest.param("recursive_json_schema.yaml", id="json-schema"),
+    ],
+)
+def test_main_asyncapi_merge_message_trait_headers_of_recursive_schemas(output_file: Path, input_name: str) -> None:
+    """Merge two header layers that both hold a recursive schema, an Avro record or a JSON Schema `$ref` (#7873).
+
+    The records of the two layers name each other's `children` again where they recurse, so the merge keeps that
+    reference instead of merging the same two schemas once more; a nested `children` value validates.
+    """
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "merged_trait_headers" / input_name,
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=[
+            *PY310_TARGET_ARGS,
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--merge-message-trait-headers",
+        ],
+    )
+    assert_generated_model_json_validation(
+        output_file,
+        module_name=f"asyncapi_merge_message_trait_headers_of_recursive_schemas_{input_name[:-5]}",
+        model_name="TreeNodeAddedHeaders",
+        valid_json='{"label": "root", "children": [{"label": "leaf", "children": [{"label": "deep", "children": []}]}]}'
+        if input_name == "recursive_avro.yaml"
+        else '{"label": "root", "children": [{"children": [{"children": []}]}]}',
+        invalid_json='{"label": "root", "children": [{"children": "no"}]}',
+        expected_error_type="list_type",
+    )
+
+
+@pytest.mark.parametrize(
     ("fixture_name", "expected_stderr_contains"),
     [
         pytest.param(
