@@ -1,9 +1,10 @@
 """Print the test node ids, the environments or a row's paths a diff selects: changed tests, mirrors and table rows.
 
 A changed test function or class of the test suite selects itself, and a changed module-level value, helper or import of
-a test module the tests that spell the names it binds (through the module's other values and helpers that spell them),
-there and in each test-suite module importing them (`_importer_tests`, through its importers in turn); a new module, a
-helper module or module-level code that cannot be followed (a fixture, a hook, a call of anything but a builtin
+a test module or a helper module of the suite the tests that spell the names it binds (through the module's other values
+and helpers that spell them), there and in each test-suite module importing them (`_importer_tests`, through its
+importers in turn); a changed conftest.py also selects the test modules below it, which reach its fixtures by name. A
+new module or module-level code that cannot be followed (a fixture, a hook, a call of anything but a builtin
 constructor of literals, a class whose creation runs a hook of the module, a block, a lazy import, an import of a
 requested fixture or one moved across other code or imports) selects the whole module. An imported base's class-creation
 hook changes only its own module's state, which the tests reach by importing that module. A changed source module or
@@ -604,11 +605,12 @@ def _changed_tests(
 ) -> tuple[list[str], set[str] | None]:
     """Return the node ids a change of a test-suite module selects and the module-level names it reaches (None: all).
 
-    A new module or a helper module (not `test_*.py`) selects itself and reaches no name (a new module's importers
-    change their own import lines). A side the source model cannot read or a change `_reached` cannot follow selects the
-    module and reaches every name; otherwise the `test_*` functions and `Test*` classes it reaches that the head holds.
+    A new module selects itself and reaches no name (its importers change their own import lines). A side the source
+    model cannot read or a change `_reached` cannot follow selects the module and reaches every name; otherwise the
+    `test_*` functions and `Test*` classes it reaches that the head holds. A helper module (not `test_*.py`) is read
+    the same way: it holds no test, so what it selects are the importers `_importer_tests` finds for the names reached.
     """
-    if letter == "A" or not path.rpartition("/")[2].startswith("test_"):
+    if letter == "A":
         return [path], set()
     left = _merge_base(root, base, head)
     if (old := _source(root, left, path)) is None or (new := _source(root, head, path)) is None:
@@ -656,10 +658,12 @@ def _importer_tests(root: Path, head: str | None, changed: dict[str, set[str] | 
     """Return the node ids the changed names of test modules reach in the test-suite modules that import them.
 
     Each importer of the head is read like the changed module (`_importer_reach`); the names it reaches are followed
-    into its own importers (chains, re-exports), each name once. An importer reached whole selects itself.
+    into its own importers (chains, re-exports), each name once; each importer is read once. An importer reached whole
+    selects itself.
     """
     nodes: set[str] = set()
     done: dict[str, set[str] | None] = {}
+    read: dict[str, _Units | None] = {}
     pending = list(changed.items())
     while pending:
         path, names = pending.pop()
@@ -672,14 +676,34 @@ def _importer_tests(root: Path, head: str | None, changed: dict[str, set[str] | 
             root, "grep", "-zlwFe", word, *([head] if head else []), "--", "tests/*.py", f":!{TEST_INPUTS}", ok=(0, 1)
         )
         for importer in (line.removeprefix(f"{head}:") for line in found.split("\0") if line):
-            model = _source(root, head, importer)
-            if model is None or (reached := _importer_reach(_Units(model), module, names)) is None:
+            if importer not in read:
+                model = _source(root, head, importer)
+                read[importer] = None if model is None else _Units(model)
+            if (units := read[importer]) is None or (reached := _importer_reach(units, module, names)) is None:
                 nodes.add(importer)
                 pending.append((importer, None))
                 continue
             nodes.update(f"{importer}::{test}" for test in reached[0])
             pending.append((importer, reached[1]))
     return nodes
+
+
+def _below(root: Path, head: str | None, path: str) -> set[str]:
+    """Return the test modules below a changed conftest.py, which reach its fixtures by name, not by import."""
+    directory, _, name = path.rpartition("/")
+    if name != "conftest.py":
+        return set()
+    found = _git(
+        root,
+        *("grep", "-zlFe", "def test_", "-e", "class Test", *([head] if head else [])),
+        *("--", f"{directory}/*.py", f":!{TEST_INPUTS}"),
+        ok=(0, 1),
+    )
+    return {
+        module
+        for line in found.split("\0")
+        if (module := line.removeprefix(f"{head}:")).rpartition("/")[2].startswith("test_")
+    }
 
 
 def _module_name(path: str) -> str | None:
@@ -745,7 +769,7 @@ def select(root: Path, base: str, head: str | None, rules: list[dict]) -> list[s
             continue
         if own_module(path) and _exists(root, head, path):
             found, names = _changed_tests(root, base, head, path, letter)
-            nodes.update(found)
+            nodes.update(found, _below(root, head, path))
             reached[path] = names
         nodes.update(next(([test] for test in mirrors(path) if _exists(root, head, test)), []))
     nodes.update(_importer_tests(root, head, reached))

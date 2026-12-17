@@ -1,0 +1,10 @@
+[[change]]
+id = "fix-related-tests-helpers"
+category = "harness"
+title = "scripts/related_tests.py selects the tests that import a changed test helper and the tests below a changed conftest.py"
+summary = "Only the test selection of the development scripts changes (and a line number scripts/where.py prints for the script); the package writes the same output."
+refs = ["#8147"]
+covers = [
+    "related_tests_script/related_tests_select_the_diff[changed-helper-module].txt",
+    "where_script/where_reads_other_inputs[line-past-the-file].txt",
+]
