@@ -1,0 +1,10 @@
+{"base": {"x": "6f1c5e0a-3b2d-4c8e-9a7f-1d2e3f4a5b6c", "y": "b"}, "narrowed": {"x": "6f1c5e0a-3b2d-4c8e-9a7f-1d2e3f4a5b6c", "y": "a"}, "required_x": {"x": "6f1c5e0a-3b2d-4c8e-9a7f-1d2e3f4a5b6c"}, "described_x": {"x": "6f1c5e0a-3b2d-4c8e-9a7f-1d2e3f4a5b6c"}, "retyped": {"w": "6f1c5e0a-3b2d-4c8e-9a7f-1d2e3f4a5b6c"}, "grand": {"x": "6f1c5e0a-3b2d-4c8e-9a7f-1d2e3f4a5b6c", "z": 1}}: schema accepts, model accepts
+{"base": {"x": "s"}}: schema accepts, model rejects
+{"narrowed": {"x": "s"}}: schema accepts, model rejects
+{"required_x": {}}: schema rejects, model rejects
+{"required_x": {"x": "s"}}: schema accepts, model rejects
+{"described_x": {"x": "s"}}: schema accepts, model rejects
+{"retyped": {}}: schema accepts, model accepts
+{"retyped": {"w": "s"}}: schema accepts, model rejects
+{"grand": {"x": "s"}}: schema accepts, model rejects
+parsed: {"base":{"x":"6f1c5e0a-3b2d-4c8e-9a7f-1d2e3f4a5b6c","y":"b"},"narrowed":{"x":"6f1c5e0a-3b2d-4c8e-9a7f-1d2e3f4a5b6c","y":"a"},"required_x":{"x":"6f1c5e0a-3b2d-4c8e-9a7f-1d2e3f4a5b6c"},"described_x":{"x":"6f1c5e0a-3b2d-4c8e-9a7f-1d2e3f4a5b6c"},"retyped":{"w":"6f1c5e0a-3b2d-4c8e-9a7f-1d2e3f4a5b6c"},"grand":{"x":"6f1c5e0a-3b2d-4c8e-9a7f-1d2e3f4a5b6c","z":1}}

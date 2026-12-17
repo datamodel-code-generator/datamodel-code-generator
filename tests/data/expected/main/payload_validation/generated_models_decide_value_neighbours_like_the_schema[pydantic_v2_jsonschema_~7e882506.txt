@@ -1,0 +1,5 @@
+[
+  "/described_x/y enum null: invalid, model accepts",
+  "/grand/y enum null: invalid, model accepts",
+  "/narrowed/y enum null: invalid, model accepts"
+]

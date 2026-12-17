@@ -1,0 +1,29 @@
+[[change]]
+id = "keep-overridden-inherited-fields"
+category = "decided-change"
+kind = "default-output"
+action = "review"
+source = "release-note"
+affects = { output_model_types = ["typing.TypedDict"], options = ["--type-overrides"] }
+title = "A TypedDict keeps a key of its base whose type --type-overrides writes"
+summary = "Since 0.90.0, where a TypedDict subclass narrows a key of its base (or requires one) and writes the keys of its base itself, a key whose type --type-overrides writes (an override of the model it references, of the key itself, or with --type-overrides-replace-whole-type) was dropped from the base and from the subclass, so documents lost that key when decoded and an invalid value was not checked. The key is kept again, typed as the override says, and a key the base requires is required again, so msgspec rejects a document without it. A subclass key that narrowed a key of its base to a reference that --type-overrides maps took the type of the base and was required. A subclass key named by a scoped override (\"Child.x\") now takes the override instead of the type of the base. Decided by the owner on 2026-12-17: the dropped key is fixed in the default output."
+keep = { note = "No option restores the dropped key: it lost the values of documents that held it." }
+refs = ["#8215"]
+decision = ["#8215"]
+covers = [
+    "main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[key-of-base].payloads.txt",
+    "main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[key-of-base].py",
+    "main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[key-of-subclass].payloads.txt",
+    "main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[key-of-subclass].py",
+    "main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[model].payloads.txt",
+    "main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[model].py",
+    "main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[whole-type].payloads.txt",
+    "main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys[whole-type].py",
+    "main/jsonschema/typed_dict_narrowed_keys/typed_dict_overridden_inherited_keys_modules/",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_jsonschema_type~cdff88fd.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~69db04d5.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_jsonschema_~7e882506.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~a4a837f0.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_typed_dic~a1756836.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_typed_dict_overridden_narrowed_keys.json].errors.txt",
+]
