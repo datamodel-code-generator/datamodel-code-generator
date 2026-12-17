@@ -1330,13 +1330,13 @@ def get_context_source_path_parts(parser: SchemaDocumentsHost) -> Iterator[tuple
 
 
 def _url_source_path_parts(parser: SchemaDocumentsHost, url: ParseResult) -> list[str]:
-    """Return the root parts of an input URL: ``get_url_path_parts``, the last part with its parameters and query.
+    """Return the root parts of an input URL: one part, the URL without its fragment, as a remote ``$ref`` document's.
 
-    Both are part of the document a ``$ref`` names (``document_part``), so a local reference reads the fetched document
-    rather than the URL without them.
+    The parts of ``get_url_path_parts`` joined, with the parameters and query, which belong to the document a ``$ref``
+    names (``document_part``); one part keeps the empty last segment of a URL ending in ``/``, which ``join_path``
+    leaves out, so a local reference reads the fetched document rather than another URL.
     """
-    *head, last = type(parser).get_url_path_parts(url)
-    return [*head, last + urlunparse(("", "", "", url.params, url.query, ""))]
+    return ["/".join(type(parser).get_url_path_parts(url)) + urlunparse(("", "", "", url.params, url.query, ""))]
 
 
 @contextmanager
