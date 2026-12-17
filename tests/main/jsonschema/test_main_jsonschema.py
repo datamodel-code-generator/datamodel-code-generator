@@ -44844,8 +44844,13 @@ def test_held_root_ids_late(shape: str, mock_httpx_get: HttpxGetMockFactory, out
 
 @pytest.mark.parametrize(
     ("order", "bases"),
-    [("first", ("ZBase1", "ZBase2")), ("between", ("Base1", "ZBase2")), ("last", ("Base1", "Base2"))],
-    ids=["first", "between", "last"],
+    [
+        ("first", ("ZBase1", "ZBase2")),
+        ("between", ("Base1", "ZBase2")),
+        ("last", ("Base1", "Base2")),
+        ("bool", ("Base1", "ZBase2")),
+    ],
+    ids=["first", "between", "last", "bool"],
 )
 def test_held_root_id_declared_by_two_inputs(
     order: str, bases: tuple[str, str], mock_httpx_get: HttpxGetMockFactory, output_dir: Path
@@ -44855,7 +44860,8 @@ def test_held_root_id_declared_by_two_inputs(
     The facet refers to a base URL that two bases declare, the last with one more property. It comes before both
     bases (`first`), between them (`between`, where up to 0.111.0 the first base was read) or after both (`last`). The
     last base in file order is read in each order, without a request, and the warning names both documents and says to
-    give each its own `$id`.
+    give each its own `$id`. Bases that differ only in an `enum` of `1` and one of `true` (`bool`) are two schemas to
+    JSON, so the run warns of them too.
     """
     httpx_get_mock = mock_httpx_get()
     with pytest.warns(SchemaResourceRefWarning) as warning_records:
@@ -44890,6 +44896,37 @@ def test_held_root_id_declared_twice_for_one_schema(mock_httpx_get: HttpxGetMock
     httpx_get_mock = mock_httpx_get()
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "held_root_ids_twice" / "equal",
+        output_path=output_dir,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--no-allow-remote-refs",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ],
+    )
+    assert_httpx_get_kwargs(httpx_get_mock, called=False)
+
+
+@pytest.mark.parametrize(
+    "input_path",
+    [JSON_SCHEMA_DATA_PATH / "held_root_ids_own_anchor", JSON_SCHEMA_DATA_PATH / "nested_resources" / "missing_anchor"],
+    ids=["declared_by_both", "declared_by_one"],
+)
+def test_held_root_id_own_anchor(input_path: Path, mock_httpx_get: HttpxGetMockFactory, output_dir: Path) -> None:
+    """Read an anchor reference below an `$id` that two inputs declare as released, and warn of nothing.
+
+    `AOwner` and `ZOwner` declare one root `$id` and the anchor `tag`, and `ZOwner` embeds another `$id`
+    (`declared_by_both`). `AOwner`'s `#tag`, like its `#/$defs/Tag`, names its own `Tag`, as each input was read when
+    it was parsed (row `legacy-inputs-prepared-as-parsed`). `root.json` embeds the `$id` that `resource.json` declares
+    and refers to the anchor `missing`, which only `resource.json` declares (`declared_by_one`): the anchor names one
+    schema whichever document the `$id` names.
+    """
+    httpx_get_mock = mock_httpx_get()
+    run_main_and_assert(
+        input_path=input_path,
         output_path=output_dir,
         input_file_type="jsonschema",
         extra_args=[

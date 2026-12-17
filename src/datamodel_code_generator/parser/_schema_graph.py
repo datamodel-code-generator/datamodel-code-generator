@@ -471,8 +471,8 @@ class ResourceRegistry:
     """The plain-name URIs that more than one schema of a document declares, by the document
     (``DocumentResources.duplicate_names``)."""
     duplicate_ids: dict[str, list[str]] = field(default_factory=dict)
-    """The URLs that more than one document of the run declares, to the location each declares them at, in the order
-    the documents were registered; the last is the one ``locations`` names."""
+    """The URIs (an `$id` URL, an anchor below it) that more than one document of the run declares, to the location
+    each declares them at, in the order the documents were registered; the last is the one ``locations`` names."""
     keys: dict[str, set[str]] = field(default_factory=dict)
     """The URIs each document registered, which a later registration of the document drops while they name it."""
     loaded: dict[str, Mapping[str, object]] = field(default_factory=dict)
@@ -509,7 +509,7 @@ class ResourceRegistry:
                 self.locations.setdefault(uri, location)
                 continue
             earlier = self.locations.get(uri)
-            if earlier is not None and "#" not in uri and document_part(earlier) != document:
+            if earlier is not None and document_part(earlier) != document:
                 self.duplicate_ids.setdefault(uri, [earlier]).append(location)
             self.locations[uri] = location
         self.root_bases[document] = resources.root_base

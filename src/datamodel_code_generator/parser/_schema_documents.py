@@ -37,7 +37,6 @@ from typing_extensions import Protocol
 from datamodel_code_generator._document_reader import held_schema, member_key, refuse_oversized_document
 from datamodel_code_generator._json_pointer import (
     document_part,
-    fragment_part,
     is_pointer_fragment,
     pointer_tokens,
     uri_entry,
@@ -46,6 +45,7 @@ from datamodel_code_generator._json_schema import (
     DEFINITION_KEYS,
     NAMESPACE_DEFINITION_KEYS,
     SCHEMA_SHAPES,
+    json_values_equal,
     subschema_entries,
 )
 from datamodel_code_generator._openapi_objects import held_schemas
@@ -935,12 +935,17 @@ def declared_location(parser: SchemaResourcesHost, absolute: str, document: str 
     A plain name several schemas of a document declare names the first under --read-dynamic-anchors-in-document-order
     (``duplicate_name_location``). A URL that other documents of the run declare too names, for a reference of
     ``document`` that declares it itself, its own declaration without --read-refs-in-their-resources (row
-    ``legacy-inputs-prepared-as-parsed``), as where each input was prepared when it was parsed.
+    ``legacy-inputs-prepared-as-parsed``), as where each input was prepared when it was parsed, for a pointer below
+    the URL and for an anchor below it alike.
     """
     registry = parser._schema_resource_registry
-    declared = registry.duplicate_ids.get(url := document_part(absolute), ())
-    own = next((at for at in reversed(declared) if document_part(at) == document), None)
-    if own and resource_row(parser, "legacy-inputs-prepared-as-parsed") and (found := uri_entry({url: own}, absolute)):
+    own = {
+        uri: at
+        for uri in (document_part(absolute), absolute)
+        for at in registry.duplicate_ids.get(uri, ())
+        if document_part(at) == document
+    }
+    if resource_row(parser, "legacy-inputs-prepared-as-parsed") and (found := uri_entry(own, absolute)):
         return "".join(found)
     note_duplicate_id(parser, registry, absolute)
     return duplicate_name_location(parser, absolute) or registry.location(absolute)
@@ -955,22 +960,25 @@ def note_duplicate_id(parser: SchemaResourcesHost, registry: ResourceRegistry, a
     """Warn that an absolute reference names a URL that more than one document of the run declares as an `$id`.
 
     The reference names the last of them in input order (``SchemaResourceRegistry.register``); a URL no reference
-    names stays silent, and so does a reference that reads an equal schema under each declaration (one document the
-    run reaches twice, or bundles that embed one resource), as the choice changes nothing it reads. A pointer fragment
-    is read below each declaration; an anchor compares the resources.
+    names stays silent, and so does a reference that reads an equal schema under each declaration, equal as JSON values
+    (one document the run reaches twice, or bundles that embed one resource), as the choice changes nothing it reads.
+    The declarations are found as ``uri_entry`` finds the one the reference names: a pointer fragment is read below
+    each declaration of the URL, and an anchor compares the schemas of the documents that declare it, so one that a
+    single document declares stays silent.
     """
-    if not (locations := registry.duplicate_ids.get(url := document_part(absolute))):
+    if (found := uri_entry(registry.duplicate_ids, absolute)) is None:
         return
-    below = fragment if is_pointer_fragment(fragment := fragment_part(absolute) or "") else ""
+    locations, below = found
     read = [
         ref_value_in(parser, registry.loaded[document_part(at)], f"{at}{below}", or_missing=True) for at in locations
     ]
-    if all(schema == read[0] for schema in read[1:]):
+    if all(json_values_equal(schema, read[0]) for schema in read[1:]):
         return
     sources = [stable_repr(document_source(parser, document_part(location))) for location in locations]
+    url = stable_repr(redact_url(document_part(absolute)))
     warn_resource_ref(
         parser,
-        f"The $id {stable_repr(redact_url(url))} is declared by more than one document ({', '.join(sources)}), so a "
+        f"The $id {url} is declared by more than one document ({', '.join(sources)}), so a "
         f"reference to it names the last of them in input order, {sources[-1]}. Give each document an $id of its own.",
     )
 
@@ -1121,6 +1129,8 @@ def lenient_pointer_exists(parser: SchemaResourcesHost, document: str, reference
 def loads_document(parser: SchemaResourcesHost, absolute: str, *, other_than: object = _MISSING_JSON_POINTER) -> bool:
     """Return whether loading an absolute reference as a document would find one, one other than ``other_than``.
 
+    Documents are compared as JSON values (``json_values_equal``), so `1` and `true` are different values.
+
     A file URI finds the file; a URL is read as its load reads it (``_url_document``), once per parse: a read that
     fails finds nothing.
     """
@@ -1128,7 +1138,9 @@ def loads_document(parser: SchemaResourcesHost, absolute: str, *, other_than: ob
         return file_uri_path(document_part(absolute)).is_file()
     if not is_url(absolute):
         return False
-    return (found := parser._url_document(document_part(absolute))) is not None and found != other_than
+    return (found := parser._url_document(document_part(absolute))) is not None and not json_values_equal(
+        found, other_than
+    )
 
 
 def rewrite_schema_resource_refs(  # noqa: PLR0917

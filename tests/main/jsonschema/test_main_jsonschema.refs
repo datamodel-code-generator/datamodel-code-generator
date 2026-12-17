@@ -5538,10 +5538,14 @@ default	main/jsonschema/main_jsonschema/held_root_anchor_named_by_url[default]/
 option	main/jsonschema/main_jsonschema/held_root_anchor_named_by_url[option]/	= main/jsonschema/main_jsonschema/held_root_anchor_named_by_url[default]/
 [test_held_root_id_declared_by_two_inputs]
 between	main/jsonschema/main_jsonschema/held_root_id_declared_by_two_inputs[between]/
+bool	main/jsonschema/main_jsonschema/held_root_id_declared_by_two_inputs[bool]/
 first	main/jsonschema/main_jsonschema/held_root_id_declared_by_two_inputs[first]/
 last	main/jsonschema/main_jsonschema/held_root_id_declared_by_two_inputs[last]/
 [test_held_root_id_declared_twice_for_one_schema]
 	main/jsonschema/main_jsonschema/held_root_id_declared_twice_for_one_schema/
+[test_held_root_id_own_anchor]
+declared_by_both	main/jsonschema/main_jsonschema/held_root_id_own_anchor[declared_by_both]/
+declared_by_one	main/jsonschema/main_jsonschema/held_root_id_own_anchor[declared_by_one]/
 [test_held_root_id_served_by_local_store]
 default	main/jsonschema/main_jsonschema/held_root_id_served_by_local_store[default]/
 option	main/jsonschema/main_jsonschema/held_root_id_served_by_local_store[option]/

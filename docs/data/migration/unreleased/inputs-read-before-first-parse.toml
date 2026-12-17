@@ -55,6 +55,9 @@ input = [
     "tests/data/jsonschema/held_root_ids",
     "tests/data/jsonschema/held_root_ids_late",
     "tests/data/jsonschema/held_root_ids_store",
+    "tests/data/jsonschema/local_document_from_remote_embedded",
+    "tests/data/jsonschema/merged_external_refs",
+    "tests/data/openapi/anchor_object_documents",
     "tests/data/openapi/held_root_ids_late",
 ]
 backends = "*"
