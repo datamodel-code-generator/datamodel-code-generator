@@ -215,5 +215,3 @@ InvalidFileFormatError.__module__ = _ROOT_MODULE
 SchemaParseError.__module__ = _ROOT_MODULE
 SchemaFetchError.__module__ = _ROOT_MODULE
 Exit.__module__ = "datamodel_code_generator.__main__"
-
-__all__ = ["DefaultPutDict", "LiteralType", "ResponseObserver", "YamlScalar", "YamlValue"]

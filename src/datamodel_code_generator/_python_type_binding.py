@@ -131,9 +131,3 @@ def alias_bound_python_type(
     return replace(
         bound_type, expression=rewrite_python_type_expr(bound_type.expression, alias_leaf), imports=tuple(imports)
     )
-
-
-__all__ = [
-    "BoundPythonType",
-    "alias_bound_python_type",
-]

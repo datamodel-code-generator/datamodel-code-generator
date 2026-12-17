@@ -34,27 +34,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.reference import Reference
     from datamodel_code_generator.types import DataType
 
-__all__ = [
-    "ObjectMapsHost",
-    "flatten_additional_properties_all_of",
-    "get_typed_additional_properties_field",
-    "is_direct_key_schema",
-    "legacy_object_maps",
-    "map_value_schema",
-    "object_map_admits_null",
-    "other_keys_schema",
-    "parse_additional_properties_map",
-    "parse_nullable_map",
-    "parse_pattern_map",
-    "parse_pattern_properties",
-    "parse_pattern_values",
-    "parse_property_name_key_schema",
-    "parse_property_names",
-    "parse_string_property_name_union",
-    "pattern_map_type",
-    "typed_nullable_map_value_schema",
-    "with_item_null",
-]
 
 _ALL_OF_METADATA_FIELDS = ("nullable", "description", "default", "example", "examples", "readOnly", "writeOnly")
 

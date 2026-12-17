@@ -7,8 +7,6 @@ from __future__ import annotations
 
 from typing import Final
 
-__all__ = ("STDLIB_MODULE_NAMES", "TARGETS")
-
 TARGETS: Final = ("3.10", "3.11", "3.12", "3.13", "3.14", "3.15")
 """The target Python versions, oldest first."""
 

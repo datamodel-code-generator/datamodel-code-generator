@@ -33,7 +33,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator._format_types import PythonVersion
     from datamodel_code_generator.model.base import DataModel
 
-__all__ = ["NameScheme", "scheme_resolver", "suffix_kind"]
 
 NameScheme = Literal["module", "flattened-module", "field-type", "imported-name", "forwarder"]
 

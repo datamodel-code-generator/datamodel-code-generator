@@ -34,24 +34,6 @@ if TYPE_CHECKING:
     import re
     from collections.abc import Hashable, Iterable, Iterator, Mapping, Sequence
 
-__all__ = [
-    "COLLAPSE_REUSE",
-    "REUSE_MODEL",
-    "SAME_NAME",
-    "STALE_DEDUP_KEYS",
-    "TREE_SCOPE",
-    "BaseDedup",
-    "KeyCache",
-    "KeySlot",
-    "ModelShapes",
-    "ReuseGroups",
-    "RootModels",
-    "ShapeRow",
-    "ShapeSource",
-    "reuse_candidate_key",
-    "skips_root_model",
-    "stdout_fingerprint",
-]
 
 Key: TypeAlias = "tuple[Hashable, ...]"
 RootModels: TypeAlias = Literal["redirected", "skipped", "compared", "skipped-when-collapsed"]

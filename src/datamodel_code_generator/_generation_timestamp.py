@@ -13,6 +13,3 @@ from datetime import datetime, timezone
 def current_timestamp() -> str:
     """Return the current UTC time in whole seconds as ISO 8601 text."""
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
-
-
-__all__ = ["current_timestamp"]

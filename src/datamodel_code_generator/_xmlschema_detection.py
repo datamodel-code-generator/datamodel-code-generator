@@ -15,6 +15,3 @@ def is_xml_schema_text(text: str) -> bool:
     except ET.ParseError:
         return False
     return root.tag == XML_SCHEMA_TAG
-
-
-__all__ = ["XML_SCHEMA_NAMESPACE", "XML_SCHEMA_TAG", "is_xml_schema_text"]

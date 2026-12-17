@@ -21,8 +21,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator._model_keys import ModelKey
     from datamodel_code_generator.parser._phases import FinalFacts, _DecisionWriter
 
-__all__ = ["SERIALIZE_AS_ANY_FOR_EVERY_SUBCLASS"]
-
 
 def _serialize_as_any_for_every_subclass(facts: FinalFacts, writer: _DecisionWriter) -> None:
     """Mark every live model by whether a live model below it in the class hierarchy declares fields of its own.

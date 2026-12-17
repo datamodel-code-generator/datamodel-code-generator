@@ -12,8 +12,6 @@ if TYPE_CHECKING:
     from collections.abc import Generator, Mapping
     from contextvars import ContextVar
 
-__all__ = ["context_values"]
-
 
 @contextmanager
 def context_values(values: Mapping[ContextVar[Any], Any]) -> Generator[None, None, None]:

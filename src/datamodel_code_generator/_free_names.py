@@ -29,7 +29,6 @@ from typing import TYPE_CHECKING, Final, Literal, TypeAlias
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-__all__ = ["Numbering", "candidate_at", "first_free", "is_numbered", "numbered_class"]
 
 Numbering: TypeAlias = Literal["underscore", "joined", "joined-from-2", "underscore-from-2", "joined-from-0", "padded"]
 """How one feature numbers a name its scope already holds (see the module docstring)."""

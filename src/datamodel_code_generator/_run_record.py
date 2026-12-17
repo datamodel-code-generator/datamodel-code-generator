@@ -77,6 +77,3 @@ class RunOptions:
     def after(self, stage: str, values: Mapping[str, Any]) -> RunOptions:
         """Return the record of the run after an option stage gave these values; the same record if it gave none."""
         return replace(self, staged={**self.staged, **dict.fromkeys(values, stage)}) if values else self
-
-
-__all__ = ["RunOptions"]

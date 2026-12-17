@@ -16,34 +16,6 @@ from typing import TYPE_CHECKING, Final, Literal, NamedTuple, TypeAlias, final
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-__all__ = [
-    "ARRAYS",
-    "BUILTIN_CONTAINERS",
-    "CONTAINERS",
-    "CONTAINER_CLASSES",
-    "CONTAINER_FLAGS",
-    "GENERIC_CONTAINERS",
-    "GIVEN_CONTAINERS",
-    "ITEM_CONTAINERS",
-    "MAPPINGS",
-    "SEQUENCES",
-    "SETS",
-    "SLOT_CLASSES",
-    "UNHASHABLE_CONTAINERS",
-    "WRITTEN_CONTAINERS",
-    "ContainerClass",
-    "ContainerKind",
-    "ContainerSlot",
-    "GivenContainer",
-    "GivenContainerName",
-    "LegacyKindRow",
-    "abstract_class_module",
-    "container_shape",
-    "given_container_of",
-    "hash_slot",
-    "written_container",
-    "written_slot",
-]
 
 ContainerSlot: TypeAlias = Literal["frozen_set", "set", "sequence", "list", "mapping", "dict", "tuple"]
 

@@ -294,6 +294,3 @@ def resolve_structured_import_aliases(
 
 
 resolve_python_type_import_aliases = resolve_structured_import_aliases
-
-
-__all__ = ["StructuredImportAliases", "resolve_python_type_import_aliases", "resolve_structured_import_aliases"]

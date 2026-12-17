@@ -40,33 +40,6 @@ if TYPE_CHECKING:
 _ResultT = TypeVar("_ResultT")
 _NamedModelT = TypeVar("_NamedModelT", bound="_NamedModel")
 
-__all__ = [
-    "BUILD_RECORD_KEY",
-    "UNRECORDED",
-    "AllOfPart",
-    "BuildFrame",
-    "BuildRecord",
-    "Claim",
-    "ClaimRole",
-    "Composed",
-    "ComposedRole",
-    "NameClaim",
-    "NameRestore",
-    "Namer",
-    "NamingFrames",
-    "NamingPlan",
-    "NamingRules",
-    "NamingScope",
-    "Ordinal",
-    "PlannedName",
-    "Tag",
-    "VariantRole",
-    "build_record_of",
-    "composed_name",
-    "plan_names",
-    "rw_variant_class_name",
-    "rw_variant_name",
-]
 
 ComposedRole: TypeAlias = Literal[
     "enum", "additional-property", "pattern-property", "item", "object", "type", "status", "variant-parent"

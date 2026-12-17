@@ -425,24 +425,3 @@ def backport_path(construct: Construct) -> str:
     path = REQUIREMENTS[construct].backport
     assert path is not None
     return path
-
-
-__all__ = [
-    "CONFIG_KEY_REQUIREMENTS",
-    "NEWEST_TARGET_PYDANTIC_VERSION",
-    "REQUIREMENTS",
-    "Construct",
-    "Library",
-    "PydanticConstruct",
-    "PydanticFloor",
-    "PythonConstruct",
-    "Requirement",
-    "UnsetTarget",
-    "backport_path",
-    "form_path",
-    "pydantic_floor",
-    "pydantic_floor_message",
-    "pydantic_target_meets",
-    "python_target_meets",
-    "refused_bytes_pattern_message",
-]

@@ -29,5 +29,3 @@ JsonConfigFieldName: TypeAlias = Literal[
     "validators",
 ]
 JSON_CONFIG_FIELDS: tuple[JsonConfigFieldName, ...] = get_args(JsonConfigFieldName)
-
-__all__ = ["JSON_CONFIG_FIELDS", "JsonConfigFieldName"]

@@ -298,15 +298,3 @@ target's, where a `builtins.X` path that some target has is told from an unknown
 def is_builtin_type_name(name: str, target_version: tuple[int, int], *, rule: BuiltinRow = "target") -> bool:
     """Return whether a name is a class or ``None`` of the builtins namespace by the row, as a hint writes it bare."""
     return name in PYTHON_BUILTIN_TYPE_NAMES and (rule != "target" or is_target_builtin_name(name, target_version))
-
-
-__all__ = [
-    "PYTHON_BUILTIN_TYPE_NAMES",
-    "BuiltinRow",
-    "is_builtin_type_name",
-    "is_target_builtin_name",
-    "is_target_name",
-    "target_builtin_names",
-    "target_builtin_type_attributes",
-    "target_stdlib_module_names",
-]

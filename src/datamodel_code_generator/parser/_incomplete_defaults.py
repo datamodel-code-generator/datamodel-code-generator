@@ -20,8 +20,6 @@ from datamodel_code_generator.parser._phases import DecisionPass, live_model_of
 if TYPE_CHECKING:
     from datamodel_code_generator.parser._phases import FinalFacts, _DecisionWriter
 
-__all__ = ["OMIT_INCOMPLETE_MODEL_DEFAULTS"]
-
 
 def _omit_incomplete_model_defaults(facts: FinalFacts, writer: _DecisionWriter) -> None:
     """Write each field of a live model whose object default lacks required fields of its model without the default.

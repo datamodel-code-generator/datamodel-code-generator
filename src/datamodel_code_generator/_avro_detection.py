@@ -80,12 +80,3 @@ def _is_avro_schema_object(schema: JsonSchema) -> bool:
         case str() as type_name:
             return _is_avro_typed_schema(schema, type_name) or (type_name not in COMPLEX_TYPES and "." in type_name)
     return False
-
-
-__all__ = [
-    "COMPLEX_TYPES",
-    "JSON_SCHEMA_MARKER_KEYS",
-    "NAMED_TYPES",
-    "PRIMITIVE_TYPES",
-    "is_avro_schema_data",
-]
