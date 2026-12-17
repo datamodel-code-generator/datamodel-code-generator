@@ -420,6 +420,7 @@ class ConfigFields(BaseModel):
     read_kubernetes_extensions: bool = False
     use_single_value_enum_as_const: bool = False
     read_const_beside_enum: bool = False
+    read_const_at_roots: bool = False
     read_format_as_annotation: bool = False
     read_uuid6_uuid7_uuid8_formats: bool = False
     filter_literal_values: bool = False

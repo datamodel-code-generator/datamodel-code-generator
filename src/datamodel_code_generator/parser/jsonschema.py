@@ -612,6 +612,7 @@ _RootTypeRow = Literal[
     "enum",
     "typed-nullable-map",
     "type",
+    "legacy-root-const-unread",
     "any",
 ]
 """The rows that build the root type of a schema (``JsonSchemaParser._root_type_row``)."""
@@ -6102,11 +6103,12 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         list whose branches take annotated aliases (``_localizes_constrained_type_union``), an array, an anyOf or
         oneOf and an allOf take it before the map keywords are read, then the map keywords (``_is_object_map_schema``),
         whatever properties the schema holds, which a root model does not read; then an enum the run reads (not under
-        --ignore-enum-constraints), a nullable map whose values are typed and a declared type; else the root holds any
-        value. A root that builds an object map (``_ROOT_MAP_ROWS``) types its values by its additionalProperties
-        (``_parse_object_map``). Row ``legacy-rw-allof-before-custom-type`` (the allOf of a root in the request/response
-        walk, ``_typed_model_children``) reads the rows from the array on, so an allOf beside a reference, a custom type
-        or such a type list takes the schema there.
+        --ignore-enum-constraints), a nullable map whose values are typed, a declared type and a const the run reads at
+        roots (--read-const-at-roots; without it row ``legacy-root-const-unread`` leaves the root any value); else the
+        root holds any value. A root that builds an object map (``_ROOT_MAP_ROWS``) types its values by its
+        additionalProperties (``_parse_object_map``). Row ``legacy-rw-allof-before-custom-type`` (the allOf of a root in
+        the request/response walk, ``_typed_model_children``) reads the rows from the array on, so an allOf beside a
+        reference, a custom type or such a type list takes the schema there.
         """
         if row == "parse":
             if obj.ref:
@@ -6127,7 +6129,11 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             return "enum"
         if self._typed_nullable_map_value_schema(obj) is not None:
             return "typed-nullable-map"
-        return "type" if obj.type else "any"
+        if obj.type:
+            return "type"
+        if "const" not in obj.extras:
+            return "any"
+        return "type" if self.config.read_const_at_roots else "legacy-root-const-unread"
 
     def _parse_object_map(
         self,
@@ -7476,7 +7482,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                         data_type = self.get_data_type(obj)
                 else:
                     data_type = self.get_data_type(obj)
-            case _:
+            case "legacy-root-const-unread" | _:
                 data_type = self.data_type_manager.get_data_type(
                     Types.any,
                 )

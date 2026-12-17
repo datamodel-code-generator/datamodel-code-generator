@@ -1,0 +1,6 @@
+[[change]]
+id = "read-const-at-roots-recommend"
+extends = "read-const-at-roots"
+covers = [
+    "main/main_recommend_options/recommend_options_reads_consts_at_roots.stdout.txt",
+]

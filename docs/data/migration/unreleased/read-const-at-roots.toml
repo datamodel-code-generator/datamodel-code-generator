@@ -1,0 +1,25 @@
+[[change]]
+id = "read-const-at-roots"
+category = "new-surface"
+title = "Read the const of a root schema with --read-const-at-roots"
+summary = "A schema that holds a `const` and no `type` where a model is built (a `$defs` or components entry, or the document itself) was typed as any value, while the same const on a property types it by its value; a field that refers to it accepted a document the const refuses. With `--read-const-at-roots` the root is typed by the const: `list[int]` for `[1, 2]`, `dict[str, str | int]` for an object, `float` for `1.5`, and a `Literal` or `None` for a scalar where the output model type writes one. Pydantic, dataclass and TypedDict output already wrote the `Literal` of a scalar const, so only msgspec output of scalar consts and every output of array, object and number consts change; a value of the const type other than the const stays accepted, as on a property. The default output is unchanged; the 20261217 presets set the option."
+refs = ["#1"]
+decision = ["#1"]
+surface = ["--read-const-at-roots"]
+covers = [
+    "main/jsonschema/main_jsonschema/const_roots[read-msgspec.Struct].py",
+    "main/jsonschema/main_jsonschema/const_roots[read-pydantic_v2.BaseModel].py",
+    "main/jsonschema/main_jsonschema/const_roots[released-msgspec.Struct].py",
+    "main/jsonschema/main_jsonschema/const_roots[released-pydantic_v2.BaseModel].py",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_jsonschema_const_roots.json].txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_jsonschema_const_roots.json].txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_jsonschema_const_roots.json].txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_validators_jsonschema_const_roots.json].txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_const_roots.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_const_roots.json].errors.txt",
+    "main/preset_opt_in_options/preset_option_turned_off[read-const-at-roots-command-line].model.py",
+    "main/preset_opt_in_options/preset_option_turned_off[read-const-at-roots-pyproject].model.py",
+    "main/preset_opt_in_options/preset_sets_opt_in_option[read-const-at-roots-practical].model.py",
+    "main/preset_opt_in_options/preset_sets_opt_in_option[read-const-at-roots-standard].model.py",
+    "parser/builtin_formatter_contract/generated_formatter_parser_config_contract.txt",
+]

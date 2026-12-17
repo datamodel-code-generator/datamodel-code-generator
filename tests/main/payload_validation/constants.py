@@ -834,6 +834,7 @@ PAYLOAD_BACKEND_EXTRA_ARGS_BY_CASE_ID: dict[str, dict[PayloadBackend, tuple[str,
             "read_as_const_marker_in_document",
         )
     },
+    "jsonschema/const_roots.json": dict.fromkeys(PayloadBackend, ("--read-const-at-roots",)),
     "jsonschema/enum_multiple_of_big_integer.json": dict.fromkeys(PayloadBackend, ("--filter-literal-values",)),
     "jsonschema/tool_input_formats/tool_input_formats.json": dict.fromkeys(
         PayloadBackend, ("--read-format-as-annotation",)

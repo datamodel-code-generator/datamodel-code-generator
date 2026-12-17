@@ -1,4 +1,4 @@
-Option recommendations (experimental; quick mode; rules 2026-12-07)
+Option recommendations (experimental; quick mode; rules 2026-12-17)
 
 Schema  JSON Schema (https://json-schema.org/draft/2020-12/schema)
   components                       15, 0 operations
@@ -60,7 +60,7 @@ Optional (policy; not in the command)
       rejected
 
 Your configuration
-  --preset standard-py314-20261017: a newer preset is available, standard-py314-20261216
+  --preset standard-py314-20261017: a newer preset is available, standard-py314-20261217
 
 Command
   datamodel-codegen --class-name OneMemberSites --input one_member_sites.json --preset standard-py314-20261017 --read-one-member-combinators-as-their-member

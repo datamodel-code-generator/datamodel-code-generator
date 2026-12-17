@@ -254,5 +254,17 @@ PresetName: TypeAlias = Literal[
     "practical-py313-20261216",
     "practical-py314-20261216",
     "practical-py315-20261216",
+    "standard-py310-20261217",
+    "standard-py311-20261217",
+    "standard-py312-20261217",
+    "standard-py313-20261217",
+    "standard-py314-20261217",
+    "standard-py315-20261217",
+    "practical-py310-20261217",
+    "practical-py311-20261217",
+    "practical-py312-20261217",
+    "practical-py313-20261217",
+    "practical-py314-20261217",
+    "practical-py315-20261217",
 ]
 PRESET_NAMES: Final[tuple[PresetName, ...]] = get_args(PresetName)

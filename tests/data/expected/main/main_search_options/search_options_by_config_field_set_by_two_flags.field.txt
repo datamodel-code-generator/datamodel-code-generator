@@ -10,14 +10,14 @@
   builtin. Details: https://datamodel-code-generator.koxudaxi.dev/formatter-behavior/
   choices: builtin, black, isort, ruff-check, ruff-format
   pyproject.toml: formatters
-  preset standard: since 20260909; 20261216 sets [builtin]
-  preset practical: since 20260909; 20261216 sets [builtin]
+  preset standard: since 20260909; 20261217 sets [builtin]
+  preset practical: since 20260909; 20261217 sets [builtin]
   recommender: not set by its rules (formatting): Use the formatter of the project; presets dated 20260909 or later select builtin.
 
 --no-formatters
   category: Template Customization
   Select no formatter, not even the default or a preset's formatters; --custom-formatters still run.
   pyproject.toml: formatters
-  preset standard: since 20260909; 20261216 sets [builtin]
-  preset practical: since 20260909; 20261216 sets [builtin]
+  preset standard: since 20260909; 20261217 sets [builtin]
+  preset practical: since 20260909; 20261217 sets [builtin]
   recommender: not set by its rules (formatting): Use the formatter of the project; presets dated 20260909 or later select builtin.
