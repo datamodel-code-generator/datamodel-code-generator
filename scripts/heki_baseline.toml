@@ -31,7 +31,6 @@ entries = [
   { rule_code = "EFF201", path = "src/datamodel_code_generator/_paths.py", qualname = "relative_spelling", target = "reads-environment", heuristic = 1, contracts = ["no-environment-reads"] },
   { rule_code = "EFF201", path = "src/datamodel_code_generator/_publication.py", qualname = "publication_anchor", target = "reads-environment", heuristic = 1, contracts = ["no-environment-reads"] },
   { rule_code = "EFF201", path = "src/datamodel_code_generator/_publication.py", qualname = "publish_staged_files", target = "reads-environment", heuristic = 1, contracts = ["no-environment-reads"] },
-  { rule_code = "IMP106", path = "src/datamodel_code_generator/_python_type_annotation.py", qualname = "<module>", target = "datamodel_code_generator._python_type_annotation.parse_python_type_annotation", heuristic = 1 },
   { rule_code = "MUT205", path = "src/datamodel_code_generator/_records.py", qualname = "_build", target = "*", count = 2, heuristic = 2 },
   { rule_code = "MUT205", path = "src/datamodel_code_generator/_records.py", qualname = "_build", target = "name", heuristic = 1, contracts = ["graph-writes"] },
   { rule_code = "MUT205", path = "src/datamodel_code_generator/_records.py", qualname = "_build", target = "type", heuristic = 1, contracts = ["graph-writes"] },
