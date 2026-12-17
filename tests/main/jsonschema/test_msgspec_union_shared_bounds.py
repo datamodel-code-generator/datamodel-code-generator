@@ -13,7 +13,14 @@ from jsonschema import ValidationError as SchemaValidationError
 
 from tests.capabilities import needs
 from tests.conftest import assert_output
-from tests.main.conftest import DATA_PATH, JSON_SCHEMA_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import (
+    DATA_PATH,
+    JSON_SCHEMA_DATA_PATH,
+    OPEN_API_DATA_PATH,
+    _generated_model,
+    _generated_package_module,
+    run_main_and_assert,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -74,6 +81,24 @@ def test_msgspec_alias_chain_meta(output_file: Path, option_set: tuple[str, ...]
     warned, verdicts = _generate_and_decode(output_file, CHAIN_INPUT, CHAIN_PAYLOADS, "Model", option_set)
     assert_output("".join(f"{message}\n" for message in warned), name="warnings")
     assert_output(verdicts, name="invalid")
+
+
+def test_msgspec_alias_chain_meta_modular(output_dir: Path) -> None:
+    """Keep an alias that narrows an alias of another module as written, so that its module still imports.
+
+    ``b.More`` narrows ``a.Items``, a list of ``a.Item``, with a ``minItems`` of its own. Writing the list the chain
+    ends in into module ``b`` would name ``Item``, which module ``b`` does not import, and fail every model of ``b`` at
+    import: ``More`` keeps naming ``a.Items``, and ``b.Other`` imports and decodes.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "msgspec_alias_chain_meta_modular.yaml",
+        output_path=output_dir,
+        input_file_type="openapi",
+        extra_args=["--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"],
+    )
+    with _generated_package_module(output_dir, "b") as module:
+        msgspec.json.decode(json.dumps({"items": [{"name": "x"}]}), type=module.Other)
+        assert_output(f"{_verdict(module.Other, {'items': []})}\n", name="invalid")
 
 
 def _generate_and_decode(

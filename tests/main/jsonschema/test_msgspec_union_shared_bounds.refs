@@ -10,6 +10,9 @@ default	main/jsonschema/msgspec_union_shared_bounds/msgspec_alias_chain_meta[def
 preset	main/jsonschema/msgspec_union_shared_bounds/msgspec_alias_chain_meta[preset].invalid.txt
 preset	main/jsonschema/msgspec_union_shared_bounds/msgspec_alias_chain_meta[preset].py
 preset	main/jsonschema/msgspec_union_shared_bounds/msgspec_alias_chain_meta[preset].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+[test_msgspec_alias_chain_meta_modular]
+	main/jsonschema/msgspec_union_shared_bounds/msgspec_alias_chain_meta_modular.invalid.txt
+	main/jsonschema/msgspec_union_shared_bounds/msgspec_alias_chain_meta_modular/
 [test_msgspec_union_shared_bounds]
 collapse_root_models	main/jsonschema/msgspec_union_shared_bounds/msgspec_union_shared_bounds[collapse_root_models].invalid.txt
 collapse_root_models	main/jsonschema/msgspec_union_shared_bounds/msgspec_union_shared_bounds[collapse_root_models].py

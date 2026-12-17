@@ -25,7 +25,7 @@ from datamodel_code_generator._mro import resolve_members
 from datamodel_code_generator._python_syntax import holds_lone_surrogate, keyword_argument, subscript_text
 from datamodel_code_generator._records import record
 from datamodel_code_generator._reference_graph import EdgeKind
-from datamodel_code_generator._regex_syntax import conjoin_patterns
+from datamodel_code_generator._regex_syntax import conjoin_patterns as _conjoin_patterns
 from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator._target_unicode import is_identifier
 from datamodel_code_generator.imports import IMPORT_UNION, Import
@@ -1736,9 +1736,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
     def _declared_meta_arguments(self, omitted: list[Omitted], *, joint: bool = True) -> CallArguments:
         """Return the ``Meta(...)`` arguments of the field's metadata and constraints, before the type decides them.
 
-        Number bounds are normalized for the field's numeric type, item counts are written as lengths, ``joint`` adds
-        the constraints of an alias chain the field's own repeat (``_join_alias_chain``), and the weaker of two bounds
-        of one side goes.
+        Number bounds are normalized for the field's numeric type, item counts become lengths, ``joint`` joins the
+        constraints of the alias chain (``_join_alias_chain``), and the weaker of two bounds of one side goes.
         """
         args = CallArguments(omitted)
         for key, value in self.extras.items():
@@ -1771,35 +1770,37 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
             args.pop("le" if lt <= le else "lt", "superseded", Why(_STRONGER_BOUND, "lt"))
         return args
 
-    def meta_constraint_arguments(self) -> CallArguments:
-        """Return the ``Meta(...)`` arguments of the field's own metadata and constraints, joined with no alias's."""
-        return self._declared_meta_arguments([], joint=False)
-
     def _join_alias_chain(self, args: CallArguments | None = None) -> DataType | None:
         """Join the ``Meta`` constraints of the alias chain the field's type names into ``args``; return its end.
 
-        msgspec refuses a constraint set twice on one type (``gt`` and ``ge`` share a side): where the field's own
-        ``Meta`` and an alias's set one, each goes at the value that checks all of them (the tighter bound or length,
-        the conjoined pattern or the field's with a warning, the least common multiple). None where they share none.
+        msgspec refuses a constraint set twice on one type (``gt`` and ``ge`` share a side): each shared one goes at
+        the value that checks all (the tighter bound or length, the conjoined pattern or the field's with a warning,
+        the least common multiple). None where they share none, or where an alias lives in another module.
         """
         constrained = self.constraints is not None and self.constraints.has_constraints
         if not self.use_annotated or not (constrained or self.extras.keys() & _applicability.META_SCHEMA_KEYWORDS):
             return None
         hint = self._hint_data_type()
         members = self._non_none_members(hint) if self._field_has_top_level_none() else [hint]
-        end, aliases = self.constraint_chain(members[0]) if len(members) == 1 else (None, ())
+        end, aliases = self._constraint_chain(members[0]) if len(members) == 1 else (None, ())
+        if len({field.parent.module_name if field.parent else None for field in (self, *aliases)}) > 1:
+            return None
         taken = self._meta_keywords(end) if end is not None and end.reference is None else frozenset()
         chain = [
             (key, value)
             for alias in aliases
             if isinstance(alias, DataModelField) and alias.use_annotated
-            for key, value in alias.meta_constraint_arguments().data().items()
-            if key in taken
+            for key, value in DataModelField._declared_meta_arguments(alias, [], joint=False).data().items()
+            if key in taken and not (key == "multiple_of" and _applicability.inexact_float_divisor(value))
         ]
         if not chain:
             return None
-        args = self.meta_constraint_arguments() if args is None else args
-        own = {key: value for key, value in args.data().items() if key in taken and value is not None}
+        args = self._declared_meta_arguments([], joint=False) if args is None else args
+        own = {
+            key: value
+            for key, value in args.data().items()
+            if key in taken and not (key == "multiple_of" and _applicability.inexact_float_divisor(value))
+        }
         if not {_BOUND_SIDES.get(key, key) for key in own} & {_BOUND_SIDES.get(key, key) for key, _ in chain}:
             return None
         joint, untaken = dict(own), list[str]()
@@ -1807,7 +1808,7 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
             if (held := joint.get(key)) is None:
                 joint[key] = value
             elif key == "pattern":
-                conjunction = conjoin_patterns((held, value))
+                conjunction = _conjoin_patterns((held, value))
                 joint[key] = conjunction.pattern
                 untaken.extend(conjunction.untaken)
             elif key == "multiple_of":

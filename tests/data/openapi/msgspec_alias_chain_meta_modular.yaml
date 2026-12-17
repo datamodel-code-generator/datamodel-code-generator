@@ -1,0 +1,26 @@
+openapi: 3.0.3
+info:
+  title: Alias chains across modules
+  version: "1"
+paths: {}
+components:
+  schemas:
+    a.Item:
+      type: object
+      properties:
+        name:
+          type: string
+    a.Items:
+      type: array
+      items:
+        $ref: '#/components/schemas/a.Item'
+      minItems: 1
+    b.More:
+      anyOf:
+        - $ref: '#/components/schemas/a.Items'
+      minItems: 2
+    b.Other:
+      type: object
+      properties:
+        items:
+          $ref: '#/components/schemas/a.Items'
