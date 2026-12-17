@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 from typing import TYPE_CHECKING
 
@@ -19,7 +20,7 @@ from tests.main.conftest import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Generator
     from pathlib import Path
 
 
@@ -31,6 +32,7 @@ ISSUE_7702_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_issu
 ISSUE_7923_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_issue_7923.json"
 ROOT_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_root.json"
 ROOT_REF_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_root_ref.json"
+ROOT_UNION_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_root_union.json"
 BOOLEAN_NUMBER_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_conditional_boolean_number.json"
 MAPPED_SITE_PATH = JSON_SCHEMA_DATA_PATH / "mapped_ref_schema_validators/order_site_rules.json"
 DOCUMENTS = (
@@ -434,6 +436,15 @@ SITE_DOCUMENTS = (
     {"branchTheme": {"lightMode": "l"}},
     {"branchTheme": {}},
     {"branchTheme": {"light_mode": "l"}},
+    {"allOfTheme": {"lightMode": "l"}},
+    {"allOfTheme": {}},
+    {"allOfTheme": {"light_mode": "l"}},
+    {"nestedTheme": {"lightMode": "l"}},
+    {"nestedTheme": {}},
+    {"nestedTheme": {"light_mode": "l"}},
+    {"allOfRefPet": {"petType": "c", "meowVolume": 1}},
+    {"allOfRefPet": {"meowVolume": 1}},
+    {"allOfRefPet": {"pet_type": "c", "meow_volume": 1}},
 )
 
 
@@ -463,23 +474,25 @@ def test_schema_validator_required_groups_sites(output_file: Path, option: tuple
     its root model, checks its ``required``, groups and if/then/else by those names (#7923). An untyped site leaves a
     value that is not an object unchecked; a union with an object model branch (``sourceOrModel``) leaves it unchecked.
     A site typed as a union of models (``pet``, ``inlinePet``: oneOf of ``$ref`` classes; ``branchTheme``: properties
-    in a branch) takes its field names under --allow-population-by-field-name, as a ``$ref`` site does, so it is
-    checked by JSON names only without that option (``field_names``).
+    in a branch; ``allOfTheme``, ``nestedTheme``, ``allOfRefPet``: a branch composed by an allOf or a union) takes
+    its field names under --allow-population-by-field-name, as a ``$ref`` site does: it is checked by JSON names
+    without that option, and left unchecked with it, which warns of the site (``field_names``).
     """
-    run_main_and_assert(
-        input_path=SITES_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--generate-schema-validators",
-            *option,
-        ],
-    )
+    with _site_warnings(option):
+        run_main_and_assert(
+            input_path=SITES_PATH,
+            output_path=output_file,
+            input_file_type="jsonschema",
+            extra_args=[
+                "--output-model-type",
+                "pydantic_v2.BaseModel",
+                "--formatters",
+                "builtin",
+                "--disable-timestamp",
+                "--generate-schema-validators",
+                *option,
+            ],
+        )
     with _generated_model(output_file, SITES_PATH.stem, "Sites") as model:
         assert_output(_verdicts(SITES_PATH, model, SITE_DOCUMENTS), name="payloads")
 
@@ -567,8 +580,9 @@ def test_schema_validator_required_groups_issue_7702(output_file: Path) -> None:
             ),
         ),
         (ROOT_REF_PATH, ({"url": "u"}, {"url": "u", "filePath": "p"}, {})),
+        (ROOT_UNION_PATH, ("s", {"url": "u"}, {"url": "u", "filePath": "p"}, {})),
     ],
-    ids=["issue_7923", "root", "root_ref"],
+    ids=["issue_7923", "root", "root_ref", "root_union"],
 )
 def test_schema_validator_required_groups_unbuilt_root(
     output_file: Path, input_path: Path, documents: tuple[object, ...]
@@ -577,7 +591,8 @@ def test_schema_validator_required_groups_unbuilt_root(
 
     The root of #7923 holds its ``x-`` values, whose oneOf groups it checks at their path; a root whose own ``required``
     and oneOf groups sit beside no properties, or beside a ``$ref`` to an open object, is a ``RootModel`` of a
-    mapping that checks them on its input.
+    mapping that checks them on its input, as does one whose union has such an object branch (``root_union``: a
+    string stays valid).
     """
     run_main_and_assert(
         input_path=input_path,
@@ -601,22 +616,40 @@ def test_schema_validator_required_groups_unbuilt_root(
 )
 def test_schema_validator_required_groups_mapped_site(output_file: Path, option: tuple[str, ...]) -> None:
     """Check a site whose ``$ref`` --external-ref-mapping maps by JSON names; none where field names may key it."""
-    run_main_and_assert(
-        input_path=MAPPED_SITE_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--strict-refs",
-            "--external-ref-mapping",
-            f"{MAPPED_SITE_PATH.parent / 'absent_shared.json'}=mycompany.shared",
-            "--generate-schema-validators",
-            *option,
-        ],
+    with _site_warnings(option):
+        run_main_and_assert(
+            input_path=MAPPED_SITE_PATH,
+            output_path=output_file,
+            input_file_type="jsonschema",
+            extra_args=[
+                "--output-model-type",
+                "pydantic_v2.BaseModel",
+                "--formatters",
+                "builtin",
+                "--disable-timestamp",
+                "--strict-refs",
+                "--external-ref-mapping",
+                f"{MAPPED_SITE_PATH.parent / 'absent_shared.json'}=mycompany.shared",
+                "--generate-schema-validators",
+                *option,
+            ],
+        )
+
+
+@contextlib.contextmanager
+def _site_warnings(option: tuple[str, ...]) -> Generator[None, None, None]:
+    """Run as the suite does, which fails on a warning; with --allow-population-by-field-name, check the warnings.
+
+    A site left unchecked for that option warns of itself, one warning for each.
+    """
+    if "--allow-population-by-field-name" not in option:
+        yield
+        return
+    with pytest.warns(UserWarning, match="required-group checks of the site") as record:
+        yield
+    assert_output(
+        "".join(f"{warning.message}\n" for warning in record if issubclass(warning.category, UserWarning)),
+        name="warnings",
     )
 
 

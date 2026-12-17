@@ -82,3 +82,12 @@
 {"branchTheme": {"lightMode": "l"}} (valid): accepted/accepted
 {"branchTheme": {}} (invalid): rejected/rejected
 {"branchTheme": {"light_mode": "l"}} (invalid): rejected/rejected
+{"allOfTheme": {"lightMode": "l"}} (valid): accepted/accepted
+{"allOfTheme": {}} (invalid): rejected/rejected
+{"allOfTheme": {"light_mode": "l"}} (invalid): rejected/rejected
+{"nestedTheme": {"lightMode": "l"}} (valid): accepted/accepted
+{"nestedTheme": {}} (invalid): rejected/rejected
+{"nestedTheme": {"light_mode": "l"}} (invalid): rejected/rejected
+{"allOfRefPet": {"petType": "c", "meowVolume": 1}} (valid): accepted/accepted
+{"allOfRefPet": {"meowVolume": 1}} (invalid): accepted/accepted
+{"allOfRefPet": {"pet_type": "c", "meow_volume": 1}} (invalid): rejected/rejected

@@ -401,6 +401,20 @@ class BranchTheme(BaseModel):
     lightMode: str
 
 
+class AllOfTheme(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    lightMode: str
+
+
+class NestedTheme(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    lightMode: str
+
+
 class Ladder(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -589,3 +603,6 @@ class Sites(_JsonSchemaRuntimeValidationBaseCoreRequiredGroupPaths):
     pet: Pet | None = None
     inlinePet: Cat | Dog | None = None
     branchTheme: BranchTheme | str | None = None
+    allOfTheme: AllOfTheme | str | None = None
+    nestedTheme: NestedTheme | str | None = None
+    allOfRefPet: Cat | str | None = None

@@ -382,6 +382,14 @@ class BranchTheme(BaseModel):
     light_mode: str = Field(..., alias='lightMode')
 
 
+class AllOfTheme(BaseModel):
+    light_mode: str = Field(..., alias='lightMode')
+
+
+class NestedTheme(BaseModel):
+    light_mode: str = Field(..., alias='lightMode')
+
+
 class Ladder(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -531,6 +539,9 @@ class Sites(_JsonSchemaRuntimeValidationBaseCoreRequiredGroupPaths):
         ((('refSource',),), ((('oneOf', ((('url',),), (('filePath',),))),), ())),
         ((('inlinePet',),), ((('required', ((('petType',),),)),), ())),
         ((('branchTheme',),), ((('required', ((('lightMode',),),)),), ())),
+        ((('allOfTheme',),), ((('required', ((('lightMode',),),)),), ())),
+        ((('nestedTheme',),), ((('required', ((('lightMode',),),)),), ())),
+        ((('allOfRefPet',),), ((('required', ((('petType',),),)),), ())),
     )
 
     direct: Ladder | None = None
@@ -578,3 +589,6 @@ class Sites(_JsonSchemaRuntimeValidationBaseCoreRequiredGroupPaths):
     pet: Pet | None = None
     inline_pet: Cat | Dog | None = Field(None, alias='inlinePet')
     branch_theme: BranchTheme | str | None = Field(None, alias='branchTheme')
+    all_of_theme: AllOfTheme | str | None = Field(None, alias='allOfTheme')
+    nested_theme: NestedTheme | str | None = Field(None, alias='nestedTheme')
+    all_of_ref_pet: Cat | str | None = Field(None, alias='allOfRefPet')

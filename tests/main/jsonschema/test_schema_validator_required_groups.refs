@@ -22,6 +22,7 @@ strict_types	main/jsonschema/schema_validator_required_groups/schema_validator_r
 [test_schema_validator_required_groups_mapped_site]
 default	main/jsonschema/schema_validator_required_groups/mapped_site[default].py
 population_by_field_name	main/jsonschema/schema_validator_required_groups/mapped_site[population_by_field_name].py
+population_by_field_name	main/jsonschema/schema_validator_required_groups/mapped_site[population_by_field_name].warnings.txt
 [test_schema_validator_required_groups_modules]
 	main/jsonschema/schema_validator_required_groups/modules.payloads.txt
 	main/jsonschema/schema_validator_required_groups/modules/
@@ -34,8 +35,10 @@ default	main/jsonschema/schema_validator_required_groups/sites[default].payloads
 default	main/jsonschema/schema_validator_required_groups/sites[default].py
 field_names	main/jsonschema/schema_validator_required_groups/sites[field_names].payloads.txt
 field_names	main/jsonschema/schema_validator_required_groups/sites[field_names].py
+field_names	main/jsonschema/schema_validator_required_groups/sites[field_names].warnings.txt
 population_by_field_name	main/jsonschema/schema_validator_required_groups/sites[population_by_field_name].payloads.txt
 population_by_field_name	main/jsonschema/schema_validator_required_groups/sites[population_by_field_name].py
+population_by_field_name	main/jsonschema/schema_validator_required_groups/sites[population_by_field_name].warnings.txt	= main/jsonschema/schema_validator_required_groups/sites[field_names].warnings.txt
 snake_case_field	main/jsonschema/schema_validator_required_groups/sites[snake_case_field].payloads.txt	= main/jsonschema/schema_validator_required_groups/sites[default].payloads.txt
 snake_case_field	main/jsonschema/schema_validator_required_groups/sites[snake_case_field].py
 strict_types	main/jsonschema/schema_validator_required_groups/sites[strict_types].payloads.txt	= main/jsonschema/schema_validator_required_groups/sites[default].payloads.txt
@@ -55,3 +58,5 @@ root	main/jsonschema/schema_validator_required_groups/unbuilt_root[root].payload
 root	main/jsonschema/schema_validator_required_groups/unbuilt_root[root].py
 root_ref	main/jsonschema/schema_validator_required_groups/unbuilt_root[root_ref].payloads.txt
 root_ref	main/jsonschema/schema_validator_required_groups/unbuilt_root[root_ref].py
+root_union	main/jsonschema/schema_validator_required_groups/unbuilt_root[root_union].payloads.txt
+root_union	main/jsonschema/schema_validator_required_groups/unbuilt_root[root_union].py

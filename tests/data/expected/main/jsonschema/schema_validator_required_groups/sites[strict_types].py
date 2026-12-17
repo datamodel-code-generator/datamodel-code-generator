@@ -384,6 +384,14 @@ class BranchTheme(BaseModel):
     lightMode: StrictStr
 
 
+class AllOfTheme(BaseModel):
+    lightMode: StrictStr
+
+
+class NestedTheme(BaseModel):
+    lightMode: StrictStr
+
+
 class Ladder(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -533,6 +541,9 @@ class Sites(_JsonSchemaRuntimeValidationBaseCoreRequiredGroupPaths):
         ((('refSource',),), ((('oneOf', ((('url',),), (('filePath',),))),), ())),
         ((('inlinePet',),), ((('required', ((('petType',),),)),), ())),
         ((('branchTheme',),), ((('required', ((('lightMode',),),)),), ())),
+        ((('allOfTheme',),), ((('required', ((('lightMode',),),)),), ())),
+        ((('nestedTheme',),), ((('required', ((('lightMode',),),)),), ())),
+        ((('allOfRefPet',),), ((('required', ((('petType',),),)),), ())),
     )
 
     direct: Ladder | None = None
@@ -576,3 +587,6 @@ class Sites(_JsonSchemaRuntimeValidationBaseCoreRequiredGroupPaths):
     pet: Pet | None = None
     inlinePet: Cat | Dog | None = None
     branchTheme: BranchTheme | StrictStr | None = None
+    allOfTheme: AllOfTheme | StrictStr | None = None
+    nestedTheme: NestedTheme | StrictStr | None = None
+    allOfRefPet: Cat | StrictStr | None = None

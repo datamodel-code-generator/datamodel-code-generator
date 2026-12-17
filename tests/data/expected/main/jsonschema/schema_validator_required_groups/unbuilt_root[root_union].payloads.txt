@@ -1,0 +1,4 @@
+"s" (valid): accepted/accepted
+{"url": "u"} (valid): accepted/accepted
+{"url": "u", "filePath": "p"} (invalid): rejected/rejected
+{} (invalid): rejected/rejected

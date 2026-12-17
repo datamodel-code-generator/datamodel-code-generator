@@ -99,6 +99,18 @@
     "branchTheme": {
       "oneOf": [{"type": "object", "properties": {"lightMode": {"type": "string"}}}, {"type": "string"}],
       "required": ["lightMode"]
+    },
+    "allOfTheme": {
+      "oneOf": [{"allOf": [{"type": "object", "properties": {"lightMode": {"type": "string"}}}]}, {"type": "string"}],
+      "required": ["lightMode"]
+    },
+    "nestedTheme": {
+      "oneOf": [{"oneOf": [{"type": "object", "properties": {"lightMode": {"type": "string"}}}]}, {"type": "string"}],
+      "required": ["lightMode"]
+    },
+    "allOfRefPet": {
+      "oneOf": [{"allOf": [{"$ref": "#/$defs/Cat"}]}, {"type": "string"}],
+      "required": ["petType"]
     }
   },
   "$defs": {
