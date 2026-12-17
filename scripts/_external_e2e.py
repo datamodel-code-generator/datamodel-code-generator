@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import argparse
+import ast
 import importlib
 import sys
 import tempfile
+import time
 from collections.abc import Generator, Iterable, Mapping
 from contextlib import contextmanager
 from importlib.util import module_from_spec, spec_from_file_location
@@ -54,6 +57,14 @@ def import_module_from_path(module_name: str, module_path: Path) -> ModuleType:
     return module
 
 
+def import_module_from_code(module_name: str, module_code: str, temp_prefix: str) -> ModuleType:
+    """Import generated single-file code as a temporary Python module."""
+    with tempfile.TemporaryDirectory(prefix=temp_prefix) as temporary_directory:
+        module_path = Path(temporary_directory) / f"{module_name}.py"
+        module_path.write_text(module_code, encoding="utf-8")
+        return import_module_from_path(module_name, module_path)
+
+
 def write_generated_module(path: Path, module_code: str) -> None:
     """Write a generated module, creating parent packages as needed."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -92,3 +103,87 @@ def import_generated_modules(
                 else:
                     import_name = ".".join([module_prefix, *module_parts[:-1], module_parts[-1].removesuffix(".py")])
                 importlib.import_module(import_name)
+
+
+def build_parser(
+    description: str | None,
+    root: str,
+    root_help: str,
+    expected: Mapping[str, str],
+    progress: tuple[int, str] | None = None,
+) -> argparse.ArgumentParser:
+    """Build the command line the external-corpus runners share."""
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument(root, type=Path, help=root_help)
+    for flag, help_text in expected.items():
+        parser.add_argument(flag, type=int, help=help_text)
+    if progress is not None:
+        default, unit = progress
+        parser.add_argument(
+            "--progress-interval",
+            type=int,
+            default=default,
+            help=f"Print progress after this many {unit}. Use 0 to disable.",
+        )
+    parser.add_argument(
+        "--max-failures",
+        type=int,
+        default=20,
+        help="Maximum failures to print before returning a non-zero exit status.",
+    )
+    return parser
+
+
+def resolve_root(path: Path, label: str) -> Path | None:
+    """Resolve a corpus directory, or print why it is missing."""
+    root = path.resolve()
+    if root.is_dir():
+        return root
+    print(f"{label} directory does not exist: {root}", file=sys.stderr)
+    return None
+
+
+def count_mismatch(expected: int | None, found: int, noun: str) -> bool:
+    """Print and return True when a pinned corpus count differs from what was found."""
+    if expected is None or expected == found:
+        return False
+    print(f"Expected {expected} {noun}, found {found}.", file=sys.stderr)
+    return True
+
+
+def syntax_failure(code: str, label: str) -> str | None:
+    """Return a failure line when code is not valid Python."""
+    try:
+        ast.parse(code)
+    except SyntaxError as exc:
+        return f"{label}: invalid Python syntax at {exc.lineno}:{exc.offset}: {exc.msg}"
+    return None
+
+
+def module_failures(label: str, generated_modules: list[tuple[tuple[str, ...] | None, str]]) -> list[str]:
+    """Return the failure lines for empty or invalid generated modules."""
+    failures: list[str] = []
+    for module_path, module_code in generated_modules:
+        module_label = f"{label} {'/'.join(module_path) if module_path else '<single module>'}"
+        if not isinstance(module_code, str) or not module_code.strip():
+            failures.append(f"{module_label}: generated module is empty")
+        elif failure := syntax_failure(module_code, module_label):
+            failures.append(failure)
+    return failures
+
+
+def report_progress(interval: int, index: int, of: str, failures: list[str], started_at: float) -> None:
+    """Print a progress line every interval checked items; ``of`` reads like "12 schemas"."""
+    if interval and index % interval == 0:
+        print(f"checked {index}/{of} ({len(failures)} failures, {time.monotonic() - started_at:.1f}s)")
+
+
+def finish(checked: str, started_at: float, failures: list[str], label: str, max_failures: int) -> int:
+    """Print the summary and the failures; return the runner's exit status."""
+    print(f"{checked} in {time.monotonic() - started_at:.1f}s")
+    if not failures:
+        return 0
+    print(f"{len(failures)} {label} e2e failures:", file=sys.stderr)
+    for failure in failures[:max_failures]:
+        print(f"  {failure}", file=sys.stderr)
+    return 1

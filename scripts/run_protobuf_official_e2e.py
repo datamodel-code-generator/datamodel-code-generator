@@ -2,11 +2,8 @@
 
 from __future__ import annotations
 
-import argparse
-import ast
 import os
 import sys
-import tempfile
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -15,11 +12,18 @@ from typing import TYPE_CHECKING, Any, cast
 from datamodel_code_generator import InputFileType, generate
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts._external_e2e import import_module_from_path
+from scripts._external_e2e import (
+    build_parser,
+    count_mismatch,
+    finish,
+    import_module_from_code,
+    report_progress,
+    resolve_root,
+    syntax_failure,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Generator
-    from types import ModuleType
 
 
 SKIP_NAME_PARTS = ("bad_identifiers", "invalid", "unstable")
@@ -71,56 +75,20 @@ def working_directory(path: Path) -> Generator[None, None, None]:
         os.chdir(old_cwd)
 
 
-def import_module_from_code(module_name: str, module_code: str) -> ModuleType:
-    """Import generated single-file code as a temporary Python module."""
-    with tempfile.TemporaryDirectory(prefix="dcg-protobuf-official-") as temporary_directory:
-        module_path = Path(temporary_directory) / f"{module_name}.py"
-        module_path.write_text(module_code, encoding="utf-8")
-        return import_module_from_path(module_name, module_path)
-
-
-def parse_args() -> argparse.Namespace:
-    """Parse command-line arguments."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "corpus_root",
-        type=Path,
-        help="Path to a checkout of https://github.com/protocolbuffers/protobuf",
-    )
-    parser.add_argument(
-        "--expected-schemas",
-        type=int,
-        help="Expected number of official protobuf .proto files in the pinned corpus subset.",
-    )
-    parser.add_argument(
-        "--progress-interval",
-        type=int,
-        default=10,
-        help="Print progress after this many schemas. Use 0 to disable.",
-    )
-    parser.add_argument(
-        "--max-failures",
-        type=int,
-        default=20,
-        help="Maximum failures to print before returning a non-zero exit status.",
-    )
-    return parser.parse_args()
-
-
 def main() -> int:
     """Run the official protobuf corpus e2e check."""
-    args = parse_args()
-    corpus_root = args.corpus_root.resolve()
-    if not corpus_root.is_dir():
-        print(f"Protocol Buffers corpus directory does not exist: {corpus_root}", file=sys.stderr)
+    args = build_parser(
+        __doc__,
+        "corpus_root",
+        "Path to a checkout of https://github.com/protocolbuffers/protobuf",
+        {"--expected-schemas": "Expected number of official protobuf .proto files in the pinned corpus subset."},
+        progress=(10, "schemas"),
+    ).parse_args()
+    if (corpus_root := resolve_root(args.corpus_root, "Protocol Buffers corpus")) is None:
         return 2
 
     proto_paths = iter_proto_paths(corpus_root)
-    if args.expected_schemas is not None and len(proto_paths) != args.expected_schemas:
-        print(
-            f"Expected {args.expected_schemas} official protobuf schemas, found {len(proto_paths)}.",
-            file=sys.stderr,
-        )
+    if count_mismatch(args.expected_schemas, len(proto_paths), "official protobuf schemas"):
         return 1
 
     failures: list[str] = []
@@ -143,35 +111,29 @@ def main() -> int:
             failures.append(f"{relative_proto_path}: generate returned no module code")
             continue
 
-        try:
-            ast.parse(generated)
-        except SyntaxError as exc:
-            failures.append(f"{relative_proto_path}: invalid Python syntax at {exc.lineno}:{exc.offset}: {exc.msg}")
+        if failure := syntax_failure(generated, str(relative_proto_path)):
+            failures.append(failure)
             continue
 
         module_name = f"generated_protobuf_schema_{index}"
         try:
-            import_module_from_code(module_name, generated)
+            import_module_from_code(module_name, generated, "dcg-protobuf-official-")
         except Exception as exc:  # noqa: BLE001
             failures.append(f"{relative_proto_path}: generated module failed to import: {type(exc).__name__}: {exc}")
         finally:
             sys.modules.pop(module_name, None)
 
-        if args.progress_interval and index % args.progress_interval == 0:
-            elapsed = time.monotonic() - started_at
-            print(
-                f"checked {index}/{len(proto_paths)} official protobuf schemas "
-                f"({len(failures)} failures, {elapsed:.1f}s)"
-            )
+        report_progress(
+            args.progress_interval, index, f"{len(proto_paths)} official protobuf schemas", failures, started_at
+        )
 
-    elapsed = time.monotonic() - started_at
-    print(f"checked {len(proto_paths)} official protobuf schemas in {elapsed:.1f}s")
-    if failures:
-        print(f"{len(failures)} official protobuf e2e failures:", file=sys.stderr)
-        for failure in failures[: args.max_failures]:
-            print(f"  {failure}", file=sys.stderr)
-        return 1
-    return 0
+    return finish(
+        f"checked {len(proto_paths)} official protobuf schemas",
+        started_at,
+        failures,
+        "official protobuf",
+        args.max_failures,
+    )
 
 
 if __name__ == "__main__":

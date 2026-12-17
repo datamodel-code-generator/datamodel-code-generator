@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
-import ast
 import sys
 import time
 from dataclasses import dataclass
@@ -15,9 +13,15 @@ from datamodel_code_generator import InputFileType, generate
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts._external_e2e import (
+    build_parser,
+    count_mismatch,
+    finish,
     import_generated_modules,
     iter_generated_modules,
+    module_failures,
     remove_imported_modules,
+    report_progress,
+    resolve_root,
 )
 
 if TYPE_CHECKING:
@@ -54,45 +58,21 @@ def iter_valid_schema_documents(suite_root: Path) -> Iterable[SchemaDocument]:
                     )
 
 
-def parse_args() -> argparse.Namespace:
-    """Parse command-line arguments."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "suite_root",
-        type=Path,
-        help="Path to a checkout of https://github.com/w3c/xsdtests",
-    )
-    parser.add_argument(
-        "--expected-documents",
-        type=int,
-        help="Expected number of valid schemaDocument entries in the pinned W3C suite.",
-    )
-    parser.add_argument(
-        "--expected-unique-documents",
-        type=int,
-        help="Expected number of unique valid schemaDocument paths in the pinned W3C suite.",
-    )
-    parser.add_argument(
-        "--progress-interval",
-        type=int,
-        default=500,
-        help="Print progress after this many unique schemas. Use 0 to disable.",
-    )
-    parser.add_argument(
-        "--max-failures",
-        type=int,
-        default=20,
-        help="Maximum failures to print before returning a non-zero exit status.",
-    )
-    return parser.parse_args()
-
-
 def main() -> int:
     """Run the W3C XML Schema generation e2e check."""
-    args = parse_args()
-    suite_root = args.suite_root.resolve()
-    if not suite_root.is_dir():
-        print(f"W3C XML Schema Test Suite directory does not exist: {suite_root}", file=sys.stderr)
+    args = build_parser(
+        __doc__,
+        "suite_root",
+        "Path to a checkout of https://github.com/w3c/xsdtests",
+        {
+            "--expected-documents": "Expected number of valid schemaDocument entries in the pinned W3C suite.",
+            "--expected-unique-documents": (
+                "Expected number of unique valid schemaDocument paths in the pinned W3C suite."
+            ),
+        },
+        progress=(500, "unique schemas"),
+    ).parse_args()
+    if (suite_root := resolve_root(args.suite_root, "W3C XML Schema Test Suite")) is None:
         return 2
 
     documents = list(iter_valid_schema_documents(suite_root))
@@ -104,17 +84,9 @@ def main() -> int:
             print(f"  {path}", file=sys.stderr)
         return 1
 
-    if args.expected_documents is not None and len(documents) != args.expected_documents:
-        print(
-            f"Expected {args.expected_documents} valid schemaDocument entries, found {len(documents)}.",
-            file=sys.stderr,
-        )
+    if count_mismatch(args.expected_documents, len(documents), "valid schemaDocument entries"):
         return 1
-    if args.expected_unique_documents is not None and len(unique_paths) != args.expected_unique_documents:
-        print(
-            f"Expected {args.expected_unique_documents} unique valid schemaDocument paths, found {len(unique_paths)}.",
-            file=sys.stderr,
-        )
+    if count_mismatch(args.expected_unique_documents, len(unique_paths), "unique valid schemaDocument paths"):
         return 1
 
     failures: list[str] = []
@@ -137,18 +109,7 @@ def main() -> int:
             failures.append(f"{relative_schema_path}: generate returned no modules")
             continue
 
-        for module_path, module_code in generated_modules:
-            module_name = "/".join(module_path) if module_path else "<single module>"
-            if not isinstance(module_code, str) or not module_code.strip():
-                failures.append(f"{relative_schema_path} {module_name}: generated module is empty")
-                continue
-            try:
-                ast.parse(module_code)
-            except SyntaxError as exc:
-                failures.append(
-                    f"{relative_schema_path} {module_name}: invalid Python syntax "
-                    f"at {exc.lineno}:{exc.offset}: {exc.msg}"
-                )
+        failures.extend(module_failures(relative_schema_path, generated_modules))
 
         module_prefix = f"generated_schema_{index}"
         try:
@@ -158,21 +119,17 @@ def main() -> int:
         finally:
             remove_imported_modules(module_prefix)
 
-        if args.progress_interval and index % args.progress_interval == 0:
-            elapsed = time.monotonic() - started_at
-            print(
-                f"checked {index}/{len(unique_paths)} unique valid schemaDocuments "
-                f"({len(failures)} failures, {elapsed:.1f}s)"
-            )
+        report_progress(
+            args.progress_interval, index, f"{len(unique_paths)} unique valid schemaDocuments", failures, started_at
+        )
 
-    elapsed = time.monotonic() - started_at
-    print(f"checked {len(documents)} valid schemaDocument entries ({len(unique_paths)} unique paths) in {elapsed:.1f}s")
-    if failures:
-        print(f"{len(failures)} W3C XML Schema e2e failures:", file=sys.stderr)
-        for failure in failures[: args.max_failures]:
-            print(f"  {failure}", file=sys.stderr)
-        return 1
-    return 0
+    return finish(
+        f"checked {len(documents)} valid schemaDocument entries ({len(unique_paths)} unique paths)",
+        started_at,
+        failures,
+        "W3C XML Schema",
+        args.max_failures,
+    )
 
 
 if __name__ == "__main__":
