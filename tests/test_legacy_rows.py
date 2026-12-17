@@ -80,6 +80,7 @@ def _problems(row: LegacyRow) -> list[str]:
         (row.option is None or row.option.split()[0] in FLAGS, f"the option {row.option} is no command-line option"),
         (_witness_input(row.arguments) is not None, "the witness reads no input under tests/data"),
         ("--output" not in _arguments(row.arguments), "the witness names --output"),
+        ("--disable-timestamp" not in row.arguments, "the witness names --disable-timestamp, run_witness adds it"),
         (
             row.option is None or row.option.split()[0] not in _arguments(row.arguments),
             "the witness turns the row's option on",

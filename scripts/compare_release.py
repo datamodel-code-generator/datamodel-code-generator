@@ -2086,7 +2086,6 @@ GROUP_COUNTS = ("compared", "failed on both sides", "failed on one side", "wrote
 """How `Evidence` counts the runs of an input group: only the first are compared."""
 ALWAYS_COUNTED = (True, True, False, False)
 """Which of `GROUP_COUNTS` a group prints when they are 0."""
-SIDE_NAMES = {"base": "base", "head": "head"}
 
 
 def lines_of(where: str) -> set[int]:
