@@ -104,6 +104,7 @@ changed-import-kept-for-its-effect	related_tests_script/related_tests_select_the
 changed-module-constant	related_tests_script/related_tests_select_the_diff[changed-module-constant].txt
 changed-module-docstring	related_tests_script/related_tests_select_the_diff[changed-module-docstring].txt	= related_tests_script/related_tests_rows_of_the_repository_name_existing_targets.txt
 changed-module-level-code	related_tests_script/related_tests_select_the_diff[changed-module-level-code].txt	= related_tests_script/related_tests_select_the_diff[row-by-path].txt
+changed-name-of-a-helper-module-imported-by-a-conftest	related_tests_script/related_tests_select_the_diff[changed-name-of-a-helper-module-imported-by-a-conftest].txt	= related_tests_script/related_tests_select_the_diff[changed-conftest-below-a-directory].txt
 changed-name-of-a-helper-module-imported-by-another-helper	related_tests_script/related_tests_select_the_diff[changed-name-of-a-helper-module-imported-by-another-helper].txt
 changed-name-of-a-helper-module-used-in-a-test	related_tests_script/related_tests_select_the_diff[changed-name-of-a-helper-module-used-in-a-test].txt
 changed-parametrized-test	related_tests_script/related_tests_select_the_diff[changed-parametrized-test].txt

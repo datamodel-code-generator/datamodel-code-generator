@@ -3,9 +3,10 @@
 A changed test function or class of the test suite selects itself, and a changed module-level value, helper or import of
 a test module or a helper module of the suite the tests that spell the names it binds (through the module's other values
 and helpers that spell them), there and in each test-suite module importing them (`_importer_tests`, through its
-importers in turn); a changed conftest.py also selects the test modules below it, which reach its fixtures by name. A
-new module or module-level code that cannot be followed (a fixture, a hook, a call of anything but a builtin
-constructor of literals, a class whose creation runs a hook of the module, a block, a lazy import, an import of a
+importers in turn); a changed conftest.py, or one importing a changed name, also selects the test modules below
+it, which reach its fixtures by name. A new module or module-level code that cannot be followed (a fixture, a hook, a
+call of anything but a builtin constructor of literals, a class whose creation runs a hook of the module, a block, a
+lazy import, an import of a
 requested fixture or one moved across other code or imports) selects the whole module. An imported base's class-creation
 hook changes only its own module's state, which the tests reach by importing that module. A changed source module or
 script selects its mirror, a module the stored fast-path lists name the fast-path tests, and the rows of
@@ -659,7 +660,7 @@ def _importer_tests(root: Path, head: str | None, changed: dict[str, set[str] | 
 
     Each importer of the head is read like the changed module (`_importer_reach`); the names it reaches are followed
     into its own importers (chains, re-exports), each name once; each importer is read once. An importer reached whole
-    selects itself.
+    selects itself; a conftest.py reached at all selects the test modules below it (`_below`).
     """
     nodes: set[str] = set()
     done: dict[str, set[str] | None] = {}
@@ -680,10 +681,12 @@ def _importer_tests(root: Path, head: str | None, changed: dict[str, set[str] | 
                 model = _source(root, head, importer)
                 read[importer] = None if model is None else _Units(model)
             if (units := read[importer]) is None or (reached := _importer_reach(units, module, names)) is None:
-                nodes.add(importer)
+                nodes.update({importer}, _below(root, head, importer))
                 pending.append((importer, None))
                 continue
             nodes.update(f"{importer}::{test}" for test in reached[0])
+            if reached[0] or reached[1]:
+                nodes.update(_below(root, head, importer))
             pending.append((importer, reached[1]))
     return nodes
 

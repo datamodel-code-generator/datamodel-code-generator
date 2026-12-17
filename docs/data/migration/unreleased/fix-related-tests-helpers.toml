@@ -1,10 +1,16 @@
 [[change]]
 id = "fix-related-tests-helpers"
 category = "harness"
-title = "scripts/related_tests.py selects the tests that import a changed test helper and the tests below a changed conftest.py"
+title = "scripts/related_tests.py selects the tests that import a changed test helper and the tests below a conftest.py that is changed or imports a changed name"
 summary = "Only the test selection of the development scripts changes (and a line number scripts/where.py prints for the script); the package writes the same output."
 refs = ["#8147"]
 covers = [
+    "related_tests_script/related_tests_select_the_diff[changed-conftest-below-a-directory].txt",
+    "related_tests_script/related_tests_select_the_diff[changed-helper-module-that-runs-code-at-import].txt",
     "related_tests_script/related_tests_select_the_diff[changed-helper-module].txt",
+    "related_tests_script/related_tests_select_the_diff[changed-name-of-a-helper-module-imported-by-a-conftest].txt",
+    "related_tests_script/related_tests_select_the_diff[changed-name-of-a-helper-module-imported-by-another-helper].txt",
+    "related_tests_script/related_tests_select_the_diff[changed-name-of-a-helper-module-used-in-a-test].txt",
+    "related_tests_script/related_tests_select_the_diff[imported-name-in-a-fixture-of-a-conftest].txt",
     "where_script/where_reads_other_inputs[line-past-the-file].txt",
 ]

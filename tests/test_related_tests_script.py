@@ -564,6 +564,18 @@ CASES: dict[str, dict[str, dict[str, str | None]]] = {
         }),
         "head": NAME_CHANGED,
     },
+    "changed-name-of-a-helper-module-imported-by-a-conftest": {
+        "base": {
+            HELPERS: "NAME = [1]\nOTHER = 2\n",
+            "tests/sub/conftest.py": (
+                "import pytest\n\nfrom tests.helpers import NAME\n\n\n@pytest.fixture\ndef name():\n    return NAME\n"
+            ),
+            "tests/sub/test_near.py": "def test_near(name):\n    assert name\n",
+            "tests/sub/deeper/test_far.py": "def test_far():\n    assert True\n",
+            "tests/test_outside.py": "def test_outside():\n    assert True\n",
+        },
+        "head": HELPERS_CHANGED,
+    },
     "changed-name-of-a-helper-module-used-in-a-test": {
         "base": {
             HELPERS: "NAME = [1]\nOTHER = 2\n",
