@@ -325,6 +325,11 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
         ),
         pytest.param("headers_encoding.yaml", ["--openapi-scopes", "api"], id="headers-encoding-api"),
         pytest.param("headers_encoding_response.yaml", ["--openapi-scopes", "api"], id="headers-encoding-response-api"),
+        pytest.param(
+            "paths_bodies_boolean_schema.yaml",
+            ["--openapi-scopes", "schemas", "paths"],
+            id="paths-bodies-boolean-schema",
+        ),
         pytest.param("callbacks.yaml", ["--openapi-scopes", "api"], id="callbacks-api"),
         pytest.param("item_schema_media.yaml", ["--openapi-scopes", "api"], id="item-schema-media-api"),
         pytest.param("item_schema_media.yaml", ["--openapi-scopes", "paths"], id="item-schema-media-paths"),
@@ -1330,6 +1335,35 @@ def test_recommend_options_full_reports_generation_errors(
             expected_exit=Exit.ERROR,
             capsys=capsys,
             expected_stderr_contains=expected_stderr,
+            use_builtin_default_formatter=False,
+        )
+
+
+def test_recommend_options_names_the_diff_against_document_generation_refuses(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Measure --diff-against by a generation of it, and say it is that document whose generation failed."""
+    for name in ("store.yaml", "store_previous_missing_ref.yaml"):
+        shutil.copy(INPUT_PATH / name, tmp_path / name)
+    with chdir(tmp_path):
+        run_main_with_args(
+            [
+                "--input",
+                "store.yaml",
+                "--diff-against",
+                "store_previous_missing_ref.yaml",
+                "--output",
+                "models.py",
+                "--openapi-scopes",
+                "schemas",
+                "paths",
+                "--recommend-options",
+            ],
+            expected_exit=Exit.ERROR,
+            capsys=capsys,
+            expected_stderr_contains=(
+                "Generation of --diff-against store_previous_missing_ref.yaml failed: $ref file not found: "
+            ),
             use_builtin_default_formatter=False,
         )
 

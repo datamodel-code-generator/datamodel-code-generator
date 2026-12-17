@@ -124,6 +124,7 @@ parameters-shared-api	main/main_recommend_options/recommend_options_for_schemas[
 parameters-shared-paths	main/main_recommend_options/recommend_options_for_schemas[parameters-shared-paths].stdout.txt
 paths-bodies-api-scope	main/main_recommend_options/recommend_options_for_schemas[paths-bodies-api-scope].stdout.txt
 paths-bodies-as-definitions	main/main_recommend_options/recommend_options_for_schemas[paths-bodies-as-definitions].stdout.txt
+paths-bodies-boolean-schema	main/main_recommend_options/recommend_options_for_schemas[paths-bodies-boolean-schema].stdout.txt
 paths-bodies-included-paths	main/main_recommend_options/recommend_options_for_schemas[paths-bodies-included-paths].stdout.txt
 paths-bodies-object-map	main/main_recommend_options/recommend_options_for_schemas[paths-bodies-object-map].stdout.txt
 paths-bodies-referenced-path-item	main/main_recommend_options/recommend_options_for_schemas[paths-bodies-referenced-path-item].stdout.txt

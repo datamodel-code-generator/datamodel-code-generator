@@ -48,6 +48,7 @@ from datamodel_code_generator.parser._api_reference import (
     pointer_tokens,
 )
 from datamodel_code_generator.parser._schema_refs import hold_document_root, ref_file_document
+from datamodel_code_generator.parser.base import Result  # noqa: TC001 - Public annotations support get_type_hints().
 from datamodel_code_generator.parser.jsonschema import (
     JsonSchemaObject,
     _locate,
@@ -74,7 +75,6 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator._site_facts import SiteFacts
     from datamodel_code_generator.model import DataModel
-    from datamodel_code_generator.parser.base import Result
 
 _PARAMETER_LOCATIONS = frozenset(location.value for location in ParameterLocation)
 

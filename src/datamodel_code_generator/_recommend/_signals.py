@@ -387,7 +387,7 @@ def _parsed_schemas(
         if location is None:
             continue
         node = descend(cast("Any", document), location.tokens, "canonical") if location.document == main else None
-        bodies += role == "body" and node is not None and _is_inline_object_body(node)
+        bodies += role == "body" and isinstance(node, dict) and _is_inline_object_body(node)
         operations += (
             role == "operation" and location.tokens[:1] == ("paths",) and len(location.tokens) <= _PATH_OPERATION_TOKENS
         )

@@ -405,8 +405,13 @@ def _mode(request: RecommendRequest, analysed: _Input, previous: str | None) -> 
     else:
         estimates = [analysed.signals.counts["estimated_models"]]
         if previous is not None:
-            document = _document(previous, analysed.kind, _diff_against_label(request.config))
-            measured = _measure(request, analysed.kind, document, Path(request.config.diff_against), analysed)
+            what = _diff_against_label(request.config)
+            document = _document(previous, analysed.kind, what)
+            try:
+                measured = _measure(request, analysed.kind, document, Path(request.config.diff_against), analysed)
+            except Error as e:
+                msg = f"Generation of {what} failed: {e}"
+                raise Error(msg) from e
             estimates.append(measured.counts["estimated_models"])
         if sum(estimates) <= limit:
             return "full", None
