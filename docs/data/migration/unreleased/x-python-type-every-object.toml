@@ -3,8 +3,8 @@ id = "x-python-type-every-object"
 category = "new-surface"
 title = "Type an object by its x-python-type on every site with --use-x-python-type-for-every-object"
 summary = "An object schema whose `x-python-type` names a class its type does not fit (`OrderedDict[str, int]`, `collections.Counter[str]`, `collections.defaultdict[str, list[int]]`) typed a field by that class but not the other sites that build the object. A `$defs` or components entry was a `dict` root that dropped the class (`RootModel[dict[str, Any]]`), the value of an `additionalProperties` of an open TypedDict was a `dict`, and `minProperties`, `maxProperties` and `additionalProperties: false` were dropped from a field or root typed by the class, so `{}` was accepted where the schema refuses it. With `--use-x-python-type-for-every-object` such a definition is a root of the class, the extra items of a TypedDict are the class, and the counts of the keys apply where the output counts the keys of the class (Pydantic on `dict`, `Mapping`, `OrderedDict`, `Counter` and `defaultdict`, msgspec on `dict` and `Mapping`); a value of another type than the class holds, such as `{\"a\": \"x\"}` for `OrderedDict[str, int]`, is refused as for a field. A `propertyNames` pattern, a class the output cannot count the keys of and a map or list of such objects keep the dict they were. msgspec decodes a root of `OrderedDict`, `Counter` or `defaultdict` only with a `dec_hook`, as it does a field of the class. The default output is unchanged; the 20261217 presets set the option."
-refs = ["#1"]
-decision = ["#1"]
+refs = ["#8239"]
+decision = ["#8239"]
 surface = ["--use-x-python-type-for-every-object"]
 covers = [
     "main/jsonschema/main_jsonschema/x_python_type_every_object[every-object-msgspec.Struct].py",
