@@ -697,5 +697,159 @@
       }
     ],
     "error": "value_error"
+  },
+  "schema_validators_either_outcome_plugins": {
+    "model": "Config",
+    "valid": [
+      {
+        "version": "v2",
+        "plugins": [
+          {
+            "local": "cpp"
+          }
+        ]
+      },
+      {
+        "version": "v1",
+        "plugins": [
+          {
+            "plugin": "go"
+          }
+        ]
+      }
+    ],
+    "invalid": [
+      {
+        "version": "v2",
+        "plugins": [
+          {
+            "bogus": "x"
+          }
+        ]
+      },
+      {
+        "version": "v1",
+        "plugins": [
+          {
+            "plugin": "go"
+          },
+          {
+            "bogus": 1
+          }
+        ]
+      }
+    ],
+    "error": "extra_forbidden"
+  },
+  "schema_validators_either_outcome_manifest": {
+    "model": "Config",
+    "valid": [
+      {
+        "manifest_version": 2,
+        "web_accessible_resources": [
+          "style.css"
+        ]
+      },
+      {
+        "manifest_version": 3,
+        "web_accessible_resources": [
+          {
+            "resources": [
+              "a"
+            ]
+          }
+        ]
+      }
+    ],
+    "invalid": [
+      {
+        "manifest_version": 3,
+        "web_accessible_resources": [
+          {}
+        ]
+      }
+    ],
+    "error": "missing"
+  },
+  "schema_validators_either_outcome_then_only": {
+    "model": "Config",
+    "valid": [
+      {
+        "kind": "file",
+        "port": "x"
+      },
+      {
+        "kind": "http",
+        "port": 80
+      },
+      {
+        "kind": "file"
+      }
+    ],
+    "invalid": [
+      {
+        "kind": "http"
+      }
+    ],
+    "error": "value_error"
+  },
+  "schema_validators_either_outcome_else_only_key": {
+    "model": "Config",
+    "valid": [
+      {
+        "version": "v2",
+        "managed": {
+          "enabled": true
+        }
+      },
+      {
+        "version": "v1",
+        "plugins": [
+          {
+            "plugin": "a"
+          }
+        ]
+      },
+      {
+        "version": "v2",
+        "plugins": [
+          {
+            "local": "a"
+          }
+        ]
+      }
+    ],
+    "invalid": [
+      {
+        "version": "v2",
+        "managed": {
+          "enabled": "maybe"
+        }
+      }
+    ],
+    "error": "bool_parsing"
+  },
+  "schema_validators_either_outcome_then_forbids": {
+    "model": "Config",
+    "valid": [
+      {
+        "mode": "full",
+        "advanced": {
+          "depth": 2
+        }
+      },
+      {
+        "mode": "simple"
+      }
+    ],
+    "invalid": [
+      {
+        "mode": "full",
+        "advanced": {
+          "depth": "x"
+        }
+      }
+    ],
+    "error": "int_parsing"
   }
 }

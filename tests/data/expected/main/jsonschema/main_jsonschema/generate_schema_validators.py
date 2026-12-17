@@ -313,8 +313,8 @@ class ConditionalPayload(_JsonSchemaRuntimeValidationBase):
     )
 
     kind: str | None = None
-    metric: int | None = None
-    note: str | None = None
+    metric: int | Any | None = None
+    note: str | Any | None = None
 
 
 class RequiredOnlyGuard1(BaseModel):

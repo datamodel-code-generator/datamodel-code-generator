@@ -2128,13 +2128,32 @@ def is_required_only_schema(
 
 
 def merge_conditional_properties(parser: SchemaValidatorsHost, obj: JsonSchemaObject) -> JsonSchemaObject:
+    """Return ``obj`` with the properties its then and else declare, each typed by what either outcome allows.
+
+    A property of ``obj`` keeps its schema. Each outcome allows a key its branch declares by that schema, none where
+    the branch is ``false`` or forbids undeclared keys, and any value where it leaves the key unconstrained (no
+    branch, a ``true`` branch, or a key it does not declare in an open object). The property is the anyOf of the
+    distinct declared schemas, followed by ``{}`` when an outcome is unconstrained.
+    """
     merged_properties: dict[str, Any] = {key: _schema_dump(value) for key, value in (obj.properties or {}).items()}
+    outcomes = [get_conditional_schema(parser, obj, keyword) for keyword in ("then", "else")]
     for branch in iter_conditional_branches(parser, obj):
-        if not branch.properties:
-            continue
-        for key, value in branch.properties.items():
-            if key not in merged_properties:
-                merged_properties[key] = _schema_dump(value)
+        for key in [key for key in branch.properties or {} if key not in merged_properties]:
+            allowed: list[object] = []
+            unconstrained = False
+            for outcome in outcomes:
+                if not isinstance(outcome, JsonSchemaObject):
+                    schema: object = outcome is not False
+                elif key in (properties := outcome.properties or {}):
+                    schema = _schema_dump(properties[key])
+                else:
+                    schema = outcome.additionalProperties is not False or bool(outcome.patternProperties)
+                if schema is True or schema == {}:
+                    unconstrained = True
+                elif schema is not False and schema not in allowed:
+                    allowed.append(schema)
+            allowed += [{}] if unconstrained else []
+            merged_properties[key] = allowed[0] if len(allowed) == 1 else {"anyOf": allowed} if allowed else False
 
     if not merged_properties or set(merged_properties) == set(obj.properties or {}):
         return obj

@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Config",
+  "type": "object",
+  "properties": {
+    "mode": {
+      "type": "string"
+    }
+  },
+  "required": ["mode"],
+  "if": {
+    "properties": {
+      "mode": {
+        "const": "simple"
+      }
+    },
+    "required": ["mode"]
+  },
+  "then": {
+    "properties": {
+      "advanced": false
+    }
+  },
+  "else": {
+    "properties": {
+      "advanced": {
+        "type": "object",
+        "properties": {
+          "depth": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

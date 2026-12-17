@@ -2,7 +2,7 @@
 #   filename:  conditional-origins.json
 
 from __future__ import annotations
-from typing import Optional
+from typing import Any, Optional, Union
 from pydantic import BaseModel, Field
 
 
@@ -12,5 +12,5 @@ class ShipTo(BaseModel):
 
 class Choice(BaseModel):
     enabled: Optional[bool] = None
-    ship_to: Optional[ShipTo] = Field(None, alias='ship-to')
-    reason: Optional[str] = None
+    ship_to: Optional[Union[ShipTo, Any]] = Field(None, alias='ship-to')
+    reason: Optional[Union[str, Any]] = None

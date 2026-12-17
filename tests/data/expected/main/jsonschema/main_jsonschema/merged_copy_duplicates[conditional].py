@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 
@@ -19,7 +21,7 @@ class Tree(BaseModel):
     value: int | None = None
     node: Node | None = Field(None, title='Node')
     branch: Branch | None = Field(None, title='Branch')
-    label: str | None = None
+    label: str | Any | None = None
 
 
 class Holder(BaseModel):
