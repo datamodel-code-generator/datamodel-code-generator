@@ -4,24 +4,27 @@ What is public:
 
 - a module whose dotted path has no part with a single leading underscore (``__main__`` is public);
 - in it, every name its run-time statements bind without a leading underscore, except imports outside the typing
-  spec's re-export forms (``import X as X``, ``from M import X as X``, ``from . import X``); every name of its literal
-  ``__all__``; every key of each lazy table it passes to ``_lazy_exports.module_hooks``;
+  spec's re-export forms (``import X as X``, ``from M import X as X``, ``from . import X``) where its own
+  ``__getattr__`` does not answer ``__all__`` (a computed ``__all__`` hands out every public global to a star
+  import, plain imports included, and the run-time check compares the two); every name of its literal ``__all__``;
+  every key of each lazy table it passes to ``_lazy_exports.module_hooks``;
 - in a class, every member without a leading underscore or a dunder, in source order (the field and constructor
   order), and the public attributes its ``__init__`` stores on ``self``.
 
-Each public name is followed through imports, aliases and lazy entries to its definitions, and each definition is
-written once, at its home: the module and name its ``__module__`` gives when that public name reaches it, else the
-first public name in sorted order that reaches it; every other name writes ``Name = <home>``. A class or function
-whose ``__module__`` and name differ from its home writes ``# identity <module>.<name>``. Every binding carries the
-guard of the branches it sits in (``[if <test>]``, ``[else of <test>]``, ``[try]``, ``[except <E>]``,
-``[case <pattern>]``, ``[built by <f>()]``, ``[lazy]``), whichever branch the interpreter takes; what only type
-checkers run is left out. Decorators, bases, signatures and annotations are written as source. Values are written in
-full, except a module-level value or a class attribute that is not a field (a ``TypeAlias`` aside), whose lists,
-tuples, sets and dicts of more than `ITEMS` items are written as their size; a constant that a written value reads and
-no public name reaches is written under it (``uses``). A lazy entry writes its expression, or its loader's body; a
-``(module path, attribute)`` pair is followed to the attribute. A module's own ``def __getattr__`` and
-``def __dir__`` are written under its header like a loader: the signature, the statements one level deep and the
-constants they read in full.
+Each public name is followed through imports, aliases and lazy entries to its definitions (an import from a module that
+binds the name only for type checkers to that module's lazy entry, which its ``__getattr__`` serves at run time), and
+each definition is written once, at its home: the module and name its ``__module__`` gives when that public name reaches
+it, else the first public name in sorted order that reaches it; every other name writes ``Name = <home>``. A class or
+function whose ``__module__`` and name differ from its home writes ``# identity <module>.<name>``. Every binding carries
+the guard of the branches it sits in (``[if <test>]``, ``[else of <test>]``, ``[try]``, ``[except <E>]``,
+``[case <pattern>]``, ``[built by <f>()]``, ``[lazy]``), whichever branch the interpreter takes; what only type checkers
+run is left out. Decorators, bases, signatures and annotations are written as source. Values are written in full, except
+a module-level value or a class attribute that is not a field (a ``TypeAlias`` aside), whose lists, tuples, sets and
+dicts of more than `ITEMS` items are written as their size; a constant that a written value reads and no public name
+reaches is written under it (``uses``). A lazy entry writes its expression, or its loader's body; a
+``(module path, attribute)`` pair is followed to the attribute. A module's own ``def __getattr__`` and ``def __dir__``
+are written under its header like a loader: the signature, the statements one level deep and the constants they read in
+full.
 A base class no public name reaches is written in a last section, under the first public subclass that reaches it.
 
 The record is a function of the source text alone: nothing of the package is imported, so no installed library,
@@ -434,7 +437,9 @@ class PublicApi:
         names = {
             binding.name
             for binding in self._bindings(model, model.module_scope)
-            if not binding.name.startswith("_") and (binding.kind not in _IMPORTS or binding.reexport_form)
+            if not binding.name.startswith("_")
+            and not (binding.origin or "").startswith("__future__.")
+            and (binding.kind not in _IMPORTS or binding.reexport_form or facts.computed_all)
         }
         return sorted(names | set(facts.all_names or ()) | set(facts.lazy))
 
@@ -488,7 +493,32 @@ class PublicApi:
         if (entry := self.facts[module].lazy.get(name)) is not None:
             found += self._lazy_targets(module, name, entry)
         if not found and len(self.refusals) == refused:
+            found += self._served_lazily(module, name)
+        if not found and len(self.refusals) == refused:
             self._refuse(module, self._line(module, name), f"{name} leads to nothing that runs")
+        return found
+
+    def _served_lazily(self, module: str, name: str) -> list[_Target]:
+        """Follow a name that a module on its way binds only for type checkers to that module's lazy entry.
+
+        At run time the import asks that module's ``__getattr__``, which serves the entry of its lazy table.
+        """
+        found = []
+        for definition in self.tree.definition(module, name):
+            hop = next((index for index, (_, guard) in enumerate(definition.path) if _typing_only(guard)), None)
+            if hop is None:
+                continue
+            owner, guard = definition.path[hop]
+            reached = (definition.module, definition.name, definition.line)
+            bindings = self.tree.module(owner).module_scope.bindings
+            prefix = self._path_guard(replace(definition, path=definition.path[:hop]))
+            found += [
+                target
+                for attribute, entry in self._lazy(owner).items()
+                if any(binding.guard == guard for binding in bindings.get(attribute, []))
+                and reached in {(hit.module, hit.name, hit.line) for hit in self.tree.definition(owner, attribute)}
+                for target in self._lazy_targets(owner, attribute, entry, prefix)
+            ]
         return found
 
     def _convert(

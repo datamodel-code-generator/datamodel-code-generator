@@ -1,2 +1,5 @@
 -    # identity package._table.Served
 +    # identity package._table.Other
+-class Other
+-    # identity package._table.Other
++Other = package.Pair

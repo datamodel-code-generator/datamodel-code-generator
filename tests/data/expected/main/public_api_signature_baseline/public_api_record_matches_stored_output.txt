@@ -799,8 +799,12 @@ def __dir__() -> list[str]
     | return sorted(globals().keys() - hooks | _FORMAT_PARSER_CONFIGS)
     uses _FORMAT_PARSER_CONFIGS = frozenset({'AsyncAPIParserConfig', 'AvroParserConfig', 'GraphQLParserConfig', 'OpenAPIParserConfig', 'ProtobufParserConfig', 'XMLSchemaParserConfig'})
 AliasGenerator = datamodel_code_generator.enums.AliasGenerator
+AllExportsCollisionStrategy = datamodel_code_generator.enums.AllExportsCollisionStrategy
+AllExportsScope = datamodel_code_generator.enums.AllExportsScope
 AllOfClassHierarchy = datamodel_code_generator.enums.AllOfClassHierarchy
 AllOfMergeMode = datamodel_code_generator.enums.AllOfMergeMode
+Annotated = typing.Annotated
+Any = typing.Any
 class AsyncAPIParserConfig(JSONSchemaParserConfig)  [built by _define_format_parser_configs()]
     openapi_scopes: list[OpenAPIScope] | None = None
     include_path_parameters: bool = False
@@ -817,16 +821,33 @@ class AsyncAPIParserConfig(JSONSchemaParserConfig)  [built by _define_format_par
     asyncapi_version: AsyncAPIVersion | None = None
     name_converted_payloads_by_message: bool = False
     merge_message_trait_headers: bool = False
+AsyncAPIVersion = datamodel_code_generator.enums.AsyncAPIVersion
 class AvroParserConfig(JSONSchemaParserConfig)  [built by _define_format_parser_configs()]
+BaseGenerateConfig = datamodel_code_generator.base_config.BaseGenerateConfig
+BaseModel = pydantic.BaseModel
+Callable = collections.abc.Callable
 CallableSchema = Callable[[str], str]
 ClassNameAffixScope = datamodel_code_generator.enums.ClassNameAffixScope
 CollapseRootModelsNameStrategy = datamodel_code_generator.enums.CollapseRootModelsNameStrategy
+ConfigDict = pydantic.ConfigDict
+ConfigFields = datamodel_code_generator.base_config.ConfigFields
+ConstructorFieldOrder = datamodel_code_generator.enums.ConstructorFieldOrder
 DEFAULT_ENCODING = datamodel_code_generator.arguments.DEFAULT_ENCODING
 DEFAULT_SHARED_MODULE_NAME = datamodel_code_generator.enums.DEFAULT_SHARED_MODULE_NAME
+DataModel = datamodel_code_generator.model.base.DataModel
+DataModelFieldBase = datamodel_code_generator.model.base.DataModelFieldBase
+DataTypeManager = datamodel_code_generator.types.DataTypeManager
+DataTypeScalar = datamodel_code_generator.model.scalar.DataTypeScalar
+DataTypeUnion = datamodel_code_generator.model.union.DataTypeUnion
 DataclassArguments = datamodel_code_generator.enums.DataclassArguments
+DateClassType = datamodel_code_generator.format.DateClassType
+DatetimeClassType = datamodel_code_generator.format.DatetimeClassType
+DefaultPutDict = datamodel_code_generator.parser.DefaultPutDict
 DefaultPutDictSchema = DefaultPutDict[str, str]
+DefaultValueType = datamodel_code_generator.enums.DefaultValueType
 DumpResolveReferenceAction = Callable[[Iterable[str]], str]
 ExtraTemplateDataType = defaultdict[str, Annotated[dict[str, Any], Field(default_factory=dict)]]
+Field = pydantic.Field
 FieldTypeCollisionStrategy = datamodel_code_generator.enums.FieldTypeCollisionStrategy
 Formatter = datamodel_code_generator.format.Formatter
 class GenerateConfig(BaseGenerateConfig)
@@ -852,12 +873,24 @@ class GraphQLParserConfig(ParserConfig)  [built by _define_format_parser_configs
     data_model_scalar_type: type[DataModel] = DataTypeScalar
     data_model_union_type: type[DataModel] = DataTypeUnion
     graphql_no_typename: bool = False
+GraphQLScope = datamodel_code_generator.enums.GraphQLScope
 HTTPBackend = datamodel_code_generator.enums.HTTPBackend
+Iterable = collections.abc.Iterable
 class JSONSchemaParserConfig(ParserConfig)
     jsonschema_version: JsonSchemaVersion | None = None
     schema_version_mode: VersionMode | None = None
+JsonSchemaVersion = datamodel_code_generator.enums.JsonSchemaVersion
 LiteralType = datamodel_code_generator.parser.LiteralType
+Mapping = collections.abc.Mapping
+ModelValidators = datamodel_code_generator.validators.ModelValidators
+ModuleSplitMode = datamodel_code_generator.enums.ModuleSplitMode
+NEWEST_TARGET: Final = max(PythonVersion, key=lambda version: version.version_key)
 NamingStrategy = datamodel_code_generator.enums.NamingStrategy
+OUTPUT_PATH_FIELDS: Final = tuple((name for name, _ in WATCHED_OUTPUT_FIELDS))
+    uses WATCHED_OUTPUT_FIELDS: Final = tuple(((field.name, _OUTPUT_IS_DIRECTORY[field.watched_as]) for field in PATH_FIELDS if field.watched_as in _OUTPUT_IS_DIRECTORY))
+    uses PATH_FIELDS: Final[tuple[PathField, ...]] = (PathField('input', cli_resolved=True, caller_relative=False, watched_as='input'), PathField('output', cli_resolved=True, caller_relative=True, watched_as='output'), PathField('emit_model_metadata', cli_resolved=True, caller_relative=True, watched_as='file-output'), PathField('server_output', cli_resolved=True, caller_relative=False, watched_as='directory-output'), PathField('client_output', cli_resolved=True, caller_relative=False, watched_as='directory-output'), PathField('custom_file_header_path', cli_resolved=True, caller_relative=True, watched_as='file'), PathField('custom_template_dir', cli_resolved=True, caller_relative=True, watched_as='directory'), PathField('http_local_ref_path', cli_resolved=True, caller_relative=False, watched_as='directory'), PathField('diff_against', cli_resolved=True, caller_relative=False, watched_as=None), PathField('lockfile', cli_resolved=False, caller_relative=False, watched_as=None))
+    uses _OUTPUT_IS_DIRECTORY: Final[dict[WatchedAs | None, bool | None]] = {'output': None, 'file-output': False, 'directory-output': True}
+OpenAPIAsDefinitions = datamodel_code_generator.enums.OpenAPIAsDefinitions
 class OpenAPIParserConfig(JSONSchemaParserConfig)  [built by _define_format_parser_configs()]
     openapi_scopes: list[OpenAPIScope] | None = None
     include_path_parameters: bool = False
@@ -871,6 +904,8 @@ class OpenAPIParserConfig(JSONSchemaParserConfig)  [built by _define_format_pars
     openapi_include_info_version: bool = False
     openapi_as_definitions: Sequence[OpenAPIAsDefinitions] = ()
     openapi_version: OpenAPIVersion | None = None
+OpenAPIScope = datamodel_code_generator.enums.OpenAPIScope
+OpenAPIVersion = datamodel_code_generator.enums.OpenAPIVersion
 OpenEnums = datamodel_code_generator.enums.OpenEnums
 class ParseConfig(BaseModel)
     model_config = ConfigDict(extra='forbid', arbitrary_types_allowed=True, defer_build=True)
@@ -914,14 +949,35 @@ class ParserConfig(ConfigFields)
     target_date_class: DateClassType | None = None
     defer_formatting: bool = False
     default_value_overrides: Mapping[str, Any] | None = None
+Path = pathlib.Path
+PrivateAttr = pydantic.PrivateAttr
 class ProtobufParserConfig(JSONSchemaParserConfig)  [built by _define_format_parser_configs()]
     protobuf_version: ProtobufVersion | None = None
+ProtobufVersion = datamodel_code_generator.enums.ProtobufVersion
 PythonVersion = datamodel_code_generator.format.PythonVersion
 PythonVersionMin = datamodel_code_generator._format_types.PythonVersion.PY_310
+RLock = threading.RLock
 ReadOnlyWriteOnlyModelType = datamodel_code_generator.enums.ReadOnlyWriteOnlyModelType
+ReuseScope = datamodel_code_generator.enums.ReuseScope
+Sequence = collections.abc.Sequence
+StrictTypes = datamodel_code_generator.enums.StrictTypes  [lazy]
+TYPE_CHECKING = typing.TYPE_CHECKING
 TargetPydanticVersion = datamodel_code_generator.enums.TargetPydanticVersion
+UnionMode = datamodel_code_generator.enums.UnionMode
+ValidationInfo = pydantic.ValidationInfo
+VersionMode = datamodel_code_generator.enums.VersionMode
 class XMLSchemaParserConfig(JSONSchemaParserConfig)  [built by _define_format_parser_configs()]
     xmlschema_version: XMLSchemaVersion | None = None
+XMLSchemaVersion = datamodel_code_generator.enums.XMLSchemaVersion
+cast = typing.cast
+defaultdict = collections.defaultdict
+field_validator = pydantic.field_validator
+def lift_template_data_imports(config: ConfigT) -> ConfigT
+    # identity datamodel_code_generator._template_data.lift_template_data_imports
+def option_path(name: str, value: str | Path) -> Path
+    # identity datamodel_code_generator._config_fields.option_path
+pydantic_v2 = module datamodel_code_generator.model.pydantic_v2
+validate_named_paths = datamodel_code_generator.base_config.validate_named_paths
 def validate_schema_validator_base_class_name(value: str | None) -> str | None
 validate_untyped_value_type = datamodel_code_generator.base_config.validate_untyped_value_type
 
@@ -1547,7 +1603,7 @@ __all__ = [
 ]
 ConstraintsBase = datamodel_code_generator.model.base.ConstraintsBase
 DEFAULT_TARGET_PYTHON_VERSION = PythonVersion(f"{sys.version_info.major}.{sys.version_info.minor}")  [try]
-DEFAULT_TARGET_PYTHON_VERSION: Final = max(PythonVersion, key=lambda version: version.version_key)  [except ValueError]
+DEFAULT_TARGET_PYTHON_VERSION = datamodel_code_generator.config.NEWEST_TARGET  [except ValueError]
 DataModel = datamodel_code_generator.model.base.DataModel
 DataModelFieldBase = datamodel_code_generator.model.base.DataModelFieldBase
 class DataModelSet(NamedTuple)
@@ -1559,7 +1615,7 @@ class DataModelSet(NamedTuple)
     scalar_model: type[DataModel]
     union_model: type[DataModel]
     known_third_party: list[str] | None = None
-NEWEST_TARGET = datamodel_code_generator.model.DEFAULT_TARGET_PYTHON_VERSION
+NEWEST_TARGET = datamodel_code_generator.config.NEWEST_TARGET
 PythonVersion = datamodel_code_generator.format.PythonVersion
 UNDEFINED = datamodel_code_generator.model.base.UNDEFINED
 def _rebuild_model_with_datamodel_namespace(model: type[Any]) -> None
@@ -5147,18 +5203,34 @@ def __getattr__(name: str) -> Any
     uses _lazy_getattr = _module_hooks(__name__, _LAZY_EXPORTS, cache=True)
     uses _LAZY_EXPORTS = {'PydanticFieldNameResolver': lambda: _default_field_name_resolver_class(ModelType.PYDANTIC), 'MsgspecFieldNameResolver': lambda: _default_field_name_resolver_class(ModelType.MSGSPEC), 'DEFAULT_FIELD_NAME_RESOLVERS': lambda: { model_type: _default_field_name_resolver_class(model_type) for model_type in _FIELD_NAME_RESOLVER_MODEL_TYPES }}
     uses _FIELD_NAME_RESOLVER_MODEL_TYPES = (ModelType.ENUM, ModelType.PYDANTIC, ModelType.CLASS, ModelType.MSGSPEC)
+Any = typing.Any
 BINARY_CONTENT_KEY: Final = '_binary_content'
+BaseModel = pydantic.BaseModel
 class ClassName(NamedTuple)
     name: str
     duplicate_name: str | None
+ClassNameAffixScope = datamodel_code_generator.enums.ClassNameAffixScope
+@record
+class ClassScope
+    # identity datamodel_code_generator._user_keys.ClassScope
+    name: str
+    output_names: tuple[str, ...] = ()
+    @property
+    def keys(self) -> tuple[str, ...]
+ClassVar = typing.ClassVar
+ConfigDict = pydantic.ConfigDict
+ContextVar = contextvars.ContextVar
 DEFAULT_FIELD_NAME_RESOLVERS = lazy {model_type: _default_field_name_resolver_class(model_type) for model_type in _FIELD_NAME_RESOLVER_MODEL_TYPES}  [lazy]
     uses _FIELD_NAME_RESOLVER_MODEL_TYPES = (ModelType.ENUM, ModelType.PYDANTIC, ModelType.CLASS, ModelType.MSGSPEC)
 ENUM_LITERAL_KEY: Final = '_enum_literal'
+Enum = enum.Enum
 class EnumFieldNameResolver(FieldNameResolver)
     def __init__(self, **kwargs: Any) -> None
     @override
     def get_valid_name(self, name: str, excludes: set[str] | None=None, ignore_snake_case_field: bool=False, upper_camel: bool=False) -> str
+Error = datamodel_code_generator.Error
 FIELD_ORIGIN_KEY: Final = '_field_origin'
+Field = pydantic.Field
 class FieldNameResolver
     FIELD_ASSIGNMENT_HELPER: ClassVar[str | None] = None
     capitalise_numbered_enum_members: bool = False
@@ -5183,8 +5255,19 @@ class FieldNameResolver
 class FieldOrigin
     kind: FieldOriginKind
     location: SchemaLocation | None
+Final = typing.Final
+HTTPBackend = datamodel_code_generator.enums.HTTPBackend
 ID_PATTERN: Pattern[str] = re.compile('^#[^/].*')
+MODEL_KEY_ATTRIBUTE: Final = '_model_key'
 ModelKey = NewType('ModelKey', int)
+@mutable_record(slots=True)
+class ModelNameRecord
+    # identity datamodel_code_generator._user_keys.ModelNameRecord
+    allocated: list[tuple[str, str, str]] = field(default_factory=list)
+    displaced: dict[str, str] = field(default_factory=dict)
+    at_settle: dict[str, str] = field(default_factory=dict)
+    settled: dict[str, str] = field(default_factory=dict)
+    final: dict[str, str] = field(default_factory=dict)
 class ModelResolver
     DEFAULT_DUPLICATE_NAME_SUFFIX: ClassVar[dict[str, str]] = {'model': 'Model', 'enum': 'Enum'}
     def __init__(self, exclude_names: set[str] | None=None, duplicate_name_suffix: str | None=None, base_url: str | None=None, singular_name_suffix: str | None=None, aliases: Mapping[str, str | list[str]] | None=None, snake_case_field: bool=False, empty_field_name: str | None=None, custom_class_name_generator: Callable[[str], str] | None=None, base_path: Path | None=None, field_name_resolver_classes: dict[ModelType, type[FieldNameResolver]] | None=None, original_field_name_delimiter: str | None=None, special_field_name_prefix: str | None=None, remove_special_field_name_prefix: bool=False, capitalise_enum_members: bool=False, no_alias: bool=False, use_subclass_enum: bool=False, target_python_version: PythonVersion | None=None, remove_suffix_number: bool=False, parent_scoped_naming: bool=False, treat_dot_as_module: bool | None=None, strict_dotted_module_names: bool=False, naming_strategy: NamingStrategy | None=None, duplicate_name_suffix_map: dict[str, str] | None=None, class_name_prefix: str | None=None, class_name_suffix: str | None=None, class_name_affix_scope: ClassNameAffixScope | None=None, skip_affix_for_root: bool=False, model_name_map: Mapping[str, str] | None=None, default_value_overrides: Mapping[str, Any] | None=None, http_backend: HTTPBackend=HTTPBackend.AUTO, capitalise_numbered_enum_members: bool=False, singularize_last_word_of_item_names: bool=False, read_ids_with_empty_fragment: bool=False, *, keep_singular_words_in_item_names: bool | None=None) -> None
@@ -5311,8 +5394,18 @@ class NameRequest(NamedTuple)
     singular_name_suffix: str | None = None
     model_type: str = 'model'
     preserve_class_name: bool = False
+NamedTuple = typing.NamedTuple
+NamingStrategy = datamodel_code_generator.enums.NamingStrategy
+Numbering: TypeAlias = Literal['underscore', 'joined', 'joined-from-2', 'underscore-from-2', 'joined-from-0', 'padded']
+Optional = typing.Optional
+ParseResult = urllib.parse.ParseResult
+Path = pathlib.Path
+Pattern = re.Pattern
+Protocol = typing.Protocol
+PurePath = pathlib.PurePath
 PydanticFieldNameResolver = lazy _default_field_name_resolver_class(ModelType.PYDANTIC)  [lazy]
 PythonVersion = datamodel_code_generator.format.PythonVersion
+PythonVersionMin = datamodel_code_generator._format_types.PythonVersion.PY_310
 class Reference(_BaseModel)
     path: str
     original_name: str = ''
@@ -5351,34 +5444,132 @@ class SchemaLocation
     @override
     def __str__(self) -> str
     def child(self, *tokens: str) -> SchemaLocation
+SupportsIndex = typing.SupportsIndex
 T = TypeVar('T')
+TYPE_CHECKING = typing.TYPE_CHECKING
 TYPE_ORIGIN_KEY: Final = '_type_origin'
+TypeVar = typing.TypeVar
 UNIQUE_ITEMS_KEY: Final = '_unique_items'
+auto = enum.auto
 def binary_content_of(data_type: object) -> bool
+cached_property = functools.cached_property
+camel_to_snake = datamodel_code_generator.util.camel_to_snake
+def candidate_at(base: str, numbering: Numbering, position: int, suffix: str | None=None) -> str
+    # identity datamodel_code_generator._free_names.candidate_at
+cast = typing.cast
+chain = itertools.chain
+def class_key(row: ClassKeyRow, model: ModelNames | str) -> str
+    # identity datamodel_code_generator._user_keys.class_key
+def class_scope(class_name: str | None, output_names: tuple[str, ...]=()) -> ClassScope | None
+    # identity datamodel_code_generator._user_keys.class_scope
+@contextmanager
+def context_values(values: Mapping[ContextVar[Any], Any]) -> Generator[None, None, None]
+    # identity datamodel_code_generator._context_scope.context_values
 @contextmanager
 def context_variable(setter: Callable[[T], None], current_value: T, new_value: T) -> Generator[None, None, None]
+contextmanager = contextlib.contextmanager
+count = itertools.count
+def data_model_children(children: Iterable[object]) -> Iterator[object]
+    # identity datamodel_code_generator._graph_links.data_model_children
+def data_type_children(reference: Any) -> list[Any]
+    # identity datamodel_code_generator._graph_links.data_type_children
+defaultdict = collections.defaultdict
+def document_part(key: str, /) -> str
+    # identity datamodel_code_generator._json_pointer.document_part
 def enum_literal_of(data_type: object) -> bool
+def field_keys(scope: ClassScope | None, *field_names: str) -> tuple[str, ...]
+    # identity datamodel_code_generator._user_keys.field_keys
 def field_origin_of(field: object) -> FieldOrigin | None
+def first_free(base: str, taken: Callable[[str], bool], numbering: Numbering, *, suffix: str | None=None, start: int=0) -> tuple[str, int]
+    # identity datamodel_code_generator._free_names.first_free
+def first_given(mapping: Mapping[str, _ValueT], keys: Iterable[str]) -> _ValueT | None
+    # identity datamodel_code_generator._user_keys.first_given
+def first_present(mapping: Mapping[str, _ValueT], keys: Iterable[str]) -> tuple[_ValueT | None, bool]
+    # identity datamodel_code_generator._user_keys.first_present
 def get_inferred_module_name(name: str, *, treat_dot_as_module: bool | None, strict_dotted_module_names: bool=False, target_python_version: PythonVersion | None=None) -> str
 @lru_cache(maxsize=4096)
 def get_last_word_singular_name(name: str, suffix: str=SINGULAR_NAME_SUFFIX, *, rules: SingularNoun | None=None) -> str
 def get_relative_path(base_path: PurePath, target_path: PurePath) -> PurePath
 @lru_cache(maxsize=4096)
 def get_singular_name(name: str, suffix: str=SINGULAR_NAME_SUFFIX, *, rules: SingularNoun | None=None) -> str
+def installed_singular_noun() -> SingularNoun
+    # identity datamodel_code_generator._inflect_migration.installed_singular_noun
+def is_identifier(value: str, target: PythonVersion | None) -> bool
+    # identity datamodel_code_generator._target_unicode.is_identifier
+def is_nfkc(value: str, target: PythonVersion | None) -> bool
+    # identity datamodel_code_generator._target_unicode.is_nfkc
+def is_numbered(name: str, base: str, numbering: Numbering, suffix: str | None=None) -> bool
+    # identity datamodel_code_generator._free_names.is_numbered
+def is_numeric(character: str, target: PythonVersion | None) -> bool
+    # identity datamodel_code_generator._target_unicode.is_numeric
+def is_pointer_fragment(fragment: str, /, *, row: OpeningRow='uri-fragment') -> bool
+    # identity datamodel_code_generator._json_pointer.is_pointer_fragment
+def is_python_name(value: str, target: PythonVersion | None=None, *, rule: NameRule='target') -> bool
+    # identity datamodel_code_generator._target_unicode.is_python_name
+def is_url(ref: str) -> bool
+    # identity datamodel_code_generator._url_redaction.is_url
+iskeyword = keyword.iskeyword
+join_pointer = datamodel_code_generator.parser.jsonschema.join_pointer
 def keep_node_records(copy: object, source: object) -> None
+last_camel_word = datamodel_code_generator.util.last_camel_word
 def location_of(reference: Reference) -> SchemaLocation | None
+lru_cache = functools.lru_cache
 def model_key_of(reference: object) -> ModelKey
     # identity datamodel_code_generator._model_keys.model_key_of
+def model_name_path_keys(path: str) -> tuple[str, ...]
+    # identity datamodel_code_generator._user_keys.model_name_path_keys
+model_validator = pydantic.model_validator
+def named_location(location: object, fallback: str) -> str
+    # identity datamodel_code_generator._url_redaction.named_location
 def named_schema_location(location: SchemaLocation | None, reference: Reference) -> str
+def names_model_by_schema(key: str, original_name: str, keys: ModelNameKeys | None) -> bool
+    # identity datamodel_code_generator._user_keys.names_model_by_schema
+def nfkc(value: str, target: PythonVersion | None) -> str
+    # identity datamodel_code_generator._target_unicode.nfkc
+override = typing_extensions.override
+partial = functools.partial
+def printable_text(text: str) -> str
+    # identity datamodel_code_generator._message_text.printable_text
+re = re
+@overload
+def record(cls: type[_T], /) -> type[_T]
+    # identity datamodel_code_generator._records.record
+@overload
+def record(*, eq: bool=True, slots: bool=True, public: bool=False) -> Callable[[type[_T]], type[_T]]
+    # identity datamodel_code_generator._records.record
+@dataclass_transform(frozen_default=True, field_specifiers=(field,))
+def record(cls: type[Any] | None=None, /, *, eq: bool=True, slots: bool=True, public: bool=False) -> Any
+    # identity datamodel_code_generator._records.record
+redact_path = datamodel_code_generator.redact_path
+def redact_reference(text: str) -> str
+    # identity datamodel_code_generator._url_redaction.redact_reference
+def replace_non_word(value: str, target: PythonVersion | None) -> str
+    # identity datamodel_code_generator._target_unicode.replace_non_word
+runtime_checkable = typing.runtime_checkable
 def schema_path_of(reference: Reference) -> str
+def singular_noun(text: str, *, keep_singular_words: bool=False) -> str | Literal[False]
+    # identity datamodel_code_generator._singular_noun.singular_noun
+def singular_noun_keeping_singular_words(text: str) -> str | Literal[False]
+    # identity datamodel_code_generator._singular_noun.singular_noun_keeping_singular_words
 @lru_cache(maxsize=4096)
 def snake_to_upper_camel(word: str, delimiter: str='_', *, target_python_version: PythonVersion | None=None) -> str
 def split_module_name(name: str, *, treat_dot_as_module: bool | None, strict_dotted_module_names: bool=False, target_python_version: PythonVersion | None=None) -> list[str] | None
+stable_repr = datamodel_code_generator.python_literal.stable_repr
+stat = stat
 def subtype_ref_of(data_type: object) -> str | None
+@lru_cache(maxsize=16)
+def target_builtin_type_attributes(target_version: tuple[int, int]) -> frozenset[str]
+    # identity datamodel_code_generator._python_target_names.target_builtin_type_attributes
 def type_origin_of(data_type: object) -> SchemaLocation | None
 def unique_items_of(data_type: object) -> bool
 @contextmanager
 def unmatched_model_name_keys_unreported() -> Generator[None, None, None]
+def upper(value: str, target: PythonVersion | None) -> str
+    # identity datamodel_code_generator._target_unicode.upper
+urlparse = urllib.parse.urlparse
+def working_directory() -> Path
+    # identity datamodel_code_generator._paths.working_directory
+zip_longest = itertools.zip_longest
 
 [datamodel_code_generator.remote_lock]
 @dataclass(frozen=True, slots=True)
@@ -5868,6 +6059,8 @@ class GenerateConfigDict(BaseGenerateConfig, closed=True)
     custom_formatters_kwargs: NotRequired[dict[str, Any] | None]
     settings_path: NotRequired[Path | None]
     default_value_overrides: NotRequired[Mapping[str, Any] | None]
+# named by the signature of datamodel_code_generator.config.lift_template_data_imports
+ConfigT = TypeVar('ConfigT', bound=TemplateDataConfig)
 # named by the signature of datamodel_code_generator.input_model_result.LoadedInputModelSchema
 class PythonTypeExpr
     __slots__ = ()
@@ -6270,13 +6463,12 @@ class _Payload(BaseModel)
 class _Envelope(_Payload)
     version: Literal[1]
     format: Literal['json']
-# named by the signature of datamodel_code_generator.reference.ModelResolver
-@record
-class ClassScope
-    name: str
-    output_names: tuple[str, ...] = ()
-    @property
-    def keys(self) -> tuple[str, ...]
+# named by the signature of datamodel_code_generator.reference.first_given
+_ValueT = TypeVar('_ValueT')
+# named by the signature of datamodel_code_generator.reference.installed_singular_noun
+SingularNoun: TypeAlias = Callable[[str], str | Literal[False]]
+# named by the signature of datamodel_code_generator.reference.record
+_T = TypeVar('_T')
 # named by the signature of datamodel_code_generator.remote_lock.RemoteReferenceLock
 class StagedFile(NamedTuple)
     staged_file: Path | None

@@ -1,0 +1,12 @@
+[[change]]
+id = "public-api-record-reads-computed-all"
+category = "harness"
+title = "The public API record lists the imports a computed __all__ hands out"
+summary = "The record of the public API now counts every public global of a module whose __getattr__ computes __all__, plain imports included, as a star import takes them (config and reference), and follows an import of a name that a module binds only for type checkers to the lazy entry its __getattr__ serves; the package writes the same output."
+refs = ["#8187"]
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+    "main/public_api_signature_baseline/public_api_record_moves_with_an_edit_of_a_hook[the-pair-entry-names-another-attribute].txt",
+    "main/public_api_signature_baseline/public_api_record_refuses_what_it_cannot_read.txt",
+    "main/public_api_signature_baseline/public_api_record_writes_the_hooks_a_module_defines.txt",
+]

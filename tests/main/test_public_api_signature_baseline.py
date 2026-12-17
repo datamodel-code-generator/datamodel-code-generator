@@ -905,6 +905,12 @@ def test_public_api_record_refuses_what_it_cannot_read(tmp_path: Path) -> None:
     (package / "hooked.py").write_text(
         "def _serve(name):\n    return name\n\n\n__getattr__ = _serve\n", encoding="utf-8"
     )
+    (package / "_typed.py").write_text(
+        "from typing import TYPE_CHECKING\n\nDeclared: int\n\nif TYPE_CHECKING:\n    Typed = int\n", encoding="utf-8"
+    )
+    (package / "imported.py").write_text(
+        "from package._typed import Declared as Declared\nfrom package._typed import Typed as Typed\n", encoding="utf-8"
+    )
     with pytest.raises(public_api_record.RecordError) as refused:
         public_api_record.read(tmp_path, "package").text()
 
@@ -917,8 +923,11 @@ _HOOK_PACKAGE = {
     ),
     "_table.py": "class Served:\n    pass\n\n\nclass Other:\n    pass\n",
     "__init__.py": (
+        "from typing import TYPE_CHECKING\n\n"
         "from ._lazy_exports import module_hooks\n"
         "from ._table import Other, Served\n\n"
+        "if TYPE_CHECKING:\n"
+        "    from ._table import Served as Pair\n\n"
         '_SERVED = frozenset({"Legacy"})\n'
         "_REGISTERED = {}\n\n\n"
         "def _load_loaded() -> object:\n"
@@ -934,6 +943,15 @@ _HOOK_PACKAGE = {
         "    return _lazy_getattr(name)\n"
     ),
     "plain/__init__.py": "VALUE = 1\n",
+    "computed/__init__.py": (
+        "from package import Pair\n"
+        "from package._table import Other\n\n"
+        "VALUE = 1\n\n\n"
+        "def __getattr__(name: str) -> object:\n"
+        '    if name == "__all__":\n'
+        '        return [member for member in globals() if not member.startswith("_")]\n'
+        "    raise AttributeError(name)\n"
+    ),
     "cyclic/__init__.py": "_a = lambda: _b\n_b = lambda: _a\n\n\ndef public(factory=_a):\n    pass\n",
 }
 _HOOK_EDITS = {
@@ -945,6 +963,11 @@ _HOOK_EDITS = {
         "__init__.py",
         '"package._table", "Served"',
         '"package._table", "Other"',
+    ),
+    "a-computed-all-hands-out-another-import": (
+        "computed/__init__.py",
+        "from package._table import Other\n",
+        "from package._table import Other, Served\n",
     ),
     "a-module-gains-a-hook": (
         "plain/__init__.py",
