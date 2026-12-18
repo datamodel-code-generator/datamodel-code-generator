@@ -2635,6 +2635,12 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         parts: Sequence[NullSources] = (),
     ) -> NullFacts:
         """Return what ``site`` reads from where the null of ``obj`` comes from (``parts``: of its typed parts)."""
+        if type(obj) is JsonSchemaObject:
+            mode = self._null_mode
+            if site == "field" and not mode.strict_nullable and not mode.use_missing_sentinel:
+                return NullFacts("field-undecided")
+            if site == "scalar" and (not mode.strict_nullable or not obj.nullable):
+                return NullFacts("scalar-not-null", admits_null=False)
         return resolve_null_facts(
             _null_sources(obj, site, self._type_has_null),
             site,
@@ -8515,20 +8521,26 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
     ) -> None:
         """Apply callback to a schema object and traverse its child schemas at ``REF_PRE_PASS_POSITIONS``."""
         callback(obj, path)
+        is_plain = type(obj) is JsonSchemaObject
         if (
             type(self) is JsonSchemaParser
-            and type(obj) is JsonSchemaObject
+            and is_plain
             and obj.model_fields_set.isdisjoint(REF_PRE_PASS_FIELDS)
             and (not self.generate_schema_validators or obj.extras.keys().isdisjoint(_CONDITIONAL_SCHEMA_KEYWORDS))
         ):
             return
+        raw = obj.__dict__ if is_plain else None
         for keyword in REF_PRE_PASS_POSITIONS:
             if keyword in _CONDITIONAL_SCHEMA_KEYWORDS:
-                if not self.generate_schema_validators:
-                    continue
-                value = _schema_validators.get_conditional_schema(self, obj, keyword)
+                value = (
+                    _schema_validators.get_conditional_schema(self, obj, keyword)
+                    if self.generate_schema_validators
+                    else None
+                )
             else:
-                value = getattr(obj, keyword)
+                value = raw[keyword] if raw is not None and keyword in raw else getattr(obj, keyword)
+            if value is None or (type(value) is list and not value):
+                continue
             match value:
                 case JsonSchemaObject():
                     self._traverse_schema_objects(value, [*path, keyword], callback)

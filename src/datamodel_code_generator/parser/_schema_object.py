@@ -753,6 +753,14 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
         A ``type`` that excludes null does not drop the null of its members here: that is
         ``JsonSchemaParser._type_has_null``, with --intersect-allof-keywords.
         """
+        if (
+            type(self) is JsonSchemaObject
+            and not isinstance(self.type, list)
+            and not self.oneOf
+            and not self.anyOf
+            and not self.__dict__.get(_NULLABLE_TYPE_LIST_KEY)
+        ):
+            return False
         return bool(resolve_null_facts(_type_null_sources(self), "schema-type").admits_null)
 
     @cached_property
