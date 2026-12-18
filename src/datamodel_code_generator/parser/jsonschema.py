@@ -8269,7 +8269,11 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         return frozenset(file.resolve() for file in files)
 
     def _get_ref_body(self, resolved_ref: str) -> dict[str, YamlValue]:
-        """Get the body of a reference from URL or remote file.
+        """Get the body of a reference from URL or remote file, prepared (``_read_ref_body``)."""
+        return _schema_documents.prepare_schema_resources(self, self._read_ref_body(resolved_ref), [resolved_ref])
+
+    def _read_ref_body(self, resolved_ref: str) -> dict[str, YamlValue]:
+        """Read the body of a reference from URL or remote file, before it is prepared.
 
         Under --untrusted-input only a document of the input itself is read, a file the input names.
         """
@@ -8313,12 +8317,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                     "--read-ids-with-empty-fragment to read it inside the document.",
                     SchemaResourceRefWarning,
                 )
-            return _schema_documents.prepare_schema_resources(
-                self, self._get_ref_body_from_url(resolved_ref), [resolved_ref]
-            )
-        return _schema_documents.prepare_schema_resources(
-            self, self._get_ref_body_from_remote(resolved_ref), [resolved_ref]
-        )
+            return self._get_ref_body_from_url(resolved_ref)
+        return self._get_ref_body_from_remote(resolved_ref)
 
     def _normalize_external_ref(self, ref: str) -> str:
         """Resolve an external anchor before falling back to legacy shorthand pointers."""
@@ -8501,7 +8501,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """
         self._schema_graph = graph = SchemaGraphBuilder()
         self._input_documents: dict[str, dict[str, YamlValue]] = {}
-        self._url_reads: dict[str, bool] = {}
+        self._url_reads: dict[str, dict[str, YamlValue] | None] = {}
         self._schema_resource_registry = graph.registry
         self._referring_dialect: DocumentDialect | None = None
         self._document_roles: dict[str, dict[str, None]] = {}
@@ -9552,15 +9552,11 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
     def _prepare_input_documents(self) -> None:
         """Prepare the resources of every document of a directory or list input before the first is parsed (L0).
 
-        Under --read-refs-in-their-resources a reference of one input to a resource another declares is read where
-        the registry holds every input, in any file order; each document read here is the one its parse reads (a
-        source that is no dictionary is left to the parse, which reports it). Each input is prepared as the document
-        parsed (``raw_obj``), as its parse prepares it, and ``schema_features`` is read first with the first input,
-        the document a parse reads it with first. Without the option, row ``legacy-inputs-prepared-as-parsed``: each
-        input is prepared when it is parsed, so the registry holds the inputs parsed before it.
+        A reference of one input to a resource another declares is read where the registry holds every input, in any
+        file order; each document read here is the one its parse reads (a source that is no dictionary is left to the
+        parse, which reports it). Each input is prepared as the document parsed (``raw_obj``), as its parse prepares
+        it, and ``schema_features`` is read first with the first input, the document a parse reads it with first.
         """
-        if _schema_documents.resource_row(self, "legacy-inputs-prepared-as-parsed") is not None:
-            return
         for source, path_parts in _schema_documents.get_context_source_path_parts(self):
             if not self.model_resolver.after_load_files:
                 return
@@ -9572,25 +9568,22 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             _ = self.schema_features
             _schema_documents.prepare_schema_resources(self, raw, path_parts)
 
-    def _reads_document(self, url: str) -> bool:
-        """Return whether reading the document at a URL as its load reads it finds one, once per parse.
+    def _url_document(self, url: str) -> Mapping[str, object] | None:
+        """Return the document reading a URL as its load reads it finds, before it is prepared, once per parse.
 
-        The read is the load's (``_get_ref_body``: refused, read from --http-local-ref-path or fetched, and kept for
-        the load); a read that fails finds nothing. A document the parse has read, also one it is still preparing
-        (its record has ``path_parts``), is found without another read, so a reference of a document to its own URL
-        reads nothing again.
+        The read is the load's (``_read_ref_body``: refused, read from --http-local-ref-path or fetched, and kept for
+        the load); a read that fails finds None. A document the parse has read, also one it is still preparing (its
+        record has ``path_parts``), is the one the registry holds (empty before it is registered), without another
+        read, so a reference of a document to its own URL reads nothing again.
         """
         if self._graph.known(url).path_parts is not None:
-            return True
-        if (found := self._url_reads.get(url)) is None:
+            return self._schema_resource_registry.loaded.get(url, {})
+        if url not in self._url_reads:
             try:
-                self._get_ref_body(url)
+                self._url_reads[url] = self._read_ref_body(url)
             except Error:
-                found = False
-            else:
-                found = True
-            self._url_reads[url] = found
-        return found
+                self._url_reads[url] = None
+        return self._url_reads[url]
 
     @contextmanager
     def _parsing_session(self, resolve: Callable[[], None] | None = None) -> Generator[None, None, None]:

@@ -145,8 +145,8 @@ and their responses requests, since the API calls them. A header parameter OpenA
 `additionalOperations` of OpenAPI 3.2, read through the references their objects hold, also into other documents; where
 such a document cannot be read, the run warns and the enums its object may reach stay closed, every enum where a
 request may send it. An enum that requests and responses share, or that no operation reaches, opens only where its
-schema marks it open. Only an OpenAPI input has operations, so other inputs are refused; a directory or list input
-also needs `--read-refs-in-their-resources`, which reads every document before the first is parsed.
+schema marks it open. Only an OpenAPI input has operations, so other inputs are refused; every document of a
+directory or list input is read before the first is parsed.
 
 An open enum is written as `Literal[...]` joined with the type of its schema, `Literal['queued', 'done'] | str`, where
 `--enum-field-as-literal all` writes a `Literal`: a listed value parses as itself, as from that `Literal`, and any other
@@ -742,7 +742,7 @@ def test_open_enums_responses_refused_for_jsonschema(
 def test_open_enums_responses_directory(output_dir: Path) -> None:
     """Read the sides of every input document of a directory before the first is parsed.
 
-    Under --read-refs-in-their-resources every input is read first. A response of ``a.yaml`` reaches ``Status`` and
+    A response of ``a.yaml`` reaches ``Status`` and
     ``Level`` of ``b.yaml`` and a request body of ``b.yaml`` reaches ``Status``: ``Level`` opens and ``Status`` stays
     closed.
     """
@@ -761,18 +761,15 @@ def test_open_enums_responses_directory(output_dir: Path) -> None:
     )
 
 
-def test_open_enums_responses_directory_refused_without_reading_every_input(
-    output_dir: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """Refuse ``--open-enums responses`` on a directory input that its documents' parses read one by one."""
+def test_open_enums_responses_directory_without_read_refs_in_their_resources(output_dir: Path) -> None:
+    """Read the sides of every input document of a directory before the first is parsed, without the option.
+
+    Every input is read before the first is parsed, so the directory generates as under
+    --read-refs-in-their-resources: ``Level`` opens and ``Status`` stays closed.
+    """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "open_enums_responses_directory",
         output_path=output_dir,
         input_file_type="openapi",
-        extra_args=[*COMMON, "--open-enums", "responses"],
-        expected_exit=Exit.ERROR,
-        capsys=capsys,
-        expected_stderr_contains="--open-enums responses on a directory or list input requires "
-        "--read-refs-in-their-resources",
-        output_should_not_exist=True,
+        extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
     )

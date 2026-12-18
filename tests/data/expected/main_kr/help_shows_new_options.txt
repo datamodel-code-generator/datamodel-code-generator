@@ -235,7 +235,9 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         only components/schemas are OpenAPI resources, an
                         anchor of another document is found by the released
                         search, and a URL another document of the run declares
-                        is fetched where that succeeds, as in 0.100.0.
+                        is fetched where that succeeds and read where it
+                        serves another schema than the declaring document, as
+                        in 0.100.0.
   --read-schema-version-per-document, --no-read-schema-version-per-document
                         Read each document by the schema version it declares
                         ($schema, or the openapi or asyncapi field); a

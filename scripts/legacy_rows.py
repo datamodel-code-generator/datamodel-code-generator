@@ -2540,10 +2540,12 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "legacy-held-resource-fetched",
         (
             "without `--read-refs-in-their-resources`, a reference whose key is a URL that another document of the run "
-            "declares (`held_resource_location`) loads the document at that URL wherever that load finds one "
-            "(`loads_document`), and a lenient (OpenAPI) document keeps such a reference for the load with a warning "
-            "(`resolve_lenient_resource_ref`), as in 0.100.0; where the load finds nothing the held schema is read "
-            "(#7159); with the option the held schema is read without a request"
+            "declares (`held_resource_location`) reads the document at that URL (`_url_document`) and loads it where "
+            "it differs from the schema the run holds, and where the referring document declares the URL itself, and "
+            "a lenient (OpenAPI) document keeps such a reference for the load with a warning wherever the load finds a "
+            "document (`resolve_lenient_resource_ref`, `loads_document`), as in 0.100.0; where the read finds nothing "
+            "(#7159) or an equal document (#7965) the held schema is read; with the option the held schema is read "
+            "without a request"
         ),
         witness=(
             "--input tests/data/openapi/component_embedded_ids/api.yaml --input-file-type openapi --openapi-scopes "
@@ -2554,14 +2556,14 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
     LegacyRow(
         "legacy-inputs-prepared-as-parsed",
         (
-            "without `--read-refs-in-their-resources`, each document of a directory or list input is prepared (L0) "
-            "when it is parsed (`JsonSchemaParser._prepare_input_documents`), so a reference of one input to a URL "
-            "another input declares finds it only where that input was parsed before; with the option every input is "
-            "prepared before the first is parsed"
+            "without `--read-refs-in-their-resources`, a reference of an input to a URL that it and other inputs "
+            "declare (`declared_location`) names its own declaration, as where each input was prepared (L0) when it "
+            "was parsed; with the option, and for a reference of any other document, the URL names the last "
+            "declaration in input order"
         ),
         witness=(
-            "--input tests/data/jsonschema/held_root_ids/after --input-file-type jsonschema --no-allow-remote-refs "
-            "--formatters builtin"
+            "--input tests/data/jsonschema/nested_resources/duplicate_documents --input-file-type jsonschema "
+            "--no-allow-remote-refs --formatters builtin"
         ),
         option="--read-refs-in-their-resources",
     ),

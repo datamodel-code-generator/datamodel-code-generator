@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/own-anchor/Owner.json",
+  "title": "ZOwner",
+  "type": "object",
+  "properties": {
+    "tag": {
+      "$ref": "#tag"
+    },
+    "unit": {
+      "$ref": "unit.json"
+    }
+  },
+  "$defs": {
+    "Tag": {
+      "$anchor": "tag",
+      "type": "integer"
+    },
+    "Unit": {
+      "$id": "unit.json",
+      "type": "string"
+    }
+  }
+}

@@ -30,7 +30,7 @@ from functools import partial
 from itertools import chain
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Final, Literal, NamedTuple, TypeVar, cast
-from urllib.parse import unquote, urljoin
+from urllib.parse import unquote
 
 from typing_extensions import Protocol, final
 
@@ -59,6 +59,7 @@ from datamodel_code_generator.parser._schema_documents import (
     plain_name_ref,
     ref_pointer_parts,
     ref_value_in,
+    reference_uri,
     resolve_schema_resource_ref,
     schema_resource_document,
 )
@@ -975,7 +976,7 @@ def analysis_ref_target(parser: SchemaRefsHost, document: str, file_part: str, r
     if parser._resolve_external_ref_mapping(ref) is not None:
         return None
     registry = parser._schema_resource_registry
-    if location := registry.locations.get(urljoin(registry.root_bases[document], ref)):
+    if location := registry.locations.get(reference_uri(registry, registry.root_bases[document], ref)):
         return location_ref(parser, location)
     with parser._ref_document_context(file_part):
         return ref_key(parser, ref, embedded=False).key

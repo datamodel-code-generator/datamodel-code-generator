@@ -5060,8 +5060,8 @@ and their responses requests, since the API calls them. A header parameter OpenA
 `additionalOperations` of OpenAPI 3.2, read through the references their objects hold, also into other documents; where
 such a document cannot be read, the run warns and the enums its object may reach stay closed, every enum where a
 request may send it. An enum that requests and responses share, or that no operation reaches, opens only where its
-schema marks it open. Only an OpenAPI input has operations, so other inputs are refused; a directory or list input
-also needs `--read-refs-in-their-resources`, which reads every document before the first is parsed.
+schema marks it open. Only an OpenAPI input has operations, so other inputs are refused; every document of a
+directory or list input is read before the first is parsed.
 
 An open enum is written as `Literal[...]` joined with the type of its schema, `Literal['queued', 'done'] | str`, where
 `--enum-field-as-literal all` writes a `Literal`: a listed value parses as itself, as from that `Literal`, and any other
@@ -5073,7 +5073,6 @@ an open enum written as an Enum class keeps its class on the base the map names 
 **Option relationships:**
 
 - **Requires:** When `--open-enums=responses`, [`--input-file-type`](base-options.md#input-file-type) = `openapi` - `--open-enums responses` reads the operations of an OpenAPI document, so it requires an OpenAPI input, given by `--input-file-type openapi` or detected.
-- **Requires:** When `--open-enums=responses`, [`--read-refs-in-their-resources`](base-options.md#read-refs-in-their-resources) enabled - `--open-enums responses` on a directory or list input requires `--read-refs-in-their-resources`.
 
 !!! tip "Usage"
 

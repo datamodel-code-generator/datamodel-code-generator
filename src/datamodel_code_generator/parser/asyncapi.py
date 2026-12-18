@@ -1051,6 +1051,7 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         parsed_paths: set[tuple[str, ...]] = set()
         context_sources: dict[tuple[str, ...], AsyncAPIContext] = {}
         with self._parsing_session(lambda: self._resolve_asyncapi_unparsed_json_pointer(context_sources)):
+            self._prepare_input_documents()
             for source, path_parts in _schema_documents.get_context_source_path_parts(self):
                 if self.validation:
                     warn_deprecated("cli.validation")

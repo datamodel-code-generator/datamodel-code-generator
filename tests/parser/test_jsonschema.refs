@@ -6,6 +6,8 @@
 	parser/jsonschema/builtin_formatter_falls_back_for_custom_resolve_reference_action.snapshot
 [test_generated_formatter_mode_only_enabled_for_builtin]
 	parser/jsonschema/generated_formatter_mode_only_enabled_for_builtin.snapshot
+[test_held_root_ids_late_list_input]
+	parser/jsonschema/held_root_ids_late_list_input.txt
 [test_json_schema_object_ref_type]
 	parser/jsonschema/json_schema_object_ref_type.txt
 [test_parse_nested_array]

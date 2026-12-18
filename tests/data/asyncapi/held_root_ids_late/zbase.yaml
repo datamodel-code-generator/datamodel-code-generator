@@ -1,0 +1,14 @@
+asyncapi: 3.0.0
+info:
+  title: Base
+  version: 1.0.0
+components:
+  schemas:
+    BaseFacet:
+      $id: https://example.com/asyncapi/BaseFacet.json
+      type: object
+      properties:
+        producer:
+          type: string
+      required:
+        - producer

@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "id": "https://example.com/draft4-id/2-0-2/Base.json",
+  "definitions": {
+    "BaseFacet": {
+      "type": "object",
+      "properties": {
+        "producer": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "producer"
+      ]
+    }
+  }
+}
