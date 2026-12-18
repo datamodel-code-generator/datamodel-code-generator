@@ -408,7 +408,7 @@ class DataModelField(DataModelFieldBase):
 
     def _may_have_field_statement(self) -> bool:
         """Return whether field metadata may require a Field() call."""
-        has_field_metadata = (
+        return bool(
             self.extras
             or self.alias is not None
             or self.const
@@ -417,9 +417,9 @@ class DataModelField(DataModelFieldBase):
             or self.validation_aliases
             or self.serialization_alias is not None
             or self.use_serialization_alias
+            or (self.nullable and requires_value(self))
+            or self._takes_nested_model_factory()
         )
-        needs_required_nullable_field = self.nullable and requires_value(self)
-        return bool(has_field_metadata or needs_required_nullable_field or self._takes_nested_model_factory())
 
     def _python_engine_rejects(self, pattern: object) -> bool:
         """Return whether ``python-re`` builds a pattern of the field that Python's ``re`` rejects (#6593).
@@ -742,9 +742,13 @@ class DataModelField(DataModelFieldBase):
         They are the constraints of a field whose type holds ``AnyUrl`` outside a container, those its type does not
         take (``untaken_constraints``) and the arguments ``--type-overrides`` replaced.
         """
-        omitted: list[Omitted] = []
         constraints = self.constraints
-        anyurl = self._drops_constraints_for_anyurl()
+        anyurl = constraints is not None and self._drops_constraints_for_anyurl()
+        untaken, minimums = self.untaken_constraints
+        overridden = self.overridden_constraints
+        if not anyurl and not untaken and not overridden:
+            return [], False
+        omitted: list[Omitted] = []
         if constraints is not None and anyurl:
             keywords = _constraint_keywords_of(type(constraints))
             omitted.extend(
@@ -757,19 +761,19 @@ class DataModelField(DataModelFieldBase):
                 )
                 for name, value in constraints._exclude_unset_dump.items()  # noqa: SLF001
             )
-        untaken, minimums = self.untaken_constraints
-        omitted.extend(
-            Omitted(
-                f"untaken:{key}",
-                value,
-                "untaken-by-type",
-                Why(UNTAKEN_BY_TYPE, key),
-                warns=True,
-                detail=minimums.get(key),
+        if untaken:
+            omitted.extend(
+                Omitted(
+                    f"untaken:{key}",
+                    value,
+                    "untaken-by-type",
+                    Why(UNTAKEN_BY_TYPE, key),
+                    warns=True,
+                    detail=minimums.get(key),
+                )
+                for key, value in untaken.items()
             )
-            for key, value in untaken.items()
-        )
-        if overridden := self.overridden_constraints:
+        if overridden:
             replaced, count = overridden
             omitted.append(
                 Omitted("override", count, "override-type-does-not-take", TYPE_OVERRIDE, warns=True, detail=replaced)
@@ -1105,9 +1109,13 @@ class DataModelField(DataModelFieldBase):
         call follows; a field class outside the package imports ``Field`` for its call. A default the class body writes
         cast without a call (``_default_cast``) imports ``cast``.
         """
-        statement = self._has_field_statement()
         render = _field_render(self)
-        plan = None if render.writes_no_call() else render.plan()
+        if type(self)._has_field_statement is DataModelField._has_field_statement:  # noqa: SLF001
+            plan = None if render.writes_no_call() else render.plan()
+            statement = plan is not None and plan.call is not None
+        else:
+            statement = self._has_field_statement()
+            plan = None if render.writes_no_call() else render.plan()
         annotated_call = None if plan is None else plan.annotated_call
         if not statement and annotated_call is None:
             hint = self._collect_field_imports(needs_annotated=False)

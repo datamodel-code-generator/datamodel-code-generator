@@ -1034,22 +1034,23 @@ class DataType(_BaseModel):  # noqa: PLR0904
         imports: list[Import] = []
         use_union_operator = self.use_union_operator
         use_standard_collections = self.use_standard_collections
-        if self.admits_none and not use_union_operator:
+        if not use_union_operator and self.admits_none:
             imports.append(IMPORT_OPTIONAL)
-        if self.is_union and not use_union_operator:
+        if not use_union_operator and self.is_union:
             imports.append(IMPORT_UNION)
         if (self.literals or self.enum_member_literals) and not self.alias:
             imports.append(self._literal_import)
         if self.discriminator:
             imports.append(IMPORT_ANNOTATED)
-        container_imports = _STANDARD_CONTAINER_IMPORTS if use_standard_collections else _TYPING_CONTAINER_IMPORTS
-        imports.extend(
-            import_
-            for container in _CONTAINER_IMPORT_ORDER
-            if (name := _container_name(self, container)) is not None
-            and (import_ := container_imports.get(name)) is not None
-        )
-        if self.is_tuple and not use_standard_collections:
+        if self in GENERIC_CONTAINERS:
+            container_imports = _STANDARD_CONTAINER_IMPORTS if use_standard_collections else _TYPING_CONTAINER_IMPORTS
+            imports.extend(
+                import_
+                for container in _CONTAINER_IMPORT_ORDER
+                if (name := _container_name(self, container)) is not None
+                and (import_ := container_imports.get(name)) is not None
+            )
+        if not use_standard_collections and self.is_tuple:
             imports.append(IMPORT_TUPLE)
         return imports
 
@@ -1123,8 +1124,9 @@ class DataType(_BaseModel):  # noqa: PLR0904
         if self.kwargs and self.import_ != IMPORT_DECIMAL and _contains_decimal(self.kwargs):
             yield IMPORT_DECIMAL
 
-        own = self.import_
-        yield from (import_ for import_ in self._conditional_imports() if import_ != own)
+        if conditional := self._conditional_imports():
+            own = self.import_
+            yield from (import_ for import_ in conditional if import_ != own)
 
         if self.dict_key:
             yield from self.dict_key.all_imports

@@ -1146,10 +1146,19 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
     def _build_frozen_render_plan(self) -> FieldRenderPlan | None:
         """Build the render plan the parse freezes for this field at B2, or return None when it renders without one.
 
-        A field that renders from a plan (``_FREEZES_RENDER_PLAN``) builds it from its facts, final at B2, as
-        ``RenderReady`` rebuilds it while it compares or refreshes a frozen plan.
+        A field that renders from a plan (``_FREEZES_RENDER_PLAN``) builds it from its facts, final at B2, reusing a
+        live plan already kept in the parse's memo when its revisions still hold, and rebuilding anew while
+        ``RenderReady`` compares or refreshes a frozen plan.
         """
-        return self._build_render_plan() if self._FREEZES_RENDER_PLAN else None
+        if not self._FREEZES_RENDER_PLAN:
+            return None
+        if (
+            (ready := RENDER_READY.get()) is not None
+            and (memo := ready.derived_from(self)) is not None
+            and (plan := memo.kept(MemoTable.FIELD_RENDER_PLAN, self, _plan_view(self, ready))) is not None
+        ):
+            return plan
+        return self._build_render_plan()
 
     def _render_inputs(self) -> RenderInputs:
         """Return what the field's render plan reads from the field, to compare when it renders (``RenderReady``)."""
@@ -1760,7 +1769,10 @@ class _FieldRender:
         view = _plan_view(field, ready)
         if (known := field.WRITES_NO_CALL_WITHOUT_PLAN) is not None and (
             kept := memo.derived(
-                MemoTable.FIELD_IMPORTS, field, (_WITHOUT_PLAN, view), lambda: field.imports if known(field) else None
+                MemoTable.FIELD_IMPORTS,
+                field,
+                (_WITHOUT_PLAN, view),
+                lambda: field.imports if known(field) else None,
             )
         ) is not None:
             return kept

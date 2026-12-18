@@ -976,6 +976,8 @@ class DataModelField(_PydanticBaseDataModelField):
     @property
     def use_missing_sentinel_default(self) -> bool:
         """Return whether this field should use the Pydantic MISSING sentinel as its default."""
+        if not self.use_missing_sentinel:
+            return False
         if (plan := frozen_render_plan(self)) is not None:
             return plan.default.missing_sentinel
         return self._uses_missing_sentinel(factory_present=False) and not self.has_default_factory_in_field
@@ -1335,17 +1337,17 @@ class DataModelField(_PydanticBaseDataModelField):
         else the generic base's generator. A rendered ``None`` is no generator; a rendered generator that dcg does not
         know is returned as its source, which ``_generate_alias`` cannot run, so every field keeps its alias.
         """
-        if (parent := self.parent) is None:
+        if (parent := self.parent) is None or not (extra_data := parent.extra_template_data):
             return None
         if not self._pins_aliases():
-            alias_generator = parent.extra_template_data.get(_ALIAS_GENERATOR_TEMPLATE_DATA_KEY)
+            alias_generator = extra_data.get(_ALIAS_GENERATOR_TEMPLATE_DATA_KEY)
             if alias_generator is None:
-                alias_generator = parent.extra_template_data.get(_ALIAS_GENERATOR_INTERNAL_KEY)
+                alias_generator = extra_data.get(_ALIAS_GENERATOR_INTERNAL_KEY)
             return _alias_generator_name(alias_generator)
         if _ALIAS_GENERATOR_TEMPLATE_DATA_KEY in (config_items := self._parent_config_items()):
             rendered = config_items[_ALIAS_GENERATOR_TEMPLATE_DATA_KEY]
             return None if rendered == _RENDERED_NONE else _alias_generator_name(rendered) or rendered
-        return _alias_generator_name(parent.extra_template_data.get(_ALIAS_GENERATOR_INTERNAL_KEY))
+        return _alias_generator_name(extra_data.get(_ALIAS_GENERATOR_INTERNAL_KEY))
 
     def _alias_generator_renames(self, name: str) -> bool:
         """Return whether the parent's alias generator serializes a field of this name under another one."""

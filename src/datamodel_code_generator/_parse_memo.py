@@ -168,6 +168,12 @@ class ParseMemo:
         """Return the revisions of a field and of its model's own attributes."""
         return self._revisions.get(id(field), 0), self._own.get(id(field.parent), 0)
 
+    def kept(self, table: MemoTable, field: Any, view: Hashable, *, source: object = None) -> Any:
+        """Return the kept value for ``field``, ``view`` and ``source`` when its revisions still hold, else None."""
+        if (entry := self._derived.get((table, id(field), view))) is not None and self._holds(entry, field, source):
+            return entry.value
+        return None
+
     def derived(
         self, table: MemoTable, field: Any, view: Hashable, compute: Callable[[], _V], *, source: object = None
     ) -> _V:
@@ -268,12 +274,17 @@ class ParseMemo:
         if (walked := self._walked.get(field_key)) is not None and walked[0] is field and walked[1] == self._clock:
             return walked[2]
         readers = self._readers
+        node = field.data_type
+        if not node.data_types and node.dict_key is None and node.reference is None:
+            readers.setdefault(id(node), {})[field_key] = field
+            self._walked[field_key] = field, self._clock, ()
+            return ()
         deep = self._deep
         references: list[tuple[Any, object, int]] = []
         aliases: list[Any] = []
         seen: set[int] = set()
         own = True
-        stack = [field.data_type]
+        stack = [node]
         while True:
             while stack:
                 node = stack.pop()

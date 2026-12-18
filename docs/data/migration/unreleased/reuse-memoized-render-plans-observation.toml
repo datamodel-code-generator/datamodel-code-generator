@@ -1,0 +1,7 @@
+[[change]]
+id = "reuse-memoized-render-plans-observation"
+category = "internal"
+title = "Reusing memoized render plans skips redundant DataType copies on msgspec fields"
+covers = [
+    "main/generation_observation/generation_observation[DataModelType.MsgspecStruct].txt",
+]
