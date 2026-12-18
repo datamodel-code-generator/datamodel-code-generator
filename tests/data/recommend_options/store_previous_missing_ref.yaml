@@ -1,0 +1,22 @@
+openapi: 3.0.3
+info:
+  title: Store
+  version: "1"
+paths:
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      responses:
+        "200":
+          description: The order
+          content:
+            application/json:
+              schema:
+                $ref: "absent/order.yaml"
+components:
+  schemas:
+    Order:
+      type: object
+      properties:
+        id:
+          type: string

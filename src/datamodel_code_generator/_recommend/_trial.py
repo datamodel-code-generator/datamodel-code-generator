@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from datamodel_code_generator._generation import _collect_model_metadata
+from datamodel_code_generator._parsed_roots import parsed_roots_recorded
 from datamodel_code_generator._recommend._metrics import name_metrics, name_records, name_stability
 from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator._source import enable_parsed_source_cache
@@ -29,6 +30,7 @@ if TYPE_CHECKING:
     from pathlib import Path
     from urllib.parse import ParseResult
 
+    from datamodel_code_generator._parsed_roots import ParsedRoot
     from datamodel_code_generator._recommend._metrics import NameMetrics, NameRecord, NameStability, SchemaVocabulary
     from datamodel_code_generator._recommend_vocabulary import OptionValue
     from datamodel_code_generator._shared_types import DefaultPutDict
@@ -36,7 +38,7 @@ if TYPE_CHECKING:
 
     TrialInput = Path | str | ParseResult | Mapping[str, Any]
 
-__all__ = ["CandidateOutcome", "TrialCandidate", "rank", "run_trial"]
+__all__ = ["CandidateOutcome", "TrialCandidate", "parsed_roots", "rank", "run_trial"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -152,6 +154,16 @@ def _run_candidate(
         len(dropped.warnings),
     )
     return outcome, input_file_type
+
+
+def parsed_roots(input_: TrialInput, config: Any, *, remote_text_cache: DefaultPutDict[str, str]) -> list[ParsedRoot]:
+    """Return the parser's record of the schemas a generation of the config parses (``parsed_roots_recorded``).
+
+    The run prints nothing and shows no warnings; an error of the generation propagates.
+    """
+    with quiet(), redirect_stderr(io.StringIO()), parsed_roots_recorded() as record:
+        _collect_model_metadata(input_, config, remote_text_cache=remote_text_cache)
+    return record
 
 
 def run_trial(

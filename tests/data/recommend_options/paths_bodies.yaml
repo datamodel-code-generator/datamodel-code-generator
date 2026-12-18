@@ -44,7 +44,7 @@ paths:
           application/octet-stream: {}
           application/json:
             schema:
-              type: 5
+              type: string
       responses:
         "204":
           description: Stored.

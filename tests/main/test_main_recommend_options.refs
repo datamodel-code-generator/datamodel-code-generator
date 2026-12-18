@@ -85,6 +85,7 @@ asyncapi-v3	main/main_recommend_options/recommend_options_for_schemas[asyncapi-v
 blank-union-titles	main/main_recommend_options/recommend_options_for_schemas[blank-union-titles].stdout.txt
 callbacks-api	main/main_recommend_options/recommend_options_for_schemas[callbacks-api].stdout.txt
 chain-pathlevel-paths	main/main_recommend_options/recommend_options_for_schemas[chain-pathlevel-paths].stdout.txt
+components-boolean-schema	main/main_recommend_options/recommend_options_for_schemas[components-boolean-schema].stdout.txt
 draft-07-pattern-map	main/main_recommend_options/recommend_options_for_schemas[draft-07-pattern-map].stdout.txt
 enums-read-as-their-const	main/main_recommend_options/recommend_options_for_schemas[enums-read-as-their-const].stdout.txt
 explicit-options	main/main_recommend_options/recommend_options_for_schemas[explicit-options].stdout.txt
@@ -94,7 +95,6 @@ headers-components-api	main/main_recommend_options/recommend_options_for_schemas
 headers-components-requestbodies	main/main_recommend_options/recommend_options_for_schemas[headers-components-requestbodies].stdout.txt
 headers-encoding-api	main/main_recommend_options/recommend_options_for_schemas[headers-encoding-api].stdout.txt
 headers-encoding-response-api	main/main_recommend_options/recommend_options_for_schemas[headers-encoding-response-api].stdout.txt
-headers-invalid-media-type-api	main/main_recommend_options/recommend_options_for_schemas[headers-invalid-media-type-api].stdout.txt
 headers-response-api	main/main_recommend_options/recommend_options_for_schemas[headers-response-api].stdout.txt
 headers-response-paths	main/main_recommend_options/recommend_options_for_schemas[headers-response-paths].stdout.txt
 included-schemas	main/main_recommend_options/recommend_options_for_schemas[included-schemas].stdout.txt
@@ -108,6 +108,7 @@ item-schema-media-requestbodies	main/main_recommend_options/recommend_options_fo
 json	main/main_recommend_options/recommend_options_for_schemas[json].stdout.txt
 jsonschema	main/main_recommend_options/recommend_options_for_schemas[jsonschema].stdout.txt
 jsonschema-naming-strategy-set	main/main_recommend_options/recommend_options_for_schemas[jsonschema-naming-strategy-set].stdout.txt
+model-name-map-class-key-api	main/main_recommend_options/recommend_options_for_schemas[model-name-map-class-key-api].stdout.txt
 number-or-boolean	main/main_recommend_options/recommend_options_for_schemas[number-or-boolean].stdout.txt
 number-or-boolean-pydantic-2-8	main/main_recommend_options/recommend_options_for_schemas[number-or-boolean-pydantic-2-8].stdout.txt
 older-preset	main/main_recommend_options/recommend_options_for_schemas[older-preset].stdout.txt
@@ -115,7 +116,10 @@ one-member-combinators-as-their-member	main/main_recommend_options/recommend_opt
 openapi-schema-key-component	main/main_recommend_options/recommend_options_for_schemas[openapi-schema-key-component].stdout.txt
 openapi-scopes	main/main_recommend_options/recommend_options_for_schemas[openapi-scopes].stdout.txt
 parameters-content-api	main/main_recommend_options/recommend_options_for_schemas[parameters-content-api].stdout.txt
+parameters-content-item-schema-paths	main/main_recommend_options/recommend_options_for_schemas[parameters-content-item-schema-paths].stdout.txt
 parameters-content-paths	main/main_recommend_options/recommend_options_for_schemas[parameters-content-paths].stdout.txt
+parameters-content-ref	main/main_recommend_options/recommend_options_for_schemas[parameters-content-ref].stdout.txt
+parameters-content-ref-kept	main/main_recommend_options/recommend_options_for_schemas[parameters-content-ref-kept].stdout.txt
 parameters-ignored-headers-api	main/main_recommend_options/recommend_options_for_schemas[parameters-ignored-headers-api].stdout.txt
 parameters-ignored-headers-paths	main/main_recommend_options/recommend_options_for_schemas[parameters-ignored-headers-paths].stdout.txt
 parameters-locations-api	main/main_recommend_options/recommend_options_for_schemas[parameters-locations-api].stdout.txt
@@ -125,6 +129,7 @@ parameters-shared-api	main/main_recommend_options/recommend_options_for_schemas[
 parameters-shared-paths	main/main_recommend_options/recommend_options_for_schemas[parameters-shared-paths].stdout.txt
 paths-bodies-api-scope	main/main_recommend_options/recommend_options_for_schemas[paths-bodies-api-scope].stdout.txt
 paths-bodies-as-definitions	main/main_recommend_options/recommend_options_for_schemas[paths-bodies-as-definitions].stdout.txt
+paths-bodies-boolean-schema	main/main_recommend_options/recommend_options_for_schemas[paths-bodies-boolean-schema].stdout.txt
 paths-bodies-included-paths	main/main_recommend_options/recommend_options_for_schemas[paths-bodies-included-paths].stdout.txt
 paths-bodies-object-map	main/main_recommend_options/recommend_options_for_schemas[paths-bodies-object-map].stdout.txt
 paths-bodies-referenced-path-item	main/main_recommend_options/recommend_options_for_schemas[paths-bodies-referenced-path-item].stdout.txt
@@ -141,6 +146,7 @@ referenced-holders	main/main_recommend_options/recommend_options_for_schemas[ref
 referenced-holders-api-scope	main/main_recommend_options/recommend_options_for_schemas[referenced-holders-api-scope].stdout.txt
 root-name-taken	main/main_recommend_options/recommend_options_for_schemas[root-name-taken].stdout.txt
 same-name-two-locations-api	main/main_recommend_options/recommend_options_for_schemas[same-name-two-locations-api].stdout.txt
+schema-outside-components	main/main_recommend_options/recommend_options_for_schemas[schema-outside-components].stdout.txt
 swagger	main/main_recommend_options/recommend_options_for_schemas[swagger].stdout.txt
 swagger-definitions	main/main_recommend_options/recommend_options_for_schemas[swagger-definitions].stdout.txt
 swagger-json	main/main_recommend_options/recommend_options_for_schemas[swagger-json].stdout.txt

@@ -43,6 +43,7 @@ from datamodel_code_generator._openapi_paths import (
     path_selected,
     paths_scope_reads,
 )
+from datamodel_code_generator._parsed_roots import record_parsed_root
 from datamodel_code_generator._records import record
 from datamodel_code_generator._shared_types import DanglingRefWarning, Error, SchemaParseError
 from datamodel_code_generator._source import YamlValue, is_swagger_2
@@ -213,6 +214,11 @@ class MediaSchemaSource:
     schema: MediaSchema
     from_item_schema: bool = False
     location: SchemaLocation | None = None
+
+
+def _declaration(media_obj: MediaObject, *, from_item_schema: bool) -> SchemaLocation | None:
+    """Return where the media type object declares the ``schema`` or ``itemSchema`` its parsed schema is read from."""
+    return (medium := media_obj.schema_location) and medium.child("itemSchema" if from_item_schema else "schema")
 
 
 @record(slots=False)
@@ -786,6 +792,11 @@ class OpenAPIParser(JsonSchemaParser):
                         media_path if media_schema.from_item_schema else [*media_path, "schema"],
                         from_item_schema=media_schema.from_item_schema,
                     )
+                    record_parsed_root(
+                        "item" if media_schema.from_item_schema else "request_body",
+                        self._member_location(media_obj, "itemSchema" if media_schema.from_item_schema else "schema"),
+                        schema_path,
+                    )
                     if media_schema.from_item_schema:
                         self.parse_raw_obj(name, media_schema.schema, schema_path)
                     else:
@@ -1351,6 +1362,8 @@ class OpenAPIParser(JsonSchemaParser):
         """
         if (media_schema := self._get_media_schema(media_obj)) is None:
             return None
+        item = media_schema.from_item_schema
+        record_parsed_root("item" if item else "body", _declaration(media_obj, from_item_schema=item), path)
         return self._parse_schema_or_ref(
             name,
             media_schema.schema,
@@ -1418,21 +1431,30 @@ class OpenAPIParser(JsonSchemaParser):
         camel_path_name = snake_to_upper_camel(normalized, target_python_version=target)
         return f"{camel_path_name}{method.capitalize()}{suffix}"
 
-    def _content_parameter_schema(self, source: MediaSchemaSource, path: list[str]) -> JsonSchemaObject:
-        """Return the schema a parameter reads from the media schema of its content, at ``path``.
+    def _content_parameter_schema(
+        self, source: MediaSchemaSource, path: list[str], key: list[str], declaration: SchemaLocation | None
+    ) -> JsonSchemaObject:
+        """Return the schema a parameter reads from the media schema of its content, at ``path``; ``key`` names it.
+
+        ``declaration`` locates the ``schema`` or ``itemSchema`` of the media type object the schema is read from; the
+        record of the parsed roots names the schema parsed, the target of a copied reference.
 
         Row ``legacy-content-parameter-copy``: a media schema that is a Reference Object reads as a copy of the schema
         it names, which gets a model of its own or, for a scalar, the inline type, default and description of the
         target; under --keep-content-parameter-refs it stays the ``$ref``, as a parameter's own schema does.
         """
         schema = source.schema
+        if isinstance(schema, ReferenceObject) and not self.keep_content_parameter_refs:
+            schema = self.resolve_object(schema, JsonSchemaObject)
+            declaration = schema.schema_location
+        record_parsed_root("parameter", declaration, key)
         if isinstance(schema, bool):
             return _all_of_values.site_schema(
                 self, self._schema_value(schema=schema, path=path, location=source.location)
             )
-        if isinstance(schema, ReferenceObject) and self.keep_content_parameter_refs:
+        if isinstance(schema, ReferenceObject):
             return _locate(JsonSchemaObject.model_validate({"$ref": schema.ref}), source.location)
-        return _all_of_values.site_schema(self, self.resolve_object(schema, JsonSchemaObject))
+        return _all_of_values.site_schema(self, schema)
 
     def parse_all_parameters(  # noqa: PLR0912, PLR0914
         self,
@@ -1486,6 +1508,7 @@ class OpenAPIParser(JsonSchemaParser):
                     merge_ref_siblings=True,
                 )
                 field_schemas.append((field_schema, schema_path))
+                record_parsed_root("parameter", schema_location, [*path, parameter_name])
                 field_type = partial(self.parse_item, field_name, field_schema, schema_path)
             else:
                 data_types: list[DataType] = []
@@ -1496,7 +1519,12 @@ class OpenAPIParser(JsonSchemaParser):
                     schema_path = self._media_schema_path(
                         [*path, name, parameter_name, media_type], from_item_schema=schema_result.from_item_schema
                     )
-                    field_schema = self._content_parameter_schema(schema_result, schema_path)
+                    field_schema = self._content_parameter_schema(
+                        schema_result,
+                        schema_path,
+                        [*path, parameter_name],
+                        _declaration(media_obj, from_item_schema=schema_result.from_item_schema),
+                    )
                     data_types.append(self.parse_item(field_name, field_schema, schema_path))
                     field_schemas.append((field_schema, schema_path))
                 if not data_types:
@@ -1660,6 +1688,7 @@ class OpenAPIParser(JsonSchemaParser):
                             )
 
                 specification = self._prepare_input_specification(source, self._load_source_dict(source), path_parts)
+                record_parsed_root("document", _schema_documents.document_root(self, path_parts), path_parts)
                 with self.openapi_self_context(specification):
                     self._parse_specification(specification, path_parts)
 

@@ -1,0 +1,22 @@
+openapi: 3.1.0
+info:
+  title: A content parameter naming a component
+  version: "1"
+paths:
+  /pets:
+    get:
+      parameters:
+        - name: filter
+          in: query
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Filter"
+      responses:
+        "200":
+          description: ok
+components:
+  schemas:
+    Filter:
+      type: integer
+      format: int32

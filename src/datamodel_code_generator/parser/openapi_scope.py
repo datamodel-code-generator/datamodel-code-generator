@@ -30,6 +30,7 @@ from datamodel_code_generator._openapi_paths import (
     operation_responses,
     path_item_operations,
 )
+from datamodel_code_generator._parsed_roots import record_parsed_root
 from datamodel_code_generator._records import record
 from datamodel_code_generator._shared_types import Error, SchemaParseError
 from datamodel_code_generator._site_facts import EMPTY_SITE, Projection, TypeUseRole, site_facts_of
@@ -540,6 +541,7 @@ class ApiOpenAPIParser(OpenAPIParser):
         except that a reference beside only ``nullable: true`` keeps its derived model here instead of becoming
         ``Optional``. ``declaration`` is the location the schema's holder gives it.
         """
+        record_parsed_root(role, declaration, path)
         if declaration in self._processed_declarations:
             return
         with self._schema_frame(name, path, self.raw_obj, declaration=declaration, raw_schema=raw, role=role):
@@ -572,6 +574,7 @@ class ApiOpenAPIParser(OpenAPIParser):
     ) -> None:
         """Generate an item declaration, located by its media type object, and its stream-array projection."""
         item_path = [*path, "itemSchema"]
+        record_parsed_root("item", declaration, path)
         if declaration in self._projected_declarations:
             return
         self._acquire_schema(
@@ -857,6 +860,7 @@ class ApiOpenAPIParser(OpenAPIParser):
         common: tuple[list[ApiParameterDeclaration], list[ApiParameterDeclaration]],
     ) -> None:
         """Process an operation's schema uses before depth-first callbacks and tags."""
+        record_parsed_root("operation", use_site, path)
         parameters = self._parameter_declarations(operation.get("parameters", []), [*path, "parameters"])
         common_parameters = (*common[0], *common[1])
         effective = effective_parameters(parameters, common_parameters, lambda entry: entry.key)
