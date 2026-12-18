@@ -45485,3 +45485,39 @@ def test_main_jsonschema_x_python_type_every_object(
                 verdict = "rejected"
             lines.append(f"{field} {json.dumps(value)}: {verdict}\n")
     assert_output("".join(lines), name="payloads")
+
+
+@pytest.mark.parametrize(
+    "map_args",
+    [pytest.param(["--use-single-dict-for-object-maps"], id="single-dict"), pytest.param([], id="legacy-maps")],
+)
+@pytest.mark.parametrize(
+    "extra_args",
+    [pytest.param([], id="released"), pytest.param(["--use-x-python-type-for-every-object"], id="every-object")],
+)
+def test_main_jsonschema_x_python_type_every_object_nullable_map(
+    output_file: Path, map_args: list[str], extra_args: list[str]
+) -> None:
+    """A nullable object map typed by its x-python-type admits null as its dict does, as a root and as a field.
+
+    ``NullableMap``, a type array of object and null with propertyNames, is a root of its class or None where its dict
+    admits null (``--use-single-dict-for-object-maps``); ``AnyOfNull``, ``RefOrNull`` and the fields are the controls.
+    """
+    name = "x_python_type_every_object_nullable_map"
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / f"{name}.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[*map_args, *extra_args, "--formatters", "builtin"],
+        force_exec_validation=True,
+    )
+    lines = []
+    for root in ("NullableMap", "AnyOfNull", "RefOrNull"):
+        with _generated_model(output_file, name, root) as model:
+            try:
+                model.model_validate(None)
+                verdict = "accepted"
+            except ValidationError:
+                verdict = "rejected"
+        lines.append(f"{root} null: {verdict}\n")
+    assert_output("".join(lines), name="payloads")

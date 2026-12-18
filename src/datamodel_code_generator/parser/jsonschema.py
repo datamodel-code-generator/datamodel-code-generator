@@ -3199,6 +3199,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
 
         The class keeps the keys where no patternProperties constrain them and propertyNames, if any, leaves them every
         string (``parse_string_property_name_union``), and the counts where it counts its keys (``_counts_keys_of``).
+        It admits the null the dict of the map admits (``object_map_admits_null``) on every row that takes it, none
+        where row ``legacy-map-null-left-to-field`` leaves that null to the field.
         """
         if (python_type := self._map_site_python_type(obj)) is None or self._has_pattern_properties_validator(obj):
             return None
@@ -3214,7 +3216,12 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             return None
         root_type = self._python_type_root_type(obj, python_type)
         counted = bool(_value_keywords.get_property_count_constraints(type(self), obj))
-        return root_type if not counted or _counts_keys_of(self.data_type_manager, root_type) else None
+        if counted and not _counts_keys_of(self.data_type_manager, root_type):
+            return None
+        rows = self._legacy_object_maps
+        if "legacy-map-null-left-to-field" in rows or not _object_maps.object_map_admits_null(self, obj):
+            return root_type
+        return _with_null(root_type)
 
     def _fitting_python_class(self, obj: JsonSchemaObject, python_type: PythonTypeExpr) -> str | None:
         """Return the class a schema's x-python-type names if it fits its type (``_compatible_python_class``)."""

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "properties": {
+    "nullable_map": {"$ref": "#/$defs/NullableMap"},
+    "any_of_null": {"$ref": "#/$defs/AnyOfNull"},
+    "ref_or_null": {"$ref": "#/$defs/RefOrNull"},
+    "inline_nullable_map": {
+      "type": ["object", "null"],
+      "x-python-type": "collections.OrderedDict[str, int]",
+      "propertyNames": true,
+      "additionalProperties": {"type": "integer"}
+    },
+    "required_nullable_map": {
+      "type": ["object", "null"],
+      "x-python-type": "collections.OrderedDict[str, int]",
+      "propertyNames": true,
+      "additionalProperties": {"type": "integer"}
+    }
+  },
+  "required": ["required_nullable_map"],
+  "$defs": {
+    "NullableMap": {
+      "type": ["object", "null"],
+      "x-python-type": "collections.OrderedDict[str, int]",
+      "propertyNames": true,
+      "additionalProperties": {"type": "integer"}
+    },
+    "AnyOfNull": {
+      "anyOf": [
+        {
+          "type": "object",
+          "x-python-type": "collections.OrderedDict[str, int]",
+          "propertyNames": true,
+          "additionalProperties": {"type": "integer"}
+        },
+        {"type": "null"}
+      ]
+    },
+    "Map": {
+      "type": "object",
+      "x-python-type": "collections.OrderedDict[str, int]",
+      "propertyNames": true,
+      "additionalProperties": {"type": "integer"}
+    },
+    "RefOrNull": {"anyOf": [{"$ref": "#/$defs/Map"}, {"type": "null"}]}
+  }
+}
