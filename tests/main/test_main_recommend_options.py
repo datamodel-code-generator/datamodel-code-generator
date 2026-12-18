@@ -473,80 +473,50 @@ def test_recommend_options_reads_each_container_once(tmp_path: Path, capsys: pyt
 
 
 @pytest.mark.parametrize(
-    ("source", "args", "expected_stderr"),
+    ("source", "args"),
     [
-        pytest.param(
-            "integer_component_schema.yaml",
-            [],
-            "Error at schema path 'integer_component_schema.yaml#/components/schemas/1': "
-            "component name 1 is not a string\n",
-            id="component",
-        ),
-        pytest.param(
-            "integer_path.yaml",
-            ["--openapi-scopes", "paths"],
-            "Error at schema path 'integer_path.yaml#/paths/1': path 1 is not a string\n",
-            id="path",
-        ),
-        pytest.param(
-            "integer_webhook.yaml",
-            ["--openapi-scopes", "webhooks"],
-            "Error at schema path 'integer_webhook.yaml#/webhooks/1': webhook name 1 is not a string\n",
-            id="webhook",
-        ),
-        pytest.param(
-            "integer_asyncapi_component.yaml",
-            [],
-            "Error at schema path '#/components/schemas/1': name 1 is not a string\n",
-            id="asyncapi-component",
-        ),
+        pytest.param("integer_component_schema.yaml", [], id="component"),
+        pytest.param("integer_path.yaml", ["--openapi-scopes", "paths"], id="path"),
+        pytest.param("integer_webhook.yaml", ["--openapi-scopes", "webhooks"], id="webhook"),
     ],
 )
-def test_recommend_options_rejects_keys_that_are_no_strings(
-    source: str, args: list[str], expected_stderr: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+def test_recommend_options_reports_keys_that_are_no_strings_as_not_measured(
+    source: str, args: list[str], tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """End in the error generation gives for a component, path or webhook name that is no string."""
+    """Report the signals left unmeasured when generation fails on a component, path or webhook name, no string."""
+    _recommend(tmp_path, capsys, ["--input", source, *args], inputs={source: DATA_PATH / "malformed" / source})
+
+
+def test_recommend_options_rejects_asyncapi_component_keys_that_are_no_strings(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """End in the error of a component name that is no string, which the AsyncAPI walk reads itself."""
+    source = "integer_asyncapi_component.yaml"
     shutil.copy(DATA_PATH / "malformed" / source, tmp_path / source)
     with chdir(tmp_path):
         run_main_with_args(
-            ["--input", source, *args, "--recommend-options"],
+            ["--input", source, "--recommend-options"],
             expected_exit=Exit.ERROR,
             capsys=capsys,
-            expected_stderr=expected_stderr,
+            expected_stderr="Error at schema path '#/components/schemas/1': name 1 is not a string\n",
             use_builtin_default_formatter=False,
         )
 
 
 @pytest.mark.parametrize(
-    ("source", "expected_stderr"),
+    "source",
     [
+        pytest.param(DATA_PATH / "malformed" / "additional_operations_list.yaml", id="not-a-mapping"),
         pytest.param(
-            DATA_PATH / "malformed" / "additional_operations_list.yaml",
-            "Error at schema path 'additional_operations_list.yaml/#/paths//pets/additionalOperations': "
-            "API_INVALID_OBJECT: expected an object\n",
-            id="not-a-mapping",
-        ),
-        pytest.param(
-            DATA_PATH / "generation_platform" / "api_scope" / "reserved-additional-method.json",
-            "Error at schema path 'reserved-additional-method.json/#/paths///additionalOperations/POST': "
-            "API_INVALID_OBJECT: fixed methods cannot appear in additionalOperations\n",
-            id="fixed-method",
+            DATA_PATH / "generation_platform" / "api_scope" / "reserved-additional-method.json", id="fixed-method"
         ),
     ],
 )
-def test_recommend_options_rejects_invalid_additional_operations(
-    source: Path, expected_stderr: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+def test_recommend_options_reports_invalid_additional_operations_as_not_measured(
+    source: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """End in the error generation gives for additionalOperations that are no mapping or name a fixed method."""
-    shutil.copy(source, tmp_path / source.name)
-    with chdir(tmp_path):
-        run_main_with_args(
-            ["--input", source.name, "--openapi-scopes", "api", "--recommend-options"],
-            expected_exit=Exit.ERROR,
-            capsys=capsys,
-            expected_stderr=expected_stderr,
-            use_builtin_default_formatter=False,
-        )
+    """Report the signals left unmeasured when generation fails on additionalOperations that are no mapping or fixed."""
+    _recommend(tmp_path, capsys, ["--input", source.name, "--openapi-scopes", "api"], inputs={source.name: source})
 
 
 @pytest.mark.parametrize(
@@ -557,19 +527,11 @@ def test_recommend_options_rejects_invalid_additional_operations(
         pytest.param("schema_alias_cycle_all_of.yaml", id="all-of"),
     ],
 )
-def test_recommend_options_rejects_schemas_that_hold_themselves(
+def test_recommend_options_reports_schemas_that_hold_themselves_as_not_measured(
     source: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """End in the error generation gives for a schema that holds itself through a YAML alias, not in a traceback."""
-    shutil.copy(DATA_PATH / "malformed" / source, tmp_path / source)
-    with chdir(tmp_path):
-        run_main_with_args(
-            ["--input", source, "--recommend-options"],
-            expected_exit=Exit.ERROR,
-            capsys=capsys,
-            expected_stderr_contains="Schema nesting is too deep to generate",
-            use_builtin_default_formatter=False,
-        )
+    """Report the signals left unmeasured when generation fails on a schema that holds itself through a YAML alias."""
+    _recommend(tmp_path, capsys, ["--input", source], inputs={source: DATA_PATH / "malformed" / source})
 
 
 def test_recommend_options_rejects_unknown_modes(capsys: pytest.CaptureFixture[str]) -> None:

@@ -16,4 +16,12 @@ covers = [
     "main/main_recommend_options/recommend_options_for_schemas[const-object-root-closed].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[const-object-roots-open].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[one-member-combinators-as-their-member].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_invalid_additional_operations_as_not_measured[fixed-method].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_invalid_additional_operations_as_not_measured[not-a-mapping].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_keys_that_are_no_strings_as_not_measured[component].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_keys_that_are_no_strings_as_not_measured[path].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_keys_that_are_no_strings_as_not_measured[webhook].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_schemas_that_hold_themselves_as_not_measured[all-of].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_schemas_that_hold_themselves_as_not_measured[items].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_schemas_that_hold_themselves_as_not_measured[property].stdout.txt",
 ]
