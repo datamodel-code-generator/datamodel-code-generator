@@ -1,2 +1,2 @@
-Stop(restricted=datetime.date(2022, 1, 9), count=5, flag=True, days=[datetime.date(2022, 1, 9), datetime.date(2022, 1, 10)], either=DayOrCount1(root=7), limit=3)
-Stop(restricted=datetime.date(2022, 2, 1), count=7, flag=True, days=[datetime.date(2022, 1, 9), datetime.date(2022, 1, 10)], either=datetime.date(2022, 2, 1), limit=3)
+Stop(restricted=datetime.date(2022, 1, 9), count=5, flag=True, days=[datetime.date(2022, 1, 9), datetime.date(2022, 1, 10)], either=DayOrCount1(root=7), code='7', limit=3)
+Stop(restricted=datetime.date(2022, 2, 1), count=7, flag=True, days=[datetime.date(2022, 1, 9), datetime.date(2022, 1, 10)], either=datetime.date(2022, 2, 1), code='7', limit=3)

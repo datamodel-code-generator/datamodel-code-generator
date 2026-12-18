@@ -11,6 +11,14 @@ from typing import Literal
 from pydantic import BaseModel, Field, RootModel, conint
 
 
+class Code(RootModel[str]):
+    root: str = Field(..., title='Code')
+
+
+class CodeOrCount(RootModel[Code | conint(ge=-2147483648, le=2147483647)]):
+    root: Code | conint(ge=-2147483648, le=2147483647) = Field(..., title='CodeOrCount')
+
+
 class Count(RootModel[conint(ge=1, le=2147483647)]):
     root: conint(ge=1, le=2147483647) = Field(..., title='Count')
 
@@ -46,5 +54,6 @@ class Stop(BaseModel):
         ],
         validate_default=True,
     )
-    either: DayOrCount | None = Field(7, validate_default=True)
+    either: DayOrCount | None = Field('7', validate_default=True)
+    code: CodeOrCount | None = Field('7', validate_default=True)
     limit: Literal[3] = Field(3, title='Count')

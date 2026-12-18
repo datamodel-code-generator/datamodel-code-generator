@@ -1,2 +1,2 @@
-Stop(restricted='2022-01-09', count=5, flag=True, days=['2022-01-09', '2022-01-10'], either=7, limit=3)
-Stop(restricted='2022-02-01', count=7, flag=True, days=['2022-01-09', '2022-01-10'], either='2022-02-01', limit=3)
+Stop(restricted='2022-01-09', count=5, flag=True, days=['2022-01-09', '2022-01-10'], either='7', code='7', limit=3)
+Stop(restricted='2022-02-01', count=7, flag=True, days=['2022-01-09', '2022-01-10'], either='2022-02-01', code='7', limit=3)

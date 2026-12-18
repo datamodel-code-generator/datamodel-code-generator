@@ -1154,8 +1154,7 @@ class _XMLSchemaConverter:
 
     def _parse_literal(self, value: str, schema: JsonSchema, *, parse_temporal: bool = False) -> Any:
         """Read a default or fixed value as a value of ``schema``: of the named simple type a reference names."""
-        if (ref := schema.get("$ref")) is not None and (key := self._simple_type_keys.get(ref)) is not None:
-            schema = self._build_definition(key)
+        schema = self._literal_schema(schema)
         if any_of := schema.get("anyOf"):
             return self._parse_union_literal(value, any_of, parse_temporal=parse_temporal)
         if parse_temporal and (parsed_temporal := self._parse_temporal_literal(value, schema)) is not None:
@@ -1190,8 +1189,14 @@ class _XMLSchemaConverter:
                 return _safe_day_time_duration_expression(value)
         return None
 
+    def _literal_schema(self, schema: JsonSchema) -> JsonSchema:
+        """Return the definition of the named simple type that ``schema`` refers to, else ``schema``."""
+        if (ref := schema.get("$ref")) is not None and (key := self._simple_type_keys.get(ref)) is not None:
+            return self._build_definition(key)
+        return schema
+
     def _parse_union_literal(self, value: str, schemas: Sequence[JsonSchema], *, parse_temporal: bool = False) -> Any:
-        for schema in schemas:
+        for schema in map(self._literal_schema, schemas):
             parsed = self._parse_literal(value, schema, parse_temporal=parse_temporal)
             if parsed != value or schema.get("type") == "string":
                 return parsed

@@ -7,6 +7,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal, TypeAlias
 
+Code: TypeAlias = str
+
+
+CodeOrCount: TypeAlias = Code | int
+
+
 Count: TypeAlias = int
 
 
@@ -28,5 +34,6 @@ class Stop:
     count: Count | None = 5
     flag: Flag | None = True
     days: Days | None = field(default_factory=lambda: ['2022-01-09', '2022-01-10'])
-    either: DayOrCount | None = 7
+    either: DayOrCount | None = '7'
+    code: CodeOrCount | None = '7'
     limit: Literal[3] = 3

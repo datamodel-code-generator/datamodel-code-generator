@@ -10,6 +10,10 @@ from typing import Annotated, Literal, cast
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
+class CodeOrCount1(RootModel[int]):
+    root: Annotated[int, Field(ge=-2147483648, le=2147483647, title='CodeOrCount')]
+
+
 class DayOrCount1(RootModel[int]):
     root: Annotated[int, Field(ge=-2147483648, le=2147483647, title='DayOrCount')]
 
@@ -29,5 +33,8 @@ class Stop(BaseModel):
     ]
     either: Annotated[
         DayOrCount1 | date, Field(title='DayOrCount', validate_default=True)
-    ] = cast('DayOrCount1 | date', 7)
+    ] = cast('DayOrCount1 | date', '7')
+    code: Annotated[
+        CodeOrCount1 | str, Field(title='CodeOrCount', validate_default=True)
+    ] = '7'
     limit: Annotated[Literal[3], Field(title='Count')] = 3
