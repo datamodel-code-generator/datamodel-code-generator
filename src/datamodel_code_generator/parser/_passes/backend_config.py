@@ -21,7 +21,7 @@ from datamodel_code_generator.parser._graph_ids import keyed_models
 from datamodel_code_generator.parser._imports_plan import ImportProducer
 from datamodel_code_generator.parser._passes._import_binding import ModuleImportTarget, import_references
 from datamodel_code_generator.parser._passes._shared import module_member_keys
-from datamodel_code_generator.types import DataType, _written_alias_values
+from datamodel_code_generator.types import DataType, _is_plain_leaf, _written_alias_values
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -101,8 +101,15 @@ def finalize_type_alias_users(parser: RenderPrepHost, state: _FinalizeState[Modu
     builder = parser.generation_store.builder()
     reused = {id(model.reused_reference): model for model in state.all_models if model.reused_reference is not None}
     for ctx in state.contexts:
-        members = module_member_keys(parser, ctx.models, row="members")
+        members: KeyedModels | None = None
         for field in (field for model in ctx.models for field in _class_body_fields(model)):
+            root = field.data_type
+            if _is_plain_leaf(root) and (
+                (ref := root.reference) is None
+                or not getattr(reused.get(id(ref), ref.source), "writes_evaluated_alias", False)
+            ):
+                continue
+            members = members if members is not None else module_member_keys(parser, ctx.models, row="members")
             if values := _hint_alias_values(field, reused, members, ctx.imports):
                 builder.record_hint_alias_values(field, values)
     record_hint_body_types = builder.record_hint_body_types

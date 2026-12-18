@@ -179,7 +179,7 @@ from datamodel_code_generator.python_literal import (
     stable_repr,
 )
 from datamodel_code_generator.reference import FieldNameResolver, ModelType, keep_node_records
-from datamodel_code_generator.types import NONE, _is_value_literal, chain_as_tuple
+from datamodel_code_generator.types import NONE, _is_plain_leaf, _is_value_literal, _uses_default_attr, chain_as_tuple
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
@@ -937,7 +937,10 @@ class DataModelField(_PydanticBaseDataModelField):
         Pydantic checks the constraints of a value written as base64 text on that text, and the strictness of a strict
         string decoded from it, only from 2.10 on.
         """
-        messages = [super().dropped_constraints_warning]
+        base = super().dropped_constraints_warning
+        if _is_plain_leaf(self.data_type) and not isinstance(self.data_type, EncodedTextDataType):
+            return base
+        messages = [base]
         if not model_target_meets(self.parent, "pydantic.encoded_text_constraints") and (
             checked := sorted({
                 name
@@ -1584,14 +1587,15 @@ def _only_describes_own_named_type(field: DataModelFieldBase) -> bool:
 def _field_patterns(fields: Iterable[DataModelFieldBase]) -> Iterator[tuple[str, DataType, DataModelFieldBase, bool]]:
     """Yield each pattern the fields write, with its type and field, and whether ``re.compile`` wraps it."""
     for field in fields:
-        if pattern := isinstance(field.constraints, Constraints) and field.constraints.pattern:
+        if isinstance(constraints := field.constraints, Constraints) and (pattern := constraints.pattern):
             compiled = isinstance(field.extras.get(_COMPILED_PATTERN_KEY), PythonRuntimeExpression)
             yield pattern, field.data_type, field, compiled
-        for data_type in field.data_type.all_data_types:
-            if isinstance(pattern := (data_type.kwargs or {}).get("pattern"), PythonRuntimeExpression):
-                yield str(pattern), data_type, field, True
-            elif pattern:
-                yield pattern, data_type, field, False
+        for data_type in (root,) if _is_plain_leaf(root := field.data_type) else root.all_data_types:
+            if data_type.kwargs:
+                if isinstance(pattern := data_type.kwargs.get("pattern"), PythonRuntimeExpression):
+                    yield str(pattern), data_type, field, True
+                elif pattern:
+                    yield pattern, data_type, field, False
 
 
 def _pattern_sites(
@@ -1599,6 +1603,7 @@ def _pattern_sites(
     *,
     include_compiled: bool = True,
     counts: Callable[[str], bool] = _counts_every_pattern,
+    patterns: Iterable[tuple[str, DataType, DataModelFieldBase, bool]] | None = None,
 ) -> Iterator[tuple[str, PatternEngine, DataType, DataModelFieldBase]]:
     """Yield each pattern of the fields with what it asks of the config that builds it (``_model_pattern_engine``).
 
@@ -1607,7 +1612,7 @@ def _pattern_sites(
     string patterns that ask for an engine; another one still runs on the engine of the config, so one that the
     default engine runs as written counts.
     """
-    for pattern, data_type, field, compiled in _field_patterns(fields):
+    for pattern, data_type, field, compiled in _field_patterns(fields) if patterns is None else patterns:
         if compiled:
             if include_compiled and counts(pattern) and _needs_python_regex_engine(pattern, data_type, field):
                 yield pattern, "python", data_type, field
@@ -1676,7 +1681,7 @@ def _pattern_models_followed(fields: Iterable[DataModelFieldBase]) -> Iterator[D
 def _field_references(fields: Iterable[DataModelFieldBase]) -> Iterator[Reference]:
     """Yield the references that the types of ``fields`` name."""
     for field in fields:
-        for data_type in field.data_type.all_data_types:
+        for data_type in (root,) if _is_plain_leaf(root := field.data_type) else root.all_data_types:
             if (reference := data_type.reference) is not None:
                 yield reference
 
@@ -1979,18 +1984,20 @@ def _holds_arbitrary_type(fields: Iterable[DataModelFieldBase], *, text: bool = 
     by ``customTypePath`` under ``--use-root-model-any-for-custom-type-path``) or, with ``text``, where it is a class
     named by text (``names_class_by_text``). Both are assumed to need the key, as the class is unknown.
     """
-    return any(
-        data_type.needs_arbitrary_types or (text and names_class_by_text(data_type))
-        for field in fields
-        for data_type in field.data_type.all_data_types
-    )
+    for field in fields:
+        for data_type in (root,) if _is_plain_leaf(root := field.data_type) else root.all_data_types:
+            if data_type.needs_arbitrary_types or (text and names_class_by_text(data_type)):
+                return True
+    return False
 
 
 def _builds_arbitrary_type(fields: Iterable[DataModelFieldBase], aliases: Collection[int], *, text: bool) -> bool:
     """Return whether the fields hold an arbitrary type, or name a type alias of ``aliases`` that does."""
+    if not aliases:
+        return _holds_arbitrary_type(fields, text=text)
     fields = list(fields)
-    return _holds_arbitrary_type(fields, text=text) or (
-        bool(aliases) and any(id(reference.source) in aliases for reference in _field_references(fields))
+    return _holds_arbitrary_type(fields, text=text) or any(
+        id(reference.source) in aliases for reference in _field_references(fields)
     )
 
 
@@ -2105,7 +2112,9 @@ def _select_python_engine(model: _PydanticV2Model, *, through_alias: bool) -> No
     model._select_python_regex_engine()  # noqa: SLF001
 
 
-def _select_surrogate_regex_engines(models: list[DataModel], alias_users: type[DataModel]) -> None:
+def _select_surrogate_regex_engines(
+    models: list[DataModel], alias_users: type[DataModel], pattern_models: Iterable[DataModel] | None = None
+) -> None:
     """Select ``python-re`` for a lone surrogate where no pattern the config builds runs on the default engine (#6320).
 
     The default engine reads a lone surrogate as U+FFFD, so a model wants Python's engine for one in a pattern of its
@@ -2117,7 +2126,7 @@ def _select_surrogate_regex_engines(models: list[DataModel], alias_users: type[D
     """
     from datamodel_code_generator.model.type_alias import TypeAliasBase  # noqa: PLC0415
 
-    if not _holds_lone_surrogate(models):
+    if not _holds_lone_surrogate(models if pattern_models is None else pattern_models):
         return
     holders = [model for model in models if isinstance(model, _PydanticV2Model)]
     surrogate_aliases = [
@@ -2167,7 +2176,9 @@ def _select_surrogate_regex_engines(models: list[DataModel], alias_users: type[D
         )
 
 
-def _warn_about_pattern_sizes(models: list[DataModel], python_engine: Collection[int]) -> None:
+def _warn_about_pattern_sizes(
+    models: list[DataModel], python_engine: Collection[int], pattern_models: Iterable[DataModel] | None = None
+) -> None:
     """Warn once per field whose string patterns Pydantic's default regex engine may refuse for their size (#6909).
 
     The config a model applies builds the patterns of the model, of the bases it inherits and of the type aliases it
@@ -2181,7 +2192,7 @@ def _warn_about_pattern_sizes(models: list[DataModel], python_engine: Collection
     aliases = {id(alias) for alias in _type_aliases(models)}
     sized = [
         (model, field, patterns)
-        for model in models
+        for model in (models if pattern_models is None else pattern_models)
         for field in model.fields
         if (
             patterns := list(
@@ -2323,14 +2334,12 @@ class _PydanticV2Model(DataModel):
         applies the strictest ``extra`` of them (``_merge_extra_of_bases``). Last, once no config changes any more, a
         config gets the items it applies from a base (``_store_inherited_configs``).
         """
-        for model in models:
-            if isinstance(model, BaseModel) and model._own_patterns_select_python():  # noqa: SLF001
-                model._select_python_regex_engine()  # noqa: SLF001
-        if reached := models_reaching_string_pattern_aliases(models):
-            for model in models:
-                if isinstance(model, cls) and _uses_reached_alias(model, reached):
-                    _select_python_engine(model, through_alias=True)
-        _select_surrogate_regex_engines(models, cls)
+        if checked_models := cls._select_own_pattern_engines(models):
+            if reached := models_reaching_string_pattern_aliases(models):
+                for model in models:
+                    if isinstance(model, cls) and _uses_reached_alias(model, reached):
+                        _select_python_engine(model, through_alias=True)
+            _select_surrogate_regex_engines(models, cls, checked_models)
         for_bases: set[int] = set()
         cls._select_engines_for_bases(models, for_bases)
         built: dict[int, DataModel] = {}
@@ -2349,10 +2358,36 @@ class _PydanticV2Model(DataModel):
             for field in current.fields:
                 field.invalidate_semantic_caches()
         cls._redeclare_rejected_patterns(models, for_bases, built)
-        _warn_about_pattern_sizes(models, python_engine)
+        if checked_models:
+            _warn_about_pattern_sizes(models, python_engine, checked_models)
         cls._allow_arbitrary_types(models)
         cls._merge_extra_of_bases(models)
         cls._store_inherited_configs(models)
+
+    @classmethod
+    def _select_own_pattern_engines(cls, models: list[DataModel]) -> list[DataModel]:
+        """Select ``python-re`` where own patterns require it, returning models that may hold patterns."""
+        pattern_models: list[DataModel] = []
+        any_override = False
+        attrs = ("_own_patterns_select_python", "_FOLLOWS_PATTERN_REFERENCES")
+        for model in models:
+            if not isinstance(model, BaseModel):
+                if isinstance(model, _PydanticV2Model) or any(_field_patterns(model.fields)):
+                    pattern_models.append(model)
+                continue
+            d = model.__dict__
+            if not (d.keys().isdisjoint(attrs) and _uses_default_attr(type(model), _PydanticV2Model, *attrs)):
+                any_override = True
+                selects = model._own_patterns_select_python()  # noqa: SLF001
+            elif (first := next((patterns := _field_patterns(model.fields)), None)) is not None:
+                pattern_models.append(model)
+                sites = _pattern_sites((), patterns=chain((first,), patterns))
+                selects = selects_python_engine((e for _, e, _, _ in sites), surrogates=False)
+            else:
+                continue
+            if selects:
+                model._select_python_regex_engine()  # noqa: SLF001
+        return models if any_override else pattern_models
 
     @classmethod
     def _allow_arbitrary_types(cls, models: list[DataModel]) -> None:
@@ -3065,19 +3100,20 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
         that has one leaves unknown the items it does not set. A base on an inheritance cycle, which generation
         rejects later, adds nothing.
         """
-        visiting |= {id(self)}
         items: dict[str, str] = {}
         known: set[str] | None = set() if _has_opaque_custom_base(self, self.BASE_CLASS) else None
-        for inherited, settled in (
-            base._applied_config(visiting)  # noqa: SLF001
-            for base in _find_base_classes(self)
-            if isinstance(base, BaseModel) and id(base) not in visiting
-        ):
-            items.update(inherited)
-            if settled is not None:
-                known = set(settled)
-            elif known is not None:
-                known.update(inherited)
+        if own_bases := _find_base_classes(self):
+            visiting |= {id(self)}
+            for inherited, settled in (
+                base._applied_config(visiting)  # noqa: SLF001
+                for base in own_bases
+                if isinstance(base, BaseModel) and id(base) not in visiting
+            ):
+                items.update(inherited)
+                if settled is not None:
+                    known = set(settled)
+                elif known is not None:
+                    known.update(inherited)
         items.update(own := self._rendered_config_items())
         if known is None:
             return items, None
