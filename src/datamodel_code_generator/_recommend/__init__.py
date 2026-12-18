@@ -246,7 +246,7 @@ def _measure(
 ) -> Signals:
     """Return the signals of a schema document with the parser's record of a generation of the configuration.
 
-    The record gives the roots whose const the parser leaves unread and, of OpenAPI, the schemas the signals measure;
+    The record gives the roots whose type their const decides and, of OpenAPI, the schemas the signals measure;
     where the generation fails, the signals that read it are not measured. The generation reads ``input_``, which
     holds the document, and shares the remote documents of ``analysed``.
     """

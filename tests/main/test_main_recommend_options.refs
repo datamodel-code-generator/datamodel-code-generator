@@ -89,6 +89,7 @@ chain-pathlevel-paths	main/main_recommend_options/recommend_options_for_schemas[
 components-boolean-schema	main/main_recommend_options/recommend_options_for_schemas[components-boolean-schema].stdout.txt
 const-object-root-closed	main/main_recommend_options/recommend_options_for_schemas[const-object-root-closed].stdout.txt
 const-object-roots-open	main/main_recommend_options/recommend_options_for_schemas[const-object-roots-open].stdout.txt
+const-object-roots-read	main/main_recommend_options/recommend_options_for_schemas[const-object-roots-read].stdout.txt
 draft-07-pattern-map	main/main_recommend_options/recommend_options_for_schemas[draft-07-pattern-map].stdout.txt
 enums-read-as-their-const	main/main_recommend_options/recommend_options_for_schemas[enums-read-as-their-const].stdout.txt
 explicit-options	main/main_recommend_options/recommend_options_for_schemas[explicit-options].stdout.txt

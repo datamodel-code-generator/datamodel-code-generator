@@ -379,7 +379,7 @@ def _parsed_schemas(
         )
         if (component := role == "schema" and location.tokens[:-1] == _COMPONENT_SCHEMAS) and node is not None:
             emitted[location.tokens[-1]] = components[location.tokens[-1]]
-        if role in {"document", "operation", "unread-const-root"} or component or node is None or id(node) in walked:
+        if role in {"document", "operation", "const-root"} or component or node is None or id(node) in walked:
             continue
         walked.add(id(node))
         if role != "parameter" or api:
@@ -948,8 +948,8 @@ def _unmeasured(
 ) -> AbstractSet[str]:
     """Return the signals a measurement without the parser's record leaves out: those read from the record.
 
-    That is the count of the roots whose const it leaves unread and, of OpenAPI, whose walk reads only what generation
-    parses, every count but the operations of the document outside the api scope.
+    That is the count of the roots whose type their const decides and, of OpenAPI, whose walk reads only what
+    generation parses, every count but the operations of the document outside the api scope.
     """
     if not isinstance(parsed, str):
         return frozenset()
@@ -968,9 +968,10 @@ def measure_signals(
     """Measure the naming-relevant signals of one OpenAPI, AsyncAPI, or JSON Schema document.
 
     ``parsed`` is the parser's record of what a generation of the configuration parses, or the generation's error.
-    The roots whose const it leaves any value are counted from it, as the parser decides their type. For OpenAPI, what
-    is measured is what the generation parses (``_parsed_schemas``): the component schemas, and the request, response,
-    parameter and header schemas of the scopes. Without a record, every count read from it is left out of the counts.
+    The roots whose type their const decides are counted from it, whether the configuration reads the const or not.
+    For OpenAPI, what is measured is what the generation parses (``_parsed_schemas``): the component schemas, and the
+    request, response, parameter and header schemas of the scopes. Without a record, every count read from it is left
+    out of the counts.
     """
     all_components = _components(document, kind)
     walker = _Walker(document, _component_refs(kind, all_components), _dialect(document, kind))
@@ -981,7 +982,7 @@ def measure_signals(
     if isinstance(parsed, str):
         emitted = {} if kind == "openapi" else all_components
     else:
-        counts["untyped_const_roots"] = len({key for role, _, key in parsed if role == "unread-const-root"})
+        counts["untyped_const_roots"] = len({key for role, _, key in parsed if role == "const-root"})
     if kind == "openapi" and not isinstance(parsed, str):
         extra, emitted, counts["inline_object_bodies"], operations = _parsed_schemas(
             document, all_components, parsed, api="api" in openapi_scopes

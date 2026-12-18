@@ -378,6 +378,11 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
         pytest.param(
             "const_payload_roots.yaml", ["--preset", "standard-py314-20261216"], id="asyncapi-const-payload-roots"
         ),
+        pytest.param(
+            "const_object_roots_open.json",
+            ["--preset", "standard-py314-20261217", "--target-python-version", "3.14"],
+            id="const-object-roots-read",
+        ),
     ],
 )
 def test_recommend_options_for_schemas(
@@ -426,11 +431,12 @@ def test_recommend_options_for_schemas(
     content parameter whose schema is a ``$ref`` counts the target generation copies, or with
     ``--keep-content-parameter-refs`` the component the ``$ref`` names, once. A schema generation parses as a model
     outside the components, the target of a reference such as ``#/x-value`` from a component or a body, or of a
-    pointer into a component, counts as the schema it is. A root counts as a const that generation leaves any value
-    where the parser's row for it says so, in every input kind: a const object closed by ``additionalProperties:
-    false``, or open by ``true`` or a schema, counts; a map of typed values does not. Where that generation fails, as
-    for one_member_sites.json, the counts that read its record are not measured and the rules that read them do not
-    apply.
+    pointer into a component, counts as the schema it is. A root counts as one whose const decides its type where the
+    parser's row for it says so, in every input kind and whether the configuration reads the const or leaves the root
+    any value (a preset that sets ``--read-const-at-roots`` already sets it): a const object closed by
+    ``additionalProperties: false``, or open by ``true`` or a schema, counts; a map of typed values does not. Where
+    that generation fails, as for one_member_sites.json, the counts that read its record are not measured and the rules
+    that read them do not apply.
     """
     extra = [] if "--preset" in args else ["--target-python-version", "3.14"]
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))
