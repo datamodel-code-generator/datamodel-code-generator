@@ -1236,18 +1236,6 @@ def test_the_held_parse_methods_are_the_entries_of_the_tables() -> None:
     assert named == sorted({target for name in held for target in protocols.targets(name)})
 
 
-@pytest.mark.allow_direct_assert("a run-state class the when boundary misses must fail the test, not be stored")
-def test_pass_when_state_names_the_classes_of_the_run_state() -> None:
-    """``pass-when-state`` of pass_when.toml names every class of ``parser/_passes/_state.py`` but the two views."""
-    state = f"{PACKAGE_NAME}.parser._passes._state"
-    classes = package_classes.Classes(default_repo()).modules[state]
-    document = tomllib.loads((HAND_WRITTEN / "pass_when.toml").read_text(encoding="utf-8"))
-
-    assert sorted(document["groups"]["pass-when-state"]["entries"]) == sorted(
-        f"{state}.{name}.*" for name in classes if name not in {"_ParseArgs", "ParseConfigView"}
-    )
-
-
 @pytest.mark.allow_direct_assert("a fact write the glue contract misses must fail the test, not be stored")
 def test_pass_glue_forbids_the_writes_of_the_fact_rows() -> None:
     """``pass-glue`` of store.toml forbids every fact row's write.

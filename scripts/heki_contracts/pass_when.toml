@@ -10,32 +10,13 @@
 # nothing is an error, and the baseline never holds one of its sites. The message is the help the ratchet of the
 # boundary's baseline sites prints too (scripts/check_ratchets.py).
 
-# Every class of the run state but the two views. forbid-reads takes no attribute table, so the classes are named;
-# tests/test_build_heki_contracts_script.py holds the group to the classes of _state.py.
+# Every class of the run state but the two views, named by their module, so a class added to _state.py is in the group.
 [groups.pass-when-state]
 reason = "the classes of the run state but the views of the arguments and the configuration"
-entries = [
-  "datamodel_code_generator.parser._passes._state.FinishRun.*",
-  "datamodel_code_generator.parser._passes._state.Forwarder.*",
-  "datamodel_code_generator.parser._passes._state.ModuleContextView.*",
-  "datamodel_code_generator.parser._passes._state.ModuleImportsView.*",
-  "datamodel_code_generator.parser._passes._state.ProcessingRun.*",
-  "datamodel_code_generator.parser._passes._state.PydanticFloors.*",
-  "datamodel_code_generator.parser._passes._state.RecursionFacts.*",
-  "datamodel_code_generator.parser._passes._state.ResultView.*",
-  "datamodel_code_generator.parser._passes._state.SettleRun.*",
-  "datamodel_code_generator.parser._passes._state.StructuredRun.*",
-  "datamodel_code_generator.parser._passes._state._ConstNarrowing.*",
-  "datamodel_code_generator.parser._passes._state._FinalizeState.*",
-  "datamodel_code_generator.parser._passes._state._KeptHolder.*",
-  "datamodel_code_generator.parser._passes._state._KeptParentRoot.*",
-  "datamodel_code_generator.parser._passes._state._ModuleNames.*",
-  "datamodel_code_generator.parser._passes._state._ModuleState.*",
-  "datamodel_code_generator.parser._passes._state._PipelineRun.*",
-  "datamodel_code_generator.parser._passes._state._PreparedModule.*",
-  "datamodel_code_generator.parser._passes._state._SettleDiagnostics.*",
-  "datamodel_code_generator.parser._passes._state._StructureState.*",
-]
+entries = [{ classes = { modules = ["datamodel_code_generator.parser._passes._state"], exclude = [
+  "datamodel_code_generator.parser._passes._state._ParseArgs",
+  "datamodel_code_generator.parser._passes._state.ParseConfigView",
+] }, attributes = "*" }]
 
 [[effect-boundaries]]
 name = "pass-when"
