@@ -989,8 +989,23 @@ class DataType(_BaseModel):  # noqa: PLR0904
     @property
     def all_data_types(self) -> Iterator[DataType]:
         """Recursively yield all nested DataTypes including self and dict_key."""
+        if not self.data_types:
+            return iter((self,)) if self.dict_key is None else self._iter_all_data_types()
+        if (
+            self.dict_key is None
+            and len(self.data_types) == 1
+            and not (child := self.data_types[0]).data_types
+            and child.dict_key is None
+        ):
+            return iter((child, self))
+        return self._iter_all_data_types()
+
+    def _iter_all_data_types(self) -> Iterator[DataType]:
         for data_type in self.data_types:
-            yield from data_type.all_data_types
+            if not data_type.data_types and data_type.dict_key is None:
+                yield data_type
+            else:
+                yield from data_type.all_data_types
         if self.dict_key:
             yield from self.dict_key.all_data_types
         yield self
@@ -1347,6 +1362,8 @@ class DataType(_BaseModel):  # noqa: PLR0904
 
         It does not when the model holds null itself and ``--omit-redundant-reference-null`` dropped it at the use.
         """
+        if self.reference is None and self._type_null.named is None:
+            return False
         return _nullability_core().reference_adds_null(
             null=self._type_null, names_nullable=self._names_nullable_target()
         )
@@ -1383,9 +1400,13 @@ class DataType(_BaseModel):  # noqa: PLR0904
 
     def _rendered_null_source(self) -> NullSource | None:
         """Return why the rendered type hint includes None, reading the members of a union only when they decide."""
+        if self.is_optional:
+            return "own"
+        if self.reference is None and self._type_null.named is None and len(self.data_types) <= 1:
+            return None
         core = _nullability_core()
         return core.rendered_nullability(
-            own=self.is_optional,
+            own=False,
             reference=self.adds_reference_null,
             member_nulls=self._member_nulls(core) if self._takes_member_null(core) else (),
         )
@@ -1450,9 +1471,21 @@ class DataType(_BaseModel):  # noqa: PLR0904
         """Return ``is_optional`` without the None that render preparation wrote (rows MS and SK read it)."""
         return self.is_optional and not self._type_null.rendered
 
+    def _plain_scalar_hint(self) -> str | None:
+        """Return ``self.type`` directly when this type renders as a plain non-optional scalar without wrappers."""
+        text = self.type
+        if not text or self.alias or self.reference is not None or self.python_type is not None or self.is_optional:
+            return None
+        if self.is_func or self._type_null.named is not None or self in GENERIC_CONTAINERS:
+            return None
+        data = self.__dict__
+        return None if data.get(_UNTYPED_VALUE_DATA_TYPE_KEY) or data.get(_FORWARD_REFERENCE_DATA_TYPE_KEY) else text
+
     @property
     def type_hint(self) -> str:
         """Generate the Python type hint string for this DataType."""
+        if (text := self._plain_scalar_hint()) is not None:
+            return text
         return render_type_expr(_build_type_expr(self, base=False))
 
     def _type_hint_and_null(self, expression: object = None) -> tuple[str, NullSource | None]:
@@ -1464,6 +1497,8 @@ class DataType(_BaseModel):  # noqa: PLR0904
         if type(self).type_hint is not DataType.type_hint:
             return self.type_hint, _hint_null(self)
         if expression is None:
+            if (text := self._plain_scalar_hint()) is not None:
+                return text, None
             expression = _build_type_expr(self, base=False)
         return _render_apply(cast("TypeApply", expression))
 
@@ -1844,9 +1879,17 @@ def _hint_null(node: DataType, *, reference: bool = True, member_null: bool | No
     ``reference`` False leaves the model's None out: the base type of a constrained call names no model, and imports
     collected without a hint pass that None on as the field's.
     """
+    if node.is_optional:
+        return "own"
+    if (
+        node.reference is None
+        and node._type_null.named is None  # noqa: SLF001
+        and (member_null is False or (member_null is None and len(node.data_types) <= 1))
+    ):
+        return None
     core = _nullability_core()
     return core.rendered_nullability(
-        own=node.is_optional,
+        own=False,
         reference=reference and node.adds_reference_null,
         member_nulls=_hint_member_nulls(node, core) if member_null is None else (member_null,),
     )

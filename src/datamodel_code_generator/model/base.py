@@ -513,6 +513,16 @@ class _RenderedDataModelField:
 
     def __init__(self, field: DataModelFieldBase, docstring: str) -> None:
         field_values = self.__dict__
+        if isinstance(field, DataModelFieldBase) and _model_package_class(type(field)):
+            raw = field.__dict__
+            field_values["name"] = raw["name"]
+            field_values["required"] = raw["required"]
+            field_values["data_type"] = raw["data_type"]
+            field_values["strip_default_none"] = raw["strip_default_none"]
+            field_values["use_default_with_required"] = raw["use_default_with_required"]
+            field_values["use_inline_field_description"] = raw["use_inline_field_description"]
+            if not raw["use_inline_field_description"]:
+                field_values["inline_field_docstring"] = None
         field_values["_field"] = field
         field_values["docstring"] = docstring
 
@@ -1053,6 +1063,8 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
     @property
     def docstring(self) -> str | None:
         """Get the docstring for this field from its description and/or example."""
+        if not (self.use_field_description or self.use_field_description_example or self.use_inline_field_description):
+            return None
         parts = []
         description = self.extras.get("description")
         if self.use_field_description:
@@ -4277,8 +4289,15 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
     @property
     def rendered_fields(self) -> list[DataModelFieldBase | _RenderedDataModelField]:
         """Return fields with docstrings prepared for built-in templates."""
+        single_line = self.use_single_line_docstring
+        indent = self.FIELD_DOCSTRING_INDENT
         return [
-            _RenderedDataModelField(field, self._format_docstring(field.docstring, self.FIELD_DOCSTRING_INDENT))
+            _RenderedDataModelField(
+                field,
+                format_docstring(docstring, indent, use_single_line_docstring=single_line)
+                if (docstring := field.docstring)
+                else "",
+            )
             for field in _class_body_fields(self)
         ]
 

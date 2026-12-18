@@ -807,6 +807,18 @@ class GenerationIndexBuilder:
         Keeping the ids keeps the dictionaries from growing with every change: the n-th occurrence of a slot keeps the
         n-th id of the slot, the occurrences beyond the old count get new ids, which follow every id the slot keeps.
         """
+        if not old_ids:
+            base_id = self._next_data_type_id
+            data_type_ids = [
+                (_BASE_SLOT if occ[1] is None else occ[1]) << _SLOT_BITS | (base_id + index)
+                for index, occ in enumerate(occurrences)
+            ]
+            self._next_data_type_id = base_id + len(occurrences)
+            if any(role == "base" for _, _, role in occurrences):
+                self._update_base_owners(model_id, old_ids, occurrences)
+            for data_type_id, occurrence in zip(data_type_ids, occurrences, strict=True):
+                self._record_fact(_data_type_fact(data_type_id, model_id, occurrence))
+            return data_type_ids
         data_type_facts = self._facts.data_type_facts
         unused = {slot: iter([*slot_ids]) for slot, slot_ids in groupby(old_ids, key=_slot_of)}
         data_type_ids: list[DataTypeId] = []
