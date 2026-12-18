@@ -1139,8 +1139,7 @@ def dynamic_scope_target(parser: SchemaRefsHost, item: JsonSchemaObject, path: l
     """
     if item.recursiveRef:
         return _DynamicTarget(resolve_recursive_ref(parser, item, path) or "#")
-    if not (dynamic_ref := item.dynamicRef):
-        return None
+    dynamic_ref = cast("str", item.dynamicRef)
     first = note_plain_name(parser, current_dynamic_document(parser), parser._dynamic_scope_pointer, dynamic_ref)
     if (location := bound_dynamic_anchor(parser, dynamic_ref)) is not None:
         return _DynamicTarget(location=location)
@@ -1173,6 +1172,8 @@ def subschema_scope(parser: SchemaRefsHost, obj: JsonSchemaObject) -> AbstractCo
     referencing schemas stay in effect, so the outermost declaration wins.
     """
     registry = parser._schema_resource_registry
+    if not registry.dynamic_anchors and not registry.embedded:
+        return None
     if (resolved_ref := obj.__dict__.get(_MERGED_REF_TARGET_KEY)) is not None:
         if not registry.dynamic_anchors:
             return None
@@ -1532,7 +1533,10 @@ def traverse_schema_objects(
     callback: Callable[[JsonSchemaObject, list[str]], None],
 ) -> None:
     """Traverse schema objects recursively and apply callback, within the schema resources they declare."""
-    with NO_SCOPE if (scope := subschema_scope(parser, obj)) is None else scope:
+    if (scope := subschema_scope(parser, obj)) is None:
+        parser._walk_schema_objects(obj, path, callback)
+        return
+    with scope:
         parser._walk_schema_objects(obj, path, callback)
 
 
@@ -1544,11 +1548,12 @@ def resolve_ref_callback(parser: SchemaRefsHost, obj: JsonSchemaObject, path: li
     if obj.ref:
         parser.resolve_ref(obj.ref)
         return
+    if not obj.dynamicRef and not obj.recursiveRef:
+        return
     if not obj.recursiveRef and (dynamic_ref := obj.dynamicRef) and not _is_plain_name_fragment(dynamic_ref):
         parser.resolve_ref(dynamic_ref)
     elif (target := dynamic_scope_target(parser, obj, path)) is None:
-        if obj.dynamicRef:
-            parser.resolve_ref(obj.dynamicRef)
+        parser.resolve_ref(cast("str", obj.dynamicRef))
     elif obj.recursiveRef or target.location is not None:
         with parser._dynamic_target_ref(target) as ref:
             parser.resolve_ref(ref)

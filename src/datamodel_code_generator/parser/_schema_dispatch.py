@@ -132,19 +132,24 @@ class DispatchTable(Generic[ParserT_contra, SchemaT, ResultT_co]):
 
         ``upto`` reads only the entries before that index; the default answers where none of them applies.
         """
-        steps: list[str] = []
+        steps: list[str] | None = None
         present = _set_keywords(site.obj)
-        for entry in self.entries[:upto]:
+        for entry in self.entries if upto is None else self.entries[:upto]:
             if (keywords := entry.keywords) is not None and present is not None and present.isdisjoint(keywords):
                 continue
             if not entry.applies(parser, site):
                 continue
             if isinstance(entry, Row):
-                return Choice((*steps, entry.name), entry.build, site, entry.typed or self.typed)
+                path = (entry.name,) if steps is None else (*steps, entry.name)
+                return Choice(path, entry.build, site, entry.typed or self.typed)
             site = entry.rewrite(parser, site)
             present = _set_keywords(site.obj)
-            steps.append(entry.name)
-        return Choice((*steps, self.default.name), self.default.build, site, self.typed)
+            if steps is None:
+                steps = [entry.name]
+            else:
+                steps.append(entry.name)
+        path = (self.default.name,) if steps is None else (*steps, self.default.name)
+        return Choice(path, self.default.build, site, self.typed)
 
     def typed_children(
         self, parser: ParserT_contra, site: SchemaSite[SchemaT], *, as_parsed: SchemaSite[SchemaT] | None = None

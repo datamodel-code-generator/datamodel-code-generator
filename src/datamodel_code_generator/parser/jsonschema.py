@@ -335,6 +335,7 @@ from datamodel_code_generator.parser._null_facts import (
     NullMode,
     NullSite,
     NullSources,
+    fast_null_facts,
     null_schema,
     null_sources,
     resolve_null_facts,
@@ -2635,6 +2636,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         parts: Sequence[NullSources] = (),
     ) -> NullFacts:
         """Return what ``site`` reads from where the null of ``obj`` comes from (``parts``: of its typed parts)."""
+        if (fast := fast_null_facts(site, self._null_mode, nullable=obj.nullable)) is not None:
+            return fast
         return resolve_null_facts(
             _null_sources(obj, site, self._type_has_null),
             site,
@@ -6654,7 +6657,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         return bool(site.obj.is_ref_with_nullable_only and site.obj.ref)
 
     def _field_python_type_applies(self, site: _Site) -> bool:
-        return self._overriding_python_type(site.obj) is not None
+        return bool(site.obj.extras) and self._overriding_python_type(site.obj) is not None
 
     def _build_field_python_type(self, site: _Site) -> DataType:
         return cast("DataType", self._get_python_type_override(site.obj))
@@ -6694,8 +6697,10 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         return bool(site.obj.custom_type_path)
 
     def _field_constrained_type_union_applies(self, site: _Site) -> bool:
-        return not self._has_shared_numeric_union_constraints(site.obj) and self._localizes_constrained_type_union(
-            site.obj
+        return (
+            isinstance(site.obj.type, list)
+            and not self._has_shared_numeric_union_constraints(site.obj)
+            and self._localizes_constrained_type_union(site.obj)
         )
 
     def _build_field_constrained_type_union(self, site: _Site) -> DataType:
@@ -6770,7 +6775,11 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         return self._reads_enum(site.obj)
 
     def _field_shared_numeric_constraints_applies(self, site: _Site) -> bool:
-        return self._has_shared_numeric_union_constraints(site.obj)
+        return (
+            self.field_constraints
+            and isinstance(site.obj.type, list)
+            and self._has_shared_numeric_union_constraints(site.obj)
+        )
 
     def _build_field_shared_numeric_constraints(self, site: _Site) -> DataType:
         return self._get_data_type(site.obj, localize_constraints=False)
@@ -6926,7 +6935,12 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 _field_shared_numeric_constraints_applies,
                 _build_field_shared_numeric_constraints,
             ),
-            Row("typed-nullable-map", _field_typed_nullable_map_applies, _parse_typed_nullable_map_item),
+            Row(
+                "typed-nullable-map",
+                _field_typed_nullable_map_applies,
+                _parse_typed_nullable_map_item,
+                keywords=frozenset({"additionalProperties"}),
+            ),
         ),
         Default("data-type", _build_field_data_type),
         typed=_types_site_model,
@@ -8515,20 +8529,21 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
     ) -> None:
         """Apply callback to a schema object and traverse its child schemas at ``REF_PRE_PASS_POSITIONS``."""
         callback(obj, path)
+        fields_set = obj.model_fields_set if type(obj) is JsonSchemaObject else None
         if (
-            type(self) is JsonSchemaParser
-            and type(obj) is JsonSchemaObject
-            and obj.model_fields_set.isdisjoint(REF_PRE_PASS_FIELDS)
+            fields_set is not None
+            and type(self)._walk_schema_objects is JsonSchemaParser._walk_schema_objects  # noqa: SLF001
+            and fields_set.isdisjoint(REF_PRE_PASS_FIELDS)
             and (not self.generate_schema_validators or obj.extras.keys().isdisjoint(_CONDITIONAL_SCHEMA_KEYWORDS))
         ):
             return
         for keyword in REF_PRE_PASS_POSITIONS:
             if keyword in _CONDITIONAL_SCHEMA_KEYWORDS:
-                if not self.generate_schema_validators:
+                if not self.generate_schema_validators or (fields_set is not None and keyword not in obj.extras):
                     continue
                 value = _schema_validators.get_conditional_schema(self, obj, keyword)
             else:
-                value = getattr(obj, keyword)
+                value = None if fields_set is not None and keyword not in fields_set else getattr(obj, keyword)
             match value:
                 case JsonSchemaObject():
                     self._traverse_schema_objects(value, [*path, keyword], callback)
@@ -9548,21 +9563,22 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 _definition_root_self_reference_applies,
                 _rewrite_definition_root_self_reference,
             ),
-            Step("ref-siblings", _ref_siblings_applies, _merge_definition_ref),
+            Step("ref-siblings", _ref_siblings_applies, _merge_definition_ref, keywords=frozenset({"ref"})),
             Row("merged-ref-in-own-scope", _definition_merged_ref_in_own_scope_applies, _parse_definition_in_scope),
             Row(
                 "ref-of-definition-entry",
                 _definition_ref_of_definition_entry_applies,
                 _then_parse_refs(_parse_root_type_site),
             ),
-            Row("ref", _ref_siblings_applies, _build_definition_ref),
+            Row("ref", _ref_siblings_applies, _build_definition_ref, keywords=frozenset({"ref"})),
             Row("array", _array_applies, _then_parse_refs(_build_definition_array)),
             Row(
                 "all-of-beside-one-of",
                 _all_of_beside_one_of_applies,
                 _then_parse_refs(_parse_root_type_site),
+                keywords=frozenset({"allOf"}),
             ),
-            Row("all-of", _all_of_applies, _then_parse_refs(_parse_all_of_site)),
+            Row("all-of", _all_of_applies, _then_parse_refs(_parse_all_of_site), keywords=frozenset({"allOf"})),
             Row(
                 "schema-validator-object",
                 _schema_validator_object_applies,
@@ -9572,9 +9588,15 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 "one-of-any-of",
                 _one_of_any_of_applies,
                 _then_parse_refs(partial(_parse_combined_root, const_enum=True)),
+                keywords=frozenset({"oneOf", "anyOf"}),
             ),
             *(Row(row.name, row.applies, _then_parse_refs(row.build)) for row in _OBJECT_KIND_ROWS),
-            Row("enum", _definition_enum_applies, _then_parse_refs(_build_definition_enum)),
+            Row(
+                "enum",
+                _definition_enum_applies,
+                _then_parse_refs(_build_definition_enum),
+                keywords=frozenset({"enum"}),
+            ),
         ),
         Default("root-type", _then_parse_refs(_parse_root_type_site)),
         typed=_typed_model_children,

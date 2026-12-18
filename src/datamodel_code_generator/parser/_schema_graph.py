@@ -813,6 +813,7 @@ class SchemaGraphBuilder:
         locations = self.locations
         ancestors: dict[int, Any] = {}
         reads_refs = set() if reading is None else {reading.objects, reading.root}
+        document_id = root.document
 
         def write(value: dict[Any, Any] | list[Any], value_id: int, key: Any, updated: Any) -> None:
             if (node := ancestors[value_id]) is value:
@@ -827,10 +828,14 @@ class SchemaGraphBuilder:
             location: SchemaLocation | None = None
             children: Iterable[tuple[Any, Any]]
             if isinstance(value, dict):
-                location = SchemaLocation(root.document, tokens)
+                location = SchemaLocation(document_id, tokens)
                 seen = locations.get(value_id)
                 ancestors[value_id] = copy(value) if seen is not None and seen != location else value
-                if isinstance(all_of := value.get("allOf"), (list, tuple)) and any(item is False for item in all_of):
+                if (
+                    (all_of := value.get("allOf")) is not None
+                    and isinstance(all_of, (list, tuple))
+                    and any(item is False for item in all_of)
+                ):
                     self.holds_false_all_of = True
                 children = value.items()
             else:
@@ -845,16 +850,17 @@ class SchemaGraphBuilder:
                         if location is not None
                         else reading.objects
                     )
-                    if (updated := visit(child, (*tokens, str(key)), kind)) is not child:
+                    token = key if type(key) is str else str(key)
+                    if (updated := visit(child, (*tokens, token), kind)) is not child:
                         write(value, value_id, key, updated)
+            node = ancestors.pop(value_id)
             if location is None:
-                return ancestors.pop(value_id)
+                return node
             if entries in reads_refs:
                 for keyword in REF_KEYWORDS:
-                    if type(ref := ancestors[value_id].get(keyword)) is str:
-                        resolved = _keyword_ref(ref, location, keyword, cast("DocumentId", document), converted)
-                        write(value, value_id, keyword, resolved)
-            node = ancestors.pop(value_id)
+                    if type(ref := node.get(keyword)) is str:
+                        node = copy(value) if node is value else node
+                        node[keyword] = _keyword_ref(ref, location, keyword, cast("DocumentId", document), converted)
             locations[id(node)] = location
             return node
 

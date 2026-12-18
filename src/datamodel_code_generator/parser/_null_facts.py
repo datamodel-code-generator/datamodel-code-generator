@@ -393,6 +393,19 @@ class NullFacts:
     required: bool | None = None
 
 
+_FIELD_UNDECIDED: NullFacts = NullFacts("field-undecided")
+_SCALAR_NOT_NULL: NullFacts = NullFacts("scalar-not-null", admits_null=False)
+
+
+def fast_null_facts(site: NullSite, mode: NullMode, *, nullable: bool | None) -> NullFacts | None:
+    """Return the decision for a site that needs no other schema keywords under ``mode``, else None."""
+    if site == "field" and not mode.strict_nullable and not mode.use_missing_sentinel:
+        return _FIELD_UNDECIDED
+    if site == "scalar" and not (mode.strict_nullable and nullable):
+        return _SCALAR_NOT_NULL
+    return None
+
+
 def resolve_null_facts(  # noqa: PLR0911, PLR0912, PLR0915
     sources: NullSources,
     site: NullSite,

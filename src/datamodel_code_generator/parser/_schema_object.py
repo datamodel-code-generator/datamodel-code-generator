@@ -121,7 +121,12 @@ def _source_location(values: object) -> SchemaLocation | None:
 def _take_input_location(values: Any, handler: ValidatorFunctionWrapHandler) -> Any:
     """Validate the fields of a located model; the instance takes the location of the input they come from."""
     fields = handler(values)
-    if (location := _source_location(values)) is not None:
+    location = (
+        (None if (graph := SCHEMA_GRAPH.get()) is None else graph.locations.get(id(values)))
+        if type(values) is dict
+        else _source_location(values)
+    )
+    if location is not None:
         fields[0][SCHEMA_LOCATION_KEY] = location
     return fields
 
@@ -753,6 +758,13 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
         A ``type`` that excludes null does not drop the null of its members here: that is
         ``JsonSchemaParser._type_has_null``, with --intersect-allof-keywords.
         """
+        if (
+            type(self.type) is not list
+            and not self.oneOf
+            and not self.anyOf
+            and not self.__dict__.get(_NULLABLE_TYPE_LIST_KEY)
+        ):
+            return False
         return bool(resolve_null_facts(_type_null_sources(self), "schema-type").admits_null)
 
     @cached_property
