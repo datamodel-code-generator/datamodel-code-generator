@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any, Literal, TypeAlias, Union
 from typing_extensions import Protocol, final
 
 from datamodel_code_generator._json_pointer import is_pointer_fragment
+from datamodel_code_generator._json_schema import admits_only_null
 from datamodel_code_generator._records import record
 from datamodel_code_generator._url_redaction import is_url
 from datamodel_code_generator.model._decisions.tag_value import (
@@ -231,7 +232,7 @@ def is_null_only_schema(
     parser: UnionTagsHost, obj: JsonSchemaObject, seen_refs: frozenset[_TargetNode] = frozenset()
 ) -> bool:
     """Return whether a schema, or the schema its `$ref` chain reaches, admits only null by type, const, or enum."""
-    if obj.type in ("null", ["null"]) or obj.enum == [None] or ("const" in obj.extras and obj.extras["const"] is None):
+    if admits_only_null(obj.type, obj.enum, obj.extras):
         return True
     if not obj.ref or (target := _schema_refs.unmapped_ref_target(parser, obj.ref, seen_refs)) is None:
         return False

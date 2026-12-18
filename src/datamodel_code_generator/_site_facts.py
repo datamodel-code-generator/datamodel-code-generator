@@ -13,6 +13,7 @@ from __future__ import annotations
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Literal, TypeAlias, final
 
+from datamodel_code_generator._json_schema import admits_only_null
 from datamodel_code_generator._records import record
 
 if TYPE_CHECKING:
@@ -98,7 +99,5 @@ def site_facts_of(
         len(all_of) if isinstance(all_of := value.get("allOf"), list) else 0,
         len(any_of) if isinstance(any_of := value.get("anyOf"), list) else 0,
         len(one_of) if isinstance(one_of := value.get("oneOf"), list) else 0,
-        value.get("type") in ("null", ["null"])
-        or value.get("enum") == [None]
-        or ("const" in value and value["const"] is None),
+        admits_only_null(value.get("type"), value.get("enum"), value),
     )
