@@ -178,8 +178,7 @@ def parameter_identity(name: str, location: str) -> tuple[str, str]:
     """Return what identifies a parameter among those of an operation: its name and its location.
 
     A header's name is read without regard to case (``parameter_key``), so an operation's header overrides the path
-    item's one that another case spells. Both walks of an operation's parameters and the recommender identify a
-    parameter by this pair.
+    item's one that another case spells. Both walks of an operation's parameters identify a parameter by this pair.
     """
     return parameter_key(location, name)[1], location
 

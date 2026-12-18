@@ -326,7 +326,35 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
         pytest.param("headers_encoding.yaml", ["--openapi-scopes", "api"], id="headers-encoding-api"),
         pytest.param("headers_encoding_response.yaml", ["--openapi-scopes", "api"], id="headers-encoding-response-api"),
         pytest.param(
-            "headers_invalid_media_type.yaml", ["--openapi-scopes", "api"], id="headers-invalid-media-type-api"
+            "paths_bodies_boolean_schema.yaml",
+            ["--openapi-scopes", "schemas", "paths"],
+            id="paths-bodies-boolean-schema",
+        ),
+        pytest.param(
+            "model_name_map_class_key.yaml",
+            ["--openapi-scopes", "api", "--model-name-map", '{"Pet": "Animal"}'],
+            id="model-name-map-class-key-api",
+        ),
+        pytest.param("components_boolean_schema.yaml", ["--openapi-scopes", "schemas"], id="components-boolean-schema"),
+        pytest.param(
+            "parameters_content_item_schema.yaml",
+            ["--openapi-scopes", "paths"],
+            id="parameters-content-item-schema-paths",
+        ),
+        pytest.param(
+            "parameters_content_ref.yaml",
+            ["--openapi-scopes", "paths", "parameters"],
+            id="parameters-content-ref",
+        ),
+        pytest.param(
+            "parameters_content_ref.yaml",
+            ["--openapi-scopes", "paths", "parameters", "--keep-content-parameter-refs"],
+            id="parameters-content-ref-kept",
+        ),
+        pytest.param(
+            "schema_outside_components.yaml",
+            ["--openapi-scopes", "schemas", "paths"],
+            id="schema-outside-components",
         ),
         pytest.param("callbacks.yaml", ["--openapi-scopes", "api"], id="callbacks-api"),
         pytest.param("item_schema_media.yaml", ["--openapi-scopes", "api"], id="item-schema-media-api"),
@@ -348,6 +376,7 @@ def test_recommend_options_for_schemas(
 ) -> None:
     """Recommend options for each supported schema format, keeping the options the command sets.
 
+    Of OpenAPI, what counts is what a generation of the configuration parses, by the parser's record of it.
     Optional validation and policy options are listed apart from the command, unless the command sets them.
     Keywords beside a ``$ref`` count where the document's version applies them (not in draft-07), and a
     patternProperties map with one pattern and no other keys needs no validators. A path item, a request body and a
@@ -363,27 +392,32 @@ def test_recommend_options_for_schemas(
     operations of a path item as its walk does: the ``query`` operation and ``additionalOperations`` from OpenAPI 3.2,
     and no ``x-`` key of ``paths``; the paths scope reads the methods before OpenAPI 3.2 and an ``x-`` key that holds
     an object. The api scope counts only the operations of the paths ``--openapi-include-paths`` selects, so an excluded
-    path whose operations generation never reads is no error. A discriminator mapping value that names a schema of
-    another document tags no variant, and the values after it still tag theirs. Formats whose Pydantic types need an
-    extra package or dump a mask suggest reading formats as annotations for Pydantic output only. A union of a number
-    and a boolean, by a type list or by anyOf members, suggests writing bool before float only for
-    ``--target-pydantic-version 2``, which reaches the Pydantic releases whose union serializer dumps such a bool as a
-    float. An allOf, anyOf or oneOf of one schema, beside no property, reference or discriminator, is a one-member
-    site, which suggests reading it as its member for a preset that does not set that. The component schemas
+    path whose operations generation never reads is no error. A discriminator mapping value that names a schema by a
+    document reference, not a local pointer, tags no variant, and the values after it still tag theirs. Formats whose
+    Pydantic types need an extra package or dump a mask suggest reading formats as annotations for Pydantic output
+    only. A union of a number and a boolean, by a type list or by anyOf members, suggests writing bool before float
+    only for ``--target-pydantic-version 2``, which reaches the Pydantic releases whose union serializer dumps such a
+    bool as a float. An allOf, anyOf or oneOf of one schema, beside no property, reference or discriminator, is a
+    one-member site, which suggests reading it as its member for a preset that does not set that. The component schemas
     ``--openapi-include-schemas`` selects count, with those they and the declarations of the api scope (operations and
     the parameters, request bodies, responses, headers, path items and callbacks of the components) reference, and no
     other. The parameters of an operation count as its scope's walk reads them: with those of its path item it does not
     override, a local reference resolved, the schema of their content, each schema once; the api scope reads all but a
-    header OpenAPI ignores, the paths scope query parameters and path parameters with ``--include-path-parameters``.
-    The api scope also counts headers as its walk reads them: those of responses and of header components, and those
-    of the encodings of a multipart request body, or response from OpenAPI 3.2, but Content-Type; a medium whose media
-    type generation refuses holds none. The paths and request bodies scopes read no header. Under api a parameter or a
-    header is named by its path whatever ``--naming-strategy`` says, so its name is no property name.
-    The api scope reads the operations of the callbacks of each operation it reads, depth first, and of the path items
-    and callbacks of the components, each path item once (two webhooks naming one path item hold one operation; under
-    the webhooks scope they hold two) and no ``x-`` key of a callback; the paths scope reads no callback. A media type
-    object's ``itemSchema`` counts from OpenAPI 3.2, without a ``schema``, as the array of its items that generation
-    reads, once for a node several bodies name, and is no inline object body.
+    header OpenAPI ignores, the paths scope query parameters and path parameters with ``--include-path-parameters``. The
+    api scope also counts headers as its walk reads them: those of responses and of header components, and those of the
+    encodings of a multipart request body, or response from OpenAPI 3.2, but Content-Type. The paths and request bodies
+    scopes read no header. Under api a parameter or a header is named by its path whatever ``--naming-strategy`` says,
+    so its name is no property name. The api scope reads the operations of the callbacks of each operation it reads,
+    depth first, and of the path items and callbacks of the components, each path item once (two webhooks naming one
+    path item hold one operation; under the webhooks scope they hold two) and no ``x-`` key of a callback; the paths
+    scope reads no callback. A media type object's ``itemSchema`` counts from OpenAPI 3.2, without a ``schema``, as the
+    array of its items that generation reads, once for a node several bodies name, and is no inline object body. A
+    generation that parses the input twice, because ``--model-name-map`` holds a class name, counts each operation once,
+    and a boolean component counts like ``{}``. A content parameter with an ``itemSchema`` counts its schema. A
+    content parameter whose schema is a ``$ref`` counts the target generation copies, or with
+    ``--keep-content-parameter-refs`` the component the ``$ref`` names, once. A schema generation parses as a model
+    outside the components, the target of a reference such as ``#/x-value`` from a component or a body, or of a
+    pointer into a component, counts as the schema it is.
     """
     extra = [] if "--preset" in args else ["--target-python-version", "3.14"]
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))
@@ -431,19 +465,20 @@ def test_recommend_options_reads_each_container_once(tmp_path: Path, capsys: pyt
         pytest.param(
             "integer_component_schema.yaml",
             [],
-            "Error at schema path '#/components/schemas/1': component name 1 is not a string\n",
+            "Error at schema path 'integer_component_schema.yaml#/components/schemas/1': "
+            "component name 1 is not a string\n",
             id="component",
         ),
         pytest.param(
             "integer_path.yaml",
             ["--openapi-scopes", "paths"],
-            "Error at schema path '#/paths/1': path 1 is not a string\n",
+            "Error at schema path 'integer_path.yaml#/paths/1': path 1 is not a string\n",
             id="path",
         ),
         pytest.param(
             "integer_webhook.yaml",
             ["--openapi-scopes", "webhooks"],
-            "Error at schema path '#/webhooks/1': webhook name 1 is not a string\n",
+            "Error at schema path 'integer_webhook.yaml#/webhooks/1': webhook name 1 is not a string\n",
             id="webhook",
         ),
         pytest.param(
@@ -474,12 +509,13 @@ def test_recommend_options_rejects_keys_that_are_no_strings(
     [
         pytest.param(
             DATA_PATH / "malformed" / "additional_operations_list.yaml",
-            "Error at schema path '#/paths/~1pets/additionalOperations': API_INVALID_OBJECT: expected an object\n",
+            "Error at schema path 'additional_operations_list.yaml/#/paths//pets/additionalOperations': "
+            "API_INVALID_OBJECT: expected an object\n",
             id="not-a-mapping",
         ),
         pytest.param(
             DATA_PATH / "generation_platform" / "api_scope" / "reserved-additional-method.json",
-            "Error at schema path '#/paths/~1/additionalOperations/POST': "
+            "Error at schema path 'reserved-additional-method.json/#/paths///additionalOperations/POST': "
             "API_INVALID_OBJECT: fixed methods cannot appear in additionalOperations\n",
             id="fixed-method",
         ),
@@ -1331,6 +1367,35 @@ def test_recommend_options_full_reports_generation_errors(
             expected_exit=Exit.ERROR,
             capsys=capsys,
             expected_stderr_contains=expected_stderr,
+            use_builtin_default_formatter=False,
+        )
+
+
+def test_recommend_options_names_the_diff_against_document_generation_refuses(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Measure --diff-against by a generation of it, and say it is that document whose generation failed."""
+    for name in ("store.yaml", "store_previous_missing_ref.yaml"):
+        shutil.copy(INPUT_PATH / name, tmp_path / name)
+    with chdir(tmp_path):
+        run_main_with_args(
+            [
+                "--input",
+                "store.yaml",
+                "--diff-against",
+                "store_previous_missing_ref.yaml",
+                "--output",
+                "models.py",
+                "--openapi-scopes",
+                "schemas",
+                "paths",
+                "--recommend-options",
+            ],
+            expected_exit=Exit.ERROR,
+            capsys=capsys,
+            expected_stderr_contains=(
+                "Generation of --diff-against store_previous_missing_ref.yaml failed: $ref file not found: "
+            ),
             use_builtin_default_formatter=False,
         )
 

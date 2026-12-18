@@ -15,3 +15,10 @@ head = 431
 pr = 8080
 decision = ["#8080"]
 reason = "owner approved 2026-12-15: heki 0.30 rule enable set, 17 entries"
+
+[[approved]]
+key = "allowlist:heki-baseline"
+head = 413
+pr = 8246
+decision = ["#8246"]
+reason = "owner approved 2026-12-18: heki 0.33 keys MUT201 baseline entries by access, 12 entries split, no new report"

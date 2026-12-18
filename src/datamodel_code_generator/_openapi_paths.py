@@ -5,8 +5,8 @@ A reader that takes another set keeps it as a named view here: ``OPERATION_METHO
 added ``QUERY_METHOD``, which the paths scope, the API walk of an earlier document and the recommender read (the public
 ``parser.openapi.OPERATION_NAMES`` lists them in this order). ``path_item_operations`` reads the operations of a path
 item as the API walk does, ``additionalOperations`` of OpenAPI 3.2 included. ``holds_path_item`` tells which key of
-``paths`` holds a path item; ``path_selected`` is the test of ``--openapi-include-paths`` that generation and the
-recommender apply to such a key, ``name_selected`` the match it shares with ``--openapi-include-schemas``, and
+``paths`` holds a path item; ``path_selected`` is the test of ``--openapi-include-paths`` that generation applies
+to such a key, ``name_selected`` the match it shares with ``--openapi-include-schemas``, and
 ``operation_responses`` tells which entries of an operation's Responses Object are
 responses. ``effective_parameters``, ``inherited_security`` and ``effective_operation`` give an operation as the paths
 scope's walk and the API walk hand it on: with the parameters of its path item it does not override and the document's

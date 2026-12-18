@@ -2344,11 +2344,10 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "legacy-object-extension-paths",
         (
             "the paths scope's walk (`OpenAPIParser._process_path_items`) reads a `parameters` or `x-` key of `paths` "
-            "that holds an object as a path, and so does the recommender (`_recommend/_signals.py`: `_path_operations` "
-            "for the paths and webhooks scopes, `_count_operations` for the size note of the other scopes), while the "
-            "api scope's walk and the recommender's reading of it skip it; under `--skip-path-extension-keys` both "
-            "read row `legacy-object-parameters-path` instead, which skips every `x-` key as the api scope does and "
-            "reads only a `parameters` key that holds an object as a path"
+            "that holds an object as a path, and so does the recommender's size note for the other scopes "
+            "(`_recommend/_signals.py`: `_count_operations`), while the api scope's walk skips it; under "
+            "`--skip-path-extension-keys` both read row `legacy-object-parameters-path` instead, which skips every "
+            "`x-` key as the api scope does and reads only a `parameters` key that holds an object as a path"
         ),
         fix=5746,
         witness=(

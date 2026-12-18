@@ -1,0 +1,22 @@
+[[change]]
+id = "recommend-options-on-parsed-schemas"
+category = "experimental"
+title = "--recommend-options reports on what generation parses"
+summary = "--recommend-options on an OpenAPI input reads the schemas the parser parsed instead of walking the document a second time, so the signals follow generation. Where generation itself fails on the input or on the --diff-against document (for example a missing external file, a failing remote document or a media type the api scope refuses), the recommender stops with generation's error instead of counting the schema anyway: with --openapi-scopes api an input with an invalid media type now ends with generation's \"Invalid media type\" error, and a --diff-against document that generation refuses now ends the command with exit 2 and an error that names the document, instead of a report of the rules alone."
+refs = ["#8064"]
+decision = ["#8064"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.recommend-options"] }
+covers = [
+    "main/main_recommend_options/recommend_options_for_schemas[components-boolean-schema].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[model-name-map-class-key-api].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[parameters-content-item-schema-paths].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[parameters-content-ref-kept].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[parameters-content-ref].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[paths-bodies-boolean-schema].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[schema-outside-components].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[union-edges].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[unions-merge-shared-variant-tags-remote-mapping-value].stdout.txt",
+]

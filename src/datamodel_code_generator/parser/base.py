@@ -69,6 +69,7 @@ from datamodel_code_generator._module_paths import (
 from datamodel_code_generator._mro import c3_merge as c3_merge
 from datamodel_code_generator._name_words import pascal_words
 from datamodel_code_generator._parse_memo import PARSE_MEMO, MemoTable
+from datamodel_code_generator._parsed_roots import parsed_roots_restarted
 from datamodel_code_generator._parser_context import ParserSourceContext
 from datamodel_code_generator._paths import absolute_form, input_files_under, working_directory
 from datamodel_code_generator._python_syntax import normalize_newlines as normalize_newlines
@@ -3039,6 +3040,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         collect_model_metadata: bool = False,  # noqa: FBT001, FBT002
     ) -> str | dict[tuple[str, ...], Result]:
         """Parse schema and generate code, returning single file or module dict."""
+        parsed_roots_restarted()
         suppress_parse_warnings = self.run_context.suppress_parse_warnings
         run: _PipelineRun[ParseConfig, ModuleContext, Result] = _PipelineRun(
             _ParseArgs(

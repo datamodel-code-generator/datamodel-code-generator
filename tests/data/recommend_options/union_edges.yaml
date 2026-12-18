@@ -27,10 +27,10 @@ components:
             - allOf:
                 - $ref: '#/components/schemas/tagged_base'
             - allOf:
-                - $ref: '#/components/schemas/loopStart'
+                - $ref: '#/components/schemas/chain_1'
             - allOf:
-                - $ref: '#/components/schemas/missing'
-                - $ref: 'external.yaml#/Shared'
+                - $ref: 'union_edges.yaml#/components/schemas/tagged_base'
+                - $ref: 'union_edges.yaml#/components/schemas/audit_entry'
             - type: object
               properties:
                 id:
@@ -92,10 +92,24 @@ components:
       properties:
         type:
           const: base
-    loopStart:
+    chain_1:
       allOf:
-        - $ref: '#/components/schemas/loopnext'
-    loopnext:
+        - $ref: '#/components/schemas/chain_2'
+    chain_2:
       allOf:
-        - $ref: '#/components/schemas/loopStart'
+        - $ref: '#/components/schemas/chain_3'
+    chain_3:
+      allOf:
+        - $ref: '#/components/schemas/chain_4'
+    chain_4:
+      allOf:
+        - $ref: '#/components/schemas/chain_5'
+    chain_5:
+      allOf:
+        - $ref: '#/components/schemas/chain_6'
+    chain_6:
+      type: object
+      properties:
+        type:
+          const: deep
     flag: true

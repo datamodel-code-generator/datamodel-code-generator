@@ -1,0 +1,6 @@
+[[change]]
+id = "recommend-options-on-parsed-schemas-case-removed"
+extends = "recommend-options-on-parsed-schemas"
+covers = [
+    "main/main_recommend_options/recommend_options_for_schemas[headers-invalid-media-type-api].stdout.txt",
+]

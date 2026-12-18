@@ -1,0 +1,18 @@
+openapi: 3.2.0
+info:
+  title: Streamed parameters
+  version: "1"
+paths:
+  /events:
+    get:
+      parameters:
+        - name: filter
+          in: query
+          content:
+            application/jsonl:
+              itemSchema:
+                type: object
+                properties:
+                  kind: {type: string, enum: [start, stop]}
+      responses:
+        "200": {description: ok}

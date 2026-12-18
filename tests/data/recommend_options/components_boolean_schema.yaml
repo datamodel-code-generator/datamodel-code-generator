@@ -1,0 +1,13 @@
+openapi: 3.1.0
+info:
+  title: Boolean components
+  version: "1"
+components:
+  schemas:
+    AnyValue: true
+    Anything: {}
+    Pet:
+      type: object
+      properties:
+        name:
+          type: string
