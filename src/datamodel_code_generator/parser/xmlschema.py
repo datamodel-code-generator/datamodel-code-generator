@@ -586,6 +586,7 @@ class _XMLSchemaConverter:
         self._built_definitions: dict[DefinitionKey, JsonSchema] = {}
         self._definitions: dict[str, JsonSchema] = {}
         self._definition_names: dict[DefinitionKey, str] = {}
+        self._simple_type_keys: dict[str, DefinitionKey] = {}
         self.loaded_source_paths: set[Path] = set()
 
     def convert(self, source: Source, *, placeholder_title: bool = True) -> dict[str, YamlValue]:
@@ -890,6 +891,7 @@ class _XMLSchemaConverter:
         keys.update(self._element_definition_key(key) for key in self._resolved_referenced_elements())
         qualified_names = {key: key for key in sorted(keys, key=self._definition_sort_key)}
         self._definition_names.update(_name_definitions(qualified_names, _to_class_title, lone="as-written"))
+        self._simple_type_keys = {self._ref(key): key for key in map(self._type_definition_key, self.simple_types)}
 
     def _build_definitions(self) -> None:
         for keys, definition_key in (
@@ -1151,6 +1153,9 @@ class _XMLSchemaConverter:
             schema[max_key] = length
 
     def _parse_literal(self, value: str, schema: JsonSchema, *, parse_temporal: bool = False) -> Any:
+        """Read a default or fixed value as a value of ``schema``: of the named simple type a reference names."""
+        if (ref := schema.get("$ref")) is not None and (key := self._simple_type_keys.get(ref)) is not None:
+            schema = self._build_definition(key)
         if any_of := schema.get("anyOf"):
             return self._parse_union_literal(value, any_of, parse_temporal=parse_temporal)
         if parse_temporal and (parsed_temporal := self._parse_temporal_literal(value, schema)) is not None:

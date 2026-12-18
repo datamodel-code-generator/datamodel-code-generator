@@ -445,6 +445,52 @@ def test_main_xmlschema_converted_defaults_take_the_type_of_their_field(
     assert_output("".join(f"{value!r}\n" for value in parsed))
 
 
+@pytest.mark.parametrize(
+    ("output_model_type", "extra_args"),
+    [
+        pytest.param("pydantic_v2.BaseModel", [*BACKEND_GOLDEN_TARGET_ARGS], id="pydantic"),
+        pytest.param(
+            "pydantic_v2.BaseModel",
+            ["--preset", "standard-py312-20261216", "--target-python-version", "3.12"],
+            id="pydantic-preset",
+        ),
+        pytest.param("dataclasses.dataclass", [*BACKEND_GOLDEN_TARGET_ARGS], id="dataclass"),
+    ],
+)
+def test_main_xmlschema_named_simple_type_defaults_take_their_type(
+    output_file: Path, output_model_type: str, extra_args: list[str]
+) -> None:
+    """Read the default or fixed value of an element by the named simple type it uses (#8191).
+
+    A named restriction of ``xs:date``, ``xs:int`` or ``xs:boolean``, a named ``xs:list`` and a named ``xs:union`` give
+    their default the value of that type, as a builtin or inline type does, and a fixed value of a named ``xs:int`` is
+    the number. The text stayed as written: a date default under the presets held a ``str``, and the list default
+    could not build the model without a preset. The presets drop the pattern of the date and say so.
+    """
+    with warnings.catch_warnings(record=True) as recorded:
+        warnings.simplefilter("always")
+        run_main_and_assert(
+            input_path=XML_SCHEMA_DATA_PATH / "named_simple_type_defaults.xsd",
+            output_path=output_file,
+            input_file_type="xmlschema",
+            extra_args=["--formatters", "builtin", "--output-model-type", output_model_type, *extra_args],
+            force_exec_validation=True,
+        )
+    assert_output(
+        "".join(
+            f"{message}\n"
+            for message in dict.fromkeys(str(record.message) for record in recorded if record.category is UserWarning)
+        ),
+        name="warnings",
+    )
+    with _generated_model(output_file, "generated_xmlschema_named_simple_type_defaults", "Stop") as model:
+        read = _model_json_validator(model)
+        parsed = [
+            read(payload) for payload in ("{}", '{"restricted": "2022-02-01", "count": 7, "either": "2022-02-01"}')
+        ]
+    assert_output("".join(f"{value!r}\n" for value in parsed), name="values")
+
+
 def test_main_xmlschema_typed_dict_imports_nothing_for_the_defaults_it_drops(output_file: Path) -> None:
     """Import nothing for the temporal defaults of a TypedDict, which writes no default (#7840).
 
