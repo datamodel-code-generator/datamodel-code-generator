@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ast
 import os
-from collections import defaultdict
+from collections import UserDict, defaultdict
 from copy import deepcopy
 from dataclasses import dataclass
 from errno import ENOENT
@@ -3582,3 +3582,53 @@ def test_data_type_manager_returns_copied_nested_type_map_entries() -> None:
     assert array_type is not another_array_type
     assert array_type.data_types[0] is not another_array_type.data_types[0]
     assert another_array_type.data_types[0].alias is None
+
+
+def test_scalar_hint_and_rendered_fields_preserve_subclass_hooks() -> None:
+    """Fast paths for scalar hints and field rendering keep subclass overrides and lazy proxies."""
+
+    class NullableScalar(DataType):
+        @property
+        def adds_reference_null(self) -> bool:
+            return True
+
+    class RenamedScalar(DataType):
+        @property
+        def _own_text(self) -> str | None:
+            return "bytes"
+
+    class ForwardScalar(DataType):
+        @property
+        def _is_forward_reference(self) -> bool:
+            return True
+
+    assert NullableScalar(type="str").type_hint == "Optional[str]"
+    assert RenamedScalar(type="str").type_hint == "bytes"
+    assert ForwardScalar(type="str").type_hint == '"str"'
+
+    class CustomDocstringModel(DataModel):
+        TEMPLATE_FILE_PATH = "BaseModel.jinja2"
+        BASE_CLASS = "BaseModel"
+
+        def _format_docstring(self, value: str | None, indent_spaces: int) -> str:
+            return f"custom:{value}:{indent_spaces}"
+
+    field = DataModelFieldBase(name="value", data_type=DataType(type="str"))
+    model = CustomDocstringModel(
+        fields=[field], reference=Reference(path="CustomDocstringModel", name="CustomDocstringModel")
+    )
+    rendered = model.rendered_fields
+    assert rendered[0].docstring == "custom:None:4"
+
+    field.required = False
+    assert rendered[0].required is False
+
+    class RaisingExtras(UserDict[str, object]):
+        def get(self, key: str, _default: object = None) -> object:
+            msg = f"unexpected get({key!r})"
+            raise RuntimeError(msg)
+
+    raising_field = DataModelFieldBase(name="x", data_type=DataType(type="str"))
+    raising_field.__dict__["extras"] = RaisingExtras()
+    with pytest.raises(RuntimeError, match="unexpected get"):
+        _ = raising_field.docstring
