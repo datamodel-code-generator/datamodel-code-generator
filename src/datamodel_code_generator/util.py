@@ -379,6 +379,14 @@ def _construct_yaml_bool_with_warning(loader: Any, node: Any) -> bool:
     return value in {"true", "True", "TRUE"}
 
 
+@lru_cache(maxsize=1)
+def _yaml_node_types() -> tuple[type, type, type]:
+    """Return PyYAML node classes imported once."""
+    from yaml.nodes import MappingNode, ScalarNode, SequenceNode  # noqa: PLC0415
+
+    return MappingNode, ScalarNode, SequenceNode
+
+
 def _fast_construct_document(loader: Any, root: Any) -> Any:  # noqa: PLR0914, PLR0915
     """Construct a composed node tree in PyYAML's breadth-first order without per-node dispatch.
 
@@ -388,7 +396,8 @@ def _fast_construct_document(loader: Any, root: Any) -> Any:  # noqa: PLR0914, P
     standard path in the same order. Only plain map / seq / str handling is inlined.
     """
     from yaml.constructor import ConstructorError, SafeConstructor  # noqa: PLC0415
-    from yaml.nodes import MappingNode, ScalarNode, SequenceNode  # noqa: PLC0415
+
+    mapping_node, scalar_node, sequence_node = _yaml_node_types()
 
     map_tag = "tag:yaml.org,2002:map"
     seq_tag = "tag:yaml.org,2002:seq"
@@ -418,9 +427,9 @@ def _fast_construct_document(loader: Any, root: Any) -> Any:  # noqa: PLR0914, P
 
         node_class = node.__class__
         match node_class:
-            case _ if node_class is MappingNode and node.tag == map_tag and plain_map:
+            case _ if node_class is mapping_node and node.tag == map_tag and plain_map:
                 value: Any = {}
-            case _ if node_class is SequenceNode and node.tag == seq_tag and plain_seq:
+            case _ if node_class is sequence_node and node.tag == seq_tag and plain_seq:
                 value = []
             case _:
                 return delegate(node)
@@ -442,7 +451,7 @@ def _fast_construct_document(loader: Any, root: Any) -> Any:  # noqa: PLR0914, P
             return delegate(node)
         return value
 
-    result = scalar(root) if root.__class__ is ScalarNode else container_for(root)
+    result = scalar(root) if root.__class__ is scalar_node else container_for(root)
     while queue:
         node, container = queue.popleft()
         if node is generator_marker:
@@ -451,13 +460,13 @@ def _fast_construct_document(loader: Any, root: Any) -> Any:  # noqa: PLR0914, P
             while state_generators:
                 queue.append((generator_marker, state_generators.pop(0)))
             continue
-        if node.__class__ is MappingNode:
+        if node.__class__ is mapping_node:
             flatten_mapping(node)
             for key_node, value_node in node.value:
-                if key_node.__class__ is ScalarNode and key_node.tag == str_tag and plain_str:
+                if key_node.__class__ is scalar_node and key_node.tag == str_tag and plain_str:
                     key = key_node.value
                 else:
-                    key = scalar(key_node) if key_node.__class__ is ScalarNode else delegate(key_node)
+                    key = scalar(key_node) if key_node.__class__ is scalar_node else delegate(key_node)
                     if not isinstance(key, Hashable):
                         raise ConstructorError(  # noqa: TRY003
                             "while constructing a mapping",  # noqa: EM101
@@ -465,11 +474,13 @@ def _fast_construct_document(loader: Any, root: Any) -> Any:  # noqa: PLR0914, P
                             "found unhashable key",
                             key_node.start_mark,
                         )
-                container[key] = scalar(value_node) if value_node.__class__ is ScalarNode else container_for(value_node)
+                container[key] = (
+                    scalar(value_node) if value_node.__class__ is scalar_node else container_for(value_node)
+                )
         else:
             append = container.append
             for item in node.value:
-                append(scalar(item) if item.__class__ is ScalarNode else container_for(item))
+                append(scalar(item) if item.__class__ is scalar_node else container_for(item))
     return result
 
 
@@ -480,6 +491,15 @@ def _custom_safe_loader(base: Any) -> type:
     number with ``_`` or ``:`` reads as the generation run reads it (``yaml_number_reading``): the number PyYAML reads,
     by default.
     """
+    mapping_node, scalar_node, sequence_node = _yaml_node_types()
+    resolver_cls = next(c for c in base.__mro__ if "resolve" in c.__dict__)
+    orig_resolve = resolver_cls.resolve
+    is_base_resolver = (
+        resolver_cls.__module__ == "yaml.resolver"
+        and resolver_cls.__name__ == "BaseResolver"
+        and getattr(orig_resolve, "__module__", None) == "yaml.resolver"
+        and getattr(orig_resolve, "__qualname__", None) == "BaseResolver.resolve"
+    )
 
     class CustomSafeLoader(base):
         """SafeLoader with YAML 1.2 bool handling and timestamp-as-string."""
@@ -493,6 +513,28 @@ def _custom_safe_loader(base: Any) -> type:
             )
             if v
         }
+
+        def resolve(self, kind: object, value: object, implicit: tuple[bool, bool]) -> str | None:
+            if (
+                type(self) is CustomSafeLoader
+                and is_base_resolver
+                and resolver_cls.resolve is orig_resolve
+                and not self.yaml_path_resolvers
+            ):
+                if kind is scalar_node:
+                    if implicit[0] and isinstance(value, str):
+                        implicit_resolvers = self.yaml_implicit_resolvers
+                        if None in implicit_resolvers:
+                            return super().resolve(kind, value, implicit)
+                        for tag, regexp in implicit_resolvers.get(value[0] if value else "", ()):
+                            if regexp.match(value):
+                                return tag
+                    return self.DEFAULT_SCALAR_TAG
+                if kind is mapping_node:
+                    return self.DEFAULT_MAPPING_TAG
+                if kind is sequence_node:
+                    return self.DEFAULT_SEQUENCE_TAG
+            return super().resolve(kind, value, implicit)
 
         def construct_document(self, node: Any) -> Any:
             if not hasattr(self, "state_generators"):  # pragma: no cover - a PyYAML without state_generators

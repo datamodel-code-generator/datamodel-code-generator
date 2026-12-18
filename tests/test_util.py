@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 from datamodel_code_generator import util
 from datamodel_code_generator.util import _get_toml_loader, create_module_getattr, get_safe_loader, load_toml
@@ -88,3 +89,39 @@ def test_create_module_getattr_raises_attribute_error_for_unknown_attribute() ->
 def test_util_safe_loader_is_the_selected_safe_loader() -> None:
     """The lazy ``util.SafeLoader`` name stays the loader get_safe_loader selects."""
     assert util.SafeLoader is get_safe_loader()
+
+
+@pytest.mark.allow_direct_assert("unit test for SafeLoader.resolve overrides and fallbacks")
+def test_safe_loader_resolve_preserves_overrides_and_fallbacks(monkeypatch: pytest.MonkeyPatch) -> None:
+    """CustomSafeLoader.resolve respects subclass default tags, mixins, wildcards, and patched BaseResolver."""
+    loader_cls = get_safe_loader()
+    assert yaml.load('[true_text, 1, "quoted"]\n', Loader=loader_cls) == ["true_text", 1, "quoted"]
+    int_default_loader = type("IntDefaultLoader", (loader_cls,), {"DEFAULT_SCALAR_TAG": "tag:yaml.org,2002:int"})
+    assert yaml.load('"42"', Loader=int_default_loader) == 42
+
+    class ScalarResolverMixin(yaml.resolver.Resolver):
+        def resolve(self, *_args: object) -> str:
+            return self.DEFAULT_SCALAR_TAG
+
+    mixin_loader = type("MixinLoader", (loader_cls, ScalarResolverMixin), {})
+    assert yaml.load("TRUE", Loader=mixin_loader) == "TRUE"
+
+    loader = loader_cls("")
+    assert loader.resolve(object, "", (False, False)) is None
+    loader.yaml_implicit_resolvers = {**loader.yaml_implicit_resolvers, None: []}
+    assert loader.resolve(yaml.ScalarNode, "plain", (True, False)) == "tag:yaml.org,2002:str"
+
+    seen: list[object] = []
+    original = yaml.resolver.BaseResolver.resolve
+
+    def patched(self: object, kind: object, value: object, implicit: tuple[bool, bool]) -> object:
+        seen.append(value)
+        return original(self, kind, value, implicit)
+
+    monkeypatch.setattr(yaml.resolver.BaseResolver, "resolve", patched)
+    assert yaml.load("a: b\n", Loader=loader_cls) == {"a": "b"}
+    assert "a" in seen
+    get_safe_loader.cache_clear()
+    seen.clear()
+    assert yaml.load("c: d\n", Loader=get_safe_loader()) == {"c": "d"}
+    assert "c" in seen

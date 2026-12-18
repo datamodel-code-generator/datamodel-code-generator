@@ -139,6 +139,9 @@ from datamodel_code_generator.imports import (
 from datamodel_code_generator.model._decisions.enum_kind import enum_is_open, open_enum_base
 from datamodel_code_generator.model._render_plan import RENDER_READY, NestedFactoryMetadata, RenderReady
 from datamodel_code_generator.model.base import ALL_MODEL as ALL_MODEL
+from datamodel_code_generator.model.base import (
+    UNDEFINED as _UNDEFINED,
+)
 from datamodel_code_generator.model.base import BaseClassDataType as BaseClassDataType
 from datamodel_code_generator.model.base import ConstraintsBase as ConstraintsBase
 from datamodel_code_generator.model.base import (
@@ -958,7 +961,11 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         field = self._field_policy[row](
             data_type=data_type, **{**aliases, **facts}, **self._data_model_field_common_kwargs_cache
         )
-        if imports := runtime_expression_imports(field.default):
+        if (
+            (default := field.default) is not None
+            and default is not _UNDEFINED
+            and (imports := runtime_expression_imports(default))
+        ):
             self._graph_builder.set_field_runtime_default(field, field.default, imports)
         return field
 
