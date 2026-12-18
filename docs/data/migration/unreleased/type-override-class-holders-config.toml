@@ -146,21 +146,9 @@ covers = [
     "main/jsonschema/main_jsonschema/x_python_type_binding_collisions[pydantic-v2-dataclass].py",
     "main/jsonschema/main_jsonschema/x_python_type_binding_collisions[pydantic-v2-no-future].py",
     "main/jsonschema/main_jsonschema/x_python_type_binding_collisions[pydantic-v2].py",
-    "main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[every-object-legacy-maps].py",
-    "main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[every-object-single-dict].py",
-    "main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[released-legacy-maps].py",
-    "main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[released-single-dict].py",
-    "main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-pydantic_v2.BaseModel].py",
-    "main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-pydantic_v2.dataclass].py",
-    "main/jsonschema/main_jsonschema/x_python_type_names_definition_collapse_root_models.py",
-    "main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[pydantic_v2.BaseModel]/",
-    "main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[pydantic_v2.dataclass]/",
     "main/main_general/type_overrides_scoped.py",
     "main/main_general/type_overrides_spell_the_module_import_alias[other_identity].py",
     "main/openapi/main_openapi/const_field_type_override.py",
-    "main/openapi/main_openapi/x_python_type_names_definition[pydantic_v2.BaseModel].py",
-    "main/openapi/main_openapi/x_python_type_names_definition_paths_scope[pydantic_v2.BaseModel].py",
-    "main/openapi/main_openapi/x_python_type_names_definition_paths_scope[pydantic_v2.dataclass].py",
 ]
 
 [[change.cells]]
@@ -400,5 +388,12 @@ aspects = ["config"]
 [[change.cells]]
 input = ["tests/data/openapi/x_python_type_names_definition.yaml"]
 backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["project:dynamo/image"]
+input_file_type = "openapi"
+backends = ["pydantic_v2.BaseModel"]
 options = "*"
 aspects = ["config"]
