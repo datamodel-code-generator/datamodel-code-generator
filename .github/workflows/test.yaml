@@ -262,19 +262,25 @@ jobs:
             os: ubuntu-24.04
             coverage: true
             shard: 1
-            shard_total: 3
+            shard_total: 4
           - tox_env: client-e2e
             name: Client e2e
             os: ubuntu-24.04
             coverage: true
             shard: 2
-            shard_total: 3
+            shard_total: 4
           - tox_env: client-e2e
             name: Client e2e
             os: ubuntu-24.04
             coverage: true
             shard: 3
-            shard_total: 3
+            shard_total: 4
+          - tox_env: client-e2e
+            name: Client e2e
+            os: ubuntu-24.04
+            coverage: true
+            shard: 4
+            shard_total: 4
           - tox_env: client-py311-e2e
             name: Client deadlines Python 3.11
             os: ubuntu-24.04
@@ -381,8 +387,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - tox_env: httpx2-max-nocov-e2e,client-httpx2-max-nocov-e2e
-            name: HTTPX2 latest HTTP(S) and client HTTP/1.1 and HTTP/2 e2e
+          - tox_env: httpx2-max-nocov-e2e
+            name: HTTPX2 latest HTTP(S) e2e
+            os: windows-latest
+            coverage: false
+          - tox_env: client-httpx2-max-nocov-e2e
+            name: Client HTTPX2 latest HTTP/1.1 and HTTP/2 e2e
             os: windows-latest
             coverage: false
           - tox_env: httpx-both-nocov-e2e,client-httpx2-min-nocov-e2e
@@ -465,119 +475,147 @@ jobs:
             os: ubuntu-24.04
             coverage: true
             shard: 1
-            shard_total: 16
+            shard_total: 20
           - tox_env: py315-parallel
             name: "3.15"
             profile: "3.15"
             os: ubuntu-24.04
             coverage: true
             shard: 2
-            shard_total: 16
+            shard_total: 20
           - tox_env: py315-parallel
             name: "3.15"
             profile: "3.15"
             os: ubuntu-24.04
             coverage: true
             shard: 3
-            shard_total: 16
+            shard_total: 20
           - tox_env: py315-parallel
             name: "3.15"
             profile: "3.15"
             os: ubuntu-24.04
             coverage: true
             shard: 4
-            shard_total: 16
+            shard_total: 20
           - tox_env: py315-parallel
             name: "3.15"
             profile: "3.15"
             os: ubuntu-24.04
             coverage: true
             shard: 5
-            shard_total: 16
+            shard_total: 20
           - tox_env: py315-parallel
             name: "3.15"
             profile: "3.15"
             os: ubuntu-24.04
             coverage: true
             shard: 6
-            shard_total: 16
+            shard_total: 20
           - tox_env: py315-parallel
             name: "3.15"
             profile: "3.15"
             os: ubuntu-24.04
             coverage: true
             shard: 7
-            shard_total: 16
+            shard_total: 20
           - tox_env: py315-parallel
             name: "3.15"
             profile: "3.15"
             os: ubuntu-24.04
             coverage: true
             shard: 8
-            shard_total: 16
+            shard_total: 20
           - tox_env: py315-parallel
             name: "3.15"
             profile: "3.15"
             os: ubuntu-24.04
             coverage: true
             shard: 9
-            shard_total: 16
+            shard_total: 20
           - tox_env: py315-parallel
             name: "3.15"
             profile: "3.15"
             os: ubuntu-24.04
             coverage: true
             shard: 10
-            shard_total: 16
+            shard_total: 20
           - tox_env: py315-parallel
             name: "3.15"
             profile: "3.15"
             os: ubuntu-24.04
             coverage: true
             shard: 11
-            shard_total: 16
+            shard_total: 20
           - tox_env: py315-parallel
             name: "3.15"
             profile: "3.15"
             os: ubuntu-24.04
             coverage: true
             shard: 12
-            shard_total: 16
+            shard_total: 20
           - tox_env: py315-parallel
             name: "3.15"
             profile: "3.15"
             os: ubuntu-24.04
             coverage: true
             shard: 13
-            shard_total: 16
+            shard_total: 20
           - tox_env: py315-parallel
             name: "3.15"
             profile: "3.15"
             os: ubuntu-24.04
             coverage: true
             shard: 14
-            shard_total: 16
+            shard_total: 20
           - tox_env: py315-parallel
             name: "3.15"
             profile: "3.15"
             os: ubuntu-24.04
             coverage: true
             shard: 15
-            shard_total: 16
+            shard_total: 20
           - tox_env: py315-parallel
             name: "3.15"
             profile: "3.15"
             os: ubuntu-24.04
             coverage: true
             shard: 16
-            shard_total: 16
+            shard_total: 20
+          - tox_env: py315-parallel
+            name: "3.15"
+            profile: "3.15"
+            os: ubuntu-24.04
+            coverage: true
+            shard: 17
+            shard_total: 20
+          - tox_env: py315-parallel
+            name: "3.15"
+            profile: "3.15"
+            os: ubuntu-24.04
+            coverage: true
+            shard: 18
+            shard_total: 20
+          - tox_env: py315-parallel
+            name: "3.15"
+            profile: "3.15"
+            os: ubuntu-24.04
+            coverage: true
+            shard: 19
+            shard_total: 20
+          - tox_env: py315-parallel
+            name: "3.15"
+            profile: "3.15"
+            os: ubuntu-24.04
+            coverage: true
+            shard: 20
+            shard_total: 20
           - tox_env: py314-parallel
             name: "3.14"
             profile: "3.14"
             os: ubuntu-24.04
             coverage: true
             shard: 1
-            shard_total: 16
+            shard_total: 20
             extra_tests: tests/cli_doc/test_cli_options_sync.py
           - tox_env: py314-parallel
             name: "3.14"
@@ -585,273 +623,336 @@ jobs:
             os: ubuntu-24.04
             coverage: true
             shard: 2
-            shard_total: 16
+            shard_total: 20
           - tox_env: py314-parallel
             name: "3.14"
             profile: "3.14"
             os: ubuntu-24.04
             coverage: true
             shard: 3
-            shard_total: 16
+            shard_total: 20
           - tox_env: py314-parallel
             name: "3.14"
             profile: "3.14"
             os: ubuntu-24.04
             coverage: true
             shard: 4
-            shard_total: 16
+            shard_total: 20
           - tox_env: py314-parallel
             name: "3.14"
             profile: "3.14"
             os: ubuntu-24.04
             coverage: true
             shard: 5
-            shard_total: 16
+            shard_total: 20
           - tox_env: py314-parallel
             name: "3.14"
             profile: "3.14"
             os: ubuntu-24.04
             coverage: true
             shard: 6
-            shard_total: 16
+            shard_total: 20
           - tox_env: py314-parallel
             name: "3.14"
             profile: "3.14"
             os: ubuntu-24.04
             coverage: true
             shard: 7
-            shard_total: 16
+            shard_total: 20
           - tox_env: py314-parallel
             name: "3.14"
             profile: "3.14"
             os: ubuntu-24.04
             coverage: true
             shard: 8
-            shard_total: 16
+            shard_total: 20
           - tox_env: py314-parallel
             name: "3.14"
             profile: "3.14"
             os: ubuntu-24.04
             coverage: true
             shard: 9
-            shard_total: 16
+            shard_total: 20
           - tox_env: py314-parallel
             name: "3.14"
             profile: "3.14"
             os: ubuntu-24.04
             coverage: true
             shard: 10
-            shard_total: 16
+            shard_total: 20
           - tox_env: py314-parallel
             name: "3.14"
             profile: "3.14"
             os: ubuntu-24.04
             coverage: true
             shard: 11
-            shard_total: 16
+            shard_total: 20
           - tox_env: py314-parallel
             name: "3.14"
             profile: "3.14"
             os: ubuntu-24.04
             coverage: true
             shard: 12
-            shard_total: 16
+            shard_total: 20
           - tox_env: py314-parallel
             name: "3.14"
             profile: "3.14"
             os: ubuntu-24.04
             coverage: true
             shard: 13
-            shard_total: 16
+            shard_total: 20
           - tox_env: py314-parallel
             name: "3.14"
             profile: "3.14"
             os: ubuntu-24.04
             coverage: true
             shard: 14
-            shard_total: 16
+            shard_total: 20
           - tox_env: py314-parallel
             name: "3.14"
             profile: "3.14"
             os: ubuntu-24.04
             coverage: true
             shard: 15
-            shard_total: 16
+            shard_total: 20
           - tox_env: py314-parallel
             name: "3.14"
             profile: "3.14"
             os: ubuntu-24.04
             coverage: true
             shard: 16
-            shard_total: 16
+            shard_total: 20
+          - tox_env: py314-parallel
+            name: "3.14"
+            profile: "3.14"
+            os: ubuntu-24.04
+            coverage: true
+            shard: 17
+            shard_total: 20
+          - tox_env: py314-parallel
+            name: "3.14"
+            profile: "3.14"
+            os: ubuntu-24.04
+            coverage: true
+            shard: 18
+            shard_total: 20
+          - tox_env: py314-parallel
+            name: "3.14"
+            profile: "3.14"
+            os: ubuntu-24.04
+            coverage: true
+            shard: 19
+            shard_total: 20
+          - tox_env: py314-parallel
+            name: "3.14"
+            profile: "3.14"
+            os: ubuntu-24.04
+            coverage: true
+            shard: 20
+            shard_total: 20
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 1
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 2
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 3
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 4
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 5
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 6
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 7
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 8
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 9
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 10
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 11
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 12
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 13
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 14
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 15
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 16
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 17
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 18
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 19
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 20
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 21
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 22
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 23
-            shard_total: 24
+            shard_total: 29
           - tox_env: py311-parallel
             name: "3.11"
             profile: "3.11"
             os: ubuntu-24.04
             coverage: true
             shard: 24
-            shard_total: 24
+            shard_total: 29
+          - tox_env: py311-parallel
+            name: "3.11"
+            profile: "3.11"
+            os: ubuntu-24.04
+            coverage: true
+            shard: 25
+            shard_total: 29
+          - tox_env: py311-parallel
+            name: "3.11"
+            profile: "3.11"
+            os: ubuntu-24.04
+            coverage: true
+            shard: 26
+            shard_total: 29
+          - tox_env: py311-parallel
+            name: "3.11"
+            profile: "3.11"
+            os: ubuntu-24.04
+            coverage: true
+            shard: 27
+            shard_total: 29
+          - tox_env: py311-parallel
+            name: "3.11"
+            profile: "3.11"
+            os: ubuntu-24.04
+            coverage: true
+            shard: 28
+            shard_total: 29
+          - tox_env: py311-parallel
+            name: "3.11"
+            profile: "3.11"
+            os: ubuntu-24.04
+            coverage: true
+            shard: 29
+            shard_total: 29
     runs-on: ${{ matrix.os }}
     env: &test-shard-env
       OS: ${{ matrix.os }}

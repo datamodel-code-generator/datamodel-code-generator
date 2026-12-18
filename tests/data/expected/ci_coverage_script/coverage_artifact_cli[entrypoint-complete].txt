@@ -6,6 +6,7 @@
     ".coverage.client-e2e-shard1-ubuntu-24.04",
     ".coverage.client-e2e-shard2-ubuntu-24.04",
     ".coverage.client-e2e-shard3-ubuntu-24.04",
+    ".coverage.client-e2e-shard4-ubuntu-24.04",
     ".coverage.client-httpx2-min-e2e-ubuntu-24.04",
     ".coverage.client-py311-e2e-ubuntu-24.04",
     ".coverage.fastapi-e2e-ubuntu-24.04",
@@ -32,6 +33,11 @@
     ".coverage.py311-parallel-shard22-ubuntu-24.04",
     ".coverage.py311-parallel-shard23-ubuntu-24.04",
     ".coverage.py311-parallel-shard24-ubuntu-24.04",
+    ".coverage.py311-parallel-shard25-ubuntu-24.04",
+    ".coverage.py311-parallel-shard26-ubuntu-24.04",
+    ".coverage.py311-parallel-shard27-ubuntu-24.04",
+    ".coverage.py311-parallel-shard28-ubuntu-24.04",
+    ".coverage.py311-parallel-shard29-ubuntu-24.04",
     ".coverage.py311-parallel-shard3-ubuntu-24.04",
     ".coverage.py311-parallel-shard4-ubuntu-24.04",
     ".coverage.py311-parallel-shard5-ubuntu-24.04",
@@ -49,7 +55,11 @@
     ".coverage.py314-parallel-shard14-ubuntu-24.04",
     ".coverage.py314-parallel-shard15-ubuntu-24.04",
     ".coverage.py314-parallel-shard16-ubuntu-24.04",
+    ".coverage.py314-parallel-shard17-ubuntu-24.04",
+    ".coverage.py314-parallel-shard18-ubuntu-24.04",
+    ".coverage.py314-parallel-shard19-ubuntu-24.04",
     ".coverage.py314-parallel-shard2-ubuntu-24.04",
+    ".coverage.py314-parallel-shard20-ubuntu-24.04",
     ".coverage.py314-parallel-shard3-ubuntu-24.04",
     ".coverage.py314-parallel-shard4-ubuntu-24.04",
     ".coverage.py314-parallel-shard5-ubuntu-24.04",
@@ -65,7 +75,11 @@
     ".coverage.py315-parallel-shard14-ubuntu-24.04",
     ".coverage.py315-parallel-shard15-ubuntu-24.04",
     ".coverage.py315-parallel-shard16-ubuntu-24.04",
+    ".coverage.py315-parallel-shard17-ubuntu-24.04",
+    ".coverage.py315-parallel-shard18-ubuntu-24.04",
+    ".coverage.py315-parallel-shard19-ubuntu-24.04",
     ".coverage.py315-parallel-shard2-ubuntu-24.04",
+    ".coverage.py315-parallel-shard20-ubuntu-24.04",
     ".coverage.py315-parallel-shard3-ubuntu-24.04",
     ".coverage.py315-parallel-shard4-ubuntu-24.04",
     ".coverage.py315-parallel-shard5-ubuntu-24.04",
@@ -80,6 +94,6 @@
   ],
   "stderr": "",
   "stdout": [
-    "Validated 74 coverage artifacts"
+    "Validated 88 coverage artifacts"
   ]
 }
