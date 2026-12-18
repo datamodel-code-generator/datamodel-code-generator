@@ -13846,8 +13846,10 @@ ignored it, and `minProperties`, `maxProperties` and `additionalProperties: fals
 typed by the class. With `--use-x-python-type-for-every-object` the definition is a root of the class, the extra items
 of a TypedDict are the class, and the counts of the keys apply where the output checks the length of the class:
 Pydantic on `dict`, `Mapping`, `OrderedDict`, `Counter` and `defaultdict`, msgspec on `dict` and `Mapping`. A value
-that the class does not hold, such as `{"a": "x"}` for `OrderedDict[str, int]`, is refused as for a field. Without the
-option such an object is typed as in 0.113.0.
+that the class does not hold, such as `{"a": "x"}` for `OrderedDict[str, int]`, is refused as for a field. An object
+whose `propertyNames` constrains its keys stays a `dict` of those keys, as the class cannot check them. The counts apply
+to the field or root itself, not to a map nested in its values or in its array items. Without the option such an object
+is typed as in 0.113.0.
 
 !!! tip "Usage"
 
