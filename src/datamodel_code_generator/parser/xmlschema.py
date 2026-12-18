@@ -245,6 +245,12 @@ _NUMERIC_FACET_KEYS = {
     "minExclusive": "exclusiveMinimum",
     "maxExclusive": "exclusiveMaximum",
 }
+_TEMPORAL_READERS = {
+    "date": _safe_date_expression,
+    "time": _safe_time_expression,
+    "date-time": _safe_datetime_expression,
+    "duration": _safe_day_time_duration_expression,
+}
 
 BUILTIN_TYPE_SCHEMAS: dict[str, JsonSchema] = {
     "anySimpleType": {},
@@ -586,6 +592,7 @@ class _XMLSchemaConverter:
         self._built_definitions: dict[DefinitionKey, JsonSchema] = {}
         self._definitions: dict[str, JsonSchema] = {}
         self._definition_names: dict[DefinitionKey, str] = {}
+        self._simple_type_keys: dict[str, DefinitionKey] = {}
         self.loaded_source_paths: set[Path] = set()
 
     def convert(self, source: Source, *, placeholder_title: bool = True) -> dict[str, YamlValue]:
@@ -890,6 +897,7 @@ class _XMLSchemaConverter:
         keys.update(self._element_definition_key(key) for key in self._resolved_referenced_elements())
         qualified_names = {key: key for key in sorted(keys, key=self._definition_sort_key)}
         self._definition_names.update(_name_definitions(qualified_names, _to_class_title, lone="as-written"))
+        self._simple_type_keys = {self._ref(key): key for key in map(self._type_definition_key, self.simple_types)}
 
     def _build_definitions(self) -> None:
         for keys, definition_key in (
@@ -1151,8 +1159,11 @@ class _XMLSchemaConverter:
             schema[max_key] = length
 
     def _parse_literal(self, value: str, schema: JsonSchema, *, parse_temporal: bool = False) -> Any:
+        """Read a default or fixed value as a value of ``schema``: of the named simple type a reference names."""
+        schema = self._literal_schema(schema)
         if any_of := schema.get("anyOf"):
-            return self._parse_union_literal(value, any_of, parse_temporal=parse_temporal)
+            member = next((member for member in any_of if self._accepts(value, member)), {})
+            return self._parse_literal(value, member, parse_temporal=parse_temporal)
         if parse_temporal and (parsed_temporal := self._parse_temporal_literal(value, schema)) is not None:
             return parsed_temporal
         match schema.get("type"):
@@ -1172,25 +1183,44 @@ class _XMLSchemaConverter:
 
     @staticmethod
     def _parse_temporal_literal(value: str, schema: JsonSchema) -> _PythonExpression | None:
-        if schema.get("type") != "string":
+        if schema.get("type") != "string" or (reader := _TEMPORAL_READERS.get(schema.get("format"))) is None:
             return None
-        match schema.get("format"):
-            case "date":
-                return _safe_date_expression(value)
-            case "time":
-                return _safe_time_expression(value)
-            case "date-time":
-                return _safe_datetime_expression(value)
-            case "duration":
-                return _safe_day_time_duration_expression(value)
-        return None
+        return reader(value)
 
-    def _parse_union_literal(self, value: str, schemas: Sequence[JsonSchema], *, parse_temporal: bool = False) -> Any:
-        for schema in schemas:
-            parsed = self._parse_literal(value, schema, parse_temporal=parse_temporal)
-            if parsed != value or schema.get("type") == "string":
-                return parsed
-        return value
+    def _literal_schema(self, schema: JsonSchema) -> JsonSchema:
+        """Return the definition of the named simple type that ``schema`` refers to, else ``schema``."""
+        if (ref := schema.get("$ref")) is not None and (key := self._simple_type_keys.get(ref)) is not None:
+            return self._build_definition(key)
+        return schema
+
+    def _accepts(self, value: str, schema: JsonSchema) -> bool:
+        """Return whether ``value`` is in the lexical space of the type of ``schema`` and meets its facets.
+
+        XML Schema reads the value of a union as its first member that accepts it; no member: the text stays (#8253).
+        """
+        schema = self._literal_schema(schema)
+        read = self._parse_literal(value, schema)
+        if any_of := schema.get("anyOf"):
+            accepted = any(self._accepts(value, member) for member in any_of)
+        elif schema.get("type") == "array":
+            accepted = all(self._accepts(item, schema.get("items", {})) for item in value.split())
+        elif schema.get("type") == "string" and schema.get("format") in _TEMPORAL_READERS:
+            accepted = self._parse_temporal_literal(value, schema) is not None
+        else:
+            accepted = schema.get("type", "string") == "string" or read != value
+        return (
+            accepted
+            and ((pattern := schema.get("pattern")) is None or re.fullmatch(pattern, value) is not None)
+            and ("enum" not in schema or read in schema["enum"])
+            and all(
+                test(read, schema[key]) for key, test in _xmlschema_literals.XSD_BOUND_TESTS.items() if key in schema
+            )
+            and all(
+                test(len(read if isinstance(read, list) else value), schema[key])
+                for key, test in _xmlschema_literals.XSD_LENGTH_TESTS.items()
+                if key in schema
+            )
+        )
 
     def _parse_list_literal(self, value: str, schema: JsonSchema, *, parse_temporal: bool = False) -> list[Any]:
         items = schema.get("items")

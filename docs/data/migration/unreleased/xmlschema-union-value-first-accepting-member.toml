@@ -1,0 +1,24 @@
+[[change]]
+id = "xmlschema-union-value-first-accepting-member"
+category = "experimental"
+title = "XML Schema union defaults and fixed values take the first member that accepts them"
+summary = "XML Schema and AsyncAPI inputs: the `default` or `fixed` value of an element or attribute whose type is an `xs:union`, named or inline, is read as the first member whose type and facets accept it, as XML Schema reads a union value: its enumeration, pattern, length and bounds, and the lexical form of its type. Before, the search stopped at the first string member, also one that does not accept the value. A default `1` on a union of a string enumeration such as `unbounded` and `xs:int` was `'1'` and is now `1`; a default `7` on a union of a date type and `xs:int` was `'7'` and is now `7`; a default `20` on a union of an `xs:int` with `maxInclusive` 10 and `xs:string` was `20` and is now `'20'`. A fixed value read this way is `Literal[4]` instead of `Literal['4']`. A value no member accepts stays the text."
+refs = ["#8254", "#8253"]
+decision = ["#8254"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["input-format.xmlschema", "input-format.asyncapi"], input_file_types = ["xmlschema", "asyncapi"] }
+covers = [
+    "main/xmlschema/main_xmlschema/named_simple_type_defaults_take_their_type[dataclass].py",
+    "main/xmlschema/main_xmlschema/named_simple_type_defaults_take_their_type[dataclass].values.txt",
+    "main/xmlschema/main_xmlschema/named_simple_type_defaults_take_their_type[pydantic-preset].py",
+    "main/xmlschema/main_xmlschema/named_simple_type_defaults_take_their_type[pydantic-preset].values.txt",
+    "main/xmlschema/main_xmlschema/named_simple_type_defaults_take_their_type[pydantic].py",
+    "main/xmlschema/main_xmlschema/named_simple_type_defaults_take_their_type[pydantic].values.txt",
+]
+
+[[change.cells]]
+input = ["tests/data/xmlschema/named_simple_type_defaults.xsd"]
+backends = "*"
+options = "*"

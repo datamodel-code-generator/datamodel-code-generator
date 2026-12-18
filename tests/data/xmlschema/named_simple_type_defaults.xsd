@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="IsoDay">
+    <xs:restriction base="xs:date">
+      <xs:pattern value="\d{4}-\d{2}-\d{2}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Count">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Flag">
+    <xs:restriction base="xs:boolean"/>
+  </xs:simpleType>
+  <xs:simpleType name="Days">
+    <xs:list itemType="IsoDay"/>
+  </xs:simpleType>
+  <xs:simpleType name="Version">
+    <xs:restriction base="xs:decimal"/>
+  </xs:simpleType>
+  <xs:simpleType name="Code">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+  <xs:simpleType name="CodeOrCount">
+    <xs:union memberTypes="Code xs:int"/>
+  </xs:simpleType>
+  <xs:simpleType name="CodeOrFlag">
+    <xs:union memberTypes="Code xs:boolean"/>
+  </xs:simpleType>
+  <xs:simpleType name="NestedCode">
+    <xs:union memberTypes="CodeOrFlag xs:int"/>
+  </xs:simpleType>
+  <xs:simpleType name="DayOrCount">
+    <xs:union memberTypes="IsoDay xs:int"/>
+  </xs:simpleType>
+  <xs:simpleType name="Unbounded">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="unbounded"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="UnboundedOrInt">
+    <xs:union memberTypes="Unbounded xs:int"/>
+  </xs:simpleType>
+  <xs:simpleType name="Letters">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Word">
+    <xs:union memberTypes="Unbounded Letters"/>
+  </xs:simpleType>
+  <xs:simpleType name="NestedBound">
+    <xs:union memberTypes="Word xs:int"/>
+  </xs:simpleType>
+  <xs:simpleType name="FlagOrCount">
+    <xs:union memberTypes="Flag Count"/>
+  </xs:simpleType>
+  <xs:simpleType name="DateOrInt">
+    <xs:union memberTypes="xs:date xs:int"/>
+  </xs:simpleType>
+  <xs:simpleType name="LettersOrInt">
+    <xs:union memberTypes="Letters xs:int"/>
+  </xs:simpleType>
+  <xs:simpleType name="Small">
+    <xs:restriction base="xs:int">
+      <xs:maxInclusive value="10"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="SmallOrText">
+    <xs:union memberTypes="Small xs:string"/>
+  </xs:simpleType>
+  <xs:simpleType name="Short">
+    <xs:restriction base="xs:string">
+      <xs:maxLength value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="ShortOrInt">
+    <xs:union memberTypes="Short xs:int"/>
+  </xs:simpleType>
+  <xs:simpleType name="Bounds">
+    <xs:list itemType="UnboundedOrInt"/>
+  </xs:simpleType>
+  <xs:simpleType name="Counts">
+    <xs:list itemType="xs:int"/>
+  </xs:simpleType>
+  <xs:simpleType name="CountsOrUnbounded">
+    <xs:union memberTypes="Counts Unbounded"/>
+  </xs:simpleType>
+  <xs:element name="Stop">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="restricted" type="IsoDay" minOccurs="0" default="2022-01-09"/>
+        <xs:element name="count" type="Count" minOccurs="0" default="5"/>
+        <xs:element name="flag" type="Flag" minOccurs="0" default="true"/>
+        <xs:element name="days" type="Days" minOccurs="0" default="2022-01-09 2022-01-10"/>
+        <xs:element name="either" type="DayOrCount" minOccurs="0" default="7"/>
+        <xs:element name="code" type="CodeOrCount" minOccurs="0" default="7"/>
+        <xs:element name="nested" type="NestedCode" minOccurs="0" default="7"/>
+        <xs:element name="bound" type="UnboundedOrInt" minOccurs="0" default="1"/>
+        <xs:element name="inlineBound" minOccurs="0" default="1">
+          <xs:simpleType>
+            <xs:union>
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="unbounded"/>
+                </xs:restriction>
+              </xs:simpleType>
+              <xs:simpleType>
+                <xs:restriction base="xs:int"/>
+              </xs:simpleType>
+            </xs:union>
+          </xs:simpleType>
+        </xs:element>
+        <xs:element name="nestedBound" type="NestedBound" minOccurs="0" default="7"/>
+        <xs:element name="letters" type="LettersOrInt" minOccurs="0" default="7"/>
+        <xs:element name="small" type="SmallOrText" minOccurs="0" default="20"/>
+        <xs:element name="short" type="ShortOrInt" minOccurs="0" default="123"/>
+        <xs:element name="bounds" type="Bounds" minOccurs="0" default="1 unbounded"/>
+        <xs:element name="counts" type="CountsOrUnbounded" minOccurs="0" default="2 3"/>
+        <xs:element name="countsWord" type="CountsOrUnbounded" minOccurs="0" default="unbounded"/>
+        <xs:element name="flagOrCount" type="FlagOrCount" minOccurs="0" default="5"/>
+        <xs:element name="dateOrInt" type="DateOrInt" minOccurs="0" default="7"/>
+        <xs:element name="limit" type="Count" minOccurs="0" fixed="3"/>
+        <xs:element name="fixedLetters" type="LettersOrInt" minOccurs="0" fixed="4"/>
+      </xs:sequence>
+      <xs:attribute name="version" type="Version" fixed="1.0"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

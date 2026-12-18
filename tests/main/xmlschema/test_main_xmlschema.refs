@@ -86,6 +86,16 @@ pydantic-strict-date-mapping	main/xmlschema/main_xmlschema/converted_defaults_ta
 	main/xmlschema/main_xmlschema/model_groups_and_wildcards.py
 [test_main_xmlschema_multiple_substitution_groups]
 	main/xmlschema/main_xmlschema/multiple_substitution_groups.py
+[test_main_xmlschema_named_simple_type_defaults_take_their_type]
+dataclass	main/xmlschema/main_xmlschema/named_simple_type_defaults_take_their_type[dataclass].py
+dataclass	main/xmlschema/main_xmlschema/named_simple_type_defaults_take_their_type[dataclass].values.txt
+dataclass	main/xmlschema/main_xmlschema/named_simple_type_defaults_take_their_type[dataclass].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+pydantic	main/xmlschema/main_xmlschema/named_simple_type_defaults_take_their_type[pydantic].py
+pydantic	main/xmlschema/main_xmlschema/named_simple_type_defaults_take_their_type[pydantic].values.txt
+pydantic	main/xmlschema/main_xmlschema/named_simple_type_defaults_take_their_type[pydantic].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+pydantic-preset	main/xmlschema/main_xmlschema/named_simple_type_defaults_take_their_type[pydantic-preset].py
+pydantic-preset	main/xmlschema/main_xmlschema/named_simple_type_defaults_take_their_type[pydantic-preset].values.txt
+pydantic-preset	main/xmlschema/main_xmlschema/named_simple_type_defaults_take_their_type[pydantic-preset].warnings.txt
 [test_main_xmlschema_named_type_element_defaults]
 default	main/xmlschema/main_xmlschema/named_type_element_defaults[default].py
 ignore-ref-siblings	main/xmlschema/main_xmlschema/named_type_element_defaults[ignore-ref-siblings].py	= main/xmlschema/main_xmlschema/named_type_element_defaults[default].py

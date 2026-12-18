@@ -46,7 +46,9 @@ class Timing(BaseModel):
     text: str | None = 'P1DT'
     untyped: str | None = 'P1DT'
     looped: Loop | None = Field('P1DT', validate_default=True)
-    listed: Spans | None = Field('P1DT', validate_default=True)
+    listed: Spans | None = Field(
+        [datetime_module.timedelta(days=1)], validate_default=True
+    )
     shared: str | None = '-P'
 
 

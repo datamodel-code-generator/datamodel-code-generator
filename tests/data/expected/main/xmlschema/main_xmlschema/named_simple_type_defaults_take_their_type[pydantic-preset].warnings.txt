@@ -1,0 +1,3 @@
+Pydantic does not take pattern on date; Stop.restricted is generated without this constraint.
+Pydantic does not take pattern on list[date]; Stop.days is generated without this constraint.
+Pydantic does not take pattern on DayOrCount1 | date; Stop.either is generated without this constraint.
