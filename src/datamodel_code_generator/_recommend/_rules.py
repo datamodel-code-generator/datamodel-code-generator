@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from datamodel_code_generator._name_words import pascal_words
 from datamodel_code_generator._option_names import configured_value
 from datamodel_code_generator._recommend._signals import (
+    FACT_NAMES,
     SIGNAL_NAMES,
     SignalName,
     normalize_name,
@@ -264,9 +265,9 @@ def pascal_case_input_stem(stem: str | None, taken: AbstractSet[str]) -> str | N
 
 
 def format_text(template: str, signals: Signals) -> str:
-    """Fill a rule text with signal counts and facts, writing none for an empty fact and not measured for a count."""
+    """Fill a rule text with signal counts and facts: none for an empty fact, not measured for a missing one."""
     return template.format_map({
-        **dict.fromkeys(SIGNAL_NAMES, "not measured"),
+        **dict.fromkeys(SIGNAL_NAMES | FACT_NAMES, "not measured"),
         **signals.counts,
         **{name: value or "none" for name, value in signals.facts.items()},
     })

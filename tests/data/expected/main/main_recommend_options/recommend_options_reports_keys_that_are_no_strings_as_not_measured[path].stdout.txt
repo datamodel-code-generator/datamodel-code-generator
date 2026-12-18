@@ -3,16 +3,16 @@ Option recommendations (experimental; quick mode; rules 2026-12-17)
 Schema  OpenAPI 3.1.0 (OpenAPI scopes: paths)
   components                       not measured, 1 operations
   inline objects / enums           not measured / not measured, nesting depth not measured
-  shared property names            not measured (none)
+  shared property names            not measured (not measured)
   inline names = component names   not measured
   repeated inline objects / enums  not measured of not measured shapes / not measured of not measured value sets
-  titled components                not measured: not measured shared titles (none), not measured equal another key, not measured equal their own key
-  inline titles                    not measured objects, most repeated not measured (none)
+  titled components                not measured: not measured shared titles (not measured), not measured equal another key, not measured equal their own key
+  inline titles                    not measured objects, most repeated not measured (not measured)
   unions                           not measured oneOf/anyOf, not measured with a discriminator, not measured inline variants
   union branch tags                not measured tagged, not measured single required key, not measured tagged only through allOf $ref, not measured copy their parent
-  component keys                   none; not measured dotted in not measured namespaces
+  component keys                   not measured; not measured dotted in not measured namespaces
   constraint keywords              uniqueItems not measured, patternProperties not measured (not measured beyond a typed map), multipleOf not measured, OpenAPI 3.0 nullable not measured, boolean exclusive bounds not measured
-  formats                          not measured (none), decimal not measured; int32/int64 not measured, ranges not enforced
+  formats                          not measured (not measured), decimal not measured; int32/int64 not measured, ranges not enforced
   integer/number/boolean schemas   not measured
 
 Start from  --preset standard-py310-20261217

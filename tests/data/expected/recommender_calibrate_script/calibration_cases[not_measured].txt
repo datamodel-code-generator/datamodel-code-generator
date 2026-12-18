@@ -348,14 +348,9 @@ A value is proposed for a new dated preset when it wins on at least 70% of the c
         },
         "disagreements": [],
         "facts": {
-          "duplicate_title_examples": "",
-          "format_examples": "",
-          "inline_title_examples": "",
-          "key_style": "",
           "root_title": "",
           "schema": "OpenAPI 3.1.0",
-          "scopes": "schemas",
-          "shared_inline_name_examples": ""
+          "scopes": "schemas"
         },
         "format": "json",
         "input": {
