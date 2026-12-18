@@ -1,0 +1,27 @@
+asyncapi: 2.6.0
+info:
+  title: Device events
+  version: 1.0.0
+channels:
+  device/ping:
+    publish:
+      message:
+        payload:
+          $ref: '#/components/schemas/Ping'
+  device/reset:
+    subscribe:
+      message:
+        $ref: '#/components/messages/Reset'
+components:
+  messages:
+    Reset:
+      payload:
+        const:
+          action: reset
+        additionalProperties: false
+  schemas:
+    Ping:
+      const:
+        type: ping
+        version: 1
+      additionalProperties: false

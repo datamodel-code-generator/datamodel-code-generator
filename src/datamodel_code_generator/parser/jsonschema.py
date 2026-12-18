@@ -7483,10 +7483,11 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                         data_type = self.get_data_type(obj)
                 else:
                     data_type = self.get_data_type(obj)
-            case "legacy-root-const-unread" | _:
-                data_type = self.data_type_manager.get_data_type(
-                    Types.any,
-                )
+            case "legacy-root-const-unread":
+                record_parsed_root("unread-const-root", obj.schema_location, path)
+                data_type = self.data_type_manager.get_data_type(Types.any)
+            case _:
+                data_type = self.data_type_manager.get_data_type(Types.any)
         selected_root_type = data_model_root_type or self.data_model_root_type
         is_type_alias = selected_root_type.IS_ALIAS
         root_null = self._null_facts(obj, "root-type")

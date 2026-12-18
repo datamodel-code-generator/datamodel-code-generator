@@ -243,8 +243,9 @@ def _document(text: str, kind: SchemaKind, what: str, decoded: DecodedInput | No
 def _measure(
     request: RecommendRequest, kind: SchemaKind, document: dict[str, Any], input_: TrialInput, analysed: _Input
 ) -> Signals:
-    """Return the signals of a schema document; of OpenAPI, those of what a generation of the configuration parses.
+    """Return the signals of a schema document with the parser's record of a generation of the configuration.
 
+    The record gives the roots whose const the parser leaves unread and, of OpenAPI, the schemas the signals measure.
     The generation reads ``input_``, which holds the document, and shares the remote documents of ``analysed``.
     """
     from datamodel_code_generator._recommend import _signals, _trial  # noqa: PLC0415
@@ -257,11 +258,9 @@ def _measure(
             openapi_scopes=frozenset(scope.value for scope in _openapi_scopes_or_default(config.openapi_scopes)),
             parsed=_trial.parsed_roots(
                 input_,
-                request.generation_config({"input_file_type": InputFileType.OpenAPI}),
+                request.generation_config({"input_file_type": InputFileType(kind)}),
                 remote_text_cache=analysed.remote_text_cache,
-            )
-            if kind == "openapi"
-            else (),
+            ),
         )
 
 

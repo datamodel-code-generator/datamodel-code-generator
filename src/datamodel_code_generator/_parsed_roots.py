@@ -14,7 +14,11 @@ if TYPE_CHECKING:
     from datamodel_code_generator.reference import SchemaLocation
 
 ParsedRoot: TypeAlias = tuple[str, "SchemaLocation", tuple[str, ...]]
-"""A schema the walk parses: its role, where it is, and the key of the model it builds (parameters share one)."""
+"""A schema the walk parses: its role, where it is, and the key of the model it builds (parameters share one).
+
+A root whose type the run leaves any value though it holds a const (row ``legacy-root-const-unread`` of
+``JsonSchemaParser._root_type_row``) is noted again with role ``unread-const-root``.
+"""
 _PARSED_ROOTS: ContextVar[list[ParsedRoot] | None] = ContextVar("parsed_roots", default=None)
 
 

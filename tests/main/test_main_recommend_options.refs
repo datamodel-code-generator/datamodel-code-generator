@@ -38,7 +38,6 @@ json-data	main/main_recommend_options/recommend_options_compares_candidates[json
 left-out-option	main/main_recommend_options/recommend_options_compares_candidates[left-out-option].stdout.txt
 package-output	main/main_recommend_options/recommend_options_compares_candidates[package-output].stdout.txt
 preset-argument	main/main_recommend_options/recommend_options_compares_candidates[preset-argument].stdout.txt
-rejected-candidates	main/main_recommend_options/recommend_options_compares_candidates[rejected-candidates].stdout.txt
 server-target	main/main_recommend_options/recommend_options_compares_candidates[server-target].stdout.txt
 unconstrained-fields	main/main_recommend_options/recommend_options_compares_candidates[unconstrained-fields].stdout.txt
 unconstrained-fields-of-the-kept-parse	main/main_recommend_options/recommend_options_compares_candidates[unconstrained-fields-of-the-kept-parse].stdout.txt
@@ -48,7 +47,6 @@ unconstrained-fields-per-module	main/main_recommend_options/recommend_options_co
 [test_recommend_options_compares_candidates_for_projects]
 	main/main_recommend_options/recommend_options_compares_candidates_for_projects.stdout.txt
 [test_recommend_options_compares_candidates_from_stdin]
-all-rejected	main/main_recommend_options/recommend_options_compares_candidates_from_stdin[all-rejected].stdout.txt
 schema	main/main_recommend_options/recommend_options_compares_candidates_from_stdin[schema].stdout.txt
 [test_recommend_options_compares_candidates_from_url]
 	main/main_recommend_options/recommend_options_compares_candidates_from_url.stdout.txt
@@ -80,12 +78,15 @@ asyncapi-avro-merged-names	main/main_recommend_options/recommend_options_for_sch
 asyncapi-avro-messages	main/main_recommend_options/recommend_options_for_schemas[asyncapi-avro-messages].stdout.txt
 asyncapi-avro-payload	main/main_recommend_options/recommend_options_for_schemas[asyncapi-avro-payload].stdout.txt
 asyncapi-avro-shared-names	main/main_recommend_options/recommend_options_for_schemas[asyncapi-avro-shared-names].stdout.txt
+asyncapi-const-payload-roots	main/main_recommend_options/recommend_options_for_schemas[asyncapi-const-payload-roots].stdout.txt
 asyncapi-multi-format-extension	main/main_recommend_options/recommend_options_for_schemas[asyncapi-multi-format-extension].stdout.txt
 asyncapi-v3	main/main_recommend_options/recommend_options_for_schemas[asyncapi-v3].stdout.txt
 blank-union-titles	main/main_recommend_options/recommend_options_for_schemas[blank-union-titles].stdout.txt
 callbacks-api	main/main_recommend_options/recommend_options_for_schemas[callbacks-api].stdout.txt
 chain-pathlevel-paths	main/main_recommend_options/recommend_options_for_schemas[chain-pathlevel-paths].stdout.txt
 components-boolean-schema	main/main_recommend_options/recommend_options_for_schemas[components-boolean-schema].stdout.txt
+const-object-root-closed	main/main_recommend_options/recommend_options_for_schemas[const-object-root-closed].stdout.txt
+const-object-roots-open	main/main_recommend_options/recommend_options_for_schemas[const-object-roots-open].stdout.txt
 draft-07-pattern-map	main/main_recommend_options/recommend_options_for_schemas[draft-07-pattern-map].stdout.txt
 enums-read-as-their-const	main/main_recommend_options/recommend_options_for_schemas[enums-read-as-their-const].stdout.txt
 explicit-options	main/main_recommend_options/recommend_options_for_schemas[explicit-options].stdout.txt
@@ -112,7 +113,7 @@ model-name-map-class-key-api	main/main_recommend_options/recommend_options_for_s
 number-or-boolean	main/main_recommend_options/recommend_options_for_schemas[number-or-boolean].stdout.txt
 number-or-boolean-pydantic-2-8	main/main_recommend_options/recommend_options_for_schemas[number-or-boolean-pydantic-2-8].stdout.txt
 older-preset	main/main_recommend_options/recommend_options_for_schemas[older-preset].stdout.txt
-one-member-combinators-as-their-member	main/main_recommend_options/recommend_options_for_schemas[one-member-combinators-as-their-member].stdout.txt
+one-member-combinators-beside-unread-schemas	main/main_recommend_options/recommend_options_for_schemas[one-member-combinators-beside-unread-schemas].stdout.txt
 openapi-schema-key-component	main/main_recommend_options/recommend_options_for_schemas[openapi-schema-key-component].stdout.txt
 openapi-scopes	main/main_recommend_options/recommend_options_for_schemas[openapi-scopes].stdout.txt
 parameters-content-api	main/main_recommend_options/recommend_options_for_schemas[parameters-content-api].stdout.txt
@@ -188,6 +189,8 @@ other-form	main/main_recommend_options/recommend_options_reads_requires_python[o
 table-changes	main/main_recommend_options/recommend_options_reads_requires_python[table-changes].stdout.txt
 [test_recommend_options_rejects_candidates_that_fail]
 	main/main_recommend_options/recommend_options_rejects_candidates_that_fail.stdout.txt
+[test_recommend_options_rejects_candidates_with_generation_errors]
+	main/main_recommend_options/recommend_options_rejects_candidates_with_generation_errors.stdout.txt
 [test_recommend_options_small_schema_default]
 	main/main_recommend_options/recommend_options_small_schema_default.stdout.txt
 [test_recommend_options_without_schema_rules]

@@ -131,20 +131,6 @@ _REF_ANNOTATION_KEYWORDS = _SHAPE_IGNORED_KEYWORDS | {
     "readOnly",
     "writeOnly",
 }
-_ROOT_TYPE_KEYWORDS = frozenset({
-    "type",
-    "$ref",
-    "enum",
-    "items",
-    "prefixItems",
-    "anyOf",
-    "oneOf",
-    "allOf",
-    "patternProperties",
-    "propertyNames",
-    "additionalProperties",
-})
-"""The keywords whose rows take a root before a const does, or that make it a map."""
 _CONSTRAINT_ONLY_KEYWORDS = frozenset({"type", "properties", "required", "description", "title", "$comment"})
 _COERCIBLE_TYPES = frozenset({"integer", "number", "boolean"})
 _NUMBER_OR_BOOLEAN = frozenset({"number", "boolean"})
@@ -181,11 +167,6 @@ def _is_object(node: Mapping[str, Any]) -> bool:
 
 def _is_enum(node: Mapping[str, Any]) -> bool:
     return isinstance(values := node.get("enum"), list) and any(value is not None for value in values)
-
-
-def _untyped_const_root(node: Mapping[str, object]) -> bool:
-    """Return whether a root schema holds a const and no keyword that builds its type first (``_root_type_row``)."""
-    return "const" in node and node.keys().isdisjoint(_ROOT_TYPE_KEYWORDS)
 
 
 def _is_null(node: Mapping[str, Any]) -> bool:
@@ -393,7 +374,7 @@ def _parsed_schemas(
         )
         if (component := role == "schema" and location.tokens[:-1] == _COMPONENT_SCHEMAS) and node is not None:
             emitted[location.tokens[-1]] = components[location.tokens[-1]]
-        if role in {"document", "operation"} or component or node is None or id(node) in walked:
+        if role in {"document", "operation", "unread-const-root"} or component or node is None or id(node) in walked:
             continue
         walked.add(id(node))
         if role != "parameter" or api:
@@ -626,7 +607,6 @@ class _Walker:
             return False
         if isinstance(node, dict) and not self.count_reference(node, key):
             self.count_keywords(node)
-            self.counts["untyped_const_roots"] += _untyped_const_root(node)
             self.walk_children(node, parent=key, name="", depth=0, component=key)
         return True
 
@@ -963,13 +943,14 @@ def measure_signals(
     kind: SchemaKind,
     *,
     openapi_scopes: AbstractSet[str],
-    parsed: Iterable[ParsedRoot] = (),
+    parsed: Sequence[ParsedRoot],
 ) -> Signals:
     """Measure the naming-relevant signals of one OpenAPI, AsyncAPI, or JSON Schema document.
 
-    For OpenAPI, what is measured is what a generation of the configuration parses, by the parser's record of it
-    (``parsed``, ``_parsed_schemas``): the component schemas, and the request, response, parameter and header schemas
-    of the scopes.
+    ``parsed`` is the parser's record of what a generation of the configuration parses. The roots whose const it
+    leaves any value are counted from it, as the parser decides their type. For OpenAPI, what is measured is what the
+    generation parses (``_parsed_schemas``): the component schemas, and the request, response, parameter and header
+    schemas of the scopes.
     """
     all_components = _components(document, kind)
     walker = _Walker(document, _component_refs(kind, all_components), _dialect(document, kind))
@@ -977,6 +958,7 @@ def measure_signals(
     extra: list[tuple[str, object]] = []
     emitted = all_components
     counts["operations"] = _count_operations(document, kind)
+    counts["untyped_const_roots"] = len({key for role, _, key in parsed if role == "unread-const-root"})
     if kind == "openapi":
         extra, emitted, counts["inline_object_bodies"], operations = _parsed_schemas(
             document, all_components, parsed, api="api" in openapi_scopes
@@ -997,7 +979,6 @@ def measure_signals(
     if kind == "jsonschema":
         root = {key: value for key, value in document.items() if key not in DEFINITION_KEYS}
         walker.count_keywords(root)
-        counts["untyped_const_roots"] += _untyped_const_root(root)
         walker.walk_children(root, parent="#", name="", depth=0, component="")
         counts["root_is_object"] = _is_object(root) or root.get("type") == "object"
         root_title = _title(root)
