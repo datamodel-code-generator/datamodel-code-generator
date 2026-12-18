@@ -2839,6 +2839,22 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         option="--read-const-at-roots",
     ),
+    LegacyRow(
+        "legacy-object-x-python-type-skipped-by-map-sites",
+        (
+            "without `--use-x-python-type-for-every-object`, an object schema whose `x-python-type` names a class its "
+            "type does not fit is typed by that class on a field only: an object-map root is a `dict` that drops the "
+            "class, the value of an `additionalProperties` of a TypedDict is a `dict`, and `minProperties`, "
+            "`maxProperties` and `additionalProperties: false` apply to a `dict` or mapping type only "
+            "(`parser/jsonschema.py:JsonSchemaParser._map_site_python_type`, "
+            "`parser/jsonschema.py:JsonSchemaParser._assemble_field_constraints`)"
+        ),
+        witness=(
+            "--input tests/data/jsonschema/x_python_type_every_object.json --input-file-type jsonschema "
+            "--output-model-type pydantic_v2.BaseModel --formatters builtin"
+        ),
+        option="--use-x-python-type-for-every-object",
+    ),
 )
 """Every ``legacy-*`` row of ``src/``, in the order of the page table."""
 

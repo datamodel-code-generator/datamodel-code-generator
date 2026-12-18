@@ -8891,6 +8891,24 @@ reuse_model-x_python_import_pointer_targets.json	main/jsonschema/main_jsonschema
 reuse_model-x_python_import_pointer_targets_external/main.json	main/jsonschema/main_jsonschema/x_python_import_pointer_targets[reuse_model-x_python_import_pointer_targets_external_main.json].py	= main/jsonschema/main_jsonschema/x_python_import_pointer_targets[default-x_python_import_pointer_targets_external_main.json].py
 [test_main_jsonschema_x_python_import_unused]
 	main/jsonschema/main_jsonschema/x_python_import_unused.py
+[test_main_jsonschema_x_python_type_every_object]
+every-object-msgspec.Struct	main/jsonschema/main_jsonschema/x_python_type_every_object[every-object-msgspec.Struct].py
+every-object-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/x_python_type_every_object[every-object-pydantic_v2.BaseModel].payloads.txt
+every-object-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/x_python_type_every_object[every-object-pydantic_v2.BaseModel].py
+every-object-typing.TypedDict	main/jsonschema/main_jsonschema/x_python_type_every_object[every-object-typing.TypedDict].py
+released-msgspec.Struct	main/jsonschema/main_jsonschema/x_python_type_every_object[released-msgspec.Struct].py
+released-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/x_python_type_every_object[released-pydantic_v2.BaseModel].payloads.txt
+released-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/x_python_type_every_object[released-pydantic_v2.BaseModel].py
+released-typing.TypedDict	main/jsonschema/main_jsonschema/x_python_type_every_object[released-typing.TypedDict].py
+[test_main_jsonschema_x_python_type_every_object_nullable_map]
+every-object-legacy-maps	main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[every-object-legacy-maps].payloads.txt
+every-object-legacy-maps	main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[every-object-legacy-maps].py
+every-object-single-dict	main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[every-object-single-dict].payloads.txt	= main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[released-single-dict].payloads.txt
+every-object-single-dict	main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[every-object-single-dict].py
+released-legacy-maps	main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[released-legacy-maps].payloads.txt	= main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[every-object-legacy-maps].payloads.txt
+released-legacy-maps	main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[released-legacy-maps].py
+released-single-dict	main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[released-single-dict].payloads.txt
+released-single-dict	main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[released-single-dict].py
 [test_main_keep_model_order_field_references]
 	main/jsonschema/main_jsonschema/main_keep_model_order_field_references.py	= main/jsonschema/keep_model_order_field_references.py
 [test_main_keep_model_order_matrix_keep_model_order_field_references]

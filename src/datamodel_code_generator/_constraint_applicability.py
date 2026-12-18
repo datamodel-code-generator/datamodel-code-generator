@@ -216,6 +216,11 @@ _MAPPING_CLASS_PATHS: Final[frozenset[str]] = (
 )
 """The classes, by the path that classifies them, whose length counts their keys and on which Pydantic checks one:
 the classes that take the property counts of a map (``key_count_keywords``, ``OutputKeywords.mapping_classes``)."""
+_OPTION_MAPPING_CLASS_PATHS: Final[frozenset[str]] = frozenset({
+    "collections.defaultdict",
+    "typing.DefaultDict",
+})
+"""Mapping classes counted only for an x-python-type under ``--use-x-python-type-for-every-object``."""
 _MSGSPEC_MAPPING_CLASS_PATHS: Final[frozenset[str]] = _MAPPING_CLASS_PATHS - _ORDERED_AND_COUNTER
 """The mapping classes msgspec decodes as a dict, on which ``msgspec.Meta`` checks the number of keys as a length;
 ``Meta`` refuses a length on an ``OrderedDict`` or a ``Counter``."""
@@ -320,7 +325,9 @@ class OutputKeywords:
     keywords, and ``literals_take`` that a ``Literal`` takes the keywords its values take. ``zero_bound_classes`` maps
     a class built for one zero bound to the keyword it enforces itself (row ``legacy-consumed-at-object-property``),
     ``writes_constrained_types`` tells that the type manager writes scalar constraints into ``con*`` types, and
-    ``mapping_classes`` are the classes whose length counts their keys and on which the output checks one.
+    ``mapping_classes`` are the classes whose length counts their keys and on which the output checks one, and
+    ``option_mapping_classes`` those it checks one on that count the keys of the type of an x-python-type only under
+    ``--use-x-python-type-for-every-object``.
     ``regex_engines`` are the engines the models compile a ``pattern`` on (``_regex_syntax.read_pattern``): none for
     the standard-library outputs, Python's ``re`` for msgspec, and Rust beside it for Pydantic. ``format_keyword_forms``
     maps a mapped type (a ``types.py:Types`` name) written as a class that is no ``con*`` call to how the output keeps
@@ -346,6 +353,7 @@ class OutputKeywords:
     int_values: range | None
     drops_non_finite_bounds: bool
     refused_literal_types: tuple[type, ...]
+    option_mapping_classes: frozenset[str] = frozenset()
     regex_engines: frozenset[str] = frozenset()
     lists_standard_types: bool = False
     format_keyword_forms: Mapping[str, FormatKeywordForm] = field(default_factory=lambda: MappingProxyType({}))
@@ -364,6 +372,7 @@ BASE_OUTPUT: Final = OutputKeywords(
     int_values=None,
     drops_non_finite_bounds=False,
     refused_literal_types=(),
+    option_mapping_classes=_OPTION_MAPPING_CLASS_PATHS,
 )
 """The rows of the type manager of the standard-library outputs (dataclasses, TypedDict)."""
 PYDANTIC_OUTPUT: Final = replace(
@@ -390,6 +399,7 @@ MSGSPEC_OUTPUT: Final = replace(
     fixed_tuples_take_length=False,
     literals_take=False,
     mapping_classes=_MSGSPEC_MAPPING_CLASS_PATHS,
+    option_mapping_classes=frozenset(),
     int_values=range(-(2**63), 2**63),
     drops_non_finite_bounds=True,
     refused_literal_types=(float, bytes),

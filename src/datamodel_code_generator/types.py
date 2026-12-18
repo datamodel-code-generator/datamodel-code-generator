@@ -2398,16 +2398,78 @@ def _annotation_base_path(expression: PythonTypeExpr, target_version: tuple[int,
     )
 
 
-def _qualified_type_path(expression: PythonTypeExpr, target_version: tuple[int, int]) -> str:
-    """Return the path that classifies the type an annotation names, that of the type Annotated or Final qualifies."""
-    from datamodel_code_generator._python_type_annotation import python_type_expr_arguments  # noqa: PLC0415
+def _annotation_members(
+    expression: PythonTypeExpr, target_version: tuple[int, int], *, unions_take: bool
+) -> tuple[PythonTypeExpr, str, tuple[PythonTypeExpr, ...] | None]:
+    """Return the base, the classifying path and the members whose keywords an annotation takes, or None for no members.
+
+    The base and the path are those of ``_annotation_base_path``; an annotation that takes its own keywords has no
+    members. A union takes what every member other than ``None`` takes, none where the output's unions take none
+    (``unions_take``, ``ANNOTATION_UNIONS_TAKE_CONSTRAINTS``), and Annotated or Final what the type it qualifies takes.
+    """
+    from datamodel_code_generator._python_type_annotation import (  # noqa: PLC0415
+        PythonTypeUnion,
+        python_type_expr_arguments,
+        python_type_expr_base_name,
+    )
 
     base, path = _annotation_base_path(expression, target_version)
-    if base is expression or path not in _QUALIFIER_PATHS:
-        return path
-    return next(
-        (_qualified_type_path(member, target_version) for member in python_type_expr_arguments(expression)[:1]), path
+    if isinstance(expression, PythonTypeUnion) or (base is not expression and path in _UNION_PATHS):
+        if not unions_take:
+            return base, path, ()
+        return (
+            base,
+            path,
+            tuple(
+                member
+                for member in python_type_expr_arguments(expression)
+                if python_type_expr_base_name(member) != NONE
+            ),
+        )
+    if base is not expression and path in _QUALIFIER_PATHS:
+        return base, path, python_type_expr_arguments(expression)[:1]
+    return base, path, None
+
+
+def _key_count_keywords(
+    manager: DataTypeManager, expression: PythonTypeExpr, target_version: tuple[int, int]
+) -> frozenset[str]:
+    """Return the keywords an annotation takes as the property counts of a map, with the option's mapping classes.
+
+    A class of ``OPTION_MAPPING_CLASS_PATHS`` takes the lengths, any other what ``type_constraint_keywords`` gives it;
+    a union and a qualifier take what their members take (``_annotation_members``), as ``constraint_keywords`` does.
+    """
+    _, path, members = _annotation_members(
+        expression, target_version, unions_take=manager.ANNOTATION_UNIONS_TAKE_CONSTRAINTS
     )
+    if members is not None:
+        return _applicability.member_keywords(
+            (_key_count_keywords(manager, member, target_version) for member in members), number_values=False
+        )
+    if path in manager.OPTION_MAPPING_CLASS_PATHS:
+        return _applicability.LENGTH_KEYWORDS
+    return manager.type_constraint_keywords(path, target_version, counts_keys=True)
+
+
+def _counts_keys_of(manager: DataTypeManager, data_type: DataType) -> bool:
+    """Return whether the output counts the keys of the class of an x-python-type: an object's counts apply to it.
+
+    The annotation the type records decides (``_key_count_keywords``), not the models of the definitions it names, so a
+    mapping of models counts its keys as a mapping of other values does.
+    """
+    return (
+        data_type.python_type is not None
+        and _key_count_keywords(manager, data_type.python_type.expression, manager.python_version.version_key)
+        == _applicability.LENGTH_KEYWORDS
+    )
+
+
+def _qualified_type_path(expression: PythonTypeExpr, target_version: tuple[int, int]) -> str:
+    """Return the path that classifies the type an annotation names, that of the type Annotated or Final qualifies."""
+    _, path, members = _annotation_members(expression, target_version, unions_take=False)
+    if path not in _QUALIFIER_PATHS or not members:
+        return path
+    return _qualified_type_path(members[0], target_version)
 
 
 @cache
@@ -2641,6 +2703,7 @@ class DataTypeManager(ABC):
     REFUSED_LITERAL_TYPES: ClassVar[tuple[type, ...]] = _applicability.BASE_OUTPUT.refused_literal_types
     MAPPING_CLASS_PATHS: ClassVar[frozenset[str]] = _applicability.BASE_OUTPUT.mapping_classes
     """The classes, by their classifying path, whose length counts their keys and on which the output checks one."""
+    OPTION_MAPPING_CLASS_PATHS: ClassVar[frozenset[str]] = _applicability.BASE_OUTPUT.option_mapping_classes
     REGEX_ENGINES: ClassVar[frozenset[str]] = _applicability.BASE_OUTPUT.regex_engines
     """The regex engines the models compile a schema's ``pattern`` on (``_regex_syntax.read_pattern``)."""
     _WRITES_CONSTRAINED_TYPES: ClassVar[bool] = _applicability.BASE_OUTPUT.writes_constrained_types
@@ -3092,23 +3155,12 @@ class DataTypeManager(ABC):
         """
         from datamodel_code_generator._python_type_annotation import (  # noqa: PLC0415
             PythonTypeEllipsis,
-            PythonTypeUnion,
             python_type_expr_arguments,
-            python_type_expr_base_name,
         )
 
-        base, path = _annotation_base_path(expression, target_version)
-        members = None
-        if isinstance(expression, PythonTypeUnion) or (base is not expression and path in _UNION_PATHS):
-            if not cls.ANNOTATION_UNIONS_TAKE_CONSTRAINTS:
-                return _applicability.NO_KEYWORDS
-            members = tuple(
-                member
-                for member in python_type_expr_arguments(expression)
-                if python_type_expr_base_name(member) != NONE
-            )
-        elif base is not expression and path in _QUALIFIER_PATHS:
-            members = python_type_expr_arguments(expression)[:1]
+        base, path, members = _annotation_members(
+            expression, target_version, unions_take=cls.ANNOTATION_UNIONS_TAKE_CONSTRAINTS
+        )
         if members is not None:
             return _applicability.member_keywords(
                 (

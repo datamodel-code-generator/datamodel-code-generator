@@ -9,7 +9,7 @@ This documentation is auto-generated from test cases.
 | Category | Options | Description |
 |----------|---------|-------------|
 | 📁 [Base Options](base-options.md) | 26 | Input/output configuration |
-| 🔧 [Typing Customization](typing-customization.md) | 70 | Type annotation and import behavior |
+| 🔧 [Typing Customization](typing-customization.md) | 71 | Type annotation and import behavior |
 | 🏷️ [Field Customization](field-customization.md) | 48 | Field naming and docstring behavior |
 | 🏗️ [Model Customization](model-customization.md) | 85 | Model generation behavior |
 | 🎨 [Template Customization](template-customization.md) | 30 | Output formatting and custom rendering |
@@ -27,7 +27,7 @@ Use these pages when you know the workflow area but not the exact option name.
 |-------|---------|--------|
 | [Model Customization](topics/model-customization.md) | 43 | Model Naming, Model Reuse, Model Shape, Root Model |
 | [Template Customization](topics/template-customization.md) | 23 | Custom Templates, Generated Output, Imports, Output Formatting |
-| [Typing Customization](topics/typing-customization.md) | 45 | Imports, Collection Types, Type Alias, Type Mapping, Type Syntax |
+| [Typing Customization](topics/typing-customization.md) | 46 | Imports, Collection Types, Type Alias, Type Mapping, Type Syntax |
 | [OpenAPI](topics/openapi.md) | 15 | OpenAPI Naming, OpenAPI Paths, OpenAPI Scopes, Read Only Write Only |
 
 ## 🔗 Option Relationships
@@ -515,6 +515,7 @@ These links are generated from CLI option metadata and summarize options that im
 - [`--use-validate-default-for-root-model-type-aliases`](typing-customization.md#use-validate-default-for-root-model-type-aliases)
 - [`--use-x-python-import-for-every-ref`](typing-customization.md#use-x-python-import-for-every-ref)
 - [`--use-x-python-type-as-written`](typing-customization.md#use-x-python-type-as-written)
+- [`--use-x-python-type-for-every-object`](typing-customization.md#use-x-python-type-for-every-object)
 
 ### V {#v}
 

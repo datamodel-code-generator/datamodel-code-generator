@@ -82,6 +82,8 @@ use-validate-default-for-root-model-type-aliases-command-line	main/preset_opt_in
 use-validate-default-for-root-model-type-aliases-pyproject	main/preset_opt_in_options/preset_option_turned_off[use-validate-default-for-root-model-type-aliases-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[use-validate-default-for-root-model-type-aliases-command-line].model.py
 use-x-python-import-for-every-ref-command-line	main/preset_opt_in_options/preset_option_turned_off[use-x-python-import-for-every-ref-command-line].model.py
 use-x-python-import-for-every-ref-pyproject	main/preset_opt_in_options/preset_option_turned_off[use-x-python-import-for-every-ref-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[use-x-python-import-for-every-ref-command-line].model.py
+use-x-python-type-for-every-object-command-line	main/preset_opt_in_options/preset_option_turned_off[use-x-python-type-for-every-object-command-line].model.py
+use-x-python-type-for-every-object-pyproject	main/preset_opt_in_options/preset_option_turned_off[use-x-python-type-for-every-object-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[use-x-python-type-for-every-object-command-line].model.py
 [test_preset_sets_opt_in_option]
 apply-default-values-to-true-properties-practical	main/preset_opt_in_options/preset_sets_opt_in_option[apply-default-values-to-true-properties-practical].model.py
 apply-default-values-to-true-properties-standard	main/preset_opt_in_options/preset_sets_opt_in_option[apply-default-values-to-true-properties-standard].model.py
@@ -299,3 +301,5 @@ use-x-python-import-for-every-ref-practical	main/preset_opt_in_options/preset_se
 use-x-python-import-for-every-ref-standard	main/preset_opt_in_options/preset_sets_opt_in_option[use-x-python-import-for-every-ref-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[use-x-python-import-for-every-ref-practical].model.py
 use-x-python-type-as-written-practical	main/preset_opt_in_options/preset_sets_opt_in_option[use-x-python-type-as-written-practical].model.py
 use-x-python-type-as-written-standard	main/preset_opt_in_options/preset_sets_opt_in_option[use-x-python-type-as-written-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[use-x-python-type-as-written-practical].model.py
+use-x-python-type-for-every-object-practical	main/preset_opt_in_options/preset_sets_opt_in_option[use-x-python-type-for-every-object-practical].model.py
+use-x-python-type-for-every-object-standard	main/preset_opt_in_options/preset_sets_opt_in_option[use-x-python-type-for-every-object-standard].model.py

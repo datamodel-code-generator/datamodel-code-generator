@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "properties": {
+    "counts": {"$ref": "#/$defs/Counts"},
+    "plain": {"$ref": "#/$defs/Plain"},
+    "max_counts": {"$ref": "#/$defs/MaxCounts"},
+    "fit_counts": {"$ref": "#/$defs/FitCounts"},
+    "typed_values": {"$ref": "#/$defs/TypedValues"},
+    "typed_values_counted": {"$ref": "#/$defs/TypedValuesCounted"},
+    "typed_lists": {"$ref": "#/$defs/TypedLists"},
+    "nullable_counts": {"$ref": "#/$defs/NullableCounts"},
+    "wrapped_definition": {"$ref": "#/$defs/WrappedDefinition"},
+    "wrapped": {"allOf": [{"type": "object", "x-python-type": "dict[str, int]"}], "minProperties": 1},
+    "ordered_counts": {"type": "object", "x-python-type": "OrderedDict[str, int]", "minProperties": 1},
+    "ordered_closed": {"type": "object", "x-python-type": "OrderedDict[str, int]", "additionalProperties": false},
+    "ordered_nullable": {"type": ["object", "null"], "x-python-type": "OrderedDict[str, int]", "minProperties": 1},
+    "ordered_sibling_count": {"$ref": "#/$defs/Plain", "minProperties": 1},
+    "tally": {"type": "object", "x-python-type": "collections.Counter[str]", "minProperties": 1},
+    "defaults": {"type": "object", "x-python-type": "collections.defaultdict[str, list[int]]", "maxProperties": 2},
+    "plain_counts": {"type": "object", "additionalProperties": {"type": "integer"}, "minProperties": 1},
+    "ordered_values": {
+      "type": "object",
+      "additionalProperties": {"type": "object", "x-python-type": "OrderedDict[str, int]", "minProperties": 1}
+    },
+    "ordered_list": {
+      "type": "array",
+      "items": {"type": "object", "x-python-type": "OrderedDict[str, int]", "minProperties": 1}
+    },
+    "bare": {"allOf": [{"type": "object"}], "minProperties": 1},
+    "key_pattern": {"$ref": "#/$defs/KeyPattern"},
+    "read_only_counts": {"$ref": "#/$defs/ReadOnlyCounts"},
+    "holder": {"$ref": "#/$defs/Holder"},
+    "item_counts": {"$ref": "#/$defs/ItemCounts"},
+    "item_map": {"$ref": "#/$defs/ItemMap"},
+    "item_list_counts": {"$ref": "#/$defs/ItemListCounts"},
+    "item_list": {"$ref": "#/$defs/ItemList"},
+    "int_list_counts": {"$ref": "#/$defs/IntListCounts"},
+    "int_list": {"$ref": "#/$defs/IntList"},
+    "int_set_counts": {"$ref": "#/$defs/IntSetCounts"},
+    "int_set": {"$ref": "#/$defs/IntSet"},
+    "ordered_plain": {"type": "object", "x-python-type": "OrderedDict[str, int]"},
+    "ordered_item_counts": {"type": "object", "x-python-type": "OrderedDict[str, Item]", "minProperties": 1},
+    "ordered_items": {"type": "object", "x-python-type": "OrderedDict[str, Item]"},
+    "inline_item_list_counts": {"type": "object", "x-python-type": "list[Item]", "minProperties": 1},
+    "inline_item_list": {"type": "object", "x-python-type": "list[Item]"},
+    "inline_int_list_counts": {"type": "object", "x-python-type": "list[int]", "minProperties": 1},
+    "inline_int_list": {"type": "object", "x-python-type": "list[int]"},
+    "inline_int_set_counts": {"type": "object", "x-python-type": "set[int]", "minProperties": 1},
+    "inline_int_set": {"type": "object", "x-python-type": "set[int]"},
+    "named": {"$ref": "#/$defs/Named"},
+    "named_counts": {"$ref": "#/$defs/NamedCounts"},
+    "short_keys": {"$ref": "#/$defs/ShortKeys"},
+    "optional_defaults_root": {"$ref": "#/$defs/OptionalDefaults"},
+    "optional_defaults": {
+      "type": "object",
+      "x-python-type": "Optional[collections.defaultdict[str, int]]",
+      "minProperties": 1,
+      "maxProperties": 2
+    },
+    "defaults_or_none": {"type": "object", "x-python-type": "collections.defaultdict[str, int] | None", "minProperties": 1},
+    "annotated_defaults": {
+      "type": "object",
+      "x-python-type": "Annotated[collections.defaultdict[str, int], 1]",
+      "minProperties": 1
+    }
+  },
+  "$defs": {
+    "Counts": {"type": "object", "x-python-type": "OrderedDict[str, int]", "minProperties": 1},
+    "Plain": {"type": "object", "x-python-type": "OrderedDict[str, int]"},
+    "MaxCounts": {"type": "object", "x-python-type": "collections.defaultdict[str, int]", "maxProperties": 3},
+    "FitCounts": {"type": "object", "x-python-type": "dict[str, int]", "minProperties": 1},
+    "TypedValues": {
+      "type": "object",
+      "x-python-type": "OrderedDict[str, int]",
+      "additionalProperties": {"type": "integer"}
+    },
+    "TypedValuesCounted": {
+      "type": "object",
+      "x-python-type": "OrderedDict[str, int]",
+      "additionalProperties": {"type": "integer"},
+      "minProperties": 1
+    },
+    "TypedLists": {
+      "type": "object",
+      "x-python-type": "collections.defaultdict[str, list[int]]",
+      "additionalProperties": {"type": "array", "items": {"type": "integer"}},
+      "maxProperties": 2
+    },
+    "KeyPattern": {"type": "object", "x-python-type": "OrderedDict[str, int]", "propertyNames": {"pattern": "^a"}},
+    "ReadOnlyCounts": {"type": "object", "x-python-type": "types.MappingProxyType[str, int]", "minProperties": 1},
+    "NullableCounts": {"type": ["object", "null"], "x-python-type": "OrderedDict[str, int]", "minProperties": 1},
+    "WrappedDefinition": {
+      "allOf": [{"type": "object", "x-python-type": "dict[str, int]"}],
+      "minProperties": 1
+    },
+    "Holder": {
+      "type": "object",
+      "properties": {
+        "own": {"type": "object", "x-python-type": "collections.OrderedDict[str, int]"}
+      },
+      "additionalProperties": {"type": "object", "x-python-type": "collections.OrderedDict[str, int]"}
+    },
+    "Item": {"type": "object", "properties": {"n": {"type": "integer"}}},
+    "ItemCounts": {"type": "object", "x-python-type": "OrderedDict[str, Item]", "minProperties": 1},
+    "ItemMap": {"type": "object", "x-python-type": "OrderedDict[str, Item]"},
+    "ItemListCounts": {"type": "object", "x-python-type": "list[Item]", "minProperties": 1},
+    "ItemList": {"type": "object", "x-python-type": "list[Item]"},
+    "IntListCounts": {"type": "object", "x-python-type": "list[int]", "minProperties": 1},
+    "IntList": {"type": "object", "x-python-type": "list[int]"},
+    "IntSetCounts": {"type": "object", "x-python-type": "set[int]", "minProperties": 1},
+    "IntSet": {"type": "object", "x-python-type": "set[int]"},
+    "Named": {"type": "object", "x-python-type": "OrderedDict[str, int]", "propertyNames": {"type": "string"}},
+    "NamedCounts": {
+      "type": "object",
+      "x-python-type": "OrderedDict[str, int]",
+      "propertyNames": {"type": "string"},
+      "minProperties": 1
+    },
+    "ShortKeys": {"type": "object", "x-python-type": "OrderedDict[str, int]", "propertyNames": {"maxLength": 3}},
+    "OptionalDefaults": {
+      "type": "object",
+      "x-python-type": "Optional[collections.defaultdict[str, int]]",
+      "maxProperties": 2
+    }
+  }
+}

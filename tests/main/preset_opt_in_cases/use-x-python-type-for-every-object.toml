@@ -1,0 +1,5 @@
+option = "--use-x-python-type-for-every-object"
+input = "jsonschema/x_python_type_every_object.json"
+input_file_type = "jsonschema"
+args = ["--output-model-type", "pydantic_v2.BaseModel"]
+off_args = []

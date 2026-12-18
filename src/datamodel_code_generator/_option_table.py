@@ -2005,6 +2005,22 @@ OPTIONS: Final[tuple[Option, ...]] = (
     ),
     toggle(
         (Section.TYPING, _G.TYPE_MAPPING),
+        "--use-x-python-type-for-every-object",
+        help="Type an object schema whose x-python-type is no type of its own, such as OrderedDict[str, int] or "
+        "collections.Counter, by that class wherever the object is built: a definition that is a map, an "
+        "additionalProperties value of an open TypedDict, and its minProperties and maxProperties count the keys of "
+        "the field or root where the output checks the length of that class (Pydantic checks it on dict, Mapping, "
+        "OrderedDict, Counter and defaultdict, msgspec on dict and Mapping); without it such a definition is a "
+        "dict root that drops the x-python-type and such a class takes no count of the keys, as in 0.113.0",
+        preset=PresetJoin(
+            "20261217",
+            {"use_x_python_type_for_every_object": True},
+            title="Object x-python-type",
+            description="An object whose x-python-type names a map class is typed by that class on every site.",
+        ),
+    ),
+    toggle(
+        (Section.TYPING, _G.TYPE_MAPPING),
         "--use-x-python-import-for-every-ref",
         help="Type every reference to a schema with x-python-import by the class it imports, as a $ref to it at a "
         "field is: also an allOf of it beside keywords that add no field where a JSON pointer into another document or "

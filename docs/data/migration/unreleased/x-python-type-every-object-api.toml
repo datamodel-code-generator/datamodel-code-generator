@@ -1,0 +1,7 @@
+[[change]]
+id = "x-python-type-every-object-api"
+extends = "config-fields-in-one-base"
+covers = [
+    "input_model/config_class.txt",
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]

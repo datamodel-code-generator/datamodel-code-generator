@@ -247,6 +247,7 @@ reviewed-safe use_unmapped_variant_tag_values
 reviewed-safe use_validate_default_for_root_model_type_aliases
 reviewed-safe use_x_python_import_for_every_ref
 reviewed-safe use_x_python_type_as_written
+reviewed-safe use_x_python_type_for_every_object
 reviewed-safe validation
 guarded validators
 reviewed-safe wrap_string_literal

@@ -108,6 +108,7 @@
 - `--no-use-validate-default-for-root-model-type-aliases`
 - `--no-use-x-python-import-for-every-ref`
 - `--no-use-x-python-type-as-written`
+- `--no-use-x-python-type-for-every-object`
 - `--open-enums`: Accept the values an enum does not list.
 - `--output-date-class`: Specify date class type for date schema fields.
 - `--output-datetime-class`: Specify datetime class type for date-time schema fields.
@@ -159,6 +160,7 @@
 - `--use-validate-default-for-root-model-type-aliases`: Validate the default of a field that names a root model ...
 - `--use-x-python-import-for-every-ref`: Type every reference to a schema with `x-python-import` by the class it...
 - `--use-x-python-type-as-written`: Write a field's `x-python-type` as given: unions of every spelling and conta...
+- `--use-x-python-type-for-every-object`: Type an object by its x-python-type wherever the object is built.
 
 ### Field Customization
 - `--aliases`: Apply custom field and class name aliases via inline JSON or a JSON file path.

@@ -11,7 +11,7 @@ Options are grouped from shared CLI metadata and link back to their generated re
 | [Imports](#imports) | 2 | Generated imports and type-checking import behavior. |
 | [Collection Types](#collection-types) | 9 | Collection and tuple/set generation. |
 | [Type Alias](#type-alias) | 6 | TypeAlias and root-model alias output. |
-| [Type Mapping](#type-mapping) | 25 | Scalar, date/time, and custom type mapping. |
+| [Type Mapping](#type-mapping) | 26 | Scalar, date/time, and custom type mapping. |
 | [Type Syntax](#type-syntax) | 3 | Modern annotation syntax and Annotated usage. |
 
 ## Imports {#imports}
@@ -83,6 +83,7 @@ Scalar, date/time, and custom type mapping.
 | [`--use-typed-nullable-map-values`](../typing-customization.md#use-typed-nullable-map-values) | Type the values of nullable maps as their schemas say instead of Any. |
 | [`--use-x-python-import-for-every-ref`](../typing-customization.md#use-x-python-import-for-every-ref) | Type every reference to a schema with `x-python-import` by the class it imports. |
 | [`--use-x-python-type-as-written`](../typing-customization.md#use-x-python-type-as-written) | Write a field's `x-python-type` as given: unions of every spelling and container... |
+| [`--use-x-python-type-for-every-object`](../typing-customization.md#use-x-python-type-for-every-object) | Type an object by its x-python-type wherever the object is built. |
 
 ## Type Syntax {#type-syntax}
 

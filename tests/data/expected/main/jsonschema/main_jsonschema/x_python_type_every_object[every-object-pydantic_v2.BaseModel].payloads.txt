@@ -1,0 +1,48 @@
+counts {}: rejected
+counts {"a": 1}: accepted
+counts {"a": "x"}: rejected
+plain {}: accepted
+max_counts {"a": 1, "b": 2, "c": 3, "d": 4}: rejected
+max_counts {"a": 1}: accepted
+fit_counts {}: rejected
+typed_values {"a": "x"}: rejected
+typed_values_counted {}: rejected
+typed_values_counted {"a": 1}: accepted
+typed_lists {"a": [1], "b": [2], "c": [3]}: rejected
+typed_lists {"a": [1]}: accepted
+nullable_counts null: accepted
+nullable_counts {}: rejected
+wrapped_definition {}: rejected
+wrapped_definition {"a": 1}: accepted
+wrapped {}: rejected
+wrapped {"a": 1}: accepted
+ordered_counts {}: rejected
+ordered_counts {"a": 1}: accepted
+ordered_closed {}: accepted
+ordered_closed {"a": 1}: rejected
+ordered_nullable {}: rejected
+ordered_nullable null: accepted
+ordered_sibling_count {}: rejected
+tally {}: rejected
+tally {"a": 1}: accepted
+defaults {"a": [1], "b": [2], "c": [3]}: rejected
+defaults {"a": [1]}: accepted
+plain_counts {}: rejected
+bare {}: accepted
+item_counts {}: rejected
+item_counts {"a": {"n": 1}}: accepted
+item_map {}: accepted
+ordered_item_counts {}: rejected
+ordered_item_counts {"a": {"n": 1}}: accepted
+ordered_items {}: accepted
+named {}: accepted
+named_counts {}: rejected
+named_counts {"a": 1}: accepted
+short_keys {"abcd": 1}: rejected
+optional_defaults_root {"a": 1, "b": 2, "c": 3}: rejected
+optional_defaults {}: rejected
+optional_defaults {"a": 1}: accepted
+optional_defaults null: accepted
+defaults_or_none {}: rejected
+defaults_or_none {"a": 1}: accepted
+annotated_defaults {}: rejected

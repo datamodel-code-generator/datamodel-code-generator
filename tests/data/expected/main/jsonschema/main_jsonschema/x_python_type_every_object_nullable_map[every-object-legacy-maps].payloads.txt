@@ -1,0 +1,3 @@
+NullableMap null: rejected
+AnyOfNull null: accepted
+RefOrNull null: accepted
