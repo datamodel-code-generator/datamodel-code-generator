@@ -45434,10 +45434,12 @@ ignored it, and `minProperties`, `maxProperties` and `additionalProperties: fals
 typed by the class. With `--use-x-python-type-for-every-object` the definition is a root of the class, the extra items
 of a TypedDict are the class, and the counts of the keys apply where the output checks the length of the class:
 Pydantic on `dict`, `Mapping`, `OrderedDict`, `Counter` and `defaultdict`, msgspec on `dict` and `Mapping`. A value
-that the class does not hold, such as `{"a": "x"}` for `OrderedDict[str, int]`, is refused as for a field. An object
-whose `propertyNames` constrains its keys stays a `dict` of those keys, as the class cannot check them. The counts apply
-to the field or root itself, not to a map nested in its values or in its array items. Without the option such an object
-is typed as in 0.113.0.""",
+that the class does not hold, such as `{"a": "x"}` for `OrderedDict[str, int]`, is refused as for a field. A definition
+or component whose `propertyNames` constrains its keys stays a `dict` of those keys, as the class cannot check them; a
+property typed inline keeps the class, as without the option. A definition with key counts that the output cannot
+check on its class, such as `minProperties` on `types.MappingProxyType[str, int]`, stays the `dict` its keywords give,
+`dict[str, Any]` where no `additionalProperties` types the values. The counts apply to the field or root itself, not to
+a map nested in its values or in its array items. Without the option such an object is typed as in 0.113.0.""",
     input_schema="jsonschema/x_python_type_every_object.json",
     cli_args=["--use-x-python-type-for-every-object"],
     golden_output="main/jsonschema/main_jsonschema/x_python_type_every_object[every-object-pydantic_v2.BaseModel].py",
