@@ -192,6 +192,15 @@ def test_calibration_run(tmp_path: Path) -> None:
             id="ratio_threshold",
         ),
         pytest.param(
+            (
+                ("{ref}/enums.json", "{ref}/../../malformed/integer_component_schema.yaml"),
+                ("@SHA256:v1/enums.json@", "@SHA256:v1/../../malformed/integer_component_schema.yaml@"),
+            ),
+            ["--only", "enums", "--calibration", str(FIXTURES / "none.json")],
+            True,
+            id="not_measured",
+        ),
+        pytest.param(
             (),
             ["--only", "pets", "config", "--jobs", "2", "--calibration", str(FIXTURES / "calibration.json")],
             True,
@@ -206,8 +215,9 @@ def test_calibration_cases(
 
     --check-upstream needs --out. A grid value no option expresses is rejected, and a preset proposal that generates
     and imports on every schema is proposed. A ratio threshold of 3/7 is proposed rounded down so that the schema
-    still fires. Recommender processes give the same scores, a proposal waits for --import-check, and a run of some
-    schemas keeps the other schemas' entries of the last calibration.
+    still fires. A schema whose generation fails fires no rule that reads a count it leaves unmeasured. Recommender
+    processes give the same scores, a proposal waits for --import-check, and a run of some schemas keeps the other
+    schemas' entries of the last calibration.
     """
     out = tmp_path / "out"
     output = _run(

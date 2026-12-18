@@ -224,20 +224,6 @@ def load_rules() -> LoadedRules:
     return LoadedRules(data, {rule.id: _rule_values(rule) for rule in data.rules})
 
 
-def matches(condition: Condition, counts: Mapping[str, int]) -> bool:
-    """Evaluate a rule condition against signal counts."""
-    if isinstance(condition, SignalCondition):
-        return _OPERATORS[condition.op](counts[condition.signal], condition.value)
-    if isinstance(condition, RatioCondition):
-        numerator, denominator = (counts[name] for name in condition.ratio)
-        return bool(denominator) and _OPERATORS[condition.op](numerator / denominator, condition.value)
-    if isinstance(condition, AllCondition):
-        return all(matches(item, counts) for item in condition.all)
-    if isinstance(condition, AnyCondition):
-        return any(matches(item, counts) for item in condition.any)
-    return not matches(condition.not_, counts)
-
-
 def _condition_signals(condition: Condition) -> frozenset[str]:
     """Return the signals a rule condition reads."""
     if isinstance(condition, SignalCondition):
@@ -249,6 +235,25 @@ def _condition_signals(condition: Condition) -> frozenset[str]:
             *map(_condition_signals, condition.all if isinstance(condition, AllCondition) else condition.any)
         )
     return _condition_signals(condition.not_)
+
+
+def matches(condition: Condition, counts: Mapping[str, int]) -> bool:
+    """Evaluate a rule condition against signal counts; one that reads a count ``counts`` lacks does not match.
+
+    A count is missing where the measurement left it out (``Signals.not_measured``).
+    """
+    if not _condition_signals(condition) <= counts.keys():
+        return False
+    if isinstance(condition, SignalCondition):
+        return _OPERATORS[condition.op](counts[condition.signal], condition.value)
+    if isinstance(condition, RatioCondition):
+        numerator, denominator = (counts[name] for name in condition.ratio)
+        return bool(denominator) and _OPERATORS[condition.op](numerator / denominator, condition.value)
+    if isinstance(condition, AllCondition):
+        return all(matches(item, counts) for item in condition.all)
+    if isinstance(condition, AnyCondition):
+        return any(matches(item, counts) for item in condition.any)
+    return not matches(condition.not_, counts)
 
 
 def pascal_case_input_stem(stem: str | None, taken: AbstractSet[str]) -> str | None:
@@ -268,19 +273,11 @@ def format_text(template: str, signals: Signals) -> str:
 
 
 def decide(rules: LoadedRules, signals: Signals, *, scope: RunScope, input_stem: str | None) -> list[Decision]:
-    """Return one decision per decision group: the first of its rules that applies, fires, and has its values.
-
-    A rule that reads a signal the measurement left out (``Signals.not_measured``) does not fire.
-    """
+    """Return one decision per decision group: the first of its rules that applies, fires, and has its values."""
     decided: set[str] = set()
     decisions: list[Decision] = []
     for rule in rules.data.rules:
-        if (
-            rule.decision in decided
-            or not scope.admits(rule)
-            or not _condition_signals(rule.when) <= signals.counts.keys()
-            or not matches(rule.when, signals.counts)
-        ):
+        if rule.decision in decided or not scope.admits(rule) or not matches(rule.when, signals.counts):
             continue
         if (name := pascal_case_input_stem(input_stem, signals.component_names) if rule.value_from else "") is None:
             continue
