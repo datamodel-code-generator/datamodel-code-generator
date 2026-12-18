@@ -37,6 +37,6 @@ class Team:
     lead: Member | None = None
 
 
-@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
+@dataclass
 class Member:
     teams: dict[str, Team] | None = None

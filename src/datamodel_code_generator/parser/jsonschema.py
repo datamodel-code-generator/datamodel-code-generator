@@ -3259,11 +3259,14 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         ``proven`` where an input model's annotation marked the class (``PythonTypeSchemaAnnotation.arbitrary_types``),
         None where it did not; ``assumed`` where a text, which a class the schema's type does not fit types, names a
         class the generator does not know (``_type_overrides.names_unknown_class``), and ``known`` where such a text
-        names a class it knows, which needs no key. The field builder (``_get_python_type_override``) and the roots of
-        such classes on object schemas (``_settle_python_type_roots``) both read it.
+        names a class it knows, which needs no key; None too where the schema's types list ``object`` beside others.
+        The field builder (``_get_python_type_override``) and the roots of such classes on object schemas
+        (``_settle_python_type_roots``) both read it.
         """
         if isinstance(x_python_type := obj.extras.get("x-python-type"), PythonTypeSchemaAnnotation):
             return "proven" if x_python_type.arbitrary_types else None
+        if isinstance(obj.type, list) and "object" in obj.type:
+            return None
         unknown = _type_overrides.names_unknown_class(self, bound_type, of_object=obj.type == "object")
         return "assumed" if unknown else "known"
 

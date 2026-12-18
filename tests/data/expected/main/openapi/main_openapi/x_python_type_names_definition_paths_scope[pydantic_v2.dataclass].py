@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-from pydantic import ConfigDict
 from pydantic.dataclasses import dataclass
 from typing_extensions import TypeAliasType
 
@@ -21,6 +20,6 @@ class Product:
 StockGetResponse = TypeAliasType("StockGetResponse", dict[str, Product])
 
 
-@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
+@dataclass
 class SuppliersGetResponse:
     suppliers: dict[str, Supplier] | None = None

@@ -39,9 +39,6 @@ class Team(BaseModel):
 
 
 class Member(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     teams: dict[str, Team] | None = None
 
 

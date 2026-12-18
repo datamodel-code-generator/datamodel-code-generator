@@ -24,8 +24,5 @@ class Stock(RootModel[Any]):
 
 
 class Warehouse(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     stock: Stock | None = None
     suppliers: dict[str, Supplier] | None = None
