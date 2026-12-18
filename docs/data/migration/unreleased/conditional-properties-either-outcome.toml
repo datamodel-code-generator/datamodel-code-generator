@@ -2,7 +2,7 @@
 id = "conditional-properties-either-outcome"
 category = "experimental"
 title = "Schema validators type a property of then and else by what either outcome of if allows"
-summary = "With `--generate-schema-validators` (or `--schema-validator-type pydantic-v2`), a property that only `then` or `else` declares was typed by the first branch that declares it, so a document that takes the other outcome of `if` was rejected although the schema accepts it: in a schema whose `then` and `else` both declare `plugins` as arrays of different objects (a `buf.gen.yaml` with `version: v1` and `version: v2`), `{\"version\": \"v2\", \"plugins\": [{\"local\": \"cpp\"}]}` failed. The property now admits what either outcome allows: the union of the two declared types (`list[Plugin] | list[Plugin1]`, where the models of `else` take the next suffix), `<type> | Any` for a key that one outcome leaves open (a key only `then` declares: `port: int | Any`), the type of the schema the other outcome gives a key it does not declare (the `patternProperties` schemas whose pattern matches the key, else an `additionalProperties` schema: `port: int | str`), and the type of the other outcome where one outcome forbids the key. Each outcome is read with its `allOf` members and the schema its `$ref` names; a key that only an `anyOf`, `oneOf` or `if` inside an outcome constrains stays open. A property the object itself declares keeps its schema. A document whose `if` holds but whose value has the shape of the other outcome is accepted, as it is without the option, because the annotation of a field cannot depend on another field."
+summary = "With `--generate-schema-validators` (or `--schema-validator-type pydantic-v2`), a property that only `then` or `else` declares was typed by the first branch that declares it, so a document that takes the other outcome of `if` was rejected although the schema accepts it: in a schema whose `then` and `else` both declare `plugins` as arrays of different objects (a `buf.gen.yaml` with `version: v1` and `version: v2`), `{\"version\": \"v2\", \"plugins\": [{\"local\": \"cpp\"}]}` failed. The property now admits what either outcome allows: the union of the two declared types (`list[Plugin] | list[Plugin1]`, where the models of `else` take the next suffix), `<type> | Any` for a key that one outcome leaves open (a key only `then` declares: `port: int | Any`), the type of the schema the other outcome gives a key it does not declare (the `patternProperties` schemas whose pattern matches the key, else an `additionalProperties` schema: `port: int | str`), and the type of the other outcome where one outcome forbids the key. Each outcome is read with its `allOf` members and the schema its `$ref` names, and a property that `then` and `else` declare only through them is generated too; a key that only an `anyOf`, `oneOf` or `if` inside an outcome constrains stays open. A property the object itself declares keeps its schema. A document whose `if` holds but whose value has the shape of the other outcome is accepted, as it is without the option, because the annotation of a field cannot depend on another field."
 refs = ["#6735"]
 decision = ["#6735"]
 kind = "experimental"
@@ -20,6 +20,7 @@ covers = [
     "main/jsonschema/main_jsonschema/schema_validator_type_pydantic_v2.py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[builtin_jinja-schema_validators_either_outcome_additional_schema].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[builtin_jinja-schema_validators_either_outcome_all_of_closed].py",
+    "main/jsonschema/schema_validators_presence/schema_validators_presence[builtin_jinja-schema_validators_either_outcome_all_of_only].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[builtin_jinja-schema_validators_either_outcome_all_of_properties].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[builtin_jinja-schema_validators_either_outcome_all_of_ref].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[builtin_jinja-schema_validators_either_outcome_const_kinds].py",
@@ -29,10 +30,13 @@ covers = [
     "main/jsonschema/schema_validators_presence/schema_validators_presence[builtin_jinja-schema_validators_either_outcome_pattern_unmatched].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[builtin_jinja-schema_validators_either_outcome_plugins].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[builtin_jinja-schema_validators_either_outcome_ref].py",
+    "main/jsonschema/schema_validators_presence/schema_validators_presence[builtin_jinja-schema_validators_either_outcome_ref_and_all_of].py",
+    "main/jsonschema/schema_validators_presence/schema_validators_presence[builtin_jinja-schema_validators_either_outcome_ref_only].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[builtin_jinja-schema_validators_either_outcome_then_forbids].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[builtin_jinja-schema_validators_either_outcome_then_only].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[compiled-schema_validators_either_outcome_additional_schema].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[compiled-schema_validators_either_outcome_all_of_closed].py",
+    "main/jsonschema/schema_validators_presence/schema_validators_presence[compiled-schema_validators_either_outcome_all_of_only].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[compiled-schema_validators_either_outcome_all_of_properties].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[compiled-schema_validators_either_outcome_all_of_ref].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[compiled-schema_validators_either_outcome_const_kinds].py",
@@ -42,10 +46,13 @@ covers = [
     "main/jsonschema/schema_validators_presence/schema_validators_presence[compiled-schema_validators_either_outcome_pattern_unmatched].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[compiled-schema_validators_either_outcome_plugins].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[compiled-schema_validators_either_outcome_ref].py",
+    "main/jsonschema/schema_validators_presence/schema_validators_presence[compiled-schema_validators_either_outcome_ref_and_all_of].py",
+    "main/jsonschema/schema_validators_presence/schema_validators_presence[compiled-schema_validators_either_outcome_ref_only].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[compiled-schema_validators_either_outcome_then_forbids].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[compiled-schema_validators_either_outcome_then_only].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[custom_directory-schema_validators_either_outcome_additional_schema].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[custom_directory-schema_validators_either_outcome_all_of_closed].py",
+    "main/jsonschema/schema_validators_presence/schema_validators_presence[custom_directory-schema_validators_either_outcome_all_of_only].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[custom_directory-schema_validators_either_outcome_all_of_properties].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[custom_directory-schema_validators_either_outcome_all_of_ref].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[custom_directory-schema_validators_either_outcome_const_kinds].py",
@@ -55,6 +62,8 @@ covers = [
     "main/jsonschema/schema_validators_presence/schema_validators_presence[custom_directory-schema_validators_either_outcome_pattern_unmatched].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[custom_directory-schema_validators_either_outcome_plugins].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[custom_directory-schema_validators_either_outcome_ref].py",
+    "main/jsonschema/schema_validators_presence/schema_validators_presence[custom_directory-schema_validators_either_outcome_ref_and_all_of].py",
+    "main/jsonschema/schema_validators_presence/schema_validators_presence[custom_directory-schema_validators_either_outcome_ref_only].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[custom_directory-schema_validators_either_outcome_then_forbids].py",
     "main/jsonschema/schema_validators_presence/schema_validators_presence[custom_directory-schema_validators_either_outcome_then_only].py",
     "main/openapi/main_openapi/read_only_write_only_variant_graph_schema_validators.py",
