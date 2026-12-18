@@ -2234,6 +2234,33 @@ def test_input_model_reuse_same_named_discriminator_mapping(tmp_path: Path, monk
     assert_output(json.dumps(schema, indent=2))
 
 
+@pytest.mark.parametrize("schema_form", ["loaded", "json-round-trip"])
+def test_input_model_reused_imports_after_json_round_trip(schema_form: str, tmp_path: Path) -> None:
+    """Allow arbitrary types for the reused imports only once a JSON round trip leaves them plain (#7871).
+
+    The loader writes the x-python-import of each reused class, whose JSON Schema Pydantic built, so a model holding it
+    needs no ``arbitrary_types_allowed`` while the schema is the loader's. After ``json.dumps`` the import is a plain
+    one, which names a class the generator does not know, as one a user writes: ``User`` allows arbitrary types.
+    """
+    schema = load_model_schema(
+        ["tests.data.python.input_model.nested_models:User"],
+        InputFileType.JsonSchema,
+        InputModelRefStrategy.ReuseAll,
+        DataModelType.PydanticV2BaseModel,
+    )
+    run_generate_and_assert(
+        input_=json.loads(json.dumps(schema)) if schema_form == "json-round-trip" else schema,
+        config=GenerateConfig(
+            input_file_type=InputFileType.JsonSchema,
+            input_filename="<stdin>",
+            output_model_type=DataModelType.PydanticV2BaseModel,
+            disable_timestamp=True,
+            output=tmp_path / "output.py",
+            formatters=[Formatter.BUILTIN],
+        ),
+    )
+
+
 # ============================================================================
 # --input-model-ref-strategy tests
 # ============================================================================

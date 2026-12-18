@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -13,6 +14,15 @@ from datamodel_code_generator._json_schema import json_nodes
 from datamodel_code_generator.input_model_result import LoadedInputModelSchema, PythonTypeSchemaAnnotation
 
 _PYTHON_TYPE_TOKEN_PREFIX = "<datamodel-code-generator-python-type:"  # noqa: S105
+
+
+class BuiltPythonImport(OrderedDict[str, object]):
+    """The ``x-python-import`` the input-model loader writes for a class whose JSON Schema Pydantic built.
+
+    The parser reads the class as one Pydantic builds, so its holders need no ``arbitrary_types_allowed``; a plain
+    ``dict``, as a JSON round trip of the schema leaves it, names a class the generator does not know. It is a
+    ``dict``, so the schema dumps to JSON and every reader of an ``x-python-import`` reads it as one.
+    """
 
 
 class PythonTypeExpressionCollector:

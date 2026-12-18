@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING
 
-from datamodel_code_generator._container_kinds import GIVEN_CONTAINERS
 from datamodel_code_generator._python_type_annotation import (
     PythonTypeBoundName,
     PythonTypeEllipsis,
@@ -23,19 +22,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Hashable, Mapping
 
     from datamodel_code_generator.imports import Import, _ImportKey
-
-_KNOWN_TYPING_MODULES: Final[frozenset[str]] = frozenset({"collections.abc", "typing", "typing_extensions"})
-_KNOWN_TYPING_NAMES: Final[frozenset[str]] = frozenset({
-    *GIVEN_CONTAINERS,
-    "Annotated",
-    "Any",
-    "Callable",
-    "Optional",
-    "Type",
-    "Union",
-})
-"""The container classes an ``x-python-type`` names (``GIVEN_CONTAINERS``) and the typing forms that Pydantic builds,
-which ``_KNOWN_TYPING_MODULES`` bind (``BoundPythonType.names_class_outside``)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,19 +45,24 @@ class BoundPythonType:
         """Share the immutable binding across copied model graphs."""
         return self
 
-    def names_class_outside(self, is_builtin: Callable[[str], bool]) -> bool:
-        """Return whether the annotation names a class other than the builtins and the known typing classes and forms.
+    def names_class_outside(
+        self, is_builtin: Callable[[str], bool], is_known_import: Callable[[str | None, str], bool]
+    ) -> bool:
+        """Return whether the annotation names a class other than the known builtins and imported classes.
 
-        A bare name is known where ``is_builtin`` accepts it, a bound name by the import that binds it
-        (``_KNOWN_TYPING_NAMES`` from ``_KNOWN_TYPING_MODULES``: ``typing.List``, never ``ast.List``), and ``...`` names
-        no class. The leaves read are those Pydantic builds (``iter_python_type_expr_built_leaves``).
+        A bare name is known where ``is_builtin`` accepts it, a bound name or a runtime symbol of a module's own class
+        where ``is_known_import`` accepts the import that binds it (``typing.List``, never ``ast.List``), and ``...``
+        names no class. The leaves read are those Pydantic builds (``iter_python_type_expr_built_leaves``).
         """
 
         def known(leaf: PythonTypeExpr) -> bool:
-            if isinstance(leaf, PythonTypeName):
-                return is_builtin(leaf.value)
-            if isinstance(leaf, PythonTypeBoundName):
-                return leaf.import_from in _KNOWN_TYPING_MODULES and leaf.import_name in _KNOWN_TYPING_NAMES
+            match leaf:
+                case PythonTypeName():
+                    return is_builtin(leaf.value)
+                case PythonTypeBoundName():
+                    return is_known_import(leaf.import_from, leaf.import_name)
+                case PythonTypeRuntimeSymbol(module=module, qualname_parts=(name,)):
+                    return is_known_import(module, name)
             return isinstance(leaf, PythonTypeEllipsis)
 
         return not all(known(leaf) for leaf in iter_python_type_expr_built_leaves(self.expression))

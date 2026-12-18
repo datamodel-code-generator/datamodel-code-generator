@@ -3,11 +3,15 @@
 
 from __future__ import annotations
 
+from pydantic import ConfigDict
 from python_import_grandchild.models import Leaf, Twig
 
 from .pkg import Branch
 
 
 class Grand(Branch):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     kids: list[Twig]
     leaf: Leaf

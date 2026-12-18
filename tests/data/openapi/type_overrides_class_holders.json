@@ -1,0 +1,13 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "type override and x-python-type class holders", "version": "1"},
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Logged": {"type": "object", "properties": {"log": {"type": "string", "x-python-type": "logging.Logger"}}},
+      "Sink": {"type": "object", "properties": {"sink": {"type": "string"}}},
+      "Sinks": {"type": "object", "properties": {"sinks": {"type": "string"}}},
+      "Plain": {"type": "object", "properties": {"value": {"type": "string"}}}
+    }
+  }
+}

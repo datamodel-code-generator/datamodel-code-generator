@@ -175,6 +175,27 @@ The slot is the one the class stands in for (a tuple in the list's, ``MutableSeq
 ``AbstractSet`` in the frozen set's); ``AbstractSet`` is imported from ``typing``, as ``collections.abc`` spells it
 ``Set``."""
 
+_KNOWN_TYPING_MODULES: Final[frozenset[str]] = frozenset({"collections.abc", "typing", "typing_extensions"})
+_KNOWN_TYPING_NAMES: Final[frozenset[str]] = frozenset({
+    *GIVEN_CONTAINERS,
+    "Annotated",
+    "Any",
+    "Callable",
+    "Optional",
+    "Type",
+    "Union",
+})
+"""The container classes an ``x-python-type`` names (``GIVEN_CONTAINERS``) and the typing forms that Pydantic builds,
+which ``_KNOWN_TYPING_MODULES`` bind (``is_known_typing_class``)."""
+
+
+def is_known_typing_class(module: str | None, name: str) -> bool:
+    """Return whether ``name`` imported from ``module`` is a container class or typing form that Pydantic builds.
+
+    ``typing.List`` is one, ``ast.List`` is not.
+    """
+    return module in _KNOWN_TYPING_MODULES and name in _KNOWN_TYPING_NAMES
+
 
 def given_container_of(name: str | None, slot: str) -> GivenContainer | None:
     """Return the container the class ``name`` an ``x-python-type`` names gives a node in ``slot``, if it gives one."""

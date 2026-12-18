@@ -1169,6 +1169,9 @@ overridden-reuse-foreign	input_model/reuse_same_named_classes[overridden-reuse-f
 two-models-reuse-all	input_model/reuse_same_named_classes[two-models-reuse-all].txt
 [test_input_model_reuse_same_named_discriminator_mapping]
 	input_model/reuse_same_named_discriminator_mapping.txt
+[test_input_model_reused_imports_after_json_round_trip]
+json-round-trip	input_model/reused_imports_after_json_round_trip[json-round-trip].py
+loaded	input_model/reused_imports_after_json_round_trip[loaded].py
 [test_input_model_root_of_arbitrary_class_holds_its_value]
 HoldsRootThing	input_model/root_of_arbitrary_class_holds_its_value[HoldsRootThing].txt	= input_model/arbitrary_class_fields[root-held].txt
 RootInstanceOf	input_model/root_of_arbitrary_class_holds_its_value[RootInstanceOf].txt	= input_model/arbitrary_class_fields[root-instance-of].txt

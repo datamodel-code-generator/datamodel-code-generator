@@ -5,11 +5,14 @@ from __future__ import annotations
 
 from ipaddress import IPv4Address
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from .IPv4Address import Item
 
 
 class Order(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     total: IPv4Address | None = None
     item: Item | None = None

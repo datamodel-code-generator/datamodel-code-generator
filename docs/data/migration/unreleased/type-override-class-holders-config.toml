@@ -1,0 +1,309 @@
+[[change]]
+id = "type-override-class-holders-config"
+category = "default-fix"
+title = "A model holding a class a type override or a string's x-python-type names writes arbitrary_types_allowed"
+summary = "A Pydantic v2 model that holds a class named by --type-overrides (a class path or an annotation) or by an x-python-type on a schema whose type does not include object, other than the builtins Pydantic builds, the typing containers and forms and the classes the generator writes itself (datetime, date, time, timedelta, Decimal, UUID, Path, the ipaddress classes, the Pydantic types), now writes arbitrary_types_allowed=True, as a holder of an object x-python-type class does, since whether Pydantic builds the class is unknown without importing it. For a class Pydantic builds (an enum, a model of the user's package) the key changes nothing: class names, field names, bases, signatures and parsed values are the same, and the module imports as before. A type override that replaces a whole model (--type-overrides '{\"Model\": \"package.Class\"}') is not changed."
+refs = ["#8258", "#8251", "#7871"]
+decision = ["#8258"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+covers = [
+    "input_model/definition_collisions[roots-regenerate-all-False-api-builtin].py",
+    "input_model/definition_collisions[roots-regenerate-all-False-api-external].py",
+    "input_model/definition_collisions[roots-regenerate-all-False-cli-builtin].txt",
+    "input_model/definition_collisions[roots-regenerate-all-False-cli-external].txt",
+    "input_model/definition_collisions[roots-regenerate-all-True-api-builtin].py",
+    "input_model/definition_collisions[roots-regenerate-all-True-api-external].py",
+    "input_model/definition_collisions[roots-regenerate-all-True-cli-builtin].txt",
+    "input_model/definition_collisions[roots-regenerate-all-True-cli-external].txt",
+    "input_model/definition_collisions[roots-reuse-all-False-api-builtin].py",
+    "input_model/definition_collisions[roots-reuse-all-False-api-external].py",
+    "input_model/definition_collisions[roots-reuse-all-False-cli-builtin].txt",
+    "input_model/definition_collisions[roots-reuse-all-False-cli-external].txt",
+    "input_model/definition_collisions[roots-reuse-all-True-api-builtin].py",
+    "input_model/definition_collisions[roots-reuse-all-True-api-external].py",
+    "input_model/definition_collisions[roots-reuse-all-True-cli-builtin].txt",
+    "input_model/definition_collisions[roots-reuse-all-True-cli-external].txt",
+    "input_model/definition_collisions[roots-reuse-foreign-False-api-builtin].py",
+    "input_model/definition_collisions[roots-reuse-foreign-False-api-external].py",
+    "input_model/definition_collisions[roots-reuse-foreign-False-cli-builtin].txt",
+    "input_model/definition_collisions[roots-reuse-foreign-False-cli-external].txt",
+    "input_model/definition_collisions[roots-reuse-foreign-True-api-builtin].py",
+    "input_model/definition_collisions[roots-reuse-foreign-True-api-external].py",
+    "input_model/definition_collisions[roots-reuse-foreign-True-cli-builtin].txt",
+    "input_model/definition_collisions[roots-reuse-foreign-True-cli-external].txt",
+    "input_model/definition_collisions[suffix_roots-regenerate-all-False-api-builtin].py",
+    "input_model/definition_collisions[suffix_roots-regenerate-all-False-api-external].py",
+    "input_model/definition_collisions[suffix_roots-regenerate-all-False-cli-builtin].txt",
+    "input_model/definition_collisions[suffix_roots-regenerate-all-False-cli-external].txt",
+    "input_model/definition_collisions[suffix_roots-regenerate-all-True-api-builtin].py",
+    "input_model/definition_collisions[suffix_roots-regenerate-all-True-api-external].py",
+    "input_model/definition_collisions[suffix_roots-regenerate-all-True-cli-builtin].txt",
+    "input_model/definition_collisions[suffix_roots-regenerate-all-True-cli-external].txt",
+    "input_model/definition_collisions[suffix_roots-reuse-all-False-api-builtin].py",
+    "input_model/definition_collisions[suffix_roots-reuse-all-False-api-external].py",
+    "input_model/definition_collisions[suffix_roots-reuse-all-False-cli-builtin].txt",
+    "input_model/definition_collisions[suffix_roots-reuse-all-False-cli-external].txt",
+    "input_model/definition_collisions[suffix_roots-reuse-all-True-api-builtin].py",
+    "input_model/definition_collisions[suffix_roots-reuse-all-True-api-external].py",
+    "input_model/definition_collisions[suffix_roots-reuse-all-True-cli-builtin].txt",
+    "input_model/definition_collisions[suffix_roots-reuse-all-True-cli-external].txt",
+    "input_model/definition_collisions[suffix_roots-reuse-foreign-False-api-builtin].py",
+    "input_model/definition_collisions[suffix_roots-reuse-foreign-False-api-external].py",
+    "input_model/definition_collisions[suffix_roots-reuse-foreign-False-cli-builtin].txt",
+    "input_model/definition_collisions[suffix_roots-reuse-foreign-False-cli-external].txt",
+    "input_model/definition_collisions[suffix_roots-reuse-foreign-True-api-builtin].py",
+    "input_model/definition_collisions[suffix_roots-reuse-foreign-True-api-external].py",
+    "input_model/definition_collisions[suffix_roots-reuse-foreign-True-cli-builtin].txt",
+    "input_model/definition_collisions[suffix_roots-reuse-foreign-True-cli-external].txt",
+    "input_model/nested_reuse_type_binding[builtin-api].py",
+    "input_model/nested_reuse_type_binding[builtin-cli].txt",
+    "input_model/nested_reuse_type_binding[external-api].py",
+    "input_model/nested_reuse_type_binding[external-cli].txt",
+    "input_model/python_generic_reuse[builtin-api-regenerate-all-annotated_containers-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[builtin-api-regenerate-all-containers-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[builtin-api-regenerate-all-containers_child-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[builtin-api-regenerate-all-containers_dataclass-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[builtin-api-regenerate-all-containers_multi-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[builtin-api-reuse-all-containers-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[builtin-api-reuse-all-containers_dataclass-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[builtin-api-reuse-foreign-containers-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[builtin-api-reuse-foreign-containers_dataclass-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[external-api-regenerate-all-annotated_containers-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[external-api-regenerate-all-containers-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[external-api-regenerate-all-containers_child-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[external-api-regenerate-all-containers_dataclass-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[external-api-regenerate-all-containers_multi-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[external-api-reuse-all-containers-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[external-api-reuse-all-containers_dataclass-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[external-api-reuse-foreign-containers-pydantic_v2.BaseModel].py",
+    "input_model/python_generic_reuse[external-api-reuse-foreign-containers_dataclass-pydantic_v2.BaseModel].py",
+    "main/graphql/type_overrides_literal/graphql_type_overrides_literal[annotations-pydantic_v2.BaseModel-extra_args0].py",
+    "main/graphql/type_overrides_literal/graphql_type_overrides_literal[annotations-pydantic_v2.BaseModel-extra_args1].py",
+    "main/graphql/type_overrides_literal/graphql_type_overrides_literal[annotations-pydantic_v2.dataclass-extra_args2].py",
+    "main/jsonschema/import_name_collisions/import_name_collisions[type-override-beside-base].py",
+    "main/jsonschema/import_name_collisions/import_name_collisions[type-overrides].py",
+    "main/jsonschema/main_jsonschema/additional_import_named_like_model[written-pydantic_v2.BaseModel].py",
+    "main/jsonschema/main_jsonschema/additional_import_named_like_model_beside_import.py",
+    "main/jsonschema/main_jsonschema/additional_import_named_like_module/",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[shadowed_builtin-False-builtin-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[shadowed_builtin-False-builtin-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[shadowed_builtin-False-external-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[shadowed_builtin-False-external-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[shadowed_builtin-True-builtin-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[shadowed_builtin-True-builtin-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[shadowed_builtin-True-external-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[shadowed_builtin-True-external-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[transported_collision-False-builtin-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[transported_collision-False-builtin-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[transported_collision-False-external-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[transported_collision-False-external-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[transported_collision-True-builtin-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[transported_collision-True-builtin-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[transported_collision-True-external-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[transported_collision-True-external-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[transported_foreign-False-builtin-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[transported_foreign-False-builtin-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[transported_foreign-False-external-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[transported_foreign-False-external-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[transported_foreign-True-builtin-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[transported_foreign-True-builtin-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[transported_foreign-True-external-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[transported_foreign-True-external-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[tuple_collision-False-builtin-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[tuple_collision-False-builtin-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[tuple_collision-False-external-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[tuple_collision-False-external-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[tuple_collision-True-builtin-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[tuple_collision-True-builtin-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[tuple_collision-True-external-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[tuple_collision-True-external-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[tuple_foreign-False-builtin-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[tuple_foreign-False-builtin-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[tuple_foreign-False-external-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[tuple_foreign-False-external-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[tuple_foreign-True-builtin-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[tuple_foreign-True-builtin-cli].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[tuple_foreign-True-external-api].py",
+    "main/jsonschema/main_jsonschema/explicit_frozen_set_hashes[tuple_foreign-True-external-cli].py",
+    "main/jsonschema/main_jsonschema/main_builtin_field_names_target_python_version[3.10].py",
+    "main/jsonschema/main_jsonschema/main_builtin_field_names_target_python_version[3.13].py",
+    "main/jsonschema/main_jsonschema/main_constraints_on_target_builtin_names[field-constraints-3.12].py",
+    "main/jsonschema/main_jsonschema/main_constraints_on_target_builtin_names[field-constraints-3.15].py",
+    "main/jsonschema/main_jsonschema/main_constraints_on_typing_lookalikes.py",
+    "main/jsonschema/main_jsonschema/main_number_constraints_on_emitted_types[custom_template].py",
+    "main/jsonschema/main_jsonschema/main_number_constraints_on_emitted_types[known_types-field_constraints].py",
+    "main/jsonschema/main_jsonschema/main_number_constraints_on_emitted_types[python_types-default].py",
+    "main/jsonschema/main_jsonschema/main_number_constraints_on_emitted_types[python_types-field_constraints].py",
+    "main/jsonschema/main_jsonschema/main_number_constraints_on_emitted_types[python_types-pydantic_v2_dataclass].py",
+    "main/jsonschema/main_jsonschema/main_number_constraints_on_emitted_types[python_types-type_alias].py",
+    "main/jsonschema/main_jsonschema/main_number_constraints_on_emitted_types[python_types-use_annotated].py",
+    "main/jsonschema/main_jsonschema/main_paths_the_target_python_binds_are_written_whatever_python_runs.py",
+    "main/jsonschema/main_jsonschema/main_unique_items_as_set_by_value_python_types[option].py",
+    "main/jsonschema/main_jsonschema/main_unique_items_as_set_by_value_python_types[without-option].py",
+    "main/jsonschema/main_jsonschema/type_alias_inline_union_default_object_import_collision_relevant_flags.py",
+    "main/jsonschema/main_jsonschema/x_python_type_binding_collisions[pydantic-v2-dataclass].py",
+    "main/jsonschema/main_jsonschema/x_python_type_binding_collisions[pydantic-v2-no-future].py",
+    "main/jsonschema/main_jsonschema/x_python_type_binding_collisions[pydantic-v2].py",
+    "main/main_general/type_overrides_scoped.py",
+    "main/main_general/type_overrides_spell_the_module_import_alias[other_identity].py",
+    "main/openapi/main_openapi/const_field_type_override.py",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/additional_import_named_like_model.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/additional_import_named_like_model_beside_import.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/additional_import_named_like_module.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/builtin_field_names_target_python_version.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/constraints_on_target_builtin_names.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/constraints_on_typing_lookalikes.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/explicit_frozen_sets"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/msgspec_unions_of_standard_classes.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/number_constraints_on_known_types.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/number_constraints_on_python_types.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/same_name_reference_fields"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/unique_items_by_value_python_types.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_builtin_target.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_builtin_unavailable.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_custom_fqpath.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_dynamic_resolve.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_enum_helper_unavailable.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_nested_imports.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_nested_unknown_type.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_qualified_spans.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_removed_bare_for_target.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_removed_for_target.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_structured_binding.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_target_backports.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_target_newer_symbols.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["project:dynamo/image"]
+input_file_type = "openapi"
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+aspects = ["config"]

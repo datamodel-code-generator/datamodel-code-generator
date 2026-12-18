@@ -3,12 +3,12 @@
 
 from __future__ import annotations
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 from pydantic.dataclasses import dataclass
 from python_import_bases.models import Bud, Twig
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class Holder:
     twig: Twig | None = None
 
@@ -18,7 +18,7 @@ class Branch(Twig):
     name: str | None = None
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class Grove(Twig):
     twigs: list[Twig] = Field(...)
 

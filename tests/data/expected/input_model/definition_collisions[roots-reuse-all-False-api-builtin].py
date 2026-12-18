@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field, RootModel
+from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from tests.data.python.input_model.collision_a import Data
 from tests.data.python.input_model.collision_b import Custom
@@ -20,6 +20,9 @@ class Numbers(RootModel[list[int]]):
 
 
 class Root2(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     data: Data1
     reserved: Data_2 | None = None
     numbers: Numbers | None = Field([], validate_default=True)

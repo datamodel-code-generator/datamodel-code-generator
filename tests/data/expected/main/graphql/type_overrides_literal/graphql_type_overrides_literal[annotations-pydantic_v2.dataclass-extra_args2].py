@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Literal, Optional
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 from pydantic.dataclasses import dataclass
 from typing_extensions import TypeAliasType
 
@@ -24,7 +24,7 @@ The `String` scalar type represents textual data, represented as UTF-8 character
 """
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class Model:
     level: Literal[1, 2]
     mode: Optional[Literal['a', 'b']]

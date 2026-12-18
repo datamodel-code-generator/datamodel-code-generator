@@ -7,7 +7,7 @@ from datetime import date as date_aliased
 from typing import Any
 
 from pendulum import date as date_aliased_1
-from pydantic import BaseModel, RootModel
+from pydantic import BaseModel, ConfigDict, RootModel
 
 
 class Model(RootModel[Any]):
@@ -15,6 +15,9 @@ class Model(RootModel[Any]):
 
 
 class Item(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     when: date_aliased_1 | None = None
     date: str | None = None
 

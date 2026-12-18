@@ -5,8 +5,11 @@ from __future__ import annotations
 
 import asyncio
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Other(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     states: list[asyncio.sslproto.SSLProtocolState] | None = None

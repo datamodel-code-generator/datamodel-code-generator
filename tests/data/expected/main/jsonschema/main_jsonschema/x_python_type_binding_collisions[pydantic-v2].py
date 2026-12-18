@@ -9,7 +9,7 @@ from re import Pattern as Pattern_1
 from typing import Callable as Callable_1
 from typing import Pattern
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class PurePathModel(BaseModel):
@@ -17,6 +17,9 @@ class PurePathModel(BaseModel):
 
 
 class CollisionModel(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     local: PurePathModel
     paths: tuple[PurePath_aliased, PurePath_aliased, PurePathModel]
     callback: Callable_1[[str], str]

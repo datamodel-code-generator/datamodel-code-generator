@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 from typing import List, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 import argparse
 
 
@@ -12,6 +12,9 @@ class Child(BaseModel):
 
 
 class Defaults(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     implicit: Optional[str] = None
     schemaNull: Optional[str] = None
     equalOverride: Optional[str] = None

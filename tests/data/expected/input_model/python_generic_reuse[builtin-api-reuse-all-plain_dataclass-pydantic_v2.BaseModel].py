@@ -3,10 +3,13 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from tests.data.python.input_model.generic_reuse import Item
 
 
 class PlainDataclassRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     item: Item

@@ -3,10 +3,13 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ConstraintsOnTargetBuiltinNames(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     sentinel_length: sentinel = Field(..., min_length=2)
     sentinel_minimum: sentinel = Field(..., ge=1)
     frozendict_items: frozendict = Field(..., max_length=3)

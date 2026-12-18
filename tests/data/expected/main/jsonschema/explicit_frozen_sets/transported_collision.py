@@ -21,6 +21,7 @@ class Item(BaseModel):
 class Container(BaseModel):
     model_config = ConfigDict(
         frozen=True,
+        arbitrary_types_allowed=True,
     )
     items: set[Item]
     marker: date_1 | None = None

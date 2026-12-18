@@ -5,12 +5,15 @@ from __future__ import annotations
 
 from collections import deque
 
-from pydantic import BaseModel, Field, RootModel
+from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from tests.data.python.input_model.generic_reuse import Box, NamedBox
 
 
 class PreservedRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     first: deque[NamedBox[int]] = Field(..., title='First')
     second: deque[NamedBox[str]] = Field(..., title='Second')
     optional: deque[NamedBox[int]] | None = Field(None, title='Optional')
@@ -21,6 +24,9 @@ class PreservedRoot(BaseModel):
 
 
 class IntRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     box: Box[int]
 
 

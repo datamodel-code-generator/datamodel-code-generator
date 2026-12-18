@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 from typing import Annotated, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from types import NoneType
 
 
@@ -44,6 +44,9 @@ type Chain2 = Chain
 
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     any_value: AnyValue | None = None
     any_chain: AnyChain | None = None
     required_any: AnyValue

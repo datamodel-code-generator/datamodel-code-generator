@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 import tests.data.python.input_model.nested_reuse
 from tests.data.python.input_model.nested_reuse import Parent
@@ -16,6 +16,9 @@ class Tally(Parent):
 
 
 class Order(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     amount: Decimal | None = None
     amounts: list[Decimal] | None = None
     amountsByName: dict[str, Decimal] | None = None

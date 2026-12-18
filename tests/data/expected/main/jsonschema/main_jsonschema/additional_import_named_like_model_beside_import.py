@@ -6,9 +6,12 @@ from __future__ import annotations
 from ipaddress import IPv4Address
 
 from mymod import IPv4Address1
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class IPv4Address2(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     host: IPv4Address | None = None
     other: IPv4Address1 | None = None

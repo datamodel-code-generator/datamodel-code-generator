@@ -58,7 +58,7 @@ from datamodel_code_generator._all_or_none import all_or_none
 from datamodel_code_generator._context_scope import context_values
 from datamodel_code_generator._free_names import first_free
 from datamodel_code_generator._graph import reach
-from datamodel_code_generator._input_model_transport import PythonTypeExpressionCollector
+from datamodel_code_generator._input_model_transport import BuiltPythonImport, PythonTypeExpressionCollector
 from datamodel_code_generator._json_schema import (
     MODEL_VALUE_POSITIONS,
     SCHEMA_MAP_KEYS,
@@ -1608,7 +1608,7 @@ def _exported_generic_expression(  # ruff: ignore[too-many-return-statements]
 
 def _reused_definition(module: str, name: str, **fields: Any) -> dict[str, Any]:
     """Return the definition that reuses an importable type: its module and name, then how to locate or spell it."""
-    return {"x-python-import": {"module": module, "name": name, **fields}}
+    return {"x-python-import": BuiltPythonImport(module=module, name=name, **fields)}
 
 
 def _reused_generic_definition(

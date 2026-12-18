@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 from typing import Annotated, Any
-from pydantic import Field, MISSING
+from pydantic import ConfigDict, Field, MISSING
 from types import NoneType
 from pydantic.dataclasses import dataclass
 
@@ -45,7 +45,7 @@ type Chain2 = Chain
 
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class Model:
     required_any: AnyValue
     required_nullable: Nullable

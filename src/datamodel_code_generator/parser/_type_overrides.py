@@ -24,7 +24,14 @@ from datamodel_code_generator._constraint_applicability import (
     resplit_overridden_constraints,
     untaken_minimums,
 )
-from datamodel_code_generator._container_kinds import ARRAYS, CONTAINER_FLAGS, CONTAINERS, GIVEN_CONTAINERS, MAPPINGS
+from datamodel_code_generator._container_kinds import (
+    ARRAYS,
+    CONTAINER_FLAGS,
+    CONTAINERS,
+    GIVEN_CONTAINERS,
+    MAPPINGS,
+    is_known_typing_class,
+)
 from datamodel_code_generator._graph_links import type_children
 from datamodel_code_generator._message_text import for_count
 from datamodel_code_generator._model_keys import model_key_of
@@ -60,7 +67,13 @@ from datamodel_code_generator.parser._passes._shared import (
 from datamodel_code_generator.parser._passes._warnings import warn_as_parser_base
 from datamodel_code_generator.python_literal import message_repr
 from datamodel_code_generator.reference import Reference
-from datamodel_code_generator.types import _copy_data_type, _union_members, _value_members, _written_member
+from datamodel_code_generator.types import (
+    _copy_data_type,
+    _type_manager_writes_import,
+    _union_members,
+    _value_members,
+    _written_member,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
@@ -384,14 +397,17 @@ def bind_python_type(parser: TypeOverridesHost, expression: PythonTypeExpr) -> B
 
 
 def python_type_data_type(
-    parser: TypeOverridesHost, expression: PythonTypeExpr, *, is_optional: bool = False
+    parser: TypeOverridesHost, expression: PythonTypeExpr, *, is_optional: bool = False, reads_classes: bool = False
 ) -> DataType:
     """Return the type a Python type expression spells: its bound names and imports, written as the bound expression.
 
     ``x-python-type``, an ``x-python-import`` that names a runtime symbol and a ``--type-overrides`` annotation each
-    become a type this way (``bound_python_type_data_type``).
+    become a type this way (``bound_python_type_data_type``). With ``reads_classes`` the expression names its classes
+    by text, so a class the generator does not know (``names_unknown_class``) is assumed to need arbitrary types.
     """
-    return bound_python_type_data_type(parser, bind_python_type(parser, expression), is_optional=is_optional)
+    bound_type = bind_python_type(parser, expression)
+    reading = ("assumed" if names_unknown_class(parser, bound_type) else "known") if reads_classes else None
+    return bound_python_type_data_type(parser, bound_type, is_optional=is_optional, reading=reading)
 
 
 def bound_python_type_data_type(
@@ -454,14 +470,36 @@ def _is_pydantic_built_builtin(parser: TypeOverridesHost, name: str) -> bool:
     return name in _PYDANTIC_BUILT_BUILTIN_NAMES and is_target_python_builtin_type(parser, name)
 
 
-def names_unknown_class(parser: TypeOverridesHost, bound_type: BoundPythonType) -> bool:
+def knows_imported_class(parser: TypeOverridesHost, module: str | None, name: str) -> bool:
+    """Return whether the class ``name`` imported from ``module`` is one the generator knows Pydantic builds.
+
+    It knows the builtins Pydantic builds by their ``builtins`` path (``_is_pydantic_built_builtin``), the typing
+    classes and forms (``is_known_typing_class``) and the classes the output's type manager writes itself
+    (``DataTypeManager.KNOWN_TYPE_IMPORTS``), such as ``decimal.Decimal``, ``datetime.date`` or ``uuid.UUID``.
+    """
+    return (
+        (module == "builtins" and _is_pydantic_built_builtin(parser, name))
+        or is_known_typing_class(module, name)
+        or (
+            module is not None
+            and _type_manager_writes_import(f"{module}.{name}", parser.data_type_manager.KNOWN_TYPE_IMPORTS)
+        )
+    )
+
+
+def names_unknown_class(parser: TypeOverridesHost, bound_type: BoundPythonType, *, of_object: bool = False) -> bool:
     """Return whether a bound type names a class that the generator does not know Pydantic builds.
 
-    It knows the builtins of the target that Pydantic builds (``_PYDANTIC_BUILT_BUILTIN_NAMES``) and the typing classes
-    and forms by the import that binds them (``BoundPythonType.names_class_outside``). Any other class is unknown
-    without importing it, which the output never depends on, so whether Pydantic builds it is not known.
+    It knows the builtins of the target that Pydantic builds (``_PYDANTIC_BUILT_BUILTIN_NAMES``) and, by the import
+    that binds them, the classes ``knows_imported_class`` knows (``BoundPythonType.names_class_outside``). Any other
+    class is unknown without importing it, which the output never depends on, so whether Pydantic builds it is unknown.
+    A class that types an object schema (``of_object``) is known only as a typing class (``is_known_typing_class``):
+    a class the type manager writes for a string or a number holds no object value, so such a root stays ``Any``.
     """
-    return bound_type.names_class_outside(partial(_is_pydantic_built_builtin, parser))
+    return bound_type.names_class_outside(
+        partial(_is_pydantic_built_builtin, parser),
+        is_known_typing_class if of_object else partial(knows_imported_class, parser),
+    )
 
 
 def _override_expression(parser: TypeOverridesHost, path: str) -> PythonTypeExpr | None:
@@ -502,7 +540,7 @@ def override_annotation(
     """
     if (expression := _override_expression(parser, _import_path(override_import))) is None:
         return None
-    return python_type_data_type(parser, expression, is_optional=is_optional)
+    return python_type_data_type(parser, expression, is_optional=is_optional, reads_classes=True)
 
 
 _BUILTIN_CLASSES: Final = ("str", "int", "bytes", "bool", "float")
@@ -711,7 +749,11 @@ def apply_override_to_field(parser: TypeOverridesHost, field: DataModelFieldBase
         is_known_python_type_path,
     )
 
-    data_type = _override_node(field.data_type, whole_type=parser.type_overrides_replace_whole_type)
+    data_type = _override_node(
+        field.data_type,
+        whole_type=parser.type_overrides_replace_whole_type,
+        names_unknown_class=not knows_imported_class(parser, override_import.from_, override_import.import_),
+    )
     _drop_site_constraints(parser, data_type)
     data_type.import_ = override_import
     data_type.alias = override_import.import_
@@ -744,20 +786,21 @@ def _drop_site_constraints(parser: TypeOverridesHost, data_type: DataType) -> No
         parser._graph_builder.record_site_constraints(data_type, {})
 
 
-def _override_node(data_type: DataType, *, whole_type: bool) -> DataType:
+def _override_node(data_type: DataType, *, whole_type: bool, names_unknown_class: bool) -> DataType:
     """Return the copy of a field's own type node that a class override is written on, with its nullability.
 
     With ``whole_type`` the copy holds none of the container it replaces (``_WITHOUT_CONTAINER``), so an object map
     gives the class itself; the members of any other copy leave once the override replaces the type. The copy names no
     arbitrary type of the input model and no class of an ``x-python-type``: the class the override names is not that
-    one.
+    one. It records whether that class is one the generator does not know (``names_unknown_class``), as a class named
+    by text.
     """
     return _copy_data_type(
         data_type.model_copy(
             update={
                 **(_WITHOUT_CONTAINER if whole_type else {}),
                 "needs_arbitrary_types": False,
-                "names_unknown_class": False,
+                "names_unknown_class": names_unknown_class,
                 "is_object_python_type_root": False,
             }
         )

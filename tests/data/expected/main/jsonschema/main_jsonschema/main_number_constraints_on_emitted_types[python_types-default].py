@@ -6,7 +6,7 @@ from __future__ import annotations
 from datetime import date, time, timedelta
 from decimal import Decimal
 
-from pydantic import AwareDatetime, BaseModel, RootModel, conint
+from pydantic import AwareDatetime, BaseModel, ConfigDict, RootModel, conint
 
 from tests.data.python.annotated_string_key_aliases import (
     IntegerValueWithAVeryLongTypeAliasName,
@@ -22,6 +22,9 @@ class Delay(RootModel[timedelta]):
 
 
 class NumberConstraintsOnPythonTypes(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     count: int | None = None
     wait: timedelta | None = None
     wait_step: timedelta | None = None

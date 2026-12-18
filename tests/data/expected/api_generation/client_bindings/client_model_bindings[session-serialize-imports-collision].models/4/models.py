@@ -4,6 +4,7 @@
 from __future__ import annotations
 from pydantic.dataclasses import dataclass
 from pydantic.functional_serializers import SerializeAsAny
+from pydantic import ConfigDict
 
 
 
@@ -19,6 +20,6 @@ class Child(Base):
 
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class Container:
     native: SerializeAsAny

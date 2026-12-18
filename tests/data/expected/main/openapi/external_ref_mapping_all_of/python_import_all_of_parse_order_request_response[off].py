@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from pets import Pet
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class DogRequest(BaseModel):
@@ -21,6 +21,9 @@ class Cat(BaseModel):
 
 
 class Order(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     pet: Pet | None = None
 
 

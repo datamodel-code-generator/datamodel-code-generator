@@ -5,12 +5,15 @@ from __future__ import annotations
 
 from collections import deque
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 import tests.data.python.input_model.generic_reuse
 
 
 class AnnotatedContainersRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     boxes: list[
         tests.data.python.input_model.generic_reuse.AnnotatedContainersRoot.model_fields[
             'boxes'

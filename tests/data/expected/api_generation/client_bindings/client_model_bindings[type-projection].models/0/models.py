@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 from typing import Dict, List, Literal, Optional, Set, Union
-from pydantic import AwareDatetime, BaseModel, Field, conint, constr
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, conint, constr
 from uuid import UUID
 import argparse
 
@@ -13,6 +13,9 @@ class Child(BaseModel):
 
 
 class Types(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     flag: Optional[bool] = None
     count: Optional[conint(ge=2)] = None
     name: Optional[constr(pattern=r'^a/b~c$')] = None

@@ -13639,7 +13639,7 @@ does a model whose allOf bases reach them through such a field.
         from fractions import Fraction
         from uuid import UUID
 
-        from pydantic import BaseModel, RootModel
+        from pydantic import BaseModel, ConfigDict, RootModel
 
 
         class Amount(RootModel[str]):
@@ -13651,6 +13651,9 @@ does a model whose allOf bases reach them through such a field.
 
 
         class Entry(BaseModel):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
             label: str | None = None
             totals: OrderedDict | None = None
 
@@ -13660,6 +13663,9 @@ does a model whose allOf bases reach them through such a field.
 
 
         class Order(BaseModel):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
             amount: Decimal | None = None
             plain: Decimal | None = None
             rates: list[Fraction] | None = None
@@ -13685,7 +13691,7 @@ does a model whose allOf bases reach them through such a field.
         from decimal import Decimal
         from fractions import Fraction
 
-        from pydantic import BaseModel, RootModel
+        from pydantic import BaseModel, ConfigDict, RootModel
 
 
         class Amount(RootModel[str]):
@@ -13710,6 +13716,9 @@ does a model whose allOf bases reach them through such a field.
 
 
         class Order(BaseModel):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
             amount: Amount | None = None
             plain: Decimal | None = None
             rates: list[Fraction] | None = None

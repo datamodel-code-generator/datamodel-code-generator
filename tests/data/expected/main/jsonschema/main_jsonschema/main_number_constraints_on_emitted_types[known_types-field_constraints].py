@@ -12,6 +12,7 @@ from pydantic import (
     AnyUrl,
     AwareDatetime,
     BaseModel,
+    ConfigDict,
     Field,
     NaiveDatetime,
     PastDate,
@@ -21,6 +22,9 @@ from pydantic import (
 
 
 class NumberConstraintsOnKnownTypes(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     aware: AwareDatetime | None = Field(None, gt=0)
     naive: NaiveDatetime | None = Field(None, le=10)
     positive: PositiveInt | None = Field(None, le=10)

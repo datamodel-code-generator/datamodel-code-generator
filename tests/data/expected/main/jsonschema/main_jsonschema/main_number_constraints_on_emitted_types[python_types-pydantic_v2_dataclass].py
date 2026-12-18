@@ -7,7 +7,7 @@ from datetime import date, time, timedelta
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import AwareDatetime, Field
+from pydantic import AwareDatetime, ConfigDict, Field
 from pydantic.dataclasses import dataclass
 from typing_extensions import TypeAliasType
 
@@ -21,7 +21,7 @@ Timeout = TypeAliasType("Timeout", Annotated[timedelta, Field(..., ge=0)])
 Delay = TypeAliasType("Delay", Annotated[timedelta, Field(..., ge=0)])
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class NumberConstraintsOnPythonTypes:
     count: int | None = Field(None, ge=0)
     wait: timedelta | None = Field(None, ge=0)

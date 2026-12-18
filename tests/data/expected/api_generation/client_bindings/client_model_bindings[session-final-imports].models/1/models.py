@@ -4,7 +4,7 @@
 from __future__ import annotations
 from enum import Enum
 from typing import Annotated, Dict, List, Literal, Optional, Union
-from pydantic import AwareDatetime, BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from collections.abc import Callable
 from custom_uuid import UUID
 from custom_runtime import argparse
@@ -23,6 +23,9 @@ class Child(BaseModel):
 
 
 class Types(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     flag: Optional[bool] = None
     count: Annotated[Optional[int], Field(ge=2)] = None
     name: Annotated[Optional[str], Field(pattern='^a/b~c$')] = None

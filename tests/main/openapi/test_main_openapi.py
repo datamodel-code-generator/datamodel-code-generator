@@ -19279,6 +19279,78 @@ def test_x_python_type_object_class_holders_modular(output_dir: Path) -> None:
             api_module.Holder.model_validate({"b": {}})
 
 
+@pytest.mark.allow_direct_assert("the generated modules' classes and values are the payload facts under test")
+@pytest.mark.parametrize("output_model_type", ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"])
+def test_x_python_import_class_holders(output_model_type: str, output_file: Path) -> None:
+    """Allow arbitrary types in a model holding a class an x-python-import names (#7871).
+
+    The class is named by text, as by an object ``x-python-type`` (#7624): a field, a required field, an array item, a
+    map value, a union member, a ``$ref`` with a sibling, a one-member allOf, a nullable anyOf and an object-typed
+    component, a qualname (``Marked``) and the base a subclass inherits the field from make their model allow arbitrary
+    types, so the module imports and holds a logger. A typing class (``typing.Any``) and a standard class the generator
+    writes itself (``datetime``) need no key.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "x_python_import_class_holders.json",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=["--output-model-type", output_model_type],
+    )
+    logger = logging.getLogger("x_python_import_class_holders")
+    marker = inspect.Parameter.empty()
+    payload = {
+        "field": logger,
+        "required": logger,
+        "items": [logger],
+        "map": {"k": logger},
+        "union": logger,
+        "described": logger,
+        "allOfOne": logger,
+        "nullable": logger,
+        "typed": logger,
+    }
+    with _generated_model(output_file, "_generated_x_python_import_class_holders", "Job") as job:
+        module = sys.modules["_generated_x_python_import_class_holders"]
+        parsed = pydantic.TypeAdapter(job).validate_python(payload)
+        assert {name: getattr(parsed, name) for name in payload} == payload
+        with pytest.raises(pydantic.ValidationError):
+            pydantic.TypeAdapter(job).validate_python({"required": {}})
+        assert pydantic.TypeAdapter(module.Child).validate_python({"log": logger, "name": "a"}).log is logger
+        assert pydantic.TypeAdapter(module.Marked).validate_python({"marker": marker}).marker is marker
+        stamped = pydantic.TypeAdapter(module.Stamped).validate_python({"at": "2026-01-02T03:04:05Z"})
+        assert stamped.at.isoformat() == "2026-01-02T03:04:05+00:00"
+
+
+@pytest.mark.allow_direct_assert("the generated modules' classes and values are the payload facts under test")
+@pytest.mark.parametrize("output_model_type", ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"])
+def test_type_overrides_class_holders(output_model_type: str, output_file: Path) -> None:
+    """Allow arbitrary types in a model holding a class a type override or a string's x-python-type names (#8251).
+
+    ``Logged`` holds the class an x-python-type on a string names, ``Sink`` the class a ``--type-overrides`` path
+    names and ``Sinks`` a list of it, written as an annotation: each class is named by text, so its model allows
+    arbitrary types and holds a logger. ``Plain``, overridden by ``typing.Any``, needs no key.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "type_overrides_class_holders.json",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[
+            "--output-model-type",
+            output_model_type,
+            "--type-overrides",
+            '{"Sink.sink": "logging.Logger", "Sinks.sinks": "list[logging.Logger]", "Plain.value": "typing.Any"}',
+        ],
+    )
+    logger = logging.getLogger("type_overrides_class_holders")
+    with _generated_model(output_file, "_generated_type_overrides_class_holders", "Logged") as logged:
+        module = sys.modules["_generated_type_overrides_class_holders"]
+        assert pydantic.TypeAdapter(logged).validate_python({"log": logger}).log is logger
+        assert pydantic.TypeAdapter(module.Sink).validate_python({"sink": logger}).sink is logger
+        assert pydantic.TypeAdapter(module.Sinks).validate_python({"sinks": [logger]}).sinks == [logger]
+        with pytest.raises(pydantic.ValidationError):
+            pydantic.TypeAdapter(module.Sink).validate_python({"sink": "a"})
+
+
 @pytest.mark.allow_direct_assert("the naming record of a parsed model is internal state with no generated output")
 def test_x_python_type_object_component_keeps_its_naming_record() -> None:
     """Keep on a fieldless class written as a root the naming record of the frame its class was built in (#7581).

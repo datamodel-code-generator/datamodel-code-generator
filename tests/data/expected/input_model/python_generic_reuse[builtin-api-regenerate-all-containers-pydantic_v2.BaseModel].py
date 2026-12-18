@@ -5,12 +5,15 @@ from __future__ import annotations
 
 from collections import deque
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from tests.data.python.input_model.generic_reuse import Special
 
 
 class PreservedRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     first: deque[Special] = Field(..., title='First')
     second: deque[Special] = Field(..., title='Second')
     optional: deque[Special] | None = Field(None, title='Optional')

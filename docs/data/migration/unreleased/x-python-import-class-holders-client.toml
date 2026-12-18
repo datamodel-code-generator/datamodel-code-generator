@@ -1,0 +1,25 @@
+[[change]]
+id = "x-python-import-class-holders-client"
+category = "experimental"
+title = "Generated clients follow the models that allow arbitrary types for x-python-import classes"
+summary = "The models a generated client binds follow the model output: a model holding a class an x-python-import names writes arbitrary_types_allowed=True."
+refs = ["#8258", "#7871"]
+decision = ["#8258"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+covers = [
+    "api_generation/client_bindings/client_model_bindings[bound-types].models/",
+    "api_generation/client_bindings/client_model_bindings[bound-types].txt",
+    "api_generation/client_bindings/client_model_bindings[default-inputs].models/",
+    "api_generation/client_bindings/client_model_bindings[final-imports].models/",
+    "api_generation/client_bindings/client_model_bindings[relative-override-modular].models/",
+    "api_generation/client_bindings/client_model_bindings[session-alias-forms].models/",
+    "api_generation/client_bindings/client_model_bindings[session-final-imports].models/",
+    "api_generation/client_bindings/client_model_bindings[session-nullable-aliases].models/",
+    "api_generation/client_bindings/client_model_bindings[session-nullable-root-alias].models/",
+    "api_generation/client_bindings/client_model_bindings[session-serialize-imports-collision].models/",
+    "api_generation/client_bindings/client_model_bindings[type-projection].models/",
+    "api_generation/client_bindings/client_model_bindings[type-projection].txt",
+]

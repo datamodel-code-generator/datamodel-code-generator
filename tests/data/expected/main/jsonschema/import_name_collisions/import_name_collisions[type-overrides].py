@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from billing.base import Money
 from crm.base import Money as Money_aliased
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Tag(BaseModel):
@@ -17,5 +17,8 @@ class Note(BaseModel):
 
 
 class Root(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     t: Money | None = None
     n: Money_aliased | None = None

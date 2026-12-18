@@ -4,10 +4,13 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     ExceptionGroup: ExceptionGroup | None = None
     BaseExceptionGroup: BaseExceptionGroup | None = None
     PythonFinalizationError: PythonFinalizationError | None = None

@@ -25,6 +25,7 @@ class Tally(RootModel[dict[str, int]]):
 class Entry(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
+        arbitrary_types_allowed=True,
     )
     label: str | None = None
     totals: OrderedDict | None = None
@@ -37,6 +38,7 @@ class Code(RootModel[str]):
 class Order(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
+        arbitrary_types_allowed=True,
     )
     amount: Annotated[str | None, Field(max_length=5)] = None
     plain: Decimal | None = None

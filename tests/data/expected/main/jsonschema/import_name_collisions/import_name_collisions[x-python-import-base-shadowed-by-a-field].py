@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from crm.base import Base as Base_aliased
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Note(BaseModel):
@@ -16,6 +16,9 @@ class Tag(Base_aliased):
 
 
 class Root(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     t: Tag | None = None
     n: Note | None = None
     p: Base_aliased | None = None

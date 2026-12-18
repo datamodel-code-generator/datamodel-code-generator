@@ -8,10 +8,13 @@ from collections.abc import Sequence
 from datetime import date
 from typing import Annotated, Any, Literal, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Root(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     containers: set[list[int] | dict[str, int]] | None = None
     sequences: set[Optional[Sequence[int]]] | None = None
     queues: set[deque[int]] | None = None

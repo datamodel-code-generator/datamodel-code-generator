@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections import Counter, OrderedDict
 
-from pydantic import BaseModel, RootModel, conint
+from pydantic import BaseModel, ConfigDict, RootModel, conint
 
 
 class Empty(BaseModel):
@@ -21,6 +21,9 @@ class Tally(RootModel[dict[str, int]]):
 
 
 class Entry(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     label: str | None = None
     totals: Counter | None = None
 
@@ -30,6 +33,9 @@ class Ledger(RootModel[dict[str, float]]):
 
 
 class Root(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     empty: Empty | None = None
     options: OrderedDict | None = None
     count: Count | None = None

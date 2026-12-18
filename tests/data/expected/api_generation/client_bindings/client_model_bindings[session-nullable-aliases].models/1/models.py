@@ -2,12 +2,15 @@
 #   filename:  session-nullable-aliases.json
 
 from __future__ import annotations
-from pydantic import BaseModel, constr
+from pydantic import BaseModel, ConfigDict, constr
 from typing import Any
 from types import NoneType
 
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     any_value: Any | None = None
     any_chain: Any | None = None
     required_any: Any

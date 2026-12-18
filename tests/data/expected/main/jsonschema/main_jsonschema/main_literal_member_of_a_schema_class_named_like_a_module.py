@@ -6,9 +6,12 @@ from __future__ import annotations
 from typing import Literal
 
 from mypkg import calendar
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     day: Literal[calendar.MONDAY] | None = None
     week: calendar | None = None

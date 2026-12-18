@@ -11,6 +11,7 @@ from tests.data.python.unique_model_sets.transported_values import date
 class Item(BaseModel):
     model_config = ConfigDict(
         frozen=True,
+        arbitrary_types_allowed=True,
     )
     __hash__ = object.__hash__
     value: date

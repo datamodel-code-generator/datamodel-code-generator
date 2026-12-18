@@ -3,12 +3,15 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from tests.data.python.input_model.generic_reuse import Box
 
 
 class RepeatedRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     first: Box[int]
     second: Box[int]
     strings: Box[str]
