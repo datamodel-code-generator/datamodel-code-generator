@@ -403,19 +403,12 @@ def can_collect_imports_without_type_hint(
         return False
 
     data_type = data_type or field.data_type
-    if data_type.use_serialize_as_any:
+    if data_type.use_serialize_as_any or data_type.data_types or data_type.dict_key:
+        return False
+    if data_type.literals or data_type.enum_member_literals or (data_type.is_optional and data_type.type == _ANY):
         return False
 
-    if has_explicit_typing_import_requirements(data_type):
-        return False
-
-    return not (
-        data_type.data_types
-        or data_type.dict_key
-        or data_type.literals
-        or data_type.enum_member_literals
-        or (data_type.is_optional and data_type.type == _ANY)
-    )
+    return not has_explicit_typing_import_requirements(data_type)
 
 
 def has_explicit_typing_import_requirements(data_type: _DataTypeView) -> bool:

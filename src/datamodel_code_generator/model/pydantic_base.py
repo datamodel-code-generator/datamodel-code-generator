@@ -742,9 +742,13 @@ class DataModelField(DataModelFieldBase):
         They are the constraints of a field whose type holds ``AnyUrl`` outside a container, those its type does not
         take (``untaken_constraints``) and the arguments ``--type-overrides`` replaced.
         """
-        omitted: list[Omitted] = []
         constraints = self.constraints
-        anyurl = self._drops_constraints_for_anyurl()
+        anyurl = constraints is not None and self._drops_constraints_for_anyurl()
+        untaken, minimums = self.untaken_constraints
+        overridden = self.overridden_constraints
+        if not anyurl and not overridden and type(untaken) is dict and not untaken:
+            return [], False
+        omitted: list[Omitted] = []
         if constraints is not None and anyurl:
             keywords = _constraint_keywords_of(type(constraints))
             omitted.extend(
@@ -757,7 +761,6 @@ class DataModelField(DataModelFieldBase):
                 )
                 for name, value in constraints._exclude_unset_dump.items()  # noqa: SLF001
             )
-        untaken, minimums = self.untaken_constraints
         omitted.extend(
             Omitted(
                 f"untaken:{key}",
@@ -769,7 +772,7 @@ class DataModelField(DataModelFieldBase):
             )
             for key, value in untaken.items()
         )
-        if overridden := self.overridden_constraints:
+        if overridden:
             replaced, count = overridden
             omitted.append(
                 Omitted("override", count, "override-type-does-not-take", TYPE_OVERRIDE, warns=True, detail=replaced)
@@ -1105,9 +1108,16 @@ class DataModelField(DataModelFieldBase):
         call follows; a field class outside the package imports ``Field`` for its call. A default the class body writes
         cast without a call (``_default_cast``) imports ``cast``.
         """
-        statement = self._has_field_statement()
         render = _field_render(self)
-        plan = None if render.writes_no_call() else render.plan()
+        if (
+            _HAS_FIELD_STATEMENT_ATTR not in self.__dict__
+            and getattr(type(self), _HAS_FIELD_STATEMENT_ATTR) is _DEFAULT_HAS_FIELD_STATEMENT
+        ):
+            plan = None if render.writes_no_call() else render.plan()
+            statement = plan is not None and plan.call is not None
+        else:
+            statement = self._has_field_statement()
+            plan = None if render.writes_no_call() else render.plan()
         annotated_call = None if plan is None else plan.annotated_call
         if not statement and annotated_call is None:
             hint = self._collect_field_imports(needs_annotated=False)
@@ -1127,6 +1137,10 @@ class DataModelField(DataModelFieldBase):
             *((IMPORT_FIELD,) if statement else ()),
             *(import_ for import_, _ in _annotated_call_imports(None if plan is None else plan.annotated_call)),
         )
+
+
+_HAS_FIELD_STATEMENT_ATTR: Final = "_has_field_statement"
+_DEFAULT_HAS_FIELD_STATEMENT: Final = DataModelField.__dict__[_HAS_FIELD_STATEMENT_ATTR]
 
 
 class BaseModelBase(DataModel, ABC):
