@@ -6,9 +6,12 @@ from __future__ import annotations
 from datetime import datetime
 from datetime import datetime as datetime_aliased
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class ExistingAliasModel(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     datetime: datetime_aliased
     typed: datetime_aliased

@@ -3,12 +3,15 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 import tests.data.python.input_model.generic_reuse
 
 
 class AnnotatedWrapperRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     boxes: list[
         tests.data.python.input_model.generic_reuse.AnnotatedWrapperRoot.model_fields[
             'boxes'

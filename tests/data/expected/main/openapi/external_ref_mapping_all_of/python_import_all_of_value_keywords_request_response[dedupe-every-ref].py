@@ -4,16 +4,22 @@
 from __future__ import annotations
 
 from pets import Pet
-from pydantic import BaseModel, RootModel
+from pydantic import BaseModel, ConfigDict, RootModel
 from toys import Toy
 
 
 class OrderRequest(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     pet: Pet | None = None
     toy: Toy | None = None
 
 
 class OrderResponse(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     id: int | None = None
     pet: Pet | None = None
     toy: Toy | None = None
@@ -29,6 +35,9 @@ class ToyResponse(BaseModel):
 
 
 class Basket(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     pets: list[Pet] | None = None
 
 
@@ -48,4 +57,7 @@ class DogResponse(BaseModel):
 
 
 class OrdersGetParametersQuery(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     owner: Pet | None = None

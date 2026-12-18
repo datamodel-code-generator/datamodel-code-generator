@@ -6,10 +6,13 @@ from collections.abc import Callable
 from uuid import UUID
 from typing import Literal, Optional
 import external
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Bindings(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     handler: Callable[[UUID, Literal['uuid.UUID', True, 1]], str]
     variadic: Callable[..., str]
     pair: tuple[int, str]

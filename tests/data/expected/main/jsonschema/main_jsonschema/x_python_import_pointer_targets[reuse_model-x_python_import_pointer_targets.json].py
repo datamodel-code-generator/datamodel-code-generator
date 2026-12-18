@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections import Counter, OrderedDict
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Labels(BaseModel):
@@ -25,6 +25,9 @@ class Named(Base):
 
 
 class Root(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     options: OrderedDict | None = None
     named: Named | None = None
     labels: Counter | None = None

@@ -4,16 +4,22 @@
 from __future__ import annotations
 
 from pets import Pet
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from . import a
 
 
 class OrderRequest(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     pet: a.PetRequest | None = None
     plain: Pet | None = None
 
 
 class OrderResponse(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     pet: a.PetResponse | None = None
     plain: Pet | None = None

@@ -4,19 +4,28 @@
 from __future__ import annotations
 
 from pets import Pet
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Wrapper(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     pet: Pet | None = None
 
 
 class OwnerRequest(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     pet: Pet | None = None
     name: str | None = None
 
 
 class OwnerResponse(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     pet: Pet | None = None
     name: str | None = None
 

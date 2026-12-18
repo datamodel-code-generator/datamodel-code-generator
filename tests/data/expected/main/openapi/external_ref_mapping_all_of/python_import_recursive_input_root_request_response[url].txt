@@ -3,16 +3,22 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from trees import Tree
 
 
 class TreeRequest(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     child: TreeRequest | None = None
     kids: list[Tree] | None = None
 
 
 class TreeResponse(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     id: int | None = None
     child: TreeResponse | None = None
     kids: list[Tree] | None = None

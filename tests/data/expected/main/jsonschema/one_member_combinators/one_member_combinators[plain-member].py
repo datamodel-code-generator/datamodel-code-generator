@@ -7,7 +7,7 @@ from datetime import date
 from enum import Enum
 from typing import Any
 
-from pydantic import BaseModel, Field, RootModel, conint, constr
+from pydantic import BaseModel, ConfigDict, Field, RootModel, conint, constr
 
 
 class SubsetEnum(Enum):
@@ -44,6 +44,9 @@ class Capped(RootModel[conint(ge=2, le=3)]):
 
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     plain: Rating | None = None
     anyRef: Rating | None = Field(None, description='a rating')
     oneRef: Rating | None = None

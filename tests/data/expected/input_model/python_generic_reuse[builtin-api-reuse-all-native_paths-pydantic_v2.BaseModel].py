@@ -3,13 +3,16 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 import tests.data.python.input_model.generic_reuse
 from tests.data.python.input_model.generic_reuse import NativePathsInner
 
 
 class NativePathsRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     both: tuple[
         tests.data.python.input_model.generic_reuse.NativePathsRoot.model_fields[
             'both'

@@ -5,9 +5,12 @@ from __future__ import annotations
 
 import asyncio as asyncio_aliased
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Item(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     when: list[asyncio_aliased.sslproto.SSLProtocolState] | None = None
     asyncio: str | None = None

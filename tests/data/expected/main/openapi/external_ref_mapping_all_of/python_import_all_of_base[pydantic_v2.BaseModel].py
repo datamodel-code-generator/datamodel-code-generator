@@ -3,11 +3,14 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from python_import_bases.models import Bud, Twig
 
 
 class Holder(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     twig: Twig | None = None
 
 
@@ -16,6 +19,9 @@ class Branch(Twig):
 
 
 class Grove(Twig):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     twigs: list[Twig]
 
 

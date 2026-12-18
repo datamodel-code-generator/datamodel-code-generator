@@ -2,7 +2,7 @@
 #   filename:  session-nullable-aliases.json
 
 from __future__ import annotations
-from pydantic import BaseModel, Field, RootModel
+from pydantic import BaseModel, ConfigDict, Field, RootModel
 from typing import Annotated
 from types import NoneType
 from typing_extensions import Any
@@ -37,6 +37,9 @@ Chain2 = RootModel[Chain]
 
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     any_value: AnyValue | None = None
     any_chain: AnyChain | None = None
     required_any: AnyValue

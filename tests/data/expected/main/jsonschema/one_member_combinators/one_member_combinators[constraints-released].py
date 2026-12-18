@@ -7,7 +7,7 @@ from datetime import date
 from enum import Enum
 from typing import Any
 
-from pydantic import BaseModel, Field, RootModel
+from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class ArrDirectItem(RootModel[str]):
@@ -36,6 +36,9 @@ class Capped(RootModel[int]):
 
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     plain: int | None = Field(None, ge=2, le=4)
     anyRef: int | None = Field(None, description='a rating')
     oneRef: int | None = None

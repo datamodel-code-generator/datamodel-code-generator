@@ -6,7 +6,7 @@ from __future__ import annotations
 from ipaddress import IPv4Address
 from typing import Any
 
-from pydantic import BaseModel, RootModel, constr
+from pydantic import BaseModel, ConfigDict, RootModel, constr
 
 
 class Name1(RootModel[constr(max_length=3)]):
@@ -18,5 +18,8 @@ class Name(RootModel[Any]):
 
 
 class Holder(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     name: Name | None = None
     address: IPv4Address | None = None

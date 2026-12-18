@@ -3,16 +3,22 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, RootModel
+from pydantic import BaseModel, ConfigDict, RootModel
 
 from tests.data.python.input_model.generic_reuse import Box, NamedBox
 
 
 class IntRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     box: Box[int]
 
 
 class NamedRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     number: NamedBox[int]
     text: NamedBox[str]
 

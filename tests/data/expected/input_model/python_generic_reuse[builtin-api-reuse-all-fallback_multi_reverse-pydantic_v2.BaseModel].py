@@ -3,13 +3,16 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field, RootModel, conint
+from pydantic import BaseModel, ConfigDict, Field, RootModel, conint
 
 from tests.data.python.input_model.generic_reuse import Box, Item
 from tests.data.python.input_model.generic_reuse_future import FutureMixedRoot
 
 
 class RepeatedRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     first: Box[int]
     second: Box[int]
     strings: Box[str]
@@ -26,11 +29,17 @@ class DefaultBoxAnnotatedIntFieldInfoAnnotationNoneTypeRequiredTrueMetadataGtGt3
 class PairAnnotatedIntFieldInfoAnnotationNoneTypeRequiredTrueMetadataGtGt3Item(
     BaseModel
 ):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     first: conint(gt=3) = Field(..., title='First')
     second: Item
 
 
 class MixedFutureRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     mixed: FutureMixedRoot
 
 

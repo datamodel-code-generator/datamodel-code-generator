@@ -7,7 +7,7 @@ from collections import OrderedDict
 from decimal import Decimal
 from fractions import Fraction
 
-from pydantic import BaseModel, RootModel
+from pydantic import BaseModel, ConfigDict, RootModel
 
 
 class Amount(RootModel[str]):
@@ -32,6 +32,9 @@ class Entry(BaseModel):
 
 
 class Order(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     amount: Amount | None = None
     plain: Decimal | None = None
     rates: list[Fraction] | None = None

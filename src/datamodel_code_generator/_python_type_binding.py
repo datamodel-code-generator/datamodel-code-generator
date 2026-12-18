@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING
 
-from datamodel_code_generator._container_kinds import GIVEN_CONTAINERS
+from datamodel_code_generator._container_kinds import is_known_typing_class
 from datamodel_code_generator._python_type_annotation import (
     PythonTypeBoundName,
     PythonTypeEllipsis,
@@ -23,19 +23,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Hashable, Mapping
 
     from datamodel_code_generator.imports import Import, _ImportKey
-
-_KNOWN_TYPING_MODULES: Final[frozenset[str]] = frozenset({"collections.abc", "typing", "typing_extensions"})
-_KNOWN_TYPING_NAMES: Final[frozenset[str]] = frozenset({
-    *GIVEN_CONTAINERS,
-    "Annotated",
-    "Any",
-    "Callable",
-    "Optional",
-    "Type",
-    "Union",
-})
-"""The container classes an ``x-python-type`` names (``GIVEN_CONTAINERS``) and the typing forms that Pydantic builds,
-which ``_KNOWN_TYPING_MODULES`` bind (``BoundPythonType.names_class_outside``)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,7 +50,7 @@ class BoundPythonType:
         """Return whether the annotation names a class other than the builtins and the known typing classes and forms.
 
         A bare name is known where ``is_builtin`` accepts it, a bound name by the import that binds it
-        (``_KNOWN_TYPING_NAMES`` from ``_KNOWN_TYPING_MODULES``: ``typing.List``, never ``ast.List``), and ``...`` names
+        (``is_known_typing_class``: ``typing.List``, never ``ast.List``), and ``...`` names
         no class. The leaves read are those Pydantic builds (``iter_python_type_expr_built_leaves``).
         """
 
@@ -71,7 +58,7 @@ class BoundPythonType:
             if isinstance(leaf, PythonTypeName):
                 return is_builtin(leaf.value)
             if isinstance(leaf, PythonTypeBoundName):
-                return leaf.import_from in _KNOWN_TYPING_MODULES and leaf.import_name in _KNOWN_TYPING_NAMES
+                return is_known_typing_class(leaf.import_from, leaf.import_name)
             return isinstance(leaf, PythonTypeEllipsis)
 
         return not all(known(leaf) for leaf in iter_python_type_expr_built_leaves(self.expression))

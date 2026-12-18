@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from tests.data.python.input_model.generic_reuse_future import LocalEnumSpecialization
 
@@ -15,5 +15,8 @@ class BoxLiteralA(BaseModel):
 
 
 class FutureLocalEnumRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     box: BoxLiteralA
     validated: LocalEnumSpecialization

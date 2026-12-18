@@ -5,11 +5,14 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 import tests.data.python.input_model.generic_reuse
 from tests.data.python.input_model.generic_reuse import Box
 
 
 class EnumRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     box: Box[Literal[tests.data.python.input_model.generic_reuse.Tag.A]]

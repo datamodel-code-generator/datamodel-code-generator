@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from clinic.patients import Patient
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class PatientRequest(BaseModel):
@@ -17,6 +17,9 @@ class PatientResponse(BaseModel):
 
 
 class RoomRequest(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     patient: Patient
     companion: PatientRequest | None = None
     transfer: Patient | None = None
@@ -26,6 +29,9 @@ class RoomRequest(BaseModel):
 
 
 class RoomResponse(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     patient: Patient
     companion: PatientResponse | None = None
     transfer: Patient | None = None

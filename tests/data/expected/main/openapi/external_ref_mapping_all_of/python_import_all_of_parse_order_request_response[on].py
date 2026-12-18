@@ -6,10 +6,13 @@ from __future__ import annotations
 from birds import Parrot
 from dogs import Dog
 from pets import Pet
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Visit(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     dog: Dog | None = None
 
 
@@ -18,6 +21,9 @@ class Cat(BaseModel):
 
 
 class Order(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     pet: Pet | None = None
 
 
@@ -26,6 +32,9 @@ class Bird(BaseModel):
 
 
 class Cage(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     parrot: Parrot | None = None
 
 
@@ -34,5 +43,8 @@ class Home(BaseModel):
 
 
 class Kennel(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     bird: Bird | None = None
     parrot: Parrot | None = None

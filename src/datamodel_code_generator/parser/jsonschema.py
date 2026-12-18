@@ -113,6 +113,7 @@ from datamodel_code_generator._container_kinds import (
     MAPPINGS,
     SEQUENCES,
     ContainerSlot,
+    is_known_typing_class,
 )
 from datamodel_code_generator._debug import snooper_to_methods
 from datamodel_code_generator._document_reader import ArrayIndexOutOfRangeError as ArrayIndexOutOfRangeError
@@ -123,6 +124,7 @@ from datamodel_code_generator._document_reader import (
 from datamodel_code_generator._format_types import (
     DatetimeClassType,
 )
+from datamodel_code_generator._input_model_transport import BuiltPythonImport
 from datamodel_code_generator._json_pointer import (
     document_part,
     fragment_pointer,
@@ -2706,16 +2708,25 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """Return what builds the type of a schema with ``x-python-import``, or ``None`` when it names no import.
 
         The type is the class it imports, or the type expression in its place; each call builds a type of its own.
+        The class is named by text, as by an ``x-python-type``: unless the input-model loader wrote the import for a
+        class Pydantic built (``BuiltPythonImport``) or it is a typing class (``is_known_typing_class``), the type
+        records ``names_unknown_class``.
         """
         if not isinstance(x_python_import, dict) or not (full_path := self._get_x_python_import_path(x_python_import)):
             return None
+        built = isinstance(x_python_import, BuiltPythonImport)
         if runtime_symbol := self._get_x_python_import_expression(x_python_import, resolved_ref):
-            return partial(_type_overrides.python_type_data_type, self, runtime_symbol)
+            return partial(_type_overrides.python_type_data_type, self, runtime_symbol, reads_classes=not built)
 
         def imported_type() -> DataType:
             import_ = self._get_x_python_import(full_path)
             self._import_ledger.append(self.imports, import_, _X_PYTHON_IMPORT)
-            return self.data_type(type=import_.import_, import_=import_, alias=import_.alias)
+            return self.data_type(
+                type=import_.import_,
+                import_=import_,
+                alias=import_.alias,
+                names_unknown_class=not built and not is_known_typing_class(import_.from_, import_.import_),
+            )
 
         return imported_type
 

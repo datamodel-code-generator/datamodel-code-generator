@@ -2,7 +2,7 @@
 #   filename:  session-serialize-imports-collision.json
 
 from __future__ import annotations
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from pydantic.functional_serializers import SerializeAsAny
 
 
@@ -15,4 +15,7 @@ class Child(Base):
 
 
 class Container(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     native: SerializeAsAny

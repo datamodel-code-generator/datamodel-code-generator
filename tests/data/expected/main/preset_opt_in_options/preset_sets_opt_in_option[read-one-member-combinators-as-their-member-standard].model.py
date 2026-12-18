@@ -50,6 +50,7 @@ class Capped(RootModel[int]):
 class Model(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
+        arbitrary_types_allowed=True,
     )
     plain: Annotated[int | None, Field(ge=2, le=4)] = None
     any_ref: Annotated[

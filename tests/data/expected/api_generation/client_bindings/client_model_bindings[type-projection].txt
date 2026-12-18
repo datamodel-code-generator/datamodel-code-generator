@@ -3,35 +3,35 @@ render pydantic_v2.BaseModel default
   models.py
   model_bindings.py pydantic_v2_BaseModel/default
 change pydantic_v2.BaseModel default literal-order
-  @@ -31 +31 @@
+  @@ -34 +34 @@
   -    literal: Optional[Literal[True, 1, 'one']] = None
   +    literal: Optional[Literal[1, True, 'one']] = None
 change pydantic_v2.BaseModel default constraint
-  @@ -18 +18 @@
+  @@ -21 +21 @@
   -    count: Optional[conint(ge=2)] = None
   +    count: Optional[conint(ge=3)] = None
 change pydantic_v2.BaseModel default constraint-name
-  @@ -18 +18 @@
+  @@ -21 +21 @@
   -    count: Optional[conint(ge=2)] = None
   +    count: Optional[conint(gt=2)] = None
 change pydantic_v2.BaseModel default constructor
-  @@ -18 +18 @@
+  @@ -21 +21 @@
   -    count: Optional[conint(ge=2)] = None
   +    count: Optional[int] = None
 change pydantic_v2.BaseModel default literal-arity
-  @@ -31 +31 @@
+  @@ -34 +34 @@
   -    literal: Optional[Literal[True, 1, 'one']] = None
   +    literal: Optional[Literal[True, 1]] = None
 change pydantic_v2.BaseModel default constraint-positional
-  @@ -18 +18 @@
+  @@ -21 +21 @@
   -    count: Optional[conint(ge=2)] = None
   +    count: Optional[conint(2)] = None
 change pydantic_v2.BaseModel default literal-callee
-  @@ -31 +31 @@
+  @@ -34 +34 @@
   -    literal: Optional[Literal[True, 1, 'one']] = None
   +    literal: Optional[tuple[True, 1, 'one']] = None
 change pydantic_v2.BaseModel default positional-field-default
-  @@ -27 +27 @@
+  @@ -30 +30 @@
   -    child: Optional[Child] = None
   +    child: Optional[Child] = Field(None, 'extra')
 render msgspec.Struct default

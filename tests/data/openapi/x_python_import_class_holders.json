@@ -1,0 +1,37 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "x-python-import class holders", "version": "1"},
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Log": {"x-python-import": {"module": "logging", "name": "Logger"}},
+      "EmptyMarker": {"x-python-import": {"module": "inspect", "name": "empty", "qualname": "Parameter.empty"}},
+      "ObjectLog": {"type": "object", "x-python-import": {"module": "logging", "name": "Logger"}},
+      "Anything": {"x-python-import": {"module": "typing", "name": "Any"}},
+      "Moment": {"x-python-import": {"module": "datetime", "name": "datetime"}},
+      "Unused": {"x-python-import": {"module": "logging", "name": "Handler"}},
+      "Job": {
+        "type": "object",
+        "required": ["required"],
+        "properties": {
+          "field": {"$ref": "#/components/schemas/Log"},
+          "required": {"$ref": "#/components/schemas/Log"},
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/Log"}},
+          "map": {"type": "object", "additionalProperties": {"$ref": "#/components/schemas/Log"}},
+          "union": {"anyOf": [{"$ref": "#/components/schemas/Log"}, {"type": "string"}]},
+          "described": {"$ref": "#/components/schemas/Log", "description": "A logger with a description."},
+          "allOfOne": {"allOf": [{"$ref": "#/components/schemas/Log"}], "description": "One allOf member."},
+          "nullable": {"anyOf": [{"$ref": "#/components/schemas/Log"}, {"type": "null"}]},
+          "typed": {"$ref": "#/components/schemas/ObjectLog"}
+        }
+      },
+      "Base": {"type": "object", "properties": {"log": {"$ref": "#/components/schemas/Log"}}},
+      "Child": {
+        "allOf": [{"$ref": "#/components/schemas/Base"}, {"type": "object", "properties": {"name": {"type": "string"}}}]
+      },
+      "Marked": {"type": "object", "properties": {"marker": {"$ref": "#/components/schemas/EmptyMarker"}}},
+      "Known": {"type": "object", "properties": {"value": {"$ref": "#/components/schemas/Anything"}}},
+      "Stamped": {"type": "object", "properties": {"at": {"$ref": "#/components/schemas/Moment"}}}
+    }
+  }
+}

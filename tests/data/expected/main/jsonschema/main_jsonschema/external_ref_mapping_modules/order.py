@@ -5,9 +5,12 @@ from __future__ import annotations
 
 from mycompany.money import Money
 from mycompany.shared import Base
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Order(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     customer: Base | None = None
     total: Money | None = None

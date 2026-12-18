@@ -3,13 +3,16 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from shelter.animals import Animal
 
 from . import animal as animal_1
 
 
 class Kennel(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     animal: Animal | None = None
     resident: Animal | None = None
 

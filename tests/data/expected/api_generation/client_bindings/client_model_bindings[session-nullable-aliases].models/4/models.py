@@ -2,14 +2,14 @@
 #   filename:  session-nullable-aliases.json
 
 from __future__ import annotations
-from pydantic import MISSING, constr
+from pydantic import ConfigDict, MISSING, constr
 from typing import Any
 from types import NoneType
 from pydantic.dataclasses import dataclass
 
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class Model:
     required_any: Any
     required_nullable: str

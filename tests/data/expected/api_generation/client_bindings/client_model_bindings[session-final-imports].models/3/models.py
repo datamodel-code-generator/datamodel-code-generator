@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 from enum import Enum
-from pydantic import AwareDatetime, Field, MISSING
+from pydantic import AwareDatetime, ConfigDict, Field, MISSING
 from typing import Annotated, Dict, List, Literal, Optional, Union
 from pydantic.dataclasses import dataclass
 from collections.abc import Callable
@@ -26,7 +26,7 @@ class Child:
 
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class Types:
     flag: Union[bool, MISSING] = MISSING
     count: Annotated[Union[int, MISSING], Field(ge=2)] = MISSING

@@ -3,11 +3,14 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from tests.data.python.input_model.generic_reuse import NamedBox, Special
 
 
 class MixedRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     box: NamedBox[int]
     ordinary: Special

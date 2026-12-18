@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field, conint
+from pydantic import BaseModel, ConfigDict, Field, conint
 
 import tests.data.python.input_model.generic_reuse
 from tests.data.python.input_model.generic_reuse import Box, Item, NamedBox, Positive
@@ -19,11 +19,17 @@ class DefaultBoxAnnotatedIntFieldInfoAnnotationNoneTypeRequiredTrueMetadataGtGt3
 class PairAnnotatedIntFieldInfoAnnotationNoneTypeRequiredTrueMetadataGtGt3Item(
     BaseModel
 ):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     first: conint(gt=3) = Field(..., title='First')
     second: Item
 
 
 class FutureMixedRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     fallback: PairAnnotatedIntFieldInfoAnnotationNoneTypeRequiredTrueMetadataGtGt3Item
     defaulted: (
         DefaultBoxAnnotatedIntFieldInfoAnnotationNoneTypeRequiredTrueMetadataGtGt3
