@@ -20,6 +20,10 @@ class CodeOrCount(RootModel[Code | conint(ge=-2147483648, le=2147483647)]):
     root: Code | conint(ge=-2147483648, le=2147483647) = Field(..., title='CodeOrCount')
 
 
+class CodeOrFlag(RootModel[Code | bool]):
+    root: Code | bool = Field(..., title='CodeOrFlag')
+
+
 class Count(RootModel[conint(ge=1, le=2147483647)]):
     root: conint(ge=1, le=2147483647) = Field(..., title='Count')
 
@@ -30,6 +34,12 @@ class Flag(RootModel[bool]):
 
 class IsoDay(RootModel[date]):
     root: date = Field(..., title='IsoDay')
+
+
+class NestedCode(RootModel[CodeOrFlag | conint(ge=-2147483648, le=2147483647)]):
+    root: CodeOrFlag | conint(ge=-2147483648, le=2147483647) = Field(
+        ..., title='NestedCode'
+    )
 
 
 class Version(RootModel[Decimal]):
@@ -61,5 +71,6 @@ class Stop(BaseModel):
     )
     either: DayOrCount | None = Field('7', validate_default=True)
     code: CodeOrCount | None = Field('7', validate_default=True)
+    nested: NestedCode | None = Field('7', validate_default=True)
     limit: Literal[3] = Field(3, title='Count')
     version: Decimal = Field(Decimal('1.0'), title='Version')

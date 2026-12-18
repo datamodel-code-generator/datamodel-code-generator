@@ -1198,9 +1198,14 @@ class _XMLSchemaConverter:
     def _parse_union_literal(self, value: str, schemas: Sequence[JsonSchema], *, parse_temporal: bool = False) -> Any:
         for schema in map(self._literal_schema, schemas):
             parsed = self._parse_literal(value, schema, parse_temporal=parse_temporal)
-            if parsed != value or schema.get("type") == "string":
+            if parsed != value or self._takes_text(schema):
                 return parsed
         return value
+
+    def _takes_text(self, schema: JsonSchema) -> bool:
+        """Return whether a union member keeps a value as text: a string type, or a union that has one."""
+        members = map(self._literal_schema, schema.get("anyOf", ()))
+        return schema.get("type") == "string" or any(map(self._takes_text, members))
 
     def _parse_list_literal(self, value: str, schema: JsonSchema, *, parse_temporal: bool = False) -> list[Any]:
         items = schema.get("items")

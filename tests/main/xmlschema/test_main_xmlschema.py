@@ -466,8 +466,9 @@ def test_main_xmlschema_named_simple_type_defaults_take_their_type(
     value of that type, as a builtin or inline type does; a fixed value of a named ``xs:int`` is the number and one of a
     named ``xs:decimal`` a ``Decimal``. A named ``xs:union`` picks its member as an inline union does: the "7" of
     ``DayOrCount`` stays text at its date member and the "7" of ``CodeOrCount`` stays the string of its ``xs:string``
-    member. The text stayed as written: a date default under the presets held a ``str``, and the list default
-    could not build the model without a preset. The presets drop the pattern of the date and say so.
+    member, also through the nested union ``NestedCode``. The text stayed as written: a date default under the presets
+    held a ``str``, and the list default could not build the model without a preset. The presets drop the pattern of
+    the date and say so.
     """
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")

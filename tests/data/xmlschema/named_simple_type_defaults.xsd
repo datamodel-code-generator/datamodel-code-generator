@@ -25,6 +25,12 @@
   <xs:simpleType name="CodeOrCount">
     <xs:union memberTypes="Code xs:int"/>
   </xs:simpleType>
+  <xs:simpleType name="CodeOrFlag">
+    <xs:union memberTypes="Code xs:boolean"/>
+  </xs:simpleType>
+  <xs:simpleType name="NestedCode">
+    <xs:union memberTypes="CodeOrFlag xs:int"/>
+  </xs:simpleType>
   <xs:simpleType name="DayOrCount">
     <xs:union memberTypes="IsoDay xs:int"/>
   </xs:simpleType>
@@ -37,6 +43,7 @@
         <xs:element name="days" type="Days" minOccurs="0" default="2022-01-09 2022-01-10"/>
         <xs:element name="either" type="DayOrCount" minOccurs="0" default="7"/>
         <xs:element name="code" type="CodeOrCount" minOccurs="0" default="7"/>
+        <xs:element name="nested" type="NestedCode" minOccurs="0" default="7"/>
         <xs:element name="limit" type="Count" minOccurs="0" fixed="3"/>
       </xs:sequence>
       <xs:attribute name="version" type="Version" fixed="1.0"/>

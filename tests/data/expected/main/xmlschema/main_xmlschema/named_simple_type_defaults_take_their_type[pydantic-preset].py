@@ -19,6 +19,10 @@ class DayOrCount1(RootModel[int]):
     root: Annotated[int, Field(ge=-2147483648, le=2147483647, title='DayOrCount')]
 
 
+class NestedCode1(RootModel[int]):
+    root: Annotated[int, Field(ge=-2147483648, le=2147483647, title='NestedCode')]
+
+
 class Version(RootModel[Decimal]):
     root: Annotated[Decimal, Field(title='Version')]
 
@@ -41,6 +45,9 @@ class Stop(BaseModel):
     ] = cast('DayOrCount1 | date', '7')
     code: Annotated[
         CodeOrCount1 | str, Field(title='CodeOrCount', validate_default=True)
+    ] = '7'
+    nested: Annotated[
+        NestedCode1 | bool | str, Field(title='NestedCode', validate_default=True)
     ] = '7'
     limit: Annotated[Literal[3], Field(title='Count')] = 3
     version: Annotated[Decimal, Field(title='Version')] = Decimal('1.0')

@@ -14,6 +14,9 @@ Code: TypeAlias = str
 CodeOrCount: TypeAlias = Code | int
 
 
+CodeOrFlag: TypeAlias = Code | bool
+
+
 Count: TypeAlias = int
 
 
@@ -21,6 +24,9 @@ Flag: TypeAlias = bool
 
 
 IsoDay: TypeAlias = str
+
+
+NestedCode: TypeAlias = CodeOrFlag | int
 
 
 Version: TypeAlias = Decimal
@@ -40,5 +46,6 @@ class Stop:
     days: Days | None = field(default_factory=lambda: ['2022-01-09', '2022-01-10'])
     either: DayOrCount | None = '7'
     code: CodeOrCount | None = '7'
+    nested: NestedCode | None = '7'
     limit: Literal[3] = 3
     version: Decimal = Decimal('1.0')
