@@ -3,8 +3,8 @@ id = "type-override-model-class-holders-config"
 category = "default-fix"
 title = "A model holding a class a model-level type override names writes arbitrary_types_allowed"
 summary = "A Pydantic v2 model that holds a class a model-level --type-overrides entry names (a class path such as {\"Log\": \"logging.Logger\"} or an annotation such as {\"Log\": \"list[logging.Logger]\"}) in a field, an array item, a map key or value, a union member or an allOf, other than the classes the generator knows, now writes arbitrary_types_allowed=True, as a field-level override already does, since whether Pydantic builds the class is unknown without importing it. Before, such a holder failed at import for a class Pydantic does not build. For a class Pydantic builds (an enum, a model of the user's package) the key changes nothing: class names, field names, bases, signatures and parsed values are the same, and the module imports as before. A root model or a base class replaced by the override is not changed."
-refs = ["#1", "#8256"]
-decision = ["#1"]
+refs = ["#8272", "#8256", "#8270"]
+decision = ["#8272"]
 kind = "default-output"
 action = "review"
 source = "release-note"

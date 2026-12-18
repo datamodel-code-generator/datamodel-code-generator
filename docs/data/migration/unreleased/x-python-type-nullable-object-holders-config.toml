@@ -3,8 +3,8 @@ id = "x-python-type-nullable-object-holders-config"
 category = "default-fix"
 title = "A model holding a class an x-python-type on a nullable object property names writes arbitrary_types_allowed"
 summary = "A Pydantic v2 model that holds a class named by an x-python-type on a property typed [\"object\", \"null\"] (such as logging.Logger | None), other than the classes the generator knows, now writes arbitrary_types_allowed=True, as the same class on a property typed object does, since whether Pydantic builds the class is unknown without importing it. Before, such a holder failed at import for a class Pydantic does not build. For a class Pydantic builds (collections.OrderedDict, a model the text names) the key changes nothing: class names, field names, bases, signatures and parsed values are the same, and the module imports as before. A root model typed [\"object\", \"null\"] keeps its typed base without the key, as before."
-refs = ["#1", "#8270"]
-decision = ["#1"]
+refs = ["#8272", "#8270", "#8256"]
+decision = ["#8272"]
 kind = "default-output"
 action = "review"
 source = "release-note"
