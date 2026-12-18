@@ -1173,6 +1173,8 @@ def subschema_scope(parser: SchemaRefsHost, obj: JsonSchemaObject) -> AbstractCo
     referencing schemas stay in effect, so the outermost declaration wins.
     """
     registry = parser._schema_resource_registry
+    if type(obj) is JsonSchemaObject and not registry.dynamic_anchors and not registry.embedded:
+        return None
     if (resolved_ref := obj.__dict__.get(_MERGED_REF_TARGET_KEY)) is not None:
         if not registry.dynamic_anchors:
             return None
@@ -1532,8 +1534,15 @@ def traverse_schema_objects(
     callback: Callable[[JsonSchemaObject, list[str]], None],
 ) -> None:
     """Traverse schema objects recursively and apply callback, within the schema resources they declare."""
-    with NO_SCOPE if (scope := subschema_scope(parser, obj)) is None else scope:
+
+    def walk() -> None:
         parser._walk_schema_objects(obj, path, callback)
+
+    if (scope := subschema_scope(parser, obj)) is None:
+        walk()
+        return
+    with scope:
+        walk()
 
 
 def resolve_ref_callback(parser: SchemaRefsHost, obj: JsonSchemaObject, path: list[str]) -> None:
@@ -1543,6 +1552,8 @@ def resolve_ref_callback(parser: SchemaRefsHost, obj: JsonSchemaObject, path: li
     """
     if obj.ref:
         parser.resolve_ref(obj.ref)
+        return
+    if type(obj) is JsonSchemaObject and not obj.recursiveRef and not obj.dynamicRef:
         return
     if not obj.recursiveRef and (dynamic_ref := obj.dynamicRef) and not _is_plain_name_fragment(dynamic_ref):
         parser.resolve_ref(dynamic_ref)
