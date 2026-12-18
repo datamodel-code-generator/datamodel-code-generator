@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import Any
 
 from my_app.types import CustomType
-from pydantic import BaseModel, RootModel
+from pydantic import BaseModel, ConfigDict, RootModel
 
 
 class Model(RootModel[Any]):
@@ -15,5 +15,8 @@ class Model(RootModel[Any]):
 
 
 class User(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     id: int | None = None
     custom: CustomType | None = None

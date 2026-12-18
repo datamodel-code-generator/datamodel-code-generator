@@ -24,6 +24,9 @@ class Lookup(RootModel[Any]):
 
 
 class Shelf(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     pets: dict[str, Any] | None = None
     maybePets: dict[str, Pet] | None = None
     lookup: Lookup | None = None
@@ -36,6 +39,9 @@ class Team(BaseModel):
 
 
 class Member(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     teams: dict[str, Team] | None = None
 
 

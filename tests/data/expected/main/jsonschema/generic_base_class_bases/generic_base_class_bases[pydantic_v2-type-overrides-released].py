@@ -49,6 +49,9 @@ class Child(BaseModel):
 
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     price: Price | None = None
     tag: Tag | None = None
     note: Note | None = None

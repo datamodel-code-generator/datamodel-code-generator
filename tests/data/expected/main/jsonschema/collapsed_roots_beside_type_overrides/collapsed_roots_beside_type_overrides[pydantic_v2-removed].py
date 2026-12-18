@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 
-from pydantic import BaseModel, constr
+from pydantic import BaseModel, ConfigDict, constr
 
 
 class Name(BaseModel):
@@ -13,6 +13,9 @@ class Name(BaseModel):
 
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     code: constr(max_length=3) | None = None
     codes: list[Name] | None = None
     other: OrderedDict | None = None

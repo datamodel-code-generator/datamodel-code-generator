@@ -30092,6 +30092,17 @@ def _held_slice() -> object:
         pytest.param("root_range.json", [], lambda value: value, _held_range, id="root-range"),
         pytest.param("root_memoryview.json", [], lambda value: value, _held_memoryview, id="root-memoryview"),
         pytest.param("field_slice.json", [], lambda value: {"b": value}, _held_slice, id="field-slice"),
+        pytest.param("nullable_object.json", [], lambda value: {"b": value}, _held_logger, id="nullable-object"),
+        pytest.param(
+            "nullable_object.json",
+            ["--output-model-type", "pydantic_v2.dataclass"],
+            lambda value: {"b": value},
+            _held_logger,
+            id="nullable-object-pydantic-dataclass",
+        ),
+        pytest.param(
+            "nullable_object_items.json", [], lambda value: {"b": [value]}, _held_logger, id="nullable-object-items"
+        ),
         pytest.param(
             "ref_max_properties.json",
             ["--use-annotated"],
@@ -30151,7 +30162,9 @@ def test_x_python_type_object_class_holders_import(
     A field, an array item, a union member or a map value typed by an object schema whose x-python-type names a class
     the generator does not know (a ``$ref`` with a sibling keyword, which parses a merged copy, or an inline schema)
     makes its model allow arbitrary types, as a ``customTypePath`` class does, so the module imports and the model
-    holds an instance of the class. A known name is read by its import: ``ast.List`` is not ``typing.List``.
+    holds an instance of the class. A known name is read by its import: ``ast.List`` is not ``typing.List``. A
+    nullable property typed ``["object", "null"]`` whose x-python-type names the class or a list of it with ``| None``
+    is such a holder too (#8270).
     """
     run_main_and_assert(
         input_path=_CLASS_HOLDERS / schema,

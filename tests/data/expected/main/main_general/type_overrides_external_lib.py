@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import Any
 
 from geojson_pydantic import Feature, FeatureCollection
-from pydantic import BaseModel, RootModel
+from pydantic import BaseModel, ConfigDict, RootModel
 
 
 class Model(RootModel[Any]):
@@ -15,6 +15,9 @@ class Model(RootModel[Any]):
 
 
 class Place(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     name: str | None = None
     location: Feature | None = None
     boundary: FeatureCollection | None = None

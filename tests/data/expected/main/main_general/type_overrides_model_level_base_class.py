@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from my_app.models import Base
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Other(BaseModel):
@@ -13,6 +13,9 @@ class Other(BaseModel):
 
 
 class Child(Base):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     parent: Base | None = None
     name: str | None = None
 
@@ -22,6 +25,9 @@ class BareChild(Base):
 
 
 class Holder(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     base: Base | None = None
     child: Child | None = None
     bare_child: BareChild | None = None

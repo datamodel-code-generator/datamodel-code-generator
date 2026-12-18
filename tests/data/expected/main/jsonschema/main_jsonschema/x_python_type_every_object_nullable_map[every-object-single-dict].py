@@ -30,6 +30,9 @@ class RefOrNull(RootModel[Map | None]):
 
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     nullable_map: NullableMap | None = None
     any_of_null: AnyOfNull | None = None
     ref_or_null: RefOrNull | None = None
