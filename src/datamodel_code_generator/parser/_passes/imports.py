@@ -1643,6 +1643,9 @@ def widened_values_warning(parser: FinishHost, field: DataModelFieldBase) -> str
     The parser keeps them on the type (``record_widened_values``), which admits other values of their types, but a
     value of the field's own type that the bounds of the field fix (``_bounds_fixed_value``) is held exactly.
     """
+    data_type = field.data_type
+    if not data_type.data_types and data_type.dict_key is None and WIDENED_VALUES_KEY not in data_type.__dict__:
+        return None
     fixed = _bounds_fixed_value(parser, field)
     if not (
         widened := (
@@ -1687,18 +1690,14 @@ def warn_about_dropped_constraints(parser: FinishHost, contexts: Sequence[Module
     for ctx in contexts:
         for model in ctx.models:
             for field in model.fields:
-                if message := " ".join(
-                    filter(
-                        None,
-                        (
-                            field.dropped_constraints_warning,
-                            widened_values_warning(parser, field),
-                            tuple_unique_items_warning(parser, field),
-                        ),
-                    )
-                ):
-                    warn_as_parser_base(message, UserWarning, stacklevel=2)
-                    fields.add((ctx.module, message))
+                w1 = field.dropped_constraints_warning
+                w2 = widened_values_warning(parser, field)
+                w3 = tuple_unique_items_warning(parser, field)
+                if w1 is None and w2 is None and w3 is None:
+                    continue
+                message = " ".join(part for part in (w1, w2, w3) if part)
+                warn_as_parser_base(message, UserWarning, stacklevel=2)
+                fields.add((ctx.module, message))
     parser._dropped_constraint_fields = frozenset(fields)
 
 
@@ -1830,25 +1829,33 @@ _PYDANTIC_ALIAS_ARGUMENTS: Final[Mapping[str, str]] = {
 """What each alias argument of ``Field()`` is, as the message names it."""
 
 
-def _pydantic_read_aliases(field: DataModelFieldBase) -> Iterator[tuple[str, str]]:
-    """Yield each alias the field's ``Field()`` call writes, which Pydantic reads, with what it is.
+def _pydantic_read_aliases(field: DataModelFieldBase) -> list[tuple[str, str]] | tuple[()]:
+    """Return each alias the field's ``Field()`` call writes, which Pydantic reads, with what it is.
 
     They are the arguments of the frozen render plan: an alias ``--use-serialization-alias`` writes as the serialization
     alias, or replaces by the one ``--serialization-aliases`` gives, is no alias Pydantic reads. ``validation_alias``
     writes the ``AliasChoices`` of the field's validation aliases.
     """
     plan = field._render_plan()
+    if plan.call is None and plan.annotated_call is None:
+        return ()
+    aliases: list[tuple[str, str]] = []
     for call in (plan.call, plan.annotated_call):
         for argument in () if call is None else call.kwargs:
             if (kind := _PYDANTIC_ALIAS_ARGUMENTS.get(argument.name)) is None:
                 continue
             if argument.name == "validation_alias":
-                yield from ((kind, alias) for alias in field.validation_aliases or ())
+                aliases.extend((kind, alias) for alias in field.validation_aliases or ())
             else:
-                yield kind, cast("str", argument.value)
+                aliases.append((kind, cast("str", argument.value)))
+    return aliases
 
 
-def _lone_surrogate_held(model: DataModel, field: DataModelFieldBase) -> tuple[str, str] | None:
+def _lone_surrogate_held(
+    model: DataModel,
+    field: DataModelFieldBase,
+    checked_enums: dict[int, tuple[str, str] | None],
+) -> tuple[str, str] | None:
     """Return the first text of a field that Pydantic reads as UTF-8 and that holds a lone surrogate, and its location.
 
     The texts are the aliases the field's ``Field()`` call writes (``_pydantic_read_aliases``), the str values of its
@@ -1857,24 +1864,41 @@ def _lone_surrogate_held(model: DataModel, field: DataModelFieldBase) -> tuple[s
     it (its ``repr``, after what it is), and the location as the message names it: that of the type that holds the
     value, else of the field, else of the model; an enum's own.
     """
-    origin = None if (built := field_origin_of(field)) is None else built.location
-    if held := next(
-        ((kind, alias) for kind, alias in _pydantic_read_aliases(field) if holds_lone_surrogate(alias)), None
+    for kind, alias in _pydantic_read_aliases(field):
+        if holds_lone_surrogate(alias):
+            origin = None if (built := field_origin_of(field)) is None else built.location
+            return f"its {kind} {stable_repr(alias)}", named_schema_location(origin, model.reference)
+    root = field.data_type
+    if (
+        not root.data_types
+        and root.dict_key is None
+        and not root.literals
+        and ((ref := root.reference) is None or not isinstance(ref.source, (Enum, TypeAliasBase)))
     ):
-        return f"its {held[0]} {stable_repr(held[1])}", named_schema_location(origin, model.reference)
+        return None
     for data_type, source in _alias_reached_types(
-        field.data_type.all_data_types, lambda data_type: not data_type.enum_member_literals
+        root.all_data_types, lambda data_type: not data_type.enum_member_literals
     ):
-        if value := next((v for v in data_type.literals if isinstance(v, str) and holds_lone_surrogate(v)), None):
+        if data_type.literals and (
+            value := next((v for v in data_type.literals if isinstance(v, str) and holds_lone_surrogate(v)), None)
+        ):
+            origin = None if (built := field_origin_of(field)) is None else built.location
             location = type_origin_of(data_type) or origin
             return f"the Literal value {stable_repr(value)}", named_schema_location(location, model.reference)
         if isinstance(source, Enum):
-            values = (get_raw_enum_member_value(member.default) for member in source.fields)
-            if value := next((v for v in values if isinstance(v, str) and holds_lone_surrogate(v)), None):
-                return (
-                    f"the value {stable_repr(value)} of the enum {source.class_name}",
-                    named_schema_location(None, source.reference),
+            if (enum_key := id(source)) not in checked_enums:
+                values = (get_raw_enum_member_value(member.default) for member in source.fields)
+                value = next((v for v in values if isinstance(v, str) and holds_lone_surrogate(v)), None)
+                checked_enums[enum_key] = (
+                    None
+                    if value is None
+                    else (
+                        f"the value {stable_repr(value)} of the enum {source.class_name}",
+                        named_schema_location(None, source.reference),
+                    )
                 )
+            if (result := checked_enums[enum_key]) is not None:
+                return result
     return None
 
 
@@ -1887,11 +1911,12 @@ def reject_lone_surrogates_pydantic_reads(parser: FinishHost, contexts: Sequence
     or a type alias that no model reaches, and a text Pydantic stores as it is (a description, a default), keep their
     output. The error names the field and the schema location of the text.
     """
+    checked_enums: dict[int, tuple[str, str] | None] = {}
     for model in _context_models(contexts):
         if not model._READ_BY_PYDANTIC:
             continue
         for field in model.fields:
-            if not field.is_class_var and (held := _lone_surrogate_held(model, field)) is not None:
+            if not field.is_class_var and (held := _lone_surrogate_held(model, field, checked_enums)) is not None:
                 text, location = held
                 msg = (
                     f"Pydantic cannot build {site_display_name(parser, model, field)}: {text} at {location} holds a "
@@ -1963,7 +1988,7 @@ def record_pydantic_floor(parser: FinishHost, contexts: Sequence[ModuleContextVi
                     (construct, owner if field_name is None else f"{owner}.{field_name}")
                     for construct, field_name in model._pydantic_constructs()
                 )
-            if not model._builds_patterns_with_python_engine():
+            if model.fields and not model._builds_patterns_with_python_engine():
                 refused.extend(
                     f"{owner}.{field.name}" if names_fields else owner
                     for field in model.fields

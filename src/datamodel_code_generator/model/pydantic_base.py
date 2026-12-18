@@ -321,33 +321,43 @@ class DataModelField(DataModelFieldBase):
         ``pattern``, and the arguments of the ``con*`` type that ``--type-overrides`` replaces.
         """
         omitted = self._render_plan().omitted
+        data_type = self.data_type
+        if (
+            not omitted
+            and not self._python_engine_builds()
+            and not data_type.data_types
+            and data_type.dict_key is None
+            and DROPPED_MULTIPLE_OF_KEY not in data_type.__dict__
+        ):
+            return None
         reasons: list[str] = []
         count = 0
-        if dropped := [o.why.keyword or o.item for o in omitted if o.reason == "anyurl" and o.warns]:
-            if "pattern" in dropped:
+        if omitted:
+            if dropped := [o.why.keyword or o.item for o in omitted if o.reason == "anyurl" and o.warns]:
+                if "pattern" in dropped:
+                    reasons.append(
+                        f"Pydantic does not take {self._CONSTRAINT_ARGUMENTS['pattern']} on {data_type.type_hint}"
+                    )
+                if others := sorted(self._CONSTRAINT_ARGUMENTS[key] for key in dropped if key != "pattern"):
+                    reasons.append(f"fields holding AnyUrl are written without {', '.join(others)}")
+                count += len(dropped)
+            groups: dict[str | None, list[str]] = {}
+            for untaken in omitted:
+                if untaken.reason == "untaken-by-type":
+                    groups.setdefault(untaken.detail, []).append(untaken.why.keyword or untaken.item)
+            for minimum, keys in groups.items():
+                arguments = ", ".join(sorted(self._CONSTRAINT_ARGUMENTS[key] for key in keys))
                 reasons.append(
-                    f"Pydantic does not take {self._CONSTRAINT_ARGUMENTS['pattern']} on {self.data_type.type_hint}"
+                    f"Pydantic does not take {arguments} on {data_type.type_hint}"
+                    if minimum is None
+                    else f"Pydantic checks {arguments} on {data_type.type_hint} only from {minimum} on, which "
+                    f"an explicit --target-pydantic-version {minimum} or later selects"
                 )
-            if others := sorted(self._CONSTRAINT_ARGUMENTS[key] for key in dropped if key != "pattern"):
-                reasons.append(f"fields holding AnyUrl are written without {', '.join(others)}")
-            count += len(dropped)
-        groups: dict[str | None, list[str]] = {}
-        for untaken in omitted:
-            if untaken.reason == "untaken-by-type":
-                groups.setdefault(untaken.detail, []).append(untaken.why.keyword or untaken.item)
-        for minimum, keys in groups.items():
-            arguments = ", ".join(sorted(self._CONSTRAINT_ARGUMENTS[key] for key in keys))
-            reasons.append(
-                f"Pydantic does not take {arguments} on {self.data_type.type_hint}"
-                if minimum is None
-                else f"Pydantic checks {arguments} on {self.data_type.type_hint} only from {minimum} on, which "
-                f"an explicit --target-pydantic-version {minimum} or later selects"
-            )
-            count += len(keys)
-        for overridden in omitted:
-            if overridden.reason == "override-type-does-not-take":
-                reasons.append(f"--type-overrides writes {self.data_type.type_hint} in place of {overridden.detail}")
-                count += cast("int", overridden.value)
+                count += len(keys)
+            for overridden in omitted:
+                if overridden.reason == "override-type-does-not-take":
+                    reasons.append(f"--type-overrides writes {data_type.type_hint} in place of {overridden.detail}")
+                    count += cast("int", overridden.value)
         if rejected := self.python_rejected_patterns():
             reasons.append(
                 "Python's regex engine, which the config building it selects, does not compile "
@@ -358,8 +368,8 @@ class DataModelField(DataModelFieldBase):
             *(o.value for o in omitted if o.why.rule == _NON_FINITE_MULTIPLE_OF),
             *(
                 dropped
-                for data_type in self.data_type.all_data_types
-                if (dropped := data_type.__dict__.get(DROPPED_MULTIPLE_OF_KEY)) is not None
+                for dt in data_type.all_data_types
+                if (dropped := dt.__dict__.get(DROPPED_MULTIPLE_OF_KEY)) is not None
             ),
         ]:
             reasons.append(

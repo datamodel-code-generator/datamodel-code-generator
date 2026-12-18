@@ -99,33 +99,36 @@ def finalize_type_alias_users(parser: RenderPrepHost, state: _FinalizeState[Modu
     """
     parser.data_model_type.finalize_type_alias_users(state.all_models)
     builder = parser.generation_store.builder()
-    reused = {id(model.reused_reference): model for model in state.all_models if model.reused_reference is not None}
-    for ctx in state.contexts:
-        members = module_member_keys(parser, ctx.models, row="members")
-        for field in (field for model in ctx.models for field in _class_body_fields(model)):
-            if values := _hint_alias_values(field, reused, members, ctx.imports):
-                builder.record_hint_alias_values(field, values)
+    if any(getattr(model, "writes_evaluated_alias", False) for model in state.all_models):
+        reused = {id(model.reused_reference): model for model in state.all_models if model.reused_reference is not None}
+        for ctx in state.contexts:
+            members = module_member_keys(parser, ctx.models, row="members")
+            for field in (field for model in ctx.models for field in _class_body_fields(model)):
+                if values := _hint_alias_values(field, reused, members, ctx.imports):
+                    builder.record_hint_alias_values(field, values)
     record_hint_body_types = builder.record_hint_body_types
-    for field in (field for model in state.all_models for field in _class_body_fields(model)):
-        if named := _hint_body_named_types(field):
-            record_hint_body_types(field, named)
-    holders = [
-        (ctx, model, written)
-        for ctx in state.contexts
-        for model in ctx.models
-        if (written := list(_hint_types_beyond_fields(model)))
-    ]
-    if not holders:
+    has_beyond_fields = False
+    for model in state.all_models:
+        body_fields = _class_body_fields(model)
+        if body_fields is not model.fields:
+            has_beyond_fields = True
+        for field in body_fields:
+            if named := _hint_body_named_types(field):
+                record_hint_body_types(field, named)
+                has_beyond_fields = True
+    if not has_beyond_fields:
         return
-    for ctx, model, written in holders:
-        import_references(
-            parser,
-            ModuleImportTarget.of(parser.imports, ctx, state),
-            model,
-            written,
-            members=module_member_keys(parser, ctx.models, row="members"),
-            producer=ImportProducer("redeclared-python-rejected-copies", model),
-        )
+    for ctx in state.contexts:
+        for model in ctx.models:
+            if written := list(_hint_types_beyond_fields(model)):
+                import_references(
+                    parser,
+                    ModuleImportTarget.of(parser.imports, ctx, state),
+                    model,
+                    written,
+                    members=module_member_keys(parser, ctx.models, row="members"),
+                    producer=ImportProducer("redeclared-python-rejected-copies", model),
+                )
 
 
 def _hint_alias_values(

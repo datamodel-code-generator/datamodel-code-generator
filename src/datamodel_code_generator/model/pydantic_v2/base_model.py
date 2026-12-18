@@ -919,14 +919,20 @@ class DataModelField(_PydanticBaseDataModelField):
         Pydantic compiles it from 2.14 on, with the default engine unless the config selects ``python-re``; the
         decision is ``pattern_engine``'s, as for a string pattern Pydantic compiles.
         """
-        if self._pattern_member_kind() != "bytes":
+        if (call := self._render_plan().call) is None:
             return False
-        call = self._render_plan().call
-        return call is not None and any(
-            argument.name == "pattern"
-            and isinstance(pattern := argument.value, str)
+        pattern = next(
+            (
+                argument.value
+                for argument in call.kwargs
+                if argument.name == "pattern" and isinstance(argument.value, str)
+            ),
+            None,
+        )
+        return (
+            pattern is not None
+            and self._pattern_member_kind() == "bytes"
             and asks_python_engine(pattern_engine(pattern, row="model"))
-            for argument in call.kwargs
         )
 
     @property
@@ -937,22 +943,26 @@ class DataModelField(_PydanticBaseDataModelField):
         Pydantic checks the constraints of a value written as base64 text on that text, and the strictness of a strict
         string decoded from it, only from 2.10 on.
         """
-        messages = [super().dropped_constraints_warning]
+        base = super().dropped_constraints_warning
+        data_type = self.data_type
+        if not data_type.data_types and data_type.dict_key is None and not isinstance(data_type, EncodedTextDataType):
+            return base
+        encoded = None
         if not model_target_meets(self.parent, "pydantic.encoded_text_constraints") and (
             checked := sorted({
                 name
-                for data_type in self.data_type.all_data_types
-                if isinstance(data_type, EncodedTextDataType)
-                for name in (*(data_type.kwargs or ()), *(("strict",) if data_type.strict else ()))
+                for dt in data_type.all_data_types
+                if isinstance(dt, EncodedTextDataType)
+                for name in (*(dt.kwargs or ()), *(("strict",) if dt.strict else ()))
             })
         ):
             minimum = REQUIREMENTS["pydantic.encoded_text_constraints"].minimum
-            messages.append(
+            encoded = (
                 f"Pydantic before {minimum} does not check {', '.join(checked)} on "
                 f"base64 text, so {_constraint_owner(self)} checks {for_count(len(checked), 'it', 'them')} only on "
                 f"Pydantic {minimum} or later."
             )
-        return " ".join(message for message in messages if message) or None
+        return " ".join(message for message in (base, encoded) if message) or None
 
     @field_validator("extras")
     def validate_extras(cls, values: Any) -> dict[str, Any]:  # noqa: N805
@@ -1578,14 +1588,17 @@ def _only_describes_own_named_type(field: DataModelFieldBase) -> bool:
 def _field_patterns(fields: Iterable[DataModelFieldBase]) -> Iterator[tuple[str, DataType, DataModelFieldBase, bool]]:
     """Yield each pattern the fields write, with its type and field, and whether ``re.compile`` wraps it."""
     for field in fields:
-        if pattern := isinstance(field.constraints, Constraints) and field.constraints.pattern:
+        if isinstance(constraints := field.constraints, Constraints) and (pattern := constraints.pattern):
             compiled = isinstance(field.extras.get(_COMPILED_PATTERN_KEY), PythonRuntimeExpression)
             yield pattern, field.data_type, field, compiled
-        for data_type in field.data_type.all_data_types:
-            if isinstance(pattern := (data_type.kwargs or {}).get("pattern"), PythonRuntimeExpression):
-                yield str(pattern), data_type, field, True
-            elif pattern:
-                yield pattern, data_type, field, False
+        root = field.data_type
+        nodes: Iterable[DataType] = (root,) if not root.data_types and root.dict_key is None else root.all_data_types
+        for data_type in nodes:
+            if data_type.kwargs and (pattern := data_type.kwargs.get("pattern")):
+                if isinstance(pattern, PythonRuntimeExpression):
+                    yield str(pattern), data_type, field, True
+                else:
+                    yield pattern, data_type, field, False
 
 
 def _pattern_sites(
@@ -1973,18 +1986,22 @@ def _holds_arbitrary_type(fields: Iterable[DataModelFieldBase], *, text: bool = 
     by ``customTypePath`` under ``--use-root-model-any-for-custom-type-path``) or, with ``text``, where it is a class
     named by text (``names_class_by_text``). Both are assumed to need the key, as the class is unknown.
     """
-    return any(
-        data_type.needs_arbitrary_types or (text and names_class_by_text(data_type))
-        for field in fields
-        for data_type in field.data_type.all_data_types
-    )
+    for field in fields:
+        root = field.data_type
+        nodes: Iterable[DataType] = (root,) if not root.data_types and root.dict_key is None else root.all_data_types
+        for data_type in nodes:
+            if data_type.needs_arbitrary_types or (text and names_class_by_text(data_type)):
+                return True
+    return False
 
 
 def _builds_arbitrary_type(fields: Iterable[DataModelFieldBase], aliases: Collection[int], *, text: bool) -> bool:
     """Return whether the fields hold an arbitrary type, or name a type alias of ``aliases`` that does."""
+    if not aliases:
+        return _holds_arbitrary_type(fields, text=text)
     fields = list(fields)
-    return _holds_arbitrary_type(fields, text=text) or (
-        bool(aliases) and any(id(reference.source) in aliases for reference in _field_references(fields))
+    return _holds_arbitrary_type(fields, text=text) or any(
+        id(reference.source) in aliases for reference in _field_references(fields)
     )
 
 
@@ -2317,16 +2334,7 @@ class _PydanticV2Model(DataModel):
         applies the strictest ``extra`` of them (``_merge_extra_of_bases``). Last, once no config changes any more, a
         config gets the items it applies from a base (``_store_inherited_configs``).
         """
-        for model in models:
-            if isinstance(model, BaseModel) and model._own_patterns_select_python():  # noqa: SLF001
-                model._select_python_regex_engine()  # noqa: SLF001
-        if reached := models_reaching_string_pattern_aliases(models):
-            for model in models:
-                if isinstance(model, cls) and _uses_reached_alias(model, reached):
-                    _select_python_engine(model, through_alias=True)
-        _select_surrogate_regex_engines(models, cls)
-        for_bases: set[int] = set()
-        cls._select_engines_for_bases(models, for_bases)
+        has_patterns = cls._select_pattern_engines(models, for_bases := set())
         built: dict[int, DataModel] = {}
         python_engine: set[int] = set()
         for model in models:
@@ -2343,10 +2351,28 @@ class _PydanticV2Model(DataModel):
             for field in current.fields:
                 field.invalidate_semantic_caches()
         cls._redeclare_rejected_patterns(models, for_bases, built)
-        _warn_about_pattern_sizes(models, python_engine)
+        if has_patterns:
+            _warn_about_pattern_sizes(models, python_engine)
         cls._allow_arbitrary_types(models)
         cls._merge_extra_of_bases(models)
         cls._store_inherited_configs(models)
+
+    @classmethod
+    def _select_pattern_engines(cls, models: list[DataModel], for_bases: set[int]) -> bool:
+        """Select ``python-re`` where any model pattern requires it; return whether any model has patterns."""
+        pattern_models = [model for model in models if any(_field_patterns(model.fields))]
+        if not pattern_models:
+            return False
+        for model in pattern_models:
+            if isinstance(model, BaseModel) and model._own_patterns_select_python():  # noqa: SLF001
+                model._select_python_regex_engine()  # noqa: SLF001
+        if reached := models_reaching_string_pattern_aliases(models):
+            for model in models:
+                if isinstance(model, cls) and _uses_reached_alias(model, reached):
+                    _select_python_engine(model, through_alias=True)
+        _select_surrogate_regex_engines(models, cls)
+        cls._select_engines_for_bases(models, for_bases)
+        return True
 
     @classmethod
     def _allow_arbitrary_types(cls, models: list[DataModel]) -> None:
@@ -2442,6 +2468,8 @@ class _PydanticV2Model(DataModel):
         else changes; an ``extra`` of ``--extra-template-data`` stays, and so does the ``extra='allow'`` of a model
         whose schema validators read the extra keys (``force_extra_allow``).
         """
+        if not any(_merges_config_of_generated_bases(model) for model in models):
+            return
         decided: set[int] = set()
 
         def apply_strictest(model: _PydanticV2Model, bases: Sequence[_PydanticV2Model]) -> None:
@@ -2482,6 +2510,8 @@ class _PydanticV2Model(DataModel):
         base (``_select_engines_for_bases``), or the base applies the default engine
         (``--merge-config-of-generated-bases``). A base decides before its subclasses.
         """
+        if not selected:
+            return
         repairing = {
             id(model): model for model in models if isinstance(model, _PydanticV2Model) and id(model) in selected
         }
@@ -3059,19 +3089,18 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
         that has one leaves unknown the items it does not set. A base on an inheritance cycle, which generation
         rejects later, adds nothing.
         """
-        visiting |= {id(self)}
         items: dict[str, str] = {}
         known: set[str] | None = set() if _has_opaque_custom_base(self, self.BASE_CLASS) else None
-        for inherited, settled in (
-            base._applied_config(visiting)  # noqa: SLF001
-            for base in _find_base_classes(self)
-            if isinstance(base, BaseModel) and id(base) not in visiting
-        ):
-            items.update(inherited)
-            if settled is not None:
-                known = set(settled)
-            elif known is not None:
-                known.update(inherited)
+        if own_bases := _find_base_classes(self):
+            visiting |= {id(self)}
+            for base in own_bases:
+                if isinstance(base, BaseModel) and id(base) not in visiting:
+                    inherited, settled = base._applied_config(visiting)  # noqa: SLF001
+                    items.update(inherited)
+                    if settled is not None:
+                        known = set(settled)
+                    elif known is not None:
+                        known.update(inherited)
         items.update(own := self._rendered_config_items())
         if known is None:
             return items, None
