@@ -983,19 +983,33 @@ def note_duplicate_id(parser: SchemaResourcesHost, registry: ResourceRegistry, a
     )
 
 
+def reference_uri(registry: ResourceRegistry, base: str, reference: str) -> str:
+    """Return the absolute URI a reference names against a base URI.
+
+    A location written in place of a reference (``rewrite_schema_resource_refs``) names a registered file by its path,
+    so it names the ``file`` URI the file's resources are registered under (``prepare_schema_resources``), on every
+    host: joined as a reference, a Windows drive reads as a scheme and a space stays unescaped.
+    """
+    document = document_part(reference)
+    if document and not is_url(document) and document in registry.root_bases:
+        return f"{file_uri(Path(document))}{reference[len(document) :]}"
+    return urljoin(base, reference)
+
+
 def resolve_schema_resource_ref(
     parser: SchemaResourcesHost, reference: str, base: str, document: str, *, nested_scope: bool
 ) -> str:
     """Resolve registered resources before considering a physical document fetch."""
     if parser._graph.known(document).lenient is not None:
         return resolve_lenient_resource_ref(parser, reference, base, document)
-    absolute = urljoin(base, reference)
+    registry = parser._schema_resource_registry
+    absolute = reference_uri(registry, base, reference)
     resource, _, fragment = absolute.partition("#")
     if (location := declared_location(parser, absolute, document)) is not None:
         return _document_location(location, document)
     if (
         not is_pointer_fragment(fragment)
-        and (root := parser._schema_resource_registry.locations.get(resource)) is not None
+        and (root := registry.locations.get(resource)) is not None
         and root.split("#", 1)[1]
     ):
         msg = f"Embedded schema resource has no anchor {stable_repr(fragment)}: {stable_repr(redact_url(reference))}"
@@ -1062,7 +1076,7 @@ def resolve_lenient_resource_ref(parser: SchemaResourcesHost, reference: str, ba
         location = declared_location(parser, urljoin(base, reference))
         return reference if location is None else _document_location(location, document)
     registry = parser._schema_resource_registry
-    if (location := registry.location(urljoin(base, reference))) is None:
+    if (location := registry.location(reference_uri(registry, base, reference))) is None:
         return reference
     if (target := _document_location(location, document)) == reference or not target.startswith("#"):
         return reference
@@ -1076,7 +1090,7 @@ def resolve_lenient_resource_ref(parser: SchemaResourcesHost, reference: str, ba
             f"{stable_repr(redact_url(target))}."
         )
     else:
-        absolute = urljoin(registry.root_bases[document], reference)
+        absolute = reference_uri(registry, registry.root_bases[document], reference)
         if (
             resource_row(parser, "legacy-held-resource-fetched") is None
             or not loads_document(parser, absolute)

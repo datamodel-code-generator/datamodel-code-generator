@@ -44941,6 +44941,30 @@ def test_held_root_id_own_anchor(input_path: Path, mock_httpx_get: HttpxGetMockF
     assert_httpx_get_kwargs(httpx_get_mock, called=False)
 
 
+def test_rewritten_ref_under_any_input_path(tmp_path: Path) -> None:
+    """Read a reference rewritten to the path of another input the same whatever the path of the inputs is.
+
+    `root.json` refers to `resource.json#missing`, which is rewritten to the location of `resource.json` and read again
+    from `root.json`. A path with a space, like a Windows drive, names the file URI the inputs are registered under.
+    """
+    source = JSON_SCHEMA_DATA_PATH / "nested_resources" / "missing_anchor"
+    for input_path in (source, shutil.copytree(source, tmp_path / "my schemas" / source.name)):
+        run_main_and_assert(
+            input_path=input_path,
+            output_path=tmp_path / "output" / str(input_path == source),
+            input_file_type="jsonschema",
+            extra_args=[
+                "--no-allow-remote-refs",
+                "--output-model-type",
+                "pydantic_v2.BaseModel",
+                "--disable-timestamp",
+                "--formatters",
+                "builtin",
+            ],
+            name="model",
+        )
+
+
 @pytest.mark.parametrize("option", ["default", "option"])
 def test_held_root_id_served_by_local_store_late(option: str, output_dir: Path) -> None:
     """Read the copy --http-local-ref-path serves of the `$id` URL of a later input where it differs, as released.

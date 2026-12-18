@@ -17,6 +17,7 @@ covers = [
     "main/jsonschema/main_jsonschema/held_root_id_declared_twice_for_one_schema/",
     "main/jsonschema/main_jsonschema/held_root_id_own_anchor[declared_by_both]/",
     "main/jsonschema/main_jsonschema/held_root_id_own_anchor[declared_by_one]/",
+    "main/jsonschema/main_jsonschema/rewritten_ref_under_any_input_path.model/",
     "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_jsonschema_held_root_ids_twice_bool_Base1.json].txt",
     "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~03eeb226.txt",
     "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~fe13e8ea.txt",

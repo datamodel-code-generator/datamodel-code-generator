@@ -14315,6 +14315,8 @@ True-True-True-api	main/jsonschema/main_jsonschema/reuse_tree_single_module_impo
 True-True-True-cli	main/jsonschema/main_jsonschema/reuse_tree_single_module_imports[True-True-True-cli].metadata.txt	= main/jsonschema/main_jsonschema/reuse_tree_single_module_imports[True-True-True-api].metadata.txt
 True-True-True-cli	main/jsonschema/main_jsonschema/reuse_tree_single_module_imports[True-True-True-cli].runtime.txt	= main/jsonschema/main_jsonschema/reuse_tree_single_module_imports[False-True-False-api].runtime.txt
 True-True-True-cli	main/jsonschema/main_jsonschema/reuse_tree_single_module_imports[True-True-True-cli]/	= main/jsonschema/main_jsonschema/reuse_tree_single_module_imports[True-True-False-api]/
+[test_rewritten_ref_under_any_input_path]
+	main/jsonschema/main_jsonschema/rewritten_ref_under_any_input_path.model/	= main/jsonschema/main_jsonschema/held_root_id_own_anchor[declared_by_one]/
 [test_root_alias_constraints]
 False-False-False-array-api	main/jsonschema/main_jsonschema/root_alias_constraints[False-False-False-array-api].py
 False-False-False-array-api	main/jsonschema/main_jsonschema/root_alias_constraints[False-False-False-array-api].runtime.txt
