@@ -8,10 +8,13 @@ from builtins import bytes, int
 from datetime import date, time
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class MappedDefaults(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     day: date | None = datetime_module.date.fromisoformat('1970-01-02')
     clock: time | None = datetime_module.time.fromisoformat('00:00:01')
     instant: int | None = 1

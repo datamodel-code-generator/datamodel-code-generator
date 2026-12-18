@@ -250,3 +250,201 @@ covers = [
     "parser/openapi_scope/api_native_types_and_ref_siblings[DataModelType.PydanticV2BaseModel].py",
     "parser/openapi_scope/api_native_types_and_ref_siblings[DataModelType.PydanticV2Dataclass].py",
 ]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/additional_import_named_like_model_qualified.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/external_ref_mapping_modules"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/generic_reuse_type.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/import_alias_late_types"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/nested_reuse_type.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/one_member_combinators.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/ordinary_existing_alias.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/python_import_all_of_definition_request_response.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/python_import_all_of_keywords.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/python_import_all_of_keywords_pointer_targets"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/python_import_all_of_keywords_pointer_targets/order.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/python_import_back_reference_request_response"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/python_import_input_root_request_response"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/python_import_nested_input_root_request_response"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/python_import_recursive_root_request_response.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/ref_siblings_ignored_identifier_draft07.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_import_native_field_unavailable.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_import_pointer_targets.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_import_pointer_targets_external"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_import_qualname_unavailable.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_import_unavailable.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_binding_collisions.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_existing_alias.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_target_unavailable_defs_override.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/openapi/external_ref_mapping_all_of_grandchild"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/openapi/python_import_all_of"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/openapi/python_import_all_of_request_response"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/openapi/python_import_back_reference_request_response"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/openapi/python_import_definition_first_request_response.yaml"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/openapi/python_import_inherited_request_response.yaml"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/openapi/python_import_nested_nullable_request_response.yaml"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/openapi/python_import_nested_request_response.yaml"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/openapi/python_import_order_request_response"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]

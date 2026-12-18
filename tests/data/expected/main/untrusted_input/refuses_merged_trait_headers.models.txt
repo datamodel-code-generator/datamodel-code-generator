@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from os import PathLike
 
-from pydantic import BaseModel, RootModel
+from pydantic import BaseModel, ConfigDict, RootModel
 
 
 class EventsEventPayload(RootModel[str]):
@@ -13,4 +13,7 @@ class EventsEventPayload(RootModel[str]):
 
 
 class EventsEventHeaders(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     trace: PathLike[str] | None = None

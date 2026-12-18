@@ -6,7 +6,7 @@ from __future__ import annotations
 from datetime import date as date_aliased
 from typing import Any
 
-from pydantic import BaseModel, RootModel
+from pydantic import BaseModel, ConfigDict, RootModel
 
 
 class Model(RootModel[Any]):
@@ -14,6 +14,9 @@ class Model(RootModel[Any]):
 
 
 class Item(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     when: date_aliased | None = None
     since: date_aliased | None = None
     date: str | None = None

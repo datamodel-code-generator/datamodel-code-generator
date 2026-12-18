@@ -10024,6 +10024,7 @@ since validation tries the members in that order.
     class Reading(BaseModel):
         model_config = ConfigDict(
             extra='allow',
+            arbitrary_types_allowed=True,
         )
         __annotations__ = {
             '__pydantic_extra__': Dict[str, bool | float],

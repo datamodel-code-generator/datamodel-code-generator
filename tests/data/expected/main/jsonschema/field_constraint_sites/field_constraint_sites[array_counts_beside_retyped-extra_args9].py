@@ -6,10 +6,13 @@ from __future__ import annotations
 
 from datetime import date
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     retyped: date | None = None
     tally: dict[str, list[str]] | None = None
     tags: set[str] | None = Field(None, min_length=2)

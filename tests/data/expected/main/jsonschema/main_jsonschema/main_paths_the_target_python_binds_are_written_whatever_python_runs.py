@@ -3,9 +3,12 @@
 
 import mypkg
 from mypkg import ᲉT
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 @mypkg.Ᲊdeco
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     a: ᲉT | None = None

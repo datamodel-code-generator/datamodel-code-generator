@@ -7,10 +7,13 @@ from mypkg import Annotated as Annotated_1
 from mypkg import Final
 from mypkg import Optional as Optional_1
 from mypkg import Union as Union_1
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ConstraintsOnTypingLookalikes(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     annotated: Annotated_1[int, str] | None = Field(None, pattern='^a')
     final: Final[int] | None = Field(None, pattern='^a')
     union: Union_1[int, str] | None = Field(None, pattern='^a')

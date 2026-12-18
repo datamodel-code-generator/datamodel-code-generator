@@ -6,11 +6,11 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Literal, Optional
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 from pydantic.dataclasses import dataclass
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class TypeOverridesLiterals:
     nullable_values: Literal[3] | None
     values: list[Literal[1, 2]]

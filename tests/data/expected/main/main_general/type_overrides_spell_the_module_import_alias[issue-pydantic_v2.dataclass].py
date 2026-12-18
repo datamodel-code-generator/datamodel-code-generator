@@ -6,13 +6,14 @@ from __future__ import annotations
 from datetime import date as date_aliased
 from typing import Any
 
+from pydantic import ConfigDict
 from pydantic.dataclasses import dataclass
 from typing_extensions import TypeAliasType
 
 Model = TypeAliasType("Model", Any)
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class Item:
     when: date_aliased | None = None
     date: str | None = None

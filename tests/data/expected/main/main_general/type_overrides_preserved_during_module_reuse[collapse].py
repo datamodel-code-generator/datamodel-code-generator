@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class A(BaseModel):
@@ -13,6 +13,9 @@ class A(BaseModel):
 
 
 class B(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     value: date | None = None
 
 

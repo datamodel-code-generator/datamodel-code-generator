@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 class Inventory(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
+        arbitrary_types_allowed=True,
     )
     counts: dict | None = None
     sized: Annotated[dict | None, Field(min_length=1)] = None

@@ -19321,6 +19321,36 @@ def test_x_python_import_class_holders(output_model_type: str, output_file: Path
         assert stamped.at.isoformat() == "2026-01-02T03:04:05+00:00"
 
 
+@pytest.mark.allow_direct_assert("the generated modules' classes and values are the payload facts under test")
+@pytest.mark.parametrize("output_model_type", ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"])
+def test_type_overrides_class_holders(output_model_type: str, output_file: Path) -> None:
+    """Allow arbitrary types in a model holding a class a type override or a string's x-python-type names (#8251).
+
+    ``Logged`` holds the class an x-python-type on a string names, ``Sink`` the class a ``--type-overrides`` path
+    names and ``Sinks`` a list of it, written as an annotation: each class is named by text, so its model allows
+    arbitrary types and holds a logger. ``Plain``, overridden by ``typing.Any``, needs no key.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "type_overrides_class_holders.json",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[
+            "--output-model-type",
+            output_model_type,
+            "--type-overrides",
+            '{"Sink.sink": "logging.Logger", "Sinks.sinks": "list[logging.Logger]", "Plain.value": "typing.Any"}',
+        ],
+    )
+    logger = logging.getLogger("type_overrides_class_holders")
+    with _generated_model(output_file, "_generated_type_overrides_class_holders", "Logged") as logged:
+        module = sys.modules["_generated_type_overrides_class_holders"]
+        assert pydantic.TypeAdapter(logged).validate_python({"log": logger}).log is logger
+        assert pydantic.TypeAdapter(module.Sink).validate_python({"sink": logger}).sink is logger
+        assert pydantic.TypeAdapter(module.Sinks).validate_python({"sinks": [logger]}).sinks == [logger]
+        with pytest.raises(pydantic.ValidationError):
+            pydantic.TypeAdapter(module.Sink).validate_python({"sink": "a"})
+
+
 @pytest.mark.allow_direct_assert("the naming record of a parsed model is internal state with no generated output")
 def test_x_python_type_object_component_keeps_its_naming_record() -> None:
     """Keep on a fieldless class written as a root the naming record of the frame its class was built in (#7581).

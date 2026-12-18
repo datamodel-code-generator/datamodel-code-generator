@@ -6,10 +6,13 @@ from __future__ import annotations
 import datetime as datetime_module
 from datetime import date, datetime, time
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Root(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     aVeryLongEventTimestampFieldName: datetime | None = (
         datetime_module.datetime.fromisoformat('2026-06-04T12:34:56+00:00')
     )

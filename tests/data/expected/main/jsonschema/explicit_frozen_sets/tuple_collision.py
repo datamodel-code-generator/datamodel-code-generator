@@ -18,6 +18,7 @@ class Item(BaseModel):
 class Container(BaseModel):
     model_config = ConfigDict(
         frozen=True,
+        arbitrary_types_allowed=True,
     )
     items: set[Item]
     marker: int_aliased | None = None

@@ -3256,17 +3256,15 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
     ) -> _type_overrides.PythonTypeReading | None:
         """Return how a schema's overriding x-python-type tells that its class needs ``arbitrary_types_allowed``.
 
-        ``proven`` where an input model's annotation marked the class (``PythonTypeSchemaAnnotation.arbitrary_types``);
-        ``assumed`` where a text on a schema typed ``object``, which a class it does not fit types, names a class the
-        generator does not know (``_type_overrides.names_unknown_class``), and ``known`` where such a text names a class
-        it knows, which needs no key; None otherwise. The field builder (``_get_python_type_override``) and the roots
-        of such classes (``_settle_python_type_roots``) both read it.
+        ``proven`` where an input model's annotation marked the class (``PythonTypeSchemaAnnotation.arbitrary_types``),
+        None where it did not; ``assumed`` where a text, which a class the schema's type does not fit types, names a
+        class the generator does not know (``_type_overrides.names_unknown_class``), and ``known`` where such a text
+        names a class it knows, which needs no key. The field builder (``_get_python_type_override``) and the roots of
+        such classes on object schemas (``_settle_python_type_roots``) both read it.
         """
         if isinstance(x_python_type := obj.extras.get("x-python-type"), PythonTypeSchemaAnnotation):
             return "proven" if x_python_type.arbitrary_types else None
-        if obj.type == "object":
-            return "assumed" if _type_overrides.names_unknown_class(self, bound_type) else "known"
-        return None
+        return "assumed" if _type_overrides.names_unknown_class(self, bound_type) else "known"
 
     def _apply_title_as_name(self, name: str, obj: JsonSchemaObject) -> str:
         """Apply title as name if use_title_as_name is enabled."""

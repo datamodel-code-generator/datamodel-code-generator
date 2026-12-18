@@ -5,10 +5,13 @@ from __future__ import annotations
 
 from billing.base import Base as Base_aliased
 from crm.base import Base
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Tag(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     name: Base | None = None
 
 

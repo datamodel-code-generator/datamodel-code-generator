@@ -7,7 +7,7 @@ from __future__ import annotations
 from builtins import str
 from typing import Any
 
-from pydantic import BaseModel, Field, RootModel, constr
+from pydantic import BaseModel, ConfigDict, Field, RootModel, constr
 
 
 class MapOrNullMinLength(RootModel[dict[str, int]]):
@@ -19,6 +19,9 @@ class MapOrNullMinLength1(RootModel[None]):
 
 
 class StringConstraintsOnOtherTypes(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     untyped_min_length: Any | None = None
     untyped_pattern: Any | None = None
     untyped_mixed: Any | None = None

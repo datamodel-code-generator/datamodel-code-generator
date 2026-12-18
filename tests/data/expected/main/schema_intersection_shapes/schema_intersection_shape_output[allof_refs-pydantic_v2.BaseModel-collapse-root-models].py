@@ -9,6 +9,7 @@ from enum import Enum, IntEnum
 from pydantic import (
     AwareDatetime,
     BaseModel,
+    ConfigDict,
     Field,
     RootModel,
     confloat,
@@ -56,6 +57,9 @@ class Level2(IntEnum):
 
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     pick2: Pick2 | None = None
     pick2_prop: AB | None = None
     pick2_items: list[AB] | None = None

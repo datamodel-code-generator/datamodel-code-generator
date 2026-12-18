@@ -7,7 +7,7 @@ from decimal import Decimal
 from enum import Enum, IntEnum
 from typing import Annotated
 
-from pydantic import AwareDatetime, Field, constr
+from pydantic import AwareDatetime, ConfigDict, Field, constr
 from pydantic.dataclasses import dataclass
 from typing_extensions import TypeAliasType
 
@@ -94,7 +94,7 @@ AllOfRoot = TypeAliasType("AllOfRoot", Annotated[Quantity, Field(..., le=10)])
 AllOfRoot2 = TypeAliasType("AllOfRoot2", Annotated[int, Field(ge=1, le=10)])
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class Model:
     nullsib_a: constr(max_length=3) | None
     nullsib_b: Name | None

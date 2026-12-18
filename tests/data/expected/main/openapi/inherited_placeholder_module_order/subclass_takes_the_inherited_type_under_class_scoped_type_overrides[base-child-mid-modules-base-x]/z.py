@@ -6,8 +6,11 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Base(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     x: Decimal | None = None

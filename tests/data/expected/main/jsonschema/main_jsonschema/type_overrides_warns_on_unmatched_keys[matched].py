@@ -5,10 +5,13 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class ItemModel(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     price: Decimal | None = None
 
 

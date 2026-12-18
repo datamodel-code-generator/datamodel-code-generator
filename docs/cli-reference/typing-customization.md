@@ -7783,10 +7783,13 @@ new type does not count is left out with a warning.
         from collections.abc import Mapping
         from typing import Any
 
-        from pydantic import BaseModel, Field
+        from pydantic import BaseModel, ConfigDict, Field
 
 
         class Inventory(BaseModel):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
             counts: dict | None = None
             sized: dict | None = Field(None, min_length=1)
             amounts: Any | None = None
@@ -7813,10 +7816,13 @@ new type does not count is left out with a warning.
         from collections.abc import Mapping
         from typing import Any
 
-        from pydantic import BaseModel, Field, constr
+        from pydantic import BaseModel, ConfigDict, Field, constr
 
 
         class Inventory(BaseModel):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
             counts: dict[str, dict] | None = None
             sized: dict[str, dict] | None = Field(None, min_length=1)
             amounts: dict[str, Any] | None = Field(None, max_length=2)
@@ -13639,7 +13645,7 @@ does a model whose allOf bases reach them through such a field.
         from fractions import Fraction
         from uuid import UUID
 
-        from pydantic import BaseModel, RootModel
+        from pydantic import BaseModel, ConfigDict, RootModel
 
 
         class Amount(RootModel[str]):
@@ -13651,6 +13657,9 @@ does a model whose allOf bases reach them through such a field.
 
 
         class Entry(BaseModel):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
             label: str | None = None
             totals: OrderedDict | None = None
 
@@ -13660,6 +13669,9 @@ does a model whose allOf bases reach them through such a field.
 
 
         class Order(BaseModel):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
             amount: Decimal | None = None
             plain: Decimal | None = None
             rates: list[Fraction] | None = None
@@ -13685,7 +13697,7 @@ does a model whose allOf bases reach them through such a field.
         from decimal import Decimal
         from fractions import Fraction
 
-        from pydantic import BaseModel, RootModel
+        from pydantic import BaseModel, ConfigDict, RootModel
 
 
         class Amount(RootModel[str]):
@@ -13710,6 +13722,9 @@ does a model whose allOf bases reach them through such a field.
 
 
         class Order(BaseModel):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
             amount: Amount | None = None
             plain: Decimal | None = None
             rates: list[Fraction] | None = None

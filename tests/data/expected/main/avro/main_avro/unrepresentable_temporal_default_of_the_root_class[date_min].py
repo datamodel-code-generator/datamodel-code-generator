@@ -6,8 +6,11 @@ from __future__ import annotations
 
 from builtins import int
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Renamed(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     count: int | None = Field(-719163, alias='value')

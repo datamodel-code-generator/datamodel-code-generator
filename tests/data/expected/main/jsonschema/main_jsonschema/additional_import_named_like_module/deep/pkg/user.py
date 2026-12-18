@@ -5,11 +5,14 @@ from __future__ import annotations
 
 from ipaddress import IPv4Address
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from .IPv4Address import Leaf
 
 
 class User(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     leaf: Leaf | None = None
     price: IPv4Address | None = None

@@ -2514,6 +2514,9 @@ cli	main/openapi/main_openapi/numeric_union_preserves_nullable_warning[cli].py	=
 	main/openapi/main_openapi/target_python_version_313_has_future_annotations.py	= main_kr/main_no_file/output.py
 [test_target_python_version_314_no_future_annotations]
 	main/openapi/main_openapi/target_python_version_314_no_future_annotations.py
+[test_type_overrides_class_holders]
+pydantic_v2.BaseModel	main/openapi/main_openapi/type_overrides_class_holders[pydantic_v2.BaseModel].py
+pydantic_v2.dataclass	main/openapi/main_openapi/type_overrides_class_holders[pydantic_v2.dataclass].py
 [test_use_default]
 	main/openapi/main_openapi/use_default.py
 [test_validation]

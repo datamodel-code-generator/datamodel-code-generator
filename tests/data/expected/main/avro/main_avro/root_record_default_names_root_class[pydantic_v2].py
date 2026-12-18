@@ -7,10 +7,13 @@ import datetime as datetime_module
 from builtins import int
 from datetime import date
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Stop(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     day: int
     next: Stop | None = Field(
         {'day': 0, 'next': None, 'legs': []}, validate_default=True

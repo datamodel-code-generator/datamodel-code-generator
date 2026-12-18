@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, RootModel, confloat, conint
+from pydantic import BaseModel, ConfigDict, Field, RootModel, confloat, conint
 
 
 class Label(RootModel[str]):
@@ -19,6 +19,9 @@ class LabelOrFlag(RootModel[Label | bool]):
 
 
 class NumberConstraintsOnDeclaredNumbers(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     label: Decimal | None = None
     shared_label: Label | None = None
     label_or_flag: Label | bool | None = None

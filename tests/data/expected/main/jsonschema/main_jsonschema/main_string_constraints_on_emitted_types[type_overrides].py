@@ -15,6 +15,7 @@ from pydantic import (
     AwareDatetime,
     Base64Str,
     BaseModel,
+    ConfigDict,
     EmailStr,
     Field,
     RootModel,
@@ -39,6 +40,9 @@ class Slot(RootModel[time]):
 
 
 class StringConstraintsOnEmittedTypes(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     at: AwareDatetime
     day: str | None = Field(None, pattern='^2')
     clock: time | None = None

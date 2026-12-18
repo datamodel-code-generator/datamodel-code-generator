@@ -5,9 +5,12 @@ from __future__ import annotations
 
 from builtins import str
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class TemporalDefaults(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     day: str | None = '1970-01-02'
     clock: str | None = '00:00:01'

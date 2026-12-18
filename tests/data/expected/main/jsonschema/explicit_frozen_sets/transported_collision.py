@@ -13,6 +13,7 @@ from tests.data.python.unique_model_sets.transported_values import date as date_
 class Item(BaseModel):
     model_config = ConfigDict(
         frozen=True,
+        arbitrary_types_allowed=True,
     )
     __hash__ = object.__hash__
     value: date
@@ -21,6 +22,7 @@ class Item(BaseModel):
 class Container(BaseModel):
     model_config = ConfigDict(
         frozen=True,
+        arbitrary_types_allowed=True,
     )
     items: set[Item]
     marker: date_1 | None = None

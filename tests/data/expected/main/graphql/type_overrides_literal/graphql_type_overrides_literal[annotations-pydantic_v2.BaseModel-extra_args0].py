@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing_extensions import TypeAliasType
 
 Boolean = TypeAliasType("Boolean", bool)
@@ -24,6 +24,9 @@ The `String` scalar type represents textual data, represented as UTF-8 character
 
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     code: Optional[Code] | None = None
     level: Literal[1, 2]
     levels: list[Literal[1, 2]] | None = None

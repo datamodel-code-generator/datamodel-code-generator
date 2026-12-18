@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections import deque
 
-from pydantic import BaseModel, Field, conint
+from pydantic import BaseModel, ConfigDict, Field, conint
 
 from tests.data.python.input_model.generic_reuse import Special
 
@@ -23,6 +23,9 @@ class NamedBoxAnnotatedIntFieldInfoAnnotationNoneTypeRequiredTrueMetadataGtGt4(
 
 
 class AnnotatedContainersRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     boxes: list[
         NamedBoxAnnotatedIntFieldInfoAnnotationNoneTypeRequiredTrueMetadataGtGt3
     ] = Field(..., title='Boxes')

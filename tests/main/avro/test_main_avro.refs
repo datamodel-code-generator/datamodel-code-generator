@@ -222,7 +222,7 @@ decimal_mapped_class_name	main/avro/main_avro/avro_overridden_logical_defaults[d
 decimal_mapped_class_name	main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped_class_name].runtime.txt
 duration	main/avro/main_avro/avro_overridden_logical_defaults[duration].py
 duration	main/avro/main_avro/avro_overridden_logical_defaults[duration].runtime.txt
-logical	main/avro/main_avro/avro_overridden_logical_defaults[logical].py	= main/avro/temporal_defaults_simple_pydantic_v2.py
+logical	main/avro/main_avro/avro_overridden_logical_defaults[logical].py
 logical	main/avro/main_avro/avro_overridden_logical_defaults[logical].runtime.txt
 mapping_members	main/avro/main_avro/avro_overridden_logical_defaults[mapping_members].py
 mapping_members	main/avro/main_avro/avro_overridden_logical_defaults[mapping_members].runtime.txt

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Decimal1(BaseModel):
@@ -13,5 +13,8 @@ class Decimal1(BaseModel):
 
 
 class Other(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     a: Decimal | None = None
     b: Decimal1 | None = None

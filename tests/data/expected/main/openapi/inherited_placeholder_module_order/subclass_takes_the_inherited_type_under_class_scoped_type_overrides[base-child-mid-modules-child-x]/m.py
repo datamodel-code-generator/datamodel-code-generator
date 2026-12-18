@@ -6,11 +6,14 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from .a import Mid
 
 
 class Child(Mid):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     x: Decimal = Field(..., description="The child's x.")
     c: str | None = None

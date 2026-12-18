@@ -9,6 +9,7 @@ from re import Pattern as Pattern_1
 from typing import Callable as Callable_1
 from typing import Pattern
 
+from pydantic import ConfigDict
 from pydantic.dataclasses import dataclass
 
 
@@ -17,7 +18,7 @@ class PurePathModel:
     value: str
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class CollisionModel:
     local: PurePathModel
     paths: tuple[PurePath_aliased, PurePath_aliased, PurePathModel]

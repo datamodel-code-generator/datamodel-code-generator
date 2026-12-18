@@ -6,10 +6,13 @@ from __future__ import annotations
 from datetime import date, time, timedelta
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class NumberConstraintsOnDeclaredNumbers(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     label: str | None = None
     shared_label: str | None = None
     label_or_flag: bool | str | None = None

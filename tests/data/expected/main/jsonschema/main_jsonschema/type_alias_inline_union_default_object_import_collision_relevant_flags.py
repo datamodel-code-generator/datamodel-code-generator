@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import Annotated, Literal, cast
 
 from my_app import B
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class A(BaseModel):
@@ -19,6 +19,9 @@ class B1(BaseModel):
 
 
 class Other(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     a: B | None = None
 
 

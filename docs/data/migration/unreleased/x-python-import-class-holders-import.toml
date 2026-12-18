@@ -11,3 +11,8 @@ covers = [
     "main/openapi/main_openapi/x_python_import_class_holders[pydantic_v2.BaseModel].py",
     "main/openapi/main_openapi/x_python_import_class_holders[pydantic_v2.dataclass].py",
 ]
+
+[[change.cells]]
+input = ["tests/data/openapi/x_python_import_class_holders.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"

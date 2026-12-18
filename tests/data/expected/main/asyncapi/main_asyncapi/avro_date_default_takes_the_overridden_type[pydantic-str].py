@@ -6,8 +6,11 @@ from __future__ import annotations
 
 from builtins import str
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class CmPayloadPayload(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     d: str | None = '2022-01-08'

@@ -5,8 +5,11 @@
 from __future__ import annotations
 
 from my_app.types import Version
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Api(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     version: Version = Field(..., description='The version of this API')

@@ -5,11 +5,14 @@ from __future__ import annotations
 
 from collections import deque
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 import tests.data.python.input_model.nested_reuse as tests_aliased
 
 
 class ContainerRoot(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     items: deque[tests_aliased.Outer.Inner]
     tests: str | None = None

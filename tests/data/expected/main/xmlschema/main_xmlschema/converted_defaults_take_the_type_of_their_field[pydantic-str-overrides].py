@@ -9,7 +9,7 @@ from builtins import str
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
-from pydantic import AwareDatetime, BaseModel, Field, RootModel, conint
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, RootModel, conint
 
 
 class DayCount(RootModel[conint(ge=1, le=2147483647)]):
@@ -17,6 +17,9 @@ class DayCount(RootModel[conint(ge=1, le=2147483647)]):
 
 
 class Stop(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     day: str | None = '2022-01-08'
     opens: str | None = '10:00:00Z'
     departs: datetime | None = datetime_module.datetime.fromisoformat(

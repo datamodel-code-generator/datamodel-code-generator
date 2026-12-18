@@ -5,12 +5,15 @@ from __future__ import annotations
 
 from datetime import date as date_aliased
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from .b import Plain
 
 
 class Item(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     when: date_aliased | None = None
     date: str | None = None
     plain: Plain | None = None

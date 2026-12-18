@@ -7,6 +7,7 @@ from builtins import str as str_aliased_aliased
 from decimal import Decimal
 from typing import Any
 
+from pydantic import ConfigDict
 from pydantic.dataclasses import dataclass
 from typing_extensions import TypeAliasType
 
@@ -20,7 +21,7 @@ class Decimal1:
     digits: str_aliased_aliased | None = None
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class Item:
     amount: Decimal | None = None
 

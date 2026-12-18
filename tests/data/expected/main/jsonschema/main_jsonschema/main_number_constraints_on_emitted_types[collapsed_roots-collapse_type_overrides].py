@@ -7,10 +7,13 @@ from builtins import str
 from datetime import date
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class NumberConstraintsOnCollapsedRoots(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     wait: date | None = None
     label: Decimal | None = Field(None, ge=0, le=10)
     count: str | None = None

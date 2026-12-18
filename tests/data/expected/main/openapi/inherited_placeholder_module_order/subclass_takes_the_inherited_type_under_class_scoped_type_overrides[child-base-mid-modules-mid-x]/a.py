@@ -6,9 +6,14 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+from pydantic import ConfigDict
+
 from .m import Base
 
 
 class Mid(Base):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     m: str | None = None
     x: Decimal

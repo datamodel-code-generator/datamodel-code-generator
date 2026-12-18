@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from pydantic import Field, conint
+from pydantic import ConfigDict, Field, conint
 from pydantic.dataclasses import dataclass
 
 
@@ -15,7 +15,7 @@ class Nullable:
     a: str | None
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class TwoKept:
     n2: Decimal | None
     n1: Nullable | None = None

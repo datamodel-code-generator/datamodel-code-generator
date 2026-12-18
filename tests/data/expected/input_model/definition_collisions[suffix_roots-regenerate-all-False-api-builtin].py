@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field, RootModel
+from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class Data(BaseModel):
@@ -34,6 +34,9 @@ class Numbers(RootModel[list[int]]):
 
 
 class Root3(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     data: Data3
     reserved: Data2 | None = None
     numbers: Numbers | None = Field([], validate_default=True)

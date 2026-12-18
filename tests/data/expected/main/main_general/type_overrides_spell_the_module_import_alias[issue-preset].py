@@ -14,6 +14,7 @@ class Model(RootModel[Any]):
 class Item(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
+        arbitrary_types_allowed=True,
     )
     when: date_aliased | None = None
     date: str | None = None

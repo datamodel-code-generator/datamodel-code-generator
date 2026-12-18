@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from builtins import str
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 from pydantic.dataclasses import dataclass
 
 
@@ -21,7 +21,7 @@ class TwoKept:
     n2: Nullable | None = None
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class Constrained:
     q: str
     n: str

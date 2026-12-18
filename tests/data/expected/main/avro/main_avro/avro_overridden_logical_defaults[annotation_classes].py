@@ -3,10 +3,13 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, StrictInt
+from pydantic import BaseModel, ConfigDict, StrictInt
 
 
 class Trip(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     days: list[StrictInt] | None = [19000, 19001]
     byName: dict[str, StrictInt] | None = {'a': 19000}
     dayOrDays: StrictInt | None = 19000
