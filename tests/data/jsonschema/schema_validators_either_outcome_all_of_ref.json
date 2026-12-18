@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Config",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string"
+    }
+  },
+  "required": ["kind"],
+  "if": {
+    "properties": {
+      "kind": {
+        "const": "http"
+      }
+    },
+    "required": ["kind"]
+  },
+  "then": {
+    "properties": {
+      "port": {
+        "type": "integer"
+      }
+    }
+  },
+  "else": {
+    "allOf": [
+      {
+        "$ref": "#/definitions/SocketTarget"
+      }
+    ]
+  },
+  "definitions": {
+    "SocketTarget": {
+      "type": "object",
+      "properties": {
+        "port": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

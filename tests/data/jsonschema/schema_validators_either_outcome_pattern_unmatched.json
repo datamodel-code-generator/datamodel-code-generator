@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Config",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string"
+    }
+  },
+  "required": ["kind"],
+  "if": {
+    "properties": {
+      "kind": {
+        "const": "http"
+      }
+    },
+    "required": ["kind"]
+  },
+  "then": {
+    "properties": {
+      "port": {
+        "type": "integer"
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "kind": {
+        "type": "string"
+      }
+    },
+    "patternProperties": {
+      "^x-": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  }
+}

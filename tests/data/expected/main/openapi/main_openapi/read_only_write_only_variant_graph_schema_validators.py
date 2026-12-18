@@ -168,8 +168,8 @@ class ApiConditionalEnvelopeRequestModel(_JsonSchemaRuntimeValidationBase):
     )
 
     kind: str
-    metricLeaf: ApiReadOnlyLeafRequestModel | None = None
-    noteLeaf: ApiReadOnlyLeafRequestModel | None = None
+    metricLeaf: ApiReadOnlyLeafRequestModel | Any | None = None
+    noteLeaf: ApiReadOnlyLeafRequestModel | Any | None = None
 
 
 class ApiConditionalEnvelopeResponseModel(_JsonSchemaRuntimeValidationBase):
@@ -184,8 +184,8 @@ class ApiConditionalEnvelopeResponseModel(_JsonSchemaRuntimeValidationBase):
     )
 
     kind: str
-    metricLeaf: ApiReadOnlyLeafResponseModel | None = None
-    noteLeaf: ApiReadOnlyLeafResponseModel | None = None
+    metricLeaf: ApiReadOnlyLeafResponseModel | Any | None = None
+    noteLeaf: ApiReadOnlyLeafResponseModel | Any | None = None
 
 
 class ApiConditionalForwardWrapperRequestModel(BaseModel):

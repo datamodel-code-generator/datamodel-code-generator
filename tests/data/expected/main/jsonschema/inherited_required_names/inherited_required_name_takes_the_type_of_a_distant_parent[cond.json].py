@@ -15,7 +15,7 @@ class Model(RootModel[Any]):
 
 class G(BaseModel):
     k: str | None = None
-    x: int | None = None
+    x: int | Any | None = None
 
 
 class P(G):
@@ -24,4 +24,4 @@ class P(G):
 
 class C(P):
     y: int | None = None
-    x: int
+    x: int | Any

@@ -13440,8 +13440,8 @@ def test_main_openapi_read_only_write_only_variant_graph_schema_validators(
         module_name="read_only_write_only_variant_graph_validator_response_ref",
         model_name="ApiConditionalForwardWrapperResponseModel",
         valid_json='{"payload":{"kind":"metric","metricLeaf":{"id":1}}}',
-        invalid_json='{"payload":{"kind":"metric","metricLeaf":{"id":"bad"}}}',
-        expected_error_type="int_parsing",
+        invalid_json='{"payload":{"kind":"metric"}}',
+        expected_error_type="value_error",
         expected_attribute_path=("payload", "metricLeaf", "id"),
         expected_attribute_value=1,
     )

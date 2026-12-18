@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Config",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "string",
+      "enum": ["v2", "v1"]
+    }
+  },
+  "if": {
+    "properties": {
+      "version": {
+        "enum": ["v1"]
+      }
+    }
+  },
+  "then": {
+    "required": ["version", "plugins"],
+    "additionalProperties": false,
+    "properties": {
+      "version": {},
+      "plugins": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "plugin": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "else": {
+    "required": ["version", "plugins"],
+    "additionalProperties": false,
+    "properties": {
+      "version": {},
+      "plugins": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "local": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}
