@@ -150,6 +150,7 @@ from datamodel_code_generator.parser._tag_plan import TagPlanHost
 from datamodel_code_generator.python_literal import stable_repr
 from datamodel_code_generator.reference import field_origin_of, named_schema_location, type_origin_of
 from datamodel_code_generator.types import (
+    _is_plain_leaf,
     _is_plain_none,
     _known_type_path,
     _leaf_type_path,
@@ -1643,6 +1644,8 @@ def widened_values_warning(parser: FinishHost, field: DataModelFieldBase) -> str
     The parser keeps them on the type (``record_widened_values``), which admits other values of their types, but a
     value of the field's own type that the bounds of the field fix (``_bounds_fixed_value``) is held exactly.
     """
+    if _is_plain_leaf(data_type := field.data_type) and WIDENED_VALUES_KEY not in data_type.__dict__:
+        return None
     fixed = _bounds_fixed_value(parser, field)
     if not (
         widened := (
@@ -1687,18 +1690,14 @@ def warn_about_dropped_constraints(parser: FinishHost, contexts: Sequence[Module
     for ctx in contexts:
         for model in ctx.models:
             for field in model.fields:
-                if message := " ".join(
-                    filter(
-                        None,
-                        (
-                            field.dropped_constraints_warning,
-                            widened_values_warning(parser, field),
-                            tuple_unique_items_warning(parser, field),
-                        ),
-                    )
-                ):
-                    warn_as_parser_base(message, UserWarning, stacklevel=2)
-                    fields.add((ctx.module, message))
+                w1 = field.dropped_constraints_warning
+                w2 = widened_values_warning(parser, field)
+                w3 = tuple_unique_items_warning(parser, field)
+                if not w1 and not w2 and not w3:
+                    continue
+                message = " ".join(part for part in (w1, w2, w3) if part)
+                warn_as_parser_base(message, UserWarning, stacklevel=2)
+                fields.add((ctx.module, message))
     parser._dropped_constraint_fields = frozenset(fields)
 
 
@@ -1862,8 +1861,14 @@ def _lone_surrogate_held(model: DataModel, field: DataModelFieldBase) -> tuple[s
         ((kind, alias) for kind, alias in _pydantic_read_aliases(field) if holds_lone_surrogate(alias)), None
     ):
         return f"its {held[0]} {stable_repr(held[1])}", named_schema_location(origin, model.reference)
+    if (
+        _is_plain_leaf(root := field.data_type)
+        and not root.literals
+        and ((ref := root.reference) is None or not isinstance(ref.source, (Enum, TypeAliasBase)))
+    ):
+        return None
     for data_type, source in _alias_reached_types(
-        field.data_type.all_data_types, lambda data_type: not data_type.enum_member_literals
+        root.all_data_types, lambda data_type: not data_type.enum_member_literals
     ):
         if value := next((v for v in data_type.literals if isinstance(v, str) and holds_lone_surrogate(v)), None):
             location = type_origin_of(data_type) or origin

@@ -8,9 +8,13 @@ import textwrap
 from collections import defaultdict
 from itertools import product
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 from pydantic import ValidationError
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 from datamodel_code_generator import DataModelType, Formatter, PythonVersion
 from datamodel_code_generator.config import JSONSchemaParserConfig
@@ -714,3 +718,50 @@ def test_parser_neutral_field_uses_internal_constructor() -> None:
     assert field.name == "value"
     assert field.required
     assert field.data_type is data_type
+
+
+@pytest.mark.allow_direct_assert("unit test for subclass hook dispatch")
+def test_finalize_type_alias_users_preserves_subclass_hooks() -> None:
+    """Preserve subclass overrides for regex engine, data type traversal, and rejected patterns."""
+    active = False
+
+    class CustomBaseModel(BaseModel):
+        def _own_patterns_select_python(self) -> bool:
+            return active
+
+    class CustomDataType(DataType):
+        @property
+        def all_data_types(self) -> Iterator[DataType]:
+            yield self
+            if active:
+                yield DataType(type="str", kwargs={"pattern": "(?=a)a"}, needs_arbitrary_types=True)
+
+    class CustomField(DataModelField):
+        def python_rejected_patterns(self) -> list[object]:
+            return [r"\p{L}"]
+
+    override_ref = Reference(path="CustomBaseModel", name="CustomBaseModel")
+    override_model = CustomBaseModel(fields=[], reference=override_ref)
+    override_ref.source = override_model
+    assert "regex_engine" not in override_model.applied_config()[0]
+
+    custom_type_ref = Reference(path="Holder", name="Holder")
+    custom_type_model = BaseModel(
+        fields=[DataModelField(name="value", data_type=CustomDataType(type="str"))],
+        reference=custom_type_ref,
+    )
+    custom_type_ref.source = custom_type_model
+    assert "regex_engine" not in custom_type_model.applied_config()[0]
+
+    active = True
+    BaseModel.finalize_type_alias_users([override_model])
+    assert override_model.applied_config()[0]["regex_engine"] == '"python-re"'
+
+    BaseModel.finalize_type_alias_users([custom_type_model])
+    applied = custom_type_model.applied_config()[0]
+    assert applied["regex_engine"] == '"python-re"'
+    assert applied["arbitrary_types_allowed"] == "True"
+
+    custom_field = CustomField(name="value", data_type=DataType(type="str"))
+    assert custom_field.dropped_constraints_warning is not None
+    assert r"\p{L}" in custom_field.dropped_constraints_warning

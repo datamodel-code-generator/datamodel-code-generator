@@ -74,7 +74,9 @@ from datamodel_code_generator.types import (
     DataTypeManager,
     _annotated_alias_value,
     _copy_data_type,
+    _is_plain_leaf,
     _non_finite_as_written,
+    _uses_default_attr,
 )
 from datamodel_code_generator.types import UnionIntFloat as _UnionIntFloat
 
@@ -321,6 +323,15 @@ class DataModelField(DataModelFieldBase):
         ``pattern``, and the arguments of the ``con*`` type that ``--type-overrides`` replaces.
         """
         omitted = self._render_plan().omitted
+        data_type = self.data_type
+        plain = not omitted and _is_plain_leaf(data_type) and DROPPED_MULTIPLE_OF_KEY not in data_type.__dict__
+        if (
+            plain
+            and not self._python_engine_builds()
+            and "python_rejected_patterns" not in self.__dict__
+            and _uses_default_attr(type(self), DataModelField, "python_rejected_patterns")
+        ):
+            return None
         reasons: list[str] = []
         count = 0
         if dropped := [o.why.keyword or o.item for o in omitted if o.reason == "anyurl" and o.warns]:
@@ -358,8 +369,8 @@ class DataModelField(DataModelFieldBase):
             *(o.value for o in omitted if o.why.rule == _NON_FINITE_MULTIPLE_OF),
             *(
                 dropped
-                for data_type in self.data_type.all_data_types
-                if (dropped := data_type.__dict__.get(DROPPED_MULTIPLE_OF_KEY)) is not None
+                for dt in data_type.all_data_types
+                if (dropped := dt.__dict__.get(DROPPED_MULTIPLE_OF_KEY)) is not None
             ),
         ]:
             reasons.append(

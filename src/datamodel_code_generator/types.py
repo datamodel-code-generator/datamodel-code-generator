@@ -1744,6 +1744,26 @@ def _evaluated_alias_value(model: object, *, value_row: _AliasValueRow) -> DataT
     )
 
 
+_ALL_DATA_TYPES_ATTR: Final = "all_data_types"
+_DEFAULT_ALL_DATA_TYPES: Final = DataType.__dict__[_ALL_DATA_TYPES_ATTR]
+
+
+def _uses_default_attr(cls: type, owner: type, *attrs: str) -> bool:
+    """Return whether ``cls`` inherits ``attrs`` from ``owner`` without overriding them."""
+    owner_ns = owner.__dict__
+    return all(getattr(cls, attr) is owner_ns[attr] for attr in attrs)
+
+
+def _is_plain_leaf(data_type: DataType) -> bool:
+    """Return whether ``data_type`` is a leaf node with unmodified ``all_data_types``."""
+    return (
+        type(data_type.data_types) is list
+        and not data_type.data_types
+        and data_type.dict_key is None
+        and getattr(type(data_type), _ALL_DATA_TYPES_ATTR) is _DEFAULT_ALL_DATA_TYPES
+    )
+
+
 def _container_name(data_type: DataType, container: str) -> str | None:
     """Return the name the data type's container ``container`` is written as, or None when it is not in one.
 
