@@ -45401,6 +45401,23 @@ _EVERY_OBJECT_PAYLOADS: tuple[tuple[str, object], ...] = (
     ("defaults", {"a": [1]}),
     ("plain_counts", {}),
     ("bare", {}),
+    ("item_counts", {}),
+    ("item_counts", {"a": {"n": 1}}),
+    ("item_map", {}),
+    ("ordered_item_counts", {}),
+    ("ordered_item_counts", {"a": {"n": 1}}),
+    ("ordered_items", {}),
+    ("named", {}),
+    ("named_counts", {}),
+    ("named_counts", {"a": 1}),
+    ("short_keys", {"abcd": 1}),
+    ("optional_defaults_root", {"a": 1, "b": 2, "c": 3}),
+    ("optional_defaults", {}),
+    ("optional_defaults", {"a": 1}),
+    ("optional_defaults", None),
+    ("defaults_or_none", {}),
+    ("defaults_or_none", {"a": 1}),
+    ("annotated_defaults", {}),
 )
 """A value of each shape of ``x_python_type_every_object.json`` and the field of ``Model`` that holds it."""
 
@@ -45439,7 +45456,12 @@ def test_main_jsonschema_x_python_type_every_object(
     class as the extra items of its TypedDict. A map of classes or a list of them (``ordered_values``,
     ``ordered_list``) keeps dropping the counts, as a map of dicts does, and so do ``KeyPattern``, whose key pattern a
     class cannot carry, and ``ReadOnlyCounts``, whose class the output does not count the keys of: both stay the dict
-    they were. For Pydantic the payload lines tell which value each shape refuses.
+    they were. A mapping of models (``ItemCounts``, ``ordered_item_counts``) counts its keys as a mapping of numbers
+    does, and a list or a set (``ItemListCounts``, ``IntSetCounts`` and their fields) counts none, of models or of
+    numbers, with its counts or without them. ``Named`` and ``NamedCounts``, whose propertyNames leaves the keys every
+    string, are roots of their class too, where ``ShortKeys``, whose propertyNames constrains them, stays a dict, and an
+    Optional, a union with None or an Annotated class counts its keys as the class does (``optional_defaults``,
+    ``defaults_or_none``, ``annotated_defaults``). For Pydantic the payload lines tell which value each shape refuses.
     """
     name = "x_python_type_every_object"
     run_main_and_assert(

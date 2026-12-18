@@ -29,3 +29,20 @@ defaults {"a": [1], "b": [2], "c": [3]}: accepted
 defaults {"a": [1]}: accepted
 plain_counts {}: rejected
 bare {}: accepted
+item_counts {}: rejected
+item_counts {"a": {"n": 1}}: accepted
+item_map {}: accepted
+ordered_item_counts {}: accepted
+ordered_item_counts {"a": {"n": 1}}: accepted
+ordered_items {}: accepted
+named {}: accepted
+named_counts {}: rejected
+named_counts {"a": 1}: accepted
+short_keys {"abcd": 1}: rejected
+optional_defaults_root {"a": 1, "b": 2, "c": 3}: rejected
+optional_defaults {}: accepted
+optional_defaults {"a": 1}: accepted
+optional_defaults null: accepted
+defaults_or_none {}: accepted
+defaults_or_none {"a": 1}: accepted
+annotated_defaults {}: accepted

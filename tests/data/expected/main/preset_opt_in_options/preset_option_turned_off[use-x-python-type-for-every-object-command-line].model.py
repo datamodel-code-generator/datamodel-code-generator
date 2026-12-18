@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from collections import Counter, OrderedDict, defaultdict
-from typing import Annotated, Any, Dict
+from typing import Annotated, Any, Dict, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel, StringConstraints
 
@@ -49,6 +49,37 @@ class Holder(BaseModel):
     own: OrderedDict[str, int] | None = None
 
 
+class Item(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    n: int | None = None
+
+
+class ItemCounts(RootModel[dict[str, Any]]):
+    root: Annotated[dict[str, Any], Field(min_length=1)]
+
+
+class ItemListCounts(RootModel[dict[str, Any]]):
+    root: Annotated[dict[str, Any], Field(min_length=1)]
+
+
+class IntListCounts(RootModel[dict[str, Any]]):
+    root: Annotated[dict[str, Any], Field(min_length=1)]
+
+
+class IntSetCounts(RootModel[dict[str, Any]]):
+    root: Annotated[dict[str, Any], Field(min_length=1)]
+
+
+class NamedCounts(RootModel[dict[str, Any]]):
+    root: Annotated[dict[str, Any], Field(min_length=1)]
+
+
+class OptionalDefaults(RootModel[dict[str, Any]]):
+    root: Annotated[dict[str, Any], Field(max_length=2)]
+
+
 class Model(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -79,3 +110,27 @@ class Model(BaseModel):
     )
     read_only_counts: ReadOnlyCounts | None = None
     holder: Holder | None = None
+    item_counts: ItemCounts | None = None
+    item_map: OrderedDict[str, Item] | None = None
+    item_list_counts: ItemListCounts | None = None
+    item_list: list[Item] | None = None
+    int_list_counts: IntListCounts | None = None
+    int_list: list[int] | None = None
+    int_set_counts: IntSetCounts | None = None
+    int_set: set[int] | None = None
+    ordered_plain: OrderedDict[str, int] | None = None
+    ordered_item_counts: OrderedDict[str, Item] | None = None
+    ordered_items: OrderedDict[str, Item] | None = None
+    inline_item_list_counts: list[Item] | None = None
+    inline_item_list: list[Item] | None = None
+    inline_int_list_counts: list[int] | None = None
+    inline_int_list: list[int] | None = None
+    inline_int_set_counts: set[int] | None = None
+    inline_int_set: set[int] | None = None
+    named: dict[str, Any] | None = None
+    named_counts: NamedCounts | None = None
+    short_keys: dict[Annotated[str, StringConstraints(max_length=3)], Any] | None = None
+    optional_defaults_root: OptionalDefaults | None = None
+    optional_defaults: Optional[defaultdict[str, int]] | None = None
+    defaults_or_none: defaultdict[str, int] | None = None
+    annotated_defaults: Annotated[defaultdict[str, int], 1] | None = None

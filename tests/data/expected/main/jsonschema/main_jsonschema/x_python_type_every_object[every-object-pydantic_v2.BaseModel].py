@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from collections import Counter, OrderedDict, defaultdict
-from typing import Any, Dict
+from typing import Annotated, Any, Dict, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel, constr
 
@@ -91,6 +91,76 @@ class Holder(BaseModel):
     own: OrderedDict[str, int] | None = None
 
 
+class Item(BaseModel):
+    n: int | None = None
+
+
+class ItemCounts(RootModel[Any]):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
+    root: OrderedDict[str, Item] = Field(..., min_length=1)
+
+
+class ItemMap(RootModel[Any]):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
+    root: OrderedDict[str, Item]
+
+
+class ItemListCounts(RootModel[dict[str, Any]]):
+    root: dict[str, Any] = Field(..., min_length=1)
+
+
+class ItemList(RootModel[Any]):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
+    root: list[Item]
+
+
+class IntListCounts(RootModel[dict[str, Any]]):
+    root: dict[str, Any] = Field(..., min_length=1)
+
+
+class IntList(RootModel[list[int]]):
+    root: list[int]
+
+
+class IntSetCounts(RootModel[dict[str, Any]]):
+    root: dict[str, Any] = Field(..., min_length=1)
+
+
+class IntSet(RootModel[set[int]]):
+    root: set[int]
+
+
+class Named(RootModel[Any]):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
+    root: OrderedDict[str, int]
+
+
+class NamedCounts(RootModel[Any]):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
+    root: OrderedDict[str, int] = Field(..., min_length=1)
+
+
+class ShortKeys(RootModel[dict[constr(max_length=3), Any]]):
+    root: dict[constr(max_length=3), Any]
+
+
+class OptionalDefaults(RootModel[Any]):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
+    root: Optional[defaultdict[str, int]] = Field(..., max_length=2)
+
+
 class Model(BaseModel):
     model_config = ConfigDict(
         arbitrary_types_allowed=True,
@@ -118,3 +188,31 @@ class Model(BaseModel):
     key_pattern: KeyPattern | None = None
     read_only_counts: ReadOnlyCounts | None = None
     holder: Holder | None = None
+    item_counts: ItemCounts | None = None
+    item_map: ItemMap | None = None
+    item_list_counts: ItemListCounts | None = None
+    item_list: ItemList | None = None
+    int_list_counts: IntListCounts | None = None
+    int_list: IntList | None = None
+    int_set_counts: IntSetCounts | None = None
+    int_set: IntSet | None = None
+    ordered_plain: OrderedDict[str, int] | None = None
+    ordered_item_counts: OrderedDict[str, Item] | None = Field(None, min_length=1)
+    ordered_items: OrderedDict[str, Item] | None = None
+    inline_item_list_counts: list[Item] | None = None
+    inline_item_list: list[Item] | None = None
+    inline_int_list_counts: list[int] | None = None
+    inline_int_list: list[int] | None = None
+    inline_int_set_counts: set[int] | None = None
+    inline_int_set: set[int] | None = None
+    named: Named | None = None
+    named_counts: NamedCounts | None = None
+    short_keys: ShortKeys | None = None
+    optional_defaults_root: OptionalDefaults | None = None
+    optional_defaults: Optional[defaultdict[str, int]] | None = Field(
+        None, max_length=2, min_length=1
+    )
+    defaults_or_none: defaultdict[str, int] | None = Field(None, min_length=1)
+    annotated_defaults: Annotated[defaultdict[str, int], 1] | None = Field(
+        None, min_length=1
+    )

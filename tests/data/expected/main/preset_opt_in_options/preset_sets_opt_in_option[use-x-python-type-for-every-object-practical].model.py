@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from collections import Counter, OrderedDict, defaultdict
-from typing import Annotated, Dict
+from typing import Annotated, Dict, Optional
 
 from pydantic import (
     BaseModel,
@@ -38,6 +38,25 @@ class Holder(BaseModel):
         '__pydantic_extra__': Dict[str, OrderedDict[str, int]],
     }
     own: OrderedDict[str, int] | None = None
+
+
+class Item(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    n: int | None = None
+
+
+class ItemListCounts(RootModel[dict[str, JsonValue]]):
+    root: Annotated[dict[str, JsonValue], Field(min_length=1)]
+
+
+class IntListCounts(RootModel[dict[str, JsonValue]]):
+    root: Annotated[dict[str, JsonValue], Field(min_length=1)]
+
+
+class IntSetCounts(RootModel[dict[str, JsonValue]]):
+    root: Annotated[dict[str, JsonValue], Field(min_length=1)]
 
 
 class Model(BaseModel):
@@ -78,3 +97,39 @@ class Model(BaseModel):
     ) = None
     read_only_counts: ReadOnlyCounts | None = None
     holder: Holder | None = None
+    item_counts: Annotated[OrderedDict[str, Item] | None, Field(min_length=1)] = None
+    item_map: OrderedDict[str, Item] | None = None
+    item_list_counts: ItemListCounts | None = None
+    item_list: list[Item] | None = None
+    int_list_counts: IntListCounts | None = None
+    int_list: list[int] | None = None
+    int_set_counts: IntSetCounts | None = None
+    int_set: set[int] | None = None
+    ordered_plain: OrderedDict[str, int] | None = None
+    ordered_item_counts: Annotated[
+        OrderedDict[str, Item] | None, Field(min_length=1)
+    ] = None
+    ordered_items: OrderedDict[str, Item] | None = None
+    inline_item_list_counts: list[Item] | None = None
+    inline_item_list: list[Item] | None = None
+    inline_int_list_counts: list[int] | None = None
+    inline_int_list: list[int] | None = None
+    inline_int_set_counts: set[int] | None = None
+    inline_int_set: set[int] | None = None
+    named: OrderedDict[str, int] | None = None
+    named_counts: Annotated[OrderedDict[str, int] | None, Field(min_length=1)] = None
+    short_keys: (
+        dict[Annotated[str, StringConstraints(max_length=3)], JsonValue] | None
+    ) = None
+    optional_defaults_root: Annotated[
+        Optional[defaultdict[str, int]] | None, Field(max_length=2)
+    ] = None
+    optional_defaults: Annotated[
+        Optional[defaultdict[str, int]] | None, Field(max_length=2, min_length=1)
+    ] = None
+    defaults_or_none: Annotated[defaultdict[str, int] | None, Field(min_length=1)] = (
+        None
+    )
+    annotated_defaults: Annotated[
+        Annotated[defaultdict[str, int], 1] | None, Field(min_length=1)
+    ] = None

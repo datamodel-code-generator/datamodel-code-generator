@@ -13895,7 +13895,40 @@ option such an object is typed as in 0.113.0.
         "bare": {"allOf": [{"type": "object"}], "minProperties": 1},
         "key_pattern": {"$ref": "#/$defs/KeyPattern"},
         "read_only_counts": {"$ref": "#/$defs/ReadOnlyCounts"},
-        "holder": {"$ref": "#/$defs/Holder"}
+        "holder": {"$ref": "#/$defs/Holder"},
+        "item_counts": {"$ref": "#/$defs/ItemCounts"},
+        "item_map": {"$ref": "#/$defs/ItemMap"},
+        "item_list_counts": {"$ref": "#/$defs/ItemListCounts"},
+        "item_list": {"$ref": "#/$defs/ItemList"},
+        "int_list_counts": {"$ref": "#/$defs/IntListCounts"},
+        "int_list": {"$ref": "#/$defs/IntList"},
+        "int_set_counts": {"$ref": "#/$defs/IntSetCounts"},
+        "int_set": {"$ref": "#/$defs/IntSet"},
+        "ordered_plain": {"type": "object", "x-python-type": "OrderedDict[str, int]"},
+        "ordered_item_counts": {"type": "object", "x-python-type": "OrderedDict[str, Item]", "minProperties": 1},
+        "ordered_items": {"type": "object", "x-python-type": "OrderedDict[str, Item]"},
+        "inline_item_list_counts": {"type": "object", "x-python-type": "list[Item]", "minProperties": 1},
+        "inline_item_list": {"type": "object", "x-python-type": "list[Item]"},
+        "inline_int_list_counts": {"type": "object", "x-python-type": "list[int]", "minProperties": 1},
+        "inline_int_list": {"type": "object", "x-python-type": "list[int]"},
+        "inline_int_set_counts": {"type": "object", "x-python-type": "set[int]", "minProperties": 1},
+        "inline_int_set": {"type": "object", "x-python-type": "set[int]"},
+        "named": {"$ref": "#/$defs/Named"},
+        "named_counts": {"$ref": "#/$defs/NamedCounts"},
+        "short_keys": {"$ref": "#/$defs/ShortKeys"},
+        "optional_defaults_root": {"$ref": "#/$defs/OptionalDefaults"},
+        "optional_defaults": {
+          "type": "object",
+          "x-python-type": "Optional[collections.defaultdict[str, int]]",
+          "minProperties": 1,
+          "maxProperties": 2
+        },
+        "defaults_or_none": {"type": "object", "x-python-type": "collections.defaultdict[str, int] | None", "minProperties": 1},
+        "annotated_defaults": {
+          "type": "object",
+          "x-python-type": "Annotated[collections.defaultdict[str, int], 1]",
+          "minProperties": 1
+        }
       },
       "$defs": {
         "Counts": {"type": "object", "x-python-type": "OrderedDict[str, int]", "minProperties": 1},
@@ -13932,6 +13965,28 @@ option such an object is typed as in 0.113.0.
             "own": {"type": "object", "x-python-type": "collections.OrderedDict[str, int]"}
           },
           "additionalProperties": {"type": "object", "x-python-type": "collections.OrderedDict[str, int]"}
+        },
+        "Item": {"type": "object", "properties": {"n": {"type": "integer"}}},
+        "ItemCounts": {"type": "object", "x-python-type": "OrderedDict[str, Item]", "minProperties": 1},
+        "ItemMap": {"type": "object", "x-python-type": "OrderedDict[str, Item]"},
+        "ItemListCounts": {"type": "object", "x-python-type": "list[Item]", "minProperties": 1},
+        "ItemList": {"type": "object", "x-python-type": "list[Item]"},
+        "IntListCounts": {"type": "object", "x-python-type": "list[int]", "minProperties": 1},
+        "IntList": {"type": "object", "x-python-type": "list[int]"},
+        "IntSetCounts": {"type": "object", "x-python-type": "set[int]", "minProperties": 1},
+        "IntSet": {"type": "object", "x-python-type": "set[int]"},
+        "Named": {"type": "object", "x-python-type": "OrderedDict[str, int]", "propertyNames": {"type": "string"}},
+        "NamedCounts": {
+          "type": "object",
+          "x-python-type": "OrderedDict[str, int]",
+          "propertyNames": {"type": "string"},
+          "minProperties": 1
+        },
+        "ShortKeys": {"type": "object", "x-python-type": "OrderedDict[str, int]", "propertyNames": {"maxLength": 3}},
+        "OptionalDefaults": {
+          "type": "object",
+          "x-python-type": "Optional[collections.defaultdict[str, int]]",
+          "maxProperties": 2
         }
       }
     }
@@ -13951,7 +14006,7 @@ option such an object is typed as in 0.113.0.
         from __future__ import annotations
 
         from collections import Counter, OrderedDict, defaultdict
-        from typing import Any, Dict
+        from typing import Annotated, Any, Dict, Optional
 
         from pydantic import BaseModel, ConfigDict, Field, RootModel, constr
 
@@ -14037,6 +14092,76 @@ option such an object is typed as in 0.113.0.
             own: OrderedDict[str, int] | None = None
 
 
+        class Item(BaseModel):
+            n: int | None = None
+
+
+        class ItemCounts(RootModel[Any]):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            root: OrderedDict[str, Item] = Field(..., min_length=1)
+
+
+        class ItemMap(RootModel[Any]):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            root: OrderedDict[str, Item]
+
+
+        class ItemListCounts(RootModel[dict[str, Any]]):
+            root: dict[str, Any] = Field(..., min_length=1)
+
+
+        class ItemList(RootModel[Any]):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            root: list[Item]
+
+
+        class IntListCounts(RootModel[dict[str, Any]]):
+            root: dict[str, Any] = Field(..., min_length=1)
+
+
+        class IntList(RootModel[list[int]]):
+            root: list[int]
+
+
+        class IntSetCounts(RootModel[dict[str, Any]]):
+            root: dict[str, Any] = Field(..., min_length=1)
+
+
+        class IntSet(RootModel[set[int]]):
+            root: set[int]
+
+
+        class Named(RootModel[Any]):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            root: OrderedDict[str, int]
+
+
+        class NamedCounts(RootModel[Any]):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            root: OrderedDict[str, int] = Field(..., min_length=1)
+
+
+        class ShortKeys(RootModel[dict[constr(max_length=3), Any]]):
+            root: dict[constr(max_length=3), Any]
+
+
+        class OptionalDefaults(RootModel[Any]):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            root: Optional[defaultdict[str, int]] = Field(..., max_length=2)
+
+
         class Model(BaseModel):
             model_config = ConfigDict(
                 arbitrary_types_allowed=True,
@@ -14064,6 +14189,34 @@ option such an object is typed as in 0.113.0.
             key_pattern: KeyPattern | None = None
             read_only_counts: ReadOnlyCounts | None = None
             holder: Holder | None = None
+            item_counts: ItemCounts | None = None
+            item_map: ItemMap | None = None
+            item_list_counts: ItemListCounts | None = None
+            item_list: ItemList | None = None
+            int_list_counts: IntListCounts | None = None
+            int_list: IntList | None = None
+            int_set_counts: IntSetCounts | None = None
+            int_set: IntSet | None = None
+            ordered_plain: OrderedDict[str, int] | None = None
+            ordered_item_counts: OrderedDict[str, Item] | None = Field(None, min_length=1)
+            ordered_items: OrderedDict[str, Item] | None = None
+            inline_item_list_counts: list[Item] | None = None
+            inline_item_list: list[Item] | None = None
+            inline_int_list_counts: list[int] | None = None
+            inline_int_list: list[int] | None = None
+            inline_int_set_counts: set[int] | None = None
+            inline_int_set: set[int] | None = None
+            named: Named | None = None
+            named_counts: NamedCounts | None = None
+            short_keys: ShortKeys | None = None
+            optional_defaults_root: OptionalDefaults | None = None
+            optional_defaults: Optional[defaultdict[str, int]] | None = Field(
+                None, max_length=2, min_length=1
+            )
+            defaults_or_none: defaultdict[str, int] | None = Field(None, min_length=1)
+            annotated_defaults: Annotated[defaultdict[str, int], 1] | None = Field(
+                None, min_length=1
+            )
         ```
 
         <!-- fmt: on -->
@@ -14080,7 +14233,7 @@ option such an object is typed as in 0.113.0.
         from __future__ import annotations
 
         from collections import Counter, OrderedDict, defaultdict
-        from typing import Any, Dict
+        from typing import Annotated, Any, Dict, Optional
 
         from pydantic import BaseModel, ConfigDict, Field, RootModel, constr
 
@@ -14151,6 +14304,64 @@ option such an object is typed as in 0.113.0.
             own: OrderedDict[str, int] | None = None
 
 
+        class Item(BaseModel):
+            n: int | None = None
+
+
+        class ItemCounts(RootModel[dict[str, Any]]):
+            root: dict[str, Any] = Field(..., min_length=1)
+
+
+        class ItemMap(RootModel[Any]):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            root: OrderedDict[str, Item]
+
+
+        class ItemListCounts(RootModel[dict[str, Any]]):
+            root: dict[str, Any] = Field(..., min_length=1)
+
+
+        class ItemList(RootModel[Any]):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
+            root: list[Item]
+
+
+        class IntListCounts(RootModel[dict[str, Any]]):
+            root: dict[str, Any] = Field(..., min_length=1)
+
+
+        class IntList(RootModel[list[int]]):
+            root: list[int]
+
+
+        class IntSetCounts(RootModel[dict[str, Any]]):
+            root: dict[str, Any] = Field(..., min_length=1)
+
+
+        class IntSet(RootModel[set[int]]):
+            root: set[int]
+
+
+        class Named(RootModel[dict[str, Any]]):
+            root: dict[str, Any]
+
+
+        class NamedCounts(RootModel[dict[str, Any]]):
+            root: dict[str, Any] = Field(..., min_length=1)
+
+
+        class ShortKeys(RootModel[dict[constr(max_length=3), Any]]):
+            root: dict[constr(max_length=3), Any]
+
+
+        class OptionalDefaults(RootModel[dict[str, Any]]):
+            root: dict[str, Any] = Field(..., max_length=2)
+
+
         class Model(BaseModel):
             model_config = ConfigDict(
                 arbitrary_types_allowed=True,
@@ -14178,6 +14389,30 @@ option such an object is typed as in 0.113.0.
             key_pattern: KeyPattern | None = None
             read_only_counts: ReadOnlyCounts | None = None
             holder: Holder | None = None
+            item_counts: ItemCounts | None = None
+            item_map: ItemMap | None = None
+            item_list_counts: ItemListCounts | None = None
+            item_list: ItemList | None = None
+            int_list_counts: IntListCounts | None = None
+            int_list: IntList | None = None
+            int_set_counts: IntSetCounts | None = None
+            int_set: IntSet | None = None
+            ordered_plain: OrderedDict[str, int] | None = None
+            ordered_item_counts: OrderedDict[str, Item] | None = None
+            ordered_items: OrderedDict[str, Item] | None = None
+            inline_item_list_counts: list[Item] | None = None
+            inline_item_list: list[Item] | None = None
+            inline_int_list_counts: list[int] | None = None
+            inline_int_list: list[int] | None = None
+            inline_int_set_counts: set[int] | None = None
+            inline_int_set: set[int] | None = None
+            named: Named | None = None
+            named_counts: NamedCounts | None = None
+            short_keys: ShortKeys | None = None
+            optional_defaults_root: OptionalDefaults | None = None
+            optional_defaults: Optional[defaultdict[str, int]] | None = None
+            defaults_or_none: defaultdict[str, int] | None = None
+            annotated_defaults: Annotated[defaultdict[str, int], 1] | None = None
         ```
 
         <!-- fmt: on -->

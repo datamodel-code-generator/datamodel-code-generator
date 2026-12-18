@@ -3195,8 +3195,22 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         )
 
     def _python_type_map_root(self, obj: JsonSchemaObject) -> DataType | None:
-        """Return the root type of an object map whose x-python-type types it and keeps its counts, else None."""
+        """Return the root type of an object map whose x-python-type types it and keeps its keys and counts, else None.
+
+        The class keeps the keys where no patternProperties constrain them and propertyNames, if any, leaves them every
+        string (``parse_string_property_name_union``), and the counts where it counts its keys (``_counts_keys_of``).
+        """
         if (python_type := self._map_site_python_type(obj)) is None or self._has_pattern_properties_validator(obj):
+            return None
+        property_names = obj.propertyNames
+        if obj.patternProperties or not (
+            property_names is None
+            or property_names is True
+            or (
+                isinstance(property_names, JsonSchemaObject)
+                and _object_maps.parse_string_property_name_union(self, property_names)[1]
+            )
+        ):
             return None
         root_type = self._python_type_root_type(obj, python_type)
         counted = bool(_value_keywords.get_property_count_constraints(type(self), obj))
@@ -7488,7 +7502,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 elif value_obj is obj and data_type.reference is not None:
                     self._record_site_constraints(values, data_type)
             case "object-map":
-                data_type = self._parse_object_map(name, obj, path, path)
+                data_type = self._python_type_map_root(obj) or self._parse_object_map(name, obj, path, path)
             case "enum":
                 match self._enum_site_form(obj, name):
                     case "const":

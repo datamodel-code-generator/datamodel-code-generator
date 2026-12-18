@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from collections import Counter, OrderedDict, defaultdict
-from typing import Any, TypeAlias
+from typing import Annotated, Any, Optional, TypeAlias
 
 from typing_extensions import NotRequired, TypedDict
 
@@ -53,6 +53,46 @@ class Holder(TypedDict, extra_items=dict[str, Any]):
     own: NotRequired[OrderedDict[str, int]]
 
 
+class Item(TypedDict):
+    n: NotRequired[int]
+
+
+ItemCounts: TypeAlias = dict[str, Any]
+
+
+ItemMap: TypeAlias = OrderedDict[str, Item]
+
+
+ItemListCounts: TypeAlias = dict[str, Any]
+
+
+ItemList: TypeAlias = list[Item]
+
+
+IntListCounts: TypeAlias = dict[str, Any]
+
+
+IntList: TypeAlias = list[int]
+
+
+IntSetCounts: TypeAlias = dict[str, Any]
+
+
+IntSet: TypeAlias = set[int]
+
+
+Named: TypeAlias = dict[str, Any]
+
+
+NamedCounts: TypeAlias = dict[str, Any]
+
+
+ShortKeys: TypeAlias = dict[str, Any]
+
+
+OptionalDefaults: TypeAlias = dict[str, Any]
+
+
 class Model(TypedDict):
     counts: NotRequired[Counts]
     plain: NotRequired[Plain]
@@ -77,3 +117,27 @@ class Model(TypedDict):
     key_pattern: NotRequired[KeyPattern]
     read_only_counts: NotRequired[ReadOnlyCounts]
     holder: NotRequired[Holder]
+    item_counts: NotRequired[ItemCounts]
+    item_map: NotRequired[ItemMap]
+    item_list_counts: NotRequired[ItemListCounts]
+    item_list: NotRequired[ItemList]
+    int_list_counts: NotRequired[IntListCounts]
+    int_list: NotRequired[IntList]
+    int_set_counts: NotRequired[IntSetCounts]
+    int_set: NotRequired[IntSet]
+    ordered_plain: NotRequired[OrderedDict[str, int]]
+    ordered_item_counts: NotRequired[OrderedDict[str, Item]]
+    ordered_items: NotRequired[OrderedDict[str, Item]]
+    inline_item_list_counts: NotRequired[list[Item]]
+    inline_item_list: NotRequired[list[Item]]
+    inline_int_list_counts: NotRequired[list[int]]
+    inline_int_list: NotRequired[list[int]]
+    inline_int_set_counts: NotRequired[set[int]]
+    inline_int_set: NotRequired[set[int]]
+    named: NotRequired[Named]
+    named_counts: NotRequired[NamedCounts]
+    short_keys: NotRequired[ShortKeys]
+    optional_defaults_root: NotRequired[OptionalDefaults]
+    optional_defaults: NotRequired[Optional[defaultdict[str, int]]]
+    defaults_or_none: NotRequired[defaultdict[str, int] | None]
+    annotated_defaults: NotRequired[Annotated[defaultdict[str, int], 1]]

@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from collections import Counter, OrderedDict, defaultdict
-from typing import Annotated, Any, TypeAlias
+from typing import Annotated, Any, Optional, TypeAlias
 
 from msgspec import UNSET, Meta, Struct, UnsetType
 
@@ -53,6 +53,46 @@ class Holder(Struct):
     own: OrderedDict[str, int] | UnsetType = UNSET
 
 
+class Item(Struct):
+    n: int | UnsetType = UNSET
+
+
+ItemCounts: TypeAlias = Annotated[dict[str, Any], Meta(min_length=1)]
+
+
+ItemMap: TypeAlias = OrderedDict[str, Item]
+
+
+ItemListCounts: TypeAlias = Annotated[dict[str, Any], Meta(min_length=1)]
+
+
+ItemList: TypeAlias = list[Item]
+
+
+IntListCounts: TypeAlias = Annotated[dict[str, Any], Meta(min_length=1)]
+
+
+IntList: TypeAlias = list[int]
+
+
+IntSetCounts: TypeAlias = Annotated[dict[str, Any], Meta(min_length=1)]
+
+
+IntSet: TypeAlias = set[int]
+
+
+Named: TypeAlias = OrderedDict[str, int]
+
+
+NamedCounts: TypeAlias = Annotated[dict[str, Any], Meta(min_length=1)]
+
+
+ShortKeys: TypeAlias = dict[str, Any]
+
+
+OptionalDefaults: TypeAlias = Annotated[dict[str, Any], Meta(max_length=2)]
+
+
 class Model(Struct):
     counts: Counts | UnsetType = UNSET
     plain: Plain | UnsetType = UNSET
@@ -77,3 +117,27 @@ class Model(Struct):
     key_pattern: KeyPattern | UnsetType = UNSET
     read_only_counts: ReadOnlyCounts | UnsetType = UNSET
     holder: Holder | UnsetType = UNSET
+    item_counts: ItemCounts | UnsetType = UNSET
+    item_map: ItemMap | UnsetType = UNSET
+    item_list_counts: ItemListCounts | UnsetType = UNSET
+    item_list: ItemList | UnsetType = UNSET
+    int_list_counts: IntListCounts | UnsetType = UNSET
+    int_list: IntList | UnsetType = UNSET
+    int_set_counts: IntSetCounts | UnsetType = UNSET
+    int_set: IntSet | UnsetType = UNSET
+    ordered_plain: OrderedDict[str, int] | UnsetType = UNSET
+    ordered_item_counts: OrderedDict[str, Item] | UnsetType = UNSET
+    ordered_items: OrderedDict[str, Item] | UnsetType = UNSET
+    inline_item_list_counts: list[Item] | UnsetType = UNSET
+    inline_item_list: list[Item] | UnsetType = UNSET
+    inline_int_list_counts: list[int] | UnsetType = UNSET
+    inline_int_list: list[int] | UnsetType = UNSET
+    inline_int_set_counts: set[int] | UnsetType = UNSET
+    inline_int_set: set[int] | UnsetType = UNSET
+    named: Named | UnsetType = UNSET
+    named_counts: NamedCounts | UnsetType = UNSET
+    short_keys: ShortKeys | UnsetType = UNSET
+    optional_defaults_root: OptionalDefaults | UnsetType = UNSET
+    optional_defaults: Optional[defaultdict[str, int]] | UnsetType = UNSET
+    defaults_or_none: defaultdict[str, int] | None | UnsetType = UNSET
+    annotated_defaults: Annotated[defaultdict[str, int], 1] | UnsetType = UNSET
