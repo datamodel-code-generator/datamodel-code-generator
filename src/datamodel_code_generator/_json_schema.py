@@ -206,6 +206,11 @@ LiteralValueKind: TypeAlias = Literal["none", "bool", "int", "float", "str", "ot
 """The kind of a JSON value, named like the Python type of the value."""
 
 
+def admits_only_null(schema_type: object, enum: object, keywords: Mapping[str, object]) -> bool:
+    """Return whether a schema's `type`, `enum` or `const` (read from ``keywords``) admits only null."""
+    return schema_type in ("null", ["null"]) or enum == [None] or ("const" in keywords and keywords["const"] is None)
+
+
 def literal_value_kind(value: object, /) -> LiteralValueKind:
     """Return the kind of a JSON value; a bool is no int."""
     if value is None:

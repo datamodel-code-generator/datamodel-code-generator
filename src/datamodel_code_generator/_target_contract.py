@@ -384,7 +384,9 @@ class FinalModelSymbol:
     union that reuse replaced with an equal union declares. An enum's `value_types` are the JSON types of its values.
     A Pydantic model's or dataclass's `extra` and `by_name` are what the configuration it applies, its bases' as
     Pydantic applies them included, says of extra members and of validation by field name; `extra` is None where a
-    configured base class the generator does not read may set it, and for any other declaration.
+    configured base class the generator does not read may set it, and for any other declaration. `min_properties`
+    is the fewest properties the property-count check a model writes accepts (`--generate-schema-validators`), 0
+    where it writes none.
     """
 
     id: SymbolId
@@ -405,6 +407,7 @@ class FinalModelSymbol:
     value_types: tuple[str, ...] = ()
     extra: Literal["allow", "forbid", "ignore"] | None = None
     by_name: bool = False
+    min_properties: int = 0
 
 
 WRAPPER_KINDS: Final = frozenset({"alias", "root"})

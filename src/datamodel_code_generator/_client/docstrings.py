@@ -7,7 +7,7 @@ success response's.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 from datamodel_code_generator._target_contract import fact, scalar_fact
 from datamodel_code_generator.python_literal import stable_repr
@@ -16,6 +16,11 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
 
     from datamodel_code_generator._client.plan import OperationSpec
+
+_INSTEAD: Final = {
+    "fields": "required unless its fields are given",
+    "media_type": "required unless media_type selects its fields",
+}
 
 
 def sections(spec: OperationSpec, names: Iterable[str]) -> str:
@@ -39,7 +44,9 @@ def _arguments(spec: OperationSpec, taken: set[str]) -> Iterator[str]:
     """Yield the entries of the parameters, and of the request body and the body fields among the arguments `taken`.
 
     Every parameter is an argument of each method. The body's text is its own description, else its first described
-    schema's; a field, which stands for that field in each media that has it, takes the first description of them.
+    schema's; it says what a call gives instead of it when one without arguments sends no valid body
+    (`BodySpec.alternative`). A field, which stands for that field in each media that has it, takes the first
+    description of them.
     """
     for parameter in spec.parameters:
         flags = ["deprecated"] if parameter.deprecated else []
@@ -51,7 +58,7 @@ def _arguments(spec: OperationSpec, taken: set[str]) -> Iterator[str]:
             "" if declared is None else _text(fact(declared, "description")),
             *(_text(scalar_fact(media.use.keywords, "description")) for media in body.media if media.use is not None),
         )
-        flags = ["required unless its fields are given"] if fields and body.required else []
+        flags = [_INSTEAD[body.alternative]] if fields and body.alternative is not None else []
         yield _item("body", next(filter(None, texts), ""), flags)
     optional = spec.body is not None and not spec.body.required
     for name in fields:

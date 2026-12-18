@@ -13,6 +13,7 @@ from __future__ import annotations
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Literal, TypeAlias, final
 
+from datamodel_code_generator._json_schema import admits_only_null
 from datamodel_code_generator._records import record
 
 if TYPE_CHECKING:
@@ -69,6 +70,12 @@ class SiteFacts:
     """The names of the properties it writes."""
     all_of: int = 0
     """How many schemas its `allOf` writes."""
+    any_of: int = 0
+    """How many schemas its `anyOf` writes."""
+    one_of: int = 0
+    """How many schemas its `oneOf` writes."""
+    null_only: bool = False
+    """Whether its `type`, `enum` or `const` admits only null."""
 
 
 EMPTY_SITE: Final = SiteFacts(frozenset(), None, MappingProxyType({}))
@@ -90,4 +97,7 @@ def site_facts_of(
         {keyword: value[keyword] for keyword in ANNOTATION_KEYWORDS if keyword in value},
         tuple(map(str, properties)) if isinstance(properties := value.get("properties"), dict) else (),
         len(all_of) if isinstance(all_of := value.get("allOf"), list) else 0,
+        len(any_of) if isinstance(any_of := value.get("anyOf"), list) else 0,
+        len(one_of) if isinstance(one_of := value.get("oneOf"), list) else 0,
+        admits_only_null(value.get("type"), value.get("enum"), value),
     )

@@ -1,0 +1,241 @@
+openapi: 3.1.0
+info:
+  title: Bodies
+  version: 1.0.0
+servers:
+  - url: https://api.example.com
+paths:
+  /filters:
+    post:
+      operationId: searchFilters
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Filter'}
+      responses:
+        '204': {description: Done.}
+  /named:
+    post:
+      operationId: createNamed
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Named'}
+      responses:
+        '204': {description: Done.}
+  /any-of-null-last:
+    post:
+      operationId: anyOfNullLast
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              anyOf:
+                - {$ref: '#/components/schemas/Named'}
+                - {type: 'null'}
+      responses:
+        '204': {description: Done.}
+  /any-of-null-first:
+    post:
+      operationId: anyOfNullFirst
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              anyOf:
+                - {type: 'null'}
+                - {$ref: '#/components/schemas/Named'}
+      responses:
+        '204': {description: Done.}
+  /one-of-null-last:
+    post:
+      operationId: oneOfNullLast
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - {$ref: '#/components/schemas/Named'}
+                - {type: 'null'}
+      responses:
+        '204': {description: Done.}
+  /one-of-null-first:
+    post:
+      operationId: oneOfNullFirst
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - {type: 'null'}
+                - {$ref: '#/components/schemas/Named'}
+      responses:
+        '204': {description: Done.}
+  /inline-model:
+    post:
+      operationId: inlineModel
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              anyOf:
+                - type: object
+                  required: [label]
+                  properties:
+                    label: {type: string, description: The label of the inline model.}
+                    weight: {type: integer, description: Its weight.}
+                - {type: 'null'}
+      responses:
+        '204': {description: Done.}
+  /nested-in-all-of:
+    post:
+      operationId: nestedInAllOf
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - anyOf:
+                    - {$ref: '#/components/schemas/Named'}
+                    - {type: 'null'}
+      responses:
+        '204': {description: Done.}
+  /two-models:
+    post:
+      operationId: twoModels
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              anyOf:
+                - {$ref: '#/components/schemas/Named'}
+                - {$ref: '#/components/schemas/Filter'}
+      responses:
+        '204': {description: Done.}
+  /form-or-json:
+    post:
+      operationId: formOrJson
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query: {type: string, description: Text to look for.}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, description: The name to register.}
+      responses:
+        '204': {description: Done.}
+  /json-or-form:
+    post:
+      operationId: jsonOrForm
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Filter'}
+          application/x-www-form-urlencoded:
+            schema: {$ref: '#/components/schemas/Filter'}
+      responses:
+        '204': {description: Done.}
+  /text-or-form:
+    post:
+      operationId: textOrForm
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema: {type: string}
+          application/x-www-form-urlencoded:
+            schema: {$ref: '#/components/schemas/Filter'}
+      responses:
+        '204': {description: Done.}
+  /changes:
+    patch:
+      operationId: changeFilter
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FilterChange'}
+      responses:
+        '204': {description: Done.}
+  /changes-counted:
+    put:
+      operationId: replaceFilter
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FilterCountedChange'}
+      responses:
+        '204': {description: Done.}
+  /any-of-null-ref:
+    post:
+      operationId: anyOfNullRef
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              anyOf:
+                - {$ref: '#/components/schemas/Named'}
+                - {$ref: '#/components/schemas/Nothing'}
+      responses:
+        '204': {description: Done.}
+components:
+  schemas:
+    Filter:
+      type: object
+      properties:
+        query: {type: string, description: Text to look for.}
+        limit: {type: integer, description: At most this many results.}
+    Named:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, description: The name to register.}
+        note: {type: string, description: A free note.}
+    FilterChange:
+      type: object
+      minProperties: 1
+      properties:
+        query: {type: string, description: Text to look for.}
+        limit: {type: integer, description: At most this many results.}
+    FilterCountedChange:
+      type: object
+      minProperties: 1.0
+      properties:
+        query: {type: string, description: Text to look for.}
+        limit: {type: integer, description: At most this many results.}
+    Nothing:
+      type: 'null'

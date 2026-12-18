@@ -214,11 +214,18 @@ class ParameterSpec:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BodySpec:
-    """A request body: its declared media, the media sent when a call names none, and whether it is required."""
+    """A request body: its declared media, the media sent when a call names none, and whether it is required.
+
+    `alternative` is what a call gives instead of a required body with field arguments when a call giving neither them
+    nor media_type sends no valid body (`fields.py`): the fields, where the default media has fields but a required one
+    or the model's property-count check refuses the empty object, or `media_type` and the fields of the media it
+    selects, where no media is the default or the default has no fields. None otherwise.
+    """
 
     required: bool
     media: tuple[MediaSpec, ...]
     default: str | None
+    alternative: Literal["fields", "media_type"] | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

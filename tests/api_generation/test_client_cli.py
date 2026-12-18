@@ -1596,6 +1596,38 @@ value does not tell apart stay left out. `--no-client-deep-object-brackets` turn
             id="use-schema-description-body-fields",
         ),
         pytest.param(
+            "options-described-bodies.yaml",
+            [
+                "--use-schema-description",
+                "--client-body-arguments",
+                "both",
+                "--client-operations",
+                (
+                    '{"/paths/~1form-or-json/post": {"request_media_type": "application/json"}, '
+                    '"/paths/~1text-or-form/post": {"request_media_type": "text/plain"}}'
+                ),
+                "--collapse-root-models",
+            ],
+            "client/resources/bodies/_sync.py",
+            id="use-schema-description-body-shapes",
+        ),
+        pytest.param(
+            "options-described-bodies.yaml",
+            [
+                "--use-schema-description",
+                "--client-body-arguments",
+                "both",
+                "--client-operations",
+                (
+                    '{"/paths/~1form-or-json/post": {"request_media_type": "application/json"}, '
+                    '"/paths/~1text-or-form/post": {"request_media_type": "text/plain"}}'
+                ),
+                "--generate-schema-validators",
+            ],
+            "client/resources/bodies/_sync.py",
+            id="use-schema-description-body-shapes-validators",
+        ),
+        pytest.param(
             "options-described-reuse.yaml",
             [
                 "--use-schema-description",
