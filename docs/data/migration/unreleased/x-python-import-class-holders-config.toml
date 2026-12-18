@@ -3,8 +3,8 @@ id = "x-python-import-class-holders-config"
 category = "default-fix"
 title = "A model holding an x-python-import class writes arbitrary_types_allowed"
 summary = "A Pydantic v2 model that holds a class an x-python-import names, other than the typing containers and forms, now writes arbitrary_types_allowed=True, as a holder of an x-python-type or customTypePath class does, since whether Pydantic builds the class is unknown without importing it. For a class Pydantic builds (a Pydantic model, an enum, datetime, UUID, Decimal, a standard dataclass) the key changes nothing: class names, field names, bases, signatures and parsed values are the same, and the module imports as before. The imports --input-model writes for the classes it reuses get no key while the schema is the one load_model_schema returns; after a JSON round trip of that schema they are plain x-python-import values and get it."
-refs = ["#8257", "#7871", "#8251"]
-decision = ["#8257"]
+refs = ["#8258", "#7871", "#8251"]
+decision = ["#8258"]
 kind = "default-output"
 action = "review"
 source = "release-note"
