@@ -932,5 +932,88 @@
       }
     ],
     "error": "enum"
+  },
+  "schema_validators_either_outcome_all_of_properties": {
+    "model": "Config",
+    "valid": [
+      {
+        "kind": "http",
+        "port": 80
+      },
+      {
+        "kind": "file",
+        "port": "x"
+      }
+    ],
+    "invalid": [
+      {
+        "kind": "file",
+        "port": {
+          "number": 1
+        }
+      }
+    ],
+    "error": "int_type"
+  },
+  "schema_validators_either_outcome_all_of_closed": {
+    "model": "Config",
+    "valid": [
+      {
+        "kind": "http",
+        "port": 80
+      },
+      {
+        "kind": "file"
+      }
+    ],
+    "invalid": [
+      {
+        "kind": "file",
+        "port": "x"
+      }
+    ],
+    "error": "int_parsing"
+  },
+  "schema_validators_either_outcome_ref": {
+    "model": "Config",
+    "valid": [
+      {
+        "kind": "http",
+        "port": 80
+      },
+      {
+        "kind": "file",
+        "port": "x"
+      }
+    ],
+    "invalid": [
+      {
+        "kind": "file",
+        "port": [
+          1
+        ]
+      }
+    ],
+    "error": "int_type"
+  },
+  "schema_validators_either_outcome_all_of_ref": {
+    "model": "Config",
+    "valid": [
+      {
+        "kind": "http",
+        "port": 80
+      },
+      {
+        "kind": "file",
+        "port": true
+      }
+    ],
+    "invalid": [
+      {
+        "kind": "file",
+        "port": "x"
+      }
+    ],
+    "error": "int_parsing"
   }
 }

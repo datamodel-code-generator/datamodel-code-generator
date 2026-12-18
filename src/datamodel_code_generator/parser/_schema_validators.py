@@ -2136,12 +2136,13 @@ def is_required_only_schema(
 def merge_conditional_properties(parser: SchemaValidatorsHost, obj: JsonSchemaObject) -> JsonSchemaObject:
     """Return ``obj`` with the properties its then and else declare, each typed by what either outcome allows.
 
-    A property of ``obj`` keeps its schema. Each outcome allows a key its branch declares by that schema, none where
-    the branch is ``false``, and any value where there is no branch or a ``true`` one. A key an outcome does not
-    declare is allowed by the schemas of all its patternProperties whose pattern the generated validator finds in
-    the key (``schema_pattern_finds``), else by its additionalProperties (absent: any value). The property is the
-    anyOf of the distinct declared schemas (``json_values_equal``), followed by ``{}`` when an outcome is
-    unconstrained.
+    A property of ``obj`` keeps its schema. An outcome allows no value where the branch is ``false`` and any value
+    where there is no branch or a ``true`` one. Otherwise it allows a key what the branch as written and every schema
+    that applies to it (``_bound_sources``: its allOf members and what a ``$ref`` names; not an anyOf, oneOf or if
+    inside it) allow, as ``_branch_group_rules`` reads them: the schema each declares the key by, else the schemas of
+    all its patternProperties whose pattern the generated validator finds in the key (``schema_pattern_finds``), else
+    its additionalProperties (absent: any value). The property is the anyOf of the distinct allowed schemas
+    (``json_values_equal``), followed by ``{}`` when an outcome is unconstrained.
     """
     merged_properties: dict[str, Any] = {key: _schema_dump(value) for key, value in (obj.properties or {}).items()}
     outcomes = [get_conditional_schema(parser, obj, keyword) for keyword in ("then", "else")]
@@ -2152,16 +2153,25 @@ def merge_conditional_properties(parser: SchemaValidatorsHost, obj: JsonSchemaOb
             for outcome in outcomes:
                 if not isinstance(outcome, JsonSchemaObject):
                     schema: object = outcome is not False
-                elif key in (properties := outcome.properties or {}):
-                    schema = _schema_dump(properties[key])
                 else:
-                    additional = True if outcome.additionalProperties is None else outcome.additionalProperties
-                    governing = [
-                        _schema_dump(value)
-                        for pattern, value in (outcome.patternProperties or {}).items()
-                        if schema_pattern_finds(pattern, key, uncompiled=False)
-                    ] or [_schema_dump(additional)]
-                    members = [value for value in governing if value is not True and value != {}]
+                    governing: list[object] = []
+                    for source in [outcome, *(item for item in _bound_sources(parser, outcome) if item is not outcome)]:
+                        additional = True if source.additionalProperties is None else source.additionalProperties
+                        governing += (
+                            [_schema_dump(properties[key])]
+                            if key in (properties := source.properties or {})
+                            else [
+                                _schema_dump(value)
+                                for pattern, value in (source.patternProperties or {}).items()
+                                if schema_pattern_finds(pattern, key, uncompiled=False)
+                            ]
+                            or [_schema_dump(additional)]
+                        )
+                    members = list(
+                        {
+                            json_value_key(value): value for value in governing if value is not True and value != {}
+                        }.values()
+                    )
                     schema = (
                         False
                         if False in governing
