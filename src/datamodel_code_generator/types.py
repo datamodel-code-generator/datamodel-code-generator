@@ -964,7 +964,7 @@ class DataType(_BaseModel):  # noqa: PLR0904
         """Detach self and attach new_data_type to the same parent.
 
         Replaces this DataType with new_data_type in the parent container.
-        Works with both field parents and nested DataType parents.
+        Works with both field parents and nested DataType parents, as a member or as the dict key.
         """
         parent = self.parent
         self.parent = None
@@ -972,6 +972,8 @@ class DataType(_BaseModel):  # noqa: PLR0904
             new_data_type.parent = parent
             if is_data_model_field(parent):
                 parent.data_type = new_data_type
+            elif parent.dict_key is self:
+                parent.dict_key = new_data_type
             else:
                 parent.data_types = [new_data_type if d is self else d for d in parent.data_types]
 
