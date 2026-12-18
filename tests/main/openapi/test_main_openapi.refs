@@ -2517,6 +2517,9 @@ cli	main/openapi/main_openapi/numeric_union_preserves_nullable_warning[cli].py	=
 [test_type_overrides_class_holders]
 pydantic_v2.BaseModel	main/openapi/main_openapi/type_overrides_class_holders[pydantic_v2.BaseModel].py
 pydantic_v2.dataclass	main/openapi/main_openapi/type_overrides_class_holders[pydantic_v2.dataclass].py
+[test_type_overrides_model_class_holders]
+pydantic_v2.BaseModel	main/openapi/main_openapi/type_overrides_model_class_holders[pydantic_v2.BaseModel].py
+pydantic_v2.dataclass	main/openapi/main_openapi/type_overrides_model_class_holders[pydantic_v2.dataclass].py
 [test_use_default]
 	main/openapi/main_openapi/use_default.py
 [test_validation]

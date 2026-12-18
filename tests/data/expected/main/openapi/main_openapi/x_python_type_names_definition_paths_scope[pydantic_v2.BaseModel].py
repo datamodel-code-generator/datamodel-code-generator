@@ -24,4 +24,7 @@ class StockGetResponse(RootModel[Any]):
 
 
 class SuppliersGetResponse(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     suppliers: dict[str, Supplier] | None = None

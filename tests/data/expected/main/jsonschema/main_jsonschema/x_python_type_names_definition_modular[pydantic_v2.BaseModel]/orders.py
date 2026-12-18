@@ -11,6 +11,9 @@ from . import Note, catalog
 
 
 class Order(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     lines: dict[str, Any] | None = None
     extras: dict[str, catalog.Line] | None = None
     notes: dict[str, Note] | None = None

@@ -4,9 +4,12 @@
 from __future__ import annotations
 
 from mypkg import Code
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     a: Code | None = None
     b: list[Code] | None = None

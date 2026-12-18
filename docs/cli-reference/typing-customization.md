@@ -7702,7 +7702,7 @@ is a close one, such as `ItemModel.price` for `Item.price` when the schema's `It
     from typing import Any
 
     from my_app.types import CustomType
-    from pydantic import BaseModel, RootModel
+    from pydantic import BaseModel, ConfigDict, RootModel
 
 
     class Model(RootModel[Any]):
@@ -7710,6 +7710,9 @@ is a close one, such as `ItemModel.price` for `Item.price` when the schema's `It
 
 
     class User(BaseModel):
+        model_config = ConfigDict(
+            arbitrary_types_allowed=True,
+        )
         id: int | None = None
         custom: CustomType | None = None
     ```
