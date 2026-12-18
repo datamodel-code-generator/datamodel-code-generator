@@ -502,7 +502,6 @@ from datamodel_code_generator.types import NONE as NONE
 from datamodel_code_generator.types import FloatConstraint as FloatConstraint
 from datamodel_code_generator.util import BaseModel as BaseModel
 from datamodel_code_generator.util import get_yaml_parse_errors as get_yaml_parse_errors
-from datamodel_code_generator.validators import _validate_schema_python_import_path
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Container, Generator, Iterable, Iterator, Mapping, Sequence
@@ -510,6 +509,7 @@ if TYPE_CHECKING:
 
     from typing_extensions import TypeIs
 
+    from datamodel_code_generator._format_types import PythonVersion
     from datamodel_code_generator._python_type_annotation import PythonTypeExpr, PythonTypeRuntimeSymbol
     from datamodel_code_generator._python_type_binding import BoundPythonType
     from datamodel_code_generator._types import JSONSchemaParserConfigDict
@@ -543,6 +543,15 @@ JsonSchemaConstraintKey = Literal[
 ]
 JsonSchemaConstraintValue = int | float | str | bool
 JsonSchemaDataTypeKwargValue = JsonSchemaConstraintValue
+
+
+def _validate_schema_python_import_path(value: Any, field_name: str, target: PythonVersion) -> str:
+    """Return the dotted import path a schema keyword names, refusing one whose names are no names of the target."""
+    from datamodel_code_generator.validators import (  # noqa: PLC0415
+        _validate_schema_python_import_path as validate_path,
+    )
+
+    return validate_path(value, field_name, target)
 
 
 def _update_false_schema_refs(

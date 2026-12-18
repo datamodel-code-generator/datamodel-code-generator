@@ -22,7 +22,6 @@
     "datamodel_code_generator._process_state",
     "datamodel_code_generator._recommend_vocabulary",
     "datamodel_code_generator._records",
-    "datamodel_code_generator._registry_render",
     "datamodel_code_generator._requirements",
     "datamodel_code_generator._shared_types",
     "datamodel_code_generator._source",

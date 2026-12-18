@@ -15,7 +15,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, Final, TypeAlias, TypeVar
 
 from datamodel_code_generator._openapi_paths import PATH_ITEM_METHODS
-from datamodel_code_generator._runtime.model_codecs.parameters import parameter_key
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping
@@ -180,6 +179,8 @@ def parameter_identity(name: str, location: str) -> tuple[str, str]:
     A header's name is read without regard to case (``parameter_key``), so an operation's header overrides the path
     item's one that another case spells. Both walks of an operation's parameters identify a parameter by this pair.
     """
+    from datamodel_code_generator._runtime.model_codecs.parameters import parameter_key  # noqa: PLC0415
+
     return parameter_key(location, name)[1], location
 
 

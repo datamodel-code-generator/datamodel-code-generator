@@ -6,7 +6,6 @@ With `--write-pyproject-config`, the table is merged into the project's pyprojec
 from __future__ import annotations
 
 import codecs
-import shlex
 from collections.abc import Mapping
 from functools import partial
 from pathlib import Path
@@ -99,6 +98,8 @@ def config_command_word(word: str) -> str:
     """
     if " " in word and not any(character in word for character in '"\\$`'):
         return f'"{word}"'
+    import shlex  # noqa: PLC0415
+
     return shlex.quote(word)
 
 
@@ -122,6 +123,8 @@ def _value_words(flag: str, field: str, items: Sequence[object]) -> list[str]:
 
 def _cli_command_words(config: Mapping[str, TomlValue]) -> list[str]:
     """Return the shell words of the command that a pyproject.toml configuration sets, option by option in key order."""
+    import shlex  # noqa: PLC0415
+
     from datamodel_code_generator.cli_options import _option_arguments  # noqa: PLC0415
 
     words: list[str] = []

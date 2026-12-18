@@ -48,7 +48,6 @@ from datamodel_code_generator._json_schema import (
     json_values_equal,
     subschema_entries,
 )
-from datamodel_code_generator._openapi_objects import held_schemas
 from datamodel_code_generator._paths import file_uri, file_uri_path, input_files_under
 from datamodel_code_generator._shared_types import Error, InvalidClassNameError, InvalidFileFormatError
 from datamodel_code_generator._source import _load_parser_source_data_from_path_bytes, load_data
@@ -1228,6 +1227,10 @@ def implicit_schema_resources(
                             and isinstance(held[0], dict)
                         ):
                             yield ("components", "schemas", name, "schema"), held[0]
+    if not roles:
+        return
+    from datamodel_code_generator._openapi_objects import held_schemas  # noqa: PLC0415
+
     yield from {path: schema for role in roles for path, schema in held_schemas(raw, role)}.items()
 
 

@@ -1,0 +1,14 @@
+[[change]]
+id = "defer-registry-render-cli-fast-paths"
+category = "internal"
+title = "CLI fast paths no longer import _registry_render on startup"
+covers = [
+    "main/cli_fast_paths/fast_paths_load_these_modules[generate-prompt].txt",
+    "main/cli_fast_paths/fast_paths_load_these_modules[help].txt",
+    "main/cli_fast_paths/fast_paths_load_these_modules[install-skill].txt",
+    "main/cli_fast_paths/fast_paths_load_these_modules[json-schema-config-equals].txt",
+    "main/cli_fast_paths/fast_paths_load_these_modules[json-schema-config].txt",
+    "main/cli_fast_paths/fast_paths_load_these_modules[json-schema-generate-prompt].txt",
+    "main/cli_fast_paths/fast_paths_load_these_modules[json-schema-generation].txt",
+    "main/cli_fast_paths/fast_paths_load_these_modules[json-schema-structured-output].txt",
+]

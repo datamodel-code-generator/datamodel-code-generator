@@ -109,7 +109,6 @@ if not any(arg.startswith("--rec") for arg in sys.argv[1:]) and any(
         sys.exit(0)
 
 import json
-import shlex
 import shutil
 import signal
 import tempfile
@@ -2234,6 +2233,8 @@ def _command_pyproject(namespace: Namespace) -> Exit | tuple[Mapping[str, object
             )
             return Exit.ERROR
         command_output = generate_cli_command(pyproject_config)
+        import shlex  # noqa: PLC0415
+
         return _print_command_output(
             "cli-command",
             command_output,

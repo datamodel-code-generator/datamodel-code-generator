@@ -15,18 +15,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Literal
 
 from datamodel_code_generator._context_scope import context_values
-from datamodel_code_generator._registry_render import (
-    _RegistryPage,
-    _render_registry,
-    _render_registry_entries_json,
-    _render_registry_markdown,
-    _render_registry_table,
-    _render_release_notes,
-)
 
 if TYPE_CHECKING:
     from collections.abc import Generator
     from types import FrameType
+
+    from datamodel_code_generator._registry_render import _RegistryPage
 
 DeprecationKind = Literal["cli-option", "python-api", "config", "behavior", "schema", "dependency"]
 DeprecationStatus = Literal["active", "scheduled"]
@@ -498,6 +492,8 @@ def deprecation_as_dict(deprecation: Deprecation) -> dict[str, str | None]:
 
 def render_deprecations_json() -> str:
     """Render all deprecations as JSON."""
+    from datamodel_code_generator._registry_render import _render_registry_entries_json  # noqa: PLC0415
+
     return _render_registry_entries_json(iter_deprecations())
 
 
@@ -527,29 +523,38 @@ def _details(item: Deprecation) -> list[tuple[str, str | None]]:
     ]
 
 
-_PAGE = _RegistryPage(
-    title="Deprecations",
-    script="build_deprecation_docs.py",
-    intro="This page lists deprecations and scheduled breaking changes.",
-    columns=_COLUMNS,
-    cells=_cells,
-    details=_details,
-)
+def _registry_page() -> _RegistryPage:
+    from datamodel_code_generator._registry_render import _RegistryPage  # noqa: PLC0415
+
+    return _RegistryPage(
+        title="Deprecations",
+        script="build_deprecation_docs.py",
+        intro="This page lists deprecations and scheduled breaking changes.",
+        columns=_COLUMNS,
+        cells=_cells,
+        details=_details,
+    )
 
 
 def render_deprecations_table() -> str:
     """Render all deprecations as a plain text table."""
-    return _render_registry_table(iter_deprecations(), _PAGE)
+    from datamodel_code_generator._registry_render import _render_registry_table  # noqa: PLC0415
+
+    return _render_registry_table(iter_deprecations(), _registry_page())
 
 
 def render_deprecations_markdown(*, include_header: bool = True) -> str:
     """Render all deprecations as Markdown."""
-    return _render_registry_markdown(iter_deprecations(), _PAGE, include_header=include_header)
+    from datamodel_code_generator._registry_render import _render_registry_markdown  # noqa: PLC0415
+
+    return _render_registry_markdown(iter_deprecations(), _registry_page(), include_header=include_header)
 
 
 def render_deprecations(format_: DeprecationFormat) -> str:
     """Render deprecations in the requested format."""
-    return _render_registry(iter_deprecations(), _PAGE, format_)
+    from datamodel_code_generator._registry_render import _render_registry  # noqa: PLC0415
+
+    return _render_registry(iter_deprecations(), _registry_page(), format_)
 
 
 def _release_note_line(item: Deprecation) -> str:
@@ -581,6 +586,8 @@ def render_release_note_deprecations(version: str) -> str:
                     scheduled_changes.append(item)
         if item.removal_version == version:
             removals.append(item)
+
+    from datamodel_code_generator._registry_render import _render_release_notes  # noqa: PLC0415
 
     return _render_release_notes((
         ("Deprecations", map(_release_note_line, warning_started)),

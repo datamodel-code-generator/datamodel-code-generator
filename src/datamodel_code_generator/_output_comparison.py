@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import difflib
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NamedTuple, TypeAlias
@@ -111,6 +110,8 @@ def _compare_single_file(
 
 def _unified_diff(comparison: OutputComparisonOptions, display_path: str, actual: str, generated: str) -> list[str]:
     """Return the diff lines from an existing output to the generated one, labelled for the comparison."""
+    import difflib  # noqa: PLC0415
+
     return list(
         difflib.unified_diff(
             actual.splitlines(keepends=True),

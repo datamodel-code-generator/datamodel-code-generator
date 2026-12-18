@@ -58,7 +58,6 @@ after names are final):
 from __future__ import annotations
 
 from dataclasses import field
-from difflib import get_close_matches
 from typing import TYPE_CHECKING, Final, Literal, Protocol, TypeAlias, TypeVar, cast
 
 from typing_extensions import override
@@ -278,6 +277,8 @@ def closest_type_override_key(key: str, lookups: TypeOverrideLookups) -> str | N
         return min(written, key=lambda name: (len(name), name))
     scoped = _SCOPE_SEPARATOR in key
     candidates = sorted(name for name in lookups.probed if (_SCOPE_SEPARATOR in name) == scoped)
+    from difflib import get_close_matches  # noqa: PLC0415
+
     return next(iter(get_close_matches(key, candidates, n=1, cutoff=0.7)), None)
 
 
