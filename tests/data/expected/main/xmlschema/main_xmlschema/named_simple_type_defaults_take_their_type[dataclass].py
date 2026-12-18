@@ -6,7 +6,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from decimal import Decimal
+from enum import Enum
 from typing import Literal, TypeAlias
+
+
+class InlineBound(Enum):
+    unbounded = 'unbounded'
+
 
 Code: TypeAlias = str
 
@@ -20,16 +26,59 @@ CodeOrFlag: TypeAlias = Code | bool
 Count: TypeAlias = int
 
 
+Counts: TypeAlias = list[int]
+
+
+DateOrInt: TypeAlias = str | int
+
+
 Flag: TypeAlias = bool
+
+
+FlagOrCount: TypeAlias = Flag | Count
 
 
 IsoDay: TypeAlias = str
 
 
+Letters: TypeAlias = str
+
+
+LettersOrInt: TypeAlias = Letters | int
+
+
 NestedCode: TypeAlias = CodeOrFlag | int
 
 
+Short: TypeAlias = str
+
+
+ShortOrInt: TypeAlias = Short | int
+
+
+Small: TypeAlias = int
+
+
+SmallOrText: TypeAlias = Small | str
+
+
+class Unbounded(Enum):
+    unbounded = 'unbounded'
+
+
+UnboundedOrInt: TypeAlias = Unbounded | int
+
+
 Version: TypeAlias = Decimal
+
+
+Word: TypeAlias = Unbounded | Letters
+
+
+Bounds: TypeAlias = list[UnboundedOrInt]
+
+
+CountsOrUnbounded: TypeAlias = Counts | Unbounded
 
 
 DayOrCount: TypeAlias = IsoDay | int
@@ -38,14 +87,29 @@ DayOrCount: TypeAlias = IsoDay | int
 Days: TypeAlias = list[IsoDay]
 
 
+NestedBound: TypeAlias = Word | int
+
+
 @dataclass
 class Stop:
     restricted: IsoDay | None = '2022-01-09'
     count: Count | None = 5
     flag: Flag | None = True
     days: Days | None = field(default_factory=lambda: ['2022-01-09', '2022-01-10'])
-    either: DayOrCount | None = '7'
+    either: DayOrCount | None = 7
     code: CodeOrCount | None = '7'
     nested: NestedCode | None = '7'
+    bound: UnboundedOrInt | None = 1
+    inlineBound: InlineBound | int | None = 1
+    nestedBound: NestedBound | None = 7
+    letters: LettersOrInt | None = 7
+    small: SmallOrText | None = '20'
+    short: ShortOrInt | None = 123
+    bounds: Bounds | None = field(default_factory=lambda: [1, 'unbounded'])
+    counts: CountsOrUnbounded | None = field(default_factory=lambda: [2, 3])
+    countsWord: CountsOrUnbounded | None = 'unbounded'
+    flagOrCount: FlagOrCount | None = 5
+    dateOrInt: DateOrInt | None = 7
     limit: Literal[3] = 3
+    fixedLetters: Literal[4] = 4
     version: Decimal = Decimal('1.0')

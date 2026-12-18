@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import datetime as dt
+import operator
 import re
 from decimal import Decimal
 from math import isfinite
@@ -48,6 +49,20 @@ XSD_DURATION_LEXICAL_FORMS: dict[str, tuple[re.Pattern[str], str]] = {
     ),
 }
 """The lexical form of each built-in duration type and the words that describe it, by the type's local name."""
+XSD_BOUND_TESTS = {
+    "minimum": operator.ge,
+    "maximum": operator.le,
+    "exclusiveMinimum": operator.gt,
+    "exclusiveMaximum": operator.lt,
+}
+"""How a value meets each bound a converted XML Schema facet writes."""
+XSD_LENGTH_TESTS = {
+    "minLength": operator.ge,
+    "maxLength": operator.le,
+    "minItems": operator.ge,
+    "maxItems": operator.le,
+}
+"""How the length of a value, or the number of items of a list, meets each length a converted facet writes."""
 IMPORT_DATETIME_MODULE = imports.IMPORT_DATETIME_MODULE
 
 

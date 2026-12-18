@@ -460,15 +460,19 @@ def test_main_xmlschema_converted_defaults_take_the_type_of_their_field(
 def test_main_xmlschema_named_simple_type_defaults_take_their_type(
     output_file: Path, output_model_type: str, extra_args: list[str]
 ) -> None:
-    """Read the default or fixed value of an element by the named simple type it uses (#8191).
+    """Read the default or fixed value of an element by the named simple type it uses (#8191, #8253).
 
     A named restriction of ``xs:date``, ``xs:int`` or ``xs:boolean`` and a named ``xs:list`` give their default the
     value of that type, as a builtin or inline type does; a fixed value of a named ``xs:int`` is the number and one of a
-    named ``xs:decimal`` a ``Decimal``. A named ``xs:union`` picks its member as an inline union does: the "7" of
-    ``DayOrCount`` stays text at its date member and the "7" of ``CodeOrCount`` stays the string of its ``xs:string``
-    member, also through the nested union ``NestedCode``. The text stayed as written: a date default under the presets
-    held a ``str``, and the list default could not build the model without a preset. The presets drop the pattern of
-    the date and say so.
+    named ``xs:decimal`` a ``Decimal``. A union value, named or inline, is read as its first member whose type and
+    facets accept it: the "1" of ``Unbounded | int`` is not the enumeration's word and is 1, the "7" of ``DayOrCount``
+    and ``DateOrInt`` is no date, the "5" of ``FlagOrCount`` no boolean, the "7" of ``LettersOrInt`` does not match the
+    pattern, the "123" of ``ShortOrInt`` is too long for the string and the "7" of ``NestedBound`` is none of the words
+    of its nested union: each is the number. The "20" of ``SmallOrText`` is above the maximum and stays the string, as
+    the "7" of ``CodeOrCount`` stays the string of its ``xs:string`` member, also through the nested union
+    ``NestedCode``. The items of a list of unions, a list member of a union ("unbounded" is no list of numbers) and a
+    fixed value are read the same way. The text stayed as written: a date default under the presets held a ``str``, and
+    the list default could not build the model without a preset. The presets drop the pattern of the date and say so.
     """
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")

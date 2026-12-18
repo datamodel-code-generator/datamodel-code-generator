@@ -8,19 +8,55 @@ from datetime import date
 from decimal import Decimal
 from typing import Annotated, Literal, cast
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import BaseModel, ConfigDict, Field, RootModel, StringConstraints
+
+
+class InlineBound(RootModel[int]):
+    root: Annotated[int, Field(ge=-2147483648, le=2147483647)]
 
 
 class CodeOrCount1(RootModel[int]):
     root: Annotated[int, Field(ge=-2147483648, le=2147483647, title='CodeOrCount')]
 
 
+class Count(RootModel[int]):
+    root: Annotated[int, Field(ge=1, le=2147483647, title='Count')]
+
+
+class Count1(RootModel[int]):
+    root: Annotated[int, Field(ge=-2147483648, le=2147483647)]
+
+
+class DateOrInt1(RootModel[int]):
+    root: Annotated[int, Field(ge=-2147483648, le=2147483647, title='DateOrInt')]
+
+
 class DayOrCount1(RootModel[int]):
     root: Annotated[int, Field(ge=-2147483648, le=2147483647, title='DayOrCount')]
 
 
+class LettersOrInt1(RootModel[int]):
+    root: Annotated[int, Field(ge=-2147483648, le=2147483647, title='LettersOrInt')]
+
+
+class NestedBound1(RootModel[int]):
+    root: Annotated[int, Field(ge=-2147483648, le=2147483647, title='NestedBound')]
+
+
 class NestedCode1(RootModel[int]):
     root: Annotated[int, Field(ge=-2147483648, le=2147483647, title='NestedCode')]
+
+
+class ShortOrInt1(RootModel[int]):
+    root: Annotated[int, Field(ge=-2147483648, le=2147483647, title='ShortOrInt')]
+
+
+class Small(RootModel[int]):
+    root: Annotated[int, Field(ge=-2147483648, le=10, title='Small')]
+
+
+class UnboundedOrInt1(RootModel[int]):
+    root: Annotated[int, Field(ge=-2147483648, le=2147483647, title='UnboundedOrInt')]
 
 
 class Version(RootModel[Decimal]):
@@ -42,12 +78,63 @@ class Stop(BaseModel):
     ]
     either: Annotated[
         DayOrCount1 | date, Field(title='DayOrCount', validate_default=True)
-    ] = cast('DayOrCount1 | date', '7')
+    ] = cast('DayOrCount1 | date', 7)
     code: Annotated[
         CodeOrCount1 | str, Field(title='CodeOrCount', validate_default=True)
     ] = '7'
     nested: Annotated[
         NestedCode1 | bool | str, Field(title='NestedCode', validate_default=True)
     ] = '7'
+    bound: Annotated[
+        UnboundedOrInt1 | Literal['unbounded'],
+        Field(title='UnboundedOrInt', validate_default=True),
+    ] = cast("UnboundedOrInt1 | Literal['unbounded']", 1)
+    inline_bound: Annotated[
+        Literal['unbounded'] | InlineBound,
+        Field(alias='inlineBound', validate_default=True),
+    ] = cast("Literal['unbounded'] | InlineBound", 1)
+    nested_bound: Annotated[
+        NestedBound1
+        | Literal['unbounded']
+        | Annotated[str, StringConstraints(pattern=r'[A-Z]+')],
+        Field(alias='nestedBound', title='NestedBound', validate_default=True),
+    ] = cast(
+        "NestedBound1 | Literal['unbounded'] | Annotated[str, StringConstraints(pattern=r'[A-Z]+')]",
+        7,
+    )
+    letters: Annotated[
+        LettersOrInt1 | Annotated[str, StringConstraints(pattern=r'[A-Z]+')],
+        Field(title='LettersOrInt', validate_default=True),
+    ] = cast("LettersOrInt1 | Annotated[str, StringConstraints(pattern=r'[A-Z]+')]", 7)
+    small: Annotated[Small | str, Field(title='SmallOrText', validate_default=True)] = (
+        '20'
+    )
+    short: Annotated[
+        ShortOrInt1 | Annotated[str, StringConstraints(max_length=2)],
+        Field(title='ShortOrInt', validate_default=True),
+    ] = cast('ShortOrInt1 | Annotated[str, StringConstraints(max_length=2)]', 123)
+    bounds: Annotated[
+        list[UnboundedOrInt1 | Literal['unbounded']],
+        Field(title='Bounds', validate_default=True),
+    ] = cast("list[UnboundedOrInt1 | Literal['unbounded']]", [1, 'unbounded'])
+    counts: Annotated[
+        list[Count1] | Literal['unbounded'],
+        Field(title='CountsOrUnbounded', validate_default=True),
+    ] = cast("list[Count1] | Literal['unbounded']", [2, 3])
+    counts_word: Annotated[
+        list[Count1] | Literal['unbounded'],
+        Field(alias='countsWord', title='CountsOrUnbounded', validate_default=True),
+    ] = 'unbounded'
+    flag_or_count: Annotated[
+        Count | bool,
+        Field(alias='flagOrCount', title='FlagOrCount', validate_default=True),
+    ] = cast('Count | bool', 5)
+    date_or_int: Annotated[
+        date | DateOrInt1,
+        Field(alias='dateOrInt', title='DateOrInt', validate_default=True),
+    ] = cast('date | DateOrInt1', 7)
     limit: Annotated[Literal[3], Field(title='Count')] = 3
+    fixed_letters: Annotated[
+        Literal[4], Field(alias='fixedLetters', title='LettersOrInt')
+    ] = 4
     version: Annotated[Decimal, Field(title='Version')] = Decimal('1.0')
