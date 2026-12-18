@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 
-from pydantic import BaseModel, RootModel
+from pydantic import BaseModel, ConfigDict, RootModel
 
 
 class NullableMap(RootModel[dict[str, int] | None]):
@@ -26,6 +26,9 @@ class RefOrNull(RootModel[Map | None]):
 
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     nullable_map: NullableMap | None = None
     any_of_null: AnyOfNull | None = None
     ref_or_null: RefOrNull | None = None

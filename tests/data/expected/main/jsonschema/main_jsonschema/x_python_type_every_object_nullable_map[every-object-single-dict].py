@@ -10,7 +10,10 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, RootModel
 
 
-class NullableMap(RootModel[OrderedDict[str, int] | None]):
+class NullableMap(RootModel[Any]):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     root: OrderedDict[str, int] | None
 
 
@@ -30,6 +33,9 @@ class RefOrNull(RootModel[Map | None]):
 
 
 class Model(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     nullable_map: NullableMap | None = None
     any_of_null: AnyOfNull | None = None
     ref_or_null: RefOrNull | None = None
