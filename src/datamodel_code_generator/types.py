@@ -1034,22 +1034,24 @@ class DataType(_BaseModel):  # noqa: PLR0904
         imports: list[Import] = []
         use_union_operator = self.use_union_operator
         use_standard_collections = self.use_standard_collections
-        if self.admits_none and not use_union_operator:
+        if not use_union_operator and self.admits_none:
             imports.append(IMPORT_OPTIONAL)
-        if self.is_union and not use_union_operator:
+        if not use_union_operator and self.is_union:
             imports.append(IMPORT_UNION)
         if (self.literals or self.enum_member_literals) and not self.alias:
             imports.append(self._literal_import)
         if self.discriminator:
             imports.append(IMPORT_ANNOTATED)
-        container_imports = _STANDARD_CONTAINER_IMPORTS if use_standard_collections else _TYPING_CONTAINER_IMPORTS
-        imports.extend(
-            import_
-            for container in _CONTAINER_IMPORT_ORDER
-            if (name := _container_name(self, container)) is not None
-            and (import_ := container_imports.get(name)) is not None
-        )
-        if self.is_tuple and not use_standard_collections:
+        has_container = self.is_list or self.is_dict or self.is_set
+        if has_container or self.is_frozen_set or self.is_mapping or self.is_sequence:
+            container_imports = _STANDARD_CONTAINER_IMPORTS if use_standard_collections else _TYPING_CONTAINER_IMPORTS
+            imports.extend(
+                import_
+                for container in _CONTAINER_IMPORT_ORDER
+                if (name := _container_name(self, container)) is not None
+                and (import_ := container_imports.get(name)) is not None
+            )
+        if not use_standard_collections and self.is_tuple:
             imports.append(IMPORT_TUPLE)
         return imports
 

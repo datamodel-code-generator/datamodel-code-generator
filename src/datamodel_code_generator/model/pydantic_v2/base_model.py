@@ -978,6 +978,12 @@ class DataModelField(_PydanticBaseDataModelField):
         """Return whether this field should use the Pydantic MISSING sentinel as its default."""
         if (plan := frozen_render_plan(self)) is not None:
             return plan.default.missing_sentinel
+        if (
+            not self.use_missing_sentinel
+            and type(self) is DataModelField
+            and "_uses_missing_sentinel" not in self.__dict__
+        ):
+            return False
         return self._uses_missing_sentinel(factory_present=False) and not self.has_default_factory_in_field
 
     @override
@@ -1338,9 +1344,11 @@ class DataModelField(_PydanticBaseDataModelField):
         if (parent := self.parent) is None:
             return None
         if not self._pins_aliases():
-            alias_generator = parent.extra_template_data.get(_ALIAS_GENERATOR_TEMPLATE_DATA_KEY)
+            if not (extra_data := parent.extra_template_data):
+                return None
+            alias_generator = extra_data.get(_ALIAS_GENERATOR_TEMPLATE_DATA_KEY)
             if alias_generator is None:
-                alias_generator = parent.extra_template_data.get(_ALIAS_GENERATOR_INTERNAL_KEY)
+                alias_generator = extra_data.get(_ALIAS_GENERATOR_INTERNAL_KEY)
             return _alias_generator_name(alias_generator)
         if _ALIAS_GENERATOR_TEMPLATE_DATA_KEY in (config_items := self._parent_config_items()):
             rendered = config_items[_ALIAS_GENERATOR_TEMPLATE_DATA_KEY]
