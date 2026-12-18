@@ -1810,7 +1810,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         # extras. Keep explicit null or empty fields on the conventional path,
         # where subclasses can retain their existing semantics.
         if (
-            cls is JsonSchemaParser
+            cls._get_array_items_constraints is JsonSchemaParser._get_array_items_constraints
             and type(obj) is JsonSchemaObject
             and not obj.extras
             and obj.model_fields_set.isdisjoint(_ARRAY_ITEMS_CONSTRAINT_FIELDS)
@@ -2380,24 +2380,28 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """
         format_ = obj.format or "default"
         types = self._get_schema_type(obj, type_, format_)
-        format_form = self.data_type_manager.format_keyword_form(types) if type_ == "string" else None
-        if format_form == "text" and _constraint_values(obj, STRING_KEYWORD_ORDER):
-            types = self._get_type_with_mappings(type_, "default")
-            format_form = None
-        by_type = _value_keywords.reads_length_keywords_by_type(self)
-        keyword_order = constrained_type_keyword_order(
-            types.name,
-            encoded_str=field_constraints and self.data_type_manager.encodes_constrained_base64,
-            by_type=by_type,
-            format_form=None if field_constraints else format_form,
+        if obj.has_constraint:
+            format_form = self.data_type_manager.format_keyword_form(types) if type_ == "string" else None
+            if format_form == "text" and _constraint_values(obj, STRING_KEYWORD_ORDER):
+                types = self._get_type_with_mappings(type_, "default")
+                format_form = None
+            by_type = _value_keywords.reads_length_keywords_by_type(self)
+            keyword_order = constrained_type_keyword_order(
+                types.name,
+                encoded_str=field_constraints and self.data_type_manager.encodes_constrained_base64,
+                by_type=by_type,
+                format_form=None if field_constraints else format_form,
+            )
+            if by_type:
+                other = other_kind_keywords(_value_keywords.declared_kinds(self, type_, obj.format), by_type=True)
+                keyword_order = tuple(keyword for keyword in keyword_order if keyword not in other)
+            constraint_kwargs = _constraint_values(obj, keyword_order, as_numbers=True)
+        else:
+            constraint_kwargs = {}
+        format_kwargs = self._get_format_type_kwargs(type_, format_, types)
+        kwargs: dict[str, JsonSchemaDataTypeKwargValue] = (
+            {**constraint_kwargs, **format_kwargs} if constraint_kwargs or format_kwargs else {}
         )
-        if by_type:
-            other = other_kind_keywords(_value_keywords.declared_kinds(self, type_, obj.format), by_type=True)
-            keyword_order = tuple(keyword for keyword in keyword_order if keyword not in other)
-        kwargs: dict[str, JsonSchemaDataTypeKwargValue] = {
-            **_constraint_values(obj, keyword_order, as_numbers=True),
-            **self._get_format_type_kwargs(type_, format_, types),
-        }
         context = self._output_model_context
         if not field_constraints and context.writes_constrained_types and context.supports_annotated_constraints:
             kwargs["annotated_constraints"] = True
@@ -2410,6 +2414,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         )
         if (
             not field_constraints
+            and obj.multipleOf is not None
             and (dropped := self.data_type_manager._non_finite_multiple_of(types, kwargs)) is not None  # noqa: SLF001
         ):
             self._graph_builder.record_dropped_multiple_of(data_type, dropped)
@@ -7652,10 +7657,13 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         ``legacy-root-records-by-option``).
         """
         field_constraints = self.field_constraints
-        skip = (
-            self._should_skip_root_field_constraints_for_multiple_types(obj)
-            and not (site.numbers_keep_bounds and self._has_shared_numeric_union_constraints(obj))
-        ) or bool(self._get_array_union_non_array_types(obj))
+        skip = type(obj.type) is list and (
+            (
+                self._should_skip_root_field_constraints_for_multiple_types(obj)
+                and not (site.numbers_keep_bounds and self._has_shared_numeric_union_constraints(obj))
+            )
+            or bool(self._get_array_union_non_array_types(obj))
+        )
         constraints: Any = None
         untaken: dict[str, Any] = {}
         type_list_unique = False

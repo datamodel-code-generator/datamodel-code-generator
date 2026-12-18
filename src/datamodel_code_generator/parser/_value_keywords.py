@@ -977,7 +977,8 @@ def dropped_property_counts(parser: ValueKeywordsHost, obj: JsonSchemaObject, da
     on the field.
     """
     if (
-        "legacy-map-null-left-to-field" in parser._legacy_object_maps
+        not data_type.data_types
+        or "legacy-map-null-left-to-field" in parser._legacy_object_maps
         or not _declares_key_keywords(obj)
         or _object_map_other_types(obj) is None
         or not any(member in MAPPINGS for member in data_type.data_types)

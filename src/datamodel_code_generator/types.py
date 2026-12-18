@@ -18,6 +18,7 @@ from enum import Enum, auto
 from fractions import Fraction
 from functools import cache, lru_cache
 from itertools import chain, repeat
+from operator import attrgetter
 from re import Pattern
 from types import MappingProxyType
 from typing import (
@@ -2374,10 +2375,8 @@ STRING_KEYWORDS: frozenset[str] = _applicability.STRING_KEYWORDS
 ARRAY_KEYWORDS: frozenset[str] = _applicability.ARRAY_KEYWORDS
 SEQUENCE_KEYWORDS: frozenset[str] = _applicability.SEQUENCE_KEYWORDS
 TYPE_DEPENDENT_KEYWORDS: frozenset[str] = _applicability.TYPE_DEPENDENT_KEYWORDS
-_CONSTRAINT_OPTION_NAMES: Final[tuple[str, ...]] = tuple(
-    field.name for field in fields(_applicability.ConstraintOptions)
-)
-"""The options of the constraint table, which the type manager holds under the same names."""
+_CONSTRAINT_OPTION_GETTER: Final = attrgetter(*(field.name for field in fields(_applicability.ConstraintOptions)))
+"""Reader for the options of the constraint table, which the type manager holds under the same names."""
 _UNION_PATHS: frozenset[str] = frozenset({"typing.Union", "typing.Optional", UNION, OPTIONAL})
 _QUALIFIER_PATHS: frozenset[str] = frozenset({"typing.Annotated", "typing.Final", IMPORT_ANNOTATED.import_, "Final"})
 _LITERAL_VALUE_TYPE_PATHS: Mapping[type, str] = MappingProxyType({
@@ -2960,10 +2959,12 @@ class DataTypeManager(ABC):
     @property
     def constraint_options(self) -> _applicability.ConstraintOptions:
         """The options of the constraint table, as the parser sets them on the type manager."""
-        return _applicability.ConstraintOptions(**{name: getattr(self, name) for name in _CONSTRAINT_OPTION_NAMES})
+        return _applicability.ConstraintOptions(*_CONSTRAINT_OPTION_GETTER(self))
 
     def format_keyword_form(self, types: Types) -> _applicability.FormatKeywordForm | None:
         """Return how a string keyword beside the format mapped to ``types`` is kept (``format_keyword_form``)."""
+        if types.name not in self.FORMAT_KEYWORD_FORMS:
+            return None
         return _applicability.format_keyword_form(self.constraint_options, self.FORMAT_KEYWORD_FORMS, types.name)
 
     def writes_format_as_text(self, types: Types) -> bool:

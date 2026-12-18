@@ -480,6 +480,11 @@ def _custom_safe_loader(base: Any) -> type:
     number with ``_`` or ``:`` reads as the generation run reads it (``yaml_number_reading``): the number PyYAML reads,
     by default.
     """
+    from yaml.nodes import MappingNode, ScalarNode, SequenceNode  # noqa: PLC0415
+
+    scalar_tag = base.DEFAULT_SCALAR_TAG
+    mapping_tag = base.DEFAULT_MAPPING_TAG
+    sequence_tag = base.DEFAULT_SEQUENCE_TAG
 
     class CustomSafeLoader(base):
         """SafeLoader with YAML 1.2 bool handling and timestamp-as-string."""
@@ -493,6 +498,22 @@ def _custom_safe_loader(base: Any) -> type:
             )
             if v
         }
+
+        def resolve(self, kind: Any, value: Any, implicit: Any) -> Any:
+            if not self.yaml_path_resolvers and None not in (
+                implicit_resolvers := self.yaml_implicit_resolvers
+            ):  # pragma: no branch - SafeLoader defines no path or wildcard resolvers
+                if kind is ScalarNode:
+                    if implicit[0] and (resolvers := implicit_resolvers.get(value[0] if value else "")) is not None:
+                        for tag, regexp in resolvers:
+                            if regexp.match(value):
+                                return tag
+                    return scalar_tag
+                if kind is MappingNode:
+                    return mapping_tag
+                if kind is SequenceNode:  # pragma: no branch - PyYAML only resolves scalar, mapping and sequence nodes
+                    return sequence_tag
+            return super().resolve(kind, value, implicit)  # pragma: no cover - custom yaml_path_resolvers
 
         def construct_document(self, node: Any) -> Any:
             if not hasattr(self, "state_generators"):  # pragma: no cover - a PyYAML without state_generators
