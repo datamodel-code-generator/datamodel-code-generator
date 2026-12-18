@@ -25,6 +25,8 @@ from ..._operations import (
     OPERATION_10,
     OPERATION_11,
     OPERATION_12,
+    OPERATION_13,
+    OPERATION_14,
 )
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
@@ -32,6 +34,7 @@ from ...responses import RawResponse, Response
 from ...types.bodies import (
     AnyOfNullFirstResponse,
     AnyOfNullLastResponse,
+    AnyOfNullRefResponse,
     ChangeFilterResponse,
     CreateNamedResponse,
     FormOrJsonResponse,
@@ -40,6 +43,7 @@ from ...types.bodies import (
     NestedInAllOfResponse,
     OneOfNullFirstResponse,
     OneOfNullLastResponse,
+    ReplaceFilterResponse,
     SearchFiltersResponse,
     TextOrFormResponse,
     TwoModelsResponse,
@@ -703,7 +707,7 @@ class BodiesResource:
         Call PATCH /changes.
 
         Args:
-            body (required unless its fields are given)
+            body
             query: Text to look for.
             limit: At most this many results.
 
@@ -715,6 +719,104 @@ class BodiesResource:
             (),
             body=body,
             fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        ).data
+
+    @overload
+    def replace_filter(
+        self,
+        *,
+        body: models.FilterCountedChange,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> ReplaceFilterResponse: ...
+    @overload
+    def replace_filter(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> ReplaceFilterResponse: ...
+    def replace_filter(
+        self,
+        *,
+        body: models.FilterCountedChange | UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> ReplaceFilterResponse:
+        """
+        Call PUT /changes-counted.
+
+        Args:
+            body
+            query: Text to look for.
+            limit: At most this many results.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute(
+            OPERATION_13,
+            (),
+            body=body,
+            fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        ).data
+
+    @overload
+    def any_of_null_ref(
+        self,
+        *,
+        body: models.AnyOfNullRefPostRequest,
+        name: UNSET = UNSET,
+        note: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AnyOfNullRefResponse: ...
+    @overload
+    def any_of_null_ref(
+        self,
+        *,
+        body: UNSET = UNSET,
+        name: str,
+        note: str | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AnyOfNullRefResponse: ...
+    def any_of_null_ref(
+        self,
+        *,
+        body: models.AnyOfNullRefPostRequest | UNSET = UNSET,
+        name: str | UNSET = UNSET,
+        note: str | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AnyOfNullRefResponse:
+        """
+        Call POST /any-of-null-ref.
+
+        Args:
+            body (required unless its fields are given)
+            name (required without body): The name to register.
+            note: A free note.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute(
+            OPERATION_14,
+            (),
+            body=body,
+            fields=(name, note),
             media_type=media_type,
             options=options,
         ).data
@@ -1362,7 +1464,7 @@ class BodiesWithResponse:
         Call PATCH /changes.
 
         Args:
-            body (required unless its fields are given)
+            body
             query: Text to look for.
             limit: At most this many results.
 
@@ -1374,6 +1476,104 @@ class BodiesWithResponse:
             (),
             body=body,
             fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def replace_filter(
+        self,
+        *,
+        body: models.FilterCountedChange,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[ReplaceFilterResponse]: ...
+    @overload
+    def replace_filter(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[ReplaceFilterResponse]: ...
+    def replace_filter(
+        self,
+        *,
+        body: models.FilterCountedChange | UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[ReplaceFilterResponse]:
+        """
+        Call PUT /changes-counted.
+
+        Args:
+            body
+            query: Text to look for.
+            limit: At most this many results.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute(
+            OPERATION_13,
+            (),
+            body=body,
+            fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def any_of_null_ref(
+        self,
+        *,
+        body: models.AnyOfNullRefPostRequest,
+        name: UNSET = UNSET,
+        note: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[AnyOfNullRefResponse]: ...
+    @overload
+    def any_of_null_ref(
+        self,
+        *,
+        body: UNSET = UNSET,
+        name: str,
+        note: str | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[AnyOfNullRefResponse]: ...
+    def any_of_null_ref(
+        self,
+        *,
+        body: models.AnyOfNullRefPostRequest | UNSET = UNSET,
+        name: str | UNSET = UNSET,
+        note: str | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[AnyOfNullRefResponse]:
+        """
+        Call POST /any-of-null-ref.
+
+        Args:
+            body (required unless its fields are given)
+            name (required without body): The name to register.
+            note: A free note.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute(
+            OPERATION_14,
+            (),
+            body=body,
+            fields=(name, note),
             media_type=media_type,
             options=options,
         )
@@ -2021,7 +2221,7 @@ class BodiesWithRawResponse:
         Call PATCH /changes.
 
         Args:
-            body (required unless its fields are given)
+            body
             query: Text to look for.
             limit: At most this many results.
 
@@ -2033,6 +2233,104 @@ class BodiesWithRawResponse:
             (),
             body=body,
             fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def replace_filter(
+        self,
+        *,
+        body: models.FilterCountedChange,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    @overload
+    def replace_filter(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    def replace_filter(
+        self,
+        *,
+        body: models.FilterCountedChange | UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse:
+        """
+        Call PUT /changes-counted.
+
+        Args:
+            body
+            query: Text to look for.
+            limit: At most this many results.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute_raw(
+            OPERATION_13,
+            (),
+            body=body,
+            fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def any_of_null_ref(
+        self,
+        *,
+        body: models.AnyOfNullRefPostRequest,
+        name: UNSET = UNSET,
+        note: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    @overload
+    def any_of_null_ref(
+        self,
+        *,
+        body: UNSET = UNSET,
+        name: str,
+        note: str | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse: ...
+    def any_of_null_ref(
+        self,
+        *,
+        body: models.AnyOfNullRefPostRequest | UNSET = UNSET,
+        name: str | UNSET = UNSET,
+        note: str | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse:
+        """
+        Call POST /any-of-null-ref.
+
+        Args:
+            body (required unless its fields are given)
+            name (required without body): The name to register.
+            note: A free note.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.execute_raw(
+            OPERATION_14,
+            (),
+            body=body,
+            fields=(name, note),
             media_type=media_type,
             options=options,
         )
@@ -2680,7 +2978,7 @@ class BodiesWithStreamingResponse:
         Call PATCH /changes.
 
         Args:
-            body (required unless its fields are given)
+            body
             query: Text to look for.
             limit: At most this many results.
 
@@ -2692,6 +2990,104 @@ class BodiesWithStreamingResponse:
             (),
             body=body,
             fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def replace_filter(
+        self,
+        *,
+        body: models.FilterCountedChange,
+        query: UNSET = UNSET,
+        limit: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    @overload
+    def replace_filter(
+        self,
+        *,
+        body: UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    def replace_filter(
+        self,
+        *,
+        body: models.FilterCountedChange | UNSET = UNSET,
+        query: str | UNSET = UNSET,
+        limit: int | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]:
+        """
+        Call PUT /changes-counted.
+
+        Args:
+            body
+            query: Text to look for.
+            limit: At most this many results.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.stream(
+            OPERATION_13,
+            (),
+            body=body,
+            fields=(query, limit),
+            media_type=media_type,
+            options=options,
+        )
+
+    @overload
+    def any_of_null_ref(
+        self,
+        *,
+        body: models.AnyOfNullRefPostRequest,
+        name: UNSET = UNSET,
+        note: UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    @overload
+    def any_of_null_ref(
+        self,
+        *,
+        body: UNSET = UNSET,
+        name: str,
+        note: str | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]: ...
+    def any_of_null_ref(
+        self,
+        *,
+        body: models.AnyOfNullRefPostRequest | UNSET = UNSET,
+        name: str | UNSET = UNSET,
+        note: str | UNSET = UNSET,
+        media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]:
+        """
+        Call POST /any-of-null-ref.
+
+        Args:
+            body (required unless its fields are given)
+            name (required without body): The name to register.
+            note: A free note.
+
+        Returns:
+            204: Done.
+        """
+        return self._core.stream(
+            OPERATION_14,
+            (),
+            body=body,
+            fields=(name, note),
             media_type=media_type,
             options=options,
         )

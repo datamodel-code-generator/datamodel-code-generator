@@ -218,8 +218,8 @@ class BodySpec:
 
     `alternative` is what a call gives instead of a required body with field arguments when a call giving neither them
     nor media_type sends no valid body (`fields.py`): the fields, where the default media has fields but a required one
-    or `minProperties` refuses the empty object, or `media_type` and the fields of the media it selects, where no
-    media is the default or the default has no fields. None otherwise.
+    or the model's property-count check refuses the empty object, or `media_type` and the fields of the media it
+    selects, where no media is the default or the default has no fields. None otherwise.
     """
 
     required: bool

@@ -187,6 +187,31 @@ paths:
             schema: {$ref: '#/components/schemas/FilterChange'}
       responses:
         '204': {description: Done.}
+  /changes-counted:
+    put:
+      operationId: replaceFilter
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FilterCountedChange'}
+      responses:
+        '204': {description: Done.}
+  /any-of-null-ref:
+    post:
+      operationId: anyOfNullRef
+      tags: [bodies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              anyOf:
+                - {$ref: '#/components/schemas/Named'}
+                - {$ref: '#/components/schemas/Nothing'}
+      responses:
+        '204': {description: Done.}
 components:
   schemas:
     Filter:
@@ -206,3 +231,11 @@ components:
       properties:
         query: {type: string, description: Text to look for.}
         limit: {type: integer, description: At most this many results.}
+    FilterCountedChange:
+      type: object
+      minProperties: 1.0
+      properties:
+        query: {type: string, description: Text to look for.}
+        limit: {type: integer, description: At most this many results.}
+    Nothing:
+      type: 'null'

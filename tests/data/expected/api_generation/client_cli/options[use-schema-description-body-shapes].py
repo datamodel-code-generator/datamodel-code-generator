@@ -21,6 +21,11 @@ class FilterChange(BaseModel):
     limit: int | None = Field(None, description='At most this many results.')
 
 
+class FilterCountedChange(BaseModel):
+    query: str | None = Field(None, description='Text to look for.')
+    limit: int | None = Field(None, description='At most this many results.')
+
+
 class AnyOfNullLastPostRequest(RootModel[Named | None]):
     root: Named | None
 
@@ -72,3 +77,7 @@ class FormOrJsonPostRequest1(BaseModel):
 
 class TextOrFormPostRequest(RootModel[str]):
     root: str
+
+
+class AnyOfNullRefPostRequest(RootModel[Named | None]):
+    root: Named | None

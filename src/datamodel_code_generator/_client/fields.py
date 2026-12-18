@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator._api_types import Diagnostic
     from datamodel_code_generator._client.model_facts import ModelFacts, ModelField
     from datamodel_code_generator._client.plan import ClientPlan, MediaSpec, OperationSpec
-    from datamodel_code_generator._target_contract import OperationId, TypeUseId
+    from datamodel_code_generator._target_contract import FinalModelSymbol, OperationId, TypeUseId
     from datamodel_code_generator._target_naming import TargetNames
 
 _KINDS: Final = frozenset({"json", "form"})
@@ -38,8 +38,8 @@ class _Fields:
         self.helpers = helpers
         self.problems: list[Diagnostic] = []
 
-    def model(self, media: MediaSpec) -> tuple[ModelField, ...] | str:
-        """Return the writable fields of the object model a body with a codec stands for, or why it has none.
+    def model(self, media: MediaSpec) -> tuple[FinalModelSymbol, tuple[ModelField, ...]] | str:
+        """Return the object model a body with a codec stands for and its writable fields, or why it has none.
 
         A native projection constructs every field its direction does not exclude, so a call gives every field but the
         read-only ones, and must give those the model's constructor requires.
@@ -54,21 +54,19 @@ class _Fields:
             or (model := self.facts.model(value)) is None
         ):
             return "its schema is not an object model"
-        return (
-            tuple(
-                item
-                for item in self.facts.fields(model.id)
-                if not _rw_variant_flag("request", item.read_only, item.write_only)
-            )
-            or "its model has no writable field"
+        fields = tuple(
+            item
+            for item in self.facts.fields(model.id)
+            if not _rw_variant_flag("request", item.read_only, item.write_only)
         )
+        return (model, fields) if fields else "its model has no writable field"
 
     def operation(self, spec: OperationSpec) -> OperationSpec:
         """Plan an operation's field branches and why other media have none, refusing names that name no field.
 
         A required body records what a call gives instead of it when one giving neither its fields nor media_type sends
         no valid body (`BodySpec.alternative`): that call sends the default media's empty object, which a required field
-        or `minProperties` refuses, and nothing valid without a default media that has fields.
+        or the model's property-count check refuses, and nothing valid without a default media that has fields.
 
         Explicit names, configured or `--aliases` entries, must be new beside the method's other arguments. A media's
         field takes the explicit name its own media gives it, the configured one first; a field its media does not name
@@ -83,13 +81,13 @@ class _Fields:
         body_only: list[tuple[str, str]] = []
         alternative: Literal["fields", "media_type"] | None = "media_type" if spec.body.required else None
         for media in spec.body.media:
-            if isinstance(fields := self.model(media), str):
-                body_only.append((media.media_type, fields))
+            if isinstance(found := self.model(media), str):
+                body_only.append((media.media_type, found))
                 continue
+            model, fields = found
             declared.append((media.media_type, fields))
-            if alternative and media.media_type == spec.body.default and media.use is not None:
-                refused = media.use.min_properties > 0 or any(item.required for item in fields)
-                alternative = "fields" if refused else None
+            if alternative and media.media_type == spec.body.default:
+                alternative = "fields" if model.min_properties > 0 or any(item.required for item in fields) else None
         explicit = {
             (media_type, item.wire_name): given
             for media_type, fields in declared

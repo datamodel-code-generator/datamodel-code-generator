@@ -75,8 +75,6 @@ class SiteFacts:
     """How many schemas its `oneOf` writes."""
     null_only: bool = False
     """Whether its `type`, `enum` or `const` admits only null."""
-    min_properties: int = 0
-    """The `minProperties` it writes, 0 without one."""
 
 
 EMPTY_SITE: Final = SiteFacts(frozenset(), None, MappingProxyType({}))
@@ -103,5 +101,4 @@ def site_facts_of(
         value.get("type") in ("null", ["null"])
         or value.get("enum") == [None]
         or ("const" in value and value["const"] is None),
-        count if isinstance(count := value.get("minProperties"), int) else 0,
     )
