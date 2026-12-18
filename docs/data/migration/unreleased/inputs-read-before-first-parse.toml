@@ -69,3 +69,13 @@ input = ["tests/data/jsonschema/held_root_ids_store"]
 backends = "*"
 options = "*"
 match = "."
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/held_root_ids/*",
+    "tests/data/jsonschema/held_root_ids_late/*",
+    "tests/data/jsonschema/held_root_ids_store/*",
+]
+backends = "*"
+options = [[]]
+match = "^\\[(exit|warning|message)\\] "

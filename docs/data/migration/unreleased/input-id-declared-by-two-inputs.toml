@@ -56,3 +56,9 @@ input = [
 backends = "*"
 options = "*"
 match = "^\\[(exit|warning|message)\\] "
+
+[[change.cells]]
+input = ["tests/data/jsonschema/held_root_ids_twice/*"]
+backends = "*"
+options = [[]]
+match = "."
