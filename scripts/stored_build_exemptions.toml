@@ -632,7 +632,7 @@ params = "default"
 kind = "on-purpose"
 objects = ["model:Model"]
 errors = ["TypeError"]
-quote = "msgspec cannot decode the discriminated union Model.strings: its Struct types StrM1, StrM2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+quote = "msgspec cannot decode the discriminated union Model.strings: its Struct types StrM1, StrM2 are not all tagged"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -641,7 +641,7 @@ params = "payload_name"
 kind = "on-purpose"
 objects = ["model:Model"]
 errors = ["TypeError"]
-quote = "msgspec cannot decode the discriminated union Model.strings: its Struct types StrM1, StrM2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+quote = "msgspec cannot decode the discriminated union Model.strings: its Struct types StrM1, StrM2 are not all tagged"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -836,7 +836,7 @@ test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator
 kind = "on-purpose"
 objects = ["model:Badge", "model:Drawing", "model:Emblem", "model:Figure", "model:Seal"]
 errors = ["TypeError"]
-quote = "msgspec cannot decode the discriminated union Figure: its Struct types Circle, Square are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+quote = "msgspec cannot decode the discriminated union Figure: its Struct types Circle, Square are not all tagged"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -1062,7 +1062,7 @@ params = "ref_branches_beside_properties-msgspec.Struct-collapse-root-models"
 kind = "on-purpose"
 objects = ["model:Holder"]
 errors = ["TypeError"]
-quote = "msgspec cannot decode the discriminated union Holder.owned: its Struct types Owned1, Owned2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+quote = "msgspec cannot decode the discriminated union Holder.owned: its Struct types Owned1, Owned2 are not all tagged"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -1071,7 +1071,7 @@ params = "discriminator_narrowing-msgspec.Struct-collapse-root-models"
 kind = "on-purpose"
 objects = ["model:Holder"]
 errors = ["TypeError"]
-quote = "msgspec cannot decode the discriminated union Holder.pet: its Struct types Cat, Dog are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+quote = "msgspec cannot decode the discriminated union Holder.pet: its Struct types Cat, Dog are not all tagged"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -1080,7 +1080,7 @@ params = "ref_branches_beside_properties-msgspec.Struct-default"
 kind = "on-purpose"
 objects = ["model:Holder", "model:Mapped", "model:Owned"]
 errors = ["TypeError"]
-quote = "msgspec cannot decode the discriminated union Owned: its Struct types Owned1, Owned2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+quote = "msgspec cannot decode the discriminated union Owned: its Struct types Owned1, Owned2 are not all tagged"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -1098,7 +1098,7 @@ params = "combined_branch_nullable_oas30-msgspec.Struct-collapse-root-models"
 kind = "on-purpose"
 objects = ["model:Pet"]
 errors = ["TypeError"]
-quote = "msgspec cannot decode the discriminated union Pet: its Struct types Pet1, Pet2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+quote = "msgspec cannot decode the discriminated union Pet: its Struct types Pet1, Pet2 are not all tagged"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -1107,7 +1107,7 @@ params = "combined_branch_nullable_oas30-msgspec.Struct-default"
 kind = "on-purpose"
 objects = ["model:Pet"]
 errors = ["TypeError"]
-quote = "msgspec cannot decode the discriminated union Pet: its Struct types Pet1, Pet2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+quote = "msgspec cannot decode the discriminated union Pet: its Struct types Pet1, Pet2 are not all tagged"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -1368,7 +1368,7 @@ params = "combined_branch_nullable_oas30-msgspec.Struct-collapse-root-models"
 kind = "on-purpose"
 objects = ["model:Pet"]
 errors = ["TypeError"]
-quote = "msgspec cannot decode the discriminated union Pet: its Struct types Pet1, Pet2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+quote = "msgspec cannot decode the discriminated union Pet: its Struct types Pet1, Pet2 are not all tagged"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -1377,7 +1377,7 @@ params = "combined_branch_nullable_oas30-msgspec.Struct-default"
 kind = "on-purpose"
 objects = ["model:Pet"]
 errors = ["TypeError"]
-quote = "msgspec cannot decode the discriminated union Pet: its Struct types Pet1, Pet2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+quote = "msgspec cannot decode the discriminated union Pet: its Struct types Pet1, Pet2 are not all tagged"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -1440,7 +1440,7 @@ params = "allof_beside_site_discriminator-msgspec.Struct-default"
 kind = "on-purpose"
 objects = ["model:Holder", "model:Mapped", "model:Named"]
 errors = ["TypeError"]
-quote = "msgspec cannot decode the discriminated union Named: its Struct types Named1, Named2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+quote = "msgspec cannot decode the discriminated union Named: its Struct types Named1, Named2 are not all tagged"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -1449,7 +1449,7 @@ params = "allof_beside_union_oas31-msgspec.Struct-default"
 kind = "on-purpose"
 objects = ["model:Holder", "model:Pet"]
 errors = ["TypeError"]
-quote = "msgspec cannot decode the discriminated union Pet: its Struct types Pet1, Pet2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+quote = "msgspec cannot decode the discriminated union Pet: its Struct types Pet1, Pet2 are not all tagged"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -1593,7 +1593,7 @@ params = "discriminator_narrowing-msgspec.Struct-collapse-root-models"
 kind = "on-purpose"
 objects = ["model:Holder"]
 errors = ["TypeError"]
-quote = "msgspec cannot decode the discriminated union Holder.pet: its Struct types Cat, Dog are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+quote = "msgspec cannot decode the discriminated union Holder.pet: its Struct types Cat, Dog are not all tagged"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -3335,3 +3335,57 @@ objects = ["model:FractionOrInt", "model:LoggerOrInt"]
 errors = ["TypeError"]
 quote = "``Fraction`` and ``Logger`` are classes the generator does not know, like a user's class, so their unions stay unwarned although msgspec refuses them too."
 reason = "msgspec refuses a union of a class the generator does not know, as of a user's class; the test pins it unwarned"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_msgspec_default"
+params = "two-tags-const-first"
+kind = "on-purpose"
+objects = ["model:Animal"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Animal: its Struct types Cat, Bird are not all tagged, and --use-msgspec-tagged-unions cannot tag them"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_msgspec_default"
+params = "two-tags-plain-first"
+kind = "on-purpose"
+objects = ["model:Animal"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Animal: its Struct types Cat, Bird are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_reuse_variant_mapping"
+params = "discriminator_reuse_variant_flattened_bases-extra_args13"
+kind = "on-purpose"
+objects = ["model:Cage"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Cage.pet: its Struct types Cat, Dog are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_msgspec_untagged_unions_modules"
+params = "msgspec_tagged_unions_modules"
+kind = "on-purpose"
+objects = ["pkg.pets:Owner", "pkg.zoo:Shelter"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Owner.pet: its Struct types Cat, Dog are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_msgspec_untagged_unions_modules"
+params = "msgspec_tagged_unions_modules_variants_first"
+kind = "on-purpose"
+objects = ["pkg.animals:Shelter", "pkg.pets:Owner"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Owner.pet: its Struct types Cat, Dog are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_msgspec_untagged_unions_modules"
+params = "msgspec_untagged_unions_modules_related"
+kind = "on-purpose"
+objects = ["pkg.animals:Animal"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Animal: its Struct types Cat, Bird are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"

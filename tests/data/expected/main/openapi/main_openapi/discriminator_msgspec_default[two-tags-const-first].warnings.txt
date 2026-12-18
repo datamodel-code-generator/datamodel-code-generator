@@ -1,0 +1,1 @@
+msgspec cannot decode the discriminated union Animal: its Struct types Cat, Bird are not all tagged, and --use-msgspec-tagged-unions cannot tag them: Cat cannot take exactly one tag for it.

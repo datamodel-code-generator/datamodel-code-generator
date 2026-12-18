@@ -1,0 +1,164 @@
+[[change]]
+id = "msgspec-untagged-union-warning-reason"
+category = "notice"
+title = "msgspec output says why --use-msgspec-tagged-unions cannot tag a discriminated union it warns about"
+summary = "The warning that msgspec cannot decode a discriminated union whose Struct types are not all tagged suggested passing `--use-msgspec-tagged-unions` also where that option leaves the variants untagged, for example when the variants take the tag field from a shared base (the usual `allOf` polymorphism of OpenAPI documents) or a variant takes more than one tag. Such a warning now says that the option cannot tag them and why, with the reason the option itself prints. Where the option tags the union, the warning still suggests it. The generated models are the same."
+refs = ["#7927"]
+kind = "warning"
+action = "none"
+source = "release-note"
+covers = [
+    "main/jsonschema/msgspec_tag_below_instance_field/msgspec_tag_below_instance_field[default].warnings.txt",
+    "main/jsonschema/msgspec_tag_below_instance_field/msgspec_tag_below_instance_field[payload_name].warnings.txt",
+    "main/jsonschema/msgspec_wide_int_tags/msgspec_wide_int_tags[default].warnings.txt",
+    "main/openapi/main_openapi/discriminator_msgspec_default[shared-variants].warnings.txt",
+    "main/openapi/main_openapi/discriminator_msgspec_default[two-tags-const-first].warnings.txt",
+    "main/openapi/main_openapi/discriminator_variant_tag_warnings[discriminator_shared_variant_tags-msgspec.Struct-extra_args1]._warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[discriminator_narrowing-msgspec.Struct-collapse-root-models].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[discriminator_narrowing-msgspec.Struct-default].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[discriminator_narrowing-msgspec.Struct-use-site-models-for-constrained-refs~9009fef9].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[discriminator_narrowing_inline-msgspec.Struct-collapse-root-models].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[discriminator_narrowing_inline-msgspec.Struct-default].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[discriminator_narrowing_inline-msgspec.Struct-u~2d16aeb0.warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[ref_branches_beside_properties-msgspec.Struct-collapse-root-models].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[ref_branches_beside_properties-msgspec.Struct-default].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[ref_branches_beside_properties-msgspec.Struct-u~94e49329.warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[discriminator_narrowing-msgspec.Struct-collapse-root-models~7b21f0ed].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[discriminator_narrowing-msgspec.Struct-default].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[discriminator_narrowing-msgspec.~a50b8b95.warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[discriminator_narrowing_inline-msgspec.Struct-default].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[discriminator_narrowing_inline-m~2ca8ddd1.warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[discriminator_narrowing_inline-m~e747080a.warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[ref_branches_beside_properties-msgspec.Struct-default].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[ref_branches_beside_properties-m~29c4323c.warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[ref_branches_beside_properties-m~664ae03c.warnings.txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/msgspec_tag_below_instance_field.json",
+    "tests/data/jsonschema/msgspec_wide_int_tags.json",
+    "tests/data/openapi/discriminator_integer_mapping.yaml",
+    "tests/data/openapi/discriminator_mapping_msgspec_untagged.yaml",
+    "tests/data/openapi/discriminator_msgspec_shared_variant_two_tags_const_first.yaml",
+    "tests/data/openapi/discriminator_shared_variant_tags.yaml",
+    "tests/data/openapi/schema_intersection/discriminator_narrowing.yaml",
+    "tests/data/openapi/schema_intersection/discriminator_narrowing_inline.yaml",
+    "tests/data/openapi/schema_intersection/ref_branches_beside_properties.yaml",
+]
+backends = ["msgspec.Struct"]
+options = "*"
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\.$"
+
+[[change.cells]]
+input = ["tests/data/openapi/shared_enum_discriminator"]
+backends = ["msgspec.Struct"]
+options = "*"
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."
+
+[[change.cells]]
+input = [
+    "tests/data/openapi/*",
+    "tests/data/openapi/*/**",
+]
+backends = ["msgspec.Struct"]
+options = [[]]
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."
+
+[[change.cells]]
+input = [
+    "tests/data/asyncapi/*",
+    "tests/data/asyncapi/*/**",
+]
+backends = ["msgspec.Struct"]
+options = [[]]
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/[a-d]*",
+    "tests/data/jsonschema/[a-d]*/**",
+]
+backends = ["msgspec.Struct"]
+options = [[]]
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/[e-m]*",
+    "tests/data/jsonschema/[e-m]*/**",
+]
+backends = ["msgspec.Struct"]
+options = [[]]
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."
+
+[[change.cells]]
+input = [
+    "tests/data/asyncapi/string_discriminator",
+    "tests/data/jsonschema/discriminator_enum_const_outside_enum.json",
+    "tests/data/jsonschema/discriminator_enum_unnamed_tags.json",
+    "tests/data/jsonschema/discriminator_inherited_schema_tag.json",
+    "tests/data/jsonschema/serde_tagged_all_of_parts.json",
+    "tests/data/openapi/discriminator_allof.yaml",
+    "tests/data/openapi/discriminator_enum_duplicate.yaml",
+    "tests/data/openapi/discriminator_enum_modules.yaml",
+    "tests/data/openapi/discriminator_enum_sanitized.yaml",
+    "tests/data/openapi/discriminator_enum.yaml",
+    "tests/data/openapi/discriminator_field_aliases",
+    "tests/data/openapi/discriminator_inline_variants.yaml",
+    "tests/data/openapi/discriminator_mapped_variants",
+    "tests/data/openapi/discriminator_mapping_other_document",
+    "tests/data/openapi/discriminator_merged_variant_tag_limits.yaml",
+    "tests/data/openapi/discriminator_merged_variant_tags_nested_clash.yaml",
+    "tests/data/openapi/discriminator_msgspec_tagged_unions_inherited.yaml",
+    "tests/data/openapi/discriminator_multiple_aliases_allof.yaml",
+    "tests/data/openapi/discriminator_no_mapping.yaml",
+    "tests/data/openapi/discriminator_partial_mapping.yaml",
+    "tests/data/openapi/discriminator_pattern_mismatch.yaml",
+]
+backends = ["msgspec.Struct"]
+options = "*"
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."
+
+[[change.cells]]
+input = [
+    "tests/data/openapi/discriminator_reuse_variant_module_base_fields.yaml",
+    "tests/data/openapi/discriminator_shared_written_tag",
+    "tests/data/openapi/discriminator_with_properties.yaml",
+    "tests/data/openapi/include_schemas",
+    "tests/data/openapi/inherited_placeholder_module_order",
+    "tests/data/openapi/msgspec_enum_values_in_discriminator_modules",
+    "tests/data/openapi/msgspec_enum_values_in_discriminator.yaml",
+    "tests/data/openapi/schema_intersection",
+    "tests/data/openapi/variant_tag_values",
+]
+backends = ["msgspec.Struct"]
+options = "*"
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."
+
+[[change.cells]]
+input = [
+    "payload:openapi/**",
+]
+input_file_type = "openapi"
+backends = ["msgspec.Struct"]
+options = "*"
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."
+
+[[change.cells]]
+input = [
+    "payload:jsonschema/**",
+]
+input_file_type = "jsonschema"
+backends = ["msgspec.Struct"]
+options = "*"
+aspects = ["message", "warning"]
+match = "msgspec cannot decode the discriminated union \\S+: its Struct types .* are not all tagged(\\. Pass --use-msgspec-tagged-unions to tag them|, and --use-msgspec-tagged-unions cannot tag them: .*)\\."

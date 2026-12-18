@@ -1,0 +1,46 @@
+[[change]]
+id = "msgspec-untagged-union-modules-cases"
+category = "harness"
+title = "Test the msgspec untagged-union warnings of unions whose base struct another module tags"
+summary = "Adds runs without --use-msgspec-tagged-unions of the two OpenAPI inputs whose variants' base struct a union of another module tags, storing their models and warnings, and an OpenAPI input where an earlier module tags by a const a union of a struct that a union of a later module tags by another property, with its models, warnings and payload validation records. The package writes the same models and warnings as before."
+refs = ["#7927"]
+covers = [
+    "main/openapi/main_openapi/msgspec_untagged_unions_modules[msgspec_tagged_unions_modules].warnings.txt",
+    "main/openapi/main_openapi/msgspec_untagged_unions_modules[msgspec_tagged_unions_modules]/",
+    "main/openapi/main_openapi/msgspec_untagged_unions_modules[msgspec_tagged_unions_modules_variants_first].warnings.txt",
+    "main/openapi/main_openapi/msgspec_untagged_unions_modules[msgspec_tagged_unions_modules_variants_first]/",
+    "main/openapi/main_openapi/msgspec_untagged_unions_modules[msgspec_untagged_unions_modules_related].warnings.txt",
+    "main/openapi/main_openapi/msgspec_untagged_unions_modules[msgspec_untagged_unions_modules_related]/",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_discrim~26e0e14d.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_discrim~c75727dd.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_discrim~dfb15eed.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_discrim~eb7fc704.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~05fd99e8.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~0f1ad22e.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~12b99c30.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~b3299664.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~fdba2e0e.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_dis~28c9a466.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_dis~312a575e.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_dis~580f44be.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_dis~68ee8f22.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_dis~d970a44a.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~5470ee2c.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~63dfa2fb.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~7ea7370f.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~90f3aee1.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~9e1cc8b0.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_discriminato~08f04389.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_discriminato~29bea5b3.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_discriminato~5291ba84.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_discriminato~783270e4.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_discriminato~c81fbbf2.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_discriminato~df1156dd.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_discriminator_ms~3b9c3c58.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_discriminator_ms~4453a440.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_discriminator_ms~832ad1a2.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_discriminator_ms~e104d055.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_discriminator_ms~e27462de.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_discriminator_ms~f6cfa3c6.errors.txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_discriminator_msgspec_untagged_unions_modules_related.yaml].txt",
+]

@@ -1,0 +1,4 @@
+Cage {"title": "a", "pet": {"kind": "Cat", "name": "Tom"}}: TypeError
+Cage {"pet": {"kind": "Dog", "barks": true}}: TypeError
+Cage {"pet": {"kind": "Kitten", "name": "Tom"}}: TypeError
+Basket: not generated

@@ -1,0 +1,47 @@
+openapi: 3.1.0
+info: {title: order, version: "1"}
+paths: {}
+components:
+  schemas:
+    zkinds.Kinded:
+      oneOf:
+        - $ref: "#/components/schemas/pets.Cat"
+        - $ref: "#/components/schemas/pets.Dog"
+      discriminator:
+        propertyName: kind
+        mapping:
+          cat: "#/components/schemas/pets.Cat"
+          dog: "#/components/schemas/pets.Dog"
+    animals.Animal:
+      oneOf:
+        - $ref: "#/components/schemas/pets.Cat"
+        - $ref: "#/components/schemas/pets.Bird"
+      discriminator:
+        propertyName: petType
+        mapping:
+          cat: "#/components/schemas/pets.Cat"
+          bird: "#/components/schemas/pets.Bird"
+    pets.Cat:
+      type: object
+      required: [petType, kind]
+      properties:
+        petType: {type: string}
+        kind: {type: string, const: cat}
+    pets.Dog:
+      type: object
+      required: [petType, kind]
+      properties:
+        petType: {type: string}
+        kind: {type: string, const: dog}
+    pets.Puppy:
+      allOf:
+        - $ref: "#/components/schemas/pets.Dog"
+        - type: object
+          properties:
+            kind: {type: string, enum: [dog, puppy]}
+            age: {type: integer}
+    pets.Bird:
+      type: object
+      required: [petType]
+      properties:
+        petType: {type: string}

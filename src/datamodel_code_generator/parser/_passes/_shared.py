@@ -2781,11 +2781,14 @@ def _tag_field_matches(
     )
 
 
-def _keeps_instance_field(field: DataModelFieldBase, source_name: str) -> bool:
-    """Return whether a field is an instance field that the document names ``source_name`` (``tag_field_kept``)."""
+def _keeps_instance_field(field: DataModelFieldBase, source_name: str, *, is_class_var: bool | None = None) -> bool:
+    """Return whether a field is an instance field that the document names ``source_name`` (``tag_field_kept``).
+
+    The field is a class variable where ``is_class_var`` says so, else where its extras do.
+    """
     return tag_field_kept(
         source_name,
-        is_class_var=bool(field.extras.get("is_classvar")),
+        is_class_var=bool(field.extras.get("is_classvar")) if is_class_var is None else is_class_var,
         name=field.name,
         original_name=field.original_name,
         alias=field.alias,

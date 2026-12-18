@@ -1,0 +1,10 @@
+{
+  "Cage": [
+    {"title": "a", "pet": {"kind": "Cat", "name": "Tom"}},
+    {"pet": {"kind": "Dog", "barks": true}},
+    {"pet": {"kind": "Kitten", "name": "Tom"}}
+  ],
+  "Basket": [
+    {"pet": {"kind": "Kitten", "name": "Tom"}}
+  ]
+}
