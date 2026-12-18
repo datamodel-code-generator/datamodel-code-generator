@@ -1,0 +1,8 @@
+[[change]]
+id = "stamp-upgrade-guide-01140-gate-cells"
+category = "harness"
+title = "Gate shard cells after the 0.114.0 stamp"
+summary = "The stamp releases the change records of 0.114.0, so the gate script test judges fewer cells and splits them over its shards differently; the package writes the same output."
+covers = [
+    "behaviour_diff_script/gate_shards_judge_the_stale_entries_of_an_unsharded_run.txt",
+]

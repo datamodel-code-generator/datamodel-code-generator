@@ -24,6 +24,7 @@
 "20261206" = "0.109.0"
 "20261208" = "0.110.0"
 "20261216" = "0.113.0"
+"20261217" = "0.114.0"
 
 [options]
 "--apply-default-values-to-true-properties" = "0.102.0"
@@ -50,6 +51,7 @@
 "--openapi-include-schemas" = "0.113.0"
 "--order-bool-before-float-union-members" = "0.108.0"
 "--read-allof-parents-as-their-models" = "0.101.0"
+"--read-const-at-roots" = "0.114.0"
 "--read-format-as-annotation" = "0.97.0"
 "--read-ids-with-empty-fragment" = "0.97.0"
 "--read-implied-options-from-merged-values" = "0.97.0"
@@ -77,4 +79,5 @@
 "--use-unmapped-variant-tag-values" = "0.98.0"
 "--use-validate-default-for-root-model-type-aliases" = "0.98.0"
 "--use-x-python-import-for-every-ref" = "0.97.0"
+"--use-x-python-type-for-every-object" = "0.114.0"
 "--write-pyproject-config" = "0.102.0"

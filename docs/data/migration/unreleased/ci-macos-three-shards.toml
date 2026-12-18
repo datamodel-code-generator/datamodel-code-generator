@@ -1,8 +1,0 @@
-[[change]]
-id = "ci-macos-three-shards"
-category = "harness"
-title = "The macOS selection tests of a pull request run in three shards per Python version instead of two"
-summary = "Only the CI matrix changes; the package writes the same output."
-covers = [
-    "ci_workflow/workflow_matrix_and_coverage_contract.txt",
-]

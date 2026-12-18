@@ -1,0 +1,310 @@
+# The changes of 0.114.0, moved from docs/data/migration/unreleased/ when the release was stamped.
+
+[[change]]
+id = "asyncapi-merged-avro-header-layers"
+category = "experimental"
+title = "Merged AsyncAPI message headers read an Avro Multi Format Schema Object as the JSON Schema it converts to"
+summary = "Under `--merge-message-trait-headers` (and the dated presets that set it), headers of a message trait or of the message given in Avro (`schemaFormat: application/vnd.apache.avro...`) are merged as the JSON Schema dcg converts them to, with their nested records and enums, as when the Avro headers are the only ones. The headers of the other traits or of the message were dropped before, or the Avro ones were. As with JSON Schema headers, the message's own `required` list replaces the trait's. Where two layers hold a recursive record or a recursive JSON Schema `$ref`, the merge keeps the later layer's reference where the same two schemas meet again; generation stopped at the recursion limit for such layers before, in JSON Schema as well. Headers in Protocol Buffers or XML Schema that have to be merged with other headers now stop generation with an error instead of writing a class that lacks the other headers."
+refs = ["#8212"]
+decision = ["#8212"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["input-format.asyncapi"], input_file_types = ["asyncapi"], options = ["--merge-message-trait-headers"] }
+
+[[change]]
+id = "asyncapi-shared-file-wrapper-components"
+category = "experimental"
+title = "AsyncAPI wrapper components of a shared file are read as the schemas they hold"
+summary = "A Multi Format Schema Object (`schemaFormat` + `schema`) under `components.schemas` of a file that a `$ref` loads, in an AsyncAPI, JSON Schema or OpenAPI format, is now written as the schema it holds, as the same component of the input document is: `class Trace(BaseModel)` with the fields of its schema instead of `class Trace(RootModel[Any])`, which accepted any value. Headers merged with `--merge-message-trait-headers` and payloads that name the same wrapper now share that one class instead of a second copy (`Trace1`). The wrapper components of a loaded file that the input names nowhere change the same way, with or without the option. A `$ref` inside a schema to such a wrapper still reads the wrapper object (#8189); its schema is now also written, as for a wrapper of the input document."
+refs = ["#8211"]
+decision = ["#8211"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["input-format.asyncapi"], input_file_types = ["asyncapi"], options = ["--merge-message-trait-headers"] }
+
+[[change]]
+id = "client-method-docstrings-describe-arguments"
+category = "experimental"
+title = "Document client method arguments and responses with --use-schema-description"
+summary = "With --use-schema-description, each generated client method's docstring gains an Args: section naming each parameter with its description (its own, else its schema's), the request body and each body field the method takes, and a Returns: section naming each success response with its description, default only when no other success response is declared. With --client-tools, the JSON schema of each tool argument that stands for a parameter takes the parameter's description, except under --untrusted-input. Clients generated without --use-schema-description, the tool descriptions, the servers and the models are unchanged."
+refs = ["#8113"]
+decision = ["#8114"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+
+[[change]]
+id = "conditional-properties-either-outcome"
+category = "experimental"
+title = "Schema validators type a property of then and else by what either outcome of if allows"
+summary = "With `--generate-schema-validators` (or `--schema-validator-type pydantic-v2`), a property that only `then` or `else` declares was typed by the first branch that declares it, so a document that takes the other outcome of `if` was rejected although the schema accepts it: in a schema whose `then` and `else` both declare `plugins` as arrays of different objects (a `buf.gen.yaml` with `version: v1` and `version: v2`), `{\"version\": \"v2\", \"plugins\": [{\"local\": \"cpp\"}]}` failed. The property now admits what either outcome allows: the union of the two declared types (`list[Plugin] | list[Plugin1]`, where the models of `else` take the next suffix), `<type> | Any` for a key that one outcome leaves open (a key only `then` declares: `port: int | Any`), the type of the schema the other outcome gives a key it does not declare (the `patternProperties` schemas whose pattern matches the key, else an `additionalProperties` schema: `port: int | str`), and the type of the other outcome where one outcome forbids the key. Each outcome is read with its `allOf` members and the schema its `$ref` names, and a property that `then` and `else` declare only through them is generated too; a key that only an `anyOf`, `oneOf` or `if` inside an outcome constrains stays open. A property the object itself declares keeps its schema. A document whose `if` holds but whose value has the shape of the other outcome is accepted, as it is without the option, because the annotation of a field cannot depend on another field."
+refs = ["#6735"]
+decision = ["#6735"]
+kind = "experimental"
+action = "review"
+affects = { experimental = ["cli-option.generate-schema-validators", "cli-option.schema-validator-type"] }
+source = "release-note"
+
+[[change]]
+id = "config-fields-in-one-base"
+category = "api"
+title = "GenerateConfig and ParserConfig share their settings through one base class"
+summary = "The two config models inherit the settings they declare alike from one base class; no field, default, validator or option changes. The order of their model_fields changes (the shared settings come first), and the TypedDict written from GenerateConfig gains the matching base."
+refs = ["#8064"]
+decision = ["#8064"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.config.GenerateConfig", "datamodel_code_generator.config.ParserConfig"] }
+
+[[change]]
+id = "input-declared-ids-not-requested"
+category = "decided-change"
+title = "A URL another document of the run declares as an $id names that document unless it serves another schema"
+summary = "A $ref to a URL that another document of the run declares as an $id of its own (a root $id, or id, an anchor or a JSON pointer below it), such as an extension schema of a folder referring to its base schema by the base's published URL, is resolved to the document that declares it where the URL serves nothing or a copy equal to the declared schema. The URL is still requested without --read-refs-in-their-resources, as before, and where it serves a different copy (a live URL, or a copy under --http-local-ref-path) that copy is read as up to 0.113.0. Up to 0.113.0 an equal copy was read too, so a second model was written from it into the referring module; that module now imports the model from the module of the document that declares the URL. A nested $id of a $defs member of another document and an $id of a component of another OpenAPI document are resolved before any request, as where the declaring file came first; up to 0.113.0 a run in which the referring file came first requested the URL and read its copy. Where that copy differs from the declaration of the input, the model now has the fields of the input: a base class built from the served copy comes from the input that declares the $id, for a nested $id in a bundle and for an OpenAPI component $id. A URL the referring document declares itself is loaded as before (--read-ids-with-empty-fragment), and read as declared where nothing can be read there. Under --read-refs-in-their-resources nothing is requested, as before."
+refs = ["#7965"]
+decision = ["#7965"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+keep = { note = "A served copy that differs from the declared schema is still read; nothing restores the second model written from an equal copy: point the $ref at a URL no document of the run declares, or generate the referring schema without the document that declares it." }
+
+[[change]]
+id = "input-id-declared-by-two-inputs"
+category = "decided-change"
+title = "A $id that two inputs declare names the last of them in input order"
+summary = "When two documents of a directory or list input declare the same `$id` (a copied or next-version schema whose `$id` was not bumped) and another document refers to that URL, the reference names the document that comes last in input order, and the run warns with the URL, every document that declares it and the one used, and says to give each document an `$id` of its own. Where the reference reads an equal schema under each declaration (two copies of one document; `1` and `true` are different values), it names the last one too and the run warns of nothing, and so does a reference to an `$anchor` that only one of the documents declares. A reference to a URL that no other document declares is unchanged, and so is a reference of a document to a URL it declares itself, which names its own declaration, by a JSON pointer or by an `$anchor`, without --read-refs-in-their-resources. Up to 0.113.0 the document read depended on where the referring file sorted: the last declarer when the referring file came after both, the first one when it came between them. When it came before both, the run requested the URL (failing where it answered 404 or remote references were refused), and now reads the last declarer. A referring file between two declarers now gets the last declarer's model as its base class, so a model that extends it gains the properties that declarer adds."
+refs = ["#7965"]
+decision = ["#7965"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+keep = { note = "Give each document an $id of its own, or keep only one of the copies in the input." }
+
+[[change]]
+id = "inputs-read-before-first-parse"
+category = "default-fix"
+title = "Read every input of a directory or list before the first is parsed"
+summary = "A directory or list input whose files refer to each other by `$id` (or `id`, an `$anchor` or a nested `$id` below it) now generates in every file order: the file that declares the `$id` is read before the first file is parsed, so a file parsed earlier resolves the reference to it as a file parsed later did. Up to 0.113.0 a run in which the referring file came first requested the URL and failed where the request found nothing (an HTTP error, a network error, a blocked host, or a request refused under --no-allow-remote-refs). JSON Schema, OpenAPI and AsyncAPI inputs are read this way, AsyncAPI also under --read-refs-in-their-resources, and --open-enums responses no longer needs --read-refs-in-their-resources on a directory or list input, where it was refused up to 0.113.0."
+refs = ["#7965"]
+decision = ["#7965"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+
+[[change]]
+id = "keep-overridden-inherited-fields"
+category = "decided-change"
+kind = "default-output"
+action = "review"
+source = "release-note"
+affects = { output_model_types = ["typing.TypedDict"], options = ["--type-overrides"] }
+title = "A TypedDict keeps a key of its base whose type --type-overrides writes"
+summary = "Since 0.90.0, where a TypedDict subclass narrows a key of its base (or requires one) and writes the keys of its base itself, a key whose type --type-overrides writes (an override of the model it references, of the key itself, or with --type-overrides-replace-whole-type) was dropped from the base and from the subclass, so documents lost that key when decoded and an invalid value was not checked. The key is kept again, typed as the override says, and a key the base requires is required again, so msgspec rejects a document without it. A subclass key that narrowed a key of its base to a reference that --type-overrides maps took the type of the base and was required. A subclass key named by a scoped override (\"Child.x\") now takes the override instead of the type of the base. A subclass that requires an inherited key whose type --type-overrides writes is written with the keys of its base instead of subclassing it (`class RequiredX(TypedDict)` instead of `class RequiredX(Base)`), as without the override, so a type checker no longer accepts it where the base is expected. Decided by the owner on 2026-12-17: the dropped key is fixed in the default output."
+keep = { note = "No option restores the dropped key: it lost the values of documents that held it." }
+refs = ["#8216"]
+decision = ["#8216"]
+
+[[change]]
+id = "model-init-arguments-in-one-typeddict"
+category = "api"
+title = "The output model classes take their constructor keywords from one TypedDict"
+summary = "DataClass, the pydantic BaseModel classes, Struct, TypedDict, Enum and the union and scalar bases declare their constructor keywords through DataModelArguments instead of repeating them. They accept the same keywords as before, and now also frozen and dataclass_arguments, which DataModel already took; extra_template_data of the pydantic classes is annotated defaultdict[str, dict[str, Any]], as on DataModel."
+refs = ["#8064"]
+decision = ["#8064"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.model.base.DataModel"] }
+
+[[change]]
+id = "msgspec-collapsed-union-tag-warning-flattened-bases"
+category = "notice"
+title = "msgspec output warns about a variant that collapsed unions map to different tags also where the merged models have bases with fields"
+summary = "With `--reuse-model --collapse-reuse-models`, the warning that a variant of discriminated unions that map the tag property to different tags keeps one union's tag, so the other union cannot decode the tag it lost, was missing where msgspec copies the fields of two or more bases into the merged models. It is now printed there too, with and without `--use-msgspec-tagged-unions`. The generated models are the same."
+refs = ["#8091"]
+kind = "warning"
+action = "warn"
+source = "release-note"
+
+[[change]]
+id = "msgspec-merge-chain-meta-unjoined-pattern"
+category = "notice"
+kind = "warning"
+action = "warn"
+title = "msgspec output warns where an alias keeps its own pattern without the pattern of the alias it names"
+summary = "An alias whose `pattern` narrows an alias that sets another `pattern` is written with one `Meta` that checks both. Where no single pattern checks both (a lookbehind such as `(?<!x)y` beside `^\\w+$`), the alias keeps its own pattern and a `UserWarning` names the pattern it leaves out."
+refs = ["#7926", "#8222"]
+source = "release-note"
+
+[[change]]
+id = "msgspec-merge-chain-meta"
+category = "crash-fix"
+kind = "default-output"
+action = "none"
+source = "release-note"
+title = "msgspec output decodes an alias that narrows a bound of the alias it names"
+summary = "A schema such as `Longer: {anyOf: [{$ref: Short}], minLength: 3}` with `Short: {type: string, minLength: 2}` was written `Longer = Annotated[Short, Meta(min_length=3)]`, which msgspec refuses to decode (`Multiple Meta annotations setting min_length`, or `Cannot set both gt and ge`), and so was every Struct that used it. Such an alias now writes the type the chain ends in with one `Meta` that checks both: the tighter bound or length, both patterns joined, the least common multiple (`Longer = Annotated[str, Meta(min_length=3)]`). Where no single pattern checks both, the narrowing alias keeps its own pattern with a warning. Output where the two set different keywords, or where the alias narrowed lives in another module of a modular output, is unchanged."
+refs = ["#7926", "#8222"]
+
+[[change]]
+id = "msgspec-untagged-union-warning-reason"
+category = "notice"
+title = "msgspec output says why --use-msgspec-tagged-unions cannot tag a discriminated union it warns about"
+summary = "The warning that msgspec cannot decode a discriminated union whose Struct types are not all tagged suggested passing `--use-msgspec-tagged-unions` also where that option leaves the variants untagged, for example when the variants take the tag field from a shared base (the usual `allOf` polymorphism of OpenAPI documents) or a variant takes more than one tag. Such a warning now says that the option cannot tag them and why, with the reason the option itself prints. Where the option tags the union, the warning still suggests it. The generated models are the same."
+refs = ["#7927"]
+kind = "warning"
+action = "none"
+source = "release-note"
+
+[[change]]
+id = "named-simple-type-defaults-typed"
+category = "experimental"
+title = "XML Schema defaults and fixed values of named simple types are typed"
+summary = "XML Schema and AsyncAPI inputs: the `default` or `fixed` value of an element or attribute whose type is a named `xs:simpleType` (a restriction of `xs:date`, `xs:dateTime`, `xs:int`, `xs:decimal`, `xs:boolean`, `xs:dayTimeDuration`, a named `xs:list`, or a named `xs:union` whose members are tried as in an inline union), also from an imported schema, was written as its text. It is now read as a value of that type, as builtin and inline types already were: `Field(datetime_module.date.fromisoformat('2022-01-09'), ...)` instead of `'2022-01-09'`, `5` instead of `'5'`, `True` instead of `'true'`, and a list default is a list. Under the presets and for dataclass and msgspec output the default was a `str` on a typed field; without a preset a named list default made the Pydantic model fail to build. A fixed value of a named `xs:int` or `xs:boolean` type is now `Literal[5]` / `Literal[True]` instead of `Literal['5']` / `Literal['true']`; payloads that send the XML text as a JSON string no longer match it. A fixed value of a named `xs:decimal` or `xs:double` type was `Literal['1.0']` and is now a `Decimal` or `float` field that defaults to it, as an inline `xs:decimal` already was: it accepts the number, and like the inline form it does not reject another value."
+refs = ["#8254", "#8191"]
+decision = ["#8254"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["input-format.xmlschema", "input-format.asyncapi"], input_file_types = ["xmlschema", "asyncapi"] }
+
+[[change]]
+id = "nullable-body-docstring-fields"
+category = "experimental"
+title = "Document the request body fields of nullable bodies and drop a wrong required note"
+summary = "With --use-schema-description and --client-body-arguments both, the Args: section of a client method lists the field descriptions of a request body that is a nullable or single-model anyOf or oneOf, its null branch written in place or as a reference, as it does for a body that is a reference, and notes a required body only when a call without arguments sends no valid body: 'required unless its fields are given' when the model of the media sent without media_type has a required field or, under --generate-schema-validators, a minProperties check, and 'required unless media_type selects its fields' when no media is sent without media_type or that media has no fields. A body whose fields are all optional is built empty and gets no note. Clients generated without --use-schema-description, the tool descriptions, the servers and the models are unchanged."
+refs = ["#8227"]
+decision = ["#8234"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+
+[[change]]
+id = "read-const-at-roots-api"
+category = "api"
+title = "Config field for --read-const-at-roots"
+summary = "The option adds its config field read_const_at_roots (default False) to the generate config and the parser config. Nothing is removed or changed."
+refs = ["#8230"]
+decision = ["#8230"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.config.GenerateConfig", "datamodel_code_generator.generate"] }
+
+[[change]]
+id = "recommend-options-on-parsed-schemas"
+category = "experimental"
+title = "--recommend-options reports on what generation parses"
+summary = "--recommend-options on an OpenAPI input reads the schemas the parser parsed instead of walking the document a second time, so the signals follow generation. Where generation itself fails on the input or on the --diff-against document (for example a missing external file, a failing remote document or a media type the api scope refuses), the recommender stops with generation's error instead of counting the schema anyway: with --openapi-scopes api an input with an invalid media type now ends with generation's \"Invalid media type\" error, and a --diff-against document that generation refuses now ends the command with exit 2 and an error that names the document, instead of a report of the rules alone."
+refs = ["#8064"]
+decision = ["#8064"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.recommend-options"] }
+
+[[change]]
+id = "recommend-options-reads-unread-const-roots"
+category = "experimental"
+title = "--recommend-options counts the const roots the parser leaves any value, for every input kind"
+summary = "--recommend-options suggests --read-const-at-roots where the parser leaves a root that holds a const any value, as it now reads the schemas a generation of the command parses for JSON Schema and AsyncAPI inputs too, not only for OpenAPI. A const object closed by additionalProperties: false, or open by true or a schema, now counts; a map of typed values does not. The count is the same whether the command reads such consts or not, so a command that sets --read-const-at-roots is told it already sets it. Where that generation fails, the report still comes out: the counts and facts that read what it parses are not measured, a note names the counts with the error, and the rules that read them do not apply. Without a mode, the command now also generates the --diff-against document of a JSON Schema or AsyncAPI input to estimate its size, as it did for OpenAPI; when that generation fails, the command stops with `Generation of --diff-against ... failed: ...` instead of printing a report, the same for every input kind."
+refs = ["#8233"]
+decision = ["#8249"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.recommend-options"] }
+
+[[change]]
+id = "schema-validators-propertyless-sites"
+category = "experimental"
+title = "Schema validators check the required groups of objects that list no properties"
+summary = "With `--generate-schema-validators` (or `--schema-validator-type pydantic-v2`), an object that lists no properties, which is written as `dict[str, Any]`, `Any` or a `RootModel` of a mapping (a property, an array item, a map or pattern property value, a union branch, a `$defs` entry or the root), had its `required`, `oneOf`, `anyOf` and `not` required groups and its if/then/else required names left unchecked: `{\"x-a\": {\"a\": 1, \"b\": 2}}` and `{\"x-a\": {}}` were accepted for a `^x-` pattern property whose value says `oneOf: [{required: [a]}, {required: [b]}]`. Its holder now checks them at the value's path by the names of the input, as it checks the groups beside a `$ref`, and a root model of such an object checks them on its own input, taking the validation base as its first base. Values the schema accepts are accepted as before. A union with an object model branch is still not checked, nor is a value that is not an object at a site without `type`; with `--allow-population-by-field-name`, an alias generator or `--use-serialization-alias`, a site typed as a union of models (its oneOf or anyOf branches are classes, however they are composed) is left unchecked as a `$ref` site is, so that input by field name stays accepted, and a warning names each site left unchecked. The warning for a custom `schema_runtime_validation_helpers.jinja2` now names these sites. Class names, fields and types are unchanged, and without the option nothing changes."
+refs = ["#8218", "#7923"]
+decision = ["#8218"]
+kind = "experimental"
+action = "review"
+affects = { experimental = ["cli-option.generate-schema-validators", "cli-option.schema-validator-type"] }
+source = "release-note"
+
+[[change]]
+id = "typed-dict-unused-default-import"
+category = "output-text"
+kind = "output-text"
+action = "none"
+source = "release-note"
+title = "TypedDict output of an XML Schema no longer imports datetime for the defaults it drops"
+summary = "An XML Schema element with a date, time, dateTime or dayTimeDuration default, generated as `typing.TypedDict`, imported `datetime as datetime_module` for the default when the field's type kept the logical class (`datetime`, `timedelta`, a union with such a member such as `datetime | Decimal`, or a date type set with `--type-overrides`), although a TypedDict writes no default and no line used the import. The import is no longer written; the keys, their types and the parsed values are the same."
+refs = ["#7840"]
+
+[[change]]
+id = "union-member-root-keeps-converted-default"
+category = "experimental"
+title = "The root model of an XML Schema union member gets the date default of its element"
+summary = "XML Schema and AsyncAPI inputs: an element whose inline `xs:union` of `xs:date` and a restricted `xs:int` has a `default`, generated as Pydantic models with `--field-constraints`, `--use-annotated` or a preset up to 20261017, wrote the default of the member's root model (`Window.root`) as a dict of the converter's internal fields since 0.76.0. The root now gets `datetime_module.date.fromisoformat(...)` as the element's field does, as 0.74.0 wrote it; the same holds for list items and named complex types. `--keep-field-defaults-off-branch-roots` (presets 20261027 and later) leaves the default off the root as before. Type alias members (dataclass, msgspec) write no default and import nothing for it."
+refs = ["#8209", "#7925"]
+decision = ["#8209"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["input-format.xmlschema", "input-format.asyncapi"], input_file_types = ["xmlschema", "asyncapi"], options = ["--field-constraints", "--use-annotated"] }
+
+[[change]]
+id = "url-input-directory-keeps-its-slash"
+category = "crash-fix"
+title = "A `--url` input whose path ends in `/` or holds an empty segment is fetched once"
+summary = "A `--url` input such as `https://host/schemas/` or `https://host/api//openapi.yaml` failed with `HTTP 404 error fetching` when a local `$ref` read a schema not parsed yet: the document was fetched again at a URL without the trailing slash or the empty segment. A host root (`https://host/`) was fetched twice. The input is now fetched once, as a document named by a `$ref` already was. This has failed since `--url` was added (0.9.1)."
+refs = ["#8194", "#8208"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+
+[[change]]
+id = "url-input-directory-reads-relative-refs-under-it"
+category = "decided-change"
+decision = ["#8208"]
+title = "Relative `$ref`s in a `--url` input ending in `/` resolve under that directory"
+summary = "A relative `$ref` (`child.yaml#/...`) in a document fetched from a URL ending in `/` (`https://host/schemas/`) now names `https://host/schemas/child.yaml`, as RFC 3986 resolves it and as a `$ref`'d document at a directory URL already did. Before, in 0.113.0 and earlier, the base was the URL without its trailing slash, so the same `$ref` named `https://host/child.yaml`. A run that worked only because the server also answers the parent path reads another file now, or fails when only the parent path has it. Inputs whose URL does not end in `/` are unchanged."
+refs = ["#8194", "#8208"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+affects = { input_file_types = ["openapi", "jsonschema"] }
+keep = { note = "Nothing restores the old base: serve the referenced file under the directory of the input URL, or give the `$ref` an absolute path (`/child.yaml#/...`) or URL." }
+
+[[change]]
+id = "url-input-keeps-parameters"
+category = "crash-fix"
+title = "A `--url` input with path parameters (`;name=value`) is fetched once, with them"
+summary = "A `--url` input whose server needs path parameters (`https://example.com/api.yaml;version=2`) failed with `HTTP 403 error fetching` when a local `$ref` read a schema not parsed yet: the URL was fetched again without its parameters, as it was without its query before. The input is now fetched once."
+refs = ["#8174"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+
+[[change]]
+id = "url-input-keeps-query"
+category = "crash-fix"
+title = "A `--url` input whose query string the server needs is fetched once, with its query"
+summary = "A `--url` input whose server needs the query string (a token or a signature) failed with `HTTP 403 error fetching` when a local `$ref` read a schema not parsed yet: the URL was fetched again without its query. The input is now fetched once. A relative `$ref` to another document is resolved as before; `--http-query-parameters` adds a parameter to every request."
+refs = ["#8174"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+
+[[change]]
+id = "xmlschema-union-value-first-accepting-member"
+category = "experimental"
+title = "XML Schema union defaults and fixed values take the first member that accepts them"
+summary = "XML Schema and AsyncAPI inputs: the `default` or `fixed` value of an element or attribute whose type is an `xs:union`, named or inline, is read as the first member whose type and facets accept it, as XML Schema reads a union value: its enumeration, pattern, length and bounds, and the lexical form of its type. Before, the search stopped at the first string member, also one that does not accept the value. A default `1` on a union of a string enumeration such as `unbounded` and `xs:int` was `'1'` and is now `1`; a default `7` on a union of a date type and `xs:int` was `'7'` and is now `7`; a default `20` on a union of an `xs:int` with `maxInclusive` 10 and `xs:string` was `20` and is now `'20'`. A fixed value read this way is `Literal[4]` instead of `Literal['4']`. A value no member accepts stays the text."
+refs = ["#8254", "#8253"]
+decision = ["#8254"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["input-format.xmlschema", "input-format.asyncapi"], input_file_types = ["xmlschema", "asyncapi"] }
