@@ -1347,9 +1347,14 @@ class DataType(_BaseModel):  # noqa: PLR0904
 
         It does not when the model holds null itself and ``--omit-redundant-reference-null`` dropped it at the use.
         """
-        return _nullability_core().reference_adds_null(
-            null=self._type_null, names_nullable=self._names_nullable_target()
-        )
+        core = _nullability_core()
+        if (
+            self.reference is None
+            and self._type_null.named is None
+            and getattr(type(self), _SCALAR_ATTRS[3]) is _SCALAR_DEFAULTS[3]
+        ):
+            return False
+        return core.reference_adds_null(null=self._type_null, names_nullable=self._names_nullable_target())
 
     @property
     def has_target_null(self) -> bool:
@@ -1384,9 +1389,14 @@ class DataType(_BaseModel):  # noqa: PLR0904
     def _rendered_null_source(self) -> NullSource | None:
         """Return why the rendered type hint includes None, reading the members of a union only when they decide."""
         core = _nullability_core()
+        own, reference = self.is_optional, self.adds_reference_null
+        if own or reference:
+            return "own" if own else "reference"
+        if len(self.data_types) <= 1:
+            return None
         return core.rendered_nullability(
-            own=self.is_optional,
-            reference=self.adds_reference_null,
+            own=False,
+            reference=False,
             member_nulls=self._member_nulls(core) if self._takes_member_null(core) else (),
         )
 
@@ -1450,9 +1460,33 @@ class DataType(_BaseModel):  # noqa: PLR0904
         """Return ``is_optional`` without the None that render preparation wrote (rows MS and SK read it)."""
         return self.is_optional and not self._type_null.rendered
 
+    def _plain_scalar_hint(self) -> str | None:
+        """Return ``self.type`` directly when this type renders as a plain non-optional scalar without wrappers."""
+        text = self.type
+        if not text or self.is_optional or self.is_list or self.is_dict or self.alias:
+            return None
+        if self.reference or self.python_type or self.is_func or self._type_null.named is not None:
+            return None
+        if self.is_set or self.is_frozen_set or self.is_mapping or self.is_sequence:
+            return None
+        cls = type(self)
+        if (
+            getattr(cls, _SCALAR_ATTRS[0]) is not _SCALAR_DEFAULTS[0]
+            or getattr(cls, _SCALAR_ATTRS[1]) is not _SCALAR_DEFAULTS[1]
+            or getattr(cls, _SCALAR_ATTRS[2]) is not _SCALAR_DEFAULTS[2]
+            or getattr(cls, _SCALAR_ATTRS[3]) is not _SCALAR_DEFAULTS[3]
+        ):
+            return None
+        if self.__dict__.get(_UNTYPED_VALUE_DATA_TYPE_KEY) or self.__dict__.get(_FORWARD_REFERENCE_DATA_TYPE_KEY):
+            return None
+        _nullability_core()
+        return text
+
     @property
     def type_hint(self) -> str:
         """Generate the Python type hint string for this DataType."""
+        if (text := self._plain_scalar_hint()) is not None:
+            return text
         return render_type_expr(_build_type_expr(self, base=False))
 
     def _type_hint_and_null(self, expression: object = None) -> tuple[str, NullSource | None]:
@@ -1464,6 +1498,8 @@ class DataType(_BaseModel):  # noqa: PLR0904
         if type(self).type_hint is not DataType.type_hint:
             return self.type_hint, _hint_null(self)
         if expression is None:
+            if (text := self._plain_scalar_hint()) is not None:
+                return text, None
             expression = _build_type_expr(self, base=False)
         return _render_apply(cast("TypeApply", expression))
 
@@ -1746,6 +1782,8 @@ def _evaluated_alias_value(model: object, *, value_row: _AliasValueRow) -> DataT
 
 _ALL_DATA_TYPES_ATTR: Final = "all_data_types"
 _DEFAULT_ALL_DATA_TYPES: Final = DataType.__dict__[_ALL_DATA_TYPES_ATTR]
+_SCALAR_ATTRS: Final = ("_own_text", "_is_forward_reference", "adds_reference_null", "_names_nullable_target")
+_SCALAR_DEFAULTS: Final = tuple(DataType.__dict__[attr] for attr in _SCALAR_ATTRS)
 
 
 def _uses_default_attr(cls: type, owner: type, *attrs: str) -> bool:
@@ -1865,9 +1903,14 @@ def _hint_null(node: DataType, *, reference: bool = True, member_null: bool | No
     collected without a hint pass that None on as the field's.
     """
     core = _nullability_core()
+    own, ref_null = node.is_optional, reference and node.adds_reference_null
+    if own or ref_null:
+        return "own" if own else "reference"
+    if member_null is False or (member_null is None and len(node.data_types) <= 1):
+        return None
     return core.rendered_nullability(
-        own=node.is_optional,
-        reference=reference and node.adds_reference_null,
+        own=False,
+        reference=False,
         member_nulls=_hint_member_nulls(node, core) if member_null is None else (member_null,),
     )
 

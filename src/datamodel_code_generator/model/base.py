@@ -168,6 +168,7 @@ from datamodel_code_generator.types import (
     _copy_data_type,
     _hint_null,
     _hints_in_one_string,
+    _uses_default_attr,
     chain_as_tuple,
 )
 
@@ -1053,6 +1054,10 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
     @property
     def docstring(self) -> str | None:
         """Get the docstring for this field from its description and/or example."""
+        if type(self.extras) is dict and not (
+            self.use_field_description or self.use_field_description_example or self.use_inline_field_description
+        ):
+            return None
         parts = []
         description = self.extras.get("description")
         if self.use_field_description:
@@ -4275,9 +4280,25 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
     @property
     def rendered_fields(self) -> list[DataModelFieldBase | _RenderedDataModelField]:
         """Return fields with docstrings prepared for built-in templates."""
+        if not (fields := _class_body_fields(self)):
+            return []
+        if "_format_docstring" not in self.__dict__ and _uses_default_attr(
+            type(self), DataModel, "_format_docstring", "use_single_line_docstring"
+        ):
+            single_line = self.use_single_line_docstring
+            indent = self.FIELD_DOCSTRING_INDENT
+            return [
+                _RenderedDataModelField(
+                    field,
+                    format_docstring(docstring, indent, use_single_line_docstring=single_line)
+                    if (docstring := field.docstring)
+                    else "",
+                )
+                for field in fields
+            ]
         return [
             _RenderedDataModelField(field, self._format_docstring(field.docstring, self.FIELD_DOCSTRING_INDENT))
-            for field in _class_body_fields(self)
+            for field in fields
         ]
 
 
