@@ -224,9 +224,9 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
         ),
         pytest.param("property_counts_draft07.json", [], id="property-counts-beside-ignored-ref"),
         pytest.param(
-            "one_member_sites_unread_schemas.json",
+            "one_member_sites.json",
             ["--preset", "standard-py314-20261017"],
-            id="one-member-combinators-beside-unread-schemas",
+            id="one-member-combinators-as-their-member",
         ),
         pytest.param(
             "redundant_constraints.json",
@@ -407,8 +407,7 @@ def test_recommend_options_for_schemas(
     only. A union of a number and a boolean, by a type list or by anyOf members, suggests writing bool before float
     only for ``--target-pydantic-version 2``, which reaches the Pydantic releases whose union serializer dumps such a
     bool as a float. An allOf, anyOf or oneOf of one schema, beside no property, reference or discriminator, is a
-    one-member site, which suggests reading it as its member for a preset that does not set that; a schema that does
-    not validate, which generation does not read under ``not`` or ``if``, is none. The component schemas
+    one-member site, which suggests reading it as its member for a preset that does not set that. The component schemas
     ``--openapi-include-schemas`` selects count, with those they and the declarations of the api scope (operations and
     the parameters, request bodies, responses, headers, path items and callbacks of the components) reference, and no
     other. The parameters of an operation count as its scope's walk reads them: with those of its path item it does not
@@ -429,7 +428,9 @@ def test_recommend_options_for_schemas(
     outside the components, the target of a reference such as ``#/x-value`` from a component or a body, or of a
     pointer into a component, counts as the schema it is. A root counts as a const that generation leaves any value
     where the parser's row for it says so, in every input kind: a const object closed by ``additionalProperties:
-    false``, or open by ``true`` or a schema, counts; a map of typed values does not.
+    false``, or open by ``true`` or a schema, counts; a map of typed values does not. Where that generation fails, as
+    for one_member_sites.json, the counts that read its record are not measured and the rules that read them do not
+    apply.
     """
     extra = [] if "--preset" in args else ["--target-python-version", "3.14"]
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))
@@ -496,7 +497,7 @@ def test_recommend_options_reads_each_container_once(tmp_path: Path, capsys: pyt
         pytest.param(
             "integer_asyncapi_component.yaml",
             [],
-            "Error at schema path 'integer_asyncapi_component.yaml#/components/schemas/1': name 1 is not a string\n",
+            "Error at schema path '#/components/schemas/1': name 1 is not a string\n",
             id="asyncapi-component",
         ),
     ],
@@ -512,42 +513,6 @@ def test_recommend_options_rejects_keys_that_are_no_strings(
             expected_exit=Exit.ERROR,
             capsys=capsys,
             expected_stderr=expected_stderr,
-            use_builtin_default_formatter=False,
-        )
-
-
-@pytest.mark.parametrize(
-    ("source", "args", "expected_stderr"),
-    [
-        pytest.param(
-            "numeric_title.json",
-            ["--target-python-version", "3.14", "--recommend-options", "full"],
-            "title='2024' is invalid class name.",
-            id="root-title-no-class-name",
-        ),
-        pytest.param(
-            "one_member_sites.json",
-            ["--preset", "standard-py314-20261017", "--recommend-options"],
-            "Error at schema path 'one_member_sites.json#': ValidationError: 3 validation errors for JsonSchemaObject",
-            id="invalid-definition",
-        ),
-    ],
-)
-def test_recommend_options_ends_in_the_generation_error(
-    source: str, args: list[str], expected_stderr: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """End in the error generation gives for a JSON Schema input, as for every input kind the recommender measures.
-
-    The recommender reads the roots a generation of the command's configuration parses, so a root title that names no
-    class or a definition that is no valid schema ends the command with that generation's error.
-    """
-    shutil.copy(INPUT_PATH / source, tmp_path / source)
-    with chdir(tmp_path):
-        run_main_with_args(
-            ["--input", source, *args],
-            expected_exit=Exit.ERROR,
-            capsys=capsys,
-            expected_stderr_contains=expected_stderr,
             use_builtin_default_formatter=False,
         )
 
@@ -1159,6 +1124,12 @@ def test_recommend_options_small_schema_default(tmp_path: Path, capsys: pytest.C
             id="candidate-limit",
         ),
         pytest.param(
+            [INPUT_PATH / "numeric_title.json"],
+            ["--input", "numeric_title.json", "--target-python-version", "3.14"],
+            ("full",),
+            id="rejected-candidates",
+        ),
+        pytest.param(
             [GRAPHQL_INPUT],
             ["--input", "simple-star-wars.graphql", "--input-file-type", "graphql"],
             ("full",),
@@ -1252,13 +1223,6 @@ def test_recommend_options_rejects_candidates_that_fail(tmp_path: Path, capsys: 
     )
 
 
-def test_recommend_options_rejects_candidates_with_generation_errors(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """Reject each candidate whose generation of the directory ends in dcg's own error with that error's message."""
-    _recommend(tmp_path, capsys, ["--input", "."], inputs=_inputs(INPUT_PATH / "numeric_title.json"), mode=("full",))
-
-
 def test_recommend_options_counts_long_numbered_names(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Count a numbered class name over 40 characters as numbered, not only as long.
 
@@ -1316,12 +1280,17 @@ def test_recommend_options_default_skips_large_comparisons(
     "stdin",
     [
         pytest.param(INPUT_PATH / "catalog.json", id="schema"),
+        pytest.param(INPUT_PATH / "numeric_title.json", id="all-rejected"),
     ],
 )
 def test_recommend_options_compares_candidates_from_stdin(
     stdin: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Generate the candidates from the schema read once from stdin."""
+    """Generate the candidates from the schema read once from stdin.
+
+    Without a file name for the root class, a root titled with a number fails every candidate, and the rules'
+    recommendation stands.
+    """
     run_main_and_assert(
         stdin_path=stdin,
         monkeypatch=monkeypatch,

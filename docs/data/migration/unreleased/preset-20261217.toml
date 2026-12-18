@@ -142,7 +142,6 @@ covers = [
     "main/main_recommend_options/recommend_options_without_schema_rules[directory].stdout.txt",
     "main/main_recommend_options/recommend_options_without_schema_rules[graphql].stdout.txt",
     "main/main_recommend_options/recommend_options_without_schema_rules[input-model].stdout.txt",
-    "main/main_recommend_options/recommender_rules_match_the_option_registry.txt",
     "main/main_write_pyproject_config/write_pyproject_config.pyproject.txt",
     "main/main_write_pyproject_config/write_pyproject_config.stdout.txt",
     "main/main_write_pyproject_config/write_pyproject_config_keeps_written_values.pyproject.txt",

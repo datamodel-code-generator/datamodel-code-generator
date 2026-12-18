@@ -145,11 +145,16 @@ _TAG_REFERENCE_DEPTH = 5
 
 @dataclass(frozen=True, slots=True)
 class Signals:
-    """Counts and example texts measured on one schema document, and the normalized names of its schemas."""
+    """Counts and example texts measured on one schema document, and the normalized names of its schemas.
+
+    ``not_measured`` is why the counts that read the parser's record of a generation are missing from ``counts``: the
+    generation's error, empty when it ran.
+    """
 
     counts: Mapping[str, int]
     facts: Mapping[str, str]
     component_names: frozenset[str] = frozenset()
+    not_measured: str = ""
 
 
 def normalize_name(name: str) -> str:
@@ -938,19 +943,34 @@ def _walk_components(walker: _Walker, components: Mapping[str, Any], roots: Iter
     return dict(sorted(walked.items()))
 
 
+def _unmeasured(
+    parsed: Sequence[ParsedRoot] | str, kind: SchemaKind, openapi_scopes: AbstractSet[str]
+) -> AbstractSet[str]:
+    """Return the signals a measurement without the parser's record leaves out: those read from the record.
+
+    That is the count of the roots whose const it leaves unread and, of OpenAPI, whose walk reads only what generation
+    parses, every count but the operations of the document outside the api scope.
+    """
+    if not isinstance(parsed, str):
+        return frozenset()
+    if kind != "openapi":
+        return frozenset({"untyped_const_roots"})
+    return SIGNAL_NAMES if "api" in openapi_scopes else SIGNAL_NAMES - {"operations"}
+
+
 def measure_signals(
     document: Mapping[str, Any],
     kind: SchemaKind,
     *,
     openapi_scopes: AbstractSet[str],
-    parsed: Sequence[ParsedRoot],
+    parsed: Sequence[ParsedRoot] | str,
 ) -> Signals:
     """Measure the naming-relevant signals of one OpenAPI, AsyncAPI, or JSON Schema document.
 
-    ``parsed`` is the parser's record of what a generation of the configuration parses. The roots whose const it
-    leaves any value are counted from it, as the parser decides their type. For OpenAPI, what is measured is what the
-    generation parses (``_parsed_schemas``): the component schemas, and the request, response, parameter and header
-    schemas of the scopes.
+    ``parsed`` is the parser's record of what a generation of the configuration parses, or the generation's error.
+    The roots whose const it leaves any value are counted from it, as the parser decides their type. For OpenAPI, what
+    is measured is what the generation parses (``_parsed_schemas``): the component schemas, and the request, response,
+    parameter and header schemas of the scopes. Without a record, every count read from it is left out of the counts.
     """
     all_components = _components(document, kind)
     walker = _Walker(document, _component_refs(kind, all_components), _dialect(document, kind))
@@ -958,8 +978,11 @@ def measure_signals(
     extra: list[tuple[str, object]] = []
     emitted = all_components
     counts["operations"] = _count_operations(document, kind)
-    counts["untyped_const_roots"] = len({key for role, _, key in parsed if role == "unread-const-root"})
-    if kind == "openapi":
+    if isinstance(parsed, str):
+        emitted = {} if kind == "openapi" else all_components
+    else:
+        counts["untyped_const_roots"] = len({key for role, _, key in parsed if role == "unread-const-root"})
+    if kind == "openapi" and not isinstance(parsed, str):
         extra, emitted, counts["inline_object_bodies"], operations = _parsed_schemas(
             document, all_components, parsed, api="api" in openapi_scopes
         )
@@ -1005,7 +1028,7 @@ def measure_signals(
         counts["components"] + counts["inline_objects"] + counts["inline_enums"] + counts["inline_union_variants"]
     )
     return Signals(
-        counts={name: int(counts[name]) for name in sorted(SIGNAL_NAMES)},
+        counts={name: int(counts[name]) for name in sorted(SIGNAL_NAMES - _unmeasured(parsed, kind, openapi_scopes))},
         facts={
             "schema": _schema_label(document, kind),
             "scopes": ", ".join(sorted(openapi_scopes)) if kind == "openapi" else "",
@@ -1022,4 +1045,5 @@ def measure_signals(
         component_names=frozenset(
             normalize_name(key) for key in (*all_components, *(key for key, _ in walker.converted_components))
         ),
+        not_measured=parsed if isinstance(parsed, str) else "",
     )

@@ -2,7 +2,7 @@
 id = "recommend-options-reads-unread-const-roots"
 category = "experimental"
 title = "--recommend-options counts the const roots the parser leaves any value, for every input kind"
-summary = "--recommend-options suggests --read-const-at-roots where the parser leaves a root that holds a const any value, as it now reads the schemas a generation of the command parses for JSON Schema and AsyncAPI inputs too, not only for OpenAPI. A const object closed by additionalProperties: false, or open by true or a schema, now counts; a map of typed values does not. Where generation itself fails on a JSON Schema or AsyncAPI input, such as a root title that names no class or a definition that is no valid schema, the recommender now stops with generation's error instead of a report of the rules alone, and an AsyncAPI error names the input file in its schema path."
+summary = "--recommend-options suggests --read-const-at-roots where the parser leaves a root that holds a const any value, as it now reads the schemas a generation of the command parses for JSON Schema and AsyncAPI inputs too, not only for OpenAPI. A const object closed by additionalProperties: false, or open by true or a schema, now counts; a map of typed values does not. Where that generation fails, the report still comes out: the counts that read what it parses are not measured, a note names them with the error, and the rules that read them do not apply."
 refs = ["#8233"]
 decision = ["#1"]
 kind = "experimental"
@@ -16,6 +16,4 @@ covers = [
     "main/main_recommend_options/recommend_options_for_schemas[const-object-root-closed].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[const-object-roots-open].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[one-member-combinators-as-their-member].stdout.txt",
-    "main/main_recommend_options/recommend_options_for_schemas[one-member-combinators-beside-unread-schemas].stdout.txt",
-    "main/main_recommend_options/recommend_options_rejects_candidates_with_generation_errors.stdout.txt",
 ]

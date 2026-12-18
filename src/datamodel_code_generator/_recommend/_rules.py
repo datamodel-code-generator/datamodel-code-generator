@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from datamodel_code_generator._name_words import pascal_words
 from datamodel_code_generator._option_names import configured_value
 from datamodel_code_generator._recommend._signals import (
+    SIGNAL_NAMES,
     SignalName,
     normalize_name,
 )
@@ -237,6 +238,19 @@ def matches(condition: Condition, counts: Mapping[str, int]) -> bool:
     return not matches(condition.not_, counts)
 
 
+def _condition_signals(condition: Condition) -> frozenset[str]:
+    """Return the signals a rule condition reads."""
+    if isinstance(condition, SignalCondition):
+        return frozenset({condition.signal})
+    if isinstance(condition, RatioCondition):
+        return frozenset(condition.ratio)
+    if isinstance(condition, AllCondition | AnyCondition):
+        return frozenset().union(
+            *map(_condition_signals, condition.all if isinstance(condition, AllCondition) else condition.any)
+        )
+    return _condition_signals(condition.not_)
+
+
 def pascal_case_input_stem(stem: str | None, taken: AbstractSet[str]) -> str | None:
     """Return a class name made of the words of an input file name, unless a named schema already has that name."""
     if not stem or not (name := pascal_words(stem, digit_prefix="Model")):
@@ -245,16 +259,28 @@ def pascal_case_input_stem(stem: str | None, taken: AbstractSet[str]) -> str | N
 
 
 def format_text(template: str, signals: Signals) -> str:
-    """Fill a rule text with signal counts and facts, writing none for an empty fact."""
-    return template.format_map({**signals.counts, **{name: value or "none" for name, value in signals.facts.items()}})
+    """Fill a rule text with signal counts and facts, writing none for an empty fact and not measured for a count."""
+    return template.format_map({
+        **dict.fromkeys(SIGNAL_NAMES, "not measured"),
+        **signals.counts,
+        **{name: value or "none" for name, value in signals.facts.items()},
+    })
 
 
 def decide(rules: LoadedRules, signals: Signals, *, scope: RunScope, input_stem: str | None) -> list[Decision]:
-    """Return one decision per decision group: the first of its rules that applies, fires, and has its values."""
+    """Return one decision per decision group: the first of its rules that applies, fires, and has its values.
+
+    A rule that reads a signal the measurement left out (``Signals.not_measured``) does not fire.
+    """
     decided: set[str] = set()
     decisions: list[Decision] = []
     for rule in rules.data.rules:
-        if rule.decision in decided or not scope.admits(rule) or not matches(rule.when, signals.counts):
+        if (
+            rule.decision in decided
+            or not scope.admits(rule)
+            or not _condition_signals(rule.when) <= signals.counts.keys()
+            or not matches(rule.when, signals.counts)
+        ):
             continue
         if (name := pascal_case_input_stem(input_stem, signals.component_names) if rule.value_from else "") is None:
             continue

@@ -1,7 +1,7 @@
 Option recommendations (experimental; quick mode; rules 2026-12-17)
 
 Schema  JSON Schema (https://json-schema.org/draft/2020-12/schema)
-  components                       10, 0 operations
+  components                       15, 0 operations
   inline objects / enums           1 / 0, nesting depth 1
   shared property names            0 (none)
   inline names = component names   0
@@ -10,7 +10,7 @@ Schema  JSON Schema (https://json-schema.org/draft/2020-12/schema)
   inline titles                    0 objects, most repeated 0 (none)
   unions                           0 oneOf/anyOf, 0 with a discriminator, 0 inline variants
   union branch tags                0 tagged, 0 single required key, 0 tagged only through allOf $ref, 0 copy their parent
-  component keys                   PascalCase (10 of 10); 0 dotted in 0 namespaces
+  component keys                   PascalCase (15 of 15); 0 dotted in 0 namespaces
   constraint keywords              uniqueItems 0, patternProperties 0 (0 beyond a typed map), multipleOf 0, OpenAPI 3.0 nullable 0, boolean exclusive bounds 0
   formats                          0 (none), decimal 0; int32/int64 0, ranges not enforced
   integer/number/boolean schemas   1
@@ -19,7 +19,7 @@ Schema  JSON Schema (https://json-schema.org/draft/2020-12/schema)
 Start from  --preset standard-py314-20261017
 
 Add (2 options)
-  --class-name OneMemberSitesUnreadSchemas   [root.class-name-for-root-object]
+  --class-name OneMemberSites   [root.class-name-for-root-object]
       The root schema is an object model. Without --class-name its class is Model (with
       --use-title-as-name, its title: Rated), and full-path prefixes that name onto root-level
       models. The suggested name comes from the input file name; replace it with the name the
@@ -31,8 +31,8 @@ Add (2 options)
       ComposeSpec
       measured: SchemaStore package.json schema: JsonSchemaForNpmPackageJsonFiles became Package
   --read-one-member-combinators-as-their-member   [combinators.read-one-member-as-its-member]
-      The schema has allOf, anyOf or oneOf holding one schema (sites: 8). Without this option such a
-      site is written as a union, model or wrapper of its own, which can leave out keywords of its
+      The schema has allOf, anyOf or oneOf holding one schema (sites: 11). Without this option such
+      a site is written as a union, model or wrapper of its own, which can leave out keywords of its
       member or beside it, such as the bounds of a referenced type, the item constraints of a
       wrapped array or a bound beside the combinator. Read as its member, the site is typed and
       constrained as the schema written in its place. A member that is a $ref to a model, where an
@@ -62,12 +62,17 @@ Optional (policy; not in the command)
 Your configuration
   --preset standard-py314-20261017: a newer preset is available, standard-py314-20261217
 
+Notes
+  - Not measured, as a generation of the configuration failed (Error at schema path
+    'one_member_sites.json#': ValidationError: 3 validation errors for JsonSchemaObject):
+    untyped_const_roots. The rules that read them do not apply.
+
 Command
-  datamodel-codegen --class-name OneMemberSitesUnreadSchemas --input one_member_sites_unread_schemas.json --preset standard-py314-20261017 --read-one-member-combinators-as-their-member
+  datamodel-codegen --class-name OneMemberSites --input one_member_sites.json --preset standard-py314-20261017 --read-one-member-combinators-as-their-member
 
 pyproject.toml
   [tool.datamodel-codegen]
-  class-name = "OneMemberSitesUnreadSchemas"
-  input = "one_member_sites_unread_schemas.json"
+  class-name = "OneMemberSites"
+  input = "one_member_sites.json"
   preset = "standard-py314-20261017"
   read-one-member-combinators-as-their-member = true
