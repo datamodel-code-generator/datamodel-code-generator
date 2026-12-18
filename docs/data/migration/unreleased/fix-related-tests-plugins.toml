@@ -1,9 +1,0 @@
-[[change]]
-id = "fix-related-tests-plugins"
-category = "harness"
-title = "scripts/related_tests.py selects the tests below a conftest that registers a changed module in pytest_plugins"
-summary = "Only the test selection of the development scripts changes (and a line number scripts/where.py prints for the script); the package writes the same output."
-refs = ["#8183"]
-covers = [
-    "where_script/where_reads_other_inputs[line-past-the-file].txt",
-]

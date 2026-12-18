@@ -1,7 +1,0 @@
-[[change]]
-id = "heki-layer-fixture-import-call"
-category = "docs-text"
-title = "The layer check lists the import call on a conditionally bound importlib name (heki 0.32)"
-covers = [
-    "build_heki_contracts_script/heki_reports_the_imports_that_cross_a_layer.txt",
-]
