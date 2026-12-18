@@ -23,9 +23,6 @@ class PathBase(RootModel[Path]):
 
 
 class Holder(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     plain: LoggerBase | None = None
     described: LoggerBase | None = Field(None, description='A logger.')
     titled: LoggerBase | None = Field(None, title='Titled')

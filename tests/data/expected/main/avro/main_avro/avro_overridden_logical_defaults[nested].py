@@ -6,13 +6,10 @@ from __future__ import annotations
 from builtins import bytes
 from datetime import timedelta as timedelta_aliased
 
-from pydantic import BaseModel, ConfigDict, Field, conbytes
+from pydantic import BaseModel, Field, conbytes
 
 
 class Frame(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     elapsed: bytes = Field(..., title='Elapsed')
 
 

@@ -5,15 +5,12 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 from . import shared
 
 
 class Node(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     id: int | None = None
     child: date | None = None
 

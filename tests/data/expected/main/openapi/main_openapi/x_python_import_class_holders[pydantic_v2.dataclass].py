@@ -46,6 +46,6 @@ class Known:
     value: Any | None = None
 
 
-@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
+@dataclass
 class Stamped:
     at: datetime | None = None

@@ -10,7 +10,6 @@ action = "review"
 source = "release-note"
 affects = { experimental = ["cli-option.generate-client"] }
 covers = [
-    "api_generation/client_bindings/client_model_bindings[api-typed-reuse].models/",
     "api_generation/client_bindings/client_model_bindings[bound-types].models/",
     "api_generation/client_bindings/client_model_bindings[bound-types].txt",
     "api_generation/client_bindings/client_model_bindings[default-inputs].models/",

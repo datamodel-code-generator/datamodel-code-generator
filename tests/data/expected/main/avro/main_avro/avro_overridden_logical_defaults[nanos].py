@@ -5,11 +5,8 @@ from __future__ import annotations
 
 from builtins import int
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 
 class Invalid(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     value: int | None = 1

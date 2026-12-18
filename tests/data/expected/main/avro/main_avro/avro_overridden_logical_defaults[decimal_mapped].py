@@ -5,13 +5,10 @@ from __future__ import annotations
 
 from builtins import bytes
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 
 class DecimalDefaults(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     positive: bytes | None = b'\x01\x02'
     negative: bytes | None = b'\xfe\xfe'
     zero: bytes | None = b'\x00'

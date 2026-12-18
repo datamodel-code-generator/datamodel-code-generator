@@ -7,7 +7,7 @@ from datetime import date as date_aliased
 from decimal import Decimal
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, RootModel
+from pydantic import BaseModel, RootModel
 
 
 class Model(RootModel[Any]):
@@ -15,9 +15,6 @@ class Model(RootModel[Any]):
 
 
 class Item(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     when: date_aliased | None = None
     date: str | None = None
     amount: Decimal | None = None

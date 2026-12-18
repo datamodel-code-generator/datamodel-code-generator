@@ -6,7 +6,7 @@ from __future__ import annotations
 import ipaddress
 from ipaddress import IPv4Address
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 
 class Owner(BaseModel):
@@ -14,8 +14,5 @@ class Owner(BaseModel):
 
 
 class IPv4Address(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     hosts: list[ipaddress.IPv4Address] | None = None
     owner: Owner | None = None

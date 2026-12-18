@@ -7,13 +7,10 @@ from __future__ import annotations
 import datetime as datetime_module
 from datetime import date, datetime, time, timedelta
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict
+from pydantic import AwareDatetime, BaseModel
 
 
 class Root(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     eventDate: date | None = datetime_module.date.fromisoformat('2026-06-04')
     eventTime: time | None = datetime_module.time.fromisoformat('12:34:56+00:00')
     eventAt: datetime | None = datetime_module.datetime.fromisoformat(

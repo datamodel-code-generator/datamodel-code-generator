@@ -7,13 +7,10 @@ from builtins import bytes, dict, str, tuple
 from collections.abc import Mapping
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 
 class Inventory(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     counts: dict | None = None
     sized: dict | None = Field(None, min_length=1)
     amounts: Any | None = None

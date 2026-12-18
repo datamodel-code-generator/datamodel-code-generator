@@ -67,7 +67,13 @@ from datamodel_code_generator.parser._passes._shared import (
 from datamodel_code_generator.parser._passes._warnings import warn_as_parser_base
 from datamodel_code_generator.python_literal import message_repr
 from datamodel_code_generator.reference import Reference
-from datamodel_code_generator.types import _copy_data_type, _union_members, _value_members, _written_member
+from datamodel_code_generator.types import (
+    _copy_data_type,
+    _type_manager_writes_import,
+    _union_members,
+    _value_members,
+    _written_member,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
@@ -464,14 +470,36 @@ def _is_pydantic_built_builtin(parser: TypeOverridesHost, name: str) -> bool:
     return name in _PYDANTIC_BUILT_BUILTIN_NAMES and is_target_python_builtin_type(parser, name)
 
 
-def names_unknown_class(parser: TypeOverridesHost, bound_type: BoundPythonType) -> bool:
+def knows_imported_class(parser: TypeOverridesHost, module: str | None, name: str) -> bool:
+    """Return whether the class ``name`` imported from ``module`` is one the generator knows Pydantic builds.
+
+    It knows the builtins Pydantic builds by their ``builtins`` path (``_is_pydantic_built_builtin``), the typing
+    classes and forms (``is_known_typing_class``) and the classes the output's type manager writes itself
+    (``DataTypeManager.KNOWN_TYPE_IMPORTS``), such as ``decimal.Decimal``, ``datetime.date`` or ``uuid.UUID``.
+    """
+    return (
+        (module == "builtins" and _is_pydantic_built_builtin(parser, name))
+        or is_known_typing_class(module, name)
+        or (
+            module is not None
+            and _type_manager_writes_import(f"{module}.{name}", parser.data_type_manager.KNOWN_TYPE_IMPORTS)
+        )
+    )
+
+
+def names_unknown_class(parser: TypeOverridesHost, bound_type: BoundPythonType, *, of_object: bool = False) -> bool:
     """Return whether a bound type names a class that the generator does not know Pydantic builds.
 
-    It knows the builtins of the target that Pydantic builds (``_PYDANTIC_BUILT_BUILTIN_NAMES``) and the typing classes
-    and forms by the import that binds them (``BoundPythonType.names_class_outside``). Any other class is unknown
-    without importing it, which the output never depends on, so whether Pydantic builds it is not known.
+    It knows the builtins of the target that Pydantic builds (``_PYDANTIC_BUILT_BUILTIN_NAMES``) and, by the import
+    that binds them, the classes ``knows_imported_class`` knows (``BoundPythonType.names_class_outside``). Any other
+    class is unknown without importing it, which the output never depends on, so whether Pydantic builds it is unknown.
+    A class that types an object schema (``of_object``) is known only as a typing class (``is_known_typing_class``):
+    a class the type manager writes for a string or a number holds no object value, so such a root stays ``Any``.
     """
-    return bound_type.names_class_outside(partial(_is_pydantic_built_builtin, parser))
+    return bound_type.names_class_outside(
+        partial(_is_pydantic_built_builtin, parser),
+        is_known_typing_class if of_object else partial(knows_imported_class, parser),
+    )
 
 
 def _override_expression(parser: TypeOverridesHost, path: str) -> PythonTypeExpr | None:
@@ -724,7 +752,7 @@ def apply_override_to_field(parser: TypeOverridesHost, field: DataModelFieldBase
     data_type = _override_node(
         field.data_type,
         whole_type=parser.type_overrides_replace_whole_type,
-        names_unknown_class=not is_known_typing_class(override_import.from_, override_import.import_),
+        names_unknown_class=not knows_imported_class(parser, override_import.from_, override_import.import_),
     )
     _drop_site_constraints(parser, data_type)
     data_type.import_ = override_import

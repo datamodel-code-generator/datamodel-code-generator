@@ -6,18 +6,17 @@ from __future__ import annotations
 from uuid import UUID
 
 from my_app.types import CustomType
-from pydantic import ConfigDict
 from pydantic.dataclasses import dataclass
 
 
-@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
+@dataclass
 class Base:
     id: int | None = None
     native: UUID | None = None
     custom: CustomType | None = None
 
 
-@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
+@dataclass
 class RootGetResponse:
     id: int | None = None
     native: UUID | None = None

@@ -6,13 +6,10 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 
 class TypeOverridesLiterals(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     integer_values: Literal[1, 2]
     string_values: Literal['x', 'y']
     nullable_values: Literal[3] | None

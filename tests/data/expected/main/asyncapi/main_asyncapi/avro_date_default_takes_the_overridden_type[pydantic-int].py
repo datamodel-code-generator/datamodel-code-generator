@@ -6,11 +6,8 @@ from __future__ import annotations
 
 from builtins import int
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 
 class CmPayloadPayload(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     d: int | None = 19000

@@ -5,11 +5,11 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from pydantic import ConfigDict, conint
+from pydantic import conint
 from pydantic.dataclasses import dataclass
 
 
-@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
+@dataclass
 class Base:
     b: Decimal | None
     r: str

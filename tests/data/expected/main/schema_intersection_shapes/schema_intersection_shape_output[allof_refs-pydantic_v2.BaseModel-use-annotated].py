@@ -7,7 +7,7 @@ from decimal import Decimal
 from enum import Enum, IntEnum
 from typing import Annotated
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, RootModel
+from pydantic import AwareDatetime, BaseModel, Field, RootModel
 
 
 class Number5Item(RootModel[int]):
@@ -141,9 +141,6 @@ class StampLenItem(RootModel[Stamp]):
 
 
 class Model(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     pick2: Pick2 | None = None
     pick2_prop: AB | None = None
     pick2_items: list[AB] | None = None

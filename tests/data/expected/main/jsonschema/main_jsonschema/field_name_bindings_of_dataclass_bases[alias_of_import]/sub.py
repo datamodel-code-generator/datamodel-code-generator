@@ -6,7 +6,6 @@ from __future__ import annotations
 from decimal import Decimal as Decimal_aliased_aliased
 from typing import Any
 
-from pydantic import ConfigDict
 from pydantic.dataclasses import dataclass
 from typing_extensions import TypeAliasType
 
@@ -20,12 +19,12 @@ class Decimal:
     digits: str | None = None
 
 
-@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
+@dataclass
 class Item:
     amount: Decimal_aliased_aliased | None = None
     Decimal: str | None = None
 
 
-@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
+@dataclass
 class Concert(Event):
     label: Decimal_aliased_aliased | None = None

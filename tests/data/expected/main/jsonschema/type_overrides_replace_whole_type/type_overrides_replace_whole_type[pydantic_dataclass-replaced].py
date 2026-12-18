@@ -7,11 +7,11 @@ from builtins import bytes, dict, str, tuple
 from collections.abc import Mapping
 from typing import Annotated, Any
 
-from pydantic import ConfigDict, Field
+from pydantic import Field
 from pydantic.dataclasses import dataclass
 
 
-@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
+@dataclass
 class Inventory:
     counts: dict | None = None
     sized: Annotated[dict | None, Field(min_length=1)] = None

@@ -2,7 +2,7 @@
 id = "type-override-class-holders-import"
 category = "crash-fix"
 title = "A model holding a class a type override or a string's x-python-type names allows arbitrary types"
-summary = "A Pydantic v2 model whose field is typed, by --type-overrides (a class path such as logging.Logger, or an annotation such as list[logging.Logger]) or by an x-python-type on a schema that is not typed object (type: string), by a class the generator does not know was written without arbitrary_types_allowed and failed at import. The model now writes model_config = ConfigDict(arbitrary_types_allowed=True), as a holder of an object x-python-type class does; a pydantic dataclass writes it in its decorator. Only modules that failed to import change; class names, field names, bases, field types and parsed values are the same."
+summary = "A Pydantic v2 model whose field is typed, by --type-overrides (a class path such as logging.Logger, or an annotation such as list[logging.Logger]) or by an x-python-type on a schema that is not typed object (type: string), by a class the generator does not know (not a builtin, typing or standard class it writes itself, such as Decimal or datetime) was written without arbitrary_types_allowed and failed at import. The model now writes model_config = ConfigDict(arbitrary_types_allowed=True), as a holder of an object x-python-type class does; a pydantic dataclass writes it in its decorator. Only modules that failed to import change; class names, field names, bases, field types and parsed values are the same."
 refs = ["#8258", "#8251", "#7871"]
 kind = "default-output"
 action = "none"

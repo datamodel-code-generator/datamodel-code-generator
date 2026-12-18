@@ -9,7 +9,6 @@ from pydantic import BaseModel, ConfigDict, NaiveDatetime
 class Item(BaseModel):
     model_config = ConfigDict(
         frozen=True,
-        arbitrary_types_allowed=True,
     )
     __hash__ = object.__hash__
     value: NaiveDatetime

@@ -12,21 +12,10 @@ from datetime import timedelta
 from decimal import Decimal
 from typing import Any
 
-from pydantic import (
-    AnyUrl,
-    AwareDatetime,
-    Base64Str,
-    BaseModel,
-    ConfigDict,
-    Field,
-    conint,
-)
+from pydantic import AnyUrl, AwareDatetime, Base64Str, BaseModel, Field, conint
 
 
 class Types(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     anySimple: Any | None = None
     anyAtomic: Any | None = None
     anyType: Any | None = None

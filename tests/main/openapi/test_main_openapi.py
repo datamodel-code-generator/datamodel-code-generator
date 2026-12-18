@@ -19287,8 +19287,8 @@ def test_x_python_import_class_holders(output_model_type: str, output_file: Path
     The class is named by text, as by an object ``x-python-type`` (#7624): a field, a required field, an array item, a
     map value, a union member, a ``$ref`` with a sibling, a one-member allOf, a nullable anyOf and an object-typed
     component, a qualname (``Marked``) and the base a subclass inherits the field from make their model allow arbitrary
-    types, so the module imports and holds a logger. A typing class (``typing.Any``) needs no key; a class Pydantic
-    builds (``datetime``) gets it, which changes no value.
+    types, so the module imports and holds a logger. A typing class (``typing.Any``) and a standard class the generator
+    writes itself (``datetime``) need no key.
     """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "x_python_import_class_holders.json",

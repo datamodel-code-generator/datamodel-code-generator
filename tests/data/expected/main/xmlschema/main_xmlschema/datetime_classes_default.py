@@ -6,12 +6,9 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict
+from pydantic import AwareDatetime, BaseModel
 
 
 class Root(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     dateTime: datetime | None = None
     dateTimeStamp: AwareDatetime | None = None

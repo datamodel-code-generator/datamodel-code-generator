@@ -6,7 +6,7 @@ from __future__ import annotations
 from datetime import date, time, timedelta
 from typing import Any, Literal
 
-from pydantic import ConfigDict, Field
+from pydantic import Field
 from pydantic.dataclasses import dataclass
 from typing_extensions import TypeAliasType
 
@@ -16,7 +16,7 @@ Label = TypeAliasType("Label", str)
 LabelOrFlag = TypeAliasType("LabelOrFlag", Label | bool)
 
 
-@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
+@dataclass
 class NumberConstraintsOnDeclaredNumbers:
     label: str | None = None
     shared_label: Label | None = None

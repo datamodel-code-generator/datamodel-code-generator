@@ -7,7 +7,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 from .. import AliasOther, PairOther
 from . import AliasMid, BoundMid, FourMid, ListMid, MetaMid, PairMid, TagMid
@@ -31,9 +31,6 @@ class TagChild(TagMid):
 
 
 class MetaChild(MetaMid):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     x: Decimal = Field(..., description='Meta child x.', examples=[4], ge=1)
 
 

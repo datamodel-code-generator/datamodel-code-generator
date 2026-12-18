@@ -5,13 +5,10 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 
 class TypeOverridesLiterals(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     integer_values: int
     string_values: str
     nullable_values: int | None

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from pydantic import ConfigDict, Field
+from pydantic import Field
 from pydantic.dataclasses import dataclass
 
 
@@ -28,7 +28,7 @@ class Constrained:
     n: int = Field(..., ge=1)
 
 
-@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
+@dataclass
 class Gain:
     q: str
     g: Decimal = Field(..., ge=5)

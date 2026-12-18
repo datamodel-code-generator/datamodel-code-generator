@@ -2,7 +2,7 @@
 #   filename:  typed-reuse.json
 
 from __future__ import annotations
-from pydantic import BaseModel, ConfigDict, RootModel
+from pydantic import BaseModel, RootModel
 from typing import Optional
 from uuid import UUID
 
@@ -12,18 +12,12 @@ class CustomType(RootModel[str]):
 
 
 class Base(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     id: Optional[int] = None
     native: Optional[UUID] = None
     custom: Optional[CustomType] = None
 
 
 class RootGetResponse(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     id: Optional[int] = None
     native: Optional[UUID] = None
     custom: Optional[CustomType] = None

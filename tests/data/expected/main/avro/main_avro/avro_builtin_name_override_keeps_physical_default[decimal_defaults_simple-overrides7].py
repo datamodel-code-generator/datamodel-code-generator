@@ -5,13 +5,10 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 
 class DecimalDefaults(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     positive: bytes | Decimal | None = Decimal('258E-2')
     negative: Decimal | None = Decimal('-258E-2')
     zero: Decimal | None = Decimal('0E-4')

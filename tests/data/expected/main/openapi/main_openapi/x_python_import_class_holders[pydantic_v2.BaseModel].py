@@ -50,7 +50,4 @@ class Known(BaseModel):
 
 
 class Stamped(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     at: datetime | None = None

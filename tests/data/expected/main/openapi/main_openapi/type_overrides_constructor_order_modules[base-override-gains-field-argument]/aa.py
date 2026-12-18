@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from pydantic import ConfigDict, Field, conint
+from pydantic import Field, conint
 from pydantic.dataclasses import dataclass
 
 from . import common
@@ -18,6 +18,6 @@ class Base:
     c: conint(ge=1) | None = None
 
 
-@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
+@dataclass
 class Gain:
     g: Decimal = Field(..., ge=5)

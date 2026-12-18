@@ -113,7 +113,6 @@ from datamodel_code_generator._container_kinds import (
     MAPPINGS,
     SEQUENCES,
     ContainerSlot,
-    is_known_typing_class,
 )
 from datamodel_code_generator._debug import snooper_to_methods
 from datamodel_code_generator._document_reader import ArrayIndexOutOfRangeError as ArrayIndexOutOfRangeError
@@ -2709,8 +2708,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
 
         The type is the class it imports, or the type expression in its place; each call builds a type of its own.
         The class is named by text, as by an ``x-python-type``: unless the input-model loader wrote the import for a
-        class Pydantic built (``BuiltPythonImport``) or it is a typing class (``is_known_typing_class``), the type
-        records ``names_unknown_class``.
+        class Pydantic built (``BuiltPythonImport``) or it is a class the generator knows
+        (``_type_overrides.knows_imported_class``), the type records ``names_unknown_class``.
         """
         if not isinstance(x_python_import, dict) or not (full_path := self._get_x_python_import_path(x_python_import)):
             return None
@@ -2725,7 +2724,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 type=import_.import_,
                 import_=import_,
                 alias=import_.alias,
-                names_unknown_class=not built and not is_known_typing_class(import_.from_, import_.import_),
+                names_unknown_class=not built
+                and not _type_overrides.knows_imported_class(self, import_.from_, import_.import_),
             )
 
         return imported_type
@@ -3264,7 +3264,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """
         if isinstance(x_python_type := obj.extras.get("x-python-type"), PythonTypeSchemaAnnotation):
             return "proven" if x_python_type.arbitrary_types else None
-        return "assumed" if _type_overrides.names_unknown_class(self, bound_type) else "known"
+        unknown = _type_overrides.names_unknown_class(self, bound_type, of_object=obj.type == "object")
+        return "assumed" if unknown else "known"
 
     def _apply_title_as_name(self, name: str, obj: JsonSchemaObject) -> str:
         """Apply title as name if use_title_as_name is enabled."""

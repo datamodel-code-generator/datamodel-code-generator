@@ -7783,13 +7783,10 @@ new type does not count is left out with a warning.
         from collections.abc import Mapping
         from typing import Any
 
-        from pydantic import BaseModel, ConfigDict, Field
+        from pydantic import BaseModel, Field
 
 
         class Inventory(BaseModel):
-            model_config = ConfigDict(
-                arbitrary_types_allowed=True,
-            )
             counts: dict | None = None
             sized: dict | None = Field(None, min_length=1)
             amounts: Any | None = None
@@ -7816,13 +7813,10 @@ new type does not count is left out with a warning.
         from collections.abc import Mapping
         from typing import Any
 
-        from pydantic import BaseModel, ConfigDict, Field, constr
+        from pydantic import BaseModel, Field, constr
 
 
         class Inventory(BaseModel):
-            model_config = ConfigDict(
-                arbitrary_types_allowed=True,
-            )
             counts: dict[str, dict] | None = None
             sized: dict[str, dict] | None = Field(None, min_length=1)
             amounts: dict[str, Any] | None = Field(None, max_length=2)

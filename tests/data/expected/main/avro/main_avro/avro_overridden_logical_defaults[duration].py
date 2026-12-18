@@ -5,13 +5,10 @@ from __future__ import annotations
 
 from builtins import bytes
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 
 class DurationDefaults(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     value: bytes | None = Field(
         b'\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00', title='Elapsed'
     )

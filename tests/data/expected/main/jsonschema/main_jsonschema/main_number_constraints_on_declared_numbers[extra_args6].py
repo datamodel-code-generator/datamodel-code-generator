@@ -7,13 +7,10 @@ from datetime import date, time, timedelta
 from decimal import Decimal
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 
 class NumberConstraintsOnDeclaredNumbers(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     label: str | None = None
     shared_label: Decimal | None = Field(None, ge=0)
     label_or_flag: Decimal | None = None

@@ -5,14 +5,11 @@ from __future__ import annotations
 
 from builtins import list as list_aliased
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 from . import list
 
 
 class A(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     items: list_aliased | None = None
     l: list.L | None = None

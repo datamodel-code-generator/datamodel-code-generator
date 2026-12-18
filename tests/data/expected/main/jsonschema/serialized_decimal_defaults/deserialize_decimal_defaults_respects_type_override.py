@@ -5,13 +5,10 @@ from __future__ import annotations
 
 from builtins import str
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 
 class Invoice(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     amount: str | None = '12.340'
     invalid_amount: str | None = 'not-a-decimal'
     nullable_amount: str | None = None

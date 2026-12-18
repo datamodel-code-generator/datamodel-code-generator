@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
-from datamodel_code_generator._container_kinds import is_known_typing_class
 from datamodel_code_generator._python_type_annotation import (
     PythonTypeBoundName,
     PythonTypeEllipsis,
@@ -46,19 +45,24 @@ class BoundPythonType:
         """Share the immutable binding across copied model graphs."""
         return self
 
-    def names_class_outside(self, is_builtin: Callable[[str], bool]) -> bool:
-        """Return whether the annotation names a class other than the builtins and the known typing classes and forms.
+    def names_class_outside(
+        self, is_builtin: Callable[[str], bool], is_known_import: Callable[[str | None, str], bool]
+    ) -> bool:
+        """Return whether the annotation names a class other than the known builtins and imported classes.
 
-        A bare name is known where ``is_builtin`` accepts it, a bound name by the import that binds it
-        (``is_known_typing_class``: ``typing.List``, never ``ast.List``), and ``...`` names
-        no class. The leaves read are those Pydantic builds (``iter_python_type_expr_built_leaves``).
+        A bare name is known where ``is_builtin`` accepts it, a bound name or a runtime symbol of a module's own class
+        where ``is_known_import`` accepts the import that binds it (``typing.List``, never ``ast.List``), and ``...``
+        names no class. The leaves read are those Pydantic builds (``iter_python_type_expr_built_leaves``).
         """
 
         def known(leaf: PythonTypeExpr) -> bool:
-            if isinstance(leaf, PythonTypeName):
-                return is_builtin(leaf.value)
-            if isinstance(leaf, PythonTypeBoundName):
-                return is_known_typing_class(leaf.import_from, leaf.import_name)
+            match leaf:
+                case PythonTypeName():
+                    return is_builtin(leaf.value)
+                case PythonTypeBoundName():
+                    return is_known_import(leaf.import_from, leaf.import_name)
+                case PythonTypeRuntimeSymbol(module=module, qualname_parts=(name,)):
+                    return is_known_import(module, name)
             return isinstance(leaf, PythonTypeEllipsis)
 
         return not all(known(leaf) for leaf in iter_python_type_expr_built_leaves(self.expression))

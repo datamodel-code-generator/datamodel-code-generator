@@ -40,7 +40,7 @@ class Probe:
 Tag = TypeAliasType("Tag", str)
 
 
-@dataclass(config=ConfigDict(extra='allow', arbitrary_types_allowed=True))
+@dataclass(config=ConfigDict(extra='allow'))
 class Reading:
     value: bool | float | None = None
     flag_first: bool | float | None = None

@@ -5,13 +5,10 @@ from __future__ import annotations
 
 from builtins import float, int
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 
 class Stop(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     day: int
     count: float | None = 1
     next: Stop | None = None

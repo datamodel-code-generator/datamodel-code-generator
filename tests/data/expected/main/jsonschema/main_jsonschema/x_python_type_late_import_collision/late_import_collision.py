@@ -5,14 +5,11 @@ from __future__ import annotations
 
 from datetime import datetime as datetime_aliased
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 from . import datetime
 
 
 class LateImportCollision(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     local: datetime.Datetime
     timestamp: datetime_aliased

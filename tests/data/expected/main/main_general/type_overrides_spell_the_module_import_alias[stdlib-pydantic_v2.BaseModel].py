@@ -7,7 +7,7 @@ from decimal import Decimal as Decimal_aliased
 from typing import Any
 from uuid import UUID as UUID_aliased
 
-from pydantic import BaseModel, ConfigDict, RootModel
+from pydantic import BaseModel, RootModel
 
 
 class Model(RootModel[Any]):
@@ -15,9 +15,6 @@ class Model(RootModel[Any]):
 
 
 class Item(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     amount: Decimal_aliased | None = None
     Decimal: str | None = None
     ident: UUID_aliased | None = None

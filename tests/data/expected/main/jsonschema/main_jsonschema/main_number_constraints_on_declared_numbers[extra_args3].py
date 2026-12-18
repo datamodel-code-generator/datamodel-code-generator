@@ -6,7 +6,7 @@ from __future__ import annotations
 from datetime import date, time, timedelta
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import BaseModel, Field, RootModel
 
 
 class Label(RootModel[str]):
@@ -18,9 +18,6 @@ class LabelOrFlag(RootModel[Label | bool]):
 
 
 class NumberConstraintsOnDeclaredNumbers(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-    )
     label: str | None = None
     shared_label: Label | None = None
     label_or_flag: Label | bool | None = None
