@@ -1,0 +1,26 @@
+longer "ab": rejected
+longer_one_of "ab": rejected
+looser "ab": accepted
+same "a": rejected
+longest "ab": rejected
+longest "abcdefghijk": rejected
+longer_or_null "ab": rejected
+bounded "a": rejected
+bounded "abcdef": rejected
+many ["a"]: rejected
+positive 0: rejected
+above 0: rejected
+small 11: rejected
+small -1: rejected
+six 4: rejected
+six 3: accepted
+half 0.75: rejected
+short_code "ab": accepted
+short_code "ABCD": rejected
+word_only "xy": accepted
+word_only "a-y": rejected
+start_code "BAA": rejected
+start_code "aBC": rejected
+start_code "ABCD": accepted
+items ["ab"]: rejected
+values {"k": "ab"}: rejected

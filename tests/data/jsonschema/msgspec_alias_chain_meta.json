@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "$defs": {
+    "Short": {
+      "type": "string",
+      "minLength": 2
+    },
+    "Longer": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Short"
+        }
+      ],
+      "minLength": 3
+    },
+    "LongerOneOf": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Short"
+        }
+      ],
+      "minLength": 3
+    },
+    "Three": {
+      "type": "string",
+      "minLength": 3
+    },
+    "Looser": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Three"
+        }
+      ],
+      "minLength": 2
+    },
+    "Same": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Short"
+        }
+      ],
+      "minLength": 2
+    },
+    "Mid": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Short"
+        }
+      ],
+      "maxLength": 10
+    },
+    "Longest": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Mid"
+        }
+      ],
+      "minLength": 3
+    },
+    "LongerOrNull": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Short"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "minLength": 3
+    },
+    "Bounded": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Short"
+        }
+      ],
+      "maxLength": 5
+    },
+    "Tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "Many": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Tags"
+        }
+      ],
+      "minItems": 2
+    },
+    "Count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "Positive": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Count"
+        }
+      ],
+      "minimum": 1
+    },
+    "Above": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Count"
+        }
+      ],
+      "exclusiveMinimum": 0
+    },
+    "Percent": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "Small": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Percent"
+        }
+      ],
+      "maximum": 10
+    },
+    "Even": {
+      "type": "integer",
+      "multipleOf": 2
+    },
+    "Six": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Even"
+        }
+      ],
+      "multipleOf": 3
+    },
+    "Ratio": {
+      "type": "number",
+      "maximum": 1
+    },
+    "Half": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Ratio"
+        }
+      ],
+      "maximum": 0.5
+    },
+    "Code": {
+      "type": "string",
+      "pattern": "^[A-Z]+$"
+    },
+    "ShortCode": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Code"
+        }
+      ],
+      "pattern": "^.{2,3}$"
+    },
+    "StartCode": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ShortCode"
+        }
+      ],
+      "pattern": "^A"
+    },
+    "Word": {
+      "type": "string",
+      "pattern": "(?<!x)y"
+    },
+    "WordOnly": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Word"
+        }
+      ],
+      "pattern": "^\\w+$"
+    }
+  },
+  "properties": {
+    "longer": {
+      "$ref": "#/$defs/Longer"
+    },
+    "longer_one_of": {
+      "$ref": "#/$defs/LongerOneOf"
+    },
+    "looser": {
+      "$ref": "#/$defs/Looser"
+    },
+    "same": {
+      "$ref": "#/$defs/Same"
+    },
+    "longest": {
+      "$ref": "#/$defs/Longest"
+    },
+    "longer_or_null": {
+      "$ref": "#/$defs/LongerOrNull"
+    },
+    "bounded": {
+      "$ref": "#/$defs/Bounded"
+    },
+    "many": {
+      "$ref": "#/$defs/Many"
+    },
+    "positive": {
+      "$ref": "#/$defs/Positive"
+    },
+    "above": {
+      "$ref": "#/$defs/Above"
+    },
+    "small": {
+      "$ref": "#/$defs/Small"
+    },
+    "six": {
+      "$ref": "#/$defs/Six"
+    },
+    "half": {
+      "$ref": "#/$defs/Half"
+    },
+    "short_code": {
+      "$ref": "#/$defs/ShortCode"
+    },
+    "word_only": {
+      "$ref": "#/$defs/WordOnly"
+    },
+    "start_code": {
+      "$ref": "#/$defs/StartCode"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Short"
+          }
+        ],
+        "minLength": 3
+      }
+    },
+    "values": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Longer"
+      }
+    }
+  }
+}

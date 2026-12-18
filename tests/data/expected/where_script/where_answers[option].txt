@@ -18,7 +18,7 @@ option --use-annotated (config field use_annotated)
     src/datamodel_code_generator/base_config.py .use_annotated x1
     src/datamodel_code_generator/model/_field_imports.py .use_annotated x1
     src/datamodel_code_generator/model/base.py .use_annotated x4
-    src/datamodel_code_generator/model/msgspec.py .use_annotated x7
+    src/datamodel_code_generator/model/msgspec.py .use_annotated x9
     src/datamodel_code_generator/model/pydantic_base.py .use_annotated x7
     src/datamodel_code_generator/model/pydantic_v2/base_model.py .use_annotated x1
     src/datamodel_code_generator/model/pydantic_v2/dataclass.py .use_annotated x4

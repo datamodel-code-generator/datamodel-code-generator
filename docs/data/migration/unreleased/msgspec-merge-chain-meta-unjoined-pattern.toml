@@ -1,0 +1,15 @@
+[[change]]
+id = "msgspec-merge-chain-meta-unjoined-pattern"
+category = "notice"
+kind = "warning"
+action = "warn"
+title = "msgspec output warns where an alias keeps its own pattern without the pattern of the alias it names"
+summary = "An alias whose `pattern` narrows an alias that sets another `pattern` is written with one `Meta` that checks both. Where no single pattern checks both (a lookbehind such as `(?<!x)y` beside `^\\w+$`), the alias keeps its own pattern and a `UserWarning` names the pattern it leaves out."
+refs = ["#7926", "#8222"]
+source = "release-note"
+
+[[change.cells]]
+input = ["tests/data/jsonschema/msgspec_alias_chain_meta.json"]
+backends = ["msgspec.Struct"]
+options = "*"
+match = "^\\[warning\\] .*msgspec\\.Meta takes one pattern"

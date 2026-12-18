@@ -116,7 +116,7 @@ Parted: TypeAlias = Annotated[str, Meta(max_length=3)]
 Short: TypeAlias = Annotated[str, Meta(min_length=2)]
 
 
-Longer: TypeAlias = Annotated[Short, Meta(min_length=3)]
+Longer: TypeAlias = Annotated[str, Meta(min_length=3)]
 
 
 class Bounds(Struct):
