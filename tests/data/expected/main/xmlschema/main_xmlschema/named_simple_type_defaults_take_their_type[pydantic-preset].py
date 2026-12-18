@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import datetime as datetime_module
 from datetime import date
+from decimal import Decimal
 from typing import Annotated, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
@@ -16,6 +17,10 @@ class CodeOrCount1(RootModel[int]):
 
 class DayOrCount1(RootModel[int]):
     root: Annotated[int, Field(ge=-2147483648, le=2147483647, title='DayOrCount')]
+
+
+class Version(RootModel[Decimal]):
+    root: Annotated[Decimal, Field(title='Version')]
 
 
 class Stop(BaseModel):
@@ -38,3 +43,4 @@ class Stop(BaseModel):
         CodeOrCount1 | str, Field(title='CodeOrCount', validate_default=True)
     ] = '7'
     limit: Annotated[Literal[3], Field(title='Count')] = 3
+    version: Annotated[Decimal, Field(title='Version')] = Decimal('1.0')

@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Literal, TypeAlias
 
 Code: TypeAlias = str
@@ -22,6 +23,9 @@ Flag: TypeAlias = bool
 IsoDay: TypeAlias = str
 
 
+Version: TypeAlias = Decimal
+
+
 DayOrCount: TypeAlias = IsoDay | int
 
 
@@ -37,3 +41,4 @@ class Stop:
     either: DayOrCount | None = '7'
     code: CodeOrCount | None = '7'
     limit: Literal[3] = 3
+    version: Decimal = Decimal('1.0')

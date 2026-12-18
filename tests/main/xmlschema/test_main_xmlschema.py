@@ -462,9 +462,11 @@ def test_main_xmlschema_named_simple_type_defaults_take_their_type(
 ) -> None:
     """Read the default or fixed value of an element by the named simple type it uses (#8191).
 
-    A named restriction of ``xs:date``, ``xs:int`` or ``xs:boolean``, a named ``xs:list`` and a named ``xs:union`` give
-    their default the value of that type, as a builtin or inline type does, and a fixed value of a named ``xs:int`` is
-    the number. The text stayed as written: a date default under the presets held a ``str``, and the list default
+    A named restriction of ``xs:date``, ``xs:int`` or ``xs:boolean`` and a named ``xs:list`` give their default the
+    value of that type, as a builtin or inline type does; a fixed value of a named ``xs:int`` is the number and one of a
+    named ``xs:decimal`` a ``Decimal``. A named ``xs:union`` picks its member as an inline union does: the "7" of
+    ``DayOrCount`` stays text at its date member and the "7" of ``CodeOrCount`` stays the string of its ``xs:string``
+    member. The text stayed as written: a date default under the presets held a ``str``, and the list default
     could not build the model without a preset. The presets drop the pattern of the date and say so.
     """
     with warnings.catch_warnings(record=True) as recorded:

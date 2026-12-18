@@ -16,6 +16,9 @@
   <xs:simpleType name="Days">
     <xs:list itemType="IsoDay"/>
   </xs:simpleType>
+  <xs:simpleType name="Version">
+    <xs:restriction base="xs:decimal"/>
+  </xs:simpleType>
   <xs:simpleType name="Code">
     <xs:restriction base="xs:string"/>
   </xs:simpleType>
@@ -36,6 +39,7 @@
         <xs:element name="code" type="CodeOrCount" minOccurs="0" default="7"/>
         <xs:element name="limit" type="Count" minOccurs="0" fixed="3"/>
       </xs:sequence>
+      <xs:attribute name="version" type="Version" fixed="1.0"/>
     </xs:complexType>
   </xs:element>
 </xs:schema>

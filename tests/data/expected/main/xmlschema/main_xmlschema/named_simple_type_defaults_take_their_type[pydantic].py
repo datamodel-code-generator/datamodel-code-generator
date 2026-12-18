@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import datetime as datetime_module
 from datetime import date
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, Field, RootModel, conint
@@ -29,6 +30,10 @@ class Flag(RootModel[bool]):
 
 class IsoDay(RootModel[date]):
     root: date = Field(..., title='IsoDay')
+
+
+class Version(RootModel[Decimal]):
+    root: Decimal = Field(..., title='Version')
 
 
 class DayOrCount(RootModel[IsoDay | conint(ge=-2147483648, le=2147483647)]):
@@ -57,3 +62,4 @@ class Stop(BaseModel):
     either: DayOrCount | None = Field('7', validate_default=True)
     code: CodeOrCount | None = Field('7', validate_default=True)
     limit: Literal[3] = Field(3, title='Count')
+    version: Decimal = Field(Decimal('1.0'), title='Version')
