@@ -341,6 +341,21 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
             ["--openapi-scopes", "paths"],
             id="parameters-content-item-schema-paths",
         ),
+        pytest.param(
+            "parameters_content_ref.yaml",
+            ["--openapi-scopes", "paths", "parameters"],
+            id="parameters-content-ref",
+        ),
+        pytest.param(
+            "parameters_content_ref.yaml",
+            ["--openapi-scopes", "paths", "parameters", "--keep-content-parameter-refs"],
+            id="parameters-content-ref-kept",
+        ),
+        pytest.param(
+            "schema_outside_components.yaml",
+            ["--openapi-scopes", "schemas", "paths"],
+            id="schema-outside-components",
+        ),
         pytest.param("callbacks.yaml", ["--openapi-scopes", "api"], id="callbacks-api"),
         pytest.param("item_schema_media.yaml", ["--openapi-scopes", "api"], id="item-schema-media-api"),
         pytest.param("item_schema_media.yaml", ["--openapi-scopes", "paths"], id="item-schema-media-paths"),
@@ -398,7 +413,11 @@ def test_recommend_options_for_schemas(
     scope reads no callback. A media type object's ``itemSchema`` counts from OpenAPI 3.2, without a ``schema``, as the
     array of its items that generation reads, once for a node several bodies name, and is no inline object body. A
     generation that parses the input twice, because ``--model-name-map`` holds a class name, counts each operation once,
-    and a boolean component counts like ``{}``. A content parameter with an ``itemSchema`` counts its schema.
+    and a boolean component counts like ``{}``. A content parameter with an ``itemSchema`` counts its schema. A
+    content parameter whose schema is a ``$ref`` counts the target generation copies, or with
+    ``--keep-content-parameter-refs`` the component the ``$ref`` names, once. A schema generation parses as a model
+    outside the components, the target of a reference such as ``#/x-value`` from a component or a body, or of a
+    pointer into a component, counts as the schema it is.
     """
     extra = [] if "--preset" in args else ["--target-python-version", "3.14"]
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))

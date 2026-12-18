@@ -370,12 +370,14 @@ def _parsed_schemas(
     """Return what an OpenAPI generation parses, by the parser's record of it (``parsed_roots_recorded``).
 
     The schemas beside the components come first, as the walk reads them, each node once, in the order generation
-    first parses it; a schema of another document is not read. An ``itemSchema`` is the array of its items generation
-    parses (``item_schema_array``). The paths scope reads the parameters of an operation as the properties of one
-    object, named by the parameter; the api scope names each parameter or header by its path whatever the naming
-    strategy, so each is a member of its own with no property name. Then come the components generation parses, the
-    paths and webhooks bodies whose model ``--openapi-as-definitions paths-bodies`` changes, and the operations of the
-    api scope's walk held by ``paths``: a path item there, then a method or an additional operation and its name.
+    first parses it; a schema of another document is not read. A schema generation parses as a model of its own
+    outside ``components/schemas``, the target of a reference such as ``#/x-value``, is one of them as it is. An
+    ``itemSchema`` is the array of its items generation parses (``item_schema_array``). The paths scope reads the
+    parameters of an operation as the properties of one object, named by the parameter; the api scope names each
+    parameter or header by its path whatever the naming strategy, so each is a member of its own with no property
+    name. Then come the components generation parses, the paths and webhooks bodies whose model
+    ``--openapi-as-definitions paths-bodies`` changes, and the operations of the api scope's walk held by ``paths``: a
+    path item there, then a method or an additional operation and its name.
     """
     main = next(location.document for role, location, _ in parsed if role == "document")
     roots: list[tuple[str, object]] = []
@@ -389,9 +391,9 @@ def _parsed_schemas(
         operations += (
             role == "operation" and location.tokens[:1] == ("paths",) and len(location.tokens) <= _PATH_OPERATION_TOKENS
         )
-        if role == "schema" and node is not None and location.tokens[:-1] == _COMPONENT_SCHEMAS:
+        if (component := role == "schema" and location.tokens[:-1] == _COMPONENT_SCHEMAS) and node is not None:
             emitted[location.tokens[-1]] = components[location.tokens[-1]]
-        if role in {"document", "operation", "schema"} or node is None or id(node) in walked:
+        if role in {"document", "operation"} or component or node is None or id(node) in walked:
             continue
         walked.add(id(node))
         if role != "parameter" or api:
@@ -408,7 +410,11 @@ def _as_walked(role: str, node: YamlValue) -> object:
     """Return a schema generation parses in a role as the walk reads it, apart from a parameter of the paths scope."""
     if role == "item":
         return item_schema_array(node)
-    return node if role in {"body", "request_body", "response_body"} else {"type": "object", "properties": {"": node}}
+    return (
+        node
+        if role in {"schema", "body", "request_body", "response_body"}
+        else {"type": "object", "properties": {"": node}}
+    )
 
 
 def _schema_object_type() -> type[JsonSchemaObject]:

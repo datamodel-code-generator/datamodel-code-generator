@@ -118,6 +118,8 @@ openapi-scopes	main/main_recommend_options/recommend_options_for_schemas[openapi
 parameters-content-api	main/main_recommend_options/recommend_options_for_schemas[parameters-content-api].stdout.txt
 parameters-content-item-schema-paths	main/main_recommend_options/recommend_options_for_schemas[parameters-content-item-schema-paths].stdout.txt
 parameters-content-paths	main/main_recommend_options/recommend_options_for_schemas[parameters-content-paths].stdout.txt
+parameters-content-ref	main/main_recommend_options/recommend_options_for_schemas[parameters-content-ref].stdout.txt
+parameters-content-ref-kept	main/main_recommend_options/recommend_options_for_schemas[parameters-content-ref-kept].stdout.txt
 parameters-ignored-headers-api	main/main_recommend_options/recommend_options_for_schemas[parameters-ignored-headers-api].stdout.txt
 parameters-ignored-headers-paths	main/main_recommend_options/recommend_options_for_schemas[parameters-ignored-headers-paths].stdout.txt
 parameters-locations-api	main/main_recommend_options/recommend_options_for_schemas[parameters-locations-api].stdout.txt
@@ -144,6 +146,7 @@ referenced-holders	main/main_recommend_options/recommend_options_for_schemas[ref
 referenced-holders-api-scope	main/main_recommend_options/recommend_options_for_schemas[referenced-holders-api-scope].stdout.txt
 root-name-taken	main/main_recommend_options/recommend_options_for_schemas[root-name-taken].stdout.txt
 same-name-two-locations-api	main/main_recommend_options/recommend_options_for_schemas[same-name-two-locations-api].stdout.txt
+schema-outside-components	main/main_recommend_options/recommend_options_for_schemas[schema-outside-components].stdout.txt
 swagger	main/main_recommend_options/recommend_options_for_schemas[swagger].stdout.txt
 swagger-definitions	main/main_recommend_options/recommend_options_for_schemas[swagger-definitions].stdout.txt
 swagger-json	main/main_recommend_options/recommend_options_for_schemas[swagger-json].stdout.txt

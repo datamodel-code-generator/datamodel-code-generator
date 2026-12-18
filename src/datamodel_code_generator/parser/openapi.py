@@ -1436,21 +1436,25 @@ class OpenAPIParser(JsonSchemaParser):
     ) -> JsonSchemaObject:
         """Return the schema a parameter reads from the media schema of its content, at ``path``; ``key`` names it.
 
-        ``declaration`` locates the ``schema`` or ``itemSchema`` of the media type object the schema is read from.
+        ``declaration`` locates the ``schema`` or ``itemSchema`` of the media type object the schema is read from; the
+        record of the parsed roots names the schema parsed, the target of a copied reference.
 
         Row ``legacy-content-parameter-copy``: a media schema that is a Reference Object reads as a copy of the schema
         it names, which gets a model of its own or, for a scalar, the inline type, default and description of the
         target; under --keep-content-parameter-refs it stays the ``$ref``, as a parameter's own schema does.
         """
-        record_parsed_root("parameter", declaration, key)
         schema = source.schema
+        if isinstance(schema, ReferenceObject) and not self.keep_content_parameter_refs:
+            schema = self.resolve_object(schema, JsonSchemaObject)
+            declaration = schema.schema_location
+        record_parsed_root("parameter", declaration, key)
         if isinstance(schema, bool):
             return _all_of_values.site_schema(
                 self, self._schema_value(schema=schema, path=path, location=source.location)
             )
-        if isinstance(schema, ReferenceObject) and self.keep_content_parameter_refs:
+        if isinstance(schema, ReferenceObject):
             return _locate(JsonSchemaObject.model_validate({"$ref": schema.ref}), source.location)
-        return _all_of_values.site_schema(self, self.resolve_object(schema, JsonSchemaObject))
+        return _all_of_values.site_schema(self, schema)
 
     def parse_all_parameters(  # noqa: PLR0912, PLR0914
         self,

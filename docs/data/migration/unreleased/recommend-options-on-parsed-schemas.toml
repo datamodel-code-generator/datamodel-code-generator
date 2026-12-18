@@ -13,7 +13,10 @@ covers = [
     "main/main_recommend_options/recommend_options_for_schemas[components-boolean-schema].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[model-name-map-class-key-api].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[parameters-content-item-schema-paths].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[parameters-content-ref-kept].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[parameters-content-ref].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[paths-bodies-boolean-schema].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[schema-outside-components].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[union-edges].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[unions-merge-shared-variant-tags-remote-mapping-value].stdout.txt",
 ]
