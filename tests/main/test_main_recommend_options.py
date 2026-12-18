@@ -1346,31 +1346,54 @@ def test_recommend_options_full_reports_generation_errors(
         )
 
 
+@pytest.mark.parametrize(
+    ("documents", "args", "error"),
+    [
+        pytest.param(
+            (INPUT_PATH / "store.yaml", INPUT_PATH / "store_previous_missing_ref.yaml"),
+            ["--openapi-scopes", "schemas", "paths"],
+            "$ref file not found: ",
+            id="openapi",
+        ),
+        pytest.param(
+            (INPUT_PATH / "catalog.json", INPUT_PATH / "numeric_title.json"),
+            [],
+            "title='2024' is invalid class name.",
+            id="jsonschema",
+        ),
+        pytest.param(
+            (INPUT_PATH / "events.yaml", DATA_PATH / "asyncapi" / "external-message-ref.yaml"),
+            [],
+            "$ref file not found: ",
+            id="asyncapi",
+        ),
+    ],
+)
 def test_recommend_options_names_the_diff_against_document_generation_refuses(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    documents: tuple[Path, Path], args: list[str], error: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Measure --diff-against by a generation of it, and say it is that document whose generation failed."""
-    for name in ("store.yaml", "store_previous_missing_ref.yaml"):
-        shutil.copy(INPUT_PATH / name, tmp_path / name)
+    """Measure --diff-against by a generation of it, and say it is that document whose generation failed.
+
+    Every input kind ends so when no mode is given; full mode reports the failure on each candidate instead.
+    """
+    current, previous = documents
+    for path in documents:
+        shutil.copy(path, tmp_path / path.name)
     with chdir(tmp_path):
         run_main_with_args(
             [
                 "--input",
-                "store.yaml",
+                current.name,
                 "--diff-against",
-                "store_previous_missing_ref.yaml",
+                previous.name,
                 "--output",
                 "models.py",
-                "--openapi-scopes",
-                "schemas",
-                "paths",
+                *args,
                 "--recommend-options",
             ],
             expected_exit=Exit.ERROR,
             capsys=capsys,
-            expected_stderr_contains=(
-                "Generation of --diff-against store_previous_missing_ref.yaml failed: $ref file not found: "
-            ),
+            expected_stderr_contains=f"Generation of --diff-against {previous.name} failed: {error}",
             use_builtin_default_formatter=False,
         )
 
