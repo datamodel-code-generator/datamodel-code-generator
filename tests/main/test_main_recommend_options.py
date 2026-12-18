@@ -369,6 +369,20 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
             ["--openapi-scopes", "schemas", "webhooks"],
             id="webhooks-shared-path-item-webhooks",
         ),
+        pytest.param(
+            "const_object_root_closed.json", ["--preset", "standard-py314-20261216"], id="const-object-root-closed"
+        ),
+        pytest.param(
+            "const_object_roots_open.json", ["--preset", "standard-py314-20261216"], id="const-object-roots-open"
+        ),
+        pytest.param(
+            "const_payload_roots.yaml", ["--preset", "standard-py314-20261216"], id="asyncapi-const-payload-roots"
+        ),
+        pytest.param(
+            "const_object_roots_open.json",
+            ["--preset", "standard-py314-20261217", "--target-python-version", "3.14"],
+            id="const-object-roots-read",
+        ),
     ],
 )
 def test_recommend_options_for_schemas(
@@ -417,7 +431,12 @@ def test_recommend_options_for_schemas(
     content parameter whose schema is a ``$ref`` counts the target generation copies, or with
     ``--keep-content-parameter-refs`` the component the ``$ref`` names, once. A schema generation parses as a model
     outside the components, the target of a reference such as ``#/x-value`` from a component or a body, or of a
-    pointer into a component, counts as the schema it is.
+    pointer into a component, counts as the schema it is. A root counts as one whose const decides its type where the
+    parser's row for it says so, in every input kind and whether the configuration reads the const or leaves the root
+    any value (a preset that sets ``--read-const-at-roots`` already sets it): a const object closed by
+    ``additionalProperties: false``, or open by ``true`` or a schema, counts; a map of typed values does not. Where
+    that generation fails, as for one_member_sites.json, the counts that read its record are not measured and the rules
+    that read them do not apply.
     """
     extra = [] if "--preset" in args else ["--target-python-version", "3.14"]
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))
@@ -460,80 +479,50 @@ def test_recommend_options_reads_each_container_once(tmp_path: Path, capsys: pyt
 
 
 @pytest.mark.parametrize(
-    ("source", "args", "expected_stderr"),
+    ("source", "args"),
     [
-        pytest.param(
-            "integer_component_schema.yaml",
-            [],
-            "Error at schema path 'integer_component_schema.yaml#/components/schemas/1': "
-            "component name 1 is not a string\n",
-            id="component",
-        ),
-        pytest.param(
-            "integer_path.yaml",
-            ["--openapi-scopes", "paths"],
-            "Error at schema path 'integer_path.yaml#/paths/1': path 1 is not a string\n",
-            id="path",
-        ),
-        pytest.param(
-            "integer_webhook.yaml",
-            ["--openapi-scopes", "webhooks"],
-            "Error at schema path 'integer_webhook.yaml#/webhooks/1': webhook name 1 is not a string\n",
-            id="webhook",
-        ),
-        pytest.param(
-            "integer_asyncapi_component.yaml",
-            [],
-            "Error at schema path '#/components/schemas/1': name 1 is not a string\n",
-            id="asyncapi-component",
-        ),
+        pytest.param("integer_component_schema.yaml", [], id="component"),
+        pytest.param("integer_path.yaml", ["--openapi-scopes", "paths"], id="path"),
+        pytest.param("integer_webhook.yaml", ["--openapi-scopes", "webhooks"], id="webhook"),
     ],
 )
-def test_recommend_options_rejects_keys_that_are_no_strings(
-    source: str, args: list[str], expected_stderr: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+def test_recommend_options_reports_keys_that_are_no_strings_as_not_measured(
+    source: str, args: list[str], tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """End in the error generation gives for a component, path or webhook name that is no string."""
+    """Report the signals left unmeasured when generation fails on a component, path or webhook name, no string."""
+    _recommend(tmp_path, capsys, ["--input", source, *args], inputs={source: DATA_PATH / "malformed" / source})
+
+
+def test_recommend_options_rejects_asyncapi_component_keys_that_are_no_strings(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """End in the error of a component name that is no string, which the AsyncAPI walk reads itself."""
+    source = "integer_asyncapi_component.yaml"
     shutil.copy(DATA_PATH / "malformed" / source, tmp_path / source)
     with chdir(tmp_path):
         run_main_with_args(
-            ["--input", source, *args, "--recommend-options"],
+            ["--input", source, "--recommend-options"],
             expected_exit=Exit.ERROR,
             capsys=capsys,
-            expected_stderr=expected_stderr,
+            expected_stderr="Error at schema path '#/components/schemas/1': name 1 is not a string\n",
             use_builtin_default_formatter=False,
         )
 
 
 @pytest.mark.parametrize(
-    ("source", "expected_stderr"),
+    "source",
     [
+        pytest.param(DATA_PATH / "malformed" / "additional_operations_list.yaml", id="not-a-mapping"),
         pytest.param(
-            DATA_PATH / "malformed" / "additional_operations_list.yaml",
-            "Error at schema path 'additional_operations_list.yaml/#/paths//pets/additionalOperations': "
-            "API_INVALID_OBJECT: expected an object\n",
-            id="not-a-mapping",
-        ),
-        pytest.param(
-            DATA_PATH / "generation_platform" / "api_scope" / "reserved-additional-method.json",
-            "Error at schema path 'reserved-additional-method.json/#/paths///additionalOperations/POST': "
-            "API_INVALID_OBJECT: fixed methods cannot appear in additionalOperations\n",
-            id="fixed-method",
+            DATA_PATH / "generation_platform" / "api_scope" / "reserved-additional-method.json", id="fixed-method"
         ),
     ],
 )
-def test_recommend_options_rejects_invalid_additional_operations(
-    source: Path, expected_stderr: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+def test_recommend_options_reports_invalid_additional_operations_as_not_measured(
+    source: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """End in the error generation gives for additionalOperations that are no mapping or name a fixed method."""
-    shutil.copy(source, tmp_path / source.name)
-    with chdir(tmp_path):
-        run_main_with_args(
-            ["--input", source.name, "--openapi-scopes", "api", "--recommend-options"],
-            expected_exit=Exit.ERROR,
-            capsys=capsys,
-            expected_stderr=expected_stderr,
-            use_builtin_default_formatter=False,
-        )
+    """Report the signals left unmeasured when generation fails on additionalOperations that are no mapping or fixed."""
+    _recommend(tmp_path, capsys, ["--input", source.name, "--openapi-scopes", "api"], inputs={source.name: source})
 
 
 @pytest.mark.parametrize(
@@ -544,19 +533,11 @@ def test_recommend_options_rejects_invalid_additional_operations(
         pytest.param("schema_alias_cycle_all_of.yaml", id="all-of"),
     ],
 )
-def test_recommend_options_rejects_schemas_that_hold_themselves(
+def test_recommend_options_reports_schemas_that_hold_themselves_as_not_measured(
     source: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """End in the error generation gives for a schema that holds itself through a YAML alias, not in a traceback."""
-    shutil.copy(DATA_PATH / "malformed" / source, tmp_path / source)
-    with chdir(tmp_path):
-        run_main_with_args(
-            ["--input", source, "--recommend-options"],
-            expected_exit=Exit.ERROR,
-            capsys=capsys,
-            expected_stderr_contains="Schema nesting is too deep to generate",
-            use_builtin_default_formatter=False,
-        )
+    """Report the signals left unmeasured when generation fails on a schema that holds itself through a YAML alias."""
+    _recommend(tmp_path, capsys, ["--input", source], inputs={source: DATA_PATH / "malformed" / source})
 
 
 def test_recommend_options_rejects_unknown_modes(capsys: pytest.CaptureFixture[str]) -> None:
@@ -1371,31 +1352,54 @@ def test_recommend_options_full_reports_generation_errors(
         )
 
 
+@pytest.mark.parametrize(
+    ("documents", "args", "error"),
+    [
+        pytest.param(
+            (INPUT_PATH / "store.yaml", INPUT_PATH / "store_previous_missing_ref.yaml"),
+            ["--openapi-scopes", "schemas", "paths"],
+            "$ref file not found: ",
+            id="openapi",
+        ),
+        pytest.param(
+            (INPUT_PATH / "catalog.json", INPUT_PATH / "numeric_title.json"),
+            [],
+            "title='2024' is invalid class name.",
+            id="jsonschema",
+        ),
+        pytest.param(
+            (INPUT_PATH / "events.yaml", DATA_PATH / "asyncapi" / "external-message-ref.yaml"),
+            [],
+            "$ref file not found: ",
+            id="asyncapi",
+        ),
+    ],
+)
 def test_recommend_options_names_the_diff_against_document_generation_refuses(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    documents: tuple[Path, Path], args: list[str], error: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Measure --diff-against by a generation of it, and say it is that document whose generation failed."""
-    for name in ("store.yaml", "store_previous_missing_ref.yaml"):
-        shutil.copy(INPUT_PATH / name, tmp_path / name)
+    """Measure --diff-against by a generation of it, and say it is that document whose generation failed.
+
+    Every input kind ends so when no mode is given; full mode reports the failure on each candidate instead.
+    """
+    current, previous = documents
+    for path in documents:
+        shutil.copy(path, tmp_path / path.name)
     with chdir(tmp_path):
         run_main_with_args(
             [
                 "--input",
-                "store.yaml",
+                current.name,
                 "--diff-against",
-                "store_previous_missing_ref.yaml",
+                previous.name,
                 "--output",
                 "models.py",
-                "--openapi-scopes",
-                "schemas",
-                "paths",
+                *args,
                 "--recommend-options",
             ],
             expected_exit=Exit.ERROR,
             capsys=capsys,
-            expected_stderr_contains=(
-                "Generation of --diff-against store_previous_missing_ref.yaml failed: $ref file not found: "
-            ),
+            expected_stderr_contains=f"Generation of --diff-against {previous.name} failed: {error}",
             use_builtin_default_formatter=False,
         )
 

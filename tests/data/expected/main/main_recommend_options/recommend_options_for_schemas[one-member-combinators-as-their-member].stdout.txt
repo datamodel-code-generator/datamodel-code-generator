@@ -62,6 +62,11 @@ Optional (policy; not in the command)
 Your configuration
   --preset standard-py314-20261017: a newer preset is available, standard-py314-20261217
 
+Notes
+  - Not measured, as a generation of the configuration failed (Error at schema path
+    'one_member_sites.json#': ValidationError: 3 validation errors for JsonSchemaObject):
+    untyped_const_roots. The rules that read them do not apply.
+
 Command
   datamodel-codegen --class-name OneMemberSites --input one_member_sites.json --preset standard-py314-20261017 --read-one-member-combinators-as-their-member
 

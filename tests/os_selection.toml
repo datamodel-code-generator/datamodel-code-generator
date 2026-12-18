@@ -101,7 +101,7 @@ cover = [
   "tests/main/test_main_recommend_options.py::test_recommend_options_for_schemas",
   "tests/main/test_main_recommend_options.py::test_recommend_options_in_prompt",
   "tests/main/test_main_recommend_options.py::test_recommend_options_quotes_arguments",
-  "tests/main/test_main_recommend_options.py::test_recommend_options_rejects_invalid_additional_operations",
+  "tests/main/test_main_recommend_options.py::test_recommend_options_reports_invalid_additional_operations_as_not_measured",
   "tests/main/test_main_write_pyproject_config.py::test_write_pyproject_config",
   "tests/main/test_main_write_pyproject_config.py::test_write_pyproject_config_projects",
   "tests/main/test_main_yaml.py::test_main_yaml_unsupported_set_tag",

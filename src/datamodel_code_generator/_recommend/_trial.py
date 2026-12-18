@@ -14,7 +14,8 @@ from __future__ import annotations
 import io
 from contextlib import redirect_stderr
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from functools import partial
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from datamodel_code_generator._generation import _collect_model_metadata
 from datamodel_code_generator._parsed_roots import parsed_roots_recorded
@@ -26,7 +27,7 @@ from datamodel_code_generator.parser.base import dropped_constraints_recorded
 from datamodel_code_generator.remote_lock import RemoteLockError
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Callable, Mapping, Sequence
     from pathlib import Path
     from urllib.parse import ParseResult
 
@@ -39,6 +40,8 @@ if TYPE_CHECKING:
     TrialInput = Path | str | ParseResult | Mapping[str, Any]
 
 __all__ = ["CandidateOutcome", "TrialCandidate", "parsed_roots", "rank", "run_trial"]
+
+_T = TypeVar("_T")
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,6 +117,20 @@ def _rejection(error: Exception) -> str:
     return f"{name}: {message}" if message else name
 
 
+def _attempt(run: Callable[[], _T]) -> _T | str:
+    """Return what a generation run returns, printing nothing, or the one-line reason it failed (``_rejection``).
+
+    A remote lock error is no failure of the generation and propagates.
+    """
+    try:
+        with quiet(), redirect_stderr(io.StringIO()):
+            return run()
+    except RemoteLockError:
+        raise
+    except Exception as error:  # noqa: BLE001
+        return _rejection(error)
+
+
 def _run_candidate(
     input_: TrialInput,
     candidate: TrialCandidate,
@@ -123,47 +140,50 @@ def _run_candidate(
     previous_input: Path | None,
     remote_text_cache: DefaultPutDict[str, str],
 ) -> tuple[CandidateOutcome, InputFileType | None]:
-    try:
-        with quiet(), redirect_stderr(io.StringIO()):
-            with dropped_constraints_recorded() as dropped:
-                metadata, identities, input_file_type = _collect_model_metadata(
-                    input_, config, remote_text_cache=remote_text_cache
-                )
-            records = name_records(metadata, identities)
-            previous = (
-                None
-                if previous_input is None
-                else name_records(
-                    *_collect_model_metadata(
-                        previous_input,
-                        config.model_copy(update={"input_file_type": input_file_type}),
-                        remote_text_cache=remote_text_cache,
-                    )[:2]
-                )
+
+    def generate() -> tuple[tuple[NameRecord, ...], tuple[NameRecord, ...] | None, InputFileType | None, int]:
+        with dropped_constraints_recorded() as dropped:
+            metadata, identities, input_file_type = _collect_model_metadata(
+                input_, config, remote_text_cache=remote_text_cache
             )
-    except RemoteLockError:
-        raise
-    except Exception as error:  # noqa: BLE001
-        return CandidateOutcome(candidate, (), None, None, _rejection(error)), None
+        previous = (
+            None
+            if previous_input is None
+            else name_records(
+                *_collect_model_metadata(
+                    previous_input,
+                    config.model_copy(update={"input_file_type": input_file_type}),
+                    remote_text_cache=remote_text_cache,
+                )[:2]
+            )
+        )
+        return name_records(metadata, identities), previous, input_file_type, len(dropped.warnings)
+
+    if isinstance(generated := _attempt(generate), str):
+        return CandidateOutcome(candidate, (), None, None, generated), None
+    records, previous, input_file_type, dropped = generated
     outcome = CandidateOutcome(
         candidate,
         records,
         name_metrics(records, vocabulary),
         None if previous is None else name_stability(previous, records),
         None,
-        len(dropped.warnings),
+        dropped,
     )
     return outcome, input_file_type
 
 
-def parsed_roots(input_: TrialInput, config: Any, *, remote_text_cache: DefaultPutDict[str, str]) -> list[ParsedRoot]:
+def parsed_roots(
+    input_: TrialInput, config: Any, *, remote_text_cache: DefaultPutDict[str, str]
+) -> list[ParsedRoot] | str:
     """Return the parser's record of the schemas a generation of the config parses (``parsed_roots_recorded``).
 
-    The run prints nothing and shows no warnings; an error of the generation propagates.
+    The run prints nothing and shows no warnings; where the generation fails, this is its error as a rejected candidate
+    shows it.
     """
-    with quiet(), redirect_stderr(io.StringIO()), parsed_roots_recorded() as record:
-        _collect_model_metadata(input_, config, remote_text_cache=remote_text_cache)
-    return record
+    with parsed_roots_recorded() as record:
+        failure = _attempt(partial(_collect_model_metadata, input_, config, remote_text_cache=remote_text_cache))
+    return failure if isinstance(failure, str) else record
 
 
 def run_trial(

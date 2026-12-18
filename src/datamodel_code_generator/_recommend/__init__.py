@@ -25,6 +25,7 @@ from datamodel_code_generator._message_text import for_count
 from datamodel_code_generator._option_names import CONFIG_TABLE, configured_value, option_flag
 from datamodel_code_generator._option_stages import _resolve_preset
 from datamodel_code_generator._recommend._rules import Decision, RunScope, decide, load_rules
+from datamodel_code_generator._recommend._signals import SIGNAL_NAMES
 from datamodel_code_generator._shared_types import DefaultPutDict, Error
 from datamodel_code_generator._source import decoding_from, is_swagger_2, load_data
 from datamodel_code_generator.base_config import BaseGenerateConfig
@@ -243,9 +244,11 @@ def _document(text: str, kind: SchemaKind, what: str, decoded: DecodedInput | No
 def _measure(
     request: RecommendRequest, kind: SchemaKind, document: dict[str, Any], input_: TrialInput, analysed: _Input
 ) -> Signals:
-    """Return the signals of a schema document; of OpenAPI, those of what a generation of the configuration parses.
+    """Return the signals of a schema document with the parser's record of a generation of the configuration.
 
-    The generation reads ``input_``, which holds the document, and shares the remote documents of ``analysed``.
+    The record gives the roots whose type their const decides and, of OpenAPI, the schemas the signals measure;
+    where the generation fails, the signals that read it are not measured. The generation reads ``input_``, which
+    holds the document, and shares the remote documents of ``analysed``.
     """
     from datamodel_code_generator._recommend import _signals, _trial  # noqa: PLC0415
 
@@ -257,11 +260,9 @@ def _measure(
             openapi_scopes=frozenset(scope.value for scope in _openapi_scopes_or_default(config.openapi_scopes)),
             parsed=_trial.parsed_roots(
                 input_,
-                request.generation_config({"input_file_type": InputFileType.OpenAPI}),
+                request.generation_config({"input_file_type": InputFileType(kind)}),
                 remote_text_cache=analysed.remote_text_cache,
-            )
-            if kind == "openapi"
-            else (),
+            ),
         )
 
 
@@ -400,18 +401,17 @@ def _mode(request: RecommendRequest, analysed: _Input, previous: str | None) -> 
     if request.mode is not None:
         return request.mode, None
     limit = load_rules().data.full_trial_max_models
-    if analysed.signals is None or analysed.kind is None:
+    if analysed.signals is None or analysed.kind is None or "estimated_models" not in analysed.signals.counts:
         reason = "the size of this input cannot be estimated"
     else:
         estimates = [analysed.signals.counts["estimated_models"]]
         if previous is not None:
             what = _diff_against_label(request.config)
             document = _document(previous, analysed.kind, what)
-            try:
-                measured = _measure(request, analysed.kind, document, Path(request.config.diff_against), analysed)
-            except Error as e:
-                msg = f"Generation of {what} failed: {e}"
-                raise Error(msg) from e
+            measured = _measure(request, analysed.kind, document, Path(request.config.diff_against), analysed)
+            if measured.not_measured:
+                msg = f"Generation of {what} failed: {measured.not_measured}"
+                raise Error(msg)
             estimates.append(measured.counts["estimated_models"])
         if sum(estimates) <= limit:
             return "full", None
@@ -835,6 +835,11 @@ def recommend_options(request: RecommendRequest) -> Recommendation:
         recommendation.notes.append(
             f"Target Python is not set: the recommendation assumes {recommendation.target_python_version}, {assumed}. "
             "Set --target-python-version to start from the preset of the Python version the project runs."
+        )
+    if signals is not None and signals.not_measured:
+        recommendation.notes.append(
+            f"Not measured, as a generation of the configuration failed ({signals.not_measured}): "
+            f"{', '.join(sorted(SIGNAL_NAMES - signals.counts.keys()))}. The rules that read them do not apply."
         )
     if signals is None:
         recommendation.notes.append(_unanalysed_note(analysed))

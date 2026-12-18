@@ -13,6 +13,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from datamodel_code_generator._name_words import pascal_words
 from datamodel_code_generator._option_names import configured_value
 from datamodel_code_generator._recommend._signals import (
+    FACT_NAMES,
+    SIGNAL_NAMES,
     SignalName,
     normalize_name,
 )
@@ -223,8 +225,26 @@ def load_rules() -> LoadedRules:
     return LoadedRules(data, {rule.id: _rule_values(rule) for rule in data.rules})
 
 
+def _condition_signals(condition: Condition) -> frozenset[str]:
+    """Return the signals a rule condition reads."""
+    if isinstance(condition, SignalCondition):
+        return frozenset({condition.signal})
+    if isinstance(condition, RatioCondition):
+        return frozenset(condition.ratio)
+    if isinstance(condition, AllCondition | AnyCondition):
+        return frozenset().union(
+            *map(_condition_signals, condition.all if isinstance(condition, AllCondition) else condition.any)
+        )
+    return _condition_signals(condition.not_)
+
+
 def matches(condition: Condition, counts: Mapping[str, int]) -> bool:
-    """Evaluate a rule condition against signal counts."""
+    """Evaluate a rule condition against signal counts; one that reads a count ``counts`` lacks does not match.
+
+    A count is missing where the measurement left it out (``Signals.not_measured``).
+    """
+    if not _condition_signals(condition) <= counts.keys():
+        return False
     if isinstance(condition, SignalCondition):
         return _OPERATORS[condition.op](counts[condition.signal], condition.value)
     if isinstance(condition, RatioCondition):
@@ -245,8 +265,12 @@ def pascal_case_input_stem(stem: str | None, taken: AbstractSet[str]) -> str | N
 
 
 def format_text(template: str, signals: Signals) -> str:
-    """Fill a rule text with signal counts and facts, writing none for an empty fact."""
-    return template.format_map({**signals.counts, **{name: value or "none" for name, value in signals.facts.items()}})
+    """Fill a rule text with signal counts and facts: none for an empty fact, not measured for a missing one."""
+    return template.format_map({
+        **dict.fromkeys(SIGNAL_NAMES | FACT_NAMES, "not measured"),
+        **signals.counts,
+        **{name: value or "none" for name, value in signals.facts.items()},
+    })
 
 
 def decide(rules: LoadedRules, signals: Signals, *, scope: RunScope, input_stem: str | None) -> list[Decision]:

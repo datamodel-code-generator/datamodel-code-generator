@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Settings",
+  "type": "object",
+  "properties": {
+    "origin": {"$ref": "#/$defs/Origin"},
+    "scale": {"$ref": "#/$defs/Scale"},
+    "labels": {"$ref": "#/$defs/Labels"},
+    "flags": {"$ref": "#/$defs/Flags"}
+  },
+  "$defs": {
+    "Origin": {"const": {"x": 0, "y": 0}, "additionalProperties": true},
+    "Scale": {"const": {"factor": 1}, "additionalProperties": {"type": "integer"}},
+    "Labels": {
+      "type": "object",
+      "const": {"en": "yes"},
+      "additionalProperties": {"type": "string"}
+    },
+    "Flags": {"type": "object", "additionalProperties": false}
+  }
+}

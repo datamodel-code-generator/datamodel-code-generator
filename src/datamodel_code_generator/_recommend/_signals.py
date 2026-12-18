@@ -6,7 +6,7 @@ import json
 import re
 from collections import Counter, defaultdict
 from copy import copy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 from operator import itemgetter
 from typing import TYPE_CHECKING, Any, Literal, TypeAlias, cast, get_args
@@ -116,6 +116,7 @@ FactName: TypeAlias = Literal[
     "format_examples",
 ]
 SIGNAL_NAMES: frozenset[str] = frozenset(get_args(SignalName))
+FACT_NAMES: frozenset[str] = frozenset(get_args(FactName))
 _COMPONENT_SCHEMAS = ("components", "schemas")
 _PATH_OPERATION_TOKENS = 4
 """The most tokens of an operation of a path item ``paths`` holds: the path, additionalOperations and the name."""
@@ -131,20 +132,6 @@ _REF_ANNOTATION_KEYWORDS = _SHAPE_IGNORED_KEYWORDS | {
     "readOnly",
     "writeOnly",
 }
-_ROOT_TYPE_KEYWORDS = frozenset({
-    "type",
-    "$ref",
-    "enum",
-    "items",
-    "prefixItems",
-    "anyOf",
-    "oneOf",
-    "allOf",
-    "patternProperties",
-    "propertyNames",
-    "additionalProperties",
-})
-"""The keywords whose rows take a root before a const does, or that make it a map."""
 _CONSTRAINT_ONLY_KEYWORDS = frozenset({"type", "properties", "required", "description", "title", "$comment"})
 _COERCIBLE_TYPES = frozenset({"integer", "number", "boolean"})
 _NUMBER_OR_BOOLEAN = frozenset({"number", "boolean"})
@@ -159,11 +146,16 @@ _TAG_REFERENCE_DEPTH = 5
 
 @dataclass(frozen=True, slots=True)
 class Signals:
-    """Counts and example texts measured on one schema document, and the normalized names of its schemas."""
+    """Counts and example texts measured on one schema document, and the normalized names of its schemas.
+
+    ``not_measured`` is why the counts that read the parser's record of a generation are missing from ``counts``: the
+    generation's error, empty when it ran.
+    """
 
     counts: Mapping[str, int]
     facts: Mapping[str, str]
     component_names: frozenset[str] = frozenset()
+    not_measured: str = ""
 
 
 def normalize_name(name: str) -> str:
@@ -181,11 +173,6 @@ def _is_object(node: Mapping[str, Any]) -> bool:
 
 def _is_enum(node: Mapping[str, Any]) -> bool:
     return isinstance(values := node.get("enum"), list) and any(value is not None for value in values)
-
-
-def _untyped_const_root(node: Mapping[str, object]) -> bool:
-    """Return whether a root schema holds a const and no keyword that builds its type first (``_root_type_row``)."""
-    return "const" in node and node.keys().isdisjoint(_ROOT_TYPE_KEYWORDS)
 
 
 def _is_null(node: Mapping[str, Any]) -> bool:
@@ -393,7 +380,7 @@ def _parsed_schemas(
         )
         if (component := role == "schema" and location.tokens[:-1] == _COMPONENT_SCHEMAS) and node is not None:
             emitted[location.tokens[-1]] = components[location.tokens[-1]]
-        if role in {"document", "operation"} or component or node is None or id(node) in walked:
+        if role in {"document", "operation", "const-root"} or component or node is None or id(node) in walked:
             continue
         walked.add(id(node))
         if role != "parameter" or api:
@@ -626,7 +613,6 @@ class _Walker:
             return False
         if isinstance(node, dict) and not self.count_reference(node, key):
             self.count_keywords(node)
-            self.counts["untyped_const_roots"] += _untyped_const_root(node)
             self.walk_children(node, parent=key, name="", depth=0, component=key)
         return True
 
@@ -958,18 +944,41 @@ def _walk_components(walker: _Walker, components: Mapping[str, Any], roots: Iter
     return dict(sorted(walked.items()))
 
 
+def _unmeasured_left_out(
+    signals: Signals, parsed: Sequence[ParsedRoot] | str, kind: SchemaKind, openapi_scopes: AbstractSet[str]
+) -> Signals:
+    """Return the signals without the counts and facts read from the parser's record where there is none.
+
+    That is the count of the roots whose type their const decides and, of OpenAPI, whose walk reads only what
+    generation parses, every count and fact but those of the document itself: its label, scopes and root title, and
+    its operations outside the api scope. ``not_measured`` says why: the generation's error.
+    """
+    if not isinstance(parsed, str):
+        return signals
+    document = {"schema", "scopes", "root_title", *(() if "api" in openapi_scopes else ("operations",))}
+    unmeasured = (SIGNAL_NAMES | FACT_NAMES) - document if kind == "openapi" else {"untyped_const_roots"}
+    return replace(
+        signals,
+        counts={name: count for name, count in signals.counts.items() if name not in unmeasured},
+        facts={name: text for name, text in signals.facts.items() if name not in unmeasured},
+        not_measured=parsed,
+    )
+
+
 def measure_signals(
     document: Mapping[str, Any],
     kind: SchemaKind,
     *,
     openapi_scopes: AbstractSet[str],
-    parsed: Iterable[ParsedRoot] = (),
+    parsed: Sequence[ParsedRoot] | str,
 ) -> Signals:
     """Measure the naming-relevant signals of one OpenAPI, AsyncAPI, or JSON Schema document.
 
-    For OpenAPI, what is measured is what a generation of the configuration parses, by the parser's record of it
-    (``parsed``, ``_parsed_schemas``): the component schemas, and the request, response, parameter and header schemas
-    of the scopes.
+    ``parsed`` is the parser's record of what a generation of the configuration parses, or the generation's error.
+    The roots whose type their const decides are counted from it, whether the configuration reads the const or not.
+    For OpenAPI, what is measured is what the generation parses (``_parsed_schemas``): the component schemas, and the
+    request, response, parameter and header schemas of the scopes. Without a record, every count read from it is left
+    out of the counts and facts.
     """
     all_components = _components(document, kind)
     walker = _Walker(document, _component_refs(kind, all_components), _dialect(document, kind))
@@ -977,7 +986,11 @@ def measure_signals(
     extra: list[tuple[str, object]] = []
     emitted = all_components
     counts["operations"] = _count_operations(document, kind)
-    if kind == "openapi":
+    if isinstance(parsed, str):
+        emitted = {} if kind == "openapi" else all_components
+    else:
+        counts["untyped_const_roots"] = len({key for role, _, key in parsed if role == "const-root"})
+    if kind == "openapi" and not isinstance(parsed, str):
         extra, emitted, counts["inline_object_bodies"], operations = _parsed_schemas(
             document, all_components, parsed, api="api" in openapi_scopes
         )
@@ -997,7 +1010,6 @@ def measure_signals(
     if kind == "jsonschema":
         root = {key: value for key, value in document.items() if key not in DEFINITION_KEYS}
         walker.count_keywords(root)
-        counts["untyped_const_roots"] += _untyped_const_root(root)
         walker.walk_children(root, parent="#", name="", depth=0, component="")
         counts["root_is_object"] = _is_object(root) or root.get("type") == "object"
         root_title = _title(root)
@@ -1023,22 +1035,27 @@ def measure_signals(
     counts["estimated_models"] = (
         counts["components"] + counts["inline_objects"] + counts["inline_enums"] + counts["inline_union_variants"]
     )
-    return Signals(
-        counts={name: int(counts[name]) for name in sorted(SIGNAL_NAMES)},
-        facts={
-            "schema": _schema_label(document, kind),
-            "scopes": ", ".join(sorted(openapi_scopes)) if kind == "openapi" else "",
-            "shared_inline_name_examples": _example_text(shared_names),
-            "inline_title_examples": _example_text(walker.inline_titles),
-            "duplicate_title_examples": _example_text(shared_titles),
-            "key_style": "".join(
-                f"{style} ({count} of {len(components)})"
-                for style, count in Counter(_key_style(key) for key, _ in components).most_common(1)
+    return _unmeasured_left_out(
+        Signals(
+            counts={name: int(counts[name]) for name in sorted(SIGNAL_NAMES)},
+            facts={
+                "schema": _schema_label(document, kind),
+                "scopes": ", ".join(sorted(openapi_scopes)) if kind == "openapi" else "",
+                "shared_inline_name_examples": _example_text(shared_names),
+                "inline_title_examples": _example_text(walker.inline_titles),
+                "duplicate_title_examples": _example_text(shared_titles),
+                "key_style": "".join(
+                    f"{style} ({count} of {len(components)})"
+                    for style, count in Counter(_key_style(key) for key, _ in components).most_common(1)
+                ),
+                "root_title": root_title,
+                "format_examples": _example_text(walker.formats),
+            },
+            component_names=frozenset(
+                normalize_name(key) for key in (*all_components, *(key for key, _ in walker.converted_components))
             ),
-            "root_title": root_title,
-            "format_examples": _example_text(walker.formats),
-        },
-        component_names=frozenset(
-            normalize_name(key) for key in (*all_components, *(key for key, _ in walker.converted_components))
         ),
+        parsed,
+        kind,
+        openapi_scopes,
     )

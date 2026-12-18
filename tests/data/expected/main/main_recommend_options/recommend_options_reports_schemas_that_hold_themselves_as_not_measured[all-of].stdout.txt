@@ -1,0 +1,52 @@
+Option recommendations (experimental; quick mode; rules 2026-12-17)
+
+Schema  OpenAPI 3.0.0 (OpenAPI scopes: schemas)
+  components                       not measured, 0 operations
+  inline objects / enums           not measured / not measured, nesting depth not measured
+  shared property names            not measured (not measured)
+  inline names = component names   not measured
+  repeated inline objects / enums  not measured of not measured shapes / not measured of not measured value sets
+  titled components                not measured: not measured shared titles (not measured), not measured equal another key, not measured equal their own key
+  inline titles                    not measured objects, most repeated not measured (not measured)
+  unions                           not measured oneOf/anyOf, not measured with a discriminator, not measured inline variants
+  union branch tags                not measured tagged, not measured single required key, not measured tagged only through allOf $ref, not measured copy their parent
+  component keys                   not measured; not measured dotted in not measured namespaces
+  constraint keywords              uniqueItems not measured, patternProperties not measured (not measured beyond a typed map), multipleOf not measured, OpenAPI 3.0 nullable not measured, boolean exclusive bounds not measured
+  formats                          not measured (not measured), decimal not measured; int32/int64 not measured, ranges not enforced
+  integer/number/boolean schemas   not measured
+
+Start from  --preset standard-py310-20261217
+
+Add  nothing on top of the preset
+
+Notes
+  - Target Python is not set: the recommendation assumes 3.10, the default. Set
+    --target-python-version to start from the preset of the Python version the project runs.
+  - Not measured, as a generation of the configuration failed (Schema nesting is too deep to
+    generate: parsing the nested schemas exceeded the Python recursion limit (1000).): all_enums,
+    boolean_exclusive_bounds, coercible_scalars, component_enums, component_title_duplicate_groups,
+    component_titles_equal_other_key, component_titles_equal_own_key,
+    component_titles_in_duplicate_groups, components, decimal_formats, discriminated_unions,
+    dotted_key_namespaces, dotted_keys, dotted_namespace_reference_cycles,
+    duplicate_inline_enum_shapes, duplicate_inline_enums, duplicate_inline_objects,
+    duplicate_inline_shapes, enums_beside_const, estimated_models, formats, formats_needing_extras,
+    inline_enums, inline_names_equal_component, inline_object_bodies, inline_object_union_variants,
+    inline_objects, inline_scalar_union_variants, inline_tagged_union_branches,
+    inline_title_max_repeat, inline_titled_objects, inline_titled_union_variants,
+    inline_union_variants, integer_range_formats, max_inline_depth, multiple_of, nullable_keywords,
+    number_or_boolean_unions, one_member_sites, parent_copy_union_branches, pattern_properties,
+    property_counts_beside_ignored_ref, redundant_constraints, ref_siblings_read_as_draft_07,
+    root_is_object, root_title_words, shared_inline_enum_names, shared_inline_names,
+    shared_inline_object_names, single_key_required_open, single_key_union_branches,
+    single_value_enum_union_branches, single_value_enums, tagged_behind_ref, titled_components,
+    unions, unique_items, unmodeled_pattern_properties, untyped_const_roots,
+    variants_with_differing_tags. The rules that read them do not apply.
+  - The rules were calibrated on the 20261017 presets.
+
+Command
+  datamodel-codegen --input schema_alias_cycle_all_of.yaml --preset standard-py310-20261217
+
+pyproject.toml
+  [tool.datamodel-codegen]
+  input = "schema_alias_cycle_all_of.yaml"
+  preset = "standard-py310-20261217"

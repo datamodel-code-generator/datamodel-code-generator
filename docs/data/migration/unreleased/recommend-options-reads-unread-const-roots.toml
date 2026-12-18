@@ -1,0 +1,29 @@
+[[change]]
+id = "recommend-options-reads-unread-const-roots"
+category = "experimental"
+title = "--recommend-options counts the const roots the parser leaves any value, for every input kind"
+summary = "--recommend-options suggests --read-const-at-roots where the parser leaves a root that holds a const any value, as it now reads the schemas a generation of the command parses for JSON Schema and AsyncAPI inputs too, not only for OpenAPI. A const object closed by additionalProperties: false, or open by true or a schema, now counts; a map of typed values does not. The count is the same whether the command reads such consts or not, so a command that sets --read-const-at-roots is told it already sets it. Where that generation fails, the report still comes out: the counts and facts that read what it parses are not measured, a note names the counts with the error, and the rules that read them do not apply."
+refs = ["#8233"]
+decision = ["#8249"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.recommend-options"] }
+covers = [
+    "main/main_recommend_options/recommend_options_compares_candidates[rejected-candidates].stdout.txt",
+    "main/main_recommend_options/recommend_options_compares_candidates_from_stdin[all-rejected].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[asyncapi-const-payload-roots].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[const-object-root-closed].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[const-object-roots-open].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[const-object-roots-read].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[one-member-combinators-as-their-member].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_invalid_additional_operations_as_not_measured[fixed-method].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_invalid_additional_operations_as_not_measured[not-a-mapping].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_keys_that_are_no_strings_as_not_measured[component].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_keys_that_are_no_strings_as_not_measured[path].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_keys_that_are_no_strings_as_not_measured[webhook].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_schemas_that_hold_themselves_as_not_measured[all-of].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_schemas_that_hold_themselves_as_not_measured[items].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_schemas_that_hold_themselves_as_not_measured[property].stdout.txt",
+    "recommender_calibrate_script/calibration_cases[not_measured].txt",
+]

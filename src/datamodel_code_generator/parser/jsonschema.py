@@ -613,6 +613,7 @@ _RootTypeRow = Literal[
     "enum",
     "typed-nullable-map",
     "type",
+    "const",
     "legacy-root-const-unread",
     "any",
 ]
@@ -6104,12 +6105,12 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         list whose branches take annotated aliases (``_localizes_constrained_type_union``), an array, an anyOf or
         oneOf and an allOf take it before the map keywords are read, then the map keywords (``_is_object_map_schema``),
         whatever properties the schema holds, which a root model does not read; then an enum the run reads (not under
-        --ignore-enum-constraints), a nullable map whose values are typed, a declared type and a const the run reads at
-        roots (--read-const-at-roots; without it row ``legacy-root-const-unread`` leaves the root any value); else the
-        root holds any value. A root that builds an object map (``_ROOT_MAP_ROWS``) types its values by its
-        additionalProperties (``_parse_object_map``). Row ``legacy-rw-allof-before-custom-type`` (the allOf of a root in
-        the request/response walk, ``_typed_model_children``) reads the rows from the array on, so an allOf beside a
-        reference, a custom type or such a type list takes the schema there.
+        --ignore-enum-constraints), a nullable map whose values are typed, a declared type and a const (row ``const``
+        types the root by it under --read-const-at-roots; without it row ``legacy-root-const-unread`` leaves the root
+        any value); else the root holds any value. A root that builds an object map (``_ROOT_MAP_ROWS``) types its
+        values by its additionalProperties (``_parse_object_map``). Row ``legacy-rw-allof-before-custom-type`` (the
+        allOf of a root in the request/response walk, ``_typed_model_children``) reads the rows from the array on, so an
+        allOf beside a reference, a custom type or such a type list takes the schema there.
         """
         if row == "parse":
             if obj.ref:
@@ -6134,7 +6135,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             return "type"
         if "const" not in obj.extras:
             return "any"
-        return "type" if self.config.read_const_at_roots else "legacy-root-const-unread"
+        return "const" if self.config.read_const_at_roots else "legacy-root-const-unread"
 
     def _parse_object_map(
         self,
@@ -7382,7 +7383,10 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         writes = (self.field_constraints or preserve_constraints) and not (
             self._should_skip_root_field_constraints_for_multiple_types(obj)
         )
-        match "built" if root_type is not None else self._root_type_row(obj):
+        row = "built" if root_type is not None else self._root_type_row(obj)
+        if row in {"const", "legacy-root-const-unread"}:
+            record_parsed_root("const-root", obj.schema_location, path)
+        match row:
             case "built":
                 data_type: DataType = cast("DataType", root_type)
             case "ref":
@@ -7477,16 +7481,14 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 )
                 self.typed_nullable_map_reference_ids.add(model_key_of(reference))
                 data_type = self._parse_object_map(name, obj, path, path, typed_values=typed_values)
-            case "type":
+            case "type" | "const":
                 if preserve_constraints and effective_use_annotated:
                     with self._temporarily_enable_field_constraints():
                         data_type = self.get_data_type(obj)
                 else:
                     data_type = self.get_data_type(obj)
-            case "legacy-root-const-unread" | _:
-                data_type = self.data_type_manager.get_data_type(
-                    Types.any,
-                )
+            case _:
+                data_type = self.data_type_manager.get_data_type(Types.any)
         selected_root_type = data_model_root_type or self.data_model_root_type
         is_type_alias = selected_root_type.IS_ALIAS
         root_null = self._null_facts(obj, "root-type")

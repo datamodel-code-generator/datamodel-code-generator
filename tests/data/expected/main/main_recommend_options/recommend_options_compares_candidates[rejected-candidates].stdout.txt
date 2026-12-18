@@ -40,6 +40,8 @@ Trial  3 candidates generated in memory without formatting; nothing written
   unconstrained: fields that dcg warns it generates without some of their constraints
 
 Notes
+  - Not measured, as a generation of the configuration failed (title='2024' is invalid class name.):
+    untyped_const_roots. The rules that read them do not apply.
   - The rules were calibrated on the 20261017 presets.
 
 Command

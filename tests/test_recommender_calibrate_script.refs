@@ -4,6 +4,7 @@
 external_ref	recommender_calibrate_script/calibration_cases[external_ref].txt
 inexpressible	recommender_calibrate_script/calibration_cases[inexpressible].txt
 invalid_manifest	recommender_calibrate_script/calibration_cases[invalid_manifest].txt
+not_measured	recommender_calibrate_script/calibration_cases[not_measured].txt
 partial_parallel	recommender_calibrate_script/calibration_cases[partial_parallel].txt
 ratio_threshold	recommender_calibrate_script/calibration_cases[ratio_threshold].txt
 sha256_mismatch	recommender_calibrate_script/calibration_cases[sha256_mismatch].txt

@@ -1,0 +1,47 @@
+Option recommendations (experimental; quick mode; rules 2026-12-17)
+
+Schema  AsyncAPI 2.6.0
+  components                       1, 2 operations
+  inline objects / enums           0 / 0, nesting depth 0
+  shared property names            0 (none)
+  inline names = component names   0
+  repeated inline objects / enums  0 of 0 shapes / 0 of 0 value sets
+  titled components                0: 0 shared titles (none), 0 equal another key, 0 equal their own key
+  inline titles                    0 objects, most repeated 0 (none)
+  unions                           0 oneOf/anyOf, 0 with a discriminator, 0 inline variants
+  union branch tags                0 tagged, 0 single required key, 0 tagged only through allOf $ref, 0 copy their parent
+  component keys                   PascalCase (1 of 1); 0 dotted in 0 namespaces
+  constraint keywords              uniqueItems 0, patternProperties 0 (0 beyond a typed map), multipleOf 0, OpenAPI 3.0 nullable 0, boolean exclusive bounds 0
+  formats                          0 (none), decimal 0; int32/int64 0, ranges not enforced
+  integer/number/boolean schemas   0
+
+Start from  --preset standard-py314-20261216
+
+Add (1 option)
+  --read-const-at-roots   [consts.read-at-roots]
+      A named schema or the document root holds a const and no type (2), such as a coordinate pair
+      or a version tuple defined once and reused by $ref. A property with that const is typed by its
+      value, but without the option the root accepts any value. Read at the root, the model is typed
+      by the const (list[int] for [1, 2], a dict for an object const, float, or a Literal where the
+      output model type writes one), so a document of another type is refused.
+      measured: {const: [1, 2]} as a definition used by a property: RootModel[Any] accepts the
+      string 'text'; RootModel[list[int]] with the option refuses it, as the same const on a
+      property does
+      measured: {const: {kind: tag, v: 1}} as a definition: Any becomes dict[str, str | int]
+      measured: {const: v1} as a definition under msgspec.Struct: Any becomes Literal['v1']; the
+      pydantic, dataclass and TypedDict models already write the Literal
+
+Your configuration
+  --preset standard-py314-20261216: a newer preset is available, standard-py314-20261217
+
+Notes
+  - The rules were calibrated on the 20261017 presets.
+
+Command
+  datamodel-codegen --input const_payload_roots.yaml --preset standard-py314-20261216 --read-const-at-roots
+
+pyproject.toml
+  [tool.datamodel-codegen]
+  input = "const_payload_roots.yaml"
+  preset = "standard-py314-20261216"
+  read-const-at-roots = true
