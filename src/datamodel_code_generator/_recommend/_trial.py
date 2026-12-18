@@ -14,6 +14,7 @@ from __future__ import annotations
 import io
 from contextlib import redirect_stderr
 from dataclasses import dataclass
+from functools import partial
 from typing import TYPE_CHECKING, Any, TypeVar
 
 from datamodel_code_generator._generation import _collect_model_metadata
@@ -180,13 +181,9 @@ def parsed_roots(
     The run prints nothing and shows no warnings; where the generation fails, this is its error as a rejected candidate
     shows it.
     """
-
-    def generate() -> list[ParsedRoot]:
-        with parsed_roots_recorded() as record:
-            _collect_model_metadata(input_, config, remote_text_cache=remote_text_cache)
-        return record
-
-    return _attempt(generate)
+    with parsed_roots_recorded() as record:
+        failure = _attempt(partial(_collect_model_metadata, input_, config, remote_text_cache=remote_text_cache))
+    return failure if isinstance(failure, str) else record
 
 
 def run_trial(
