@@ -3,13 +3,19 @@ id = "type-override-class-holders-import"
 category = "crash-fix"
 title = "A model holding a class a type override or a string's x-python-type names allows arbitrary types"
 summary = "A Pydantic v2 model whose field is typed, by --type-overrides (a class path such as logging.Logger, or an annotation such as list[logging.Logger]) or by an x-python-type on a schema that is not typed object (type: string), by a class the generator does not know was written without arbitrary_types_allowed and failed at import. The model now writes model_config = ConfigDict(arbitrary_types_allowed=True), as a holder of an object x-python-type class does; a pydantic dataclass writes it in its decorator. Only modules that failed to import change; class names, field names, bases, field types and parsed values are the same."
-refs = ["#1", "#8251"]
+refs = ["#8257", "#8251", "#7871"]
 kind = "default-output"
 action = "none"
 source = "release-note"
 covers = [
     "main/openapi/main_openapi/type_overrides_class_holders[pydantic_v2.BaseModel].py",
     "main/openapi/main_openapi/type_overrides_class_holders[pydantic_v2.dataclass].py",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_type_overrid~1579cfd8.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_type_overrid~6a5f1c22.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_type_overrid~cc3125b0.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_type_overrides_c~8a8acc30.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_type_overrides_c~ac139c18.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_type_overrides_c~daab11f8.errors.txt",
 ]
 
 [[change.cells]]

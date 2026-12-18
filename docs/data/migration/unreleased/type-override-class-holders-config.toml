@@ -3,8 +3,8 @@ id = "type-override-class-holders-config"
 category = "default-fix"
 title = "A model holding a class a type override or a string's x-python-type names writes arbitrary_types_allowed"
 summary = "A Pydantic v2 model that holds a class named by --type-overrides (a class path or an annotation) or by an x-python-type on a schema that is not typed object, other than the builtins Pydantic builds and the typing containers and forms, now writes arbitrary_types_allowed=True, as a holder of an object x-python-type class does, since whether Pydantic builds the class is unknown without importing it. For a class Pydantic builds (datetime, Decimal, a Pydantic type, a model of the user's package) the key changes nothing: class names, field names, bases, signatures and parsed values are the same, and the module imports as before. A type override that replaces a whole model (--type-overrides '{\"Model\": \"package.Class\"}') is not changed."
-refs = ["#1", "#8251"]
-decision = ["#1"]
+refs = ["#8257", "#8251", "#7871"]
+decision = ["#8257"]
 kind = "default-output"
 action = "review"
 source = "release-note"

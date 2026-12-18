@@ -3,8 +3,8 @@ id = "x-python-import-class-holders-client"
 category = "experimental"
 title = "Generated clients follow the models that allow arbitrary types for x-python-import classes"
 summary = "The models a generated client binds follow the model output: a model holding a class an x-python-import names writes arbitrary_types_allowed=True."
-refs = ["#1", "#7871"]
-decision = ["#1"]
+refs = ["#8257", "#7871"]
+decision = ["#8257"]
 kind = "experimental"
 action = "review"
 source = "release-note"
