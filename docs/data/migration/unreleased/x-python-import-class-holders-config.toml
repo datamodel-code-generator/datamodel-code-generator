@@ -238,12 +238,6 @@ covers = [
 ]
 
 [[change.cells]]
-input = ["tests/data/jsonschema/additional_import_named_like_model_qualified.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
 input = ["tests/data/jsonschema/external_ref_mapping_modules"]
 backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
 options = "*"
@@ -263,18 +257,6 @@ aspects = ["config"]
 
 [[change.cells]]
 input = ["tests/data/jsonschema/nested_reuse_type.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
-input = ["tests/data/jsonschema/one_member_combinators.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
-input = ["tests/data/jsonschema/ordinary_existing_alias.json"]
 backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
 options = "*"
 aspects = ["config"]
@@ -328,12 +310,6 @@ options = "*"
 aspects = ["config"]
 
 [[change.cells]]
-input = ["tests/data/jsonschema/ref_siblings_ignored_identifier_draft07.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
 input = ["tests/data/jsonschema/x_python_import_native_field_unavailable.json"]
 backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
 options = "*"
@@ -365,12 +341,6 @@ aspects = ["config"]
 
 [[change.cells]]
 input = ["tests/data/jsonschema/x_python_type_binding_collisions.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
-input = ["tests/data/jsonschema/x_python_type_existing_alias.json"]
 backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
 options = "*"
 aspects = ["config"]

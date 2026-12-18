@@ -2,7 +2,7 @@
 id = "type-override-class-holders-config"
 category = "default-fix"
 title = "A model holding a class a type override or a string's x-python-type names writes arbitrary_types_allowed"
-summary = "A Pydantic v2 model that holds a class named by --type-overrides (a class path or an annotation) or by an x-python-type on a schema that is not typed object, other than the builtins Pydantic builds, the typing containers and forms and the classes the generator writes itself (datetime, date, time, timedelta, Decimal, UUID, Path, the ipaddress classes, the Pydantic types), now writes arbitrary_types_allowed=True, as a holder of an object x-python-type class does, since whether Pydantic builds the class is unknown without importing it. For a class Pydantic builds (an enum, a model of the user's package) the key changes nothing: class names, field names, bases, signatures and parsed values are the same, and the module imports as before. A type override that replaces a whole model (--type-overrides '{\"Model\": \"package.Class\"}') is not changed."
+summary = "A Pydantic v2 model that holds a class named by --type-overrides (a class path or an annotation) or by an x-python-type on a schema whose type does not include object, other than the builtins Pydantic builds, the typing containers and forms and the classes the generator writes itself (datetime, date, time, timedelta, Decimal, UUID, Path, the ipaddress classes, the Pydantic types), now writes arbitrary_types_allowed=True, as a holder of an object x-python-type class does, since whether Pydantic builds the class is unknown without importing it. For a class Pydantic builds (an enum, a model of the user's package) the key changes nothing: class names, field names, bases, signatures and parsed values are the same, and the module imports as before. A type override that replaces a whole model (--type-overrides '{\"Model\": \"package.Class\"}') is not changed."
 refs = ["#8258", "#8251", "#7871"]
 decision = ["#8258"]
 kind = "default-output"
@@ -170,12 +170,6 @@ options = "*"
 aspects = ["config"]
 
 [[change.cells]]
-input = ["tests/data/jsonschema/bool_before_float_union.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
 input = ["tests/data/jsonschema/builtin_field_names_target_python_version.json"]
 backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
 options = "*"
@@ -200,37 +194,7 @@ options = "*"
 aspects = ["config"]
 
 [[change.cells]]
-input = ["tests/data/jsonschema/external_python_type.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
-input = ["tests/data/jsonschema/field_constraint_sites"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
-input = ["tests/data/jsonschema/msgspec_str_like_union_kept_members.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
-input = ["tests/data/jsonschema/msgspec_unions_beside_any.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
 input = ["tests/data/jsonschema/msgspec_unions_of_standard_classes.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
-input = ["tests/data/jsonschema/number_constraints_on_declared_numbers.json"]
 backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
 options = "*"
 aspects = ["config"]
@@ -249,12 +213,6 @@ aspects = ["config"]
 
 [[change.cells]]
 input = ["tests/data/jsonschema/same_name_reference_fields"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
-input = ["tests/data/jsonschema/schema_intersection"]
 backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
 options = "*"
 aspects = ["config"]
@@ -296,30 +254,6 @@ options = "*"
 aspects = ["config"]
 
 [[change.cells]]
-input = ["tests/data/jsonschema/x_python_type_every_object_nullable_map.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
-input = ["tests/data/jsonschema/x_python_type_late_import_collision.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
-input = ["tests/data/jsonschema/x_python_type_names_definition.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
-input = ["tests/data/jsonschema/x_python_type_names_definition_modular.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
 input = ["tests/data/jsonschema/x_python_type_nested_imports.json"]
 backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
 options = "*"
@@ -327,18 +261,6 @@ aspects = ["config"]
 
 [[change.cells]]
 input = ["tests/data/jsonschema/x_python_type_nested_unknown_type.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
-input = ["tests/data/jsonschema/x_python_type_object_class_holders"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
-input = ["tests/data/jsonschema/x_python_type_object_root_allof_kept.json"]
 backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
 options = "*"
 aspects = ["config"]
@@ -375,18 +297,6 @@ aspects = ["config"]
 
 [[change.cells]]
 input = ["tests/data/jsonschema/x_python_type_target_newer_symbols.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
-input = ["tests/data/jsonschema/x_python_type_target_unavailable.json"]
-backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
-options = "*"
-aspects = ["config"]
-
-[[change.cells]]
-input = ["tests/data/openapi/x_python_type_names_definition.yaml"]
 backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
 options = "*"
 aspects = ["config"]
