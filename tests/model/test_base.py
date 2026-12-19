@@ -2640,7 +2640,6 @@ def test_msgspec_annotated_unset_keeps_none_outside_annotated() -> None:
 
 
 def test_msgspec_required_annotated_nullable_keeps_none_outside_annotated() -> None:
-    """Test required msgspec Annotated nullable fields keep None outside Annotated."""
     field = MsgspecDataModelField(
         name="value",
         data_type=DataType(type="str", is_optional=True),

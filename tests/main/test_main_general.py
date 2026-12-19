@@ -2214,7 +2214,6 @@ def test_main_named_pipe_csv_input_is_read_up_to_its_first_row(
 
 @freeze_time("2024-12-14")
 def test_direct_input_dict(tmp_path: Path) -> None:
-    """Test direct dict input code generation."""
     output_file = tmp_path / "output.py"
     generate(
         {"foo": 1, "bar": {"baz": 2}},
@@ -2759,7 +2758,6 @@ def test_class_decorators_with_empty_entries(output_file: Path) -> None:
     ],
 )
 def test_class_decorators_comma_inside_arguments(output_file: Path, class_decorators: str) -> None:
-    """Test --class-decorators keeps a comma inside the arguments of a decorator in that decorator."""
     run_main_and_assert(
         input_path=DATA_PATH / "jsonschema" / "simple_frozen_test.json",
         output_path=output_file,
@@ -2837,7 +2835,6 @@ def test_class_decorators_all_output_types(output_file: Path, output_model_type:
 
 @freeze_time(TIMESTAMP)
 def test_use_attribute_docstrings(tmp_path: Path) -> None:
-    """Test --use-attribute-docstrings flag functionality."""
     output_file = tmp_path / "output.py"
     generate(
         DATA_PATH / "jsonschema" / "use_attribute_docstrings_test.json",
@@ -5225,7 +5222,6 @@ def test_check_with_nonexistent_input(tmp_path: Path) -> None:
 
 
 def test_check_normalizes_line_endings(output_file: Path) -> None:
-    """Test --check normalizes line endings (CRLF vs LF)."""
     input_path = DATA_PATH / "jsonschema" / "person.json"
     run_main_and_assert(
         input_path=input_path,
@@ -5247,7 +5243,6 @@ def test_check_normalizes_line_endings(output_file: Path) -> None:
 
 
 def test_check_directory_matches(output_dir: Path) -> None:
-    """Test --check returns OK when directory matches."""
     input_path = OPEN_API_DATA_PATH / "modular.yaml"
     run_main_and_assert(
         input_path=input_path,
@@ -5514,7 +5509,6 @@ def test_all_exports_scope_recursive_with_collision(output_dir: Path) -> None:
 
 
 def test_all_exports_scope_children_with_docstring_header(output_dir: Path) -> None:
-    """Test --all-exports-scope=children with --custom-file-header containing docstring."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "modular.yaml",
         output_path=output_dir,
@@ -5545,7 +5539,6 @@ def test_all_exports_scope_recursive_collision_avoided_by_renaming(output_dir: P
 def test_all_exports_collision_strategy_requires_recursive(
     output_dir: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test --all-exports-collision-strategy requires --all-exports-scope=recursive."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "modular.yaml",
         output_path=output_dir,
@@ -5660,7 +5653,6 @@ def test_all_exports_recursive_prefix_collision_with_local_model(
 
 
 def test_all_exports_scope_recursive_jsonschema_multi_file(output_dir: Path) -> None:
-    """Test --all-exports-scope=recursive with JSONSchema multi-file input."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "all_exports_multi_file",
         output_path=output_dir,
@@ -5842,7 +5834,6 @@ def test_use_specialized_enum_requires_python_311(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test --use-specialized-enum requires --target-python-version 3.11+."""
     input_json = tmp_path / "input.json"
     input_json.write_text(
         '{"type": "string", "enum": ["A", "B"]}',
@@ -7123,7 +7114,6 @@ def test_generate_keeps_non_path_string_input() -> None:
 
 
 def test_generate_warns_when_input_string_is_existing_path_on_failure(tmp_path: Path) -> None:
-    """Test failed string input warns when the value is an existing path."""
     input_path = tmp_path / "schema.json"
     input_path.write_text("{", encoding="utf-8")
 
@@ -7137,7 +7127,6 @@ def test_generate_warns_when_input_string_is_existing_path_on_failure(tmp_path: 
 
 
 def test_generate_warning_does_not_mask_original_error_with_strict_warning_filter(tmp_path: Path) -> None:
-    """Test strict warning filters do not replace the original generate error."""
     input_path = tmp_path / "schema.json"
     input_path.write_text("{", encoding="utf-8")
 
@@ -7880,7 +7869,6 @@ def test_generate_returns_string_with_custom_file_header_no_future() -> None:
 
 
 def test_generate_with_dict_jsonschema() -> None:
-    """Test generate() with dict input as JsonSchema."""
     from tests.data.dict_input import jsonschema_dict
 
     run_generate_and_assert(
@@ -7915,7 +7903,6 @@ def test_generate_with_dict_jsonschema_boolean_exclusive_bounds_keeps_input_unch
 
 
 def test_generate_with_dict_openapi() -> None:
-    """Test generate() with dict input as OpenAPI."""
     from tests.data.dict_input import openapi_dict
 
     run_generate_and_assert(
@@ -7970,7 +7957,6 @@ def test_generate_with_dict_openapi_validation_warns() -> None:
     ids=["json", "yaml", "csv"],
 )
 def test_generate_with_dict_raw_data_types_raises_error(input_file_type: InputFileType) -> None:
-    """Test generate() with dict input + Json/Yaml/CSV raises error."""
     from tests.data.dict_input import auto_error_dict
 
     with pytest.raises(Error, match=f"Dict input is not supported for {input_file_type.value}"):
@@ -8561,7 +8547,6 @@ def test_custom_formatters_kwargs_invalid(output_file: Path, capsys: pytest.Capt
 
 
 def test_use_annotated_deprecation_warning_pydantic_v2(output_file: Path) -> None:
-    """Test that deprecation warning is emitted for Pydantic v2 without --use-annotated."""
     with pytest.warns(DeprecationWarning, match=r"--use-annotated will be enabled by default for Pydantic v2"):
         run_main_and_assert(
             input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
@@ -8646,7 +8631,6 @@ def test_generate_with_imported_config_from_top_level() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_config_models_allow_internal_model_extra_options() -> None:
-    """Test config models allow internal options with model_ prefixes."""
     from datamodel_code_generator.config import ParserConfig
 
     for config_model in (Config, GenerateConfig, ParserConfig):

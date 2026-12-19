@@ -186,7 +186,6 @@ def cross_port_cookie_redirect_server() -> Iterator[str]:
 
 
 def test_get_body_raises_on_http_error(mocker: MockerFixture) -> None:
-    """Test that get_body raises on HTTP error status codes."""
     mock_response = Mock()
     mock_response.status_code = 404
     mock_response.headers = {"content-type": "text/html"}
@@ -197,7 +196,6 @@ def test_get_body_raises_on_http_error(mocker: MockerFixture) -> None:
 
 
 def test_get_body_raises_on_html_response(mocker: MockerFixture) -> None:
-    """Test that get_body raises when response is HTML instead of JSON/YAML."""
     mock_response = Mock()
     mock_response.status_code = 200
     mock_response.headers = {"content-type": "text/html; charset=utf-8"}

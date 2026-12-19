@@ -22,7 +22,6 @@ if TYPE_CHECKING:
 
 
 def test_csv_file(output_file: Path) -> None:
-    """Test CSV file input code generation."""
     run_main_and_assert(
         input_path=CSV_DATA_PATH / "simple.csv",
         output_path=output_file,
@@ -82,7 +81,6 @@ def test_auto_detection_rejects_malformed_non_csv_input(
 
 
 def test_csv_stdin(monkeypatch: pytest.MonkeyPatch, output_file: Path) -> None:
-    """Test CSV stdin input code generation."""
     run_main_and_assert(
         stdin_path=CSV_DATA_PATH / "simple.csv",
         output_path=output_file,
