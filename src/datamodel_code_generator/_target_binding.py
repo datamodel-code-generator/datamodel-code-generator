@@ -338,6 +338,15 @@ class RecordingGenerationStore(GenerationStore):
         self.redirects: list[tuple[Reference, Reference, bool]] = []
         self.models_by_reference: dict[int, DataModel] = {}
         self.replaced_models: dict[int, DataModel] = {}
+        self.built_model_bases: dict[int, tuple[Reference | None, ...]] = self._built_model_bases
+
+    @override
+    def _dispose(self, references: Iterable[Reference] = ()) -> None:
+        """Drop recorded maps alongside store facts when disposing an attempt."""
+        self.redirects.clear()
+        self.models_by_reference.clear()
+        self.replaced_models.clear()
+        super()._dispose(references)
 
     @override
     def register_model(self, model: DataModel) -> None:
@@ -352,16 +361,6 @@ class RecordingGenerationStore(GenerationStore):
         self.models_by_reference[id(replacement.reference)] = replacement
         self.replaced_models[id(replacement)] = model
         super().replace_model(model, replacement)
-
-    @override
-    @contextmanager
-    def replace_parsed_model(self, model: DataModel) -> Generator[list[DataModel], None, None]:
-        """Record a replaced parsed model and its replacement, then replace it in the store."""
-        self.models_by_reference[id(model.reference)] = model
-        with super().replace_parsed_model(model) as taken:
-            yield taken
-        if taken:
-            self.models_by_reference[id(taken[0].reference)] = taken[0]
 
     @override
     def redirect_reference_users(
@@ -708,7 +707,11 @@ class _TargetRecording(OpenAPIParser):
         self.object_facts.clear()
         self.nullable_fields.clear()
         self.document_facts.clear()
-        cast("RecordingGenerationStore", self.generation_store).redirects.clear()
+        store = cast("RecordingGenerationStore", self.generation_store)
+        store.redirects.clear()
+        store.models_by_reference.clear()
+        store.replaced_models.clear()
+        store.built_model_bases.clear()
 
 
 class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
@@ -1477,7 +1480,7 @@ class _Binder:
                     if data_type_facts[dt_id].role == "base"
                 )
                 if (model_id := model_ids.get(id(model))) is not None
-                else tuple(base.reference for base in direct_base_models(model))
+                else store.built_model_bases.get(id(model), ())
             )
             for model in self.models
         }

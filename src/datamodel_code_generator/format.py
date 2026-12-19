@@ -27,7 +27,7 @@ from datamodel_code_generator._message_text import install_command, is_installed
 from datamodel_code_generator._module_paths import is_below_name, is_within_name
 from datamodel_code_generator._paths import working_directory
 from datamodel_code_generator._process import run_captured
-from datamodel_code_generator._process_state import ABSENT as _ABSENT
+from datamodel_code_generator._process_state import ABSENT as _MISSING_PARENT_ATTRIBUTE
 from datamodel_code_generator._process_state import PROCESS_STATE_LOCK
 from datamodel_code_generator._process_state import restore_entry as _restore_entry
 from datamodel_code_generator._shared_types import Error
@@ -238,7 +238,9 @@ def _fresh_watch_package(module: ModuleType) -> ModuleType:
         parent_name, _, child_name = module.__name__.rpartition(".")
         parent_module = loaded_modules.get(parent_name)
         parent_attribute = (
-            parent_module.__dict__.get(child_name, _ABSENT) if isinstance(parent_module, ModuleType) else _ABSENT
+            parent_module.__dict__.get(child_name, _MISSING_PARENT_ATTRIBUTE)
+            if isinstance(parent_module, ModuleType)
+            else _MISSING_PARENT_ATTRIBUTE
         )
         finder = _WatchSourceFinder(module.__name__)
         try:

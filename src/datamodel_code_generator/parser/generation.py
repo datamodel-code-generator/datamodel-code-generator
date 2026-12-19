@@ -1302,6 +1302,7 @@ class GenerationStore:  # noqa: PLR0904
         self._renames: list[ModelRename] = []
         self._defer_refresh_depth = 0
         self._built_models: list[DataModel] = []
+        self._built_model_bases: dict[int, tuple[Reference | None, ...]] = {}
         self._retired_models: dict[int, DataModel] = {}
         self._site_effects = _SiteEffects()
         self._carried_sites: Iterable[RefSite] = ()
@@ -1342,6 +1343,7 @@ class GenerationStore:  # noqa: PLR0904
         self.models.clear()
         self._clear_pending()
         self._built_models.clear()
+        self._built_model_bases.clear()
         self._retired_models.clear()
         self._renames.clear()
         self._site_effects.clear()
@@ -1406,6 +1408,7 @@ class GenerationStore:  # noqa: PLR0904
             return
         self._retired_models.pop(id(model), None)
         self._built_models.append(model)
+        self._built_model_bases[id(model)] = tuple(base.reference for base in model.base_classes)
 
     def retire_model(self, model: DataModel) -> None:
         """Record that ``model`` leaves the output; the parsed universe keeps it, the emitted one drops it."""
@@ -2346,7 +2349,9 @@ class GenerationStore:  # noqa: PLR0904
     def set_base_classes(self, model: DataModel, base_classes: Iterable[BaseClassDataType]) -> None:
         """Replace ``model`` base classes and invalidate derived facts; the new sites of ``model`` are overridden."""
         self._state_model_sites("set_base_classes", model)
-        model.base_classes = list(base_classes)
+        bases = list(base_classes)
+        model.base_classes = bases
+        self._built_model_bases[id(model)] = tuple(base.reference for base in bases)
         self._model_changed(model)
         _settle_alias_forms(model)
 
@@ -2359,6 +2364,7 @@ class GenerationStore:  # noqa: PLR0904
         for base_class in model.base_classes:
             base_class.unregister_reference()
         model.set_base_class()
+        self._built_model_bases[id(model)] = tuple(base.reference for base in model.base_classes)
         self._model_changed(model)
 
     def redirect_reference_users(
