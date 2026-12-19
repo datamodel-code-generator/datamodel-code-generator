@@ -1360,6 +1360,10 @@ class GenerationStore:  # noqa: PLR0904
     def current_facts(self) -> GenerationFacts:
         """Return current facts after rebuilding stale data."""
         self.refresh()
+        self._built_model_bases.clear()
+        self._built_model_bases.update(
+            (id(model), tuple(base.reference for base in model.base_classes)) for model in self._built_models
+        )
         return self._facts
 
     def builder(self) -> GraphBuilder:
@@ -1408,7 +1412,6 @@ class GenerationStore:  # noqa: PLR0904
             return
         self._retired_models.pop(id(model), None)
         self._built_models.append(model)
-        self._built_model_bases[id(model)] = tuple(base.reference for base in model.base_classes)
 
     def retire_model(self, model: DataModel) -> None:
         """Record that ``model`` leaves the output; the parsed universe keeps it, the emitted one drops it."""
@@ -2349,9 +2352,7 @@ class GenerationStore:  # noqa: PLR0904
     def set_base_classes(self, model: DataModel, base_classes: Iterable[BaseClassDataType]) -> None:
         """Replace ``model`` base classes and invalidate derived facts; the new sites of ``model`` are overridden."""
         self._state_model_sites("set_base_classes", model)
-        bases = list(base_classes)
-        model.base_classes = bases
-        self._built_model_bases[id(model)] = tuple(base.reference for base in bases)
+        model.base_classes = list(base_classes)
         self._model_changed(model)
         _settle_alias_forms(model)
 
@@ -2364,7 +2365,6 @@ class GenerationStore:  # noqa: PLR0904
         for base_class in model.base_classes:
             base_class.unregister_reference()
         model.set_base_class()
-        self._built_model_bases[id(model)] = tuple(base.reference for base in model.base_classes)
         self._model_changed(model)
 
     def redirect_reference_users(

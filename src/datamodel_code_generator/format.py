@@ -29,7 +29,6 @@ from datamodel_code_generator._paths import working_directory
 from datamodel_code_generator._process import run_captured
 from datamodel_code_generator._process_state import ABSENT as _MISSING_PARENT_ATTRIBUTE
 from datamodel_code_generator._process_state import PROCESS_STATE_LOCK
-from datamodel_code_generator._process_state import restore_entry as _restore_entry
 from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator.deprecations import warn_deprecated, warn_legacy_dependency
 from datamodel_code_generator.python_literal import stable_repr
@@ -218,7 +217,10 @@ def _restore_watch_package(
     parent_name, _, child_name = module_name.rpartition(".")
     if not parent_name or not isinstance(parent_module, ModuleType):
         return
-    _restore_entry(parent_module.__dict__, child_name, parent_attribute)
+    if parent_attribute is _MISSING_PARENT_ATTRIBUTE:
+        parent_module.__dict__.pop(child_name, None)
+    else:
+        setattr(parent_module, child_name, parent_attribute)
 
 
 def _fresh_watch_package(module: ModuleType) -> ModuleType:
