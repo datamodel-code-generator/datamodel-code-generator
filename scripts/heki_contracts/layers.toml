@@ -69,141 +69,141 @@ reference-modules = ["datamodel_code_generator.reference"]
 [[import-boundaries]]
 name = "root-import"
 importers = ["datamodel_code_generator.*"]
-forbidden-imports = ["datamodel_code_generator", "datamodel_code_generator.__main__"]
+forbid-imports = ["datamodel_code_generator", "datamodel_code_generator.__main__"]
 message = "no module of the package imports the package root, and none but __main__ imports __main__: import the name from the module that defines it (the root only re-exports it for users)"
 
 [[import-boundaries]]
 name = "root-main-import"
 importers = ["datamodel_code_generator"]
-forbidden-imports = ["datamodel_code_generator.__main__"]
+forbid-imports = ["datamodel_code_generator.__main__"]
 message = "no module of the package imports the package root, and none but __main__ imports __main__: import the name from the module that defines it (the root only re-exports it for users)"
 
 [[import-boundaries]]
 name = "facts-import"
 importers = ["datamodel_code_generator.parser._facts"]
-allowed-imports = ["<stdlib>"]
+allow-imports = ["<stdlib>"]
 message = "the attribute-to-fact table is read by checkers without the package: import only the standard library"
 
 [[import-boundaries]]
 name = "schema-graph-import"
 importers = ["datamodel_code_generator.parser._schema_graph"]
-allowed-imports = ["<stdlib>", "typing_extensions.*", "datamodel_code_generator._json_pointer.*", "datamodel_code_generator._records.*", "datamodel_code_generator.reference.*"]
+allow-imports = ["<stdlib>", "typing_extensions.*", "datamodel_code_generator._json_pointer.*", "datamodel_code_generator._records.*", "datamodel_code_generator.reference.*"]
 message = "the schema graph is the L0 core the parsers build, and takes parser rules as arguments: import only the standard library, typing_extensions, datamodel_code_generator._json_pointer, datamodel_code_generator._records and datamodel_code_generator.reference"
 
 [[import-boundaries]]
 name = "json-pointer-import"
 importers = ["datamodel_code_generator._json_pointer"]
-allowed-imports = ["<stdlib>"]
+allow-imports = ["<stdlib>"]
 message = "the RFC 6901 pointer codec is a leaf that every layer reads: import only the standard library"
 
 [[import-boundaries]]
 name = "free-names-import"
 importers = ["datamodel_code_generator._free_names"]
-allowed-imports = ["<stdlib>"]
+allow-imports = ["<stdlib>"]
 message = "the free-name numbering is a leaf that every layer reads: import only the standard library"
 
 [[import-boundaries]]
 name = "name-words-import"
 importers = ["datamodel_code_generator._name_words"]
-allowed-imports = ["<stdlib>"]
+allow-imports = ["<stdlib>"]
 message = "the class name made from the words of a text is a leaf that every layer reads: import only the standard library"
 
 [[import-boundaries]]
 name = "naming-import"
 importers = ["datamodel_code_generator.parser._naming"]
-allowed-imports = ["<stdlib>", "typing_extensions.*", "datamodel_code_generator._free_names.*", "datamodel_code_generator._model_keys.*", "datamodel_code_generator._records.*"]
+allow-imports = ["<stdlib>", "typing_extensions.*", "datamodel_code_generator._free_names.*", "datamodel_code_generator._model_keys.*", "datamodel_code_generator._records.*"]
 message = "the names of the models are a leaf that the parsers and their passes read: import only the standard library, typing_extensions, datamodel_code_generator._free_names, datamodel_code_generator._model_keys and datamodel_code_generator._records"
 
 [[import-boundaries]]
 name = "graph-links-import"
 importers = ["datamodel_code_generator._graph_links"]
-allowed-imports = ["<stdlib>"]
+allow-imports = ["<stdlib>"]
 message = "the back links of the generation graph are a leaf that reference.py, types.py and the model package import while they import each other: import only the standard library"
 
 [[import-boundaries]]
 name = "container-kinds-import"
 importers = ["datamodel_code_generator._container_kinds"]
-allowed-imports = ["<stdlib>"]
+allow-imports = ["<stdlib>"]
 message = "the container slots and kinds of a type tree node are a leaf that types.py, the model package, the parser and the targets read: import only the standard library"
 
 [[import-boundaries]]
 name = "context-scope-import"
 importers = ["datamodel_code_generator._context_scope"]
-allowed-imports = ["<stdlib>"]
+allow-imports = ["<stdlib>"]
 message = "the context variable scope is a leaf that the command line, the parser, the model package and the reference resolver import: import only the standard library"
 
 [[import-boundaries]]
 name = "warning-control-import"
 importers = ["datamodel_code_generator._warning_control"]
-allowed-imports = ["<stdlib>"]
+allow-imports = ["<stdlib>"]
 message = "how the generator's own warnings are shown is a leaf that the entry point, the recommender, the parser and its passes import: import only the standard library"
 
 [[import-boundaries]]
 name = "message-text-import"
 importers = ["datamodel_code_generator._message_text"]
-allowed-imports = ["<stdlib>"]
+allow-imports = ["<stdlib>"]
 message = "how the generator's messages write English is a leaf that the command line, the recommender, the parser, the model package and the targets import: import only the standard library"
 
 [[import-boundaries]]
 name = "module-paths-import"
 importers = ["datamodel_code_generator._module_paths"]
-allowed-imports = ["<stdlib>"]
+allow-imports = ["<stdlib>"]
 message = "the paths of the written modules are a leaf that every layer reads: import only the standard library"
 
 [[import-boundaries]]
 name = "openapi-paths-import"
 importers = ["datamodel_code_generator._openapi_paths"]
-allowed-imports = ["<stdlib>"]
+allow-imports = ["<stdlib>"]
 message = "the operation fields of a path item, the paths --openapi-include-paths selects and the component schemas --openapi-include-schemas selects are a leaf that the parsers, the targets and the recommender read: import only the standard library"
 
 [[import-boundaries]]
 name = "python-syntax-import"
 importers = ["datamodel_code_generator._python_syntax"]
-allowed-imports = ["<stdlib>"]
+allow-imports = ["<stdlib>"]
 message = "the Python display writer is a leaf that the model backends, the formatter and the targets read: import only the standard library"
 
 [[import-boundaries]]
 name = "requirements-import"
 importers = ["datamodel_code_generator._requirements"]
-allowed-imports = ["<stdlib>", "typing_extensions.*", "datamodel_code_generator._message_text.*", "datamodel_code_generator._records.*", "datamodel_code_generator.enums.*"]
+allow-imports = ["<stdlib>", "typing_extensions.*", "datamodel_code_generator._message_text.*", "datamodel_code_generator._records.*", "datamodel_code_generator.enums.*"]
 message = "the requirement table is a leaf: import only the standard library, typing_extensions, datamodel_code_generator._message_text, datamodel_code_generator._records and datamodel_code_generator.enums"
 
 [[import-boundaries]]
 name = "constraints-import"
 importers = ["datamodel_code_generator._constraint_applicability"]
-allowed-imports = ["<stdlib>", "typing_extensions.*", "datamodel_code_generator._records.*", "datamodel_code_generator._regex_syntax.*", "datamodel_code_generator._requirements.*", "datamodel_code_generator.enums.*"]
+allow-imports = ["<stdlib>", "typing_extensions.*", "datamodel_code_generator._records.*", "datamodel_code_generator._regex_syntax.*", "datamodel_code_generator._requirements.*", "datamodel_code_generator.enums.*"]
 message = "the constraint applicability table is a leaf that types.py reads while it is imported: import only the standard library, typing_extensions, datamodel_code_generator._records, datamodel_code_generator._regex_syntax, datamodel_code_generator._requirements and datamodel_code_generator.enums"
 
 [[import-boundaries]]
 name = "regex-import"
 importers = ["datamodel_code_generator._regex_syntax"]
-allowed-imports = ["<stdlib>", "typing_extensions.*", "datamodel_code_generator._python_syntax.*", "datamodel_code_generator._records.*"]
+allow-imports = ["<stdlib>", "typing_extensions.*", "datamodel_code_generator._python_syntax.*", "datamodel_code_generator._records.*"]
 message = "the static regex scan is a leaf that the keyword table, the literal check and the backends read: import only the standard library, typing_extensions, datamodel_code_generator._python_syntax and datamodel_code_generator._records"
 
 [[import-boundaries]]
 name = "json-schema-import"
 importers = ["datamodel_code_generator._json_schema"]
-allowed-imports = ["<stdlib>", "typing_extensions.*", "datamodel_code_generator._json_pointer.*"]
+allow-imports = ["<stdlib>", "typing_extensions.*", "datamodel_code_generator._json_pointer.*"]
 message = "the subschema position table is a leaf that every schema walker reads: import only the standard library, typing_extensions and datamodel_code_generator._json_pointer"
 
 [[import-boundaries]]
 name = "parser-core-import"
 importers = ["datamodel_code_generator.parser._intersection", "datamodel_code_generator.parser._model_shapes", "datamodel_code_generator.parser._null_facts", "datamodel_code_generator.parser._schema_dispatch"]
-allowed-imports = ["<stdlib>", "typing_extensions.*", "datamodel_code_generator._json_schema.*", "datamodel_code_generator._model_keys.*", "datamodel_code_generator._records.*", "datamodel_code_generator._regex_syntax.*"]
+allow-imports = ["<stdlib>", "typing_extensions.*", "datamodel_code_generator._json_schema.*", "datamodel_code_generator._model_keys.*", "datamodel_code_generator._records.*", "datamodel_code_generator._regex_syntax.*"]
 message = "a pure parser core computes from the dumped schemas it is given: import only the standard library, typing_extensions, datamodel_code_generator._json_schema, datamodel_code_generator._model_keys, datamodel_code_generator._records and datamodel_code_generator._regex_syntax"
 
 [[import-boundaries]]
 name = "runtime-import"
 importers = ["datamodel_code_generator._runtime.*"]
-allowed-imports = ["<stdlib>", "annotationlib.*", "anyio.*", "cryptography.*", "fastapi.*", "httpcore2.*", "httpx2.*", "mcp.*", "msgspec.*", "pydantic.*", "pydantic_core.*", "python_multipart.*", "starlette.*", "typing_extensions.*", "wsproto.*"]
+allow-imports = ["<stdlib>", "annotationlib.*", "anyio.*", "cryptography.*", "fastapi.*", "httpcore2.*", "httpx2.*", "mcp.*", "msgspec.*", "pydantic.*", "pydantic_core.*", "python_multipart.*", "starlette.*", "typing_extensions.*", "wsproto.*"]
 relative-imports = ["datamodel_code_generator._runtime.*"]
 message = "the runtime is copied into the generated packages: import only the standard library, the third-party packages generated code depends on and other runtime modules, relatively"
 
 [[import-boundaries]]
 name = "parser-passes-import"
 importers = ["datamodel_code_generator.parser._passes.*"]
-forbidden-imports = ["datamodel_code_generator.parser.*"]
-allowed-imports = [
+forbid-imports = ["datamodel_code_generator.parser.*"]
+allow-imports = [
   "datamodel_code_generator.parser._facts.*",
   "datamodel_code_generator.parser._field_rows.*",
   "datamodel_code_generator.parser._graph_ids.*",
@@ -226,51 +226,51 @@ message = "pass modules must not import parser/base.py or the format parsers, no
 [[import-boundaries]]
 name = "backend-import"
 importers = ["@parser-modules"]
-forbidden-imports = ["@backend-modules"]
+forbid-imports = ["@backend-modules"]
 message = "parser code must depend on neutral model capabilities, not a concrete output backend"
 
 [[import-boundaries]]
 name = "config-backend-import"
 importers = ["@config-modules"]
-forbidden-imports = ["@backend-modules"]
+forbid-imports = ["@backend-modules"]
 message = "configuration must receive output implementations through a neutral registry or injection"
 
 [[import-boundaries]]
 name = "config-parser-import"
 importers = ["@config-modules"]
-forbidden-imports = ["datamodel_code_generator.parser.*"]
+forbid-imports = ["datamodel_code_generator.parser.*"]
 message = "configuration must not depend on parser implementation modules"
 
 [[import-boundaries]]
 name = "shared-model-backend-import"
 importers = ["@shared-model-modules"]
-forbidden-imports = ["@backend-modules"]
+forbid-imports = ["@backend-modules"]
 message = "shared model code must not depend on a concrete backend; expose a neutral capability instead"
 
 [[import-boundaries]]
 name = "reference-backend-import"
 importers = ["@reference-modules"]
-forbidden-imports = ["@backend-modules", "msgspec.*"]
+forbid-imports = ["@backend-modules", "msgspec.*"]
 message = "reference code must not import concrete output backends except bounded compatibility exports"
 
 [[import-boundaries]]
 name = "target-parser-import"
 importers = ["@target-modules"]
-forbidden-imports = ["datamodel_code_generator.parser.*"]
+forbid-imports = ["datamodel_code_generator.parser.*"]
 message = "target generation must consume accepted contracts, not parser modules"
 
 [[import-boundaries]]
 name = "target-reverse-import"
 importers = ["datamodel_code_generator.*"]
 exclude = ["@target-modules"]
-forbidden-imports = ["@target-modules"]
+forbid-imports = ["@target-modules"]
 message = "model generation must not depend on target generation; targets depend on the core"
 
 [[import-boundaries]]
 name = "private-parser-import"
 importers = ["datamodel_code_generator.*"]
 exclude = ["datamodel_code_generator.parser.*"]
-forbidden-imports = ["datamodel_code_generator.parser._*", "datamodel_code_generator.parser.*._*"]
+forbid-imports = ["datamodel_code_generator.parser._*", "datamodel_code_generator.parser.*._*"]
 message = "code outside parser must move reusable helpers to a neutral package module"
 
 # What parser code reads of another layer beyond its imports: no member only a backend reads, no backend module by the

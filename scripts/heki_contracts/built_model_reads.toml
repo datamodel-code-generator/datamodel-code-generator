@@ -6,5 +6,5 @@
 [[read-owners]]
 name = "built-model-shape-not-read-by-targets"
 targets = ["DataModel.base_classes", "Reference.source"]
-forbidden-readers = ["datamodel_code_generator._target_*", "datamodel_code_generator._client", "datamodel_code_generator._client.*"]
+forbidden-readers = ["datamodel_code_generator._target_*", "datamodel_code_generator._client.*"]
 message = "A target or client module reads the recorded facts (the symbols and bindings), not the shape of the built models: record the fact where the model is built and read that."

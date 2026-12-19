@@ -12,7 +12,7 @@ importers = [
   "datamodel_code_generator._runtime.*",
   "datamodel_code_generator._types.*",
 ]
-forbidden-imports = ["datamodel_code_generator.model._decisions.*"]
+forbid-imports = ["datamodel_code_generator.model._decisions.*"]
 exclude = [
   # the client's codec plan writes the tag of a discriminated union as the models do (tag_value.tag_key)
   "datamodel_code_generator._client.codec_plan",
