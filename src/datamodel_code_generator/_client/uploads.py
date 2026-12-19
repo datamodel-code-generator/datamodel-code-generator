@@ -29,8 +29,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator._client.plan import OperationSpec, ParameterSpec
     from datamodel_code_generator._client.protocols import Helper
 
-__all__ = ("UploadSpec", "plan_uploads")
-
 _PARAMETERS: Final = frozenset({"path", "query", "header"})
 _INTEGER: Final = frozenset({"integer"})
 _STRING: Final = frozenset({"string"})

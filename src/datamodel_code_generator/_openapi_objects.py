@@ -22,18 +22,6 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator._source import YamlValue
 
-__all__ = [
-    "API_DECLARATIONS",
-    "COMPONENT_KINDS",
-    "COMPONENT_ROLES",
-    "OBJECT_MEMBERS",
-    "Member",
-    "held_schemas",
-    "holds_objects",
-    "ignores_header",
-    "object_members",
-]
-
 _KeyT = TypeVar("_KeyT")
 _ValueT = TypeVar("_ValueT")
 Member: TypeAlias = "tuple[str, str]"

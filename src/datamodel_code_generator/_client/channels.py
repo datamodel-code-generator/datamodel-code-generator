@@ -41,8 +41,6 @@ if TYPE_CHECKING:
     )
     from datamodel_code_generator._target_naming import Candidate
 
-__all__ = ("channel_protocols", "directed")
-
 _FRAMES: Final = {"bytes": "binary"}
 _WORDS: Final = re.compile(r"[^\W_]+")
 _SENT: Final = {"server": "receive", "client": "send"}
