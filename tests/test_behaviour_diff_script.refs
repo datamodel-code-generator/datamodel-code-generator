@@ -50,6 +50,7 @@ versions	behaviour_diff_script/base_skip_problems[versions].txt	= main/generatio
 [test_cells_report]
 fail: a selector that matches restored cells only	behaviour_diff_script/cells_report[fail_ a selector that matches restored cells only].txt
 fail: an uncovered differing cell	behaviour_diff_script/cells_report[fail_ an uncovered differing cell].txt
+fail: the nightly cannot draw the payloads of a covered cell	behaviour_diff_script/cells_report[fail_ the nightly cannot draw the payloads of a covered cell].txt
 pass: decided-change inside aspects and match	behaviour_diff_script/cells_report[pass_ decided-change inside aspects and match].txt
 pass: output-text whose payload cases both sides refuse alike	behaviour_diff_script/cells_report[pass_ output-text whose payload cases both sides refuse alike].txt
 pass: output-text with a covered stored module that has no payloads	behaviour_diff_script/cells_report[pass_ output-text with a covered stored module that has no payloads].txt

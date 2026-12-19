@@ -1322,6 +1322,11 @@ def _signed(python: Path, timeout: int, target: Path, arguments: list[str]) -> d
 
 
 def payloads_for(gate: Gate, cell: Cell) -> Path | None:
+    """Return the payloads drawn for a payload cell, or None for any other cell.
+
+    Every case of the harness has a strategy that draws, so a draw that fails stops the run: without its payloads the
+    cell would be compared by its signatures only.
+    """
     if cell.payload_key is None:
         return None
     digest = _stable(json.dumps([cell.label, cell.input.read_text(encoding="utf-8"), PAYLOAD_VALID, PAYLOAD_INVALID]))
@@ -1331,7 +1336,7 @@ def payloads_for(gate: Gate, cell: Cell) -> Path | None:
     with lock:
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
-            subprocess.run(
+            draw = subprocess.run(
                 [
                     str(gate.candidate_python),
                     __file__,
@@ -1344,9 +1349,14 @@ def payloads_for(gate: Gate, cell: Cell) -> Path | None:
                 env=gate.candidate_info.env,
                 check=False,
                 capture_output=True,
+                text=True,
                 timeout=PAYLOAD_DRAW_TIMEOUT * 3,
             )
-    return path if path.exists() else None
+            if draw.returncode:
+                print("".join(f"payload draw: {line}\n" for line in draw.stderr.splitlines()[-40:]), end="")
+                msg = f"{cell.label}: cannot draw its payloads: exit status {draw.returncode}"
+                raise SystemExit(msg)
+    return path
 
 
 def run_base_skipped(gate: Gate, cell: Cell, index: int) -> Result:
@@ -1833,8 +1843,7 @@ def payload_case_equal(gate: Gate, cell: Cell, case: PayloadCase) -> bool:
                 with gate.lock:
                     gate.refused_alike.add(case["case_id"])
             return equal
-        if (payloads := payloads_for(gate, probe)) is None:
-            return False
+        payloads = payloads_for(gate, probe)
         old, new = (
             signature(gate, _write_tree(outcome.tree, tmp / f"sig-{side}"), cell.backend, payloads)
             for side, outcome in (("base", base), ("cand", head))
@@ -3623,8 +3632,7 @@ def main(argv: list[str] | None = None) -> int:
         _payload_cases(Path(argv[1]), Path(argv[2]))
         return 0
     if argv[:1] == ["_draw-payloads"]:
-        with contextlib.suppress(Exception):
-            _draw_payloads(Path(argv[1]), argv[2], Path(argv[3]))
+        _draw_payloads(Path(argv[1]), argv[2], Path(argv[3]))
         return 0
     ns = _parse_args(argv)
     ns.argv = argv

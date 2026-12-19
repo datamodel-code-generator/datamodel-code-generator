@@ -3720,6 +3720,7 @@ COMMENT_OTHER = _cells_src(("other", None, "comment"))
 FLOAT_OTHER = _cells_src(("other", None, "type:float"))
 OTHER_NOTE_UNNAMED = _record("other-note", "output-text")
 """A record of main's change of `other` that names none of its cells."""
+HARNESS = "tests/main/payload_validation/__init__.py"
 PAYLOAD_PLAIN = {
     "input": ["payload:jsonschema/plain.json"],
     "input_file_type": "jsonschema",
@@ -4453,6 +4454,20 @@ CELLS_CASES: dict[str, CellsCase] = {
         against="tag",
         tier="nightly",
     ),
+    "fail: the nightly cannot draw the payloads of a covered cell": CellsCase(
+        "fail",
+        "nightly, the strategy of the harness raises",
+        release={HARNESS: CELLS_HARNESS[HARNESS].replace("    return st.", "    1 / 0\n    return st.")},
+        base=_cells_src(("plain", None, "type:float"))
+        | _record(
+            "plain-float",
+            "decided-change",
+            _cells("plain.json", aspects=["type"]),
+            PAYLOAD_PLAIN | {"aspects": ["type"]},
+        ),
+        against="tag",
+        tier="nightly",
+    ),
     "fail: a selector of two label spaces": CellsCase(
         "fail",
         "selector of two label spaces",
@@ -4871,6 +4886,8 @@ def test_cells_oracle(case: str, tmp_path: Path, shared_root: Path) -> None:
 
 REPORT_LINES = (
     "violation:",
+    "payload:",
+    "payload draw: ZeroDivisionError",
     "    ",
     "records:",
     "covered:",
@@ -4896,6 +4913,7 @@ REPORT_LINES = (
         "pass: output-text whose payload cases both sides refuse alike",
         "pass: output-text with a covered stored module that has no payloads",
         "fail: a selector that matches restored cells only",
+        "fail: the nightly cannot draw the payloads of a covered cell",
     ],
 )
 def test_cells_report(case: str, tmp_path: Path, shared_root: Path) -> None:
