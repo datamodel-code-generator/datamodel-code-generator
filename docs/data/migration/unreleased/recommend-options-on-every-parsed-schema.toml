@@ -1,0 +1,24 @@
+[[change]]
+id = "recommend-options-on-every-parsed-schema"
+category = "experimental"
+title = "--recommend-options counts every AsyncAPI schema and every reference target"
+summary = "--recommend-options on an AsyncAPI input reads the schemas the parser parsed, as it does for OpenAPI: those of bindings, traits, channel parameters and replies count beside the payloads and headers, and so do the types of XML Schema and Protocol Buffers payloads. Where generation fails on an AsyncAPI input, these counts are reported as not measured. For OpenAPI and AsyncAPI, a schema outside components/schemas that a $ref names counts as a component unless it already counts as a body or a parameter, and a request or response body, payload, header, binding or parameter that is an enum counts as an inline enum. Generated code does not change."
+refs = ["#8300"]
+decision = ["#8300"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.recommend-options"] }
+covers = [
+    "main/main_recommend_options/recommend_options_for_schemas[asyncapi-avro-component-v3].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[asyncapi-bindings-and-traits].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[asyncapi-converted-payloads].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[asyncapi-merged-trait-headers].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[asyncapi-replies-v3].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[asyncapi-shared-payload].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[openapi-enums-outside-components-api].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[openapi-enums-outside-components].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[openapi-property-of-shared-schema].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[schema-outside-components].stdout.txt",
+    "main/main_recommend_options/recommend_options_reports_keys_that_are_no_strings_as_not_measured[asyncapi-channel].stdout.txt",
+]

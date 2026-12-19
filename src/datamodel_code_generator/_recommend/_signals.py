@@ -19,7 +19,7 @@ from datamodel_code_generator._constraint_applicability import (
     NUMBER_KEYWORDS,
     json_number,
 )
-from datamodel_code_generator._document_reader import CHANNEL_OPERATIONS, as_mapping, descend, held_schema, string_keys
+from datamodel_code_generator._document_reader import CHANNEL_OPERATIONS, as_mapping, descend, string_keys
 from datamodel_code_generator._graph import reach
 from datamodel_code_generator._json_pointer import reference_tokens
 from datamodel_code_generator._json_schema import (
@@ -115,9 +115,12 @@ FactName: TypeAlias = Literal[
     "scopes",
     "format_examples",
 ]
+_ParsedSchemas: TypeAlias = tuple[list[tuple[str, object]], dict[str, Any], list[tuple[tuple[str, ...], object]]]
 SIGNAL_NAMES: frozenset[str] = frozenset(get_args(SignalName))
 FACT_NAMES: frozenset[str] = frozenset(get_args(FactName))
 _COMPONENT_SCHEMAS = ("components", "schemas")
+_DECLARED_ROLES = frozenset({"declared", "avro"})
+_COMPONENT_ROLES = _DECLARED_ROLES | {"schema", "target"}
 _PATH_OPERATION_TOKENS = 4
 """The most tokens of an operation of a path item ``paths`` holds: the path, additionalOperations and the name."""
 _SCHEMA_MAP_KEYWORDS = schema_positions("applicator", shapes=("map",), without=("dependencies",))
@@ -297,25 +300,6 @@ class _ConvertedDocument(dict[str, Any]):  # noqa: FURB189
     """A JSON Schema document converted from an AsyncAPI schema in another format, whose references name its schemas."""
 
 
-def _unwrap(node: object, schema_format: object = None) -> object:
-    """Return the schema of an AsyncAPI value as generation reads it: in JSON Schema, from a multi-format object too.
-
-    The format ``held_schema`` reads a multi-format object in, or the inherited one, selects how; generation converts
-    an Avro schema to a JSON Schema document of its own, and so does this.
-    """
-    if (held := held_schema(node, schema_format)) is not None:
-        node, schema_format = held
-    if node is None or not isinstance(schema_format, str):
-        return node
-    from datamodel_code_generator.parser.asyncapi import schema_format_kind  # noqa: PLC0415
-
-    if schema_format_kind(schema_format) != "avro":
-        return node
-    from datamodel_code_generator.parser.avro import convert_avro_schema_data  # noqa: PLC0415
-
-    return _ConvertedDocument(convert_avro_schema_data(cast("Any", node), placeholder_title=False))
-
-
 def definition_schemas(document: Mapping[str, Any]) -> dict[str, Any]:
     """Return the schemas of ``$defs`` and ``definitions`` by the text of their keys, as generation names them."""
     return {str(key): value for keyword in DEFINITION_KEYS for key, value in as_mapping(document.get(keyword)).items()}
@@ -333,7 +317,7 @@ def _components(document: Mapping[str, Any], kind: SchemaKind) -> dict[str, Any]
     schemas = as_mapping(as_mapping(document.get("components")).get("schemas"))
     if kind == "asyncapi":
         string_keys(schemas, "name", lambda key: ["#/components/schemas", str(key)])
-    return {str(key): _unwrap(value) if kind == "asyncapi" else value for key, value in schemas.items()}
+    return {str(key): value for key, value in schemas.items()}
 
 
 def _component_refs(kind: SchemaKind, components: Iterable[str]) -> dict[tuple[str, ...], str]:
@@ -341,46 +325,69 @@ def _component_refs(kind: SchemaKind, components: Iterable[str]) -> dict[tuple[s
     return {(*prefix, key): key for key in components for prefix in prefixes}
 
 
-def _parsed_schemas(
-    document: Mapping[str, Any], components: Mapping[str, Any], parsed: Iterable[ParsedRoot], *, api: bool
-) -> tuple[list[tuple[str, object]], dict[str, Any], int, int]:
-    """Return what an OpenAPI generation parses, by the parser's record of it (``parsed_roots_recorded``).
+def _recorded_nodes(
+    document: Mapping[str, Any], parsed: Iterable[ParsedRoot]
+) -> Iterator[tuple[str, tuple[str, ...], tuple[str, ...], YamlValue]]:
+    """Yield the role, tokens, model key and node of each schema of the document the parser recorded.
 
-    The schemas beside the components come first, as the walk reads them, each node once, in the order generation
-    first parses it; a schema of another document is not read. A schema generation parses as a model of its own
-    outside ``components/schemas``, the target of a reference such as ``#/x-value``, is one of them as it is. An
-    ``itemSchema`` is the array of its items generation parses (``item_schema_array``). The paths scope reads the
-    parameters of an operation as the properties of one object, named by the parameter; the api scope names each
-    parameter or header by its path whatever the naming strategy, so each is a member of its own with no property
-    name. Then come the components generation parses, the paths and webhooks bodies whose model
-    ``--openapi-as-definitions paths-bodies`` changes, and the operations of the api scope's walk held by ``paths``: a
+    A schema of another document is left out, and so is the parse of one that the AsyncAPI walk declares. The schema a
+    component's Multi Format Schema Object holds is that component.
+    """
+    main = next(location.document for role, location, *_ in parsed if role == "document")
+    declared = {location for role, location, *_ in parsed if role in _DECLARED_ROLES}
+    for role, location, key, converted in parsed:
+        if location.document != main or (role == "schema" and location in declared):
+            continue
+        tokens = location.tokens
+        node = descend(cast("Any", document), tokens, "canonical") if converted is None else converted
+        if tokens[:2] == _COMPONENT_SCHEMAS and tokens[3:] == ("schema",):
+            tokens = tokens[:3]
+        yield role, tokens, key, _ConvertedDocument(as_mapping(node)) if role == "avro" else node
+
+
+def _parsed_schemas(
+    document: Mapping[str, Any], parsed: Iterable[ParsedRoot], *, api: bool
+) -> tuple[_ParsedSchemas, int, int]:
+    """Return what an OpenAPI or AsyncAPI generation parses, by the parser's record (``parsed_roots_recorded``).
+
+    The schemas beside the components come first, as the walk reads them, each node once (each place the AsyncAPI walk
+    declares once), in the order generation first parses it. An ``itemSchema`` is the array of its items generation
+    parses (``item_schema_array``). The paths scope reads the parameters of an operation as the properties of one
+    object, named by the parameter; the api scope names each parameter or header by its path whatever the naming
+    strategy, so each is a member of its own with no property name. Then come the components generation parses, each
+    as first recorded, since a reference to a Multi Format Schema Object names that object, not the schema it holds; the
+    schemas it names like a component, by the last of their tokens: the target of a reference such as ``#/x-value`` and
+    a definition of an XML Schema or Protocol Buffers schema; the paths and webhooks bodies whose model
+    ``--openapi-as-definitions paths-bodies`` changes; and the operations of the api scope's walk held by ``paths``: a
     path item there, then a method or an additional operation and its name.
     """
-    main = next(location.document for role, location, _ in parsed if role == "document")
     roots: list[tuple[str, object]] = []
     parameters: dict[tuple[str, ...], dict[str, object]] = {}
     emitted: dict[str, Any] = {}
+    named: list[tuple[tuple[str, ...], object]] = []
     walked: set[int] = set()
     bodies = operations = 0
-    for role, location, key in parsed:
-        node = descend(cast("Any", document), location.tokens, "canonical") if location.document == main else None
+    for role, tokens, key, node in _recorded_nodes(document, parsed):
         bodies += role == "body" and isinstance(node, dict) and _is_inline_object_body(node)
-        operations += (
-            role == "operation" and location.tokens[:1] == ("paths",) and len(location.tokens) <= _PATH_OPERATION_TOKENS
-        )
-        if (component := role == "schema" and location.tokens[:-1] == _COMPONENT_SCHEMAS) and node is not None:
-            emitted[location.tokens[-1]] = components[location.tokens[-1]]
-        if role in {"document", "operation", "const-root"} or component or node is None or id(node) in walked:
+        operations += role == "operation" and tokens[:1] == ("paths",) and len(tokens) <= _PATH_OPERATION_TOKENS
+        if role in {"document", "operation", "const-root"} or node is None:
+            continue
+        if role in _COMPONENT_ROLES and tokens[:-1] == _COMPONENT_SCHEMAS:
+            emitted.setdefault(tokens[-1], node)
+            continue
+        if id(node) in walked and role not in _DECLARED_ROLES:
             continue
         walked.add(id(node))
-        if role != "parameter" or api:
+        if role == "target" or (role == "declared" and tokens[-3:-1] == _COMPONENT_SCHEMAS):
+            named.append((tokens, node))
+        elif role != "parameter" or api:
             roots.append((f"{role} {len(roots)}", _as_walked(role, node)))
         elif (model := tuple(key[:-1])) in parameters:
             parameters[model][key[-1]] = node
         else:
             parameters[model] = {key[-1]: node}
             roots.append((f"parameters {len(roots)}", {"type": "object", "properties": parameters[model]}))
-    return roots, emitted, bodies, operations
+    return (roots, emitted, named), bodies, operations
 
 
 def _as_walked(role: str, node: YamlValue) -> object:
@@ -388,7 +395,7 @@ def _as_walked(role: str, node: YamlValue) -> object:
         return item_schema_array(node)
     return (
         node
-        if role in {"schema", "body", "request_body", "response_body"}
+        if role in {*_COMPONENT_ROLES, "body", "request_body", "response_body"}
         else {"type": "object", "properties": {"": node}}
     )
 
@@ -408,31 +415,6 @@ def _is_inline_object_body(schema: object) -> bool:
 
     obj = _schema_object_type().model_validate(schema)
     return is_inline_object_body(obj) or is_object_map_body(obj)
-
-
-def _message_schemas(document: Mapping[str, Any]) -> Iterator[tuple[str, object]]:
-    components = as_mapping(document.get("components"))
-    messages: list[tuple[str, object]] = list(as_mapping(components.get("messages")).items())
-    for name, channel in [
-        *as_mapping(document.get("channels")).items(),
-        *as_mapping(components.get("channels")).items(),
-    ]:
-        messages.extend(
-            (f"{name} {operation}", _operation_message(channel, operation)) for operation in CHANNEL_OPERATIONS
-        )
-        messages.extend(
-            (f"{name} {key}", message) for key, message in as_mapping(as_mapping(channel).get("messages")).items()
-        )
-    for name, message in messages:
-        variants = as_mapping(message).get("oneOf")
-        for index, variant in enumerate(variants if isinstance(variants, list) else [message]):
-            parts = as_mapping(variant)
-            yield f"{name} {index} payload", _unwrap(parts.get("payload"), parts.get("schemaFormat"))
-            yield f"{name} {index} headers", _unwrap(parts.get("headers"))
-
-
-def _operation_message(channel: object, operation: str) -> object:
-    return as_mapping(as_mapping(channel).get(operation)).get("message")
 
 
 def _count_operations(document: Mapping[str, Any], kind: SchemaKind) -> int:
@@ -518,7 +500,8 @@ class _Walker:
         self.variant_tags: defaultdict[tuple[str, str], set[frozenset[str]]] = defaultdict(set)
         self.component_keys = frozenset(refs.values())
         self.max_depth = 0
-        self.converted_components: list[tuple[str, Any]] = []
+        self.inline_models: set[int] = set()
+        self.other_components: list[tuple[str, Any]] = []
         self.converted_definitions: Mapping[str, Any] | None = None
         self.converted_contents: set[object] = set()
 
@@ -615,7 +598,7 @@ class _Walker:
         root = {name: value for name, value in document.items() if name not in DEFINITION_KEYS and name != "$schema"}
         if not walker.walk_named(key, root):
             return False
-        self.converted_components.extend(_walk_components(walker, definitions, [key]).items())
+        self.other_components.extend(_walk_components(walker, definitions, [key]).items())
         self.max_depth = max(self.max_depth, walker.max_depth)
         return True
 
@@ -649,6 +632,8 @@ class _Walker:
         if not isinstance(node, dict) or _is_null(node) or self.count_reference(node, component):
             return
         self.count_keywords(node, at_property=at_property)
+        if _is_enum(node) or _is_object(node):
+            self.inline_models.add(id(node))
         if _is_enum(node):
             self.counts["inline_enums"] += 1
             self.record_name(name, parent, self.enum_name_parents)
@@ -917,19 +902,44 @@ def _walk_components(walker: _Walker, components: Mapping[str, Any], roots: Iter
     return dict(sorted(walked.items()))
 
 
+def _walk_parsed(
+    walker: _Walker,
+    roots: Iterable[tuple[str, object]],
+    components: Mapping[str, Any],
+    named: Iterable[tuple[tuple[str, ...], object]],
+) -> list[tuple[str, Any]]:
+    """Walk the schemas generation parses and return the components among them and those ``named`` like one, by name.
+
+    A root that is an enum counts as an inline one, as generation writes an enum for it. A named schema that is an
+    inline object or enum of one walked before, which may be a named one too, is that inline one: generation writes one
+    class for both.
+    """
+    for key, node in roots:
+        if isinstance(node, dict) and _is_enum(node):
+            walker.walk(node, parent=key, name="", depth=0, component=key)
+        else:
+            walker.walk_named(key, node)
+    walked = _walk_components(walker, components, None)
+    for tokens, node in sorted(named, key=lambda schema: len(schema[0])):
+        if id(node) not in walker.inline_models:
+            walker.walk_named("/".join(tokens), node)
+            walker.other_components.append((tokens[-1], node))
+    return sorted([*walked.items(), *walker.other_components], key=itemgetter(0))
+
+
 def _unmeasured_left_out(
     signals: Signals, parsed: Sequence[ParsedRoot] | str, kind: SchemaKind, openapi_scopes: AbstractSet[str]
 ) -> Signals:
     """Return the signals without the counts and facts read from the parser's record where there is none.
 
-    That is the count of the roots whose type their const decides and, of OpenAPI, whose walk reads only what
+    That is the count of the roots whose type their const decides and, of an API document, whose walk reads only what
     generation parses, every count and fact but those of the document itself: its label, scopes and root title, and
     its operations outside the api scope. ``not_measured`` says why: the generation's error.
     """
     if not isinstance(parsed, str):
         return signals
     document = {"schema", "scopes", "root_title", *(() if "api" in openapi_scopes else ("operations",))}
-    unmeasured = (SIGNAL_NAMES | FACT_NAMES) - document if kind == "openapi" else {"untyped_const_roots"}
+    unmeasured = {"untyped_const_roots"} if kind == "jsonschema" else (SIGNAL_NAMES | FACT_NAMES) - document
     return replace(
         signals,
         counts={name: count for name, count in signals.counts.items() if name not in unmeasured},
@@ -949,33 +959,22 @@ def measure_signals(
 
     ``parsed`` is the parser's record of what a generation of the configuration parses, or the generation's error.
     The roots whose type their const decides are counted from it, whether the configuration reads the const or not.
-    For OpenAPI, what is measured is what the generation parses (``_parsed_schemas``): the component schemas, and the
-    request, response, parameter and header schemas of the scopes. Without a record, every count read from it is left
-    out of the counts and facts.
+    For OpenAPI and AsyncAPI, what is measured is what the generation parses (``_parsed_schemas``): the component
+    schemas, and the request, response, parameter and header schemas of the scopes, or those of the messages, traits,
+    bindings and parameters. Without a record, every count read from it is left out of the counts and facts.
     """
     all_components = _components(document, kind)
     walker = _Walker(document, _component_refs(kind, all_components), _dialect(document, kind))
     counts = walker.counts
-    extra: list[tuple[str, object]] = []
-    emitted = all_components
+    schemas: _ParsedSchemas = [], all_components if kind == "jsonschema" else {}, []
     counts["operations"] = _count_operations(document, kind)
-    if isinstance(parsed, str):
-        emitted = {} if kind == "openapi" else all_components
-    else:
-        counts["untyped_const_roots"] = len({key for role, _, key in parsed if role == "const-root"})
-    if kind == "openapi" and not isinstance(parsed, str):
-        extra, emitted, counts["inline_object_bodies"], operations = _parsed_schemas(
-            document, all_components, parsed, api="api" in openapi_scopes
-        )
-        if "api" in openapi_scopes:
-            counts["operations"] = operations
-    elif kind == "asyncapi":
-        extra = list(_message_schemas(document))
-    for key, node in extra:
-        walker.walk_named(key, node)
-    components = sorted(
-        [*_walk_components(walker, emitted, None).items(), *walker.converted_components], key=itemgetter(0)
-    )
+    if not isinstance(parsed, str):
+        counts["untyped_const_roots"] = len({key for role, _, key, _ in parsed if role == "const-root"})
+        if kind != "jsonschema":
+            api = kind == "openapi" and "api" in openapi_scopes
+            schemas, counts["inline_object_bodies"], operations = _parsed_schemas(document, parsed, api=api)
+            counts["operations"] = operations if api else counts["operations"]
+    components = _walk_parsed(walker, *schemas)
     named = [(key, node) for key, node in components if isinstance(node, dict)]
     counts["component_enums"] = sum(_is_enum(node) for _, node in named)
     titles = [(key, title) for key, node in named if (title := _title(node))]
@@ -1025,7 +1024,7 @@ def measure_signals(
                 "format_examples": _example_text(walker.formats),
             },
             component_names=frozenset(
-                normalize_name(key) for key in (*all_components, *(key for key, _ in walker.converted_components))
+                normalize_name(key) for key in (*all_components, *(key for key, _ in walker.other_components))
             ),
         ),
         parsed,

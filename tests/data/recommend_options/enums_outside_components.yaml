@@ -1,0 +1,47 @@
+openapi: 3.1.0
+info:
+  title: Pet adoption
+  version: "1"
+paths:
+  /adoptions/state:
+    get:
+      responses:
+        "200":
+          description: The state of the adoption queue
+          content:
+            application/json:
+              schema:
+                type: string
+                enum: [open, paused]
+x-status:
+  type: string
+  enum: [available, adopted]
+x-shelter:
+  type: object
+  properties:
+    address:
+      type: object
+      properties:
+        city:
+          type: string
+components:
+  schemas:
+    Pet:
+      type: object
+      properties:
+        status:
+          $ref: '#/x-status'
+        shelter:
+          $ref: '#/x-shelter'
+        size:
+          type: string
+          enum: [small, large]
+    Adoption:
+      type: object
+      properties:
+        status:
+          $ref: '#/x-status'
+        size:
+          $ref: '#/components/schemas/Pet/properties/size'
+        pickup:
+          $ref: '#/x-shelter/properties/address'

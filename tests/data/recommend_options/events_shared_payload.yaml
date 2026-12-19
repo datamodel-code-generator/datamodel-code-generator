@@ -1,0 +1,33 @@
+asyncapi: 2.6.0
+info:
+  title: Ticket events
+  version: 1.0.0
+channels:
+  tickets/opened:
+    publish:
+      message:
+        headers:
+          type: object
+          properties:
+            traceId:
+              type: string
+        traits:
+          - headers:
+              type: object
+              properties:
+                sentAt:
+                  type: string
+                  format: date-time
+        payload: &ticket
+          type: object
+          properties:
+            contact:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+  tickets/closed:
+    publish:
+      message:
+        payload: *ticket

@@ -305,8 +305,10 @@ datamodel-codegen --input openapi.yaml --input-file-type openapi --recommend-opt
   those scopes; `--openapi-include-paths` filters the paths, not the webhooks; parameter schemas follow every walked
   operation. A path item, request body or response that is a local `$ref` (percent-encoded or not) counts as the object it names,
   once however many operations name it.
-  For AsyncAPI, it measures component schemas and the payload and header schemas of messages in components and
-  channels, including multi-format schema objects.
+  For AsyncAPI, it measures the schemas generation parses: the component schemas, the payloads and headers of messages,
+  and those of traits, bindings, channel parameters and replies, including multi-format schema objects.
+  For both, a schema outside `components/schemas` that a `$ref` names, such as `#/x-status`, counts as a component unless
+  the report already counts it as a body or a parameter.
 - Generation reads the `definitions` of a Swagger 2.0 document with `--input-file-type jsonschema`, so that is how it
   is analysed. With `--input-file-type openapi`, generation finds no models in it; the report says so and prints no
   command or `pyproject.toml` block.

@@ -76,12 +76,18 @@ api-scope-31-operations	main/main_recommend_options/recommend_options_for_schema
 api-scope-32-operations	main/main_recommend_options/recommend_options_for_schemas[api-scope-32-operations].stdout.txt
 api-scope-excluded-path-operations	main/main_recommend_options/recommend_options_for_schemas[api-scope-excluded-path-operations].stdout.txt
 asyncapi	main/main_recommend_options/recommend_options_for_schemas[asyncapi].stdout.txt
+asyncapi-avro-component-v3	main/main_recommend_options/recommend_options_for_schemas[asyncapi-avro-component-v3].stdout.txt
 asyncapi-avro-merged-names	main/main_recommend_options/recommend_options_for_schemas[asyncapi-avro-merged-names].stdout.txt
 asyncapi-avro-messages	main/main_recommend_options/recommend_options_for_schemas[asyncapi-avro-messages].stdout.txt
 asyncapi-avro-payload	main/main_recommend_options/recommend_options_for_schemas[asyncapi-avro-payload].stdout.txt
 asyncapi-avro-shared-names	main/main_recommend_options/recommend_options_for_schemas[asyncapi-avro-shared-names].stdout.txt
+asyncapi-bindings-and-traits	main/main_recommend_options/recommend_options_for_schemas[asyncapi-bindings-and-traits].stdout.txt
 asyncapi-const-payload-roots	main/main_recommend_options/recommend_options_for_schemas[asyncapi-const-payload-roots].stdout.txt
+asyncapi-converted-payloads	main/main_recommend_options/recommend_options_for_schemas[asyncapi-converted-payloads].stdout.txt
+asyncapi-merged-trait-headers	main/main_recommend_options/recommend_options_for_schemas[asyncapi-merged-trait-headers].stdout.txt
 asyncapi-multi-format-extension	main/main_recommend_options/recommend_options_for_schemas[asyncapi-multi-format-extension].stdout.txt
+asyncapi-replies-v3	main/main_recommend_options/recommend_options_for_schemas[asyncapi-replies-v3].stdout.txt
+asyncapi-shared-payload	main/main_recommend_options/recommend_options_for_schemas[asyncapi-shared-payload].stdout.txt
 asyncapi-v3	main/main_recommend_options/recommend_options_for_schemas[asyncapi-v3].stdout.txt
 blank-union-titles	main/main_recommend_options/recommend_options_for_schemas[blank-union-titles].stdout.txt
 callbacks-api	main/main_recommend_options/recommend_options_for_schemas[callbacks-api].stdout.txt
@@ -117,6 +123,9 @@ number-or-boolean	main/main_recommend_options/recommend_options_for_schemas[numb
 number-or-boolean-pydantic-2-8	main/main_recommend_options/recommend_options_for_schemas[number-or-boolean-pydantic-2-8].stdout.txt
 older-preset	main/main_recommend_options/recommend_options_for_schemas[older-preset].stdout.txt
 one-member-combinators-as-their-member	main/main_recommend_options/recommend_options_for_schemas[one-member-combinators-as-their-member].stdout.txt
+openapi-enums-outside-components	main/main_recommend_options/recommend_options_for_schemas[openapi-enums-outside-components].stdout.txt
+openapi-enums-outside-components-api	main/main_recommend_options/recommend_options_for_schemas[openapi-enums-outside-components-api].stdout.txt
+openapi-property-of-shared-schema	main/main_recommend_options/recommend_options_for_schemas[openapi-property-of-shared-schema].stdout.txt
 openapi-schema-key-component	main/main_recommend_options/recommend_options_for_schemas[openapi-schema-key-component].stdout.txt
 openapi-scopes	main/main_recommend_options/recommend_options_for_schemas[openapi-scopes].stdout.txt
 parameters-content-api	main/main_recommend_options/recommend_options_for_schemas[parameters-content-api].stdout.txt
@@ -196,6 +205,7 @@ table-changes	main/main_recommend_options/recommend_options_reads_requires_pytho
 fixed-method	main/main_recommend_options/recommend_options_reports_invalid_additional_operations_as_not_measured[fixed-method].stdout.txt
 not-a-mapping	main/main_recommend_options/recommend_options_reports_invalid_additional_operations_as_not_measured[not-a-mapping].stdout.txt
 [test_recommend_options_reports_keys_that_are_no_strings_as_not_measured]
+asyncapi-channel	main/main_recommend_options/recommend_options_reports_keys_that_are_no_strings_as_not_measured[asyncapi-channel].stdout.txt
 component	main/main_recommend_options/recommend_options_reports_keys_that_are_no_strings_as_not_measured[component].stdout.txt
 path	main/main_recommend_options/recommend_options_reports_keys_that_are_no_strings_as_not_measured[path].stdout.txt
 webhook	main/main_recommend_options/recommend_options_reports_keys_that_are_no_strings_as_not_measured[webhook].stdout.txt

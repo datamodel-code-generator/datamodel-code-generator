@@ -1,0 +1,65 @@
+asyncapi: 3.0.0
+info:
+  title: Shipment requests
+  version: 1.0.0
+x-carrier:
+  type: string
+  enum: [air, road]
+channels:
+  shipments:
+    address: shipments
+    messages:
+      Requested:
+        $ref: '#/components/messages/Requested'
+      Tracked:
+        payload:
+          type: object
+          properties:
+            position:
+              type: object
+              properties:
+                latitude:
+                  type: number
+operations:
+  requestShipment:
+    action: send
+    channel:
+      $ref: '#/channels/shipments'
+    bindings:
+      http:
+        query:
+          type: object
+          properties:
+            dryRun:
+              type: boolean
+    reply:
+      messages:
+        - $ref: '#/components/messages/Accepted'
+components:
+  messages:
+    Requested:
+      payload:
+        type: object
+        properties:
+          carrier:
+            $ref: '#/x-carrier'
+          priority:
+            type: string
+            enum: [low, high]
+    Accepted:
+      payload:
+        type: object
+        properties:
+          eta:
+            type: string
+            format: date-time
+  schemas:
+    Shipment:
+      type: object
+      properties:
+        request:
+          $ref: '#/components/messages/Requested/payload'
+        priority:
+          $ref: '#/components/messages/Requested/payload/properties/priority'
+        carrier:
+          $ref: '#/x-carrier'

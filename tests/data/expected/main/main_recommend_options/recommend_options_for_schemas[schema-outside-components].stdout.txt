@@ -1,7 +1,7 @@
 Option recommendations (experimental; quick mode; rules 2026-12-17)
 
 Schema  OpenAPI 3.1.0 (OpenAPI scopes: paths, schemas)
-  components                       2, 1 operations
+  components                       5, 1 operations
   inline objects / enums           0 / 0, nesting depth 0
   shared property names            0 (none)
   inline names = component names   0
@@ -10,7 +10,7 @@ Schema  OpenAPI 3.1.0 (OpenAPI scopes: paths, schemas)
   inline titles                    0 objects, most repeated 0 (none)
   unions                           0 oneOf/anyOf, 0 with a discriminator, 0 inline variants
   union branch tags                0 tagged, 0 single required key, 0 tagged only through allOf $ref, 0 copy their parent
-  component keys                   PascalCase (2 of 2); 0 dotted in 0 namespaces
+  component keys                   PascalCase (2 of 5); 0 dotted in 0 namespaces
   constraint keywords              uniqueItems 0, patternProperties 0 (0 beyond a typed map), multipleOf 0, OpenAPI 3.0 nullable 0, boolean exclusive bounds 0
   formats                          4 (int64 x2, float x1, int32 x1), decimal 0; int32/int64 3, ranges not enforced
   integer/number/boolean schemas   4

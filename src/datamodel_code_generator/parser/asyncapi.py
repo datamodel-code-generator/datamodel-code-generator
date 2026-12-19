@@ -33,6 +33,7 @@ from datamodel_code_generator._name_words import (
     ASCII_WORD as NAME_PART_PATTERN,  # noqa: F401  # Keep the public asyncapi name.
 )
 from datamodel_code_generator._name_words import pascal_words
+from datamodel_code_generator._parsed_roots import parsed_roots_recording, record_parsed_root
 from datamodel_code_generator._records import record
 from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator._url_redaction import redact_path
@@ -462,7 +463,8 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         )
         self._graph.mount_in(context.raw_obj, INTERNAL_SCHEMA_CONTAINER, converted_schema_key, converted_schema)
         root_path = [*context.root_parts, f"#/{INTERNAL_SCHEMA_CONTAINER}", converted_schema_key]
-        schemas = [self._schema(name, converted_schema, root_path, context)] if include_root_schema else []
+        root = self._schema(name, converted_schema, root_path, context, location=location)
+        schemas = [root] if include_root_schema else []
         schemas.extend(
             self._schema(
                 schema_name,
@@ -580,7 +582,8 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
                 return [self._schema(name, raw_schema, path, location=location)]
             case "avro":
                 converted_schema, context = self._converted_avro_schema(name, raw_schema, path, location)
-                return [self._schema(name, converted_schema, context.root_parts, context, parse_as_file=True)]
+                path = context.root_parts
+                return [self._schema(name, converted_schema, path, context, parse_as_file=True, location=location)]
             case "protobuf":
                 from datamodel_code_generator.parser.protobuf import _convert_protobuf_schema_data  # noqa: PLC0415
 
@@ -1062,6 +1065,7 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
                 self.raw_obj = specification = _schema_documents.prepare_schema_resources(
                     self, self.raw_obj, path_parts
                 )
+                record_parsed_root("document", _schema_documents.document_root(self, path_parts), path_parts)
                 context_sources[tuple(path_parts)] = self._current_asyncapi_context()
                 self._collect_discriminator_schemas()
                 for schema in self._iter_asyncapi_schemas(specification, path_parts):
@@ -1074,6 +1078,10 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
 
     def _parse_asyncapi_schema(self, schema: AsyncAPISchema) -> None:
         """Parse one schema a document holds, in the document context it is read in, the first time its path is met."""
+        if parsed_roots_recording():
+            role = "avro" if schema.parse_as_file else "declared"
+            converted = schema.location is not None and self._graph.is_converted(schema.location)
+            record_parsed_root(role, schema.location, schema.path, schema.raw_schema if converted else None)
         with self._asyncapi_context(schema.context):
             if schema.parse_as_file:
                 self._parse_file(schema.raw_schema, schema.name, schema.path)

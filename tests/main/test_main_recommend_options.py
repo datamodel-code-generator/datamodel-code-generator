@@ -295,6 +295,19 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
         pytest.param("avro_messages.yaml", [], id="asyncapi-avro-messages"),
         pytest.param("avro_shared_names.yaml", [], id="asyncapi-avro-shared-names"),
         pytest.param("avro_merged_names.yaml", [], id="asyncapi-avro-merged-names"),
+        pytest.param("events_bindings_and_traits.yaml", [], id="asyncapi-bindings-and-traits"),
+        pytest.param("events_replies_v3.yaml", [], id="asyncapi-replies-v3"),
+        pytest.param("events_converted_payloads.yaml", [], id="asyncapi-converted-payloads"),
+        pytest.param("events_shared_payload.yaml", [], id="asyncapi-shared-payload"),
+        pytest.param("events_avro_component_v3.yaml", [], id="asyncapi-avro-component-v3"),
+        pytest.param(
+            "events_shared_payload.yaml", ["--merge-message-trait-headers"], id="asyncapi-merged-trait-headers"
+        ),
+        pytest.param("enums_outside_components.yaml", [], id="openapi-enums-outside-components"),
+        pytest.param("property_of_shared_schema.yaml", [], id="openapi-property-of-shared-schema"),
+        pytest.param(
+            "enums_outside_components.yaml", ["--openapi-scopes", "api"], id="openapi-enums-outside-components-api"
+        ),
         pytest.param("schema_key_component.yaml", [], id="openapi-schema-key-component"),
         pytest.param(
             "parameters_ignored_headers.yaml", ["--openapi-scopes", "api"], id="parameters-ignored-headers-api"
@@ -390,7 +403,7 @@ def test_recommend_options_for_schemas(
 ) -> None:
     """Recommend options for each supported schema format, keeping the options the command sets.
 
-    Of OpenAPI, what counts is what a generation of the configuration parses, by the parser's record of it.
+    Of OpenAPI and AsyncAPI, what counts is what a generation of the configuration parses, by the parser's record.
     Optional validation and policy options are listed apart from the command, unless the command sets them.
     Keywords beside a ``$ref`` count where the document's version applies them (not in draft-07), and a
     patternProperties map with one pattern and no other keys needs no validators. A path item, a request body and a
@@ -401,7 +414,11 @@ def test_recommend_options_for_schemas(
     An AsyncAPI schema in Avro, by its own ``schemaFormat`` or its message's, counts as the JSON Schema generation
     converts it to: its root as the schema, and the named types it reaches as components, apart from those of another
     document and from a component of the same name, unless generation merges them into one class: a named type that
-    another converted document defines alike and whose referenced types are alike too counts once.
+    another converted document defines alike and whose referenced types are alike too counts once. The types of an XML
+    Schema or Protocol Buffers payload count as components too. Of AsyncAPI, the schemas of bindings, traits, channel
+    parameters and replies count as a payload does, each once however many messages or operations name them, and the
+    headers --merge-message-trait-headers merges as merged; a payload two messages share by a YAML alias counts for
+    each, as each gets a class. Where one of them, or an OpenAPI body, is an enum itself, it is an inline enum.
     A constraint a const decides counts as redundant on the root schema as it does on any other. The api scope reads the
     operations of a path item as its walk does: the ``query`` operation and ``additionalOperations`` from OpenAPI 3.2,
     and no ``x-`` key of ``paths``; the paths scope reads the methods before OpenAPI 3.2 and an ``x-`` key that holds
@@ -431,7 +448,8 @@ def test_recommend_options_for_schemas(
     content parameter whose schema is a ``$ref`` counts the target generation copies, or with
     ``--keep-content-parameter-refs`` the component the ``$ref`` names, once. A schema generation parses as a model
     outside the components, the target of a reference such as ``#/x-value`` from a component or a body, or of a
-    pointer into a component, counts as the schema it is. A root counts as one whose const decides its type where the
+    pointer into a component, counts as a component, unless it is an inline object or enum of one that counts already,
+    since generation writes one class for both. A root counts as one whose const decides its type where the
     parser's row for it says so, in every input kind and whether the configuration reads the const or leaves the root
     any value (a preset that sets ``--read-const-at-roots`` already sets it): a const object closed by
     ``additionalProperties: false``, or open by ``true`` or a schema, counts; a map of typed values does not. Where
@@ -482,6 +500,7 @@ def test_recommend_options_reads_each_container_once(tmp_path: Path, capsys: pyt
         pytest.param("integer_component_schema.yaml", [], id="component"),
         pytest.param("integer_path.yaml", ["--openapi-scopes", "paths"], id="path"),
         pytest.param("integer_webhook.yaml", ["--openapi-scopes", "webhooks"], id="webhook"),
+        pytest.param("integer_asyncapi_channel.yaml", [], id="asyncapi-channel"),
     ],
 )
 def test_recommend_options_reports_keys_that_are_no_strings_as_not_measured(
