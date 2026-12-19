@@ -245,6 +245,7 @@ def test_the_record_is_published_by_a_replace(monkeypatch: pytest.MonkeyPatch, t
 
 
 FAKE_RECORDED_MAIN = """import re
+import socket
 import warnings
 from pathlib import Path
 
@@ -262,6 +263,8 @@ def main(argv):
     kind = Path(argv[argv.index("--input") + 1]).read_text(encoding="utf-8")
     if kind == "memory":
         bytearray(64 << 20)
+    if kind == "fetch":
+        socket.create_connection(("localhost", 9), timeout=5)
     warnings.warn("an old option", DeprecationWarning, stacklevel=1)
     if "--debug" in argv:
         warnings.warn(f"{len(RUNS) - 1} earlier runs in this process", UserWarning, stacklevel=1)
@@ -280,7 +283,7 @@ def _fake_runner(tmp_path: Path, memory_mb: int, *, import_check: bool) -> compa
     package.mkdir(parents=True)
     (package / "__init__.py").write_text("", encoding="utf-8")
     (package / "__main__.py").write_text(FAKE_RECORDED_MAIN, encoding="utf-8")
-    for kind in ("plain", "broken", "memory"):
+    for kind in ("plain", "broken", "memory", "fetch"):
         (tmp_path / f"{kind}.txt").write_text(kind, encoding="utf-8")
     side = compare_release.Side("fake", Path(sys.executable), package.parent, "path")
     env = compare_release.run_environment(package.parent)
@@ -315,6 +318,15 @@ def test_a_worker_runs_each_job_as_a_fresh_process(tmp_path: Path) -> None:
     steps: list[Step] = [({}, "plain", ()), ({}, "broken", ()), ({}, "plain", ("--debug",)), ({}, "plain", ())]
     steps += [({"recycle": 1}, "plain", ()), ({}, "plain", ())]
     assert_output(_worker_runs(runner, tmp_path, steps))
+
+
+def test_a_run_resolves_no_host(tmp_path: Path) -> None:
+    """A run that fetches fails before it connects, the same way on each side and in each run."""
+    runner = _fake_runner(tmp_path, 0, import_check=False)
+    (run := tmp_path / "run").mkdir()
+    outcome = runner.generate(["--input", str(tmp_path / "fetch.txt")], run)
+    runner.close()
+    assert_output(f"code={outcome.code}\n{outcome.messages}\n")
 
 
 @needs("linux")

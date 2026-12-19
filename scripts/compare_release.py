@@ -14,18 +14,18 @@ with `git archive` and run with the candidate's interpreter, as the candidate is
 cached as well, so reruns only generate the candidate side.
 
 Generation runs in warm worker processes: each worker imports datamodel-code-generator once and generates in itself,
-`RECYCLE` runs before a new worker takes its place, so runs pay neither interpreter start-up nor imports. Each run
-has its own log for its output and errors, working directory, warning filters, timeout (which ends the worker, as a
-crash does) and memory cap; what a run records does not depend on the runs its worker ran before it. An import check
-runs the generated code, in a fresh child of the worker. POSIX only. Both sides run in an environment built from
-scratch (`run_environment`), and each worker refuses to run a package imported from outside the tree its side names.
-A run shows its warnings under Python's default filters with `DeprecationWarning` and `PendingDeprecationWarning`
-shown too, and records each as its category, message and the module the filters match it with (`Outcome.warnings`),
-so a warning whose call moves keeps its record; `Outcome.handled` are the classes of the exceptions the code of
-`datamodel_code_generator.__main__` caught and did not raise again (Python 3.12+); `Outcome.messages` is what the run
-printed, with the frames of tracebacks left out, so an error is its class and message. A run that refuses a single
-output file for a modular one is run again into a directory, and `Outcome.first` keeps the refusal (its exit status,
-messages, warnings and handled exceptions).
+`RECYCLE` runs before a new worker takes its place, so runs pay neither interpreter start-up nor imports. Each run has
+its own log for its output and errors, working directory, warning filters, timeout (which ends the worker, as a crash
+does) and memory cap, and resolves no host, so a run that fetches a remote document fails the same way each time; what
+a run records does not depend on the runs its worker ran before it. An import check runs the generated code, in a fresh
+child of the worker. POSIX only. Both sides run in an environment built from scratch (`run_environment`), and each
+worker refuses to run a package imported from outside the tree its side names. A run shows its warnings under Python's
+default filters with `DeprecationWarning` and `PendingDeprecationWarning` shown too, and records each as its category,
+message and the module the filters match it with (`Outcome.warnings`), so a warning whose call moves keeps its record;
+`Outcome.handled` are the classes of the exceptions the code of `datamodel_code_generator.__main__` caught and did not
+raise again (Python 3.12+); `Outcome.messages` is what the run printed, with the frames of tracebacks left out, so an
+error is its class and message. A run that refuses a single output file for a modular one is run again into a
+directory, and `Outcome.first` keeps the refusal (its exit status, messages, warnings and handled exceptions).
 
 A run's working directory is its output directory, so what it writes to a relative path (a client's package) is
 compared with the rest of its output; an output its arguments name elsewhere is not (`_outside`).
@@ -59,6 +59,7 @@ import re
 import shlex
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -110,7 +111,7 @@ mark), so a worker that held this much holds it while it waits. Below it stay th
 (about 150 MB); twelve workers (`-j 4` on a base, a head and a head's rerun) then keep within 6 GB of a 16 GB runner,
 whose other half the signatures take (`behaviour_diff.SignatureMemory`).
 """
-CACHE_FORMAT = 9
+CACHE_FORMAT = 10
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "datamodel_code_generator"
 RELEASE = re.compile(r"\d+(?:\.\d+)+")
@@ -1154,13 +1155,20 @@ def _run_job(job: Record, main: Callable[[list[str]], object]) -> int:
     return os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
 
 
+def _resolve_no_host(*_: object, **__: object) -> list[object]:
+    """Stand in for `socket.getaddrinfo`: a host resolves to no address, so a run connects to none."""
+    return []
+
+
 def _worker() -> None:
     """Serve jobs: the first line on stdin holds the probes to trace and whether to record lines (`Worker`).
 
     Each later line is a job. The tracer or the recorder is installed before the package is imported, so the import
-    of the CLI is measured too; a recorder reports what that import ran as the worker's `startup`.
+    of the CLI is measured too; a recorder reports what that import ran as the worker's `startup`. No job reaches
+    the network: what a server answers, or that it does not, would differ between the sides' runs.
     """
     sys.argv[0] = "datamodel-codegen"
+    socket.getaddrinfo = _resolve_no_host
     asked = json.loads(sys.stdin.readline() or "{}")
     probes = asked.get("probes")
     if (probes is not None or asked.get("lines")) and hasattr(sys, "monitoring"):
