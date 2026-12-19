@@ -15,9 +15,11 @@ from datamodel_code_generator._json_pointer import (
     document_part,
     escape_token,
     fragment_pointer,
+    fragment_text,
     is_pointer_fragment,
     pointer_opening,
     reference_tokens,
+    split_reference,
 )
 from datamodel_code_generator._shared_types import SchemaParseError
 from datamodel_code_generator._source import YamlValue  # noqa: TC001 - Public annotations support get_type_hints().
@@ -39,7 +41,7 @@ def pointer_tokens(ref: str, *, strict: bool = True) -> tuple[str, ...] | None:
     otherwise they are read as the characters they spell.
     """
     try:
-        return reference_tokens(ref.partition("#")[2], strict=strict)
+        return reference_tokens(fragment_text(ref), strict=strict)
     except ValueError as exc:
         msg = f"API_REF_NONCANONICAL_POINTER: {stable_repr(redact_reference(ref))}"
         raise SchemaParseError(msg, path=[ref], original_error=exc) from exc
@@ -49,7 +51,7 @@ def check_pointer_interpretation(raw: dict[str, YamlValue], original: str, resol
     """Compare declaration addresses, including mappings whose values are aliases."""
     if (tokens := pointer_tokens(original)) is None:
         return
-    fragment = original.partition("#")[2]
+    fragment = fragment_text(original)
     pointer = fragment if (opening := pointer_opening(fragment)) is None else "/" + fragment[opening:]
     if tuple(split_json_pointer(raw, pointer)) != tokens:
         msg = f"API_REF_NONCANONICAL_POINTER: {stable_repr(redact_reference(original))}"
@@ -95,7 +97,7 @@ def canonical_path(path: tuple[str, ...], *, form: KeyForm = "api") -> str:
     for index, part in enumerate(path):
         if "#" not in part:
             continue
-        document, _, prefix = part.partition("#")
+        document, prefix = split_reference(part)
         document = "/".join((*path[:index], document)) if document else "/".join(path[:index])
         if _is_special_path(part):
             return canonical_ref(document + "#" + "/".join((prefix, *path[index + 1 :])), form=form)
@@ -188,7 +190,7 @@ class EscapedPointerModelResolver(_WrittenPathKeysResolver):
     def ref_original_name(self, ref: str, path: str) -> str:
         """Return the name a reference derives: the last token of its pointer, decoded."""
         name = super().ref_original_name(ref, path)
-        return decode_token(name) if (fragment := ref.partition("#")[2]) and is_pointer_fragment(fragment) else name
+        return decode_token(name) if (fragment := fragment_text(ref)) and is_pointer_fragment(fragment) else name
 
     @staticmethod
     @override

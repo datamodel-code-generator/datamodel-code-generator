@@ -13,6 +13,7 @@ from typing_extensions import Unpack, override
 
 from datamodel_code_generator._document_reader import descend, string_key
 from datamodel_code_generator._json_pointer import document_part
+from datamodel_code_generator._json_pointer import split_reference as _split_reference
 from datamodel_code_generator._openapi_objects import (
     API_DECLARATIONS,
     COMPONENT_ROLES,
@@ -376,7 +377,7 @@ class ApiOpenAPIParser(OpenAPIParser):
             msg = "API_REFERENCE_CYCLE: object references do not reach a declaration"
             raise SchemaParseError(msg, path=path)
         seen.add(resolved)
-        document, _, fragment = resolved.partition("#")
+        document, fragment = _split_reference(resolved)
         raw_document = self._api_documents.get(document)
         if raw_document is None:
             raw_document = ref_file_document(self, document, None if fragment else role)

@@ -39,7 +39,14 @@ from datamodel_code_generator._container_kinds import (
 from datamodel_code_generator._document_reader import MISSING, as_mapping, descend, document_statuses, string_key
 from datamodel_code_generator._generation_contract import AttemptId
 from datamodel_code_generator._graph_links import drop_tree
-from datamodel_code_generator._json_pointer import document_part, pointer_tokens, reference_tokens
+from datamodel_code_generator._json_pointer import (
+    document_part,
+    fragment_text,
+    partition_reference,
+    pointer_tokens,
+    reference_tokens,
+    split_reference,
+)
 from datamodel_code_generator._module_paths import written_path
 from datamodel_code_generator._mro import collect_members
 from datamodel_code_generator._openapi_paths import inherited_security
@@ -113,7 +120,14 @@ from datamodel_code_generator._target_module import TypeComposer
 from datamodel_code_generator._target_naming import TargetNames, path_placeholders
 from datamodel_code_generator._target_types import TypeTables, admits_none, is_none, present
 from datamodel_code_generator.enums import AsyncAPIVersion, DataclassArguments, OpenAPIVersion
-from datamodel_code_generator.imports import IMPORT_ANY, IMPORT_DECIMAL, Import, _import_path, _stored_import
+from datamodel_code_generator.imports import (
+    IMPORT_ANY,
+    IMPORT_DECIMAL,
+    Import,
+    _import_key,
+    _import_path,
+    _stored_import,
+)
 from datamodel_code_generator.model import dataclass as dataclass_model
 from datamodel_code_generator.model import msgspec, pydantic_v2, typed_dict
 from datamodel_code_generator.model._decisions.enum_kind import json_type
@@ -316,13 +330,40 @@ class MetadataCycleError(Exception):
 
 
 class RecordingGenerationStore(GenerationStore):
-    """Record the two reference redirects that leave no trace in the final graph."""
+    """Record reference redirects, registered models, and reuse replacements that leave no trace in the final graph."""
 
     def __init__(self) -> None:
-        """Start an attempt with no recorded redirects."""
+        """Start an attempt with no recorded redirects or models."""
         super().__init__()
         self.redirects: list[tuple[Reference, Reference, bool]] = []
+        self.models_by_reference: dict[int, DataModel] = {}
+        self.replaced_models: dict[int, DataModel] = {}
 
+    @override
+    def register_model(self, model: DataModel) -> None:
+        """Record a model by its reference, then register it in the store."""
+        self.models_by_reference[id(model.reference)] = model
+        super().register_model(model)
+
+    @override
+    def replace_model(self, model: DataModel, replacement: DataModel) -> None:
+        """Record a model replacement, then replace it in the store."""
+        self.models_by_reference[id(model.reference)] = model
+        self.models_by_reference[id(replacement.reference)] = replacement
+        self.replaced_models[id(replacement)] = model
+        super().replace_model(model, replacement)
+
+    @override
+    @contextmanager
+    def replace_parsed_model(self, model: DataModel) -> Generator[list[DataModel], None, None]:
+        """Record a replaced parsed model and its replacement, then replace it in the store."""
+        self.models_by_reference[id(model.reference)] = model
+        with super().replace_parsed_model(model) as taken:
+            yield taken
+        if taken:
+            self.models_by_reference[id(taken[0].reference)] = taken[0]
+
+    @override
     def redirect_reference_users(
         self, old_reference: Reference, new_reference: Reference, *, merged: bool = False, keeps_named: bool = False
     ) -> list[DataType]:
@@ -330,6 +371,7 @@ class RecordingGenerationStore(GenerationStore):
         self.redirects.append((old_reference, new_reference, merged))
         return super().redirect_reference_users(old_reference, new_reference, merged=merged, keeps_named=keeps_named)
 
+    @override
     def redirect_model_reference_users(
         self, model: DataModel, models: list[DataModel], new_reference: Reference, *, keeps_named: bool = False
     ) -> None:
@@ -1191,7 +1233,7 @@ def _pointer_tokens(ref: str, *, strict: bool = False) -> tuple[str, ...] | None
     Under `strict`, a spelling that is no canonical pointer (a stray `%` or `~`, octets that are no UTF-8) is None too.
     """
     try:
-        return reference_tokens(ref.partition("#")[2], strict=strict)
+        return reference_tokens(fragment_text(ref), strict=strict)
     except ValueError:
         return None
 
@@ -1399,10 +1441,6 @@ def _policy(model: DataModel, configured: type[DataModel]) -> _Policy:
     return _Policy(backend, kind, functional)
 
 
-def _source(reference: Reference) -> DataModel:
-    return cast("DataModel", reference.source)
-
-
 def _field_name(model: DataModel, name: str | None) -> str:
     return "root" if type(model) in _ROOTS else name or ""
 
@@ -1413,12 +1451,36 @@ class _Binder:
     def __init__(self, parser: TargetParser, results: str | dict[tuple[str, ...], Result]) -> None:
         self.parser = parser
         self.results = results
+        store = cast("RecordingGenerationStore", parser.generation_store)
         self.redirects: dict[int, list[tuple[Reference, bool]]] = {}
-        for old, new, merged in cast("RecordingGenerationStore", parser.generation_store).redirects:
+        for old, new, merged in store.redirects:
             self.redirects.setdefault(id(old), []).append((new, merged))
         self.outputs = [output for output in parser.module_outputs if output[1]]
         self.models = [model for _, models, _ in self.outputs for model in models]
         self.symbols = {id(model): SymbolId(index) for index, model in enumerate(self.models)}
+        self.emitted_by_reference = {id(model.reference): model for model in self.models}
+        self.symbol_by_reference = {id(model.reference): SymbolId(index) for index, model in enumerate(self.models)}
+        self.models_by_reference: dict[int, DataModel] = {
+            **{id(model.reference): model for model in store.models},
+            **store.models_by_reference,
+            **self.emitted_by_reference,
+        }
+        self.replaced_models = dict(store.replaced_models)
+        facts = store.current_facts()
+        model_ids = {id(model_fact.model): model_id for model_id, model_fact in facts.model_facts.items()}
+        data_type_facts = facts.data_type_facts
+        self.base_references: dict[int, tuple[Reference | None, ...]] = {
+            id(model): (
+                tuple(
+                    data_type_facts[dt_id].reference
+                    for dt_id in facts.data_types_by_model.get(model_id, ())
+                    if data_type_facts[dt_id].role == "base"
+                )
+                if (model_id := model_ids.get(id(model))) is not None
+                else tuple(base.reference for base in direct_base_models(model))
+            )
+            for model in self.models
+        }
         self.keys = {id(reference): key for key, reference in parser.model_resolver.references.items()}
         self.identities: dict[int, GraphObjectId] = {}
         self.anchors: list[object] = []
@@ -1438,31 +1500,32 @@ class _Binder:
             self.anchors.append(node)
         return identity
 
-    @staticmethod
-    def source(reference: Reference) -> str:
+    def source(self, reference: Reference) -> str:
         """Return the path of the schema a model is generated from, through read and write variants and reuse.
 
         A model reuse made is generated from the schema of the model it replaced, its `reused_reference`, wherever a
         later step moved either model.
         """
-        origin = model.reused_reference if isinstance(model := reference.source, DataModel) else None
+        model = self.models_by_reference.get(id(reference))
+        origin = model.reused_reference if model is not None else None
         return _source_path((origin or reference).path)
 
-    @staticmethod
-    def reused(model: DataModel) -> DataModel | None:
+    def reused(self, model: DataModel) -> DataModel | None:
         """Return the model that reuse replaced with a model inheriting from an equal one, if reuse made this one."""
-        original = model.reused_reference
-        return original.source if original is not None and isinstance(original.source, DataModel) else None
+        if (original := model.reused_reference) is None:
+            return None
+        return self.replaced_models.get(id(model)) or self.models_by_reference.get(id(original))
 
     def kept(self, model: DataModel) -> DataModel:
         """Return the model that reuse kept in place of ``model``: the one a model that reuse made inherits."""
         if model.reused_reference is None:
             return model
-        kept = self.final(cast("Reference", model.base_classes[0].reference))
-        return model if kept is None else _source(kept)
+        bases = self.base_references.get(id(model), ())
+        kept = self.final(bases[0]) if bases and bases[0] is not None else None
+        return model if kept is None else self.emitted_by_reference[id(kept)]
 
-    def emitted(self, model: object) -> bool:
-        return isinstance(model, DataModel) and id(model) in self.symbols
+    def emitted(self, reference: Reference) -> bool:
+        return id(reference) in self.emitted_by_reference
 
     def final(self, reference: Reference, direction: Direction = "neutral") -> Reference | None:
         return self._final(reference, direction)[0]
@@ -1495,7 +1558,7 @@ class _Binder:
 
     def _terminal(self, reference: Reference) -> tuple[Reference | None, bool | None]:
         """Return the emitted model a reference was redirected to, and the null the merges on the way recorded."""
-        if self.emitted(reference.source):
+        if self.emitted(reference):
             return reference, None
         terminals: dict[int, tuple[Reference, bool | None]] = {}
         pending: list[tuple[Reference, bool | None]] = [(reference, None)]
@@ -1505,7 +1568,7 @@ class _Binder:
             if id(current) in seen:
                 continue
             seen.add(id(current))
-            if current is not reference and self.emitted(current.source):
+            if current is not reference and self.emitted(current):
                 terminals[id(current)] = current, named
                 continue
             null = self._reference_null(current, named=named)
@@ -1523,7 +1586,7 @@ class _Binder:
     def reference(self, reference: Reference, direction: Direction) -> _Reference | None:
         if (final := self.final(reference, direction)) is None:
             return None
-        model = _source(final)
+        model = self.emitted_by_reference[id(final)]
         return _Reference(
             self.symbols[id(model)],
             model.IS_ALIAS,
@@ -1541,16 +1604,17 @@ class _Binder:
         if key not in self.alias_values:
 
             def model_of(named: Reference) -> object:
-                return named.source if (final := self.final(named, direction)) is None else _source(final)
+                if (final := self.final(named, direction)) is not None:
+                    return self.emitted_by_reference[id(final)]
+                return self.models_by_reference.get(id(named))
 
             values = _written_alias_values((reference,), model_of, lambda _alias: False, lambda _name, _quoted: False)
             self.alias_values[key] = values.get(id(reference))
         return self.alias_values[key]
 
-    @staticmethod
-    def unwrapped(reference: Reference) -> DataType | None:
-        model = reference.source
-        if isinstance(model, DataModel) and (model.IS_ALIAS or model.IS_ROOT_MODEL) and len(model.fields) == 1:
+    def unwrapped(self, reference: Reference) -> DataType | None:
+        model = self.models_by_reference.get(id(reference))
+        if model is not None and (model.IS_ALIAS or model.IS_ROOT_MODEL) and len(model.fields) == 1:
             return model.fields[0].data_type
         return None
 
@@ -1558,11 +1622,11 @@ class _Binder:
         """Return the field of an alias or root model, or that of the model its reuse inherits."""
         while (
             not model.fields
-            and len(model.base_classes) == 1
-            and (base := model.base_classes[0].reference) is not None
+            and len(bases := self.base_references.get(id(model), ())) == 1
+            and (base := bases[0]) is not None
             and (final := self.final(base)) is not None
         ):
-            model = _source(final)
+            model = self.emitted_by_reference[id(final)]
         return model.fields[0] if len(model.fields) == 1 else None
 
     def constrains(self, model: DataModel) -> bool:
@@ -1607,7 +1671,7 @@ class _Binder:
                 root = self.unwrapped(reference)
                 yield from () if root is None else walk(root, active, constrained=constrained)
                 return
-            model = _source(final)
+            model = self.emitted_by_reference[id(final)]
             if (
                 inline
                 and (symbol := self.symbols[id(model)]) not in active
@@ -1629,10 +1693,6 @@ class _Binder:
         if import_.from_ == "__future__" or (module := self.overrides.get(import_.import_)) is None:
             return import_
         return replace(import_, from_=module)
-
-
-def _identity(import_: Import) -> tuple[str | None, str]:
-    return import_.from_, import_.import_
 
 
 def _differs(value: TypeView) -> bool:
@@ -1658,7 +1718,7 @@ class _Hints:
         self.fixed: dict[Import, None] = {}
 
     def slot(self, value: SymbolId | Import) -> str:
-        key = value if isinstance(value, int) else _identity(value)
+        key = value if isinstance(value, int) else _import_key(value)
         if (slot := self.slots.get(key)) is None:
             slot = self.slots[key] = f"{_SLOT}{len(self.values)}{_SLOT}"
             self.values.append(value if isinstance(value, int) else Import(import_=value.import_, from_=value.from_))
@@ -1666,7 +1726,7 @@ class _Hints:
 
     def text(self, encoded: str, imports: Iterable[Import]) -> HintText:
         """Return the hint text of a rendering, one record for each distinct text and its fixed names."""
-        fixed = tuple(dict.fromkeys(_identity(item) for item in imports))
+        fixed = tuple(dict.fromkeys(_import_key(item) for item in imports))
         if (found := self.texts.get(key := (encoded, fixed))) is None:
             names = tuple(Import(import_=name, from_=module) for module, name in fixed)
             self.fixed.update(dict.fromkeys(names))
@@ -1761,7 +1821,7 @@ class _Hints:
         slotted: set[tuple[str | None, str]] = set()
         if (import_ := data_type.import_) is not None and import_.from_ is not None:
             update["alias"] = self.slot(import_)
-            slotted.add(_identity(import_))
+            slotted.add(_import_key(import_))
         if data_type.enum_member_literals or data_type.literals:
             update.update(type=None, alias=None)
             if enum is not None:
@@ -1772,9 +1832,9 @@ class _Hints:
             update["kwargs"] = {name: self.expression(value, slotted) for name, value in kwargs.items()}
         copy = data_type.model_copy(update=update)
         if runtime := data_type.runtime_expression_imports:
-            slotted.update(map(_identity, runtime))
+            slotted.update(map(_import_key, runtime))
             copy._set_runtime_expression_imports(tuple(replace(item, alias=self.slot(item)) for item in runtime))  # noqa: SLF001
-        annotation = copy.type_hint, [item for item in copy.imports if _identity(item) not in slotted]
+        annotation = copy.type_hint, [item for item in copy.imports if _import_key(item) not in slotted]
         static = None
         if import_ is not None and data_type.is_func and kwargs:
             base = _constraint_base(data_type, encoded=True)
@@ -1822,7 +1882,7 @@ class _Hints:
     def expression(self, value: object, slotted: set[tuple[str | None, str]]) -> object:
         if not isinstance(value, PythonRuntimeExpression):
             return value
-        slotted.add(key := _identity(value.import_))
+        slotted.add(key := _import_key(value.import_))
         return value.with_import_aliases({key: replace(value.import_, alias=self.slot(value.import_))})
 
 
@@ -1983,7 +2043,7 @@ class _Projector:
 
     def _enum_members(self, data_type: DataType) -> tuple[SymbolId, tuple[GeneratedEnumMember, ...]]:
         reference = data_type._enum_member_literal_reference or data_type.reference  # noqa: SLF001
-        model = _source(cast("Reference", self.binder.final(cast("Reference", reference))))
+        model = self.binder.emitted_by_reference[id(cast("Reference", self.binder.final(cast("Reference", reference))))]
         fields = {field.name: field for field in model.fields}
         symbol = self.binder.symbols[id(model)]
         return symbol, tuple(
@@ -2062,19 +2122,17 @@ class _Projector:
         if (union := self.union(data_type)) is None or (selector := union.selector) is None:
             return None
         if union.variants:
-            combined = {
-                id(branch.source): member for member, base in union.variants if (branch := base.reference) is not None
-            }
+            combined = {id(branch): member for member, base in union.variants if (branch := base.reference) is not None}
             found = list(
                 self.binder.parser.variant_tags(
                     selector.property_name, selector.mapping, [base for _, base in union.variants]
                 )
             )
-            if not all(id(branch) in combined for branch, _ in found):
+            if not all(id(branch.reference) in combined for branch, _ in found):
                 return None
             return UnionDiscriminator(
                 selector.property_name,
-                tuple((self.binder.source(combined[id(branch)]), tuple(tags)) for branch, tags in found),
+                tuple((self.binder.source(combined[id(branch.reference)]), tuple(tags)) for branch, tags in found),
             )
         variants = self.binder.parser.variant_tags(selector.property_name, selector.mapping, data_type.data_types)
         return UnionDiscriminator(
@@ -2609,9 +2667,9 @@ class _Models:
                 )
                 self.slots.update((id(field), slot) for field, slot in zip(model.fields, slots, strict=True))
                 bases = tuple(
-                    binder.symbols[id(final.source)]
-                    for base in model.base_classes
-                    if base.reference is not None and (final := binder.final(base.reference)) is not None
+                    binder.symbol_by_reference[id(final)]
+                    for base in binder.base_references[id(model)]
+                    if base is not None and (final := binder.final(base)) is not None
                 )
                 values = (
                     [get_raw_enum_member_value(item.default) for item in model.fields] if policy.kind == "enum" else []
@@ -2728,7 +2786,7 @@ class _Models:
         elif location is not None and wire_name is not None and origin is not None:
             schema = self.declaration(model, wire_name) if origin.kind == "tag" else origin.location
             if (field.data_type.literals or field.data_type.enum_member_literals) and (
-                schema is None or (model.base_classes and not _below(schema, location))
+                schema is None or (self.binder.base_references[id(model)] and not _below(schema, location))
             ):
                 kind = "discriminator_synthetic"
             elif origin.kind == "required-only":
@@ -2872,7 +2930,7 @@ class _Models:
         unknown = {
             symbol.id
             for model, symbol in zip(models, symbols, strict=True)
-            if len(symbol.bases) != sum(base.reference is not None for base in model.base_classes)
+            if len(symbol.bases) != sum(base is not None for base in binder.base_references[id(model)])
         }
         bindings: list[FieldUseBinding] = []
         for model, symbol in zip(models, symbols, strict=True):
@@ -3181,7 +3239,7 @@ class _SchemaUses(_Models):
         """Bind every schema declaration the models were generated from, then each declared property."""
         declarations: dict[tuple[SchemaLocation, Projection], bool] = dict.fromkeys(self.parser.acquisitions, True)
         for key in self.parser.model_resolver.references:
-            document, separator, _ = key.partition("#")
+            document, separator, _ = partition_reference(key)
             if not separator or _is_special_path(key) or document not in self.documents.ids:
                 continue
             declarations.setdefault((SchemaLocation(document, _pointer_tokens(key) or ()), "value"), False)
@@ -4790,7 +4848,7 @@ def _registered(
     held: dict[str, int] = {}
     for index, name in enumerate(names):
         held.setdefault(name, index)
-    located = ((uri, *location.partition("#")[::2]) for uri, location in locations.items())
+    located = ((uri, *split_reference(location)) for uri, location in locations.items())
     declared = {uri: (held[document], pointer) for uri, document, pointer in located if document in held}
     return declared, tuple(root_bases.get(name, "") for name in names)
 

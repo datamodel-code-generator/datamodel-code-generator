@@ -94,6 +94,7 @@ if TYPE_CHECKING:
         OperationContract,
     )
     from datamodel_code_generator._target_format import TargetCodeFormatter
+    from datamodel_code_generator._target_templates import Role, Templated
     from datamodel_code_generator.config import GenerateConfig
     from datamodel_code_generator.enums import TargetPydanticVersion
     from datamodel_code_generator.remote_lock import RemoteReferenceLock
@@ -114,6 +115,16 @@ class RenderedFile:
     kind: str
     text: str
     verbatim: bool = False
+
+
+class RoleRenderer:
+    """Render templated files of one target through its template role."""
+
+    role: Role
+
+    def file(self, path: PurePosixPath, kind: str, module: Templated) -> RenderedFile:
+        """Return one generated file of the package, rendered through its role."""
+        return RenderedFile(path=path, kind=kind, text=module.render(self.role))
 
 
 _RUNTIME: Final = Path(__file__).parent / "_runtime"

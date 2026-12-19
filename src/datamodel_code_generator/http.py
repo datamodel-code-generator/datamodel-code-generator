@@ -29,6 +29,7 @@ from typing_extensions import Self
 from datamodel_code_generator._all_or_none import all_or_none
 from datamodel_code_generator._caches import BoundedLru
 from datamodel_code_generator._json_pointer import document_part
+from datamodel_code_generator._json_pointer import partition_reference as _partition_reference
 from datamodel_code_generator._message_text import extra_requirement, install_command
 from datamodel_code_generator._shared_types import SchemaFetchError
 from datamodel_code_generator._url_redaction import redact_url
@@ -1250,7 +1251,7 @@ def _get_body(  # noqa: PLR0914
         raise SchemaFetchError(msg) from exc
 
 
-def join_url(  # noqa: PLR0912
+def join_url(
     url: str,
     ref: str = ".",
     *,
@@ -1269,14 +1270,11 @@ def join_url(  # noqa: PLR0912
         if ref.startswith("file://"):
             return ref
 
-        ref_path, *frag = ref.split("#", 1)
+        ref_path, separator, fragment = _partition_reference(ref)
 
         # Fragment-only ref: keep the original path
         if not ref_path:
-            joined = document_part(url)
-            if frag:
-                joined += f"#{frag[0]}"
-            return joined
+            return f"{document_part(url)}{separator}{fragment}"
 
         if ref_path.startswith("/"):
             joined_path = ref_path
@@ -1301,8 +1299,5 @@ def join_url(  # noqa: PLR0912
             if ref_path.endswith("/"):
                 joined_path += "/"
 
-        joined = f"file://{parsed.netloc}{joined_path}"
-        if frag:
-            joined += f"#{frag[0]}"
-        return joined
+        return f"file://{parsed.netloc}{joined_path}{separator}{fragment}"
     return str(_get_http_stack(http_backend).httpx.URL(url).join(ref))

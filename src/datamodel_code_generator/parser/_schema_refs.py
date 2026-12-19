@@ -35,7 +35,7 @@ from urllib.parse import unquote
 from typing_extensions import Protocol, final
 
 from datamodel_code_generator._graph import reach
-from datamodel_code_generator._json_pointer import document_part, join_pointer
+from datamodel_code_generator._json_pointer import document_part, join_pointer, split_reference
 from datamodel_code_generator._json_schema import REF_PRE_PASS_FIELDS, REF_PRE_PASS_POSITIONS, subschema_entries
 from datamodel_code_generator._records import record
 from datamodel_code_generator._scc import find_circular_sccs, strongly_connected_components
@@ -476,7 +476,7 @@ def read_ref_value(
     (``UNREAD_MAPPED_SCHEMA``), so a model that inherits such a class is written from its own keywords, and the run
     warns once per document (an error under --strict-refs, as before).
     """
-    file_part, _, fragment = resolved_ref.partition("#")
+    file_part, fragment = split_reference(resolved_ref)
     try:
         document = ref_file_document(parser, file_part, None if fragment else role)
     except RefDocumentNotFoundError as exc:
@@ -824,13 +824,13 @@ def bound_dynamic_anchor(parser: SchemaRefsHost, ref: str) -> str | None:
 
 def schema_location(parser: SchemaRefsHost, resolved_ref: str) -> str:
     """Return the registry location of a resolved reference."""
-    file_part, _, pointer = resolved_ref.partition("#")
+    file_part, pointer = split_reference(resolved_ref)
     return f"{schema_resource_document(parser, _ref_path_parts(file_part))}#{pointer}"
 
 
 def location_ref(parser: SchemaRefsHost, location: str) -> str:
     """Return the resolved reference of a registry location in a registered document."""
-    document, _, pointer = location.partition("#")
+    document, pointer = split_reference(location)
     path_parts = cast("list[str]", parser._graph.known(document).path_parts)
     return f"{document_key(parser, path_parts)}#{pointer}"
 
@@ -846,7 +846,7 @@ def dynamic_target_bindings(parser: SchemaRefsHost, resolved_ref: str) -> dict[s
         return {}
     if not (used := dynamic_anchors_used(parser, resolved_ref)):
         return {}
-    target_document, _, target_pointer = schema_location(parser, resolved_ref).partition("#")
+    target_document, target_pointer = split_reference(schema_location(parser, resolved_ref))
     defaults = dynamic_anchor_bindings(parser, target_document, target_pointer, {})
     bindings = {**defaults, **scope}
 
@@ -866,7 +866,7 @@ def dynamic_ref_edges(parser: SchemaRefsHost, resolved_ref: str) -> _DynamicEdge
     The schema is read from the prepared tree of its document, whose record keeps it; a key whose value the graph does
     not locate is its own node, and the first key that reaches a node gives the node its analysis.
     """
-    file_part, _, fragment = resolved_ref.partition("#")
+    file_part, fragment = split_reference(resolved_ref)
     document, raw = prepared_ref_document(parser, file_part)
     schema = ref_value_in(parser, raw, resolved_ref, or_missing=True)
     if (edges := parser._dynamic_ref_graph.get(node := parser._graph.node(schema) or resolved_ref)) is not None:
@@ -1115,7 +1115,7 @@ def parse_dynamic_specializations(parser: SchemaRefsHost) -> None:
 
 def parse_dynamic_specialization(parser: SchemaRefsHost, specialization: _DynamicSpecialization) -> None:
     """Parse a referenced schema again under the $dynamicAnchor bindings of its dynamic scope."""
-    file_part, _, fragment = specialization.target.partition("#")
+    file_part, fragment = split_reference(specialization.target)
     with parser._ref_document_context(file_part) as (_, raw):
         value = ref_value_in(parser, raw, specialization.target)
         obj = parser._validate_schema_object(value, list(specialization.path))
@@ -1178,7 +1178,7 @@ def subschema_scope(parser: SchemaRefsHost, obj: JsonSchemaObject) -> AbstractCo
     if (resolved_ref := obj.__dict__.get(_MERGED_REF_TARGET_KEY)) is not None:
         if not registry.dynamic_anchors:
             return None
-        document, _, pointer = schema_location(parser, resolved_ref).partition("#")
+        document, pointer = split_reference(schema_location(parser, resolved_ref))
         pointer = unquote(pointer)
     elif (identifier := obj.id) and registry.embedded:
         document = current_dynamic_document(parser)

@@ -67,7 +67,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.model import DataModelFieldBase
     from datamodel_code_generator.model.runtime_validation import PropertyCountRule
     from datamodel_code_generator.parser._field_rows import FieldCopyFacts, FieldIdentity
-    from datamodel_code_generator.parser._inherited_schemas import _BaseList, _InheritedSchema
     from datamodel_code_generator.parser._schema_dispatch import DispatchTable
     from datamodel_code_generator.parser._schema_graph import _TargetNode
     from datamodel_code_generator.reference import Reference
@@ -185,6 +184,13 @@ def _get_rw_model_variant_source_path(
     return f"{source_prefix}{separator}{source_name}{suffix}"
 
 
+class _Clearable(Protocol):
+    """A parser cache container that ``clear_inherited_field_caches`` empties."""
+
+    def clear(self) -> None:
+        """Remove every cached entry."""
+
+
 class RwSplitHost(AllOfValuesHost, GenerationStoreHost, Protocol):
     """The options, caches and hooks of the parser that the request and response model split reads."""
 
@@ -197,8 +203,15 @@ class RwSplitHost(AllOfValuesHost, GenerationStoreHost, Protocol):
             tuple[JsonSchemaObject, str, frozenset[_TargetNode]],
         ],
     ]
-    _inherited_base_lists: dict[tuple[str, ...], _BaseList]
-    _inherited_schema_records: dict[str, _InheritedSchema]
+
+    @property
+    def _inherited_base_lists(self) -> _Clearable:
+        """The per-base-tuple inherited schema cache."""
+
+    @property
+    def _inherited_schema_records(self) -> _Clearable:
+        """The per-reference inherited schema cache."""
+
     _raw_inherited_fields_cache: dict[str, tuple[DataModelFieldBase, ...]]
     _raw_inherited_own_names_cache: dict[str, frozenset[str]]
     _request_response_fields: dict[str, tuple[DataModelFieldBase, ...]]

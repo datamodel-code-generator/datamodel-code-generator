@@ -33,8 +33,10 @@ from typing_extensions import ReadOnly, Self, TypedDict, final, override
 
 from datamodel_code_generator._json_pointer import (
     document_part,
+    fragment_text,
     is_pointer_fragment,
     join_pointer,
+    partition_reference,
     pointer_opening,
     pointer_tokens,
     uri_entry,
@@ -165,7 +167,7 @@ def pointer_ref_spelling(value: str) -> str:
     RFC 6901 reads a fragment after percent-decoding it, so `x#%2Fa` names the pointer `x#/a`. A fragment that opens
     no pointer is a plain name, which names an anchor.
     """
-    document, separator, fragment = value.partition("#")
+    document, separator, fragment = partition_reference(value)
     if not separator or (opening := pointer_opening(fragment)) in {None, 1}:
         return value
     return f"{document}#/{fragment[opening:]}"
@@ -355,7 +357,7 @@ def walk_schema_resources(
         listed.append(Declaration(keyword, written, uri, pointer))
         names[uri] = location
         declared.add(uri)
-        if not is_pointer_fragment(uri.partition("#")[2]):
+        if not is_pointer_fragment(fragment_text(uri)):
             declarations.setdefault(uri, {})[location] = pointer
 
     def in_document_order(locations: dict[str, str]) -> list[str]:

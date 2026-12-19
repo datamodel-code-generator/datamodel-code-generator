@@ -9,8 +9,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
-import platform
 import re
 import sys
 from dataclasses import dataclass
@@ -26,6 +24,7 @@ try:
         MAIN_SNAPSHOT_FALLBACK_KEYS,
         MAIN_SNAPSHOT_METADATA_KEYS,
         MAIN_VERSION,
+        runner_os,
         safe_incoming_metadata,
         safe_release_dates,
         safe_release_version,
@@ -39,6 +38,7 @@ except ModuleNotFoundError:  # pragma: no cover - direct script execution
         MAIN_SNAPSHOT_FALLBACK_KEYS,
         MAIN_SNAPSHOT_METADATA_KEYS,
         MAIN_VERSION,
+        runner_os,
         safe_incoming_metadata,
         safe_release_dates,
         safe_release_version,
@@ -232,12 +232,7 @@ def _selection_strategy(base_metadata: Mapping[str, object], incoming_metadata: 
 
 
 def _runner_os(incoming_metadata: Mapping[str, object]) -> str:
-    return (
-        _string(incoming_metadata.get("os"))
-        or os.environ.get("OS")
-        or os.environ.get("RUNNER_OS")
-        or platform.platform()
-    )
+    return _string(incoming_metadata.get("os")) or runner_os()
 
 
 def _merged_metadata(

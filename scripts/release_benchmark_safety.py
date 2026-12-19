@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import os
+import platform
 import re
+from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -193,4 +196,24 @@ def safe_incoming_metadata(metadata: Mapping[str, object], *, path: Path) -> dic
         key: safe_value
         for key in INCOMING_METADATA_KEYS
         if (safe_value := safe_metadata_value(metadata, key, path=path))
+    }
+
+
+def runner_os() -> str:
+    """Return the benchmark runner OS label from environment or platform."""
+    return os.environ.get("OS") or os.environ.get("RUNNER_OS") or platform.platform()
+
+
+def generated_metadata(*, runs: int, warmups: int, python_version: str | None = None) -> dict[str, str]:
+    """Build standard collection metadata for a benchmark JSON artifact."""
+    generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    return {
+        "generated_at": generated_at,
+        "workflow": os.environ.get("GITHUB_WORKFLOW", "local"),
+        "workflow_run_id": os.environ.get("GITHUB_RUN_ID", ""),
+        "collector_sha": os.environ.get("GITHUB_SHA", ""),
+        "os": runner_os(),
+        "python_version": platform.python_version() if python_version is None else python_version,
+        "runs_per_case": str(runs),
+        "warmups_per_case": str(warmups),
     }

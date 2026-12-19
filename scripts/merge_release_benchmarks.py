@@ -11,7 +11,6 @@ import json
 import os
 import platform
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -21,9 +20,21 @@ except ModuleNotFoundError:  # pragma: no cover - direct script execution
     from release_benchmark_errors import compact_benchmark_error
 
 try:
-    from scripts.release_benchmark_safety import MAIN_SNAPSHOT_FALLBACK_KEYS, MAIN_SNAPSHOT_METADATA_KEYS, MAIN_VERSION
+    from scripts.release_benchmark_safety import (
+        MAIN_SNAPSHOT_FALLBACK_KEYS,
+        MAIN_SNAPSHOT_METADATA_KEYS,
+        MAIN_VERSION,
+        generated_metadata,
+        runner_os,
+    )
 except ModuleNotFoundError:  # pragma: no cover - direct script execution
-    from release_benchmark_safety import MAIN_SNAPSHOT_FALLBACK_KEYS, MAIN_SNAPSHOT_METADATA_KEYS, MAIN_VERSION
+    from release_benchmark_safety import (
+        MAIN_SNAPSHOT_FALLBACK_KEYS,
+        MAIN_SNAPSHOT_METADATA_KEYS,
+        MAIN_VERSION,
+        generated_metadata,
+        runner_os,
+    )
 
 DEFAULT_OUTPUT = Path(".benchmarks") / "release-benchmarks.json"
 DEFAULT_SELECTION = Path(".benchmarks") / "release-benchmark-selection.json"
@@ -108,10 +119,6 @@ def _selection_release_dates(selection: dict[str, object]) -> dict[str, str]:
     return release_dates
 
 
-def _runner_os() -> str:
-    return os.environ.get("OS") or os.environ.get("RUNNER_OS") or platform.platform()
-
-
 def _python_version() -> str:
     return os.environ.get("BENCHMARK_PYTHON_VERSION") or platform.python_version()
 
@@ -119,16 +126,7 @@ def _python_version() -> str:
 def _payload(entries: list[dict[str, object]], *, runs: int, warmups: int) -> dict[str, object]:
     return {
         "schema_version": 1,
-        "metadata": {
-            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
-            "workflow": os.environ.get("GITHUB_WORKFLOW", "local"),
-            "workflow_run_id": os.environ.get("GITHUB_RUN_ID", ""),
-            "collector_sha": os.environ.get("GITHUB_SHA", ""),
-            "os": _runner_os(),
-            "python_version": _python_version(),
-            "runs_per_case": str(runs),
-            "warmups_per_case": str(warmups),
-        },
+        "metadata": generated_metadata(runs=runs, warmups=warmups, python_version=_python_version()),
         "entries": entries,
     }
 
@@ -166,7 +164,7 @@ def merge_benchmark_payloads(
         payload_metadata["workflow"] = os.environ.get("GITHUB_WORKFLOW", payload_metadata.get("workflow", "local"))
         payload_metadata["workflow_run_id"] = os.environ.get("GITHUB_RUN_ID", "")
         payload_metadata["collector_sha"] = os.environ.get("GITHUB_SHA", "")
-        payload_metadata["os"] = _runner_os()
+        payload_metadata["os"] = runner_os()
         payload_metadata["python_version"] = _python_version()
     return payload
 

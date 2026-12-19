@@ -46,6 +46,8 @@ from datamodel_code_generator._free_names import Numbering, candidate_at, first_
 from datamodel_code_generator._graph_links import data_model_children, data_type_children
 from datamodel_code_generator._inflect_migration import installed_singular_noun
 from datamodel_code_generator._json_pointer import document_part, is_pointer_fragment, join_pointer
+from datamodel_code_generator._json_pointer import partition_reference as _partition_reference
+from datamodel_code_generator._json_pointer import split_reference as _split_reference
 from datamodel_code_generator._lazy_exports import module_hooks as _module_hooks
 from datamodel_code_generator._message_text import printable_text
 from datamodel_code_generator._model_keys import MODEL_KEY_ATTRIBUTE
@@ -1837,7 +1839,7 @@ class ModelResolver:  # noqa: PLR0904
         if not (self.root_id and self.current_base_path and self.current_root and ref.startswith("/")):
             return None
 
-        file_path, fragment = ref.partition("#")[::2]
+        file_path, fragment = _split_reference(ref)
         root_path = urlparse(self.root_id).path
         current_root = self.current_document
         if not (root_path and current_root and root_path.endswith(f"/{current_root}")):
@@ -1890,7 +1892,7 @@ class ModelResolver:  # noqa: PLR0904
             and joined_path[0] != "#"
             and not is_url(joined_path)
         ):
-            file_path, fragment = joined_path.partition("#")[::2]
+            file_path, fragment = _split_reference(joined_path)
             cache_key = current_base_path, file_path
             if (resolved_file_part := self._resolved_local_file_parts.get(cache_key)) is None:
                 local_file_path = Path(current_base_path, file_path)
@@ -1903,14 +1905,14 @@ class ModelResolver:  # noqa: PLR0904
             joined_path = resolved_file_part
             if fragment:
                 joined_path += f"#{fragment}"
-        if "#" in joined_path:
-            file_part, fragment = joined_path.split("#", 1)
-            if (
-                file_part
-                and not is_pointer_fragment(fragment)
-                and (anchor_ref := self.ids.get(file_part, {}).get(f"#{fragment}"))
-            ):
-                return anchor_ref
+        file_part, separator, fragment = _partition_reference(joined_path)
+        if (
+            separator
+            and file_part
+            and not is_pointer_fragment(fragment)
+            and (anchor_ref := self.ids.get(file_part, {}).get(f"#{fragment}"))
+        ):
+            return anchor_ref
         if (
             joined_path.startswith("#")
             and not is_pointer_fragment(joined_path[1:])
@@ -1932,7 +1934,7 @@ class ModelResolver:  # noqa: PLR0904
             elif joined_path[0] == "#" and self.current_root:
                 joined_path = f"{self.current_document}{joined_path}"
 
-            file_path, fragment = joined_path.split("#", 1)
+            file_path, fragment = _split_reference(joined_path)
             ref = f"{file_path}#{fragment}"
             if (
                 file_path
@@ -1943,13 +1945,13 @@ class ModelResolver:  # noqa: PLR0904
                 ref = f"{self.root_id_base_path}/{ref}"
 
         if is_url(ref):
-            file_part, path_part = ref.split("#", 1)
+            file_part, path_part = _split_reference(ref)
             id_scope = self.current_document
             scoped_ids = self.ids[id_scope]
             if file_part in scoped_ids:
                 mapped_ref = scoped_ids[file_part]
                 if path_part:
-                    mapped_base, mapped_fragment = mapped_ref.partition("#")[::2]
+                    mapped_base, mapped_fragment = _split_reference(mapped_ref)
                     combined_fragment = f"{mapped_fragment.rstrip('/')}/{path_part.lstrip('/')}"
                     return f"{mapped_base}#{combined_fragment}"
                 return mapped_ref
@@ -1967,11 +1969,11 @@ class ModelResolver:  # noqa: PLR0904
                     else join_url(self.base_url, self.root_id, http_backend=self.http_backend)
                 )
             joined_url = join_url(effective_base, ref, http_backend=self.http_backend)
-            joined_url_without_fragment, _, fragment = joined_url.partition("#")
+            joined_url_without_fragment, fragment = _split_reference(joined_url)
             return f"{joined_url_without_fragment}#{fragment}"
 
         if is_url(ref):
-            file_part, path_part = ref.split("#", 1)
+            file_part, path_part = _split_reference(ref)
             if file_part == self.root_id:
                 return f"{self.current_document}#{path_part}"
             target_url: ParseResult = urlparse(file_part)

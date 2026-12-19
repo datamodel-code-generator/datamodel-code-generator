@@ -27,6 +27,7 @@ from datamodel_code_generator._document_reader import as_mapping as _as_mapping
 from datamodel_code_generator._document_reader import discriminator_mapping_ref, string_key, string_keys
 from datamodel_code_generator._graph import reach
 from datamodel_code_generator._json_pointer import document_part, join_pointer
+from datamodel_code_generator._json_pointer import split_reference as _split_reference
 from datamodel_code_generator._message_text import install_command
 from datamodel_code_generator._openapi_objects import OBJECT_MEMBERS as _OBJECT_MEMBERS
 from datamodel_code_generator._openapi_objects import item_schema_array, media_schema, parameter_identity
@@ -989,7 +990,7 @@ class OpenAPIParser(JsonSchemaParser):
             return None
         data_types: list[DataType] = []
         for subtype in subtypes:
-            document, _, fragment = subtype.partition("#")
+            document, fragment = _split_reference(subtype)
             if document != current_document:
                 with self._other_document_context():
                     data_types.append(self._get_discriminator_subtype_data_type(subtype))
