@@ -2482,8 +2482,12 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     return ns
 
 
-def cell_row(result: Result) -> dict[str, Any]:
-    """Return one classified cell as a JSON row (the input of `guide`)."""
+def cell_row(result: Result, judged: Sequence[Record] = ()) -> dict[str, Any]:
+    """Return one classified cell as a JSON row (the input of `guide` and of the Release Draft analysis).
+
+    `class` compares with the base alone; `records` names the change records of `judged` (`Plan.judged`) that cover a
+    differing cell, whichever pull request added them.
+    """
     cell, verdict = result.cell, result.verdict
     return {
         "input": cell.label,
@@ -2495,6 +2499,7 @@ def cell_row(result: Result) -> dict[str, Any]:
         "class": verdict.cls,
         "notes": list(verdict.notes),
         "accepted_by": sorted(verdict.accepted_by),
+        "records": sorted(judged[index].id for index in result.judged.accepted_by) if result.judged else [],
     }
 
 
@@ -2796,7 +2801,8 @@ def _report(results: list[Result], gate: Gate, ns: argparse.Namespace, shard: Sh
             print("uncovered differing cells; a starting [[change.cells]] block for their record:")
             print("\n".join(block), end="")
     if ns.json:
-        ns.json.write_text("".join(json.dumps(cell_row(result)) + "\n" for result in results), encoding="utf-8")
+        judged = plan.judged if plan is not None else ()
+        ns.json.write_text("".join(json.dumps(cell_row(result, judged)) + "\n" for result in results), encoding="utf-8")
     return 1 if ns.check and (failed or problems) else 0
 
 
