@@ -64,14 +64,12 @@ def _renderings(
     dict[tuple[object, ...], tuple[list[str], tuple[Import, ...]]],
     dict[tuple[object, ...], tuple[str, tuple[Import, ...]]],
 ]:
-    """Return the renderings of each composite shape and each composite of a type class, which its composers share."""
     del hint_type
     return {}, {}
 
 
 @lru_cache(maxsize=16)
 def _written(hint_type: type[DataType]) -> tuple[Import, ...]:
-    """Return the names a type class writes as they are for its unions, optionals and containers."""
     composer = TypeComposer(hint_type)
     written = (
         composer.compose(members=("T", "U"), preserve_union_member_order=True),
@@ -85,7 +83,6 @@ def _written(hint_type: type[DataType]) -> tuple[Import, ...]:
 
 
 def _composed_members(value: UnionType) -> Iterator[TypeView]:
-    """Yield the members of a union a target composed, with the unions it composed among them opened."""
     for member in value.members:
         if isinstance(member, UnionType) and member.hint is None:
             yield from _composed_members(member)
@@ -101,7 +98,6 @@ class TypeComposer:
     """
 
     def __init__(self, hint_type: type[DataType]) -> None:
-        """Keep the type class and the renderings of each composite shape."""
         self.hint_type = hint_type
         self.templates, self.composed = _renderings(hint_type)
 
@@ -172,7 +168,6 @@ class TypeNames:
     def __init__(
         self, batch: GeneratedTypeContractBatch, *, exact: bool = False, overrides: Mapping[str, str] | None = None
     ) -> None:
-        """Index each emitted symbol's module and name, and keep the batch's type class and fixed names."""
         self.symbols: dict[SymbolId, tuple[str, str]] = {
             symbol.id: (artifact_module(symbol.artifact), symbol.name)
             for symbol in batch.symbols
@@ -200,7 +195,6 @@ class TypeNames:
         return cls(batch, exact=bool(model_config.use_exact_imports), overrides=model_config.import_overrides)
 
     def identity(self, import_: Import) -> _Identity:
-        """Return the module and name an import binds, after the import overrides."""
         return self.resolve(import_.from_, import_.import_)
 
     def resolve(self, module: str | None, name: str) -> _Identity:
@@ -219,7 +213,6 @@ class TypeNames:
         return ".".join((*parts[: len(parts) - level + 1], *filter(None, (rest,)))), name
 
     def unspellable(self, value: TypeView) -> bool:
-        """Return whether a type names a library name no target module can import: one from a relative module."""
         if (hint := getattr(value, "hint", None)) is not None:
             return any(self._relative(text) for text in (hint.annotation, hint.static))
         return isinstance(value, ImportedType) and self._unimportable(value.import_)
@@ -249,7 +242,6 @@ class TargetModule:
         qualified: bool = False,
         hints: bool = True,
     ) -> None:
-        """Reserve the names the module defines, the builtins, and the names model types and compositions write."""
         self.names = names
         self.level = level
         self.qualified = qualified
@@ -278,15 +270,12 @@ class TargetModule:
         return found
 
     def local(self, module: str, name: str) -> str:
-        """Return the local name of a name imported from a module of the generated package."""
         return self.name("." * self.level + module, name)
 
     def module(self, path: str) -> str:
-        """Return the local name of an absolute module, imported as a whole."""
         return path if self.qualified else self._claim((None, path), path.replace(".", "_"))
 
     def imported(self, import_: Import) -> str:
-        """Return the local name of a library name a model type spells, imported as the models import it."""
         module, name = identity = self.names.identity(import_)
         return (
             self.module(name)
@@ -297,7 +286,6 @@ class TargetModule:
         )
 
     def argument(self, value: TypeArgument) -> str:
-        """Return the Python expression of a recorded literal or source expression."""
         match value:
             case LiteralScalar(kind="decimal"):
                 return f"{self.name('decimal', 'Decimal')}({stable_repr(str(value.value))})"
@@ -385,7 +373,6 @@ class TargetModule:
         return found
 
     def union(self, *parts: str) -> str:
-        """Return the union of spelled types, each once in the order given, as the model generator writes unions."""
         members = tuple(dict.fromkeys(parts))
         return "".join(members) if len(members) < 2 else self._composed("union", *members)  # noqa: PLR2004
 
@@ -408,11 +395,9 @@ class TargetModule:
         return self.container(flag, arguments[0], given=value.given)
 
     def optional(self, part: str) -> str:
-        """Return a spelled type or None, as the model generator writes an optional type."""
         return self._composed("is_optional", part)
 
     def sequence(self, part: str) -> str:
-        """Return a read-only sequence of a spelled type, as the model generator writes one."""
         return self._composed("is_sequence", part)
 
     def container(self, flag: str, part: str, *, key: str | None = None, given: str | None = None) -> str:
@@ -423,7 +408,6 @@ class TargetModule:
         return self._composed(flag, part, key=key, given=given)
 
     def imports(self) -> str:
-        """Return the module's import statements: whole modules in path order, then names by module."""
         modules: list[str] = []
         grouped: dict[str, list[str]] = {}
         for (module, name), alias in sorted(self.bound.items(), key=lambda item: (item[0][0] or "", item[0][1])):

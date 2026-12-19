@@ -153,7 +153,6 @@ class Exclusive(Enum):
 
     @property
     def section(self) -> Section:
-        """The help section of the options of the set."""
         return self.value[1]
 
 
@@ -200,7 +199,6 @@ class Option:
 
     @property
     def section(self) -> Section:
-        """The help section of the option."""
         return self.place if isinstance(self.place, Section) else self.place.section
 
     @property
@@ -217,7 +215,6 @@ Place = Section | Exclusive | tuple[Section | Exclusive, Unpack[tuple[OptionCate
 
 
 def _option(flags: tuple[str, ...], place: Place, arguments: Mapping[str, Any], **cells: Any) -> Option:
-    """Return the row; a place written as a tuple also names the documentation category, group or topic."""
     if isinstance(place, tuple):
         place, *doc = place
         cells |= {_DOC_CELLS[type(cell)]: cell for cell in doc}
@@ -233,17 +230,14 @@ def toggle(place: Place, *flags: str, help: str, **cells: Any) -> Option:  # noq
 
 
 def flag(place: Place, *flags: str, help: str, default: bool | None = None, **cells: Any) -> Option:  # noqa: A002
-    """Return a flag that is off unless given; an unset default (None) lets a configuration file supply it."""
     return _option(flags, place, {"action": "store_true", "default": default, "help": help}, **cells)
 
 
 def deprecated(place: Place, name: str, **cells: Any) -> Option:
-    """Return a deprecated flag, whose help is its message in the deprecation registry."""
     return flag(place, name, help=f"Deprecated: {_DEPRECATED_OPTIONS[name]}", **cells)
 
 
 def clear(place: Place, name: str, *, help: str, **cells: Any) -> Option:  # noqa: A002
-    """Return the --no- form of a list option, which sets it to no items, clearing what a configuration gives it."""
     dest = name.removeprefix("--no-").replace("-", "_")
     arguments = {"dest": dest, "action": "store_const", "const": (), "default": None, "help": help}
     return _option((name,), place, arguments, **cells)
@@ -261,12 +255,10 @@ def _relations(names: str, **fields: Any) -> tuple[CLIOptionRelation, ...]:
 
 
 def _values(kind: type[Enum]) -> list[Any]:
-    """Return the choices of an option that takes an enum: the values of its members, in their order."""
     return [member.value for member in kind]
 
 
 def _dataclass_arguments(value: str) -> DataclassArguments:
-    """Parse JSON string and validate it as DataclassArguments."""
     try:
         result = json.loads(value)
     except json.JSONDecodeError as e:
@@ -288,7 +280,6 @@ def _dataclass_arguments(value: str) -> DataclassArguments:
 
 
 def _external_ref_mapping(value: str) -> str:
-    """Validate FILE_PATH=PYTHON_PACKAGE mapping format."""
     try:
         split_external_ref_mapping(value)
     except ValueError as error:
@@ -307,7 +298,6 @@ def _json_value_or_file(value: str) -> dict[str, object]:
 
 
 def _recommend_mode(value: str) -> str:
-    """Accept a recommendation mode, quick or full; the option is documented without a value, which picks by size."""
     if value not in {"quick", "full"}:
         from datamodel_code_generator.python_literal import stable_repr  # noqa: PLC0415
 
@@ -317,7 +307,6 @@ def _recommend_mode(value: str) -> str:
 
 
 def _search_query(value: str) -> str:
-    """Accept the query of --search-options as given; a blank one names nothing to search for."""
     if not value.strip():
         msg = "give a flag, a config field or words to search for"
         raise ArgumentTypeError(msg)
@@ -325,7 +314,6 @@ def _search_query(value: str) -> str:
 
 
 def _package_options(kind: str) -> tuple[Option, ...]:
-    """Return the output directory and package options of the generated server or client package."""
     return tuple(
         value(Section.TARGET, f"--{kind}-{name}", help=help_text)
         for name, help_text in (
@@ -337,7 +325,6 @@ def _package_options(kind: str) -> tuple[Option, ...]:
 
 
 def _list_options() -> tuple[Option, ...]:
-    """Return the options that list a registry, deprecations or experimental features, then exit."""
     formats = list(get_args(DeprecationFormat))
     return tuple(
         value(

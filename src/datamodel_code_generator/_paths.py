@@ -140,7 +140,6 @@ def existing_ancestor(
 
 
 def missing_root(root: Path) -> FileNotFoundError:
-    """Return the error of a walk that reaches a root that does not exist, such as a missing drive, naming the root."""
     return FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), str(root))
 
 
@@ -166,12 +165,10 @@ def concrete(path: Path) -> Path:
 
 
 def overlaps(first: Path, second: Path) -> bool:
-    """Return whether one of two paths lies inside the other or is the other, compared as written."""
     return first.is_relative_to(second) or second.is_relative_to(first)
 
 
 def same_file(first: Path, second: Path) -> bool:
-    """Return whether two paths name one existing file, symlinks followed: a path that does not exist names none."""
     return first.exists() and second.exists() and first.samefile(second)
 
 
@@ -199,7 +196,6 @@ def file_uri(path: Path) -> str:
 
 
 def names_directory(path: Path) -> bool:
-    """Return whether an output path names a directory: it has no suffix."""
     return not path.suffix
 
 
@@ -225,7 +221,6 @@ def _ordered(files: Iterable[Path], order: FileOrder, directory: Path) -> list[P
 
 
 def _name_order_key(path: Path) -> tuple[str, Path]:
-    """Return the sort key of the file-name order: the file name, then the path."""
     return path.name, path
 
 
@@ -265,7 +260,6 @@ def input_files_under(
 
 
 def output_layout(path: Path) -> OutputLayout | None:
-    """Return what a generation wrote at a path: one module (a file), a package (any other existing path) or None."""
     if path.is_file():
         return "module"
     return "package" if path.exists() else None

@@ -170,7 +170,6 @@ def merge_benchmark_payloads(
 
 
 def parse_args() -> argparse.Namespace:
-    """Parse command-line arguments."""
     parser = argparse.ArgumentParser(description="Merge datamodel-code-generator release benchmark fragments")
     parser.add_argument("fragments", nargs="+", type=Path, help="Per-version benchmark JSON fragments")
     parser.add_argument(
@@ -182,7 +181,6 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
-    """Script entrypoint."""
     args = parse_args()
     fragments = sorted(args.fragments)
     if not fragments:

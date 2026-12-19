@@ -15,7 +15,6 @@ TemplateData: TypeAlias = defaultdict[str, dict[str, Any]]
 
 
 def copy_extra_template_data(data: TemplateData) -> TemplateData:
-    """Detach model template dictionaries with one memo for the parser lifetime."""
     memo: dict[int, Any] = {}
     factory = data.default_factory if isinstance(data, defaultdict) else dict
     detached: TemplateData = defaultdict(factory)
@@ -25,7 +24,6 @@ def copy_extra_template_data(data: TemplateData) -> TemplateData:
 
 
 def copy_template_data(value: Any, memo: dict[int, Any]) -> Any:
-    """Copy mutable built-in containers without invoking user copy hooks."""
     value_id = id(value)
     if value_id in memo:
         return memo[value_id]

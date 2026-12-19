@@ -59,7 +59,6 @@ CATALOGS = "verify-catalogs"
 
 
 def _git(root: Path, *args: str) -> str:
-    """Return the output of a git command that has to succeed."""
     result = compare_release.git(root, *args)
     if result.returncode:
         msg = f"git {' '.join(args)} failed in {root}: {result.stderr.strip()}"
@@ -110,7 +109,6 @@ def _pytest(root: Path, jobs: int, coverage: Path, nodes: list[str], env: dict[s
 
 
 def run_tests(root: Path, base: str, jobs: int, coverage: Path) -> bool:
-    """Run the tests the diff reaches, then the payload suite over the inputs it reaches; return whether one failed."""
     rules_file = root / "scripts" / "related_tests.toml"
     rules = tomllib.loads(rules_file.read_text("utf-8"))["rule"] if rules_file.exists() else []
     nodes = related_tests.select(root, base, None, rules)
@@ -202,7 +200,6 @@ def spans(lines: set[int]) -> str:
 
 
 def uncovered(units: list[dict]) -> list[str]:
-    """Return a line per side and file: the lines of the changed code objects no compared cell ran, and their names."""
     files: dict[tuple[str, str], tuple[set[int], list[str]]] = {}
     for unit in units:
         if not unit["ran"]:
@@ -237,7 +234,6 @@ def judge(rows: list[dict], evidences: list[dict]) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the tests the change reaches and the identity comparison of its cells, and say what failed."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--base", default="origin/main", help="the change is measured from the merge base with this")
     parser.add_argument("--catalog", type=Path, help="cell catalog to pick from (default: see the module docstring)")

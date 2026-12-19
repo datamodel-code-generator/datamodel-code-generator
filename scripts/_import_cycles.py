@@ -49,7 +49,6 @@ def runs_at_import(edge: Edge) -> bool:
 
 
 def _reached(graph: dict[str, set[str]], start: str) -> set[str]:
-    """Return the modules that a module's imports reach, itself included only when it is on a cycle."""
     found: set[str] = set()
     pending = [start]
     while pending:
@@ -60,7 +59,6 @@ def _reached(graph: dict[str, set[str]], start: str) -> set[str]:
 
 
 def cycles(edges: list[Edge]) -> list[Cycle]:
-    """Return the cycles of an import graph, largest first, then by their modules."""
     graph: defaultdict[str, set[str]] = defaultdict(set)
     for edge in edges:
         graph[edge.importer].add(edge.imported)

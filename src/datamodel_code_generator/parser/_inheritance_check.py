@@ -46,7 +46,6 @@ class InheritanceCheckHost(Protocol):
 
 
 def check_model_inheritance(parser: InheritanceCheckHost, contexts: Sequence[ModuleContextView]) -> None:  # noqa: PLR0912, PLR0914, PLR0915
-    """Reject invalid builtin inheritance; an existing topological order needs no DFS."""
     if (backend := _builtin_inheritance(parser.data_model_type)) is None:
         return
     typed_dict = backend == "typed_dict"

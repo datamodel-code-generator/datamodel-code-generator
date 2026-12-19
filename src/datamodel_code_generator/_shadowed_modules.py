@@ -17,7 +17,6 @@ if TYPE_CHECKING:
 
 
 def _entries(directory: Path) -> list[str]:
-    """Return the entry names of a directory, none when it cannot be listed, which is how imports read it."""
     try:
         return os.listdir(directory)  # noqa: PTH208
     except OSError:

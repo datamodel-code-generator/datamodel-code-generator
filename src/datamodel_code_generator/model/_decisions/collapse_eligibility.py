@@ -117,7 +117,6 @@ class CollapseSiteFacts:
 
 
 def keeps_root_model_named(facts: CollapseSiteFacts, /) -> KeepRule | None:  # noqa: PLR0911
-    """Return the rule that keeps the root model named at a site, or None when collapse inlines it there."""
     if not facts.has_root_field:
         return "no-root-field"
     if facts.type_overridden:

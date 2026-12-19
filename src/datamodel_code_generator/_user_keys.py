@@ -144,7 +144,6 @@ def class_field_key(class_name: str, field_name: str | None) -> str:
 
 
 def field_keys(scope: ClassScope | None, *field_names: str) -> tuple[str, ...]:
-    """Return the keys of a field option, most specific first: each name under each class name, then each name alone."""
     if scope is None:
         return field_names
     return (
@@ -297,7 +296,6 @@ class ConstructionKeys:
         class_keyed: Iterable[Iterable[str] | None],
         field_keyed: Iterable[Iterable[str] | None],
     ) -> ConstructionKeys:
-        """Collect the class names that the class-keyed and the field-keyed options of L1 name."""
         return cls(
             frozenset(key for keys in class_keyed for key in keys or ()),
             frozenset(

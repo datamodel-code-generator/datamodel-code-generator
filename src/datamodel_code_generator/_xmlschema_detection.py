@@ -9,7 +9,6 @@ XML_SCHEMA_TAG = f"{{{XML_SCHEMA_NAMESPACE}}}schema"
 
 
 def is_xml_schema_text(text: str) -> bool:
-    """Return whether text is an XML Schema document."""
     try:
         root = ET.fromstring(text)  # noqa: S314
     except ET.ParseError:

@@ -88,7 +88,6 @@ def _members(messages: tuple[MessageContract, ...], action: str | None) -> list[
 
 
 def _definition(message: MessageContract, request: TargetRequest) -> dict[str, Any]:
-    """Return the definition of one message: its codec, its frame, and the schema of a JSON message's payload."""
     definition: dict[str, Any] = {"codec": message.codec, "frame": _FRAMES.get(message.codec, "text")}
     if message.codec == "json":
         payload = message.payload
@@ -200,7 +199,6 @@ def _stream(
 def channel_protocols(
     request: TargetRequest, config: ClientGenerationConfig, channels: tuple[ChannelContract, ...]
 ) -> Protocols:
-    """Return the WebSocket and SSE helpers of the channels a client opens, each linked to its handshake operation."""
     sent = _SENT[config.asyncapi_perspective]
     received = "send" if sent == "receive" else "receive"
     helpers: list[Helper] = []

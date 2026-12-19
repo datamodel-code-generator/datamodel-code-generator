@@ -92,7 +92,6 @@ class UnionTagsHost(SchemaRefsHost, Protocol):
 
 
 def _get_discriminator_property_name(obj: JsonSchemaObject) -> str | None:
-    """Return the discriminator property name from either JSON Schema or OpenAPI shape."""
     discriminator = obj.discriminator
     if isinstance(discriminator, Discriminator):
         return discriminator.propertyName
@@ -240,7 +239,6 @@ def is_null_only_schema(
 
 
 def is_single_literal_schema(parser: UnionTagsHost, obj: JsonSchemaObject | bool | None) -> bool:  # noqa: FBT001
-    """Return whether a property schema admits a single literal value."""
     return isinstance(obj, JsonSchemaObject) and get_single_literal_value(parser, obj) is not None
 
 
@@ -258,7 +256,6 @@ def all_of_adds_properties(parser: UnionTagsHost, items: Iterable[JsonSchemaObje
 
 
 def get_union_variant_class_name(parser: UnionTagsHost, variant_name: str) -> str:
-    """Return the class name a variant name becomes before the model resolver makes it unique."""
     return parser.model_resolver.get_class_name(variant_name, unique=False).name
 
 
@@ -393,7 +390,6 @@ def _branch_tag_parts(
 
 
 def _pinned_value(parser: UnionTagsHost, schema: JsonSchemaObject | bool) -> JsonSchemaLiteral | None:  # noqa: FBT001
-    """Return the one value a property schema admits as a tag, None for a boolean schema."""
     return get_single_literal_value(parser, schema) if isinstance(schema, JsonSchemaObject) else None
 
 

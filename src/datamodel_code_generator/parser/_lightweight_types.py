@@ -77,7 +77,6 @@ class LightweightTypesHost(ValueKeywordsHost, Protocol):
 
 
 def merge_primitive_schemas(parser: LightweightTypesHost, items: list[JsonSchemaObject]) -> JsonSchemaObject:
-    """Merge multiple primitive schemas by computing the intersection of their constraints."""
     if len(items) == 1:
         return items[0]
 
@@ -90,7 +89,6 @@ def merge_primitive_schemas(parser: LightweightTypesHost, items: list[JsonSchema
 def merge_primitive_schemas_for_allof(
     parser: LightweightTypesHost, items: list[JsonSchemaObject]
 ) -> JsonSchemaObject | None:
-    """Merge primitive schemas for allOf, respecting allof_merge_mode setting."""
     if len(items) == 1:
         return items[0]
 
@@ -230,7 +228,6 @@ def contains_false_schema(parser: LightweightTypesHost, items: Iterable[JsonSche
 
 
 def is_list_with_any_item_type(parser: LightweightTypesHost, data_type: DataType) -> bool:  # noqa: ARG001
-    """Return True when data_type represents List[Any] (including nested lists)."""
     candidate = data_type
     if candidate._wraps_one_list:
         candidate = candidate.data_types[0]

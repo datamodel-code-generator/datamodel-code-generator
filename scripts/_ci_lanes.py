@@ -82,7 +82,6 @@ class Lane:
 
     @property
     def subset(self) -> bool:
-        """The lane runs a fixed list of tests, not the suite: a skip no listed test reaches never fires there."""
         return self.tests is not None
 
     def runs(self, node: str) -> bool:
@@ -106,7 +105,6 @@ class Lane:
         return self.entries or ((self.tests, self.excluded),)
 
     def joined(self, other: Lane) -> Lane:
-        """Return the lane as two entries of its environment run it: each keeps its own selection and exclusions."""
         tests = None if self.tests is None or other.tests is None else tuple(sorted({*self.tests, *other.tests}))
         return replace(
             self,
@@ -122,17 +120,14 @@ UNKNOWN_PARAM_ID = "?"
 
 
 def _deeper(node: str, tests: tuple[str, ...]) -> tuple[str, ...]:
-    """Return, for each selected path that holds a node or lies below it, the deeper of the two."""
     return tuple(node if _within(node, path) else path for path in tests if _within(node, path) or _within(path, node))
 
 
 def _within(node: str, path: str) -> bool:
-    """Return whether a test path holds a node: the node itself, its directory, module, class or test of a parameter."""
     return node == path or node.startswith((f"{path}/", f"{path}::", f"{path}["))
 
 
 def _value(text: str) -> str:
-    """Return a scalar of the workflow without its quotes and trailing comment."""
     text = text.split(" #", 1)[0].strip()
     return text[1:-1] if len(text) > 1 and text[0] == text[-1] and text[0] in "\"'" else text
 
@@ -196,7 +191,6 @@ class ToxConfig:
     """The settings of ``tox.ini`` as tox reads them for one environment."""
 
     def __init__(self, text: str) -> None:
-        """Parse the file and index the environment sections by the names they expand to."""
         self.parser = configparser.RawConfigParser(delimiters=("=",), strict=False, interpolation=None)
         self.parser.optionxform = lambda optionstr: optionstr  # tox keeps the case of keys
         self.parser.read_string(text)
@@ -238,7 +232,6 @@ _COMPARISONS = {**ORDERS, "==": operator.eq, "!=": operator.ne, "~=": operator.g
 
 
 def _satisfies(version: str, spec: str) -> bool:
-    """Return whether a version satisfies every clause of a requirement's specifier (releases compared, padded)."""
     for match in _SPEC.finditer(spec):
         left, right = release(version), release(match["version"])
         width = max(len(left), len(right))
@@ -256,7 +249,6 @@ class Environments:
     """The facts of the tox environments of a checkout, from ``tox.ini``, ``pyproject.toml`` and ``uv.lock``."""
 
     def __init__(self, root: Path) -> None:
-        """Read the three files; a missing one reads as empty."""
         tox = root / TOX
         self.tox = ToxConfig(tox.read_text(encoding="utf-8") if tox.is_file() else "")
         pyproject = root / PYPROJECT

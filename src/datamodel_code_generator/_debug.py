@@ -23,7 +23,6 @@ T = TypeVar("T")
 
 
 def enable_debug_message() -> None:
-    """Enable debug tracing with pysnooper."""
     global _debug_snoop  # noqa: PLW0603
     try:
         import pysnooper  # noqa: PLC0415

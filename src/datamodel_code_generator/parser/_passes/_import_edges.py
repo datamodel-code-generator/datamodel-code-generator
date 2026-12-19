@@ -546,7 +546,6 @@ def failing_import_reads(plan: ImportPlan) -> tuple[FailingRead, ...]:
 
 
 def _joined_sets(sets: Iterable[Collection[ModulePath]]) -> tuple[frozenset[ModulePath], ...]:
-    """Join the sets that share a member, each joined set in the place of its first, sorted by its smallest member."""
     joined: list[set[ModulePath]] = []
     for members in sets:
         held = [index for index, merge in enumerate(joined) if not merge.isdisjoint(members)]

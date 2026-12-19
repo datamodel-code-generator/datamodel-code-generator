@@ -96,7 +96,6 @@ class RoutePath:
 
     @property
     def templated(self) -> bool:
-        """Return whether the path has placeholders, which register after literal paths."""
         return bool(self.placeholders)
 
     def shape(self) -> str:
@@ -107,7 +106,6 @@ class RoutePath:
         return PATH_PLACEHOLDER.sub("{}", self.route_path)
 
     def written(self) -> str:
-        """Return the path as the document writes it, with every placeholder erased."""
         return PATH_PLACEHOLDER.sub("{}", self.path)
 
 
@@ -161,12 +159,10 @@ def route_path(path: str, taken: Iterable[str], *, repeatable: bool) -> RoutePat
 
 
 def group_key(operation: OperationContract, *, single: bool) -> str:
-    """Return the group of an operation: its first tag, default without tags, or all for the single layout."""
     if single:
         return "all"
     return "default" if (tag := group_tag(operation)) is None else f"tag:{tag}"
 
 
 def group_basis(key: str) -> str:
-    """Return the text a group's default name derives from: its first tag, default, or service for all."""
     return "service" if key == "all" else key.removeprefix("tag:")

@@ -199,7 +199,6 @@ def _template_display_path(template_dir: Path, path: Path) -> str:
 
 
 def _resolve_template_path(template_dir: Path, path: Path) -> Path:
-    """Resolve a template source while keeping it inside the template root."""
     display_path = _template_display_path(template_dir, path)
 
     try:
@@ -268,7 +267,6 @@ def _read_template_source(template_dir: Path, path: Path) -> str:
 
 
 def build_environment() -> Environment:
-    """Match production's Jinja configuration for the parser frontend."""
     from jinja2 import select_autoescape  # noqa: PLC0415
 
     from datamodel_code_generator.model.base import escape_docstring, format_docstring  # noqa: PLC0415
@@ -425,7 +423,6 @@ def _validate_include_macro_captures(templates: dict[Path, nodes.Template], grap
 
 
 def inventory_templates(template_dir: Path, environment: Environment | None = None) -> TemplateInventory:
-    """Parse and validate every built-in template, returning its derived inventory."""
     env = environment or build_environment()
     values: dict[str, dict[str, list[str]]] = {
         name: defaultdict(list)

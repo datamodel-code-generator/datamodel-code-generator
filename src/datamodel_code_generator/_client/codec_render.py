@@ -58,7 +58,6 @@ class UseAccessors:
     codec: str
 
     def reference(self, module: TargetModule) -> str:
-        """Return the use's codec as another generated module spells it: an attribute of the model bindings module."""
         return f"{module.local('_generated', 'model_bindings')}.{self.codec}"
 
 
@@ -180,5 +179,4 @@ class _Renderer:
 
 
 def render_model_bindings(plan: ClientCodecs, types: TypeNames) -> RenderedBindings:
-    """Render one native codec per selected use and the stdlib models its conversions reach."""
     return _Renderer(plan, types).render()

@@ -64,7 +64,6 @@ class CredentialSpec:
 
 
 def _url(flow: object, *names: str) -> str | None:
-    """Return the first absolute HTTP URL a flow object declares under the names, or None."""
     entries = {
         key.value: value.value
         for key, value in getattr(flow, "entries", ())
@@ -81,7 +80,6 @@ def _url(flow: object, *names: str) -> str | None:
 
 
 def _provided(flows: tuple[tuple[Flow, str | None], ...]) -> bool:
-    """Return whether a scheme's flows declare a token URL, which gives it OAuth provider classes."""
     return any(url is not None for _, url in flows)
 
 
@@ -110,7 +108,6 @@ def _flows(declaration: WireDeclaration) -> tuple[tuple[Flow, str | None], ...]:
 
 
 def _feature(declaration: WireDeclaration) -> ClientFeature | None:
-    """Return the feature an unavailable scheme declaration uses that the client does not send, or None."""
     if unresolved_reference(declaration) is not None:
         return None
     if fact(declaration, "type") == "mutualTLS":
@@ -160,7 +157,6 @@ class SecurityPlanner:
         declared: Mapping[SourceDocumentId, Mapping[str, WireDeclaration]],
         problems: list[Diagnostic],
     ) -> None:
-        """Compile complete document catalogues, retaining unusable names as unavailable entries."""
         self.catalogues: dict[SourceDocumentId, dict[str, SecuritySchemeEntry]] = {}
         self.declarations: dict[str, WireDeclaration] = {}
         self.declared = declared
@@ -219,7 +215,6 @@ class SecurityPlanner:
         conflict: bool = False,
         feature: ClientFeature | None = None,
     ) -> None:
-        """Keep a deterministic diagnostic on the operation that requires invalid security, by the feature it uses."""
         self.problems.append(
             Diagnostic(
                 code="E_CONFIG_CONFLICT" if conflict else "E_METADATA_REQUIRED",
@@ -235,7 +230,6 @@ class SecurityPlanner:
     def unavailable(
         self, operation: OperationContract, name: object, declared: Mapping[str, WireDeclaration]
     ) -> ClientFeature | None:
-        """Return the feature an unavailable scheme uses that the client does not support, or refuse the operation."""
         if (feature := None if (found := declared.get(name)) is None else _feature(found)) is None:
             self.problem(operation, f"requires the unavailable scheme {stable_repr(name)}")
         return feature

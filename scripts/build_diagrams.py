@@ -85,7 +85,6 @@ def source_hash(source: Path) -> str:
 
 
 def embedded_hash(svg: Path) -> str | None:
-    """Return the source hash embedded in a committed SVG, if present."""
     if not svg.exists():
         return None
     if match := HASH_RE.search(svg.read_text(encoding="utf-8")):
@@ -98,7 +97,6 @@ def rendered_svg_path(source: Path, theme: str) -> Path:
 
 
 def npx_executable() -> str:
-    """Return an absolute npx executable path, or raise a user-facing error."""
     if npx := shutil.which("npx"):
         return npx
     msg = "Node.js/npx not found. Install Node.js to render diagrams: https://nodejs.org/"
@@ -106,7 +104,6 @@ def npx_executable() -> str:
 
 
 def render_error_output(error: subprocess.CalledProcessError) -> str:
-    """Return captured process output, if mermaid-cli emitted any."""
     if output := "\n".join(
         stream.strip() for stream in (error.stdout, error.stderr) if isinstance(stream, str) and stream.strip()
     ):
@@ -115,7 +112,6 @@ def render_error_output(error: subprocess.CalledProcessError) -> str:
 
 
 def merge_row_tspans(row: ET.Element, text: str) -> list[ET.Element]:
-    """Merge one Mermaid text row into a single tspan so spaces render."""
     inner_tspans = row.findall(f"./{{{SVG_NS}}}tspan")
     if not inner_tspans:
         return []
@@ -155,7 +151,6 @@ def adjust_svg(markup: str) -> str:
 
 
 def render_theme(source: Path, theme: str, config: dict[str, str], tmp_dir: Path, digest: str) -> tuple[Path, str]:
-    """Render one source/theme pair and return the destination with stamped SVG."""
     tmp = tmp_dir / f"{source.stem}-{theme}.svg"
     command = [
         npx_executable(),
@@ -204,7 +199,6 @@ def render(source: Path) -> dict[Path, str]:
 
 
 def check_diagrams(sources: list[Path]) -> int:
-    """Return non-zero when committed SVGs are missing or stale."""
     stale = [
         svg
         for source in sources
@@ -230,7 +224,6 @@ def write_diagrams(sources: list[Path]) -> int:
 
 
 def main() -> int:
-    """Render diagrams, or validate that committed SVGs are up to date."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--check",

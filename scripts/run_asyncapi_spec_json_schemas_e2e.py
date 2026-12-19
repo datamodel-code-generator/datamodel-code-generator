@@ -34,7 +34,6 @@ STABLE_SCHEMA_NAME_PATTERN = re.compile(r"^\d+\.\d+\.\d+\.json$")
 
 
 def iter_stable_schema_paths(schemas_root: Path) -> Iterable[Path]:
-    """Yield stable AsyncAPI schema version files."""
     yield from sorted(
         (path for path in schemas_root.iterdir() if STABLE_SCHEMA_NAME_PATTERN.fullmatch(path.name)),
         key=lambda path: tuple(int(part) for part in path.stem.split(".")),
@@ -62,12 +61,10 @@ def write_local_http_refs(schema_path: Path, local_ref_root: Path) -> None:
 
 
 def json_dumps(value: object) -> str:
-    """Dump JSON with deterministic formatting."""
     return json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True)
 
 
 def main() -> int:
-    """Run the AsyncAPI spec JSON Schemas e2e check."""
     args = build_parser(
         __doc__,
         "schemas_root",

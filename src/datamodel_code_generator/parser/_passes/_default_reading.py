@@ -149,7 +149,6 @@ class _ReadingBySoleMember(_DefaultReading):
     def places_value(
         self, walk: _DefaultWalker, places: Sequence[DataType], value: _ArrayValue, holder: DataModel
     ) -> object:
-        """Return the items read by the types of their positions, an item past the last position kept."""
         items = [walk.read(place, item, holder) for place, item in zip(places, value, strict=False)]
         return copied_items(value, [*items, *list(value)[len(items) :]])
 
@@ -160,7 +159,6 @@ class _ReadingBySoleMember(_DefaultReading):
 
     @override
     def other_kind_value(self, walk: _DefaultWalker, node: DataType, value: object, holder: DataModel) -> object:
-        """Return the value as the members of the container type read it."""
         return walk.members_or_leaf(node, value, holder)
 
 
@@ -187,7 +185,6 @@ class PydanticValidation(_ReadingBySoleMember):
 
     @override
     def enum_value(self, node: DataType, target: DataModel, value: object) -> object:
-        """Return the value: Pydantic reads it as the enum."""
         return value
 
     @override
@@ -210,7 +207,6 @@ class PydanticValidation(_ReadingBySoleMember):
 
     @override
     def leaf_value(self, node: DataType, value: object, holder: DataModel) -> object:
-        """Return the Python value of a strict type's recipe, the value itself where it has none."""
         if (
             not (node.strict or (node.kwargs or {}).get("strict") is True)
             or (strict_recipe := _strict_recipe(self.manager, node)) is None
@@ -249,7 +245,6 @@ class RuntimeConstruction(_ReadingBySoleMember):
 
     @override
     def enum_value(self, node: DataType, target: DataModel, value: object) -> object:
-        """Return the value: an enum builds no model."""
         return value
 
     @override
@@ -265,12 +260,10 @@ class RuntimeConstruction(_ReadingBySoleMember):
 
     @override
     def leaf_value(self, node: DataType, value: object, holder: DataModel) -> object:
-        """Return the value: a leaf builds no model."""
         return value
 
     @override
     def other_kind_value(self, walk: _DefaultWalker, node: DataType, value: object, holder: DataModel) -> object:
-        """Return the value: an array type refuses an object and a mapping type an array, so neither builds a model."""
         return value
 
 
@@ -365,7 +358,6 @@ class SelectedValues(_SelectedValues):
 
     @override
     def leaf_value(self, node: DataType, value: object) -> object | None:
-        """Return the Python value of the recipe of the node's selected descriptor, None for none."""
         if (
             (descriptor := self.manager.get_default_value_descriptor(node)) is None
             or descriptor.option_kind not in self.deserializers

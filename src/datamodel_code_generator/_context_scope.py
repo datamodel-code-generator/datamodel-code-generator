@@ -15,7 +15,6 @@ if TYPE_CHECKING:
 
 @contextmanager
 def context_values(values: Mapping[ContextVar[Any], Any]) -> Generator[None, None, None]:
-    """Set each context variable to its value, in order, while the block runs; reset them in reverse order after it."""
     tokens = [(variable, variable.set(value)) for variable, value in values.items()]
     try:
         yield

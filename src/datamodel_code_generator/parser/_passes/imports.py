@@ -908,7 +908,6 @@ def _iter_union_alias_roots(data_type: DataType) -> Iterator[DataType]:
 def _msgspec_refused_union_structs(
     data_type: DataType, target_version: tuple[int, int], known_imports: tuple[ModuleType, ...]
 ) -> _MsgspecRefusal:
-    """Return the Struct types of a union msgspec refuses, unless an alias it names is refused on its own."""
     if (
         not (members := union_root_members(data_type))
         or not (refusal := _msgspec_refused_member_structs(members, target_version, known_imports))[0]
@@ -1104,7 +1103,6 @@ def _msgspec_field_refusals(
 
 
 def _first_union_clashes(clashes: Iterable[_ClashT]) -> dict[str, _ClashT]:
-    """Return the clash of each kind that the unions among the types of a field are refused for, the first union's."""
     first: dict[str, _ClashT] = {}
     for clash in clashes:
         first.setdefault(clash[0], clash)
@@ -1316,7 +1314,6 @@ def _msgspec_kind_clashes(
 
 
 def _msgspec_kind_union_message(name: str, clash: _MsgspecKindClash) -> str:
-    """Describe a union that msgspec refuses to decode because it holds more than one member of a kind."""
     kind, members = clash
     if kind == "custom":
         return (
@@ -1515,7 +1512,6 @@ def _msgspec_wide_int_enum_message(model: Enum) -> str | None:
 
 
 def _alias_value_aliases(model: DataModel) -> Iterator[DataModel]:
-    """Yield the type aliases that the value of a type alias names, at any nesting."""
     for data_type in model.all_data_types:
         if (reference := data_type.reference) is not None and isinstance(source := reference.source, TypeAliasBase):
             yield source
@@ -1564,7 +1560,6 @@ def _msgspec_recursive_alias_messages(models: Sequence[DataModel]) -> Iterator[s
 
 
 def _remap_imports(ledger: ModuleImportLedger, imports: Imports, overrides: Mapping[str, str]) -> None:
-    """Move overridden names to their modules, converting import override conflicts to a user-facing generator error."""
     try:
         ledger.remap_modules(imports, overrides, _IMPORT_OVERRIDES)
     except ValueError as e:
@@ -1572,7 +1567,6 @@ def _remap_imports(ledger: ModuleImportLedger, imports: Imports, overrides: Mapp
 
 
 def warn_about_decimal_defaults(parser: FinishHost) -> None:
-    """Emit one actionable warning for all Decimal defaults in this generation."""
     if not (count := parser._decimal_default_warning_count):
         return
     examples = listed_with_more(parser._decimal_default_warning_examples or (), count)
@@ -1640,7 +1634,6 @@ def _bounds_fixed_value(parser: FinishHost, field: DataModelFieldBase) -> object
 
 
 def warn_about_dropped_constraints(parser: FinishHost, contexts: Sequence[ModuleContextView]) -> None:
-    """Warn once per field whose constraints the output model leaves out on its type, and keep each warning."""
     fields: set[tuple[ModulePath, str]] = set()
     for ctx in contexts:
         for model in ctx.models:
@@ -1933,7 +1926,6 @@ def record_pydantic_floor(parser: FinishHost, contexts: Sequence[ModuleContextVi
 
 
 def warn_about_variant_discriminator_tags(parser: FinishHost) -> None:
-    """Warn once per variant whose generated tag differs from a tag a union maps it to."""
     for recorded in parser._tag_plan.first_tags.values():
         for message in recorded.warning_messages():
             warn_as_parser_base(message, UserWarning, stacklevel=2)
@@ -2126,7 +2118,6 @@ def import_names_class(parser: ImportsHost[Any], state: _FinalizeState[Any]) -> 
 
 
 def bind_module_field_names(parser: ImportsHost[Any], state: _FinalizeState[Any]) -> None:
-    """Bind the field names of each module that its imports shadow, before the renames read the module imports."""
     if not import_names_class(parser, state):
         return
     for ctx in state.contexts:
@@ -2220,7 +2211,6 @@ def snapshot_model_imports(state: _FinalizeState[Any]) -> None:
 
 
 def append_model_imports(parser: ImportsHost[Any], state: _FinalizeState[Any]) -> None:
-    """Add the imports of every model to its module."""
     for ctx in state.contexts:
         for model in ctx.models:
             parser._import_ledger.append(
@@ -2248,7 +2238,6 @@ def remove_unused_models(parser: ImportsHost[Any], state: _FinalizeState[Any]) -
 
 
 def validate_explicit_field_aliases(parser: ImportsHost[Any], state: _FinalizeState[Any]) -> None:
-    """Reject the explicit field aliases that no field name can carry."""
     for ctx in state.contexts:
         for model in ctx.models:
             parser.model_resolver.validate_explicit_field_aliases(
@@ -2257,14 +2246,12 @@ def validate_explicit_field_aliases(parser: ImportsHost[Any], state: _FinalizeSt
 
 
 def remove_unused_imports(parser: ImportsHost[Any], state: _FinalizeState[Any]) -> None:
-    """Remove the module imports that no model of the module uses."""
     for ctx in state.contexts:
         used_names = parser._collect_used_names_from_models(ctx.models, state.model_imports)
         parser._import_ledger.remove_unused(ctx.imports, used_names, _REMOVE_UNUSED)
 
 
 def resolve_module_import_conflicts(parser: ImportsHost[Any], state: _FinalizeState[Any]) -> None:
-    """Let the backend resolve the imports of each module that conflict with its names."""
     for ctx in state.contexts:
         with parser._import_ledger.external(ctx.imports, _IMPORT_CONFLICTS):
             parser.data_model_type.resolve_module_import_conflicts(ctx.models, state.model_imports, ctx.imports)
@@ -2438,7 +2425,6 @@ def _alias_builtin_shadowing_module_imports(parser: ImportsHost[Any], ctx: Modul
 
 
 def alias_builtin_shadowing_module_imports(parser: ImportsHost[Any], state: _FinalizeState[Any]) -> None:
-    """Alias the module imports named like a builtin that their module also writes bare."""
     for ctx in state.contexts:
         _alias_builtin_shadowing_module_imports(parser, ctx)
 
@@ -2536,7 +2522,6 @@ def _alias_builtins_hidden_by_submodules(
 
 
 def alias_builtins_hidden_by_submodules(parser: ImportsHost[Any], state: _FinalizeState[Any]) -> None:
-    """Import the builtins that each package's submodules hide, and that the package writes bare, under aliases."""
     submodule_names = _package_submodule_names(
         state.contexts, state.forwarder_map, treat_dot_as_module=parser.treat_dot_as_module
     )
@@ -2924,7 +2909,6 @@ def _binds_named_classes(model: DataModel, positions: Mapping[int, tuple[ModuleP
 
 
 def refresh_sequence_interface_after_renames(state: _FinalizeState[Any]) -> None:
-    """Decide the sequence interface again after models were renamed."""
     if not state.renamed_models:
         return
     for model in state.all_models:
@@ -2947,7 +2931,6 @@ def replan_schema_validators_after_renames(parser: ImportsHost[ContextT], state:
 
 
 def decide_config_items(state: _FinalizeState[Any]) -> None:
-    """Let each model that the modules write decide its config items, once the validator helpers are planned."""
     for model in _context_models(state.contexts):
         model._decide_config_items()
 
@@ -2961,7 +2944,6 @@ def remap_import_overrides(parser: ImportsHost[Any], state: _FinalizeState[Any])
 
 
 def record_generated_class_names(parser: FinishHost, run: FinishRun[Any, ModuleContextView, Any]) -> None:
-    """Record the class name of every generated model, and its final name where the run records what it names."""
     parser.generated_class_names = tuple(
         (model.class_name, model.duplicate_class_name) for ctx in run.contexts for model in ctx.models
     )

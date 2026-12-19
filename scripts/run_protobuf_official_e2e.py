@@ -36,7 +36,6 @@ SKIP_TEXT_MARKERS = (
 
 
 def iter_proto_paths(corpus_root: Path) -> list[Path]:
-    """Return official protobuf corpus files that should compile with bundled protoc."""
     roots = [corpus_root / "src", corpus_root / "conformance", corpus_root / "benchmarks"]
     paths: list[Path] = []
     for root in roots:
@@ -46,7 +45,6 @@ def iter_proto_paths(corpus_root: Path) -> list[Path]:
 
 
 def should_skip(path: Path) -> bool:
-    """Skip upstream parser-negative fixtures and schemas unsupported by bundled protoc."""
     if path.name in SKIP_FILE_NAMES or any(part in path.name for part in SKIP_NAME_PARTS):
         return True
     text = path.read_text(encoding="utf-8", errors="ignore")
@@ -54,7 +52,6 @@ def should_skip(path: Path) -> bool:
 
 
 def corpus_working_directory(corpus_root: Path, proto_path: Path) -> Path:
-    """Choose an include-root cwd that matches how the upstream proto imports are written."""
     src_root = corpus_root / "src"
     conformance_root = corpus_root / "conformance"
     if src_root in proto_path.parents:
@@ -66,7 +63,6 @@ def corpus_working_directory(corpus_root: Path, proto_path: Path) -> Path:
 
 @contextmanager
 def working_directory(path: Path) -> Generator[None, None, None]:
-    """Temporarily change cwd so list[Path] generation preserves corpus-relative imports."""
     old_cwd = Path.cwd()
     os.chdir(path)
     try:
@@ -76,7 +72,6 @@ def working_directory(path: Path) -> Generator[None, None, None]:
 
 
 def main() -> int:
-    """Run the official protobuf corpus e2e check."""
     args = build_parser(
         __doc__,
         "corpus_root",

@@ -55,7 +55,6 @@ class ContainerClass(NamedTuple):
         return self.name if standard else self.typing_name
 
     def module_of(self, *, standard: bool) -> str | None:
-        """Return the module the class a type hint writes is imported from, or None for a builtin it writes."""
         if self.abstract:
             return self.module or abstract_class_module(standard=standard)
         return None if standard else _ABSTRACT_CLASS_MODULES[1]

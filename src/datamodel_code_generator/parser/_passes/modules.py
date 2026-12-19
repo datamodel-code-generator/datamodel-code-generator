@@ -283,7 +283,6 @@ class CollisionRenameHost(Protocol):
 
 
 def _hiding_legacy_rows(parser: CollisionRenameHost) -> frozenset[str]:
-    """Return the rows of the fields that hide their types that the options leave on, which keep released output."""
     rows = set[str]()
     if not parser.rename_redeclared_fields_hiding_types:
         rows.add("legacy-redeclared-hiding-field-keeps-name")
@@ -311,7 +310,6 @@ def renames_colliding_types(parser: CollisionRenameHost) -> bool:
 
 
 def renames_hiding_fields(parser: CollisionRenameHost) -> bool:
-    """Return whether the run renames fields or types that a field's name hides from the class."""
     model_type = parser.data_model_type
     return model_type.SUPPORTS_FIELD_RENAMING or (
         "legacy-field-hides-type-from-checkers" not in _hiding_legacy_rows(parser)
@@ -320,7 +318,6 @@ def renames_hiding_fields(parser: CollisionRenameHost) -> bool:
 
 
 def follows_hiding_field_renames(parser: CollisionRenameHost) -> bool:
-    """Return whether the classes of a family that redeclare a renamed field hold it under the new name."""
     return "legacy-redeclared-hiding-field-keeps-name" not in _hiding_legacy_rows(parser)
 
 
@@ -897,7 +894,6 @@ def _replace_default_enum_list_members(
     alias: str | None,
     enum_members: list[Any] | None,
 ) -> list[Any] | None:
-    """Replace matching list values without changing the original default list."""
     values = default if enum_members is None else enum_members
     for index, value in enumerate(values):
         if isinstance(value, Member):
@@ -926,7 +922,6 @@ def _named_reference(field: DataModelFieldBase, name: str | None) -> Reference |
 
 
 def _keeps_field_names(model: DataModel, model_type: type[DataModel]) -> bool:
-    """Return whether the passes leave the field names of a model be: an enum, or a model of no output class."""
     return isinstance(model, Enum) or (not model.BASE_CLASS and not isinstance(model, model_type))
 
 
@@ -962,7 +957,6 @@ def _model_family(
 
 
 def _family_field_names(family: Mapping[ModelKey, DataModel]) -> set[str]:
-    """Return the Python names and aliases of the fields of the family's models."""
     return {
         name
         for member in family.values()
@@ -1019,7 +1013,6 @@ def _tag_discriminator_unions(builder: GraphBuilder, outcomes: list[tuple[Msgspe
 
 
 def _apply_discriminator_tags(builder: GraphBuilder, tags: list[DiscriminatorTag], tag_field: str) -> None:
-    """Tag the variants and take their discriminators out of the instance fields."""
     for model, field, value in tags:
         if model.apply_discriminator_tag(field, tag_field, value):
             builder.set_field_extra(field, "is_classvar", value=True)
@@ -1091,7 +1084,6 @@ def _get_single_discriminator_default(
     enum_source: Enum | None,
     expected_value: DiscriminatorValue | None,
 ) -> DiscriminatorValue | Member | None:
-    """Return the only valid discriminator default after resolving its type."""
     if len(literals := data_type.literals) == 1:
         return literals[0]
     if (
@@ -1308,7 +1300,6 @@ def extract_module_inherited_enums(parser: ModulesHost, state: ModuleStateView) 
 
 
 def mark_unused_models_start(state: ModuleStateView) -> None:
-    """Remember where the unused models this module adds will start."""
     state.unused_models_start = len(state.unused_models)
 
 
@@ -1328,7 +1319,6 @@ def set_reference_default_value_to_field(
 
 
 def reuse_model(parser: ReuseHost, models: list[DataModel], require_update_action_models: list[str]) -> None:
-    """Replace the duplicates among the models of a module by empty subclasses of the first, or remove them."""
     duplicates = []
     updated_models: list[DataModel] = []
     reuse_candidates = compared_models(parser, REUSE_MODEL, models.copy())
@@ -1371,7 +1361,6 @@ def redirect_removed_reuse_users(parser: ReuseHost, duplicate: DataModel, canoni
 
 
 def collapse_module_root_models(parser: CollapseHost, state: ModuleStateView) -> None:
-    """Inline the root models of the module; reaching the recursion limit raises a retryable error."""
     try:
         collapse_root_models(
             parser,
@@ -1985,7 +1974,6 @@ def retire_root(
     inner_model: DataModel,
     model_path_to_module_name: dict[str, str],
 ) -> None:
-    """Make the inner model that took the root model's name replace it: the root model leaves its module."""
     parser._replaced_root_models[id(root_model)] = root_model, inner_model
     _assign_module_name(
         model_path_to_module_name,
@@ -2071,7 +2059,6 @@ def set_default_enum_member(
     parser: ModulesHost,
     models: Sequence[DataModel],
 ) -> None:
-    """Convert matching defaults to enum members while preserving unmatched list values."""
     for model in models:
         for model_field in model.fields:
             if model_field.default is None:
@@ -2121,7 +2108,6 @@ def sort_models(
 
 
 def _rename_keeping_wire_name(parser: ModulesHost, field: DataModelFieldBase, new_name: str) -> None:
-    """Rename the field, which keeps the name it had as its alias."""
     parser._graph_builder.rename_field(field, new_name, alias=field.name)
 
 
@@ -2225,7 +2211,6 @@ def follow_hiding_field_renames(parser: ModulesHost, run: ModulesRun) -> None:
 
 
 def restore_inherited_field_names_for_unique_aliases(parser: ModulesHost, models: Sequence[DataModel]) -> None:
-    """Reserve inherited Python names for output models with unique wire aliases."""
     for model in models:
         if model.REQUIRES_UNIQUE_FIELD_ALIASES:
             _restore_inherited_field_names_for_unique_aliases(
@@ -2507,7 +2492,6 @@ def set_tag_literal_default(
 
 
 def set_nested_discriminator_literal_defaults(parser: DiscriminatorHost, tag_fields: Iterable[VariantTagField]) -> None:
-    """Keep the single-literal tags of variants that nested choices give a union valid like the direct ones."""
     for _, tag_field, values in tag_fields:
         if tag_field.data_type.literals == [*values]:
             set_tag_literal_default(parser, tag_field, values[0], "tag")
@@ -2695,7 +2679,6 @@ def _quoted_by_order(positions: _ModelPositions, alias: object, held: DataType) 
 
 
 def same_named_fields(parser: ModulesHost, model: DataModel) -> list[DataModelFieldBase]:
-    """Return the fields of the model named like a type that an annotation of the model refers to."""
     model_type = parser.data_model_type
     if _keeps_field_names(model, model_type):
         return []
@@ -3276,7 +3259,6 @@ def type_dict_keys_by_root_types(parser: ModulesHost, state: ModuleStateView) ->
 
 
 def snapshot_module_unused_models(state: ModuleStateView) -> None:
-    """Take the unused models the module added, as they are now."""
     if state.unused_models_start != len(state.unused_models):
         state.current_unused_models = state.unused_models[state.unused_models_start :]
 
@@ -3767,7 +3749,6 @@ def _named_back_alias_message(
     target: DataModel,
     links: Sequence[DataModel],
 ) -> str:
-    """Describe a type alias that its class names back, naming the other classes that use it or an alias of it."""
     reaching = {
         id(model.reference) for model, _, chain_links in chains.values() if any(link is alias for link in chain_links)
     }
@@ -3786,7 +3767,6 @@ def _named_back_alias_message(
 
 
 def _through(links: Sequence[DataModel]) -> str:
-    """Name the aliases of a chain between its first alias and its class, if any."""
     return f" (through {', '.join(link.class_name for link in links[1:])})" if len(links) > 1 else ""
 
 
@@ -3796,7 +3776,6 @@ def _users(written: Sequence[DataModel], references: set[int]) -> list[str]:
 
 
 def _recursive_alias_message(alias: str, links: Sequence[DataModel], target: str, users: Sequence[str]) -> str:
-    """Describe a type alias of a self-referencing class that Pydantic refuses in the second class that uses it."""
     return (
         f"Pydantic refuses the type alias {alias}{_through(links)} of the class {target}, which names itself, in the "
         "second of the "

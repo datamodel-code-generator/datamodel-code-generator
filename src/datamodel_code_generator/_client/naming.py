@@ -98,12 +98,10 @@ def namespace_problem(value: object, target_python_version: PythonVersion) -> st
 
 
 def token(value: object) -> bool:
-    """Return whether a value is an HTTP token, such as a header name."""
     return isinstance(value, str) and is_token(value)
 
 
 def helper_name_problem(value: str, target_python_version: PythonVersion) -> str | None:
-    """Return why a helper name is invalid, or None for dotted public identifiers of the target in NFKC form."""
     for part in value.split("."):
         if not is_python_name(part, target_python_version):
             return (
@@ -119,7 +117,6 @@ def helper_name_problem(value: str, target_python_version: PythonVersion) -> str
 
 
 def pascal_parts(parts: Iterable[str], target_python_version: PythonVersion) -> str:
-    """Return the PascalCase join of the parts of a dotted name, as the target capitalizes them."""
     from datamodel_code_generator.reference import snake_to_upper_camel  # noqa: PLC0415
 
     return "".join(snake_to_upper_camel(part, target_python_version=target_python_version) for part in parts)
@@ -147,12 +144,10 @@ def numbered(family: Numbered, index: int) -> str:
 
 
 def response_alias(pascal: str) -> str:
-    """Return the name of the response alias an operation's resource types module defines, by its PascalCase name."""
     return f"{pascal}Response"
 
 
 def header_decoder(name: str) -> str:
-    """Return the name of the function that decodes an operation's declared response headers, by its method name."""
     return f"decode_{name}_header"
 
 

@@ -61,7 +61,6 @@ def _apply_constructor_field_adjustments(
     first_adjustment: tuple[DataModelFieldBase, _ConstructorFieldAdjustment],
     adjustments: Iterable[tuple[DataModelFieldBase, _ConstructorFieldAdjustment]],
 ) -> None:
-    """Apply exact required-field assignments and keyword-only ordering fixes."""
     enable_model_keyword_only = False
     for field, adjustment in chain((first_adjustment,), adjustments):
         match adjustment:
@@ -312,7 +311,6 @@ def warn_required_assignments_after_defaults(parser: RenderPrepHost, models: Seq
 
 
 def has_required_assignment_after_default(parser: RenderPrepHost, model: DataModel) -> bool:
-    """Return whether a positional field without a signature default follows one with a default."""
     seen_default = False
     ancestors = constructor_base_models(parser, model, bases="parsed")
     for owner, field in _effective_field_owners(model, ancestors).values():

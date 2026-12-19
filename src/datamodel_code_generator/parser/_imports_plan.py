@@ -173,7 +173,6 @@ class Added:
     imports: tuple[Import, ...]
 
     def apply_to(self, imports: Imports) -> None:
-        """Write the operation into the imports."""
         imports.append(self.imports)
 
 
@@ -185,7 +184,6 @@ class Removed:
     imports: tuple[Import, ...]
 
     def apply_to(self, imports: Imports) -> None:
-        """Write the operation into the imports."""
         imports.remove(self.imports)
 
 
@@ -197,7 +195,6 @@ class Aliased:
     import_: Import
 
     def apply_to(self, imports: Imports) -> None:
-        """Write the operation into the imports."""
         imports.apply_alias(self.import_)
 
 
@@ -209,7 +206,6 @@ class Pruned:
     used_names: frozenset[str]
 
     def apply_to(self, imports: Imports) -> None:
-        """Write the operation into the imports."""
         imports.remove_unused(set(self.used_names))
 
 
@@ -221,7 +217,6 @@ class Remapped:
     overrides: tuple[tuple[str, str], ...]
 
     def apply_to(self, imports: Imports) -> None:
-        """Write the operation into the imports."""
         if imports.counter:
             imports.remap_modules(dict(self.overrides))
 
@@ -234,7 +229,6 @@ class ReferenceDropped:
     reference_path: str
 
     def apply_to(self, imports: Imports) -> None:
-        """Write the operation into the imports."""
         imports.remove_referenced_imports(self.reference_path)
 
 
@@ -244,7 +238,6 @@ class FutureExtracted:
     """``Imports.extract_future``: moves the ``__future__`` imports out, to be written first."""
 
     def apply_to(self, imports: Imports) -> None:  # ruff: ignore[unused-self]
-        """Write the operation into the imports."""
         imports.extract_future()
 
 
@@ -262,7 +255,6 @@ class LedgerEntry:
 
 
 def replay(entries: Iterable[LedgerEntry], *, use_exact: bool) -> Imports:
-    """Return the imports that the entries write, applied in order to empty imports."""
     imports = Imports(use_exact)
     for entry in entries:
         entry.operation.apply_to(imports)
@@ -340,7 +332,6 @@ def _without_unrendered(entry: LedgerEntry) -> LedgerEntry:
 
 
 def _copy(imports: Imports) -> Imports:
-    """Return a copy of the imports that writes the same lines in the same order."""
     copy = Imports(imports.use_exact)
     copy.update((module, set(names)) for module, names in imports.items())
     copy.counter.update(imports.counter)
@@ -356,7 +347,6 @@ class ModuleImportLedger:
     __slots__ = ("_accounts",)
 
     def __init__(self) -> None:
-        """Start without entries."""
         self._accounts: dict[int, tuple[Imports, list[LedgerEntry]]] = {}
 
     def _write(self, imports: Imports, operation: ImportOperation, producer: ImportProducer) -> None:
@@ -369,7 +359,6 @@ class ModuleImportLedger:
         return account[1]
 
     def entries(self, imports: Imports) -> tuple[LedgerEntry, ...]:
-        """Return the entries written to the imports, in order."""
         return tuple(self._entries_of(imports))
 
     def append(self, imports: Imports, items: Import | Iterable[Import], producer: ImportProducer) -> None:
@@ -409,7 +398,6 @@ class ModuleImportLedger:
 
     @contextmanager
     def external(self, imports: Imports, producer: ImportProducer) -> Generator[None, None, None]:
-        """Record what code the block hands the live imports to changes in them, as removals, additions and aliases."""
         before = _KeyState.of(imports)
         try:
             yield

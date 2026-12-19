@@ -32,7 +32,6 @@ MAX_DETAIL = 160
 
 
 def redact(text: str) -> str:
-    """Drop machine-specific path prefixes from an error message."""
     return ABSOLUTE_PATH.sub("<path>", ABSOLUTE_FIXTURE.sub(r"\1", text)).replace("\\", "/")
 
 
@@ -47,7 +46,6 @@ def error_name(message: str) -> str:
 
 
 def aspects_of(notes: Iterable[str]) -> list[str]:
-    """Return the behaviour aspects named in a cell's notes, in order, without repeats."""
     return list(dict.fromkeys(match.group(1) for note in notes if (match := ASPECT.search(note))))
 
 
@@ -72,7 +70,6 @@ def _crash_group(row: dict[str, Any]) -> tuple[str, str]:
 
 
 def summarize_gate(rows: list[dict[str, Any]], entries: list[dict[str, Any]]) -> dict[str, Any]:
-    """Return the data of a release page from the cells of one gate run and the allowlist entries it used."""
     counts: dict[str, Counter[str]] = defaultdict(Counter)
     kinds: Counter[str] = Counter()
     crash: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
@@ -141,7 +138,6 @@ def summarize_gate(rows: list[dict[str, Any]], entries: list[dict[str, Any]]) ->
 
 
 def _spread(group: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Return up to MAX_EXAMPLES rows of distinct inputs."""
     seen: dict[str, dict[str, Any]] = {}
     for row in sorted(group, key=lambda row: (row["options"] != "default", row["input"], row["type"], row["options"])):
         seen.setdefault(row["input"], row)

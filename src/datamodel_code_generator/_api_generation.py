@@ -123,7 +123,6 @@ class RoleRenderer:
     role: Role
 
     def file(self, path: PurePosixPath, kind: str, module: Templated) -> RenderedFile:
-        """Return one generated file of the package, rendered through its role."""
         return RenderedFile(path=path, kind=kind, text=module.render(self.role))
 
 
@@ -368,7 +367,6 @@ def _check_pydantic_target(
     sentinel: bool,
     implied: bool = False,
 ) -> None:
-    """Refuse the target pydantic version a target cannot use, before the models are generated with it."""
     from datamodel_code_generator._target_render import pydantic_target_problem  # noqa: PLC0415
 
     if (needed := pydantic_target_problem(backend, target, sentinel=sentinel, implied=implied)) is not None:
@@ -431,7 +429,6 @@ def _root_input(input_: _GenerationInput, cwd: Path) -> RootInput:
 def _remote_lock(
     input_: _GenerationInput, config: GenerateConfig, target: TargetConfig, cwd: Path
 ) -> tuple[GenerateConfig, RemoteReferenceLock | None]:
-    """Resolve the remote lock of the models; an update must not overlap the package, as it must not the models."""
     from datamodel_code_generator._lock_plan import owns_lock_update  # noqa: PLC0415
 
     if owns_lock_update(config):
@@ -561,7 +558,6 @@ def file_encoding(path: PurePath, encoding: str, kind: ArtifactKind | None = Non
 
 
 def artifact_text(artifact: GeneratedArtifact, encoding: str) -> str:
-    """Read a rendered file as its written file reads, in the encoding it is written in."""
     return TextIOWrapper(
         BytesIO(artifact.content), encoding=file_encoding(artifact.path, encoding, artifact.kind)
     ).read()
@@ -600,12 +596,10 @@ def _root_operations(batch: GeneratedTypeContractBatch) -> tuple[OperationContra
 
 
 def _collision_key(path: Path, target_python_version: PythonVersion) -> str:
-    """Return the key two paths compare in, as case-insensitive file systems compare them."""
     return fold_key(str(path), target_python_version)
 
 
 def _present(location: Path) -> bool:
-    """Return whether a user module exists, as its file or as a package directory that Python imports instead."""
     return location.exists() or (not is_package_init(location.name) and location.with_suffix("").is_dir())
 
 
@@ -624,14 +618,12 @@ def _located(steps: NextSteps, package: Path, kept: frozenset[Path], cwd: Path) 
 
 
 def _implementation(item: Implementation, path: Path, kept: frozenset[Path], cwd: Path) -> Implementation:
-    """Return a user module at its path, created unless kept: its module file, or a package's initializer instead."""
     if not (cwd / path).exists() and (cwd / (directory := path.with_suffix(""))).is_dir():
         return replace(item, path=directory / "__init__.py", created=False)
     return replace(item, path=path, created=path not in kept)
 
 
 def _collision(message: str, path: Path) -> Diagnostic:
-    """Report files of a run that cannot be written or imported together, at the path named in messages."""
     return Diagnostic(
         code="E_PATH_COLLISION", severity="error", stage="publication", message=message, artifact_path=path.as_posix()
     )
@@ -675,7 +667,6 @@ class _Planner:
         return output.with_name(f"{output.name}.py") if self.models_module else output
 
     def artifact(self, path: Path, kind: ArtifactKind, content: bytes) -> GeneratedArtifact:
-        """Plan one file: written unless the path already holds the same bytes, whoever wrote them."""
         current = location.read_bytes() if (location := self.cwd / path).is_file() else None
         return GeneratedArtifact(
             path=path, kind=kind, action="unchanged" if current == content else "write", content=content
@@ -833,11 +824,9 @@ class _Planner:
 
     @property
     def codec(self) -> tuple[str, str]:
-        """Return the encoding of the user's modules, and the error handler that keeps undecodable bytes as they are."""
         return self.effective.encoding, "surrogateescape"
 
     def services_owner(self, initializer: Path) -> re.Match[str] | None:
-        """Return where the docstring of an existing initializer of implementations names its server package."""
         if not (location := self.cwd / initializer).is_file():
             return None
         return implementations_owner(location.read_bytes().decode(*self.codec))
@@ -926,11 +915,9 @@ class _Planner:
         return self.encoded(texts), self.encoded(own)
 
     def encoding(self, path: PurePosixPath) -> str:
-        """Return the encoding a file is written in: Python files in the model encoding, other text as UTF-8."""
         return file_encoding(path, self.effective.encoding)
 
     def encoded(self, texts: dict[PurePosixPath, str]) -> tuple[PlannedFile, ...]:
-        """Encode formatted texts as their files hold them."""
         return tuple(
             PlannedFile(path=path, content=_written(_normalized(text), self.encoding(path)))
             for path, text in texts.items()
@@ -983,14 +970,12 @@ class PlannedTarget:
     timestamp: str | None
 
     def directory(self, artifact: GeneratedArtifact) -> Path | None:
-        """Return the output directory an artifact is generated into, or None for a file output names itself."""
         if artifact.kind == "target":
             return self.package
         return self.models if artifact.kind == "model" else None
 
     @property
     def services(self) -> Path | None:
-        """Return the package of the user's implementations a server package imports, or None for other targets."""
         return next((item.path.parent for item in self.project.artifacts if item.kind == "implementation"), None)
 
 
@@ -1089,7 +1074,6 @@ def _warn_leftover(target: PlannedTarget) -> None:
 
 
 def publish_target(target: PlannedTarget) -> None:
-    """Publish every changed file of one target together through the model journal."""
     publish_planned((), (("", target),))
 
 
@@ -1206,7 +1190,6 @@ def plan_target(
 def generate_target(
     input_: _GenerationInput, *, model_config: GenerateConfig, config: TargetConfig, generator: TargetGenerator
 ) -> GeneratedProject:
-    """Render one target and its models once, then write every changed file together, as an atomic model run does."""
     publish_target(
         planned := plan_target(input_, model_config=model_config, config=config, generator=generator, publish=True)
     )

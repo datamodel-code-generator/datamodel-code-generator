@@ -58,7 +58,6 @@ class FastAPIConfig(TargetConfig):
     parameter_names: Mapping[OperationSelector, Mapping[str, str]] = field(default_factory=lambda: MappingProxyType({}))
 
     def __post_init__(self) -> None:
-        """Freeze the given mappings, then reject values the server settings do not allow."""
         for name in ("handler_modes", "body_modes", "primary_responses", "operation_names", "router_names"):
             object.__setattr__(self, name, _frozen(getattr(self, name)))
         object.__setattr__(

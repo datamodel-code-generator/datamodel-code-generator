@@ -33,7 +33,6 @@ ERROR_PATTERNS = (
 
 
 def _classify_text(value: object) -> str | None:
-    """Map a bounded error string to a fixed label; never return input text."""
     if not isinstance(value, str):
         return None
     text = value[:MAX_ERROR_CHARACTERS].lower()
@@ -44,7 +43,6 @@ def _classify_text(value: object) -> str | None:
 
 
 def _failure_category(messages: list[object]) -> str:
-    """Inspect failure frames only, ignoring prompts and tool results."""
     for message in reversed(messages):
         match message:
             case {"type": "assistant", "error": str(error)} if error in ERROR_CATEGORIES:
@@ -60,7 +58,6 @@ def _failure_category(messages: list[object]) -> str:
 
 
 def _read_category(execution_path: Path) -> str:
-    """Bound reads and suppress parser exceptions that may contain raw content."""
     try:
         with execution_path.open("rb") as execution_file:
             if (size := os.fstat(execution_file.fileno()).st_size) > MAX_EXECUTION_BYTES:
@@ -75,7 +72,6 @@ def _read_category(execution_path: Path) -> str:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Print only a trusted category; keep the original failed step authoritative."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execution-path", required=True, type=Path)
     args = parser.parse_args(argv)

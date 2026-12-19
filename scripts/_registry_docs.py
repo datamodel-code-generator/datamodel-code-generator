@@ -34,7 +34,6 @@ def _run(
     render_page: Callable[[], str],
     render_notes: Callable[[str], str],
 ) -> int:
-    """Generate or check docs/<docs_name>.md, or print the release-note sections of a version."""
     docs_path = ROOT / "docs" / f"{docs_name}.md"
     parser = argparse.ArgumentParser(description=f"Build {kind} documentation")
     parser.add_argument("--check", action="store_true", help=f"Check whether docs/{docs_name}.md is up to date")
@@ -60,7 +59,6 @@ def _run(
 
 
 def build_deprecation_docs() -> int:
-    """Run scripts/build_deprecation_docs.py."""
     return _run(
         script="build_deprecation_docs.py",
         kind="deprecation",
@@ -71,7 +69,6 @@ def build_deprecation_docs() -> int:
 
 
 def build_experimental_docs() -> int:
-    """Run scripts/build_experimental_docs.py."""
     return _run(
         script="build_experimental_docs.py",
         kind="experimental feature",

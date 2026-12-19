@@ -116,7 +116,6 @@ class WitnessRun:
 
 
 def package_directory() -> Path:
-    """Return the directory of the package that runs: its code objects carry the file names under it."""
     return Path(datamodel_code_generator.__file__).parent
 
 
@@ -182,7 +181,6 @@ class _Module:
         return unread
 
     def _collected(self, node: ast.Constant) -> bool:
-        """Whether a string is a member of a table or collection: a display, or an argument of a collection call."""
         parent = self.parents.get(node)
         if isinstance(parent, _DISPLAYS):
             return not isinstance(self.parents.get(parent), ast.Compare)
@@ -256,7 +254,6 @@ def reading_sites() -> Mapping[str, Mapping[SiteKind, frozenset[Line]]]:
 
 @cache
 def reading_lines() -> Mapping[str, frozenset[Line]]:
-    """Return the lines of the package that runs that read each row it names."""
     return _reading_lines(reading_sites())
 
 

@@ -315,7 +315,6 @@ def _module_name(file: str, root: Path) -> str | None:
 
 
 def _raised_at(frames: list[tuple[str, int]], root: Path) -> tuple[str, int]:
-    """Return the file and line of the innermost frame in the unit's files or the repository's tests."""
     tests = ROOT / "tests"
     for file, line in reversed(frames):
         path = Path(file).resolve()
@@ -377,12 +376,10 @@ def _is_msgspec(value: object, modules: set[str]) -> bool:
 
 
 def _is_adapted(value: object) -> bool:
-    """Return whether a class is one Pydantic validates through a TypeAdapter: a standard dataclass or a TypedDict."""
     return isinstance(value, type) and (dataclasses.is_dataclass(value) or typing_extensions.is_typeddict(value))
 
 
 def _members(value: object, namespace: dict[str, object], seen: set[int]) -> Iterator[object]:
-    """Yield the classes an alias's value names, through nested aliases and string forward references."""
     if isinstance(value, typing.ForwardRef):
         value = value.__forward_arg__
     if isinstance(value, str):
@@ -435,33 +432,28 @@ def _uses(models: dict[str, SourceModule]) -> dict[str, set[str]]:
 
 
 def _config(cls: type) -> dict[str, object]:
-    """Return the setting of a Pydantic class's config that decides whether a bare alias it reaches builds."""
     config = cls.model_config if issubclass(cls, pydantic.BaseModel) else getattr(cls, "__pydantic_config__", {})
     return {"regex_engine": config["regex_engine"]} if config.get("regex_engine") else {}
 
 
 def _complete(rebuild: Callable[[], object], cls: _Class) -> _Class:
-    """Rebuild a Pydantic class and return it; the rebuild raises where the schema still has undefined names."""
     rebuild()
     return cls
 
 
 def _checked(validate: Callable[[object], object], value: object) -> bool:
-    """Validate a value; the library's validation error is a verdict, not a refusal."""
     with contextlib.suppress(*REJECTIONS):
         validate(value)
     return True
 
 
 def _adapted(target: type) -> Callable[[object], object]:
-    """Return the validator of a complete TypeAdapter of a bare type; one with undefined names fails."""
     adapter: pydantic.TypeAdapter[object] = pydantic.TypeAdapter(target)
     adapter.rebuild(raise_errors=True)
     return adapter.validate_python
 
 
 def _held(target: type, config: dict[str, object]) -> Callable[[object], object]:
-    """Return the validator of a model holding a bare type with the config its caller supplies, as a field of it."""
     holder = pydantic.create_model("Holder", __config__=pydantic.ConfigDict(**config), value=(target, ...))
     _complete(holder.model_rebuild, holder)
     return lambda value: holder.model_validate({"value": value})
@@ -521,7 +513,6 @@ class _Probe:
         }
 
     def add(self, stage: str, where: str, *builds: Callable[[], _T]) -> _T | None:
-        """Build an object by the first step that succeeds; when none does, record the first refusal."""
         refusals: list[Failure] = []
         for build in builds:
             built, failure = _attempt(stage, where, build, self.root)
@@ -535,7 +526,6 @@ class _Probe:
 
     @staticmethod
     def adapters(target: type, config: dict[str, object]) -> list[Callable[[], Callable[[object], object]]]:
-        """Return the steps that validate a bare type: alone, then held with the config its caller supplies."""
         return [partial(_adapted, target), *([partial(_held, target, config)] if config else [])]
 
     def build_classes(self, classes: dict[str, type]) -> None:
@@ -609,7 +599,6 @@ class _Probe:
 
 
 def _drawn(built: _Built, _mark: Callable[[str], None]) -> list[object]:
-    """Draw the values of a built object in a forked child, which has no phases to name."""
     return drawn(built.target, built.output_model_type)
 
 
@@ -712,7 +701,6 @@ def _package_name(storage: str) -> str:
 
 
 def _part_name(storage: str) -> str:
-    """Return the module name a stored unit holds within its run: a tree's package, a file's last dotted part."""
     path, pattern = split_label(storage)
     return PurePosixPath(path).stem.rpartition(".")[2] if pattern is None else _package_name(storage)
 
@@ -803,7 +791,6 @@ def _blob(repo: Path, rev: str | None, path: str) -> str | None:
 
 
 def select_units(repo: Path, base: str | None, *, values: bool) -> tuple[declared_changes.Side, list[Unit]]:
-    """Return the working tree and the units to check: all of them, or those changed since the merge base."""
     head = declared_changes.Side(repo, None)
     found: dict[str, list[declared_changes.Reference]] = {}
     for reference, lines in head.references.items():
@@ -864,7 +851,6 @@ class _TestText:
 
     @property
     def lines(self) -> set[str]:
-        """The stripped lines of the test's strings."""
         return {line.strip() for string in self.strings for line in string.splitlines()}
 
 
@@ -1102,7 +1088,6 @@ def _test_text(repo: Path, test: str) -> _TestText | None:
 
 @cache
 def _support_text(repo: Path, path: str) -> _TestText | None:
-    """Return the strings and format strings of a support module, read as a test's own are."""
     if not (file := repo / path).is_file():
         return None
     tree = ast.parse(file.read_text(encoding="utf-8"))
@@ -1131,7 +1116,6 @@ FILE_NAME = re.compile(r"[\w.-]+\.\w+")
 
 @cache
 def _case_files(repo: Path, path: str) -> tuple[Path, ...]:
-    """Return the files of the folders beside a test module that a string of the module names: its case files."""
     strings = module.strings if (module := _test_module(repo, path)) else frozenset()
     folders = {found for text in strings if text.isidentifier() and (found := (repo / path).parent / text).is_dir()}
     files = (file for folder in folders for file in folder.rglob("*") if file.suffix not in {".py", ".pyc"})
@@ -1140,7 +1124,6 @@ def _case_files(repo: Path, path: str) -> tuple[Path, ...]:
 
 @cache
 def _read(inputs: tuple[Path, ...]) -> list[Path]:
-    """Return the inputs and, transitively, the files beside each one that it names by file name."""
     found, pending = dict.fromkeys(inputs), list(inputs)
     while pending:
         path = pending.pop()
@@ -1157,7 +1140,6 @@ def _input_text(path: Path) -> str:
 
 
 def _listed(entry: dict[str, object], key: str) -> list[object]:
-    """Return the list a table line holds under a key (empty where it holds none)."""
     value = entry.get(key, [])
     return value if isinstance(value, list) else []
 
@@ -1332,7 +1314,6 @@ class Judge:
         return "fragment" if failure.error == "NameError" and not IMPORT_LINE.search(text) else None
 
     def supplied(self, unit: Unit) -> tuple[list[_TestText], list[Path]]:
-        """Return what the unit's tests supply: their texts (their support modules' too) and the inputs they read."""
         texts = [text for reference in unit.references if (text := _test_text(self.repo, reference.test))]
         texts += [
             support
@@ -1348,7 +1329,6 @@ class Judge:
         return texts, _read(tuple(sorted(set(named))))
 
     def raised_line(self, unit: Unit, failure: Failure) -> str:
-        """Return the stripped text of the unit's line a failure is raised on (empty outside the unit's files)."""
         path, pattern = split_label(unit.storage)
         if pattern is None:
             stored = f"{EXPECTED}{path}" if failure.file == "model.py" else None
@@ -1373,12 +1353,10 @@ class Judge:
         )
 
     def derived(self, unit: Unit, failure: Failure, texts: list[_TestText], inputs: list[Path]) -> str | None:
-        """Return the derived exemption of a failure that a fact of the unit or of what its test supplies explains."""
         kind = self.import_kind(unit, failure, texts, inputs) if failure.stage == "import" else None
         return kind or ("test-supplied" if self.test_written(unit, failure, texts, inputs) else None)
 
     def import_kind(self, unit: Unit, failure: Failure, texts: list[_TestText], inputs: list[Path]) -> str | None:
-        """Return the derived kind of an import failure: a part of a run, or a module the test supplies."""
         if failure.error not in {"ImportError", "ModuleNotFoundError"}:
             return self.part_kind(unit, failure, texts)
         found = MISSING.search(failure.message)
@@ -1461,7 +1439,6 @@ class Judge:
 
 
 def summary(units: list[Unit], problems: list[str]) -> str:
-    """Return the counts per kind and the unexempted failures, one per line."""
     failing = [unit for unit in units if unit.failures]
     lines = [
         (
@@ -1526,7 +1503,6 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None, repo: Path | None = None) -> int:
-    """Check the selected units; return 1 when a failure is not exempt or the table has a problem."""
     ns = _parse_args(argv)
     repo = (repo or Path.cwd()).resolve()
     side, units = select_units(repo, ns.base, values=ns.values)

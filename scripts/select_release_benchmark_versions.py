@@ -284,14 +284,12 @@ def _explicit_requests_main(explicit_versions: str) -> bool:
 
 
 def _is_main_only_request(explicit_versions: str) -> bool:
-    """Return whether explicit input contains only the synthetic main version."""
     if not (versions := _split_csv_words(explicit_versions)):
         return False
     return all(_safe_normalize_version(version) == MAIN_VERSION for version in versions)
 
 
 def _main_only_selection(config: SelectionConfig) -> VersionSelection:
-    """Build selection metadata without reading external release or download sources."""
     return VersionSelection(
         schema_version=1,
         generated_at=_timestamp(config.now),
@@ -399,7 +397,6 @@ def _load_clickpy_usage(
 
 
 def select_versions(config: SelectionConfig) -> VersionSelection:
-    """Resolve benchmark release versions and package download metadata."""
     if _is_main_only_request(config.explicit_versions):
         return _main_only_selection(config)
 
@@ -480,7 +477,6 @@ def _validate_args(args: argparse.Namespace) -> str:
 
 
 def parse_args() -> argparse.Namespace:
-    """Parse command-line arguments."""
     parser = argparse.ArgumentParser(description="Select datamodel-code-generator release benchmark versions")
     parser.add_argument("--versions", default="", help="Comma, whitespace, or newline separated release versions/tags")
     parser.add_argument("--history-days", type=int, default=DEFAULT_HISTORY_DAYS, help="Release upload lookback window")
@@ -500,7 +496,6 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
-    """Script entrypoint."""
     args = parse_args()
     if error := _validate_args(args):
         print(error, file=sys.stderr)

@@ -157,7 +157,6 @@ def _with_null(data_type: DataType) -> DataType:
 
 
 def _nullable_map_value_schema(obj: JsonSchemaObject, *, beside_other_types: bool) -> JsonSchemaObject | None:
-    """Return the additionalProperties schema of a type array that lists object, beside other types only if asked."""
     return (
         obj.additionalProperties
         if isinstance(obj.type, list)
@@ -201,7 +200,6 @@ def _unique_items_paths(data_type: DataType, path: tuple[int, ...] = ()) -> froz
 
 
 def _is_plain_any(data_type: DataType) -> bool:
-    """Return whether a type admits any value and nothing else qualifies it."""
     return (
         data_type.type == ANY
         and not data_type.is_optional
@@ -305,7 +303,6 @@ def flatten_additional_properties_all_of(
 
 
 def _merge_additional_properties_all_of(parser: ObjectMapsHost, obj: JsonSchemaObject) -> JsonSchemaObject | None:
-    """Merge a primitive allOf value schema so every constraint is retained."""
     if not (schemas := flatten_additional_properties_all_of(parser, obj)):
         return None
 
@@ -327,7 +324,6 @@ def _merge_additional_properties_all_of(parser: ObjectMapsHost, obj: JsonSchemaO
 def parse_additional_properties_map(
     parser: ObjectMapsHost, name: str, obj: JsonSchemaObject, path: list[str], additional_properties: JsonSchemaObject
 ) -> DataType:
-    """Parse a map whose values follow the additionalProperties schema."""
     return parser.data_type(
         data_types=[
             parser._parse_additional_properties_value(
@@ -370,7 +366,6 @@ def legacy_object_maps(parser: ObjectMapsHost) -> frozenset[str]:
 
 
 def typed_nullable_map_value_schema(parser: ObjectMapsHost, obj: JsonSchemaObject) -> JsonSchemaObject | None:
-    """Return the value schema of a nullable map when this run types the values of nullable maps."""
     return (
         _nullable_map_value_schema(obj, beside_other_types=parser.use_typed_map_values_beside_other_types)
         if parser._types_nullable_map_values
@@ -446,7 +441,6 @@ class _PatternValue(NamedTuple):
 def parse_pattern_values(
     parser: ObjectMapsHost, name: str, pattern_properties: dict[str, JsonSchemaObject | bool], path: list[str]
 ) -> list[_PatternValue]:
-    """Return the patterns that admit a key and their value types, parsed where each pattern declares its value."""
     values: list[_PatternValue] = []
     for i, (pattern, schema) in enumerate(pattern_properties.items()):
         if schema is False:
@@ -955,7 +949,6 @@ def object_map_key_type(
 def object_map_type_union(
     parser: ObjectMapsHost, name: str, obj: JsonSchemaObject, path: list[str], map_type: DataType
 ) -> DataType | None:
-    """Return the union of the dict of an object map with the other types of its type array, or None."""
     if (type_list := _object_map_other_types(obj)) is None:
         return None
     return build_union(

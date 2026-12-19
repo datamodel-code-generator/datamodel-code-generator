@@ -183,7 +183,6 @@ class _Plan:
 
 
 def _diff_against_label(config: Any) -> str:
-    """Name the --diff-against file in a message: the option and the file's name."""
     return f"--diff-against {Path(config.diff_against).name}"
 
 
@@ -196,7 +195,6 @@ def _read_file(path: Path, encoding: str, what: str) -> str:
 
 
 def _read_input(request: RecommendRequest) -> tuple[str | None, InputSource, str | None]:
-    """Return the schema text, where it came from, and the file stem that names the root."""
     config = request.config
     if config.input_model:
         return None, "input-model", None
@@ -214,7 +212,6 @@ def _read_input(request: RecommendRequest) -> tuple[str | None, InputSource, str
 
 
 def _input_file_type(config: Any, text: str | None) -> tuple[str | None, DecodedInput | None]:
-    """Return the configured input file type, or the detected one for auto with the document as detection decoded it."""
     if config.input_file_type != InputFileType.Auto:
         return config.input_file_type.value, None
     if text is None:
@@ -282,7 +279,6 @@ class _Input:
 
 
 def _analyse(request: RecommendRequest) -> _Input:
-    """Read and analyse the input; a Swagger 2.0 document typed as OpenAPI generates nothing, so it is not analysed."""
     text, source, stem = _read_input(request)
     file_type, decoded = _input_file_type(request.config, text)
     if text is None or (kind := _ANALYSED_TYPES.get(file_type or "")) is None:
@@ -301,7 +297,6 @@ def _option(decision: Decision, values: Mapping[str, OptionValue]) -> Option:
 
 
 def _avoided(decision: Decision) -> Option:
-    """Return the options an avoiding rule argues against, as the arguments that would turn them on."""
     return Option(decision, dict(decision.values), [option_flag(name) for name in decision.values])
 
 
@@ -424,7 +419,6 @@ def _mode(request: RecommendRequest, analysed: _Input, previous: str | None) -> 
 
 
 def _trial_input(request: RecommendRequest, analysed: _Input) -> TrialInput:
-    """Return the input a generation of this configuration reads."""
     config = request.config
     if analysed.source == "input-model":
         from datamodel_code_generator.input_model import _load_config_input_model  # noqa: PLC0415
@@ -436,7 +430,6 @@ def _trial_input(request: RecommendRequest, analysed: _Input) -> TrialInput:
 
 
 def _vocabulary_document(analysed: _Input, trial_input: TrialInput) -> Mapping[str, Any] | None:
-    """Return the document whose words class names may take: the analysed schema, or the input loaded as data."""
     if analysed.document is not None:
         return analysed.document
     if isinstance(trial_input, Mapping):
@@ -448,12 +441,10 @@ def _vocabulary_document(analysed: _Input, trial_input: TrialInput) -> Mapping[s
 
 
 def _merged_values(options: Iterable[Option]) -> dict[str, OptionValue]:
-    """Return the config values options set, in order: a later option's value of a field replaces an earlier one."""
     return {name: value for option in options for name, value in option.values.items()}
 
 
 def _applied(options: Sequence[Option]) -> dict[str, Any]:
-    """Return the config values of options, validated into the types generation takes."""
     values = _merged_values(options)
     validated = BaseGenerateConfig.model_validate(values)
     return {name: getattr(validated, name) for name in values}
@@ -478,7 +469,6 @@ def _key(options: Sequence[Option], *, on_preset: bool = True) -> _CandidateKey:
 
 
 def _label(base: str, option: Option, *, removed: bool) -> str:
-    """Name a candidate by the configuration it starts from and the decision of the option it removes or adds."""
     return f"{base} {'-' if removed else '+'} {option.decision.rule.decision}"
 
 
@@ -511,7 +501,6 @@ def _candidates(delta: Sequence[Option], *, configured: bool) -> tuple[list[_Can
 
 
 def _pairs(chosen: Sequence[Option], options: Sequence[Option]) -> list[_Pair]:
-    """Return each option with the configurations without and with it around the chosen options."""
     chosen_rules = _key(chosen)[1]
     return [
         (
@@ -524,7 +513,6 @@ def _pairs(chosen: Sequence[Option], options: Sequence[Option]) -> list[_Pair]:
 
 
 def _remeasure(selected: _Candidate, pairs: Sequence[_Pair], known: AbstractSet[_CandidateKey]) -> list[_Candidate]:
-    """Return the configurations next to the selected one that no candidate covered: without or with one option."""
     chosen_rules = _key(selected.options)[1]
     missing: dict[_CandidateKey, _Candidate] = {}
     for option, before, after in pairs:
@@ -541,7 +529,6 @@ def _measured(
     before: Sequence[Option],
     after: Sequence[Option],
 ) -> Option:
-    """Return an option with the trial's measurement, when the candidates without and with it both generated."""
     from datamodel_code_generator._recommend._metrics import location_changes  # noqa: PLC0415
 
     without, with_ = outcomes.get(_key(before)), outcomes.get(_key(after))
@@ -595,13 +582,11 @@ def _trial_candidates(
 
 
 def _known_type(analysed: _Input) -> InputFileType | None:
-    """Return the input type the analysis knows: the configured or detected one, JSON Schema for --input-model."""
     known = analysed.file_type or ("jsonschema" if analysed.source == "input-model" else None)
     return None if known is None else InputFileType(known)
 
 
 def _runner(request: RecommendRequest, analysed: _Input) -> Callable[[Sequence[TrialCandidate]], _TrialRun]:
-    """Return the function that generates candidates: one input, its vocabulary, the previous input, one cache."""
     from datamodel_code_generator._recommend._metrics import schema_vocabulary  # noqa: PLC0415
     from datamodel_code_generator._recommend._trial import run_trial  # noqa: PLC0415
 
@@ -661,7 +646,6 @@ def _select(
     trial: Trial,
     chosen: frozenset[str],
 ) -> None:
-    """Recommend the chosen options, each with its measurement around them, and rank the trial's candidates."""
     from datamodel_code_generator._recommend._metrics import location_changes  # noqa: PLC0415
     from datamodel_code_generator._recommend._trial import rank  # noqa: PLC0415
 
@@ -679,7 +663,6 @@ def _select(
 
 
 def _trial_notes(request: RecommendRequest, recommendation: Recommendation, detected: InputFileType | None) -> None:
-    """Note the candidates the limit left out, a trial where every candidate failed, the type read, and a target."""
     trial = cast("Trial", recommendation.trial)
     if trial.dropped:
         recommendation.notes.append(
@@ -772,7 +755,6 @@ def _version_key(version: PythonVersion) -> tuple[int, int]:
 
 
 def recommend_options(request: RecommendRequest) -> Recommendation:
-    """Analyse the input schema and decide the options to add on top of the latest dated preset."""
     rules = load_rules()
     config = request.config
     analysed = _analyse(request)

@@ -292,12 +292,10 @@ class Record:
 
     @property
     def derived(self) -> bool:
-        """Return whether the record extends an entry a registry or the surface comparison gives, by its id."""
         return self.id.startswith(DERIVED_PREFIXES)
 
     @property
     def guide(self) -> bool:
-        """Return whether the record is an upgrade-guide entry: no category, or a category with guide entries."""
         return self.extends is None and (self.category is None or RULES[self.category].guide is not None)
 
     @property
@@ -306,7 +304,6 @@ class Record:
         return dict(self.affects).get("experimental", ())
 
     def guide_fields(self) -> dict[str, Any]:
-        """Return the guide keys and values the table writes, as the TOML reads them (lists and tables)."""
         values: dict[str, Any] = {
             "title": self.title,
             "summary": self.summary,
@@ -544,7 +541,6 @@ behaviour. The exact kind, the one the ledger captured (warnings, standard error
 
 
 def owner_of(nodeid: str, label: str) -> Owner:
-    """Return the kind of the stored output a test item compares at a label."""
     return next(
         (
             owner
@@ -603,7 +599,6 @@ def _enum_problem(where: str, key: str, value: object, enum: type[StrEnum]) -> s
 
 
 def _shape_problems(where: str, entry: Mapping[str, Any]) -> list[str]:
-    """Return why a table is not a record, in the order the keys are checked."""
     problems = [f"{where}: unknown key {key}" for key in sorted(set(entry) - GUIDE_KEYS - RECORD_KEYS)]
     problems.extend(
         f"{where}: {key} is not a string"
@@ -733,7 +728,6 @@ def _match_problems(where: str, match: object) -> list[str]:
 
 
 def entry_table(entry: Mapping[str, Any], key: str) -> dict[str, Any]:
-    """Return a table of an entry, or an empty one where the entry holds something else (a reported problem)."""
     return value if isinstance(value := entry.get(key), dict) else {}
 
 
@@ -893,7 +887,6 @@ def rule_problems(
 
 
 def _uncategorized_problems(record: Record, *, fragment: bool, facts: Facts | None) -> list[str]:
-    """Return how a record without a category of its own breaks its rule: an extending, derived or released entry."""
     where = f"entry {record.id}"
     if record.extends is not None:
         if extra := sorted(record.keys - {"extends", "covers", "refs", "cells"}):
@@ -924,7 +917,6 @@ def _fact_problems(record: Record, facts: Facts) -> list[str]:
 
 
 def _cells_problems(record: Record, rule: CellRule, *, added: bool) -> list[str]:
-    """Return how a record's cells break its category's: none where forbidden, some where required, the keys needed."""
     where = f"entry {record.id}"
     if rule.need == Need.FORBIDDEN:
         return [f"{where}: category {record.category} names no cells"] if record.cells else []
@@ -961,7 +953,6 @@ def selector_surface(selector: CellSelector) -> list[str]:
 
 
 def _surface_problems(record: Record, facts: Facts) -> list[str]:
-    """Return the surface items a record's cells name that the latest release lacks: R2's stored outputs judge them."""
     return [
         f"entry {record.id}: cells {index} name {item}, which the latest release lacks; unreleased surface is judged "
         "by the stored outputs only"
@@ -972,7 +963,6 @@ def _surface_problems(record: Record, facts: Facts) -> list[str]:
 
 
 def guide_problems(entry: Mapping[str, Any]) -> list[str]:
-    """Return what a guide entry lacks, once a hand entry has extended the derived entry of its id."""
     where = f"entry {entry['id']}"
     problems = [f"{where}: missing {key}" for key in REQUIRED_KEYS if not entry.get(key)]
     keep = entry_table(entry, "keep")
@@ -991,7 +981,6 @@ def guide_problems(entry: Mapping[str, Any]) -> list[str]:
 
 
 def version_key(version: str) -> tuple[int, ...]:
-    """Return a sort key for a release version such as 0.86.0."""
     return tuple(int(part) for part in re.findall(r"\d+", version))
 
 

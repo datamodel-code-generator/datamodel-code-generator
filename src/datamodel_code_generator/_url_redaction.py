@@ -47,7 +47,6 @@ def redact_reference(text: str) -> str:
 
 
 def redact_path(parts: Iterable[str]) -> str:
-    """Join a schema path whose parts may start with a document URL, redacting each part."""
     return "/".join(redact_reference(part) for part in parts)
 
 
@@ -60,5 +59,4 @@ def named_location(location: object, fallback: str) -> str:
 
 
 def is_url(ref: str) -> bool:
-    """Check if a reference string is a URL (HTTP, HTTPS, or file scheme)."""
     return ref.startswith(("https://", "http://", "file://"))

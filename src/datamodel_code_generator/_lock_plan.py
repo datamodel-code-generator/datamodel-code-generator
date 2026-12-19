@@ -35,7 +35,6 @@ class RemoteLockPlan(NamedTuple):
 
     @property
     def read_only(self) -> bool:
-        """Whether the policy never replaces the lock artifact."""
         return self.policy in {"verify", "locked"}
 
 
@@ -93,7 +92,6 @@ def _literal_lockfile(config: BaseGenerateConfig, pyproject_path: Path | None, c
 
 
 def owns_lock_update(config: BaseGenerateConfig) -> bool:
-    """Return whether a run updates a lock no caller resolved for it, so it publishes the update itself."""
     return config.update_lock and not config.remote_lock_resolved
 
 

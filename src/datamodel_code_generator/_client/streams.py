@@ -68,17 +68,14 @@ class StreamSpec:
 
     @property
     def own(self) -> bool:
-        """Return whether the helper reopens its stream with its own operation, repeating the caller's request."""
         return self.reopen is not None and self.reopen.contract.id == self.operation.contract.id
 
     @property
     def uses(self) -> tuple[TypeUseBinding, ...]:
-        """Return the use of every event and error schema, in order."""
         return (*(use for _, use in self.events), *(use for _, use in self.errors))
 
     @property
     def keeps_unknown(self) -> bool:
-        """Return whether the helper gives an event of a type its mapping lacks as an UnknownEvent, not an error."""
         return self.helper.tree["unknown"] == "raw"
 
 
@@ -194,13 +191,11 @@ def item_protocols(protocols: Protocols | None, plan: ClientPlan, request: Targe
 
 
 def discriminator(helper: Helper) -> Mapping[str, Any] | None:
-    """Return the selector an SSE, NDJSON, or webhook helper routes its events by, None for one event schema."""
     schema = helper.tree["event_schema"]
     return schema["discriminator"] if isinstance(schema, dict) else None
 
 
 def _events(helper: Helper) -> Iterator[tuple[str, str | None, SchemaRef]]:
-    """Yield where each event schema of a helper is set, its discriminator value, None for the only one, and itself."""
     at, schema = f"{helper.at}.event_schema", helper.tree["event_schema"]
     if schema is None:
         return
@@ -212,18 +207,15 @@ def _events(helper: Helper) -> Iterator[tuple[str, str | None, SchemaRef]]:
 
 
 def _errors(helper: Helper) -> Iterator[tuple[str, str, SchemaRef]]:
-    """Yield where each error event schema of a helper is set, its discriminator value, and itself."""
     for key, reference in helper.tree["error_events"].items():
         yield f"{helper.at}.error_events[{stable_repr(key)}]", key, reference
 
 
 def stream_only(spec: OperationSpec) -> bool:
-    """Return whether every success body of an operation is an event stream or NDJSON, which a stream helper reads."""
     return bool(media := success_media(spec.responses)) and all(essence(item) in STREAMED for item in media)
 
 
 def _stream_response(spec: OperationSpec, bare: str) -> ResponseSpec | None:
-    """Return the first success response of an operation that declares a media type, whatever its parameters."""
     return next(
         (
             response
@@ -235,7 +227,6 @@ def _stream_response(spec: OperationSpec, bare: str) -> ResponseSpec | None:
 
 
 def _media_problem(helper: Helper) -> str | None:
-    """Return why a helper's media type does not fit its kind, an event stream for SSE and JSON lines for NDJSON."""
     media, accepted = helper.tree["media"], STREAM_MEDIA[helper.kind]
     if essence(media) in accepted:
         return None
@@ -253,7 +244,6 @@ class _Streams(HelperPlanner):
         references: Iterable[tuple[str, str, SchemaRef]],
         problems: list[Diagnostic],
     ) -> dict[str, SourceLocation]:
-        """Return the location of each schema reference by its key, refusing where it is set one its document lacks."""
         locations: dict[str, SourceLocation] = {}
         for key, where, reference in references:
             if (location := self.location(reference)) is None:
@@ -271,7 +261,6 @@ class _Streams(HelperPlanner):
         media: str,
         status: str | None = None,
     ) -> TypeUseBinding:
-        """Return the use that reads or sends a schema as its operation's body, bound as the schema's value use is."""
         schema = schema_use(self.facts.schemas, location, direction)
         use = TypeUseId(
             owner=spec.contract.id,
@@ -340,7 +329,6 @@ class _Streams(HelperPlanner):
 
     @staticmethod
     def terminal(helper: Helper, spec: OperationSpec) -> Iterator[Diagnostic]:
-        """Refuse a completion event type that the event type discriminator also maps to an event or an error."""
         completion, selector = helper.tree["completion"], discriminator(helper)
         if completion["kind"] != "event_type" or selector is None or selector["from"] != "event_type":
             return
@@ -500,7 +488,6 @@ def _read(
 
 
 def _discriminated(helper: Helper, spec: StreamSpec, pages: _Pages) -> Iterator[Diagnostic]:
-    """Refuse a schema that does not declare its body discriminator as a property whose values can be strings."""
     if (selector := discriminator(helper)) is None or selector["from"] != "body":
         return
     pointer, where = selector["pointer"], f"{helper.at}.event_schema.discriminator.pointer"

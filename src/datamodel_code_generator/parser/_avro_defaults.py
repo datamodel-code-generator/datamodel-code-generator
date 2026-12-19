@@ -30,7 +30,6 @@ class AvroConverterOptions(TypedDict):
 
 
 def _logical_default_expression(kind: str, value: str) -> PythonRuntimeExpression:
-    """Build a logical constructor with an import identity that can be aliased."""
     from datamodel_code_generator.python_literal import (  # ruff: ignore[import-outside-top-level]
         PythonRuntimeExpression,
         _isoformat_expression,
@@ -50,7 +49,6 @@ class AvroConvertingParser(JsonSchemaParser):
     """A parser that converts Avro schemas: an Avro file, or an Avro schema another document embeds."""
 
     def _avro_converter_options(self) -> AvroConverterOptions:
-        """Return the converter arguments that configure Avro defaults for this parser's output."""
         return AvroConverterOptions(
             convert_logical_defaults=self.data_model_type.SUPPORTS_DESERIALIZED_DEFAULT_VALUES,
             register_runtime_expression=partial(register_runtime_expression, self),

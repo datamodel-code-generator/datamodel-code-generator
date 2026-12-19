@@ -272,7 +272,6 @@ def name_models(parser: NamingHost, _run: SettleRun[Any]) -> None:
 
 
 def _record_planned_names(record: ModelNameRecord, plan: NamingPlan, resolver: ModelResolver) -> None:
-    """Record the planned name of each reference the plan names as the name it was given and had at the settle."""
     names = {
         path: planned.name
         for path, reference in resolver.references.items()

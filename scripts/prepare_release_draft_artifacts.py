@@ -113,7 +113,6 @@ def _pattern_argument(pattern: re.Pattern[str], what: str) -> Callable[[str], st
 
 
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
-    """Parse the paths and identities supplied by the release workflow."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--diff-path", required=True, type=Path)
     parser.add_argument("--merge-sha", required=True, type=_pattern_argument(MERGE_SHA, "a full commit SHA"))
@@ -127,7 +126,6 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def _parse_diff(lines: list[bytes]) -> list[_FileDiff]:
-    """Split a unified git diff into file diffs and mark each line as header, hunk, context, old, new or marker."""
     files = [_FileDiff()]
     old = new = 0
     for raw in lines:
@@ -198,7 +196,6 @@ def _pieces(prefix: str, label: str, text: str, start: int) -> list[str]:
 
 
 def _condensed_pair(nonce: str, old: str, new: str) -> tuple[list[str], list[str]]:
-    """Return the lines that show the changed segments of a long removed line and the added line paired with it."""
     segments = _changed_segments(old, new)
     old_prefix, new_prefix = f"-⟪dcg {nonce}⟫ ", f"+⟪dcg {nonce}⟫ "
     old_lines = [
@@ -223,7 +220,6 @@ def _condensed_pair(nonce: str, old: str, new: str) -> tuple[list[str], list[str
 
 
 def _prepared_line(nonce: str, line: _Line, counts: Counter[str]) -> list[str] | list[bytes]:
-    """Return one line as it appears in Claude's copy: unchanged up to the limit, otherwise shortened or folded."""
     if len(line.text) <= LINE_LIMIT:
         return [line.raw]
     if line.kind == "context":
@@ -242,7 +238,6 @@ def _prepared_line(nonce: str, line: _Line, counts: Counter[str]) -> list[str] |
 
 
 def _prepared_file(nonce: str, file: _FileDiff, counts: Counter[str]) -> list[bytes]:
-    """Return Claude's copy of one file's diff, pairing the long removed and added lines of each change."""
     replaced: dict[int, list[str]] = {}
     for changed, run in groupby(enumerate(file.lines), key=lambda item: item[1].kind in CHANGED_KINDS):
         lines = list(run) if changed else []
@@ -262,7 +257,6 @@ def _prepared_file(nonce: str, file: _FileDiff, counts: Counter[str]) -> list[by
 
 
 def _is_generated_document(text: str | None) -> bool:
-    """Return whether a file's head carries the whole-file marker that the build scripts write."""
     return text is not None and any(GENERATED_MARKER.match(line) for line in text.splitlines()[:MARKER_HEAD_LINES])
 
 
@@ -283,7 +277,6 @@ def _is_stored_output(repository: Path, merge_sha: str, file: _FileDiff) -> bool
 
 
 def _status(file: _FileDiff) -> str:
-    """Return whether a file's diff adds, deletes, renames, copies or modifies it."""
     return next(
         (
             status
@@ -296,7 +289,6 @@ def _status(file: _FileDiff) -> str:
 
 
 def _summary_line(nonce: str, file: _FileDiff) -> bytes:
-    """Return the one line that replaces a stored output's diff: its path, status and line counts."""
     kinds = Counter(line.kind for line in file.lines)
     return (
         f"⟪dcg {nonce}⟫ stored output summarised: {file.path} ({_status(file)}, {kinds['new']:,} added and "
@@ -305,13 +297,11 @@ def _summary_line(nonce: str, file: _FileDiff) -> bytes:
 
 
 def _measure(lines: list[bytes]) -> tuple[int, int, int]:
-    """Return the characters, lines and longest line of a diff."""
     lengths = [len(line.decode("utf-8", "surrogateescape")) for line in lines]
     return sum(lengths) + len(lengths), len(lengths), max(lengths, default=0)
 
 
 def _git_show(repository: Path, revision: str, path: str) -> str | None:
-    """Return a file's text at a revision, or None when git cannot show it."""
     result = subprocess.run(["git", "show", f"{revision}:{path}"], cwd=repository, capture_output=True, check=False)
     return None if result.returncode else result.stdout.decode("utf-8", "replace")
 
@@ -335,7 +325,6 @@ def _stored_help(repository: Path, revision: str) -> str | None:
 
 
 def _module_body(source: str) -> list[ast.stmt]:
-    """Return a module's statements, or none when it is not valid Python."""
     try:
         return ast.parse(source).body
     except SyntaxError:
@@ -353,7 +342,6 @@ def _assigned_values(source: str, name: str) -> list[ast.expr]:
 
 
 def _experimental_features(source: str) -> Names | None:
-    """Return the experimental feature ids with their targets, or None without a registry."""
     if not (
         registries := [
             value for value in _assigned_values(source, "EXPERIMENTAL_FEATURES") if isinstance(value, ast.Dict)
@@ -371,12 +359,10 @@ def _experimental_features(source: str) -> Names | None:
 
 
 def _options(source: str) -> Names:
-    """Return the command-line options a module names."""
     return dict.fromkeys(OPTION.findall(source), "")
 
 
 def _presets(source: str) -> Names:
-    """Return the preset names, one string literal per line."""
     return dict.fromkeys(PRESET.findall(source), "")
 
 
@@ -408,14 +394,12 @@ REGISTRIES: tuple[
 
 
 def _registry_names(repository: Path, revision: str) -> list[Names | None]:
-    """Return the names of each registry at a revision, None where the registry cannot be read."""
     return [
         None if (source := show(repository, revision)) is None else reader(source) for _, show, reader, _ in REGISTRIES
     ]
 
 
 def _baseline_section(repository: Path, merge_sha: str, tag: str) -> str:
-    """Return the context section that names the baseline release and the surfaces it does not have."""
     if not tag:
         return (
             "## Release Baseline\n\nBaseline release: unknown. No published release tag is an ancestor of the base "
@@ -442,7 +426,6 @@ def _baseline_section(repository: Path, merge_sha: str, tag: str) -> str:
 
 
 def _record_line(repository: Path, merge_sha: str, file: _FileDiff) -> str:
-    """Return one change record of the PR as the merge commit holds it: its category, guide fields and coverage."""
     line = f"{file.path} ({_status(file)})"
     if (text := _git_show(repository, merge_sha, file.path)) is None:
         return line
@@ -463,7 +446,6 @@ def _record_line(repository: Path, merge_sha: str, file: _FileDiff) -> str:
 
 
 def _records_section(repository: Path, merge_sha: str, files: list[_FileDiff]) -> str:
-    """Return the context section that lists the change records the PR adds, edits or deletes."""
     records = [file for file in files if file.path.startswith(RECORDS) and file.path.endswith(".toml")]
     listed = (
         "```text\n" + "\n".join(_record_line(repository, merge_sha, file) for file in records) + "\n```\n"
@@ -481,7 +463,6 @@ def _records_section(repository: Path, merge_sha: str, files: list[_FileDiff]) -
 def _diff_section(
     nonce: str, exact: tuple[int, int, int], copy: tuple[int, int, int], counts: Counter[str], summarised: list[str]
 ) -> str:
-    """Return the context section that says how Claude's copy of the diff differs from the exact diff."""
     named = ", ".join(f"`{name}`" for name in sorted(STORED_OUTPUT_FILES))
     stored = (
         f"- The diff copy was over the reading budget, so the diff of each of the {len(summarised):,} stored outputs "
@@ -511,7 +492,6 @@ def _diff_section(
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Write Claude's diff copy, its deleted lines and the baseline and diff context sections."""
     args = _parse_args(argv)
     data = args.diff_path.read_bytes()
     if f"⟪dcg {args.nonce}".encode() in data:

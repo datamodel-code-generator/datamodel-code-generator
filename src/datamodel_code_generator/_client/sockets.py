@@ -88,7 +88,6 @@ class SocketSpec:
 
     @property
     def uses(self) -> tuple[TypeUseBinding, ...]:
-        """Return the use of every JSON message, sent before received."""
         return tuple(route.use for route in (*self.sends, *self.receives) if route.use is not None)
 
 
@@ -102,7 +101,6 @@ def direction_messages(at: str, definition: Mapping[str, Any]) -> Iterator[tuple
 
 
 def _references(helper: Helper) -> Iterator[tuple[str, str, SchemaRef]]:
-    """Yield where each JSON message of a helper is defined, where its schema is set, and the schema."""
     for direction, _ in _DIRECTIONS:
         for where, definition in direction_messages(f"{helper.at}.{direction}", helper.tree[direction]):
             if (schema := definition.get("schema")) is not None:
@@ -110,7 +108,6 @@ def _references(helper: Helper) -> Iterator[tuple[str, str, SchemaRef]]:
 
 
 def _tag_value(facts: ModelFacts, field: ModelField | None) -> str | None:
-    """Return the one string a required field holds: a literal's or a one-member enum's, else None."""
     if field is None or not field.required:
         return None
     value = facts.plain(field.type)
@@ -143,7 +140,6 @@ def _tag(facts: ModelFacts, types: list[TypeView]) -> tuple[str, list[ModelField
 
 
 def _replaced(members: list[MessageRoute], jsons: Sequence[MessageRoute | None]) -> tuple[MessageRoute, ...]:
-    """Return the messages of a direction with each JSON message in turn replaced, None leaving it out."""
     replacing = iter(jsons)
     found = (next(replacing) if member.codec == "json" else member for member in members)
     return tuple(member for member in found if member is not None)
@@ -155,12 +151,10 @@ class _Sockets(_Streams):
     def __init__(
         self, protocols: Protocols, plan: ClientPlan, request: TargetRequest, facts: ModelFacts, backend: CodecBackend
     ) -> None:
-        """Keep the models' facts and backend, which tell several messages of a direction apart."""
         super().__init__(protocols, plan, request, facts)
         self.backend = backend
 
     def socket(self, helper: Helper, spec: OperationSpec) -> tuple[SocketSpec | None, list[Diagnostic]]:
-        """Check one enabled helper against its operation and target, binding its schemas when every check passes."""
         at, name = helper.at, helper.name
         problems: list[Diagnostic] = []
         if spec.contract.method != "get":
@@ -244,7 +238,6 @@ class _Sockets(_Streams):
         return self.skip(spec, f"the client {verb} JSON messages {why}")
 
     def classes(self, types: list[TypeView]) -> list[TypeView] | None:
-        """Return the class each sent type stands for: a model or root model through aliases, else None."""
         found = []
         for value in types:
             plain = self.facts.plain(value)
@@ -255,7 +248,6 @@ class _Sockets(_Streams):
 
     @staticmethod
     def union(spec: OperationSpec, jsons: Sequence[MessageRoute], types: list[TypeView]) -> MessageRoute:
-        """Return the one JSON message that codes several by the union of their types, a use at the channel itself."""
         first = jsons[0].use
         assert first is not None
         location = spec.contract.id.use_site
@@ -281,7 +273,6 @@ class _Sockets(_Streams):
 
     @staticmethod
     def skip(spec: OperationSpec, message: str) -> Diagnostic:
-        """Return why a channel is left out: messages of a direction that its client cannot tell apart."""
         pointer = spec.contract.id.use_site.pointer
         return Diagnostic(
             code="E_CLIENT_UNSUPPORTED",
@@ -351,5 +342,4 @@ def routed_streams(
 
 
 def plan_sockets(specs: tuple[SocketSpec, ...], problems: dict[str, list[Diagnostic]]) -> tuple[SocketSpec, ...]:
-    """Plan every WebSocket helper without a problem."""
     return tuple(spec for spec in specs if not problems[spec.helper.name])

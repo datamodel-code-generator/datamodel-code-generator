@@ -333,7 +333,6 @@ class RecordingGenerationStore(GenerationStore):
     """Record reference redirects, registered models, and reuse replacements that leave no trace in the final graph."""
 
     def __init__(self) -> None:
-        """Start an attempt with no recorded redirects or models."""
         super().__init__()
         self.redirects: list[tuple[Reference, Reference, bool]] = []
         self.models_by_reference: dict[int, DataModel] = {}
@@ -341,13 +340,11 @@ class RecordingGenerationStore(GenerationStore):
 
     @override
     def register_model(self, model: DataModel) -> None:
-        """Record a model by its reference, then register it in the store."""
         self.models_by_reference[id(model.reference)] = model
         super().register_model(model)
 
     @override
     def replace_model(self, model: DataModel, replacement: DataModel) -> None:
-        """Record a model replacement, then replace it in the store."""
         self.models_by_reference[id(model.reference)] = model
         self.models_by_reference[id(replacement.reference)] = replacement
         self.replaced_models[id(replacement)] = model
@@ -356,7 +353,6 @@ class RecordingGenerationStore(GenerationStore):
     @override
     @contextmanager
     def replace_parsed_model(self, model: DataModel) -> Generator[list[DataModel], None, None]:
-        """Record a replaced parsed model and its replacement, then replace it in the store."""
         self.models_by_reference[id(model.reference)] = model
         with super().replace_parsed_model(model) as taken:
             yield taken
@@ -367,7 +363,6 @@ class RecordingGenerationStore(GenerationStore):
     def redirect_reference_users(
         self, old_reference: Reference, new_reference: Reference, *, merged: bool = False, keeps_named: bool = False
     ) -> list[DataType]:
-        """Record a global redirect, and whether it merges a model, then redirect every user and return them."""
         self.redirects.append((old_reference, new_reference, merged))
         return super().redirect_reference_users(old_reference, new_reference, merged=merged, keeps_named=keeps_named)
 
@@ -375,7 +370,6 @@ class RecordingGenerationStore(GenerationStore):
     def redirect_model_reference_users(
         self, model: DataModel, models: list[DataModel], new_reference: Reference, *, keeps_named: bool = False
     ) -> None:
-        """Record a redirect scoped to some models, which merges a model, then redirect their users."""
         self.redirects.append((model.reference, new_reference, True))
         super().redirect_model_reference_users(model, models, new_reference, keeps_named=keeps_named)
 
@@ -470,7 +464,6 @@ class _TargetRecording(OpenAPIParser):
         *,
         config: OpenAPIParserConfig | None = None,
     ) -> None:
-        """Start with no acquisitions or emitted modules."""
         self.attempt = AttemptId(0)
         self.acquisitions: dict[tuple[SchemaLocation, Projection], str] = {}
         self.module_outputs: list[tuple[ModulePath, tuple[DataModel, ...], Result]] = []
@@ -617,11 +610,9 @@ class _TargetRecording(OpenAPIParser):
     def variant_tags(
         self, property_name: str, mapping: dict[str, str], members: Sequence[DataType]
     ) -> Iterator[tuple[DataModel, list[str | int | bool]]]:
-        """Yield the variants of a union that declares a discriminator with the tags the model reads for them."""
         return self._variant_tags(property_name, mapping, members)
 
     def _copy_model_field(self, field: DataModelFieldBase, **options: Any) -> DataModelFieldBase:
-        """Record the field a copy of a field is of, as inherited fields and read or write variants copy."""
         copied = super()._copy_model_field(field, **options)
         self.copies[id(copied)] = (copied, field)
         return copied
@@ -629,7 +620,6 @@ class _TargetRecording(OpenAPIParser):
     def _copy_inherited_field(
         self, field: DataModelFieldBase, inherited_field: DataModelFieldBase, **options: Any
     ) -> DataModelFieldBase | None:
-        """Record the inherited field a resolved copy of an inherited field is of."""
         if (copied := super()._copy_inherited_field(field, inherited_field, **options)) is not None:
             self.copies[id(copied)] = (copied, inherited_field)
         return copied
@@ -644,7 +634,6 @@ class _TargetRecording(OpenAPIParser):
         *,
         source_fields: Sequence[DataModelFieldBase] = (),
     ) -> None:
-        """Record, by the variant's reference key, the split's fields and those of them the variant leaves out."""
         super()._create_variant_model(
             base_reference, suffix, model_fields, obj, data_model_type_class, source_fields=source_fields
         )
@@ -653,14 +642,12 @@ class _TargetRecording(OpenAPIParser):
         self.left_out[key] = tuple(source_fields), tuple(field for field in source_fields if id(field) not in kept)
 
     def get_object_field(self, **options: Any) -> DataModelFieldBase:
-        """Record a field whose own schema says it is nullable, which strict nullability alone puts on the field."""
         field = super().get_object_field(**options)
         if isinstance(schema := options.get("field"), JsonSchemaObject) and schema.nullable is True:
             self.nullable_fields[id(field)] = field
         return field
 
     def nullable(self, field: DataModelFieldBase) -> bool:
-        """Return whether the schema a field, or the field it is a copy of, was generated from says it is nullable."""
         while id(field) not in self.nullable_fields:
             if (copy := self.copies.get(id(field))) is None:
                 return False
@@ -668,7 +655,6 @@ class _TargetRecording(OpenAPIParser):
         return True
 
     def _free(self, declaration: SchemaLocation, projection: Projection, raw: YamlValue, path: list[str]) -> None:
-        """Record the schema of a declaration that binds as the parser's model-free type, when no model holds it."""
         if (
             declaration not in self.free_schemas
             and self.model_resolver.references.get(self.acquisitions[declaration, projection]) is None
@@ -686,7 +672,6 @@ class _TargetRecording(OpenAPIParser):
         shared_imports_str: str,
         texts: Sequence[str],
     ) -> Result | None:
-        """Record the module's final models and the imports the parser finalized for it once its output exists."""
         result = super()._generate_module_output(
             ctx, config, contexts, forwarder_map, require_update, future_imports_str, shared_imports_str, texts
         )
@@ -696,7 +681,6 @@ class _TargetRecording(OpenAPIParser):
         return result
 
     def release_records(self) -> None:
-        """Drop the recorded graph anchors and borrowed source nodes."""
         self.acquisitions.clear()
         self.module_outputs.clear()
         self.model_imports.clear()
@@ -721,7 +705,6 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
         config: OpenAPIParserConfig | None = None,
         serves_source: bool,
     ) -> None:
-        """Start with no walked operations."""
         self.serves_source = serves_source
         self.operations: list[_WalkedOperation] = []
         self._walked_items: list[_WalkedPathItem] = []
@@ -731,7 +714,6 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
         super().__init__(source, config=config)
 
     def _schema_record(self, declaration: SchemaLocation, role: TypeUseRole) -> _SchemaRecord:
-        """Record what an acquired parameter or body schema says that its model types do not: default and keywords."""
         if role not in _DESCRIBED_ROLES:
             return _UNRECORDED
         record = _record(self.ref_annotations(declaration, self._site_facts))
@@ -783,7 +765,6 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
         return super()._resolve_local_ref_path(path, ref)
 
     def _unserved(self, path: Path) -> str | None:
-        """Return why the served document cannot hold a local file, or None when it can."""
         if isinstance(self.source, ParseResult):
             return "which was read from a URL, so it cannot reference a local file."
         if (resolved := path.resolve()).is_relative_to(base := self.base_path.resolve()):
@@ -801,7 +782,6 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
         prefix: str,
         global_parameters: list[ApiParameterDeclaration],
     ) -> None:
-        """Keep where the document spells the path item while its operations are walked."""
         origin = use_site if (callback := self._callback_origin) is None else callback.child(use_site.tokens[-1])
         self._walked_items.append(_WalkedPathItem(target.declaration, target.value, use_site, origin))
         super()._walk_path_item(target, use_site, prefix, global_parameters)
@@ -815,7 +795,6 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
         prefix: str,
         common: tuple[list[ApiParameterDeclaration], list[ApiParameterDeclaration]],
     ) -> None:
-        """Record the operation before its parameters, callbacks and their operations are walked."""
         item = self._walked_items[-1]
         if (shared := item.shared) is None:
             shared = item.shared = {id(entry.target): entry.occurrence for entry in common[0]}
@@ -844,7 +823,6 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
     @override
     @contextmanager
     def _visiting(self, kind: ApiObjectKind, key: object, target: Any) -> Generator[None, None, None]:
-        """Record an object of the operation under the walk below the object it is in, a parameter at its place."""
         if not self._visits:
             yield
             return
@@ -870,7 +848,6 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
             self._visits.pop()
 
     def _walk_callback(self, raw: dict[str, YamlValue], path: list[str], prefix: str, use_site: SchemaLocation) -> None:
-        """Keep where the document spells the callback while its path items are walked."""
         previous = self._callback_origin
         self._callback_origin = (
             self.operations[self._walked_operations[-1]].origin.child("callbacks", path[-1])
@@ -881,14 +858,12 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
         self._callback_origin = previous
 
     def _parse_specification(self, specification: dict[str, YamlValue], path_parts: list[str]) -> None:
-        """Record the info, tags and servers of each walked document."""
         key = "/".join(path_parts)
         self.document_facts[key] = _keywords(self._document_as_written(specification), _DOCUMENT_FACTS)
         super()._parse_specification(specification, path_parts)
 
     @override
     def _reads_media_type(self, medium: dict[str, YamlValue], path: list[str], owner: MediaOwner) -> bool:
-        """Return True: the bindings locate every medium by its media type, so walking one reads it."""
         return True
 
     def _declares_item_schema(self, medium: dict[str, YamlValue]) -> bool:
@@ -896,7 +871,6 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
         return medium.get("itemSchema") is not None and self._features_at(self._raw_location(medium)).media_item_schema
 
     def _visited(self) -> _WalkedObject | None:
-        """Return the object of an operation the walk is visiting, None where it visits none."""
         return visited if self._visits and isinstance(visited := self._visits[-1], _WalkedObject) else None
 
     def _acquire_schema(
@@ -926,7 +900,6 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
         declaration: SchemaLocation,
         role: TypeUseRole,
     ) -> None:
-        """Record an item schema and its stream-array projection, even when they were already generated."""
         item_path = [*path, "itemSchema"]
         self.acquisitions.setdefault((declaration, "value"), self.model_resolver.join_path(tuple(item_path)))
         self.acquisitions.setdefault(
@@ -967,7 +940,6 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
 
     @override
     def release_records(self) -> None:
-        """Drop the recorded graph anchors and borrowed source nodes, and the state of a walk that failed."""
         super().release_records()
         self.operations.clear()
         self._schema_sites.clear()
@@ -990,7 +962,6 @@ class TargetAsyncAPIParser(_TargetRecording, AsyncAPIParser):
         *,
         config: AsyncAPIParserConfig | None = None,
     ) -> None:
-        """Start with no loaded documents."""
         self._api_documents: dict[str, dict[str, YamlValue]] = {}
         self._api_roots: set[str] = set()
         self._declaration_types: dict[SchemaLocation, DataType] = {}
@@ -1042,7 +1013,6 @@ class TargetAsyncAPIParser(_TargetRecording, AsyncAPIParser):
 
     @override
     def _resolve_ref_object(self, value: object, seen_paths: set[tuple[str, ...]]) -> AsyncAPIResolvedRef | None:
-        """Note the location a reference names where its target is missing, which reads as an empty message."""
         resolved = super()._resolve_ref_object(value, seen_paths)
         if (
             resolved is None
@@ -1058,19 +1028,16 @@ class TargetAsyncAPIParser(_TargetRecording, AsyncAPIParser):
 
     @override
     def _note_scanned_document(self, document: str, raw: dict[str, YamlValue]) -> None:
-        """Hold each document the parser loads, which it scans once for discriminators, by its path."""
         super()._note_scanned_document(document, raw)
         self._api_documents[document_part(document)] = raw
 
     @override
     def _collect_discriminator_schemas(self) -> None:
-        """Hold the input document scanned now, before its schemas are parsed, as one whose channels are opened."""
         super()._collect_discriminator_schemas()
         self._api_roots.add(self.model_resolver.current_document)
 
     @override
     def _parse_asyncapi_schema(self, schema: AsyncAPISchema) -> None:
-        """Record a located schema's engine key, and its schema where no model holds it, once it is parsed."""
         location = schema.location
         if location is not None:
             self.acquisitions.setdefault((location, "value"), self.model_resolver.join_path(tuple(schema.path)))
@@ -1085,7 +1052,6 @@ class TargetAsyncAPIParser(_TargetRecording, AsyncAPIParser):
 
     @override
     def release_records(self) -> None:
-        """Drop the recorded graph anchors, the loaded documents and the messages their walk reached."""
         super().release_records()
         self._api_documents.clear()
         self._missing_messages.clear()
@@ -1107,7 +1073,6 @@ def _builtin_name(value: object) -> str | None:
 
 
 def _imported_names(imports: Imports) -> Iterator[str]:
-    """Yield every module and module member that the import statements of a collection name."""
     for module, names in imports.items():
         members = (_stored_import(name)[0] for name in names)
         if module is None:
@@ -1189,17 +1154,14 @@ def _joined(types: tuple[TypeView, ...]) -> TypeView | None:
 
 
 def _multipart(media: str) -> bool:
-    """Return whether a declared media type is a multipart one, malformed or JSON-suffixed included."""
     return media.strip().lower().startswith("multipart/")
 
 
 def _resolver_key(resolver: ModelResolver, location: SchemaLocation) -> str:
-    """Return the key the parser files the reference of a schema location under."""
     return resolver.join_path((location.document, "#", *location.tokens))
 
 
 def _default(value: YamlValue) -> LiteralScalar | None:
-    """Return a schema's default when it is a JSON boolean, number, or string."""
     kind = _DEFAULT_KINDS.get(type(value))
     return None if kind is None else LiteralScalar(kind, cast("bool | int | float | str", value))
 
@@ -1259,7 +1221,6 @@ def _literal_scalar(value: object) -> LiteralScalar | None:  # noqa: PLR0911
 def _freeze_entry(
     key: object, item: object, active: set[int], *, document: bool
 ) -> tuple[FrozenLiteral, FrozenLiteral]:
-    """Freeze one entry of a mapping, a cycle in its value naming the key as the first token."""
     try:
         return _freeze_literal(key, active, document=document), _freeze_literal(item, active, document=document)
     except _LiteralCycleError as error:
@@ -1394,18 +1355,15 @@ def _member_discriminators(values: tuple[TypeView, ...]) -> dict[TypeView, Union
 
 
 def _constraint_base(data_type: DataType, *, encoded: bool = False) -> str | None:
-    """Return the name of the scalar a constrained scalar constrains, as the model generator reads it, or None."""
     return _model_constraint_base(data_type, annotated_string=True, encoded=encoded)
 
 
 def _constrained_base(data_type: DataType) -> BuiltinType | ImportedType | None:
-    """Return the scalar a constrained scalar constrains, as the model generator reads it, or None for any other."""
     base = _constraint_base(data_type)
     return ImportedType(IMPORT_DECIMAL) if base == "Decimal" else None if base is None else _BUILTINS[base]
 
 
 def _members(value: TypeView) -> tuple[TypeView, ...]:
-    """Return the members a union merges into an enclosing one: its own, or the type itself."""
     return value.members if isinstance(value, UnionType) and value.tag is None else (value,)
 
 
@@ -1511,7 +1469,6 @@ class _Binder:
         return _source_path((origin or reference).path)
 
     def reused(self, model: DataModel) -> DataModel | None:
-        """Return the model that reuse replaced with a model inheriting from an equal one, if reuse made this one."""
         if (original := model.reused_reference) is None:
             return None
         return self.replaced_models.get(id(model)) or self.models_by_reference.get(id(original))
@@ -1557,7 +1514,6 @@ class _Binder:
         return known
 
     def _terminal(self, reference: Reference) -> tuple[Reference | None, bool | None]:
-        """Return the emitted model a reference was redirected to, and the null the merges on the way recorded."""
         if self.emitted(reference):
             return reference, None
         terminals: dict[int, tuple[Reference, bool | None]] = {}
@@ -1619,7 +1575,6 @@ class _Binder:
         return None
 
     def root_field(self, model: DataModel) -> DataModelFieldBase | None:
-        """Return the field of an alias or root model, or that of the model its reuse inherits."""
         while (
             not model.fields
             and len(bases := self.base_references.get(id(model), ())) == 1
@@ -1630,7 +1585,6 @@ class _Binder:
         return model.fields[0] if len(model.fields) == 1 else None
 
     def constrains(self, model: DataModel) -> bool:
-        """Return whether an alias or root model's field constrains its value, as the models that validate one do."""
         return (
             self.policies[id(model)].backend not in _UNCHECKED
             and (field := self.root_field(model)) is not None
@@ -1696,7 +1650,6 @@ class _Binder:
 
 
 def _differs(value: TypeView) -> bool:
-    """Return whether a type's static spelling differs from its annotation."""
     hint = getattr(value, "hint", None)
     return hint is not None and hint.static is not hint.annotation
 
@@ -1725,7 +1678,6 @@ class _Hints:
         return slot
 
     def text(self, encoded: str, imports: Iterable[Import]) -> HintText:
-        """Return the hint text of a rendering, one record for each distinct text and its fixed names."""
         fixed = tuple(dict.fromkeys(_import_key(item) for item in imports))
         if (found := self.texts.get(key := (encoded, fixed))) is None:
             names = tuple(Import(import_=name, from_=module) for module, name in fixed)
@@ -1744,14 +1696,12 @@ class _Hints:
         return ModelHint(spelled, spelled if static is None else self.text(*static))
 
     def of(self, value: TypeView) -> ModelHint:
-        """Return the hint of a projected type, deriving that of a generated symbol, an import or a builtin."""
         if isinstance(value, GeneratedSymbolType | ImportedType | BuiltinType | NoneType):
             return self.hint(self.spelled(value, static=True))
         assert value.hint is not None
         return value.hint
 
     def spelled(self, value: TypeView, *, static: bool) -> tuple[str, tuple[Import, ...]]:
-        """Return a projected type's spelling as rendering text, with the names it writes as they are."""
         match value:
             case GeneratedSymbolType():
                 return self.slot(value.symbol), ()
@@ -1776,7 +1726,6 @@ class _Hints:
         key: str | None = None,
         **flags: object,
     ) -> tuple[str, tuple[Import, ...]]:
-        """Render the configured type class over spelled parts, in the style of the DataType they stand for."""
         values = tuple((name, getattr(style, name)) for name in _STYLE)
         return self.composer.compose(values, base=base, members=members, key=key, **flags)
 
@@ -1790,7 +1739,6 @@ class _Hints:
         container: str | None = None,
         **flags: object,
     ) -> ModelHint:
-        """Return the hint a composite renders to, statically and as an annotation, from its parts' hints."""
         if container is not None:
             flags[container] = True
         parts = tuple(part for part in (base, key, *members) if part is not None)
@@ -1941,7 +1889,6 @@ class _Projector:
         return projected
 
     def optional(self, data_type: DataType, projected: TypeView) -> TypeView:
-        """Return a projected type with None, spelled as the model's hint of the type adds it; Any holds None."""
         if projected == ImportedType(IMPORT_ANY):
             return projected
         return _ordered_union(
@@ -2168,7 +2115,6 @@ class _Projector:
         return None
 
     def parsed(self, data_type: DataType) -> _Union | None:
-        """Return the oneOf or anyOf whose parse a union holds only the members of."""
         unions = self.binder.parser.unions
         found = unions.get(id(next(iter(data_type.data_types), None)))
         return (
@@ -2281,7 +2227,6 @@ def _bound(value: BoundPythonType, resolve: Callable[[Import], Import]) -> Bound
 
 
 def _frozen_or_source(value: object) -> TypeArgument:
-    """Return a value as a frozen argument, or as the source text of its repr when it has no frozen form."""
     try:
         return _freeze_argument(value)
     except _UnsupportedError:
@@ -2477,7 +2422,6 @@ def _one_node(data_type: DataType) -> bool:
 
 
 def _members_of(data_type: DataType) -> list[DataType]:
-    """Return the types a type holds as items, values or union members, below the wrappers that hold one type."""
     inner = data_type
     while (
         len(inner.data_types) == 1 and inner.reference is None and not inner._is_container  # noqa: SLF001
@@ -2487,13 +2431,11 @@ def _members_of(data_type: DataType) -> list[DataType]:
 
 
 def _map_values(data_type: DataType) -> DataType | None:
-    """Return the value type of the mapping a type is, or holds directly, if any."""
     mapping = next((child for child in (data_type, *data_type.data_types) if child.is_dict), None)
     return mapping.data_types[-1] if mapping is not None and mapping.data_types else None
 
 
 def _below(location: SchemaLocation, schema: SchemaLocation) -> bool:
-    """Return whether a location is a schema's own or one inside it."""
     return location.document == schema.document and location.tokens[: len(schema.tokens)] == schema.tokens
 
 
@@ -2532,7 +2474,6 @@ class _Documents:
         return descend(self.documents.get(declaration.document), declaration.tokens, "canonical", missing)
 
     def location(self, declaration: SchemaLocation, role: Literal["declaration", "use", "schema"]) -> SourceLocation:
-        """Return a declaration's plain pointer location in its loaded document."""
         return SourceLocation(self.ids[declaration.document], declaration.pointer, role)
 
 
@@ -2608,7 +2549,6 @@ class _Models:
 
     @cached_property
     def spelled_keys(self) -> dict[SchemaLocation, str]:
-        """Return the key of each reference the parser filed under a JSON pointer, by the location it names."""
         return {
             SchemaLocation(document_part(key), tokens): key
             for key in self.parser.model_resolver.references
@@ -2618,7 +2558,6 @@ class _Models:
     def lightweight(
         self, declaration: SchemaLocation, direction: Direction = "neutral", *, inline: bool = False
     ) -> TypeProjection:
-        """Project a subschema that no model field holds: a referenced model, or the parser's model-free type."""
         projector = self.binder.projector(direction, inline=inline)
         with self.free_type(declaration) as found:
             if isinstance(found, DataType):
@@ -2704,7 +2643,6 @@ class _Models:
         return tuple(symbols), tuple(artifacts)
 
     def reused_discriminator(self, model: DataModel) -> UnionDiscriminator | None:
-        """Return the discriminator the own schema of the union a model that reuse replaced declares."""
         original = self.binder.reused(model)
         return (
             None
@@ -2867,7 +2805,6 @@ class _Models:
         return None if unknown else False
 
     def alias_nullable(self, symbol: SymbolId, active: set[SymbolId]) -> bool | None:
-        """Return whether a type alias's or a root model's value accepts None, None when its producer is unknown."""
         if symbol in self.alias_nulls:
             return self.alias_nulls[symbol]
         model = self.binder.models[symbol]
@@ -2972,7 +2909,6 @@ class _Models:
     def variant_exclusions(
         self, model: DataModel, symbol: FinalModelSymbol, members: list[FieldUseBinding]
     ) -> list[FieldUseBinding]:
-        """Add the properties the split of a request or response variant left out, in the order of its fields."""
         split = self.parser.left_out.get(self.binder.keys.get(id(model.reference), model.reference.path))
         if split is None or not split[1] or (direction := self.variant_direction(model)) == "neutral":
             return members
@@ -3170,7 +3106,6 @@ class _SchemaUses(_Models):
         media: str | None = None,
         direction: Direction | None = None,
     ) -> TypeUseId:
-        """Return the id of a use, in the direction its role reads or sends unless one is given."""
         direction = direction or (
             "response" if role.startswith("response") else "neutral" if role == "schema" else "request"
         )
@@ -3236,7 +3171,6 @@ class _SchemaUses(_Models):
         return use
 
     def schema_uses(self) -> None:
-        """Bind every schema declaration the models were generated from, then each declared property."""
         declarations: dict[tuple[SchemaLocation, Projection], bool] = dict.fromkeys(self.parser.acquisitions, True)
         for key in self.parser.model_resolver.references:
             document, separator, _ = partition_reference(key)
@@ -3274,7 +3208,6 @@ class _SchemaUses(_Models):
     def directional(
         self, declaration: SchemaLocation, projection: Projection, direction: Direction, neutral: TypeUseId
     ) -> bool:
-        """Bind a schema in one direction, keeping the use only when a variant model gives it another type."""
         use = self.use(self.own_use(declaration, projection=projection, direction=direction), declaration)
         if (kept := self.uses[use].type) is None or kept == self.uses[neutral].type:
             del self.uses[use]
@@ -3282,7 +3215,6 @@ class _SchemaUses(_Models):
         return True
 
     def extras(self) -> None:
-        """Bind each model's typed additional properties that no field holds."""
         for symbol, location in self.locations.items():
             if (
                 location is None
@@ -3301,7 +3233,6 @@ class _SchemaUses(_Models):
             self.uses[use] = self.binding(use, projected)
 
     def binding(self, use: TypeUseId, projected: TypeProjection) -> TypeUseBinding:
-        """Bind a use to its projected type, with the members of the model it names."""
         return TypeUseBinding(
             use,
             "bound" if projected.value is not None else "invalid",
@@ -3356,7 +3287,6 @@ class _SchemaUses(_Models):
                 self.nested(_rebased(schema, location, declaration), field.data_type, moved=(location, declaration))
 
     def helper_uses(self) -> None:
-        """Bind each collected schema to its one type, or refuse it when fields hold it as different types."""
         for declaration, candidates in self.helpers.items():
             use = self.own_use(declaration)
             self.uses.setdefault(
@@ -3508,7 +3438,6 @@ class _UseFacts(_SchemaUses):
         return self.shape(value, source, members, direction, form=False, seen=seen | {holder})
 
     def repeated(self, value: TypeView | None, source: SourceLocation) -> SourceLocation:
-        """Return where the schema of the items of a form member's values is, its own where it does not repeat."""
         return source if self.tables.contained(value, "items") is None else self.holder(value, source).child("items")
 
     def shape(  # noqa: PLR0911
@@ -3677,7 +3606,6 @@ class _UseFacts(_SchemaUses):
         )
 
     def encodings(self) -> None:
-        """Record how each parameter, header and form use's value is written as text, once every use is bound."""
         for use, members in self.texts.items():
             self.uses[use] = replace(self.uses[use], encoding=self.encoding(self.uses[use], members=members))
 
@@ -3689,7 +3617,6 @@ class _Octets(_UseFacts):
     """
 
     def field_of(self, member: FieldUseBinding) -> DataModelFieldBase:
-        """Return the field a member binds: its slot's, or the one the split of a read or write variant left out."""
         if (slot := member.slot) is not None:
             return self.binder.models[slot.symbol].fields[slot.index]
         return self.excluded[member.consumer, member.wire_name or ""]
@@ -3710,7 +3637,6 @@ class _Octets(_UseFacts):
 
     @cached_property
     def binary_type(self) -> TypeView | None:
-        """Return the type the models give a raw binary string."""
         binary = self.parser.data_type_manager.get_data_type(Types.binary)
         return self.binder.projector("neutral", inline=True).project(binary).value
 
@@ -3780,7 +3706,6 @@ class _Octets(_UseFacts):
         )
 
     def part(self, member: FieldUseBinding) -> PartSchema:
-        """Return how a member of a multipart body is sent as parts, by the field it binds in the body's direction."""
         field = self.field_of(member)
         direction = member.direction
         return self.part_of(field.data_type, self.view(field.data_type, direction, inline=False), direction)
@@ -3910,7 +3835,6 @@ class _Octets(_UseFacts):
         ), refused
 
     def _union_alternatives(self, use: TypeUseBinding) -> list[SymbolId] | None:
-        """Return the models of a multipart use whose type is a union of models it merges the members of, or None."""
         if self.takes_object(use.type) or not use.members:
             return None
         return self.union_objects(use.type, frozenset())
@@ -4016,7 +3940,6 @@ class _Octets(_UseFacts):
         return octets, not octets and any(raw), checked, text
 
     def strings(self, value: TypeView | None) -> bool:
-        """Return whether a type is an enum or literal of strings alone, None aside."""
         return value is not None and all(
             (isinstance(member, GeneratedSymbolType) and self.string_enum(member.symbol))
             or (
@@ -4030,7 +3953,6 @@ class _Octets(_UseFacts):
         )
 
     def string_enum(self, symbol: SymbolId) -> bool:
-        """Return whether a symbol is an enum of strings alone."""
         return (declared := self.symbol_table[symbol]).kind == "enum" and set(declared.value_types) == {"string"}
 
 
@@ -4047,14 +3969,12 @@ def _same_kind(first: MemberShape, other: MemberShape) -> bool:
 
 
 def _agreed(first: MemberShape, other: MemberShape) -> MemberShape:
-    """Return the member two objects declare by one name: the first when both write it alike, else with no kind."""
     if _same_kind(first, other):
         return first
     return replace(first, kind=KindAt(cast("KindAt", first.kind).source, None), value=None)
 
 
 def _typed(members: tuple[FieldUseBinding, ...]) -> Iterator[tuple[str, SourceLocation, ModelFieldFacts]]:
-    """Yield each property of a model with a field, its allOf branches' included, with its wire name and schema."""
     for name, schema, member in property_members(members):
         if (facts := member.model_facts) is not None:
             yield name, schema, facts
@@ -4081,7 +4001,6 @@ class _Contracts(_Octets):
         return True
 
     def record(self, schema: SchemaLocation) -> _SchemaRecord:
-        """Return what the walk recorded of an acquired schema."""
         return self.parser.schema_records.get(schema, _UNRECORDED)
 
     @staticmethod
@@ -4105,7 +4024,6 @@ class _Contracts(_Octets):
         use_site: SchemaLocation,
         raw: YamlValue,
     ) -> WireDeclaration:
-        """Freeze link, callback and security scheme metadata with every reference edge it follows."""
         value = as_mapping(raw)
         seen = {declaration}
         references: list[SourceReference] = []
@@ -4291,7 +4209,6 @@ class _Contracts(_Octets):
         media: str | None = None,
         placeholders: Container[str] = (),
     ) -> WireDeclaration:
-        """Bind one parameter or header; a path parameter naming a placeholder is required, as OpenAPI requires."""
         declared, value, wire_name = walked.declaration, walked.value, walked.key
         header = role != "parameter"
         location = None if header or "in" not in value else str(value["in"])
@@ -4367,7 +4284,6 @@ class _Contracts(_Octets):
         )
 
     def operations(self) -> tuple[OperationContract, ...]:
-        """Bind the operations in the order the target parser walked them, each before its callbacks' operations."""
         contracts: list[OperationContract] = []
         for walked in cast("TargetApiOpenAPIParser", self.parser).operations:
             parent = None if walked.parent is None else contracts[walked.parent].id
@@ -4693,7 +4609,6 @@ class _Contracts(_Octets):
         )
 
     def _recorded(self, declared: SchemaLocation) -> None:
-        """Record the default and keywords a schema of a channel gives through its reference chain."""
         self.parser.schema_records.setdefault(declared, _record(self._annotations(declared)))
 
     def _annotations(self, declared: SchemaLocation) -> dict[str, YamlValue]:
@@ -4707,7 +4622,6 @@ class _Contracts(_Octets):
         )
 
     def security_schemes(self) -> tuple[WireDeclaration, ...]:
-        """Bind the security schemes of the documents the walk loaded, loading the documents they reference."""
         declarations: list[WireDeclaration] = []
         for document in self.documents.walked:
             raw = self.documents.documents[document]
@@ -4733,7 +4647,6 @@ class BoundAttempt:
 
 
 def _used_variables(server: ReadServer) -> dict[str, YamlValue]:
-    """Return the variables of a WebSocket server that its URL names, the only ones a client substitutes."""
     named = set(path_placeholders(server.url))
     return {name: value for name, value in as_mapping(server.variables).items() if name in named}
 
@@ -4746,7 +4659,6 @@ def bind_operations(
     model_package: str,
     root_selector_document: str,
 ) -> BoundAttempt:
-    """Bind every operation and schema use of a parsed attempt to the models its modules emit."""
     attempt = parser.attempt
     builder = _Contracts(parser, results, attempt=attempt, output=output, model_package=model_package)
     symbols, artifacts = builder.symbols()
@@ -4794,7 +4706,6 @@ def bind_operations(
 
 
 def _recorded_version(parser: TargetParser, document: str) -> SchemaVersion | None:
-    """Return the version the parser reads a loaded document by, as its load recorded it (L0); None: no record."""
     graph = parser._graph  # ruff: ignore[private-member-access]
     return None if (dialect := graph.known(graph.names.get(document, document)).dialect) is None else dialect.version
 

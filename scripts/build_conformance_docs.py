@@ -48,7 +48,6 @@ class ConformanceSuiteSpec:
 
     @property
     def tox_env(self) -> str:
-        """The conformance tox env currently matches the workflow job id."""
         return self.job_id
 
 
@@ -144,7 +143,6 @@ CONFORMANCE_TOX_ENVS = frozenset(spec.tox_env for spec in CONFORMANCE_SUITES)
 
 
 def _literal_assignment(tree: ast.Module, name: str) -> Any:
-    """Return a top-level literal assignment from a Python source AST."""
     for node in tree.body:
         if (
             isinstance(node, ast.Assign)
@@ -158,7 +156,6 @@ def _literal_assignment(tree: ast.Module, name: str) -> Any:
 
 
 def load_json_schema_suite_counts(path: Path = JSON_SCHEMA_SUITE_METADATA_PATH) -> JsonSchemaSuiteCounts:
-    """Load default JSON-Schema-Test-Suite counts without importing test modules."""
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     return JsonSchemaSuiteCounts(
         default_drafts=tuple(_literal_assignment(tree, "DEFAULT_JSON_SCHEMA_TEST_SUITE_TARGET_DRAFTS")),
@@ -168,7 +165,6 @@ def load_json_schema_suite_counts(path: Path = JSON_SCHEMA_SUITE_METADATA_PATH) 
 
 
 def load_tox_runner_scripts(path: Path = TOX_PATH) -> dict[str, str]:
-    """Return tox env names mapped to local e2e/conformance runner scripts."""
     parser = ConfigParser(interpolation=None)
     parser.read(path, encoding="utf-8")
 
@@ -185,7 +181,6 @@ def load_tox_runner_scripts(path: Path = TOX_PATH) -> dict[str, str]:
 
 
 def discover_conformance_tox_envs(path: Path = TOX_PATH) -> dict[str, str]:
-    """Discover current conformance/e2e tox envs backed by local runner scripts."""
     return {
         env_name: script
         for env_name, script in load_tox_runner_scripts(path).items()
@@ -194,7 +189,6 @@ def discover_conformance_tox_envs(path: Path = TOX_PATH) -> dict[str, str]:
 
 
 def _workflow_job_blocks(path: Path) -> dict[str, str]:
-    """Split the workflow into job blocks for lightweight metadata extraction."""
     lines = path.read_text(encoding="utf-8").splitlines()
     blocks: dict[str, str] = {}
     current_job_id: str | None = None
@@ -225,7 +219,6 @@ def _workflow_job_blocks(path: Path) -> dict[str, str]:
 
 
 def _workflow_step_blocks(block: str) -> list[str]:
-    """Split a workflow job block into top-level step blocks."""
     steps: list[str] = []
     current_step: list[str] = []
 
@@ -244,21 +237,18 @@ def _workflow_step_blocks(block: str) -> list[str]:
 
 
 def _workflow_path_is_inside(path: str | None, base_path: str | None) -> bool:
-    """Return whether a workflow path is the base path or below it."""
     if path is None or base_path is None:
         return False
     return path == base_path or path.startswith(f"{base_path}/")
 
 
 def _workflow_tox_input_path(step: str) -> str | None:
-    """Return the first .tox input path from a tox run step."""
     if match := WORKFLOW_TOX_INPUT_PATH_RE.search(step):
         return match.group("path")
     return None
 
 
 def _workflow_clone_step(steps: list[str], input_path: str | None, end_index: int) -> str:
-    """Find the nearest preceding clone step for a tox run input path."""
     if input_path is None:
         return ""
 
@@ -270,7 +260,6 @@ def _workflow_clone_step(steps: list[str], input_path: str | None, end_index: in
 
 
 def _workflow_cache_enabled(steps: list[str], input_path: str | None, end_index: int) -> bool:
-    """Return whether a preceding cache step covers a tox run input path."""
     if input_path is None:
         return False
 
@@ -286,7 +275,6 @@ def _workflow_cache_enabled(steps: list[str], input_path: str | None, end_index:
 
 
 def _workflow_suite_jobs(job_id: str, job_name: str, steps: list[str]) -> dict[str, WorkflowJobMetadata]:
-    """Build suite-keyed metadata from consolidated e2e workflow steps."""
     suite_jobs: dict[str, WorkflowJobMetadata] = {}
 
     for index, step in enumerate(steps):
@@ -327,7 +315,6 @@ def _workflow_suite_jobs(job_id: str, job_name: str, steps: list[str]) -> dict[s
 
 
 def load_workflow_jobs(path: Path = WORKFLOW_PATH) -> dict[str, WorkflowJobMetadata]:
-    """Load workflow job metadata needed by the conformance dashboard."""
     jobs: dict[str, WorkflowJobMetadata] = {}
     for job_id, block in _workflow_job_blocks(path).items():
         job_name = job_id
@@ -364,14 +351,12 @@ def load_workflow_jobs(path: Path = WORKFLOW_PATH) -> dict[str, WorkflowJobMetad
 
 
 def _normalize_repo_url(url: str | None) -> str | None:
-    """Normalize git clone URLs for Markdown links."""
     if url is None:
         return None
     return url.removesuffix(".git")
 
 
 def _expected_count_label(name: str) -> str:
-    """Return a stable human label for a workflow --expected-* argument."""
     label = name.replace("-", " ")
     match name:
         case "documents":
@@ -384,14 +369,12 @@ def _expected_count_label(name: str) -> str:
 
 
 def _format_workflow_expected_counts(expected_counts: dict[str, int]) -> str:
-    """Format expected counts parsed from the workflow run command."""
     if not expected_counts:
         return "Not set in workflow command"
     return "; ".join(f"{count:,} {_expected_count_label(name)}" for name, count in expected_counts.items())
 
 
 def _format_json_schema_expected_counts(counts: JsonSchemaSuiteCounts) -> str:
-    """Format JSON-Schema-Test-Suite counts that pytest asserts for default drafts."""
     groups = sum(counts.group_counts_by_draft[draft] for draft in counts.default_drafts)
     tests = sum(counts.test_counts_by_draft[draft] for draft in counts.default_drafts)
     drafts = ", ".join(f"`{draft}`" for draft in counts.default_drafts)
@@ -399,7 +382,6 @@ def _format_json_schema_expected_counts(counts: JsonSchemaSuiteCounts) -> str:
 
 
 def _source_corpus(spec: ConformanceSuiteSpec, job: WorkflowJobMetadata) -> str:
-    """Format the upstream source corpus from workflow checkout metadata."""
     repo_url = _normalize_repo_url(job.clone_url)
     if repo_url is None:
         return f"{spec.source_label} (workflow checkout not detected)"
@@ -413,7 +395,6 @@ def _source_corpus(spec: ConformanceSuiteSpec, job: WorkflowJobMetadata) -> str:
 
 
 def _external_checkout(job: WorkflowJobMetadata) -> str:
-    """Describe whether CI needs an external checkout or network access."""
     if job.clone_url is None:
         return "No external checkout detected"
     if job.cache_enabled:
@@ -422,14 +403,12 @@ def _external_checkout(job: WorkflowJobMetadata) -> str:
 
 
 def _expected_count(spec: ConformanceSuiteSpec, job: WorkflowJobMetadata) -> str:
-    """Format the suite's expected corpus count."""
     if spec.job_id == "jsonschema-suite-conformance":
         return _format_json_schema_expected_counts(load_json_schema_suite_counts())
     return _format_workflow_expected_counts(job.expected_counts)
 
 
 def collect_conformance_rows() -> list[ConformanceSuiteRow]:
-    """Collect generated conformance dashboard rows from local metadata."""
     tox_runner_scripts = load_tox_runner_scripts()
     workflow_jobs = load_workflow_jobs()
     rows: list[ConformanceSuiteRow] = []
@@ -463,12 +442,10 @@ def collect_conformance_rows() -> list[ConformanceSuiteRow]:
 
 
 def _markdown_cell(value: str) -> str:
-    """Escape Markdown table cell delimiters."""
     return value.replace("|", r"\|").replace("\n", "<br>")
 
 
 def _markdown_table(rows: list[ConformanceSuiteRow]) -> str:
-    """Render the suite summary table."""
     headers = [
         "Suite name",
         "Input format / scope",
@@ -507,7 +484,6 @@ def _markdown_table(rows: list[ConformanceSuiteRow]) -> str:
 
 
 def render_conformance_markdown() -> str:
-    """Render the complete conformance dashboard page."""
     rows = collect_conformance_rows()
     lines = [
         "# Conformance Dashboard",
@@ -545,7 +521,6 @@ def render_conformance_markdown() -> str:
 
 
 def build_docs(*, check: bool) -> int:
-    """Generate or check the conformance dashboard documentation page."""
     content = render_conformance_markdown().rstrip() + "\n"
 
     if check:
@@ -560,14 +535,12 @@ def build_docs(*, check: bool) -> int:
 
 
 def parse_args() -> argparse.Namespace:
-    """Parse command-line arguments."""
     parser = argparse.ArgumentParser(description="Build conformance dashboard documentation")
     parser.add_argument("--check", action="store_true", help="Check whether docs/conformance.md is up to date")
     return parser.parse_args()
 
 
 def main() -> int:
-    """Script entrypoint."""
     args = parse_args()
     return build_docs(check=args.check)
 

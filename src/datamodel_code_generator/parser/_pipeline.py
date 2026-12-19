@@ -86,7 +86,6 @@ class ForEachModule(Generic[P, S, M]):
     body: tuple[StepLike[P, M], ...]
 
     def execute(self, runner: Runner, parser: P, state: S) -> None:
-        """Run the body once per module."""
         for module_state in self.modules(parser, state):
             runner.run_steps(self.body, parser, module_state)
 
@@ -116,7 +115,6 @@ class DecisionPhase(Generic[P, S]):
     run: Callable[[Runner, P, S], None]
 
     def execute(self, runner: Runner, parser: P, state: S) -> None:
-        """Run the decision passes."""
         self.run(runner, parser, state)
 
 
@@ -136,7 +134,6 @@ class Segment(Generic[P, R, S]):
     enters_phase: bool = True
 
     def execute(self, runner: Runner, parser: P, state: R) -> None:
-        """Enter the phase, then run the steps."""
         if self.enters_phase:
             runner.enter_phase(self.phase)
         runner.run_steps(self.steps, parser, self.view(state))
@@ -161,7 +158,6 @@ class Runner:
     def run_decision(  # noqa: PLR6301
         self, decision: DecisionPass, facts: FinalFacts, writer: _DecisionWriter
     ) -> None:
-        """Run one decision."""
         decision.run(facts, writer)
 
     def run_steps(self, steps: Iterable[StepLike[P, S]], parser: P, state: S) -> None:

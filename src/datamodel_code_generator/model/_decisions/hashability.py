@@ -161,7 +161,6 @@ class ValueHashItem:
 
 
 def every_value_hashes(item: ValueHashItem) -> bool:
-    """Return whether every value of an item type hashes consistently with equality."""
     return item.hashes if item.members is None else all(map(every_value_hashes, item.members))
 
 
@@ -208,7 +207,6 @@ def python_type_value_hash(expression: PythonTypeExpr) -> ValueHashItem:
 
 
 def hashes_by_value(class_hash: SetItemHash, field_values: Iterable[bool]) -> bool:
-    """Return whether the instances of a model hash by value: its class does and every value of its fields does."""
     return class_hash == "value" and all(field_values)
 
 
@@ -269,7 +267,6 @@ def field_value_hashes(
 
 
 def value_hashes(facts: ValueHashFacts) -> bool:
-    """Return whether the values validated for a data type hash as builtin values."""
     if facts.container or facts.opaque:
         return False
     if facts.python_type is not None:

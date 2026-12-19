@@ -35,7 +35,6 @@ class LegacyRow(NamedTuple):
 
     @property
     def arguments(self) -> tuple[str, ...]:
-        """The arguments of the witness."""
         return tuple(shlex.split(self.witness))
 
 

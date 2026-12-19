@@ -144,7 +144,6 @@ class AttributeFact:
     access: Access = Access.ATTRIBUTE
 
     def __post_init__(self) -> None:
-        """Refuse a row its kind, facts or access contradict."""
         has_fact = any(isinstance(fact, Fact) for fact in self.facts)
         problem = None
         if self.kind is FactKind.BOOKKEEPING and self.facts:

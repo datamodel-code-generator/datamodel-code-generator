@@ -125,7 +125,6 @@ class Context:
         return self._hints
 
     def own(self, obj: object) -> bool:
-        """Return whether an object is defined in the generated module or package."""
         module = getattr(obj, "__module__", "") or ""
         return module == self.root or module.startswith(f"{self.root}.")
 
@@ -176,7 +175,6 @@ def meta_items(meta: object) -> list[str]:
 
 
 def split_top_level(text: str) -> list[str]:
-    """Split a comma-separated type list at bracket depth zero."""
     parts: list[str] = []
     depth = 0
     current = ""
@@ -202,7 +200,6 @@ def _balanced(text: str) -> bool:
 
 
 def union_text(parts: list[str]) -> str:
-    """Return a flattened, ordered union of canonical type texts; a single member stands for itself."""
     flat: set[str] = set()
     for part in parts:
         if part.startswith("Union[") and part.endswith("]") and _balanced(part[6:-1]):
@@ -213,13 +210,11 @@ def union_text(parts: list[str]) -> str:
 
 
 def _annotated(inner: str, metas: list[list[str]], *, meta: bool) -> str:
-    """Return the text of an annotated type: its constraints sorted, as their order does not change behaviour."""
     texts = sorted(item for items in metas for item in items)
     return f"Annotated[{inner}, {', '.join(texts)}]" if meta and texts else inner
 
 
 def canonical(tp: object, ctx: Context, *, meta: bool, depth: int = 0, seen: frozenset[int] = frozenset()) -> str:  # ruff: ignore[too-many-return-statements]
-    """Return the canonical text of a type; aliases are transparent, classes keep their name."""
     if depth > MAX_DEPTH:
         return "..."
     if tp is None or tp is type(None):
@@ -267,7 +262,6 @@ def canonical(tp: object, ctx: Context, *, meta: bool, depth: int = 0, seen: fro
 
 
 def _resolve(node: ast.expr, ctx: Context) -> object:
-    """Return the object a name or attribute expression names; a hint sees only what Python's evaluation sees."""
     if isinstance(node, ast.Name):
         for space in (ctx.namespace, vars(builtins), *(() if ctx.hint else (vars(typing),))):
             if node.id in space:
@@ -305,7 +299,6 @@ def _meta_node_items(node: ast.expr, ctx: Context) -> list[str]:
 
 
 def _annotated_call_text(node: ast.Call, ctx: Context, *, meta: bool, depth: int, seen: frozenset[int]) -> str:
-    """Return the text of a call that builds an Annotated type (pydantic's con*()), else the call's source text."""
     value = _evaluated(node, ctx)
     if typing.get_origin(value) is not typing.Annotated:
         return ast.unparse(node)
@@ -313,7 +306,6 @@ def _annotated_call_text(node: ast.Call, ctx: Context, *, meta: bool, depth: int
 
 
 def canonical_node(node: ast.expr, ctx: Context, *, meta: bool, depth: int, seen: frozenset[int]) -> str:  # ruff: ignore[too-many-return-statements]
-    """Return the canonical text of a string annotation's expression, resolved in the module namespace."""
 
     def sub(child: ast.expr) -> str:
         return canonical_node(child, ctx, meta=meta, depth=depth + 1, seen=seen)
@@ -404,7 +396,6 @@ def _bases(cls: type) -> list[str]:
 
 
 def _annotations(cls: type, ctx: Context) -> dict[str, tuple[Any, Context]]:
-    """Return the field annotations of a class and its bases, each with the context of the module declaring it."""
     merged: dict[str, tuple[Any, Context]] = {}
     for klass in reversed(cls.__mro__):
         declared_in = ctx.written_in(klass.__module__)
@@ -485,7 +476,6 @@ def _no_extra_items() -> object:
 
 
 def _is_typeddict(obj: type) -> bool:
-    """Return whether a class is a TypedDict of typing or typing_extensions (typing's check misses the latter)."""
     try:
         import typing_extensions  # ruff: ignore[import-outside-top-level]
     except ImportError:
@@ -647,7 +637,6 @@ def item_signature(  # ruff: ignore[too-many-return-statements]
 
 
 def _annotation_text(annotation: object) -> str:
-    """Return an annotation as text: a postponed one as written, none as empty."""
     if annotation is inspect.Parameter.empty:
         return ""
     return annotation if isinstance(annotation, str) else inspect.formatannotation(annotation)
@@ -682,7 +671,6 @@ def _methods(cls: type) -> dict[str, str]:
 
 
 def defined_names(tree: ast.Module) -> list[str]:
-    """Return the public names a module defines at top level, in source order."""
     names: dict[str, None] = {}
     for node in tree.body:
         if isinstance(node, (ast.ClassDef, ast.FunctionDef)):
@@ -761,7 +749,6 @@ def _ref_target(ref: str, root: dict[str, Any]) -> object:
 
 
 def _example_number(schema: dict[str, Any], *, integer: bool) -> float:
-    """Return a number inside every bound of the schema (0 when it allows it)."""
     low = high = None
     low_open = high_open = False
     for key, is_open in (("minimum", False), ("exclusiveMinimum", True)):
@@ -785,7 +772,6 @@ def _example_number(schema: dict[str, Any], *, integer: bool) -> float:
 
 
 def _gap(low: float | None, high: float | None) -> float:
-    """Return the distance from an exclusive bound to the example: 1, or half the interval when it is narrower."""
     return 1 if low is None or high is None or high - low > 1 else (high - low) / 2
 
 
@@ -820,7 +806,6 @@ def example_value(schema: object, *, unpacks: bool = False) -> object:
 
 
 def _probe(validate: Callable[[object], object], rejection: tuple[type[Exception], ...], example: object) -> str:
-    """Validate the example of a validator's own schema: an exception other than a rejection makes the name unusable."""
     try:
         validate(example)
     except rejection:
@@ -993,7 +978,6 @@ class _Definitions:
         return projected
 
     def _quotient(self, shapes: dict[str, str]) -> dict[str, int]:
-        """Return each definition's class: definitions are in one class while their bodies and references match."""
         ids: dict[object, int] = {}
         classes = {key: ids.setdefault(shape, len(ids)) for key, shape in shapes.items()}
         count = len(ids)
@@ -1357,7 +1341,6 @@ def _payload_type(module: types.ModuleType) -> type:
 def payload_verdicts(
     module: types.ModuleType, payloads: list[dict[str, Any]], output_model_type: str
 ) -> dict[str, Any]:
-    """Validate each payload: msgspec.convert for msgspec Structs, a pydantic TypeAdapter for the other types."""
     try:
         validate, rejection = _validator(_payload_type(module), output_model_type)
     except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] - no validator means every payload errors
@@ -1409,7 +1392,6 @@ def _import_file(path: Path) -> types.ModuleType:
 
 
 def _import_module(name: str) -> types.ModuleType:
-    """Import one module of a generated package by its dotted name."""
     return importlib.import_module(name)
 
 
@@ -1441,7 +1423,6 @@ def model_types(path: Path) -> dict[str, type]:
 
 
 def model_verdicts(target: type, output_model_type: str, values: list[object]) -> list[list[str | None]]:
-    """Return the verdict of each value against one model and the fingerprint digest of each accepted one."""
     validate, rejection = _validator(target, output_model_type)
     found: list[list[str | None]] = []
     for value in values:

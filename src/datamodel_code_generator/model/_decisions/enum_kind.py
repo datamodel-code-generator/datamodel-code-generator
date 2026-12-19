@@ -393,5 +393,4 @@ def values_no_literal_holds(values: Iterable[object], /, *, bool_literals: bool)
 
 
 def is_tag_kind(kind: LiteralValueKind, /) -> bool:
-    """Return whether a value of the kind can tag a union variant for msgspec, which takes a str or an int, no bool."""
     return kind in {"int", "str"}

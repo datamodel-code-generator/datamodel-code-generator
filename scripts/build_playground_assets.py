@@ -219,7 +219,6 @@ _GENERATE_DEFS: dict[str, Any] = cast("dict[str, Any]", _GENERATE_SCHEMA.get("$d
 
 
 def _schema_variants(schema: dict[str, Any]) -> list[dict[str, Any]]:
-    """Flatten anyOf/oneOf and resolve $ref into concrete, non-null sub-schemas."""
     match schema:
         case {"anyOf": list() as members} | {"oneOf": list() as members}:
             return [variant for member in members for variant in _schema_variants(member)]
@@ -314,13 +313,11 @@ def _input_formats() -> list[dict[str, Any]]:
 
 
 def find_package_wheel() -> str | None:
-    """Return the generated package wheel filename when the deploy build created one."""
     wheels = sorted(GENERATED_ROOT.glob("datamodel_code_generator-*.whl"), key=lambda path: path.stat().st_mtime)
     return wheels[-1].name if wheels else None
 
 
 def build_metadata() -> dict[str, Any]:
-    """Return playground metadata derived from the current CLI parser."""
     category_values = {category.value for category in OptionCategory}
     category_order_values = set(CATEGORY_ORDER)
     if category_values != category_order_values:
@@ -485,7 +482,6 @@ def _version_list(metadata: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
 
 
 def build_versions(metadata: dict[str, Any]) -> dict[str, Any]:
-    """Return runtime version entries for the browser playground."""
     default_id, versions = _version_list(metadata)
 
     return {
@@ -506,7 +502,6 @@ def _load_playground_app() -> Any:
 
 
 def main() -> None:
-    """Write generated playground assets."""
     metadata = build_metadata()
     metadata_json = json.dumps(metadata, indent=2, ensure_ascii=False) + "\n"
     GENERATED_ROOT.mkdir(parents=True, exist_ok=True)

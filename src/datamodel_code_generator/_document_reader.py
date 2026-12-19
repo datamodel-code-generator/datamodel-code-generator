@@ -71,7 +71,6 @@ def _array_item(value: Sequence[YamlValue], token: str) -> YamlValue:
 
 
 def as_mapping(value: object) -> dict[str, YamlValue]:
-    """Return a loaded value that is a mapping, or an empty mapping for any other value."""
     return value if isinstance(value, dict) else {}
 
 

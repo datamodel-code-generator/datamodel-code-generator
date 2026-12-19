@@ -126,14 +126,12 @@ def _entry_sort_key(entry: dict[str, object]) -> tuple[tuple[int, int, int, int,
 
 
 def _contains_main_snapshot(entries: list[dict[str, object]]) -> bool:
-    """Return whether a benchmark payload includes the synthetic main snapshot."""
     return any(_entry_key(entry)[0] == MAIN_VERSION for entry in entries)
 
 
 def _current_main_entries(
     entries: list[dict[str, object]], incoming_metadata: dict[str, object], current_main_sha: str
 ) -> list[dict[str, object]]:
-    """Exclude a main snapshot when it no longer matches the repository's main SHA."""
     if not current_main_sha or not _contains_main_snapshot(entries):
         return entries
     if _string(incoming_metadata.get("main_snapshot_collector_sha")) == current_main_sha:
@@ -271,7 +269,6 @@ def _merged_metadata(
 
 
 def _update_main_snapshot_metadata(metadata: dict[str, object], incoming_metadata: dict[str, object]) -> None:
-    """Replace metadata describing the main snapshot in place."""
     safe_incoming = safe_incoming_metadata(incoming_metadata, path=DEFAULT_INCOMING_DATA)
     for key in MAIN_SNAPSHOT_METADATA_KEYS:
         if value := _string(safe_incoming.get(key)) or _string(safe_incoming.get(MAIN_SNAPSHOT_FALLBACK_KEYS[key])):
@@ -319,7 +316,6 @@ def merge_release_benchmark_history(
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parse command-line arguments."""
     parser = argparse.ArgumentParser(description="Merge release benchmark results into committed history")
     parser.add_argument("--base-data", type=Path, default=DEFAULT_BASE_DATA, help="Existing benchmark history JSON")
     parser.add_argument("--incoming-data", type=Path, default=DEFAULT_INCOMING_DATA, help="New benchmark JSON artifact")
@@ -335,7 +331,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Script entrypoint."""
     args = parse_args(argv)
     merge_release_benchmark_history(
         base_data_path=args.base_data,

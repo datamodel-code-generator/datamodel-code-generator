@@ -48,7 +48,6 @@ def missing(home: Home, repo: Repo | None = None) -> str | None:
 
 
 def _covers(site: Home, module: str, scope: str) -> bool:
-    """Return whether an adapter site holds a scope: its whole module, its def or class, or a scope within."""
     return site.path == module and (not site.name or scope == site.name or scope.startswith(f"{site.name}."))
 
 
@@ -62,18 +61,15 @@ class _Reads:
     """The reads of names and attributes in the package's modules, indexed once per module."""
 
     def __init__(self, repo: Repo, package: str) -> None:
-        """Read the modules of the package under the repository."""
         self.repo = repo
         self.package = package
         self.modules = {module: rel for rel, (_, module) in repo.names.items() if rel.startswith(package)}
         self._attributes: dict[str, dict[str, list[tuple[ast.Attribute, Scope]]]] = {}
 
     def paths(self, word: str = "") -> list[str]:
-        """Return the module paths of the package whose text holds a word."""
         return [rel for rel in self.modules.values() if word in self.repo.text(rel)]
 
     def home_of(self, rel: str, reference: Reference) -> Home | None:
-        """Return the def a name of a module leads to: a def of the class body it is read in, or one of a module."""
         model = self.repo.model(rel)
         resolution = model.resolve(reference.node)
         if resolution.scope is not None and resolution.scope.kind == "class" and resolution.bindings:
@@ -122,7 +118,6 @@ class _Reads:
 
 
 def _class_value(repo: Repo, home: Home) -> tuple[SourceModule, ast.expr] | None:
-    """Return the module and the value a class attribute or module-level name of a home is assigned once."""
     path = f"src/{PACKAGE}/{home.path}"
     if path not in repo.names:
         return None
@@ -141,7 +136,6 @@ def _is_table(model: SourceModule, value: ast.expr) -> bool:
 
 
 def _held(model: SourceModule, value: ast.expr) -> list[ast.expr]:
-    """Return a table and the values of the names it reads that hold table entries (shared rows), until none is new."""
     held: dict[int, ast.expr] = {}
     todo = [value]
     while todo:
@@ -184,7 +178,6 @@ def _builds(held: Iterable[ast.expr], model: SourceModule) -> list[Reference]:
 
 
 def _tables(reads: _Reads) -> list[Home]:
-    """Return every class attribute or module-level name of the package assigned a dispatch table."""
     found: list[Home] = []
     for rel in reads.paths("DispatchTable("):
         model = reads.repo.model(rel)
@@ -199,7 +192,6 @@ def _tables(reads: _Reads) -> list[Home]:
 
 
 def _unreached(reads: _Reads, record: BuilderHome) -> list[Home]:
-    """Return the parts of a record that the builder does not reach by reads through the parts it reaches."""
     reached = [record.builder]
     left = list(record.parts)
     while more := [
@@ -235,7 +227,6 @@ def default_contracts() -> dict[str, list[BuilderContract]]:
 
 
 def _dotted(home: Home) -> str:
-    """Return the dotted name of a home, as heki names a target."""
     return f"{module_name(home.path)}.{home.name}"
 
 
@@ -321,7 +312,6 @@ def _holders(repo: Repo, tables: Iterable[Home], package: str) -> list[tuple[str
 
 
 def _held_builds(reads: _Reads, holders: Iterable[tuple[str, SourceModule, list[ast.expr]]]) -> set[Home]:
-    """Return the defs that the entries of held table values name as their parse methods."""
     return {home for rel, model, held in holders for name in _builds(held, model) if (home := reads.home_of(rel, name))}
 
 

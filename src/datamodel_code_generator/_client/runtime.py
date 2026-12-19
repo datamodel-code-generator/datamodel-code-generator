@@ -121,16 +121,13 @@ class Capabilities:
 
     @property
     def oauth(self) -> bool:
-        """Whether an OAuth 2 flow is declared."""
         return bool(self.security & {"client_credentials", "refresh_token"})
 
     @property
     def protocols(self) -> bool:
-        """Whether a helper that the client's helper settings configure is declared."""
         return bool(self.helpers - {"webhooks", "compression"})
 
     def modules(self) -> tuple[str, ...]:
-        """Return the runtime modules the declared capabilities need, in ascending path order."""
         modules = {*_CORE, *(module for runtime in self.backends for module in runtime.modules)}
         modules.update(module for helper in self.helpers for module in _HELPERS[helper])
         modules.update(module for kind in self.signatures for module in _SIGNATURES.get(kind, _VERIFIED))
@@ -158,7 +155,6 @@ class Capabilities:
 
 
 def declared_security(plan: ClientPlan) -> frozenset[Security]:
-    """Return the credential kinds of the schemes the package's operations require, and their OAuth flows."""
     return frozenset((
         *(credential.scheme.kind for credential in plan.credentials),
         *(flow for credential in plan.credentials for flow, _ in credential.flows),
@@ -166,12 +162,10 @@ def declared_security(plan: ClientPlan) -> frozenset[Security]:
 
 
 def compresses(plan: ClientPlan) -> bool:
-    """Return whether an operation of the package accepts gzip request bodies, which the clients can then send."""
     return any("gzip" in spec.accepted_content_encodings for spec in plan.operations)
 
 
 def declared_helpers(kinds: Iterable[str], plan: ClientPlan) -> frozenset[Helper]:
-    """Return the helpers of the package's helper kinds and its operations' request codings."""
     found: set[Helper] = {_KINDS[kind] for kind in kinds}
     if compresses(plan):
         found.add("compression")
@@ -179,5 +173,4 @@ def declared_helpers(kinds: Iterable[str], plan: ClientPlan) -> frozenset[Helper
 
 
 def declared_backends(codecs: ClientCodecs, *, tools: bool = False) -> frozenset[CodecRuntime]:
-    """Return the codec runtime of the package's backend, which its bindings and tool results import, if any use it."""
     return frozenset((codecs.runtime,)) if codecs.uses or tools else frozenset()

@@ -199,7 +199,6 @@ class Decision:
 
     @property
     def avoids(self) -> bool:
-        """Return whether the rule only turns options off."""
         return all(value is False for value in self.values.values())
 
 
@@ -219,14 +218,12 @@ def _rule_values(rule: Rule) -> dict[str, OptionValue]:
 
 @cache
 def load_rules() -> LoadedRules:
-    """Load the shipped rule file, validating each rule's values through the preset or generation config model."""
     resource = files("datamodel_code_generator.resources").joinpath(RULES_RESOURCE)
     data = RulesData.model_validate_json(resource.read_text(encoding="utf-8"))
     return LoadedRules(data, {rule.id: _rule_values(rule) for rule in data.rules})
 
 
 def _condition_signals(condition: Condition) -> frozenset[str]:
-    """Return the signals a rule condition reads."""
     if isinstance(condition, SignalCondition):
         return frozenset({condition.signal})
     if isinstance(condition, RatioCondition):
@@ -258,14 +255,12 @@ def matches(condition: Condition, counts: Mapping[str, int]) -> bool:
 
 
 def pascal_case_input_stem(stem: str | None, taken: AbstractSet[str]) -> str | None:
-    """Return a class name made of the words of an input file name, unless a named schema already has that name."""
     if not stem or not (name := pascal_words(stem, digit_prefix="Model")):
         return None
     return None if normalize_name(name) in taken else name
 
 
 def format_text(template: str, signals: Signals) -> str:
-    """Fill a rule text with signal counts and facts: none for an empty fact, not measured for a missing one."""
     return template.format_map({
         **dict.fromkeys(SIGNAL_NAMES | FACT_NAMES, "not measured"),
         **signals.counts,
@@ -274,7 +269,6 @@ def format_text(template: str, signals: Signals) -> str:
 
 
 def decide(rules: LoadedRules, signals: Signals, *, scope: RunScope, input_stem: str | None) -> list[Decision]:
-    """Return one decision per decision group: the first of its rules that applies, fires, and has its values."""
     decided: set[str] = set()
     decisions: list[Decision] = []
     for rule in rules.data.rules:
