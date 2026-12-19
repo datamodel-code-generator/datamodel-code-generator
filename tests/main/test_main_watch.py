@@ -3034,19 +3034,22 @@ class _OnceHandled:
     watchfiles reports for ``path`` and announces the change itself in one batch at the next poll, late or not like
     any other batch. The step waits until the watcher has finished that batch and its last generation found ``path``
     as it is, so its own change reaches the watcher in a later batch, and a generation the batch starts for a change
-    the watcher already saw finds ``path`` as the previous step left it.
+    the watcher already saw finds ``path`` as the previous step left it. A change that only an event reports, such as
+    a new file in a configured directory, is announced the same way: ``announced`` is its path.
     """
 
     path: Path
     action: Callable[[], None]
+    announced: Path | None = None
 
 
 @dataclass(frozen=True)
 class _Announced:
     """A watch step that runs ``action``, which changes ``path``, and announces that change itself.
 
-    A native watcher on a host whose own watcher dcg does not use, macOS's, can lose the event for good, so the harness
-    drops every event watchfiles reports for ``path`` and announces the change in one batch at the next poll.
+    watchfiles can lose the event for good: its native watcher on a host whose own watcher dcg does not use, macOS's,
+    and its polling one, which clears an event that arrives while a poll times out. The harness drops every event
+    watchfiles reports for ``path`` and announces the change in one batch at the next poll.
     """
 
     path: Path
@@ -3099,7 +3102,8 @@ def _watch_in_steps(
         for index, step in enumerate(steps)
         if isinstance(step, (_OnceHandled, _Announced))
     ]
-    dropped_paths = {path for _index, path in announced_paths}
+    announced_later = {step.announced.resolve() for step in steps if isinstance(step, _OnceHandled) and step.announced}
+    dropped_paths = {path for _index, path in announced_paths} | announced_later
     pending_announcements: set[Path] = set()
     events: list[str] = [] if timeline is None else timeline
 
@@ -3151,6 +3155,9 @@ def _watch_in_steps(
             handled.wait_for(lambda: handled_change() or watch_ended.is_set(), WATCH_STEPS_TIMEOUT_SECONDS)
             handled_before_steps.append((step.path, handled_change()))
         step.action()
+        if step.announced is not None:
+            with handled:
+                pending_announcements.add(step.announced.resolve())
 
     monkeypatch.setattr(watchfiles, "watch", observed_watch)
     generations: list[bool] = []
@@ -3271,7 +3278,7 @@ def test_watch_polling_keeps_scanning_a_configured_directory_that_is_removed_and
         [
             lambda: template_directory.rename(removed_directory),
             _OnceHandled(template_directory, lambda: removed_directory.rename(template_directory)),
-            lambda: _write_atomically(template_file, "changed"),
+            _Announced(template_file, lambda: _write_atomically(template_file, "changed")),
         ],
         late_events=late_events,
     )
@@ -3310,7 +3317,10 @@ def test_watch_polling_regenerates_for_a_template_added_after_a_fingerprint_fall
         "darwin",
         dependencies,
         added_template,
-        [header_file.unlink, _OnceHandled(header_file, lambda: _write_atomically(added_template, "root"))],
+        [
+            header_file.unlink,
+            _OnceHandled(header_file, lambda: _write_atomically(added_template, "root"), announced=added_template),
+        ],
         late_events=late_events,
     )
 
