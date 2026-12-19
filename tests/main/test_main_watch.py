@@ -1049,6 +1049,7 @@ def test_watch_cli_regenerates_file_output_on_change(tmp_path: Path) -> None:
     """
     input_file = tmp_path / "schema.json"
     output_file = tmp_path / "output.py"
+    output = _WatchedOutput(output_file)
     input_file.write_text(WATCH_SCHEMA_INITIAL, encoding="utf-8")
     process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
         input_file,
@@ -1062,10 +1063,10 @@ def test_watch_cli_regenerates_file_output_on_change(tmp_path: Path) -> None:
             stderr_lines,
             input_file,
             WATCH_SCHEMA_CHANGED,
-            _file_contains(output_file, "age: int | None = None"),
+            output.contains("age: int | None = None"),
             "file output to be regenerated",
         )
-        assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
+        assert_output(output.text, suffix=".py")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
@@ -1077,6 +1078,7 @@ def test_watch_cli_regenerates_file_output_on_change(tmp_path: Path) -> None:
 def test_watch_cli_keeps_watching_beside_an_unreadable_directory(tmp_path: Path) -> None:
     input_file = tmp_path / "schema.json"
     output_file = tmp_path / "output.py"
+    output = _WatchedOutput(output_file)
     unreadable_directory = tmp_path / "pgdata"
     input_file.write_text(WATCH_SCHEMA_INITIAL, encoding="utf-8")
     (tmp_path / "pyproject.toml").write_text("[tool.datamodel-codegen]\n", encoding="utf-8")
@@ -1093,10 +1095,10 @@ def test_watch_cli_keeps_watching_beside_an_unreadable_directory(tmp_path: Path)
                 stderr_lines,
                 input_file,
                 WATCH_SCHEMA_CHANGED,
-                _file_contains(output_file, "age: int | None = None"),
+                output.contains("age: int | None = None"),
                 "file output to be regenerated",
             )
-            assert_output(output_file.read_text(encoding="utf-8"))
+            assert_output(output.text)
         finally:
             _stop_watch_cli(process, stdout_thread, stderr_thread)
     finally:
@@ -1248,6 +1250,7 @@ def test_watch_cli_regenerates_for_consecutive_input_changes_without_restart(
     file_change_data_path = WATCH_DATA_PATH / "file_change"
     input_file = tmp_path / "schema.json"
     output_file = tmp_path / "output.py"
+    output = _WatchedOutput(output_file)
     input_file.write_text((file_change_data_path / "initial.json").read_text(encoding="utf-8"), encoding="utf-8")
     monkeypatch.setenv("WATCHFILES_FORCE_POLLING", "false")
     process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
@@ -1263,11 +1266,11 @@ def test_watch_cli_regenerates_for_consecutive_input_changes_without_restart(
             process,
             stdout_lines,
             stderr_lines,
-            _file_contains(output_file, "age: int | None = None"),
+            output.contains("age: int | None = None"),
             "the first consecutive input change to regenerate",
             change=lambda: first_update.replace(input_file),
         )
-        assert_output(output_file.read_text(encoding="utf-8"), name="changed", suffix=".py")
+        assert_output(output.text, name="changed", suffix=".py")
         time.sleep(0.05)
         second_update = tmp_path / "schema-second-update.json"
         second_update.write_text((file_change_data_path / "initial.json").read_text(encoding="utf-8"), encoding="utf-8")
@@ -1275,11 +1278,11 @@ def test_watch_cli_regenerates_for_consecutive_input_changes_without_restart(
             process,
             stdout_lines,
             stderr_lines,
-            _file_lacks(output_file, "age: int | None = None"),
+            output.contains("name: str", excluded="age: "),
             "the second consecutive input change to regenerate without re-sending it",
             change=lambda: second_update.replace(input_file),
         )
-        assert_output(output_file.read_text(encoding="utf-8"), name="initial", suffix=".py")
+        assert_output(output.text, name="initial", suffix=".py")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
@@ -1291,6 +1294,7 @@ def test_watch_cli_regenerates_when_a_symlinked_input_is_repointed(tmp_path: Pat
     second_input = tmp_path / "second" / "schema.json"
     input_link = tmp_path / "input.json"
     output_file = tmp_path / "output.py"
+    output = _WatchedOutput(output_file)
     first_input.parent.mkdir()
     second_input.parent.mkdir()
     first_input.write_text((file_change_data_path / "initial.json").read_text(encoding="utf-8"), encoding="utf-8")
@@ -1312,11 +1316,11 @@ def test_watch_cli_regenerates_when_a_symlinked_input_is_repointed(tmp_path: Pat
             process,
             stdout_lines,
             stderr_lines,
-            _file_contains(output_file, "age: int | None = None"),
+            output.contains("age: int | None = None"),
             "the repointed symlink input to regenerate",
             change=change,
         )
-        assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
+        assert_output(output.text, suffix=".py")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
@@ -1328,6 +1332,7 @@ def test_watch_cli_regenerates_when_a_symlinked_input_directory_is_repointed(tmp
     second_directory = tmp_path / "second"
     input_link = tmp_path / "link"
     output_file = tmp_path / "output.py"
+    output = _WatchedOutput(output_file)
     first_directory.mkdir()
     second_directory.mkdir()
     (first_directory / "schema.json").write_text(
@@ -1354,11 +1359,11 @@ def test_watch_cli_regenerates_when_a_symlinked_input_directory_is_repointed(tmp
             process,
             stdout_lines,
             stderr_lines,
-            _file_contains(output_file, "age: int | None = None"),
+            output.contains("age: int | None = None"),
             "the repointed symlink ancestor input to regenerate",
             change=change,
         )
-        assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
+        assert_output(output.text, suffix=".py")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
@@ -1372,7 +1377,7 @@ def test_watch_cli_reloads_custom_formatter_module_after_edit(
     project_directory = tmp_path / "project"
     formatter_directory = tmp_path / "formatter"
     input_file = project_directory / "schema.json"
-    output_file = project_directory / "output.py"
+    output = _WatchedOutput(project_directory / "output.py")
     formatter_name = "reloadable_watch"
     formatter_file = formatter_directory / f"{formatter_name}.py"
     project_directory.mkdir()
@@ -1396,12 +1401,12 @@ def test_watch_cli_reloads_custom_formatter_module_after_edit(
     monkeypatch.setenv("WATCHFILES_FORCE_POLLING", "false")
     process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
         input_file,
-        output_file,
+        output.path,
         working_directory=project_directory,
     )
 
     try:
-        assert_output(output_file.read_text(encoding="utf-8"), name="initial", suffix=".py")
+        assert_output(output.path.read_text(encoding="utf-8"), name="initial", suffix=".py")
         time.sleep(WATCH_CLI_CHANGE_RETRY_SECONDS)
         formatter_update = formatter_directory / "reloadable-watch-update.py"
         shutil.copyfile(
@@ -1419,11 +1424,11 @@ def test_watch_cli_reloads_custom_formatter_module_after_edit(
             process,
             stdout_lines,
             stderr_lines,
-            _file_contains(output_file, 'formatter_revision = "changed"'),
+            output.contains('formatter_revision = "changed"'),
             "the edited custom formatter module to be reloaded",
             change=change,
         )
-        assert_output(output_file.read_text(encoding="utf-8"), name="changed", suffix=".py")
+        assert_output(output.text, name="changed", suffix=".py")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
@@ -1437,7 +1442,7 @@ def test_watch_cli_reloads_custom_formatter_package_after_refactor(
     formatter_directory = tmp_path / "formatter"
     package_directory = formatter_directory / "reloadable_watch_package"
     input_file = project_directory / "schema.json"
-    output_file = project_directory / "output.py"
+    output = _WatchedOutput(project_directory / "output.py")
     execution_marker = tmp_path / "formatter-executions.txt"
     helper_file = package_directory / "helper.py"
     project_directory.mkdir()
@@ -1458,13 +1463,13 @@ def test_watch_cli_reloads_custom_formatter_package_after_refactor(
     monkeypatch.setenv("WATCHFILES_FORCE_POLLING", "false")
     process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
         input_file,
-        output_file,
+        output.path,
         ["--watch-delay", "0.5"],
         working_directory=project_directory,
     )
 
     try:
-        assert_output(output_file.read_text(encoding="utf-8"), name="initial", suffix=".py")
+        assert_output(output.path.read_text(encoding="utf-8"), name="initial", suffix=".py")
         assert_output(execution_marker.read_text(encoding="utf-8"), name="initial_marker")
         time.sleep(WATCH_CLI_CHANGE_RETRY_SECONDS)
         helper_update = formatter_directory / "helper-update.py"
@@ -1482,11 +1487,11 @@ def test_watch_cli_reloads_custom_formatter_package_after_refactor(
             process,
             stdout_lines,
             stderr_lines,
-            _file_contains(output_file, 'formatter_revision = "changed"'),
+            output.contains('formatter_revision = "changed"'),
             "the edited custom formatter helper to be reloaded",
             change=change,
         )
-        assert_output(output_file.read_text(encoding="utf-8"), name="changed", suffix=".py")
+        assert_output(output.text, name="changed", suffix=".py")
         assert_output(execution_marker.read_text(encoding="utf-8"), name="changed_marker")
         time.sleep(WATCH_CLI_CHANGE_RETRY_SECONDS)
         shutil.copyfile(
@@ -1507,11 +1512,11 @@ def test_watch_cli_reloads_custom_formatter_package_after_refactor(
             process,
             stdout_lines,
             stderr_lines,
-            _file_contains(output_file, 'formatter_revision = "refactored"'),
+            output.contains('formatter_revision = "refactored"'),
             "the refactored custom formatter package to be reloaded",
             change=change,
         )
-        assert_output(output_file.read_text(encoding="utf-8"), name="refactored", suffix=".py")
+        assert_output(output.text, name="refactored", suffix=".py")
         assert_output(execution_marker.read_text(encoding="utf-8"), name="refactored_marker")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
@@ -3496,6 +3501,7 @@ def test_watch_cli_regenerates_directory_output_on_change(tmp_path: Path, layout
     input_file = input_dir / "schema.json"
     output_dir = {"sibling": tmp_path / "models", "child": input_dir / "models", "same": input_dir}[layout]
     output_file = output_dir / "schema.py"
+    output = _WatchedOutput(output_file)
     input_file.write_text(WATCH_SCHEMA_INITIAL, encoding="utf-8")
     process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
         input_dir,
@@ -3510,10 +3516,10 @@ def test_watch_cli_regenerates_directory_output_on_change(tmp_path: Path, layout
             stderr_lines,
             input_file,
             WATCH_SCHEMA_CHANGED,
-            _file_contains(output_file, "age: int | None = None"),
+            output.contains("age: int | None = None"),
             "directory output to be regenerated",
         )
-        assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
+        assert_output(output.text, suffix=".py")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
@@ -3524,6 +3530,7 @@ def test_watch_cli_regenerates_on_nested_reference_change(tmp_path: Path) -> Non
     input_file = schema_dir / "root.json"
     referenced_file = schema_dir / "child.json"
     output_file = tmp_path / "output.py"
+    output = _WatchedOutput(output_file)
     process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
         input_file,
         output_file,
@@ -3536,10 +3543,10 @@ def test_watch_cli_regenerates_on_nested_reference_change(tmp_path: Path) -> Non
             stderr_lines,
             referenced_file,
             (schema_dir / "child_changed.json").read_text(encoding="utf-8"),
-            _file_contains(output_file, "age: int | None = None"),
+            output.contains("age: int | None = None"),
             "nested reference output to be regenerated",
         )
-        assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
+        assert_output(output.text, suffix=".py")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
@@ -3550,6 +3557,7 @@ def test_watch_cli_regenerates_on_xmlschema_include_change(tmp_path: Path) -> No
     input_file = schema_dir / "root.xsd"
     included_file = schema_dir / "child.xsd"
     output_file = tmp_path / "output.py"
+    output = _WatchedOutput(output_file)
     process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
         input_file,
         output_file,
@@ -3563,10 +3571,10 @@ def test_watch_cli_regenerates_on_xmlschema_include_change(tmp_path: Path) -> No
             stderr_lines,
             included_file,
             (schema_dir / "child_changed.xsd").read_text(encoding="utf-8"),
-            _file_contains(output_file, "age: conint(ge=-2147483648, le=2147483647) | None = None"),
+            output.contains("age: conint(ge=-2147483648, le=2147483647) | None = None"),
             "included XML Schema output to be regenerated",
         )
-        assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
+        assert_output(output.text, suffix=".py")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
@@ -3578,6 +3586,7 @@ def test_watch_cli_regenerates_on_protobuf_import_change(tmp_path: Path) -> None
     input_file = schema_dir / "root.proto"
     imported_file = schema_dir / "child.proto"
     output_file = tmp_path / "output.py"
+    output = _WatchedOutput(output_file)
     process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
         input_file,
         output_file,
@@ -3591,10 +3600,10 @@ def test_watch_cli_regenerates_on_protobuf_import_change(tmp_path: Path) -> None
             stderr_lines,
             imported_file,
             (schema_dir / "child_changed.proto").read_text(encoding="utf-8"),
-            _file_contains(output_file, "age: int | None = 0"),
+            output.contains("age: int | None = 0"),
             "imported Protocol Buffers output to be regenerated",
         )
-        assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
+        assert_output(output.text, suffix=".py")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
@@ -3607,6 +3616,7 @@ def test_watch_cli_recovers_when_an_existing_protobuf_import_adds_a_missing_nest
     imported_file = schema_dir / "child.proto"
     missing_import = schema_dir / "nested" / "grandchild.proto"
     output_file = tmp_path / "output.py"
+    output = _WatchedOutput(output_file)
     process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
         input_file,
         output_file,
@@ -3623,17 +3633,16 @@ def test_watch_cli_recovers_when_an_existing_protobuf_import_adds_a_missing_nest
             lambda: _lines_contain(stderr_lines, "Invalid Protocol Buffers schema"),
             "the missing nested protobuf import to fail",
         )
-        completed_before_create = sum(line.strip() == "Done." for line in stdout_lines)
         missing_import.parent.mkdir()
-        shutil.copyfile(schema_dir / "grandchild.proto", missing_import)
         _wait_for_watch_cli(
             process,
             stdout_lines,
             stderr_lines,
-            lambda: sum(line.strip() == "Done." for line in stdout_lines) > completed_before_create,
+            output.contains("grandchild: Grandchild"),
             "the newly created nested protobuf import to recover generation",
+            change=lambda: shutil.copyfile(schema_dir / "grandchild.proto", missing_import),
         )
-        assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
+        assert_output(output.text, suffix=".py")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
@@ -3777,6 +3786,7 @@ def test_watch_cli_recovers_when_missing_alias_configuration_is_created(tmp_path
     project_directory = tmp_path / "project"
     input_file = project_directory / "schema.json"
     output_file = project_directory / "output.py"
+    output = _WatchedOutput(output_file)
     pyproject_file = project_directory / "pyproject.toml"
     aliases_file = project_directory / "missing-aliases.json"
     project_directory.mkdir()
@@ -3804,11 +3814,11 @@ def test_watch_cli_recovers_when_missing_alias_configuration_is_created(tmp_path
             process,
             stdout_lines,
             stderr_lines,
-            _file_contains(output_file, "first_name: str"),
+            output.contains("first_name: str"),
             "the created aliases file to recover generation",
             change=create_aliases,
         )
-        assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
+        assert_output(output.text, suffix=".py")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
@@ -3820,6 +3830,7 @@ def test_watch_cli_recovers_when_missing_custom_formatter_is_created(
     formatter_directory = tmp_path / "formatters"
     input_file = project_directory / "schema.json"
     output_file = project_directory / "output.py"
+    output = _WatchedOutput(output_file)
     pyproject_file = project_directory / "pyproject.toml"
     formatter_file = formatter_directory / "future_formatter.py"
     project_directory.mkdir()
@@ -3850,11 +3861,11 @@ def test_watch_cli_recovers_when_missing_custom_formatter_is_created(
             process,
             stdout_lines,
             stderr_lines,
-            _file_contains(output_file, 'formatter_revision = "initial"'),
+            output.contains('formatter_revision = "initial"'),
             "the created custom formatter to recover generation",
             change=create_formatter,
         )
-        assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
+        assert_output(output.text, suffix=".py")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
@@ -3929,6 +3940,7 @@ def test_watch_cli_update_lock_watches_the_input_an_argument_gives(tmp_path: Pat
     (tmp_path / "first.json").write_text('{"title": "First", "type": "object"}\n', encoding="utf-8")
     input_file = tmp_path / "second.json"
     output_file = tmp_path / "output.py"
+    output = _WatchedOutput(output_file)
     input_file.write_text('{"title": "Second", "type": "object"}\n', encoding="utf-8")
     process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _wait_for_watch_cli_ready(
         *_start_watch_process(
@@ -3949,10 +3961,10 @@ def test_watch_cli_update_lock_watches_the_input_an_argument_gives(tmp_path: Pat
             stderr_lines,
             input_file,
             '{"title": "Second", "type": "object", "properties": {"added": {"type": "string"}}}\n',
-            _file_contains(output_file, "added: str | None = None"),
+            output.contains("added: str | None = None"),
             "the input of the argument to be regenerated",
         )
-        assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
+        assert_output(output.text, suffix=".py")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
@@ -4664,7 +4676,7 @@ def test_watch_cli_catches_up_changes_queued_while_restarting_roots(
     formatter_directory = tmp_path / "formatter"
     template_directory = tmp_path / "templates"
     input_file = project_directory / "schema.json"
-    output_file = project_directory / "output.py"
+    output = _WatchedOutput(project_directory / "output.py")
     pyproject_file = project_directory / "pyproject.toml"
     marker_file = tmp_path / "formatter-started"
     release_file = tmp_path / "formatter-release"
@@ -4688,12 +4700,12 @@ def test_watch_cli_catches_up_changes_queued_while_restarting_roots(
     monkeypatch.setenv("DATAMODEL_CODEGEN_WATCH_BLOCK_TIMEOUT", "5")
     process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
         input_file,
-        output_file,
+        output.path,
         working_directory=project_directory,
     )
 
     try:
-        assert_output(output_file.read_text(encoding="utf-8"), name="initial", suffix=".py")
+        assert_output(output.path.read_text(encoding="utf-8"), name="initial", suffix=".py")
         time.sleep(WATCH_CLI_CHANGE_RETRY_SECONDS)
         pyproject_update = project_directory / "pyproject-update.toml"
         pyproject_update.write_text(
@@ -4727,17 +4739,14 @@ def test_watch_cli_catches_up_changes_queued_while_restarting_roots(
             process,
             stdout_lines,
             stderr_lines,
-            _OutputCondition(
-                (output_file,),
-                lambda texts: (
-                    "age: int | None = None" in texts[0]
-                    and _lines_contain(stdout_lines, "Detected changes while restarting the watcher")
-                ),
+            output.contains(
+                "age: int | None = None",
+                also=lambda: _lines_contain(stdout_lines, "Detected changes while restarting the watcher"),
             ),
             "the queued input change to be caught up after the watcher restart",
             change=release_file.touch,
         )
-        assert_output(output_file.read_text(encoding="utf-8"), name="changed", suffix=".py")
+        assert_output(output.text, name="changed", suffix=".py")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
@@ -4825,6 +4834,7 @@ def test_watch_cli_reports_generation_error_after_change(tmp_path: Path) -> None
 def test_watch_migration_notice_is_not_repeated(notice: str, tmp_path: Path) -> None:
     input_file = tmp_path / "schema.json"
     output_file = tmp_path / "output.py"
+    output = _WatchedOutput(output_file)
     shutil.copyfile(JSON_SCHEMA_DATA_PATH / "migration_notice.json", input_file)
     command = _watch_cli_command(
         input_file,
@@ -4849,7 +4859,7 @@ def test_watch_migration_notice_is_not_repeated(notice: str, tmp_path: Path) -> 
             stderr_lines,
             input_file,
             (JSON_SCHEMA_DATA_PATH / "migration_notice_changed.json").read_text(encoding="utf-8"),
-            _file_contains(output_file, "age: int | None = None"),
+            output.contains("age: int | None = None"),
             "changed model output",
         )
         prefix = "Default formatters" if notice == "default" else "Black/isort"
@@ -4861,7 +4871,7 @@ def test_watch_migration_notice_is_not_repeated(notice: str, tmp_path: Path) -> 
             ),
             name="warnings",
         )
-        assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
+        assert_output(output.text, suffix=".py")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
@@ -4873,7 +4883,7 @@ def test_watch_cli_keeps_input_changes_during_generation(
     project_directory = tmp_path / "project"
     formatter_directory = project_directory
     input_file = project_directory / "schema.json"
-    output_file = project_directory / "output.py"
+    output = _WatchedOutput(project_directory / "output.py")
     pyproject_file = project_directory / "pyproject.toml"
     marker_file = tmp_path / "formatter-started"
     release_file = tmp_path / "formatter-release"
@@ -4896,14 +4906,14 @@ def test_watch_cli_keeps_input_changes_during_generation(
     monkeypatch.setenv("DATAMODEL_CODEGEN_WATCH_BLOCK_TIMEOUT", "5")
     process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
         input_file,
-        output_file,
+        output.path,
         working_directory=project_directory,
     )
 
     try:
         marker_file.unlink()
         release_file.unlink()
-        assert_output(output_file.read_text(encoding="utf-8"), name="initial", suffix=".py")
+        assert_output(output.path.read_text(encoding="utf-8"), name="initial", suffix=".py")
         time.sleep(WATCH_CLI_CHANGE_RETRY_SECONDS)
         pyproject_update = project_directory / "pyproject-update.toml"
         pyproject_update.write_text(
@@ -4933,11 +4943,11 @@ def test_watch_cli_keeps_input_changes_during_generation(
             process,
             stdout_lines,
             stderr_lines,
-            _file_contains(output_file, "age: int | None = None"),
+            output.contains("age: int | None = None"),
             "the input changed during formatting to regenerate",
             change=change,
         )
-        assert_output(output_file.read_text(encoding="utf-8"), name="changed", suffix=".py")
+        assert_output(output.text, name="changed", suffix=".py")
     finally:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
