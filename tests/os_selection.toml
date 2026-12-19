@@ -3,7 +3,7 @@
 # there. scripts/os_selection.py reads the file (its docstring has the rules), checks it and writes `cover`.
 
 # The tests of scripts/ and of the repository's own files. CI runs them on Ubuntu only, on every Python version on main
-# and on Python 3.14 alone in a pull request.
+# and on Python 3.14 in a pull request, whose other Pythons run only those that 3.14 skips.
 scripts = [
   "tests/test_*_script.py",
   "tests/test_architecture_boundaries.py",

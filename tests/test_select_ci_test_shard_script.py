@@ -184,13 +184,20 @@ def test_recipe_cli_validates_external_cases(case: str, tmp_path: Path) -> None:
     [
         pytest.param(["tests/test_one.py\r\ntests/nested\r\n", "tests/test_split.py"], id="windows-lines"),
         pytest.param(["tests/test_one.py tests/test_gone.py\n"], id="unknown"),
+        pytest.param(["tests/test_one.py\r\n!tests/test_one.py::test_it\r\n"], id="kept"),
+        pytest.param(
+            ["tests/test_one.py !tests/test_one.py::test_gone !tests/test_two.py::test_it"], id="unknown-kept"
+        ),
         pytest.param(["tests/test_one.py", "\r\n"], id="lost-list"),
     ],
 )
 def test_exclude_reads_a_printed_list(
     given: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """An --exclude value is a list with either line ending; a path that leaves out no test, or no path, fails."""
+    """An --exclude value is a list with either line ending, and a `!` line keeps one test of a module it leaves out.
+
+    A path that names no test, or a value without a path, fails.
+    """
     for name in ("test_one", "test_split", "test_kept", "nested/test_two"):
         path = tmp_path / f"tests/{name}.py"
         path.parent.mkdir(parents=True, exist_ok=True)

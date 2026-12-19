@@ -8,7 +8,7 @@ Paths and node ids in the file are relative to the repository root, and a test f
 parametrizations (the ids of some differ by platform and Python):
 
 - ``scripts``: globs of the test modules of scripts/ and of the repository's own files. Windows and macOS never run
-  them, and a pull request runs them on one Python version (the shard selection of .github/workflows/test.yaml).
+  them, and a pull request runs them on one Python version (scripts/tests_of_scripts.py).
 - ``ubuntu-only``: globs of the other test modules that Windows and macOS never run.
 - ``[select]``, each a reason to keep tests:
   - ``facts``: whole test modules that name, in ``needs(...)`` or ``varies_with=(...)``, a capability of
@@ -31,7 +31,6 @@ once per process, not once per test)::
 
 usage:
   python scripts/os_selection.py check            fail on an entry that names no test module or no test function
-  python scripts/os_selection.py scripts          print the test modules of scripts/
   python scripts/os_selection.py ubuntu-only      print the test modules Windows and macOS never run
   python scripts/os_selection.py cover MAP        rewrite ``cover`` from a per-test coverage map
 """
@@ -167,6 +166,9 @@ class Selection:
             _strings(select, "tests", "select.tests"),
             _strings(select, "cover", "select.cover"),
         )
+
+    def script_modules(self) -> frozenset[str]:
+        return _glob(self.root, self.scripts)
 
     def _rule_holds(self, module: str) -> bool:
         """Return whether the ``facts`` or ``source`` rule keeps a whole module."""
@@ -375,7 +377,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--file", type=Path, default=SELECTION, help="the selection file (tests/os_selection.toml)")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="fail on an entry that names no test module or no test function")
-    commands.add_parser("scripts", help="print the test modules of scripts/")
     commands.add_parser("ubuntu-only", help="print the test modules Windows and macOS never run")
     cover_command = commands.add_parser("cover", help="rewrite the cover from a per-test coverage map")
     cover_command.add_argument("map", type=Path, help="a coverage data file with branch arcs and test contexts")
@@ -390,9 +391,8 @@ def main(argv: list[str] | None = None) -> int:
             if problems := list(selection.stale()):
                 print(*problems, sep="\n", file=sys.stderr)
                 return 1
-        case "scripts" | "ubuntu-only" as listed:
-            modules = _glob(ROOT, selection.scripts) if listed == "scripts" else selection.excluded
-            print(*sorted(modules), sep="\n")
+        case "ubuntu-only":
+            print(*sorted(selection.excluded), sep="\n")
         case "cover":
             write_cover(args.file, cover(selection, args.map, platform_functions(ROOT)))
     return 0

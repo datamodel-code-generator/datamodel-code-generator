@@ -34,10 +34,10 @@ def test_selection_names_only_existing_tests() -> None:
 @pytest.mark.allow_direct_assert("the list grows with each test of scripts/: its members are checked, not stored")
 def test_ubuntu_only_prints_the_tests_of_scripts() -> None:
     modules = _run_script("ubuntu-only").stdout.splitlines()
-    scripts = _run_script("scripts").stdout.splitlines()
-    assert (modules, scripts) == (sorted(modules), sorted(scripts))
+    scripts = os_selection.Selection.load(os_selection.SELECTION, ROOT).script_modules()
+    assert modules == sorted(modules)
     assert "tests/test_os_selection_script.py" in scripts
-    assert set(modules) - set(scripts) == {"tests/main/test_payload_validation.py"}
+    assert set(modules) - scripts == {"tests/main/test_payload_validation.py"}
     assert all((ROOT / module).is_file() for module in modules)
 
 

@@ -1021,18 +1021,19 @@ jobs:
         if [ -n "$EXCLUDE_TESTS" ]; then
           exclude_args=(--exclude "$EXCLUDE_TESTS")
         fi
-        # Windows and macOS run no test of scripts/; a pull request runs them on Python 3.14 alone.
+        # Windows and macOS run no test of scripts/; a pull request runs them on Python 3.14, and on its other Pythons
+        # only those that 3.14 skips (the list names them).
         # The selection splits the printed list itself: a loop here kept the CR of every line but the last on Windows.
-        list=""
+        list=()
         if [ "$OS" != "ubuntu-24.04" ]; then
-          list=ubuntu-only
+          list=(scripts/os_selection.py ubuntu-only)
         elif [ "$GITHUB_EVENT_NAME" = pull_request ] && [ "$SHARD_PROFILE" != 3.14 ]; then
-          list=scripts
+          list=(scripts/tests_of_scripts.py)
         fi
-        if [ -n "$list" ]; then
+        if [ "${#list[@]}" -gt 0 ]; then
           python_bin=".tox/$TOX_ENV/bin/python"
           [ -x "$python_bin" ] || python_bin=".tox/$TOX_ENV/Scripts/python.exe"
-          modules=$("$python_bin" scripts/os_selection.py "$list")
+          modules=$("$python_bin" "${list[@]}")
           exclude_args+=(--exclude "$modules")
         fi
         python scripts/select_ci_test_shard.py --profile "$SHARD_PROFILE" "${exclude_args[@]}" --write-recipe .tox/ci-shard-recipe.json

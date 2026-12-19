@@ -1,0 +1,2 @@
+tests/test_tool_script.py
+!tests/test_tool_script.py::test_parameter
