@@ -13,6 +13,7 @@ windows	select_ci_test_shard_script/discovery_includes_new_files_and_methods[win
 [test_exclude_reads_a_printed_list]
 kept	select_ci_test_shard_script/exclude_reads_a_printed_list[kept].txt
 lost-list	select_ci_test_shard_script/exclude_reads_a_printed_list[lost-list].txt
+repeated	select_ci_test_shard_script/exclude_reads_a_printed_list[repeated].txt	= select_ci_test_shard_script/exclude_reads_a_printed_list[kept].txt
 unknown	select_ci_test_shard_script/exclude_reads_a_printed_list[unknown].txt
 unknown-kept	select_ci_test_shard_script/exclude_reads_a_printed_list[unknown-kept].txt
 windows-lines	select_ci_test_shard_script/exclude_reads_a_printed_list[windows-lines].txt

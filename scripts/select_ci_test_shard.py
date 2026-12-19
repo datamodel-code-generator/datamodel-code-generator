@@ -165,7 +165,7 @@ def _excluded_paths(given: Iterable[str]) -> tuple[str, ...]:
     leaves out no test or an unknown test to keep fails: the caller's list was lost or misread.
     """
     values = [value.split() for value in given]
-    paths = tuple(path for value in values for path in value)
+    paths = tuple(dict.fromkeys(path for value in values for path in value))
     items = _collect_test_items()
     kept = {f"!{test}" for path in paths if path[0] == "!" for test in _kept_module_tests(path, paths)}
     if unknown := [

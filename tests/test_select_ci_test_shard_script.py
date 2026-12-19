@@ -188,6 +188,7 @@ def test_recipe_cli_validates_external_cases(case: str, tmp_path: Path) -> None:
         pytest.param(
             ["tests/test_one.py !tests/test_one.py::test_gone !tests/test_two.py::test_it"], id="unknown-kept"
         ),
+        pytest.param(["tests/test_one.py !tests/test_one.py::test_it"] * 2, id="repeated"),
         pytest.param(["tests/test_one.py", "\r\n"], id="lost-list"),
     ],
 )
