@@ -35,7 +35,6 @@ def test_deferred_override_of_a_parent_defined_later(output_file: Path, option_s
 
 
 def test_request_response_variant_keeps_a_constrained_override(output_file: Path) -> None:
-    """Keep the constrained property a child declares over an inherited one in its request and response variants."""
     run_main_and_assert(
         input_path=DEFERRED_PATH / "request_response_override.json",
         output_path=output_file,
@@ -45,7 +44,6 @@ def test_request_response_variant_keeps_a_constrained_override(output_file: Path
 
 
 def test_list_restated_over_an_inherited_list_const(output_file: Path) -> None:
-    """Restate an inherited list ``const`` as an array: the copy keeps the list type of the const in the child's."""
     run_main_and_assert(
         input_path=DEFERRED_PATH / "list_const_restated.json",
         output_path=output_file,
@@ -55,7 +53,6 @@ def test_list_restated_over_an_inherited_list_const(output_file: Path) -> None:
 
 
 def test_default_values_beside_a_required_name_no_schema_declares(output_file: Path) -> None:
-    """Apply ``--default-values`` to a child whose parent requires a name that no schema declares, as the child does."""
     run_main_and_assert(
         input_path=DEFERRED_PATH / "required_name_without_schema.json",
         output_path=output_file,
@@ -65,7 +62,6 @@ def test_default_values_beside_a_required_name_no_schema_declares(output_file: P
 
 
 def test_required_only_name_keeps_the_serialization_alias_of_the_child(output_file: Path) -> None:
-    """Keep the alias ``--serialization-aliases`` gives a child that requires a property of a later parent."""
     run_main_and_assert(
         input_path=DEFERRED_PATH / "required_only_alias.json",
         output_path=output_file,

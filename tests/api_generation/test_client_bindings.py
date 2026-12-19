@@ -73,7 +73,6 @@ def test_client_model_bindings(case: str, tmp_path: Path) -> None:
 def test_capture_preserves_ordinary_model_bytes(
     case: str, backend: str, variant: str, target: str, tmp_path: Path
 ) -> None:
-    """Compare ordinary models with captured models for each target's supported backends."""
     settings = BINDING_CASES[case]
     source = _document(DATA / settings["source"], tmp_path, settings)
     options = binding_model_options(

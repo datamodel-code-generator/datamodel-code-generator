@@ -189,7 +189,6 @@ def _enumerated(family: str) -> list[Cell]:
 
 @pytest.mark.allow_direct_assert("The shape counts of the families are compared with the bound their docstring states.")
 def test_families_enumerate_their_stated_bound() -> None:
-    """Each family yields exactly the shapes its docstring states, so a dropped or added dimension value fails."""
     assert {name: len(family.shapes()) for name, family in FAMILIES.items()} == STATED_BOUND
 
 
@@ -263,7 +262,6 @@ def test_kept_rules_are_well_formed() -> None:
 
 @pytest.mark.allow_direct_assert("The option-effect table is static; each check lists the entries that break it.")
 def test_option_effect_table_is_well_formed() -> None:
-    """Every option the table places exists, none is both kinds, and the cover takes every value of every dimension."""
     assert sorted((PRESENTATION.keys() | ACCEPTANCE) - OPTION_FIELDS) == []
     assert sorted(PRESENTATION.keys() & ACCEPTANCE) == []
     assert [
@@ -277,7 +275,6 @@ def test_option_effect_table_is_well_formed() -> None:
 
 @pytest.mark.allow_direct_assert("The tiers are static; each check lists the cells that break it.")
 def test_pull_request_tier_is_within_the_nightly_tier() -> None:
-    """The pull request tier judges a part of the cells the nightly tier judges, and the nightly tier every cell."""
     pr, nightly = TIERS["pr"], TIERS["all"]
     assert [
         (name, shape.params)
@@ -299,13 +296,11 @@ def test_pull_request_tier_is_within_the_nightly_tier() -> None:
 @pytest.mark.parametrize(("raw", "expected"), [(None, "pr"), ("", "pr"), ("all", "all")], ids=["unset", "empty", "all"])
 @pytest.mark.allow_direct_assert("The tier is a pure function of the environment variable's value.")
 def test_tier_reads_the_environment(raw: str | None, expected: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The tier variable selects the tier; the nightly workflow sets it to ``all``."""
     monkeypatch.delenv(TIER_VARIABLE, raising=False)
     assert _tier_from_env(raw) == expected
 
 
 def test_tier_rejects_other_values() -> None:
-    """A value other than empty or ``all`` fails loudly instead of running the pull request tier."""
     with pytest.raises(ValueError, match=TIER_VARIABLE):
         _tier_from_env("nightly")
 

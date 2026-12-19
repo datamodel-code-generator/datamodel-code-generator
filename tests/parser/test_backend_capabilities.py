@@ -31,7 +31,6 @@ def _custom_resolve_reference_action(_: list[str]) -> str:
 
 
 def test_output_owned_parser_capabilities() -> None:
-    """Keep capability defaults, compatibility, and built-in declarations explicit."""
     data_type = DataType(type="str")
     canonical_action = get_resolve_reference_action_capabilities(dump_resolve_reference_action)
     custom_action = get_resolve_reference_action_capabilities(_custom_resolve_reference_action)

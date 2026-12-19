@@ -47,7 +47,6 @@ def _append_step_summary(report_line: str, summary_path: str | None) -> None:
 @pytest.mark.allow_direct_assert
 @needs("posix")
 def test_measure_generation_memory(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Run the measurement entry point and emit complete machine-readable metrics."""
     input_path = tmp_path / "schema.json"
     input_path.write_text(
         json.dumps(
@@ -73,7 +72,6 @@ def test_measure_generation_memory(tmp_path: Path, capsys: pytest.CaptureFixture
 
 @pytest.mark.allow_direct_assert
 def test_append_step_summary(tmp_path: Path) -> None:
-    """Write workflow summaries only when GitHub provides a destination."""
     summary_path = tmp_path / "summary.md"
     _append_step_summary("not written", None)
     assert not summary_path.exists()
@@ -91,7 +89,6 @@ def test_perf_extreme_large_schema_peak_rss(
     extreme_large_schema: Path,
     output_model_type: str,
 ) -> None:
-    """Keep no-formatter generation of 2000 models below a catastrophic RSS ceiling."""
     output_path = tmp_path_factory.mktemp("memory-output") / "output.py"
     result = subprocess.run(
         [

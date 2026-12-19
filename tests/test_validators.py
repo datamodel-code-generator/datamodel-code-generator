@@ -19,7 +19,6 @@ def assert_validation_error_message(error: ValidationError) -> None:
 
 
 def test_format_validation_error_without_location_returns_message() -> None:
-    """Validation errors without a location are formatted as a message only."""
     error = ValidationError.from_exception_data(
         "ValidatorDefinition",
         [
@@ -37,7 +36,6 @@ def test_format_validation_error_without_location_returns_message() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_normalize_validators_accepts_supported_shapes() -> None:
-    """Normalize supported validator config shapes for template rendering."""
     validators = [
         {"field": "name", "function": "myapp.validators.validate_name"},
         {"fields": ["email", "phone"], "function": "myapp.validators.validate_contact", "mode": "before"},
@@ -83,7 +81,6 @@ def test_normalize_validators_accepts_supported_shapes() -> None:
     ],
 )
 def test_normalize_validators_rejects_invalid_shapes(validators: object, expected_message: str) -> None:
-    """Report the first invalid validator config error with concise formatting."""
     with pytest.raises(ValidationError) as exc_info:
         normalize_validators(validators)
 

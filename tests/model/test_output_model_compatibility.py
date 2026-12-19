@@ -30,7 +30,6 @@ _OUTPUT_MODEL_FAMILY_CASES = tuple(
 
 @pytest.mark.allow_direct_assert
 def test_output_model_compatibility_matrix_covers_every_data_model_type() -> None:
-    """Require each output target to declare input-model reuse compatibility."""
     assert set(_OUTPUT_MODEL_FAMILIES) == set(DataModelType)
 
 
@@ -43,7 +42,6 @@ def test_output_model_compatibility_matches_the_declared_contract(
     data_model_type: DataModelType,
     expected_family: _OutputModelFamily,
 ) -> None:
-    """Resolve compatibility through model selection without input-model policy."""
     assert _get_output_model_family(data_model_type) is expected_family
 
 
@@ -56,11 +54,9 @@ def test_output_model_compatibility_families_match_output_model_namespaces(
     data_model_type: DataModelType,
     expected_family: _OutputModelFamily,
 ) -> None:
-    """Keep declared compatibility families aligned with output model namespaces."""
     assert data_model_type.value.startswith(_OUTPUT_MODEL_FAMILY_PREFIXES[expected_family])
 
 
 @pytest.mark.allow_direct_assert
 def test_default_output_model_compatibility_is_pydantic() -> None:
-    """Keep omitted output selection compatible with the default Pydantic output."""
     assert _get_output_model_family(None) is _OutputModelFamily.PYDANTIC

@@ -99,7 +99,6 @@ def test_output_comparison_policy(
 def test_diff_against_identical_single_file_does_not_write_virtual_output(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Equivalent files with different names do not make generated headers differ."""
     new_input = JSON_SCHEMA_INPUT_DIFF_PATH / "same_new.json"
     run_main_and_assert(
         input_path=new_input,
@@ -118,7 +117,6 @@ def test_diff_against_identical_single_file_does_not_write_virtual_output(
 def test_diff_against_supports_every_output_model_type(
     output_model_type: str, output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The two-input pipeline compares every supported data-model backend."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_INPUT_DIFF_PATH / "same_new.json",
         output_path=output_file,
@@ -141,7 +139,6 @@ def test_diff_against_supports_every_output_model_type(
 def test_diff_against_infers_each_input_type_independently(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Automatic input-type inference runs for both the old and new local paths."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_INPUT_DIFF_PATH / "same_new.yaml",
         output_path=output_file,
@@ -166,7 +163,6 @@ def test_diff_against_supports_every_local_input_type(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Each local parser can compare two equivalent inputs through the CLI."""
     copied_input = tmp_path / f"candidate-{source_input.name}"
     virtual_output = tmp_path / ("models" if is_directory else "models.py")
     run_main_and_assert(
@@ -186,7 +182,6 @@ def test_diff_against_supports_every_local_input_type(
 def test_diff_against_reports_changed_single_file_without_writing_virtual_output(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Compare two local JSON Schema revisions through the normal generation pipeline."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_INPUT_DIFF_PATH / "new.json",
         output_path=output_file,
@@ -206,7 +201,6 @@ def test_diff_against_reports_changed_single_file_without_writing_virtual_output
 def test_diff_against_reports_type_overrides_keys_that_match_nothing_of_the_current_input(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Report once the --type-overrides keys that match nothing of the current input, whatever the baseline has."""
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
         run_main_and_assert(
@@ -233,7 +227,6 @@ def test_diff_against_reports_type_overrides_keys_that_match_nothing_of_the_curr
 def test_diff_against_reports_model_name_map_keys_that_match_no_model_of_the_current_input(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Report once the --model-name-map keys that match no model of the current input, whatever the baseline has."""
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
         run_main_and_assert(
@@ -274,7 +267,6 @@ def test_diff_against_compares_single_file_results_at_a_suffixless_output(
     output_dir: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Single-module results at a virtual output without a suffix are compared as that file."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_INPUT_DIFF_PATH / current,
         output_path=output_dir,
@@ -298,7 +290,6 @@ def test_diff_against_compares_single_file_results_at_a_suffixless_output(
 def test_diff_against_reports_single_file_and_directory_results_by_path(
     baseline: str, current: str, output_dir: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A single-module file and the modules of a directory at the same virtual output are different paths."""
     run_main_and_assert(
         input_path=DATA_PATH / "openapi" / current,
         output_path=output_dir,
@@ -315,7 +306,6 @@ def test_diff_against_reports_single_file_and_directory_results_by_path(
 def test_diff_against_single_file_comparison_reports_added_when_old_output_is_missing(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Report a new-only file consistently in text and structured input-diff output."""
     generated_output = tmp_path / "new.py"
     run_main_and_assert(
         input_path=JSON_SCHEMA_INPUT_DIFF_PATH / "new.json",
@@ -371,7 +361,6 @@ def test_diff_against_single_file_comparison_reports_added_when_old_output_is_mi
 def test_diff_against_reports_added_and_removed_directory_files_without_writing_virtual_output(
     output_dir: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Directory comparison uses the existing generated-file manifest comparison."""
     run_main_and_assert(
         input_path=OPENAPI_INPUT_DIFF_PATH / "new.yaml",
         output_path=output_dir,
@@ -392,7 +381,6 @@ def test_diff_against_reports_added_and_removed_directory_files_without_writing_
 def test_diff_against_json_reports_added_and_removed_directory_files_without_writing_virtual_output(
     output_dir: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Structured diff output preserves added and removed directory entries."""
     run_main_and_assert(
         input_path=OPENAPI_INPUT_DIFF_PATH / "new.yaml",
         output_path=output_dir,
@@ -415,7 +403,6 @@ def test_diff_against_json_reports_added_and_removed_directory_files_without_wri
 def test_diff_against_json_reports_structured_differences_without_writing_virtual_output(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """JSON output reuses the generated-output difference payload."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_INPUT_DIFF_PATH / "new.json",
         output_path=output_file,
@@ -438,7 +425,6 @@ def test_diff_against_json_reports_structured_differences_without_writing_virtua
 def test_diff_against_json_reports_identical_inputs_without_writing_virtual_output(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Structured diff output reports a successful comparison without a file write."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_INPUT_DIFF_PATH / "same_new.json",
         output_path=output_file,
@@ -461,7 +447,6 @@ def test_diff_against_json_reports_identical_inputs_without_writing_virtual_outp
 def test_diff_against_preserves_a_preexisting_virtual_file(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Diff generation uses a physical temporary file, not the virtual file destination."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_INPUT_DIFF_PATH / "same_new.json",
         output_path=output_file,
@@ -520,7 +505,6 @@ def test_diff_against_preserves_a_preexisting_virtual_directory(
 def test_diff_against_uses_the_virtual_output_context_for_relative_custom_formatter_resources(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Custom formatter resources stay relative to the virtual output, not a temp directory."""
     virtual_output = tmp_path / "virtual-output" / "models.py"
     virtual_output.parent.mkdir()
     run_main_and_assert(
@@ -553,7 +537,6 @@ def test_diff_against_uses_the_virtual_output_context_for_relative_custom_format
 
 
 def test_diff_against_supports_one_selected_profile(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A profile remains a valid configuration layer for one two-input comparison."""
     virtual_output = tmp_path / "profile-models.py"
     (tmp_path / "pyproject.toml").write_text(
         """
@@ -587,7 +570,6 @@ use-double-quotes = true
 def test_diff_against_json_fixture_matches_structured_output_schema(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The input-diff payload remains part of the public structured-output schema."""
     run_main_with_args(
         [
             "--input",
@@ -702,7 +684,6 @@ def test_diff_against_json_fixture_matches_structured_output_schema(
 def test_diff_against_rejects_incompatible_inputs_and_outputs(
     args: list[str], expected_stderr: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Diff mode rejects commands that cannot preserve its two-local-input contract."""
     run_main_with_args(
         args,
         expected_exit=Exit.ERROR,

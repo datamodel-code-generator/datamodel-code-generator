@@ -25,13 +25,11 @@ def _findings(violations: Iterable[Any]) -> list[tuple[int, str, str, str]]:
 
 
 def test_generation_sources_match_the_table() -> None:
-    """The table and the declarations of the model graph agree."""
     assert [violation.format() for violation in checker.check_default_targets()] == snapshot([])
     assert checker.main([]) == 0
 
 
 def test_cli_reports_table_problems(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    """An attribute the model graph declares without a row fails the command line run, which prints each problem."""
     rows = tuple(row for row in checker.ATTRIBUTE_FACTS if (row.owner, row.attribute) != ("Reference", "loaded"))
     monkeypatch.setattr(checker, "ATTRIBUTE_FACTS", rows)
 
@@ -48,7 +46,6 @@ def test_cli_reports_table_problems(monkeypatch: pytest.MonkeyPatch, capsys: pyt
 
 
 def test_a_module_the_model_cannot_read_is_a_problem(tmp_path: Path) -> None:
-    """A module the source model refuses gives no declarations and a problem of its own."""
     source = tmp_path / "refused.py"
     source.write_text("def f():\n    nonlocal x\n    x = 1\n")
 
@@ -58,7 +55,6 @@ def test_a_module_the_model_cannot_read_is_a_problem(tmp_path: Path) -> None:
 
 
 def test_a_second_row_of_one_attribute_is_refused() -> None:
-    """The checker refuses a second row of one attribute."""
     row = partial(AttributeFact, "DataType", "type", FactKind.FACT, (Fact.FIELD_TYPES,))
     with pytest.raises(ValueError, match="two rows") as error:
         checker.checked_rows((row(), row()))
@@ -76,7 +72,6 @@ def _refusal(build: Callable[[], object]) -> str:
 
 
 def test_attribute_fact_rows_refuse_contradictions() -> None:
-    """A row its kind, facts or access contradict is refused when it is built."""
     row = partial(AttributeFact, "DataType", "type", FactKind.FACT, (Fact.FIELD_TYPES,))
     builds = {
         "bookkeeping-facts": partial(AttributeFact, "DataType", "parent", FactKind.BOOKKEEPING, (Fact.FIELD_TYPES,)),
@@ -232,7 +227,6 @@ class Derived(Base):
 
 
 def test_declarations_leave_out_the_compiled_templates(tmp_path: Path) -> None:
-    """The declarations are read from Python modules, without the compiled templates."""
     source_root = checker.ROOT / "src" / "datamodel_code_generator"
     compiled = sorted((source_root / "model" / "_compiled_templates").glob("*.py"))[:1]
     assert checker.iter_python_files([tmp_path / "notes.txt", *compiled]) == []

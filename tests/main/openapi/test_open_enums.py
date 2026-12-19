@@ -231,7 +231,6 @@ def test_open_enum_literals_beside_enum_options(output_file: Path, extra_args: t
 
 @pytest.mark.parametrize("source", ["command-line", "pyproject"])
 def test_open_enums_turned_off_in_preset(output_file: Path, tmp_path: Path, source: str) -> None:
-    """Turn the preset's ``extensible`` off with ``none``: the output is the preset's without the option."""
     project = tmp_path / "project"
     project.mkdir()
     preset = "standard-py312-20261113"
@@ -307,7 +306,6 @@ def test_open_enum_base_classes_beside_enum_options(output_file: Path, extra_arg
 
 
 def test_open_enum_base_classes_from_file(output_file: Path, tmp_path: Path) -> None:
-    """Read the map from a JSON file, as the inline JSON gives it."""
     base_map = tmp_path / "open_enum_bases.json"
     base_map.write_text(BASE_OPTION_SETS["extensible"][-1], encoding="utf-8")
     run_main_and_assert(
@@ -319,7 +317,6 @@ def test_open_enum_base_classes_from_file(output_file: Path, tmp_path: Path) -> 
 
 
 def test_open_enum_base_classes_in_modules(tmp_path: Path) -> None:
-    """Import the base only in the module whose enum is open, not in a module beside it."""
     schemas = tmp_path / "schemas"
     schemas.mkdir()
     (schemas / "status.json").write_text(
@@ -426,7 +423,6 @@ def test_open_graphql_enums(output_file: Path, extra_args: tuple[str, ...]) -> N
 def test_open_enum_base_class_map_refused(
     output_file: Path, capsys: pytest.CaptureFixture[str], extra_args: tuple[str, ...], stderr: str
 ) -> None:
-    """Refuse a map that opens nothing, and a StrEnum entry for a target that has no StrEnum."""
     run_main_and_assert(
         input_path=OPEN_ENUMS,
         output_path=output_file,
@@ -457,7 +453,6 @@ def test_open_enum_base_class_map_refused(
 def test_open_enum_base_class_map_rejects_entries(
     output_file: Path, capsys: pytest.CaptureFixture[str], base_map: dict[str, str], message: str
 ) -> None:
-    """Refuse a key no enum class is written on and an entry that is no dotted path."""
     run_main_and_assert(
         input_path=OPEN_ENUMS,
         output_path=output_file,
@@ -478,7 +473,6 @@ def test_open_enum_base_class_map_rejects_entries(
 
 
 def test_open_enum_base_class_map_rejects_unknown_keys_in_generate() -> None:
-    """Refuse, through ``generate()``, a key no enum class is written on, as the command line does."""
     with pytest.raises(Error, match=r"open_enum_base_class_map keys must be Enum, StrEnum, IntEnum, not 'Color'"):
         generate(
             OPENAPI_TEXT,
@@ -577,7 +571,6 @@ def test_open_enums_responses_query_operations(output_file: Path) -> None:
 
 
 def test_open_enums_responses_refuses_fixed_method_in_additional_operations() -> None:
-    """Refuse an ``additionalOperations`` entry named like a fixed method, as the api scope does."""
     with pytest.raises(Error, match="fixed methods cannot appear in additionalOperations"):
         generate(
             "openapi: 3.2.0\n"
@@ -595,7 +588,6 @@ def test_open_enums_responses_refuses_fixed_method_in_additional_operations() ->
 
 
 def test_open_enums_responses_unreadable_path_item(output_file: Path) -> None:
-    """Open no enum where a path item is in a document that cannot be read, and warn once for its reference."""
     with pytest.warns(
         DanglingRefWarning, match=r"cannot read the pathItem 'archive\.yaml#/components/pathItems/Archive'"
     ):
@@ -673,7 +665,6 @@ def test_open_enums_responses_request_schema_with_unresolved_anchor(output_file:
 
 
 def test_open_enums_responses_path_item_that_holds_itself(output_file: Path) -> None:
-    """Read a path item that a callback of its own operation holds again through a YAML alias once on each way down."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "anchor_object_documents" / "held_by_cyclic_path_item" / "api.yaml",
         output_path=output_file,
@@ -723,7 +714,6 @@ def test_open_enums_responses_sites(output_file: Path, extension_keys: tuple[str
 def test_open_enums_responses_refused_for_jsonschema(
     output_file: Path, capsys: pytest.CaptureFixture[str], input_file_type: Literal["jsonschema", "graphql"]
 ) -> None:
-    """Refuse ``--open-enums responses`` for an input without operations, naming its type."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "simple-star-wars.graphql"
         if input_file_type == "graphql"

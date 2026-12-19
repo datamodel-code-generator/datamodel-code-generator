@@ -155,7 +155,6 @@ def _finality_only(monkeypatch: pytest.MonkeyPatch, value: str, *, sweep: bool =
 def test_fact_finality_reports_a_write_after_the_freeze_point(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, flag: str
 ) -> None:
-    """A pass that writes a fact after B1 from a module that is no late writer raises (``1``), is reported or passes."""
     report = tmp_path / "violations.jsonl"
     _finality_only(monkeypatch, {"check": "1", "report": f"report:{report}", "off": "0"}[flag])
     parser = DescribingParser(SCHEMA, formatters=[Formatter.BUILTIN])
@@ -172,7 +171,6 @@ def test_fact_finality_reports_a_write_after_the_freeze_point(
 
 
 def test_fact_finality_reports_a_write_at_render(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Render writes only the rows that freeze at render: the import of a type it writes is reported."""
     report = tmp_path / "violations.jsonl"
     _finality_only(monkeypatch, f"report:{report}")
 
@@ -185,7 +183,6 @@ def test_fact_finality_reports_a_write_at_render(monkeypatch: pytest.MonkeyPatch
 def test_fact_finality_reports_a_write_outside_every_pass(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, sweep: bool
 ) -> None:
-    """A write that no pass makes is reported when the next pass starts, whether global passes compare every model."""
     report = tmp_path / "violations.jsonl"
     _finality_only(monkeypatch, f"report:{report}", sweep=sweep)
 
@@ -197,7 +194,6 @@ def test_fact_finality_reports_a_write_outside_every_pass(
 def test_fact_finality_reports_an_invalidated_change_outside_every_pass(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """A change outside every pass that only its invalidation notes is reported when the next pass starts."""
     report = tmp_path / "violations.jsonl"
     _finality_only(monkeypatch, f"report:{report}")
 
@@ -207,7 +203,6 @@ def test_fact_finality_reports_an_invalidated_change_outside_every_pass(
 
 
 def test_fact_finality_reports_passes_in_a_later_phase(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Passes that a parser subclass runs again after their phase are reported as running in the wrong phase."""
     report = tmp_path / "violations.jsonl"
     _finality_only(monkeypatch, f"report:{report}")
 
@@ -220,7 +215,6 @@ def test_fact_finality_reports_passes_in_a_later_phase(monkeypatch: pytest.Monke
 def test_fact_finality_reports_a_frozen_write_where_it_is_made(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, flag: str
 ) -> None:
-    """After a freeze point, a store operation that changes a frozen fact raises at the write (``1``) or is reported."""
     report = tmp_path / "violations.jsonl"
     _finality_only(monkeypatch, {"check": "1", "report": f"report:{report}"}[flag])
     parser = SealedWriteParser(SCHEMA, formatters=[Formatter.BUILTIN])
@@ -239,14 +233,12 @@ def test_fact_finality_reports_a_frozen_write_where_it_is_made(
 def test_fact_finality_does_not_judge_a_list_write_that_changes_no_item(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Writing back a list of the same items after a freeze point changes no value, so the check stays silent."""
     _finality_only(monkeypatch, "1")
 
     assert_output(RewritingParser(SCHEMA, formatters=[Formatter.BUILTIN]).parse())
 
 
 def test_fact_finality_does_not_judge_a_list_mutator_that_changes_no_item(monkeypatch: pytest.MonkeyPatch) -> None:
-    """An empty extend and a stable sort after a freeze point change no value."""
     _finality_only(monkeypatch, "1")
 
     assert_output(NoOpMutatingParser(SCHEMA, formatters=[Formatter.BUILTIN]).parse())
@@ -255,7 +247,6 @@ def test_fact_finality_does_not_judge_a_list_mutator_that_changes_no_item(monkey
 def test_fact_finality_judges_a_write_to_a_list_created_after_arming_where_it_is_made(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """A list of an object created after the parse was armed is guarded once a fingerprint holds the object."""
     report = tmp_path / "violations.jsonl"
     _finality_only(monkeypatch, f"report:{report}")
 
@@ -267,7 +258,6 @@ def test_fact_finality_judges_a_write_to_a_list_created_after_arming_where_it_is
 def test_fact_finality_reports_known_violations_without_raising(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """A violation that ``KNOWN_WRITES`` lists is reported as known and does not stop the generation when raising."""
     report = tmp_path / "violations.jsonl"
     schema = SCHEMA.with_name("type_alias_lookaround") / "model.json"
     options = {
@@ -289,12 +279,10 @@ def test_fact_finality_reports_known_violations_without_raising(
 
 @pytest.mark.allow_direct_assert("a soundness gate fails on its own, never through a stored output a fix run accepts")
 def test_known_violations_are_made_by_their_witnesses(capsys: pytest.CaptureFixture[str]) -> None:
-    """Every known violation is still made by its witness, so the list only shrinks."""
     assert check_fact_finality.main([]) == 0, capsys.readouterr().err
 
 
 def test_witness_problems_report_stale_entries_and_broken_witnesses() -> None:
-    """An entry its witness no longer makes is stale; a witness that fails stops the check."""
     known = check_fact_finality.KNOWN_WRITES[0]
     stale = replace(known, witness="--input tests/data/jsonschema/person.json --input-file-type jsonschema")
 
@@ -357,21 +345,18 @@ class BaseDefaultingParser(CapturingParser):
 
 
 def test_fact_finality_lets_a_decision_write_facts(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A fact is final at B1: the decisions, which run before it, write facts during DECIDE."""
     _finality_only(monkeypatch, "1")
 
     assert_output(DefaultWritingParser(SCHEMA, formatters=[Formatter.BUILTIN]).parse(), name="output")
 
 
 def test_fact_finality_lets_a_decision_write_requiredness(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A decision writes requiredness, although the module passes are the last passes to write it."""
     _finality_only(monkeypatch, "1")
 
     assert_output(RequiredWritingParser(SCHEMA, formatters=[Formatter.BUILTIN]).parse())
 
 
 def test_constructor_order_follows_a_decided_base_default(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Constructor ordering runs after the decisions: a default a decision gives a base field orders the subclass."""
     _finality_only(monkeypatch, "1")
     schema = tmp_path / "inheritance.json"
     schema.write_text(
@@ -442,7 +427,6 @@ class BaseFieldDroppingAfterOrderingParser(JsonSchemaParser):
 def test_fact_finality_reports_a_base_field_that_changes_after_constructor_ordering(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, parser_type: type[JsonSchemaParser]
 ) -> None:
-    """A field of a base that constructor ordering read, or the set of them, must not change before the imports."""
     report = tmp_path / "violations.jsonl"
     _finality_only(monkeypatch, f"report:{report}")
     schema = tmp_path / "inheritance.json"
@@ -476,7 +460,6 @@ class BaseClassStrictingParser(JsonSchemaParser):
 def test_fact_finality_reports_a_type_fact_of_a_base_class_as_the_bases(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """A type fact of a model's base class is ``BASES`` for the model, and reported as such once it is frozen."""
     report = tmp_path / "violations.jsonl"
     _finality_only(monkeypatch, f"report:{report}")
     schema = tmp_path / "inheritance.json"

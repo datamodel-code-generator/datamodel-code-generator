@@ -26,7 +26,6 @@ if TYPE_CHECKING:
     ],
 )
 def test_typed_dict_functional_description_example(output_file: Path, extra_args: list[str]) -> None:
-    """Write ``Headers``, whose keys ``content-type`` and ``rate-limit`` are not names, without their examples."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "typed_dict_functional_description_example.yaml",
         output_path=output_file,

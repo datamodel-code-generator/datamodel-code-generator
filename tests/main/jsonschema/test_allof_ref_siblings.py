@@ -45,7 +45,6 @@ def test_allof_ref_siblings(
     merge_mode: str,
     case: dict,
 ) -> None:
-    """Preserve modern sibling constraints and ignore them in older reference drafts."""
     data = JSON_SCHEMA_DATA_PATH / "allof_ref_siblings"
     schema_path = data / f"{case['name']}.json"
     if entrypoint == "cli":
@@ -159,7 +158,6 @@ def test_allof_ref_siblings(
 
 @pytest.mark.parametrize("case_name", ALLOF_REF_SIBLING_DIAGNOSTICS)
 def test_allof_ref_sibling_empty_intersection(output_file: Path, case_name: str) -> None:
-    """Write the referenced literals of a disjoint literal intersection with a warning, also booleans versus numbers."""
     schema_path = JSON_SCHEMA_DATA_PATH / "allof_ref_siblings" / f"{case_name}.json"
     schema = json.loads(schema_path.read_text())
     validator = validator_for(schema)(schema)
@@ -172,7 +170,6 @@ def test_allof_ref_sibling_empty_intersection(output_file: Path, case_name: str)
 
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 def test_allof_literal_custom_template(output_file: Path, entrypoint: str) -> None:
-    """Preserve the literal and base constraints when a custom template renders validators."""
     schema_path = JSON_SCHEMA_DATA_PATH / "allof_ref_siblings/enum_length.json"
     template_dir = DATA_PATH / "templates_allof_literals"
     if entrypoint == "cli":
@@ -220,7 +217,6 @@ def test_allof_literal_custom_template(output_file: Path, entrypoint: str) -> No
 
 
 def test_allof_literal_custom_template_missing_validators(output_file: Path) -> None:
-    """Diagnose a custom root template that omits the required literal validator."""
     schema_path = JSON_SCHEMA_DATA_PATH / "allof_ref_siblings/enum_length.json"
     template_dir = DATA_PATH / "templates_docstring_escaping"
     run_main_and_assert(
@@ -240,7 +236,6 @@ def test_allof_literal_custom_template_missing_validators(output_file: Path) -> 
 
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 def test_allof_literal_validated_model_items(output_file: Path, entrypoint: str) -> None:
-    """Compare declared model fields without trusting overriding serializers."""
     from tests.data.python.allof_literal_model_inputs import model_inputs
 
     schema_path = JSON_SCHEMA_DATA_PATH / "allof_ref_siblings/enum_model_items.json"
@@ -307,7 +302,6 @@ def test_allof_literal_validated_model_items(output_file: Path, entrypoint: str)
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 @pytest.mark.parametrize("option", ["enum_field_as_literal", "ignore_enum_constraints"])
 def test_allof_literal_options_without_validators(output_file: Path, entrypoint: str, option: str) -> None:
-    """Respect normal enum options without injecting runtime validator methods."""
     schema_path = JSON_SCHEMA_DATA_PATH / "allof_ref_siblings/enum_sibling.json"
     if entrypoint == "cli":
         run_main_and_assert(
@@ -332,7 +326,6 @@ def test_allof_literal_options_without_validators(output_file: Path, entrypoint:
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 @pytest.mark.parametrize("output_model_type", [DataModelType.PydanticV2BaseModel, DataModelType.DataclassesDataclass])
 def test_allof_ref_siblings_root_config(output_file: Path, entrypoint: str, output_model_type: DataModelType) -> None:
-    """Preserve root config and native alias output while merging scalar siblings."""
     validators = output_model_type == DataModelType.PydanticV2BaseModel
     case = "enum_sibling" if validators else "string_2019-09"
     schema_path = JSON_SCHEMA_DATA_PATH / f"allof_ref_siblings/{case}.json"
@@ -360,7 +353,6 @@ def test_allof_ref_siblings_root_config(output_file: Path, entrypoint: str, outp
 
 
 def test_allof_ref_siblings_pattern_properties(output_file: Path) -> None:
-    """Merge pattern properties in referenced array items through the CLI."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "allof_ref_siblings/items_pattern.json",
         output_path=output_file,
@@ -370,7 +362,6 @@ def test_allof_ref_siblings_pattern_properties(output_file: Path) -> None:
 
 
 def test_allof_ref_siblings_integer_multiple_of_beyond_float(output_file: Path, tmp_path: Path) -> None:
-    """Intersect integer ``multipleOf`` values too large for a float as integers, to their least common multiple."""
     multiple = 10**400
     schema = tmp_path / "huge_multiple_of.json"
     schema.write_text(

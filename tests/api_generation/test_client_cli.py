@@ -124,7 +124,6 @@ def test_client_cli_quotes_text_alike_whatever_python_runs(tmp_path: Path, monke
 def test_client_cli_generate(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Write the models and the client package, find nothing to change, then report an edited file as a difference."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("options.yaml"),
@@ -162,7 +161,6 @@ def test_client_cli_generate(
 def test_client_cli_nested_models(
     job: list[str], tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Keep the models inside the client package, from options or a job: one tree to write and to check."""
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path, *(["pyproject-nested-jobs.toml"] if job else []))
     arguments = job or [
@@ -287,7 +285,6 @@ def test_client_cli_pyproject_paths(
 def test_client_cli_pyproject_protocols_file(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Read a helper file pyproject.toml names relative to its directory, like the same file on the command line."""
     project, work = tmp_path / "project", tmp_path / "project" / "work"
     work.mkdir(parents=True)
     _copy(project, "pyproject-protocols.toml")
@@ -397,7 +394,6 @@ def test_client_cli_json_file_errors(
 
 
 def test_client_cli_generate_pyproject_config(capsys: pytest.CaptureFixture[str]) -> None:
-    """Print the client options of a command line as [tool.datamodel-codegen] keys, like model options."""
     run_main_with_args(
         [
             *("--input", "options.yaml", "--output", "models.py", *CLIENT),
@@ -416,14 +412,12 @@ def test_client_cli_generate_pyproject_config(capsys: pytest.CaptureFixture[str]
 def test_client_cli_generate_cli_command(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Print the client keys of pyproject.toml as command-line options, like model keys."""
     monkeypatch.chdir(tmp_path)
     shutil.copy2(CLI / "pyproject-configured.toml", tmp_path / "pyproject.toml")
     run_main_with_args(["--generate-cli-command"], capsys=capsys, derived_stdout=True)
 
 
 def test_client_cli_ignore_pyproject(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Generate only the models when --ignore-pyproject leaves out the client pyproject.toml selects."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("options.yaml"),
@@ -436,7 +430,6 @@ def test_client_cli_ignore_pyproject(tmp_path: Path, monkeypatch: pytest.MonkeyP
 
 
 def test_client_cli_unselected_pyproject(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Ignore client settings that only pyproject.toml holds while no client is selected."""
     monkeypatch.chdir(tmp_path)
     (tmp_path / "pyproject.toml").write_text(
         (CLI / "pyproject-configured.toml").read_text(encoding="utf-8").replace('generate-client = "httpx2"\n', ""),
@@ -474,7 +467,6 @@ def test_client_cli_selector_replaces_pyproject(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Generate the target the command line selects instead of the one pyproject.toml selects."""
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path, pyproject)
     run_main_with_args(
@@ -558,7 +550,6 @@ def test_client_cli_selector_replaces_pyproject(
 def test_client_cli_usage(
     arguments: list[str], message: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Refuse client options without the client, and a client without the settings it requires."""
     run_main_and_assert(
         input_path=CLI / "options.yaml",
         output_path=tmp_path / "models.py",
@@ -572,7 +563,6 @@ def test_client_cli_usage(
 
 
 def test_client_cli_both_selectors(capsys: pytest.CaptureFixture[str]) -> None:
-    """Refuse a command line that selects the server and the client together."""
     run_main_with_system_exit(
         ["--input", "options.yaml", "--output", "models.py", "--generate-server", "fastapi", *CLIENT],
         expected_code=2,
@@ -596,7 +586,6 @@ def test_client_cli_both_selectors(capsys: pytest.CaptureFixture[str]) -> None:
 def test_client_cli_invalid_pyproject(
     pyproject: str, stderr: str, tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse invalid client keys of pyproject.toml like invalid model keys, and both targets selected together."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("options.yaml"),
@@ -633,7 +622,6 @@ def _payload(result: dict[str, Any], root: Path) -> list[str]:
 def test_client_cli_generation_json(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Report a client run, alone and as a job next to a server job, with the payload of a server run."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("options.yaml"),
@@ -720,7 +708,6 @@ def test_client_cli_pydantic_dependency(
 def test_client_cli_missing_sentinel_models_as_given(
     client: list[str], options: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Write the models a model-only run writes when they use MISSING, which a client needs a 2.14 target for."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("options.yaml"),
@@ -743,7 +730,6 @@ def test_client_cli_missing_sentinel_models_as_given(
 def test_client_cli_target_pydantic(
     arguments: list[str], tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse a client generation whose explicit target pydantic version is older than the pydantic it requires."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("options.yaml"),
@@ -797,7 +783,6 @@ def test_client_cli_missing_sentinel_target(
 def test_client_cli_missing_sentinel_target_pyproject(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse the sentinel and a target pydantic version from pyproject.toml as from the command line."""
     monkeypatch.chdir(tmp_path)
     (tmp_path / "pyproject.toml").write_text(
         '[tool.datamodel-codegen]\nuse-missing-sentinel = true\ntarget-pydantic-version = "2.11"\n', encoding="utf-8"
@@ -827,7 +812,6 @@ def test_client_cli_missing_sentinel_target_pyproject(
 def test_client_cli_missing_sentinel_backend(
     backend: list[str], tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse the sentinel for a backend without pydantic as a model-only run does, whatever the target says."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("options.yaml"),
@@ -945,7 +929,6 @@ def test_client_cli_conflicts(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Refuse the model mode conflicts, and a remote lock inside the client output, as for the server."""
     monkeypatch.chdir(tmp_path)
     root = tmp_path.resolve()
     run_main_and_assert(
@@ -962,7 +945,6 @@ def test_client_cli_conflicts(
 
 
 def test_client_cli_job(tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
-    """Write the models and the package of a client job as a single run does, check them, then check a drift."""
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path, "pyproject-jobs.toml")
     run_main_with_args(["--job", "client"])
@@ -1095,7 +1077,6 @@ def test_client_cli_leftover_files_jobs(tmp_path: Path, monkeypatch: pytest.Monk
 def test_client_cli_shared_models_jobs(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Write the models a server job and a client job share once, next to the package of each job, then check them."""
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path, "pyproject-shared-models-jobs.toml")
     run_main_with_args(["--all-jobs"])
@@ -1169,7 +1150,6 @@ def test_client_cli_jobs(
 def test_client_cli_api_scope_required(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse a client whose model options leave out the api scope, instead of adding it to the models."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("options.yaml"),
@@ -1187,7 +1167,6 @@ def test_client_cli_api_scope_required(
 def test_client_cli_strict_date_time_refused(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse a client whose models hold a strict date or time type, which its text values cannot satisfy."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("options.yaml"),
@@ -1208,7 +1187,6 @@ def test_client_cli_strict_date_time_refused(
 def test_client_cli_model_output_required(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse a client without a model output, instead of writing the package alone."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("options.yaml"),
@@ -1270,7 +1248,6 @@ def test_client_cli_json_errors(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Refuse a JSON client option whose value does not have the documented shape, like a JSON model option."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("options.yaml"),
@@ -1337,7 +1314,6 @@ def test_client_cli_json_errors(
 def test_client_cli_setting_errors(
     arguments: list[str], tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Report every client setting the client cannot use, before any file is written."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("options.yaml"),
@@ -1357,7 +1333,6 @@ def test_client_cli_setting_errors(
 def test_client_cli_member_types(
     form: str, tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Report each wrong-typed member of an operation's settings, from pyproject.toml tables or the same options."""
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path, *(["pyproject-types.toml"] if form == "pyproject" else []))
     run_main_with_args(
@@ -1677,7 +1652,6 @@ references name resolve against the directory of the JSON file that holds them, 
 def test_client_cli_options(
     source: str, arguments: list[str], generated: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Write the client file each client option changes."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path(source),
@@ -1710,7 +1684,6 @@ the option says. Other input types refuse the option.""",
     golden_output="api_generation/client_cli/asyncapi_perspective.plans.py",
 )
 def test_client_cli_asyncapi_perspective(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Swap the messages a client of an AsyncAPI document sends and receives under the client perspective."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("asyncapi.yaml"),
@@ -1756,7 +1729,6 @@ is a result marked as an error, and an unknown tool name is a protocol error."""
     golden_output="api_generation/client_cli/tools.table.py",
 )
 def test_client_cli_tools(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Add the tool table to a client package, leaving out the operations whose calls take or return no JSON value."""
     monkeypatch.chdir(tmp_path)
     with pytest.warns(UserWarning, match=r"Leaving \S+ \S+ \(client\.pets\.\w+\) out of the tools, since "):
         run_main_and_assert(
@@ -1772,7 +1744,6 @@ def test_client_cli_tools(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
 def test_client_cli_tools_mcp(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Add the MCP server module beside the tool table; the printed requirements gain the MCP SDK."""
     monkeypatch.chdir(tmp_path)
     with pytest.warns(UserWarning, match=r"Leaving \S+ \S+ \(client\.pets\.\w+\) out of the tools, since "):
         run_main_and_assert(

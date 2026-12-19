@@ -16,7 +16,6 @@ def test_http_mock_detection_checks_each_loaded_backend(
     monkeypatch: pytest.MonkeyPatch,
     module_name: str,
 ) -> None:
-    """Detect a mocked get call without importing either optional HTTP backend."""
     backend = ModuleType(module_name)
     backend.get = SimpleNamespace(mock_calls=())  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, module_name, backend)

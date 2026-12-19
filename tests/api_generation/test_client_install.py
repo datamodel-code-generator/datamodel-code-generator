@@ -47,7 +47,6 @@ def test_client_install(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Build once, install both distributions at their direct dependency floors, and make sync/async TLS calls."""
     if not os.environ.get("DATAMODEL_CODE_GENERATOR_CLIENT_INSTALL_E2E"):
         pytest.skip("DATAMODEL_CODE_GENERATOR_CLIENT_INSTALL_E2E enables installing generated clients")
     import httpx2

@@ -52,7 +52,6 @@ def gc_state() -> Iterator[tuple[int, int, int]]:
 
 
 def test_generate_scopes_tuned_gc_for_e2e_mapping_input(gc_state: tuple[int, int, int], tmp_path: Path) -> None:
-    """Generate the checked-in schema while its mapping copy observes the tuned threshold."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "person.json").read_text(encoding="utf-8"))
     observed_thresholds: list[tuple[int, int, int]] = []
     recording_input = _ThresholdRecordingMapping(schema, observed_thresholds)
@@ -96,7 +95,6 @@ def test_generate_scopes_tuned_gc_for_e2e_mapping_input(gc_state: tuple[int, int
 
 
 def test_generate_restores_gc_threshold_after_exception(gc_state: tuple[int, int, int], mocker: Any) -> None:
-    """Restore the threshold when the generation parser raises."""
     mocker.patch("datamodel_code_generator._generation._parse_generation", side_effect=RuntimeError("parse failure"))
 
     with pytest.raises(RuntimeError, match="parse failure"):
@@ -111,7 +109,6 @@ def test_generate_restores_gc_threshold_after_exception(gc_state: tuple[int, int
 
 
 def test_tuned_gc_keeps_nested_scope_tuned_until_outer_exit(gc_state: tuple[int, int, int]) -> None:
-    """Only the outermost nested scope owns threshold restoration."""
     tuned_threshold = (_GC_YOUNG_THRESHOLD, *gc_state[1:])
     observations: list[str] = []
 
@@ -126,7 +123,6 @@ def test_tuned_gc_keeps_nested_scope_tuned_until_outer_exit(gc_state: tuple[int,
 
 
 def test_tuned_gc_keeps_concurrent_scope_tuned_until_all_workers_exit(gc_state: tuple[int, int, int]) -> None:
-    """One concurrent exit must not restore a threshold held by another generation."""
     entered = threading.Barrier(3)
     release_first = threading.Event()
     release_second = threading.Event()
@@ -172,7 +168,6 @@ def test_tuned_gc_keeps_concurrent_scope_tuned_until_all_workers_exit(gc_state: 
 
 
 def test_tuned_gc_leaves_disabled_host_unchanged(gc_state: tuple[int, int, int]) -> None:
-    """Do not alter the threshold or enablement state when the host disabled GC."""
     gc.disable()
     observations: list[str] = []
     try:
@@ -200,7 +195,6 @@ def test_tuned_gc_leaves_disabled_host_unchanged(gc_state: tuple[int, int, int])
 def test_generate_without_gc_threshold_api(
     gc_state: tuple[int, int, int], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Generate on a runtime such as PyPy whose gc module has no threshold API."""
     with monkeypatch.context() as patch:
         patch.delattr(gc, "get_threshold")
         patch.delattr(gc, "set_threshold")

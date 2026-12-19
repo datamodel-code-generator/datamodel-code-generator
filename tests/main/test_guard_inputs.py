@@ -16,7 +16,6 @@ if TYPE_CHECKING:
 
 @pytest.mark.parametrize("dynamic_api", [generate_dynamic_models, generate_dynamic_module])
 def test_dynamic_api_refuses_a_config_that_writes_a_file(dynamic_api: Callable[..., object], tmp_path: Path) -> None:
-    """A config with an output file makes generate() write it and return no code, which the dynamic API refuses."""
     schema = {"type": "object", "properties": {"name": {"type": "string"}}}
     with pytest.raises(Error, match=r"generate\(\) returned None"):
         dynamic_api(schema, config=GenerateConfig(output=tmp_path / "model.py"), cache_size=0)
@@ -26,7 +25,6 @@ def test_dynamic_api_refuses_a_config_that_writes_a_file(dynamic_api: Callable[.
 def test_recursive_input_model_is_reused_from_its_own_definitions(
     ref_strategy: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A recursive Pydantic model is in the definitions of its own schema, so the reuse strategies import it."""
     run_main_with_args(
         [
             "--input-model",

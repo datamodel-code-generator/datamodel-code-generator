@@ -53,7 +53,6 @@ def _append_mutation_marker(value: object) -> None:
 
 
 def test_convert_avro_schema_data_isolates_raw_lists() -> None:
-    """Keep converted Avro metadata and enum lists independent from raw schema input."""
     raw_schema = cast("dict[str, object]", load_data((AVRO_DATA_PATH / "constructs.avsc").read_text(encoding="utf-8")))
     converted = convert_avro_schema_data(raw_schema)
     raw_id_field = next(
@@ -90,7 +89,6 @@ def test_convert_avro_schema_data_isolates_raw_lists() -> None:
 
 @_SKIP_BLACK
 def test_main_avro_constructs(output_file: Path) -> None:
-    """Generate models for Avro primitive, complex, named, union, default, and logical types."""
     run_main_and_assert(
         varies_with=("native-deferred-annotations",),
         input_path=AVRO_DATA_PATH / "constructs.avsc",
@@ -102,7 +100,6 @@ def test_main_avro_constructs(output_file: Path) -> None:
 
 
 def test_main_avro_fixed_reference_default(output_file: Path) -> None:
-    """Decode defaults for both inline and previously declared fixed schemas."""
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / "fixed_reference_default.avsc",
         output_path=output_file,
@@ -326,7 +323,6 @@ def test_avro_container_bytes_defaults(
 
 @pytest.mark.parametrize("fixture_name", ["container_bytes_defaults.avsc", "bytes_default_controls.yaml"])
 def test_avro_bytes_defaults_raw_input_unchanged(output_file: Path, fixture_name: str) -> None:
-    """Keep raw default objects intact, including already decoded bytes from YAML."""
     input_path = AVRO_DATA_PATH / fixture_name
     raw_schema = load_data(input_path.read_text(encoding="utf-8"))
     with assert_inputs_not_mutated({"schema": raw_schema}):
@@ -365,7 +361,6 @@ def test_avro_temporal_defaults(
     entrypoint: str,
     fixture: str,
 ) -> None:
-    """Preserve temporal units, timezone, precision, nested defaults and backend type policies."""
     input_path = AVRO_DATA_PATH / f"{fixture}.avsc"
     # Keep the nested constructor regression independent of formatter layout differences.
     builtin = fixture == "temporal_defaults"
@@ -409,7 +404,6 @@ def test_avro_temporal_defaults(
 
 
 def test_avro_temporal_defaults_preserve_raw_input(output_file: Path) -> None:
-    """Keep integer defaults untouched through raw API generation and public conversion."""
     raw_schema = load_data((AVRO_DATA_PATH / "temporal_defaults.avsc").read_text(encoding="utf-8"))
     with assert_inputs_not_mutated({"schema": raw_schema}):
         generate(
@@ -436,7 +430,6 @@ def test_avro_temporal_defaults_preserve_raw_input(output_file: Path) -> None:
     ],
 )
 def test_avro_mapped_logical_defaults(output_file: Path, output_model_type: DataModelType, backend: str) -> None:
-    """Preserve physical defaults when temporal, decimal and duration formats are remapped."""
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / "mapped_logical_defaults.avsc",
         output_path=output_file,
@@ -606,7 +599,6 @@ def test_avro_container_override_logical_defaults(output_file: Path, output_mode
     ids=operator.itemgetter("name"),
 )
 def test_avro_overridden_logical_defaults(output_file: Path, capsys: pytest.CaptureFixture[str], case: dict) -> None:
-    """Preserve physical overrides alongside logical defaults and revalidate their Python dumps."""
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / f"{case['fixture']}.avsc",
         output_path=output_file,
@@ -690,7 +682,6 @@ def test_avro_builtin_name_override_keeps_physical_default(
     ],
 )
 def test_avro_mapped_temporal_strings(output_file: Path, mappings: tuple[str, str]) -> None:
-    """Retain logical defaults for matching formats and explicit string output."""
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / "temporal_defaults_simple.avsc",
         output_path=output_file,
@@ -711,7 +702,6 @@ def test_avro_mapped_temporal_strings(output_file: Path, mappings: tuple[str, st
 
 
 def test_main_avro_temporal_default_controls(output_file: Path) -> None:
-    """Leave ordinary defaults, unsupported annotations and temporal fields without defaults unchanged."""
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / "temporal_default_controls.avsc",
         output_path=output_file,
@@ -722,7 +712,6 @@ def test_main_avro_temporal_default_controls(output_file: Path) -> None:
 
 
 def test_main_avro_temporal_defaults_unused_by_typed_dict(output_file: Path) -> None:
-    """Do not normalize unused defaults for backends which do not emit them."""
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / "invalid_temporal_default_nanos_precision.avsc",
         output_path=output_file,
@@ -850,7 +839,6 @@ def test_avro_decimal_defaults(
     fixture: str,
     deserialize: bool,
 ) -> None:
-    """Preserve signed coefficients and scale despite restrictive decimal contexts."""
     input_path = AVRO_DATA_PATH / f"{fixture}.avsc"
     builtin = fixture == "decimal_defaults"
     with localcontext() as context:
@@ -899,7 +887,6 @@ def test_avro_decimal_defaults(
 
 @pytest.mark.parametrize("fixture", ["decimal_defaults.avsc", "decimal_defaults_raw.yaml"])
 def test_avro_decimal_defaults_preserve_raw_input(output_file: Path, fixture: str) -> None:
-    """Normalize JSON strings and raw YAML bytes without changing their input objects."""
     raw_schema = load_data((AVRO_DATA_PATH / fixture).read_text(encoding="utf-8"))
     with localcontext() as context, assert_inputs_not_mutated({"schema": raw_schema}):
         context.prec = 2
@@ -922,7 +909,6 @@ def test_avro_decimal_defaults_preserve_raw_input(output_file: Path, fixture: st
 
 @pytest.mark.parametrize("collapse_args", [[], ["--collapse-root-models"]], ids=["named", "collapsed"])
 def test_main_avro_fixed_type_overrides_keep_physical_defaults(output_file: Path, collapse_args: list[str]) -> None:
-    """Keep the physical defaults of the fixed types that model-level overrides replace, also when roots collapse."""
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / "fixed_type_overrides_defaults.avsc",
         output_path=output_file,
@@ -1005,7 +991,6 @@ def test_main_avro_decimal_default_controls(
 
 
 def test_main_avro_decimal_defaults_unused_by_typed_dict(output_file: Path) -> None:
-    """Do not reject unrepresentable decimal defaults when no default is emitted."""
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / "invalid_decimal_default_scale.avsc",
         output_path=output_file,
@@ -1024,7 +1009,6 @@ def test_main_avro_decimal_defaults_unused_by_typed_dict(output_file: Path) -> N
 def test_main_avro_unrepresentable_default_in_untyped_mapping(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Report a decimal default that its class cannot hold inside a record default that ``Any`` replaces."""
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / "mapping_override_unrepresentable_default.avsc",
         output_path=output_file,
@@ -1052,7 +1036,6 @@ def test_main_avro_unrepresentable_default_in_untyped_mapping(
 def test_main_avro_unrepresentable_decimal_default(
     output_file: Path, capsys: pytest.CaptureFixture[str], fixture: str, message: str, entrypoint: str
 ) -> None:
-    """Report invalid encoded defaults and unrepresentable scales through CLI/API."""
     input_path = AVRO_DATA_PATH / f"invalid_decimal_default_{fixture}.avsc"
     if entrypoint == "api":
         with pytest.raises(Error, match=message):
@@ -1089,7 +1072,6 @@ def test_avro_duration_defaults(
     fixture: str,
     deserialize: bool,
 ) -> None:
-    """Preserve fixed milliseconds, named/container defaults and backend policies."""
     input_path = AVRO_DATA_PATH / f"{fixture}.avsc"
     builtin = fixture == "duration_defaults"
     if entrypoint == "cli":
@@ -1133,7 +1115,6 @@ def test_avro_duration_defaults(
 
 @pytest.mark.parametrize("fixture", ["duration_defaults.avsc", "duration_defaults_raw.yaml"])
 def test_avro_duration_defaults_preserve_raw_input(output_file: Path, fixture: str) -> None:
-    """Normalize JSON strings and raw YAML bytes without changing their input objects."""
     raw_schema = load_data((AVRO_DATA_PATH / fixture).read_text(encoding="utf-8"))
     with assert_inputs_not_mutated({"schema": raw_schema}):
         generate(
@@ -1152,7 +1133,6 @@ def test_avro_duration_defaults_preserve_raw_input(output_file: Path, fixture: s
 
 
 def test_main_avro_duration_default_controls(output_file: Path) -> None:
-    """Keep ordinary bytes, unsupported metadata and default-free logical schemas unchanged."""
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / "duration_default_controls.avsc",
         output_path=output_file,
@@ -1163,7 +1143,6 @@ def test_main_avro_duration_default_controls(output_file: Path) -> None:
 
 
 def test_main_avro_duration_defaults_unused_by_typed_dict(output_file: Path) -> None:
-    """Skip unused duration defaults, including unsupported calendar components."""
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / "invalid_duration_default_months.avsc",
         output_path=output_file,
@@ -1194,7 +1173,6 @@ def test_main_avro_duration_defaults_unused_by_typed_dict(output_file: Path) -> 
 def test_main_avro_unrepresentable_duration_default(
     output_file: Path, capsys: pytest.CaptureFixture[str], fixture: str, message: str
 ) -> None:
-    """Report invalid encodings and unsupported calendar components through the real CLI."""
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / f"invalid_duration_default_{fixture}.avsc",
         output_path=output_file,
@@ -1211,7 +1189,6 @@ def test_main_avro_output_model_types(
     output_model_type: str,
     expected_name: str,
 ) -> None:
-    """Generate representative Avro models across supported output backends."""
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / "constructs.avsc",
         output_path=output_file,
@@ -1236,7 +1213,6 @@ def test_main_avro_output_model_types(
 
 @_SKIP_BLACK
 def test_main_avro_infer_input_file_type(output_file: Path) -> None:
-    """Infer Avro schema input and generate a model."""
     run_main_and_assert(
         varies_with=("native-deferred-annotations",),
         input_path=AVRO_DATA_PATH / "constructs.avsc",
@@ -1248,7 +1224,6 @@ def test_main_avro_infer_input_file_type(output_file: Path) -> None:
 
 @_SKIP_BLACK
 def test_main_avro_namespace_collisions(output_file: Path) -> None:
-    """Resolve Avro fullname collisions by namespace."""
     run_main_and_assert(
         varies_with=("native-deferred-annotations",),
         input_path=AVRO_DATA_PATH / "namespace_collisions.avsc",
@@ -1261,7 +1236,6 @@ def test_main_avro_namespace_collisions(output_file: Path) -> None:
 
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 def test_avro_namespace_reference_precedence(output_file: Path, entrypoint: str) -> None:
-    """Resolve local record, enum, fixed and recursive references before names in the null namespace."""
     input_path = AVRO_DATA_PATH / "namespace_reference_precedence.avsc"
     if entrypoint == "cli":
         run_main_and_assert(
@@ -1311,7 +1285,6 @@ def test_avro_namespace_reference_precedence(output_file: Path, entrypoint: str)
 
 @_SKIP_BLACK
 def test_main_avro_official_spec_long_list(output_file: Path) -> None:
-    """Generate the recursive LongList record from the Apache Avro specification."""
     run_main_and_assert(
         varies_with=("native-deferred-annotations",),
         input_path=AVRO_DATA_PATH / "official_long_list.avsc",
@@ -1324,7 +1297,6 @@ def test_main_avro_official_spec_long_list(output_file: Path) -> None:
 
 @_SKIP_BLACK
 def test_main_avro_single_value_enum_as_const_keeps_converted_enums(output_file: Path) -> None:
-    """Keep one-symbol Avro enums as Enum classes, as Avro is converted rather than read as a JSON Schema document."""
     run_main_and_assert(
         varies_with=("native-deferred-annotations",),
         input_path=AVRO_DATA_PATH / "spec_matrix.avsc",
@@ -1336,7 +1308,6 @@ def test_main_avro_single_value_enum_as_const_keeps_converted_enums(output_file:
 
 @_SKIP_BLACK
 def test_main_avro_spec_matrix(output_file: Path) -> None:
-    """Generate models for Avro specification schema forms and edge-case attributes."""
     run_main_and_assert(
         varies_with=("native-deferred-annotations",),
         input_path=AVRO_DATA_PATH / "spec_matrix.avsc",
@@ -1399,7 +1370,6 @@ def test_main_avro_spec_matrix(output_file: Path) -> None:
 )
 @_SKIP_BLACK
 def test_main_avro_schema_declaration_forms(output_file: Path, fixture_name: str, explicit_type: bool) -> None:
-    """Generate importable code for Avro schema string/object/array declaration forms."""
     run_main_and_assert(
         varies_with=("native-deferred-annotations",),
         input_path=AVRO_DATA_PATH / fixture_name,
@@ -1416,7 +1386,6 @@ OFFICIAL_SCHEMA_PASS_FIXTURES = tuple(sorted((AVRO_DATA_PATH / "official_schema_
 @pytest.mark.parametrize("fixture_path", OFFICIAL_SCHEMA_PASS_FIXTURES, ids=lambda path: path.stem)
 @_SKIP_BLACK
 def test_main_avro_official_c_schema_pass_corpus(output_file: Path, fixture_path: Path) -> None:
-    """Generate importable code for Apache Avro release-1.12.1 C schema pass fixtures."""
     run_main_and_assert(
         varies_with=("native-deferred-annotations",),
         input_path=fixture_path,
@@ -1428,7 +1397,6 @@ def test_main_avro_official_c_schema_pass_corpus(output_file: Path, fixture_path
 
 
 def test_main_avro_schema_version_not_supported(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Reject explicit schema-version for Avro, which does not define an in-schema version marker."""
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / "constructs.avsc",
         output_path=output_file,
@@ -1499,7 +1467,6 @@ def test_main_avro_invalid_schema_errors(
     expected_stderr_contains: str,
     type_overrides: dict[str, str],
 ) -> None:
-    """Report Avro parser errors through the normal CLI path."""
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / fixture_name,
         output_path=output_file,
@@ -1527,7 +1494,6 @@ def test_main_avro_auto_detection_rejects_non_avro_shapes(
     file_text: str,
     expected_stderr_contains: str,
 ) -> None:
-    """Avoid auto-detecting generic JSON/YAML shapes as Avro schemas."""
     input_path = tmp_path / "input.json"
     input_path.write_text(file_text, encoding="utf-8")
     run_main_and_assert(
@@ -1556,7 +1522,6 @@ def test_main_avro_auto_detection_routes_invalid_avro_shapes_to_avro_errors(
     file_text: str,
     expected_stderr_contains: str,
 ) -> None:
-    """Infer Avro-looking inputs before reporting Avro parser errors."""
     input_path = tmp_path / "input.avsc"
     input_path.write_text(file_text, encoding="utf-8")
     run_main_and_assert(
@@ -1585,7 +1550,6 @@ def test_main_avro_auto_detection_leaves_json_schema_shapes_as_json_schema(
     capsys: pytest.CaptureFixture[str],
     file_text: str,
 ) -> None:
-    """Do not route JSON Schema-looking inputs through the Avro parser."""
     input_path = tmp_path / "input.json"
     input_path.write_text(file_text, encoding="utf-8")
     run_main_and_assert(
@@ -1863,7 +1827,6 @@ def test_main_avro_class_name_writes_one_root_class_per_module_in_a_directory(tm
 
 
 def test_main_avro_record_default_with_a_key_the_record_does_not_declare(tmp_path: Path, output_file: Path) -> None:
-    """Keep a record default as written when it holds a key that the record does not declare."""
     input_path = tmp_path / "stale_default_key.avsc"
     input_path.write_text(
         json.dumps({

@@ -14,7 +14,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_option_metadata_docs_urls() -> None:
-    """Playground option metadata links back to generated CLI docs."""
     actions = arg_parser._actions
     option_targets = build_playground_assets._option_target_index(actions)
     output = [
@@ -28,7 +27,6 @@ def test_option_metadata_docs_urls() -> None:
 
 
 def test_playground_template_runtime_contract() -> None:
-    """Current builds skip Jinja while older releases retain their runtime dependency."""
     metadata = build_playground_assets.build_metadata()
     custom_template_option = next(option for option in metadata["options"] if option["dest"] == "custom_template_dir")
     worker_source = (ROOT / "docs" / "assets" / "playground" / "worker.js").read_text(encoding="utf-8")
@@ -83,7 +81,6 @@ def _metadata_docs_summary(
 
 
 def test_playground_options_named_differently_by_generate() -> None:
-    """An option that generate() names differently runs in the browser under its generate() field."""
     metadata = build_playground_assets.build_metadata()
     output = {
         option["dest"]: {"config_dest": option["config_dest"], "browser_supported": option["browser_supported"]}
@@ -95,7 +92,6 @@ def test_playground_options_named_differently_by_generate() -> None:
 
 
 def test_playground_target_options_unsupported() -> None:
-    """Server and client options are generate() options that the browser playground does not offer."""
     metadata = build_playground_assets.build_metadata()
     output = {
         option["dest"]: {

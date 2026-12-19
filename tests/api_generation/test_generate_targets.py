@@ -153,7 +153,6 @@ def test_generate_server(form: str, tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
 
 def test_generate_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Write the models and the client package the command line writes."""
     monkeypatch.chdir(tmp_path)
     generate(_client(tmp_path), **MODELS, **CLIENT, output=Path("models.py"), client_output=Path("client"))
     assert_output((tmp_path / "models.py").read_text(encoding="utf-8"), name="model", suffix=".py")
@@ -217,7 +216,6 @@ def test_generate_client_reads_additional_imports_of_extra_template_data(
 
 
 def test_generate_server_options_without_selector(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Server options without --generate-server have no effect: the models are those of a model-only run."""
     monkeypatch.chdir(tmp_path)
     run_generate_file_and_assert(
         input_path=_server(tmp_path),
@@ -392,7 +390,6 @@ def test_generate_server_options_without_selector(tmp_path: Path, monkeypatch: p
     ],
 )
 def test_generate_target_errors(options: dict[str, Any], message: str, tmp_path: Path) -> None:
-    """Refuse a target the options cannot generate with the message the command line prints, writing nothing."""
     run_generate_and_assert(
         input_=SERVER_SOURCE / "pets.yaml",
         expected_error=Error,
@@ -460,7 +457,6 @@ def test_generate_server_lock_overlap(tmp_path: Path, monkeypatch: pytest.Monkey
 def test_generate_server_collisions(
     model_package: str, output: str, message: str, written: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse models that collide with the package, naming them alike whether the run writes the files or not."""
     monkeypatch.chdir(tmp_path)
     run_generate_and_assert(
         input_=_server(tmp_path),
@@ -475,7 +471,6 @@ def test_generate_server_collisions(
 
 @pytest.mark.parametrize("output", ["models.py", None])
 def test_generate_server_unencodable_text(output: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Refuse a package file the encoding cannot write, with or without an output, writing nothing."""
     monkeypatch.chdir(tmp_path)
     run_generate_and_assert(
         input_=DATA / "generation_platform" / "targets" / "spec" / "encoding.yaml",
@@ -494,7 +489,6 @@ def test_generate_server_unencodable_text(output: str | None, tmp_path: Path, mo
 
 
 def test_generate_target_input_errors(tmp_path: Path) -> None:
-    """Refuse a list of inputs and an unknown choice like the model options."""
     run_generate_and_assert(
         input_=[SERVER_SOURCE / "pets.yaml"],
         expected_error=Error,
@@ -564,7 +558,6 @@ def test_generate_target_input_errors(tmp_path: Path) -> None:
     ],
 )
 def test_generate_target_key_errors(fixture_name: str, message: str, target: dict[str, Any], tmp_path: Path) -> None:
-    """Refuse a key that is no string or repeats a response status where the target locates by it, writing nothing."""
     run_generate_and_assert(
         input_=DATA / "malformed" / fixture_name,
         expected_error=Error,
@@ -582,7 +575,6 @@ def test_generate_target_key_errors(fixture_name: str, message: str, target: dic
 
 @pytest.mark.parametrize("output", ["models.py", None])
 def test_generate_server_warnings(output: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Warn once about documentation the served document leaves out, from the package, with or without an output."""
     monkeypatch.chdir(tmp_path)
     source = _server(tmp_path, "callbacks.yaml")
     with warnings.catch_warnings(record=True) as recorded:
@@ -655,7 +647,6 @@ def test_generate_reads_a_leading_tilde_of_an_output_as_the_home_directory(
 def test_generate_output_path_of_an_unknown_user_is_a_configuration_error(
     field: str, option: str, options: dict[str, Any]
 ) -> None:
-    """A ``~user`` that names no user in a path the run writes ends in the command line's error, not a RuntimeError."""
     run_generate_and_assert(
         input_=CLIENT_SOURCE / "options.yaml",
         expected_error=Error,
@@ -669,7 +660,6 @@ def test_generate_output_path_of_an_unknown_user_is_a_configuration_error(
 
 @pytest.mark.parametrize("output", ["models.py", None])
 def test_generate_server_lock(output: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Publish a lock update with the files of a write run, and alone without an output."""
     monkeypatch.chdir(tmp_path)
     generate(_server(tmp_path), **MODELS, **SERVER, output=output, server_output=Path("server"), update_lock=True)
     assert_output(
@@ -682,7 +672,6 @@ def test_generate_server_lock(output: str | None, tmp_path: Path, monkeypatch: p
 
 
 def test_generate_server_without_output(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Return every model and server file under its import path, as the write run writes them, and write nothing."""
     monkeypatch.chdir(tmp_path)
     modules = generate(_server(tmp_path), **MODELS, **SERVER)
     assert_output(f"written: {sorted(path.name for path in tmp_path.iterdir())}\n")
@@ -711,7 +700,6 @@ def test_generate_server_without_output(tmp_path: Path, monkeypatch: pytest.Monk
 def test_generate_server_without_output_layouts(
     source: str, options: dict[str, Any], written: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Place dotted packages and models inside the package where their import paths put them."""
     (root := tmp_path / "root").mkdir()
     monkeypatch.chdir(root)
     modules = generate(_server(root, source), **MODELS, **{**SERVER, **options})
@@ -722,7 +710,6 @@ def test_generate_server_without_output_layouts(
 
 
 def test_generate_server_without_output_modular(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Return modular models as the package their import path names, with the side files a model run writes."""
     shutil.copytree(DATA / "generation_platform" / "targets" / "spec", tmp_path / "spec")
     (root := tmp_path / "root").mkdir()
     monkeypatch.chdir(root)
@@ -770,7 +757,6 @@ def test_generate_server_without_output_settings(form: str, tmp_path: Path, monk
 
 
 def test_generate_client_without_output(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Return every model and client file as the write run writes them."""
     (root := tmp_path / "root").mkdir()
     monkeypatch.chdir(root)
     modules = generate(_client(root), **MODELS, **CLIENT)
@@ -798,7 +784,6 @@ def test_generate_server_implied_settings(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Set the model settings the server needs that the arguments leave unset, silently, as generate() runs."""
     monkeypatch.chdir(tmp_path)
     source = _server(tmp_path)
     unset = {key: value for key, value in MODELS.items() if key not in {"openapi_scopes", "target_python_version"}}

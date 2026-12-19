@@ -355,7 +355,6 @@ def _outcome(decode: Callable[[str], Any], rejected: type[Exception], instance: 
 @EXPERIMENTAL_MISSING_IMPORT_WARNING
 @pytest.mark.parametrize("stem", _payload_params(DOCUMENTS))
 def test_schema_intersection_shape_payloads(tmp_path: Path, stem: str) -> None:
-    """Prove the payload lists with jsonschema, then record what each model generated with the option accepts."""
     assert_output(_shape_payload_lines(tmp_path, stem, OPTION_ARGS))
 
 

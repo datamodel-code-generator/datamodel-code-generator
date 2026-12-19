@@ -59,7 +59,6 @@ SLOWEST_NODEID = (
     ],
 )
 def test_split_name(stem: str, limit: int, expected: str) -> None:
-    """Split names over the limit replace the end of the stem by a digest and fit the limit."""
     assert units.split_name(stem, ".part1", ".py", limit) == expected
 
 
@@ -73,7 +72,6 @@ def _runtime_copy(root: Path, files: dict[str, str]) -> Path:
 
 
 def test_assert_exact_directory_content_reports_diff(tmp_path: Path) -> None:
-    """A comparison with another copy of the runtime names each changed, missing and extra file."""
     output_dir = _runtime_copy(tmp_path / "output", {"sample.py": "value = 1\n", "extra.py": "value = 2\n"})
     other = _runtime_copy(tmp_path / "other", {"sample.py": "value = 2\n", "missing.py": "value = 3\n"})
 
@@ -85,7 +83,6 @@ def test_assert_exact_directory_content_reports_diff(tmp_path: Path) -> None:
 
 
 def test_against_compares_runtime_copies_and_tracked_documents(tmp_path: Path) -> None:
-    """Equal copies of the runtime pass, and a value that differs from a tracked document names that document."""
     files = {"sample.py": "value = 1\n", "notes.md": "skip\n"}
     assert_exact_directory_content(
         _runtime_copy(tmp_path / "output", files), pattern="*", against=_runtime_copy(tmp_path / "other", files)
@@ -100,7 +97,6 @@ def test_against_compares_runtime_copies_and_tracked_documents(tmp_path: Path) -
 
 @pytest.mark.parametrize("case", ["untracked-file", "untracked-tree", "one-runtime-copy", "tests-root"])
 def test_against_refuses_what_is_not_a_document_or_runtime_copy(case: str, tmp_path: Path) -> None:
-    """A run's output, a tree beside one runtime copy, or a file below the tests root is compared under a name."""
     output_dir = _runtime_copy(tmp_path / "output", {"a.py": "A = 1\n"})
     other = tmp_path / "other"
     other.mkdir()
@@ -162,7 +158,6 @@ def test_against_without_git_compares_documents_on_disk(ledger: LedgerProject, t
 
 
 def test_assert_inputs_not_mutated_allows_unchanged_nested_values() -> None:
-    """Mutation guard accepts unchanged dict/list inputs and ignores immutable labels."""
     schema = {"properties": {"name": {"type": "string"}}, "required": ["name"]}
 
     with assert_inputs_not_mutated({"schema": schema, "description": "ignored"}):
@@ -170,7 +165,6 @@ def test_assert_inputs_not_mutated_allows_unchanged_nested_values() -> None:
 
 
 def test_assert_inputs_not_mutated_reports_nested_mutation() -> None:
-    """Mutation guard reports the label for nested dict/list mutations."""
     schema = {"properties": {"name": {"type": "string"}}, "required": ["name"]}
 
     with (
@@ -181,7 +175,6 @@ def test_assert_inputs_not_mutated_reports_nested_mutation() -> None:
 
 
 def test_assert_path_cache_evicts_lru_entries_reports_first_mismatch(tmp_path: Path) -> None:
-    """LRU helper fails when the first path value is unstable."""
     first_path = tmp_path / "first.json"
     second_path = tmp_path / "second.json"
     first_path.write_text("first", encoding="utf-8")
@@ -201,7 +194,6 @@ def test_assert_path_cache_evicts_lru_entries_reports_first_mismatch(tmp_path: P
 
 
 def test_assert_path_cache_evicts_lru_entries_reports_second_mismatch(tmp_path: Path) -> None:
-    """LRU helper fails when the second path value is unstable."""
     first_path = tmp_path / "first.json"
     second_path = tmp_path / "second.json"
     first_path.write_text("first", encoding="utf-8")
@@ -220,7 +212,6 @@ def test_assert_path_cache_evicts_lru_entries_reports_second_mismatch(tmp_path: 
 
 
 def test_builtin_parity_mock_call_preservation(mocker: MockerFixture) -> None:
-    """Mock call history is restored after parity-only calls."""
     mocked_callable = mocker.Mock()
     mocked_callable("before")
 
@@ -234,7 +225,6 @@ def test_builtin_parity_mock_call_preservation(mocker: MockerFixture) -> None:
 
 
 def test_builtin_parity_prance_mock_detection(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Prance parser mocks are preserved only when prance is imported."""
     monkeypatch.delitem(sys.modules, "prance", raising=False)
     assert _builtin_parity._parity_mocked_callables_to_preserve() == []
 
@@ -245,7 +235,6 @@ def test_builtin_parity_prance_mock_detection(monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_builtin_parity_cli_formatter_helpers(tmp_path: Path) -> None:
-    """Pure CLI formatter parity helpers keep default formatter semantics."""
     assert _builtin_parity._extract_cli_formatters(None) is None
     assert _builtin_parity._extract_cli_formatters(["--formatters", "black", "isort", "--check"]) == [
         "black",
@@ -277,7 +266,6 @@ def test_builtin_parity_cli_formatter_helpers(tmp_path: Path) -> None:
 
 
 def test_builtin_parity_clear_output_path(tmp_path: Path) -> None:
-    """Stale parity output paths are removed for files and directories."""
     stale_file = tmp_path / "output.py"
     stale_file.write_text("stale\n", encoding="utf-8")
     _builtin_parity._clear_builtin_formatter_parity_output(stale_file)
@@ -291,7 +279,6 @@ def test_builtin_parity_clear_output_path(tmp_path: Path) -> None:
 
 
 def test_default_formatter_cli_args(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Builtin formatter defaults apply only to generation commands without formatter settings."""
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_TEST_DEFAULT_FORMATTER", raising=False)
     assert main_conftest._default_formatter_cli_args(["--input", "schema.json"]) == ["--input", "schema.json"]
 
@@ -334,7 +321,6 @@ def test_default_formatter_cli_args(monkeypatch: pytest.MonkeyPatch, tmp_path: P
 
 
 def test_builtin_default_formatter_config(tmp_path: Path) -> None:
-    """Builtin formatter config is present only while the generation helper runs."""
     output_file = tmp_path / "output.py"
     with main_conftest._builtin_default_formatter_config(output_file, enabled=True):
         assert (tmp_path / "pyproject.toml").read_text(encoding="utf-8") == (
@@ -354,7 +340,6 @@ def test_builtin_default_formatter_config(tmp_path: Path) -> None:
 
 
 def test_default_formatter_main_generation_detection() -> None:
-    """Raw main helpers identify only generation commands for builtin defaults."""
     assert main_conftest._is_main_generation_command(["--input", "schema.json"])
     assert main_conftest._is_main_generation_command(["--url=https://example.com/schema.json"])
     assert not main_conftest._is_main_generation_command(["--input", "schema.json", "--generate-prompt"])
@@ -366,7 +351,6 @@ def test_default_formatter_main_generation_detection() -> None:
 
 
 def test_default_formatter_generate_options(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """API generation helpers add builtin only when formatter settings are absent."""
     generate_kwargs: dict[str, object] = {}
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_TEST_DEFAULT_FORMATTER", raising=False)
     assert main_conftest._default_formatter_generate_options(generate_kwargs) == generate_kwargs
@@ -385,7 +369,6 @@ def test_default_formatter_generate_options(monkeypatch: pytest.MonkeyPatch, tmp
 
 
 def test_builtin_parity_generated_python_comparison(tmp_path: Path) -> None:
-    """Generated Python comparison ignores command header differences."""
     expected_file = tmp_path / "expected.py"
     actual_file = tmp_path / "actual.py"
     expected_file.write_text("#   command:   datamodel-codegen expected\nvalue = 1\n", encoding="utf-8")
@@ -404,7 +387,6 @@ def test_builtin_parity_generated_python_comparison(tmp_path: Path) -> None:
 
 
 def test_builtin_cli_formatter_parity_file_path(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """CLI parity reruns file input with the builtin formatter."""
     monkeypatch.setenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", "1")
     output_path = tmp_path / "output.py"
     output_path.write_text("#   command:   datamodel-codegen expected\nvalue = 1\n", encoding="utf-8")
@@ -441,7 +423,6 @@ def test_builtin_cli_formatter_parity_file_path(monkeypatch: pytest.MonkeyPatch,
 
 
 def test_builtin_cli_formatter_parity_stdin_path(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """CLI parity supports stdin-based tests without changing output."""
     monkeypatch.setenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", "1")
     stdin_path = tmp_path / "schema.json"
     stdin_path.write_text("{}\n", encoding="utf-8")
@@ -470,7 +451,6 @@ def test_builtin_cli_formatter_parity_stdin_path(monkeypatch: pytest.MonkeyPatch
 
 
 def test_builtin_generate_formatter_parity(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Generate parity reruns API output with the builtin formatter."""
     monkeypatch.setenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", "1")
     input_path = tmp_path / "schema.json"
     output_path = tmp_path / "output.py"
@@ -495,7 +475,6 @@ def test_builtin_generate_formatter_parity(monkeypatch: pytest.MonkeyPatch, tmp_
 
 
 def test_builtin_generate_formatter_parity_preserves_warnings(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Generate parity preserves expected warning assertions."""
     monkeypatch.setenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", "1")
     input_path = tmp_path / "schema.json"
     output_path = tmp_path / "output.py"
@@ -544,12 +523,10 @@ def test_builtin_generate_formatter_parity_preserves_warnings(monkeypatch: pytes
 def test_shard_units_keep_a_group_of_at_most_a_share(
     tests: list[tuple[str, str | None]], estimates: dict[str, int], total: int
 ) -> None:
-    """A group up to a part's share is one unit; a heavier group, or one that would leave a part empty, goes by test."""
     assert_output(json.dumps(shard_units(tests, estimates, total)) + "\n")
 
 
 def test_collection_runs_measured_slow_tests_first(request: pytest.FixtureRequest) -> None:
-    """Every initial xdist chunk of the session starts with its measured slow tests, longest first."""
     durations = slow_test_durations()
     items = request.session.items
     workers = getattr(request.config, "workerinput", {}).get("workercount", 1)
@@ -762,7 +739,6 @@ def _shared(ledger: LedgerProject, **outputs: str) -> None:
 
 
 def test_test_part_and_shard_options_partition_collection(ledger: LedgerProject) -> None:
-    """The --test-part parts of a node id and the --test-shard shards each select every test once."""
     ledger.write(
         "test_m.py",
         """
@@ -843,7 +819,6 @@ def test_test_part_and_shard_options_keep_a_group_in_one_part(ledger: LedgerProj
 
 @pytest.mark.parametrize("narrow_first", [True, False])
 def test_test_part_gives_each_test_to_its_most_specific_part(ledger: LedgerProject, narrow_first: bool) -> None:
-    """Nested --test-part node ids select each test under the longest one, whatever the option order."""
     ledger.write(
         "test_m.py",
         """
@@ -959,7 +934,6 @@ def test_os_selection_keeps_the_tests_its_file_selects(ledger: LedgerProject) ->
 
 
 def test_os_selection_shards_split_the_selected_tests(ledger: LedgerProject) -> None:
-    """--test-shard splits the tests --os-selection keeps, each into one shard."""
     _os_selection_project(ledger)
 
     def collected(*args: str) -> list[str]:
@@ -986,7 +960,6 @@ def test_os_selection_shards_split_the_selected_tests(ledger: LedgerProject) -> 
 def test_os_selection_refuses_an_unknown_or_malformed_file(
     ledger: LedgerProject, text: str | None, problem: str
 ) -> None:
-    """A missing or malformed --os-selection file fails the run before collection."""
     ledger.write("test_m.py", "def test_m():\n    pass\n")
     if text is not None:
         ledger.write("os_selection.toml", text)
@@ -996,7 +969,6 @@ def test_os_selection_refuses_an_unknown_or_malformed_file(
 
 
 def test_ledger_creates_derived_output_and_records_it(ledger: LedgerProject) -> None:
-    """A local run stores output under the test's name and records it; later runs only compare it."""
     ledger.write(
         "test_m.py",
         """
@@ -1043,7 +1015,6 @@ def test_ledger_creates_derived_output_and_records_it(ledger: LedgerProject) -> 
     ],
 )
 def test_ledger_reports_unrecorded_output(ledger: LedgerProject, env: dict[str, str], message: str) -> None:
-    """Without create, an unrecorded comparison fails with one command that records it; CI adds its payload."""
     ledger.write(
         "test_m.py", "from tests.conftest import assert_output\n\n\ndef test_new():\n    assert_output('x\\n')\n"
     )
@@ -1057,7 +1028,6 @@ def test_ledger_reports_unrecorded_output(ledger: LedgerProject, env: dict[str, 
 
 
 def test_ledger_reports_missing_line_for_existing_file(ledger: LedgerProject) -> None:
-    """A committed expected file without its .refs line names the sidecar to add."""
     _shared(ledger, a="a\n", b="b\n", z="z\n")
     for name, text in (("m/y[a].txt", "a\n"), ("m/y[b].txt", "b\n"), ("m/z.txt", "z\n")):
         ledger.store(name, text)
@@ -1088,7 +1058,6 @@ def test_new():
 
 
 def test_ledger_payload_round_trip(ledger: LedgerProject, tmp_path: Path) -> None:
-    """A CI payload applied locally records CI's output for its class: the declared clauses that hold on its lane."""
     ledger.write("test_m.py", VARYING_TEST)
     ledger.run("suite").assert_outcomes(passed=1)
     failure = ledger.run("suite", env={"CI": "true", "GITHUB_ACTIONS": "true", **BUILTIN}).stdout.str()
@@ -1222,7 +1191,6 @@ def test_ledger_refuses_observations_no_declared_fact_explains(ledger: LedgerPro
 
 
 def test_ledger_varies_with_names_capabilities(ledger: LedgerProject) -> None:
-    """``varies_with=`` names capabilities of tests/capabilities.py; ``against=``, which stores nothing, takes none."""
     ledger.write(
         "test_m.py",
         """
@@ -1246,7 +1214,6 @@ def test_ledger_varies_with_names_capabilities(ledger: LedgerProject) -> None:
 
 
 def test_ledger_shares_equal_output_and_reports_mismatch(ledger: LedgerProject) -> None:
-    """Equal outputs share one file, and a mismatch fails with the fix and restore commands and the diff."""
     _shared(ledger)
     ledger.run("suite").assert_outcomes(passed=3)
     ledger.write(
@@ -1272,7 +1239,6 @@ def test_ledger_shares_equal_output_and_reports_mismatch(ledger: LedgerProject) 
 
 
 def test_ledger_fix_splits_then_merges_back(ledger: LedgerProject) -> None:
-    """Fixing one sharer splits it off; fixing the others changes the file they still share in place."""
     _shared(ledger)
     ledger.run("suite").assert_outcomes(passed=3)
     _shared(ledger, z="new\n", a="new\n", b="new\n")
@@ -1298,7 +1264,6 @@ def test_ledger_fix_splits_then_merges_back(ledger: LedgerProject) -> None:
 
 
 def test_ledger_fix_reruns_sharing_siblings(ledger: LedgerProject) -> None:
-    """Fixing one parameter re-runs the parameters that share its file, so the file changes in place."""
     _shared(ledger)
     ledger.run("suite/test_m.py::test_y").assert_outcomes(passed=2)
     _shared(ledger, a="new\n", b="new\n")
@@ -1310,7 +1275,6 @@ def test_ledger_fix_reruns_sharing_siblings(ledger: LedgerProject) -> None:
 
 
 def test_ledger_drops_lines_of_renamed_tests(ledger: LedgerProject) -> None:
-    """Lines of a renamed test fail CI with the module command, which records the new name and drops the old."""
     ledger.write(
         "test_m.py", "from tests.conftest import assert_output\n\n\ndef test_old():\n    assert_output('x\\n')\n"
     )
@@ -1333,7 +1297,6 @@ def test_ledger_drops_lines_of_renamed_tests(ledger: LedgerProject) -> None:
 
 
 def test_ledger_rejects_hand_edited_refs(ledger: LedgerProject, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A sidecar that differs from what pytest writes fails its module with the restore command."""
     ledger.write(
         "test_m.py", "from tests.conftest import assert_output\n\n\ndef test_a():\n    assert_output('x\\n')\n"
     )
@@ -1355,8 +1318,6 @@ UNSORTED = "lines are not sorted, or the file differs from what pytest writes"
 
 
 def test_stored_path_of_another_drive(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A path on another Windows drive than the expected root is not in the index and stays as it is."""
-
     def other_drive(*_: object) -> str:
         msg = "path is on mount 'C:', start on mount 'D:'"
         raise ValueError(msg)
@@ -1366,7 +1327,6 @@ def test_stored_path_of_another_drive(tmp_path: Path, monkeypatch: pytest.Monkey
 
 
 def test_ledger_repairs_a_label_listed_twice_that_is_no_longer_compared(ledger: LedgerProject) -> None:
-    """A creating run drops both lines a merge left for a label the test no longer compares."""
     ledger.write("test_m.py", ONE_TEST)
     ledger.store("m/a.txt", "x\n")
     ledger.store("m/old.txt", "o\n")
@@ -1379,7 +1339,6 @@ def test_ledger_repairs_a_label_listed_twice_that_is_no_longer_compared(ledger: 
 
 
 def test_ledger_tree_compares_only_the_files_its_pattern_selects(ledger: LedgerProject) -> None:
-    """Generated files outside the pattern are neither compared nor stored, so a second run passes."""
     ledger.write(
         "test_m.py",
         "from tests.conftest import assert_generated_modules_output\n\n\n"
@@ -1393,7 +1352,6 @@ def test_ledger_tree_compares_only_the_files_its_pattern_selects(ledger: LedgerP
 
 
 def test_format_refs_writes_each_line_once() -> None:
-    """A test comparing one label several times records one line for it."""
     line = units.RefLine("test_p", "case", "m/shared.txt")
     assert units.format_refs([line, line, line]) == HEADER + "[test_p]\ncase\tm/shared.txt\n"
 
@@ -1483,7 +1441,6 @@ def test_format_refs_writes_each_line_once() -> None:
     ],
 )
 def test_ledger_refs_parse_problems(text: str, reason: str, kind: str) -> None:
-    """Every sidecar that pytest would not write reports where and why, and whether a local run can repair it."""
     lines, problems = units.parse_refs(text)
     assert [
         (f"line {problem.number}: {problem.reason}" if problem.number else problem.reason) for problem in problems
@@ -1493,7 +1450,6 @@ def test_ledger_refs_parse_problems(text: str, reason: str, kind: str) -> None:
 
 
 def test_ledger_missing_storage(ledger: LedgerProject) -> None:
-    """A deleted stored file fails runs that cannot write, and a local run stores the output again."""
     ledger.write(
         "test_m.py", "from tests.conftest import assert_output\n\n\ndef test_a():\n    assert_output('x\\n')\n"
     )
@@ -1509,7 +1465,6 @@ def test_ledger_missing_storage(ledger: LedgerProject) -> None:
 
 
 def test_ledger_requires_every_recorded_comparison(ledger: LedgerProject) -> None:
-    """A test that stops comparing a recorded label fails; a fix run drops the line and the unused file."""
     ledger.write(
         "test_m.py",
         """
@@ -1572,7 +1527,6 @@ def test_ledger_requires_every_recorded_comparison(ledger: LedgerProject) -> Non
     ],
 )
 def test_ledger_rejects_ambiguous_outputs(ledger: LedgerProject, body: str, message: str) -> None:
-    """Two outputs for one label and several unnamed outputs fail clearly."""
     ledger.write(
         "test_m.py",
         f"from tests.conftest import assert_generated_modules_output, assert_output\n\n\ndef test_a():\n    {body}\n",
@@ -1583,7 +1537,6 @@ def test_ledger_rejects_ambiguous_outputs(ledger: LedgerProject, body: str, mess
 
 
 def test_ledger_compares_trees(ledger: LedgerProject) -> None:
-    """Tree helpers store directories, compare patterns or whole trees, and treat a missing directory as empty."""
     ledger.write(
         "test_m.py",
         """
@@ -1633,7 +1586,6 @@ def test_ledger_compares_trees(ledger: LedgerProject) -> None:
 
 
 def test_ledger_json_values(ledger: LedgerProject) -> None:
-    """JSON files hold encoded values."""
     ledger.write(
         "test_m.py",
         """
@@ -2049,7 +2001,6 @@ def test_ledger_from_ci_refusal_skips_the_whole_item(ledger: LedgerProject, tmp_
 
 
 def test_ledger_payload_too_large(ledger: LedgerProject) -> None:
-    """Output too large for a payload names the lane to run locally instead."""
     ledger.write(
         "test_m.py",
         "import random\nimport string\nfrom tests.conftest import assert_output\n\n\ndef test_big():\n"
@@ -2130,7 +2081,6 @@ def test_ledger_resolves_cli_doc_paths(ledger: LedgerProject) -> None:
 def test_fix_expected_script(
     ledger: LedgerProject, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The script applies payloads printed in CI logs and shows where an item's expected output lives."""
     from scripts import fix_expected
 
     ledger.write("test_m.py", NEW_VARYING_TEST)
@@ -2150,7 +2100,6 @@ def test_fix_expected_script(
 
 
 def test_ledger_fix_selection_shapes(ledger: LedgerProject) -> None:
-    """Fix runs that select several or all parameters of a test run exactly those, with nothing to re-run."""
     _shared(ledger)
     ledger.run("suite").assert_outcomes(passed=3)
     _shared(ledger, a="new\n", b="new\n")
@@ -2161,7 +2110,6 @@ def test_ledger_fix_selection_shapes(ledger: LedgerProject) -> None:
 
 
 def test_ledger_skips_rerun_beyond_budget(ledger: LedgerProject, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Siblings are re-run only within the time budget; past it, the fixed test splits off instead."""
     monkeypatch.setattr(shared_conftest, "SIBLING_RERUN_SECONDS", -1)
     _shared(ledger)
     ledger.run("suite").assert_outcomes(passed=3)
@@ -2172,7 +2120,6 @@ def test_ledger_skips_rerun_beyond_budget(ledger: LedgerProject, monkeypatch: py
 
 
 def test_ledger_unreferenced_file_at_label(ledger: LedgerProject) -> None:
-    """A file at a new label that no test records is compared; only a fix run overwrites it."""
     ledger.write(
         "test_m.py", "from tests.conftest import assert_output\n\n\ndef test_a():\n    assert_output('x\\n')\n"
     )
@@ -2187,7 +2134,6 @@ def test_ledger_unreferenced_file_at_label(ledger: LedgerProject) -> None:
 
 
 def test_ledger_drops_empty_sidecar(ledger: LedgerProject) -> None:
-    """When a fix run drops a module's last line, its sidecar and stored file are deleted."""
     ledger.write(
         "test_m.py", "from tests.conftest import assert_output\n\n\ndef test_a():\n    assert_output('x\\n')\n"
     )
@@ -2200,7 +2146,6 @@ def test_ledger_drops_empty_sidecar(ledger: LedgerProject) -> None:
 
 
 def test_ledger_groups_many_sharers_in_commands(ledger: LedgerProject, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The command for sharers that did not run names their tests, or functions and modules when there are many."""
     functions = "".join(f"\n\ndef test_f{n}():\n    assert_output('old\\n')\n" for n in range(6))
     source = (
         "import pytest\n\nfrom tests.conftest import assert_output\n\nNEW = set()\n\n\n"
@@ -2226,7 +2171,6 @@ def test_ledger_groups_many_sharers_in_commands(ledger: LedgerProject, monkeypat
 
 
 def test_ledger_class_tests_and_long_names(ledger: LedgerProject) -> None:
-    """Class tests and long parameter ids get short derived names, and removed methods drop their lines."""
     long_id = "x" * 150
     ledger.write(
         "test_m.py",
@@ -2264,8 +2208,6 @@ def test_ledger_class_tests_and_long_names(ledger: LedgerProject) -> None:
 
 
 def test_ledger_refuses_a_plan_the_write_check_refuses(ledger: LedgerProject, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A run whose plan the write check refuses writes nothing and fails; planned paths never trip it here."""
-
     def refuse(*_: object) -> None:
         msg = "test_m.refs: it resolves outside the tests root"
         raise units.UnsafeWriteError(msg)
@@ -2280,7 +2222,6 @@ def test_ledger_refuses_a_plan_the_write_check_refuses(ledger: LedgerProject, mo
 
 
 def test_ledger_file_inside_shared_tree(ledger: LedgerProject) -> None:
-    """A unit inside another test's stored tree is split off outside that tree, and is not deleted while covered."""
     ledger.write(
         "test_m.py",
         """
@@ -2362,7 +2303,6 @@ def test_ledger_fix_rewrites_overlapping_units_that_change_alike(ledger: LedgerP
 
 
 def test_ledger_fix_keeps_a_pattern_unit_to_its_pattern(ledger: LedgerProject) -> None:
-    """A pattern unit that would gain a file its pattern does not select is not rewritten in place."""
     source = _tree_in_glob(ledger)
     ledger.write("test_m.py", source.replace("EXTRA = {}", 'EXTRA = {("sub", "z.txt"): "z\\n"}'))
     ledger.run("suite", "--inline-snapshot=fix").assert_outcomes(passed=2)
@@ -2403,7 +2343,6 @@ def test_ledger_long_split_names_fit_the_path_limit(ledger: LedgerProject, depth
 
 
 def test_ledger_tree_pattern_and_taken_names(ledger: LedgerProject) -> None:
-    """A whole tree sharing a pattern tree splits when it gains other files; taken names get a number."""
     ledger.write(
         "test_m.py",
         """
@@ -2437,7 +2376,6 @@ def test_ledger_tree_pattern_and_taken_names(ledger: LedgerProject) -> None:
 
 
 def test_ledger_numbers_taken_derived_names(ledger: LedgerProject) -> None:
-    """A derived name that another file already takes gets a number."""
     _shared(ledger)
     ledger.run("suite").assert_outcomes(passed=3)
     ledger.store("m/z.txt", "someone else's\n")
@@ -2448,7 +2386,6 @@ def test_ledger_numbers_taken_derived_names(ledger: LedgerProject) -> None:
 
 
 def test_ledger_other_items_and_nested_modules(ledger: LedgerProject) -> None:
-    """Items that are not Python tests are left alone, and sidecars in subdirectories are found."""
     ledger.write(
         "conftest.py",
         """
@@ -2484,7 +2421,6 @@ def test_ledger_other_items_and_nested_modules(ledger: LedgerProject) -> None:
 
 
 def test_ledger_reapplies_observations_and_payloads(ledger: LedgerProject, tmp_path: Path) -> None:
-    """Applying observations or a payload again over existing lines changes nothing."""
     ledger.write("test_m.py", ENVIRONMENT_TESTS)
     external, builtin = tmp_path / "external", tmp_path / "builtin"
     builtin_env = {"DATAMODEL_CODE_GENERATOR_TEST_DEFAULT_FORMATTER": "builtin"}
@@ -2535,7 +2471,6 @@ DIFFERENT_CODE = "their lanes ran different test code"
     ],
 )
 def test_parse_clauses(text: str, parsed: tuple[str, ...]) -> None:
-    """An override's ``@`` column is condition clauses joined by ``,``, read back sorted and once each."""
     assert units.parse_clauses(text) == parsed
     assert units.predicate_text(parsed) == ",".join(parsed)
 
@@ -2551,7 +2486,6 @@ def test_parse_clauses(text: str, parsed: tuple[str, ...]) -> None:
     ],
 )
 def test_clauses_problem(clauses: object, problem: str | None) -> None:
-    """Clauses a payload or observation carries must be a list of well-formed conditions."""
     found = units.clauses_problem(clauses)
     assert found == problem if problem is None else found is not None and found.startswith(problem)
 
@@ -2567,7 +2501,6 @@ def test_clauses_problem(clauses: object, problem: str | None) -> None:
     ],
 )
 def test_holding_clauses(clauses: tuple[str, ...], facts: dict[str, str], holding: tuple[str, ...]) -> None:
-    """An environment's class for a comparison is the declared clauses that hold there."""
     assert units.holding_clauses(clauses, facts) == holding
     assert units.clauses_hold(holding, facts)
 
@@ -2595,7 +2528,6 @@ def test_holding_clauses(clauses: tuple[str, ...], facts: dict[str, str], holdin
 def test_applicable_lines(
     predicates: list[tuple[str, ...]], facts: dict[str, str], read: list[tuple[str, ...]]
 ) -> None:
-    """An environment reads the most specific lines of a label whose clauses all hold; a tie is an unrecorded class."""
     lines = [units.RefLine("test_a", "", "m/a.txt", predicate=predicate) for predicate in predicates]
     assert [line.predicate for line in units.applicable_lines(lines, facts)] == read
 
@@ -2611,12 +2543,10 @@ def test_applicable_lines(
     ],
 )
 def test_override_storage_names(predicate: tuple[str, ...], slug: str) -> None:
-    """An override's storage name spells its operators as words, since ``<``, ``>`` and ``|`` are invalid on Windows."""
     assert units._environment_slug(predicate) == slug
 
 
 def test_fact_difference() -> None:
-    """A refusal names the facts two environments differ in, with both values."""
     assert units.fact_difference(PY311, BLACK22) == (
         "python (3.11 vs 3.12), formatter (builtin vs external), black (26.1.0 vs 22.1.0), isort (7.0.0 vs none)"
     )
@@ -2679,7 +2609,6 @@ def test_merge_environments_writes_a_line_per_class(tmp_path: Path) -> None:
 def test_merge_environments_refuses_an_unexplained_difference(
     tmp_path: Path, first: tuple[str, list[str]], second: tuple[str, list[str]], message: str
 ) -> None:
-    """Only a declared fact explains a difference: one class with two outputs, or two declarations, refuse a merge."""
     environments = [
         _observations(PY311, {"t.py::test_a": [_compared("m/a.txt", *first)]}),
         _observations(WINDOWS, {"t.py::test_a": [_compared("m/a.txt", *second)]}),
@@ -2796,7 +2725,6 @@ ANY_PLATFORM = "platform==darwin|platform==linux|platform==win32"
 
 
 def test_apply_payloads_refuse_an_output_a_class_never_recorded() -> None:
-    """A batch that would give a class that read no output another class's output is refused: no line can keep none."""
     start = [units.Desired("m/a.txt", predicate=("platform==win32",))]
     payload = _value_payload(PY311, "y\n", ["black<24", "platform==win32"])
     with pytest.raises(ValueError, match="no output") as refused:
@@ -3055,7 +2983,6 @@ def test_apply_payloads_do_not_depend_on_their_order(
     ],
 )
 def test_conflicting_payloads(payloads: list[units.Payload], problems: list[str]) -> None:
-    """Payloads of one apply must agree: one declaration per label, one output per class."""
     assert units.conflicting_payloads(payloads) == problems
 
 
@@ -3181,7 +3108,6 @@ def test_generate_file(tmp_path):
 
 
 def test_ledger_generation_helpers_name_outputs(ledger: LedgerProject) -> None:
-    """Generation helpers compare the output under the test's name, numbering later ones."""
     ledger.write("schema.json", '{"title": "A", "type": "object", "properties": {"x": {"type": "string"}}}')
     modular = Path(__file__).parent / "data" / "openapi" / "modular.yaml"
     ledger.write("test_main.py", GENERATION_TESTS.replace("SCHEMA = ", f"MODULAR = Path({str(modular)!r})\nSCHEMA = "))
@@ -3362,7 +3288,6 @@ def test_import_after_the_run():
 def test_ledger_runs_keep_the_modules_they_import(
     ledger: LedgerProject, kept_modules: dict[str, ModuleType], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A module a ledger run imports runs once: a later test of the process imports the same module, not a copy."""
     (tmp_path / "ledger_kept.py").write_text(
         "from pathlib import Path\n\n"
         "with (Path(__file__).parent / 'runs.txt').open('a', encoding='utf-8') as runs:\n"
@@ -3380,7 +3305,6 @@ def test_ledger_runs_keep_the_modules_they_import(
 
 
 def test_ledger_observe_ignores_failures(ledger: LedgerProject, tmp_path: Path) -> None:
-    """Observations of failing tests record nothing for them."""
     ledger.write(
         "test_m.py",
         "from tests.conftest import assert_output\n\n\n"
@@ -3394,7 +3318,6 @@ def test_ledger_observe_ignores_failures(ledger: LedgerProject, tmp_path: Path) 
 
 
 def test_ledger_merges_and_moves_shared_units(ledger: LedgerProject) -> None:
-    """A changed copy equal to another unit uses that unit; a unit left to one label moves to that label's path."""
     _shared(ledger)
     ledger.store("n/other.txt", "new\n")
     ledger.write(
@@ -3629,7 +3552,6 @@ def _message(output: str, start: str) -> list[str]:
 def test_ledger_ci_refuses_update_flags(
     ledger: LedgerProject, args: tuple[str, ...], env: dict[str, str], flags: str
 ) -> None:
-    """CI neither creates nor fixes expected output or inline snapshots: a run that asks to is a usage error."""
     ledger.write(
         "test_m.py",
         """
@@ -3776,7 +3698,6 @@ def test_snapshot_mode(
     ],
 )
 def test_inline_snapshot_default_flags(pyproject: str | None, expected: tuple[str, ...] | str) -> None:
-    """A missing pyproject has no defaults; a ``default-flags-tui`` that differs is refused."""
     if isinstance(expected, str):
         with pytest.raises(units.SnapshotModeError, match=re.escape(expected)):
             units.inline_snapshot_default_flags(pyproject)
@@ -3796,7 +3717,6 @@ def test_inline_snapshot_default_flags(pyproject: str | None, expected: tuple[st
     ],
 )
 def test_find_inline_snapshot_pyproject(tmp_path: Path, root: str, cwd: str, found: str | None) -> None:
-    """The pyproject is searched up from the working directory if it holds the rootdir, else from the rootdir."""
     for directory in ("repo/tests", "elsewhere", "other"):
         (tmp_path / directory).mkdir(parents=True, exist_ok=True)
     (tmp_path / "repo" / "pyproject.toml").write_text("", encoding="utf-8")
@@ -3954,7 +3874,6 @@ def test_fix_expected_rejects_untrusted_payloads(
 
 
 def test_ledger_apply_session_checks_its_input(ledger: LedgerProject, tmp_path: Path) -> None:
-    """An apply session refuses untrusted payloads and observations, and runs only in one process."""
     ledger.write("test_m.py", ONE_TEST)
     apply_file = tmp_path / "apply.json"
     apply_file.write_text(json.dumps({"payloads": [_payload(label="../x.txt")]}), encoding="utf-8")
@@ -3994,7 +3913,6 @@ def test_ledger_apply_session_checks_its_input(ledger: LedgerProject, tmp_path: 
 
 
 def test_ledger_merges_equal_outputs_fixed_in_one_run(ledger: LedgerProject) -> None:
-    """Two stored files fixed to the same content in one run become one file; the other test points at it."""
     source = (
         'from tests.conftest import assert_output\n\nA, B = "1\\n", "2\\n"\n\n\n'
         "def test_a():\n    assert_output(A)\n\n\n"
@@ -4012,7 +3930,6 @@ def test_ledger_merges_equal_outputs_fixed_in_one_run(ledger: LedgerProject) -> 
 
 
 def test_ledger_merges_hand_copied_expected_file(ledger: LedgerProject) -> None:
-    """A hand-written copy of a stored unit fails CI, and the local run records the test on the original instead."""
     _shared(ledger)
     ledger.run("suite").assert_outcomes(passed=3)
     ledger.store("n/copy.txt", "old\n")
@@ -4035,7 +3952,6 @@ def test_ledger_merges_hand_copied_expected_file(ledger: LedgerProject) -> None:
 
 
 def test_ledger_leaves_equal_units_outside_the_run(ledger: LedgerProject) -> None:
-    """A test first recorded on an existing file equal to two older duplicates moves to one; they stay as they are."""
     two = (
         "from tests.conftest import assert_output\n\n\n"
         "def test_a():\n    assert_output('same\\n')\n\n\n"
@@ -4057,7 +3973,6 @@ def test_ledger_leaves_equal_units_outside_the_run(ledger: LedgerProject) -> Non
 
 
 def test_ledger_derived_names_do_not_depend_on_run_order(ledger: LedgerProject) -> None:
-    """The module prefix is dropped per class or module, whichever test ran first."""
     ledger.write(
         "test_m.py",
         """
@@ -4091,7 +4006,6 @@ def test_ledger_derived_names_do_not_depend_on_run_order(ledger: LedgerProject) 
 
 
 def test_ledger_canonicalises_merged_sidecars(ledger: LedgerProject) -> None:
-    """Local runs rewrite a merged sidecar in the form pytest writes; CI fails it with a fast command that does."""
     ledger.write("test_m.py", ONE_TEST + "\n\ndef test_b():\n    assert_output('y\\n')\n")
     ledger.run("suite").assert_outcomes(passed=2)
     canonical = ledger.refs()
@@ -4131,7 +4045,6 @@ def test_ledger_canonicalises_merged_sidecars(ledger: LedgerProject) -> None:
     ],
 )
 def test_ledger_sidecar_header(ledger: LedgerProject, edit: Callable[[str], str]) -> None:
-    """Sidecars start with a header saying pytest writes them; local runs restore it, CI fails with the command."""
     ledger.write("test_m.py", ONE_TEST)
     ledger.run("suite").assert_outcomes(passed=1)
     canonical = ledger.refs()
@@ -4182,7 +4095,6 @@ def test_w2():
 
 
 def test_ledger_storage_shared_by_other_labels_passes_ci(ledger: LedgerProject) -> None:
-    """Storage left to other labels, by a partial fix or a deleted test, is what pytest writes; CI passes."""
     ledger.write("test_m.py", SHARING)
     ledger.run("suite").assert_outcomes(passed=3)
     assert (
@@ -4200,7 +4112,6 @@ def test_ledger_storage_shared_by_other_labels_passes_ci(ledger: LedgerProject) 
 
 
 def test_ledger_case_only_label_difference_passes_ci(ledger: LedgerProject) -> None:
-    """A label differing from another only by case gets a derived name, which CI accepts on every file system."""
     ledger.write(
         "test_m.py",
         """
@@ -4223,7 +4134,6 @@ def test_ledger_case_only_label_difference_passes_ci(ledger: LedgerProject) -> N
 
 
 def test_ledger_fix_over_a_module_keeps_lines_of_other_environments(ledger: LedgerProject) -> None:
-    """A fix run over a module keeps the lines of a test that compares nothing here; it still fails that test."""
     other = "\n\ndef test_b():\n    pass\n"
     ledger.write("test_m.py", ONE_TEST + other)
     ledger.run("suite").assert_outcomes(passed=2)
@@ -4328,7 +4238,6 @@ def test_fix_expected_refuses_lanes_of_one_class_that_disagree(
     ],
 )
 def test_write_files_checks_every_path_first(tmp_path: Path, name: str, reason: str) -> None:
-    """One refused path stops the whole plan before any delete; unit-tested since e2e runs never plan such paths."""
     root = tmp_path / "suite"
     expected = root / "data" / "expected"
     (expected / "tree").mkdir(parents=True)
@@ -4637,7 +4546,6 @@ def test_fix_expected_deduplicate_keeps_what_labels_read_by_name_return(
 def test_fix_expected_deduplicate_refuses(
     ledger: LedgerProject, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Deduplication writes nothing for unknown paths, sidecars pytest cannot read, or a plan that changes content."""
     from scripts import fix_expected
 
     _duplicated(ledger, capsys)
@@ -4688,14 +4596,12 @@ def test_stored_expected_outputs_are_unique() -> None:
 
 
 def test_expected_files_are_recorded() -> None:
-    """Every file below tests/data/expected is stored by a ``.refs`` line or belongs to a stored tree."""
     index = units.RefsIndex(Path(__file__).parent)
     if unrecorded := units.unrecorded_files(index.all_lines(), index.expected_root):
         pytest.fail(units.unrecorded_files_message(unrecorded), pytrace=False)  # pragma: no cover
 
 
 def test_test_inputs_are_unique() -> None:
-    """Every input below tests/data is stored once: a file, or a tree that tests read as a whole."""
     if groups := units.input_duplicates(Path(__file__).parent / "data"):
         pytest.fail(units.duplicate_inputs_message(groups), pytrace=False)  # pragma: no cover
 
@@ -4734,7 +4640,6 @@ def test_input_duplicates_compare_files_and_trees(tmp_path: Path) -> None:
 
 
 def test_duplicate_messages_name_the_fix() -> None:
-    """Failures name every copy with the command that removes it, and the command that stores expected output once."""
     assert units.duplicate_inputs_message([["jsonschema/b.json", "jsonschema/a.json", "c.json"], ["t2/", "t1/"]]) == (
         "tests/data/jsonschema/a.json has the same content as tests/data/c.json.\n"
         "Fix: use tests/data/c.json in your test, then git rm tests/data/jsonschema/a.json\n"
@@ -4810,7 +4715,6 @@ def test_unrecorded_expected_files_are_units(tmp_path: Path) -> None:
 def test_fix_expected_refuses_to_write_in_ci(
     ledger: LedgerProject, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], option: str
 ) -> None:
-    """Every command that writes expected files refuses to run while a CI variable is set."""
     monkeypatch.setenv("CI", "true")
     assert _fix_expected(ledger, monkeypatch, option, "x") == 2
     assert f"CI is set: {option} writes expected files, which CI never does. Run it on your machine." in (
@@ -4819,7 +4723,6 @@ def test_fix_expected_refuses_to_write_in_ci(
 
 
 def test_ledger_fails_tests_that_compare_nothing(ledger: LedgerProject) -> None:
-    """A test that passes without comparing anything fails even when its lines are marked '?'; fix drops them."""
     ledger.write("test_m.py", ONE_TEST)
     ledger.run("suite").assert_outcomes(passed=1)
     (ledger.suite / "test_m.refs").write_text(HEADER + "[test_a]\n\tm/a.txt\t?\n", encoding="utf-8")
@@ -4896,7 +4799,6 @@ def test_ledger_stale_lines_of_other_environments(
 
 
 def test_ledger_orphan_sidecar_of_renamed_module(ledger: LedgerProject) -> None:
-    """A sidecar whose module is gone fails runs that cannot write; its pasted command or a local run removes it."""
     ledger.write("test_old.py", ONE_TEST)
     ledger.run("suite").assert_outcomes(passed=1)
     (ledger.suite / "test_old.py").rename(ledger.suite / "test_new.py")
@@ -4951,7 +4853,6 @@ def test_ledger_moves_units_to_free_labels_only(ledger: LedgerProject) -> None:
 
 
 def test_ledger_outside_labels_fail(ledger: LedgerProject) -> None:
-    """A sidecar line naming a label outside the expected root is a hand edit."""
     outside = ledger.suite / "data" / "outside.txt"
     outside.write_text("in\n", encoding="utf-8")
     ledger.write(
@@ -4968,7 +4869,6 @@ def test_ledger_outside_labels_fail(ledger: LedgerProject) -> None:
 
 
 def test_ledger_missing_file_names_git_add(ledger: LedgerProject) -> None:
-    """A stored file missing from the commit is restored with git checkout when git tracks it, else added."""
     ledger.write("test_m.py", ONE_TEST)
     ledger.run("suite").assert_outcomes(passed=1)
     path = ledger.expected / "m" / "a.txt"
@@ -4990,7 +4890,6 @@ def test_ledger_missing_file_names_git_add(ledger: LedgerProject) -> None:
 
 
 def test_ledger_fix_restores_overwritten_shared_file(ledger: LedgerProject) -> None:
-    """When every sharer of a hand-overwritten file runs, the largest group gets it back; the rest split off."""
     _shared(ledger)
     ledger.run("suite").assert_outcomes(passed=3)
     ledger.store("m/y[a].txt", "garbage\n")
@@ -5005,7 +4904,6 @@ def test_ledger_fix_restores_overwritten_shared_file(ledger: LedgerProject) -> N
 
 
 def test_ledger_empty_directory_is_free(ledger: LedgerProject) -> None:
-    """An empty leftover directory does not push a tree to a derived name; quoted commands escape quotes."""
     (ledger.expected / "m" / "tree" / "empty").mkdir(parents=True)
     ledger.write(
         "test_m.py",
@@ -5121,7 +5019,6 @@ def test_ledger_refused_value_payload_takes_the_stale_payloads_of_its_item(
 def test_from_ci_refused_value_payload_takes_the_stale_payloads_of_its_item(
     ledger: LedgerProject, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
 ) -> None:
-    """The script drops a payload that is not a payload of this suite by the same rule: its item's payloads go too."""
     from scripts import fix_expected
 
     value, stale = _refused_value_item(ledger, "malformed")
@@ -5179,7 +5076,6 @@ def test_ledger_refuses_payloads_of_this_class(
 def test_fix_expected_from_ci_skips_rejected_payloads(
     ledger: LedgerProject, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """--from-ci reports payloads it cannot use instead of stopping; with none left it applies nothing."""
     from scripts import fix_expected
 
     ledger.write("test_m.py", ONE_TEST)
@@ -5195,7 +5091,6 @@ def test_fix_expected_from_ci_skips_rejected_payloads(
 
 
 def test_ledger_leaves_a_missing_storage_in_place(ledger: LedgerProject) -> None:
-    """A writing run never moves a unit whose stored file is missing to its label; its test still names the gap."""
     ledger.write(
         "test_n.py", "from tests.conftest import assert_output\n\n\ndef test_same():\n    assert_output('old\\n')\n"
     )
@@ -5212,7 +5107,6 @@ def test_ledger_leaves_a_missing_storage_in_place(ledger: LedgerProject) -> None
 
 @needs("symlinks")
 def test_ledger_reports_a_refused_sidecar_rewrite(ledger: LedgerProject) -> None:
-    """A sidecar resolving outside the tests root is not rewritten into the form pytest writes; the run fails."""
     ledger.write("test_m.py", ONE_TEST)
     ledger.store("m/a.txt", "x\n")
     outside = ledger.pytester.path / "outside.refs"
@@ -5241,7 +5135,6 @@ def test_ledger_reports_a_refused_sidecar_rewrite(ledger: LedgerProject) -> None
     ],
 )
 def test_home_directory_in(text: str, home: str, found: str | None) -> None:
-    """The detector finds the home directory in every spelling and ignores a short one."""
     result = home_directory_in(text, home)
     if found is None:
         assert result is None
@@ -5250,7 +5143,6 @@ def test_home_directory_in(text: str, home: str, found: str | None) -> None:
 
 
 def test_refuse_home_directory(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Stored output holding the session's home directory fails the comparison, nested JSON values included."""
     home = str(tmp_path / "developer")
     monkeypatch.setattr(shared_conftest, "_SESSION_HOME", home)
     _refuse_home_directory({"a.py": "clean", "b.bin": b"x", "c.json": {"k": [1, {"n": "clean"}]}})
@@ -5261,7 +5153,6 @@ def test_refuse_home_directory(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) 
 
 
 def test_a_placeholder_home_is_not_the_session_home(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A test that sets HOME to a placeholder may store it: the guard compares with the session's own home."""
     monkeypatch.setenv("HOME", "<HOME>")
     monkeypatch.setenv("USERPROFILE", "<HOME>")
     _refuse_home_directory({"a.txt": "<HOME>/x"})

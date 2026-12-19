@@ -54,7 +54,6 @@ LITERAL_OPTION_SETS = {
 
 @pytest.mark.parametrize("option_set", LITERAL_OPTION_SETS)
 def test_inherited_property_overrides_binary_values(output_file: Path, option_set: str) -> None:
-    """Read a YAML ``!!binary`` enum value, which has no JSON type, as a bytes member of the enum or as ``Any``."""
     run_main_and_assert(
         input_path=OVERRIDES_PATH / "binary_values.yaml",
         output_path=output_file,

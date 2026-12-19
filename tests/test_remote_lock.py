@@ -17,7 +17,6 @@ from tests.capabilities import needs
 
 @pytest.mark.allow_direct_assert
 def test_remote_lock_normalizes_request_headers_and_replaces_the_observed_closure(tmp_path: Path) -> None:
-    """Header order is irrelevant and updates remove resources not reached this run."""
     lockfile = tmp_path / "datamodel-codegen.lock"
     first_url = "https://schemas.example/first.json"
     second_url = "https://schemas.example/second.json"
@@ -41,7 +40,6 @@ def test_remote_lock_normalizes_request_headers_and_replaces_the_observed_closur
 
 @pytest.mark.allow_direct_assert
 def test_remote_lock_never_persists_url_or_request_secrets(tmp_path: Path) -> None:
-    """The persisted identity excludes user info, query values, and header values."""
     lockfile = tmp_path / "datamodel-codegen.lock"
     updater = RemoteReferenceLock.open(lockfile, update=True, locked=False)
     updater.record_response(
@@ -64,7 +62,6 @@ def test_remote_lock_never_persists_url_or_request_secrets(tmp_path: Path) -> No
 
 @pytest.mark.allow_direct_assert
 def test_remote_lock_request_identity_uses_only_safe_request_structure(tmp_path: Path) -> None:
-    """Credential values cannot split a lock identity or become offline hash inputs."""
     lockfile = tmp_path / "datamodel-codegen.lock"
     url = "https://alice:first-password@schemas.example:8443/v1/schema.json?token=first-token&view=full#first"
     headers = [("Authorization", "Bearer first-secret"), ("X-Api-Key", "first-key")]
@@ -129,7 +126,6 @@ def test_remote_lock_request_identity_uses_only_safe_request_structure(tmp_path:
 def test_remote_lock_commit_resolves_a_relative_target_from_the_current_directory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Direct lock commits preserve relative-path behavior while using descriptor publication."""
     monkeypatch.chdir(tmp_path)
     lock = RemoteReferenceLock.open(Path("relative.lock"), update=True, locked=False)
     lock.record_response("https://schemas.example/schema.json", None, None, b"schema")
@@ -143,7 +139,6 @@ def test_remote_lock_commit_resolves_a_relative_target_from_the_current_director
 def test_nearest_existing_directory_rejects_a_nonexistent_path_root(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """A real path root cannot make the ancestor walk loop forever when it is unavailable."""
     path_root = Path(tmp_path.anchor)
     real_is_dir = Path.is_dir
 
@@ -160,7 +155,6 @@ def test_nearest_existing_directory_rejects_a_nonexistent_path_root(
 def test_windows_staging_fallback_fails_closed_after_its_private_path_is_replaced(
     tmp_path: Path,
 ) -> None:
-    """A Windows path fallback never writes to or cleans a replacement staging directory."""
     parent = tmp_path / "parent"
     parent.mkdir()
     parent_stat = parent.stat()
@@ -184,7 +178,6 @@ def test_windows_staging_fallback_fails_closed_after_its_private_path_is_replace
 def test_windows_staging_fallback_rejects_a_replaced_anchor_before_creating_a_private_directory(
     tmp_path: Path,
 ) -> None:
-    """A Windows lexical staging fallback never blesses a replacement anchor directory."""
     parent = tmp_path / "parent"
     parent.mkdir()
     parent_stat = parent.stat()
@@ -202,7 +195,6 @@ def test_windows_staging_fallback_rejects_a_replaced_anchor_before_creating_a_pr
 def test_windows_staging_fallback_rejects_a_removed_anchor_before_creating_a_private_directory(
     tmp_path: Path,
 ) -> None:
-    """A deleted Windows anchor is rejected instead of being recreated as an attacker path."""
     parent = tmp_path / "parent"
     parent.mkdir()
     parent_stat = parent.stat()
@@ -216,7 +208,6 @@ def test_windows_staging_fallback_rejects_a_removed_anchor_before_creating_a_pri
 def test_staging_directory_handles_deleted_sources_closed_handles_and_cleanup_failures(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Descriptor staging treats deleted and undeletable private files as transaction cleanup cases."""
     parent = tmp_path / "parent"
     parent.mkdir()
     anchor = publication_module.publication_anchor(parent)
@@ -273,7 +264,6 @@ def test_staging_directory_handles_deleted_sources_closed_handles_and_cleanup_fa
 def test_staging_directory_fails_closed_for_unavailable_private_names(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Name collisions and an open failure never leave an attacker-controlled staging entry behind."""
     parent = tmp_path / "parent"
     parent.mkdir()
     anchor = publication_module.publication_anchor(parent)
@@ -316,7 +306,6 @@ def test_staging_directory_fails_closed_for_unavailable_private_names(
 
 @pytest.mark.allow_direct_assert
 def test_staging_directory_path_fallback_cleanup_does_not_require_descriptors(tmp_path: Path) -> None:
-    """The lexical staging fallback removes its private directory without attempting descriptor cleanup."""
     parent = tmp_path / "parent"
     path = parent / ".stage"
     path.mkdir(parents=True)
@@ -342,7 +331,6 @@ def test_staging_directory_path_fallback_cleanup_does_not_require_descriptors(tm
 def test_descriptor_publication_error_and_rollback_primitives_preserve_private_entries(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Descriptor-only error recovery keeps backups and failed cleanup inside the pinned parent."""
     parent = tmp_path / "parent"
     parent.mkdir()
     anchor = publication_module.publication_anchor(parent)
@@ -436,7 +424,6 @@ def test_descriptor_publication_error_and_rollback_primitives_preserve_private_e
 def test_descriptor_publication_copy_and_journal_failure_paths_use_real_files(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Copy fallback and rollback failures leave the original source and report owned directories."""
     source = tmp_path / "source.py"
     source.write_text("source\n", encoding="utf-8")
     source_stat = source.stat()
@@ -523,7 +510,6 @@ def test_descriptor_publication_copy_and_journal_failure_paths_use_real_files(
 def test_path_publication_helpers_preserve_modes_and_own_only_created_directories(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The lexical fallback helpers have the same real-filesystem rollback semantics as descriptor publication."""
     target = tmp_path / "target.py"
     staged = tmp_path / "staged.py"
     target.write_text("stale\n", encoding="utf-8")
@@ -560,7 +546,6 @@ def test_path_publication_helpers_preserve_modes_and_own_only_created_directorie
 @needs("posix")
 @pytest.mark.allow_direct_assert
 def test_path_publication_helpers_preserve_posix_modes(tmp_path: Path) -> None:
-    """Path publication copies every POSIX permission bit from an existing target."""
     target = tmp_path / "target.py"
     staged = tmp_path / "staged.py"
     target.write_text("stale\n", encoding="utf-8")
@@ -574,7 +559,6 @@ def test_path_publication_helpers_preserve_posix_modes(tmp_path: Path) -> None:
 
 @pytest.mark.allow_direct_assert
 def test_remote_lock_legacy_staging_reuses_and_discards_one_private_file(tmp_path: Path) -> None:
-    """The direct API retains its Path staging compatibility without leaking a temporary lock."""
     lockfile = tmp_path / "nested" / "datamodel-codegen.lock"
     updater = RemoteReferenceLock.open(lockfile, update=True, locked=False)
     updater.record_response("https://schemas.example/schema.json", None, None, b"schema")
@@ -591,7 +575,6 @@ def test_remote_lock_legacy_staging_reuses_and_discards_one_private_file(tmp_pat
 
 @pytest.mark.allow_direct_assert
 def test_remote_lock_commit_rejects_legacy_path_staging_without_leaking_a_temporary_file(tmp_path: Path) -> None:
-    """The direct Path staging API cannot be mixed with descriptor-bound commit publication."""
     lockfile = tmp_path / "datamodel-codegen.lock"
     updater = RemoteReferenceLock.open(lockfile, update=True, locked=False)
     updater.record_response("https://schemas.example/schema.json", None, None, b"schema")
@@ -609,7 +592,6 @@ def test_remote_lock_commit_rejects_legacy_path_staging_without_leaking_a_tempor
 
 @pytest.mark.allow_direct_assert
 def test_remote_lock_stage_is_inactive_after_commit_or_without_update(tmp_path: Path) -> None:
-    """Read-only and committed collectors never allocate legacy staging files."""
     lockfile = tmp_path / "datamodel-codegen.lock"
     readonly = RemoteReferenceLock.open(lockfile, update=False, locked=False)
     assert readonly.stage() is None
@@ -623,7 +605,6 @@ def test_remote_lock_stage_is_inactive_after_commit_or_without_update(tmp_path: 
 
 @pytest.mark.allow_direct_assert
 def test_remote_lock_can_commit_an_empty_observed_closure(tmp_path: Path) -> None:
-    """An explicit update writes a deterministic empty lock when no remote resource was fetched."""
     lockfile = tmp_path / "datamodel-codegen.lock"
 
     RemoteReferenceLock.open(lockfile, update=True, locked=False).commit()
@@ -635,7 +616,6 @@ def test_remote_lock_can_commit_an_empty_observed_closure(tmp_path: Path) -> Non
 def test_remote_lock_commit_releases_no_resources_when_anchor_preparation_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """An anchor failure is surfaced as a lock error before any staging resource exists."""
     lockfile = tmp_path / "datamodel-codegen.lock"
     updater = RemoteReferenceLock.open(lockfile, update=True, locked=False)
     updater.record_response("https://schemas.example/schema.json", None, None, b"schema")
@@ -653,7 +633,6 @@ def test_remote_lock_commit_releases_no_resources_when_anchor_preparation_fails(
 
 
 def test_remote_lock_reports_missing_malformed_unknown_and_changed_entries(tmp_path: Path) -> None:
-    """Verification fails closed for each lock integrity error condition."""
     lockfile = tmp_path / "datamodel-codegen.lock"
     with pytest.raises(RemoteLockError, match="not found"):
         RemoteReferenceLock.open(lockfile, update=False, locked=True)
@@ -676,7 +655,6 @@ def test_remote_lock_reports_missing_malformed_unknown_and_changed_entries(tmp_p
 @pytest.mark.allow_direct_assert
 @pytest.mark.parametrize("version", [True, 1.0, "1", None])
 def test_remote_lock_requires_exact_integer_version_one(tmp_path: Path, version: object) -> None:
-    """Booleans and numerically equal non-integers are not lock format versions."""
     lockfile = tmp_path / "datamodel-codegen.lock"
     lockfile.write_text(json.dumps({"version": version, "resources": []}), encoding="utf-8")
 
@@ -686,7 +664,6 @@ def test_remote_lock_requires_exact_integer_version_one(tmp_path: Path, version:
 
 @pytest.mark.allow_direct_assert
 def test_remote_lock_rejects_nondeterministic_repeated_responses_even_when_updating(tmp_path: Path) -> None:
-    """An update must not silently choose one of two bodies for the same request."""
     lockfile = tmp_path / "datamodel-codegen.lock"
     updater = RemoteReferenceLock.open(lockfile, update=True, locked=False)
 
@@ -733,7 +710,6 @@ def test_remote_lock_rejects_nondeterministic_repeated_responses_even_when_updat
     ],
 )
 def test_remote_lock_rejects_malformed_resource_shapes(tmp_path: Path, content: str, message: str) -> None:
-    """Malformed persisted data always fails before generation can continue."""
     lockfile = tmp_path / "datamodel-codegen.lock"
     lockfile.write_text(content, encoding="utf-8")
 
@@ -743,7 +719,6 @@ def test_remote_lock_rejects_malformed_resource_shapes(tmp_path: Path, content: 
 
 @pytest.mark.allow_direct_assert
 def test_remote_lock_rejects_invalid_utf8(tmp_path: Path) -> None:
-    """Persisted bytes are always decoded into a clean lock error."""
     lockfile = tmp_path / "datamodel-codegen.lock"
     lockfile.write_bytes(b"\xff")
 
@@ -753,7 +728,6 @@ def test_remote_lock_rejects_invalid_utf8(tmp_path: Path) -> None:
 
 @pytest.mark.allow_direct_assert
 def test_remote_lock_rejects_unparseable_request_urls(tmp_path: Path) -> None:
-    """Malformed request URLs cannot escape the lock API as URL parser errors."""
     lock = RemoteReferenceLock.open(tmp_path / "unused.lock", update=True, locked=False)
 
     with pytest.raises(RemoteLockError, match="Invalid remote lock URL"):
@@ -774,7 +748,6 @@ def test_remote_lock_rejects_unparseable_request_urls(tmp_path: Path) -> None:
     ],
 )
 def test_remote_lock_rejects_invalid_request_scheme_host_and_port(tmp_path: Path, url: str) -> None:
-    """Only HTTP(S) URLs with a usable host and port can become request identities."""
     lock = RemoteReferenceLock.open(tmp_path / "unused.lock", update=True, locked=False)
 
     with pytest.raises(RemoteLockError, match="Invalid remote lock URL"):
@@ -793,7 +766,6 @@ def test_remote_lock_rejects_invalid_request_scheme_host_and_port(tmp_path: Path
     ],
 )
 def test_remote_lock_rejects_invalid_persisted_scheme_host_and_port(tmp_path: Path, url: str) -> None:
-    """Malformed persisted origins fail closed with a lock-specific diagnostic."""
     lockfile = tmp_path / "datamodel-codegen.lock"
     lockfile.write_text(
         json.dumps({
@@ -815,7 +787,6 @@ def test_remote_lock_rejects_invalid_persisted_scheme_host_and_port(tmp_path: Pa
 
 @pytest.mark.allow_direct_assert
 def test_remote_lock_rejects_duplicate_identities_and_normalizes_unusual_urls(tmp_path: Path) -> None:
-    """Reject duplicate identities while keeping lock display URLs safe and canonical."""
     lockfile = tmp_path / "datamodel-codegen.lock"
     updater = RemoteReferenceLock.open(lockfile, update=True, locked=False)
     updater.record_response("https://[2001:db8::1]/schema.json", None, None, b"schema")
@@ -832,7 +803,6 @@ def test_remote_lock_rejects_duplicate_identities_and_normalizes_unusual_urls(tm
 
 @pytest.mark.allow_direct_assert
 def test_remote_lock_cleans_up_after_atomic_write_failures(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Both pre-rename and post-rename failures leave no partial target lock."""
     lockfile = tmp_path / "datamodel-codegen.lock"
     updater = RemoteReferenceLock.open(lockfile, update=True, locked=False)
     updater.record_response("https://schemas.example/schema.json", None, None, b"schema")
@@ -862,7 +832,6 @@ def test_remote_lock_atomic_failures_remove_temps_and_allow_retry(
     monkeypatch: pytest.MonkeyPatch,
     failure: str,
 ) -> None:
-    """A transient pre-replace failure leaves no temp file and does not commit the collector."""
     lockfile = tmp_path / "datamodel-codegen.lock"
     updater = RemoteReferenceLock.open(lockfile, update=True, locked=False)
     updater.record_response("https://schemas.example/schema.json", None, None, b"schema")

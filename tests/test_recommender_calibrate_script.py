@@ -94,7 +94,6 @@ def _upstream(path: Path, *, commit: bool) -> str:
 
 
 def test_corpus_manifest() -> None:
-    """The shipped corpus manifest validates offline; its summary pins every entry."""
     stdout = StringIO()
     with redirect_stdout(stdout):
         code = recommender_calibrate.main(["--check-manifest"])

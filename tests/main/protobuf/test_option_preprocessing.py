@@ -53,7 +53,6 @@ def test_protobuf_option_generation(
     output_file: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Preserve defaults, descriptions, and declaration order across entry points."""
     input_path = SOURCE_PATH / f"{schema}.proto"
     options: dict[str, Any] = {
         "custom_file_header": "# Protobuf option regression",
@@ -114,7 +113,6 @@ def test_protobuf_option_generation(
 
 @pytest.mark.parametrize("schema", SCHEMAS)
 def test_protobuf_option_compiler_oracle(schema: str, tmp_path: Path) -> None:
-    """Compile the untouched inputs with real protoc and record semantic defaults."""
     from pathlib import Path
 
     input_path = SOURCE_PATH / f"{schema}.proto"
@@ -157,7 +155,6 @@ def test_protobuf_option_compiler_oracle(schema: str, tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("schema", ["field", "statement"])
 def test_protobuf_incomplete_options(schema: str, output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Leave incomplete options for the compiler to reject through the CLI."""
     run_main_and_assert(
         input_path=SOURCE_PATH / "invalid" / f"{schema}.proto",
         output_path=output_file,

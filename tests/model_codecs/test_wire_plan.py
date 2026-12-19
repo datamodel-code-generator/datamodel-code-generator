@@ -15,7 +15,6 @@ if TYPE_CHECKING:
 
 @pytest.mark.parametrize("name", ["oas30", "oas31", "oas32", "parameters", "directions-accepted"])
 def test_wire_plan_bundles_validate(name: str, tmp_path: Path) -> None:
-    """Pin the native application and route plans, validating instances with the generated models."""
     report, modules = wire_plan_report(name, tmp_path)
     assert_output(report)
     assert_generated_modules_output(modules)
@@ -23,12 +22,10 @@ def test_wire_plan_bundles_validate(name: str, tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("name", ["dialects", "dialects32", "querystring-version"])
 def test_wire_plan_rules(name: str, tmp_path: Path, recwarn: pytest.WarningsRecorder) -> None:
-    """Report target-generation diagnostics and the regex warnings of the fixed schema and parameter rule cases."""
     report = wire_plan_report(name, tmp_path)[0]
     warnings = "".join(f"warning {warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
     assert_output(report + warnings)
 
 
 def test_wire_plan_legacy_scope_declarations(tmp_path: Path) -> None:
-    """Refuse parameter declarations that only the legacy paths scope admitted."""
     assert_output(wire_plan_report("legacy", tmp_path)[0])

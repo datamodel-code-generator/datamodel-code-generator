@@ -222,7 +222,6 @@ MOVED_OUTPUTS: dict[str, tuple[Path, str, tuple[str, ...]]] = {
 
 @pytest.mark.parametrize("name", MOVED_OUTPUTS)
 def test_redundant_reference_null_stored_inputs(output_file: Path, name: str) -> None:
-    """Drop the restated None from the stored inputs whose references name a model holding null, with the option."""
     input_path, input_file_type, options = MOVED_OUTPUTS[name]
     run_main_and_assert(
         input_path=input_path,
@@ -240,7 +239,6 @@ def test_redundant_reference_null_stored_inputs(output_file: Path, name: str) ->
     ],
 )
 def test_redundant_reference_null_object_maps(output_file: Path, output_model_type: str) -> None:
-    """Under --strict-nullable, a nullable object map referenced as a map holding null parses null to the map."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "nullable_object_maps.yaml",
         output_path=output_file,

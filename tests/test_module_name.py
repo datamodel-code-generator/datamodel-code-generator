@@ -11,7 +11,6 @@ EXPECTED_PATH = Path(__file__).parent / "data" / "expected" / "module_name"
 
 
 def test_split_module_name() -> None:
-    """Apply strict validation only to automatic dotted-name inference."""
     cases = [
         ("models.Pet", None, False),
         ("SaveTrifectaV2.1", None, False),
@@ -44,7 +43,6 @@ def test_split_module_name() -> None:
 
 
 def test_get_inferred_module_name() -> None:
-    """Return a parent module only when the dotted name should be split."""
     cases = [
         ("models.Pet", None, False),
         ("Pet", None, True),

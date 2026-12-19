@@ -17,7 +17,6 @@ def test_build_conformance_docs_check_is_up_to_date() -> None:
 
 
 def test_generated_content_includes_all_current_conformance_suites() -> None:
-    """Every local conformance/e2e tox runner is represented in generated content."""
     content = build_conformance_docs.render_conformance_markdown()
     discovered_envs = build_conformance_docs.discover_conformance_tox_envs()
     registered_envs = {spec.tox_env for spec in build_conformance_docs.CONFORMANCE_SUITES}
@@ -29,7 +28,6 @@ def test_generated_content_includes_all_current_conformance_suites() -> None:
 
 
 def test_each_listed_runner_script_and_tox_env_exists() -> None:
-    """The generated rows point at real local tox envs and runner scripts."""
     tox_runner_scripts = build_conformance_docs.load_tox_runner_scripts()
 
     for spec in build_conformance_docs.CONFORMANCE_SUITES:
@@ -38,7 +36,6 @@ def test_each_listed_runner_script_and_tox_env_exists() -> None:
 
 
 def test_expected_corpus_counts_are_parsed_from_workflow() -> None:
-    """Workflow --expected-* arguments remain visible to the docs generator."""
     jobs = build_conformance_docs.load_workflow_jobs()
 
     assert jobs["w3c-xmlschema-e2e"].expected_counts == {
@@ -51,7 +48,6 @@ def test_expected_corpus_counts_are_parsed_from_workflow() -> None:
 
 
 def test_jsonschema_suite_counts_are_parsed_from_test_metadata() -> None:
-    """JSON-Schema-Test-Suite counts are derived without importing test modules."""
     counts = build_conformance_docs.load_json_schema_suite_counts()
 
     assert counts.default_drafts == ("draft7", "draft2020-12")

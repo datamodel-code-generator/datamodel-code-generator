@@ -166,12 +166,10 @@ def unrun_passes(traces: Iterable[str]) -> list[str]:
 
 @pytest.mark.parametrize("arguments", GOLDEN_RUNS.values(), ids=GOLDEN_RUNS)
 def test_pipeline_trace_matches_golden(arguments: str) -> None:
-    """The passes run in the stored order, under the conditions each run sets."""
     assert_output(pass_trace(f"{arguments} --disable-timestamp"))
 
 
 def test_every_declared_pass_runs() -> None:
-    """Some golden or coverage run runs each declared pass, so that every table entry is executed."""
     traces = [pass_trace(arguments) for arguments in [*GOLDEN_RUNS.values(), *COVERAGE_RUNS]]
     outside = JsonSchemaParser(
         DATA / "jsonschema" / "person.json", data_model_type=OutsideModel, formatters=[Formatter.BUILTIN]

@@ -289,7 +289,6 @@ def test_external_ref_mapping_all_of_unmapped_extra_items(
 
 
 def test_external_ref_mapping_all_of_base_in_input_directory(output_dir: Path) -> None:
-    """Keep the generated base where the mapped document is an input too and its schemas get models."""
     run_main_and_assert(
         input_path=INPUT_PATH,
         output_path=output_dir,
@@ -365,7 +364,6 @@ def test_external_ref_mapping_all_of_missing_document_file_uri(tmp_path: Path, o
 
 
 def test_external_ref_mapping_all_of_missing_document_strict_refs(capsys: pytest.CaptureFixture[str]) -> None:
-    """Keep the missing mapped document an error under --strict-refs, as before."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "external_ref_mapping_all_of_missing.yaml",
         input_file_type="openapi",
@@ -492,7 +490,6 @@ def test_external_ref_mapping_all_of_value_keywords_modules(output_dir: Path) ->
 
 
 def test_external_ref_mapping_all_of_value_keywords_union(output_file: Path) -> None:
-    """Keep the union of an allOf of a mapped schema, an anyOf of objects and a keyword: each branch inherits both."""
     run_main_and_assert(
         input_path=VALUE_KEYWORDS_PATH / "union.json",
         output_path=output_file,

@@ -265,7 +265,6 @@ def test_infer_union_discriminators_one_value_enums(
 
 @pytest.mark.parametrize("option_set", OPTION_SETS)
 def test_infer_union_discriminators_msgspec_tagged_unions(output_file: Path, option_set: str) -> None:
-    """Tag the msgspec Structs by the payload's property names under --use-msgspec-tagged-unions and the option."""
     run_main_and_assert(
         input_path=DRAFT7_INPUT_PATH,
         output_path=output_file,
@@ -282,7 +281,6 @@ def test_infer_union_discriminators_msgspec_tagged_unions(output_file: Path, opt
 
 @pytest.mark.parametrize("option_set", OPTION_SETS)
 def test_infer_union_discriminators_request_response(output_file: Path, option_set: str) -> None:
-    """Infer the discriminator of a union of ``$ref`` branches whose models split into request and response models."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "tagged_union_read_only.yaml",
         output_path=output_file,
@@ -300,7 +298,6 @@ def test_infer_union_discriminators_request_response(output_file: Path, option_s
 
 @pytest.mark.parametrize("option_set", OPTION_SETS)
 def test_infer_union_discriminators_asyncapi(output_file: Path, option_set: str) -> None:
-    """Infer the discriminator of a union a message payload names, which AsyncAPI parses as JSON Schema does."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "tagged_payload_union.yaml",
         output_path=output_file,
@@ -334,7 +331,6 @@ def test_infer_union_discriminators_all_of_parts(output_file: Path, output_model
 def test_infer_union_discriminators_inheritance_cycle(
     output_file: Path, option_set: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Refuse an inheritance cycle through a union branch as without the option; the tag walk stops at the visited A."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "allof_inheritance_errors" / "cycle_union_branch.json",
         output_path=output_file,

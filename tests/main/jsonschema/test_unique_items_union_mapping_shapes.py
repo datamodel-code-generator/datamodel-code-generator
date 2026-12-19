@@ -21,7 +21,6 @@ if TYPE_CHECKING:
 
 
 def test_main_jsonschema_unique_items_union_mapping_shapes(output_file: Path) -> None:
-    """Only require a mapping rule in union branches that can accept mappings."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "unique_items_union_mapping_shapes.json").read_text())
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,
@@ -75,7 +74,6 @@ def test_main_jsonschema_unique_items_union_mapping_shapes(output_file: Path) ->
 
 
 def test_main_jsonschema_unique_items_union_mapping_root() -> None:
-    """Apply the same mapping-shape intersection to an unwrapped root union."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "unique_items_union_mapping_root.json").read_text())
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,
@@ -92,7 +90,6 @@ def test_main_jsonschema_unique_items_union_mapping_root() -> None:
 
 
 def test_main_jsonschema_unique_items_union_ref_mapping(output_file: Path) -> None:
-    """Retain mapping checks shared by inline and referenced union branches."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "unique_items_union_ref_mapping.json").read_text())
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,
@@ -125,7 +122,6 @@ def test_main_jsonschema_unique_items_union_ref_mapping(output_file: Path) -> No
 
 
 def test_main_jsonschema_unique_items_union_ref_mapping_root(output_file: Path) -> None:
-    """Apply a shared referenced mapping rule to an unwrapped root union."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "unique_items_union_ref_mapping_root.json").read_text())
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,
@@ -199,7 +195,6 @@ def test_main_jsonschema_unique_items_union_ref_mapping_root_type_alias(
 
 
 def test_main_jsonschema_unique_items_union_const_root(output_file: Path) -> None:
-    """Do not let a scalar const branch suppress a root array rule."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "unique_items_union_const_root.json").read_text())
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,
@@ -227,7 +222,6 @@ def test_main_jsonschema_unique_items_union_const_root(output_file: Path) -> Non
 
 
 def test_main_jsonschema_unique_items_union_enum_root(output_file: Path) -> None:
-    """Do not let a scalar enum branch suppress a root mapping rule."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "unique_items_union_enum_root.json").read_text())
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,
@@ -278,7 +272,6 @@ def test_main_jsonschema_unique_items_union_enum_root(output_file: Path) -> None
 def test_main_jsonschema_unique_items_union_ref_sibling_dialects(
     output_file: Path, filename: str, model_name: str, valid_json: str, invalid_json: str, expected_error_type: str
 ) -> None:
-    """Honor the draft-specific JSON Schema meaning of keywords beside ``$ref``."""
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,
         "output_model_type": DataModelType.PydanticV2BaseModel,

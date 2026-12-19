@@ -24,7 +24,6 @@ REJECTED_BY_FIRST_PATTERN = '{"code": "A1"}'
 
 @pytest.mark.parametrize("intersect", [False, True], ids=["without_option", "intersect"])
 def test_allof_shared_property_patterns(output_file: Path, *, intersect: bool) -> None:
-    """Conjoin the patterns of a shared property with --intersect-allof-keywords."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "allof_shared_property_patterns.json",
         output_path=output_file,

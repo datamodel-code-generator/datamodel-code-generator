@@ -29,7 +29,6 @@ if TYPE_CHECKING:
 
 
 def test_client_copied_runtime(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Make a real TLS call and locate the imported runtime inside the generated package."""
     monkeypatch.setenv("DATAMODEL_CODE_GENERATOR_CLIENT_COPIED_RUNTIME_E2E", "1")
     assert_output(client_copied_runtime_report(tmp_path))
 
@@ -100,7 +99,6 @@ def _isolate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     ],
 )
 def test_client_runtime(case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Generate each client and exercise real TLS exchanges and injected failures in both execution modes."""
     _isolate(tmp_path, monkeypatch)
     if case.endswith(("-shorthand", "-unknown")):
         case, _, variant = case.rpartition("-")
@@ -132,19 +130,16 @@ def test_declared_not_modified_returns_none(tmp_path: Path, monkeypatch: pytest.
 
 
 def test_pager_stops_at_bodyless_page(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Raise an unexpected status failure when a pager's next page is a declared bodyless 304 or 204, in both modes."""
     _isolate(tmp_path, monkeypatch)
     assert_output(generated("not-modified", "pydantic_v2.BaseModel", tmp_path / "package", paged_not_modified))
 
 
 def test_declared_redirect_still_raises(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Raise for a declared exact redirect or 3XX range, and for a 304 the operation does not declare."""
     _isolate(tmp_path, monkeypatch)
     assert_output(generated("not-modified", "pydantic_v2.BaseModel", tmp_path / "package", declared_redirects))
 
 
 def test_cache_helper_declared_not_modified(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Revalidate through the cache helper of an operation declaring a 304, which answers from its stored entry."""
     _isolate(tmp_path, monkeypatch)
     assert_output(generated("not-modified", "pydantic_v2.BaseModel", tmp_path / "package", cache_not_modified))
 
@@ -159,12 +154,10 @@ def test_event_stream_schema_streams_raw_events(tmp_path: Path, monkeypatch: pyt
 
 
 def test_event_stream_schema_yields_before_end(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Give the first event of a feed whose body has not ended, and end it with close(), in both modes."""
     _isolate(tmp_path, monkeypatch)
     assert_output(generated("event-streams-text", "pydantic_v2.BaseModel", tmp_path / "package", open_feed))
 
 
 def test_event_stream_object_schema_keeps_text(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Keep each event's data as text where the 3.1 response names an object schema for the whole body."""
     _isolate(tmp_path, monkeypatch)
     assert_output(generated("event-streams-text", "pydantic_v2.BaseModel", tmp_path / "package", object_schema_text))

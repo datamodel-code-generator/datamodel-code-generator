@@ -39,7 +39,6 @@ class TestCLIDocCoverage:
     """Documentation coverage tests."""
 
     def test_all_options_have_cli_doc_markers(self, collected_options: set[str]) -> None:
-        """Verify that all CLI options (except MANUAL_DOCS) have cli_doc markers."""
         all_options = get_all_canonical_options()
         documentable_options = all_options - MANUAL_DOCS
         missing = documentable_options - collected_options
@@ -51,7 +50,6 @@ class TestCLIDocCoverage:
             )
 
     def test_meta_options_not_manual(self) -> None:
-        """Verify that CLI_OPTION_META options are not in MANUAL_DOCS."""
         meta_options = set(CLI_OPTION_META.keys())
         overlap = meta_options & MANUAL_DOCS
         if overlap:

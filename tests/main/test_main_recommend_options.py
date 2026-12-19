@@ -457,7 +457,6 @@ def test_recommend_options_reads_consts_at_roots(tmp_path: Path, capsys: pytest.
 
 
 def test_recommend_options_quotes_arguments(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Quote file names in the printed command, and list the arguments of the JSON payload as they are."""
     _recommend(
         tmp_path,
         capsys,
@@ -467,7 +466,6 @@ def test_recommend_options_quotes_arguments(tmp_path: Path, capsys: pytest.Captu
 
 
 def test_recommend_options_reads_each_container_once(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Return the report of a document that holds a YAML alias to the list that contains it."""
     source = DATA_PATH / "generation_platform" / "targets" / "spec" / "input-cycle-list.yaml"
     _recommend(
         tmp_path,
@@ -489,14 +487,12 @@ def test_recommend_options_reads_each_container_once(tmp_path: Path, capsys: pyt
 def test_recommend_options_reports_keys_that_are_no_strings_as_not_measured(
     source: str, args: list[str], tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Report the signals left unmeasured when generation fails on a component, path or webhook name, no string."""
     _recommend(tmp_path, capsys, ["--input", source, *args], inputs={source: DATA_PATH / "malformed" / source})
 
 
 def test_recommend_options_rejects_asyncapi_component_keys_that_are_no_strings(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """End in the error of a component name that is no string, which the AsyncAPI walk reads itself."""
     source = "integer_asyncapi_component.yaml"
     shutil.copy(DATA_PATH / "malformed" / source, tmp_path / source)
     with chdir(tmp_path):
@@ -521,7 +517,6 @@ def test_recommend_options_rejects_asyncapi_component_keys_that_are_no_strings(
 def test_recommend_options_reports_invalid_additional_operations_as_not_measured(
     source: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Report the signals left unmeasured when generation fails on additionalOperations that are no mapping or fixed."""
     _recommend(tmp_path, capsys, ["--input", source.name, "--openapi-scopes", "api"], inputs={source.name: source})
 
 
@@ -536,12 +531,10 @@ def test_recommend_options_reports_invalid_additional_operations_as_not_measured
 def test_recommend_options_reports_schemas_that_hold_themselves_as_not_measured(
     source: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Report the signals left unmeasured when generation fails on a schema that holds itself through a YAML alias."""
     _recommend(tmp_path, capsys, ["--input", source], inputs={source: DATA_PATH / "malformed" / source})
 
 
 def test_recommend_options_rejects_unknown_modes(capsys: pytest.CaptureFixture[str]) -> None:
-    """Reject a mode other than quick and full; the option is meant to be used without a value."""
     run_main_with_system_exit(
         ["--input", "api.yaml", "--recommend-options", "fast"],
         expected_code=Exit.ERROR,
@@ -571,7 +564,6 @@ def test_recommend_options_rejects_unknown_modes(capsys: pytest.CaptureFixture[s
 def test_recommend_options_without_schema_rules(
     inputs: dict[str, Path], args: list[str], tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Recommend only the latest preset for inputs the schema rules do not analyse."""
     _recommend(tmp_path, capsys, args, inputs=inputs)
 
 
@@ -593,7 +585,6 @@ def test_recommend_options_from_stdin(
 
 
 def test_recommend_options_needs_an_input(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    """Ask for an input instead of waiting on an interactive terminal, as generation does."""
     monkeypatch.setattr("sys.stdin.isatty", lambda: True)
     run_main_with_args(
         ["--recommend-options"],
@@ -617,7 +608,6 @@ def test_recommend_options_from_url(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Read a remote schema once, under the remote lock policy; credentials are not repeated in the result."""
     url = "https://api.example.com/specs/api.yaml?token=secret"
     mock_httpx_get(MockHttpxResponse(url, INPUT_PATH / "api.yaml"))
     _recommend(
@@ -628,7 +618,6 @@ def test_recommend_options_from_url(
 
 
 def test_recommend_options_requires_the_remote_lock(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Refuse a remote schema with --locked when the lock is missing, as generation does."""
     with chdir(tmp_path):
         run_main_with_args(
             ["--url", "https://api.example.com/specs/api.yaml", "--locked", "--recommend-options"],
@@ -764,7 +753,6 @@ def test_recommend_options_rejects_other_commands(
 def test_recommend_options_reports_unreadable_inputs(
     args: list[str], expected_stderr: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Report an input the recommender cannot read and exit with an error."""
     with chdir(tmp_path):
         run_main_with_args(
             [*args, "--recommend-options"],
@@ -776,7 +764,6 @@ def test_recommend_options_reports_unreadable_inputs(
 
 
 def test_recommend_options_reports_invalid_yaml(capsys: pytest.CaptureFixture[str]) -> None:
-    """Report a schema that is not valid YAML or JSON."""
     run_main_with_args(
         ["--input", str(INPUT_PATH / "invalid.yaml"), "--input-file-type", "openapi", "--recommend-options"],
         expected_exit=Exit.ERROR,
@@ -833,7 +820,6 @@ def test_recommend_options_in_prompt(
 
 
 def test_recommend_options_json_schema(capsys: pytest.CaptureFixture[str]) -> None:
-    """Print the JSON Schema of the --recommend-options --output-format json payload."""
     run_main_with_args(
         ["--output-format-json-schema", "recommend-options"],
         capsys=capsys,
@@ -866,7 +852,6 @@ def _listing(title: str, items: Iterable[str]) -> str:
 
 
 def test_every_option_is_registered_with_the_recommender() -> None:
-    """Every option must be registered with the option recommender, by rule ids or a not-recommended category."""
     registered = set(_rules_data()["options"]) | _set_by_the_presets()
     fields = _option_fields()
     assert_output(
@@ -982,7 +967,6 @@ def _mirror_problems(limit: int) -> list[str]:
 
 
 def test_recommender_rules_match_the_option_registry(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Rules only set registered options, registry entries name the rules that set them, and texts use real signals."""
     shutil.copy(INPUT_PATH / "api.yaml", tmp_path / "api.yaml")
     with chdir(tmp_path):
         run_main_with_args(
@@ -1007,7 +991,6 @@ def test_recommender_rules_match_the_option_registry(tmp_path: Path, capsys: pyt
 
 
 def test_recommend_options_small_schema_default(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Compare the candidates of a small schema without a mode; docs/recommend-options.md shows this report."""
     shutil.copy(INPUT_PATH / "titled_variants.yaml", tmp_path / "titled_variants.yaml")
     with chdir(tmp_path):
         run_main_with_args(
@@ -1240,7 +1223,6 @@ def test_recommend_options_counts_long_numbered_names(tmp_path: Path, capsys: py
 def test_recommend_options_default_skips_large_comparisons(
     inputs: list[Path], args: list[str], tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Without a mode, apply only the rules when the inputs are estimated above 3000 models or cannot be estimated."""
     _recommend(tmp_path, capsys, args, inputs=_inputs(*inputs), mode=())
 
 
@@ -1272,7 +1254,6 @@ def test_recommend_options_compares_candidates_from_stdin(
 def test_recommend_options_compares_candidates_from_url(
     mock_httpx_get: HttpxGetMockFactory, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Fetch a remote schema once for the analysis and every candidate."""
     url = "https://api.example.com/specs/catalog.json"
     mock_get = mock_httpx_get(MockHttpxResponse(url, INPUT_PATH / "catalog.json"))
     _recommend(tmp_path, capsys, ["--url", url, "--target-python-version", "3.14"], mode=("full",))
@@ -1282,7 +1263,6 @@ def test_recommend_options_compares_candidates_from_url(
 def test_recommend_options_compares_candidates_while_updating_the_lock(
     mock_httpx_get: HttpxGetMockFactory, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Accept remote references the lock does not record yet under --update-lock, and never write the lock."""
     url = "https://api.example.com/specs/catalog.json"
     mock_get = mock_httpx_get(
         MockHttpxResponse(url, INPUT_PATH / "remote_catalog.json"),
@@ -1301,7 +1281,6 @@ def test_recommend_options_compares_candidates_while_updating_the_lock(
 
 
 def test_recommend_options_compares_candidates_for_projects(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Compare the candidates with the project's configuration and list the class names adopting them changes."""
     _recommend(
         tmp_path,
         capsys,
@@ -1340,7 +1319,6 @@ def test_recommend_options_compares_candidates_for_projects(tmp_path: Path, caps
 def test_recommend_options_full_reports_generation_errors(
     args: list[str], expected_stderr: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Report what stops every generation of the input, as generation reports it, and exit with an error."""
     shutil.copy(INPUT_PATH / "catalog.json", tmp_path / "catalog.json")
     with chdir(tmp_path):
         run_main_with_args(
@@ -1480,7 +1458,6 @@ def test_naming_hint(
     ],
 )
 def test_naming_hint_batch_jobs(selection: list[str], tmp_path: Path) -> None:
-    """Show the hint for a single job, which --recommend-options takes, and not for several jobs, which it refuses."""
     for name in NAMING_HINT_INPUTS:
         shutil.copy(INPUT_PATH / name, tmp_path / name)
     (tmp_path / "pyproject.toml").write_text(
@@ -1505,7 +1482,6 @@ def test_naming_hint_batch_jobs(selection: list[str], tmp_path: Path) -> None:
     ],
 )
 def test_naming_hint_as_error(arguments: list[str], output: str, tmp_path: Path) -> None:
-    """Drop the hint when warnings are errors: the run still writes its output and exits with 0."""
     for name in NAMING_HINT_INPUTS:
         shutil.copy(INPUT_PATH / name, tmp_path / name)
     (tmp_path / "pyproject.toml").write_text(
@@ -1522,7 +1498,6 @@ def test_naming_hint_as_error(arguments: list[str], output: str, tmp_path: Path)
 
 
 def test_naming_hint_not_shown_by_generate(tmp_path: Path) -> None:
-    """Leave the hint to the command line: generate() never shows it, however numbered its class names are."""
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always", NamingHintWarning)
         generate(

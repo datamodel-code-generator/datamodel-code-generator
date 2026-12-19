@@ -16,6 +16,5 @@ if TYPE_CHECKING:
 
 @pytest.mark.parametrize("profile", PROFILES)
 def test_client_capabilities(profile: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Generate each security/helper/backend profile from the command line and compare its publication report."""
     run_main_with_args(capability_arguments(profile, tmp_path))
     assert_output(client_capability_report(profile, tmp_path, capsys.readouterr().err))

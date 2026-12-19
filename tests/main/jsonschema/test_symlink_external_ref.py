@@ -13,7 +13,6 @@ if TYPE_CHECKING:
 
 
 def test_generate_jsonschema_external_ref_through_symlink_base_path(output_file: Path, tmp_path: Path) -> None:
-    """Resolve external references from a library input path that traverses a symlink."""
     symlink_path = tmp_path / "schema"
     symlink_path.symlink_to(JSON_SCHEMA_DATA_PATH / "symlink_external_ref", target_is_directory=True)
     run_generate_file_and_assert(

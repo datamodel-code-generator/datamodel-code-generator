@@ -49,7 +49,6 @@ if TYPE_CHECKING:
 def test_allof_constraint_intersections(
     output_file: Path, fixture: str, mode: str, field_constraints: bool, hierarchy: str, entry_point: str
 ) -> None:
-    """Intersect enabled object merges while preserving explicit opt-outs and ordinary metadata."""
     input_path = JSON_SCHEMA_DATA_PATH / "allof_constraint_intersections" / f"{fixture}.json"
     if entry_point == "api":
         options = {
@@ -161,7 +160,6 @@ def test_allof_empty_enum_intersection(
 @pytest.mark.parametrize("scalar_kind", ["inherited", "unhashable", "custom_hash", "custom_equality"])
 @pytest.mark.parametrize("subclass_side", ["both", "parent"])
 def test_allof_enum_scalar_subclasses(output_file: Path, mode: str, scalar_kind: str, subclass_side: str) -> None:
-    """Accept public Mapping inputs with scalar subclasses and retain enum aliases in declaration order."""
     schema = json.loads(
         (JSON_SCHEMA_DATA_PATH / "allof_constraint_intersections" / f"scalars_{mode}.json").read_text(encoding="utf-8")
     )
@@ -202,7 +200,6 @@ def test_allof_enum_scalar_subclasses(output_file: Path, mode: str, scalar_kind:
 
 @pytest.mark.parametrize("mode", ["partial", "equal"])
 def test_allof_enum_scalar_cli_control(output_file: Path, mode: str) -> None:
-    """Keep the canonical JSON CLI representation alongside public subclass inputs."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "allof_constraint_intersections" / f"scalars_{mode}.json",
         input_file_type="jsonschema",
@@ -215,7 +212,6 @@ def test_allof_enum_scalar_cli_control(output_file: Path, mode: str) -> None:
 @pytest.mark.parametrize("fixture", ["metadata", "metadata_control"])
 @pytest.mark.parametrize("entry_point", ["api", "cli"])
 def test_allof_enum_metadata(output_file: Path, fixture: str, entry_point: str) -> None:
-    """Retain enum annotation ownership and unchanged alias order through real generation."""
     input_path = JSON_SCHEMA_DATA_PATH / "allof_constraint_intersections" / f"{fixture}.json"
     if entry_point == "api":
         run_generate_file_and_assert(
@@ -265,7 +261,6 @@ def test_allof_enum_metadata(output_file: Path, fixture: str, entry_point: str) 
 
 
 def test_allof_property_named_like_schema_keyword(output_file: Path) -> None:
-    """Compare inherited property maps key by key so properties named like schema keywords stay properties."""
     input_path = JSON_SCHEMA_DATA_PATH / "allof_constraint_intersections" / "property_named_bounds.json"
     run_main_and_assert(
         input_path=input_path,

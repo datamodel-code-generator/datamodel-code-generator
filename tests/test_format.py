@@ -75,7 +75,6 @@ BUILTIN_QUALIFIED_HEADS_INPUT_PATH = Path(__file__).parent / "data" / "python" /
 
 
 def test_builtin_formatter_moved_names_are_reexported() -> None:
-    """Test format.py keeps an explicit re-export shim for moved builtin formatter names."""
     assert format_module._BUILTIN_FORMATTER_REEXPORTS
     assert "__all__" not in vars(format_module)
     for name in format_module._BUILTIN_FORMATTER_REEXPORTS:
@@ -86,7 +85,6 @@ def test_builtin_formatter_moved_names_are_reexported() -> None:
 
 @pytest.mark.parametrize("module_name", ["datamodel_code_generator.format", "datamodel_code_generator"])
 def test_light_import_does_not_load_builtin_formatter(module_name: str) -> None:
-    """Test light package imports do not import the built-in formatter module."""
     result = subprocess.run(
         [
             sys.executable,
@@ -127,7 +125,6 @@ def test_format_star_import_keeps_constants_without_loading_builtin_formatter() 
 
 
 def test_package_import_does_not_load_format_module() -> None:
-    """Test package root import keeps formatter exports lazy."""
     result = subprocess.run(
         [
             sys.executable,
@@ -152,7 +149,6 @@ def test_package_import_does_not_load_format_module() -> None:
     ],
 )
 def test_light_format_type_imports_do_not_load_formatter_runtime(statement: str) -> None:
-    """Test light format type consumers do not import formatter runtime modules."""
     result = subprocess.run(
         [
             sys.executable,
@@ -173,7 +169,6 @@ def test_light_format_type_imports_do_not_load_formatter_runtime(statement: str)
 
 
 def test_format_type_reexports_keep_public_identity() -> None:
-    """Test moved format types keep the public class identity and pickle path."""
     assert format_module.DateClassType is format_types.DateClassType
     assert format_module.DatetimeClassType is format_types.DatetimeClassType
     assert format_module.Formatter is format_types.Formatter
@@ -187,7 +182,6 @@ def test_format_type_reexports_keep_public_identity() -> None:
 
 
 def test_apply_builtin_formatter_keeps_concrete_public_python_version_type() -> None:
-    """Test the public formatter wrapper keeps the concrete PythonVersion annotation."""
     assert format_module.apply_builtin_formatter.__annotations__["python_version"] == "PythonVersion | None"
     assert format_module.apply_builtin_formatter("x=1\n", python_version=PythonVersionMin) == (
         builtin_formatter.apply_builtin_formatter("x=1\n", python_version=PythonVersionMin)
@@ -195,7 +189,6 @@ def test_apply_builtin_formatter_keeps_concrete_public_python_version_type() -> 
 
 
 def test_python_version() -> None:
-    """Ensure that the python version used for the tests is properly listed."""
     _ = PythonVersion("{}.{}".format(*sys.version_info[:2]))
 
 
@@ -214,14 +207,12 @@ _PYTHON_VERSION_CAPABILITY_MINIMUMS: dict[str, tuple[int, int]] = {
 
 @pytest.mark.parametrize("python_version", list(PythonVersion), ids=lambda version: version.value)
 def test_python_version_capabilities(python_version: PythonVersion) -> None:
-    """Every public capability of a target Python version holds from the release that added it."""
     assert {name: getattr(python_version, name) for name in _PYTHON_VERSION_CAPABILITY_MINIMUMS} == {
         name: python_version.version_key >= minimum for name, minimum in _PYTHON_VERSION_CAPABILITY_MINIMUMS.items()
     }
 
 
 def test_python_version_has_native_deferred_annotations() -> None:
-    """Test that has_native_deferred_annotations returns correct values for each Python version."""
     assert not PythonVersion.PY_310.has_native_deferred_annotations
     assert not PythonVersion.PY_311.has_native_deferred_annotations
     assert not PythonVersion.PY_312.has_native_deferred_annotations
@@ -255,7 +246,6 @@ def test_format_code_with_skip_string_normalization(
 
 
 def test_format_code_builtin_formatter(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test dependency-free built-in formatting."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -290,7 +280,6 @@ def test_format_code_builtin_formatter(tmp_path: Path, monkeypatch: pytest.Monke
 
 
 def test_builtin_generated_formatter_edge_cases() -> None:
-    """Preserve fallback behavior for uncommon generator-owned source shapes."""
     cases = (
         ("unterminated-import", "from package import (\n    Item\n", {}),
         ("newer-target", "value = 1\n", {"python_version": PythonVersion.PY_314}),
@@ -318,8 +307,6 @@ def test_builtin_generated_formatter_edge_cases() -> None:
 def test_format_code_ignores_builtin_when_external_formatter_selected(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test built-in formatting does not add work before external formatters."""
-
     def fail_get_builtin_line_length(*_args: object, **_kwargs: object) -> int:
         pytest.fail("built-in formatter configuration should not be read")  # pragma: no cover
 
@@ -342,7 +329,6 @@ def test_format_code_ignores_builtin_when_external_formatter_selected(
 def test_format_code_builtin_formatter_uses_format_module_reexported_callables(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test built-in formatting call sites resolve through format.py globals."""
     known_first_party = frozenset({"example"})
     monkeypatch.chdir(tmp_path)
     (tmp_path / "pyproject.toml").write_text("[tool.ruff]\nline-length = 60\n", encoding="utf-8")
@@ -425,14 +411,12 @@ def test_format_code_builtin_formatter_rejects_invalid_explicit_line_length(
 
 
 def test_builtin_config_helpers_fall_back_without_pyproject(tmp_path: Path) -> None:
-    """Test moved built-in config helpers keep no-pyproject fallback behavior."""
     assert _get_builtin_line_length(tmp_path) == format_module.DEFAULT_LINE_LENGTH
     assert _get_builtin_known_first_party(tmp_path) == DEFAULT_KNOWN_FIRST_PARTY
     assert not _get_builtin_string_normalization(tmp_path, skip_string_normalization=True)
 
 
 def test_builtin_config_helpers_read_pyproject_directly(tmp_path: Path) -> None:
-    """Test moved built-in config helpers still read pyproject for direct callers."""
     pyproject = tmp_path / "pyproject.toml"
     pyproject.write_text(
         "[tool.ruff]\nline-length = 120\n[tool.black]\nskip-string-normalization = false\n",
@@ -444,7 +428,6 @@ def test_builtin_config_helpers_read_pyproject_directly(tmp_path: Path) -> None:
 
 
 def test_builtin_line_length_helper_rejects_invalid_explicit_value(tmp_path: Path) -> None:
-    """Test the moved line length helper still validates direct callers."""
     with pytest.raises(ValueError, match="builtin_format_line_length must be a positive integer"):
         _get_builtin_line_length(tmp_path, 0)
 
@@ -567,7 +550,6 @@ def test_format_code_builtin_formatter_ignores_non_integer_line_lengths(
 
 
 def test_format_code_builtin_formatter_wraps_long_imports(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test built-in formatter wraps import lines that exceed the default line length."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -592,7 +574,6 @@ def test_format_code_builtin_formatter_wraps_long_imports(tmp_path: Path, monkey
 def test_format_code_builtin_formatter_preserves_commented_imports(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test built-in formatter keeps import comments attached to their import line."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -659,7 +640,6 @@ def test_format_code_builtin_formatter_sorts_type_checking_imports(
 
 
 def test_apply_builtin_formatter_sorts_aliased_imports_like_isort() -> None:
-    """Test built-in formatter keeps isort-compatible groups for aliased imports."""
     code = (
         "from pydantic import Field\n"
         "from pydantic import BaseModel as Model\n"
@@ -691,7 +671,6 @@ def test_apply_builtin_formatter_sorts_aliased_imports_like_isort() -> None:
     ],
 )
 def test_apply_builtin_formatter_keeps_case_only_import_ties_in_order_like_isort(imports: str) -> None:
-    """Keep imports and names that differ only in case in the order they first appear, as isort does."""
     code = f"{imports}\n\nprint(1)\n"
 
     assert apply_builtin_formatter(code) == black.format_str(
@@ -737,7 +716,6 @@ def test_apply_builtin_formatter_keeps_case_only_import_ties_in_order_like_isort
     ],
 )
 def test_apply_builtin_formatter_sorts_nested_import_runs_like_isort(code: str) -> None:
-    """Sort, merge and wrap each run of imports in a nested body as isort and Black lay it out."""
     assert apply_builtin_formatter(code) == black.format_str(
         isort.code(code, config=isort.Config(profile="black")), mode=black.FileMode(string_normalization=False)
     )
@@ -953,7 +931,6 @@ _LONG_SET = "{'ProtocolDataError', 'SessionLimitError', 'StreamInterruptedError'
     ],
 )
 def test_apply_builtin_formatter_lays_out_function_bodies_like_black(code: str) -> None:
-    """Lay out the statements of function bodies, clause headers and nested definition headers as Black does."""
     assert apply_builtin_formatter(code) == black.format_str(
         code, mode=black.FileMode(string_normalization=False, target_versions={black.TargetVersion.PY310})
     )
@@ -1155,7 +1132,6 @@ def test_apply_builtin_formatter_keeps_comments_between_statements_with_black_bl
 
 
 def test_apply_builtin_formatter_puts_blank_lines_around_one_line_bodies() -> None:
-    """Put the blank lines black puts once it splits a body off its header, keeping the body on the header's line."""
     code = "if x: y = 1\nelse: y = 2\n# c\ndef f(): return 1\nclass A: pass\ntry: pass\nfinally: pass\n"
 
     formatted = apply_builtin_formatter(code)
@@ -1197,23 +1173,19 @@ def test_apply_builtin_formatter_writes_comments_like_black(code: str) -> None:
 
 
 def test_apply_builtin_formatter_spaces_type_comments_like_the_pinned_black() -> None:
-    """Write ``# type: <value>`` for a type comment, as the pinned black does (black 24 keeps ``# type:int``)."""
     assert apply_builtin_formatter("x = 1 #type:int\n") == "x = 1  # type: int\n"
 
 
 def test_apply_builtin_formatter_keeps_fmt_skip_lines_like_the_pinned_black() -> None:
-    """Keep a ``# fmt: skip`` line as written, as the pinned black does (black 24 respaces its comment)."""
     assert apply_builtin_formatter("x = 1 # fmt: skip\n") == "x = 1 # fmt: skip\n"
 
 
 def test_apply_builtin_formatter_keeps_comments_of_code_it_cannot_tokenize() -> None:
-    """Keep the comments of code the tokenizer rejects as written, as the code stays as it is."""
     assert apply_builtin_formatter("x = (\n#c\n") == "x = (\n#c\n"
 
 
 @needs("fstring-nested-syntax")
 def test_apply_builtin_formatter_keeps_comments_in_f_string_fields() -> None:
-    """Keep a comment in a multi-line f-string's replacement field as written, as black leaves the f-string."""
     code = 'x = 1\ny = f"""{x  #c\n}""" #d\n'
 
     assert apply_builtin_formatter(code) == 'x = 1\ny = f"""{x  #c\n}"""  # d\n'
@@ -1346,7 +1318,6 @@ def test_apply_builtin_formatter_sorts_template_imports_with_their_comments_like
     "code", ["import x; y = 1\nz = 2\n", "import b\nimport a; y = 1\n"], ids=["only-import", "after-imports"]
 )
 def test_apply_builtin_formatter_keeps_statement_after_leading_import_on_its_line(code: str) -> None:
-    """Keep an import that shares its line with the statement after it, and that statement, as written."""
     assert apply_builtin_formatter(code) == code
 
 
@@ -1425,7 +1396,6 @@ def test_apply_builtin_formatter_indents_by_four_spaces_like_black(code: str) ->
 
 
 def test_apply_builtin_formatter_moves_continuation_lines_with_their_statement() -> None:
-    """Move the lines that continue a statement the port keeps as written by as much as its first line moves."""
     code = "class A:\n  y = call(\n      a,  # first\n    b,\n  )\n  z = 1 + \\\n      2\n"
 
     formatted = apply_builtin_formatter(code)
@@ -1436,7 +1406,6 @@ def test_apply_builtin_formatter_moves_continuation_lines_with_their_statement()
 
 
 def test_format_import_node_rejects_unsupported_nodes() -> None:
-    """Test direct import node helpers reject unexpected AST nodes."""
     unsupported_node = cast("ast.Import | ast.ImportFrom", ast.parse("pass\n").body[0])
 
     with pytest.raises(TypeError, match="Unsupported import node: Pass"):
@@ -1444,14 +1413,12 @@ def test_format_import_node_rejects_unsupported_nodes() -> None:
 
 
 def test_apply_builtin_formatter_adds_blank_after_module_docstring() -> None:
-    """Test built-in formatter keeps a blank line between module docstrings and imports."""
     code = '"""Generated models."""\nimport sys\n\nclass Pet:\n    pass\n'
 
     assert apply_builtin_formatter(code) == '"""Generated models."""\n\nimport sys\n\n\nclass Pet:\n    pass\n'
 
 
 def test_apply_builtin_formatter_collapses_top_level_decorator_blank_lines() -> None:
-    """Test built-in formatter keeps black-compatible spacing before top-level decorators."""
     code = (
         "from dataclasses import dataclass\n"
         "\n"
@@ -1479,7 +1446,6 @@ def test_apply_builtin_formatter_collapses_top_level_decorator_blank_lines() -> 
 
 
 def test_apply_builtin_formatter_removes_blank_between_stacked_decorators() -> None:
-    """Test built-in formatter keeps black-compatible stacked decorator spacing."""
     code = (
         "from dataclasses import dataclass\n"
         "from typing_extensions import deprecated\n"
@@ -1506,7 +1472,6 @@ def test_apply_builtin_formatter_removes_blank_between_stacked_decorators() -> N
 
 
 def test_apply_builtin_formatter_removes_blank_between_decorator_and_class() -> None:
-    """Test built-in formatter keeps decorators attached to decorated classes."""
     code = "from my_module import my_decorator\n\n\n@my_decorator\n\nclass User:\n    name: str\n"
 
     assert apply_builtin_formatter(code) == (
@@ -1515,7 +1480,6 @@ def test_apply_builtin_formatter_removes_blank_between_decorator_and_class() -> 
 
 
 def test_apply_builtin_formatter_adds_blank_between_assignment_and_class() -> None:
-    """Test built-in formatter keeps black-compatible spacing before classes."""
     code = '__all__ = [\n    "Model",\n]\n\nclass Model:\n    id: str\n'
 
     assert apply_builtin_formatter(code) == '__all__ = [\n    "Model",\n]\n\n\nclass Model:\n    id: str\n'
@@ -1575,7 +1539,6 @@ def test_apply_builtin_formatter_wraps_module_subscript_union_element() -> None:
 
 
 def test_apply_builtin_formatter_puts_blank_lines_after_one_line_class() -> None:
-    """Put black's two blank lines after a class whose body stays on its header line."""
     code = "class Model: pass\nModel.__annotations__['__pydantic_extra__'] = Dict[str, int]\n"
 
     assert apply_builtin_formatter(code) == (
@@ -1584,7 +1547,6 @@ def test_apply_builtin_formatter_puts_blank_lines_after_one_line_class() -> None
 
 
 def test_apply_builtin_formatter_normalizes_simple_string_quotes() -> None:
-    """Test built-in formatter can match black string normalization for generated strings."""
     code = (
         "from typing import Literal\n"
         "from pydantic import BaseModel, Field\n"
@@ -1606,7 +1568,6 @@ def test_apply_builtin_formatter_normalizes_simple_string_quotes() -> None:
 
 
 def test_builtin_formatter_string_normalization_fixture() -> None:
-    """Keep quote normalization and its no-op path byte-compatible across source shapes."""
     formatted_cases: list[str] = []
     corpus = BUILTIN_STRING_NORMALIZATION_INPUT_PATH.read_text(encoding="utf-8")
     for case in corpus.split("\n---CASE---\n"):
@@ -1643,7 +1604,6 @@ def test_builtin_formatter_wrap_string_literal_fixture() -> None:
 def test_builtin_formatter_string_normalization_preserves_pep695_invalid_errors(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Keep tokenizer errors from invalid PEP 695 fallback sources unchanged."""
     monkeypatch.setattr(builtin_formatter.sys, "version_info", (3, 11, 0, "final", 0))
     formatted_cases: list[str] = []
     corpus = BUILTIN_PEP695_INVALID_INPUT_PATH.read_text(encoding="utf-8")
@@ -1708,7 +1668,6 @@ def test_builtin_formatter_groups_each_module_of_an_import_by_target() -> None:
 
 
 def test_builtin_formatter_string_normalization_fallback_handles_private_inputs() -> None:
-    """Keep the private normalization helper safe for non-exact strings and lexical whitespace."""
     assert (
         builtin_formatter._normalize_string_quotes_if_needed(
             'value = "ok"',
@@ -1745,7 +1704,6 @@ def test_builtin_formatter_string_normalization_fallback_handles_private_inputs(
 
 
 def test_apply_builtin_formatter_normalizes_blank_after_class_docstring() -> None:
-    """Test built-in formatter keeps black-compatible class docstring spacing."""
     code = (
         "from enum import Enum\n"
         "\n"
@@ -1771,7 +1729,6 @@ def test_apply_builtin_formatter_normalizes_blank_after_class_docstring() -> Non
 
 
 def test_apply_builtin_formatter_wraps_type_alias_type_union() -> None:
-    """Test built-in formatter wraps generated TypeAliasType unions like black."""
     code = (
         "from typing import TypeAliasType, Union\n"
         "\n"
@@ -1796,7 +1753,6 @@ def test_apply_builtin_formatter_wraps_type_alias_type_union() -> None:
 
 
 def test_apply_builtin_formatter_wraps_inline_type_alias_type_union() -> None:
-    """Test built-in formatter matches black for inline Union TypeAliasType calls."""
     code = (
         "from typing import TypeAliasType, Union\n"
         "\n"
@@ -1814,7 +1770,6 @@ def test_apply_builtin_formatter_wraps_inline_type_alias_type_union() -> None:
 
 
 def test_apply_builtin_formatter_keeps_fitting_annotated_type_alias_type_argument() -> None:
-    """Keep an Annotated argument inline when only the outer TypeAliasType call is long."""
     code = (
         'LocalTitleRefMapAdditionalProperty = TypeAliasType("LocalTitleRefMapAdditionalProperty", '
         "Annotated[int, Field(ge=1, le=9, title='LocalValue')])\n"
@@ -1829,7 +1784,6 @@ def test_apply_builtin_formatter_keeps_fitting_annotated_type_alias_type_argumen
 
 
 def test_apply_builtin_formatter_wraps_long_annotated_type_alias_type_argument() -> None:
-    """Wrap an Annotated argument when it cannot fit on its own continuation line."""
     code = (
         'Alias = TypeAliasType("Alias", '
         "Annotated[VeryLongGeneratedTypeNameThatExceedsTheDefaultLineLength, Field(description='x')])\n"
@@ -1846,7 +1800,6 @@ def test_apply_builtin_formatter_wraps_long_annotated_type_alias_type_argument()
 
 
 def test_apply_builtin_formatter_wraps_annotated_type_alias_type_union_argument() -> None:
-    """Keep an Annotated PEP 604 union expanded inside TypeAliasType."""
     code = (
         'Payment = TypeAliasType("Payment", '
         "Annotated[CardPayment | CashPayment | None, Field(None, discriminator='kind')])\n"
@@ -1861,7 +1814,6 @@ def test_apply_builtin_formatter_wraps_annotated_type_alias_type_union_argument(
 
 
 def test_apply_builtin_formatter_wraps_type_alias_union_assignment() -> None:
-    """Test built-in formatter matches black for TypeAlias Union assignments."""
     code = (
         "from typing import TypeAlias, Union\n"
         "\n"
@@ -1887,7 +1839,6 @@ def test_apply_builtin_formatter_wraps_type_alias_union_assignment() -> None:
 
 
 def test_apply_builtin_formatter_wraps_type_alias_annotated_assignment() -> None:
-    """Wrap long Annotated TypeAlias assignments like Black."""
     code = "LocalTitleRefMapAdditionalProperty: TypeAlias = Annotated[int, Meta(ge=1, le=9, title='LocalValue')]\n"
 
     assert apply_builtin_formatter(code) == (
@@ -1896,7 +1847,6 @@ def test_apply_builtin_formatter_wraps_type_alias_annotated_assignment() -> None
 
 
 def test_apply_builtin_formatter_keeps_inline_type_alias_union_assignment() -> None:
-    """Test built-in formatter keeps short TypeAlias Union assignments inline."""
     code = "from typing import TypeAlias, Union\n\n\nSearchResult: TypeAlias = Union['A', 'B']\n"
 
     assert (
@@ -1906,7 +1856,6 @@ def test_apply_builtin_formatter_keeps_inline_type_alias_union_assignment() -> N
 
 
 def test_apply_builtin_formatter_keeps_non_union_type_alias_assignment() -> None:
-    """Test built-in formatter only rewrites TypeAlias Union assignments."""
     code = "from typing import TypeAlias\n\n\nSearchResult: TypeAlias = tuple[\n    'A',\n    'B',\n]\n"
 
     assert (
@@ -1916,7 +1865,6 @@ def test_apply_builtin_formatter_keeps_non_union_type_alias_assignment() -> None
 
 
 def test_apply_builtin_formatter_wraps_long_tuple_nested_in_dict() -> None:
-    """Wrap long tuple values nested in generated class metadata like Black."""
     code = (
         "class Payload:\n"
         "    __json_schema_pattern_properties__: ClassVar[tuple[Any, ...]] = (\n"
@@ -1948,7 +1896,6 @@ def test_apply_builtin_formatter_wraps_long_tuple_nested_in_dict() -> None:
     ["(1, 2)", "{'key': 1}", repr("x" * 90)],
 )
 def test_apply_builtin_formatter_keeps_existing_tuple_element(nested_value: str) -> None:
-    """Keep an existing tuple element intact while wrapping an overlong sibling."""
     code = (
         "class Payload:\n"
         "    value: ClassVar[tuple[Any, ...]] = (\n"
@@ -1976,7 +1923,6 @@ def test_apply_builtin_formatter_keeps_existing_tuple_element(nested_value: str)
 
 
 def test_apply_builtin_formatter_wraps_empty_tuple_assignment_annotation() -> None:
-    """Test built-in formatter matches black for a long empty-tuple assignment."""
     code = (
         "class Payload:\n"
         "    very_long_generated_registry_name_that_exceeds_the_builtin_formatter_line_length_limit: tuple = ()\n"
@@ -1992,7 +1938,6 @@ def test_apply_builtin_formatter_wraps_empty_tuple_assignment_annotation() -> No
 
 
 def test_apply_builtin_formatter_keeps_empty_nested_literals() -> None:
-    """Keep empty nested literals intact while formatting a long tuple sibling."""
     code = (
         "class Payload:\n"
         "    value: ClassVar[tuple[Any, ...]] = (\n"
@@ -2022,7 +1967,6 @@ def test_apply_builtin_formatter_keeps_empty_nested_literals() -> None:
 
 
 def test_apply_builtin_formatter_preserves_single_entry_dict_trailing_comma() -> None:
-    """Preserve magic trailing commas when rebuilding nested dictionaries."""
     code = (
         "class Payload:\n"
         "    value: ClassVar[tuple[Any, ...]] = (\n"
@@ -2058,7 +2002,6 @@ def test_apply_builtin_formatter_preserves_single_entry_dict_trailing_comma() ->
 
 
 def test_apply_builtin_formatter_preserves_long_annotated_tuple_assignment() -> None:
-    """Prefer wrapping a long Annotated field over generic tuple-value formatting."""
     code = (
         "class Payload:\n"
         "    value: Annotated[VeryLongGeneratedTypeNameThatMakesTheAnnotationOverflow, "
@@ -2075,7 +2018,6 @@ def test_apply_builtin_formatter_preserves_long_annotated_tuple_assignment() -> 
 
 
 def test_apply_builtin_formatter_splits_multiline_annotated_tuple_assignment() -> None:
-    """Test built-in formatter matches black for a multiline Annotated tuple assignment."""
     code = (
         "class Payload:\n"
         "    value: Annotated[VeryLongGeneratedTypeNameThatMakesTheAnnotationOverflow, "
@@ -2105,7 +2047,6 @@ def test_apply_builtin_formatter_splits_multiline_annotated_tuple_assignment() -
 
 
 def test_apply_builtin_formatter_splits_overlong_classvar_tuple_header() -> None:
-    """Test built-in formatter matches black for a multiline ClassVar assignment with an overlong header."""
     code = (
         "class Payload:\n"
         "    value: ClassVar[tuple[VeryLongGeneratedTypeNameThatMakesTheAnnotationOverflow, ...]] = (\n"
@@ -2134,7 +2075,6 @@ def test_apply_builtin_formatter_splits_overlong_classvar_tuple_header() -> None
 
 
 def test_apply_builtin_formatter_preserves_comment_in_multiline_tuple() -> None:
-    """Do not reconstruct multiline tuple metadata that contains a comment."""
     code = (
         "class Payload:\n"
         "    value: ClassVar[tuple[Any, ...]] = (\n"
@@ -2149,7 +2089,6 @@ def test_apply_builtin_formatter_preserves_comment_in_multiline_tuple() -> None:
 
 
 def test_apply_builtin_formatter_splits_non_name_tuple_assignment_target() -> None:
-    """Test built-in formatter matches black for a non-name annotated assignment target."""
     code = (
         "class Payload:\n"
         "    registry['key']: ClassVar[tuple[Any, ...]] = (\n"
@@ -2175,14 +2114,12 @@ def test_apply_builtin_formatter_splits_non_name_tuple_assignment_target() -> No
 
 
 def test_apply_builtin_formatter_preserves_comment_in_annotated_alias() -> None:
-    """Do not reconstruct a multiline Annotated alias that contains a comment."""
     code = "Alias: TypeAlias = Annotated[\n    int,\n    # preserve constraint rationale\n    Field(ge=1),\n]\n"
 
     assert apply_builtin_formatter(code) == code
 
 
 def test_apply_builtin_formatter_normalizes_blank_lines_without_imports() -> None:
-    """Test built-in formatter normalizes top-level blanks when no imports exist."""
     code = "Alias = str\n\n\n\nOtherAlias = Alias\n"
 
     assert apply_builtin_formatter(code) == "Alias = str\n\n\nOtherAlias = Alias\n"
@@ -2191,8 +2128,6 @@ def test_apply_builtin_formatter_normalizes_blank_lines_without_imports() -> Non
 def test_builtin_formatter_comment_token_guard_skips_lines_without_hash(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Test comment-token detection avoids tokenization when a line cannot contain comments."""
-
     def fail_generate_tokens(*_args: object, **_kwargs: object) -> None:
         pytest.fail("comment-token guard should skip tokenization")  # pragma: no cover
 
@@ -2213,15 +2148,12 @@ def test_builtin_formatter_comment_token_guard_skips_lines_without_hash(
     ],
 )
 def test_builtin_formatter_comment_token_guard_tokenizes_hash_lines(line: str, expected: bool) -> None:
-    """Test comment-token detection still tokenizes lines that contain a hash."""
     assert builtin_formatter._has_comment_token(line) is expected
 
 
 def test_builtin_formatter_blank_line_guard_skips_tokenize_without_multiline_strings(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Test blank-line normalization avoids tokenization when multi-line strings are impossible."""
-
     def fail_generate_tokens(*_args: object, **_kwargs: object) -> None:
         pytest.fail("blank-line guard should skip tokenization")  # pragma: no cover
 
@@ -2239,7 +2171,6 @@ def test_builtin_formatter_blank_line_guard_skips_tokenize_without_multiline_str
 
 
 def test_builtin_formatter_blank_line_guard_keeps_docstring_body_lines() -> None:
-    """Test blank-line normalization tokenizes code that may contain multi-line strings."""
     code = '"""doc\nclass NotCode:\n    pass\n"""\n\n\n\nclass Model:\n    pass'
 
     assert builtin_formatter._normalize_top_level_blank_lines(code) == (
@@ -2249,7 +2180,6 @@ def test_builtin_formatter_blank_line_guard_keeps_docstring_body_lines() -> None
 
 @pytest.mark.parametrize("line_separator", ["\n", "\r\n"])
 def test_builtin_formatter_blank_line_guard_keeps_backslash_continuation_body_lines(line_separator: str) -> None:
-    """Test backslash-continued string lines are not treated as top-level code."""
     code = line_separator.join([
         "value = 'first\\",
         "class NotCode:'",
@@ -2273,7 +2203,6 @@ def test_builtin_formatter_blank_line_guard_keeps_backslash_continuation_body_li
 
 @needs("type-statements")
 def test_apply_builtin_formatter_normalizes_type_alias_blank_lines_without_imports() -> None:
-    """Test built-in formatter normalizes top-level blanks between type statements."""
     code = "type Foo = str\n\n\n\ntype Bar = Foo\n"
 
     assert apply_builtin_formatter(code) == "type Foo = str\n\n\ntype Bar = Foo\n"
@@ -2290,7 +2219,6 @@ def test_builtin_formatter_respects_target_python_version_for_ast_parse() -> Non
 
 
 def test_builtin_formatter_formats_type_alias_modules_on_older_runtimes() -> None:
-    """Test built-in formatter handles target Python 3.12 type aliases on older runtimes."""
     code = (
         "from typing import Annotated\n"
         "from pydantic import Field\n"
@@ -2325,7 +2253,6 @@ def test_builtin_formatter_formats_type_alias_modules_on_older_runtimes() -> Non
 
 
 def test_builtin_formatter_pep695_placeholder_helpers(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test helper branches for parsing Python 3.12 type aliases on older runtimes."""
     monkeypatch.setattr(builtin_formatter.sys, "version_info", (3, 11, 0, "final", 0))
 
     assert builtin_formatter._needs_pep695_type_alias_placeholders(PythonVersion.PY_312)
@@ -2366,12 +2293,10 @@ def test_builtin_formatter_pep695_placeholder_helpers(monkeypatch: pytest.Monkey
     ],
 )
 def test_builtin_formatter_splits_only_physical_python_lines(source: str, expected: list[str]) -> None:
-    """Unicode separators remain source content while physical newlines are normalized."""
     assert builtin_formatter._split_python_lines(source) == expected
 
 
 def test_apply_builtin_formatter_parenthesizes_short_annotated_default() -> None:
-    """Test built-in formatter matches black for short overflowing Annotated defaults."""
     code = (
         "from typing import Annotated, Literal\n"
         "from pydantic import Field\n"
@@ -2395,7 +2320,6 @@ def test_apply_builtin_formatter_parenthesizes_short_annotated_default() -> None
 
 
 def test_apply_builtin_formatter_parenthesizes_long_union_annotation() -> None:
-    """Test built-in formatter matches black for long generated union annotations."""
     code = (
         "class Model:\n"
         "    optional_oneof_with_null_and_constraint: OptionalOneofWithNullAndConstraint | None | UnsetType = UNSET\n"
@@ -2414,7 +2338,6 @@ def test_apply_builtin_formatter_parenthesizes_long_union_annotation() -> None:
 
 
 def test_apply_builtin_formatter_parenthesizes_union_annotation_with_long_default() -> None:
-    """Test built-in formatter matches black for long union annotations with long defaults."""
     code = (
         "class Model:\n"
         "    qualified_state: example_spec_proto3_alias_state.ExampleSpecProto3AliasState | None = "
@@ -2432,7 +2355,6 @@ def test_apply_builtin_formatter_parenthesizes_union_annotation_with_long_defaul
 
 
 def test_apply_builtin_formatter_parenthesizes_constrained_call_union_annotation_with_default() -> None:
-    """Test built-in formatter matches black for constrained call union annotations."""
     code = (
         "class Model:\n"
         "    price: condecimal(ge=Decimal('0'), le=Decimal('99999.99'), multiple_of=Decimal('0.01')) | None = None\n"
@@ -2448,7 +2370,6 @@ def test_apply_builtin_formatter_parenthesizes_constrained_call_union_annotation
 
 
 def test_apply_builtin_formatter_parenthesizes_union_annotation_with_string_default() -> None:
-    """Test built-in formatter matches black for long union annotations with string defaults."""
     code = "class Model:\n    typename__: Literal['Notification'] | None = 'Notification'\n"
 
     assert apply_builtin_formatter(code, line_length=40) == (
@@ -2457,7 +2378,6 @@ def test_apply_builtin_formatter_parenthesizes_union_annotation_with_string_defa
 
 
 def test_apply_builtin_formatter_wraps_string_default_with_single_quote() -> None:
-    """Test wrapped generated string defaults keep values with single quotes intact."""
     code = (
         "class Model:\n"
         '    message: str = Field(..., description="it\'s a generated description with enough words to wrap")\n'
@@ -2552,7 +2472,6 @@ def test_apply_builtin_formatter_wrap_string_literal_splits_bytes_and_f_strings_
 
 
 def test_apply_builtin_formatter_formats_hash_inside_field_string() -> None:
-    """Test URL fragments inside generated strings are not treated as comments."""
     code = (
         "class ErrorResponse:\n"
         "    type: AnyUrl | None = Field('about:blank', description='An absolute URI that identifies the problem "
@@ -2572,7 +2491,6 @@ def test_apply_builtin_formatter_formats_hash_inside_field_string() -> None:
 
 
 def test_apply_builtin_formatter_wraps_union_subscript_annotation() -> None:
-    """Test built-in formatter matches black for generated Union annotations."""
     code = (
         "class Api(Struct):\n"
         "    apiKey: Union[Annotated[str, Meta(description='To be used as a dataset parameter value')], "
@@ -2595,7 +2513,6 @@ def test_apply_builtin_formatter_wraps_union_subscript_annotation() -> None:
 def test_format_code_builtin_formatter_wraps_generated_model_statements(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test built-in formatter wraps generated model statements that Black would split."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -2640,7 +2557,6 @@ def test_format_code_builtin_formatter_wraps_generated_model_statements(
 def test_format_code_builtin_formatter_handles_additional_generated_model_edges(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test less common generated model formatting branches."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -2739,7 +2655,6 @@ def test_format_code_builtin_formatter_handles_additional_generated_model_edges(
 
 
 def test_apply_builtin_formatter_wraps_msgspec_field_default_factory() -> None:
-    """Test built-in formatter matches black for generated msgspec field defaults."""
     code = (
         "class Bar(Struct):\n"
         "    original_foo: Foo_1 | UnsetType = field(default_factory=lambda: "
@@ -2763,7 +2678,6 @@ def test_apply_builtin_formatter_wraps_msgspec_field_default_factory() -> None:
 
 
 def test_apply_builtin_formatter_handles_remaining_generated_edges() -> None:
-    """Test generated formatting branches that are less common but supported."""
     code = (
         "class Model:\n"
         "    very_long_attribute_name: VeryLongPlainAnnotation = DEFAULT_VALUE\n"
@@ -2854,7 +2768,6 @@ def test_apply_builtin_formatter_handles_remaining_generated_edges() -> None:
 
 
 def test_apply_builtin_formatter_handles_no_import_string_normalization_and_spacing() -> None:
-    """Test quote normalization and blank-line normalization without imports."""
     code = (
         "class Model:\n"
         '    """Doc."""\n'
@@ -2919,7 +2832,6 @@ def test_apply_builtin_formatter_handles_no_import_string_normalization_and_spac
 
 
 def test_builtin_formatter_private_edge_helpers(tmp_path: Path) -> None:
-    """Test small helper branches used by generated-code formatting."""
     (tmp_path / "pyproject.toml").write_text(
         '[tool.isort]\nknown_first_party = "not-a-list"\n',
         encoding="utf-8",
@@ -2940,7 +2852,6 @@ def test_builtin_formatter_private_edge_helpers(tmp_path: Path) -> None:
     ],
 )
 def test_apply_builtin_formatter_handles_simple_edge_cases(code: str, expected_code: str) -> None:
-    """Test built-in formatter behavior when no import block can be rewritten."""
     assert apply_builtin_formatter(code) == expected_code
 
 
@@ -2983,7 +2894,6 @@ def test_apply_builtin_formatter_matches_black_isort_for_normalized_expected_fil
 
 
 def test_format_code_un_exist_custom_formatter() -> None:
-    """Test error when custom formatter module doesn't exist."""
     with pytest.raises(datamodel_code_generator.Error, match="Unable to import custom formatter"):
         _ = CodeFormatter(
             PythonVersionMin,
@@ -2993,7 +2903,6 @@ def test_format_code_un_exist_custom_formatter() -> None:
 
 
 def test_format_code_invalid_formatter_name() -> None:
-    """Test error when custom formatter has no CodeFormatter class."""
     with pytest.raises(NameError):
         _ = CodeFormatter(
             PythonVersionMin,
@@ -3003,7 +2912,6 @@ def test_format_code_invalid_formatter_name() -> None:
 
 
 def test_format_code_is_not_subclass() -> None:
-    """Test error when custom formatter doesn't inherit CustomCodeFormatter."""
     with pytest.raises(TypeError):
         _ = CodeFormatter(
             PythonVersionMin,
@@ -3100,7 +3008,6 @@ def test_format_code_ruff_format_formatter(tmp_path: Path, monkeypatch: pytest.M
 
 
 def test_format_code_ruff_check_formatter(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test ruff check formatter with auto-fix."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3127,7 +3034,6 @@ def test_format_code_ruff_check_formatter(tmp_path: Path, monkeypatch: pytest.Mo
 def test_format_code_ruff_check_formatter_without_type_checking_imports(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test ruff check formatter keeps runtime imports when requested."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3154,7 +3060,6 @@ def test_format_code_ruff_check_formatter_without_type_checking_imports(
 
 @pytest.mark.parametrize("explicit_value", [True, False])
 def test_resolve_use_type_checking_imports_respects_explicit_value(explicit_value: bool) -> None:
-    """Test explicit TYPE_CHECKING import settings are preserved."""
     assert (
         resolve_use_type_checking_imports(
             explicit_value,
@@ -3167,7 +3072,6 @@ def test_resolve_use_type_checking_imports_respects_explicit_value(explicit_valu
 
 
 def test_resolve_use_type_checking_imports_defaults_to_runtime_imports_for_deferred_pydantic_ruff() -> None:
-    """Test deferred Ruff formatting keeps runtime imports for modular Pydantic output by default."""
     assert not resolve_use_type_checking_imports(
         None,
         is_multi_module_output=True,
@@ -3177,7 +3081,6 @@ def test_resolve_use_type_checking_imports_defaults_to_runtime_imports_for_defer
 
 
 def test_resolve_use_type_checking_imports_keeps_existing_default_outside_deferred_pydantic_ruff() -> None:
-    """Test non-modular or non-Pydantic output keeps TYPE_CHECKING imports enabled by default."""
     assert resolve_use_type_checking_imports(
         None,
         is_multi_module_output=False,
@@ -3201,7 +3104,6 @@ def test_resolve_use_type_checking_imports_keeps_existing_default_outside_deferr
 def test_format_code_ruff_check_and_format_uses_resolved_ruff_path(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test combined Ruff formatting reuses the resolved Ruff executable."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3238,7 +3140,6 @@ def test_format_code_ruff_check_and_format_uses_resolved_ruff_path(
 
 
 def test_format_code_ruff_check_failure_raises(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test Ruff check failures do not replace generated code with stdout."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3259,7 +3160,6 @@ def test_format_code_ruff_check_failure_raises(tmp_path: Path, monkeypatch: pyte
 def test_format_code_ruff_check_uses_stdout_when_fix_exits_nonzero(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test Ruff check can return fixed stdout while reporting remaining diagnostics."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3281,7 +3181,6 @@ def test_format_code_ruff_check_uses_stdout_when_fix_exits_nonzero(
 def test_format_code_ruff_check_internal_error_raises_with_stdout(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test Ruff check abnormal failures do not use stdout as formatted code."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3300,7 +3199,6 @@ def test_format_code_ruff_check_internal_error_raises_with_stdout(
 
 
 def test_format_code_ruff_format_failure_raises_with_stdout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test Ruff format failures report stdout when stderr is empty."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3319,7 +3217,6 @@ def test_format_code_ruff_format_failure_raises_with_stdout(tmp_path: Path, monk
 
 
 def test_format_code_ruff_failure_raises_without_output(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test Ruff failures without output still include the exit code."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3338,7 +3235,6 @@ def test_format_code_ruff_failure_raises_without_output(tmp_path: Path, monkeypa
 
 
 def test_find_ruff_path_prefers_virtualenv_executable(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test Ruff lookup prefers the executable next to the active Python."""
     monkeypatch.setattr(Path, "exists", lambda _path: True)
 
     ruff_name = "ruff.exe" if sys.platform == "win32" else "ruff"
@@ -3346,7 +3242,6 @@ def test_find_ruff_path_prefers_virtualenv_executable(monkeypatch: pytest.Monkey
 
 
 def test_find_ruff_path_uses_path_executable(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test Ruff lookup falls back to PATH."""
     monkeypatch.setattr(Path, "exists", lambda _path: False)
     monkeypatch.setattr(shutil, "which", lambda _name: FAKE_RUFF_PATH)
 
@@ -3354,7 +3249,6 @@ def test_find_ruff_path_uses_path_executable(monkeypatch: pytest.MonkeyPatch) ->
 
 
 def test_find_ruff_path_missing_raises_install_hint(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test missing Ruff is detected before subprocess execution."""
     monkeypatch.setattr(Path, "exists", lambda _path: False)
     monkeypatch.setattr(shutil, "which", lambda _name: None)
 
@@ -3363,7 +3257,6 @@ def test_find_ruff_path_missing_raises_install_hint(monkeypatch: pytest.MonkeyPa
 
 
 def test_settings_path_with_existing_file(tmp_path: Path) -> None:
-    """Test settings_path with existing file uses parent directory."""
     pyproject = tmp_path / "pyproject.toml"
     pyproject.write_text("[tool.black]\nline-length = 60\n", encoding="utf-8")
     existing_file = tmp_path / "existing.py"
@@ -3377,7 +3270,6 @@ def test_settings_path_with_existing_file(tmp_path: Path) -> None:
 
 
 def test_settings_path_with_nonexistent_file(tmp_path: Path) -> None:
-    """Test settings_path with nonexistent file uses existing parent."""
     pyproject = tmp_path / "pyproject.toml"
     pyproject.write_text("[tool.black]\nline-length = 60\n", encoding="utf-8")
     nonexistent_file = tmp_path / "nonexistent.py"
@@ -3390,7 +3282,6 @@ def test_settings_path_with_nonexistent_file(tmp_path: Path) -> None:
 
 
 def test_settings_path_with_deeply_nested_nonexistent_path(tmp_path: Path) -> None:
-    """Test settings_path with deeply nested nonexistent path finds existing ancestor."""
     pyproject = tmp_path / "pyproject.toml"
     pyproject.write_text("[tool.black]\nline-length = 60\n", encoding="utf-8")
     nested_path = tmp_path / "a" / "b" / "c" / "nonexistent.py"
@@ -3484,7 +3375,6 @@ def test_format_directory_both_ruff_formatters(tmp_path: Path, monkeypatch: pyte
 def test_format_directory_ruff_check_without_type_checking_imports(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test format_directory keeps runtime imports when requested."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3605,7 +3495,6 @@ def test_generate_with_ruff_batch_formatting(tmp_path: Path) -> None:
 
 
 def test_generate_with_ruff_batch_formatting_and_explicit_type_checking_imports(tmp_path: Path) -> None:
-    """Test explicit TYPE_CHECKING imports override the modular Pydantic Ruff default."""
     schema = """
     {
         "type": "object",
@@ -3645,7 +3534,6 @@ def test_generate_with_ruff_batch_formatting_and_explicit_type_checking_imports(
 
 
 def test_code_formatter_warns_when_formatters_is_none(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test that FutureWarning is emitted when formatters is None (default)."""
     monkeypatch.chdir(tmp_path)
     with pytest.warns(FutureWarning, match="^Default formatters will change to builtin"):
         CodeFormatter(PythonVersionMin)
@@ -3654,7 +3542,6 @@ def test_code_formatter_warns_when_formatters_is_none(tmp_path: Path, monkeypatc
 def test_code_formatter_optional_warning_when_formatters_explicit(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Explicit external formatters receive the separate optional-installation notice."""
     monkeypatch.chdir(tmp_path)
     with pytest.warns(FutureWarning, match="^Black/isort will become optional"):
         CodeFormatter(PythonVersionMin, formatters=[Formatter.BLACK, Formatter.ISORT])
@@ -3706,7 +3593,6 @@ def test_missing_formatter_raises_actionable_error(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A selected black or isort that cannot be imported names the extras and the builtin formatter."""
     monkeypatch.chdir(tmp_path)
     for name in missing:
         monkeypatch.setitem(sys.modules, name, None)
@@ -3720,7 +3606,6 @@ def test_default_formatters_missing_raises_actionable_error(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The implicit default of black and isort reports the same remedies."""
     monkeypatch.chdir(tmp_path)
     monkeypatch.setitem(sys.modules, "black", None)
     monkeypatch.setitem(sys.modules, "isort", None)
@@ -3739,7 +3624,6 @@ def test_formatter_transitive_import_error_is_not_reported_as_missing(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A dependency missing inside an installed formatter is re-raised, not reported as the formatter missing."""
     monkeypatch.chdir(tmp_path)
 
     def fake_import_module(_name: str) -> object:
@@ -3756,7 +3640,6 @@ def test_both_installed_no_missing_formatter_error(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Normal case: both black and isort installed - no missing formatter error."""
     monkeypatch.chdir(tmp_path)
 
     with warnings.catch_warnings():
@@ -3773,7 +3656,6 @@ def test_explicit_builtin_formatter_needs_no_external_package(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The builtin formatter works while black and isort cannot be imported."""
     monkeypatch.chdir(tmp_path)
     monkeypatch.setitem(sys.modules, "black", None)
     monkeypatch.setitem(sys.modules, "isort", None)
@@ -3859,7 +3741,6 @@ UNSUPPORTED_LAYOUT_CASES: tuple[tuple[str, int], ...] = (
 
 
 def test_builtin_formatter_lays_out_statements_as_black_does() -> None:
-    """Lay out statements, definition headers and docstrings as black does at the given line lengths."""
     assert_output(
         "\n".join(
             f"[{line_length}]\n{apply_builtin_formatter(code, line_length=line_length)}"
@@ -3870,12 +3751,10 @@ def test_builtin_formatter_lays_out_statements_as_black_does() -> None:
 
 @pytest.mark.parametrize(("code", "line_length"), UNSUPPORTED_LAYOUT_CASES)
 def test_builtin_formatter_leaves_unsupported_statements_as_they_are(code: str, line_length: int) -> None:
-    """Leave a statement whose constructs the line splitter does not lay out as it is."""
     assert apply_builtin_formatter(code, line_length=line_length) == code
 
 
 def test_builtin_formatter_keeps_a_line_not_indented_by_fours_as_it_is() -> None:
-    """Lay out no logical line whose indent is not a multiple of four; the formatter re-indents a module before."""
     line = "  value = function_name(first_argument, second_argument)"
     assert (
         builtin_formatter.format_logical_line(line, line_length=20, wrap_string_literal=False, assignment=True) is None
@@ -3883,19 +3762,16 @@ def test_builtin_formatter_keeps_a_line_not_indented_by_fours_as_it_is() -> None
 
 
 def test_builtin_formatter_keeps_indentation_it_cannot_rewrite_validly() -> None:
-    """Keep the indentation when re-indenting would break the code, as with a backslash-only continuation line."""
     code = "class A:\n  x = 1\n  \\\n  y = 2\n"
     assert apply_builtin_formatter(code) == code
 
 
 def test_builtin_formatter_keeps_comments_of_newer_target_code_as_written() -> None:
-    """Keep the comments of code the running Python cannot parse, such as a PEP 701 f-string on Python 3.11."""
     code = 'x = f"{d["#key"]}"\n'
     assert apply_builtin_formatter(code, python_version=PythonVersion.PY_312) == code
 
 
 def test_builtin_formatter_places_blank_lines_after_a_decorator_split_in_a_class() -> None:
-    """Start a decorated method at its ``@`` line when the decorator's expression starts on a later line."""
     code = "class A:\n    @(\n        d)\n    def f(self):\n        pass\n    x = 1\n"
     assert (
         apply_builtin_formatter(code) == "class A:\n    @(\n        d)\n    def f(self):\n        pass\n\n    x = 1\n"

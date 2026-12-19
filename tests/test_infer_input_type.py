@@ -75,8 +75,6 @@ print(json.dumps({{"loaded": loaded, "loaded_detection": loaded_detection, "outc
 
 
 def test_infer_input_type() -> None:  # noqa: PLR0912
-    """Test automatic input type detection for various file formats."""
-
     def assert_infer_input_type(file: Path, raw_data_type: InputFileType) -> None:
         __tracebackhide__ = True
         if file.is_dir():
@@ -202,7 +200,6 @@ def test_infer_input_type() -> None:  # noqa: PLR0912
 
 
 def test_is_xml_text() -> None:
-    """Test XML-looking text detection for input type inference."""
     assert _is_xml_text(" \n\t\ufeff<xs:schema />")
     assert not _is_xml_text("")
     assert not _is_xml_text(" \n\t\ufeff")
@@ -210,7 +207,6 @@ def test_is_xml_text() -> None:
 
 
 def test_is_json_text() -> None:
-    """Test JSON-looking text detection for input type inference."""
     assert _is_json_text(' \n\t\ufeff{"name": "Pet"}')
     assert _is_json_text(" \n\t\ufeff[1, 2]")
     assert not _is_json_text("")
@@ -231,7 +227,6 @@ def test_is_json_text() -> None:
     ],
 )
 def test_looks_like_csv_text(text: str, expected: bool) -> None:
-    """Test bounded CSV text detection for auto inference fallback."""
     assert _looks_like_csv_text(text) is expected
 
 
@@ -243,7 +238,6 @@ def test_looks_like_csv_text(text: str, expected: bool) -> None:
     ],
 )
 def test_infer_input_type_detects_csv_text(text: str, expected: InputFileType) -> None:
-    """Test auto inference detects CSV data without treating all YAML errors as CSV."""
     assert infer_input_type(text) == expected
 
 
@@ -257,7 +251,6 @@ def test_infer_input_type_detects_csv_text(text: str, expected: InputFileType) -
     ],
 )
 def test_infer_input_type_rejects_non_csv_parse_errors(text: str) -> None:
-    """Test malformed JSON/YAML and uneven comma data do not infer as CSV."""
     with pytest.raises(
         Error,
         match=(
@@ -308,7 +301,6 @@ def test_infer_input_type_fast_path_does_not_import_heavy_modules(
     expected_outcome: str,
     expected_detection: list[str],
 ) -> None:
-    """Test input inference avoids concrete parsers and output models."""
     probe = _probe_infer_input_type(text)
 
     assert probe["outcome"] == expected_outcome
@@ -343,8 +335,6 @@ def test_public_detection_helpers_keep_parser_module_surface() -> None:
 
 
 def test_probe_infer_input_type_reports_subprocess_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test subprocess probe failures surface as bounded assertion failures."""
-
     def raise_timeout(*_args: object, **_kwargs: object) -> str:
         raise subprocess.TimeoutExpired(cmd=sys.executable, timeout=SUBPROCESS_TIMEOUT_SECONDS)
 

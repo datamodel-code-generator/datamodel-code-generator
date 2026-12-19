@@ -149,7 +149,6 @@ def test_type_alias_lookaround(
 @ALIAS_OF_ALIAS_RUNTIME
 @pytest.mark.parametrize("target_pydantic_version", ALIAS_PATTERN_TARGETS)
 def test_type_alias_lookaround_reuse_scope_tree(output_dir: Path, target_pydantic_version: str | None) -> None:
-    """A lookaround alias moved to the shared module validates and its users import."""
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
         run_main_and_assert(

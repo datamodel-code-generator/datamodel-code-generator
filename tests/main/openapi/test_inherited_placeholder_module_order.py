@@ -157,7 +157,6 @@ model types type such a key either way.""",
 def test_subclass_listed_before_its_parent_takes_the_inherited_type(
     output_dir: Path, model_args: tuple[str, ...]
 ) -> None:
-    """Child, in a deeper package than Mid, gives x the type of Base; a TypedDict keeps Mid only with the option."""
     run_main_and_assert(
         input_path=DATA / "child_first" / "schema.yaml",
         output_path=output_dir,
@@ -191,7 +190,6 @@ def test_typed_dict_that_keeps_its_bases_types_the_key_with_the_option(
 
 
 def test_subclass_listed_before_its_parent_validates_the_inherited_type(output_dir: Path) -> None:
-    """The Pydantic Child accepts an integer x, which it rejected as long as x was typed None."""
     run_main_and_assert(
         input_path=DATA / "child_first" / "schema.yaml",
         output_path=output_dir,
@@ -216,7 +214,6 @@ def test_subclass_listed_before_its_parent_validates_the_inherited_type(output_d
 def test_subclass_listed_before_its_parent_under_field_options(
     output_dir: Path, option_args: tuple[str, ...], model: str
 ) -> None:
-    """Child takes Mid's class-scoped default and the merge mode of x as Mid does, and a TypedDict keeps its bytes."""
     run_main_and_assert(
         input_path=DATA / "child_first" / "schema.yaml",
         output_path=output_dir,
@@ -310,7 +307,6 @@ def test_grandchild_in_a_module_between_its_parent_and_grandparent(output_dir: P
 def test_equal_subclasses_reuse_one_model(
     output_dir: Path, model_args: tuple[str, ...], reuse_args: tuple[str, ...]
 ) -> None:
-    """Child1, listed before Mid, now equals Child3, so reuse merges them as when Mid is listed first."""
     run_main_and_assert(
         input_path=DATA / "reuse.yaml",
         output_path=output_dir,
@@ -320,7 +316,6 @@ def test_equal_subclasses_reuse_one_model(
 
 
 def test_json_schema_subclass_listed_before_its_parent(output_dir: Path) -> None:
-    """A JSON Schema whose $defs give the same packages gives Child the inherited type too."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "inherited_placeholder_module_order.json",
         output_path=output_dir,

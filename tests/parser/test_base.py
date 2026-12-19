@@ -103,7 +103,6 @@ def test_parser() -> None:
 
 
 def test_parser_aliases_plain_shadowed_imports_without_structured_consumers(parser_fixture: C) -> None:
-    """The original no-IR alias path remains available for ordinary field type collisions."""
     field = DataModelField(
         name="date",
         data_type=DataType(type="date", import_=Import(from_="datetime", import_="date")),
@@ -120,7 +119,6 @@ def test_parser_aliases_plain_shadowed_imports_without_structured_consumers(pars
 
 
 def test_parser_iterates_mapping_source_without_serializing_it() -> None:
-    """Keep in-memory schema mappings structured at the parser boundary."""
     raw_source = {"title": "Model"}
     parser = C(
         data_model_type=D,
@@ -146,7 +144,6 @@ def test_field_metadata_preserves_empty_names(
     name: str | None,
     expected_alias: str,
 ) -> None:
-    """Treat empty metadata names as explicit values rather than missing values."""
     field = DataModelFieldBase(
         name=name,
         original_name=original_name,
@@ -165,7 +162,6 @@ def test_field_metadata_preserves_empty_names(
 
 
 def test_local_source_cache_yields_fresh_source_objects(tmp_path: Path) -> None:
-    """Test cached local source materialization preserves fresh Source object semantics."""
     source_path = tmp_path / "schema.json"
     source_path.write_text("{}", encoding="utf-8")
     parser = C(
@@ -204,7 +200,6 @@ def test_local_source_cache_reset_clears_state(tmp_path: Path) -> None:
 
 
 def test_add_model_path_to_list() -> None:
-    """Test method which adds model paths to "update" list."""
     reference_1 = Reference(path="Base1", original_name="A", name="A")
     reference_2 = Reference(path="Alias2", original_name="B", name="B")
     reference_3 = Reference(path="Alias3", original_name="B", name="B")
@@ -243,7 +238,6 @@ def test_add_model_path_to_list() -> None:
 
 
 def test_sort_data_models() -> None:
-    """Test sorting data models by dependencies."""
     reference_a = Reference(path="A", original_name="A", name="A")
     reference_b = Reference(path="B", original_name="B", name="B")
     reference_c = Reference(path="C", original_name="C", name="C")
@@ -390,7 +384,6 @@ def test_sort_data_models_unresolved_raise_recursion_error() -> None:
     ],
 )
 def test_relative(current_module: str, reference: str, val: tuple[str, str]) -> None:
-    """Test relative import calculation."""
     assert relative(current_module, reference) == val
 
 
@@ -448,7 +441,6 @@ def test_relative_returns_class_name_for_ancestor_package(
     reference: str,
     expected: tuple[str, str],
 ) -> None:
-    """``relative`` yields the class name, not a module, for ancestor package references."""
     assert relative(current_module, reference) == expected
     assert is_ancestor_package_reference(current_module, reference)
 
@@ -509,12 +501,10 @@ def test_parser_splits_field_alias_policy(
     alias: str | list[str] | None,
     expected: tuple[str | None, list[str] | None],
 ) -> None:
-    """Share alias normalization across schema parser implementations."""
     assert parser_fixture._split_field_alias(alias) == expected
 
 
 def test_parser_resolves_effective_default_policy(parser_fixture: C) -> None:
-    """Share required default handling across schema parser implementations."""
     parser_fixture.apply_default_values_for_required_fields = True
 
     assert parser_fixture._effective_default_state(
@@ -527,7 +517,6 @@ def test_parser_resolves_effective_default_policy(parser_fixture: C) -> None:
 
 
 def test_apply_type_overrides_fast_path_preserves_models(parser_fixture: C) -> None:
-    """An empty override policy leaves model fields and bases untouched."""
     field = DataModelField(name="value", data_type=DataType(type="str"))
     model = BaseModel(fields=[field], reference=_reference("Model"))
     parser_fixture._type_override_imports = {"Other.value": Import(from_="custom", import_="Value")}
@@ -540,7 +529,6 @@ def test_apply_type_overrides_fast_path_preserves_models(parser_fixture: C) -> N
 
 
 def test_inherited_constructor_info_skips_unnamed_base_fields(parser_fixture: C) -> None:
-    """Skip a base field without a name: a root model has one, and no keyword-only backend bases a class on it."""
     base_reference = _reference("InitBase")
     DataclassModel(
         fields=[
@@ -596,7 +584,6 @@ def _override_required_fields(parser: C, models: list[BaseModel]) -> None:
 
 
 def test_override_required_field_copies_reference_type(parser_fixture: C) -> None:
-    """Required inherited placeholders are replaced with reference-backed fields."""
     target_reference = _reference("TargetModel")
     BaseModel(fields=[], reference=target_reference)
     base_model, child_model, child_field = _create_override_required_models(
@@ -617,7 +604,6 @@ def test_override_required_field_copies_reference_type(parser_fixture: C) -> Non
 
 
 def test_override_required_field_copies_nested_types(parser_fixture: C) -> None:
-    """Nested inherited data types are recursively copied with complete parent links."""
     target_reference = _reference("NestedTarget")
     BaseModel(fields=[], reference=target_reference)
     original_data_type = DataType(
@@ -651,8 +637,6 @@ def test_override_required_field_copies_nested_types(parser_fixture: C) -> None:
 
 
 def test_copy_data_type_preserves_reference_graph_and_isolates_mutable_state() -> None:
-    """Reference-preserving copies own every mutable node in the DataType tree."""
-
     class SpecializedDataType(DataType):
         pass
 
@@ -704,7 +688,6 @@ def test_copy_data_type_preserves_reference_graph_and_isolates_mutable_state() -
 
 
 def test_copy_data_model_field_isolates_aliases_and_mutable_default() -> None:
-    """Inherited field copies do not share aliases or mutable default state."""
     field = DataModelField(
         name="value",
         original_name="value",
@@ -723,7 +706,6 @@ def test_copy_data_model_field_isolates_aliases_and_mutable_default() -> None:
 
 
 def test_override_required_field_copies_plain_type_with_required_default() -> None:
-    """Required inherited fields can keep defaults when that option is enabled."""
     parser = C(source="", apply_default_values_for_required_fields=True)
     original_data_type = DataType(type="str")
     base_model, child_model, child_field = _create_override_required_models(
@@ -776,7 +758,6 @@ def test_override_required_field_removes_placeholder_without_inherited_field(par
 
 
 def test_additional_imports() -> None:
-    """Test that additional imports are inside imports container."""
     new_parser = C(
         source="",
         additional_imports=["collections.deque"],
@@ -786,7 +767,6 @@ def test_additional_imports() -> None:
 
 
 def test_no_additional_imports() -> None:
-    """Test that not additional imports are not affecting imports container."""
     new_parser = C(
         source="",
     )
@@ -794,7 +774,6 @@ def test_no_additional_imports() -> None:
 
 
 def test_collect_used_names_retains_qualified_python_type_module() -> None:
-    """Keep the module portion of qualified semantic annotations in use."""
     from datamodel_code_generator._python_type_annotation import PythonTypeQualifiedName
     from datamodel_code_generator._python_type_binding import BoundPythonType
 
@@ -988,7 +967,6 @@ def test_find_member_with_mixed_enum() -> None:
 
 @pytest.mark.usefixtures("parse_memo")
 def test_find_member_indexes_preserve_json_semantics_and_invalidate() -> None:
-    """Cache member lookup without changing order, coercion, or mutable-field behavior."""
     from datamodel_code_generator.model.enum import NULL_ENUM_MEMBER_VALUE, Enum, EnumMemberValue
     from datamodel_code_generator.model.pydantic_v2.base_model import DataModelField
     from datamodel_code_generator.reference import Reference
@@ -1035,7 +1013,6 @@ def test_find_member_indexes_preserve_json_semantics_and_invalidate() -> None:
 
 
 def test_discriminator_field_value_preserves_structured_string_quotes() -> None:
-    """Treat quote characters in structured enum values as semantic data."""
     from datamodel_code_generator.model.enum import Enum, EnumMemberValue
     from datamodel_code_generator.model.pydantic_v2.base_model import DataModelField
     from datamodel_code_generator.reference import Reference
@@ -1069,7 +1046,6 @@ def test_discriminator_field_value_preserves_structured_string_quotes() -> None:
     ],
 )
 def test_discriminator_field_value_accepts_legacy_enum_default(default: str, expected: str) -> None:
-    """Keep rendered defaults from third-party parser subclasses compatible."""
     from datamodel_code_generator.model.enum import Enum
     from datamodel_code_generator.model.pydantic_v2.base_model import DataModelField
     from datamodel_code_generator.reference import Reference
@@ -1113,7 +1089,6 @@ def test_character_escaping(input_str: str, expected: str) -> None:
 
 
 def test_parser_escape_characters_is_enum_compatibility_alias() -> None:
-    """Keep the historical parser export bound to the canonical enum table."""
     from datamodel_code_generator.model.enum import escape_characters as enum_escape_characters
 
     assert escape_characters is enum_escape_characters
@@ -1134,7 +1109,6 @@ def test_to_hashable_simple_values() -> None:
 
 
 def test_parser_base_reexports_internal_utils() -> None:
-    """Test parser.base preserves public helper imports from the leaf module."""
     assert to_hashable is internal_utils.to_hashable
     assert get_most_of_parent is internal_utils.get_most_of_parent
     assert Child is internal_utils.Child
@@ -1143,7 +1117,6 @@ def test_parser_base_reexports_internal_utils() -> None:
 
 
 def test_get_most_of_parent_honors_type_filter() -> None:
-    """Test parent traversal returns None when the requested type is absent."""
     child = SimpleNamespace(parent="root")
 
     assert get_most_of_parent(child, str) == "root"
@@ -1151,7 +1124,6 @@ def test_get_most_of_parent_honors_type_filter() -> None:
 
 
 def test_get_most_of_parent_walks_plain_parent_attributes() -> None:
-    """Test parent traversal with plain objects that expose a parent attribute."""
     root = SimpleNamespace()
     middle = SimpleNamespace(parent=root)
     child = SimpleNamespace(parent=middle)
@@ -1193,7 +1165,6 @@ def test_to_hashable_pydantic_base_model() -> None:
 
 
 def test_to_hashable_mixed_types_fallback() -> None:
-    """Test to_hashable with mixed types that cannot be compared."""
     mixed_list = [complex(1, 2), complex(3, 4)]
     result = to_hashable(mixed_list)
     assert isinstance(result, tuple)
@@ -1208,7 +1179,6 @@ def test_to_hashable_nested_structures() -> None:
 
 
 def test_postprocess_result_modules_single_element_tuple() -> None:
-    """Test postprocessing with single element tuple (len < 2)."""
     input_data = {
         ("__init__.py",): "init_content",
     }
@@ -1227,7 +1197,6 @@ def test_postprocess_result_modules_single_file_no_dot() -> None:
 
 
 def test_postprocess_result_modules_single_element_no_dot() -> None:
-    """Test postprocessing with single element without dot (len(r) < 2 branch)."""
     input_data = {
         ("__init__.py",): "init_content",
         ("file",): "content",  # Single element without dot, so len(r) = 1
@@ -1272,7 +1241,6 @@ def test_compute_internal_module_path(
 
 
 def test_module_dependency_cycles_with_missing_ref(parser_fixture: C) -> None:
-    """Test the merges of import cycles when reference path is not in path_to_module."""
     missing_reference = Reference(path="nonexistent.Model", original_name="Missing", name="Missing")
     model1 = BaseModel(
         fields=[DataModelField(data_type=DataType(reference=missing_reference))],
@@ -1288,7 +1256,6 @@ def test_module_dependency_cycles_with_missing_ref(parser_fixture: C) -> None:
 
 
 def test_collapse_root_models_preserves_root_model_used_by_other_modules() -> None:
-    """Root collapse should not mark a root model unused while another model still references it."""
     parser = C(
         data_model_type=BaseModel,
         data_model_root_type=RootModel,
@@ -1326,7 +1293,6 @@ def test_collapse_root_models_preserves_root_model_used_by_other_modules() -> No
 
 
 def test_collapse_root_models_uses_model_module_names_without_scope_map() -> None:
-    """Direct parser callers can collapse scalar roots without tree-scope planning."""
     parser = C(
         data_model_type=BaseModel,
         data_model_root_type=RootModel,
@@ -1354,7 +1320,6 @@ def test_collapse_root_models_uses_model_module_names_without_scope_map() -> Non
 
 
 def test_restore_inherited_field_names_handles_noncollisions_and_existing_aliases() -> None:
-    """Field restoration handles both exhausted searches and pre-aliased collisions."""
     inherited = MsgspecField(
         name="inherited_name",
         original_name="wire_name",
@@ -1397,7 +1362,6 @@ def test_restore_inherited_field_names_handles_noncollisions_and_existing_aliase
 
 
 def test_root_dict_key_reference_paths_ignores_primitive_keys() -> None:
-    """Primitive mapping keys do not create circular model-reference edges."""
     model = BaseModel(
         fields=[
             DataModelField(
@@ -1416,7 +1380,6 @@ def test_root_dict_key_reference_paths_ignores_primitive_keys() -> None:
 
 
 def test_finalize_modules_plans_schema_helpers_after_root_collapse() -> None:
-    """Attach shared helper imports to a surviving runtime model after a root model is removed."""
     parser = C(
         data_model_type=BaseModel,
         data_model_root_type=RootModel,
@@ -1487,7 +1450,6 @@ def test_finalize_modules_plans_schema_helpers_after_root_collapse() -> None:
 
 
 def test_get_enum_discriminator_literal_with_escaped_value() -> None:
-    """Test discriminator literals use the runtime enum value, not its escaped source."""
     from datamodel_code_generator.model.enum import Enum, EnumMemberValue
     from datamodel_code_generator.model.pydantic_v2.base_model import DataModelField
     from datamodel_code_generator.parser.base import Parser

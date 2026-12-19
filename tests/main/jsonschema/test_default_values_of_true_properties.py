@@ -131,7 +131,6 @@ def test_default_values_reach_a_property_a_child_restates_as_true(output_file: P
     ],
 )
 def test_default_values_reach_a_true_property_of_an_openapi_schema(output_file: Path, extra_args: list[str]) -> None:
-    """Give the ``true`` properties of OpenAPI schemas, a child's restatement included, their defaults."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "default_values_true_properties.yaml",
         output_path=output_file,
@@ -150,7 +149,6 @@ def test_default_values_reach_a_true_property_of_an_openapi_schema(output_file: 
 def test_default_values_reach_a_true_property_in_request_and_response_models(
     output_file: Path, extra_args: list[str]
 ) -> None:
-    """Give the request and the response model of a class the defaults of its ``true`` properties."""
     run_main_and_assert(
         input_path=TRUE_PROPERTIES_PATH / "read_only.json",
         output_path=output_file,
@@ -169,7 +167,6 @@ def test_default_values_reach_a_true_property_in_request_and_response_models(
 def test_default_values_reach_a_property_a_child_restates_over_a_mapped_parent(
     output_file: Path, extra_args: list[str]
 ) -> None:
-    """Give the ``true`` property of a child the default of its key where the parent is a mapped ``$ref``."""
     run_main_and_assert(
         input_path=TRUE_PROPERTIES_PATH / "mapped.json",
         output_path=output_file,

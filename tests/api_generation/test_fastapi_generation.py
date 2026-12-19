@@ -104,7 +104,6 @@ if TYPE_CHECKING:
     ],
 )
 def test_fastapi_render(case: str, tmp_path: Path) -> None:
-    """Plan each operation's parameters, body, and responses, and render the package they need."""
     report, rendered, documented = fastapi_render(case, tmp_path / "render")
     assert_output(report, name="report")
     package = {(backend, *parts): body for backend, modules in rendered.items() for parts, body in modules.items()}
@@ -140,15 +139,12 @@ def test_fastapi_template_fallback(case: str, *, builtin_sources: bool, tmp_path
 
 
 def test_fastapi_api(tmp_path: Path) -> None:
-    """Return the files without an output, generate twice, then restore an edited package file."""
     assert_output(fastapi_api_report(tmp_path))
 
 
 def test_fastapi_scope(tmp_path: Path) -> None:
-    """Stop unsupported settings before generating models, locking, or publishing."""
     assert_output(fastapi_scope_report(tmp_path), varies_with=("black-without-py311-target",))
 
 
 def test_fastapi_checkouts(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Write the same bytes from every checkout and directory, and nothing new after moving a checkout."""
     assert_output(fastapi_checkout_report(tmp_path, monkeypatch))

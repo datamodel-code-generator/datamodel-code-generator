@@ -17,7 +17,6 @@ if TYPE_CHECKING:
 
 
 def test_contains_keywords_beside_ref_keep_the_order_of_the_schema(output_file: Path) -> None:
-    """Write ``contains`` and ``minContains`` (``maxContains``) in the order the schema writes them."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "contains_keyword_order_beside_ref.json",
         output_path=output_file,

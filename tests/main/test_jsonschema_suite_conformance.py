@@ -51,7 +51,6 @@ def generated_model_cache(tmp_path_factory: pytest.TempPathFactory) -> Generated
 def test_json_schema_suite_cases_match_pinned_counts(
     json_schema_suite_cases: list[JsonSchemaSuiteCase],
 ) -> None:
-    """The pinned suite checkout must expose the expected target draft case counts."""
     group_counts, test_counts = json_schema_suite_case_counts(json_schema_suite_cases)
     if group_counts != EXPECTED_JSON_SCHEMA_SUITE_GROUP_COUNTS:  # pragma: no cover
         pytest.fail(
@@ -80,27 +79,23 @@ def test_json_schema_suite_target_drafts_are_configurable(
     raw_drafts: str | None,
     expected_drafts: tuple[str, ...],
 ) -> None:
-    """The suite runner can widen target drafts for nightly runs."""
     monkeypatch.delenv("DCG_JSON_SCHEMA_SUITE_DRAFTS", raising=False)
     assert _target_drafts_from_env(raw_drafts) == expected_drafts
 
 
 @pytest.mark.allow_direct_assert
 def test_json_schema_suite_target_drafts_read_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Draft selection reads the nightly workflow environment override."""
     monkeypatch.setenv("DCG_JSON_SCHEMA_SUITE_DRAFTS", "draft4,draft6")
     assert _target_drafts_from_env() == ("draft4", "draft6")
 
 
 @pytest.mark.parametrize("raw_drafts", ["draft7,draft999", ",", " ", "draft7,draft7"])
 def test_json_schema_suite_target_drafts_reject_invalid_drafts(raw_drafts: str) -> None:
-    """Draft selection must fail loudly for unsupported names."""
     with pytest.raises(ValueError, match=r"draft999|at least one|Duplicate"):
         _target_drafts_from_env(raw_drafts)
 
 
 def test_json_schema_suite_exclusions_have_reasons() -> None:
-    """Every hand-classified suite exclusion must carry an explanatory reason."""
     missing_reasons = [case_id for case_id, reason in explicit_json_schema_suite_exclusions().items() if not reason]
     if missing_reasons:  # pragma: no cover
         pytest.fail("JSON-Schema-Test-Suite exclusions require reasons:\n" + "\n".join(missing_reasons))
@@ -110,7 +105,6 @@ def test_generated_pydantic_v2_models_match_json_schema_test_suite(
     json_schema_suite_cases: list[JsonSchemaSuiteCase],
     generated_model_cache: dict[str, Any],
 ) -> None:
-    """Generated models should accept/reject instances like JSON-Schema-Test-Suite expects."""
     report = evaluate_json_schema_suite_cases(json_schema_suite_cases, generated_model_cache)
     explicit_exclusions = explicit_json_schema_suite_exclusions()
     unused_exclusions = sorted(set(explicit_exclusions) - set(report.excluded))

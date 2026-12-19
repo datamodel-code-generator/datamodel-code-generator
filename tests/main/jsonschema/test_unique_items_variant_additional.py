@@ -19,7 +19,6 @@ if TYPE_CHECKING:
 
 
 def test_main_jsonschema_unique_items_variant_additional_values(output_file: Path) -> None:
-    """Keep JSON Schema declared properties outside each variant's additional rule."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "unique_items_variant_additional.json").read_text())
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,

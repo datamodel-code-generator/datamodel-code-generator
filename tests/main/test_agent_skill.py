@@ -56,7 +56,6 @@ def test_install_skill_copies_bundled_files_for_supported_agents(
     scope: str,
     skill_directory: Path,
 ) -> None:
-    """The CLI installs every bundled skill file into the selected agent scope."""
     home = tmp_path / "home"
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
@@ -71,7 +70,6 @@ def test_install_skill_copies_bundled_files_for_supported_agents(
 
 
 def test_install_skill_fast_path_uses_the_packaged_resource(tmp_path: Path) -> None:
-    """A fresh Python process uses the installer fast path and copies every bundled file."""
     home = tmp_path / "home"
     result = _run_installer_fast_path(["--install-skill", "codex"], cwd=tmp_path, home=home)
     if result.returncode != 0:  # pragma: no cover - reports a broken fresh-process test environment
@@ -87,7 +85,6 @@ def test_install_skill_fast_path_parser(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """The lightweight module parses installer arguments without entering generation."""
     from datamodel_code_generator._agent_skill_cli import run_agent_skill_installer
 
     with chdir(tmp_path):
@@ -106,7 +103,6 @@ def test_install_skill_requires_explicit_overwrite_and_replaces_stale_files(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Existing skills stay untouched until the explicit overwrite option is passed."""
     home = tmp_path / "home"
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
@@ -138,7 +134,6 @@ def test_install_skill_never_replaces_a_non_directory_target(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Even explicit overwrite refuses a file where the skill directory belongs."""
     target = tmp_path / ".agents" / "skills" / "datamodel-code-generator"
     target.parent.mkdir(parents=True)
     target.write_text("not a directory\n", encoding="utf-8")
@@ -157,7 +152,6 @@ def test_install_skill_never_replaces_a_symlink(
     capsys: pytest.CaptureFixture[str],
     broken: bool,
 ) -> None:
-    """Explicit overwrite refuses both live and broken symlink targets."""
     target = tmp_path / ".agents" / "skills" / "datamodel-code-generator"
     target.parent.mkdir(parents=True)
     link_source = tmp_path / "missing" if broken else tmp_path / "external-skill"
@@ -186,7 +180,6 @@ def test_skill_options_require_the_installer(
     capsys: pytest.CaptureFixture[str],
     args: list[str],
 ) -> None:
-    """Installation-only options cannot silently alter a generation command."""
     with chdir(tmp_path):
         run_main_with_args(args, expected_exit=Exit.ERROR)
     captured = capsys.readouterr()
@@ -198,7 +191,6 @@ def test_install_skill_restores_existing_skill_when_atomic_replacement_fails(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A failed staged replacement restores the pre-existing skill before reporting the error."""
     target = tmp_path / ".agents" / "skills" / "datamodel-code-generator"
     target.mkdir(parents=True)
     (target / "SKILL.md").write_text("previous skill\n", encoding="utf-8")
@@ -227,7 +219,6 @@ def test_install_skill_preserves_recovery_copy_when_rollback_fails(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A failed rollback leaves the previous skill in a reported recovery directory."""
     target = tmp_path / ".agents" / "skills" / "datamodel-code-generator"
     target.mkdir(parents=True)
     (target / "SKILL.md").write_text("previous skill\n", encoding="utf-8")
@@ -267,7 +258,6 @@ def test_install_skill_reports_staging_error_without_traceback(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Filesystem failures become stable CLI errors and clean partial state."""
     from datamodel_code_generator import agent_skill
 
     def fail_staging_directory(*_args: object, **_kwargs: object) -> str:
@@ -296,7 +286,6 @@ def test_install_skill_rejects_unsupported_destination_values(
     agent: str,
     scope: str,
 ) -> None:
-    """The typed installer still fails safely if called by an untyped client."""
     with pytest.raises(AgentSkillError) as exception_info:
         install_agent_skill(
             cast(AgentName, agent),  # ruff: ignore[cast-with-unquoted-type]
@@ -309,7 +298,6 @@ def test_install_skill_rejects_unsupported_destination_values(
 
 
 def test_marketplace_manifest_points_at_the_bundled_skill() -> None:
-    """The plugin marketplace lists the one bundled skill by its directory, frontmatter name and plugin name."""
     marketplace = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
     lines = []
     for plugin in marketplace["plugins"]:

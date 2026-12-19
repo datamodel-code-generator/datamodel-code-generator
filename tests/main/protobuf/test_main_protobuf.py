@@ -36,7 +36,6 @@ if TYPE_CHECKING:
 
 
 def test_main_protobuf_complex_proto3(output_file: Path) -> None:
-    """Generate models from a proto3 schema with imports, service, and well-known types."""
     run_main_and_assert(
         input_path=PROTOBUF_DATA_PATH / "complex_proto3.proto",
         output_path=output_file,
@@ -99,7 +98,6 @@ def test_main_protobuf_output_model_types(
 
 
 def test_main_protobuf_infer_input_file_type(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    """Infer Protocol Buffers input and generate a model, printing protoc's warning with the file's own name."""
     run_main_and_assert(
         input_path=PROTOBUF_DATA_PATH / "proto3_optional.proto",
         output_path=output_file,
@@ -113,7 +111,6 @@ def test_main_protobuf_infer_input_file_type(capsys: pytest.CaptureFixture[str],
 
 
 def test_main_protobuf_proto2_schema_version(output_file: Path) -> None:
-    """Generate models from proto2 with required, optional, repeated, and defaults."""
     run_main_and_assert(
         input_path=PROTOBUF_DATA_PATH / "proto2.proto",
         output_path=output_file,
@@ -132,7 +129,6 @@ def test_main_protobuf_proto3_optional_schema_version(output_file: Path) -> None
 
 
 def test_main_protobuf_well_known_wrappers(output_file: Path) -> None:
-    """Generate models for all wrapper well-known types and Empty."""
     run_main_and_assert(
         input_path=PROTOBUF_DATA_PATH / "well_known_wrappers.proto",
         output_path=output_file,
@@ -146,7 +142,6 @@ def _mutate_first_any_of_schema(value: object) -> None:
 
 
 def test_convert_protobuf_schema_data_isolates_well_known_schema_templates() -> None:
-    """Keep converted well-known schemas independent from module-level templates."""
     original_templates = deepcopy(WELL_KNOWN_SCHEMAS)
     proto = (PROTOBUF_DATA_PATH / "well_known_wrappers.proto").read_text(encoding="utf-8")
 
@@ -165,7 +160,6 @@ def test_convert_protobuf_schema_data_isolates_well_known_schema_templates() -> 
 
 
 def test_convert_protobuf_schema_data_preserves_yaml_safe_non_finite_defaults() -> None:
-    """Keep public Protocol Buffers conversion results serializable by PyYAML."""
     proto = (PROTOBUF_DATA_PATH / "spec_proto2.proto").read_text(encoding="utf-8")
     converted_schemas = (
         convert_protobuf_schema_data(proto),
@@ -187,7 +181,6 @@ def test_convert_protobuf_schema_data_preserves_yaml_safe_non_finite_defaults() 
 
 
 def test_protobuf_parser_renders_non_finite_defaults() -> None:
-    """Render source-safe non-finite defaults through the internal parser path."""
     parser = ProtobufParser(DATA_PATH / "parser/protobuf/non_finite_defaults.proto")
 
     assert_output(
@@ -197,7 +190,6 @@ def test_protobuf_parser_renders_non_finite_defaults() -> None:
 
 
 def test_main_protobuf_spec_proto3(output_file: Path) -> None:
-    """Generate models for proto3 constructs from the language specification."""
     run_main_and_assert(
         input_path=PROTOBUF_DATA_PATH / "spec_proto3.proto",
         output_path=output_file,
@@ -207,7 +199,6 @@ def test_main_protobuf_spec_proto3(output_file: Path) -> None:
 
 
 def test_main_protobuf_spec_proto2(output_file: Path) -> None:
-    """Generate models for proto2 constructs from the language specification."""
     run_main_and_assert(
         input_path=PROTOBUF_DATA_PATH / "spec_proto2.proto",
         output_path=output_file,
@@ -217,7 +208,6 @@ def test_main_protobuf_spec_proto2(output_file: Path) -> None:
 
 
 def test_main_protobuf_custom_template_non_finite_raw(output_file: Path) -> None:
-    """Keep non-finite defaults valid in legacy raw custom templates."""
     run_main_and_assert(
         input_path=PROTOBUF_DATA_PATH / "spec_proto2.proto",
         output_path=output_file,
@@ -233,7 +223,6 @@ def test_main_protobuf_custom_template_non_finite_raw(output_file: Path) -> None
 
 
 def test_main_protobuf_edition_2023_schema_version(output_file: Path) -> None:
-    """Infer and generate models for edition 2023 syntax with explicit schema version."""
     run_main_and_assert(
         input_path=PROTOBUF_DATA_PATH / "edition_2023.proto",
         output_path=output_file,
@@ -242,7 +231,6 @@ def test_main_protobuf_edition_2023_schema_version(output_file: Path) -> None:
 
 
 def test_generate_api_protobuf(output_file: Path) -> None:
-    """Generate Protocol Buffers models through the public generate() API."""
     run_generate_file_and_assert(
         input_path=PROTOBUF_DATA_PATH / "complex_proto3.proto",
         output_path=output_file,
@@ -251,7 +239,6 @@ def test_generate_api_protobuf(output_file: Path) -> None:
 
 
 def test_generate_api_protobuf_returns_code() -> None:
-    """Return generated code from generate() when output is not provided."""
     result = generate(
         PROTOBUF_DATA_PATH / "proto3_optional.proto",
         input_file_type=InputFileType.Protobuf,
@@ -262,7 +249,6 @@ def test_generate_api_protobuf_returns_code() -> None:
 
 
 def test_generate_api_protobuf_from_text() -> None:
-    """Generate Protocol Buffers models from in-memory .proto text."""
     result = generate(
         'syntax = "proto3";\npackage text.input;\nmessage TextInput { string value = 1; }\n',
         input_file_type=InputFileType.Protobuf,
@@ -273,7 +259,6 @@ def test_generate_api_protobuf_from_text() -> None:
 
 
 def test_generate_api_protobuf_definition_key_collision() -> None:
-    """Keep distinct protobuf symbols when legacy definition keys would collide."""
     result = generate(
         PROTOBUF_DATA_PATH.parent / "protobuf_collision",
         input_file_type=InputFileType.Protobuf,
@@ -284,7 +269,6 @@ def test_generate_api_protobuf_definition_key_collision() -> None:
 
 
 def test_generate_api_protobuf_from_path_list() -> None:
-    """Generate Protocol Buffers models from a list of .proto file paths."""
     run_generate_and_assert(
         input_=cast(Any, [(PROTOBUF_DATA_PATH / "spec_proto3.proto").resolve()]),  # noqa: TC006
         input_file_type=InputFileType.Protobuf,
@@ -294,18 +278,15 @@ def test_generate_api_protobuf_from_path_list() -> None:
 
 
 def test_generate_api_protobuf_rejects_dict_input() -> None:
-    """Reject mapping input because Protocol Buffers requires .proto text."""
     with pytest.raises(Error, match="Dict input is not supported for protobuf"):
         generate({"message": "Invalid"}, input_file_type=InputFileType.Protobuf)
 
 
 def test_infer_input_file_type_from_message_declaration() -> None:
-    """Infer Protocol Buffers from a schema body without an explicit syntax declaration."""
     assert_input_file_type(infer_input_type("message WithoutSyntax { string id = 1; }\n"), InputFileType.Protobuf)
 
 
 def test_main_protobuf_directory_output_importable(output_dir: Path) -> None:
-    """Generate a package from imported .proto files and import the result."""
     run_main_and_assert(
         varies_with=("black-before-24",),
         input_path=PROTOBUF_DATA_PATH,
@@ -319,7 +300,6 @@ def test_main_protobuf_directory_output_importable(output_dir: Path) -> None:
 
 
 def test_main_protobuf_parse_error(capsys: pytest.CaptureFixture[str], tmp_path: Path, output_file: Path) -> None:
-    """Report invalid Protocol Buffers syntax through the CLI."""
     input_path = tmp_path / "invalid.proto"
     input_path.write_text('syntax = "proto3";\nmessage Broken { string id = 1\n', encoding="utf-8")
 
@@ -339,7 +319,6 @@ def test_main_protobuf_parse_error(capsys: pytest.CaptureFixture[str], tmp_path:
 def test_protobuf_weak_import_cannot_escape_temporary_directory(
     absolute: bool, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Reject weak imports that would write outside their temporary sandbox."""
     temp_root = tmp_path / "temporary"
     temp_root.mkdir()
     monkeypatch.setattr(tempfile, "tempdir", str(temp_root))
@@ -356,7 +335,6 @@ def test_protobuf_weak_import_cannot_escape_temporary_directory(
 
 
 def test_main_protobuf_invalid_schema_version(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    """Report invalid Protocol Buffers schema version values through the CLI."""
     run_main_and_assert(
         input_path=PROTOBUF_DATA_PATH / "proto3_optional.proto",
         output_path=output_file,
@@ -370,7 +348,6 @@ def test_main_protobuf_invalid_schema_version(capsys: pytest.CaptureFixture[str]
 
 
 def test_generate_api_protobuf_strict_schema_version_warning(output_file: Path) -> None:
-    """Warn when explicit Protocol Buffers schema version conflicts with file syntax in strict mode."""
     run_generate_file_and_assert(
         input_path=PROTOBUF_DATA_PATH / "proto3_optional.proto",
         output_path=output_file,
@@ -384,7 +361,6 @@ def test_generate_api_protobuf_strict_schema_version_warning(output_file: Path) 
 def test_main_protobuf_empty_directory_error(
     capsys: pytest.CaptureFixture[str], tmp_path: Path, output_file: Path
 ) -> None:
-    """Report an empty Protocol Buffers input directory."""
     empty_dir = tmp_path / "empty"
     empty_dir.mkdir()
 
@@ -412,7 +388,6 @@ REFERENCED_STANDARD_BACKENDS = [
 
 @pytest.mark.parametrize("name", REFERENCED_STANDARD_CASES)
 def test_native_referenced_standard_types(name: str) -> None:
-    """Confirm actual protoc descriptors and ProtoJSON accept and reject the external cases."""
     path = DATA_PATH / "protobuf_referenced_standard" / f"{name}.proto"
     descriptors, _ = ProtobufParser(path)._compile_descriptor_set()
     pool = descriptor_pool.DescriptorPool()
@@ -435,7 +410,6 @@ def test_native_referenced_standard_types(name: str) -> None:
 
 @pytest.mark.parametrize("name", REFERENCED_STANDARD_CASES)
 def test_referenced_standard_definition_order(name: str) -> None:
-    """Materialize exactly the referenced closure and preserve defaults and comments."""
     path = DATA_PATH / "protobuf_referenced_standard" / f"{name}.proto"
     schema = convert_protobuf_schema_data(path.read_text(), base_path=path.parent)
     assert_output(json.dumps(schema, indent=2) + "\n")
@@ -445,7 +419,6 @@ def test_referenced_standard_definition_order(name: str) -> None:
 @pytest.mark.parametrize("strict", [False, True])
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 def test_referenced_standard_generation(name: str, strict: bool, entrypoint: str, output_file: Path) -> None:
-    """Resolve real CLI/API references while preserving normal output and validation."""
     path = DATA_PATH / "protobuf_referenced_standard" / f"{name}.proto"
     if entrypoint == "cli":
         run_main_and_assert(
@@ -476,7 +449,6 @@ def test_referenced_standard_generation(name: str, strict: bool, entrypoint: str
 @pytest.mark.parametrize("strict", [False, True])
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 def test_nullvalue_enum_backends(backend: DataModelType, strict: bool, entrypoint: str, output_file: Path) -> None:
-    """Preserve enum names and backend null handling without claiming ProtoJSON serialization."""
     path = DATA_PATH / "protobuf_referenced_standard/nullvalue.proto"
     if entrypoint == "cli":
         run_main_and_assert(

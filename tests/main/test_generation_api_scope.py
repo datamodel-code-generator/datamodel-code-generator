@@ -18,7 +18,6 @@ SOURCE = DATA / "generation_platform/api_scope"
 
 @pytest.mark.parametrize("empty", [False, True])
 def test_api_capture_factory_attempts(empty: bool, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Use one selected API factory for a collapse retry injected into the first attempt."""
     source = SOURCE / ("contentless.json" if empty else "declarations.json")
     result, observation = observe_api_session(
         source,
@@ -42,7 +41,6 @@ def test_api_capture_factory_attempts(empty: bool, monkeypatch: pytest.MonkeyPat
 
 
 def test_api_scope_does_not_allow_empty_jsonschema() -> None:
-    """Keep legacy no-model failures for an actually detected JSON Schema input."""
     with pytest.raises(Error, match="Models not found in the input data"):
         generate(
             SOURCE / "contentless.json",
@@ -55,7 +53,6 @@ def test_api_scope_does_not_allow_empty_jsonschema() -> None:
 
 
 def test_api_empty_factory_requires_capability(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Reject the empty result if the actual capture factory loses its capability."""
     monkeypatch.setattr(TargetGenerationSession, "_supports_api_scope", False)
     with pytest.raises(Error, match="Models not found in the input data"):
         observe_api_session(

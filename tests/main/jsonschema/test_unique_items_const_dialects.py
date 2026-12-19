@@ -50,7 +50,6 @@ def test_main_jsonschema_unique_items_const_dialects(
     expected_error_type: str,
     expected_value: list[int],
 ) -> None:
-    """Ignore ``const`` in Draft 4 but honor its scalar branch in Draft 6."""
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,
         "output_model_type": DataModelType.PydanticV2BaseModel,

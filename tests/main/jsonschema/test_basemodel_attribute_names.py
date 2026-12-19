@@ -19,7 +19,6 @@ if TYPE_CHECKING:
 
 @pytest.mark.parametrize("prefix", [None, ""], ids=["default-prefix", "empty-prefix"])
 def test_basemodel_metaclass_attribute_names(output_file: Path, prefix: str | None) -> None:
-    """Rename `mro`, `register` and `__name__`, which the BaseModel metaclass chain provides."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "basemodel_attribute_names.json",
         output_path=output_file,
@@ -43,7 +42,6 @@ def test_basemodel_metaclass_attribute_names(output_file: Path, prefix: str | No
 
 
 def test_installed_basemodel_attribute_names_are_renamed(output_file: Path) -> None:
-    """Rename every public name the installed BaseModel answers, so newer Pydantic releases cannot drift silently."""
     names = sorted(
         name
         for name in {*dir(BaseModel), *dir(type(BaseModel))}

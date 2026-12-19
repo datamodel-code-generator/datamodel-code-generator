@@ -757,7 +757,6 @@ CELL_RULE_CASES: dict[str, dict[str, str]] = {
 
 @pytest.mark.parametrize("case", sorted(CELL_RULE_CASES))
 def test_check_applies_category_cell_rules(case: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A record the change adds is held to the cell rules of its category, as the gate holds it."""
     repository = _repository(tmp_path, {"head": CELL_RULE_CASES[case]})
     code = declared_changes.main(["check", "--base", "base", "--head", "HEAD"], repository)
     assert_output(f"exit {code}\n{capsys.readouterr().out}")
@@ -920,7 +919,6 @@ def test_declared_changes_declare_and_prune(tmp_path: Path, capsys: pytest.Captu
 
 
 def test_declared_changes_declare_backfill(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """`--labels` and `--tests` declare the gaps of the base that the head still moves; `--rest` leaves them alone."""
     repository = _repository(
         tmp_path,
         {

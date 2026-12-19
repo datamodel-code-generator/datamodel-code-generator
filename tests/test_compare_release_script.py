@@ -93,7 +93,6 @@ pytestmark = needs("posix")
     ],
 )
 def test_compare_release(args: list[str], tmp_path: Path) -> None:
-    """Both sides run through warm workers; the second run reuses the cached base outputs."""
     outputs = []
     for _ in range(2):
         stdout = StringIO()
@@ -114,7 +113,6 @@ def test_compare_release(args: list[str], tmp_path: Path) -> None:
 
 
 def test_ran_out_of_memory() -> None:
-    """A failed run under a memory cap counts as stopped by the cap by its last log line."""
     lines = (
         "MemoryError",
         "MemoryError: cannot allocate memory",
@@ -126,7 +124,6 @@ def test_ran_out_of_memory() -> None:
 
 
 def test_handled_exceptions_are_tracked() -> None:
-    """The monitoring callbacks collect a handled exception of the compared file and drop one raised again."""
     caught: list[BaseException] = []
     kept, dropped, other = ValueError("kept"), KeyError("dropped"), OSError("other file")
     here = compare_release._track.__code__
@@ -141,7 +138,6 @@ def test_handled_exceptions_are_tracked() -> None:
 
 
 def test_compare_release_tracks_referenced_files(tmp_path: Path) -> None:
-    """A change to a file referenced from outside the input's directory invalidates the cached base output."""
     schemas = tmp_path / "schemas"
     (schemas / "nested").mkdir(parents=True)
     common = schemas / "common.json"
@@ -229,7 +225,6 @@ def test_compare_release_resolves_the_base(tmp_path: Path, monkeypatch: pytest.M
 
 
 def test_the_environment_keeps_what_windows_needs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """A side keeps the variables Python needs on Windows, and still not the caller's PYTHONPATH."""
     for name in compare_release.PASSED_VARIABLES:
         monkeypatch.setenv(name, f"<{name}>")
     monkeypatch.setenv("PYTHONPATH", "elsewhere")
@@ -240,7 +235,6 @@ def test_the_environment_keeps_what_windows_needs(monkeypatch: pytest.MonkeyPatc
 
 
 def test_the_record_is_published_by_a_replace(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """The record of a run stays empty until it is complete: an interrupted publication leaves no partial JSON."""
     record = tmp_path / "record.json"
     monkeypatch.setattr(os, "replace", lambda *_: (_ for _ in ()).throw(KeyboardInterrupt))
     with contextlib.suppress(KeyboardInterrupt):
@@ -325,13 +319,11 @@ def test_a_worker_runs_each_job_as_a_fresh_process(tmp_path: Path) -> None:
 
 @needs("linux")
 def test_a_run_out_of_memory_closes_its_worker(tmp_path: Path) -> None:
-    """The worker of a run that ran out of its memory cap is replaced: the next run starts in a fresh one."""
     runner = _fake_runner(tmp_path, 1, import_check=False)
     assert_output(_worker_runs(runner, tmp_path, [({}, "memory", ()), ({"memory_mb": 0}, "plain", ())]))
 
 
 def test_a_run_that_takes_its_worker_past_the_memory_bound_is_its_last(tmp_path: Path) -> None:
-    """A worker whose memory passed `recycle_mb` (a run of 64 MB, 32 MB over its warm peak) is replaced after it."""
     runner = _fake_runner(tmp_path, 0, import_check=False)
     (warm := tmp_path / "warm").mkdir()
     runner.generate(["--input", str(tmp_path / "plain.txt")], warm)
@@ -390,12 +382,10 @@ def _difference(tmp_path: Path, *args: str) -> str:
 
 
 def test_the_version_lines_read_the_same_on_each_version(tmp_path: Path) -> None:
-    """Only the version lines the package writes are normalised: a schema literal and a longer version stay."""
     assert_output(_difference(tmp_path / "plain") + _difference(tmp_path / "dev", "--dev"))
 
 
 def test_an_output_outside_the_directory_is_a_difference_of_output(tmp_path: Path) -> None:
-    """The outputs a run's arguments wrote elsewhere are among its files, so another one is a difference of output."""
     base = compare_release.cell_facts(_stand_in_outcome(tmp_path / "base", "1.0.0"))
     lines = []
     for name, elsewhere in (("same", "a.txt"), ("other", "b.txt")):
@@ -1551,7 +1541,6 @@ def test_compare_release_evidence_oracle(case: str, tmp_path: Path) -> None:
 )
 @needs("no-sys-monitoring")
 def test_compare_release_measures_nothing_without_sys_monitoring(tmp_path: Path) -> None:
-    """On Python 3.11 a change with code objects to run cannot be measured: the evidence is incomplete."""
     repo, command = _oracle_project(tmp_path, ORACLES["f3_ternary_arm"])
     run = subprocess.run([*command, *REACHED], cwd=repo / "inputs", capture_output=True, text=True, check=False)
     assert _verdict(run.returncode, run.stdout) == "incomplete", run.stdout
@@ -1575,7 +1564,6 @@ def test_the_annotation_reader_sites_are_the_package_s() -> None:
 
 @pytest.mark.allow_direct_assert("a table pinned to the package fails on its own, never through a stored output")
 def test_the_docstring_reader_sites_are_the_package_s() -> None:
-    """`DOC_READER_SITES` lists exactly the code of the package that may read docstrings at run time, both ways."""
     found = set(change_units.reader_sites(change_units.Side("head", ROOT / "src"), change_units.DOCSTRINGS))
     listed = set(change_units.DOC_READER_SITES)
     assert found == listed, f"not listed: {sorted(found - listed)}; listed, not found: {sorted(listed - found)}"
@@ -1772,7 +1760,6 @@ def test_cell_catalog_misses_a_change_inside_a_line(case: str, tmp_path: Path) -
 @needs("sys-monitoring")
 @pytest.mark.parametrize("case", ["r2_p3_elif_deleted", "r2_p4_override_deleted", "r2_c4_override_body_changed"])
 def test_cell_catalog_reads_lines_of_an_older_revision(case: str, tmp_path: Path) -> None:
-    """A catalog older than the change's base finds the change's lines where the commits between moved them."""
     repo, command, picked, _ = _catalog_pick(tmp_path, ORACLES[case], between=lambda text: SHIFTED + text)
     assert picked == ["reached.json"], picked
     assert _compare(repo, command, picked) == "complete"
@@ -1952,7 +1939,6 @@ FILE_MAP_CASES = {
 
 @pytest.mark.parametrize("case", sorted(FILE_MAP_CASES))
 def test_file_map_places_a_side_line_on_the_catalog(case: str) -> None:
-    """A side's line lies on the catalog's revision by its offset, or on the lines its hunk replaced or surrounds."""
     from scripts._cell_catalog import FileMap
 
     hunks, lines = FILE_MAP_CASES[case]
@@ -2007,7 +1993,6 @@ CELL_SET_CASES = {
 
 @pytest.mark.parametrize("case", sorted(CELL_SET_CASES))
 def test_cell_sets_are_stored_by_the_shorter_side(case: str) -> None:
-    """A catalog stores a set of cells as its cells or the cells it lacks, the shorter list, and reads it back."""
     from scripts._cell_catalog import decode, encode
 
     cells, total = CELL_SET_CASES[case]
@@ -2064,7 +2049,6 @@ of a gate's `--pick`."""
 
 @pytest.mark.parametrize("case", sorted(LOADED_CASES))
 def test_cell_catalog_a_gate_picks_from_only_a_catalog_older_than_its_base(case: str, tmp_path: Path) -> None:
-    """A gate picks from a catalog of this format whose revision is the base's ancestor; else it says why it cannot."""
     from scripts._cell_catalog import Catalog, CatalogCell, loaded
 
     catalog_name, base_name, form = LOADED_CASES[case]
@@ -2133,7 +2117,6 @@ def test_cell_catalog_startup_needs_both_kinds_of_keys(tmp_path: Path) -> None:
 
 
 def test_cell_catalog_pick_refuses_a_release_base(tmp_path: Path) -> None:
-    """A release base has no change units: `pick` says to run the tier instead of reporting an empty pick."""
     from scripts._cell_catalog import Catalog, CatalogCell, ChangeSide, pick_change
 
     catalog = Catalog.of("r" * 40, [CatalogCell("default", "a", "jsonschema", "pydantic_v2.BaseModel")], [set()], set())
@@ -2143,7 +2126,6 @@ def test_cell_catalog_pick_refuses_a_release_base(tmp_path: Path) -> None:
 
 
 def test_cell_catalog_files_follow_renames_and_hunks(tmp_path: Path) -> None:
-    """`file_maps` maps each package file that differs from the catalog's revision to its catalog path and hunks."""
     from scripts._cell_catalog import file_maps
 
     package = tmp_path / "src" / "datamodel_code_generator"
@@ -2212,7 +2194,6 @@ WITH_REQUIRES_CASES = {
 
 @pytest.mark.parametrize("case", sorted(WITH_REQUIRES_CASES))
 def test_with_requires_pins_each_package_at_its_version(case: str) -> None:
-    """A pin replaces its package's line, matched by the normalized name, or joins the pins; an editable line stays."""
     pins, requires = WITH_REQUIRES_CASES[case]
     assert_output("\n".join(compare_release.with_requires(pins, requires)) + "\n")
 
@@ -2229,14 +2210,12 @@ OPTION_SET_CASES = {
 
 @pytest.mark.parametrize("case", sorted(OPTION_SET_CASES))
 def test_option_sets_split_like_a_shell(case: str) -> None:
-    """A quoted argument of an option set stays one argument, without its quotes."""
     from scripts._cell_catalog import option_sets
 
     assert_output(f"{option_sets(OPTION_SET_CASES[case])}\n")
 
 
 def test_file_maps_refuse_a_revision_the_checkout_lacks(tmp_path: Path) -> None:
-    """A failed `git diff` (a shallow clone without the catalog's revision) is an error, not a tree with no changes."""
     from scripts._cell_catalog import file_maps
 
     for args in (["init", "-q"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x", "--allow-empty"]):
@@ -2270,7 +2249,6 @@ def main(argv):
 
 
 def test_compare_release_base_lists_directory_inputs_in_path_order(tmp_path: Path) -> None:
-    """A base lists a directory input in path order on any file system; a head side keeps the file system's order."""
     package = tmp_path / "fake" / "datamodel_code_generator"
     package.mkdir(parents=True)
     (package / "__init__.py").write_text("", encoding="utf-8")
@@ -2294,7 +2272,6 @@ def test_compare_release_base_lists_directory_inputs_in_path_order(tmp_path: Pat
 def test_compare_release_reuses_base_outputs_in_another_listing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A directory input listed in another order reuses a cached base output: the base lists it in path order."""
     schemas = tmp_path / "inputs" / "schemas"
     for name in ("first", "second"):
         (schemas / name).mkdir(parents=True)

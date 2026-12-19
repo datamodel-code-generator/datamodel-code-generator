@@ -97,7 +97,6 @@ def test_single_allof_refs_read_in_their_documents(
 
 
 def test_single_allof_refs_false_in_the_input_document(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Refuse a valid referenced file without the option where the input document holds ``false`` at the pointer."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_PATH / "false_code.json",
         output_path=output_file,

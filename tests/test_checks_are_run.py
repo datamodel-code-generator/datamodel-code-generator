@@ -452,7 +452,6 @@ def _reach(
 
 @pytest.mark.allow_direct_assert("a reach gate fails on its own, never through a stored output a fix run accepts")
 def test_every_check_runs_on_the_tree() -> None:
-    """Each check script and each source rule is run on the repository tree, or listed with the reason it is not."""
     script = Path(inspect.getfile(check_source_rules)).resolve().relative_to(ROOT).as_posix()
     ratchet = {script: "ratchet"}
     ratchet |= {f"{script}::{rule.name}": "ratchet" for rule in check_ratchets.SOURCE_RULES}

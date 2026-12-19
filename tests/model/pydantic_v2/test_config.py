@@ -54,7 +54,6 @@ def _render_model_with_imports(model: Any) -> str:
 
 
 def test_config_dict_reexport_preserves_public_surface() -> None:
-    """ConfigDict remains importable from the package for compatibility."""
     assert_output(
         (
             f"ConfigDict module: {pydantic_v2.ConfigDict.__module__}\n"
@@ -64,7 +63,6 @@ def test_config_dict_reexport_preserves_public_surface() -> None:
 
 
 def test_base_model_config_key_order_with_multiple_shared_parameters() -> None:
-    """BaseModel config generation keeps deterministic key ordering."""
     model = BaseModel(
         fields=[_field()],
         reference=_reference(),
@@ -83,7 +81,6 @@ def test_base_model_config_key_order_with_multiple_shared_parameters() -> None:
 
 
 def test_base_model_config_alias_generator_order_and_import() -> None:
-    """BaseModel config places alias_generator after populate_by_name."""
     extra_template_data = defaultdict(
         dict,
         {
@@ -110,7 +107,6 @@ def test_base_model_config_alias_generator_order_and_import() -> None:
 
 
 def test_model_config_target_pydantic_version_uses_validate_by_name_for_later_versions() -> None:
-    """Pydantic model config treats target Pydantic versions later than 2.11 as 2.11+."""
     extra_template_data = _extra_template_data()
     extra_template_data["Model"]["target_pydantic_version"] = "2.13"
     base_model = BaseModel(fields=[_field()], reference=_reference(), extra_template_data=extra_template_data)
@@ -132,7 +128,6 @@ def test_model_config_target_pydantic_version_uses_validate_by_name_for_later_ve
 
 
 def test_base_model_alias_generator_adds_field_import_for_mismatch() -> None:
-    """Alias generator mismatch fields still import Field."""
     extra_template_data = defaultdict(dict, {"Model": {"alias_generator": "to_camel"}})
     model = BaseModel(
         fields=[
@@ -154,7 +149,6 @@ def test_base_model_alias_generator_adds_field_import_for_mismatch() -> None:
 
 
 def test_base_model_alias_generator_omits_matching_alias_field_import() -> None:
-    """Alias generator matching fields do not import Field just for an alias."""
     extra_template_data = defaultdict(dict, {"Model": {"alias_generator": "to_camel"}})
     model = BaseModel(
         fields=[
@@ -177,7 +171,6 @@ def test_base_model_alias_generator_omits_matching_alias_field_import() -> None:
 
 
 def test_base_model_alias_generator_variants_omit_matching_aliases() -> None:
-    """Alias generator variants omit matching per-field aliases."""
     cases = [
         ("to_pascal", "first_name", "FirstName"),
         ("to_snake", "firstName", "first_name"),
@@ -205,7 +198,6 @@ def test_base_model_alias_generator_variants_omit_matching_aliases() -> None:
 
 
 def test_base_model_alias_generator_keeps_non_alias_early_returns() -> None:
-    """Alias generator field processing handles ClassVar and unnamed wire fields."""
     extra_template_data = defaultdict(dict, {"Model": {"alias_generator": "to_camel"}})
     model = BaseModel(
         fields=[
@@ -233,7 +225,6 @@ def test_base_model_alias_generator_keeps_non_alias_early_returns() -> None:
 
 
 def test_alias_generator_helpers_handle_enum_and_unknown_values() -> None:
-    """Alias generator helpers keep fallback behavior explicit."""
     field = DataModelField(name="field_name", data_type=DataType(type="str"), required=True)
 
     assert_output(
@@ -248,8 +239,6 @@ def test_alias_generator_helpers_handle_enum_and_unknown_values() -> None:
 
 
 def test_config_dict_items_accepts_supported_config_shapes() -> None:
-    """Config rendering accepts model, dict, legacy dict method, and empty values."""
-
     class LegacyConfig:
         def dict(self, **_kwargs: Any) -> dict[str, Any]:
             return {"frozen": True}
@@ -269,7 +258,6 @@ def test_config_dict_items_accepts_supported_config_shapes() -> None:
 
 
 def test_dataclass_config_key_order_with_multiple_shared_parameters() -> None:
-    """Dataclass config generation keeps deterministic key ordering."""
     model = DataClass(
         fields=[_field()],
         reference=_reference(),
@@ -283,7 +271,6 @@ def test_dataclass_config_key_order_with_multiple_shared_parameters() -> None:
 
 
 def test_pattern_constraints_keep_leaf_specific_behavior() -> None:
-    """Renamed pydantic constraints remain leaf-model specific."""
     assert_output(
         (
             f"PatternConstraints leaf fields: {list(PatternConstraints.model_fields)[-2:]!r}\n"

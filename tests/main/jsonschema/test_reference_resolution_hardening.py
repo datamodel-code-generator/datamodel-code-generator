@@ -17,7 +17,6 @@ if TYPE_CHECKING:
 
 
 def test_main_jsonschema_nested_external_definitions_collapse_root_models(output_file: Path) -> None:
-    """Resolve nested external definitions once while collapsing their root models."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "nested_external_defs" / "root.json",
         output_path=output_file,
@@ -31,7 +30,6 @@ def test_main_jsonschema_directory_external_ref_is_wrapped(
     capsys: pytest.CaptureFixture[str],
     output_file: Path,
 ) -> None:
-    """Report a directory external reference as a generator error."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "external_ref_errors" / "directory.json",
         output_path=output_file,
@@ -45,7 +43,6 @@ def test_main_jsonschema_missing_external_ref_is_wrapped(
     capsys: pytest.CaptureFixture[str],
     output_file: Path,
 ) -> None:
-    """Report a missing external reference as a generator error."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "external_ref_errors" / "not_found.json",
         output_path=output_file,
@@ -58,7 +55,6 @@ def test_main_jsonschema_missing_external_ref_is_wrapped(
 
 
 def test_generate_jsonschema_nested_external_ref_with_relative_base_path(output_file: Path) -> None:
-    """Keep the relative-base fast path working for nested external references."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "nested_external_defs" / "root.json",
         output_path=output_file,
@@ -70,7 +66,6 @@ def test_generate_jsonschema_nested_external_ref_with_relative_base_path(output_
 
 
 def test_jsonschema_file_uri_directory_external_ref_is_wrapped() -> None:
-    """Wrap actual file-URI directory reads in the generator error type."""
     directory = JSON_SCHEMA_DATA_PATH / "external_ref_errors" / "directory"
     parser = JsonSchemaParser("", base_path=directory.parent)
     file_uri = directory.as_uri()
@@ -86,7 +81,6 @@ def test_jsonschema_non_directory_permission_error_is_preserved(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """Do not misclassify unrelated permission failures as directory reads."""
     source = tmp_path / "blocked.json"
     source.write_text("{}", encoding="utf-8")
     parser = JsonSchemaParser("", base_path=tmp_path)
@@ -105,7 +99,6 @@ def test_jsonschema_non_directory_permission_error_is_preserved(
 
 
 def test_jsonschema_external_ref_mapping_returns_loaded_reference() -> None:
-    """Keep configured external mappings as already-loaded graph leaves."""
     source = JSON_SCHEMA_DATA_PATH / "external_anchor" / "child.json"
     parser = JsonSchemaParser(
         source,
@@ -120,7 +113,6 @@ def test_jsonschema_external_ref_mapping_returns_loaded_reference() -> None:
 
 
 def test_jsonschema_malformed_external_ref_is_rejected_before_external_mapping() -> None:
-    """Reject malformed refs before either external-mapping fast path runs."""
     source = JSON_SCHEMA_DATA_PATH / "external_ref_errors" / "child.json"
     ref = f"{source.name}#/$defs/Child#extra"
     parser = JsonSchemaParser(

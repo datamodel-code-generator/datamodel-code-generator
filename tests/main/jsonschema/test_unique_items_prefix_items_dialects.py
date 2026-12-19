@@ -43,7 +43,6 @@ if TYPE_CHECKING:
 def test_main_jsonschema_unique_items_prefix_items_dialects(
     output_file: Path, filename: str, model_name: str, valid_json: str, invalid_json: str, expected_value: list[object]
 ) -> None:
-    """Ignore prefixItems before 2020-12, but start ``items`` after it in 2020-12."""
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,
         "output_model_type": DataModelType.PydanticV2BaseModel,

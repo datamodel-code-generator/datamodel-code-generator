@@ -100,7 +100,6 @@ def _option_topic_problems() -> list[str]:
 
 @pytest.mark.allow_direct_assert("states invariants of static tables that no generation output shows")
 def test_static_tables_keep_their_invariants() -> None:
-    """Check the preset tables and the option topics and groups."""
     problems = [*_preset_name_problems(), *_preset_join_problems()]
     for info in get_preset_infos():
         problems.extend(_preset_group_problems(info))

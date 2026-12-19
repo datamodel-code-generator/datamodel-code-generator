@@ -102,7 +102,6 @@ def _generate(
     [pytest.param("jsonschema", PERSON, id="jsonschema"), pytest.param("openapi", OPENAPI_JSON, id="openapi")],
 )
 def test_generate_json_input_with_builtin_formatter(source: str, input_file_type: str, input_path: Path) -> None:
-    """Test generate() of JSON Schema and OpenAPI JSON as str, dict and Path, with yaml missing as well."""
     output = _run_without_optional_packages(
         _generate(input_path, source, input_file_type), blocked=(*OPTIONAL_PACKAGES, "yaml")
     )
@@ -110,18 +109,15 @@ def test_generate_json_input_with_builtin_formatter(source: str, input_file_type
 
 
 def test_generate_without_formatters() -> None:
-    """Test generate() with no formatter at all."""
     assert_output(_run_without_optional_packages(_generate(PERSON, "path", "jsonschema", builtin=False)), suffix=".py")
 
 
 def test_generate_singularize_last_word_with_builtin_formatter() -> None:
-    """Test generate() with the inflect-based item naming and the built-in formatter."""
     spec = _generate(SINGULARIZE, "path", "openapi", singularize_last_word_of_item_names=True)
     assert_output(_run_without_optional_packages(spec), suffix=".py")
 
 
 def test_generate_dynamic_models() -> None:
-    """Test generate_dynamic_models() builds its models."""
     output = _run_without_optional_packages({"kind": "dynamic", "path": str(PERSON)})
     assert_output(json.dumps(output), suffix=".json")
 
@@ -136,7 +132,6 @@ def test_generate_dynamic_models() -> None:
     ],
 )
 def test_cli_builtin_formatter(input_path: Path, input_file_type: str | None) -> None:
-    """Test the CLI with --formatters builtin, with an explicit input file type and with auto-detection."""
     args = ["--input", str(input_path), "--formatters", "builtin", "--disable-timestamp"]
     if input_file_type:
         args += ["--input-file-type", input_file_type]

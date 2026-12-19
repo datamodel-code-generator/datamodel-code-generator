@@ -40,7 +40,6 @@ def test_detected_schema_matches_explicit(filename: str, output_file: Path) -> N
 def test_detected_schema_blocks_outside_input(
     untrusted: bool, tmp_path: Path, output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """An inferred source must honour both the base directory and the untrusted input boundary."""
     project = tmp_path / "project"
     project.mkdir()
     root = project / "order.xsd"
@@ -65,7 +64,6 @@ def test_detected_schema_blocks_outside_input(
 
 
 def test_anonymous_xml_keeps_its_source(output_file: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A text read from stdin has no input filename to add to its source."""
     run_main_and_assert(
         stdin_path=XML_SCHEMA_DATA_PATH / "fixed_decimal.xsd",
         monkeypatch=monkeypatch,
@@ -76,7 +74,6 @@ def test_anonymous_xml_keeps_its_source(output_file: Path, monkeypatch: pytest.M
 
 @pytest.mark.parametrize("sibling", [True, False])
 def test_detected_schema_keeps_accepted_location(sibling: bool, tmp_path: Path, output_file: Path) -> None:
-    """Keep a location already inside the input directory, even if the named file is absent."""
     project = tmp_path / "schemas"
     nested = project / "schemas"
     nested.mkdir(parents=True)

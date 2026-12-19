@@ -27,7 +27,6 @@ if TYPE_CHECKING:
 def test_reference_cycle_preserves_raw_ref_on_resolution_failure(
     output_file: Path, monkeypatch: pytest.MonkeyPatch, entry_point: str
 ) -> None:
-    """Keep recursive model generation valid when one inner reference cannot be normalized."""
     original_resolve_ref = ModelResolver.resolve_ref
     failed_refs: list[str] = []
 

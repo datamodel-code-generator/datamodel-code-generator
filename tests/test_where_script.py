@@ -109,19 +109,16 @@ def _unmasked(text: str) -> str:
 
 @pytest.mark.parametrize("query", STORED.values(), ids=STORED)
 def test_where_answers(query: str, capsys: pytest.CaptureFixture[str]) -> None:
-    """Each source family answers from today's tables; the answer changes where a row, relation or writer changes."""
     assert_output(_unmasked(_where(capsys, [query])))
 
 
 @pytest.mark.parametrize("args", GRAMMAR.values(), ids=GRAMMAR)
 def test_where_grammar(args: list[str], capsys: pytest.CaptureFixture[str]) -> None:
-    """A query is read by its form first, then by the tables that know it."""
     assert_output(_unmasked(_where(capsys, args)))
 
 
 @pytest.mark.parametrize(("args", "page"), OTHER.values(), ids=OTHER)
 def test_where_reads_other_inputs(args: list[str], page: str | None, capsys: pytest.CaptureFixture[str]) -> None:
-    """A page without a table or the notes, a line past the end and a file that is no module exit 2 with the cause."""
     assert_output(_where(capsys, args, page))
 
 
@@ -133,27 +130,23 @@ def test_where_matches_a_note_by_the_file_it_cites(capsys: pytest.CaptureFixture
 
 
 def test_where_refuses_a_path_outside_the_repository(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A file outside the repository is never read."""
     outside = tmp_path / "outside.py"
     outside.write_text("value = 1\n", encoding="utf-8")
     assert_output(_where(capsys, [str(outside)]).replace(str(outside), "<path>"))
 
 
 def test_where_reports_a_source_it_cannot_read(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A repository without the architecture page exits 2 and names the page."""
     code = where.main(["Fact.BASES"], root=tmp_path)
     assert_output(f"exit status {code}\n{capsys.readouterr().err}")
 
 
 def test_where_needs_one_query(capsys: pytest.CaptureFixture[str]) -> None:
-    """Two queries, or none, are a usage error."""
     with pytest.raises(SystemExit) as raised:
         where.main([])
     assert_output(f"exit status {raised.value.code}\n{capsys.readouterr().err.splitlines()[-1]}")
 
 
 def test_where_keeps_to_its_line_limit(capsys: pytest.CaptureFixture[str]) -> None:
-    """Answers that share the limit stay within 60 lines of at most 160 characters; ``--all`` lifts both."""
     report = []
     for query in ("plans", "use_annotated", "required"):
         lines = _where(capsys, [query]).splitlines()
@@ -190,7 +183,6 @@ SCRATCH = {
 
 
 def test_where_follows_the_binding_each_use_reads(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A use counts when its name leads to the definition: through an alias of the file, not through a parameter."""
     root = _scratch(tmp_path, SCRATCH)
     assert_output(_where(capsys, ["scripts/provider.py:answer"], f"{TABLES}\n\n### Case Notes\n", root))
 
@@ -210,13 +202,11 @@ SHAPES = {
 
 
 def test_where_decides_each_use_from_the_model(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """One name bound to two modules in two scopes and to a direct binding, and dots with spaces or parentheses."""
     root = _scratch(tmp_path, SHAPES)
     assert_output(_where(capsys, ["scripts/provider.py:answer"], f"{TABLES}\n\n### Case Notes\n", root))
 
 
 def test_where_all_lists_every_user_scope(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Four scopes of one file are three names and a count by default, and all four with ``--all``."""
     root = _scratch(tmp_path, SCRATCH)
     answers = [
         _where(capsys, [*flags, "scripts/provider.py:answer"], f"{TABLES}\n\n### Case Notes\n", root)
@@ -226,7 +216,6 @@ def test_where_all_lists_every_user_scope(tmp_path: Path, capsys: pytest.Capture
 
 
 def test_where_runs_only_the_lookups_of_the_kind(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A source no selected lookup reads is never parsed: a half-written file does not fail ``--kind``."""
     root = _scratch(tmp_path, {"broken.py": "MODEL_KIND = other = (\n", "other.py": "def other():\n    return 1\n"})
     page = f"{TABLES}\n\n### Case Notes\n"
     answers = [
@@ -237,14 +226,12 @@ def test_where_runs_only_the_lookups_of_the_kind(tmp_path: Path, capsys: pytest.
 
 
 def test_where_counts_an_empty_section_against_the_line_limit() -> None:
-    """Blocks that fill their shares by their listed sections show no empty-section message beyond the limit."""
     sites = where.Section("defined", [f"site {number}" for number in range(9)], cap=9)
     block = where.Block(where.Kind.SYMBOL, "symbol name", [sites, where.Section("rows", [], empty="none name it")])
     assert_output(f"{len(where.render([block] * 6, everything=False))} lines of {where.LIMIT}")
 
 
 def test_where_line_answers_as_its_symbol(capsys: pytest.CaptureFixture[str]) -> None:
-    """The symbol block of a line is that of the definition that holds it."""
     lines = (ROOT / "src/datamodel_code_generator/types.py").read_text("utf-8").splitlines()
     line = next(number for number, text in enumerate(lines, 1) if text.startswith("def render_type_expr("))
 
@@ -268,7 +255,6 @@ def _vocabulary() -> set[str]:
 
 
 def test_where_spells_no_table_entry() -> None:
-    """The script holds nothing that could go stale: no entry of a table it reads, no list that copies one."""
     tree = ast.parse(SCRIPT.read_text(encoding="utf-8"))
     patterns = [(entry, re.compile(rf"(?<![\w-]){re.escape(entry)}(?![\w-])")) for entry in sorted(_vocabulary())]
     statements = {id(node.value) for node in ast.walk(tree) if isinstance(node, ast.Expr)}

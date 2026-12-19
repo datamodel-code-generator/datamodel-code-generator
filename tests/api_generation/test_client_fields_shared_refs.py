@@ -12,5 +12,4 @@ if TYPE_CHECKING:
 
 
 def test_client_fields_shared_refs(tmp_path: Path) -> None:
-    """Keep body and field signatures for the shared-ancestor model in both generated clients."""
     assert_output(shared_fields_report(tmp_path))

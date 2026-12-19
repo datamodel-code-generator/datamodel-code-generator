@@ -80,7 +80,6 @@ def _reference_holds(rule: Kept) -> bool:
 
 @pytest.mark.allow_direct_assert("The shape counts of the families are compared with the bound their docstring states.")
 def test_redeclaring_families_enumerate_their_stated_bound() -> None:
-    """Each redeclaring family yields exactly the shapes its docstring states, so a dropped or added value fails."""
     assert {name: len(family.shapes()) for name, family in REDECLARING_FAMILIES.items()} == STATED_BOUND
 
 

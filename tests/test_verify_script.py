@@ -98,7 +98,6 @@ def _without_pytest_failure_text(lines: list[str]) -> list[str]:
 def test_verify_compares_the_picked_cells_twice(
     case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
 ) -> None:
-    """Changed suite modules run; picked cells run twice: a difference or a flaky cell fails, unrun code warns."""
     text, where, suite = CANDIDATES[case]
     repo = tmp_path / "repo"
     commit = _fake_generator(repo, ["first"], None)[0]
@@ -176,7 +175,6 @@ def _unusable_catalog(case: str, repo: Path, commit: str) -> Path:
 def test_verify_refuses_an_unusable_catalog(
     case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A given catalog that cannot be picked from exits 2 with its reason, never runs the whole tier silently."""
     repo = tmp_path / "repo"
     commit = _fake_generator(repo, ["first"], None)[0]
     monkeypatch.chdir(repo)
@@ -202,7 +200,6 @@ STOPS = {
 def test_verify_stops_where_a_step_fails(
     case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
 ) -> None:
-    """A base git cannot read, a catalog that cannot be recorded and a run without evidence stop verify."""
     repo = tmp_path / "repo"
     commit = _fake_generator(repo, ["first"], None)[0]
     monkeypatch.setenv(behaviour_diff.REPOSITORY_ENV, str(repo))
@@ -234,7 +231,6 @@ FLAKY_CASES = {
 
 @pytest.mark.parametrize("case", sorted(FLAKY_CASES))
 def test_flaky_cells_differ_between_two_runs(case: str) -> None:
-    """A cell is flaky where its two runs differ on either side, or where one run lacks it."""
     runs = [
         {"cells": [{"cell": name, "base": {"exit": base}, "candidate": {"exit": head}} for name, base, head in run]}
         for run in FLAKY_CASES[case]

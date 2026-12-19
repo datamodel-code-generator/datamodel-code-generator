@@ -818,7 +818,6 @@ def _normalize_union_str(type_str: str) -> str:
     ],
 )
 def test_normalize_union_str(input_str: str, expected: str) -> None:
-    """Test _normalize_union_str correctly normalizes union types recursively."""
     assert _normalize_union_str(input_str) == expected
 
 
@@ -831,7 +830,6 @@ def test_normalize_union_str(input_str: str, expected: str) -> None:
     ],
 )
 def test_normalize_union_str_equivalence(type_a: str, type_b: str) -> None:
-    """Test that different orderings of the same union type normalize to the same string."""
     assert _normalize_union_str(type_a) == _normalize_union_str(type_b)
 
 
@@ -896,7 +894,6 @@ def test_public_api_record_matches_stored_output() -> None:
 
 
 def test_public_api_record_refuses_what_it_cannot_read(tmp_path: Path) -> None:
-    """A public name the record cannot follow stops the record with its module and line, instead of a silent gap."""
     package = tmp_path / "package"
     package.mkdir()
     (package / "__init__.py").write_text(
@@ -997,13 +994,11 @@ def _hook_record(tmp_path: Path, edit: tuple[str, str, str] | None = None) -> st
 
 
 def test_public_api_record_writes_the_hooks_a_module_defines(tmp_path: Path) -> None:
-    """Write a module's own ``__getattr__`` with the constants it reads, and a lazy ``(module, attribute)`` entry."""
     assert_output(_hook_record(tmp_path))
 
 
 @pytest.mark.parametrize("edit", [pytest.param(edit, id=name) for name, edit in _HOOK_EDITS.items()])
 def test_public_api_record_moves_with_an_edit_of_a_hook(tmp_path: Path, edit: tuple[str, str, str]) -> None:
-    """Change the record when a hook, a constant it reads, a pair entry or the hooks a module defines change."""
     before = _hook_record(tmp_path / "before")
     after = _hook_record(tmp_path / "after", edit)
     changed = difflib.unified_diff(before.splitlines(), after.splitlines(), lineterm="", n=0)
@@ -1172,7 +1167,6 @@ def test_errors_warnings_and_cli_records_pickle_and_repr_under_their_public_name
 
 @pytest.mark.abnormal_path("downstream code assigns this module attribute, so the assignment is the contract pinned")
 def test_import_secret_str_assignment_changes_the_generated_import(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Keep the module attribute that downstream code assigns to replace the password string type."""
     from datamodel_code_generator.imports import Import
     from datamodel_code_generator.model import pydantic_v2
 
@@ -1183,7 +1177,6 @@ def test_import_secret_str_assignment_changes_the_generated_import(monkeypatch: 
 
 
 def test_data_model_set_tuple_abi_matches_baseline() -> None:
-    """Keep DataModelSet compatible with downstream tuple construction and unpacking."""
     from datamodel_code_generator.model import DataModelSet, get_data_model_types
 
     expected_fields = (
@@ -1264,7 +1257,6 @@ def test_parser_named_tuple_context_abi_matches_baseline(
     context_type: str,
     expected_fields: tuple[str, ...],
 ) -> None:
-    """Keep parser processing contexts compatible with tuple consumers."""
     from datamodel_code_generator.parser import base
 
     context_class = getattr(base, context_type)
@@ -1286,7 +1278,6 @@ def test_parser_named_tuple_context_abi_matches_baseline(
 
 
 def test_json_schema_parser_extension_method_signatures_match_baseline() -> None:
-    """Keep parser subclass hooks compatible with their established signatures."""
     from datamodel_code_generator.model.base import UNDEFINED
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
@@ -1370,13 +1361,11 @@ def test_generate_signature_matches_baseline() -> None:
 
 
 def test_generate_runtime_signature_matches_baseline() -> None:
-    """Keep generate()'s introspected public callable shape stable."""
     assert generate.__module__ == "datamodel_code_generator"
     assert inspect.signature(generate) == inspect.signature(_baseline_generate_runtime_signature)
 
 
 def test_parser_parse_runtime_signature_matches_baseline() -> None:
-    """Keep Parser.parse()'s introspected public callable shape stable."""
     from datamodel_code_generator.parser.base import Parser
 
     assert Parser.parse.__module__ == "datamodel_code_generator.parser.base"
@@ -1384,7 +1373,6 @@ def test_parser_parse_runtime_signature_matches_baseline() -> None:
 
 
 def test_parser_process_single_module_runtime_signature_matches_baseline() -> None:
-    """Keep Parser._process_single_module()'s extension hook stable."""
     from datamodel_code_generator.parser.base import Parser
 
     assert Parser._process_single_module.__module__ == "datamodel_code_generator.parser.base"
@@ -1394,7 +1382,6 @@ def test_parser_process_single_module_runtime_signature_matches_baseline() -> No
 
 
 def test_openapi_and_asyncapi_parser_parse_runtime_signatures_match_baseline() -> None:
-    """Keep OpenAPI's forwarding parse hook and AsyncAPI inheritance intact."""
     from datamodel_code_generator.parser.asyncapi import AsyncAPIParser
     from datamodel_code_generator.parser.openapi import OpenAPIParser
 
@@ -1464,7 +1451,6 @@ def test_parser_signature_matches_baseline() -> None:
 
 
 def test_pydantic_v2_compatibility_reexports_remain_importable() -> None:
-    """Keep compatibility import paths for pydantic v2 model internals."""
     from datamodel_code_generator.model.pydantic_base import DataModelField as PydanticBaseDataModelField
     from datamodel_code_generator.model.pydantic_v2.base_model import (
         Constraints as PydanticV2BaseConstraints,
@@ -1483,7 +1469,6 @@ def test_pydantic_v2_compatibility_reexports_remain_importable() -> None:
 
 
 def test_config_models_force_rebuild_after_defer_build() -> None:
-    """Ensure deferred config model schemas can still be rebuilt at import-test time."""
     from pydantic import BaseModel as PydanticBaseModel
 
     from datamodel_code_generator.enums import DefaultValueType
@@ -1527,7 +1512,6 @@ def test_config_models_force_rebuild_after_defer_build() -> None:
 
 
 def test_config_star_import_lists_the_public_names() -> None:
-    """Ensure a star import of config takes its public names, the parser config models it builds on access included."""
     importlib.import_module("datamodel_code_generator.config")
     config_module = sys.modules["datamodel_code_generator.config"]
 
@@ -1570,7 +1554,6 @@ def test_parser_config_dict_fields_match_parser_config() -> None:
 
 
 def test_parser_config_dump_fields_match_public_typed_dict() -> None:
-    """Keep internal parser context state out of the serialized public configuration."""
     from datamodel_code_generator._types import ParserConfigDict
     from datamodel_code_generator.config import ParserConfig
 
@@ -1626,7 +1609,6 @@ def test_generate_config_defaults_match_generate_signature() -> None:
 
 
 def test_parser_config_defaults_match_parser_signature() -> None:
-    """Ensure ParserConfig default values match Parser.__init__ signature defaults."""
     from datamodel_code_generator.config import ParserConfig
 
     expected_sig = inspect.signature(_BaselineParser.__init__)
@@ -1645,7 +1627,6 @@ def test_parser_config_defaults_match_parser_signature() -> None:
 
 
 def test_parse_config_defaults_match_parse_signature() -> None:
-    """Ensure ParseConfig default values match Parser.parse() signature defaults."""
     from datamodel_code_generator.config import ParseConfig
 
     expected_sig = inspect.signature(_BaselineParser.parse)

@@ -67,18 +67,15 @@ def test_get_relative_path_windows(base_path: str, target_path: str, expected: s
 
 
 def test_model_resolver_add_takes_the_singular_of_a_field_name() -> None:
-    """A reference added with ``singular_name`` and no ``class_name`` takes the singular of its name."""
     assert ModelResolver().add(["#", "definitions", "pets"], "pets", singular_name=True).name == "pet"
 
 
 def test_reference_validation_refuses_a_value_that_is_no_mapping() -> None:
-    """``Reference`` leaves a value that is no mapping to Pydantic, which refuses it."""
     with pytest.raises(ValidationError, match="Input should be a valid dictionary or instance of Reference"):
         Reference.model_validate("Model")
 
 
 def test_reference_dict_leaves_out_the_children() -> None:
-    """Return the fields of a reference as ``dict()``, without the types that hold it."""
     reference = Reference(path="Model", original_name="Model", name="Model")
     DataType(reference=reference)
 
@@ -98,19 +95,16 @@ def test_reference_dict_leaves_out_the_children() -> None:
 
 
 def test_model_resolver_is_after_load_is_false_for_a_local_reference() -> None:
-    """A reference into the current document points to no file loaded after it."""
     assert ModelResolver().is_after_load("#/definitions/Pet") is False
 
 
 def test_model_resolver_add_ref_with_hash() -> None:
-    """Test adding reference with URL fragment."""
     model_resolver = ModelResolver()
     reference = model_resolver.add_ref("https://json-schema.org/draft/2020-12/meta/core#")
     assert reference.original_name == "core"
 
 
 def test_model_resolver_add_ref_without_hash() -> None:
-    """Test adding reference without URL fragment."""
     model_resolver = ModelResolver()
     reference = model_resolver.add_ref("meta/core")
     assert reference.original_name == "core"
@@ -123,7 +117,6 @@ def test_model_resolver_add_ref_unevaluated() -> None:
 
 
 def test_model_resolver_add_class_name_generates_class_reference() -> None:
-    """Class-name references still flow through get_class_name."""
     model_resolver = ModelResolver()
 
     reference = model_resolver.add(["#", "definitions", "user"], "user", class_name=True)
@@ -151,7 +144,6 @@ def test_model_resolver_dotted_class_name(
     strict_dotted_module_names: bool,
     expected: str,
 ) -> None:
-    """Interpret dotted class names according to explicit and inferred policies."""
     resolver = ModelResolver(
         treat_dot_as_module=treat_dot_as_module,
         strict_dotted_module_names=strict_dotted_module_names,
@@ -163,7 +155,6 @@ def test_model_resolver_dotted_class_name(
 
 
 def test_reference_cache_clear_preserves_helper_values() -> None:
-    """Clearing bounded reference caches must not change helper results."""
     singular_name = get_singular_name("users")
     upper_camel = snake_to_upper_camel("user_name")
 
@@ -175,7 +166,6 @@ def test_reference_cache_clear_preserves_helper_values() -> None:
 
 
 def test_model_resolver_delete_missing_reference_noop() -> None:
-    """Deleting a missing reference should not change existing references."""
     model_resolver = ModelResolver()
     reference = model_resolver.add(["#", "definitions", "User"], "User")
 
@@ -185,7 +175,6 @@ def test_model_resolver_delete_missing_reference_noop() -> None:
 
 
 def test_base_url_context_sets_url_when_base_url_already_set() -> None:
-    """When _base_url is already set, base_url_context should switch to new URL."""
     resolver = ModelResolver(base_url="https://example.com/original.json")
     assert resolver.base_url == "https://example.com/original.json"
 
@@ -197,7 +186,6 @@ def test_base_url_context_sets_url_when_base_url_already_set() -> None:
 
 
 def test_base_url_context_sets_url_when_new_value_is_url() -> None:
-    """When _base_url is None but new value is a URL, should set base_url."""
     resolver = ModelResolver()
     assert resolver.base_url is None
 
@@ -209,7 +197,6 @@ def test_base_url_context_sets_url_when_new_value_is_url() -> None:
 
 
 def test_base_url_context_noop_when_new_value_is_not_url() -> None:
-    """When _base_url is None and new value is not a URL, should do nothing."""
     resolver = ModelResolver()
     assert resolver.base_url is None
 
@@ -221,7 +208,6 @@ def test_base_url_context_noop_when_new_value_is_not_url() -> None:
 
 
 def test_base_url_context_nested() -> None:
-    """Nested base_url_context should properly restore values."""
     resolver = ModelResolver(base_url="https://example.com/level0.json")
 
     with resolver.base_url_context("https://example.com/level1.json"):
@@ -236,7 +222,6 @@ def test_base_url_context_nested() -> None:
 
 
 def test_resolve_ref_with_base_url_does_not_prepend_root_id_base_path() -> None:
-    """When base_url is set, root_id_base_path should not be prepended to refs."""
     resolver = ModelResolver(base_url="https://example.com/schemas/main.json")
     resolver.set_root_id("https://example.com/schemas/main.json")
 
@@ -248,7 +233,6 @@ def test_resolve_ref_with_base_url_does_not_prepend_root_id_base_path() -> None:
 
 
 def test_resolve_ref_with_base_url_nested_relative_refs() -> None:
-    """Nested relative refs should resolve correctly when base_url is set."""
     resolver = ModelResolver(base_url="https://example.com/a/b/c/main.json")
 
     result = resolver.resolve_ref("../../other/schema.json")
@@ -257,7 +241,6 @@ def test_resolve_ref_with_base_url_nested_relative_refs() -> None:
 
 
 def test_resolve_ref_with_base_url_context_switch() -> None:
-    """Relative refs should resolve correctly after base_url context switch."""
     resolver = ModelResolver(base_url="https://example.com/schemas/person.json")
 
     with resolver.base_url_context("https://example.com/schemas/definitions/pet.json"):
@@ -267,7 +250,6 @@ def test_resolve_ref_with_base_url_context_switch() -> None:
 
 
 def test_resolve_ref_local_fragment_with_base_url() -> None:
-    """Local fragment refs should resolve to full URL when base_url is set."""
     resolver = ModelResolver(base_url="https://example.com/schemas/main.json")
 
     result = resolver.resolve_ref("#/definitions/Foo")
@@ -304,12 +286,10 @@ def test_resolve_ref_local_fragment_with_base_url() -> None:
     ],
 )
 def test_is_url(ref: str, expected: bool) -> None:
-    """Test is_url correctly identifies HTTP(S) and file:// URLs."""
     assert is_url(ref) == expected
 
 
 def test_resolve_ref_with_root_id_differs_from_base_url() -> None:
-    """When $id differs from fetch URL, refs should resolve against $id."""
     # Scenario: Schema fetched from CDN but has canonical $id
     resolver = ModelResolver(base_url="https://cdn.example.com/latest/schema.json")
     resolver.set_root_id("https://example.com/v1/schema.json")
@@ -320,7 +300,6 @@ def test_resolve_ref_with_root_id_differs_from_base_url() -> None:
 
 
 def test_resolve_ref_with_relative_root_id_and_base_url() -> None:
-    """Relative root $id should be resolved against the retrieval URL before $ref resolution."""
     resolver = ModelResolver(base_url="http://localhost:8888/schemas/v1/main.schema.json")
     resolver.set_root_id("/schemas/v1/main.schema.json")
 
@@ -330,7 +309,6 @@ def test_resolve_ref_with_relative_root_id_and_base_url() -> None:
 
 
 def test_current_base_path_context_without_a_path_resolves_from_the_base_path(tmp_path: Path) -> None:
-    """Resolve from the base path inside a context entered with no path, and restore the outer path on exit."""
     nested = tmp_path / "nested"
     nested.mkdir()
     (tmp_path / "shared.json").touch()
@@ -347,7 +325,6 @@ def test_current_base_path_context_without_a_path_resolves_from_the_base_path(tm
 
 
 def test_resolve_ref_caches_local_file_parts_by_base_path(tmp_path: Path) -> None:
-    """Keep fragment handling separate while caching each local file path per base path."""
     first_base_path = tmp_path / "first"
     second_base_path = tmp_path / "second"
     for base_path in (first_base_path, second_base_path):
@@ -380,7 +357,6 @@ def test_resolve_ref_caches_local_file_parts_by_base_path(tmp_path: Path) -> Non
 
 
 def test_resolve_ref_normalizes_empty_path_as_root_fragment() -> None:
-    """Treat an empty reference as the ``#`` root fragment instead of indexing it."""
     resolver = ModelResolver()
 
     assert resolver.resolve_ref("") == "#"
@@ -393,7 +369,6 @@ def test_resolve_ref_normalizes_empty_path_as_root_fragment() -> None:
 def test_resolve_ref_local_file_cache_tracks_retargeted_symlinks(
     tmp_path: Path, symlink_kind: Literal["file", "parent"]
 ) -> None:
-    """Do not retain a reference whose direct or parent symlink is later retargeted."""
     first_directory = tmp_path / "first"
     second_directory = tmp_path / "second"
     for directory in (first_directory, second_directory):
@@ -429,7 +404,6 @@ def test_resolve_ref_local_file_cache_tracks_retargeted_symlinks(
 def test_resolve_ref_does_not_cache_when_symlink_inspection_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Preserve uncached resolution if checking a local path for symlinks fails."""
     (tmp_path / "shared.json").touch()
     original_lstat = Path.lstat
 
@@ -449,7 +423,6 @@ def test_resolve_ref_does_not_cache_when_symlink_inspection_fails(
 def test_resolve_ref_does_not_cache_failed_local_file_resolution(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Do not retain a local reference when filesystem resolution fails."""
     target = tmp_path / "missing.json"
     resolver = ModelResolver(base_path=tmp_path)
 
@@ -467,7 +440,6 @@ def test_resolve_ref_does_not_cache_failed_local_file_resolution(
 
 
 def test_resolve_ref_local_file_cache_stays_bounded(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Resolve uncached files without symlink inspection after the cache reaches its limit."""
     (tmp_path / "uncached.json").touch()
     resolver = ModelResolver(base_path=tmp_path)
     resolver._resolved_local_file_parts.update({
@@ -485,8 +457,6 @@ def test_resolve_ref_local_file_cache_stays_bounded(tmp_path: Path, monkeypatch:
 
 
 def test_resolve_ref_local_file_cache_preserves_model_resolver_overrides(tmp_path: Path) -> None:
-    """Keep custom resolver overrides on the normal reference-resolution dispatch path."""
-
     class TrackingModelResolver(ModelResolver):
         resolved_paths: list[str]
 
@@ -506,7 +476,6 @@ def test_resolve_ref_local_file_cache_preserves_model_resolver_overrides(tmp_pat
 
 
 def test_resolve_path_absolute_local_ref_with_root_id(tmp_path: Path) -> None:
-    """Path-absolute refs with path-only $id should resolve inside the local schema root."""
     schema_root = tmp_path
     target = schema_root / "core" / "platform-extension-ref.json"
     target.parent.mkdir()
@@ -525,7 +494,6 @@ def test_resolve_path_absolute_local_ref_with_root_id(tmp_path: Path) -> None:
 
 
 def test_resolve_path_absolute_local_ref_rejects_parent_traversal(tmp_path: Path) -> None:
-    """Path-absolute refs should not resolve files outside the local schema root."""
     schema_root = tmp_path
     outside_target = tmp_path.parent / f"{tmp_path.name}-outside.json"
     outside_target.touch()
@@ -543,7 +511,6 @@ def test_resolve_path_absolute_local_ref_rejects_parent_traversal(tmp_path: Path
 
 
 def test_resolve_path_absolute_local_ref_with_fragment(tmp_path: Path) -> None:
-    """Path-absolute refs should preserve fragments after local schema root resolution."""
     schema_root = tmp_path
     target = schema_root / "core" / "platform-extension-ref.json"
     target.parent.mkdir()
@@ -592,7 +559,6 @@ def test_resolve_path_absolute_local_ref_falls_back(
     current_root: list[str],
     ref: str,
 ) -> None:
-    """Unmatched path-absolute refs should fall back to the regular local resolver."""
     resolver = ModelResolver(base_path=tmp_path)
     resolver.set_root_id(root_id)
 
@@ -645,7 +611,6 @@ def test_resolve_path_absolute_local_ref_falls_back(
     ],
 )
 def test_join_url_file_scheme(base_url: str, ref: str, expected: str) -> None:
-    """Test join_url correctly handles file:// URLs."""
     assert join_url(base_url, ref) == expected
 
 

@@ -20,7 +20,6 @@ EXPECTED = ROOT / "tests/data/expected/repository_transfer"
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Workflow JavaScript requires Node.js")
 def test_release_notification_references() -> None:
-    """Run the workflow's real extraction and guard code against old and new references."""
     workflow = yaml.safe_load((ROOT / ".github/workflows/release-notify.yaml").read_text())
     job = workflow["jobs"]["notify"]
     result = subprocess.run(
@@ -38,7 +37,6 @@ def test_release_notification_references() -> None:
 
 
 def test_update_docs_version_preserves_other_references(tmp_path: Path) -> None:
-    """Check mode leaves bytes intact; updates preserve unrelated Actions and Docker images."""
     target = tmp_path / "actions.md"
     target.write_text((DATA / "actions.txt").read_text())
     results = {"stale": update_docs_version.update_file(target, "9.8.7", check=True)}

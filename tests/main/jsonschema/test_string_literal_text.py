@@ -62,7 +62,6 @@ def test_inline_field_description_text(output_file: Path, output_type: str) -> N
     ],
 )
 def test_docstring_text(output_file: Path, extra_args: list[str]) -> None:
-    """Write a null byte in the docstring of a model and of a field as an escape, in either docstring layout."""
     run_main_and_assert(
         input_path=INPUT_PATH,
         output_path=output_file,

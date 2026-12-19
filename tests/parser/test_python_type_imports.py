@@ -38,7 +38,6 @@ def _bound_data_type(from_: str, name: str) -> DataType:
 
 @pytest.mark.allow_direct_assert
 def test_resolver_avoids_reserved_alias_suffixes() -> None:
-    """Field reservations advance both field-style and numbered aliases."""
     aliases = resolve_python_type_import_aliases(
         [_bound_data_type("first", "Thing"), _bound_data_type("second", "Thing")],
         [],
@@ -59,7 +58,6 @@ def test_resolver_avoids_reserved_alias_suffixes() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_resolver_shares_ordinary_field_alias_with_same_bound_identity() -> None:
-    """One exact import identity receives one alias across ordinary and bound types."""
     import_ = Import(from_="datetime", import_="date")
     ordinary = DataType(type="date", import_=import_)
     bound = DataType(
@@ -76,7 +74,6 @@ def test_resolver_shares_ordinary_field_alias_with_same_bound_identity() -> None
 
 @pytest.mark.allow_direct_assert
 def test_resolver_propagates_existing_alias_to_same_bound_identity() -> None:
-    """An established alias remains canonical for every structured consumer."""
     ordinary_import = Import(from_="foo", import_="Bar", alias="ExistingAlias")
     bound = _bound_data_type("foo", "Bar")
 
@@ -94,7 +91,6 @@ def test_resolver_propagates_existing_alias_to_same_bound_identity() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_resolver_realiases_aggregate_binding_shadowed_by_field() -> None:
-    """A canonical aggregate alias still yields to names reserved in this module."""
     module_imports = Imports()
     module_imports.append(Import(from_="foo", import_="Bar", alias="Taken"))
 
@@ -113,7 +109,6 @@ def test_resolver_realiases_aggregate_binding_shadowed_by_field() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_resolver_collects_plain_names_model_imports_and_late_module_imports() -> None:
-    """All public parser/model contexts protect their effective names."""
     plain = DataType(type="Plain")
     unbound = DataType(
         type="Local",
@@ -146,7 +141,6 @@ def test_resolver_collects_plain_names_model_imports_and_late_module_imports() -
 
 @pytest.mark.allow_direct_assert
 def test_resolver_reserves_unimported_base_class_names() -> None:
-    """A local base name remains protected from a structured import leaf."""
     model = BaseModel(
         reference=Reference(path="model", name="Model"),
         fields=[],
@@ -160,7 +154,6 @@ def test_resolver_reserves_unimported_base_class_names() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_runtime_expressions_rewrite_immutable_containers_and_keep_semantic_values() -> None:
-    """Runtime source identities rewrite without changing their string-compatible semantic value."""
     decimal = Import(from_="decimal", import_="Decimal")
     aliased_decimal = Import(from_="decimal", import_="Decimal", alias="Decimal_aliased")
     aliases = {("decimal", "Decimal"): aliased_decimal}
@@ -189,7 +182,6 @@ def test_runtime_expressions_rewrite_immutable_containers_and_keep_semantic_valu
 
 @pytest.mark.allow_direct_assert
 def test_runtime_expression_imports_walks_exact_builtin_containers_once() -> None:
-    """Producers can scan nested built-ins once before import collection becomes O(1)."""
     import_ = Import(from_="decimal", import_="Decimal")
     expression = PythonRuntimeExpression.from_import_call(import_, "'0.1'")
     cycle: list[object] = []
@@ -202,7 +194,6 @@ def test_runtime_expression_imports_walks_exact_builtin_containers_once() -> Non
 
 @pytest.mark.allow_direct_assert
 def test_data_type_runtime_expression_metadata_rewrites_kwargs_without_rescanning() -> None:
-    """Producer metadata keeps constrained kwargs structural until the final alias pass."""
     decimal = Import(from_="decimal", import_="Decimal")
     expression = PythonRuntimeExpression.from_import_call(decimal, "'0.1'")
     data_type = DataType(type="condecimal", is_func=True, kwargs={"multiple_of": (expression,)})
@@ -225,7 +216,6 @@ def test_data_type_runtime_expression_metadata_rewrites_kwargs_without_rescannin
 
 @pytest.mark.allow_direct_assert
 def test_apply_realiases_all_additional_imports_that_share_runtime_identity() -> None:
-    """A re-aliased module binding updates default expressions and every aggregate import."""
     original = Import(from_="decimal", import_="Decimal", alias="Taken")
     canonical = Import(from_="decimal", import_="Decimal", alias="Taken_aliased")
     field = DataModelField(
@@ -250,7 +240,6 @@ def test_apply_realiases_all_additional_imports_that_share_runtime_identity() ->
 
 @pytest.mark.allow_direct_assert
 def test_structured_alias_scan_and_apply_cover_each_runtime_consumer() -> None:
-    """Type, bound annotation, and registered kwargs imports receive one canonical binding."""
     ordinary_import = Import(from_="ordinary", import_="Taken")
     bound_import = Import(from_="bound", import_="Bound")
     runtime_import = Import(from_="decimal", import_="Decimal")
@@ -289,7 +278,6 @@ def test_structured_alias_scan_and_apply_cover_each_runtime_consumer() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_structured_aliasing_skips_registered_runtime_imports_without_a_collision() -> None:
-    """Registered expressions do not rewrite their kwargs when no identity is aliased."""
     import_ = Import(from_="decimal", import_="Decimal")
     expression = PythonRuntimeExpression.from_import_call(import_, "'0.1'")
     data_type = DataType(type="condecimal", is_func=True, kwargs={"multiple_of": expression})
@@ -306,7 +294,6 @@ def test_structured_aliasing_skips_registered_runtime_imports_without_a_collisio
 
 @pytest.mark.allow_direct_assert
 def test_base_class_aliasing_skips_an_already_canonical_binding() -> None:
-    """Base class imports update once and remain stable on the late finalization pass."""
     original = Import(from_="external", import_="Base")
     canonical = Import(from_="external", import_="Base", alias="Base_aliased")
     reference = Reference(path="base", name="Base")
@@ -323,7 +310,6 @@ def test_base_class_aliasing_skips_an_already_canonical_binding() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_import_binding_name_covers_alias_module_and_from_imports() -> None:
-    """All consumers share the effective Python name of an import identity."""
     assert Import(import_="datetime").binding_name == "datetime"
     assert Import(from_="datetime", import_="date").binding_name == "date"
     assert Import(import_="datetime", alias="datetime_module").binding_name == "datetime_module"

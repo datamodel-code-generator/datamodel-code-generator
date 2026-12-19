@@ -95,7 +95,6 @@ and the root requires its value: `root: float = Field(..., ge=0.0)`.""",
 @pytest.mark.parametrize("output_model_type", OUTPUT_MODEL_TYPES)
 @pytest.mark.parametrize("option_set", OPTION_SETS)
 def test_extracted_branch_default(output_file: Path, output_model_type: str, option_set: str) -> None:
-    """Leave the default with the field that declares it and keep the extracted branch's value required."""
     _record_extracted_branch_default(
         output_file, output_model_type, OPTION_SETS[option_set], root_model=option_set != "default"
     )

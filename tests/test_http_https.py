@@ -117,7 +117,6 @@ def local_https_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Itera
 def test_https_rejects_untrusted_certificate(
     local_https_server: tuple[str, Path],
 ) -> None:
-    """Reject a real HTTPS response whose private CA is not trusted."""
     server_url, _ = local_https_server
 
     with pytest.raises(SchemaFetchError, match=r"Failed to fetch .*pet.json"):
@@ -129,7 +128,6 @@ def test_https_rejects_untrusted_certificate(
 
 
 def test_pinned_https_rejects_untrusted_certificate(local_https_server: tuple[str, Path]) -> None:
-    """Keep certificate verification enabled on the DNS-pinned path."""
     server_url, _ = local_https_server
     with pytest.raises(Exception, match=r"(?i)certificate|cert_verify|trust"):
         _get_pinned_https_body(f"{server_url}/pet.json", verify=True)
@@ -140,7 +138,6 @@ def test_https_ignore_tls_fetches_real_schema(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """Fetch through a real TLS handshake when certificate checks are explicitly disabled."""
     server_url, _ = local_https_server
     monkeypatch.setenv("SSL_CERT_FILE", str(tmp_path / "missing-ca.pem"))
     output_path = tmp_path / "pet.txt"
@@ -170,7 +167,6 @@ def test_cli_https_ignore_tls_generates_model(
     local_https_server: tuple[str, Path],
     tmp_path: Path,
 ) -> None:
-    """Exercise the public CLI HTTPS opt-out through model generation."""
     server_url, _ = local_https_server
     schema_url = f"{server_url}/pet.json"
 
@@ -193,7 +189,6 @@ def test_cli_https_updates_and_verifies_remote_lock(
     local_https_server: tuple[str, Path],
     tmp_path: Path,
 ) -> None:
-    """Lock a real TLS response through the same selected backend as normal generation."""
     server_url, _ = local_https_server
     schema_url = f"{server_url}/pet.json"
     lockfile = tmp_path / "remote.lock"
@@ -247,7 +242,6 @@ def test_https_trusted_ca_verifies_and_generates_model(
     tmp_path: Path,
     request: pytest.FixtureRequest,
 ) -> None:
-    """Trust the generated CA and verify a real TLS connection without disabling checks."""
     server_url, ca_path = local_https_server
     schema_url = f"{server_url}/pet.json"
     match ca_source:
@@ -295,7 +289,6 @@ def test_https_explicit_ca_file_excludes_ca_directory(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """An explicit CA file must replace other roots, just as it does in HTTPX."""
     server_url, _ = local_https_server
     unrelated_ca = tmp_path / "unrelated-ca.pem"
     trustme.CA().cert_pem.write_to_path(unrelated_ca)

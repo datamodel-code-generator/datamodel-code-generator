@@ -445,7 +445,6 @@ JOB_CHUNKS: Final = [
 )
 @pytest.mark.parametrize(("group", "start"), JOB_CHUNKS)
 def test_generation_is_deterministic(group: str, start: int, tmp_path: Path) -> None:
-    """Every job writes the same bytes across hash seeds, processes, job order and the key order that is no meaning."""
     jobs = JOB_GROUPS[group]()[:: MODE.job_stride][start : start + CHUNK]
     trees = generate_runs(jobs, tmp_path)
     stopped = {job.name: tree[EXIT] for job, tree in zip(jobs, trees["first"], strict=True) if not tree[EXIT].isdigit()}
@@ -485,7 +484,6 @@ def test_generation_is_deterministic(group: str, start: int, tmp_path: Path) -> 
     ],
 )
 def test_run_differences_show_the_first_differing_file(other: dict[str, str], expected: list[str]) -> None:
-    """A job whose second run differs is named with the first file that differs, the exit status first among them."""
     first = {EXIT: "0", "model.py": "a\n"}
     job = Job("job", None, None, "jsonschema", ())
     assert run_differences([job], {"first": [first], "second": [other], "reordered": [first]}) == expected
@@ -598,7 +596,6 @@ ROUND_TRIP_CASES: Final = [
 
 @pytest.mark.allow_direct_assert("The known differences are a static table; the check lists the entries that break it.")
 def test_schema_round_trip_kept_entries_are_well_formed() -> None:
-    """Every known difference names a sampled case of a dumping backend, a kind of ``ROUND_TRIP_KINDS`` and an issue."""
     cases = {(param.values[0].value, param.values[1].id) for param in ROUND_TRIP_CASES}
     assert [key for key in SCHEMA_ROUND_TRIP_KEPT if key not in cases] == []
     assert [

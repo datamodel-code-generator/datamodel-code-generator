@@ -39,7 +39,6 @@ MODELS_NOT_FOUND = (
 def test_input_type_notice_names_swagger_2(
     output_file: Path, capsys: pytest.CaptureFixture[str], document: str, inferred_type: str
 ) -> None:
-    """Add a sentence to the notice of the inferred type; the document is still read as data, as before."""
     run_main_and_assert(
         input_path=INPUT_PATH / document,
         output_path=output_file,
@@ -59,7 +58,6 @@ def test_input_type_notice_names_swagger_2(
 def test_models_not_found_names_swagger_2(
     output_file: Path, capsys: pytest.CaptureFixture[str], extra_args: list[str]
 ) -> None:
-    """Say that the OpenAPI reader reads ``components/schemas``, not ``definitions``, and what to do."""
     run_main_and_assert(
         input_path=INPUT_PATH / "petstore.yaml",
         output_path=output_file,
@@ -72,7 +70,6 @@ def test_models_not_found_names_swagger_2(
 
 
 def test_definitions_are_read_as_json_schema(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Read the ``definitions`` of the document as JSON Schema, as the message advises, without a notice."""
     run_main_and_assert(
         input_path=INPUT_PATH / "petstore.yaml",
         output_path=output_file,

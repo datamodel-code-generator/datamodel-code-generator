@@ -33,7 +33,6 @@ def project(tmp_path: Path) -> Iterator[Path]:
 
 @pytest.mark.parametrize("case", CASES, ids=[case["name"] for case in CASES])
 def test_load_pyproject_config_generation(case: dict[str, Any], project: Path) -> None:
-    """Apply project settings and either form of explicit override to real generation."""
     if filename := case.get("file"):
         shutil.copyfile(project / filename, project / "pyproject.toml")
     overrides = case.get("overrides")
@@ -65,7 +64,6 @@ def test_load_pyproject_config_generation(case: dict[str, Any], project: Path) -
 
 @pytest.mark.parametrize("case", ERRORS, ids=[case.get("file", case["type"]) for case in ERRORS])
 def test_load_pyproject_config_errors(case: dict[str, Any], project: Path) -> None:
-    """Reject invalid project settings and overrides before generation."""
     if filename := case.get("file"):
         shutil.copyfile(project / filename, project / "pyproject.toml")
     errors = {"Error": Error, "ValidationError": ValidationError, "ValueError": ValueError, "TypeError": TypeError}
@@ -74,7 +72,6 @@ def test_load_pyproject_config_errors(case: dict[str, Any], project: Path) -> No
 
 
 def test_cli_reads_pyproject_json_files_from_working_directory(project: Path) -> None:
-    """The CLI reads the JSON option files that pyproject.toml names from the working directory, as 0.83.0 did."""
     shutil.copyfile(project / "json_files.toml", project / "pyproject.toml")
     with chdir(project / "child"):
         run_main_and_assert(
@@ -88,7 +85,6 @@ def test_cli_reads_pyproject_json_files_from_working_directory(project: Path) ->
 def test_cli_flag_implying_another_option_beside_project_table(
     cli_flag: bool, output_file: Path, tmp_path: Path
 ) -> None:
-    """A flag on the command line takes effect, with the option it implies, beside an unrelated project table."""
     (tmp_path / "pyproject.toml").write_text(
         '[tool.datamodel-codegen]\noutput-model-type = "pydantic_v2.BaseModel"\n', encoding="utf-8"
     )

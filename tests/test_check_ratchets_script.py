@@ -1036,7 +1036,6 @@ def test_check_ratchets_against_base(
 def test_check_ratchets_reports_a_failing_base_copy(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A base copy that cannot count a tree ends the run with its message and the command to reproduce it."""
     repository = _repository(tmp_path, {"scripts/check_ratchets.py": "import sys\n\nsys.exit('cannot read')\n"}, {})
     monkeypatch.chdir(repository)
     with pytest.raises(SystemExit) as raised:

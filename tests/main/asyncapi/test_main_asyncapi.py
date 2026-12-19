@@ -40,7 +40,6 @@ if TYPE_CHECKING:
 
 @pytest.mark.allow_direct_assert
 def test_import_asyncapi_parser_does_not_load_embedded_schema_converters() -> None:
-    """Importing AsyncAPI parser does not load converters for optional embedded schema formats."""
     code = f"""
 import importlib
 import json
@@ -66,7 +65,6 @@ print(json.dumps(loaded))
 
 @pytest.mark.allow_direct_assert
 def test_asyncapi_converter_compatibility_attributes_are_lazy() -> None:
-    """Keep existing AsyncAPI converter attributes importable without eager module import."""
     from datamodel_code_generator.parser.asyncapi import (
         convert_avro_schema_data,
         convert_protobuf_schema_data,
@@ -79,7 +77,6 @@ def test_asyncapi_converter_compatibility_attributes_are_lazy() -> None:
 
 
 def test_main_asyncapi_2_yaml(output_file: Path) -> None:
-    """Generate models from an AsyncAPI 2.x YAML document."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "user-events.yaml",
         output_path=output_file,
@@ -98,7 +95,6 @@ def test_main_asyncapi_2_yaml(output_file: Path) -> None:
 def test_main_asyncapi_single_value_enum_as_const(
     directory: str, extra_args: list[str], version: str, output_file: Path
 ) -> None:
-    """Read single-value enums of payloads and parameters as const, with entries named like keywords."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / directory / f"{version}.yaml",
         output_path=output_file,
@@ -109,7 +105,6 @@ def test_main_asyncapi_single_value_enum_as_const(
 
 @pytest.mark.parametrize("extra_args", [["--use-single-value-enum-as-const"], []], ids=["option", "without-option"])
 def test_main_asyncapi_single_value_enum_as_const_keeps_xml_schema(extra_args: list[str], output_file: Path) -> None:
-    """Keep the fixed value of a nillable element in an embedded XML Schema, which is converted, not read as JSON."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "single_value_enum_as_const" / "xml_schema.yaml",
         output_path=output_file,
@@ -119,7 +114,6 @@ def test_main_asyncapi_single_value_enum_as_const_keeps_xml_schema(extra_args: l
 
 
 def test_main_asyncapi_3_json(output_file: Path) -> None:
-    """Generate models from an AsyncAPI 3.x JSON document."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "order-events.json",
         output_path=output_file,
@@ -153,7 +147,6 @@ def test_held_root_ids_late_asyncapi(option: str, output_dir: Path) -> None:
 
 
 def test_main_asyncapi_discriminator_state_isolated_per_document(output_dir: Path) -> None:
-    """Reset document-local discriminator metadata for directory inputs."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "discriminator_state_isolation",
         output_path=output_dir,
@@ -171,7 +164,6 @@ def test_main_asyncapi_output_model_types(
     output_model_type: str,
     expected_name: str,
 ) -> None:
-    """Generate representative AsyncAPI models across supported output backends."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "order-events.json",
         output_path=output_file,
@@ -211,7 +203,6 @@ def test_main_asyncapi_string_discriminator(version: str, model_name: str, outpu
 
 
 def test_main_asyncapi_auto_inference(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Infer AsyncAPI input type from the asyncapi field."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "user-events.yaml",
         output_path=output_file,
@@ -222,7 +213,6 @@ def test_main_asyncapi_auto_inference(output_file: Path, capsys: pytest.CaptureF
 
 
 def test_generate_asyncapi(output_file: Path) -> None:
-    """Generate models through the public generate() API."""
     run_generate_file_and_assert(
         input_path=ASYNC_API_DATA_PATH / "user-events.yaml",
         output_path=output_file,
@@ -231,7 +221,6 @@ def test_generate_asyncapi(output_file: Path) -> None:
 
 
 def test_main_asyncapi_schema_version(output_file: Path) -> None:
-    """Accept explicit AsyncAPI schema version selection."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "order-events.json",
         output_path=output_file,
@@ -242,7 +231,6 @@ def test_main_asyncapi_schema_version(output_file: Path) -> None:
 
 
 def test_main_asyncapi_unknown_version_falls_back_to_v3(output_file: Path) -> None:
-    """Treat unknown AsyncAPI versions as v3-compatible when validation is not requested."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "unknown-version.yaml",
         output_path=output_file,
@@ -252,7 +240,6 @@ def test_main_asyncapi_unknown_version_falls_back_to_v3(output_file: Path) -> No
 
 
 def test_main_asyncapi_edge_cases(output_file: Path) -> None:
-    """Generate models for AsyncAPI schema/reference edge cases through the CLI."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "edge-cases.yaml",
         output_path=output_file,
@@ -262,7 +249,6 @@ def test_main_asyncapi_edge_cases(output_file: Path) -> None:
 
 
 def test_main_asyncapi_non_object_components(output_file: Path) -> None:
-    """Ignore invalid component containers while still generating channel payloads."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "non-object-components.yaml",
         output_path=output_file,
@@ -275,7 +261,6 @@ def test_main_asyncapi_non_object_components(output_file: Path) -> None:
     "components", [pytest.param("components:\n", id="null"), pytest.param("components: []\n", id="list")]
 )
 def test_main_asyncapi_components_that_are_not_an_object(tmp_path: Path, output_file: Path, components: str) -> None:
-    """Read a ``components`` that is no object as holding no schema, as a ``schemas`` that is no object."""
     document = (ASYNC_API_DATA_PATH / "non-object-components.yaml").read_text(encoding="utf-8")
     input_path = tmp_path / "non-object-components.yaml"
     input_path.write_text(document[: document.index("components:")] + components, encoding="utf-8")
@@ -288,7 +273,6 @@ def test_main_asyncapi_components_that_are_not_an_object(tmp_path: Path, output_
 
 
 def test_main_asyncapi_external_message_ref(output_file: Path) -> None:
-    """Resolve external message refs using the referenced document context."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "external-message-ref.yaml",
         output_path=output_file,
@@ -298,7 +282,6 @@ def test_main_asyncapi_external_message_ref(output_file: Path) -> None:
 
 
 def test_main_asyncapi_root_message_ref(output_file: Path) -> None:
-    """Resolve a message reference whose pointer has only empty segments to the root of its document."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "root-message-ref.yaml",
         output_path=output_file,
@@ -308,7 +291,6 @@ def test_main_asyncapi_root_message_ref(output_file: Path) -> None:
 
 
 def test_main_asyncapi_dynamic_ref(output_file: Path) -> None:
-    """Resolve $dynamicRef in component schemas and in merged references to another document's components."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "dynamic_ref" / "events.yaml",
         output_path=output_file,
@@ -318,7 +300,6 @@ def test_main_asyncapi_dynamic_ref(output_file: Path) -> None:
 
 
 def test_main_asyncapi_stable_surface(output_file: Path) -> None:
-    """Generate models from the stable AsyncAPI schema-bearing surface."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "stable-surface.yaml",
         output_path=output_file,
@@ -328,7 +309,6 @@ def test_main_asyncapi_stable_surface(output_file: Path) -> None:
 
 
 def test_main_asyncapi_multi_format_schema_objects(output_file: Path) -> None:
-    """Unwrap AsyncAPI 3.x Multi Format Schema Objects and dispatch supported schema formats."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "multi-format-schemas.yaml",
         output_path=output_file,
@@ -338,7 +318,6 @@ def test_main_asyncapi_multi_format_schema_objects(output_file: Path) -> None:
 
 
 def test_main_asyncapi_avro_named_types(output_file: Path) -> None:
-    """Resolve the named types of an embedded Avro schema in the document the converted schema is kept in."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "avro-named-types.yaml",
         output_path=output_file,
@@ -362,7 +341,6 @@ def test_main_asyncapi_avro_named_types(output_file: Path) -> None:
 def test_main_asyncapi_avro_union_default_matching_branch(
     output_file: Path, output_model_type: DataModelType, backend: str
 ) -> None:
-    """Read the default of an embedded Avro union field against the first branch it fits."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "avro-union-defaults.yaml",
         output_path=output_file,
@@ -518,7 +496,6 @@ def test_main_asyncapi_avro_date_default_in_a_strict_mapped_type(
 def test_main_asyncapi_avro_temporal_defaults_with_type_mappings(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, output_file: Path
 ) -> None:
-    """Write the physical date default for an embedded Avro schema as an Avro file of the same schema writes it."""
     document_path = ASYNC_API_DATA_PATH / "avro-temporal-defaults.yaml"
     document = yaml.safe_load(document_path.read_text(encoding="utf-8"))
     avro_path = tmp_path / "trip.avsc"
@@ -538,7 +515,6 @@ def test_main_asyncapi_avro_temporal_defaults_with_type_mappings(
 
 
 def test_main_asyncapi_xml_schema_temporal_defaults(output_file: Path) -> None:
-    """Import the temporal defaults of an embedded XML Schema, written as the datetime constructors they need."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "xml-schema-temporal-defaults.yaml",
         output_path=output_file,
@@ -577,7 +553,6 @@ def test_main_asyncapi_xml_schema_union_member_default(output_file: Path) -> Non
 
 
 def test_main_asyncapi_v2_message_schema_format(output_file: Path) -> None:
-    """Apply AsyncAPI 2.x message-level schemaFormat to the payload schema."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "schema-format-v2.yaml",
         output_path=output_file,
@@ -587,7 +562,6 @@ def test_main_asyncapi_v2_message_schema_format(output_file: Path) -> None:
 
 
 def test_main_asyncapi_protobuf_schema_format(output_file: Path) -> None:
-    """Dispatch AsyncAPI embedded Protocol Buffers schemas to the Protobuf parser."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "protobuf-schema-format.yaml",
         output_path=output_file,
@@ -597,7 +571,6 @@ def test_main_asyncapi_protobuf_schema_format(output_file: Path) -> None:
 
 
 def test_main_asyncapi_protobuf_schema_format_local_import(output_file: Path) -> None:
-    """Resolve local imports from AsyncAPI embedded Protocol Buffers schemas."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "protobuf-local-import.yaml",
         output_path=output_file,
@@ -607,7 +580,6 @@ def test_main_asyncapi_protobuf_schema_format_local_import(output_file: Path) ->
 
 
 def test_main_asyncapi_xml_schema_format(output_file: Path) -> None:
-    """Dispatch AsyncAPI embedded XML Schema strings to the XML Schema parser."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "xml-schema-format.yaml",
         output_path=output_file,
@@ -617,7 +589,6 @@ def test_main_asyncapi_xml_schema_format(output_file: Path) -> None:
 
 
 def test_main_asyncapi_non_finite_embedded_schemas(output_file: Path) -> None:
-    """Render source-safe non-finite defaults from embedded schema formats."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "non_finite_embedded_schemas.yaml",
         output_path=output_file,
@@ -627,7 +598,6 @@ def test_main_asyncapi_non_finite_embedded_schemas(output_file: Path) -> None:
 
 
 def test_asyncapi_parser_renders_non_finite_embedded_schemas() -> None:
-    """Render embedded schema defaults without a subprocess boundary."""
     parser = AsyncAPIParser(ASYNC_API_DATA_PATH / "non_finite_embedded_schemas.yaml")
 
     assert_output(f"{parser.parse(format_=False)}\n", suffix=".py")
@@ -680,7 +650,6 @@ def test_main_asyncapi_invalid_schema_format_documents(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Reject malformed or unsupported AsyncAPI schemaFormat declarations."""
     run_main_and_assert(
         input_path=DATA_PATH / "asyncapi_invalid" / fixture_name,
         output_path=output_file,
@@ -692,7 +661,6 @@ def test_main_asyncapi_invalid_schema_format_documents(
 
 
 def test_main_asyncapi_validation_flag(output_file: Path) -> None:
-    """Keep validation non-goal explicit while still generating models."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "user-events.yaml",
         output_path=output_file,
@@ -702,7 +670,6 @@ def test_main_asyncapi_validation_flag(output_file: Path) -> None:
 
 
 def test_main_asyncapi_invalid_schema_version(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Reject unknown explicit AsyncAPI schema versions through the CLI."""
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "user-events.yaml",
         output_path=output_file,

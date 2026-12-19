@@ -24,7 +24,6 @@ EXTRA_KEY_JSON = '{"name": "a", "count": 1}'
 
 @pytest.mark.parametrize("read", [False, True], ids=["without_read", "read"])
 def test_unevaluated_properties_referenced_objects(output_file: Path, *, read: bool) -> None:
-    """Type the extra keys of the schemas in referenced parameters, request bodies and responses."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "unevaluated_properties_referenced_objects.yaml",
         output_path=output_file,

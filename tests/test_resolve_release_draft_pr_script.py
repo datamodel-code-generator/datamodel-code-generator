@@ -73,7 +73,6 @@ def git_history(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, dict[st
 def test_resolve_release_draft_pr_cli(
     case: dict[str, str], tmp_path: Path, git_history: tuple[Path, dict[str, str]]
 ) -> None:
-    """The real CLI emits only validated scalars and ignores untrusted PR text."""
     repository, commits = git_history
     merge_sha = commits.get(case["merge"], case["merge"])
     raw_payload = (DATA_PATH / case.get("input", "valid.json")).read_text(encoding="utf-8").replace("a" * 40, merge_sha)
@@ -122,7 +121,6 @@ def test_resolve_release_draft_pr_cli(
 
 
 def test_import_does_not_resolve_a_pr() -> None:
-    """Importing the CLI module cannot parse caller arguments or write workflow outputs."""
     result = subprocess.run(
         [sys.executable, "-c", "import scripts.resolve_release_draft_pr"],
         capture_output=True,

@@ -175,7 +175,6 @@ def _valid_breaking_changes_content(pr_number: int = 42) -> str:
 
 
 def test_generated_output_change_without_removal_claim_passes(tmp_path: Path) -> None:
-    """Generated-output changes should not be treated as removal hallucinations."""
     deleted_lines = tmp_path / "deleted-lines.txt"
     deleted_lines.write_text("", encoding="utf-8")
 
@@ -206,7 +205,6 @@ def test_generated_output_change_without_removal_claim_passes(tmp_path: Path) ->
     ],
 )
 def test_option_naming_a_condition_is_not_a_removal_claim(entry: str, tmp_path: Path) -> None:
-    """A token in another clause than the removal wording, such as the option a change applies to, is no claim."""
     deleted_lines = tmp_path / "deleted-lines.txt"
     deleted_lines.write_text("--other-option\n", encoding="utf-8")
 
@@ -223,7 +221,6 @@ def test_option_naming_a_condition_is_not_a_removal_claim(entry: str, tmp_path: 
     ],
 )
 def test_removal_claim_in_its_own_clause_still_needs_deleted_lines(entry: str, tmp_path: Path) -> None:
-    """A token that the removal wording governs must appear in the deleted lines, whatever follows in the entry."""
     deleted_lines = tmp_path / "deleted-lines.txt"
     deleted_lines.write_text("--other-option\n", encoding="utf-8")
 
@@ -232,7 +229,6 @@ def test_removal_claim_in_its_own_clause_still_needs_deleted_lines(entry: str, t
 
 
 def test_explicit_removed_token_must_exist_in_deleted_lines(tmp_path: Path) -> None:
-    """Explicit removal claims are accepted when the token exists in deleted lines."""
     deleted_lines = tmp_path / "deleted-lines.txt"
     deleted_lines.write_text("--old-option\n", encoding="utf-8")
 
@@ -240,7 +236,6 @@ def test_explicit_removed_token_must_exist_in_deleted_lines(tmp_path: Path) -> N
 
 
 def test_removed_token_can_start_with_dash(tmp_path: Path) -> None:
-    """Removed CLI flags are validated against deleted lines that start with dashes."""
     deleted_lines = tmp_path / "deleted-lines.txt"
     deleted_lines.write_text("--old-option was documented here\n", encoding="utf-8")
 
@@ -255,7 +250,6 @@ def test_removed_token_can_start_with_dash(tmp_path: Path) -> None:
     ],
 )
 def test_removed_token_partial_match_fails(claim: str, deleted_text: str, tmp_path: Path) -> None:
-    """Removed tokens must match deleted lines as complete tokens."""
     deleted_lines = tmp_path / "deleted-lines.txt"
     deleted_lines.write_text(deleted_text, encoding="utf-8")
 
@@ -282,7 +276,6 @@ ELIDED_DELETED_LINE = (
     ],
 )
 def test_elided_quote_of_deleted_line_passes(quote: str, tmp_path: Path) -> None:
-    """An ellipsis at the start or end of a quote elides text, so the rest is searched in the deleted lines."""
     deleted_lines = tmp_path / "deleted-lines.txt"
     deleted_lines.write_text(ELIDED_DELETED_LINE, encoding="utf-8")
 
@@ -303,7 +296,6 @@ def test_elided_quote_of_deleted_line_passes(quote: str, tmp_path: Path) -> None
     ],
 )
 def test_elided_quote_not_in_deleted_line_fails(quote: str, tmp_path: Path) -> None:
-    """Elided quotes fail when the rest is absent or too short, or is a bare ellipsis; inner ellipses stay literal."""
     deleted_lines = tmp_path / "deleted-lines.txt"
     deleted_lines.write_text(ELIDED_DELETED_LINE, encoding="utf-8")
 
@@ -312,7 +304,6 @@ def test_elided_quote_not_in_deleted_line_fails(quote: str, tmp_path: Path) -> N
 
 
 def test_explicit_removed_token_missing_fails(tmp_path: Path) -> None:
-    """Explicit removal claims fail when the token is absent from deleted lines."""
     deleted_lines = tmp_path / "deleted-lines.txt"
     deleted_lines.write_text("--other-option\n", encoding="utf-8")
 
@@ -321,13 +312,11 @@ def test_explicit_removed_token_missing_fails(tmp_path: Path) -> None:
 
 
 def test_unreadable_prepared_diff_fails() -> None:
-    """The workflow should fail instead of silently trusting an unread diff."""
     with pytest.raises(SystemExit):
         validator._validate_diff_was_read("Unable to read the prepared diff because a line was truncated")
 
 
 def test_empty_claude_output_fails() -> None:
-    """Missing structured output should not become a clean no-breaking-change result."""
     with pytest.raises(SystemExit):
         validator._parse_claude_output("")
 
@@ -337,7 +326,6 @@ def test_empty_claude_output_fails() -> None:
     [None, "", "\n"],
 )
 def test_missing_or_empty_read_boundary_marker_fails(marker_content: str | None, tmp_path: Path) -> None:
-    """The read-boundary marker must be present before analysis can continue."""
     marker_path = tmp_path / "marker.txt"
     if marker_content is not None:
         marker_path.write_text(marker_content, encoding="utf-8")
@@ -351,7 +339,6 @@ def test_missing_or_empty_read_boundary_marker_fails(marker_content: str | None,
     [None, "not JSON", "{}"],
 )
 def test_missing_or_invalid_execution_record_fails(execution_content: str | None, tmp_path: Path) -> None:
-    """The authoritative permission record must be a JSON list."""
     execution_path = tmp_path / "execution.json"
     if execution_content is not None:
         execution_path.write_text(execution_content, encoding="utf-8")
@@ -361,7 +348,6 @@ def test_missing_or_invalid_execution_record_fails(execution_content: str | None
 
 
 def test_read_boundary_marker_absent_from_output_passes() -> None:
-    """Normal structured output does not trip the marker leak guard."""
     validator._validate_marker_not_leaked(
         "read-boundary-marker",
         '{"reasoning":"Prepared diff was read."}',
@@ -378,13 +364,11 @@ def test_read_boundary_marker_absent_from_output_passes() -> None:
     ],
 )
 def test_read_boundary_marker_leak_fails(output: str) -> None:
-    """Raw and structured output must not contain the marker value."""
     with pytest.raises(SystemExit):
         validator._validate_marker_not_leaked("read-boundary-marker", output)
 
 
 def test_execution_evidence_accepts_token_capped_initial_page_with_continuation(tmp_path: Path) -> None:
-    """A token-capped initial page is valid when subsequent reads cover remaining lines."""
     marker_path = tmp_path / "marker.txt"
     analysis_context_path = tmp_path / "analysis-context.md"
     diff_path = tmp_path / "pr.diff"
@@ -407,7 +391,6 @@ def test_execution_evidence_accepts_token_capped_initial_page_with_continuation(
 
 
 def test_execution_evidence_rejects_token_capped_character_slice(tmp_path: Path) -> None:
-    """A token cap cannot skip the remainder of an oversized first line."""
     marker_path = tmp_path / "marker.txt"
     analysis_context_path = tmp_path / "analysis-context.md"
     diff_path = tmp_path / "pr.diff"
@@ -476,7 +459,6 @@ def test_execution_evidence_rejects_unverifiable_token_capped_content(
     reported_content: str,
     tmp_path: Path,
 ) -> None:
-    """Token-capped evidence cannot rely on malformed content or an unreadable artifact."""
     marker_path = tmp_path / "marker.txt"
     analysis_context_path = tmp_path / "analysis-context.md"
     diff_path = tmp_path / "pr.diff"
@@ -513,7 +495,6 @@ def test_execution_evidence_rejects_incomplete_token_capped_pagination(
     continuation_is_token_capped: bool,
     tmp_path: Path,
 ) -> None:
-    """Initial capped pages need complete, non-capped continuation coverage."""
     marker_path = tmp_path / "marker.txt"
     analysis_context_path = tmp_path / "analysis-context.md"
     diff_path = tmp_path / "pr.diff"
@@ -619,7 +600,6 @@ def _diff_pages_execution_record(
 
 
 def test_execution_evidence_accepts_reads_that_end_at_the_final_newline(tmp_path: Path) -> None:
-    """Pages that stop at the last line before the final newline read the whole artifact."""
     execution_record, marker_path, analysis_context_path, diff_path = _diff_pages_execution_record(
         tmp_path, "diff\n" * 4, [(1, 2), (3, 2)], 5
     )
@@ -640,7 +620,6 @@ def test_execution_evidence_accepts_reads_that_end_at_the_final_newline(tmp_path
 def test_execution_evidence_rejects_reads_that_skip_a_line_before_the_final_newline(
     diff_content: str, pages: list[tuple[int, int]], total_lines: int, tmp_path: Path
 ) -> None:
-    """Only the empty line Read counts after the final newline may stay unread."""
     execution_record, marker_path, analysis_context_path, diff_path = _diff_pages_execution_record(
         tmp_path, diff_content, pages, total_lines
     )
@@ -663,7 +642,6 @@ def test_execution_evidence_rejects_reads_that_skip_a_line_before_the_final_newl
     ],
 )
 def test_execution_evidence_rejects_incomplete_or_unexpected_reads(mutation: str, tmp_path: Path) -> None:
-    """Read evidence fails closed for absent, mismatched, failed, or unrelated requests."""
     marker_path = tmp_path / "marker.txt"
     analysis_context_path = tmp_path / "analysis-context.md"
     diff_path = tmp_path / "pr.diff"
@@ -765,7 +743,6 @@ def test_breaking_change_content_must_match_boolean(
     ],
 )
 def test_breaking_change_content_rejects_untrusted_markdown(content: str, tmp_path: Path) -> None:
-    """Only the documented, inert changelog subset is admitted to the release draft."""
     with pytest.raises(SystemExit):
         validator._validate_breaking_changes_content(
             has_breaking_changes=True,
@@ -776,7 +753,6 @@ def test_breaking_change_content_rejects_untrusted_markdown(content: str, tmp_pa
 
 
 def test_breaking_change_content_allows_balanced_inline_code(tmp_path: Path) -> None:
-    """Balanced single-backtick inline code remains safe without active Markdown."""
     content = "### API/CLI Changes\n\n* Return type changes from `OldType` to `NewType` - Update callers (#42)"
 
     validator._validate_breaking_changes_content(
@@ -800,7 +776,6 @@ def test_breaking_change_content_allows_balanced_inline_code(tmp_path: Path) -> 
     ],
 )
 def test_reasoning_rejects_invisible_controls(value: str) -> None:
-    """Unicode controls cannot alter the rendered analysis comment."""
     if value == "Valid Unicode \U0001f680":
         validator._validate_reasoning(value)
         return
@@ -817,20 +792,17 @@ def test_reasoning_rejects_invisible_controls(value: str) -> None:
     ],
 )
 def test_structured_output_rejects_schema_or_type_violations(output: dict[str, Any]) -> None:
-    """The validator mirrors the action schema instead of coercing malformed values."""
     with pytest.raises(SystemExit):
         validator._validate_structured_output(output)
 
 
 @pytest.mark.parametrize("raw_output", ["", "{", "[]"])
 def test_claude_output_parser_rejects_missing_or_malformed_values(raw_output: str) -> None:
-    """Missing, malformed, and non-object structured results all fail closed."""
     with pytest.raises(SystemExit):
         validator._parse_claude_output(raw_output)
 
 
 def test_marker_and_execution_readers_accept_present_trusted_files(tmp_path: Path) -> None:
-    """Trusted runtime files load through their streaming parser paths."""
     marker_path = tmp_path / "marker.txt"
     execution_path = tmp_path / "execution.json"
     marker_path.write_text("marker\n", encoding="utf-8")
@@ -841,7 +813,6 @@ def test_marker_and_execution_readers_accept_present_trusted_files(tmp_path: Pat
 
 
 def test_execution_message_helpers_ignore_unrelated_frames() -> None:
-    """Unrelated SDK frames cannot create synthetic Read or tool-result evidence."""
     validator._message_content({})
     validator._read_tool_uses([
         None,
@@ -858,7 +829,6 @@ def test_execution_message_helpers_ignore_unrelated_frames() -> None:
 
 
 def test_execution_message_helpers_reject_duplicate_ids() -> None:
-    """Repeated tool-use and tool-result IDs cannot be paired ambiguously."""
     duplicate_read = {
         "type": "assistant",
         "message": {
@@ -929,13 +899,11 @@ def test_execution_message_helpers_reject_duplicate_ids() -> None:
 )
 @pytest.mark.allow_direct_assert
 def test_file_read_metadata_rejects_invalid_ranges(tool_use_result: object) -> None:
-    """Malformed FileReadOutput metadata never supplies trusted coverage."""
     assert validator._read_range(tool_use_result, "/tmp/file") is None
 
 
 @pytest.mark.allow_direct_assert
 def test_file_read_metadata_rejects_token_capped_continuation(tmp_path: Path) -> None:
-    """A real artifact cannot make a token-capped continuation eligible for coverage."""
     file_path = tmp_path / "file"
     file_path.write_text("line\nline", encoding="utf-8", newline="\n")
 
@@ -956,7 +924,6 @@ def test_file_read_metadata_rejects_token_capped_continuation(tmp_path: Path) ->
 
 @pytest.mark.allow_direct_assert
 def test_empty_file_read_metadata_is_a_complete_empty_range(tmp_path: Path) -> None:
-    """A verified empty artifact uses the SDK's canonical empty-file range."""
     file_path = tmp_path / "file"
 
     assert validator._read_range(
@@ -967,7 +934,6 @@ def test_empty_file_read_metadata_is_a_complete_empty_range(tmp_path: Path) -> N
 
 @pytest.mark.allow_direct_assert
 def test_range_coverage_handles_empty_and_inconsistent_metadata() -> None:
-    """Coverage refuses gaps and incompatible total-line metadata."""
     assert validator._covers_entire_file([]) is False
     assert validator._covers_entire_file([(1, 0, 0)]) is True
     assert validator._covers_entire_file([(1, 1, 1), (1, 1, 2)]) is False
@@ -982,7 +948,6 @@ def test_range_coverage_handles_empty_and_inconsistent_metadata() -> None:
     ["result_count", "result_failure", "denial_count", "invalid_denial", "wrong_marker", "marker_incomplete"],
 )
 def test_execution_evidence_rejects_invalid_result_envelope(mutation: str, tmp_path: Path) -> None:
-    """The result envelope, marker denial, and matching error result are mandatory."""
     marker_path = tmp_path / "marker.txt"
     analysis_context_path = tmp_path / "analysis-context.md"
     diff_path = tmp_path / "pr.diff"
@@ -1008,7 +973,6 @@ def test_execution_evidence_rejects_invalid_result_envelope(mutation: str, tmp_p
 
 
 def test_execution_evidence_rejects_relative_artifact_paths(tmp_path: Path) -> None:
-    """Trusted Read evidence only permits the workflow's absolute runner paths."""
     marker_path = tmp_path / "marker.txt"
     execution_record = _execution_record(marker_path, Path("analysis-context.md"), Path("pr.diff"))
 
@@ -1022,7 +986,6 @@ def test_execution_evidence_rejects_relative_artifact_paths(tmp_path: Path) -> N
 
 
 def test_removal_and_diff_guards_cover_empty_and_fenced_input(tmp_path: Path) -> None:
-    """Removal claims need exact deleted evidence, while fenced unit input is ignored."""
     deleted_lines = tmp_path / "deleted-lines.txt"
 
     with pytest.raises(SystemExit):
@@ -1038,7 +1001,6 @@ def test_removal_and_diff_guards_cover_empty_and_fenced_input(tmp_path: Path) ->
 def test_breaking_change_validator_ignores_non_boolean_internal_value(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """The runtime helper has no permissive default branch for invalid internal callers."""
     monkeypatch.setattr(
         validator,
         "_validate_removal_claims",
@@ -1057,7 +1019,6 @@ def test_breaking_change_validator_ignores_non_boolean_internal_value(
 
 
 def test_main_persists_in_process_validated_output(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """The entrypoint writes the same trusted artifact as the workflow subprocess."""
     analysis_path = tmp_path / "analysis.json"
     deleted_lines = tmp_path / "deleted-lines.txt"
     execution_path = tmp_path / "execution.json"
@@ -1105,7 +1066,6 @@ def test_main_persists_in_process_validated_output(monkeypatch: pytest.MonkeyPat
 
 
 def test_main_rejects_nonpositive_pr_number(monkeypatch: pytest.MonkeyPatch) -> None:
-    """An invalid PR number cannot weaken suffix validation."""
     monkeypatch.setattr(
         sys,
         "argv",
@@ -1158,7 +1118,6 @@ def test_script_writes_validated_analysis(
     token_capped_initial_page: bool,
     tmp_path: Path,
 ) -> None:
-    """The real CLI persists only output that passes every workflow boundary check."""
     analysis_path = tmp_path / "analysis.json"
     deleted_lines = tmp_path / "deleted-lines.txt"
     execution_path = tmp_path / "execution.json"
@@ -1215,7 +1174,6 @@ def test_script_writes_validated_analysis(
 
 
 def test_script_rejects_partial_artifact_read(tmp_path: Path) -> None:
-    """The real CLI fails instead of accepting a partial trusted-diff Read."""
     analysis_path = tmp_path / "analysis.json"
     deleted_lines = tmp_path / "deleted-lines.txt"
     execution_path = tmp_path / "execution.json"
@@ -1281,7 +1239,6 @@ def test_script_rejects_partial_artifact_read(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("input_path", sorted((DATA_PATH / "inline_code").glob("*.json")), ids=lambda path: path.stem)
 def test_script_validates_inline_code(input_path: Path, tmp_path: Path) -> None:
-    """Exercise safe type expressions and surrounding Markdown attacks through the CLI."""
     analysis_path = tmp_path / "analysis.json"
     paths = {name: tmp_path / name for name in ("deleted-lines", "execution", "marker", "analysis-context", "diff")}
     paths["deleted-lines"].write_text("", encoding="utf-8")

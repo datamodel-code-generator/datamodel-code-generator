@@ -9,7 +9,6 @@ from scripts import update_command_help_on_markdown
 
 @pytest.mark.allow_direct_assert
 def test_inject_recipe_quick_starts_replaces_ordered_markers() -> None:
-    """Recipe replacement should ignore end-marker text before the begin marker."""
     markdown = (
         f"Earlier literal {update_command_help_on_markdown.RECIPE_END_MARK}\n"
         f"{update_command_help_on_markdown.RECIPE_START_MARK}\n"

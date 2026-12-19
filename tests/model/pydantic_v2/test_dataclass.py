@@ -13,7 +13,6 @@ from datamodel_code_generator.types import DataType, StrictTypes, Types
 
 
 def test_data_class() -> None:
-    """Test basic DataClass generation with required field."""
     field = DataModelFieldBase(name="a", data_type=DataType(type="str"), required=True)
 
     data_class = DataClass(
@@ -47,7 +46,6 @@ def test_data_class_base_class() -> None:
 
 
 def test_data_class_optional() -> None:
-    """Test DataClass generation with field default value."""
     field = DataModelFieldBase(name="a", data_type=DataType(type="str"), default="'abc'", required=False)
 
     data_class = DataClass(
@@ -70,7 +68,6 @@ def test_data_class_get_data_type() -> None:
 
 
 def test_data_type_manager_returns_copied_type_map_entries() -> None:
-    """Pydantic type map entries are reusable prototypes, not caller-owned objects."""
     data_type_manager = DataTypeManager()
 
     integer_type = data_type_manager.get_data_type(Types.integer)
@@ -82,7 +79,6 @@ def test_data_type_manager_returns_copied_type_map_entries() -> None:
 
 
 def test_data_type_manager_returns_copied_strict_type_map_entries() -> None:
-    """Strict type map entries should not be shared between callers."""
     data_type_manager = DataTypeManager(strict_types=[StrictTypes.int])
 
     integer_type = data_type_manager.get_data_type(Types.integer)
@@ -94,7 +90,6 @@ def test_data_type_manager_returns_copied_strict_type_map_entries() -> None:
 
 
 def test_data_class_field_ordering() -> None:
-    """Test that fields are sorted: required first, defaults last."""
     required_field = DataModelFieldBase(name="required_field", data_type=DataType(type="str"), required=True)
     optional_field = DataModelFieldBase(
         name="optional_field", data_type=DataType(type="str"), default="None", required=False
@@ -164,7 +159,6 @@ def test_data_model_field() -> None:
 
 
 def test_data_model_field_keeps_existing_alias_fallback_state_pydantic20() -> None:
-    """Test fallback does not duplicate aliases or overwrite serialization aliases."""
     field = DataModelFieldBackport(
         name="test_field",
         data_type=DataType(type="str"),
@@ -180,7 +174,6 @@ def test_data_model_field_keeps_existing_alias_fallback_state_pydantic20() -> No
 
 
 def test_has_lookaround_pattern_skips_reference_without_fields() -> None:
-    """Following a reference whose source is not a model (no ``fields``) is safe."""
     sourceless_ref = Reference(name="Plain", path="plain")
     sourceless_ref.source = DataType(type="str")
     field = DataModelFieldBase(name="value", data_type=DataType(reference=sourceless_ref), required=False)
@@ -189,7 +182,6 @@ def test_has_lookaround_pattern_skips_reference_without_fields() -> None:
 
 
 def test_data_class_imports_cache_clears_after_lookaround_regex_engine() -> None:
-    """Lookaround regex config imports are visible after an earlier imports read."""
     field = DataModelFieldBase(
         name="a",
         data_type=DataType(type="str"),

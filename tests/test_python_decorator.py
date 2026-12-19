@@ -97,13 +97,11 @@ from datamodel_code_generator._python_decorator import is_named_python_decorator
     ],
 )
 def test_is_named_python_decorator(decorator: str, name: str, *, expected: bool) -> None:
-    """Match only exact direct targets across host and target syntax versions."""
     assert is_named_python_decorator(decorator, name) is expected
 
 
 @pytest.mark.allow_direct_assert
 def test_is_named_python_decorator_handles_deep_parenthesized_target() -> None:
-    """Avoid parser and tokenizer recursion limits for a deeply wrapped target."""
     wrapper_count = 2_000
     decorator = f"@{'(' * wrapper_count}deprecated{')' * wrapper_count}"
 
@@ -134,7 +132,6 @@ def test_is_named_python_decorator_handles_runtime_tokenizer_syntax_error(
 
 @pytest.mark.allow_direct_assert
 def test_model_base_import_keeps_python_decorator_helper_lazy() -> None:
-    """Import the decorator matcher only when deprecated metadata is rendered."""
     result = subprocess.run(
         [
             sys.executable,

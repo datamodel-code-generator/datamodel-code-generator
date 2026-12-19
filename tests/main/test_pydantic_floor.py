@@ -278,19 +278,16 @@ def _config_keys_without_row() -> str:
 
 
 def test_pydantic_floor_config_keys_have_rows() -> None:
-    """Every ``ConfigDict`` key of the installed Pydantic has a row, so a parse states the floor any config needs."""
     assert_output(_config_keys_without_row())
 
 
 @pytest.mark.abnormal_path("every ConfigDict key has a row, so only a key Pydantic adds later is missing one")
 def test_pydantic_floor_config_key_without_row(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A ``ConfigDict`` key of a newer Pydantic release that has no row is named."""
     monkeypatch.setattr(ConfigDict, "__optional_keys__", ConfigDict.__optional_keys__ | {"key_of_a_newer_release"})
     assert_output(_config_keys_without_row())
 
 
 def test_pydantic_floor_constructs_match_the_rows() -> None:
-    """The construct types list every row of the requirements table and no construct without one."""
     without_member, without_row = constructs_out_of_step()
     assert_output(
         f"rows the construct types do not list: {', '.join(without_member) or '-'}\n"

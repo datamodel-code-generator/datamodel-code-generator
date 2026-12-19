@@ -50,7 +50,6 @@ def test_enum_member_lookup_compares_arrays_and_objects_as_python_does() -> None
 
 
 def test_enum_member_lookup_tells_a_str_subclass_from_the_equal_str() -> None:
-    """Keep a text default beside an enum that lists the members of a ``StrEnum``; a member as the default is found."""
     schema = {
         "type": "object",
         "properties": {
@@ -63,7 +62,6 @@ def test_enum_member_lookup_tells_a_str_subclass_from_the_equal_str() -> None:
 
 
 def test_enum_member_lookup_of_a_default_written_as_a_set_finds_no_member() -> None:
-    """Keep the default of a unique-items array of an enum that ``--use-unique-items-as-set`` writes as a set."""
     schema = {
         "type": "object",
         "properties": {

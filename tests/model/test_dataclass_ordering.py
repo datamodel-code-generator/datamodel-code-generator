@@ -21,8 +21,6 @@ from datamodel_code_generator.types import DataType
 
 @pytest.mark.allow_direct_assert
 def test_dataclass_ordering_capabilities_are_owned_by_output_models() -> None:
-    """Output models should declare how inherited assignment conflicts are fixed."""
-
     class ExternalStruct(MsgspecStruct):
         """External msgspec backend inheriting the built-in ordering policy."""
 
@@ -71,7 +69,6 @@ def test_dataclass_ordering_capabilities_are_owned_by_output_models() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_dataclass_field_assignment_policy_keeps_legacy_helpers() -> None:
-    """Model hooks should preserve both backend helper contracts."""
     required = DataclassDataModelField(name="required", data_type=DataType(type="str"), required=True)
     defaulted = DataclassDataModelField(
         name="defaulted",
@@ -96,7 +93,6 @@ def test_dataclass_field_assignment_policy_keeps_legacy_helpers() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_constructor_default_classifiers_are_output_owned() -> None:
-    """Classifiers should expose semantics without leaking rendered syntax to the parser."""
     required = DataclassDataModelField(name="required", data_type=DataType(type="str"), required=True)
     factory = DataclassDataModelField(
         name="factory",
@@ -139,7 +135,6 @@ def test_constructor_default_classifiers_are_output_owned() -> None:
 @pytest.mark.allow_direct_assert
 @pytest.mark.parametrize("model", [StandardDataClass, PydanticDataClass, MsgspecStruct])
 def test_constructor_default_classifiers_support_external_field_subclasses(model: type[DataModel]) -> None:
-    """Backend wrappers should retain the neutral contract for external fields."""
     generic_factory = DataModelFieldBase(
         name="generic_factory",
         data_type=DataType(type="list"),
@@ -152,7 +147,6 @@ def test_constructor_default_classifiers_support_external_field_subclasses(model
 
 @pytest.mark.allow_direct_assert
 def test_constructor_default_classifiers_ignore_rendered_syntax_in_values_and_metadata() -> None:
-    """Classify structured defaults without interpreting user-controlled text."""
     dataclass_value = DataclassDataModelField(
         name="dataclass_value",
         data_type=DataType(type="str"),
@@ -294,7 +288,6 @@ def test_constructor_default_classifiers_preserve_real_factories(
     model: type[DataModel],
     field: DataclassDataModelField | PydanticDataclassField | MsgspecDataModelField,
 ) -> None:
-    """Keep real factories distinct from scalar defaults."""
     assert model.FIELD_DEFAULT_CLASSIFIER(field) == (True, False)
 
 
@@ -311,7 +304,6 @@ def test_constructor_default_classifiers_preserve_real_factories(
     ],
 )
 def test_dataclass_mutable_defaults_with_metadata_use_factories(default: object, factory: str) -> None:
-    """Mutable defaults should remain factories when field metadata is present."""
     field = DataclassDataModelField(
         name="mutable_default",
         data_type=DataType(type="object"),
@@ -337,7 +329,6 @@ def test_dataclass_mutable_defaults_with_metadata_use_factories(default: object,
     ],
 )
 def test_pydantic_dataclass_mutable_defaults_use_factories(default: object, factory: str) -> None:
-    """Pydantic dataclasses need Field factories for mutable defaults."""
     field = PydanticDataclassField(
         name="mutable_default",
         data_type=DataType(type="object"),
@@ -351,7 +342,6 @@ def test_pydantic_dataclass_mutable_defaults_use_factories(default: object, fact
 
 @pytest.mark.allow_direct_assert
 def test_dataclass_keyword_only_definition_uses_model_owned_metadata() -> None:
-    """Each backend should interpret only its own keyword-only metadata."""
     data_class = StandardDataClass(
         fields=[],
         reference=Reference(path="Model", original_name="Model", name="Model"),

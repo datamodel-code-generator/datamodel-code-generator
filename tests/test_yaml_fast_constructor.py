@@ -152,7 +152,6 @@ def _assert_parity(text: str, loader_class: type) -> None:
 
 
 def test_strict_equal_handles_non_equivalent_values() -> None:
-    """Cover the comparator's defensive mismatch and NaN cases."""
     assert_output(
         "\n".join((
             f"type_mismatch={_strict_equal(1, '1')}",
@@ -183,7 +182,6 @@ def yaml_loader(request: pytest.FixtureRequest) -> type:
 
 
 def test_yaml_loader_rejects_unknown_implementation() -> None:
-    """Keep the fixture's defensive selector branch covered."""
     with pytest.raises(AssertionError) as exception_info:
         _select_yaml_loader("unknown")
 
@@ -192,12 +190,10 @@ def test_yaml_loader_rejects_unknown_implementation() -> None:
 
 @pytest.mark.parametrize("text", _CASES.values(), ids=_CASES)
 def test_fast_constructor_matches_standard_cases(text: str, yaml_loader: type) -> None:
-    """Preserve PyYAML construction semantics for supported and error inputs."""
     _assert_parity(text, yaml_loader)
 
 
 def test_fast_constructor_drains_nested_deferred_generators() -> None:
-    """Keep PyYAML's generator queue in breadth-first order across nested constructors."""
     _assert_parity("outer: !deferred {nested: !!omap [{key: value}]}\n", _DeferredFastSafeLoader)
 
 
@@ -254,7 +250,6 @@ def test_fast_constructor_preserves_custom_map_seq_constructors(  # noqa: PLR091
     input_path: Path,
     error_path: Path,
 ) -> None:
-    """Delegate map and sequence extensions to PyYAML without changing their behavior."""
     text = input_path.read_text(encoding="utf-8")
     callback_log: list[str] = []
 
@@ -411,7 +406,6 @@ def test_fast_constructor_preserves_custom_map_seq_constructors(  # noqa: PLR091
     "path", _SCHEMA_PATHS, ids=lambda path: path.relative_to(Path(__file__).parent / "data").as_posix()
 )
 def test_fast_constructor_matches_schema_fixtures(path: Path) -> None:
-    """Keep the optimized C-loader path identical for every OpenAPI and AsyncAPI YAML fixture."""
     _assert_parity(path.read_text(encoding="utf-8"), get_safe_loader())
 
 
@@ -533,7 +527,6 @@ def _fuzz_documents() -> Iterator[str]:
 
 
 def test_fast_constructor_fuzz_parity() -> None:
-    """Exercise generated scalars, aliases, cycles, and explicit tags with a fixed seed."""
     documents = tuple(_fuzz_documents())
     result = "".join(
         _parity_report(
@@ -547,7 +540,6 @@ def test_fast_constructor_fuzz_parity() -> None:
 
 
 def test_load_yaml_uses_fast_constructor() -> None:
-    """Exercise the production PyYAML ``load_yaml`` path rather than a loader directly."""
     text = (_DATA_PATH / "load_yaml.yaml").read_text(encoding="utf-8")
     standard = _construct(text, get_safe_loader(), standard=True)
     fast = (load_yaml(text), None, [])

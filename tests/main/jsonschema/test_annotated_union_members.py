@@ -27,7 +27,6 @@ KINDS_PAYLOADS = json.loads((DATA_PATH / "payloads/annotated_union_members/kinds
 
 
 def test_annotated_scalar_type_list_member(output_file: Path) -> None:
-    """A pattern on ``[integer, string]`` stays on the string member, written ``Annotated`` for type checkers."""
     run_main_and_assert(
         input_path=UNION_MEMBERS / "scalar_type_list.yaml",
         output_path=output_file,
@@ -114,7 +113,6 @@ def test_annotated_union_member_kinds(output_file: Path, output_model_type: str,
 
 
 def test_annotated_union_member_bytes(tmp_path: Path, output_file: Path) -> None:
-    """The ``binary`` string of a type list keeps its lengths in ``Annotated``; its integer warns of the format."""
     input_path = tmp_path / "bytes.json"
     input_path.write_text(
         json.dumps({

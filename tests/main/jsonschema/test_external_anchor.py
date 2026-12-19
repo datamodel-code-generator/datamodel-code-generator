@@ -17,7 +17,6 @@ from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_and_assert
 
 
 def test_main_jsonschema_external_anchor_with_legacy_shorthand(output_file: Path) -> None:
-    """Resolve external anchors without regressing legacy shorthand JSON pointers."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "external_anchor" / "root.json",
         output_path=output_file,
@@ -169,7 +168,6 @@ def test_main_jsonschema_external_anchor_in_passed_namespace_read_in_resources(o
 
 
 def test_main_jsonschema_external_id_resolved_to_local_ref(output_file: Path) -> None:
-    """Do not reinterpret an external $id that resolves to a local reference."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "local_id_ref.json",
         output_path=output_file,
@@ -182,7 +180,6 @@ def test_main_jsonschema_external_id_resolved_to_local_ref(output_file: Path) ->
 def test_main_jsonschema_malformed_external_ref_is_wrapped(
     capsys: pytest.CaptureFixture[str], output_file: Path
 ) -> None:
-    """Report malformed external references as generator errors."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "external_ref_errors" / "malformed.json",
         output_path=output_file,
@@ -193,7 +190,6 @@ def test_main_jsonschema_malformed_external_ref_is_wrapped(
 
 
 def test_main_jsonschema_malformed_anchor_ref_is_wrapped(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    """Reject multi-fragment external refs before fetching their external target."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "external_ref_errors" / "malformed_anchor.json",
         output_path=output_file,
@@ -204,7 +200,6 @@ def test_main_jsonschema_malformed_anchor_ref_is_wrapped(capsys: pytest.CaptureF
 
 
 def test_model_resolver_uses_cached_external_anchor_from_schema_fixture() -> None:
-    """Reuse an external $anchor registered while parsing its schema document."""
     source = JSON_SCHEMA_DATA_PATH / "external_anchor" / "child.json"
     document = json.loads(source.read_text(encoding="utf-8"))
     definition_name, definition = next(iter(document["$defs"].items()))
@@ -230,7 +225,6 @@ def test_jsonschema_anchor_with_relative_base_path(monkeypatch: pytest.MonkeyPat
 
 
 def test_jsonschema_external_id_resolved_to_local_ref_skips_anchor_normalization() -> None:
-    """Do not load an external document when its $id maps into the local schema."""
     source = JSON_SCHEMA_DATA_PATH / "local_id_ref.json"
     document = json.loads(source.read_text(encoding="utf-8"))
     definition_name, definition = next(iter(document["$defs"].items()))

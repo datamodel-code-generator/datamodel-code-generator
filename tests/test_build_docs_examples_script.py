@@ -22,7 +22,6 @@ def test_build_docs_examples_check_is_up_to_date() -> None:
 
 
 def test_docs_examples_use_rendered_clients(capsys: pytest.CaptureFixture[str]) -> None:
-    """All generated snippets match committed docs, including clients with model-only snapshots."""
     result = build_docs_examples.update_docs_examples(check=True)
     captured = capsys.readouterr()
 
@@ -32,7 +31,6 @@ def test_docs_examples_use_rendered_clients(capsys: pytest.CaptureFixture[str]) 
 
 
 def test_pagination_docs_example() -> None:
-    """Pagination renders its tested client recipe with the exact committed documentation text."""
     example = next(
         example
         for example in build_docs_examples.docs_examples()
@@ -44,21 +42,18 @@ def test_pagination_docs_example() -> None:
 
 
 def test_docs_examples_registry() -> None:
-    """Docs example registry exposes stable generated section IDs."""
     output = "".join(f"{example.example_id}: {example.path.name}\n" for example in build_docs_examples.docs_examples())
 
     assert_output(output)
 
 
 def test_reuse_scope_tree_example() -> None:
-    """Directory examples render a stable tree and representative files."""
     assert_output(
         build_docs_examples.render_reuse_scope_tree_example(),
     )
 
 
 def test_docs_example_render_helpers(tmp_path: Path) -> None:
-    """File and details render helpers produce stable Markdown blocks."""
     yaml_path = tmp_path / "schema.yaml"
     python_path = tmp_path / "model.py"
     yaml_path.write_text("name: User\n", encoding="utf-8")
@@ -105,7 +100,6 @@ def test_main_check_reports_up_to_date(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """CLI check mode reports success when generated sections already match."""
     docs_path = tmp_path / "doc.md"
     docs_path.write_text(_marked_example("example.current", "current"), encoding="utf-8")
     monkeypatch.setattr(
@@ -137,7 +131,6 @@ def test_update_docs_examples_write_mode(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Write mode updates generated sections after all markers are found."""
     docs_path = tmp_path / "doc.md"
     docs_path.write_text(
         "Before\n"
@@ -178,7 +171,6 @@ def test_update_docs_examples_check_reports_all_problems(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Check mode reports every out-of-date path and missing marker."""
     outdated_one_path = tmp_path / "outdated-one.md"
     missing_path = tmp_path / "missing.md"
     outdated_two_path = tmp_path / "outdated-two.md"

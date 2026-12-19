@@ -56,7 +56,6 @@ def _value_check_shards(groups: dict[str, list[dict[str, str]]]) -> dict[str, in
 
 
 def test_workflow_matrix_and_coverage_contract() -> None:
-    """Changing dependency groups must preserve every existing test environment."""
     workflow = yaml.load((ROOT / ".github/workflows/test.yaml").read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
     jobs = workflow["jobs"]
     groups = {
@@ -146,7 +145,6 @@ def test_workflow_matrix_and_coverage_contract() -> None:
 
 
 def test_gate_rejects_every_unsuccessful_group() -> None:
-    """Execute the actual workflow gate for each group's failure, skip and cancellation, including mid-stack runs."""
     jobs = yaml.load((ROOT / ".github/workflows/test.yaml").read_text(encoding="utf-8"), Loader=yaml.BaseLoader)["jobs"]
     gate = jobs["test-gate"]
     success = {name: {"result": "success"} for name in gate["needs"]}
@@ -268,7 +266,6 @@ def _ci_files() -> dict[str, str]:
 
 @pytest.mark.allow_direct_assert("a missing target fails on its own, never through a stored output a fix run accepts")
 def test_ci_files_name_only_existing_tests() -> None:
-    """Every test path and node id that tox.ini and the workflows name exists; a pinned lane never runs nothing."""
     missing = missing_test_targets(ROOT, _ci_files())
     assert not missing, MISSING_TARGETS_MESSAGE
     assert_output(
@@ -279,7 +276,6 @@ def test_ci_files_name_only_existing_tests() -> None:
 
 @pytest.mark.allow_direct_assert("the seeded rename must be found, not only stored")
 def test_a_renamed_test_id_is_missing() -> None:
-    """A renamed node id and a path that is gone are reported; existing ones (parametrized too) are not."""
     listed = {
         "tox.ini": "commands = pytest tests/test_ci_workflow.py::test_ci_files_name_only_existing_tests_renamed "
         "tests/test_ci_workflow.py::test_ci_files_name_only_existing_tests "
@@ -292,7 +288,6 @@ def test_a_renamed_test_id_is_missing() -> None:
 
 @pytest.mark.allow_direct_assert("each spelling of a path must decide its target, not only stored")
 def test_a_dot_slash_path_is_read_like_a_plain_one() -> None:
-    """A target spelled with a leading ``./`` is checked, and a path inside ``.tox`` or ``../`` is not a target."""
     listed = {
         "tox.ini": "commands = pytest ./tests/test_ci_workflow.py::test_ci_files_name_only_existing_tests_renamed "
         "./tests/gone.py ./tests/test_ci_workflow.py::test_ci_files_name_only_existing_tests "
@@ -307,7 +302,6 @@ def test_a_dot_slash_path_is_read_like_a_plain_one() -> None:
 
 @pytest.mark.allow_direct_assert("each inheritance shape must decide its target, not only stored")
 def test_inherited_tests_are_defined(tmp_path: Path) -> None:
-    """Methods a class inherits from classes of its module are its tests; a base from elsewhere may give any name."""
     tests = tmp_path / "tests"
     tests.mkdir()
     (tests / "test_shapes.py").write_text(

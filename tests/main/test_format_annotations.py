@@ -312,7 +312,6 @@ def test_read_format_as_annotation_keeps_converted_formats(
 
 
 def test_read_format_as_annotation_dynamic_models() -> None:
-    """Build models at run time that take the values a tool schema accepts and dump them as they came in."""
     schema = {
         "title": "CreateContact",
         "type": "object",

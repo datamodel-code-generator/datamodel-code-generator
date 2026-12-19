@@ -275,13 +275,11 @@ def test_object_maps_msgspec_meta_keys(output_file: Path, extra_args: list[str])
 
 @pytest.mark.parametrize("output_model_type", OUTPUT_MODEL_TYPES)
 def test_nullable_object_maps(output_file: Path, output_model_type: str) -> None:
-    """Under --strict-nullable, a nullable OpenAPI object map admits null at every position, array items included."""
     assert_output(_nullable_object_map_verdicts(output_file, output_model_type, SINGLE_DICT), name="payloads")
 
 
 @pytest.mark.parametrize("output_model_type", OUTPUT_MODEL_TYPES)
 def test_nullable_object_maps_without_single_dict(output_file: Path, output_model_type: str) -> None:
-    """Without --use-single-dict-for-object-maps, a nullable OpenAPI object map is generated as in 0.86.0."""
     assert_output(_nullable_object_map_verdicts(output_file, output_model_type), name="payloads")
 
 
@@ -386,7 +384,6 @@ def test_object_maps_schema_validators_target_pydantic_version(
 
 
 def test_object_maps_schema_validators_cross_document(output_file: Path) -> None:
-    """Check a pattern that names the reference of another document as a declaration does, as it is another schema."""
     input_path = OBJECT_MAPS / "cross_document.json"
     run_main_and_assert(
         input_path=input_path,
@@ -408,7 +405,6 @@ def test_object_maps_schema_validators_cross_document(output_file: Path) -> None
 
 
 def test_object_maps_schema_validators_false_property(output_file: Path) -> None:
-    """Treat a property that is the boolean schema false as no plain object when the maps beside it are compared."""
     input_path = OBJECT_MAPS / "false_property.json"
     run_main_and_assert(
         input_path=input_path,
@@ -1046,7 +1042,6 @@ def test_object_maps_released_pattern_properties_hook(tmp_path: Path) -> None:
 
 
 def test_object_maps_released_pattern_properties_hook_without_single_dict(tmp_path: Path) -> None:
-    """Without --use-single-dict-for-object-maps, the hook builds every pattern map, as in 0.86.0."""
     assert_output(_released_hook_parser(tmp_path, single_dict=False).parse())
 
 
@@ -1085,7 +1080,6 @@ def _released_hook_parser(tmp_path: Path, *, single_dict: bool) -> JsonSchemaPar
 
 @pytest.mark.parametrize("output_model_type", OUTPUT_MODEL_TYPES)
 def test_object_map_bodies(output_file: Path, recwarn: pytest.WarningsRecorder, output_model_type: str) -> None:
-    """Build the models of object-kind request and response bodies in the paths scope as definitions are built."""
     warnings, verdicts = _object_map_body_outputs(output_file, recwarn, output_model_type, SINGLE_DICT)
     assert_output(warnings, name="warnings")
     assert_output(verdicts, name="payloads")
@@ -1095,7 +1089,6 @@ def test_object_map_bodies(output_file: Path, recwarn: pytest.WarningsRecorder, 
 def test_object_map_bodies_without_single_dict(
     output_file: Path, recwarn: pytest.WarningsRecorder, output_model_type: str
 ) -> None:
-    """Build the same body models without --use-single-dict-for-object-maps, whose maps are those of 0.86.0."""
     warnings, verdicts = _object_map_body_outputs(output_file, recwarn, output_model_type)
     assert_output(warnings, name="warnings")
     assert_output(verdicts, name="payloads")
@@ -1105,7 +1098,6 @@ def test_object_map_bodies_without_single_dict(
 def test_object_map_bodies_as_definitions(
     output_file: Path, recwarn: pytest.WarningsRecorder, output_model_type: str
 ) -> None:
-    """Give every object map body the root model of its definition under --openapi-as-definitions paths-bodies."""
     warnings, verdicts = _object_map_body_outputs(
         output_file, recwarn, output_model_type, SINGLE_DICT, "--openapi-as-definitions", "paths-bodies"
     )
@@ -1198,7 +1190,6 @@ the value.""",
 @pytest.mark.parametrize("output_model_type", OUTPUT_MODEL_TYPES)
 @pytest.mark.parametrize("option_set", ["default", "typed_map_values"])
 def test_paths_bodies_as_definitions(output_file: Path, output_model_type: str, name: str, option_set: str) -> None:
-    """Build the models that definitions of the same schemas get for object bodies the paths scope types inline."""
     input_path = OPEN_API_DATA_PATH / f"{name}.yaml"
     run_main_and_assert(
         input_path=input_path,
@@ -1222,7 +1213,6 @@ def test_paths_bodies_as_definitions(output_file: Path, output_model_type: str, 
 
 @pytest.mark.parametrize("name", PATHS_BODIES[:3])
 def test_paths_bodies_inline_hint(output_file: Path, capsys: pytest.CaptureFixture[str], name: str) -> None:
-    """Name --openapi-as-definitions paths-bodies when the only bodies are object bodies typed inline."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / f"{name}.yaml",
         output_path=output_file,
@@ -1426,7 +1416,6 @@ def test_object_keywords_by_type_mapped_ref_branch(output_file: Path, option_set
 
 
 def test_additional_properties_all_of_of_clashing_primitive_types(tmp_path: Path, output_file: Path) -> None:
-    """Keep the value of a map whose ``additionalProperties`` ``allOf`` types a string and an integer as one model."""
     input_path = tmp_path / "clashing_primitives.json"
     input_path.write_text(
         json.dumps({
@@ -1449,7 +1438,6 @@ def test_additional_properties_all_of_of_clashing_primitive_types(tmp_path: Path
 
 
 def test_additional_properties_all_of_of_a_reference_into_a_cycle(tmp_path: Path, output_file: Path) -> None:
-    """Keep a map value whose ``allOf`` member refers, beside its own ``allOf``, to a schema with a cycle."""
     input_path = tmp_path / "forest.json"
     input_path.write_text(
         json.dumps({

@@ -53,13 +53,11 @@ def _parser(
 
 @pytest.mark.allow_direct_assert
 def test_construction_capability_matrix_covers_every_data_model_type() -> None:
-    """Require each canonical output target to keep an intentional contract."""
     assert set(_CONSTRUCTION_CAPABILITIES) == set(DataModelType)
 
 
 @pytest.mark.allow_direct_assert
 def test_generic_model_keeps_reference_import_boundary() -> None:
-    """Prevent field-name policy from adding a generic-to-reference import edge."""
     reference_imports = {
         alias.name
         for node in ast.walk(ast.parse(inspect.getsource(model_base_module)))
@@ -90,7 +88,6 @@ def test_standard_model_construction_capabilities(
     output_model_type: DataModelType,
     expected: tuple[ModelType | None, bool],
 ) -> None:
-    """Resolve field-name and dataclass construction behavior without backend inspection."""
     model_types = get_data_model_types(output_model_type, target_python_version=PythonVersion.PY_311)
     declared_model_type, uses_dataclass_arguments = expected
     parser = _parser(model_types)
@@ -112,7 +109,6 @@ def test_external_model_subclasses_inherit_construction_capabilities(
     output_model_type: DataModelType,
     expected: tuple[ModelType | None, bool],
 ) -> None:
-    """Preserve MRO-based behavior for external subclasses of built-in outputs."""
     model_types = get_data_model_types(output_model_type, target_python_version=PythonVersion.PY_311)
     external_model_type = cast("type[DataModel]", type("ExternalModel", (model_types.data_model,), {}))
     declared_model_type, uses_dataclass_arguments = expected
@@ -134,7 +130,6 @@ def test_external_model_subclasses_inherit_construction_capabilities(
 
 @pytest.mark.allow_direct_assert
 def test_custom_model_construction_capabilities_fail_closed() -> None:
-    """Keep arbitrary custom models on ordinary class and constructor behavior."""
     model_types = get_data_model_types(DataModelType.TypingTypedDict, target_python_version=PythonVersion.PY_311)
     parser = _parser(model_types, data_model_type=_CustomDataModel)
 
@@ -151,7 +146,6 @@ def test_custom_model_construction_capabilities_fail_closed() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_default_value_scalar_resolver_rejects_containers_and_unions() -> None:
-    """Only a direct scalar leaf can ask a backend for default-value semantics."""
     scalar = DataType(type="Decimal", import_=IMPORT_DECIMAL)
 
     assert _resolve_default_scalar_data_type(scalar) is scalar

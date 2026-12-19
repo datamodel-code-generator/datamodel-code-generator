@@ -61,7 +61,6 @@ ROUTING_CASES = (
 
 @pytest.mark.parametrize(("case_name", "expected_changed_files"), ROUTING_CASES)
 def test_script_routes_release_analysis(case_name: str, expected_changed_files: int, tmp_path: Path) -> None:
-    """The real CLI skips Claude only for a nonempty safe path list."""
     analysis_path = tmp_path / "analysis.json"
     github_output_path = tmp_path / "github-output.txt"
     github_output_path.touch()
@@ -101,7 +100,6 @@ def test_script_routes_release_analysis(case_name: str, expected_changed_files: 
 
 @pytest.mark.parametrize(("case_name", "expected_changed_files"), ROUTING_CASES)
 def test_main_routes_files_without_mocks(case_name: str, expected_changed_files: int, tmp_path: Path) -> None:
-    """The in-process CLI path keeps production routing under normal coverage."""
     analysis_path = tmp_path / "analysis.json"
     github_output_path = tmp_path / "github-output.txt"
     github_output_path.touch()
@@ -132,7 +130,6 @@ def test_main_routes_files_without_mocks(case_name: str, expected_changed_files:
 
 
 def test_missing_changed_files_fail_closed(tmp_path: Path) -> None:
-    """An unavailable path list routes through semantic analysis."""
     analysis_path = tmp_path / "analysis.json"
     github_output_path = tmp_path / "github-output.txt"
     github_output_path.touch()
@@ -160,7 +157,6 @@ def test_missing_changed_files_fail_closed(tmp_path: Path) -> None:
 
 
 def test_main_missing_changed_files_fail_closed(tmp_path: Path) -> None:
-    """The covered CLI path also fails closed for an unavailable file list."""
     github_output_path = tmp_path / "github-output.txt"
     github_output_path.touch()
 
@@ -179,7 +175,6 @@ def test_main_missing_changed_files_fail_closed(tmp_path: Path) -> None:
 
 
 def test_main_unreadable_changed_files_fail_closed(tmp_path: Path) -> None:
-    """A non-file path list cannot suppress release processing."""
     changed_files_path = tmp_path / "changed-files"
     changed_files_path.mkdir()
     github_output_path = tmp_path / "github-output.txt"
@@ -200,7 +195,6 @@ def test_main_unreadable_changed_files_fail_closed(tmp_path: Path) -> None:
 
 
 def test_main_invalid_utf8_changed_files_fail_closed(tmp_path: Path) -> None:
-    """A non-UTF-8 path list cannot suppress release processing."""
     changed_files_path = tmp_path / "changed-files"
     changed_files_path.write_bytes(b"\x80")
     github_output_path = tmp_path / "github-output.txt"

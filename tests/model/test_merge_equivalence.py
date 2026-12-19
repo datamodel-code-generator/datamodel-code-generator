@@ -410,7 +410,6 @@ def _outcome(core: str) -> Outcome:
 )
 @pytest.mark.parametrize("core", CORES)
 def test_merge_matches_the_conjunction_of_its_parts(core: str) -> None:
-    """Every difference of a merge from the conjunction of its parts is warned, kept by a legacy row, or listed."""
     outcome = _outcome(core)
     listed = {pair: draft for draft, (name, pairs) in KNOWN_DIFFERENCES.items() if name == core for pair in pairs}
     unlisted = sorted(outcome.residual - listed.keys())
@@ -425,7 +424,6 @@ def test_merge_matches_the_conjunction_of_its_parts(core: str) -> None:
 @pytest.mark.allow_direct_assert("The pattern pair of #7095 is pinned exact in both orders, not only explained.")
 @pytest.mark.parametrize("core", CORES)
 def test_pattern_conjunction_is_exact_in_both_orders(core: str) -> None:
-    """Two portable patterns of allOf parts are conjoined alike in both orders where no legacy row keeps the merge."""
     rows = OPTION_ROWS["--intersect-combined-schema-keywords"]
     first, second = _dump({"type": "string", "pattern": "a"}), _dump({"pattern": "b"})
     assert [_reason(core, first, second, rows), _reason(core, second, first, rows)] == ["exact", "exact"]

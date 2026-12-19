@@ -12,5 +12,4 @@ if TYPE_CHECKING:
 
 
 def test_client_regeneration(tmp_path: Path) -> None:
-    """Keep user modules, overwrite an edited and a foreign file, leave stale modules, and follow the API."""
     assert_output(client_regeneration_report(tmp_path))

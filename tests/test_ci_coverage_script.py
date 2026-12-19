@@ -263,7 +263,6 @@ def _prepare_case(case: str, tmp_path: Path) -> list[str]:  # ruff: ignore[too-m
 def test_coverage_artifact_cli(
     case: str, subprocess_cli: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Reject incomplete or foreign artifacts before exposing any combine inputs, then combine and report them."""
     args = _prepare_case(case, tmp_path)
     monkeypatch.chdir(tmp_path)
     if subprocess_cli:

@@ -137,7 +137,6 @@ def test_read_uuid6_uuid7_uuid8_formats(
 
 @pytest.mark.parametrize("extra_args", [pytest.param((), id="released"), pytest.param((OPTION,), id="read")])
 def test_read_uuid6_uuid7_uuid8_formats_openapi(output_file: Path, extra_args: tuple[str, ...]) -> None:
-    """Read the UUID versions 6 to 8 of OpenAPI schemas as of JSON Schema: ``str`` with warnings, or their types."""
     context = nullcontext() if extra_args else pytest.warns(UserWarning, match="format of 'uuid[678]' not understood")
     with context:
         run_main_and_assert(

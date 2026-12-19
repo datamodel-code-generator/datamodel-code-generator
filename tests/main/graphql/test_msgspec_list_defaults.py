@@ -29,7 +29,6 @@ if TYPE_CHECKING:
 def test_msgspec_graphql_list_defaults(
     entrypoint: str, output_model_type: DataModelType, input_file_type: InputFileType, empty: bool, output_file: Path
 ) -> None:
-    """Default and explicit inputs retain the same ordered model elements through CLI/API."""
     name = "msgspec_empty_list_defaults" if empty else "msgspec_object_list_defaults"
     extension = "graphql" if input_file_type == InputFileType.GraphQL else "json"
     input_path = DATA_PATH / input_file_type.value / f"{name}.{extension}"

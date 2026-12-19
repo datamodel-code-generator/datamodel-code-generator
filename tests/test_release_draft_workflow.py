@@ -18,7 +18,6 @@ from tests.conftest import assert_output
 
 @pytest.mark.allow_direct_assert
 def test_update_draft_job_uses_exact_least_privilege_permissions() -> None:
-    """PR labeling and comments need only pull-request access beside release access."""
     workflow_path = Path(__file__).parents[1] / ".github" / "workflows" / "release-draft.yaml"
     workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
 
@@ -30,7 +29,6 @@ def test_update_draft_job_uses_exact_least_privilege_permissions() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_analysis_fast_path_only_skips_claude_and_validation() -> None:
-    """Trusted analysis and Claude analysis must converge on the same artifact."""
     workflow_path = Path(__file__).parents[1] / ".github" / "workflows" / "release-draft.yaml"
     workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
     steps = workflow["jobs"]["analyze"]["steps"]
@@ -50,7 +48,6 @@ def test_analysis_fast_path_only_skips_claude_and_validation() -> None:
 
 
 def test_maintenance_exclusion_is_wired_before_note_generation() -> None:
-    """The native label filter receives the independent routing result before notes are generated."""
     root = Path(__file__).parents[1]
     workflow = yaml.safe_load((root / ".github/workflows/release-draft.yaml").read_text(encoding="utf-8"))
     release_config = yaml.safe_load((root / ".github/release.yml").read_text(encoding="utf-8"))
@@ -78,7 +75,6 @@ def test_maintenance_exclusion_is_wired_before_note_generation() -> None:
 
 
 def test_claude_output_schema_rejects_invalid_reasoning() -> None:
-    """The actual action schema rejects unsafe explanations before local validation."""
     root = Path(__file__).parents[1]
     workflow = yaml.safe_load((root / ".github/workflows/release-draft.yaml").read_text(encoding="utf-8"))
     claude_step = next(step for step in workflow["jobs"]["analyze"]["steps"] if step.get("id") == "claude")
@@ -93,7 +89,6 @@ def test_claude_output_schema_rejects_invalid_reasoning() -> None:
 
 
 def test_manual_release_analysis_uses_validated_pr_outputs() -> None:
-    """Manual and event-driven runs share pinned code and validated PR identities."""
     root = Path(__file__).parents[1]
     workflow = yaml.safe_load((root / ".github/workflows/release-draft.yaml").read_text(encoding="utf-8"))
     jobs = workflow["jobs"]
@@ -166,7 +161,6 @@ def test_manual_release_analysis_rejects_unsafe_pr_numbers(requested_pr: str, tm
 
 @needs("posix")
 def test_trusted_checkout_rejects_other_commits(tmp_path: Path) -> None:
-    """Every checkout job stops before repository scripts run unless HEAD is the workflow commit."""
     root = Path(__file__).parents[1]
     workflow = yaml.safe_load((root / ".github/workflows/release-draft.yaml").read_text(encoding="utf-8"))
     environment = {
@@ -235,7 +229,6 @@ def test_trusted_checkout_rejects_other_commits(tmp_path: Path) -> None:
 
 
 def test_update_draft_runs_without_the_analysis() -> None:
-    """The rebuild needs only the notes: each step is gated on the outcome of the job whose output it reads."""
     root = Path(__file__).parents[1]
     workflow = yaml.safe_load((root / ".github/workflows/release-draft.yaml").read_text(encoding="utf-8"))
     update = workflow["jobs"]["update-draft"]
@@ -286,7 +279,6 @@ UNDECLARED_CASES = {
 @pytest.mark.parametrize("case", sorted(UNDECLARED_CASES))
 @needs("posix")
 def test_update_draft_lists_the_undeclared_changes(case: str, tmp_path: Path) -> None:
-    """The draft starts with the merged pull requests labelled undeclared-change and a minor bump follows them."""
     root = Path(__file__).parents[1]
     workflow = yaml.safe_load((root / ".github/workflows/release-draft.yaml").read_text(encoding="utf-8"))
     step = next(

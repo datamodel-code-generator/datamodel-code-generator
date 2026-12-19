@@ -693,7 +693,6 @@ def _select(repository: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.Ca
 def test_related_tests_select_the_diff(
     case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Mirrors and rows select the tests of a committed diff; targets that do not exist are left out."""
     spec = CASES[case]
     repository = _repository(tmp_path, spec.get("base", {}), spec["head"])
     assert_output(_select(repository, monkeypatch, capsys, "--base", "base", "--head", "HEAD"))
@@ -703,7 +702,6 @@ def test_related_tests_select_the_diff(
 def test_related_tests_print_the_environments_of_the_diff(
     case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """--envs prints each environment the fired rows ask for, once, with the rows that ask for it, and no tests."""
     repository = _repository(tmp_path, {}, ENV_CASES[case]["head"])
     assert_output(_select(repository, monkeypatch, capsys, "--base", "base", "--head", "HEAD", "--envs"))
 
@@ -727,7 +725,6 @@ ROW_PATH_CASES: dict[str, tuple[str, dict[str, str | None]]] = {
 def test_related_tests_print_the_paths_of_a_row(
     case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """--paths-of prints the sorted changed paths that fire the row: its status and its pattern hold for each one."""
     row, head = ROW_PATH_CASES[case]
     repository = _repository(tmp_path, {}, head)
     assert_output(_select(repository, monkeypatch, capsys, "--base", "base", "--head", "HEAD", "--paths-of", row))
@@ -748,7 +745,6 @@ WORKING_TREES = {
 def test_related_tests_read_the_working_tree_without_a_head(
     case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Without --head an uncommitted change and an untracked file, with its lines, count like a check before commit."""
     repository = _repository(tmp_path, {}, {})
     _write(repository, WORKING_TREES[case])
     assert_output(_select(repository, monkeypatch, capsys, "--base", "base"))
@@ -758,7 +754,6 @@ def test_related_tests_read_the_working_tree_without_a_head(
 def test_related_tests_fail_when_git_fails(
     args: tuple[str, ...], tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A revision git cannot read ends the run with an error, never with an empty selection."""
     repository = _repository(tmp_path, {}, {f"{SRC}/parser/jsonschema.py": "value = 2\n"})
     assert_output(_select(repository, monkeypatch, capsys, *args))
 
@@ -766,7 +761,6 @@ def test_related_tests_fail_when_git_fails(
 def test_related_tests_need_a_base(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A run without --base and without --check is refused."""
     repository = _repository(tmp_path, {}, {})
     monkeypatch.chdir(repository)
     with pytest.raises(SystemExit) as raised:
@@ -777,14 +771,12 @@ def test_related_tests_need_a_base(
 def test_related_tests_rows_of_the_repository_name_existing_targets(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Every row of scripts/related_tests.toml has an incident, a unique id and targets that exist."""
     assert_output(_select(ROOT, monkeypatch, capsys, "--check"))
 
 
 def test_related_tests_check_reports_problem_rows(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A row naming a missing file or function, a row without an incident and a repeated id fail the check."""
     repository = _repository(tmp_path, {}, {})
     rows = """
 [[rule]]
@@ -811,7 +803,6 @@ tests = ["tests/test_guide.py::test_one"]
 def test_related_tests_rows_select_with_the_repository_rules(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The shipped rows fire on a workflow change, with the tests that exist in the repository."""
     repository = _repository(tmp_path, {}, {".github/workflows/test.yaml": "name: test\n"})
     (repository / "related_tests.toml").write_text((ROOT / "scripts/related_tests.toml").read_text("utf-8"), "utf-8")
     assert_output(_select(repository, monkeypatch, capsys, "--base", "base", "--head", "HEAD"))
@@ -841,7 +832,6 @@ SHIPPED_ROW_FILES = {
 def test_related_tests_rows_follow_the_stored_outputs_where_they_live(
     case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The shipped rows read the folders the stored outputs of the docs and of the platform tests are in now."""
     args, files = SHIPPED_ROW_FILES[case]
     base = {name: text.replace("{}", "1") for name, text in files.items()}
     head = {name: text.replace("{}", "2") for name, text in files.items()}
@@ -853,7 +843,6 @@ def test_related_tests_rows_follow_the_stored_outputs_where_they_live(
 def test_related_tests_check_reports_unknown_environments(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """An environment tox.ini does not define and is not a lane, a row with envs and no prs, and an empty row fail."""
     repository = _repository(tmp_path, {}, {})
     rows = """
 [[rule]]
@@ -1163,7 +1152,6 @@ def test_related_tests_map_notes_say_how_the_map_was_used(
 def test_related_tests_paths_of_a_row_never_open_the_map(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """--paths-of prints the row's paths and nothing about a map, even one that cannot be read."""
     repository = _mapped_repository(tmp_path, {"docs/data/a.json": "[]\n"})
     (repository / "map.sqlite").write_text("no database\n", encoding="utf-8")
     args = ("--base", "base", "--head", "HEAD", "--paths-of", "docs-to-guide", "--map", "map.sqlite")

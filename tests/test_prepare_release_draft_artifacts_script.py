@@ -275,7 +275,6 @@ def test_prepare_release_draft_artifacts(
 
 
 def test_marker_inside_the_diff_is_refused(tmp_path: Path, history: tuple[Path, dict[str, tuple[str, str]]]) -> None:
-    """The real CLI refuses a diff that holds this run's marker, so PR text cannot pass for an annotation."""
     repository, commits = history
     base, merge = commits["baseline_facts"]
     arguments = _prepare(repository, base, merge, "0.1.0", tmp_path)
@@ -312,7 +311,6 @@ def test_marker_inside_the_diff_is_refused(tmp_path: Path, history: tuple[Path, 
 def test_invalid_identities_are_rejected(
     option: str, value: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Identities that reach git or the annotations are checked before any file is read."""
     arguments = [
         "--diff-path",
         str(tmp_path / "missing.diff"),
@@ -352,7 +350,6 @@ def test_invalid_identities_are_rejected(
     ids=["same", "append", "delete", "replace", "word", "no_space", "empty", "escape", "far", "near"],
 )
 def test_changed_segments(old: str, new: str) -> None:
-    """Segments start at word boundaries, and changes close together become one segment."""
     assert_output(
         json.dumps([
             {"old": old[old_start:old_end], "new": new[new_start:new_end], "at": [old_start, new_start]}

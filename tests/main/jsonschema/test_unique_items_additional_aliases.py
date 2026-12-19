@@ -13,7 +13,6 @@ if TYPE_CHECKING:
 
 
 def test_main_jsonschema_unique_items_additional_aliases(output_file: Path) -> None:
-    """Treat an unavailable field name as an additional property."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "unique_items_additional_aliases.json").read_text())
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,

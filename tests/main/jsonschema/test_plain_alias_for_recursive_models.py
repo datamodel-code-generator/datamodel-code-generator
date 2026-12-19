@@ -217,7 +217,6 @@ def test_named_back_alias_plain(output_file: Path, output: str, target_python_ve
 
 @pytest.mark.parametrize("output", OUTPUTS)
 def test_named_back_alias_after_its_class(output_file: Path, output: str) -> None:
-    """Write the aliases that their model names back as the same schema does that lists them after the model."""
     for input_path in (NAMED_BACK, NAMED_BACK_AFTER):
         run_main_and_assert(
             input_path=input_path,

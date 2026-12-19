@@ -19,7 +19,6 @@ if TYPE_CHECKING:
 
 
 def test_main_jsonschema_unique_items_allof_mapping(output_file: Path) -> None:
-    """Apply inherited mapping uniqueItems checks on the composed child model."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "unique_items_allof_mapping.json").read_text())
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,
@@ -52,7 +51,6 @@ def test_main_jsonschema_unique_items_allof_mapping(output_file: Path) -> None:
 
 
 def test_main_jsonschema_unique_items_allof_mapping_type_alias(output_file: Path) -> None:
-    """Write the validated base mapping as the RootModel it is without --use-type-alias, which a child cannot extend."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "unique_items_allof_mapping.json",
         output_path=output_file,

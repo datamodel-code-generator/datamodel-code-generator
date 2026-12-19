@@ -65,7 +65,6 @@ def _publication_args(publication: str, tmp_path: Path) -> list[str]:
 
 @pytest.mark.parametrize("publication", ["direct", "json", "update-lock"])
 def test_shadowed_module_warns(publication: str, output_dir: Path, tmp_path: Path) -> None:
-    """A module written beside the stale package of its name is reported, and both stay as they are."""
     _run("package", output_dir)
     with pytest.warns(UserWarning, match=_pattern(output_dir / "pets.py")):
         _run(
@@ -78,7 +77,6 @@ def test_shadowed_module_warns(publication: str, output_dir: Path, tmp_path: Pat
 
 @pytest.mark.parametrize("publication", ["direct", "json", "update-lock"])
 def test_shadowed_single_file_output_warns(publication: str, output_dir: Path, tmp_path: Path) -> None:
-    """A single-file output written beside a package of its name is reported like a module of a directory."""
     _run("package", output_dir)
     with pytest.warns(UserWarning, match=_pattern(output_dir / "pets.py")):
         _run(
@@ -90,7 +88,6 @@ def test_shadowed_single_file_output_warns(publication: str, output_dir: Path, t
 
 
 def test_shadowed_module_warns_in_batch_jobs(output_dir: Path, tmp_path: Path) -> None:
-    """Batch jobs report the shadowed module of a directory output and the shadowed single-file output."""
     _run("package", output_dir)
     for name in ("module.json", "single.json"):
         shutil.copyfile(INPUT_PATH / name, tmp_path / name)
@@ -139,7 +136,6 @@ def test_shadowed_module_warning_as_error_fails_the_run(
 
 @pytest.mark.parametrize("update_lock", [False, True])
 def test_generate_warns_about_shadowed_module(update_lock: bool, output_dir: Path, tmp_path: Path) -> None:
-    """`generate()` reports a shadowed module whether it writes the output directly or publishes it with a lock."""
     _run("package", output_dir)
     run_generate_file_and_assert(
         input_path=INPUT_PATH / "module.json",
@@ -156,7 +152,6 @@ def test_generate_warns_about_shadowed_module(update_lock: bool, output_dir: Pat
 
 @pytest.mark.parametrize("update_lock", [False, True])
 def test_generate_warns_about_shadowed_single_file_output(update_lock: bool, output_dir: Path, tmp_path: Path) -> None:
-    """`generate()` reports a shadowed single-file output whether it writes it directly or publishes it with a lock."""
     _run("package", output_dir)
     run_generate_file_and_assert(
         input_path=INPUT_PATH / "single.json",
@@ -172,13 +167,11 @@ def test_generate_warns_about_shadowed_single_file_output(update_lock: bool, out
 
 
 def test_disable_warnings_silences_shadowed_module(output_dir: Path) -> None:
-    """`--disable-warnings` silences the report and changes nothing else."""
     _run("package", output_dir)
     _run("module", output_dir, "--disable-warnings", name="tree")
 
 
 def test_check_lists_stale_package_without_warning(output_dir: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """`--check` writes no module, so it lists the stale package files as extra and warns about nothing."""
     _run("package", output_dir)
     with pytest.warns(UserWarning, match=_pattern(output_dir / "pets.py")):
         _run("module", output_dir, name="tree")
@@ -193,7 +186,6 @@ def test_check_lists_stale_package_without_warning(output_dir: Path, capsys: pyt
 
 
 def test_check_single_file_output_does_not_warn(output_dir: Path) -> None:
-    """`--check` of a single-file output beside a package of its name writes nothing and warns about nothing."""
     _run("package", output_dir)
     with pytest.warns(UserWarning, match=_pattern(output_dir / "pets.py")):
         _run("single", output_dir / "pets.py", name="single")
@@ -202,7 +194,6 @@ def test_check_single_file_output_does_not_warn(output_dir: Path) -> None:
 
 @pytest.mark.parametrize(("name", "output"), [("module", ""), ("single", "pets.py")])
 def test_input_diff_does_not_warn(name: str, output: str, output_dir: Path) -> None:
-    """`--diff-against` writes no module, so it warns about nothing beside a package of the module's name."""
     _run("package", output_dir, name="tree")
     _run(name, output_dir / output, "--diff-against", str(INPUT_PATH / f"{name}.json"), name="tree")
 
@@ -230,25 +221,21 @@ def test_directory_without_init_does_not_shadow(output_dir: Path) -> None:
 
 
 def test_differently_spelled_package_does_not_shadow(output_dir: Path) -> None:
-    """A package whose name differs in case is another module, also on a case-insensitive filesystem."""
     (output_dir / "PETS").mkdir(parents=True)
     (output_dir / "PETS" / "__init__.py").touch()
     _run("module", output_dir)
 
 
 def test_package_beside_stale_module_does_not_warn(output_dir: Path) -> None:
-    """A generated package wins over the stale module of its name, so nothing is shadowed."""
     _run("module", output_dir)
     _run("package", output_dir, name="tree")
 
 
 def test_fresh_output_directory_does_not_warn(output_dir: Path) -> None:
-    """A new output directory holds no package that could shadow a module."""
     _run("module", output_dir)
 
 
 def test_single_file_output_without_package_does_not_warn(output_dir: Path) -> None:
-    """A single-file output is written without a warning into a new directory and beside unrelated modules."""
     _run("single", output_dir / "pets.py", name="single")
     _run("module", output_dir / "other")
     _run("single", output_dir / "pets.py", name="single")

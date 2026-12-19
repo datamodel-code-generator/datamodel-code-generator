@@ -30,7 +30,6 @@ if TYPE_CHECKING:
 
 
 def test_source_loading_facade_keeps_compatible_exports() -> None:
-    """Keep public source helpers identical while parsers use their neutral owner."""
     exports = {
         "enable_parsed_source_cache": (enable_parsed_source_cache, source_loading.enable_parsed_source_cache),
         "load_data": (load_data, source_loading.load_data),
@@ -97,7 +96,6 @@ def _run_generate_with_parsed_source_cache(
 
 @pytest.mark.allow_direct_assert
 def test_parsed_source_cache_scope_restore_order_and_idempotence() -> None:
-    """Keep cache enabled until every active scope has been restored."""
     restore_outer = enable_parsed_source_cache()
     restore_inner = enable_parsed_source_cache()
 
@@ -124,7 +122,6 @@ def test_parsed_source_cache_scope_restore_order_and_idempotence() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_parsed_source_cache_scope_thread_safety() -> None:
-    """Restore concurrent cache scopes without losing another scope's state."""
     worker_count = 8
     ready = Barrier(worker_count + 1)
     release = Event()
@@ -175,7 +172,6 @@ def test_parser_source_cache_skips_unserializable_values(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Keep parsed source loading available when cache serialization fails."""
     schema_path = tmp_path / "schema.json"
     schema_path.write_text('{"properties": {"name": {"type": "string"}}}', encoding="utf-8")
     _clear_parser_source_data_cache()
@@ -197,7 +193,6 @@ def test_parser_source_cache_skips_unserializable_values(
 
 @pytest.mark.allow_direct_assert
 def test_parser_source_cache_isolates_non_string_yaml_keys(tmp_path: Path) -> None:
-    """Preserve non-string YAML keys in independent cached values."""
     schema_path = tmp_path / "schema.yaml"
     schema_path.write_text("1:\n  nested: true\n", encoding="utf-8")
     _clear_parser_source_data_cache()
@@ -214,7 +209,6 @@ def test_parser_source_cache_isolates_non_string_yaml_keys(tmp_path: Path) -> No
 
 @pytest.mark.allow_direct_assert
 def test_parser_source_cache_preserves_yaml_graph_sharing(tmp_path: Path) -> None:
-    """Preserve the YAML backend's graph-sharing semantics in an isolated cached source."""
     schema_path = tmp_path / "schema.yaml"
     schema_path.write_text(
         "shared: &shared\n  type: string\nfirst: *shared\nsecond: *shared\n",
@@ -270,7 +264,6 @@ def test_generate_output_matches_with_and_without_parsed_source_cache(
     extra_args: Sequence[str] | None,
     tmp_path: Path,
 ) -> None:
-    """Keep representative ref-heavy generation output stable across cache states."""
     cached_output = tmp_path / "cached.py"
     uncached_output = tmp_path / "uncached.py"
 
@@ -315,7 +308,6 @@ def test_generate_output_ignores_external_cached_source_mutation(
     input_file_type: InputFileType,
     tmp_path: Path,
 ) -> None:
-    """Keep generated output stable after a caller mutates a cached parsed value."""
     cached_output = tmp_path / "cached.py"
     uncached_output = tmp_path / "uncached.py"
     _clear_parser_source_data_cache()

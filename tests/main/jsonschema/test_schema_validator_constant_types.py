@@ -128,7 +128,6 @@ IGNORED_ENUM_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_constant_types_ign
 def test_schema_validator_constant_types_rule_scope(
     output_file: Path, input_path: Path, documents: tuple[dict[str, object], ...], option: tuple[str, ...]
 ) -> None:
-    """Compare a union's branches by the JSON type of their constants, and leave out an ignored enum's values."""
     run_main_and_assert(
         input_path=input_path,
         output_path=output_file,

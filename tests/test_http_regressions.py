@@ -21,7 +21,6 @@ if TYPE_CHECKING:
 
 @pytest.mark.allow_direct_assert
 def test_get_body_type_hints_are_runtime_resolvable() -> None:
-    """Keep public annotations introspectable for framework and IDE consumers."""
     hints = get_type_hints(get_body)
 
     assert hints["headers"] == Sequence[tuple[str, str]] | None
@@ -31,7 +30,6 @@ def test_get_body_type_hints_are_runtime_resolvable() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_http_transport_factory_is_process_cached() -> None:
-    """Build one matched transport class during a concurrent cold start."""
     worker_count = 8
     barrier = Barrier(worker_count)
     stack = _load_http_stack("httpx")
@@ -48,7 +46,6 @@ def test_http_transport_factory_is_process_cached() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_http_stack_is_process_cached_during_concurrent_cold_start(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Create only one real stack when threads select the same backend concurrently."""
     worker_count = 8
     barrier = Barrier(worker_count)
     monkeypatch.setattr(http_module, "_HTTP_STACKS", {})
@@ -64,13 +61,11 @@ def test_http_stack_is_process_cached_during_concurrent_cold_start(monkeypatch: 
 
 
 def test_http_stack_rejects_unknown_public_policy() -> None:
-    """Keep the public selector exhaustive if an unvalidated value crosses the typed boundary."""
     with pytest.raises(AssertionError, match="Unexpected HTTP backend policy"):
         _get_http_stack(cast("HTTPBackend", "invalid"))
 
 
 def test_get_body_validates_the_paired_core_before_fetching(mocker: MockerFixture) -> None:
-    """Report a missing paired core instead of fetching or falling back."""
     stack = _load_http_stack("httpx")
     missing_httpcore = ModuleNotFoundError("No module named 'httpcore'", name="httpcore")
     mocker.patch("datamodel_code_generator.http._get_http_stack", return_value=stack)

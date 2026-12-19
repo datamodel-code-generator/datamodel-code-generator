@@ -66,7 +66,6 @@ def _property_count_schema_runtime_validation() -> SchemaRuntimeValidation:
 
 
 def test_base_model_methods_render_once_after_all_fields() -> None:
-    """Render model methods once after every field declaration."""
     model = BaseModel(
         fields=[
             DataModelField(name="first", data_type=DataType(type="str"), required=True),
@@ -84,7 +83,6 @@ def test_base_model_methods_render_once_after_all_fields() -> None:
 
 
 def test_schema_runtime_validation_unique_items_follows_model_description() -> None:
-    """Render uniqueItems metadata after ordinary class-body template data."""
     model = BaseModel(
         fields=[DataModelField(name="values", data_type=DataType(type="str"), required=True)],
         reference=Reference(name="UniqueItems", path="#/UniqueItems"),
@@ -111,7 +109,6 @@ def test_schema_runtime_validation_unique_items_follows_model_description() -> N
 
 @pytest.mark.allow_direct_assert
 def test_schema_runtime_validation_helpers_are_gated_by_parser_option() -> None:
-    """Avoid scanning and rendering runtime helpers for the normal Pydantic v2 path."""
     runtime_model = BaseModel(
         fields=[],
         reference=Reference(name="RuntimeModel", path="#/RuntimeModel"),
@@ -130,7 +127,6 @@ def test_schema_runtime_validation_helpers_are_gated_by_parser_option() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_schema_runtime_validation_module_plan_skips_leading_generic_model() -> None:
-    """Find opt-in runtime metadata after an unannotated generated base model."""
     generic_model = BaseModel.create_base_class_model(
         config={},
         reference=Reference(name="BaseModel", path="#/BaseModel"),
@@ -160,7 +156,6 @@ def test_schema_runtime_validation_module_plan_skips_leading_generic_model() -> 
 
 @pytest.mark.allow_direct_assert
 def test_property_count_class_body_line_is_idempotent() -> None:
-    """Render repeated module code without duplicating a model's property-count rule."""
     runtime_validation = _make_internal_schema_runtime_validation(
         pattern_properties=[
             PatternPropertiesRule(
@@ -193,7 +188,6 @@ def test_property_count_class_body_line_is_idempotent() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_runtime_root_model_extra_config_is_idempotent() -> None:
-    """Merge the neutral extra setting into an existing RootModel config once."""
     plain_runtime_model = RootModel(
         fields=[DataModelField(name="root", data_type=DataType(type="int"), required=True)],
         reference=Reference(name="PlainRuntimeRoot", path="#/PlainRuntimeRoot"),
@@ -232,7 +226,6 @@ def test_runtime_root_model_extra_config_is_idempotent() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_schema_runtime_validation_module_plan_tracks_renamed_models() -> None:
-    """Replan synthetic helper names after any model in the module is renamed."""
     runtime_model = BaseModel(
         fields=[],
         reference=Reference(name="RuntimeModel", path="#/RuntimeModel"),
@@ -271,7 +264,6 @@ def test_schema_runtime_validation_module_plan_tracks_renamed_models() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_property_count_inherited_capability_skips_unused_local_helper() -> None:
-    """Avoid emitting a local helper when an external grandparent already supplies it."""
     property_parent = BaseModel(
         fields=[],
         reference=Reference(name="PropertyParent", path="#/PropertyParent"),
@@ -302,8 +294,6 @@ def test_property_count_inherited_capability_skips_unused_local_helper() -> None
 
 @pytest.mark.allow_direct_assert
 def test_schema_runtime_validation_base_planner_handles_cyclic_models() -> None:
-    """Stop capability planning at a malformed generated-model inheritance cycle."""
-
     class RuntimeModel:
         def __init__(self) -> None:
             self.base_models: list[RuntimeModel] = []
@@ -327,7 +317,6 @@ def test_schema_runtime_validation_base_planner_handles_cyclic_models() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_property_count_inherits_external_core_pattern_type_import() -> None:
-    """Keep local pattern class-variable types importable without a local core helper."""
     external_core = BaseModel(
         fields=[],
         reference=Reference(name="ExternalCore", path="#/ExternalCore"),
@@ -378,7 +367,6 @@ def test_property_count_inherits_external_core_pattern_type_import() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_property_count_core_helper_name_avoids_model_collision() -> None:
-    """Keep a synthetic mixed-runtime helper distinct from generated or imported base names."""
     colliding_model = BaseModel(
         fields=[],
         reference=Reference(
@@ -428,7 +416,6 @@ def test_property_count_core_helper_name_avoids_model_collision() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_parser_simple_field_matches_validated_field() -> None:
-    """Keep every fast-constructor field and private slot equivalent to Pydantic."""
     representative_values = {
         "name": "item_name",
         "default": "'item'",
@@ -491,7 +478,6 @@ def test_parser_simple_field_matches_validated_field() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_parser_simple_field_preserves_parent_and_fresh_extras() -> None:
-    """Set reference parents and never share the mutable extras default."""
     first_type = DataType(reference=Reference(path="#/First", name="First"))
     second_type = DataType(reference=Reference(path="#/Second", name="Second"))
     first = _construct_parser_simple_field(data_type=first_type)
@@ -504,13 +490,11 @@ def test_parser_simple_field_preserves_parent_and_fresh_extras() -> None:
 
 
 def test_constraints_validation_refuses_a_value_that_is_no_mapping() -> None:
-    """``Constraints`` leaves a value that is no mapping to Pydantic, which refuses it."""
     with pytest.raises(ValidationError, match="Input should be a valid dictionary or instance of Constraints"):
         Constraints.model_validate(["minItems", 1])
 
 
 def test_get_data_model_types_refuses_a_value_that_is_no_model_type() -> None:
-    """``get_data_model_types`` takes the enum member, not its string value."""
     not_a_member: object = "pydantic_v2.BaseModel"
     with pytest.raises(ValueError, match=r"pydantic_v2\.BaseModel is unsupported data model type"):
         get_data_model_types(not_a_member)
@@ -518,7 +502,6 @@ def test_get_data_model_types_refuses_a_value_that_is_no_model_type() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_parser_simple_field_falls_back_for_processed_values() -> None:
-    """Retain Pydantic validation for constraints, extras, and const fields."""
     constrained = _construct_parser_simple_field(data_type=DataType(type="str"), constraints={})
     with_extras = _construct_parser_simple_field(
         data_type=DataType(type="str"),
@@ -645,8 +628,6 @@ def test_parser_simple_field_call_keywords_match_model_fields() -> None:
 def test_parser_simple_field_matches_public_constructor_for_schema_states(
     use_missing_sentinel: bool,
 ) -> None:
-    """Compare actual parser states with public validation across field-state pairs."""
-
     class PublicDataModelField(DataModelField):
         pass
 
@@ -691,7 +672,6 @@ def test_parser_simple_field_matches_public_constructor_for_schema_states(
 
 @pytest.mark.allow_direct_assert
 def test_parser_neutral_field_uses_internal_constructor() -> None:
-    """Construct schema-free fields through the parser-owned fast path."""
     data_model_types = get_data_model_types(DataModelType.PydanticV2BaseModel)
     parser = JsonSchemaParser(
         "{}",
@@ -722,7 +702,6 @@ def test_parser_neutral_field_uses_internal_constructor() -> None:
 
 @pytest.mark.allow_direct_assert("unit test for subclass hook dispatch")
 def test_finalize_type_alias_users_preserves_subclass_hooks() -> None:
-    """Preserve subclass overrides for regex engine, data type traversal, and rejected patterns."""
     active = False
 
     class CustomBaseModel(BaseModel):

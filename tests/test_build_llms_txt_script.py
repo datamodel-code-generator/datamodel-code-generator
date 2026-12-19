@@ -44,7 +44,6 @@ def test_build_llms_txt_check_is_up_to_date(tmp_path: Path) -> None:
 
 
 def test_build_llms_txt_builds_the_missing_guide_page_first(tmp_path: Path) -> None:
-    """A local run builds the upgrade guide's all-changes page the deploy builds, so llms.txt keeps listing it."""
     docs = tmp_path / "docs"
     (docs / "migration").mkdir(parents=True)
     build_llms_txt.build_missing_guide(docs, MIGRATION_SCRIPT)
@@ -54,7 +53,6 @@ def test_build_llms_txt_builds_the_missing_guide_page_first(tmp_path: Path) -> N
 
 
 def test_build_llms_txt_builds_the_preset_pages_first(tmp_path: Path) -> None:
-    """A local run builds the preset pages the deploy builds, also over a stale page, so llms.txt reads them current."""
     docs = tmp_path / "docs"
     docs.mkdir()
     (docs / "presets.md").write_text("stale\n", encoding="utf-8")
@@ -70,7 +68,6 @@ def test_build_llms_txt_builds_the_preset_pages_first(tmp_path: Path) -> None:
 def test_build_llms_txt_writes_both_files_and_checks_only_the_index(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The build writes llms.txt and llms-full.txt; --check compares llms.txt alone, so no llms-full.txt is needed."""
     monkeypatch.setattr(sys, "argv", ["build_llms_txt.py", "--output-dir", str(tmp_path)])
     codes = [build_llms_txt.main()]
     written = sorted(path.name for path in tmp_path.iterdir())
@@ -82,7 +79,6 @@ def test_build_llms_txt_writes_both_files_and_checks_only_the_index(
 
 
 def test_clean_summary_text_removes_markdown_links_and_heading_attrs() -> None:
-    """llms.txt summaries do not leak raw Markdown link or heading syntax."""
     output = "\n".join((
         build_llms_txt.clean_summary_text(
             "See [Supported Data Types](./supported-data-types.md#openapi-3-and-json-schema) for details."
@@ -95,7 +91,6 @@ def test_clean_summary_text_removes_markdown_links_and_heading_attrs() -> None:
 
 
 def test_generate_llms_full_txt_strips_trailing_whitespace() -> None:
-    """llms-full.txt output does not retain source line-end whitespace."""
     output = build_llms_txt.generate_llms_full_txt([
         build_llms_txt.PageInfo(
             title="Example",

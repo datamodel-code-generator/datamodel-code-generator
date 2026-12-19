@@ -48,7 +48,6 @@ class CallableType:
 
 @pytest.mark.allow_direct_assert
 def test_generate_prompt_json_serializes_fallback_current_options() -> None:
-    """Serialize current options even when argparse has no matching action."""
     args = Namespace(
         output_format="json",
         generate_prompt="",
@@ -71,7 +70,6 @@ def test_generate_prompt_json_serializes_fallback_current_options() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_prompt_option_metadata_fallbacks() -> None:
-    """Cover fallback metadata paths for non-standard argparse actions."""
     parser = ArgumentParser()
     callable_type = CallableType()
     short_action = parser.add_argument("-x", dest="x")
@@ -89,13 +87,11 @@ def test_prompt_option_metadata_fallbacks() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_format_current_options_without_parser() -> None:
-    """Format current options when no parser metadata is available."""
     assert _actions_by_dest(None) == {}
     assert _format_current_options(Namespace(disabled=False), None) == "(No options specified)"
 
 
 def test_generate_prompt_uses_default_parser_for_text_output() -> None:
-    """Use the shared parser when generate_prompt is called without one."""
     prompt = generate_prompt(Namespace(output_format="text", generate_prompt="", input="schema.json"), "HELP")
 
     assert_output(prompt)

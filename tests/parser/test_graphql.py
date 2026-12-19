@@ -27,7 +27,6 @@ def _assert_collection_options_output(output: object) -> None:
 
 
 def test_graphql_field_enum(output_file: Path) -> None:
-    """Test parsing GraphQL field with enum default value."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "field-default-enum.graphql",
         output_path=output_file,
@@ -37,7 +36,6 @@ def test_graphql_field_enum(output_file: Path) -> None:
 
 
 def test_graphql_union_aliased_bug(output_file: Path) -> None:
-    """Test parsing GraphQL union with aliased types."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "union-aliased-bug.graphql",
         output_path=output_file,
@@ -46,7 +44,6 @@ def test_graphql_union_aliased_bug(output_file: Path) -> None:
 
 
 def test_graphql_union_commented(output_file: Path) -> None:
-    """Test parsing GraphQL union with comments."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "union-commented.graphql",
         output_path=output_file,
@@ -55,7 +52,6 @@ def test_graphql_union_commented(output_file: Path) -> None:
 
 
 def test_graphql_union_with_prefix(output_file: Path) -> None:
-    """Test parsing GraphQL union with class name prefix (Unions should reference prefixed class names)."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "union.graphql",
         output_path=output_file,
@@ -65,7 +61,6 @@ def test_graphql_union_with_prefix(output_file: Path) -> None:
 
 
 def test_graphql_parser_options_path_collection_options_parse() -> None:
-    """Exercise direct GraphQLParser options that are consumed while parsing."""
     parser = GraphQLParser(
         source=GRAPHQL_COLLECTION_OPTIONS_PATH,
         use_standard_collections=True,
@@ -80,7 +75,6 @@ def test_graphql_parser_options_path_collection_options_parse() -> None:
 
 
 def test_graphql_parser_text_collection_options_parse() -> None:
-    """Exercise in-memory GraphQL input without changing generated output."""
     parser = GraphQLParser(
         source=GRAPHQL_COLLECTION_OPTIONS_PATH.read_text(encoding="utf-8"),
         use_standard_collections=True,
@@ -93,7 +87,6 @@ def test_graphql_parser_text_collection_options_parse() -> None:
 
 
 def test_graphql_parser_config_path_collection_options_parse() -> None:
-    """Exercise GraphQLParser config object options that are consumed while parsing."""
     parser = GraphQLParser(
         source=GRAPHQL_COLLECTION_OPTIONS_PATH,
         config=GraphQLParserConfig(
@@ -112,7 +105,6 @@ def test_graphql_parser_config_path_collection_options_parse() -> None:
 
 
 def test_graphql_generate_config_path_collection_options_parse(output_file: Path) -> None:
-    """Exercise generate(config=...) GraphQL options that are consumed while parsing."""
     config = GenerateConfig(
         input_file_type=InputFileType.GraphQL,
         output=output_file,
@@ -175,7 +167,6 @@ def test_create_data_model_class_decorators() -> None:
 
 
 def test_graphql_no_typename(output_file: Path) -> None:
-    """Test that --graphql-no-typename excludes typename__ field from all types."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "no-typename.graphql",
         output_path=output_file,
@@ -185,7 +176,6 @@ def test_graphql_no_typename(output_file: Path) -> None:
 
 
 def test_graphql_typename_included_by_default(output_file: Path) -> None:
-    """Regression test: typename__ field is included by default."""
     run_main_with_args([
         "--input",
         str(GRAPHQL_DATA_PATH / "no-typename.graphql"),
@@ -200,7 +190,6 @@ def test_graphql_typename_included_by_default(output_file: Path) -> None:
 
 
 def test_graphql_schema_features() -> None:
-    """Test that GraphQLParser has schema_features property returning JsonSchemaFeatures."""
     from inline_snapshot import snapshot
 
     from datamodel_code_generator.parser.schema_version import JsonSchemaFeatures

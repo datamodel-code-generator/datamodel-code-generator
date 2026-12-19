@@ -46,7 +46,6 @@ if TYPE_CHECKING:
 @pytest.mark.parametrize("emit_metadata", [False, True], ids=["python-only", "metadata"])
 @pytest.mark.parametrize("mode", ["root_model", "root_model_type_alias", "type_alias"])
 def test_root_model_metadata_names(output_file: Path, entry_point: str, emit_metadata: bool, mode: str) -> None:
-    """Metadata resolves runtime fields while aliases and Python output stay stable."""
     input_path = JSON_SCHEMA_DATA_PATH / "root_model_metadata.json"
     metadata_path = output_file.with_suffix(".metadata.json")
     options = {} if mode == "root_model" else {f"use_{mode}": True}
@@ -132,7 +131,6 @@ def test_root_model_metadata_names(output_file: Path, entry_point: str, emit_met
 def test_emit_model_metadata_names_the_input_file_document_hash(
     output_file: Path, input_path: Path, input_file_type: InputFileTypeLiteral | None
 ) -> None:
-    """The input file's document is ``#`` given or detected, also in a ``$ref`` naming it; other files keep names."""
     metadata_path = output_file.with_suffix(".metadata.json")
     run_main_and_assert(
         input_path=input_path,
@@ -247,7 +245,6 @@ def test_reuse_model_subclass_metadata(tmp_path: Path, output_dir: Path, input_p
 def test_emit_model_metadata_expands_the_home_directory(
     update_lock: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Write `--emit-model-metadata=~/...` under the home directory, as `--output` is and a staged run publishes it."""
     home = tmp_path / "home"
     caller = tmp_path / "caller"
     home.mkdir()
@@ -267,7 +264,6 @@ def test_emit_model_metadata_expands_the_home_directory(
 
 
 def test_schema_location_metadata_of_shared_dict_input(tmp_path: Path) -> None:
-    """Locate the models of a dict input where it shares objects and holds a cycle, without changing the input."""
     inner: dict[str, Any] = {"type": "object", "properties": {"y": {"type": "integer"}}}
     shared: dict[str, Any] = {"type": "object", "properties": {"inner": inner, "kind": {"type": "string"}}}
     cycle: dict[str, Any] = {}
@@ -331,7 +327,6 @@ def test_schema_location_of_schemas_a_custom_parser_rewrites(
 
 
 def test_a_check_flag_of_the_package_with_an_invalid_value_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A value that is not `0`, `1` or `report:<path>` is rejected when the parse reads the flags of its checks."""
     monkeypatch.setenv(CHECK_SCHEMA_GRAPH_ENV, "report:")
     parser = OpenAPIParser(OPEN_API_DATA_PATH / "schema_location_alias.yaml", formatters=[Formatter.BUILTIN])
     with pytest.raises(ValueError, match=rf"^{CHECK_SCHEMA_GRAPH_ENV}='report:': expected 0, 1 or report:<path>$"):

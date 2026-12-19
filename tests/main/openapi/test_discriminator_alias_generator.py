@@ -30,7 +30,6 @@ DOCUMENTS = (
 @pytest.mark.parametrize("extra_args", [[], ["--snake-case-field"]], ids=["default", "snake-case-field"])
 @pytest.mark.parametrize("alias_generator", ["to_snake", "to_camel", "to_pascal"])
 def test_appended_tag_field_keeps_wire_name(alias_generator: str, extra_args: list[str], output_file: Path) -> None:
-    """Give the appended tag field of ``Cat`` the wire name ``petType``, which ``Dog`` declares, so ``Pet`` imports."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "discriminator_alias_generator.yaml",
         output_path=output_file,

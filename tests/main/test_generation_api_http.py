@@ -14,7 +14,6 @@ SOURCE = DATA / "generation_platform/api_scope"
 
 
 def test_api_url_path_item(local_http_server: str) -> None:  # ruff: ignore[redefined-while-unused] - Request the imported fixture.
-    """Keep external Path Item reference context across actual HTTP fetches."""
     for filename in ("external.json", "library.json"):
         _SchemaHandler.routes[f"/{filename}"] = (
             200,
@@ -41,7 +40,6 @@ def test_api_url_path_item(local_http_server: str) -> None:  # ruff: ignore[rede
 
 
 def test_api_empty_remote_lock(local_http_server: str, tmp_path: Path) -> None:  # ruff: ignore[redefined-while-unused]
-    """Publish and verify a real empty API lock without creating a model artifact."""
     _SchemaHandler.routes["/empty-api.json"] = (
         200,
         {"content-type": "application/json"},

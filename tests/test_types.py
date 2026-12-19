@@ -46,7 +46,6 @@ if TYPE_CHECKING:
 
 
 def test_union_int_float_conversion_after_json_round_trip() -> None:
-    """Retain explicit float conversion without rounding the serialized integer operands."""
     data_path = Path(__file__).parent / "data"
     adapter = TypeAdapter(list[UnionIntFloat])
     values = adapter.validate_json((data_path / "payloads" / "union_int_float.json").read_text(encoding="utf-8"))
@@ -61,7 +60,6 @@ def test_union_int_float_conversion_after_json_round_trip() -> None:
 
 
 def test_is_data_model_field_uses_structural_contract() -> None:
-    """Recognize only parents exposing the writable data_type contract."""
     from types import SimpleNamespace
 
     data_type = DataType(type="str")
@@ -72,13 +70,11 @@ def test_is_data_model_field_uses_structural_contract() -> None:
 
 
 def test_data_type_rejects_non_binding_python_type_context() -> None:
-    """Parser/model objects cannot cross the structured annotation boundary."""
     with pytest.raises(ValueError, match="python_type must be a BoundPythonType"):
         DataType(type="str", python_type=object())
 
 
 def test_data_type_accepts_explicit_empty_python_type_context() -> None:
-    """An explicitly empty binding context keeps the ordinary fast path."""
     data_type = DataType(type="str", python_type=None)
 
     assert data_type.python_type is None
@@ -123,7 +119,6 @@ def test_get_optional_type(input_: str, use_union_operator: bool, expected: str)
 
 
 def test_get_optional_type_cache_clear_preserves_value() -> None:
-    """Clearing the bounded cache must not change get_optional_type results."""
     optional_type = get_optional_type("str | None", True)
 
     get_optional_type.cache_clear()
@@ -132,13 +127,10 @@ def test_get_optional_type_cache_clear_preserves_value() -> None:
 
 
 def test_chain_as_tuple_chains_multiple_iterables() -> None:
-    """Test chain_as_tuple handles the general path for more than two iterables."""
     assert chain_as_tuple((1,), (2,), (3,)) == (1, 2, 3)
 
 
 def test_is_data_model_field_matches_structural_type_contract() -> None:
-    """The runtime predicate must accept exactly field-like DataType owners."""
-
     class FieldLike:
         data_type = DataType(type="str")
 
@@ -252,7 +244,6 @@ def test_remove_none_from_union(type_str: str, use_union_operator: bool, expecte
     ],
 )
 def test_remove_none_from_union_short_strings(type_str: str, use_union_operator: bool, expected: str) -> None:
-    """Test _remove_none_from_union with short strings to verify index bounds safety."""
     assert _remove_none_from_union(type_str, use_union_operator=use_union_operator) == expected
 
 
@@ -284,7 +275,6 @@ def test_datatype_deepcopy_with_circular_references() -> None:
 
 
 def test_datatype_remove_reference_detaches_compatibility_child() -> None:
-    """Test removing a reference keeps the reference children list in sync."""
     from datamodel_code_generator.model.base import DataModelFieldBase  # noqa: F401
 
     reference = Reference(path="Model", original_name="Model", name="Model")
@@ -297,13 +287,11 @@ def test_datatype_remove_reference_detaches_compatibility_child() -> None:
 
 
 def test_datatype_replace_reference_requires_a_reference() -> None:
-    """Refuse to replace the reference of a type that holds none."""
     with pytest.raises(Exception, match=r"`DataType.replace_reference\(\)` can't be called"):
         DataType().replace_reference(None)
 
 
 def test_datatype_swap_with_leaves_a_type_without_a_parent_alone() -> None:
-    """Swapping a type that has no parent only detaches it: nothing holds the new type."""
     old, new = DataType(type="int"), DataType(type="str")
 
     old.swap_with(new)
@@ -313,7 +301,6 @@ def test_datatype_swap_with_leaves_a_type_without_a_parent_alone() -> None:
 
 
 def test_union_int_float_public_conversions() -> None:
-    """Convert a UnionIntFloat to int, and validate instances, numeric strings and other values."""
     value = UnionIntFloat(3.7)
 
     assert int(value) == 3
@@ -336,7 +323,6 @@ def test_hostname_regex_aliases_canonical_data_type_manager() -> None:
 
 
 def test_common_data_type_manager_declares_only_decimal_value_semantics() -> None:
-    """Common Python model outputs classify Decimal without knowing Pydantic helpers."""
     from datamodel_code_generator.model.types import DataTypeManager as CommonDataTypeManager
     from datamodel_code_generator.types import DECIMAL_DEFAULT_VALUE_DESCRIPTOR
 
@@ -439,7 +425,6 @@ def test_python_literal_helpers_render_code_and_tuple_values() -> None:
     ],
 )
 def test_public_type_names_are_names_of_the_target(target: PythonVersion | None, is_name: bool, rendered: str) -> None:
-    """A public type name is a name of the target Python, the newest by default; U+1E4D0 is a letter from 3.12 on."""
     assert is_safe_public_type_name("mypkg.\U0001e4d0T", target=target) is is_name
     assert represent_untrusted_public_type_name("mypkg.\U0001e4d0T", target=target) == rendered
 
@@ -464,12 +449,10 @@ _DICT_INSIDE_ITSELF["self"] = _DICT_INSIDE_ITSELF
     ],
 )
 def test_stable_repr_and_pformat_write_ascii_text_as_repr_and_pprint(value: object) -> None:
-    """``stable_repr`` and ``stable_pformat`` write a value whose text is ASCII as ``repr()`` and ``pprint`` do."""
     assert (stable_repr(value), stable_pformat(value)) == (repr(value), pformat(value))
 
 
 def test_decimal_detection_and_integer_constraint_edges() -> None:
-    """Test Decimal detection and integer constraint normalization edge cases."""
     sentinel = object()
 
     assert _contains_decimal([Decimal(1)])
@@ -504,7 +487,6 @@ def test_datatype_deepcopy_with_nested_data_types() -> None:
 
 
 def test_datatype_deepcopy_memo_prevents_duplicate_copies() -> None:
-    """Test that the memo dictionary prevents duplicate copies of the same object."""
     from copy import deepcopy
 
     # Import DataModelFieldBase first to trigger model_rebuild
@@ -533,7 +515,6 @@ def test_datatype_deepcopy_memo_prevents_duplicate_copies() -> None:
 
 
 def test_datatype_deepcopy_with_none_memo() -> None:
-    """Test __deepcopy__ when called with memo=None (covers memo initialization)."""
     # Import DataModelFieldBase first to trigger model_rebuild
     from datamodel_code_generator.model.base import DataModelFieldBase  # noqa: F401
     from datamodel_code_generator.types import DataType
@@ -549,7 +530,6 @@ def test_datatype_deepcopy_with_none_memo() -> None:
 
 
 def test_datatype_type_hint_container_precedence_matches_base_type_hint() -> None:
-    """Pin asymmetric container precedence for type_hint and base_type_hint."""
     from datamodel_code_generator.model.base import DataModelFieldBase  # noqa: F401
 
     cases = [
@@ -576,7 +556,6 @@ def test_datatype_type_hint_container_precedence_matches_base_type_hint() -> Non
 def test_datatype_fixed_length_tuple_renders_without_repeated_data_types(
     data_types: list[DataType], tuple_item_count: int, expected: str, expected_imports: tuple[object, ...]
 ) -> None:
-    """Render homogeneous tuples from one item type without expanding the type tree."""
     data_type = DataType(data_types=data_types, is_tuple=True, tuple_item_count=tuple_item_count)
 
     assert data_type.type_hint == expected
@@ -585,7 +564,6 @@ def test_datatype_fixed_length_tuple_renders_without_repeated_data_types(
 
 
 def test_external_datatype_subclass_keeps_legacy_rendering_contract() -> None:
-    """External DataType subclasses retain discriminator and base-hint behavior."""
     from datamodel_code_generator.model.base import DataModelFieldBase  # noqa: F401
 
     class ExternalDataType(DataType):
@@ -607,7 +585,6 @@ def test_external_datatype_subclass_keeps_legacy_rendering_contract() -> None:
 
 
 def test_type_map_factory_validates_external_datatype_subclass() -> None:
-    """Type maps built from an external DataType subclass run its validators on every entry."""
     from pydantic import field_validator
 
     from datamodel_code_generator.model.pydantic_v2 import types as pydantic_v2_types
@@ -624,7 +601,6 @@ def test_type_map_factory_validates_external_datatype_subclass() -> None:
 
 
 def test_datatype_type_hint_uses_dict_key_render_selector() -> None:
-    """Pin dict key rendering for constrained key types."""
     from datamodel_code_generator.model.base import DataModelFieldBase  # noqa: F401
 
     data_type = DataType(
@@ -638,7 +614,6 @@ def test_datatype_type_hint_uses_dict_key_render_selector() -> None:
 
 
 def test_datatype_type_hint_keeps_bare_dict_without_inner_type() -> None:
-    """Pin bare dict rendering when no key or value type is available."""
     from datamodel_code_generator.model.base import DataModelFieldBase  # noqa: F401
 
     data_type = DataType(is_dict=True)
@@ -648,7 +623,6 @@ def test_datatype_type_hint_keeps_bare_dict_without_inner_type() -> None:
 
 
 def test_datatype_type_hint_without_container_flag_returns_inner_type() -> None:
-    """Pin the fallback path when no configured container flag matches."""
     from datamodel_code_generator.model.base import DataModelFieldBase  # noqa: F401
 
     data_type = DataType(data_types=[DataType(type="str")])
@@ -659,7 +633,6 @@ def test_datatype_type_hint_without_container_flag_returns_inner_type() -> None:
 
 
 def test_datatype_module_name_reads_reference_source_attribute() -> None:
-    """Pin module-name lookup through the reference source."""
     from datamodel_code_generator.model.base import DataModelFieldBase  # noqa: F401
 
     class ModuleReferenceSource:
@@ -677,7 +650,6 @@ def test_datatype_module_name_reads_reference_source_attribute() -> None:
 
 
 def test_datatype_base_type_hint_applies_reference_nullability() -> None:
-    """Pin nullable reference propagation for base type hints."""
     from datamodel_code_generator.model.base import DataModelFieldBase  # noqa: F401
 
     class NullableReferenceSource:
@@ -696,7 +668,6 @@ def test_datatype_base_type_hint_applies_reference_nullability() -> None:
 
 
 def test_datatype_nullable_reference_keeps_alias_non_optional() -> None:
-    """Pin alias guard before applying reference nullability."""
     from datamodel_code_generator.model.base import DataModelFieldBase  # noqa: F401
 
     class AliasNullableReferenceSource:
@@ -752,7 +723,6 @@ def test_datatype_union_rendering_preserves_order_and_base_selector(
     expected_type_hint: str,
     expected_base_type_hint: str,
 ) -> None:
-    """Pin order-sensitive union rendering and base hint recursion."""
     from datamodel_code_generator.model.base import DataModelFieldBase  # noqa: F401
 
     data_type = DataType(data_types=data_types())
@@ -773,7 +743,6 @@ def test_datatype_repeated_property_access_writes_no_nullability(
     expected_first: str,
     expected_second: str,
 ) -> None:
-    """Pin repeated hint rendering: a union renders its members' None without writing it."""
     from datamodel_code_generator.model.base import DataModelFieldBase  # noqa: F401
 
     child = DataType(data_types=[DataType(type="str"), DataType(type="None")])
@@ -809,7 +778,6 @@ def test_datatype_optional_func_type_hint_order(
     expected_type_hint: str,
     expected_base_type_hint: str,
 ) -> None:
-    """Pin optional wrapping before function kwargs rendering."""
     from datamodel_code_generator.model.base import DataModelFieldBase  # noqa: F401
 
     data_type = data_type_factory()
@@ -819,7 +787,6 @@ def test_datatype_optional_func_type_hint_order(
 
 
 def test_datatype_deepcopy_memo_cache_hit() -> None:
-    """Test that memo cache returns the same object for repeated references."""
     # Import DataModelFieldBase first to trigger model_rebuild
     from datamodel_code_generator.model.base import DataModelFieldBase  # noqa: F401
     from datamodel_code_generator.types import DataType

@@ -20,7 +20,6 @@ if TYPE_CHECKING:
 def test_diff_against_identical_inputs_share_the_default_timestamp_across_generation_runs(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A real formatter crossing a second boundary does not create a header-only diff."""
     CodeFormatter.apply_count = 0
     CodeFormatter.crossed_second_boundary = False
     input_path = DATA_PATH / "jsonschema" / "input_diff" / "same_new.json"
