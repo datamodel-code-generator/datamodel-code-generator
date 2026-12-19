@@ -121,6 +121,7 @@ import ast
 import contextlib
 import datetime as dt
 import fnmatch
+import functools
 import hashlib
 import json
 import os
@@ -1209,13 +1210,33 @@ def cell_signature(
 def signature(
     gate: Gate, target: Path, backend: str, payloads: Path | None, *, targets: bool = False
 ) -> dict[str, Any]:
-    """Compute a behaviour signature in a fresh process of the candidate's interpreter.
+    """Compute a behaviour signature in a fresh process of the candidate's interpreter, or read the one kept for it.
 
-    With `targets`, `target` is a run's directory whose target packages are signed beside its models.
+    With `targets`, `target` is a run's directory whose target packages are signed beside its models. A signature
+    depends only on the files the signed modules can import, the payloads, the backend, the signer, the interpreter and
+    its packages (no output of a cell imports the generator), so one computed from the same of each is kept in the cache
+    directory, for this version of the script alone: the base's gate (`base_gate`) must not read what a changed one
+    keeps. A failed one (the timeout, a crash) is not kept.
     """
     flags = [_behaviour_signature.TARGETS_FLAG] if targets else []
-    arguments = [backend, *([str(payloads)] if payloads else []), *flags]
-    return _signed(gate.signature_python or gate.candidate_python, gate.timeout, target, arguments)
+    python = gate.signature_python or gate.candidate_python
+    root = target if targets else target.parent
+    files = [
+        (path.relative_to(root).as_posix(), _file_hash(path)) for path in sorted(root.rglob("*")) if path.is_file()
+    ]
+    drawn = _file_hash(payloads) if payloads else None
+    signer = [_file_hash(Path(__file__)), signer_hash(), *_installed(python)]
+    given = [*signer, files, drawn, None if targets else target.name, backend, flags]
+    kept = gate.payload_dir.with_name("signatures") / f"{_stable(json.dumps(given))}.json"
+    with gate.lock:
+        lock = gate.draw_locks.setdefault(kept.name, threading.Lock())
+    with lock:
+        if kept.exists():
+            return json.loads(kept.read_text(encoding="utf-8"))
+        signed = _signed(python, gate.timeout, target, [backend, *([str(payloads)] if payloads else []), *flags])
+        if not signed.get(SIGNATURE_FAILED):
+            _write_json(kept, signed, sort_keys=False)  # the notes of a cell print its mappings in the signer's order
+    return signed
 
 
 def signature_of(python: Path, timeout: int, target: Path, backend: str, payloads: Path | None) -> dict[str, Any]:
@@ -3048,20 +3069,31 @@ def era_python(version: str, cache_dir: Path) -> Path:
     raise SystemExit(msg)
 
 
-def _write_json(path: Path, data: object) -> None:
+def _write_json(path: Path, data: object, *, sort_keys: bool = True) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
-    tmp.write_text(json.dumps(data, sort_keys=True), encoding="utf-8")
+    tmp.write_text(json.dumps(data, sort_keys=sort_keys), encoding="utf-8")
     tmp.replace(path)
 
 
-def release_environment(python: Path) -> str:
-    freeze = subprocess.run(
-        ["uv", "pip", "freeze", "--python", str(python)], capture_output=True, text=True, check=True
-    ).stdout
+@functools.cache
+def _installed(python: Path) -> tuple[str, list[str]]:
+    """Return the full version of an interpreter and its packages but the generator, as `pip freeze` pins."""
+    version, freeze = (
+        subprocess.run(command, capture_output=True, text=True, check=True).stdout
+        for command in ([str(python), "-VV"], ["uv", "pip", "freeze", "--python", str(python)])
+    )
     is_generator = compare_release._is_generator_requirement  # ruff: ignore[private-member-access]
-    pins = sorted(line for line in freeze.splitlines() if line and not is_generator(line))
+    return version, sorted(line for line in freeze.splitlines() if line and not is_generator(line))
+
+
+def release_environment(python: Path) -> str:
+    pins = _installed(python)[1]
     return json.dumps([*compare_release._probe(python), pins])  # ruff: ignore[private-member-access]
+
+
+def _file_hash(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def signer_hash() -> str:
@@ -3069,7 +3101,7 @@ def signer_hash() -> str:
 
     A signature is only comparable with one the same signer wrote, so records and their signature files carry it.
     """
-    return hashlib.sha256(SIGNATURE_SCRIPT.read_bytes()).hexdigest()
+    return _file_hash(SIGNATURE_SCRIPT)
 
 
 def record_cell(gate: Gate, cell: Cell, args: list[str], out: Path, identity: str) -> dict[str, Any]:

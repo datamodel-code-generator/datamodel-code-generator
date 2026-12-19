@@ -3081,6 +3081,54 @@ def test_record_shards_merge_into_the_unsharded_record(tmp_path: Path) -> None:
 
 
 @needs("posix")
+def test_a_signature_is_kept_for_the_same_files_and_signer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A signature is read back for equal files, payloads and scripts only, and a failed one is computed again."""
+    kept = tmp_path / "cache" / "signatures"
+    gate = SimpleNamespace(
+        signature_python=None,
+        candidate_python=Path(sys.executable),
+        timeout=60,
+        payload_dir=tmp_path / "cache" / "payloads",
+        draw_locks={},
+        lock=threading.Lock(),
+    )
+    lines = []
+
+    def sign(case: str, field: str = "name: str", payload: object = "a") -> None:
+        directory = tmp_path / case.replace(" ", "-")
+        directory.mkdir()
+        model = directory / "model.py"
+        model.write_text(
+            f"from pydantic import BaseModel\n\n\nclass Model(BaseModel):\n    {field}\n", encoding="utf-8"
+        )
+        payloads = directory.with_suffix(".json")
+        payloads.write_text(json.dumps([{"id": "v0", "payload": {"name": payload}}]), encoding="utf-8")
+        signature = behaviour_diff.signature(gate, model, "pydantic_v2.BaseModel", payloads)
+        result = "read" if "marked" in signature else signature.get("import_error", "computed")
+        lines.append(f"{case}: {result}, {len(_tree(kept))} kept")
+        for file in kept.iterdir():
+            marked = {**json.loads(file.read_text(encoding="utf-8")), "marked": True}
+            file.write_text(json.dumps(marked), encoding="utf-8")
+
+    sign("first")
+    sign("the same in another directory")
+    sign("another module", field="name: int")
+    sign("another payload", payload=1)
+    gate.timeout = 0
+    sign("a timeout", field="name: bytes")
+    gate.timeout = 60
+    sign("the same after the timeout", field="name: bytes")
+    with monkeypatch.context() as patch:
+        signer = tmp_path / "signer.py"
+        signer.write_bytes(behaviour_diff.SIGNATURE_SCRIPT.read_bytes() + b"# another signer\n")
+        patch.setattr(behaviour_diff, "SIGNATURE_SCRIPT", signer)
+        sign("another signer")
+    monkeypatch.setattr(behaviour_diff, "__file__", str(tmp_path / "first" / "model.py"))
+    sign("another version of the gate")
+    assert_output("\n".join(lines) + "\n")
+
+
+@needs("posix")
 def test_records_follow_the_signer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A record carries the hash of the signer that wrote it; signatures and records of two signers do not mix."""
     common = [
