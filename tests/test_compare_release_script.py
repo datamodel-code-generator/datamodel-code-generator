@@ -1539,6 +1539,24 @@ def test_compare_release_evidence_oracle(case: str, tmp_path: Path) -> None:
 @pytest.mark.allow_direct_assert(
     "an oracle case fails on its own verdict, never through a stored output a fix run accepts"
 )
+@needs("sys-monitoring")
+def test_compare_release_never_reads_bytecode(tmp_path: Path) -> None:
+    """Git is not asked for the bytecode of the working tree, which another run that imports it replaces meanwhile.
+
+    A file git cannot read stands for one that is gone between its listing and its read.
+    """
+    repo, command = _oracle_project(tmp_path, ORACLES["f3_ternary_arm"])
+    for name in ("__pycache__/arguments.cpython-314.pyc.4711", "parser/__pycache__/base.cpython-314.pyc", "old.pyc"):
+        path = repo / "src" / "datamodel_code_generator" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"")
+        path.chmod(0)
+    assert _compare(repo, command, REACHED) == "complete"
+
+
+@pytest.mark.allow_direct_assert(
+    "an oracle case fails on its own verdict, never through a stored output a fix run accepts"
+)
 @needs("no-sys-monitoring")
 def test_compare_release_measures_nothing_without_sys_monitoring(tmp_path: Path) -> None:
     repo, command = _oracle_project(tmp_path, ORACLES["f3_ternary_arm"])

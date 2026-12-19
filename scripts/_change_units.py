@@ -82,6 +82,8 @@ if TYPE_CHECKING:
 
 PACKAGE = "datamodel_code_generator"
 PACKAGE_SOURCE = f"src/{PACKAGE}"
+PACKAGE_FILES = (PACKAGE_SOURCE, ":(exclude,glob)**/__pycache__/**", ":(exclude,glob)**/*.py[co]")
+"""The pathspec of the package without its bytecode: a Python that imports the tree replaces it while git reads."""
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 """A hunk of ``git diff -U0``: the first removed line, their count, the first added line, their count."""
 SIDES = ("base", "head")
@@ -228,13 +230,13 @@ def file_changes(repo: Path, base: str, candidate: str | None) -> list[FileChang
     """
     options = ["diff", "-U0", "--no-color", "--no-ext-diff", "-M", "--src-prefix=a/", "--dst-prefix=b/"]
     if candidate:
-        text = git(repo, *options, base, candidate, "--", PACKAGE_SOURCE)
+        text = git(repo, *options, base, candidate, "--", *PACKAGE_FILES)
     else:
         with tempfile.TemporaryDirectory() as tmp:
             index = Path(tmp) / "index"
             git(repo, "read-tree", base, index=index)
-            git(repo, "add", "-A", "--", PACKAGE_SOURCE, index=index)
-            text = git(repo, *options, "--cached", base, "--", PACKAGE_SOURCE, index=index)
+            git(repo, "add", "-A", "--", *PACKAGE_FILES, index=index)
+            text = git(repo, *options, "--cached", base, "--", *PACKAGE_FILES, index=index)
     found: list[FileChange] = []
     for line in text.splitlines():
         if line.startswith("diff --git "):
@@ -251,11 +253,7 @@ def file_changes(repo: Path, base: str, candidate: str | None) -> list[FileChang
         elif match := HUNK.match(line):
             first, count, start, added = (int(group) if group is not None else 1 for group in match.groups())
             found[-1].hunks.append((range(first, first + count), range(start, start + added)))
-    return [change for change in found if not any(_bytecode(path) for path in (change.base, change.head) if path)]
-
-
-def _bytecode(path: str) -> bool:
-    return "__pycache__" in Path(path).parts or path.endswith((".pyc", ".pyo"))
+    return found
 
 
 def module_name(path: str) -> str:
