@@ -282,7 +282,7 @@ jobs:
             - Read-boundary marker: ${{ steps.pr-diff.outputs.marker_path }}
 
             The analysis context lists the change records this PR adds, edits or deletes under Declared Changes, and ends with the behaviour diff gate's classification of this PR's default-output changes.
-            Use the behaviour diff as evidence for Code Generation Changes and Default Behavior Changes: accepted and violation cells change behaviour, the other classes do not. The cells compare with the last release, so a cell whose records are not under Declared Changes shows a change an earlier PR made and declared: it is no evidence of a change of this PR, which its own diff shows.
+            Use the behaviour diff as evidence for Code Generation Changes and Default Behavior Changes: accepted and violation cells change behaviour, the other classes do not. The cells compare with the last release, so a cell whose records are not under Declared Changes shows a change an earlier PR made and declared. Such a cell is evidence of a change of this PR only together with a source change in the prepared diff that reaches its output.
             A breaking change is declared when a record under Declared Changes describes it: its title, summary, kind and the stored outputs it covers name that change. Records of the categories harness, internal and docs-text declare that the package behaves the same; a breaking change they cover is undeclared. Report a declared change only when its record leaves out part of it, and say which part.
 
             Ground rules:
