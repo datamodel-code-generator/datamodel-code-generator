@@ -28,8 +28,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser._pipeline import Runner
     from datamodel_code_generator.types import DataType, DataTypeManager
 
-__all__ = ["DecideHost", "decide"]
-
 
 class DecideHost(ReplacedRootsHost, GenerationStoreHost, TargetPythonVersionHost, Protocol):
     """The decision registry, the generation store and the type manager of the parser that the decision phase reads."""

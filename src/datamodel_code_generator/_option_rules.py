@@ -340,18 +340,3 @@ def _validate_alias_generator(output_model_type: DataModelType, alias_generator:
         return
     msg = "`--alias-generator` is only supported for `--output-model-type pydantic_v2.BaseModel`"
     raise Error(msg)
-
-
-__all__ = [
-    "IMPLIED_OPTIONS",
-    "OPTION_RELATIONS",
-    "TARGET_INPUTS",
-    "TARGET_REQUIRED_OPTIONS",
-    "OptionRelation",
-    "check_option_relation",
-    "check_option_relations",
-    "enable_implied_options",
-    "enabled_implied_options",
-    "implied_option_sources",
-    "implied_options",
-]

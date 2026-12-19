@@ -41,16 +41,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator._target_module import TypeNames
     from datamodel_code_generator._target_templates import Templated
 
-__all__ = (
-    "WebhookEvent",
-    "WebhookSpec",
-    "key_class",
-    "plan_webhooks",
-    "webhook_dependencies",
-    "webhook_files",
-    "webhook_uses",
-)
-
 _SENDERS: Final = frozenset({"webhook", "callback"})
 _CRYPTOGRAPHY: Final = "cryptography>=50.0.0"
 
