@@ -19,7 +19,7 @@ from itertools import islice
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Final, Literal, TypeAlias, cast
 
-from typing_extensions import Protocol, Sentinel, final
+from typing_extensions import Protocol, Sentinel, final, override
 
 from datamodel_code_generator._constraint_applicability import (
     ITEM_COUNT_KEYWORDS,
@@ -426,6 +426,16 @@ def _dump_drops_inherited_null(dump: Mapping[str, Any]) -> bool:
 
 class InheritedSchemasHost(RwSplitHost, Protocol):
     """The options, caches and hooks of the parser that the inherited schema reading reads."""
+
+    @property
+    @override
+    def _inherited_base_lists(self) -> dict[tuple[str, ...], _BaseList]:
+        """The per-base-tuple inherited schema cache."""
+
+    @property
+    @override
+    def _inherited_schema_records(self) -> dict[str, _InheritedSchema]:
+        """The per-reference inherited schema cache."""
 
     @property
     def field_name_model_type(self) -> ModelType:

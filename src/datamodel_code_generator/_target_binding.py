@@ -113,7 +113,14 @@ from datamodel_code_generator._target_module import TypeComposer
 from datamodel_code_generator._target_naming import TargetNames, path_placeholders
 from datamodel_code_generator._target_types import TypeTables, admits_none, is_none, present
 from datamodel_code_generator.enums import AsyncAPIVersion, DataclassArguments, OpenAPIVersion
-from datamodel_code_generator.imports import IMPORT_ANY, IMPORT_DECIMAL, Import, _import_path, _stored_import
+from datamodel_code_generator.imports import (
+    IMPORT_ANY,
+    IMPORT_DECIMAL,
+    Import,
+    _import_key,
+    _import_path,
+    _stored_import,
+)
 from datamodel_code_generator.model import dataclass as dataclass_model
 from datamodel_code_generator.model import msgspec, pydantic_v2, typed_dict
 from datamodel_code_generator.model._decisions.enum_kind import json_type
@@ -1631,10 +1638,6 @@ class _Binder:
         return replace(import_, from_=module)
 
 
-def _identity(import_: Import) -> tuple[str | None, str]:
-    return import_.from_, import_.import_
-
-
 def _differs(value: TypeView) -> bool:
     """Return whether a type's static spelling differs from its annotation."""
     hint = getattr(value, "hint", None)
@@ -1658,7 +1661,7 @@ class _Hints:
         self.fixed: dict[Import, None] = {}
 
     def slot(self, value: SymbolId | Import) -> str:
-        key = value if isinstance(value, int) else _identity(value)
+        key = value if isinstance(value, int) else _import_key(value)
         if (slot := self.slots.get(key)) is None:
             slot = self.slots[key] = f"{_SLOT}{len(self.values)}{_SLOT}"
             self.values.append(value if isinstance(value, int) else Import(import_=value.import_, from_=value.from_))
@@ -1666,7 +1669,7 @@ class _Hints:
 
     def text(self, encoded: str, imports: Iterable[Import]) -> HintText:
         """Return the hint text of a rendering, one record for each distinct text and its fixed names."""
-        fixed = tuple(dict.fromkeys(_identity(item) for item in imports))
+        fixed = tuple(dict.fromkeys(_import_key(item) for item in imports))
         if (found := self.texts.get(key := (encoded, fixed))) is None:
             names = tuple(Import(import_=name, from_=module) for module, name in fixed)
             self.fixed.update(dict.fromkeys(names))
@@ -1761,7 +1764,7 @@ class _Hints:
         slotted: set[tuple[str | None, str]] = set()
         if (import_ := data_type.import_) is not None and import_.from_ is not None:
             update["alias"] = self.slot(import_)
-            slotted.add(_identity(import_))
+            slotted.add(_import_key(import_))
         if data_type.enum_member_literals or data_type.literals:
             update.update(type=None, alias=None)
             if enum is not None:
@@ -1772,9 +1775,9 @@ class _Hints:
             update["kwargs"] = {name: self.expression(value, slotted) for name, value in kwargs.items()}
         copy = data_type.model_copy(update=update)
         if runtime := data_type.runtime_expression_imports:
-            slotted.update(map(_identity, runtime))
+            slotted.update(map(_import_key, runtime))
             copy._set_runtime_expression_imports(tuple(replace(item, alias=self.slot(item)) for item in runtime))  # noqa: SLF001
-        annotation = copy.type_hint, [item for item in copy.imports if _identity(item) not in slotted]
+        annotation = copy.type_hint, [item for item in copy.imports if _import_key(item) not in slotted]
         static = None
         if import_ is not None and data_type.is_func and kwargs:
             base = _constraint_base(data_type, encoded=True)
@@ -1822,7 +1825,7 @@ class _Hints:
     def expression(self, value: object, slotted: set[tuple[str | None, str]]) -> object:
         if not isinstance(value, PythonRuntimeExpression):
             return value
-        slotted.add(key := _identity(value.import_))
+        slotted.add(key := _import_key(value.import_))
         return value.with_import_aliases({key: replace(value.import_, alias=self.slot(value.import_))})
 
 

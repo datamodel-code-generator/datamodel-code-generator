@@ -8,7 +8,7 @@ from functools import cached_property
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, Final
 
-from datamodel_code_generator._api_generation import RenderedFile, implementation_text, runtime_files
+from datamodel_code_generator._api_generation import RenderedFile, RoleRenderer, implementation_text, runtime_files
 from datamodel_code_generator._api_types import Implementation, NextSteps
 from datamodel_code_generator._fastapi._compiled_templates import application as application_template
 from datamodel_code_generator._fastapi._compiled_templates import authorize as authorize_template
@@ -513,7 +513,7 @@ class Owned:
         return implementation_text(self.path)
 
 
-class ServerRenderer:  # ruff: ignore[too-many-public-methods]
+class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
     """Render every module of one server package from its plan, codec plan, and wire plan."""
 
     def __init__(
@@ -551,10 +551,6 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
         self.dependencies = dependencies
         self.classes = _plan_classes(plan, {name for module, name in types.fixed if module is not None})
         self.scheme_names = {scheme.name: scheme.python_name for scheme in plan.schemes}
-
-    def file(self, path: PurePosixPath, kind: str, module: Templated) -> RenderedFile:
-        """Return one generated file of the package, rendered through its role."""
-        return RenderedFile(path=path, kind=kind, text=module.render(self.role))
 
     def files(self) -> tuple[RenderedFile, ...]:
         """Return every rendered server file in the fixed artifact order."""
