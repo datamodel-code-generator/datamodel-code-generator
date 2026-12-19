@@ -5,13 +5,14 @@ from __future__ import annotations
 
 from typing import Any
 
+from pydantic import ConfigDict
 from pydantic.dataclasses import dataclass
 from typing_extensions import TypeAliasType
 
 from . import Note, catalog
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class Order:
     lines: dict[str, Any] | None = None
     extras: dict[str, catalog.Line] | None = None

@@ -23,6 +23,7 @@ class Codes(RootModel[Name]):
 class Model(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
+        arbitrary_types_allowed=True,
     )
     code: Annotated[str | None, Field(max_length=3)] = None
     codes: list[Codes] | None = None

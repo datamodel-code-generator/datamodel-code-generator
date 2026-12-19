@@ -967,12 +967,16 @@ def apply_override_to_data_type(parser: TypeOverridesHost, data_type: DataType) 
             builder.override_type_import(data_type, override_import)
             builder.name_reference(data_type, override_import.binding_name)
             builder.detach_data_type_ref(data_type)
+            unknown = not knows_imported_class(parser, override_import.from_, override_import.import_)
         else:
             builder.name_reference(data_type, annotation.type_hint)
             builder.detach_data_type_ref(data_type)
             builder.set_type_expressions(data_type, type_=annotation.type, python_type=annotation.python_type)
             builder.set_nested_data_types(data_type, annotation.data_types)
+            unknown = annotation.names_unknown_class
         _drop_site_constraints(parser, data_type)
+        if unknown and not isinstance(data_type, BaseClassDataType):
+            builder.swap_data_type(data_type, _override_node(data_type, whole_type=False, names_unknown_class=True))
         overridden = True
     # Handle nested types (List[CustomType], Optional[CustomType], etc.) the type held before an annotation replaced it
     for nested in nested_types:

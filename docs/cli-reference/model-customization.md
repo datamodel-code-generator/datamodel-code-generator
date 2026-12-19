@@ -11730,7 +11730,7 @@ that module too, as they leave every other module.
 
         from collections import OrderedDict
 
-        from pydantic import BaseModel, constr
+        from pydantic import BaseModel, ConfigDict, constr
 
 
         class Name(BaseModel):
@@ -11738,6 +11738,9 @@ that module too, as they leave every other module.
 
 
         class Model(BaseModel):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
             code: constr(max_length=3) | None = None
             codes: list[Name] | None = None
             other: OrderedDict | None = None
@@ -11757,7 +11760,7 @@ that module too, as they leave every other module.
 
         from collections import OrderedDict
 
-        from pydantic import BaseModel, RootModel, constr
+        from pydantic import BaseModel, ConfigDict, RootModel, constr
 
 
         class Code(RootModel[constr(max_length=3)]):
@@ -11773,6 +11776,9 @@ that module too, as they leave every other module.
 
 
         class Model(BaseModel):
+            model_config = ConfigDict(
+                arbitrary_types_allowed=True,
+            )
             code: constr(max_length=3) | None = None
             codes: list[Name] | None = None
             other: OrderedDict | None = None

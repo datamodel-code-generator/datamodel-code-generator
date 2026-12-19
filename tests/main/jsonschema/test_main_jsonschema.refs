@@ -16732,6 +16732,9 @@ inline	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import
 inline-items	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[inline-items].py
 inline-map-value	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[inline-map-value].py
 items	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[items].py
+nullable-object	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[nullable-object].py
+nullable-object-items	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[nullable-object-items].py
+nullable-object-pydantic-dataclass	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[nullable-object-pydantic-dataclass].py
 pydantic-dataclass	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[pydantic-dataclass].py
 ref-max-properties	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[ref-max-properties].py	= main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[as-written].py
 ref-min-properties	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[ref-min-properties].py

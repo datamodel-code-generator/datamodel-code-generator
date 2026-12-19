@@ -14,6 +14,7 @@ import shutil
 import sys
 import warnings
 from collections import defaultdict
+from http import HTTPStatus
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast, get_type_hints
 from urllib.parse import urlparse
@@ -19293,6 +19294,50 @@ def test_type_overrides_class_holders(output_model_type: str, output_file: Path)
         assert pydantic.TypeAdapter(module.Sinks).validate_python({"sinks": [logger]}).sinks == [logger]
         with pytest.raises(pydantic.ValidationError):
             pydantic.TypeAdapter(module.Sink).validate_python({"sink": "a"})
+
+
+@pytest.mark.allow_direct_assert("the generated modules' classes and values are the payload facts under test")
+@pytest.mark.parametrize("output_model_type", ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"])
+def test_type_overrides_model_class_holders(output_model_type: str, output_file: Path) -> None:
+    """Allow arbitrary types in the holders of a model a type override replaces with a class (#8256).
+
+    ``Log`` is replaced by a class path, ``Handlers`` by an annotation naming a class and ``StatusCode`` by an enum
+    the generator does not know: a field, a required field, an array item, a map value, a union member, a nullable
+    allOf, an allOf with a description, a field of an inline model and a map key make their model allow arbitrary
+    types, as a field override does (#8251), so the module imports and holds the classes.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "type_overrides_model_class_holders.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[
+            "--output-model-type",
+            output_model_type,
+            "--type-overrides",
+            '{"Log": "logging.Logger", "Handlers": "list[logging.Handler]", "StatusCode": "http.HTTPStatus"}',
+        ],
+    )
+    logger = logging.getLogger("type_overrides_model_class_holders")
+    handler = logging.NullHandler()
+    payload = {
+        "log": logger,
+        "required": logger,
+        "items": [logger],
+        "map": {"k": logger},
+        "union": logger,
+        "nullable": logger,
+        "described": logger,
+    }
+    with _generated_model(output_file, "_generated_type_overrides_model_class_holders", "Job") as job:
+        module = sys.modules["_generated_type_overrides_model_class_holders"]
+        parsed = pydantic.TypeAdapter(job).validate_python({**payload, "step": {"log": logger}})
+        assert {name: getattr(parsed, name) for name in payload} == payload
+        assert parsed.step.log is logger
+        with pytest.raises(pydantic.ValidationError):
+            pydantic.TypeAdapter(job).validate_python({"required": "a"})
+        assert pydantic.TypeAdapter(module.Handled).validate_python({"handlers": [handler]}).handlers == [handler]
+        statuses = pydantic.TypeAdapter(module.Statuses).validate_python({"messages": {HTTPStatus.OK: "ok"}})
+        assert statuses.messages == {HTTPStatus.OK: "ok"}
 
 
 @pytest.mark.allow_direct_assert("the naming record of a parsed model is internal state with no generated output")

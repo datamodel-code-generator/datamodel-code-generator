@@ -1,0 +1,57 @@
+[[change]]
+id = "x-python-type-nullable-object-holders-config"
+category = "default-fix"
+title = "A model holding a class an x-python-type on a nullable object property names writes arbitrary_types_allowed"
+summary = "A Pydantic v2 model that holds a class named by an x-python-type on a property typed [\"object\", \"null\"] (such as logging.Logger | None), other than the classes the generator knows, now writes arbitrary_types_allowed=True, as the same class on a property typed object does, since whether Pydantic builds the class is unknown without importing it. Before, such a holder failed at import for a class Pydantic does not build. For a class Pydantic builds (collections.OrderedDict, a model the text names) the key changes nothing: class names, field names, bases, signatures and parsed values are the same, and the module imports as before. A root model typed [\"object\", \"null\"] keeps its typed base without the key, as before."
+refs = ["#8272", "#8270", "#8256"]
+decision = ["#8272"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+covers = [
+    "main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[every-object-legacy-maps].py",
+    "main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[every-object-single-dict].py",
+    "main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[released-legacy-maps].py",
+    "main/jsonschema/main_jsonschema/x_python_type_every_object_nullable_map[released-single-dict].py",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-pydantic_v2.BaseModel].py",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-pydantic_v2.dataclass].py",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition_collapse_root_models.py",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[pydantic_v2.BaseModel]/",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[pydantic_v2.dataclass]/",
+    "main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[nullable-object-items].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[nullable-object-pydantic-dataclass].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[nullable-object].py",
+    "main/openapi/main_openapi/x_python_type_names_definition[pydantic_v2.BaseModel].py",
+    "main/openapi/main_openapi/x_python_type_names_definition_paths_scope[pydantic_v2.BaseModel].py",
+    "main/openapi/main_openapi/x_python_type_names_definition_paths_scope[pydantic_v2.dataclass].py",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_every_object_nullable_map.json"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_names_definition.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_names_definition_modular.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_object_class_holders", "tests/data/jsonschema/x_python_type_object_class_holders/*"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]
+
+[[change.cells]]
+input = ["tests/data/openapi/x_python_type_names_definition.yaml"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["config"]

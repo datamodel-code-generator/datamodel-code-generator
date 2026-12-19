@@ -1,0 +1,67 @@
+openapi: 3.0.3
+info:
+  title: model type override class holders
+  version: '1'
+paths: {}
+components:
+  schemas:
+    Log:
+      type: object
+      properties:
+        name:
+          type: string
+    Handlers:
+      type: array
+      items:
+        type: string
+    StatusCode:
+      type: string
+      pattern: '^[1-5][0-9][0-9]$'
+    Job:
+      type: object
+      required:
+        - required
+      properties:
+        log:
+          $ref: '#/components/schemas/Log'
+        required:
+          $ref: '#/components/schemas/Log'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Log'
+        map:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/Log'
+        union:
+          anyOf:
+            - $ref: '#/components/schemas/Log'
+            - type: string
+        nullable:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Log'
+        described:
+          description: The job's log.
+          allOf:
+            - $ref: '#/components/schemas/Log'
+        step:
+          type: object
+          properties:
+            log:
+              $ref: '#/components/schemas/Log'
+    Handled:
+      type: object
+      properties:
+        handlers:
+          $ref: '#/components/schemas/Handlers'
+    Statuses:
+      type: object
+      properties:
+        messages:
+          type: object
+          propertyNames:
+            $ref: '#/components/schemas/StatusCode'
+          additionalProperties:
+            type: string
