@@ -48,29 +48,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Mapping, Sequence
     from pathlib import Path
 
-__all__ = [
-    "SCHEMA_GRAPH",
-    "ConvertedRefs",
-    "Declaration",
-    "DocumentId",
-    "DocumentResources",
-    "RefEdge",
-    "RefKey",
-    "RefReading",
-    "ReservedTarget",
-    "ResolvedRef",
-    "ResourceRegistry",
-    "SchemaGraphBuilder",
-    "SchemaGraphView",
-    "SchemaNodeId",
-    "canonical_ref_spelling",
-    "keep_resolved_ref",
-    "pointer_ref_spelling",
-    "stack_position",
-    "validate_resolved_ref",
-    "walk_schema_resources",
-]
-
 DocumentId = NewType("DocumentId", str)
 """A loaded document as the resource registry names it: an absolute POSIX path or a URL, empty for unnamed input."""
 

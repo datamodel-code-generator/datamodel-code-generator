@@ -19,15 +19,6 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator.types import DataType
 
-__all__ = [
-    "MSGSPEC_DECODED_STANDARD_CLASSES",
-    "MSGSPEC_STR_LIKE_TYPES",
-    "STR",
-    "merged_str_like_union_message",
-    "msgspec_custom_class",
-    "msgspec_str_like_leaf",
-]
-
 MSGSPEC_STR_LIKE_TYPES: Final[frozenset[str]] = frozenset({
     "bytes",
     "bytearray",

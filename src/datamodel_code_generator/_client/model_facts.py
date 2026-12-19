@@ -45,8 +45,6 @@ if TYPE_CHECKING:
         TypeView,
     )
 
-__all__ = ("ItemStep", "ModelFacts", "ModelField", "StepKind")
-
 StepKind: TypeAlias = Literal["attr", "key", "get", "root"]
 _EXTRAS: Final = "__pydantic_extra__"
 _MODELS: Final = frozenset({"model", "root"})

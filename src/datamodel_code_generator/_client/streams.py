@@ -39,8 +39,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator._client.plan import ClientPlan, OperationSpec, ResponseSpec
     from datamodel_code_generator._target_contract import Direction, SourceLocation
 
-__all__ = ("StreamSpec", "discriminator", "item_protocols", "plan_streams", "stream_only", "stream_uses")
-
 _TARGETS: Final = {"body": "the request body", "querystring": "a querystring"}
 _NEWLINE_ENDED: Final = frozenset(("application/ndjson", "application/x-ndjson"))
 """The NDJSON media types whose every record, the last too, ends with a line feed, as NDJSON requires."""

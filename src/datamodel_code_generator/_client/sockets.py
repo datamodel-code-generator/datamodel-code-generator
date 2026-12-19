@@ -49,16 +49,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator._target_contract import TypeView
     from datamodel_code_generator._target_documents import JSONObject
 
-__all__ = (
-    "DEPENDENCY",
-    "MessageRoute",
-    "SocketSpec",
-    "direction_messages",
-    "plan_sockets",
-    "routed_streams",
-    "socket_uses",
-)
-
 DEPENDENCY: Final = "httpx2[ws]>=2.13.0"
 _DIRECTIONS: Final = (("send", "request"), ("receive", "response"))
 _PYDANTIC: Final = frozenset({"pydantic_v2.BaseModel", "pydantic_v2.dataclass"})

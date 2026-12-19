@@ -82,24 +82,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.reference import ModelResolver, Reference
     from datamodel_code_generator.types import DataType
 
-__all__ = [
-    "StructureHost",
-    "alias_fieldless_children_of_root_aliases",
-    "apply_forced_invalid_dotted_stdout_repair",
-    "apply_reuse_model_tree_scope",
-    "build_structure",
-    "configure_code_formatter",
-    "delete_duplicate_models",
-    "detect_standard_generation_templates",
-    "get_module_directory",
-    "group_models_by_module",
-    "rename_submodules_hidden_by_classes",
-    "replace_duplicate_name_in_module",
-    "reset_collapsed_reuse_state",
-    "resolve_module_circular_imports",
-    "snapshot_union_tags",
-]
-
 
 class StructureHost(
     RecursionFactsHost,
