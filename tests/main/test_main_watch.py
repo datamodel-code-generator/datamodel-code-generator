@@ -408,10 +408,6 @@ def _file_contains(path: Path, expected_text: str) -> _OutputCondition:
     return _OutputCondition((path,), lambda texts: expected_text in texts[0])
 
 
-def _file_lacks(path: Path, unexpected_text: str) -> _OutputCondition:
-    return _OutputCondition((path,), lambda texts: unexpected_text not in texts[0])
-
-
 @dataclass
 class _WatchedOutput:
     """A watched output file and the text that last satisfied a wait for it.
