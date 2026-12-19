@@ -12,8 +12,6 @@ from typing import TYPE_CHECKING, Final, Literal, TypeAlias
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-__all__ = ["CONFIG_EXTRA_KEYS", "ConfigExtra", "get_config_extra", "schema_closes_object"]
-
 ConfigExtra: TypeAlias = Literal["'allow'", "'forbid'", "'ignore'"]
 CONFIG_EXTRA_KEYS: Final[frozenset[str]] = frozenset({
     "additionalProperties",

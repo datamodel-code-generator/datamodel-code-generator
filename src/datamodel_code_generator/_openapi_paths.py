@@ -23,27 +23,6 @@ from typing import TYPE_CHECKING, Any, Final, Literal, TypeAlias, TypeVar
 if TYPE_CHECKING:
     from collections.abc import Callable, Hashable, Iterable, Iterator, Mapping, Sequence
 
-__all__ = [
-    "ADDITIONAL_OPERATIONS",
-    "FIXED_HTTP_METHODS",
-    "OPERATION_METHODS",
-    "PATHS_PARAMETERS",
-    "PATH_ITEM_METHODS",
-    "QUERY_METHOD",
-    "PathKeyRow",
-    "effective_operation",
-    "effective_parameters",
-    "holds_path_item",
-    "inherited_security",
-    "name_selected",
-    "operation_responses",
-    "path_item_operations",
-    "path_key_row",
-    "path_selected",
-    "paths_scope_reads",
-    "rooted_path",
-]
-
 _T = TypeVar("_T")
 _K = TypeVar("_K")
 

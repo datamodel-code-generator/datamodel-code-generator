@@ -33,20 +33,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator._format_types import PythonVersion
     from datamodel_code_generator._runtime.protocols.records import RequestTarget, Selector
 
-__all__ = (
-    "MESSAGE_CODECS",
-    "Converter",
-    "Helper",
-    "HelperKind",
-    "Link",
-    "MessageCodec",
-    "Spec",
-    "Tree",
-    "selector_record",
-    "target_record",
-    "validate",
-)
-
 HelperKind: TypeAlias = Literal[
     "pagination", "polling", "sse", "ndjson", "websocket", "webhook", "cache", "resumable_upload"
 ]

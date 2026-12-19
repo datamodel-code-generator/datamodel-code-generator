@@ -47,8 +47,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser.generation import GraphBuilder
     from datamodel_code_generator.reference import ModelResolver
 
-__all__ = ["NamingHost", "name_models"]
-
 
 class NamingHost(Protocol):
     """What the naming pass reads and writes on the parser."""

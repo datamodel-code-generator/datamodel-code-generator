@@ -22,23 +22,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.enums import AllOfMergeMode
     from datamodel_code_generator.model.base import DataModelFieldBase
 
-__all__ = [
-    "FIELD_OPTIONS_LEFT_OUT",
-    "FIELD_ROWS_BUILT_WITHOUT_VALIDATION",
-    "FIELD_ROWS_LEGACY",
-    "FIELD_ROWS_WITHOUT_VALIDATION_ALIASES",
-    "FieldAliasRow",
-    "FieldCopyFacts",
-    "FieldFacts",
-    "FieldIdentity",
-    "FieldRow",
-    "InheritedCopyOptions",
-    "RequiredFieldHost",
-    "field_options_left_out",
-    "require_field",
-    "uses_default_with_required",
-]
-
 FieldRow: TypeAlias = Literal[
     "property",
     "legacy-graphql-field",
