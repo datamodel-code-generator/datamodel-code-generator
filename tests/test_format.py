@@ -106,7 +106,6 @@ def test_light_import_does_not_load_builtin_formatter(module_name: str) -> None:
 
 
 def test_format_star_import_keeps_constants_without_loading_builtin_formatter() -> None:
-    """Test star import keeps public constants without loading the built-in formatter module."""
     result = subprocess.run(
         [
             sys.executable,
@@ -3513,7 +3512,6 @@ def test_format_directory_ruff_check_without_type_checking_imports(
 def test_format_directory_both_ruff_formatters_without_type_checking_imports(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test format_directory keeps runtime imports with both Ruff formatters."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3561,7 +3559,6 @@ def test_defer_formatting_skips_ruff_in_format_code(tmp_path: Path, monkeypatch:
 
 
 def test_generate_with_ruff_batch_formatting(tmp_path: Path) -> None:
-    """Test that generate uses batch ruff formatting for directory output."""
     schema = """
     {
         "type": "object",

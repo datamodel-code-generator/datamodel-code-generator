@@ -2184,7 +2184,6 @@ def test_create_data_model_with_keyword_only() -> None:
 
 
 def test_create_data_model_with_both_frozen_and_keyword_only() -> None:
-    """Test _create_data_model when both frozen_dataclasses and keyword_only exist."""
     parser = JsonSchemaParser(
         "",
         data_model_type=DataClass,
@@ -2205,7 +2204,6 @@ def test_create_data_model_with_both_frozen_and_keyword_only() -> None:
 
 
 def test_create_data_model_with_existing_dataclass_arguments() -> None:
-    """Test _create_data_model when existing dataclass_arguments are provided in kwargs."""
     parser = JsonSchemaParser(
         "",
         data_model_type=DataClass,
@@ -2227,7 +2225,6 @@ def test_create_data_model_with_existing_dataclass_arguments() -> None:
 
 
 def test_create_data_model_without_existing_dataclass_arguments() -> None:
-    """Test _create_data_model when no existing dataclass_arguments (else branch)."""
     parser = JsonSchemaParser(
         "",
         data_model_type=DataClass,
@@ -2299,7 +2296,6 @@ def test_create_data_model_with_complex_existing_arguments() -> None:
 
 
 def test_create_data_model_none_dataclass_arguments() -> None:
-    """Test _create_data_model when dataclass_arguments is explicitly None."""
     parser = JsonSchemaParser(
         "",
         data_model_type=DataClass,
@@ -2321,7 +2317,6 @@ def test_create_data_model_none_dataclass_arguments() -> None:
 
 
 def test_create_data_model_non_dataclass_with_dataclass_arguments() -> None:
-    """Test _create_data_model removes dataclass_arguments for non-DataClass models."""
     parser = JsonSchemaParser(
         "",
         data_model_type=BaseModel,
@@ -2480,7 +2475,6 @@ def test_has_ref_with_schema_keywords_extras_with_schema_affecting_keys() -> Non
 
 
 def test_has_ref_with_schema_keywords_extras_with_metadata_only_keys() -> None:
-    """Test has_ref_with_schema_keywords when extras contains only metadata keys."""
     # $comment is metadata-only, should not trigger merge
     obj = JsonSchemaObject.model_validate(
         {
@@ -2532,7 +2526,6 @@ def test_has_ref_with_schema_keywords_no_extras() -> None:
 
 
 def test_parse_combined_schema_anyof_with_ref_and_schema_keywords() -> None:
-    """Test parse_combined_schema merges $ref with schema-affecting keywords in anyOf."""
     parser = JsonSchemaParser("")
     schema = {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -3320,7 +3313,6 @@ def test_build_lightweight_type_edge_cases(schema: dict[str, Any], type_hint: st
 
 
 def test_build_lightweight_type_allof_false() -> None:
-    """Test allOf false produces no lightweight type."""
     parser = JsonSchemaParser("")
     assert parser._build_lightweight_type(JsonSchemaObject.model_validate({"allOf": [False]})) is None
     assert parser._build_lightweight_type(JsonSchemaObject.model_validate({"anyOf": [False]})) is None

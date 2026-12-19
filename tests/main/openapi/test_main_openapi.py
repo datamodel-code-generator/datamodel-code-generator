@@ -242,7 +242,6 @@ def test_enable_generated_header_marker(output_file: Path) -> None:
 
 
 def test_main_openapi_discriminator_enum(output_file: Path) -> None:
-    """Test OpenAPI generation with discriminator enum."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "discriminator_enum.yaml",
         output_path=output_file,
@@ -1744,7 +1743,6 @@ def test_main_openapi_discriminator_inherited_msgspec_untagged(output_file: Path
 
 
 def test_main_openapi_discriminator_with_properties(output_file: Path) -> None:
-    """Test OpenAPI generation with discriminator properties."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "discriminator_with_properties.yaml",
         output_path=output_file,
@@ -2191,7 +2189,6 @@ def test_main_base_class(output_file: Path) -> None:
 
 
 def test_target_python_version(output_file: Path) -> None:
-    """Test OpenAPI generation with target Python version."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api.yaml",
         output_path=output_file,
@@ -3645,7 +3642,6 @@ def test_pyproject_not_found(tmp_path: Path) -> None:
 
 
 def test_stdin(monkeypatch: pytest.MonkeyPatch, output_file: Path) -> None:
-    """Test OpenAPI code generation from stdin input."""
     run_main_and_assert(
         stdin_path=OPEN_API_DATA_PATH / "api.yaml",
         output_path=output_file,
@@ -3840,7 +3836,6 @@ def test_main_field_constraints_model_outputs(output_file: Path) -> None:
 
 
 def test_main_without_field_constraints(output_file: Path) -> None:
-    """Test OpenAPI generation without field constraints."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api_constrained.yaml",
         output_path=output_file,
@@ -3893,7 +3888,6 @@ def test_main_with_aliases(output_model: str, output_file: Path) -> None:
 
 
 def test_main_multiple_aliases_parameters_pydantic_v2(output_file: Path) -> None:
-    """Test OpenAPI with multiple aliases for parameters using Pydantic v2 AliasChoices."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "multiple_aliases_parameters.yaml",
         output_path=output_file,
@@ -4554,7 +4548,6 @@ def test_enable_faux_immutability(output_file: Path) -> None:
 
 @pytest.mark.benchmark
 def test_use_default(output_file: Path) -> None:
-    """Test OpenAPI generation with use default option."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api.yaml",
         output_path=output_file,
@@ -4596,7 +4589,6 @@ def test_main_with_exclusive(output_file: Path) -> None:
 
 
 def test_main_subclass_enum(output_file: Path) -> None:
-    """Test OpenAPI generation with subclass enum."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "subclass_enum.json",
         output_path=output_file,
@@ -4609,7 +4601,6 @@ def test_main_subclass_enum(output_file: Path) -> None:
     reason="Installed black doesn't support the old style",
 )
 def test_main_specialized_enum(output_file: Path) -> None:
-    """Test OpenAPI generation with specialized enum."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "subclass_enum.json",
         output_path=output_file,
@@ -4650,7 +4641,6 @@ def test_main_specialized_enums_disabled(output_file: Path) -> None:
 
 
 def test_main_use_standard_collections(output_dir: Path) -> None:
-    """Test OpenAPI generation with standard collections."""
     with freeze_time(TIMESTAMP):
         run_main_and_assert(
             input_path=OPEN_API_DATA_PATH / "modular.yaml",
@@ -4661,7 +4651,6 @@ def test_main_use_standard_collections(output_dir: Path) -> None:
 
 @needs("black-before-24")
 def test_main_use_generic_container_types(output_dir: Path) -> None:
-    """Test OpenAPI generation with generic container types."""
     with freeze_time(TIMESTAMP):
         run_main_and_assert(
             input_path=OPEN_API_DATA_PATH / "modular.yaml",
@@ -4675,7 +4664,6 @@ def test_main_use_generic_container_types(output_dir: Path) -> None:
 def test_main_use_generic_container_types_standard_collections(
     output_dir: Path,
 ) -> None:
-    """Test OpenAPI generation with generic container types and standard collections."""
     with freeze_time(TIMESTAMP):
         run_main_and_assert(
             input_path=OPEN_API_DATA_PATH / "modular.yaml",
@@ -4687,7 +4675,6 @@ def test_main_use_generic_container_types_standard_collections(
 def test_main_original_field_name_delimiter_without_snake_case_field(
     capsys: pytest.CaptureFixture, output_file: Path
 ) -> None:
-    """Test OpenAPI generation with original field name delimiter error."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "modular.yaml",
         output_path=output_file,
@@ -4737,7 +4724,6 @@ def test_main_openapi_aware_datetime(output_model: str, date_type: str, output_f
 
 
 def test_main_openapi_datetime(output_file: Path) -> None:
-    """Test OpenAPI generation with datetime types."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "datetime.yaml",
         output_path=output_file,
@@ -5175,7 +5161,6 @@ def test_main_openapi_allof_scalar_roots_without_option(output_file: Path, outpu
 
 @pytest.mark.benchmark
 def test_main_openapi_nullable(output_file: Path) -> None:
-    """Test OpenAPI generation with nullable types."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "nullable.yaml",
         output_path=output_file,
@@ -5185,7 +5170,6 @@ def test_main_openapi_nullable(output_file: Path) -> None:
 
 @EXPERIMENTAL_MISSING_IMPORT_WARNING
 def test_main_openapi_use_missing_sentinel_nullable_keyword(output_file: Path) -> None:
-    """Test --use-missing-sentinel preserves OpenAPI nullable keyword fields."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "missing_sentinel_nullable.yaml",
         output_path=output_file,
@@ -6347,7 +6331,6 @@ def test_main_openapi_pattern_with_backreference_pydantic_v2(output_file: Path) 
 def test_main_generate_custom_class_name_generator_modular(
     tmp_path: Path,
 ) -> None:
-    """Test OpenAPI generation with custom class name generator in modular mode."""
     output_path = tmp_path / "model"
 
     def custom_class_name_generator(name: str) -> str:
@@ -6503,7 +6486,6 @@ def test_main_openapi_body_and_parameters(output_file: Path) -> None:
 
 
 def test_main_openapi_body_and_parameters_remote_ref(mock_httpx_get: HttpxGetMockFactory, output_file: Path) -> None:
-    """Test OpenAPI generation with body and parameters remote reference."""
     input_path = OPEN_API_DATA_PATH / "body_and_parameters_remote_ref.yaml"
     httpx_get_mock = mock_httpx_get(MockHttpxResponse("https://schema.example", input_path))
 
@@ -6537,7 +6519,6 @@ def test_main_openapi_body_and_parameters_only_schemas(output_file: Path) -> Non
 
 
 def test_main_openapi_content_in_parameters(output_file: Path) -> None:
-    """Test OpenAPI generation with content in parameters."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "content_in_parameters.yaml",
         output_path=output_file,
@@ -6650,7 +6631,6 @@ def test_main_use_annotated_with_field_constraints(min_version: str, output_file
 
 
 def test_main_nested_enum(output_file: Path) -> None:
-    """Test OpenAPI generation with nested enum."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "nested_enum.json",
         output_path=output_file,
@@ -6670,7 +6650,6 @@ def test_openapi_special_yaml_keywords(mocker: MockerFixture, output_file: Path)
 
 
 def test_main_openapi_nullable_use_union_operator(output_file: Path) -> None:
-    """Test OpenAPI generation with nullable using union operator."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "nullable.yaml",
         output_path=output_file,
@@ -6792,7 +6771,6 @@ def test_main_openapi_max_items_enum_without_option(output_file: Path) -> None:
 
 
 def test_main_openapi_const(output_file: Path) -> None:
-    """Test OpenAPI generation with const values."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "const.json",
         output_path=output_file,
@@ -6922,7 +6900,6 @@ def test_main_openapi_allof_with_required_inherited_fields(output_file: Path) ->
 
 
 def test_main_openapi_allof_with_required_inherited_fields_force_optional(output_file: Path) -> None:
-    """Test OpenAPI generation with allOf and --force-optional flag."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "allof_with_required_inherited_fields.yaml",
         output_path=output_file,
@@ -6932,7 +6909,6 @@ def test_main_openapi_allof_with_required_inherited_fields_force_optional(output
 
 
 def test_main_openapi_allof_with_required_inherited_nested_object(output_file: Path) -> None:
-    """Test OpenAPI generation with allOf where required includes inherited nested object fields."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "allof_with_required_inherited_nested_object.yaml",
         output_path=output_file,
@@ -9352,7 +9328,6 @@ def test_main_openapi_allof_partial_override_array_items(output_file: Path) -> N
 
 
 def test_main_openapi_allof_partial_override_array_items_no_parent(output_file: Path) -> None:
-    """Test OpenAPI allOf with array field not present in parent schema."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "allof_partial_override_array_items_no_parent.yaml",
         output_path=output_file,
@@ -9361,7 +9336,6 @@ def test_main_openapi_allof_partial_override_array_items_no_parent(output_file: 
 
 
 def test_main_openapi_allof_partial_override_non_array_field(output_file: Path) -> None:
-    """Test OpenAPI allOf partial override with non-array fields for coverage."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "allof_partial_override_non_array_field.yaml",
         output_path=output_file,
@@ -9471,7 +9445,6 @@ def test_main_openapi_allof_property_bool_schema(output_file: Path) -> None:
 
 
 def test_main_openapi_allof_parent_no_properties(output_file: Path) -> None:
-    """Test OpenAPI allOf with parent schema having no properties."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "allof_parent_no_properties.yaml",
         output_path=output_file,
@@ -9528,7 +9501,6 @@ def test_main_openapi_allof_with_required_inherited_coverage(output_file: Path) 
 
 
 def test_main_use_default_kwarg(output_file: Path) -> None:
-    """Test OpenAPI generation with use default kwarg."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "nullable.yaml",
         output_path=output_file,
@@ -9594,7 +9566,6 @@ def test_main_openapi_structured_field_render_plan(
     ],
 )
 def test_main_openapi_discriminator(input_: str, output_file: Path) -> None:
-    """Test OpenAPI generation with discriminator."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / input_,
         output_path=output_file,
@@ -9683,7 +9654,6 @@ def test_main_openapi_discriminator_import_override_removes_original(output_file
 def test_main_openapi_discriminator_in_array(
     kind: str, option: str | None, output_model: str | None, output_file: Path
 ) -> None:
-    """Test OpenAPI generation with discriminator in array."""
     input_file = f"discriminator_in_array_{kind.lower()}.yaml"
     extra_args = [option] if option else []
     if output_model:
@@ -9737,7 +9707,6 @@ def test_main_openapi_discriminator_in_array_snake_case(output_file: Path) -> No
     ],
 )
 def test_main_openapi_default_object(output_model: str, tmp_path: Path) -> None:
-    """Test OpenAPI generation with default object values."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "default_object.yaml",
         output_path=tmp_path,
@@ -9786,7 +9755,6 @@ def test_main_openapi_union_default_object(output_model: str, output_file: Path)
     ],
 )
 def test_main_openapi_empty_dict_default(output_model: str, output_file: Path) -> None:
-    """Test OpenAPI generation with empty dict default values."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "empty_dict_default.yaml",
         output_path=output_file,
@@ -9803,7 +9771,6 @@ def test_main_openapi_empty_dict_default(output_model: str, output_file: Path) -
 
 
 def test_main_openapi_empty_list_default(output_file: Path) -> None:
-    """Test OpenAPI generation with empty list default values."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "empty_list_default.yaml",
         output_path=output_file,
@@ -9820,7 +9787,6 @@ def test_main_openapi_empty_list_default(output_file: Path) -> None:
 
 
 def test_main_dataclass(output_file: Path) -> None:
-    """Test OpenAPI generation with dataclass output."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api.yaml",
         output_path=output_file,
@@ -9830,7 +9796,6 @@ def test_main_dataclass(output_file: Path) -> None:
 
 
 def test_main_dataclass_base_class(output_file: Path) -> None:
-    """Test OpenAPI generation with dataclass base class."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api.yaml",
         output_path=output_file,
@@ -9992,7 +9957,6 @@ def test_main_openapi_use_operation_id_as_name_not_found_operation_id(
 
 
 def test_main_unsorted_optional_fields(output_file: Path) -> None:
-    """Test OpenAPI generation with unsorted optional fields."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "unsorted_optional_fields.yaml",
         output_path=output_file,
@@ -10079,7 +10043,6 @@ def test_main_typed_dict_nullable_strict_nullable(output_file: Path) -> None:
 
 @pytest.mark.benchmark
 def test_main_openapi_nullable_31(output_file: Path) -> None:
-    """Test OpenAPI 3.1 generation with nullable types."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "nullable_31.yaml",
         output_path=output_file,
@@ -10134,7 +10097,6 @@ def test_main_custom_file_header_path(output_file: Path) -> None:
 def test_main_custom_file_header_duplicate_options(
     capsys: pytest.CaptureFixture, output_file: Path, custom_file_header: str
 ) -> None:
-    """Test OpenAPI generation with duplicate custom file header options."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api.yaml",
         output_path=output_file,
@@ -10196,7 +10158,6 @@ def test_main_custom_file_header_with_docstring_and_import(output_file: Path, di
 
 
 def test_main_custom_file_header_without_future_imports(output_file: Path) -> None:
-    """Test custom header with --disable-future-imports option."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api.yaml",
         output_path=output_file,
@@ -10229,7 +10190,6 @@ def test_main_custom_file_header_invalid_syntax(output_file: Path) -> None:
 
 
 def test_main_custom_file_header_comments_only(output_file: Path) -> None:
-    """Test custom header with only comments (no statements)."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api.yaml",
         output_path=output_file,
@@ -10239,7 +10199,6 @@ def test_main_custom_file_header_comments_only(output_file: Path) -> None:
 
 
 def test_main_pydantic_v2(output_file: Path) -> None:
-    """Test OpenAPI generation with Pydantic v2 output."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api.yaml",
         output_path=output_file,
@@ -10366,7 +10325,6 @@ def test_main_openapi_keep_model_order_same_short_name_in_another_module(output_
 
 @LEGACY_BLACK_SKIP
 def test_main_openapi_msgspec_struct(min_version: str, output_file: Path) -> None:
-    """Test OpenAPI generation with msgspec Struct output."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api.yaml",
         output_path=output_file,
@@ -10377,7 +10335,6 @@ def test_main_openapi_msgspec_struct(min_version: str, output_file: Path) -> Non
 
 @LEGACY_BLACK_SKIP
 def test_main_openapi_msgspec_struct_snake_case(min_version: str, output_file: Path) -> None:
-    """Test OpenAPI generation with msgspec Struct and snake case."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api_ordered_required_fields.yaml",
         output_path=output_file,
@@ -10394,7 +10351,6 @@ def test_main_openapi_msgspec_struct_snake_case(min_version: str, output_file: P
 
 @MSGSPEC_LEGACY_BLACK_SKIP
 def test_main_openapi_msgspec_use_annotated_with_field_constraints(output_file: Path) -> None:
-    """Test OpenAPI generation with msgspec using Annotated and field constraints."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api_constrained.yaml",
         output_path=output_file,
@@ -10966,7 +10922,6 @@ def test_main_openapi_discriminator_nested_variant_defaults(
 
 
 def test_main_openapi_discriminator_one_literal_as_default_dataclass_py310(output_file: Path) -> None:
-    """Test OpenAPI generation with discriminator one literal as default for dataclass with Python 3.10+."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "discriminator_enum.yaml",
         output_path=output_file,
@@ -11048,7 +11003,6 @@ def test_main_openapi_keyword_only_dataclass(output_file: Path) -> None:
 
 
 def test_main_openapi_dataclass_with_naive_datetime(capsys: pytest.CaptureFixture, output_file: Path) -> None:
-    """Test OpenAPI generation with dataclass using naive datetime."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "inheritance.yaml",
         output_path=output_file,
@@ -11094,7 +11048,6 @@ def test_main_openapi_keyword_only_msgspec_with_extra_data(min_version: str, out
 
 
 def test_main_generate_openapi_keyword_only_msgspec_with_extra_data(tmp_path: Path) -> None:
-    """Test OpenAPI generation with keyword-only msgspec using generate function."""
     extra_data = json.loads((JSON_SCHEMA_DATA_PATH / "extra_data_msgspec.json").read_text())
     output_file: Path = tmp_path / "output.py"
     generate(
@@ -11172,7 +11125,6 @@ def test_main_openapi_msgspec_oneof_with_null(output_file: Path) -> None:
 
 @LEGACY_BLACK_SKIP
 def test_main_openapi_msgspec_oneof_with_null_union_operator(output_file: Path) -> None:
-    """Test msgspec Struct generation with oneOf containing null type using union operator."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "msgspec_oneof_with_null.yaml",
         output_path=output_file,
@@ -11220,7 +11172,6 @@ def test_main_openapi_msgspec_oneof_with_null_no_use_union_operator(output_file:
 
 
 def test_main_openapi_msgspec_inline_const(output_file: Path) -> None:
-    """Test msgspec Struct generation with inline const field."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "msgspec_inline_const.yaml",
         output_path=output_file,
@@ -11233,7 +11184,6 @@ def test_main_openapi_msgspec_inline_const(output_file: Path) -> None:
 
 
 def test_main_openapi_referenced_default(output_file: Path) -> None:
-    """Test OpenAPI generation with referenced default values."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "referenced_default.yaml",
         output_path=output_file,
@@ -11243,7 +11193,6 @@ def test_main_openapi_referenced_default(output_file: Path) -> None:
 
 
 def test_main_openapi_referenced_default_use_annotated(output_file: Path) -> None:
-    """Test OpenAPI generation with referenced default values using --use-annotated."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "referenced_default.yaml",
         output_path=output_file,
@@ -11462,7 +11411,6 @@ def test_main_openapi_use_tag_as_union_variant_name_parent_prefix(output_file: P
 
 
 def test_main_openapi_shadowed_imports(output_file: Path) -> None:
-    """Test OpenAPI generation with shadowed imports."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "shadowed_imports.yaml",
         output_path=output_file,
@@ -11807,7 +11755,6 @@ def test_main_openapi_type_alias_forward_ref_multiple(output_file: Path) -> None
 
 
 def test_main_openapi_byte_format(output_file: Path) -> None:
-    """Test OpenAPI generation with byte format."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "byte_format.yaml",
         output_path=output_file,
@@ -11832,7 +11779,6 @@ def test_main_openapi_type_mappings_byte_to_binary(output_file: Path) -> None:
 
 
 def test_main_openapi_unquoted_null(output_file: Path) -> None:
-    """Test OpenAPI generation with unquoted null values."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "unquoted_null.yaml",
         output_path=output_file,
@@ -12475,7 +12421,6 @@ def test_main_openapi_external_ref_mapping_invalid_empty_part_in_pyproject(
 
 
 def test_main_openapi_external_ref_mapping_programmatic_api(tmp_path: Path) -> None:
-    """Test using GenerateConfig with external_ref_mapping."""
     output_file = tmp_path / "output.py"
     config = GenerateConfig(
         input_file_type=InputFileType.OpenAPI,
@@ -14976,7 +14921,6 @@ def test_main_unique_items_default_set(output_model: str, output_file: Path) -> 
 
 
 def test_main_openapi_null_only_enum(output_file: Path) -> None:
-    """Test OpenAPI generation with enum containing only null value."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "null_only_enum.yaml",
         output_path=output_file,

@@ -269,7 +269,6 @@ def test_infer_input_type_rejects_non_csv_parse_errors(text: str) -> None:
 
 
 def test_infer_input_type_non_schema_xml() -> None:
-    """Test non-schema XML does not infer as XML Schema."""
     with pytest.raises(
         Error,
         match=(
@@ -318,7 +317,6 @@ def test_infer_input_type_fast_path_does_not_import_heavy_modules(
 
 
 def test_public_detection_helpers_keep_parser_module_surface() -> None:
-    """Test public detection helpers keep their existing parser module surface."""
     from datamodel_code_generator.parser import avro, xmlschema
 
     assert avro.is_avro_schema_data.__module__ == "datamodel_code_generator.parser.avro"
