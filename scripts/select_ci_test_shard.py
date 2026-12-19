@@ -158,6 +158,23 @@ def _is_excluded(item: str, excluded: tuple[str, ...]) -> bool:
     return any(item == path or item.startswith((f"{path}::", f"{path}/")) for path in excluded)
 
 
+def _excluded_paths(given: Iterable[str]) -> tuple[str, ...]:
+    """Split each ``--exclude`` value on whitespace, line endings of either kind included.
+
+    A value without a path, or a path that leaves out no test, fails: the caller's list was lost or misread.
+    """
+    values = [value.split() for value in given]
+    paths = tuple(path for value in values for path in value)
+    items = _collect_test_items()
+    if unknown := [path for path in paths if not any(_is_excluded(item, (path,)) for item in items)]:
+        msg = f"--exclude names no collected test: {', '.join(map(repr, unknown))}"
+        raise SystemExit(msg)
+    if not all(values):
+        msg = "--exclude holds no path"
+        raise SystemExit(msg)
+    return paths
+
+
 def _measured_items(item: str) -> list[str]:
     return _collect_split_nodeids(Path(item)) if item in CASE_GROUPED_FILES else [item]
 
@@ -431,7 +448,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--weights", type=Path, default=WEIGHTS_PATH)
     parser.add_argument("--recipe", type=Path)
     parser.add_argument("--write-recipe", type=Path)
-    parser.add_argument("--exclude", action="append", default=[], metavar="PATH")
+    parser.add_argument(
+        "--exclude", action="append", default=[], metavar="PATHS", help="test paths to leave out, split on whitespace"
+    )
     parser.add_argument(
         "--junit",
         type=Path,
@@ -455,7 +474,7 @@ def main(argv: list[str] | None = None) -> None:
         document = _read_weights(args.weights)
         items = _build_recipe_items(
             _profile_weights(document, args.profile),
-            tuple(args.exclude),
+            _excluded_paths(args.exclude),
             _item_test_counts(document["profiles"][args.profile]),
         )
     if args.write_recipe:

@@ -179,6 +179,31 @@ def test_recipe_cli_validates_external_cases(case: str, tmp_path: Path) -> None:
     assert_output(output.getvalue())
 
 
+@pytest.mark.parametrize(
+    "given",
+    [
+        pytest.param(["tests/test_one.py\r\ntests/nested\r\n", "tests/test_split.py"], id="windows-lines"),
+        pytest.param(["tests/test_one.py tests/test_gone.py\n"], id="unknown"),
+        pytest.param(["tests/test_one.py", "\r\n"], id="lost-list"),
+    ],
+)
+def test_exclude_reads_a_printed_list(
+    given: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """An --exclude value is a list with either line ending; a path that leaves out no test, or no path, fails."""
+    for name in ("test_one", "test_split", "test_kept", "nested/test_two"):
+        path = tmp_path / f"tests/{name}.py"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("def test_it():\n    pass\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    error = ""
+    try:
+        select_ci_test_shard.main(["1", "1", *(part for value in given for part in ("--exclude", value))])
+    except SystemExit as raised:
+        error = f"error: {raised}\n"
+    assert_output(capsys.readouterr().out + error)
+
+
 @pytest.mark.parametrize("profile", select_ci_test_shard.PROFILES)
 def test_discovery_includes_new_files_and_methods(tmp_path: Path, profile: str) -> None:
     from contextlib import redirect_stdout

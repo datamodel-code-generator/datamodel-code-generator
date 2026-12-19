@@ -22,8 +22,8 @@ from pathlib import Path
 from typing import NotRequired, TypedDict
 
 SHARD_COUNTS = {
-    "py315-parallel": 20,
-    "py314-parallel": 20,
+    "py315-parallel": 16,
+    "py314-parallel": 24,
     "py311-parallel": 29,
     "client-e2e": 4,
 }

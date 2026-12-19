@@ -7,7 +7,9 @@ Windows and macOS, so a platform failure outside the selection still shows there
 Paths and node ids in the file are relative to the repository root, and a test function stands for each of its
 parametrizations (the ids of some differ by platform and Python):
 
-- ``ubuntu-only``: globs of test modules that Windows and macOS never run. No test of them is selected.
+- ``scripts``: globs of the test modules of scripts/ and of the repository's own files. Windows and macOS never run
+  them, and a pull request runs them on one Python version (the shard selection of .github/workflows/test.yaml).
+- ``ubuntu-only``: globs of the other test modules that Windows and macOS never run.
 - ``[select]``, each a reason to keep tests:
   - ``facts``: whole test modules that name, in ``needs(...)`` or ``varies_with=(...)``, a capability of
     tests/capabilities.py whose clauses read one of these facts, or whose ``.refs`` keys a stored line on one;
@@ -29,6 +31,7 @@ once per process, not once per test)::
 
 usage:
   python scripts/os_selection.py check            fail on an entry that names no test module or no test function
+  python scripts/os_selection.py scripts          print the test modules of scripts/
   python scripts/os_selection.py ubuntu-only      print the test modules Windows and macOS never run
   python scripts/os_selection.py cover MAP        rewrite ``cover`` from a per-test coverage map
 """
@@ -66,7 +69,7 @@ PLATFORM_EFFECTS = Path(__file__).with_name("heki_platform_effects.toml")
 COVER_PROFILE = "windows"
 SRC_MARK = "src/datamodel_code_generator/"
 _SELECT_KEYS = frozenset({"facts", "source", "modules", "tests", "cover"})
-_TOP_KEYS = frozenset({"ubuntu-only", "select"})
+_TOP_KEYS = frozenset({"scripts", "ubuntu-only", "select"})
 _COVER = re.compile(r"^cover = \[\n(?:  .*\n)*\]\n", re.MULTILINE)
 
 
@@ -109,6 +112,7 @@ class Selection:
     """The tests one selection file keeps, read from a repository root."""
 
     root: Path
+    scripts: tuple[str, ...]
     ubuntu_only: tuple[str, ...]
     facts: tuple[str, ...]
     source: tuple[re.Pattern[str], ...]
@@ -125,7 +129,7 @@ class Selection:
     _whole: dict[str, bool] = field(init=False, repr=False, default_factory=dict)
 
     def __post_init__(self) -> None:
-        self.excluded = _glob(self.root, self.ubuntu_only)
+        self.excluded = _glob(self.root, (*self.scripts, *self.ubuntu_only))
         self.functions = frozenset((*self.tests, *self.cover))
         self._named = _glob(self.root, self.modules)
         names = _alternatives(reading(self.facts))
@@ -155,6 +159,7 @@ class Selection:
             raise ValueError(msg) from error
         return cls(
             root,
+            _strings(document, "scripts", "scripts"),
             _strings(document, "ubuntu-only", "ubuntu-only"),
             facts,
             source,
@@ -189,14 +194,18 @@ class Selection:
         return self.keeps_whole(module) or (module not in self.excluded and function_of(nodeid) in self.functions)
 
     def stale(self) -> Iterator[str]:
-        for key, patterns in (("ubuntu-only", self.ubuntu_only), ("select.modules", self.modules)):
+        for key, patterns in (
+            ("scripts", self.scripts),
+            ("ubuntu-only", self.ubuntu_only),
+            ("select.modules", self.modules),
+        ):
             yield from (f"{key}: {pattern} matches no file" for pattern in patterns if not _glob(self.root, (pattern,)))
         defined: dict[str, frozenset[str]] = {}
         for key, names in (("select.tests", self.tests), ("select.cover", self.cover)):
             for name in names:
                 module, _, qualname = name.partition("::")
                 if module in self.excluded:
-                    yield f"{key}: {name} is in a module Windows and macOS never run (ubuntu-only)"
+                    yield f"{key}: {name} is in a module Windows and macOS never run"
                 elif qualname not in defined.setdefault(module, _defined_tests(self.root / module)):
                     yield f"{key}: {name} names no test function"
 
@@ -366,6 +375,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--file", type=Path, default=SELECTION, help="the selection file (tests/os_selection.toml)")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="fail on an entry that names no test module or no test function")
+    commands.add_parser("scripts", help="print the test modules of scripts/")
     commands.add_parser("ubuntu-only", help="print the test modules Windows and macOS never run")
     cover_command = commands.add_parser("cover", help="rewrite the cover from a per-test coverage map")
     cover_command.add_argument("map", type=Path, help="a coverage data file with branch arcs and test contexts")
@@ -380,8 +390,9 @@ def main(argv: list[str] | None = None) -> int:
             if problems := list(selection.stale()):
                 print(*problems, sep="\n", file=sys.stderr)
                 return 1
-        case "ubuntu-only":
-            print(*sorted(selection.excluded), sep="\n")
+        case "scripts" | "ubuntu-only" as listed:
+            modules = _glob(ROOT, selection.scripts) if listed == "scripts" else selection.excluded
+            print(*sorted(modules), sep="\n")
         case "cover":
             write_cover(args.file, cover(selection, args.map, platform_functions(ROOT)))
     return 0
