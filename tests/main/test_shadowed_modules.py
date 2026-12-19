@@ -214,6 +214,7 @@ def test_unlistable_directory_does_not_stop_generation(output_dir: Path, monkeyp
 
 
 def test_directory_without_init_does_not_shadow(output_dir: Path) -> None:
+    """A leftover directory without `__init__.py` loses to the module of its name."""
     _run("package", output_dir)
     (output_dir / "pets" / "__init__.py").unlink()
     _run("module", output_dir, name="tree")

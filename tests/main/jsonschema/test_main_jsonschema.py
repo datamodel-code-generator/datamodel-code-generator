@@ -24152,6 +24152,7 @@ def test_main_jsonschema_multiple_types_with_object(output_file: Path) -> None:
 
 
 def test_main_msgspec_nested_unions(output_file: Path) -> None:
+    """Report a union of untagged msgspec Structs once, where msgspec refuses it: an alias it names reports it."""
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
         run_main_and_assert(
@@ -32963,6 +32964,7 @@ def test_main_allof_inheritance_mro_conflict_msgspec(output_file: Path) -> None:
 
 
 def test_main_allof_inheritance_mro_conflict_typed_dict(output_file: Path) -> None:
+    """Keep TypedDict output, whose bases do not need a method resolution order."""
     run_main_and_assert(
         input_path=ALLOF_INHERITANCE_ERRORS_PATH / "mro_conflict.json",
         output_path=output_file,
@@ -37213,6 +37215,7 @@ def test_msgspec_enum_diagnostics_integer_subclasses(output_file: Path, integer_
 
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 def test_msgspec_unused_enum_generation(output_file: Path, entrypoint: str) -> None:
+    """Allow a usable root alongside definitions whose Enum values msgspec cannot decode, and warn about them."""
     import msgspec
 
     input_path = JSON_SCHEMA_DATA_PATH / "msgspec_enum_diagnostics/unused.json"
@@ -41847,6 +41850,7 @@ def test_pattern_property_intersections(
 
 @pytest.mark.parametrize("formatter", ["external", "builtin"])
 def test_invalid_pattern_does_not_change_generation(tmp_path: Path, formatter: str) -> None:
+    """Keep unsupported regex generation unchanged while limiting intersection detection."""
     source = JSON_SCHEMA_DATA_PATH / "pattern_intersections_invalid_regex.json"
     with pytest.raises(JsonSchemaError):
         Draft202012Validator.check_schema(json.loads(source.read_text()))

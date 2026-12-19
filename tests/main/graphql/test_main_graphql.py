@@ -103,6 +103,7 @@ def test_main_graphql_msgspec_field_type_collision_list(output_file: Path) -> No
 
 
 def test_main_graphql_msgspec_unions(output_file: Path) -> None:
+    """Report a GraphQL union of several msgspec Structs, which msgspec cannot decode untagged."""
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
         run_main_and_assert(

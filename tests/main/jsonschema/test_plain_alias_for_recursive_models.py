@@ -100,6 +100,7 @@ def test_use_plain_alias_for_recursive_models(output_file: Path, output: str, ta
 
 @pytest.mark.parametrize("output", OUTPUTS)
 def test_recursive_model_alias_warns(output_file: Path, output: str, recwarn: pytest.WarningsRecorder) -> None:
+    """Keep the 0.89.0 aliases without the option, and warn about each one that two classes use, not ``Solo``."""
     run_main_and_assert(
         input_path=TWO_USERS,
         output_path=output_file,
