@@ -1,0 +1,5 @@
+from datamodel_code_generator.parser.base import Parser
+
+
+def decide(parser: Parser) -> int:
+    return len(parser.fields)
