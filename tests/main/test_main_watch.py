@@ -1567,7 +1567,9 @@ def test_watch_once_discards_a_stale_polling_timeout(monkeypatch: pytest.MonkeyP
 
 
 @pytest.mark.allow_direct_assert
-def test_watch_dependency_paths_are_limited_to_generation_inputs(tmp_path: Path) -> None:
+def test_watch_dependency_paths_are_limited_to_generation_inputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from datamodel_code_generator.__main__ import Config
     from datamodel_code_generator.watch import _watch_filter
     from datamodel_code_generator.watch_dependencies import (
@@ -1588,6 +1590,10 @@ def test_watch_dependency_paths_are_limited_to_generation_inputs(tmp_path: Path)
     output_dir.mkdir()
     referenced_file = tmp_path / "reference.json"
     referenced_file.write_text("{}", encoding="utf-8")
+    pyproject_file = tmp_path / "project" / "pyproject.toml"
+    pyproject_file.parent.mkdir()
+    pyproject_file.write_text("[tool.datamodel-codegen]\n", encoding="utf-8")
+    monkeypatch.chdir(pyproject_file.parent)
 
     dependencies = WatchDependencies()
     config = Config(
@@ -1601,7 +1607,7 @@ def test_watch_dependency_paths_are_limited_to_generation_inputs(tmp_path: Path)
         record_local_dependency(referenced_file)
 
     assert dependencies.files == frozenset({
-        PROJECT_ROOT / "pyproject.toml",
+        pyproject_file,
         input_file,
         config_file,
         header_file,
