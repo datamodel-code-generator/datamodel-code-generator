@@ -1145,21 +1145,6 @@ class GenerationIndex:
         )
         return list({id(owner): owner for owner in owners}.values())
 
-    def base_references(self, model: DataModel) -> tuple[Reference | None, ...]:
-        """Return the reference of each base class of ``model`` (None for a non-generated base), from recorded facts."""
-        view = self._view()
-        if (model_id := view.model_id(model)) is not None:
-            facts = view.facts
-            recorded = facts.data_types_by_model.get(model_id, ())
-            start, end = _slot_bounds(recorded, _BASE_SLOT)
-            data_type_facts = facts.data_type_facts
-            return tuple(
-                data_type_facts[data_type_id].reference
-                for data_type_id in recorded[start:end]
-                if data_type_facts[data_type_id].role == "base"
-            )
-        return self._store.built_model_bases(model)
-
     def has_data_type_references(self, reference: Reference) -> bool:
         """Return whether any tracked data type currently points at ``reference``."""
         return bool(self._view().facts.sites_by_target.get(self._store.model_key(reference)))
@@ -1317,7 +1302,6 @@ class GenerationStore:  # noqa: PLR0904
         self._renames: list[ModelRename] = []
         self._defer_refresh_depth = 0
         self._built_models: list[DataModel] = []
-        self._built_model_bases: dict[int, tuple[Reference | None, ...]] = {}
         self._retired_models: dict[int, DataModel] = {}
         self._site_effects = _SiteEffects()
         self._carried_sites: Iterable[RefSite] = ()
@@ -1358,7 +1342,6 @@ class GenerationStore:  # noqa: PLR0904
         self.models.clear()
         self._clear_pending()
         self._built_models.clear()
-        self._built_model_bases.clear()
         self._retired_models.clear()
         self._renames.clear()
         self._site_effects.clear()
@@ -1423,33 +1406,12 @@ class GenerationStore:  # noqa: PLR0904
             return
         self._retired_models.pop(id(model), None)
         self._built_models.append(model)
-        self._built_model_bases[id(model)] = tuple(base.reference for base in model.base_classes)
-
-    def built_model_bases(self, model: DataModel) -> tuple[Reference | None, ...]:
-        """Return recorded base references of a post-parse built model."""
-        return self._built_model_bases.get(id(model), ())
-
-    def _replace_built_model_base_reference(
-        self, old_reference: Reference, new_reference: Reference, model_ids: Collection[int] | None = None
-    ) -> None:
-        """Update recorded base references of post-parse built models after a reference redirect."""
-        for model_id, refs in self._built_model_bases.items():
-            if (model_ids is None or model_id in model_ids) and any(ref is old_reference for ref in refs):
-                self._built_model_bases[model_id] = tuple(
-                    new_reference if ref is old_reference else ref for ref in refs
-                )
 
     def retire_model(self, model: DataModel) -> None:
         """Record that ``model`` leaves the output; the parsed universe keeps it, the emitted one drops it."""
         self._retired_models[id(model)] = model
 
-    def replace_model(
-        self,
-        model: DataModel,
-        replacement: DataModel,
-        *,
-        reused_base: Reference | None = None,  # noqa: ARG002
-    ) -> None:
+    def replace_model(self, model: DataModel, replacement: DataModel) -> None:
         """Record that ``replacement``, built after parsing under the same model key, takes the place of ``model``."""
         self._builder.retire_model(model)
         self._builder.register_model(replacement)
@@ -2385,8 +2347,6 @@ class GenerationStore:  # noqa: PLR0904
         """Replace ``model`` base classes and invalidate derived facts; the new sites of ``model`` are overridden."""
         self._state_model_sites("set_base_classes", model)
         model.base_classes = list(base_classes)
-        if id(model) in self._built_model_bases:
-            self._built_model_bases[id(model)] = tuple(base.reference for base in model.base_classes)
         self._model_changed(model)
         _settle_alias_forms(model)
 
@@ -2399,8 +2359,6 @@ class GenerationStore:  # noqa: PLR0904
         for base_class in model.base_classes:
             base_class.unregister_reference()
         model.set_base_class()
-        if id(model) in self._built_model_bases:
-            self._built_model_bases[id(model)] = tuple(base.reference for base in model.base_classes)
         self._model_changed(model)
 
     def redirect_reference_users(
@@ -2418,8 +2376,6 @@ class GenerationStore:  # noqa: PLR0904
         if merged:
             self._record_named_null(children, keeps_named=keeps_named)
         old_reference.replace_children_references(new_reference)
-        if self._built_model_bases:
-            self._replace_built_model_base_reference(old_reference, new_reference)
         self._data_types_changed(children, cache_owners)
         return children
 
@@ -2461,8 +2417,6 @@ class GenerationStore:  # noqa: PLR0904
             self._record_named_null((child,), keeps_named=keeps_named)
             child.replace_reference(new_reference)
             self._note_changed_data_types((child,))
-        if self._built_model_bases:
-            self._replace_built_model_base_reference(model.reference, new_reference, model_ids)
         self._invalidate_owner_caches(cache_owners)
         self._invalidate()
 
@@ -2857,9 +2811,9 @@ class GraphBuilder:
         """Replace a field's data type and invalidate derived facts; the sites of the new type are overridden."""
         self._store.replace_field_type(field_, new_data_type, refresh=refresh)
 
-    def replace_model(self, model: DataModel, replacement: DataModel, *, reused_base: Reference | None = None) -> None:
+    def replace_model(self, model: DataModel, replacement: DataModel) -> None:
         """Record that ``replacement``, built after parsing under the same model key, takes the place of ``model``."""
-        self._store.replace_model(model, replacement, reused_base=reused_base)
+        self._store.replace_model(model, replacement)
 
     def replace_parsed_model(self, model: DataModel) -> AbstractContextManager[list[DataModel]]:
         """Make the one model the ``with`` block registers while parsing take the place of ``model``, which leaves."""

@@ -1570,7 +1570,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
 
         Every parser class reads that document as JSON Schema (row ``legacy-first-read-dialect``).
         """
-        return self._ref_siblings_are_parts
+        return self._read_dialect(self.raw_obj, kind="jsonschema").features.ref_sibling_keywords
 
     @property
     def _ref_siblings_are_parts(self) -> bool:

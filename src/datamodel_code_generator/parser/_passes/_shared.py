@@ -1619,7 +1619,7 @@ def subclass_duplicate(
         duplicate, users, inherited.reference, keeps_named=host.keep_reference_null_on_merged_models
     )
     builder.set_module_models(models, [inherited if model is duplicate else model for model in models])
-    builder.replace_model(duplicate, inherited, reused_base=canonical.reference)
+    builder.replace_model(duplicate, inherited)
     settle_python_bases(host, inherited.reference)
     return inherited if model_key_of(canonical.reference) in host._recursion_facts["require_update"] else None
 

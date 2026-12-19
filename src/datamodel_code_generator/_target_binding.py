@@ -337,7 +337,7 @@ class RecordingGenerationStore(GenerationStore):
         super().__init__()
         self.redirects: list[tuple[Reference, Reference, bool]] = []
         self.models_by_reference: dict[int, DataModel] = {}
-        self.reused_models: dict[int, tuple[DataModel, Reference]] = {}
+        self.replaced_models: dict[int, DataModel] = {}
 
     @override
     def register_model(self, model: DataModel) -> None:
@@ -346,13 +346,12 @@ class RecordingGenerationStore(GenerationStore):
         super().register_model(model)
 
     @override
-    def replace_model(self, model: DataModel, replacement: DataModel, *, reused_base: Reference | None = None) -> None:
-        """Record a model replacement and its reused base reference, then replace it in the store."""
+    def replace_model(self, model: DataModel, replacement: DataModel) -> None:
+        """Record a model replacement, then replace it in the store."""
         self.models_by_reference[id(model.reference)] = model
         self.models_by_reference[id(replacement.reference)] = replacement
-        if reused_base is not None:
-            self.reused_models[id(replacement)] = (model, reused_base)
-        super().replace_model(model, replacement, reused_base=reused_base)
+        self.replaced_models[id(replacement)] = model
+        super().replace_model(model, replacement)
 
     @override
     @contextmanager
@@ -1466,8 +1465,22 @@ class _Binder:
             **store.models_by_reference,
             **self.emitted_by_reference,
         }
-        self.reused_models = dict(store.reused_models)
-        self.base_references = {id(model): store.index.base_references(model) for model in self.models}
+        self.replaced_models = dict(store.replaced_models)
+        facts = store.current_facts()
+        model_ids = {id(model_fact.model): model_id for model_id, model_fact in facts.model_facts.items()}
+        data_type_facts = facts.data_type_facts
+        self.base_references: dict[int, tuple[Reference | None, ...]] = {
+            id(model): (
+                tuple(
+                    data_type_facts[dt_id].reference
+                    for dt_id in facts.data_types_by_model.get(model_id, ())
+                    if data_type_facts[dt_id].role == "base"
+                )
+                if (model_id := model_ids.get(id(model))) is not None
+                else tuple(base.reference for base in direct_base_models(model))
+            )
+            for model in self.models
+        }
         self.keys = {id(reference): key for key, reference in parser.model_resolver.references.items()}
         self.identities: dict[int, GraphObjectId] = {}
         self.anchors: list[object] = []
@@ -1499,16 +1512,16 @@ class _Binder:
 
     def reused(self, model: DataModel) -> DataModel | None:
         """Return the model that reuse replaced with a model inheriting from an equal one, if reuse made this one."""
-        if (recorded := self.reused_models.get(id(model))) is not None:
-            return recorded[0]
-        original = model.reused_reference
-        return None if original is None else self.models_by_reference.get(id(original))
+        if (original := model.reused_reference) is None:
+            return None
+        return self.replaced_models.get(id(model)) or self.models_by_reference.get(id(original))
 
     def kept(self, model: DataModel) -> DataModel:
         """Return the model that reuse kept in place of ``model``: the one a model that reuse made inherits."""
-        if (recorded := self.reused_models.get(id(model))) is None:
+        if model.reused_reference is None:
             return model
-        kept = self.final(recorded[1])
+        bases = self.base_references.get(id(model), ())
+        kept = self.final(bases[0]) if bases and bases[0] is not None else None
         return model if kept is None else self.emitted_by_reference[id(kept)]
 
     def emitted(self, reference: Reference) -> bool:
