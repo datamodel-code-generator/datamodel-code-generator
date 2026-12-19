@@ -37,8 +37,11 @@ from typing_extensions import Protocol
 from datamodel_code_generator._document_reader import held_schema, member_key, refuse_oversized_document
 from datamodel_code_generator._json_pointer import (
     document_part,
+    fragment_text,
     is_pointer_fragment,
+    partition_reference,
     pointer_tokens,
+    split_reference,
     uri_entry,
 )
 from datamodel_code_generator._json_schema import (
@@ -399,7 +402,7 @@ def _searched(tree: Mapping[str, object], pointer: str) -> bool:
 
 def _document_location(location: str, document: str) -> str:
     """Return a registry location as a reference from a document, local when it lies in the document."""
-    target_document, _, pointer = location.partition("#")
+    target_document, pointer = split_reference(location)
     return f"#{pointer}" if target_document == document else location
 
 
@@ -626,7 +629,7 @@ def normalize_external_ref(parser: SchemaDocumentsHost, ref: str) -> str:
     if get_ref_type(resolved_ref) == JSONReference.LOCAL:
         return ref
 
-    relative_path, separator, object_path = resolved_ref.partition("#")
+    relative_path, separator, object_path = partition_reference(resolved_ref)
     if not separator or not object_path or object_path.startswith("/") or held_resource_location(parser, resolved_ref):
         return ref
 
@@ -641,7 +644,7 @@ def normalize_external_ref(parser: SchemaDocumentsHost, ref: str) -> str:
         declared = registry.location(uri)
         location = declared if declared is not None and document_part(declared) == document else None
     if location:
-        return keep_resolved_ref(ref, f"{file_part}#{location.partition('#')[2]}")
+        return keep_resolved_ref(ref, f"{file_part}#{fragment_text(location)}")
     if (
         legacy is not None
         and (anchor_pointer := legacy_external_anchor_search(parser._graph.known(document), ref_body, object_path))
@@ -910,7 +913,7 @@ def duplicate_name_location(parser: SchemaResourcesHost, uri: str) -> str | None
         locations := registry.duplicate_names.get(document := document_part(declared), {}).get(uri)
     ) is None:
         return None
-    name = uri.partition("#")[2]
+    name = fragment_text(uri)
     source = document_source(parser, document)
     declarations = ", ".join(stable_repr(redact_url(_document_location(location, document))) for location in locations)
     first = parser.config.read_dynamic_anchors_in_document_order
@@ -1004,13 +1007,13 @@ def resolve_schema_resource_ref(
         return resolve_lenient_resource_ref(parser, reference, base, document)
     registry = parser._schema_resource_registry
     absolute = reference_uri(registry, base, reference)
-    resource, _, fragment = absolute.partition("#")
+    resource, fragment = split_reference(absolute)
     if (location := declared_location(parser, absolute, document)) is not None:
         return _document_location(location, document)
     if (
         not is_pointer_fragment(fragment)
         and (root := registry.locations.get(resource)) is not None
-        and root.split("#", 1)[1]
+        and fragment_text(root)
     ):
         msg = f"Embedded schema resource has no anchor {stable_repr(fragment)}: {stable_repr(redact_url(reference))}"
         raise Error(msg)
@@ -1108,7 +1111,7 @@ def resolve_lenient_resource_ref(parser: SchemaResourcesHost, reference: str, ba
 
 def ref_pointer_parts(parser: SchemaResourcesHost, tree: Any, key: str) -> tuple[list[str], list[str]]:
     """Return the lookup and reference parts of the pointer of a reference key in ``tree``, by the parser's reading."""
-    return _split_json_pointer(tree, key.partition("#")[2], names=parser._pointer_slash_names)
+    return _split_json_pointer(tree, fragment_text(key), names=parser._pointer_slash_names)
 
 
 def ref_value_in(
@@ -1120,7 +1123,7 @@ def ref_value_in(
     ``refusing``; the record of a prepared tree keeps the value (``SchemaGraphBuilder.pointer_value``), and a missing
     one is read again as ``or_missing`` says.
     """
-    if not (fragment := key.partition("#")[2]):
+    if not (fragment := fragment_text(key)):
         return tree
     reading = reading or parser._pointer_slash_names
 
@@ -1364,7 +1367,7 @@ def mount_converted_schema(
         return converted  # pragma: no cover - the values a parser converts are in documents it has indexed
 
     def mounted_ref(ref: str) -> str:
-        return f"#{location.pointer}{ref.partition('#')[2].removeprefix(container)}"
+        return f"#{location.pointer}{fragment_text(ref).removeprefix(container)}"
 
     document = located_document(parser, location)
     graph.record(document).converted.add(location)
@@ -1455,7 +1458,7 @@ def is_input_document_root(parser: SchemaDocumentsHost, key: str) -> bool:
     The input documents are known from the sources before any model is parsed (``get_context_source_path_parts``): the
     local files of a directory or list input (``after_load_files``), else the one source, named as its path parts.
     """
-    document, _, pointer = key.partition("#")
+    document, pointer = split_reference(key)
     if pointer:
         return False
     location = schema_resource_document(parser, [document])

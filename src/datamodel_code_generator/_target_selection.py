@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Final
 
 from datamodel_code_generator._api_types import APIGenerationError, Diagnostic, OperationRef
+from datamodel_code_generator._json_pointer import partition_reference
 from datamodel_code_generator._paths import expand_user, working_directory
 from datamodel_code_generator._process_state import PROCESS_STATE_LOCK
 from datamodel_code_generator._shared_types import Error
@@ -131,7 +132,7 @@ def _client(config: Any, base: Callable[[str], Path], output: Path) -> tuple[Cli
 
 def _operation(key: str, base: Path) -> OperationSelector:
     """Read an operation reference: a pointer into the root document, or a document and a pointer joined by #."""
-    document, separator, pointer = key.partition("#")
+    document, separator, pointer = partition_reference(key)
     if not separator:
         return key
     return OperationRef(pointer=pointer, document=document_identity(document, base) if document else None)

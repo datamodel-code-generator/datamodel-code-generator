@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Final
 
 from datamodel_code_generator._document_reader import as_mapping
-from datamodel_code_generator._json_pointer import fragment_tokens
+from datamodel_code_generator._json_pointer import fragment_part, fragment_tokens
 from datamodel_code_generator._json_schema import (
     COMBINATOR_POSITIONS,
     DEFINITION_KEYS,
@@ -204,8 +204,7 @@ def readable_location(tokens: Sequence[str]) -> str:
 
 def _identity_steps(identity: str) -> list[str]:
     """Return the steps of a model's identity path: its decoded pointer, or its parts after the document."""
-    _, separator, fragment = identity.partition("#")
-    if separator and (tokens := fragment_tokens(fragment)):
+    if (fragment := fragment_part(identity)) is not None and (tokens := fragment_tokens(fragment)):
         return list(tokens)
     return [part for part in _ROOT_REF.sub("", identity).split("/") if part]
 

@@ -26,6 +26,7 @@ from datamodel_code_generator._document_reader import (
     trait_layers,
 )
 from datamodel_code_generator._json_pointer import escape_token
+from datamodel_code_generator._json_pointer import split_reference as _split_reference
 from datamodel_code_generator._json_schema import definition_ref
 from datamodel_code_generator._lazy_exports import module_hooks as _module_hooks
 from datamodel_code_generator._name_words import (
@@ -693,7 +694,7 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         The pointer is read by row ``legacy-drop-empty-tokens``.
         """
         resolved_ref = self._ref_path(ref)
-        file_part, _, fragment = resolved_ref.partition("#")
+        file_part, fragment = _split_reference(resolved_ref)
         if file_part:
             context = AsyncAPIContext(
                 self._get_ref_body(file_part),

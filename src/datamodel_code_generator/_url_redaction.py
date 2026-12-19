@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
+from datamodel_code_generator._json_pointer import partition_reference
+
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
@@ -42,7 +44,7 @@ def redact_url(text: str) -> str:
 
 def redact_reference(text: str) -> str:
     """Return a reference with its document URL redacted and its `#` fragment, such as a JSON pointer, kept."""
-    document, delimiter, fragment = text.partition("#")
+    document, delimiter, fragment = partition_reference(text)
     return f"{redact_url(document)}{delimiter}{fragment}"
 
 

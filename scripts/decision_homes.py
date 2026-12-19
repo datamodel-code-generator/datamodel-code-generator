@@ -3988,14 +3988,10 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_process_state.py", "restore_entry"),
         ),
         unrouted=(
-            Caller("dynamic.py", "_execute_single_module"),
             Caller(
-                "format.py",
-                "_restore_watch_package",
-                (
-                    "a single dynamic module under a name no module holds, and the parent package attribute a "
-                    "failed formatter refresh puts back"
-                ),
+                "dynamic.py",
+                "_execute_single_module",
+                "a single dynamic module under a name no module holds",
             ),
         ),
     ),

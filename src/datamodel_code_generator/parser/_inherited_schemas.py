@@ -29,7 +29,7 @@ from datamodel_code_generator._constraint_applicability import (
     keyword_kinds,
 )
 from datamodel_code_generator._copy_on_change import unchanged
-from datamodel_code_generator._json_pointer import document_part
+from datamodel_code_generator._json_pointer import document_part, partition_reference
 from datamodel_code_generator._json_schema import (
     COMBINATOR_POSITIONS,
     MODELED_SCHEMA_MAPS,
@@ -2074,7 +2074,7 @@ def get_inherited_field_owner_reference(
     if schema.allOf or (owner_name := parser._apply_title_as_name(reference.name, schema)) == reference.name:
         return reference
 
-    source_path, marker, fragment = reference.path.partition("#")
+    source_path, marker, fragment = partition_reference(reference.path)
     if not marker:  # pragma: no cover - not proven unreachable
         return reference
     path = [f"{source_path}#", *fragment.removeprefix("/").split("/")]

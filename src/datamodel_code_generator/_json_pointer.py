@@ -5,7 +5,8 @@ part of a pointer but of the URI fragment that writes one, and ``reference_token
 the way the parser does: it splits at each ``/`` first, then decodes each token, strictly or leniently. A caller whose
 text is already decoded hands it to ``fragment_tokens``. Whether a fragment opens a pointer or is a plain name, which
 names an anchor, is told here too (``is_pointer_fragment``, ``pointer_opening``), and so are the document part and
-the fragment of a reference key (``document_part``, ``fragment_part``) and the entry of a map of declared URIs an
+the fragment of a reference key (``document_part``, ``fragment_part``, ``fragment_text``, ``split_reference``,
+``partition_reference``) and the entry of a map of declared URIs an
 absolute URI names (``uri_entry``). The generated runtime (``_runtime/``) keeps its own copy, as it never imports the
 generator. This module imports only the standard library, so every layer may use it.
 """
@@ -132,6 +133,22 @@ def fragment_part(key: str, /) -> str | None:
     """Return the fragment a reference key, location or URI names: its text after the first ``#``, None without one."""
     _, separator, fragment = key.partition("#")
     return fragment if separator else None
+
+
+def fragment_text(key: str, /) -> str:
+    """Return the fragment of a reference key after the first ``#``, or ``""`` when it has none."""
+    return key.partition("#")[2]
+
+
+def split_reference(key: str, /) -> tuple[str, str]:
+    """Return the document part and fragment of a reference key, with ``""`` when it has no ``#``."""
+    document, _, fragment = key.partition("#")
+    return document, fragment
+
+
+def partition_reference(key: str, /) -> tuple[str, str, str]:
+    """Return ``(document, delimiter, fragment)`` of a reference key, split at its first ``#``."""
+    return key.partition("#")
 
 
 def is_array_index(token: str, /) -> bool:

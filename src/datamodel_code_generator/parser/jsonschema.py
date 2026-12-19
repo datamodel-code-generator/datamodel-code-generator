@@ -130,7 +130,10 @@ from datamodel_code_generator._json_pointer import (
     reference_tokens,
 )
 from datamodel_code_generator._json_pointer import escape_token as escape_token
+from datamodel_code_generator._json_pointer import fragment_text as _fragment_text
 from datamodel_code_generator._json_pointer import join_pointer as join_pointer
+from datamodel_code_generator._json_pointer import partition_reference as _partition_reference
+from datamodel_code_generator._json_pointer import split_reference as _split_reference
 from datamodel_code_generator._json_pointer import unescape_token as unescape_token
 from datamodel_code_generator._json_schema import (
     DEFINITION_KEYS,
@@ -2445,10 +2448,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             candidate_refs.append(resolved_ref)
 
         for candidate_ref in candidate_refs:
-            if "#" not in candidate_ref:
-                continue
-            file_part, fragment = candidate_ref.split("#", maxsplit=1)
-            if not file_part:
+            file_part, separator, fragment = _partition_reference(candidate_ref)
+            if not separator or not file_part:
                 continue
             lookup_key = _external_ref_mapping_key(file_part, self.model_resolver.current_base_path or self.base_path)
             if python_package := self._external_ref_mapping.get(lookup_key):
@@ -3319,7 +3320,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         in none of ``documents``.
         """
         with self._home_context(holder):
-            document, _, fragment = _schema_refs.ref_key(self, ref).key.partition("#")
+            document, fragment = _split_reference(_schema_refs.ref_key(self, ref).key)
         tokens = reference_tokens(fragment)
         return SchemaLocation(document, tokens) if document in documents and tokens is not None else None
 
@@ -3398,7 +3399,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         Locations in other documents are referenced by their resolved form from the input base, so a
         remote or piped generic can bind $dynamicRef to an anchor of the schema that referenced it.
         """
-        target_document, _, pointer = location.partition("#")
+        target_document, pointer = _split_reference(location)
         if target_document == _schema_documents.current_document(self):
             yield f"#{pointer}"
             return
@@ -3435,7 +3436,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         self._dynamic_document = _schema_documents.current_document(self) if document is None else document
         self._dynamic_scope_path = tuple(path)
         self._dynamic_scope_pointer = (
-            unquote(self.model_resolver.join_path(tuple(path)).partition("#")[2]) if pointer is None else pointer
+            unquote(_fragment_text(self.model_resolver.join_path(tuple(path)))) if pointer is None else pointer
         )
         self._dynamic_bindings = bindings
         try:
@@ -9783,7 +9784,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """
         if not self.config.read_escaped_ref_pointers:
             return reference_paths
-        return list(reference_tokens((ref or "").partition("#")[2]) or ())
+        return list(reference_tokens(_fragment_text(ref or "")) or ())
 
     def _get_model_by_json_pointer(
         self,
@@ -9799,7 +9800,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         if model is not _MISSING_JSON_POINTER:
             return cast("YamlValue", model)
 
-        source, _, fragment = ref.partition("#")
+        source, fragment = _split_reference(ref)
         if not source:
             source = self._source_path_for_diagnostics(self.current_source_path)
         self._dangling_refs.add((source, f"#{fragment}"))

@@ -39,7 +39,14 @@ from datamodel_code_generator._container_kinds import (
 from datamodel_code_generator._document_reader import MISSING, as_mapping, descend, document_statuses, string_key
 from datamodel_code_generator._generation_contract import AttemptId
 from datamodel_code_generator._graph_links import drop_tree
-from datamodel_code_generator._json_pointer import document_part, pointer_tokens, reference_tokens
+from datamodel_code_generator._json_pointer import (
+    document_part,
+    fragment_text,
+    partition_reference,
+    pointer_tokens,
+    reference_tokens,
+    split_reference,
+)
 from datamodel_code_generator._module_paths import written_path
 from datamodel_code_generator._mro import collect_members
 from datamodel_code_generator._openapi_paths import inherited_security
@@ -1198,7 +1205,7 @@ def _pointer_tokens(ref: str, *, strict: bool = False) -> tuple[str, ...] | None
     Under `strict`, a spelling that is no canonical pointer (a stray `%` or `~`, octets that are no UTF-8) is None too.
     """
     try:
-        return reference_tokens(ref.partition("#")[2], strict=strict)
+        return reference_tokens(fragment_text(ref), strict=strict)
     except ValueError:
         return None
 
@@ -3184,7 +3191,7 @@ class _SchemaUses(_Models):
         """Bind every schema declaration the models were generated from, then each declared property."""
         declarations: dict[tuple[SchemaLocation, Projection], bool] = dict.fromkeys(self.parser.acquisitions, True)
         for key in self.parser.model_resolver.references:
-            document, separator, _ = key.partition("#")
+            document, separator, _ = partition_reference(key)
             if not separator or _is_special_path(key) or document not in self.documents.ids:
                 continue
             declarations.setdefault((SchemaLocation(document, _pointer_tokens(key) or ()), "value"), False)
@@ -4793,7 +4800,7 @@ def _registered(
     held: dict[str, int] = {}
     for index, name in enumerate(names):
         held.setdefault(name, index)
-    located = ((uri, *location.partition("#")[::2]) for uri, location in locations.items())
+    located = ((uri, *split_reference(location)) for uri, location in locations.items())
     declared = {uri: (held[document], pointer) for uri, document, pointer in located if document in held}
     return declared, tuple(root_bases.get(name, "") for name in names)
 
