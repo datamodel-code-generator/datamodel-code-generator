@@ -338,7 +338,12 @@ class RecordingGenerationStore(GenerationStore):
         self.redirects: list[tuple[Reference, Reference, bool]] = []
         self.models_by_reference: dict[int, DataModel] = {}
         self.replaced_models: dict[int, DataModel] = {}
-        self.built_model_bases: dict[int, tuple[Reference | None, ...]] = self._built_model_bases
+        self.built_model_bases: dict[int, tuple[Reference | None, ...]] = {}
+
+    @override
+    def _on_enter_render(self) -> None:
+        """Record final base references of post-parse models once rendering begins."""
+        self.built_model_bases = self._built_model_base_references()
 
     @override
     def _dispose(self, references: Iterable[Reference] = ()) -> None:
@@ -346,6 +351,7 @@ class RecordingGenerationStore(GenerationStore):
         self.redirects.clear()
         self.models_by_reference.clear()
         self.replaced_models.clear()
+        self.built_model_bases.clear()
         super()._dispose(references)
 
     @override
@@ -1470,6 +1476,7 @@ class _Binder:
         }
         self.replaced_models = dict(store.replaced_models)
         facts = store.current_facts()
+        built_bases = store.built_model_bases
         model_ids = {id(model_fact.model): model_id for model_id, model_fact in facts.model_facts.items()}
         data_type_facts = facts.data_type_facts
         self.base_references: dict[int, tuple[Reference | None, ...]] = {
@@ -1480,7 +1487,7 @@ class _Binder:
                     if data_type_facts[dt_id].role == "base"
                 )
                 if (model_id := model_ids.get(id(model))) is not None
-                else store.built_model_bases.get(id(model), ())
+                else built_bases.get(id(model), ())
             )
             for model in self.models
         }
@@ -1607,9 +1614,7 @@ class _Binder:
         if key not in self.alias_values:
 
             def model_of(named: Reference) -> object:
-                if (final := self.final(named, direction)) is not None:
-                    return self.emitted_by_reference[id(final)]
-                return self.models_by_reference.get(id(named))
+                return self.models_by_reference.get(id(self.final(named, direction) or named))
 
             values = _written_alias_values((reference,), model_of, lambda _alias: False, lambda _name, _quoted: False)
             self.alias_values[key] = values.get(id(reference))

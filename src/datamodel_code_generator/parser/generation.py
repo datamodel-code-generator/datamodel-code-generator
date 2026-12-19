@@ -1302,7 +1302,6 @@ class GenerationStore:  # noqa: PLR0904
         self._renames: list[ModelRename] = []
         self._defer_refresh_depth = 0
         self._built_models: list[DataModel] = []
-        self._built_model_bases: dict[int, tuple[Reference | None, ...]] = {}
         self._retired_models: dict[int, DataModel] = {}
         self._site_effects = _SiteEffects()
         self._carried_sites: Iterable[RefSite] = ()
@@ -1343,7 +1342,6 @@ class GenerationStore:  # noqa: PLR0904
         self.models.clear()
         self._clear_pending()
         self._built_models.clear()
-        self._built_model_bases.clear()
         self._retired_models.clear()
         self._renames.clear()
         self._site_effects.clear()
@@ -1360,11 +1358,14 @@ class GenerationStore:  # noqa: PLR0904
     def current_facts(self) -> GenerationFacts:
         """Return current facts after rebuilding stale data."""
         self.refresh()
-        self._built_model_bases.clear()
-        self._built_model_bases.update(
-            (id(model), tuple(base.reference for base in model.base_classes)) for model in self._built_models
-        )
         return self._facts
+
+    def _built_model_base_references(self) -> dict[int, tuple[Reference | None, ...]]:
+        """Return the ordered base references of every post-parse model registered in this store."""
+        return {id(model): tuple(base.reference for base in model.base_classes) for model in self._built_models}
+
+    def _on_enter_render(self) -> None:
+        """Run once when the pipeline enters the render phase."""
 
     def builder(self) -> GraphBuilder:
         """Return the capability to change the graph of this store, through which every mutation goes."""
@@ -1373,6 +1374,8 @@ class GenerationStore:  # noqa: PLR0904
     def enter_phase(self, phase: Phase) -> None:
         """Mark that the pipeline enters ``phase``; in check mode, the finality checks compare every model here."""
         self.phase = phase
+        if phase is Phase.RENDER:
+            self._on_enter_render()
 
     @property
     def renames(self) -> Sequence[ModelRename]:
