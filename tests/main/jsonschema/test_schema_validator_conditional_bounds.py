@@ -231,7 +231,6 @@ ENUM_MEMBER_DOCUMENTS = (
 
 
 def test_schema_validator_enum_members(output_file: Path) -> None:
-    """Judge a model built with enum members as the same JSON document: conditions, bounds, required, contains."""
     run_main_and_assert(
         input_path=ENUM_MEMBERS_PATH,
         output_path=output_file,

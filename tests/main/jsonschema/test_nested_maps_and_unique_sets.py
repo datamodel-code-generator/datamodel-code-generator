@@ -19,7 +19,6 @@ if TYPE_CHECKING:
 
 
 def test_allof_of_inner_maps_types_the_extra_items_by_the_named_model(output_file: Path) -> None:
-    """Write ``extra_items=dict[str, Label]``, not the untyped ``dict[str, dict[str, Any]]`` of the other member."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "object_map_values_refined_by_allof.json",
         output_path=output_file,
@@ -38,7 +37,6 @@ def test_allof_of_inner_maps_types_the_extra_items_by_the_named_model(output_fil
 
 @pytest.mark.parametrize("output_model_type", ["pydantic_v2.BaseModel", "dataclasses.dataclass"])
 def test_inner_unique_item_arrays_are_sets(output_file: Path, output_model_type: str) -> None:
-    """Write the inner arrays of unique items as sets, and as lists where their items are unhashable dataclasses."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "nested_unique_item_sets.json",
         output_path=output_file,

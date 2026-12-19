@@ -42,7 +42,6 @@ if TYPE_CHECKING:
 
 
 def test_python_type_expr_is_frozen_slotted_and_shared_by_deepcopy() -> None:
-    """Expressions do not own mutable dictionaries or duplicate during copying."""
     expression = PythonTypeSubscript(PythonTypeName("list"), (PythonTypeName("str"),))
 
     assert not hasattr(expression, "__dict__")
@@ -69,20 +68,17 @@ def test_python_type_expr_is_frozen_slotted_and_shared_by_deepcopy() -> None:
     ],
 )
 def test_python_type_expr_rejects_invalid_values(factory: Callable[[], object]) -> None:
-    """Names, runtime identities, and literal values validate at construction."""
     with pytest.raises(ValueError, match=r"Python|literal"):
         factory()
 
 
 def test_python_type_expr_accepts_none_and_unqualified_runtime_symbols() -> None:
-    """None and runtime symbols without a module retain their intended spelling."""
     assert PythonTypeName("None").value == "None"
     assert render_python_type_expr(PythonTypeLiteralValue(None)) == "None"
     assert render_python_type_expr(PythonTypeRuntimeSymbol("", ("Model",))) == "Model"
 
 
 def test_runtime_symbol_alias_preserves_dotted_import_identity() -> None:
-    """A direct dotted import and its runtime symbol receive the same alias."""
     import_ = Import(import_="pkg.models")
     aliased_import = Import(import_="pkg.models", alias="pkg_1")
     bound_type = BoundPythonType(
@@ -106,7 +102,6 @@ def test_runtime_symbol_alias_preserves_dotted_import_identity() -> None:
 
 
 def test_bound_name_alias_preserves_unbound_same_spelling_leaf() -> None:
-    """Only the leaf carrying the matching import identity is renamed."""
     import_ = Import(from_="foo", import_="Bar")
     aliased_import = Import(from_="foo", import_="Bar", alias="Bar_1")
     bound_type = BoundPythonType(
@@ -124,14 +119,12 @@ def test_bound_name_alias_preserves_unbound_same_spelling_leaf() -> None:
 
 
 def test_bound_type_alias_noop_shares_immutable_binding() -> None:
-    """A no-op alias pass returns the existing immutable binding."""
     bound_type = BoundPythonType(PythonTypeName("str"), ())
 
     assert alias_bound_python_type(bound_type, {}) is bound_type
 
 
 def test_bound_type_alias_keeps_unmodified_imports_and_reports_bound_names() -> None:
-    """A partial alias rewrite retains imports without matching identities."""
     first_import = Import(from_="first", import_="Thing")
     second_import = Import(from_="second", import_="Other")
     bound_type = BoundPythonType(
@@ -159,7 +152,6 @@ def test_bound_type_alias_keeps_unmodified_imports_and_reports_bound_names() -> 
     ],
 )
 def test_python_type_literal_value_equality_and_hash_include_value_type(left: object, right: object) -> None:
-    """Numerically equal literals of different Python types remain semantically distinct."""
     left_expression = PythonTypeLiteralValue(left)
     right_expression = PythonTypeLiteralValue(right)
 
@@ -168,7 +160,6 @@ def test_python_type_literal_value_equality_and_hash_include_value_type(left: ob
 
 
 def test_python_type_literal_value_equal_values_have_equal_hashes() -> None:
-    """Equal typed literal nodes retain the normal equality/hash contract."""
     first = PythonTypeLiteralValue(1)
     second = PythonTypeLiteralValue(1)
 
@@ -178,7 +169,6 @@ def test_python_type_literal_value_equal_values_have_equal_hashes() -> None:
 
 
 def test_parse_python_type_annotation_builds_semantic_structure() -> None:
-    """A complex annotation becomes nested semantic nodes and renders stably."""
     expression = parse_python_type_annotation(
         "Callable[[foo.Bar, tuple[int, ...]], dict[str, Literal['x', b'y', -1, +2.5, True, None]]] | None"
     )
@@ -216,7 +206,6 @@ def test_parse_python_type_annotation_builds_semantic_structure() -> None:
     ],
 )
 def test_parse_python_type_annotation_accepts_supported_grammar(annotation: str) -> None:
-    """The codec accepts the supported annotation expression grammar."""
     assert parse_python_type_annotation(annotation) is not None
     assert is_python_type_annotation(annotation)
 
@@ -242,13 +231,11 @@ def test_parse_python_type_annotation_accepts_supported_grammar(annotation: str)
     ],
 )
 def test_parse_python_type_annotation_rejects_unsupported_grammar(annotation: str) -> None:
-    """The codec rejects executable and non-annotation expression forms."""
     assert parse_python_type_annotation(annotation) is None
     assert not is_python_type_annotation(annotation)
 
 
 def test_parse_python_type_annotation_flattens_both_union_sides() -> None:
-    """Nested bit-or syntax is normalized to one union item tuple."""
     expression = parse_python_type_annotation("a | b | c | (d | e)")
 
     assert isinstance(expression, PythonTypeUnion)
@@ -256,7 +243,6 @@ def test_parse_python_type_annotation_flattens_both_union_sides() -> None:
 
 
 def test_parse_python_type_annotation_flattens_long_union_without_recursive_conversion() -> None:
-    """Normal left-associative union input is flattened in linear conversion work."""
     annotation = " | ".join(f"T{index}" for index in range(900))
 
     expression = parse_python_type_annotation(annotation)
@@ -272,7 +258,6 @@ def test_parse_python_type_annotation_handles_external_parser_errors(
     monkeypatch: pytest.MonkeyPatch,
     error: Exception,
 ) -> None:
-    """Resource and Unicode parser failures are invalid input at the external boundary."""
     from datamodel_code_generator import _python_type_annotation_codec
 
     parse_python_type_annotation.cache_clear()
@@ -287,17 +272,14 @@ def test_parse_python_type_annotation_handles_external_parser_errors(
 
 
 def test_parse_python_type_annotation_handles_real_unicode_error() -> None:
-    """An unpaired surrogate cannot escape from the raw-text parser boundary."""
     assert parse_python_type_annotation("Model\ud800") is None
 
 
 def test_parse_python_type_annotation_handles_null_byte() -> None:
-    """A raw null byte is invalid input rather than a leaked AST ValueError."""
     assert parse_python_type_annotation("Model\x00") is None
 
 
 def test_parse_python_type_annotation_interns_common_names() -> None:
-    """Frequently repeated names share fixed process-owned leaf nodes."""
     expression = parse_python_type_annotation("list[list[str]]")
 
     assert isinstance(expression, PythonTypeSubscript)
@@ -309,7 +291,6 @@ def test_parse_python_type_annotation_interns_common_names() -> None:
 
 
 def test_parse_python_type_annotation_uses_bounded_cache() -> None:
-    """External text parsing is cached without unbounded string retention."""
     parse_python_type_annotation.cache_clear()
 
     first = parse_python_type_annotation("dict[str, foo.Bar]")
@@ -322,7 +303,6 @@ def test_parse_python_type_annotation_uses_bounded_cache() -> None:
 
 
 def test_render_python_type_expr_covers_explicit_nodes() -> None:
-    """Explicit tuple, text, ellipsis, union-base, and runtime nodes render deterministically."""
     union = PythonTypeUnion((PythonTypeName("str"), PythonTypeName("None")))
     expression = PythonTypeSubscript(
         union,
@@ -368,8 +348,6 @@ def test_render_python_type_expr_round_trips_empty_tuple_variadics_and_infinite_
 
 
 def test_render_python_type_expr_rejects_unknown_node() -> None:
-    """The renderer fails explicitly when a future node lacks handling."""
-
     class UnknownPythonTypeExpr(PythonTypeExpr):
         pass
 
@@ -391,12 +369,10 @@ def test_render_python_type_expr_rejects_unknown_node() -> None:
     ],
 )
 def test_python_type_expr_base_name(expression: PythonTypeExpr, expected: str) -> None:
-    """Base names are derived structurally for each name-bearing node."""
     assert python_type_expr_base_name(expression) == expected
 
 
 def test_python_type_expr_arguments_returns_structured_children() -> None:
-    """Only subscript and union nodes expose top-level arguments."""
     arguments = (PythonTypeName("str"), PythonTypeName("int"))
 
     assert python_type_expr_arguments(PythonTypeSubscript(PythonTypeName("dict"), arguments)) is arguments
@@ -405,7 +381,6 @@ def test_python_type_expr_arguments_returns_structured_children() -> None:
 
 
 def test_iter_python_type_expr_qualified_names_uses_stable_structure_order() -> None:
-    """Qualified syntactic and runtime names follow a stable depth-first order."""
     expression = PythonTypeSubscript(
         PythonTypeQualifiedName(("typing", "Callable")),
         (
@@ -432,7 +407,6 @@ def test_iter_python_type_expr_qualified_names_uses_stable_structure_order() -> 
 
 
 def test_rewrite_python_type_expr_shares_unchanged_tree() -> None:
-    """An identity rewrite returns the original root and all of its subtrees."""
     expression = parse_python_type_annotation("Callable[[foo.Bar, tuple[int, str]], baz.Qux | None]")
     assert expression is not None
 
@@ -442,7 +416,6 @@ def test_rewrite_python_type_expr_shares_unchanged_tree() -> None:
 
 
 def test_rewrite_python_type_expr_rebuilds_only_changed_paths() -> None:
-    """A leaf change rebuilds its ancestors while sharing unrelated branches."""
     expression = parse_python_type_annotation("Callable[[foo.Bar, tuple[int, str]], baz.Qux | None]")
     assert isinstance(expression, PythonTypeSubscript)
     original_return = expression.arguments[1]
@@ -462,7 +435,6 @@ def test_rewrite_python_type_expr_rebuilds_only_changed_paths() -> None:
 
 
 def test_rewrite_python_type_expr_handles_tuple_union_and_leaf_roots() -> None:
-    """Tuple, union, and direct leaf roots participate in rewriting."""
     expression = PythonTypeTuple((
         PythonTypeUnion((PythonTypeName("Old"), PythonTypeName("str"))),
         PythonTypeLiteralValue(1),
@@ -479,7 +451,6 @@ def test_rewrite_python_type_expr_handles_tuple_union_and_leaf_roots() -> None:
 
 
 def test_rewrite_python_type_expr_handles_starred_values_with_structural_sharing() -> None:
-    """Variadic wrappers share identity unless their contained expression changes."""
     expression = PythonTypeStarred(PythonTypeName("Old"))
 
     assert rewrite_python_type_expr(expression, lambda leaf: leaf) is expression

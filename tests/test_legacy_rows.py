@@ -34,7 +34,6 @@ WITNESSES = tuple(dict.fromkeys(row.witness for row in LEGACY_ROWS))
 
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
 def test_legacy_rows_are_the_rows_src_names() -> None:
-    """Every row src/ names has one record in scripts/legacy_rows.py, and every record is a row src/ names."""
     used = {
         row
         for path in (ROOT / "src" / "datamodel_code_generator").rglob("*.py")
@@ -92,7 +91,6 @@ def _problems(row: LegacyRow) -> list[str]:
 
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
 def test_legacy_row_records_are_complete() -> None:
-    """A record's fix is keep or an issue, its option is a command-line option, and its witness runs an input."""
     problems = [problem for row in LEGACY_ROWS for problem in _problems(row)]
 
     assert not problems, "\n".join(problems)
@@ -100,7 +98,6 @@ def test_legacy_row_records_are_complete() -> None:
 
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
 def test_untested_rows_are_the_rows_no_line_tests() -> None:
-    """The rows no line of src/ tests are the rows of UNTESTED: none joins unseen, and a row that is tested leaves."""
     untested = untested_rows(reading_sites())
     report = [
         *(
@@ -119,7 +116,6 @@ def test_untested_rows_are_the_rows_no_line_tests() -> None:
 
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
 def test_the_page_table_is_written_from_the_records() -> None:
-    """The "Legacy rows" table of docs/architecture.md is the table the records write, row for row."""
     docs = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
     written = f"{LEGACY_BEGIN_MARKER}{generate_legacy_table()}{LEGACY_END_MARKER}"
 
@@ -158,7 +154,6 @@ def _witness_problems(rows: Sequence[LegacyRow], directory: Path, lines: Path) -
 )
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
 def test_legacy_row_witnesses(witness: str, tmp_path: Path, reading_lines_file: Path) -> None:
-    """A witness runs a line that reads each row it is the witness of, and each such row's option changes its output."""
     problems = _witness_problems([row for row in LEGACY_ROWS if row.witness == witness], tmp_path, reading_lines_file)
 
     assert not problems, "\n".join(problems)
@@ -202,7 +197,6 @@ an option that changes nothing on the witness."""
 @needs("sys-monitoring")
 @pytest.mark.allow_direct_assert("the problems of seeded records are the check's verdict, not a stored output")
 def test_legacy_row_witness_check_fails_on_seeded_records(tmp_path: Path, reading_lines_file: Path) -> None:
-    """A witness that runs no line of its row, or an option that changes nothing on the witness, is a problem."""
     problems: list[str] = []
     for index, witness in enumerate(dict.fromkeys(row.witness for row in SEEDED_ROWS)):
         (directory := tmp_path / str(index)).mkdir()

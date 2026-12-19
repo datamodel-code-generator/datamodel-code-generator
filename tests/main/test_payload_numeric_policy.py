@@ -36,7 +36,6 @@ REGISTERED_CASE = next(case for case in SCHEMA_CASES if case.id == NATIVE_FLOAT_
 
 @pytest.mark.parametrize("name", ORACLE_CASES)
 def test_canonical_json_source_oracle(name: str) -> None:
-    """Preserve exact decimal source truth without modifying runtime inputs."""
     record = ORACLE_CASES[name]
     case = SchemaCase(
         id=f"numeric_policy/{name}",
@@ -57,7 +56,6 @@ def test_canonical_json_source_oracle(name: str) -> None:
     "variant", ["original", "weaker", "stronger", "unconstrained", "wrong_type", "wrong_context", "wrong_path"]
 )
 def test_native_float_contract_generation(variant: str, tmp_path: Path) -> None:
-    """Real generated mutants must disagree with the independent native contract."""
     case = REGISTERED_CASE
     if variant != "original":
         case = replace(case, codegen_schema=json.loads((INPUT_PATH / f"{variant}.json").read_text()))
@@ -82,7 +80,6 @@ def test_native_float_contract_generation(variant: str, tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("change", ["source", "input"])
 def test_native_float_contract_rejects_unproven_assumptions(change: str) -> None:
-    """Changed source constraints and unrelated native errors cannot be classified."""
     case = REGISTERED_CASE
     payload: dict[str, Any] = {"decimal_multiple_field": "invalid"}
     if change == "source":
@@ -92,7 +89,6 @@ def test_native_float_contract_rejects_unproven_assumptions(change: str) -> None
 
 
 def test_unregistered_numeric_case_uses_source_acceptance() -> None:
-    """An unregistered shape cannot silently acquire native rejection handling."""
     case = replace(REGISTERED_CASE, id="unregistered")
     assert_output(json.dumps(native_float_multiple_errors(case, WITNESSES["ordinary"])))
 
@@ -107,7 +103,6 @@ def test_unregistered_numeric_case_uses_source_acceptance() -> None:
 )
 @given(data=st.data())
 def test_integral_float_constants_reach_generated_models(name: str, tmp_path: Path, data: st.DataObject) -> None:
-    """Sample exact canonical const/enum values and preserve generated-model dumps."""
     schemas = json.loads((INPUT_PATH / "constant_sampling.json").read_text())
     schema = schemas[name]
     case = SchemaCase(

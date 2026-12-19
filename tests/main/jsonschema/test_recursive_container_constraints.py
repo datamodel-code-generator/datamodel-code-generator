@@ -24,7 +24,6 @@ if TYPE_CHECKING:
     "backend", [DataModelType.PydanticV2BaseModel, DataModelType.PydanticV2Dataclass, DataModelType.MsgspecStruct]
 )
 def test_recursive_container_constraints(output_file: Path, *, collapse: bool, backend: DataModelType) -> None:
-    """Keep the size limits on a recursive list while leaving a direct model reference unconstrained."""
     run_generate_and_assert(
         input_=JSON_SCHEMA_DATA_PATH / "recursive_container_constraints.json",
         input_file_type=InputFileType.JsonSchema,

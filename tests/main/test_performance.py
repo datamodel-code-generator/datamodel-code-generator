@@ -84,7 +84,6 @@ def pyproject_config_overrides(request: pytest.FixtureRequest) -> Any:
 def test_perf_load_pyproject_config(
     pyproject_config_directory: Path, pyproject_config_overrides: Any, profile: str | None
 ) -> None:
-    """Measure shared project discovery, profile resolution, and override validation."""
     load_pyproject_config(pyproject_config_directory, profile, overrides=pyproject_config_overrides)
 
 
@@ -474,7 +473,6 @@ def test_perf_inherited_required_fields(
     *,
     partial_override: bool,
 ) -> None:
-    """Guard direct/deferred required inheritance and partial override performance."""
     result = generate(
         inherited_required_performance_schemas[component_order, partial_override],
         input_file_type=InputFileType.OpenAPI,
@@ -492,7 +490,6 @@ def test_perf_inherited_required_fields(
 def test_perf_false_reference_validation(
     false_reference_performance_schema: dict[str, YamlValue],
 ) -> None:
-    """Track literal-false local reference handling without formatter work."""
     result = generate(
         false_reference_performance_schema,
         input_file_type=InputFileType.JsonSchema,
@@ -508,7 +505,6 @@ def test_perf_false_reference_validation(
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_local_reference_file_resolution(local_reference_file_cache_performance_input: Path) -> None:
-    """Track repeated local file fragment resolution without formatter work."""
     result = generate(
         local_reference_file_cache_performance_input,
         input_file_type=InputFileType.JsonSchema,
@@ -551,7 +547,6 @@ def mapped_reference_users_performance_input(tmp_path_factory: pytest.TempPathFa
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_mapped_reference_users(mapped_reference_users_performance_input: Path) -> None:
-    """Type the many fields of one model that name a definition --external-ref-mapping imports in linear time."""
     result = generate(
         mapped_reference_users_performance_input,
         input_file_type=InputFileType.JsonSchema,
@@ -570,7 +565,6 @@ def test_perf_mapped_reference_users(mapped_reference_users_performance_input: P
 def test_perf_ordinary_array_constraint_generation(
     ordinary_array_constraint_performance_schema: dict[str, object],
 ) -> None:
-    """Track ordinary arrays that do not need derived item constraints."""
     result = generate(
         ordinary_array_constraint_performance_schema,
         input_file_type=InputFileType.JsonSchema,
@@ -589,7 +583,6 @@ def test_perf_ordinary_array_constraint_generation(
 def test_perf_unique_items_schema_validators(
     unique_items_performance_schema: dict[str, object],
 ) -> None:
-    """Track collapsed uniqueItems reference generation without formatter work."""
     result = generate(
         unique_items_performance_schema,
         input_file_type=InputFileType.JsonSchema,
@@ -609,7 +602,6 @@ def test_perf_unique_items_schema_validators(
 def test_perf_unique_items_collapsed_builtin(
     unique_items_performance_schema: dict[str, object],
 ) -> None:
-    """Track collapsed root-model replacement with the builtin formatter."""
     result = generate(
         unique_items_performance_schema,
         input_file_type=InputFileType.JsonSchema,
@@ -628,7 +620,6 @@ def test_perf_unique_items_collapsed_builtin(
 def test_perf_scalar_root_collapsed_builtin(
     scalar_root_performance_schema: dict[str, object],
 ) -> None:
-    """Track incremental root-reference counts with the builtin formatter."""
     result = generate(
         scalar_root_performance_schema,
         input_file_type=InputFileType.JsonSchema,
@@ -648,7 +639,6 @@ def test_perf_unique_items_runtime_scalar_validation(
     unique_items_runtime_model: Any,
     unique_items_scalar_payload: list[int],
 ) -> None:
-    """Benchmark validation of 10,000 unique scalar JSON values only."""
     unique_items_runtime_model.model_validate(unique_items_scalar_payload)
 
 
@@ -658,7 +648,6 @@ def test_perf_unique_items_runtime_nested_object_validation(
     unique_items_runtime_model: Any,
     unique_items_nested_object_payload: list[dict[str, object]],
 ) -> None:
-    """Benchmark validation of 1,000 unique nested JSON objects only."""
     unique_items_runtime_model.model_validate(unique_items_nested_object_payload)
 
 
@@ -668,7 +657,6 @@ def test_perf_unique_items_nested_model_validation(
     unique_items_nested_model: Any,
     unique_items_nested_model_payload: dict[str, object],
 ) -> None:
-    """Benchmark one child-owned validation without repeating it on the parent."""
     unique_items_nested_model.model_validate(unique_items_nested_model_payload)
 
 
@@ -678,7 +666,6 @@ def test_perf_unique_items_permuted_object_validation(
     unique_items_runtime_model: Any,
     unique_items_permuted_object_payload: list[dict[str, int]],
 ) -> None:
-    """Benchmark distinct objects whose key/value associations are permutations."""
     unique_items_runtime_model.model_validate(unique_items_permuted_object_payload)
 
 
@@ -688,7 +675,6 @@ def test_perf_pattern_properties_adapter_reuse(
     pattern_properties_runtime_model: Any,
     pattern_properties_runtime_payload: dict[str, object],
 ) -> None:
-    """Benchmark reused adapters across many pattern and additional keys."""
     pattern_properties_runtime_model.model_validate(pattern_properties_runtime_payload)
 
 
@@ -702,7 +688,6 @@ def test_perf_pattern_properties_adapter_reuse(
     ],
 )
 def test_perf_cli_fast_path_subprocesses(args: list[str], expected_text: str) -> None:
-    """Performance smoke: CLI utility paths work in a fresh process."""
     result = _run_python(args)
     assert expected_text in result.stdout
 
@@ -716,7 +701,6 @@ def test_perf_cli_fast_path_subprocesses(args: list[str], expected_text: str) ->
     ],
 )
 def test_perf_cli_schema_fast_path_subprocesses(schema_option: str) -> None:
-    """Performance smoke: CLI schema utility paths return valid JSON in a fresh process."""
     result = _run_python(["-m", "datamodel_code_generator.__main__", schema_option])
     schema = json.loads(result.stdout)
     assert "$schema" in schema
@@ -725,7 +709,6 @@ def test_perf_cli_schema_fast_path_subprocesses(schema_option: str) -> None:
 
 @pytest.mark.perf
 def test_perf_startup_measurement_script() -> None:
-    """Performance smoke: startup measurement script emits comparable metrics."""
     result = _run_python(["scripts/measure_startup.py", "--runs", "1", "--json"])
     payload = json.loads(result.stdout)
     cases = payload["cases"]
@@ -740,7 +723,6 @@ def test_perf_startup_measurement_script() -> None:
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_simple_pydantic_v2_field_construction(simple_pydantic_v2_data_types: list[DataType]) -> None:
-    """Benchmark parser-owned construction without a timing threshold."""
     fields = [
         _construct_parser_simple_field(name=f"field_{index}", data_type=data_type)
         for index, data_type in enumerate(simple_pydantic_v2_data_types)
@@ -752,7 +734,6 @@ def test_perf_simple_pydantic_v2_field_construction(simple_pydantic_v2_data_type
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_empty_pydantic_v2_field_render_plans(plain_pydantic_v2_fields: list[PydanticV2DataModelField]) -> None:
-    """Benchmark shared empty Field() plans for parser-created Pydantic v2 fields."""
     rendered_fields = [str(field) for field in plain_pydantic_v2_fields]
 
     assert len(rendered_fields) == len(plain_pydantic_v2_fields)
@@ -762,7 +743,6 @@ def test_perf_empty_pydantic_v2_field_render_plans(plain_pydantic_v2_fields: lis
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_pydantic_field_name_resolution(ordinary_pydantic_field_names: tuple[str, ...]) -> None:
-    """Benchmark ordinary Pydantic field-name resolution without parser work."""
     resolver = PydanticFieldNameResolver()
     resolved_name = ""
     for field_name in ordinary_pydantic_field_names:
@@ -776,7 +756,6 @@ def test_perf_pydantic_field_name_resolution(ordinary_pydantic_field_names: tupl
 def test_perf_simple_msgspec_unset_field_rendering(
     simple_msgspec_unset_fields: list[MsgspecDataModelField],
 ) -> None:
-    """Benchmark simple unset annotations and imports without a timing threshold."""
     rendered = [(field.type_hint, field.imports) for field in simple_msgspec_unset_fields]
 
     assert len(rendered) == len(simple_msgspec_unset_fields)
@@ -804,7 +783,6 @@ def test_perf_large_models(tmp_path: Path) -> None:
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_large_models_single_module_stdout() -> None:
-    """Benchmark the 500-model modular stdout path without formatting overhead."""
     result = generate(
         input_=PERFORMANCE_DATA_PATH / "large_models.json",
         input_file_type=InputFileType.JsonSchema,
@@ -822,7 +800,6 @@ def test_perf_large_models_single_module_stdout() -> None:
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_large_models_pydantic_v2(tmp_path: Path) -> None:
-    """Performance test: Generate 500 Pydantic v2 models."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "large_models.json",
@@ -837,7 +814,6 @@ def test_perf_large_models_pydantic_v2(tmp_path: Path) -> None:
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_large_models_pydantic_v2_builtin(tmp_path: Path) -> None:
-    """Performance test: Generate 500 Pydantic v2 models with the built-in formatter."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "large_models.json",
@@ -853,7 +829,6 @@ def test_perf_large_models_pydantic_v2_builtin(tmp_path: Path) -> None:
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_large_models_pydantic_v2_noformat(tmp_path: Path) -> None:
-    """Performance test: Generate 500 Pydantic v2 models without formatting."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "large_models.json",
@@ -869,7 +844,6 @@ def test_perf_large_models_pydantic_v2_noformat(tmp_path: Path) -> None:
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_large_models_pydantic_v2_builtin_double_quotes(tmp_path: Path) -> None:
-    """Benchmark built-in string normalization when generated output has no quote candidates."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "large_models.json",
@@ -898,7 +872,6 @@ def test_perf_formatter_matrix_large_models_pydantic_v2(
     formatter_case: str,
     formatters: list[Formatter] | None,
 ) -> None:
-    """Performance test: compare formatter cost against no-formatter parser/render cost."""
     if formatter_case == "ruff" and shutil.which("ruff") is None:
         pytest.skip("ruff executable is not available")
 
@@ -918,7 +891,6 @@ def test_perf_formatter_matrix_large_models_pydantic_v2(
 
 @pytest.mark.perf
 def test_perf_large_models_dataclass(tmp_path: Path) -> None:
-    """Performance test: Generate 500 dataclass models."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "large_models.json",
@@ -933,7 +905,6 @@ def test_perf_large_models_dataclass(tmp_path: Path) -> None:
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_large_models_dataclass_builtin(tmp_path: Path) -> None:
-    """Benchmark 500 dataclass models with the built-in formatter: their render plans and constructor ordering."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "large_models.json",
@@ -949,7 +920,6 @@ def test_perf_large_models_dataclass_builtin(tmp_path: Path) -> None:
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_large_models_msgspec(tmp_path: Path) -> None:
-    """Benchmark 500 msgspec Structs with the built-in formatter: their ``Meta`` calls, imports and ordering."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "large_models.json",
@@ -972,7 +942,6 @@ def test_perf_large_models_msgspec(tmp_path: Path) -> None:
     ],
 )
 def test_perf_large_models_typed_dict(tmp_path: Path, *, use_total_false_for_typed_dict: bool) -> None:
-    """Performance test: Generate 500 TypedDict models with both requiredness strategies."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "large_models.json",
@@ -1039,7 +1008,6 @@ def test_perf_complex_refs(tmp_path: Path) -> None:
 
 @pytest.mark.perf
 def test_perf_complex_refs_collapse_root(tmp_path: Path) -> None:
-    """Performance test: Complex refs with collapse-root-models enabled."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "complex_refs.json",
@@ -1074,7 +1042,6 @@ def test_perf_deep_nested(tmp_path: Path) -> None:
 
 @pytest.mark.perf
 def test_perf_deep_nested_use_annotated(tmp_path: Path) -> None:
-    """Performance test: Deep nested with use-annotated and field-constraints enabled."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "deep_nested.json",
@@ -1130,7 +1097,6 @@ def test_perf_multiple_files_to_multiple_outputs(tmp_path: Path) -> None:
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_load_yaml_openapi_large(openapi_large_yaml_text: str) -> None:
-    """Benchmark production YAML loading without including fixture I/O."""
     from datamodel_code_generator._source import load_yaml
 
     load_yaml(openapi_large_yaml_text)
@@ -1159,7 +1125,6 @@ def test_perf_openapi_large(tmp_path: Path) -> None:
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_openapi_large_pydantic_v2_builtin(tmp_path: Path) -> None:
-    """Track built-in formatting performance for a large OpenAPI document."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "openapi_large.yaml",
@@ -1192,7 +1157,6 @@ def target_size(request: pytest.FixtureRequest) -> str:
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_target_render(target_render: Callable[[], Any]) -> None:
-    """Measure client and FastAPI model/package rendering without configuration or fixture setup."""
     target_render()
 
 
@@ -1208,13 +1172,11 @@ def client_calls(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[Cal
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_client_calls(client_calls: Callable[[], Any]) -> None:
-    """Measure JSON request encoding and typed response decoding in 200 sync or async public calls."""
     client_calls()
 
 
 @pytest.mark.perf
 def test_perf_openapi_large_strict_types(tmp_path: Path) -> None:
-    """Performance test: Large OpenAPI with strict types enabled."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "openapi_large.yaml",
@@ -1233,7 +1195,6 @@ def test_perf_openapi_large_strict_types(tmp_path: Path) -> None:
 
 @pytest.mark.perf
 def test_perf_openapi_large_field_constraints(tmp_path: Path) -> None:
-    """Performance test: Large OpenAPI with field constraints enabled."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "openapi_large.yaml",
@@ -1462,7 +1423,6 @@ def test_perf_graphql_style_pydantic_v2(tmp_path: Path) -> None:
 
 @pytest.mark.perf
 def test_perf_graphql_style_typed_dict(tmp_path: Path) -> None:
-    """Performance test: GraphQL-style schema with TypedDict."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "graphql_style.json",
@@ -1576,7 +1536,6 @@ def test_perf_extreme_large_schema(tmp_path: Path, extreme_large_schema: Path) -
 
 @pytest.mark.perf
 def test_perf_extreme_large_schema_pydantic_v2(tmp_path: Path, extreme_large_schema: Path) -> None:
-    """Performance test: Extremely large schema with Pydantic v2."""
     output_file = tmp_path / "output.py"
     generate(
         input_=extreme_large_schema,
@@ -1607,7 +1566,6 @@ def test_perf_massive_files_input(tmp_path: Path, massive_files_input: Path) -> 
 
 @pytest.mark.perf
 def test_perf_massive_files_single_output(tmp_path: Path, massive_files_input: Path) -> None:
-    """Performance test: Merge 200 schema files into output directory."""
     output_dir = tmp_path / "merged"
     generate(
         input_=massive_files_input,

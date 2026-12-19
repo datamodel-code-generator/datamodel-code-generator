@@ -92,7 +92,6 @@ def test_ref_alias_cycle_no_class_uses_msgspec(output_file: Path) -> None:
 
 
 def test_ref_alias_cycle_base_model(output_file: Path) -> None:
-    """Keep the root models of a BaseModel, whose field that uses the cycle takes null."""
     run_main_and_assert(
         input_path=DATA_PATH / "malformed" / "ref_alias_cycle.yaml",
         output_path=output_file,
@@ -182,7 +181,6 @@ def test_ref_sibling_cycle_description_collapse_root_models(output_file: Path, o
 
 
 def test_ref_sibling_cycle_description_collapse_root_models_msgspec_decode(output_file: Path) -> None:
-    """Decode the msgspec classes that name a cycle beside a description; the schema decides the other fields."""
     input_path = OPEN_API_DATA_PATH / "ref_sibling_cycle_description.yaml"
     run_main_and_assert(
         input_path=input_path,
@@ -224,7 +222,6 @@ def test_ref_sibling_cycle_maps_collapse_root_models(output_file: Path, output_m
 
 
 def test_ref_sibling_cycle_maps_collapse_root_models_validation(output_file: Path) -> None:
-    """Validate the maps that name a cycle without a type under --collapse-root-models: only empty maps match them."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "ref_sibling_cycle_maps.yaml",
         output_path=output_file,
@@ -368,7 +365,6 @@ def test_ref_self_reference_any(
 
 @pytest.mark.parametrize("output_model_type", ["dataclasses.dataclass", "typing.TypedDict"])
 def test_ref_self_reference_unnamed_imports(output_file: Path, output_model_type: str) -> None:
-    """Keep the output where no type names a component that is only a $ref to itself: the module imports."""
     run_main_and_assert(
         input_path=DATA_PATH / "malformed" / "ref_self_reference_unnamed.yaml",
         output_path=output_file,
@@ -381,7 +377,6 @@ def test_ref_self_reference_unnamed_imports(output_file: Path, output_model_type
 
 @pytest.mark.parametrize("output_model_type", ["dataclasses.dataclass", "typing.TypedDict"])
 def test_ref_self_reference_unnamed_type_statement(output_file: Path, output_model_type: str) -> None:
-    """Keep the ``type`` statements beside a component that is only a $ref to itself, which no type names."""
     run_main_and_assert(
         input_path=DATA_PATH / "malformed" / "ref_self_reference_unnamed.yaml",
         output_path=output_file,

@@ -53,7 +53,6 @@ def _documented_flags() -> dict[str, set[Path]]:
 
 
 def test_skill_frontmatter_validates() -> None:
-    """Skill frontmatter summary matches checked-in expected output."""
     frontmatter = _read_frontmatter(SKILL_DIR / "SKILL.md")
     name = frontmatter.get("name")
     description = frontmatter.get("description")
@@ -72,7 +71,6 @@ def test_skill_frontmatter_validates() -> None:
 
 
 def test_skill_frontmatter_requires_yaml_header(tmp_path: Path) -> None:
-    """Skill frontmatter reader reports files without YAML frontmatter."""
     skill_file = tmp_path / "SKILL.md"
     skill_file.write_text("# Missing frontmatter\n", encoding="utf-8")
 
@@ -81,7 +79,6 @@ def test_skill_frontmatter_requires_yaml_header(tmp_path: Path) -> None:
 
 
 def test_skill_frontmatter_requires_mapping(tmp_path: Path) -> None:
-    """Skill frontmatter reader reports non-mapping YAML frontmatter."""
     skill_file = tmp_path / "SKILL.md"
     skill_file.write_text("---\n- invalid\n---\n", encoding="utf-8")
 
@@ -94,7 +91,6 @@ def test_skill_cli_options_reference_is_generated() -> None:
 
 
 def test_skill_documented_flags_exist_in_cli_help() -> None:
-    """Documented datamodel-codegen flags must exist in current CLI help."""
     result = subprocess.run(
         [sys.executable, "-m", "datamodel_code_generator", "--help"],
         capture_output=True,
@@ -114,8 +110,6 @@ def test_skill_documented_flags_exist_in_cli_help() -> None:
 
 
 def test_skill_documented_flags_reports_help_failure(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Documented flag check reports subprocess output when help fails."""
-
     def fake_run(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[str]:
         return subprocess.CompletedProcess(["datamodel-codegen"], 2, stdout="out", stderr="err")
 

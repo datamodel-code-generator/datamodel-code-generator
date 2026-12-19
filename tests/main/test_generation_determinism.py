@@ -117,7 +117,6 @@ def _generate_output_with_hash_seed(
     DETERMINISM_CASES,
 )
 def test_generate_output_is_repeatable(case: DeterminismCase) -> None:
-    """Repeated generation in one process should be byte-stable."""
     first = _generate_output(case.input_path, case.input_file_type)
     second = _generate_output(case.input_path, case.input_file_type)
 
@@ -129,7 +128,6 @@ def test_generate_output_is_repeatable(case: DeterminismCase) -> None:
     DETERMINISM_CASES,
 )
 def test_generate_output_is_stable_across_hash_seeds(case: DeterminismCase) -> None:
-    """Representative output should not depend on hash iteration order."""
     seed_zero_output = _generate_output_with_hash_seed(case.input_path, case.input_file_type, "0").stdout
     seed_one_output = _generate_output_with_hash_seed(case.input_path, case.input_file_type, "1").stdout
 
@@ -152,7 +150,6 @@ def test_generate_output_is_stable_across_hash_seeds(case: DeterminismCase) -> N
     ],
 )
 def test_generate_messages_are_stable_across_hash_seeds(file_name: str, expected_message: str) -> None:
-    """The messages of a protobuf run name its files by their own paths, not by the run's temporary directory."""
     input_path = PROTOBUF_DATA_PATH / file_name
     seed_zero = _generate_output_with_hash_seed(input_path, InputFileType.Protobuf, "0")
     seed_one = _generate_output_with_hash_seed(input_path, InputFileType.Protobuf, "1")

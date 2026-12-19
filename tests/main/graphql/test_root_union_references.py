@@ -30,7 +30,6 @@ if TYPE_CHECKING:
 def test_graphql_root_union_references(
     case: str, entrypoint: str, output_model_type: DataModelType, output_file: Path
 ) -> None:
-    """Generate only union-required roots and construct recursive union members."""
     input_path = GRAPHQL_DATA_PATH / f"root_union_{case}.graphql"
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")

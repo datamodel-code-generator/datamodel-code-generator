@@ -133,7 +133,6 @@ def test_untyped_value_type(output_file: Path, option_set: str, output_model_typ
     ],
 )
 def test_untyped_value_type_stdlib_outputs(output_file: Path, output_model_type: str, value: str) -> None:
-    """Write the untyped values of TypedDict and dataclass output as the given type, the alias of a definition too."""
     run_main_and_assert(
         input_path=EVENT_LOG,
         output_path=output_file,
@@ -144,7 +143,6 @@ def test_untyped_value_type_stdlib_outputs(output_file: Path, output_model_type:
 
 
 def test_untyped_value_type_keeps_msgspec_any(output_file: Path, tmp_path: Path) -> None:
-    """Generate the same msgspec models with the option as without it: msgspec decodes ``Any`` into JSON values."""
     without = tmp_path / "without.py"
     args = [*COMMON_ARGS, "--output-model-type", "msgspec.Struct"]
     run_main_and_assert(
@@ -163,7 +161,6 @@ def test_untyped_value_type_keeps_msgspec_any(output_file: Path, tmp_path: Path)
 def test_untyped_value_type_refuses_other_values(
     output_file: Path, capsys: pytest.CaptureFixture[str], value: str
 ) -> None:
-    """Refuse a value that is not ``Any``, ``object`` or a dotted import path."""
     run_main_and_assert(
         input_path=EVENT_LOG,
         output_path=output_file,
@@ -180,7 +177,6 @@ def test_untyped_value_type_refuses_other_values(
     [pytest.param("2", True, id="pydantic-2"), pytest.param("2.11", False, id="pydantic-2.11")],
 )
 def test_untyped_value_type_pydantic_floor(output_file: Path, target: str, *, warns: bool) -> None:
-    """State that pydantic.JsonValue needs Pydantic 2.5 for an older explicit target, and nothing for 2.11."""
     with pytest.warns(UserWarning, match=r"pydantic\.JsonValue needs 2\.5") if warns else nullcontext():
         run_main_and_assert(
             input_path=EVENT_LOG,
@@ -191,7 +187,6 @@ def test_untyped_value_type_pydantic_floor(output_file: Path, target: str, *, wa
 
 
 def test_untyped_value_type_imports_only_where_used(output_dir: Path) -> None:
-    """Import the type only in the modules that write an untyped value: ``events`` does, ``users`` does not."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "event_log_untyped" / "modules",
         output_path=output_dir,
@@ -290,7 +285,6 @@ def test_untyped_value_type_object_in_targets(
 
 
 def test_untyped_value_type_protobuf(output_file: Path) -> None:
-    """Write the values of ``google.protobuf.Struct``, ``Value`` and ``ListValue`` as the type too."""
     run_main_and_assert(
         input_path=PROTOBUF_DATA_PATH / "complex_proto3.proto",
         output_path=output_file,

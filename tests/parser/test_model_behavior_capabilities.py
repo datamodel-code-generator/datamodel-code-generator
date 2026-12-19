@@ -44,7 +44,6 @@ _BEHAVIOR_CAPABILITIES: dict[
 
 @pytest.mark.allow_direct_assert
 def test_behavior_capability_matrix_covers_every_data_model_type() -> None:
-    """Require each canonical output target to keep an intentional contract."""
     assert set(_BEHAVIOR_CAPABILITIES) == set(DataModelType)
 
 
@@ -60,7 +59,6 @@ def test_standard_models_declare_parser_behavior_capabilities(
     output_model_type: DataModelType,
     expected: tuple[Callable[[DataModelFieldBase], bool], bool, bool],
 ) -> None:
-    """Resolve field assignment and tree reuse behavior without backend inspection."""
     model_types = get_data_model_types(output_model_type, target_python_version=PythonVersion.PY_311)
     expected_checker, expected_tree_reuse_inheritance, expected_explicit_deferred_annotations = expected
     model = model_types.data_model(
@@ -85,7 +83,6 @@ def test_external_model_subclasses_inherit_parser_behavior_capabilities(
     output_model_type: DataModelType,
     expected: tuple[Callable[[DataModelFieldBase], bool], bool, bool],
 ) -> None:
-    """Preserve existing behavior for external subclasses of built-in outputs."""
     model_types = get_data_model_types(output_model_type, target_python_version=PythonVersion.PY_311)
     external_model_type = type("ExternalModel", (model_types.data_model,), {})
     expected_checker, expected_tree_reuse_inheritance, expected_explicit_deferred_annotations = expected
@@ -101,7 +98,6 @@ def test_external_model_subclasses_inherit_parser_behavior_capabilities(
 
 @pytest.mark.parametrize("how", ["body", "mixin", "setattr"])
 def test_external_model_assignment_hooks_order_its_fields(how: str) -> None:
-    """An output model that replaces an assignment hook without naming a row orders its fields by its hooks."""
     model_types = get_data_model_types(DataModelType.DataclassesDataclass, target_python_version=PythonVersion.PY_311)
 
     if how == "body":
@@ -143,7 +139,6 @@ def test_external_model_assignment_hooks_order_its_fields(how: str) -> None:
 
 @pytest.mark.allow_direct_assert
 def test_field_assignment_helpers_preserve_public_imports() -> None:
-    """Keep public dataclass helper identity and introspection metadata compatible."""
     signature = inspect.signature(dataclass_has_field_assignment)
     field_parameter = signature.parameters["field"]
 
@@ -190,5 +185,4 @@ def test_field_assignment_helpers_preserve_public_imports() -> None:
 )
 @pytest.mark.allow_direct_assert
 def test_public_dataclass_field_assignment_helper_matches_neutral_capability(field: DataModelFieldBase) -> None:
-    """Keep the compatibility wrapper behavior identical to the parser capability."""
     assert dataclass_has_field_assignment(field) is _has_field_assignment(field)

@@ -337,7 +337,6 @@ def test_client_input(case: str, tmp_path: Path) -> None:
     ],
 )
 def test_client_render(case: str, tmp_path: Path) -> None:
-    """Plan each operation's names, arguments, media, responses, and servers, and render the package they need."""
     report, rendered = client_render(case, tmp_path)
     assert_output(report)
     for backend in BACKENDS:
@@ -444,14 +443,12 @@ def test_client_protocols(case: str, tmp_path: Path) -> None:
 
 
 def test_event_stream_schema_declared_helper_wins(tmp_path: Path) -> None:
-    """Derive a text event helper for each 3.1 event stream except the one a declared SSE helper names."""
     report, rendered = client_render("event-streams-text-declared", tmp_path)
     assert_output(report)
     assert_generated_modules_output(rendered["pydantic_v2_BaseModel"], name="pydantic_v2_BaseModel")
 
 
 def test_event_stream_schema_helper_collision(tmp_path: Path) -> None:
-    """Refuse a declared helper whose name contains the text event helper derived from a 3.1 event stream."""
     report, _ = client_render("event-streams-text-collision", tmp_path)
     assert_output(report)
 
@@ -559,7 +556,6 @@ def test_client_helper_spellings(first: str, second: str, tmp_path: Path) -> Non
     ],
 )
 def test_client_documentation(case: str, tmp_path: Path) -> None:
-    """Keep metadata, explicit retry overrides, and documentation ownership visible."""
     documents = client_documents(case, tmp_path / "render")
     write_generated_modules(tmp_path / "documents", {tuple(path.split("/")): text for path, text in documents.items()})
     assert_exact_directory_content(tmp_path / "documents", pattern="*.md")
@@ -590,7 +586,6 @@ def test_client_documentation(case: str, tmp_path: Path) -> None:
     ],
 )
 def test_client_config(case: str, tmp_path: Path) -> None:
-    """Generate a client with client option values, or refuse them."""
     assert_output(client_config_report(case, tmp_path))
 
 
@@ -612,7 +607,6 @@ def test_client_config(case: str, tmp_path: Path) -> None:
     ids=["body-field-keys", "parameter-name-keys", "parameter-name-none-key", "runtime-keys"],
 )
 def test_client_config_python_keys(options: dict[str, Any], tmp_path: Path) -> None:
-    """Refuse an operation setting key that only a Python mapping holds, as the malformed key of its JSON form."""
     assert_output(client_options_report(options, tmp_path))
 
 
@@ -686,7 +680,6 @@ def test_client_output_options(options: dict[str, object], module: tuple[str, ..
 
 @pytest.mark.parametrize("formatters", [None, ["ruff-check", "ruff-format"]], ids=["default", "ruff-isort-rules"])
 def test_client_regenerate_unchanged(formatters: list[str] | None, tmp_path: Path) -> None:
-    """Write the same client files again in a copy of a fresh generation, though its models were staged at first."""
     generated, copy = tmp_path / "generated", tmp_path / "copy"
     generated.mkdir()
     shutil.copy2(SOURCE / "pets.yaml", generated / "pets.yaml")
@@ -704,5 +697,4 @@ def test_client_regenerate_unchanged(formatters: list[str] | None, tmp_path: Pat
 
 
 def test_client_api(tmp_path: Path) -> None:
-    """Return the files without an output, generate twice, then rewrite an edited owned file."""
     assert_output(client_api_report(tmp_path))

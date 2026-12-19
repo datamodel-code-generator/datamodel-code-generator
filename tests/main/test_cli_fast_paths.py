@@ -817,7 +817,6 @@ def _run_parsed_schema_path(schema_name: str) -> dict[str, Any]:
 
 @pytest.mark.allow_direct_assert
 def test_output_format_json_schema_exact_fast_paths_skip_argument_parser_import() -> None:
-    """Exact JSON Schema utility invocations bypass argparse without changing output."""
     for schema_name in ("config", "generation", "model-metadata", "structured-output"):
         parsed_path = _run_parsed_schema_path(schema_name)
         assert parsed_path["code"] == 0
@@ -866,7 +865,6 @@ def test_parsed_fast_paths_refuse_the_options_of_the_skill_installer(capsys: pyt
 
 @pytest.mark.allow_direct_assert
 def test_help_fast_path_skips_json_config_and_formatter_imports() -> None:
-    """--help builds argparse choices without importing validation or formatter runtimes."""
     fast_path = _run_module_help_fast_path()
 
     assert fast_path["code"] == 0
@@ -881,7 +879,6 @@ def test_help_fast_path_skips_json_config_and_formatter_imports() -> None:
 
 @pytest.mark.parametrize("version_option", ["--version", "-V"])
 def test_version_fast_path_uses_embedded_version(version_option: str) -> None:
-    """Read the build version without importing distribution metadata."""
     output = {
         "in_process": _run_module_version_fast_path_in_process(version_option),
         "subprocess": _run_module_version_fast_path(version_option),
@@ -893,7 +890,6 @@ def test_version_fast_path_uses_embedded_version(version_option: str) -> None:
 
 
 def test_agent_skill_fast_path_skips_generation_imports() -> None:
-    """Agent Skill installation copies the bundle without loading generation dependencies."""
     result = _run_agent_skill_install_fast_path()
 
     assert_output(
@@ -903,7 +899,6 @@ def test_agent_skill_fast_path_skips_generation_imports() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_argument_parser_json_option_loads_json_config_lazily() -> None:
-    """JSON-backed argparse callbacks still load and validate only when invoked."""
     parsed = _run_argument_parser_json_option_parse()
 
     assert parsed["model_name_map"] == {"User": "Account"}
@@ -913,7 +908,6 @@ def test_argument_parser_json_option_loads_json_config_lazily() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_main_import_skips_formatter_runtime() -> None:
-    """Importing CLI main does not load formatter runtime until a black check is needed."""
     imported = _run_main_import_probe()
 
     assert imported["main_callable"] is True
@@ -928,7 +922,6 @@ def test_main_import_skips_formatter_runtime() -> None:
 
 
 def test_empty_formatters_skip_formatter_runtime() -> None:
-    """Explicit empty formatters keep the formatter runtime out of a fresh process."""
     result = _run_no_formatter_generation_probe()
 
     assert_output(
@@ -937,7 +930,6 @@ def test_empty_formatters_skip_formatter_runtime() -> None:
 
 
 def test_custom_template_include_uses_jinja_in_a_fresh_process() -> None:
-    """A custom directory keeps the complete root/include operation on Jinja."""
     result = _run_custom_template_include_probe()
 
     assert_output(
@@ -947,12 +939,10 @@ def test_custom_template_include_uses_jinja_in_a_fresh_process() -> None:
 
 @pytest.mark.parametrize("scenario", OPTIONAL_DEPENDENCY_SCENARIOS)
 def test_optional_dependencies_are_imported_only_where_they_are_used(scenario: str) -> None:
-    """Default generation, the CLI and dynamic models load none of jinja2, genson and argcomplete."""
     assert_output(json.dumps(_run_optional_dependency_probe(scenario), indent=2, sort_keys=True) + "\n")
 
 
 def test_schema_runtime_validation_module_helper_skips_jinja_in_a_fresh_process() -> None:
-    """Module-level built-in rendering also uses a generated standalone renderer."""
     result = _run_schema_runtime_validation_helper_probe()
 
     assert_output(
@@ -961,7 +951,6 @@ def test_schema_runtime_validation_module_helper_skips_jinja_in_a_fresh_process(
 
 
 def test_playground_builtin_generation_skips_jinja_and_custom_templates() -> None:
-    """The browser runtime uses compiled templates and filters custom template input."""
     result = _run_playground_builtin_template_probe()
 
     assert_output(
@@ -970,7 +959,6 @@ def test_playground_builtin_generation_skips_jinja_and_custom_templates() -> Non
 
 
 def test_input_model_transport_skips_codec_and_preserves_metadata() -> None:
-    """Internal type IR reaches generated metadata without loading the text codec."""
     result = _run_input_model_type_transport_probe()
 
     assert_output(
@@ -979,7 +967,6 @@ def test_input_model_transport_skips_codec_and_preserves_metadata() -> None:
 
 
 def test_input_model_without_runtime_type_skips_nonce_and_codec() -> None:
-    """The loader avoids nonce entropy and the text codec when no IR is collected."""
     result = _run_input_model_without_runtime_type_probe()
 
     assert_output(
@@ -988,7 +975,6 @@ def test_input_model_without_runtime_type_skips_nonce_and_codec() -> None:
 
 
 def test_external_ref_parses_only_external_raw_python_type() -> None:
-    """External refs retain IR while raw external extension text uses the codec."""
     result = {
         "ordinary_external": _run_external_ref_type_transport_probe("tests/data/jsonschema/person.json"),
         "raw_python_type_external": _run_external_ref_type_transport_probe(
@@ -1002,7 +988,6 @@ def test_external_ref_parses_only_external_raw_python_type() -> None:
 
 
 def test_python_type_codec_supports_codec_first_import() -> None:
-    """The lazy public API remains valid when the raw codec is imported first."""
     result = _run_python_type_codec_import_order_probe()
 
     assert_output(
@@ -1011,7 +996,6 @@ def test_python_type_codec_supports_codec_first_import() -> None:
 
 
 def test_file_url_join_skips_http_backend_imports() -> None:
-    """File URL handling keeps every optional HTTP package out of a fresh process."""
     result = _run_file_url_http_import_probe()
 
     assert_output(
@@ -1021,7 +1005,6 @@ def test_file_url_join_skips_http_backend_imports() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_invalid_args_skip_pydantic_import() -> None:
-    """Argparse errors exit before loading CLI Config or Pydantic."""
     invalid_args = _run_invalid_args_probe()
 
     assert invalid_args["code"] == 2
@@ -1030,7 +1013,6 @@ def test_invalid_args_skip_pydantic_import() -> None:
 
 
 def test_generate_prompt_fast_path_suggests_invalid_options() -> None:
-    """The prompt fast path retains unknown-option suggestions."""
     result = _run_generate_prompt_invalid_option_fast_path()
 
     assert_output(
@@ -1040,7 +1022,6 @@ def test_generate_prompt_fast_path_suggests_invalid_options() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_cli_config_public_construction_rebuilds_lazy_validator_types() -> None:
-    """CLI Config keeps direct construction and validators validation while imports stay lazy."""
     config = _run_config_api_probe()
 
     assert config["default_input_file_type"] == "auto"
@@ -1054,7 +1035,6 @@ def test_cli_config_public_construction_rebuilds_lazy_validator_types() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_cli_config_public_validation_methods_handle_lazy_validator_types() -> None:
-    """Coverage for public Config validation methods with lazy validator types."""
     from datamodel_code_generator.__main__ import Config
 
     validated = Config.model_validate({
@@ -1074,7 +1054,6 @@ def test_cli_config_public_validation_methods_handle_lazy_validator_types() -> N
 
 @pytest.mark.allow_direct_assert
 def test_cli_generation_with_validated_config_skips_parser_config_import() -> None:
-    """Internal CLI generation reuses validated config without importing parser config models."""
     generated = _run_cli_generate_config_import_probe()
 
     assert generated["generated_user"] is True

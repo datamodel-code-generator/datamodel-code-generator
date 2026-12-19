@@ -46,7 +46,6 @@ _BACKPORT_ALIAS_WARNING = r"msgspec may not decode the type alias(es)? .* typing
 def test_msgspec_alias_structured_defaults(
     entrypoint: str, target: PythonVersion, use_alias_type: bool, output_file: Path
 ) -> None:
-    """Construct real Struct defaults through aliases and preserve explicit validation."""
     input_path = JSON_SCHEMA_DATA_PATH / "msgspec_alias_defaults.json"
     with (
         pytest.warns(UserWarning, match=_BACKPORT_ALIAS_WARNING)
@@ -114,7 +113,6 @@ def test_msgspec_alias_structured_defaults(
     [DataModelType.MsgspecStruct, DataModelType.PydanticV2BaseModel, DataModelType.DataclassesDataclass],
 )
 def test_msgspec_alias_default_controls(output_model_type: DataModelType, output_file: Path) -> None:
-    """Keep direct refs, primitive aliases, empty factories and other backends byte-identical."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "msgspec_alias_default_controls.json",
         output_path=output_file,
@@ -149,7 +147,6 @@ def test_msgspec_recursive_alias_default(output_file: Path) -> None:
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 @pytest.mark.parametrize("use_alias_type", [False, True])
 def test_msgspec_graphql_scalar_alias_defaults(entrypoint: str, use_alias_type: bool, output_file: Path) -> None:
-    """Scalar aliases with no model fields retain their original default factories."""
     input_path = GRAPHQL_DATA_PATH / "msgspec_scalar_alias_defaults.graphql"
     with pytest.warns(UserWarning, match=_BACKPORT_ALIAS_WARNING) if use_alias_type else nullcontext():
         if entrypoint == "cli":

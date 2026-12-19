@@ -172,7 +172,6 @@ CHAIN_CASES = {
 
 
 def test_compare_records() -> None:
-    """Each cell is compared between the oldest and newest record and attributed to the records that changed it."""
     versions = ("0.70.0", "0.80.0", "0.87.0")
     records = {
         version: {"cells": {KEY.format(case): chain[index] for case, chain in CHAIN_CASES.items()}}
@@ -194,7 +193,6 @@ ERROR_MESSAGES = {
 
 @pytest.mark.parametrize("case", sorted(ERROR_MESSAGES))
 def test_error_name_and_redact(case: str) -> None:
-    """Crash fixes are grouped by the exception they name; machine paths are dropped from the page."""
     message = ERROR_MESSAGES[case]
     assert_output(f"{error_name(message)}\n{redact(message)}\n")
 
@@ -222,5 +220,4 @@ def test_render_release(case: str) -> None:
 
 
 def test_build_behaviour_docs_check() -> None:
-    """The committed output-change pages match their summaries."""
     subprocess.run([sys.executable, str(SCRIPT), "--check"], check=True)

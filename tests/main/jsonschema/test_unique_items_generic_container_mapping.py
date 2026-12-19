@@ -21,7 +21,6 @@ if TYPE_CHECKING:
 
 @pytest.mark.parametrize("schema_name", ["unique_items_generic_container_mapping", "unique_items_mapping_collision"])
 def test_main_jsonschema_unique_items_generic_container_mapping(output_file: Path, schema_name: str) -> None:
-    """Keep a Mapping field usable when the schema also needs the aliased runtime import."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / f"{schema_name}.json").read_text())
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,
@@ -48,7 +47,6 @@ def test_main_jsonschema_unique_items_generic_container_mapping(output_file: Pat
 
 
 def test_main_jsonschema_generic_container_mapping_module_split(output_dir: Path) -> None:
-    """Keep both Mapping bindings correct in each module when generation splits classes across files."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "mapping_alias_module_split.json",
         output_path=output_dir,

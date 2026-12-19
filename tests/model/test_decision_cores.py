@@ -110,7 +110,6 @@ def _applies(keyword: str, kind: str) -> bool:
 
 @pytest.mark.allow_direct_assert("A pure table of keyword kinds is compared with the validator over every keyword.")
 def test_keyword_kinds_are_the_kinds_the_validator_applies_them_to() -> None:
-    """Each keyword group applies to the JSON kinds ``keyword_kinds`` names, and to no other."""
     stated = {keyword: kinds for kinds, group in keyword_kinds() for keyword in group}
     applied = {keyword: frozenset(kind for kind in KIND_INSTANCES if _applies(keyword, kind)) for keyword in LIMITS}
     assert stated == applied
@@ -143,7 +142,6 @@ def _declared_cases(*, by_type: bool) -> list[tuple[DeclaredKinds, frozenset[str
 @pytest.mark.allow_direct_assert("A pure core is compared with the validator over every declared kind.")
 @pytest.mark.parametrize("by_type", [True, False])
 def test_declared_keywords_are_the_keywords_of_the_declared_kinds(by_type: bool) -> None:
-    """A declared type holds the type-dependent keywords that apply to its kinds (``_declared_cases``)."""
     assert [
         (kinds, sorted(declared_keywords(kinds, by_type=by_type) ^ expected))
         for kinds, expected in _declared_cases(by_type=by_type)
@@ -196,7 +194,6 @@ def _msgspec_row(path: str) -> frozenset[str]:
 @pytest.mark.allow_direct_assert("A pure table row is compared with msgspec's own refusal of each Meta argument.")
 @pytest.mark.parametrize("path", [*MSGSPEC_TYPES, *MSGSPEC_MAPS])
 def test_msgspec_rows_are_the_meta_arguments_msgspec_takes(path: str) -> None:
-    """A type of the msgspec output takes exactly the ``Meta`` arguments msgspec accepts on it."""
     python_type = {**MSGSPEC_TYPES, **MSGSPEC_MAPS}[path]
     assert _msgspec_row(path) == {
         argument for argument in META_SCHEMA_KEYWORDS if _msgspec_takes(python_type, argument)
@@ -535,7 +532,6 @@ def _msgspec_refuses(specs: tuple[tuple[str, object] | None, ...]) -> bool:
 
 @pytest.mark.allow_direct_assert("A pure core is compared with msgspec over every union of up to three Structs.")
 def test_struct_union_refusal_is_msgspec_s() -> None:
-    """``struct_union_refusal`` refuses a union of one to three Structs exactly where msgspec does."""
     assert [
         specs
         for size in (1, 2, 3)

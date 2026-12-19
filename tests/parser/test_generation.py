@@ -108,12 +108,10 @@ def _dict_key_reference_classes(
 
 
 def test_generation_store_site_effects_cover_mutation_surface() -> None:
-    """Every store mutation states what it does to the reference sites, once."""
     assert sorted(SITE_EFFECTS.keys() & NO_SITE_EFFECT) == []
 
 
 def test_parser_layers_treat_output_template_metadata_as_opaque() -> None:
-    """Parser facts must use model capabilities instead of backend template keys."""
     generation_path = Path(__file__).parents[2] / "src/datamodel_code_generator/parser/generation.py"
     jsonschema_path = generation_path.with_name("jsonschema.py")
     parser_trees = tuple(ast.parse(path.read_text(encoding="utf-8")) for path in (generation_path, jsonschema_path))
@@ -136,8 +134,6 @@ def test_parser_layers_treat_output_template_metadata_as_opaque() -> None:
 
 
 def test_generation_index_does_not_use_metadata_collection_truthiness() -> None:
-    """Consume every model-owned dependency even when a collection overrides truthiness."""
-
     class FalseyReferenceClasses(frozenset[str]):
         def __bool__(self) -> bool:
             return False
@@ -168,7 +164,6 @@ def test_generation_index_does_not_use_metadata_collection_truthiness() -> None:
 
 
 def test_generation_store_indexes_model_and_reference_order() -> None:
-    """Store facts preserve append order and expose model dependencies."""
     reference_a = Reference(path="A", original_name="A", name="A")
     reference_b = Reference(path="B", original_name="B", name="B")
     data_type_b = DataType(reference=reference_b)
@@ -197,7 +192,6 @@ def test_generation_store_indexes_model_and_reference_order() -> None:
 
 
 def test_generation_facts_remove_legacy_edge_buckets() -> None:
-    """Legacy edge buckets should be absent while reverse edges remain populated."""
     reference_a = Reference(path="A", original_name="A", name="A")
     reference_b = Reference(path="B", original_name="B", name="B")
     data_type_b = DataType(reference=reference_b)
@@ -216,7 +210,6 @@ def test_generation_facts_remove_legacy_edge_buckets() -> None:
 
 
 def test_generation_store_replace_data_type_ref_updates_children_and_index() -> None:
-    """Reference replacement keeps compatibility children and derived facts aligned."""
     reference_a = Reference(path="A", original_name="A", name="A")
     reference_b = Reference(path="B", original_name="B", name="B")
     reference_c = Reference(path="C", original_name="C", name="C")
@@ -248,7 +241,6 @@ def test_generation_store_replace_data_type_ref_updates_children_and_index() -> 
 
 
 def test_generation_index_detects_remaining_reference_users() -> None:
-    """Reference user checks can exclude the data type being rewritten."""
     reference_model = Reference(path="Model", original_name="Model", name="Model")
     reference_target = Reference(path="Target", original_name="Target", name="Target")
     first_type = DataType(reference=reference_target)
@@ -273,8 +265,6 @@ def test_generation_index_detects_remaining_reference_users() -> None:
 
 
 def test_generation_index_combines_root_collapse_reference_usage() -> None:
-    """Root collapse checks should scan a reference's reverse edges once."""
-
     class RootModel(BaseModel):
         pass
 
@@ -309,7 +299,6 @@ def test_generation_index_combines_root_collapse_reference_usage() -> None:
 
 
 def test_generation_store_defer_refresh_batches_mutations() -> None:
-    """Batching avoids rebuilding facts once per mutation."""
     reference_a = Reference(path="A", original_name="A", name="A")
     reference_b = Reference(path="B", original_name="B", name="B")
     reference_c = Reference(path="C", original_name="C", name="C")
@@ -354,7 +343,6 @@ def test_generation_store_defer_refresh_batches_mutations() -> None:
 
 
 def test_generation_store_refresh_now_updates_facts_inside_defer() -> None:
-    """Callers that need fresh facts inside a mutation block can refresh explicitly."""
     reference_a = Reference(path="A", original_name="A", name="A")
     reference_b = Reference(path="B", original_name="B", name="B")
     reference_c = Reference(path="C", original_name="C", name="C")
@@ -387,7 +375,6 @@ def test_generation_store_refresh_now_updates_facts_inside_defer() -> None:
 
 
 def test_generation_store_nested_defer_refresh_rebuilds_on_outer_exit() -> None:
-    """Nested deferred blocks should rebuild facts only when the outer block exits."""
     reference_a = Reference(path="A", original_name="A", name="A")
     reference_b = Reference(path="B", original_name="B", name="B")
     reference_c = Reference(path="C", original_name="C", name="C")
@@ -419,7 +406,6 @@ def test_generation_store_nested_defer_refresh_rebuilds_on_outer_exit() -> None:
 
 
 def test_generation_store_discard_derived_facts_preserves_identity_and_defer_contract() -> None:
-    """Explicit fact disposal releases snapshots without changing stable IDs or deferred reads."""
     reference_model = Reference(path="Model", original_name="Model", name="Model")
     reference_value = Reference(path="Value", original_name="Value", name="Value")
     model = BaseModel(
@@ -475,7 +461,6 @@ def test_generation_store_discard_derived_facts_preserves_identity_and_defer_con
 
 
 def test_generation_store_records_nested_and_dict_key_roles() -> None:
-    """Data type facts should distinguish nested values from dictionary keys."""
     reference_model = Reference(path="Model", original_name="Model", name="Model")
     reference_value = Reference(path="Value", original_name="Value", name="Value")
     reference_key = Reference(path="Key", original_name="Key", name="Key")
@@ -530,7 +515,6 @@ def test_generation_index_dict_key_reference_policy_matrix(
     builtin_pydantic_model: bool,
     target_pydantic_version: TargetPydanticVersion | None,
 ) -> None:
-    """Only built-in Pydantic v2 models targeting Pydantic before 2.8 order dict-key references first."""
     include_dict_key_reference = builtin_pydantic_model and target_pydantic_version is TargetPydanticVersion.V2
     expected = frozenset({"Key", "Value"} if include_dict_key_reference else {"Value"})
 
@@ -538,8 +522,6 @@ def test_generation_index_dict_key_reference_policy_matrix(
 
 
 def test_generation_index_external_pydantic_subclasses_do_not_inherit_dict_key_reference_policy() -> None:
-    """Keep external Pydantic model subclasses outside the built-in compatibility policy."""
-
     class ExternalBaseModel(BaseModel):
         pass
 
@@ -553,7 +535,6 @@ def test_generation_index_external_pydantic_subclasses_do_not_inherit_dict_key_r
 
 
 def test_generation_store_replaces_nested_data_types() -> None:
-    """Nested type replacement should keep parent pointers and facts in sync."""
     reference_model = Reference(path="Model", original_name="Model", name="Model")
     reference_old = Reference(path="Old", original_name="Old", name="Old")
     reference_new = Reference(path="New", original_name="New", name="New")
@@ -581,7 +562,6 @@ def test_generation_store_replaces_nested_data_types() -> None:
 
 
 def test_set_model_base_classes_supports_store_and_legacy_fallback() -> None:
-    """The helper keeps direct fallback compatibility while updating store facts when available."""
     reference_model = Reference(path="Model", original_name="Model", name="Model")
     reference_base = Reference(path="Base", original_name="Base", name="Base")
     reference_legacy = Reference(path="Legacy", original_name="Legacy", name="Legacy")
@@ -605,7 +585,6 @@ def test_set_model_base_classes_supports_store_and_legacy_fallback() -> None:
 
 
 def test_generation_model_list_contract_classifies_every_list_method() -> None:
-    """Every list-defined callable on this Python runtime must be classified."""
     list_methods = {name for name, value in vars(list).items() if callable(value)}
 
     # CPython may move inherited, non-mutating dunder methods out of
@@ -624,7 +603,6 @@ def test_generation_model_list_contract_classifies_every_list_method() -> None:
 
 
 def test_generation_model_list_invalidates_each_list_mutation() -> None:  # noqa: PLR0912
-    """Each Parser.results-compatible mutation must independently invalidate and rebuild facts."""
     expected_paths = {
         "__delitem__": ["A"],
         "__iadd__": ["A", "B", "C"],
@@ -707,7 +685,6 @@ def test_generation_model_list_invalidates_each_list_mutation() -> None:  # noqa
 
 
 def test_generation_model_list_sort_without_key_invalidates_facts() -> None:
-    """The no-key list.sort overload must preserve its return value and invalidate facts."""
     store = GenerationStore()
     store.models.append(_base_model("A"))
     store.refresh()
@@ -724,7 +701,6 @@ def test_generation_model_list_sort_without_key_invalidates_facts() -> None:
 
 @pytest.mark.parametrize("mutation", ["extend", "__iadd__"])
 def test_generation_model_list_invalidates_partial_mutation_on_iterator_error(mutation: str) -> None:
-    """Partially consumed iterables must not leave facts marked clean."""
     store = GenerationStore()
     store.models.append(_base_model("A"))
     store.refresh()
@@ -746,7 +722,6 @@ def test_generation_model_list_invalidates_partial_mutation_on_iterator_error(mu
 
 
 def test_generation_model_list_invalidates_on_sort_key_error() -> None:
-    """A failing sort key must not leave facts marked clean."""
     store = GenerationStore()
     store.models.extend([_base_model("B"), _base_model("A")])
     store.refresh()
@@ -773,7 +748,6 @@ def test_generation_model_list_invalidates_on_sort_key_error() -> None:
 
 
 def test_generation_index_returns_empty_results_for_unknown_objects() -> None:
-    """Unknown references and objects should return explicit empty values, not stale facts."""
     reference_model = Reference(path="Model", original_name="Model", name="Model")
     reference_target = Reference(path="Target", original_name="Target", name="Target")
     reference_unknown = Reference(path="Unknown", original_name="Unknown", name="Unknown")
@@ -805,8 +779,6 @@ def test_generation_index_returns_empty_results_for_unknown_objects() -> None:
 
 
 def test_generation_index_root_collapse_reference_usage_orders_wrappers_and_direct_refs() -> None:
-    """The root-collapse query lists the root-model wrappers and the direct non-base references in their order."""
-
     class RootModel(BaseModel):
         pass
 
@@ -859,7 +831,6 @@ def test_generation_index_root_collapse_reference_usage_orders_wrappers_and_dire
 
 
 def test_generation_store_updates_model_and_field_metadata() -> None:
-    """Model metadata and field mutations should refresh dependent facts through store APIs."""
     reference_model = Reference(path="Model", original_name="Model", name="Model")
     reference_a = Reference(path="A", original_name="A", name="A")
     reference_b = Reference(path="B", original_name="B", name="B")
@@ -902,7 +873,6 @@ def test_generation_store_updates_model_and_field_metadata() -> None:
 
 
 def test_generation_store_field_mutations_clear_model_imports_cache() -> None:
-    """Field list mutations should not leave DataModel.imports stale."""
     reference_model = Reference(path="Model", original_name="Model", name="Model")
     model = BaseModel(fields=[], reference=reference_model)
     list_field = DataModelField(data_type=DataType(is_list=True))
@@ -928,7 +898,6 @@ def test_generation_store_field_mutations_clear_model_imports_cache() -> None:
 
 
 def test_generation_store_nested_type_mutation_clears_model_imports_cache() -> None:
-    """Nested DataType replacement should refresh cached field-derived imports."""
     reference_model = Reference(path="Model", original_name="Model", name="Model")
     list_type = DataType(is_list=True, data_types=[DataType(type="str")])
     model = BaseModel(fields=[DataModelField(data_type=list_type)], reference=reference_model)
@@ -945,7 +914,6 @@ def test_generation_store_nested_type_mutation_clears_model_imports_cache() -> N
 
 
 def test_generation_store_field_type_replacement_clears_model_imports_cache() -> None:
-    """Store-owned field type replacement should clear the cached owner model imports."""
     reference_model = Reference(path="Model", original_name="Model", name="Model")
     field = DataModelField(data_type=DataType(is_list=True))
     model = BaseModel(fields=[], reference=reference_model)
@@ -963,7 +931,6 @@ def test_generation_store_field_type_replacement_clears_model_imports_cache() ->
 
 
 def test_generation_store_model_mutations_clear_cached_imports_contract() -> None:
-    """Model-level store mutations must clear an already populated imports cache."""
     model = _base_model()
     store = GenerationStore()
     store.register_model(model)
@@ -994,7 +961,6 @@ def test_generation_store_model_mutations_clear_cached_imports_contract() -> Non
 
 
 def test_generation_store_field_collection_mutations_clear_cached_imports_contract() -> None:
-    """Field collection helpers must invalidate stale model imports."""
     model = _base_model()
     store = GenerationStore()
     store.register_model(model)
@@ -1028,7 +994,6 @@ def test_generation_store_field_collection_mutations_clear_cached_imports_contra
 
 
 def test_generation_store_data_type_mutations_clear_cached_imports_contract() -> None:
-    """DataType helpers must clear the cache for the owner model they mutate."""
     old_reference = Reference(path="Old", original_name="Old", name="Old")
     new_reference = Reference(path="New", original_name="New", name="New")
     data_type = DataType(reference=old_reference)
@@ -1057,7 +1022,6 @@ def test_generation_store_data_type_mutations_clear_cached_imports_contract() ->
 
 
 def test_generation_store_nested_data_type_mutations_clear_cached_imports_contract() -> None:
-    """Nested DataType helpers must invalidate the imports cache of the outer model."""
     list_type = DataType(is_list=True, data_types=[DataType(type="str")])
     model = _base_model(fields=[DataModelField(data_type=list_type)])
     store = GenerationStore()
@@ -1080,8 +1044,6 @@ def test_generation_store_nested_data_type_mutations_clear_cached_imports_contra
 
 @pytest.mark.usefixtures("parse_memo")
 def test_generation_store_atomic_replace_invalidates_shared_base_owner_cache() -> None:
-    """Atomic replacement keeps cache invalidation for a shared field/base DataType."""
-
     class CustomDataModelField(DataModelField):
         pass
 
@@ -1122,7 +1084,6 @@ def test_generation_store_atomic_replace_invalidates_shared_base_owner_cache() -
 
 
 def test_generation_store_reference_detach_helpers_clear_cached_imports_contract() -> None:
-    """Bulk reference helpers must clear the cache through their delegated mutations."""
     reference = Reference(path="Referenced", original_name="Referenced", name="Referenced")
     root_type = DataType(reference=reference)
     model = _base_model(fields=[DataModelField(data_type=root_type)])
@@ -1185,7 +1146,6 @@ def test_generation_store_type_mutations_invalidate_semantic_and_render_caches(
     *,
     starts_self_referencing: bool,
 ) -> None:
-    """Every store type mutation must invalidate field semantics and model identity."""
     model_reference = Reference(path="Node", original_name="Node", name="Node")
     other_reference = Reference(path="Other", original_name="Other", name="Other")
     old_reference, new_reference = (
@@ -1235,7 +1195,6 @@ def test_generation_store_type_mutations_invalidate_semantic_and_render_caches(
 )
 @pytest.mark.usefixtures("parse_memo")
 def test_generation_store_field_ownership_mutations_invalidate_self_reference_cache(mutation: str) -> None:
-    """Moving a cached field to another model must refresh its parent semantics."""
     original_model = _base_model("Original")
     field = DataModelField(name="value", data_type=DataType(reference=original_model.reference))
     original_model.fields.append(field)
@@ -1263,7 +1222,6 @@ def test_generation_store_field_ownership_mutations_invalidate_self_reference_ca
 
 @pytest.mark.usefixtures("parse_memo")
 def test_generation_store_field_removal_invalidates_self_reference_cache() -> None:
-    """Detaching a cached field must clear parent-dependent semantics."""
     model = _base_model("Model")
     field = DataModelField(name="value", data_type=DataType(reference=model.reference))
     model.fields.append(field)
@@ -1281,7 +1239,6 @@ def test_generation_store_field_removal_invalidates_self_reference_cache() -> No
 
 @pytest.mark.usefixtures("parse_memo")
 def test_generation_store_self_reference_invalidation_updates_pydantic_constraints() -> None:
-    """Pydantic constraints must follow the current, not cached, self-reference state."""
     model_reference = Reference(path="Node", original_name="Node", name="Node")
     other_reference = Reference(path="Other", original_name="Other", name="Other")
     data_type = DataType(reference=other_reference)
@@ -1302,7 +1259,6 @@ def test_generation_store_self_reference_invalidation_updates_pydantic_constrain
 
 
 def test_generation_store_self_reference_invalidation_updates_msgspec_metadata() -> None:
-    """Msgspec metadata and imports must follow the current self-reference state."""
     model_reference = Reference(path="Node", original_name="Node", name="Node")
     other_reference = Reference(path="Other", original_name="Other", name="Other")
     data_type = DataType(reference=other_reference)
@@ -1327,7 +1283,6 @@ def test_generation_store_self_reference_invalidation_updates_msgspec_metadata()
 
 
 def test_generation_store_redirects_unattached_reference_users() -> None:
-    """Unattached data types remain supported without a field or model cache owner."""
     old_reference = Reference(path="Old", original_name="Old", name="Old")
     new_reference = Reference(path="New", original_name="New", name="New")
     data_type = DataType(reference=old_reference)
@@ -1339,7 +1294,6 @@ def test_generation_store_redirects_unattached_reference_users() -> None:
 
 
 def test_generation_store_model_reference_redirect_clears_only_affected_owner_imports_cache() -> None:
-    """Scoped model reference redirects should invalidate only matching owner models."""
     target_model = _base_model("Target")
     owner_model = _base_model(
         "Owner",
@@ -1377,7 +1331,6 @@ def test_generation_store_model_reference_redirect_clears_only_affected_owner_im
 
 @pytest.mark.usefixtures("parse_memo")
 def test_generation_store_reference_redirect_invalidates_base_class_owner_render_cache() -> None:
-    """Unscoped redirects must invalidate models that own parentless base class types."""
     target_model = _base_model("Target")
     owner_model = BaseModel(
         fields=[],
@@ -1398,7 +1351,6 @@ def test_generation_store_reference_redirect_invalidates_base_class_owner_render
 
 @pytest.mark.usefixtures("parse_memo")
 def test_generation_store_model_reference_redirect_resolves_base_class_owner() -> None:
-    """Scoped redirects must resolve base class ownership from generation facts."""
     target_model = _base_model("Target")
     owner_model = BaseModel(
         fields=[],
@@ -1428,7 +1380,6 @@ def test_generation_store_model_reference_redirect_resolves_base_class_owner() -
 
 @pytest.mark.usefixtures("parse_memo")
 def test_generation_store_model_reference_redirect_invalidates_shared_base_class_owners() -> None:
-    """A shared base class occurrence must invalidate every owning model."""
     target_model = _base_model("Target")
     first_model = _base_model("First")
     second_model = _base_model("Second")
@@ -1453,7 +1404,6 @@ def test_generation_store_model_reference_redirect_invalidates_shared_base_class
 
 
 def test_generation_store_indexes_each_shared_base_class_owner_once() -> None:
-    """Repeated shared base occurrences must not duplicate the owning model id."""
     first_model = _base_model("First")
     second_model = _base_model("Second")
     shared_base_class = BaseClassDataType(type="object")
@@ -1536,7 +1486,6 @@ def test_generation_store_refresh_moves_one_owner_of_a_shared_base_class() -> No
 
 @pytest.mark.usefixtures("parse_memo")
 def test_generation_store_detach_model_refs_resolves_deferred_base_class_owner() -> None:
-    """Deferred mutations must resolve live base class ownership before facts exist."""
     target_model = _base_model("Target")
     owner_model = BaseModel(
         fields=[],
@@ -1555,7 +1504,6 @@ def test_generation_store_detach_model_refs_resolves_deferred_base_class_owner()
 
 
 def test_generation_store_redirects_model_reference_users_by_owner() -> None:
-    """Reference redirection should only affect children owned by the requested models."""
     reference_target = Reference(path="Target", original_name="Target", name="Target")
     reference_owner = Reference(path="Owner", original_name="Owner", name="Owner")
     reference_other = Reference(path="Other", original_name="Other", name="Other")
@@ -1592,7 +1540,6 @@ def test_generation_store_redirects_model_reference_users_by_owner() -> None:
 
 
 def test_generation_store_collapse_and_attach_reference_edges() -> None:
-    """Root collapse and first reference attachment should keep compatibility children aligned."""
     reference_model = Reference(path="Model", original_name="Model", name="Model")
     reference_outer = Reference(path="Outer", original_name="Outer", name="Outer")
     reference_inner = Reference(path="Inner", original_name="Inner", name="Inner")
@@ -1636,7 +1583,6 @@ def test_generation_store_collapse_and_attach_reference_edges() -> None:
 
 
 def test_generation_store_atomic_replacement_detaches_parented_orphan_without_scope() -> None:
-    """The legacy parent-owner fallback still detaches references outside a scope."""
     model_reference = Reference(path="Model", original_name="Model", name="Model")
     target_reference = Reference(path="Target", original_name="Target", name="Target")
     nested_type = DataType(reference=target_reference)

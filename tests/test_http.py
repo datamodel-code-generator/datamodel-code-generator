@@ -206,7 +206,6 @@ def test_get_body_raises_on_html_response(mocker: MockerFixture) -> None:
 
 
 def test_get_body_succeeds_with_json_response(mocker: MockerFixture) -> None:
-    """Test that get_body returns text for valid JSON responses."""
     mock_response = Mock()
     mock_response.status_code = 200
     mock_response.headers = {"content-type": "application/json"}
@@ -218,7 +217,6 @@ def test_get_body_succeeds_with_json_response(mocker: MockerFixture) -> None:
 
 
 def test_get_body_succeeds_without_content_type(mocker: MockerFixture) -> None:
-    """Test that get_body returns text when no Content-Type header is present."""
     mock_response = Mock()
     mock_response.status_code = 200
     mock_response.headers = {}
@@ -248,7 +246,6 @@ def test_get_body_succeeds_without_content_type(mocker: MockerFixture) -> None:
     ],
 )
 def test_get_body_blocks_unsafe_url_hosts(mocker: MockerFixture, url: str) -> None:
-    """Block local and private network targets before fetching."""
     mock_get = mocker.patch.object(_get_httpx(), "get")
 
     with pytest.raises(SchemaFetchError, match="--allow-private-network"):
@@ -268,7 +265,6 @@ def test_get_body_blocks_unsafe_url_hosts(mocker: MockerFixture, url: str) -> No
     ],
 )
 def test_embedded_ipv4(addr: str, expected: str | None) -> None:
-    """Return embedded IPv4 addresses from IPv6 wrapper forms."""
     result = _embedded_ipv4(ip_address(addr))
     assert (str(result) if result is not None else None) == expected
 
@@ -285,7 +281,6 @@ def test_embedded_ipv4(addr: str, expected: str | None) -> None:
     ],
 )
 def test_is_safe_ip(addr: str, safe: bool) -> None:
-    """Validate embedded IPv4 addresses before trusting an IPv6 address."""
     assert _is_safe_ip(ip_address(addr)) is safe
 
 
@@ -299,7 +294,6 @@ def test_is_safe_ip(addr: str, safe: bool) -> None:
     ],
 )
 def test_get_body_blocks_unsafe_ipv4_literals_without_dns(mocker: MockerFixture, url: str) -> None:
-    """Block legacy IPv4 literals without depending on platform DNS behavior."""
     mocker.patch("socket.getaddrinfo", side_effect=OSError)
     mock_get = mocker.patch.object(_get_httpx(), "get")
 
@@ -316,7 +310,6 @@ def test_get_body_blocks_unsafe_ipv4_literals_without_dns(mocker: MockerFixture,
     ],
 )
 def test_get_body_blocks_unresolvable_ipv4_like_hosts(mocker: MockerFixture, url: str) -> None:
-    """Fail closed when an IPv4-like host is neither a valid IP literal nor resolvable."""
     mocker.patch("socket.getaddrinfo", side_effect=OSError)
     mock_get = mocker.patch.object(_get_httpx(), "get")
 
@@ -334,7 +327,6 @@ def test_get_body_blocks_unresolvable_ipv4_like_hosts(mocker: MockerFixture, url
     ],
 )
 def test_get_body_handles_legacy_ipv4_literal_boundaries(mocker: MockerFixture, url: str) -> None:
-    """Cover legacy IPv4 parser boundary cases without platform DNS behavior."""
     mocker.patch("socket.getaddrinfo", side_effect=OSError)
     mock_response = Mock()
     mock_response.status_code = 200
@@ -353,7 +345,6 @@ def test_get_body_handles_legacy_ipv4_literal_boundaries(mocker: MockerFixture, 
 
 
 def test_get_body_allows_unsafe_url_host_with_explicit_opt_in(mocker: MockerFixture) -> None:
-    """Allow trusted private network targets only when explicitly requested."""
     mock_response = Mock()
     mock_response.status_code = 200
     mock_response.headers = {"content-type": "application/json"}
@@ -367,7 +358,6 @@ def test_get_body_allows_unsafe_url_host_with_explicit_opt_in(mocker: MockerFixt
 
 
 def test_get_body_blocks_hostname_resolving_to_unsafe_ip(mocker: MockerFixture) -> None:
-    """Block hostnames that resolve to local or private network targets."""
     mocker.patch(
         "socket.getaddrinfo",
         return_value=[(socket.AF_INET, socket.SOCK_STREAM, 0, "", ("127.0.0.1", 0))],
@@ -380,7 +370,6 @@ def test_get_body_blocks_hostname_resolving_to_unsafe_ip(mocker: MockerFixture) 
 
 
 def test_get_body_blocks_unresolved_hostname(mocker: MockerFixture) -> None:
-    """Block unresolved hostnames when the public address cannot be validated."""
     mock_fetch = mocker.patch("datamodel_code_generator.http._get_http_response")
 
     with pytest.raises(SchemaFetchError, match="could not be resolved to a public IP address"):
@@ -389,7 +378,6 @@ def test_get_body_blocks_unresolved_hostname(mocker: MockerFixture) -> None:
 
 
 def test_get_body_blocks_invalid_idn_hostname(mocker: MockerFixture) -> None:
-    """Block hostnames that cannot be normalized to an ASCII DNS name."""
     mock_fetch = mocker.patch("datamodel_code_generator.http._get_http_response")
 
     with pytest.raises(SchemaFetchError, match="Invalid URL host"):
@@ -398,7 +386,6 @@ def test_get_body_blocks_invalid_idn_hostname(mocker: MockerFixture) -> None:
 
 
 def test_get_body_reports_resolved_ips_in_dns_order(mocker: MockerFixture) -> None:
-    """Preserve DNS result order when reporting unsafe resolved addresses."""
     mocker.patch(
         "socket.getaddrinfo",
         return_value=[
@@ -415,7 +402,6 @@ def test_get_body_reports_resolved_ips_in_dns_order(mocker: MockerFixture) -> No
 
 
 def test_get_body_ignores_malformed_addrinfo_records(mocker: MockerFixture) -> None:
-    """Ignore malformed resolver records instead of failing before the fetch."""
     mocker.patch(
         "socket.getaddrinfo",
         return_value=[
@@ -436,7 +422,6 @@ def test_get_body_ignores_malformed_addrinfo_records(mocker: MockerFixture) -> N
 
 
 def test_get_body_pins_validated_dns_resolution(mocker: MockerFixture) -> None:
-    """Use the DNS result validated by the SSRF guard for the actual HTTP connection."""
     validated_ip = "93.184.216.34"
     mocker.patch(
         "socket.getaddrinfo",
@@ -467,7 +452,6 @@ def test_get_body_pins_idn_hostname_as_canonical_dns_name(
     url: str,
     expected_host: str,
 ) -> None:
-    """Pin IDN hosts using the same ASCII DNS name that the selected HTTP core connects to."""
     validated_ip = "93.184.216.34"
     mock_getaddrinfo = mocker.patch(
         "socket.getaddrinfo",
@@ -494,7 +478,6 @@ def test_get_http_response_uses_pinned_backend_with_real_local_http(
     *,
     verify: bool,
 ) -> None:
-    """Exercise the selected pinned backend with a real local HTTP connection."""
     mocker.stopall()
 
     response = _get_http_response(
@@ -536,7 +519,6 @@ def test_cli_header_names_the_url_without_credentials_or_query(
     tmp_path: Path,
     joined: bool,
 ) -> None:
-    """Name a fetched input in the generated header, command and metadata without userinfo, query or fragment."""
     mocker.stopall()
     monkeypatch.chdir(tmp_path)
     url = f"http://user:secret@{local_http_server.removeprefix('http://')}/pet.json?token=SECRET#/x"
@@ -617,7 +599,6 @@ def test_cli_fetches_external_schema_with_selected_backend(
     local_http_server: str,
     tmp_path: Path,
 ) -> None:
-    """Fetch, parse, and generate from a real server through the selected backend."""
     mocker.stopall()
     schema_url = f"{local_http_server}/pet.json"
 
@@ -648,7 +629,6 @@ def test_cli_updates_and_verifies_remote_lock_for_root_and_nested_refs(
     local_http_server: str,
     tmp_path: Path,
 ) -> None:
-    """Lock the top-level URL and every fetched HTTP reference using a real server."""
     mocker.stopall()
     root_url = f"{local_http_server}/root.json"
     child_url = f"{local_http_server}/child.json"
@@ -726,7 +706,6 @@ def test_cli_locked_remote_lock_rejects_changed_real_response(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Reject upstream body drift until an explicit lock update succeeds."""
     mocker.stopall()
     schema_url = f"{local_http_server}/pet.json"
     lockfile = tmp_path / "remote.lock"
@@ -778,7 +757,6 @@ def test_cli_locks_final_real_redirect_response_under_the_original_request(
     local_http_server: str,
     tmp_path: Path,
 ) -> None:
-    """Persist only the final body, under the logical request that redirected."""
     from datamodel_code_generator.remote_lock import _request_sha256, _sha256
 
     mocker.stopall()
@@ -824,7 +802,6 @@ def test_get_body_uses_configured_encoding_despite_response_charset(
     mocker: MockerFixture,
     local_http_server: str,
 ) -> None:
-    """Decode exactly the locked bytes using the requested encoding, not HTTPX heuristics."""
     mocker.stopall()
     path = "/latin-1.json"
     _SchemaHandler.routes[path] = (200, {"content-type": "application/json; charset=utf-8"}, b'{"title":"caf\xe9"}')
@@ -842,7 +819,6 @@ def test_cli_reports_undecodable_real_response_without_a_lock(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """A raw decode failure is a concise schema-fetch error even without locking."""
     mocker.stopall()
     path = "/undecodable.json"
     _SchemaHandler.routes[path] = (200, {"content-type": "application/json"}, b"\xff")
@@ -873,7 +849,6 @@ def test_generate_without_a_lock_does_not_copy_public_config(
     monkeypatch: pytest.MonkeyPatch,
     mocker: MockerFixture,
 ) -> None:
-    """The common local-input path allocates no defensive remote-lock config copy."""
     (tmp_path / "schema.json").write_text('{"title":"Model","type":"object"}', encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     config = GenerateConfig(
@@ -896,7 +871,6 @@ def test_generate_without_a_lock_does_not_copy_public_config(
 @pytest.mark.benchmark
 @needs("symlinks")
 def test_no_lock_shared_local_mirror_keeps_one_cache_entry(tmp_path: Path) -> None:
-    """No-lock aliases retain the shared physical-file cache key and object."""
     mirror_root = tmp_path / "schemas"
     shared_path = mirror_root / "shared.json"
     shared_path.parent.mkdir()
@@ -918,7 +892,6 @@ def test_cli_locks_local_http_reference_mirrors(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Treat a local HTTP-reference mirror as the same locked remote identity."""
     root_path = tmp_path / "root.json"
     mirror_path = tmp_path / "schemas" / "registry.example" / "child.json"
     root_path.write_text(
@@ -978,7 +951,6 @@ def test_cli_reports_invalid_locked_local_http_mirror_content(
     mirror_content: bytes,
     expected_error: str,
 ) -> None:
-    """Local mirror decode and root-shape failures use clean source-aware diagnostics."""
     root_path = tmp_path / "root.json"
     root_path.write_text(
         json.dumps({
@@ -1022,7 +994,6 @@ def test_cli_reports_invalid_locked_local_http_mirror_content(
 def test_cli_locks_each_remote_identity_that_uses_the_same_local_mirror(
     tmp_path: Path,
 ) -> None:
-    """A mirror cache entry cannot hide a second remote identity from lock verification."""
     root_path = tmp_path / "root.json"
     root_path.write_text(
         json.dumps({
@@ -1073,7 +1044,6 @@ def test_cli_verifies_an_http_lock_through_an_equivalent_local_mirror(
     local_http_server: str,
     tmp_path: Path,
 ) -> None:
-    """An HTTP-created lock remains portable when the same URL is read from a mirror."""
     mocker.stopall()
     path = "/portable-child.json"
     child_url = f"{local_http_server}{path}"
@@ -1125,7 +1095,6 @@ def test_cli_uses_default_lockfile_beside_project_pyproject(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """An existing default project lock verifies ordinary generation automatically."""
     mocker.stopall()
     project_path = tmp_path / "project"
     project_path.mkdir()
@@ -1174,7 +1143,6 @@ def test_cli_selected_lockfile_verifies_only_when_it_exists_and_update_creates_i
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Selecting a missing lock is a no-lock run; an existing one verifies automatically."""
     mocker.stopall()
     path = "/selected-lock.json"
     url = f"{local_http_server}{path}"
@@ -1234,7 +1202,6 @@ def test_cli_lock_flags_override_pyproject_lock_mode(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Each explicit CLI lock mode replaces the opposite pyproject default."""
     mocker.stopall()
     project = tmp_path / "project"
     project.mkdir()
@@ -1281,7 +1248,6 @@ def test_cli_lock_flags_override_selected_profile_lock_mode(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Explicit lock flags take precedence over the selected profile's lock policy."""
     mocker.stopall()
     schema_url = f"{local_http_server}/pet.json"
     lockfile = tmp_path / "remote.lock"
@@ -1340,7 +1306,6 @@ locked = true
 
 @pytest.mark.allow_direct_assert
 def test_remote_lock_transaction_reuses_the_collector_after_deepcopy_and_stages_once(tmp_path: Path) -> None:
-    """A deep-copied job resolves the same collector and retains one staged lock file."""
     from datamodel_code_generator.__main__ import Config, _remote_lock_plan, _RemoteLockTransaction
 
     config = Config(lockfile=tmp_path / "remote.lock", update_lock=True)
@@ -1365,7 +1330,6 @@ def test_remote_lock_transaction_reuses_the_collector_after_deepcopy_and_stages_
 def test_remote_lock_transaction_attempts_all_cleanup_after_one_staged_source_unlink_failure(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A failed staged-source unlink does not leak another lock's private directory or anchor."""
     from datamodel_code_generator import _publication as publication_module
     from datamodel_code_generator.__main__ import Config, _remote_lock_plan, _RemoteLockTransaction
 
@@ -1435,7 +1399,6 @@ def test_remote_lock_transaction_attempts_all_cleanup_after_one_staged_source_un
 def test_remote_lock_transaction_cleans_open_and_second_stage_failures(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Every opened lock resource is released when a later lock cannot open or stage."""
     from datamodel_code_generator import _publication as publication_module
     from datamodel_code_generator.__main__ import Config, _remote_lock_plan, _RemoteLockTransaction
     from datamodel_code_generator.remote_lock import RemoteReferenceLock
@@ -1494,7 +1457,6 @@ def test_generate_reuses_remote_lock_config_without_retaining_a_collector(
     local_http_server: str,
     tmp_path: Path,
 ) -> None:
-    """Every public API invocation opens, commits, and releases its own collector."""
     from datamodel_code_generator.remote_lock import RemoteLockError
 
     mocker.stopall()
@@ -1540,7 +1502,6 @@ def test_generate_publishes_output_metadata_and_remote_lock_as_one_journal(
     local_http_server: str,
     tmp_path: Path,
 ) -> None:
-    """Public generation publishes every update artifact only after the complete journal is ready."""
     mocker.stopall()
     schema_url = f"{local_http_server}/pet.json"
     output_path = tmp_path / "output.py"
@@ -1601,7 +1562,6 @@ def test_generate_rolls_back_output_and_metadata_when_late_lock_publication_and_
     local_http_server: str,
     tmp_path: Path,
 ) -> None:
-    """A late lock replacement failure restores prior artifacts even when lock cleanup also fails."""
     from datamodel_code_generator import _publication as publication_module
     from datamodel_code_generator.remote_lock import RemoteReferenceLock
 
@@ -1667,7 +1627,6 @@ def test_generate_publishes_metadata_and_lock_while_returning_stdout(
     local_http_server: str,
     tmp_path: Path,
 ) -> None:
-    """Metadata-only updates retain generated stdout while sharing the lock journal."""
     mocker.stopall()
     schema_url = f"{local_http_server}/pet.json"
     metadata_path = tmp_path / "metadata.json"
@@ -1703,7 +1662,6 @@ def test_generate_returns_stdout_and_updates_a_lock_without_artifacts(
     local_http_server: str,
     tmp_path: Path,
 ) -> None:
-    """A no-output public call returns code and commits its ordinary update lock once."""
     mocker.stopall()
     schema_url = f"{local_http_server}/pet.json"
     lockfile = tmp_path / "remote.lock"
@@ -1732,7 +1690,6 @@ def test_generate_expands_a_tilde_lockfile_before_resolving_the_caller_directory
     tmp_path: Path,
     output: Path | None,
 ) -> None:
-    """Both public update paths expand an explicit lockfile before applying the invocation directory."""
     home = tmp_path / "home"
     caller = tmp_path / "caller"
     home.mkdir()
@@ -1762,7 +1719,6 @@ def test_generate_publishes_relative_nested_artifacts_and_lock_together(
     local_http_server: str,
     tmp_path: Path,
 ) -> None:
-    """Relative nested output, metadata, and lock paths retain their original caller context."""
     mocker.stopall()
     monkeypatch.chdir(tmp_path)
     schema_url = f"{local_http_server}/pet.json"
@@ -1801,7 +1757,6 @@ def test_generate_uses_logical_output_context_for_custom_formatter_and_lock(
     mocker: MockerFixture,
     tmp_path: Path,
 ) -> None:
-    """Legacy formatter state resolves resources from the logical output, not its staging path."""
     mocker.stopall()
     output_path = tmp_path / "generated" / "models.py"
     output_path.parent.mkdir()
@@ -1832,7 +1787,6 @@ def test_generate_uses_logical_output_context_for_custom_formatter_and_lock(
 
 
 def test_generate_publishes_extensionless_file_output_with_remote_lock(tmp_path: Path) -> None:
-    """A missing extensionless public output remains a single file during atomic lock updates."""
     output_path = tmp_path / "models"
     lockfile = tmp_path / "remote.lock"
 
@@ -1854,7 +1808,6 @@ def test_generate_publishes_extensionless_file_output_with_remote_lock(tmp_path:
 
 @needs("symlinks")
 def test_generate_update_lock_preserves_lockfile_symlink(tmp_path: Path) -> None:
-    """Public atomic updates resolve a lockfile symlink and replace its target instead."""
     output_path = tmp_path / "output.py"
     lockfile = tmp_path / "remote.lock"
     lock_target = tmp_path / "remote-target.lock"
@@ -1882,7 +1835,6 @@ def test_generate_rejects_a_lockfile_inside_a_multimodule_output_before_fetching
     local_http_server: str,
     tmp_path: Path,
 ) -> None:
-    """A lock cannot replace a generated module below a suffixless multi-module output root."""
     mocker.stopall()
     output_path = tmp_path / "models"
     lockfile = output_path / "__init__.py"
@@ -1911,7 +1863,6 @@ def test_generate_publishes_multimodule_directory_with_remote_lock(
     tmp_path: Path,
     output_exists: bool,
 ) -> None:
-    """Public update-lock generation publishes both new and existing suffixless module directories."""
     mocker.stopall()
     schema_url = f"{local_http_server}/root.json"
     child_url = f"{local_http_server}/child.json"
@@ -2001,7 +1952,6 @@ def test_generate_atomic_remote_update_releases_output_resources_after_lock_stag
     mocker: MockerFixture,
     tmp_path: Path,
 ) -> None:
-    """A failed private lock reservation releases the already-open public output anchor."""
     from datamodel_code_generator import _publication as publication_module
 
     output_path = tmp_path / "output.py"
@@ -2028,7 +1978,6 @@ def test_generate_atomic_remote_update_releases_temporary_output_when_anchor_res
     mocker: MockerFixture,
     tmp_path: Path,
 ) -> None:
-    """An output-anchor failure does not leak its private temporary directory or lock state."""
     from datamodel_code_generator import _publication as publication_module
 
     output_path = tmp_path / "output.py"
@@ -2057,7 +2006,6 @@ def test_generate_rejects_a_changed_public_output_anchor_before_publication(
     local_http_server: str,
     tmp_path: Path,
 ) -> None:
-    """A destination race aborts the shared public generation journal before replacing artifacts."""
     from datamodel_code_generator import _publication as publication_module
 
     mocker.stopall()
@@ -2109,7 +2057,6 @@ def test_cli_does_not_fall_back_to_a_subdirectory_lock_when_project_lock_is_abse
     local_http_server: str,
     tmp_path: Path,
 ) -> None:
-    """The CLI's pyproject-root lock decision is forwarded to public generation once."""
     from datamodel_code_generator.remote_lock import RemoteReferenceLock
 
     mocker.stopall()
@@ -2138,7 +2085,6 @@ def test_cli_preserves_existing_lock_when_atomic_update_fails(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """A failed atomic replacement never corrupts the previous complete lock file."""
     mocker.stopall()
     schema_url = f"{local_http_server}/pet.json"
     lockfile = tmp_path / "remote.lock"
@@ -2194,7 +2140,6 @@ def test_cli_does_not_commit_an_updated_lock_when_check_fails(
     local_http_server: str,
     tmp_path: Path,
 ) -> None:
-    """A check-mode difference is a failed command and cannot publish a new lock."""
     mocker.stopall()
     output_path = tmp_path / "output.py"
     output_path.write_text("# stale\n", encoding="utf-8")
@@ -2221,7 +2166,6 @@ def test_cli_does_not_commit_an_updated_lock_when_check_fails(
 
 
 def test_cli_batch_check_update_lock_keeps_the_existing_output_and_discards_the_staged_lock(tmp_path: Path) -> None:
-    """A clean batch check cannot publish a newly staged update-mode lock artifact."""
     source_input = JSON_SCHEMA_DATA_PATH / "person.json"
     output_path = tmp_path / "output.py"
     output_path.write_text(
@@ -2254,7 +2198,6 @@ lockfile = "{lockfile.as_posix()}"
 
 
 def test_cli_check_update_lock_keeps_the_existing_output_and_discards_the_staged_lock(tmp_path: Path) -> None:
-    """A clean single-command check also discards its active transaction rather than committing a lock."""
     source_input = JSON_SCHEMA_DATA_PATH / "person.json"
     output_path = tmp_path / "output.py"
     output_path.write_text(
@@ -2282,7 +2225,6 @@ def test_cli_check_update_lock_keeps_the_existing_output_and_discards_the_staged
 
 
 def test_cli_batch_mixed_check_and_update_lock_publishes_the_shared_write_job_lock(tmp_path: Path) -> None:
-    """A check-only job cannot suppress a shared lock's staging for a later updating job."""
     source_input = JSON_SCHEMA_DATA_PATH / "person.json"
     check_output = tmp_path / "check.py"
     check_output.write_text(
@@ -2327,7 +2269,6 @@ def test_cli_batch_reports_lock_cleanup_failure_after_publication(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """A committed batch reports lock cleanup separately from publication."""
     from datamodel_code_generator import __main__ as main_module
 
     source_input = JSON_SCHEMA_DATA_PATH / "person.json"
@@ -2371,7 +2312,6 @@ def test_cli_remote_lock_transaction_reports_command_spool_failure(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """A command-spool allocation failure discards the pre-opened lock transaction without publishing."""
     source_input = JSON_SCHEMA_DATA_PATH / "person.json"
     output_path = tmp_path / "output.py"
     lockfile = tmp_path / "remote.lock"
@@ -2408,7 +2348,6 @@ def test_cli_remote_lock_transaction_reports_cleanup_failure_after_publication(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """A cleanup-only failure is a clean command error after the journal has committed."""
     from datamodel_code_generator import __main__ as main_module
 
     source_input = JSON_SCHEMA_DATA_PATH / "person.json"
@@ -2449,7 +2388,6 @@ def test_cli_remote_lock_transaction_reports_anchor_cleanup_after_publication(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """A committed command reports anchor cleanup separately from publication."""
     from datamodel_code_generator import __main__ as main_module
 
     output_path = tmp_path / "output.py"
@@ -2491,7 +2429,6 @@ def test_cli_remote_lock_transaction_keeps_primary_error_when_cleanup_also_fails
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Generation errors remain visible while every output and lock cleanup is attempted."""
     from datamodel_code_generator import __main__ as main_module
 
     invalid_schema = tmp_path / "invalid.json"
@@ -2544,7 +2481,6 @@ def test_cli_batch_shares_the_default_remote_lock_and_verifies_the_union(
     local_http_server: str,
     tmp_path: Path,
 ) -> None:
-    """One batch update publishes the shared observed closure only after both jobs succeed."""
     mocker.stopall()
     first_reference = f"{local_http_server}/first.json"
     second_reference = f"{local_http_server}/second.json"
@@ -2637,7 +2573,6 @@ def test_cli_batch_rejects_shared_lock_policy_conflicts_before_generation(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """A shared lock cannot receive incompatible policies from two jobs."""
     first_input = tmp_path / "first.json"
     second_input = tmp_path / "second.json"
     first_input.write_text('{"type":"object"}', encoding="utf-8")
@@ -2678,7 +2613,6 @@ lockfile = "{lockfile.as_posix()}"
 
 
 def test_cli_batch_ignores_inactive_lock_paths_that_share_a_generated_artifact(tmp_path: Path) -> None:
-    """Inactive lock settings neither reserve nor publish their otherwise unsafe paths."""
     source_input = JSON_SCHEMA_DATA_PATH / "person.json"
     first_output = tmp_path / "first.py"
     second_output = tmp_path / "second.py"
@@ -2725,7 +2659,6 @@ def test_cli_batch_rejects_update_lock_aliases_before_generation(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Distinct lock spellings for one replacement target fail before either job runs."""
     source_input = JSON_SCHEMA_DATA_PATH / "person.json"
     locks = tmp_path / "locks"
     locks.mkdir()
@@ -2771,7 +2704,6 @@ def test_cli_batch_rejects_parent_child_lock_paths_before_generation(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Nested lock destinations cannot make one batch publish into another lock path."""
     source_input = JSON_SCHEMA_DATA_PATH / "person.json"
     lock_parent = tmp_path / "locks"
     first_output = tmp_path / "first.py"
@@ -2814,7 +2746,6 @@ def test_cli_diff_locks_old_and_new_remote_closures_without_committing_on_differ
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Diff compares both remote closures, but DIFF and ERROR leave the prior lock untouched."""
     mocker.stopall()
     old_url = f"{local_http_server}/old/shared.json"
     new_url = f"{local_http_server}/new/shared.json"
@@ -2890,7 +2821,6 @@ def test_cli_rolls_back_new_lock_parent_and_stdout_when_publication_fails(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """A failed first lock publication leaves neither stdout nor transaction-created parents behind."""
     mocker.stopall()
     lockfile = tmp_path / "locks" / "nested" / "remote.lock"
     mocker.patch("datamodel_code_generator._publication._replace_source", side_effect=OSError("full"))
@@ -2924,7 +2854,6 @@ def test_cli_does_not_write_through_a_lock_parent_symlink_swap(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Lock staging rejects an attacker-owned name and stays bound after a parent swap."""
     from datamodel_code_generator import __main__ as main_module
     from datamodel_code_generator import _publication as publication_module
 
@@ -2986,7 +2915,6 @@ def test_cli_rolls_back_stdout_metadata_and_lock_when_publication_fails(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Metadata-only staging shares the lock publication rollback journal."""
     mocker.stopall()
     metadata_path = tmp_path / "metadata.json"
     lockfile = tmp_path / "remote.lock"
@@ -3031,13 +2959,11 @@ def test_cli_rolls_back_stdout_metadata_and_lock_when_publication_fails(
 
 
 def test_load_http_stack_rejects_unknown_backend() -> None:
-    """Reject backend names outside the exhaustive internal selector."""
     with pytest.raises(AssertionError, match="invalid"):
         _load_http_stack("invalid")  # type: ignore[arg-type]
 
 
 def test_auto_http_stack_falls_back_and_caches_when_httpx_is_absent(mocker: MockerFixture) -> None:
-    """Use experimental HTTPX2 only when the stable top-level package is absent."""
     missing_httpx = ModuleNotFoundError("No module named 'httpx'", name="httpx")
     experimental_stack = Mock()
     load_stack = mocker.patch(
@@ -3053,7 +2979,6 @@ def test_auto_http_stack_falls_back_and_caches_when_httpx_is_absent(mocker: Mock
 
 
 def test_http_stack_propagates_broken_backend_import(mocker: MockerFixture) -> None:
-    """Do not hide a selected backend whose own dependency import is broken."""
     missing_internal_dependency = ModuleNotFoundError("No module named 'sniffio'", name="sniffio")
     mocker.patch("datamodel_code_generator.http._load_http_stack", side_effect=missing_internal_dependency)
     mocker.patch("datamodel_code_generator.http._HTTP_STACKS", {})
@@ -3064,7 +2989,6 @@ def test_http_stack_propagates_broken_backend_import(mocker: MockerFixture) -> N
 
 
 def test_http_stack_reports_both_install_options_when_no_backend_exists(mocker: MockerFixture) -> None:
-    """Explain stable and experimental installation choices when neither backend exists."""
     mocker.patch(
         "datamodel_code_generator.http._load_http_stack",
         side_effect=[
@@ -3080,7 +3004,6 @@ def test_http_stack_reports_both_install_options_when_no_backend_exists(mocker: 
 
 
 def test_explicit_http_stack_does_not_fall_back_when_selected_client_is_absent(mocker: MockerFixture) -> None:
-    """Report the selected extra without probing another backend."""
     missing_httpx2 = ModuleNotFoundError("No module named 'httpx2'", name="httpx2")
     load_stack = mocker.patch("datamodel_code_generator.http._load_http_stack", side_effect=missing_httpx2)
     mocker.patch("datamodel_code_generator.http._HTTP_STACKS", {})
@@ -3092,7 +3015,6 @@ def test_explicit_http_stack_does_not_fall_back_when_selected_client_is_absent(m
 
 
 def test_http_fetch_session_reuses_successful_dns_result(mocker: MockerFixture) -> None:
-    """Reuse successful DNS validation only within one fetch session."""
     mocker.stopall()
 
     with _HTTPFetchSession() as session:
@@ -3104,7 +3026,6 @@ def test_http_fetch_session_reuses_successful_dns_result(mocker: MockerFixture) 
 
 
 def test_http_fetch_session_retries_failed_dns_result(mocker: MockerFixture) -> None:
-    """Do not retain failed DNS lookups that may recover during a parser run."""
     public_ip = ip_address("93.184.216.34")
     resolver = mocker.patch(
         "datamodel_code_generator.http._get_ips_from_host",
@@ -3119,7 +3040,6 @@ def test_http_fetch_session_retries_failed_dns_result(mocker: MockerFixture) -> 
 
 
 def test_http_fetch_session_bounds_successful_dns_cache_with_lru_eviction(mocker: MockerFixture) -> None:
-    """Retain only the most recently used successful DNS results."""
     public_ip = ip_address("93.184.216.34")
     mocker.patch("datamodel_code_generator.http._HTTP_FETCH_DNS_CACHE_MAX_SIZE", 2)
     resolver = mocker.patch("datamodel_code_generator.http._get_ips_from_host", return_value=(public_ip,))
@@ -3142,7 +3062,6 @@ def test_http_fetch_session_bounds_successful_dns_cache_with_lru_eviction(mocker
 def test_http_fetch_session_closes_evicted_and_remaining_clients_despite_errors(
     mocker: MockerFixture,
 ) -> None:
-    """Bound pooled clients and isolate cleanup failures."""
     mocker.patch("datamodel_code_generator.http._HTTP_FETCH_CLIENT_CACHE_MAX_SIZE", 2)
     clients = [Mock() for _ in range(3)]
     clients[1].close.side_effect = RuntimeError("eviction close failed")
@@ -3180,7 +3099,6 @@ def test_http_fetch_session_closes_evicted_and_remaining_clients_despite_errors(
 
 
 def test_http_fetch_session_cookie_cleanup_does_not_remove_replacement_client() -> None:
-    """Keep a replacement pool entry when stale-client cookie cleanup fails."""
     client = Mock()
     replacement_client = Mock()
     response = Mock()
@@ -3233,7 +3151,6 @@ def test_http_fetch_session_reuses_real_connection(
     pinned_host: str | None,
     pinned_ips: tuple[IPv4Address | IPv6Address, ...],
 ) -> None:
-    """Reuse one HTTP connection for distinct URLs on the same host."""
     mocker.stopall()
 
     with _HTTPFetchSession() as session:
@@ -3269,7 +3186,6 @@ def test_http_fetch_session_does_not_replay_response_cookie_across_ports(
     mocker: MockerFixture,
     cross_port_cookie_redirect_server: str,
 ) -> None:
-    """Do not turn response cookies into implicit headers on another origin."""
     mocker.stopall()
 
     with _HTTPFetchSession() as session:
@@ -3287,7 +3203,6 @@ def test_parser_parse_closes_real_http_session(
     mocker: MockerFixture,
     local_http_server: str,
 ) -> None:
-    """Close network resources for direct Parser.parse() users."""
     mocker.stopall()
     source = json.dumps({
         "title": "Root",
@@ -3311,7 +3226,6 @@ def test_parser_parse_closes_real_http_session(
 
 
 def test_parser_http_cleanup_errors_do_not_mask_generation_or_skip_disposal() -> None:
-    """Ignore HTTP cleanup errors while still returning output and disposing the graph."""
     parser = JsonSchemaParser(
         json.dumps({
             "title": "Model",
@@ -3342,7 +3256,6 @@ def test_parser_http_cleanup_errors_do_not_mask_generation_or_skip_disposal() ->
 
 
 def test_parser_http_cleanup_does_not_mask_parse_error(mocker: MockerFixture) -> None:
-    """Keep the original parsing error when HTTP cleanup also fails."""
     parser = JsonSchemaParser("")
     session = Mock()
     session.close.side_effect = RuntimeError("cleanup failed")
@@ -3366,7 +3279,6 @@ def test_parser_http_cleanup_does_not_mask_parse_error(mocker: MockerFixture) ->
     ],
 )
 def test_get_addr_info_ip_handles_invalid_records(addr_info: object, expected: object) -> None:
-    """Ignore malformed resolver records and strip IPv6 zone identifiers."""
     assert _get_addr_info_ip(addr_info) == expected
 
 
@@ -3384,7 +3296,6 @@ def test_get_addr_info_ip_handles_invalid_records(addr_info: object, expected: o
     ],
 )
 def test_normalize_dns_host(host: bytes | str | None, expected: str | None) -> None:
-    """Normalize DNS names before comparing pinned hosts."""
     assert _normalize_dns_host(host) == expected
 
 
@@ -3410,7 +3321,6 @@ class _FakeNetworkBackend:
 
 
 def test_pinned_network_backend_connects_to_validated_ip() -> None:
-    """Connect through the IP address that was validated before the HTTP request."""
     backend = _FakeNetworkBackend()
     pinned_backend = _PinnedNetworkBackend(
         pinned_host="metadata.example.com",
@@ -3425,7 +3335,6 @@ def test_pinned_network_backend_connects_to_validated_ip() -> None:
 
 
 def test_pinned_network_backend_rejects_mismatched_host() -> None:
-    """Do not fall back to unvalidated DNS for a different connection host."""
     backend = _FakeNetworkBackend()
     pinned_backend = _PinnedNetworkBackend(
         pinned_host="metadata.example.com",
@@ -3440,7 +3349,6 @@ def test_pinned_network_backend_rejects_mismatched_host() -> None:
 
 
 def test_pinned_network_backend_rejects_idna_mismatch_without_dns_fallback() -> None:
-    """Reject IDNA2003/IDNA2008 mismatches instead of resolving another host."""
     backend = _FakeNetworkBackend()
     pinned_backend = _PinnedNetworkBackend(
         pinned_host="faß.example",
@@ -3455,7 +3363,6 @@ def test_pinned_network_backend_rejects_idna_mismatch_without_dns_fallback() -> 
 
 
 def test_pinned_network_backend_matches_idn_punycode_host() -> None:
-    """Pin IDN hosts even when the selected HTTP core connects with the punycode DNS name."""
     backend = _FakeNetworkBackend()
     pinned_backend = _PinnedNetworkBackend(
         pinned_host="bücher.example",
@@ -3470,7 +3377,6 @@ def test_pinned_network_backend_matches_idn_punycode_host() -> None:
 
 
 def test_pinned_network_backend_tries_next_validated_ip() -> None:
-    """Try the next validated DNS result when the first pinned address fails."""
     backend = _FakeNetworkBackend(fail_hosts={"93.184.216.34"})
     pinned_backend = _PinnedNetworkBackend(
         pinned_host="metadata.example.com",
@@ -3485,7 +3391,6 @@ def test_pinned_network_backend_tries_next_validated_ip() -> None:
 
 
 def test_pinned_network_backend_raises_last_connect_error() -> None:
-    """Report the final connection error after trying all validated addresses."""
     backend = _FakeNetworkBackend(fail_hosts={"93.184.216.34", "93.184.216.35"})
     pinned_backend = _PinnedNetworkBackend(
         pinned_host="metadata.example.com",
@@ -3499,7 +3404,6 @@ def test_pinned_network_backend_raises_last_connect_error() -> None:
 
 
 def test_pinned_network_backend_rejects_empty_pinned_ips() -> None:
-    """Reject pinned connections when validation produced no usable IP address."""
     backend = _FakeNetworkBackend()
     pinned_backend = _PinnedNetworkBackend(
         pinned_host="metadata.example.com",
@@ -3513,7 +3417,6 @@ def test_pinned_network_backend_rejects_empty_pinned_ips() -> None:
 
 
 def test_pinned_network_backend_delegates_unix_socket_and_sleep() -> None:
-    """Forward backend methods that are unrelated to DNS pinning."""
     backend = _FakeNetworkBackend()
     pinned_backend = _PinnedNetworkBackend(
         pinned_host="metadata.example.com",
@@ -3528,7 +3431,6 @@ def test_pinned_network_backend_delegates_unix_socket_and_sleep() -> None:
 
 
 def test_get_body_blocks_redirect_to_unsafe_url(mocker: MockerFixture) -> None:
-    """Validate redirect targets before the next request."""
     mocker.patch(
         "socket.getaddrinfo",
         return_value=[(socket.AF_INET, socket.SOCK_STREAM, 0, "", ("93.184.216.34", 0))],
@@ -3544,7 +3446,6 @@ def test_get_body_blocks_redirect_to_unsafe_url(mocker: MockerFixture) -> None:
 
 
 def test_get_body_allows_redirect_to_unsafe_url_with_explicit_opt_in(mocker: MockerFixture) -> None:
-    """Allow trusted redirects to private network targets only when explicitly requested."""
     redirect_response = Mock()
     redirect_response.status_code = 302
     redirect_response.headers = {"location": "http://127.0.0.1/schema.json"}
@@ -3564,7 +3465,6 @@ def test_get_body_allows_redirect_to_unsafe_url_with_explicit_opt_in(mocker: Moc
 
 
 def test_get_body_follows_relative_redirect(mocker: MockerFixture) -> None:
-    """Follow safe relative redirects."""
     mocker.patch(
         "socket.getaddrinfo",
         return_value=[(socket.AF_INET, socket.SOCK_STREAM, 0, "", ("93.184.216.34", 0))],
@@ -3607,7 +3507,6 @@ def test_get_body_follows_relative_redirect(mocker: MockerFixture) -> None:
     ],
 )
 def test_get_url_origin_normalizes_redirect_scope(url: str, expected: tuple[str, str, int | None] | None) -> None:
-    """Normalize scheme, host, and effective port for redirect credential scoping."""
     assert _get_url_origin(url) == expected
 
 
@@ -3667,7 +3566,6 @@ def test_get_redirect_headers_scopes_sensitive_headers(
     redirect_url: str,
     expected_headers: list[tuple[str, str]],
 ) -> None:
-    """Keep sensitive headers only when redirect origin is unchanged."""
     headers = [
         ("authorization", "Bearer token"),
         ("COOKIE", "session=secret"),
@@ -3679,13 +3577,11 @@ def test_get_redirect_headers_scopes_sensitive_headers(
 
 
 def test_get_redirect_headers_handles_no_headers() -> None:
-    """Preserve no-header inputs without creating a new header list."""
     assert _get_redirect_headers(None, "https://schema.example/root.json", "https://other.example/next.json") is None
     assert _get_redirect_headers([], "https://schema.example/root.json", "https://other.example/next.json") == []
 
 
 def test_get_body_drops_sensitive_headers_on_cross_origin_redirect(mocker: MockerFixture) -> None:
-    """Do not forward scoped credentials to a different redirect origin."""
     redirect_response = Mock()
     redirect_response.status_code = 302
     redirect_response.headers = {"location": "https://other.example/schema.json"}
@@ -3717,7 +3613,6 @@ def test_get_body_drops_sensitive_headers_on_cross_origin_redirect(mocker: Mocke
 
 
 def test_get_body_does_not_restore_sensitive_headers_after_cross_origin_redirect(mocker: MockerFixture) -> None:
-    """Once sensitive headers are dropped on a redirect chain, later hops do not restore them."""
     same_origin_redirect = Mock()
     same_origin_redirect.status_code = 302
     same_origin_redirect.headers = {"location": "https://schema.example/step1.json"}
@@ -3750,7 +3645,6 @@ def test_get_body_does_not_restore_sensitive_headers_after_cross_origin_redirect
 
 
 def test_get_body_keeps_headers_on_same_origin_redirect(mocker: MockerFixture) -> None:
-    """Keep headers when a redirect stays within the same origin."""
     redirect_response = Mock()
     redirect_response.status_code = 302
     redirect_response.headers = {"location": "https://schema.example/next.json"}
@@ -3769,7 +3663,6 @@ def test_get_body_keeps_headers_on_same_origin_redirect(mocker: MockerFixture) -
 
 @pytest.mark.parametrize("url", ["ftp://example.com/schema.json", "https:///schema.json"])
 def test_get_body_rejects_invalid_fetch_urls(mocker: MockerFixture, url: str) -> None:
-    """Reject unsupported or incomplete URLs before fetching."""
     mock_get = mocker.patch.object(_get_httpx(), "get")
 
     with pytest.raises(SchemaFetchError, match="HTTP fetch"):
@@ -3778,7 +3671,6 @@ def test_get_body_rejects_invalid_fetch_urls(mocker: MockerFixture, url: str) ->
 
 
 def test_get_body_rejects_redirect_without_location(mocker: MockerFixture) -> None:
-    """Reject redirect responses that do not provide a target."""
     mock_response = Mock()
     mock_response.status_code = 302
     mock_response.headers = {}
@@ -3790,7 +3682,6 @@ def test_get_body_rejects_redirect_without_location(mocker: MockerFixture) -> No
 
 
 def test_get_body_rejects_too_many_redirects(mocker: MockerFixture) -> None:
-    """Reject redirect chains that exceed the configured limit."""
     mock_response = Mock()
     mock_response.status_code = 302
     mock_response.headers = {"location": "https://example.com/schema.json"}
@@ -3802,7 +3693,6 @@ def test_get_body_rejects_too_many_redirects(mocker: MockerFixture) -> None:
 
 
 def test_get_body_wraps_transport_error(mocker: MockerFixture) -> None:
-    """Test that transport failures (DNS, timeout, etc.) are wrapped in SchemaFetchError."""
     httpx_module = _get_httpx()
     mocker.patch.object(httpx_module, "get", side_effect=httpx_module.ConnectError("DNS resolution failed"))
 

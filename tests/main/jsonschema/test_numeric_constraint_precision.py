@@ -54,7 +54,6 @@ EXACT_INTEGER_CONSTRAINTS_PAYLOADS = (
 def test_numeric_constraint_precision(
     output_file: Path, entry_point: str, fixture: str, field_constraints: bool, strict: bool
 ) -> None:
-    """Retain large integer constraints while preserving ordinary floats and Draft 4 booleans."""
     input_path = JSON_SCHEMA_DATA_PATH / "numeric_constraint_precision" / f"{fixture}.json"
     if entry_point == "api":
         options = {
@@ -111,7 +110,6 @@ def test_numeric_constraint_precision(
 @pytest.mark.parametrize("serialization", ["python", "json"])
 @pytest.mark.parametrize("constraint_model", ["schema", "constraints"])
 def test_numeric_constraint_serialization(fixture: str, serialization: str, constraint_model: str) -> None:
-    """Preserve numeric constraints through schema model Python and JSON serialization."""
     input_path = JSON_SCHEMA_DATA_PATH / "numeric_constraint_precision" / f"{fixture}.json"
     schema = json.loads(input_path.read_text(encoding="utf-8"))
     for name, value in schema["properties"].items():
@@ -145,7 +143,6 @@ def test_numeric_constraint_serialization(fixture: str, serialization: str, cons
     ],
 )
 def test_number_bounds_beyond_float_range(output_file: Path, extra_args: tuple[str, ...]) -> None:
-    """Write a number bound beyond the float range as the infinity of its sign, as the same number written 1e400."""
     run_main_and_assert(
         input_path=BEYOND_FLOAT_RANGE,
         output_path=output_file,

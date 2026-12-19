@@ -42,7 +42,6 @@ if TYPE_CHECKING:
     ],
 )
 def test_allof_root_types(output_file: Path, fixture: str, field_constraints: bool, entry_point: str) -> None:
-    """Preserve allOf value shapes and constraints without changing ordinary object and enum models."""
     input_path = JSON_SCHEMA_DATA_PATH / "allof_root_types" / f"{fixture}.json"
     options = {
         "input_file_type": InputFileType.JsonSchema,
@@ -98,7 +97,6 @@ def test_allof_root_types(output_file: Path, fixture: str, field_constraints: bo
 
 @pytest.mark.parametrize("entry_point", ["api", "cli"])
 def test_xmlschema_allof_root_type(output_file: Path, entry_point: str) -> None:
-    """Keep a named XML simple type scalar when the root element references it."""
     input_path = XML_SCHEMA_DATA_PATH / "allof_root_type.xsd"
     if entry_point == "api":
         run_generate_file_and_assert(

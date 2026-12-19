@@ -18,7 +18,6 @@ if TYPE_CHECKING:
 
 
 def test_main_jsonschema_unique_items_draft7_additional_items(output_file: Path) -> None:
-    """Validate every tuple tail position governed by additionalItems."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "unique_items_draft7_additional_items.json").read_text())
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,

@@ -133,7 +133,6 @@ class _GenerateParseAbort(BaseException):
 
 @pytest.mark.allow_direct_assert
 def test_collapse_root_models_retry_reraises_second_recursion_error(mocker: MockerFixture) -> None:
-    """Retry root-model collapsing exactly once and expose the second recursion error."""
     assert datamodel_code_generator._CollapseRootModelsRecursionError.__module__ == "datamodel_code_generator"
     retry_error = RecursionError("retry parse recursion")
 
@@ -161,7 +160,6 @@ def test_collapse_root_models_retry_reraises_second_recursion_error(mocker: Mock
 
 @pytest.mark.allow_direct_assert
 def test_collapse_root_models_retry_normalizes_sentinel_without_cause(mocker: MockerFixture) -> None:
-    """Never expose the private retry sentinel when an abnormal retry loses its cause."""
     initial_error = datamodel_code_generator._CollapseRootModelsRecursionError()
     initial_error.__cause__ = RecursionError("initial parse recursion")
     parse_with_disposal = mocker.patch(
@@ -183,7 +181,6 @@ def test_collapse_root_models_retry_normalizes_sentinel_without_cause(mocker: Mo
 @pytest.mark.abnormal_path("injects a failure no input can cause into the untyped parse of nullable map values")
 @pytest.mark.allow_direct_assert("counts the parser disposals that no generated output shows")
 def test_failed_untyped_nullable_map_parse_disposes_the_typed_parser(mocker: MockerFixture) -> None:
-    """Release the typed parser when parsing the nullable map values again untyped fails."""
     mocker.patch("datamodel_code_generator._generation._parse_again", side_effect=_GenerateParseAbort)
     dispose = mocker.spy(OpenAPIParser, "dispose")
 
@@ -208,7 +205,6 @@ class _InterpreterVersion(NamedTuple):
 
 @pytest.mark.abnormal_path("no interpreter newer than every supported target exists to import the package on")
 def test_default_target_python_version_follows_the_interpreter(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Default to the interpreter's version, or to the newest target on an interpreter newer than every target."""
     model_path = Path(datamodel_code_generator.__file__).parent / "model" / "__init__.py"
     defaults = []
     for interpreter in (_InterpreterVersion(3, 12, 0, "final", 0), _InterpreterVersion(3, 99, 0, "final", 0)):
@@ -226,7 +222,6 @@ def test_default_target_python_version_follows_the_interpreter(monkeypatch: pyte
 
 @freeze_time("2019-07-26")
 def test_collapse_root_models_retry_preserves_circular_schema_output(mocker: MockerFixture) -> None:
-    """Retry a real circular-root schema without changing its generated output."""
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
     original_parse = JsonSchemaParser.parse
@@ -303,7 +298,6 @@ def test_collapse_root_models_recursion_limit_is_a_model_graph_violation(
 
 
 def test_parser_collects_empty_model_metadata() -> None:
-    """Collect an empty metadata payload when parsing emits no models."""
     from datamodel_code_generator.model_metadata import dump_model_metadata
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
@@ -326,7 +320,6 @@ def test_parser_collects_empty_model_metadata() -> None:
 
 
 def test_parser_run_context_preserves_subclass_lifecycle_hooks(tmp_path: Path) -> None:
-    """Keep custom parser hooks and output stable under facade-managed run settings."""
     from datamodel_code_generator.parser.base import ParserRunContext
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
@@ -402,7 +395,6 @@ def test_parser_run_context_preserves_subclass_lifecycle_hooks(tmp_path: Path) -
 
 
 def test_parser_never_calls_the_deprecated_imports_cache_hook() -> None:
-    """Models keep no imports cache: the parser never calls ``clear_imports_cache``, which subclasses may override."""
     from datamodel_code_generator.model import DataModel, get_data_model_types
     from datamodel_code_generator.model.pydantic_v2 import BaseModel
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
@@ -514,7 +506,6 @@ def test_parser_never_calls_the_deprecated_imports_cache_hook() -> None:
 
 
 def test_parser_preserves_cross_module_external_import_cache_hook() -> None:
-    """Generate with an external model that overrides the deprecated imports cache hook, which is never called."""
     from datamodel_code_generator.model import DataModel, get_data_model_types
     from datamodel_code_generator.model.msgspec import Struct
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
@@ -570,7 +561,6 @@ def test_parser_preserves_cross_module_external_import_cache_hook() -> None:
 
 
 def test_parser_rechecks_external_enum_after_module_materialization() -> None:
-    """Generate with an external enum that overrides the deprecated imports cache hook, which is never called."""
     from datamodel_code_generator import ModuleSplitMode
     from datamodel_code_generator.model import get_data_model_types
     from datamodel_code_generator.model.enum import Enum
@@ -868,7 +858,6 @@ def test_model_graph_check_reports_a_written_model_that_the_store_retired(
 
 @pytest.mark.value_checks
 def test_model_graph_check_reports_an_emitted_model_that_is_not_written() -> None:
-    """A custom parser that drops a model from its module without retiring it leaves it among the emitted models."""
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
     class DroppingParser(JsonSchemaParser):
@@ -1133,7 +1122,6 @@ def test_model_graph_check_reports_a_model_without_an_owner(monkeypatch: pytest.
 
 
 def test_debug(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test debug flag functionality."""
     with pytest.raises(expected_exception=SystemExit):
         run_main_with_args(["--debug", "--help"])
 
@@ -1164,7 +1152,6 @@ def test_debug_without_pysnooper_names_a_command_a_shell_runs(monkeypatch: pytes
 def test_protobuf_without_grpc_tools_names_the_command_that_installs_it(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Tell the pip command that installs the protobuf extra, where up to 0.88.0 the hint named only its requirement."""
     monkeypatch.setitem(sys.modules, "grpc_tools", None)
     run_main_with_args(
         ["--input", str(PROTOBUF_DATA_PATH / "proto3_optional.proto"), "--input-file-type", "protobuf"],
@@ -1209,7 +1196,6 @@ def test_show_help(no_color: bool, capsys: pytest.CaptureFixture[str]) -> None:
     ],
 )
 def test_invalid_cli_option_suggestions(args: list[str], capsys: pytest.CaptureFixture[str]) -> None:
-    """Suggest close option names without changing unrelated parser errors."""
     run_main_with_system_exit(args, expected_code=Exit.ERROR)
     assert_output(
         capsys
@@ -1242,7 +1228,6 @@ new projects. The preset name pins generated Python syntax and backports.""",
 @pytest.mark.skipif(BLACK_LT_233, reason="Installed black doesn't support Python 3.12 target version")
 @freeze_time(TIMESTAMP)
 def test_standard_preset_pydantic_v2(output_file: Path) -> None:
-    """Generate Pydantic v2 output using the standard preset."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -1254,7 +1239,6 @@ def test_standard_preset_pydantic_v2(output_file: Path) -> None:
 @pytest.mark.skipif(BLACK_LT_233, reason="Installed black doesn't support Python 3.12 target version")
 @freeze_time(TIMESTAMP)
 def test_generate_standard_preset_public_api_kwargs(output_file: Path) -> None:
-    """Generate Pydantic v2 output using preset through public generate() kwargs."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -1266,7 +1250,6 @@ def test_generate_standard_preset_public_api_kwargs(output_file: Path) -> None:
 @pytest.mark.skipif(BLACK_LT_233, reason="Installed black doesn't support Python 3.12 target version")
 @freeze_time(TIMESTAMP)
 def test_generate_standard_preset_public_api_config(output_file: Path) -> None:
-    """Generate Pydantic v2 output using preset through GenerateConfig."""
     config = GenerateConfig(
         input_file_type=InputFileType.JsonSchema,
         output=output_file,
@@ -1280,7 +1263,6 @@ def test_generate_standard_preset_public_api_config(output_file: Path) -> None:
 
 
 def test_run_generate_from_config_json_mapping_file_like(output_file: Path) -> None:
-    """Generate from Config when JSON mapping options are file-like objects."""
     config = Config(
         input_file_type=InputFileType.JsonSchema,
         base_class_map=cast(
@@ -1303,7 +1285,6 @@ def test_run_generate_from_config_json_mapping_file_like(output_file: Path) -> N
 
 @freeze_time(TIMESTAMP)
 def test_generate_standard_preset_public_api_explicit_options(output_file: Path) -> None:
-    """Generate output when every preset option is already explicit."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -1326,7 +1307,6 @@ def test_generate_standard_preset_public_api_explicit_options(output_file: Path)
 
 
 def test_generate_standard_preset_public_api_reports_unknown_preset() -> None:
-    """Unknown public API presets raise the same user-facing error type as CLI presets."""
     with pytest.raises(Error, match="Unknown preset: 'unknown-preset'"):
         generate(
             input_=JSON_SCHEMA_DATA_PATH / "person.json",
@@ -1337,7 +1317,6 @@ def test_generate_standard_preset_public_api_reports_unknown_preset() -> None:
 
 @freeze_time(TIMESTAMP)
 def test_standard_preset_uses_literal_for_single_value_enum(output_file: Path) -> None:
-    """The standard preset renders single-value enum fields as Literal."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "enum_literal_typed_dict.json",
         output_path=output_file,
@@ -1348,7 +1327,6 @@ def test_standard_preset_uses_literal_for_single_value_enum(output_file: Path) -
 
 @freeze_time(TIMESTAMP)
 def test_standard_preset_no_snake_case_cli_override(output_file: Path) -> None:
-    """CLI --no-* flags override preset-supplied options."""
     run_main_and_assert(
         varies_with=("black-before-24",),
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
@@ -1364,7 +1342,6 @@ def test_standard_preset_no_snake_case_cli_override(output_file: Path) -> None:
 
 @freeze_time(TIMESTAMP)
 def test_standard_preset_no_use_annotated_cli_override(output_file: Path) -> None:
-    """CLI --no-use-annotated overrides the preset and keeps field constraints off."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -1379,7 +1356,6 @@ def test_standard_preset_no_use_annotated_cli_override(output_file: Path) -> Non
 
 @freeze_time(TIMESTAMP)
 def test_standard_preset_allows_original_field_name_delimiter_after_merge(output_file: Path) -> None:
-    """Preset-supplied snake-case conversion is visible to final validation."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -1395,7 +1371,6 @@ def test_standard_preset_allows_original_field_name_delimiter_after_merge(output
 
 @freeze_time(TIMESTAMP)
 def test_standard_preset_cli_overrides_pyproject_option(output_file: Path, tmp_path: Path) -> None:
-    """CLI --preset overrides pyproject values unless the same option is explicit on CLI."""
     with chdir(tmp_path):
         run_main_and_assert(
             input_path=JSON_SCHEMA_DATA_PATH / "person.json",
@@ -1410,7 +1385,6 @@ def test_standard_preset_cli_overrides_pyproject_option(output_file: Path, tmp_p
 
 @freeze_time(TIMESTAMP)
 def test_standard_preset_pyproject_uses_final_output_model_type(output_file: Path, tmp_path: Path) -> None:
-    """Pyproject preset adapters resolve after CLI output-model-type overrides."""
     with chdir(tmp_path):
         run_main_and_assert(
             input_path=JSON_SCHEMA_DATA_PATH / "person.json",
@@ -1424,7 +1398,6 @@ def test_standard_preset_pyproject_uses_final_output_model_type(output_file: Pat
 @freeze_time(TIMESTAMP)
 @pytest.mark.skipif(BLACK_LT_233, reason="Installed black doesn't support Python 3.12 target version")
 def test_standard_preset_msgspec_struct(output_file: Path) -> None:
-    """Generate msgspec.Struct output using the standard preset."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -1441,7 +1414,6 @@ def test_standard_preset_msgspec_struct(output_file: Path) -> None:
 @freeze_time(TIMESTAMP)
 @pytest.mark.skipif(BLACK_LT_233, reason="Installed black doesn't support Python 3.12 target version")
 def test_standard_preset_typed_dict(output_file: Path) -> None:
-    """Generate TypedDict output using the standard preset."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -1469,7 +1441,6 @@ def test_standard_preset_typed_dict(output_file: Path) -> None:
     ],
 )
 def test_standard_preset_enum_shapes(output_model_type: str, date: str, output_file: Path) -> None:
-    """The 20261017 presets render raw-value enums as Literal only for stdlib dataclass and TypedDict output."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "preset_enum_shapes.json",
         output_path=output_file,
@@ -1511,7 +1482,6 @@ def test_standard_preset_enums_read_as_their_const(output_model_type: str, date:
 
 @freeze_time(TIMESTAMP)
 def test_standard_preset_target_py310_does_not_force_specialized_enum(output_file: Path) -> None:
-    """The standard preset does not force StrEnum when target Python is 3.10."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "string_enum.json",
         output_path=output_file,
@@ -1522,7 +1492,6 @@ def test_standard_preset_target_py310_does_not_force_specialized_enum(output_fil
 
 @freeze_time(TIMESTAMP)
 def test_standard_preset_accepts_matching_target_python_version(output_file: Path) -> None:
-    """Explicit target Python version is accepted when it matches the preset name."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -1533,7 +1502,6 @@ def test_standard_preset_accepts_matching_target_python_version(output_file: Pat
 
 @freeze_time(TIMESTAMP)
 def test_practical_preset_pydantic_v2(output_file: Path) -> None:
-    """Generate Pydantic v2 output using the practical preset."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "practical_preset.json",
         output_path=output_file,
@@ -1544,7 +1512,6 @@ def test_practical_preset_pydantic_v2(output_file: Path) -> None:
 
 @freeze_time(TIMESTAMP)
 def test_practical_preset_keeps_homogeneous_fixed_length_arrays_as_lists(output_file: Path) -> None:
-    """Keep existing practical presets independent from the new tuple option."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "fixed_length_array_tuples.yaml",
         output_path=output_file,
@@ -1558,7 +1525,6 @@ def test_standard_preset_requires_matching_target_python_version(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Preset Python target must match the explicit target Python version."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -1578,7 +1544,6 @@ def test_standard_preset_reports_unknown_pyproject_preset(
     capsys: pytest.CaptureFixture[str],
     tmp_path: Path,
 ) -> None:
-    """Unknown pyproject presets fail with a CLI error instead of leaking resolver exceptions."""
     with chdir(tmp_path):
         run_main_and_assert(
             input_path=JSON_SCHEMA_DATA_PATH / "person.json",
@@ -1599,7 +1564,6 @@ def test_standard_preset_reports_unknown_pyproject_preset(
 
 
 def test_generated_pydantic_v2_model_accepts_runtime_value(output_file: Path) -> None:
-    """Generated Pydantic v2 model validates a schema-valid payload at runtime."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "pydantic_v2_runtime_value.json",
         output_path=output_file,
@@ -1619,7 +1583,6 @@ def test_generated_pydantic_v2_model_accepts_runtime_value(output_file: Path) ->
 
 
 def test_list_deprecations(capsys: pytest.CaptureFixture[str]) -> None:
-    """List registered deprecations without requiring an input schema."""
     run_main_with_args(["--list-deprecations"], capsys=capsys, derived_stdout=True, assert_no_stderr=True)
 
 
@@ -1633,7 +1596,6 @@ def test_list_scheduled_deprecations(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """List scheduled entries with their status through every CLI format."""
     scheduled = Deprecation(
         id="test.scheduled-change",
         kind="cli-option",
@@ -1650,12 +1612,10 @@ def test_list_scheduled_deprecations(
 
 
 def test_list_experimental(capsys: pytest.CaptureFixture[str]) -> None:
-    """List registered experimental features without requiring an input schema."""
     run_main_with_args(["--list-experimental"], capsys=capsys, derived_stdout=True, assert_no_stderr=True)
 
 
 def test_list_experimental_json(capsys: pytest.CaptureFixture[str]) -> None:
-    """List registered experimental features as JSON."""
     run_main_with_args(["--list-experimental", "json"], capsys=capsys, derived_stdout=True, assert_no_stderr=True)
 
 
@@ -1673,7 +1633,6 @@ def test_no_args_has_default(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_cli_pyproject_ignores_generate_only_options(output_file: Path, tmp_path: Path) -> None:
-    """CLI pyproject config should keep ignoring API-only generate() options."""
     with chdir(tmp_path):
         run_main_and_assert(
             input_path=JSON_SCHEMA_DATA_PATH / "force_optional_required.json",
@@ -1684,7 +1643,6 @@ def test_cli_pyproject_ignores_generate_only_options(output_file: Path, tmp_path
 
 @pytest.mark.allow_direct_assert
 def test_create_config_empty_pyproject_uses_single_validated_cli_config() -> None:
-    """An empty pyproject config can validate the final CLI config directly."""
     config = _create_config(
         {},
         {
@@ -1699,7 +1657,6 @@ def test_create_config_empty_pyproject_uses_single_validated_cli_config() -> Non
 
 @pytest.mark.allow_direct_assert
 def test_create_config_http_backend_uses_auto_and_allows_explicit_overrides() -> None:
-    """HTTP backend policy is shared by defaults, pyproject, and CLI overrides."""
     assert _create_config({}, {}).http_backend is HTTPBackend.AUTO
     assert _create_config({"http_backend": "httpx2"}, {}).http_backend is HTTPBackend.HTTPX2
     assert _create_config({"http_backend": "httpx2"}, {"http_backend": "httpx"}).http_backend is HTTPBackend.HTTPX
@@ -1707,7 +1664,6 @@ def test_create_config_http_backend_uses_auto_and_allows_explicit_overrides() ->
 
 @pytest.mark.allow_direct_assert
 def test_create_config_pyproject_branch_keeps_input_source_override() -> None:
-    """Non-empty pyproject config keeps the existing Config.merge_args ordering."""
     config = _create_config(
         {"input": str(JSON_SCHEMA_DATA_PATH / "force_optional_required.json"), "validation": True},
         {"url": "https://example.com/schema.json"},
@@ -1731,7 +1687,6 @@ def test_pyproject_msgspec_derives_constraints_from_final_config(
     args: tuple[str, ...],
     tmp_path: Path,
 ) -> None:
-    """Pyproject and batch msgspec settings preserve constraints from a nested working directory."""
     project_path = tmp_path / "project"
     nested_path = project_path / "nested"
     nested_path.mkdir(parents=True)
@@ -1748,7 +1703,6 @@ def test_pyproject_msgspec_derives_constraints_from_final_config(
 
 
 def test_cli_output_model_override_does_not_keep_pyproject_msgspec_defaults(tmp_path: Path) -> None:
-    """A CLI backend override does not retain implicit msgspec Annotated output."""
     project_path = tmp_path / "project"
     nested_path = project_path / "nested"
     nested_path.mkdir(parents=True)
@@ -1772,7 +1726,6 @@ def test_cli_output_model_override_does_not_keep_pyproject_msgspec_defaults(tmp_
     ],
 )
 def test_cli_no_use_annotated_clears_only_implicit_field_constraints(config_name: str, tmp_path: Path) -> None:
-    """An explicit CLI opt-out preserves only explicitly configured constraints."""
     project_path = tmp_path / "project"
     nested_path = project_path / "nested"
     nested_path.mkdir(parents=True)
@@ -1789,7 +1742,6 @@ def test_cli_no_use_annotated_clears_only_implicit_field_constraints(config_name
 
 
 def test_cli_relative_output_remains_relative_to_the_invocation_directory(tmp_path: Path) -> None:
-    """Only pyproject-origin paths use the pyproject directory as their base."""
     project_path = tmp_path / "project"
     nested_path = project_path / "nested"
     nested_path.mkdir(parents=True)
@@ -1808,7 +1760,6 @@ def test_cli_relative_output_remains_relative_to_the_invocation_directory(tmp_pa
 def test_cli_without_pyproject_keeps_absolute_input_and_output_paths(
     monkeypatch: pytest.MonkeyPatch, output_file: Path
 ) -> None:
-    """A CLI invocation outside a pyproject continues to use its supplied paths."""
     monkeypatch.chdir(output_file.parent)
 
     run_main_and_assert(
@@ -1821,8 +1772,6 @@ def test_cli_without_pyproject_keeps_absolute_input_and_output_paths(
 
 @pytest.mark.allow_direct_assert
 def test_generate_config_values_supports_non_pydantic_config() -> None:
-    """Non-Pydantic config-like objects keep the public generate(config=...) fallback."""
-
     class ConfigLike:
         pass
 
@@ -1834,7 +1783,6 @@ def test_generate_config_values_supports_non_pydantic_config() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_internal_parser_config_model_copy_supports_deep_update() -> None:
-    """The private compatibility config keeps its model-copy contract."""
     nested = {"items": [1]}
     config = _create_parser_config(
         GenerateConfig(),
@@ -1861,7 +1809,6 @@ def test_internal_parser_config_model_copy_supports_deep_update() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_create_parser_config_filters_generation_fields_and_freezes_source_context() -> None:
-    """Parser config owns declared fields while source policy stays in a typed context."""
     from dataclasses import FrozenInstanceError
 
     from datamodel_code_generator._parser_context import ParserSourceContext
@@ -1887,7 +1834,6 @@ def test_create_parser_config_filters_generation_fields_and_freezes_source_conte
 
 @pytest.mark.allow_direct_assert
 def test_boolean_optional_option_sets_are_pinned() -> None:
-    """Pin BooleanOptionalAction destinations used by CLI command generation."""
     boolean_optional_dests = [
         action.dest for action in arg_parser._actions if isinstance(action, BooleanOptionalAction)
     ]
@@ -2042,7 +1988,6 @@ def test_boolean_optional_option_sets_are_pinned() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_run_generate_from_config_generate_kwargs_are_pinned() -> None:
-    """Pin the validated CLI Config values overlaid before generate() runs."""
     assert _run_generate_from_config_generate_kwargs() == snapshot([
         ("input_", "input_"),
         ("config", "cast('Any', generation_config)"),
@@ -2068,7 +2013,6 @@ def test_run_generate_from_config_generate_kwargs_are_pinned() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_generate_call_keyword_source_uses_unparse_fallback() -> None:
-    """Non-trivial generate() keyword expressions are represented by AST source."""
     expression = ast.parse("generate(value=1 + 2)").body[0]
     if not isinstance(expression, ast.Expr):  # pragma: no cover
         raise TypeError
@@ -2082,7 +2026,6 @@ def test_generate_call_keyword_source_uses_unparse_fallback() -> None:
 @pytest.mark.allow_direct_assert
 @needs("posix")
 def test_generated_file_line_endings_are_lf_with_single_trailing_newline(output_file: Path) -> None:
-    """Generated files use LF line endings and exactly one trailing newline."""
     result = generate(
         {"type": "object", "properties": {"name": {"type": "string"}}},
         input_file_type=InputFileType.JsonSchema,
@@ -2107,7 +2050,6 @@ def test_space_and_special_characters_dict(output_file: Path) -> None:
 
 
 def test_space_and_special_characters_dict_stdin(monkeypatch: pytest.MonkeyPatch, output_file: Path) -> None:
-    """Test dict stdin input is parsed as a Python literal."""
     run_main_and_assert(
         stdin_path=PYTHON_DATA_PATH / "space_and_special_characters_dict.py",
         output_path=output_file,
@@ -2164,7 +2106,6 @@ def test_main_named_pipe_input_resolves_references_beside_it(
     output_file: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A named pipe input resolves its relative references beside the pipe, whether its type is detected or given."""
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
     schemas = tmp_path / "schemas"
     schemas.mkdir()
@@ -2188,7 +2129,6 @@ def test_main_named_pipe_input_resolves_references_beside_it(
 def test_main_named_pipe_csv_input_is_read_up_to_its_first_row(
     tmp_path: Path, output_file: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A CSV named pipe is read up to its first row, so generation ends while its writer still holds the pipe open."""
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
     pipe = tmp_path / "simple.csv"
     os.mkfifo(pipe)
@@ -2240,7 +2180,6 @@ def test_direct_input_dict(tmp_path: Path) -> None:
     ],
 )
 def test_mcp_tools(input_file: str, output_file: Path) -> None:
-    """Generate models from MCP tool schema profiles."""
     run_main_and_assert(
         input_path=DATA_PATH / "mcp_tools" / input_file,
         output_path=output_file,
@@ -2249,7 +2188,6 @@ def test_mcp_tools(input_file: str, output_file: Path) -> None:
 
 
 def test_mcp_tools_dangling_local_ref(output_file: Path) -> None:
-    """Warn for an unresolved local ref while preserving MCP tool output."""
     with pytest.warns(DanglingRefWarning, match=r"Unresolved local \$ref"):
         run_main_and_assert(
             input_path=DATA_PATH / "mcp_tools" / "external_ref.json",
@@ -2268,7 +2206,6 @@ def test_mcp_tools_dangling_local_ref(output_file: Path) -> None:
     ],
 )
 def test_mcp_tools_hoisted_definition_references_conversion(input_name: str) -> None:
-    """Preserve references to renamed definitions while hoisting MCP schemas."""
     source = json.loads((DATA_PATH / "mcp_tools" / f"{input_name}.json").read_text())
     converted = convert_mcp_tools_to_jsonschema(source)
     assert_output(
@@ -2277,7 +2214,6 @@ def test_mcp_tools_hoisted_definition_references_conversion(input_name: str) -> 
 
 
 def test_mcp_tools_hoisted_definition_references_cli(output_file: Path) -> None:
-    """Generate strict MCP models with renamed nested definitions through the CLI."""
     run_main_and_assert(
         input_path=DATA_PATH / "mcp_tools" / "nested_definition_references.json",
         output_path=output_file,
@@ -2295,7 +2231,6 @@ def test_mcp_tools_hoisted_definition_references_cli(output_file: Path) -> None:
 
 
 def test_mcp_tools_hoisted_definition_references_api(output_file: Path) -> None:
-    """Generate strict MCP models with renamed nested definitions through the API."""
     run_generate_file_and_assert(
         input_path=DATA_PATH / "mcp_tools" / "nested_definition_references.json",
         output_path=output_file,
@@ -2315,7 +2250,6 @@ def test_mcp_tools_hoisted_definition_references_api(output_file: Path) -> None:
 
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 def test_mcp_tools_hoisted_keyword_references(entrypoint: str, output_file: Path) -> None:
-    """Keep schemas below keyword-shaped property names when hoisting definitions."""
     input_path = DATA_PATH / "mcp_tools" / "nested_keyword_references.json"
     if entrypoint == "cli":
         run_main_and_assert(
@@ -2344,7 +2278,6 @@ def test_mcp_tools_hoisted_keyword_references(entrypoint: str, output_file: Path
 
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 def test_mcp_tools_dynamic_definition_references(entrypoint: str, output_file: Path) -> None:
-    """Resolve dynamic pointers to hoisted definitions without dropping their types."""
     input_path = DATA_PATH / "mcp_tools" / "dynamic_definition_references.json"
     if entrypoint == "cli":
         run_main_and_assert(
@@ -2383,7 +2316,6 @@ def test_mcp_tools_dynamic_definition_references(entrypoint: str, output_file: P
 )
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 def test_mcp_tools_referenced_false_definitions(input_name: str, entrypoint: str, output_file: Path) -> None:
-    """Keep valid tool inputs usable when an optional or negated definition is false."""
     input_path = DATA_PATH / "mcp_tools" / f"{input_name}.json"
     if entrypoint == "cli":
         run_main_and_assert(
@@ -2414,7 +2346,6 @@ def test_mcp_tools_referenced_false_definitions(input_name: str, entrypoint: str
 
 @pytest.mark.parametrize("input_name", ["schema_value_references", "schema_reference_positions"])
 def test_mcp_tools_schema_value_references_conversion(input_name: str) -> None:
-    """Keep schema-instance values unchanged while normalizing MCP definitions."""
     source = json.loads((DATA_PATH / "mcp_tools" / f"{input_name}.json").read_text())
     with assert_inputs_not_mutated({"source": source}):
         converted = convert_mcp_tools_to_jsonschema(source)
@@ -2424,7 +2355,6 @@ def test_mcp_tools_schema_value_references_conversion(input_name: str) -> None:
 
 
 def test_mcp_tools_schema_value_references_isolated() -> None:
-    """Keep converted instance values independently mutable from the source."""
     source = json.loads((DATA_PATH / "mcp_tools" / "schema_value_references.json").read_text())
     converted = convert_mcp_tools_to_jsonschema(source)
     assert_mutable_copy_is_isolated(
@@ -2437,7 +2367,6 @@ def test_mcp_tools_schema_value_references_isolated() -> None:
 
 @pytest.mark.parametrize("input_name", ["schema_value_references", "schema_value_references_compact"])
 def test_mcp_tools_schema_value_references_cli(output_file: Path, input_name: str) -> None:
-    """Keep MCP schema-instance values in strict CLI-generated model defaults."""
     run_main_and_assert(
         input_path=DATA_PATH / "mcp_tools" / f"{input_name}.json",
         output_path=output_file,
@@ -2471,7 +2400,6 @@ def test_mcp_tools_schema_value_references_cli(output_file: Path, input_name: st
 
 @pytest.mark.parametrize("input_name", ["schema_value_references", "schema_value_references_compact"])
 def test_mcp_tools_schema_value_references_api(output_file: Path, input_name: str) -> None:
-    """Keep MCP schema-instance values in strict API-generated model defaults."""
     run_generate_file_and_assert(
         input_path=DATA_PATH / "mcp_tools" / f"{input_name}.json",
         output_path=output_file,
@@ -2522,7 +2450,6 @@ def test_mcp_tools_url_preserves_relative_ref_context(
     mock_httpx_get: HttpxGetMockFactory,
     output_file: Path,
 ) -> None:
-    """Resolve MCP inputSchema relative refs from the original URL."""
     base_url = "https://example.com/mcp/"
     httpx_get_mock = mock_httpx_get(
         MockHttpxResponse(f"{base_url}tools.json", DATA_PATH / "mcp_tools" / "remote_relative_ref.json"),
@@ -2565,7 +2492,6 @@ def test_mcp_tools_invalid(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Reject invalid MCP tool schema profile input through the CLI path; an empty document needs no fixture."""
     input_path = DATA_PATH / "mcp_tools" / input_file
     if input_file == "no_tools.json":
         (input_path := output_file.parent / input_file).write_text("{}\n", encoding="utf-8")
@@ -2593,7 +2519,6 @@ def test_frozen_dataclasses(
     keyword_only: bool,
     target_python_version: PythonVersion,
 ) -> None:
-    """Test --frozen-dataclasses flag functionality."""
     run_generate_file_and_assert(
         input_path=DATA_PATH / "jsonschema" / "simple_frozen_test.json",
         output_path=output_file,
@@ -2649,7 +2574,6 @@ def test_frozen_dataclasses_command_line(output_file: Path, extra_args: list[str
 
 @freeze_time(TIMESTAMP)
 def test_class_decorators(output_file: Path) -> None:
-    """Test --class-decorators flag functionality."""
     run_generate_file_and_assert(
         input_path=DATA_PATH / "jsonschema" / "simple_frozen_test.json",
         output_path=output_file,
@@ -2708,7 +2632,6 @@ def test_class_decorators_command_line(output_file: Path) -> None:
 
 @freeze_time(TIMESTAMP)
 def test_class_decorators_without_at_prefix(output_file: Path) -> None:
-    """Test --class-decorators auto-adds @ prefix when missing."""
     run_main_and_assert(
         input_path=DATA_PATH / "jsonschema" / "simple_frozen_test.json",
         output_path=output_file,
@@ -2726,7 +2649,6 @@ def test_class_decorators_without_at_prefix(output_file: Path) -> None:
 
 @freeze_time(TIMESTAMP)
 def test_class_decorators_with_empty_entries(output_file: Path) -> None:
-    """Test --class-decorators filters out empty entries from comma-separated list."""
     run_main_and_assert(
         input_path=DATA_PATH / "jsonschema" / "simple_frozen_test.json",
         output_path=output_file,
@@ -2787,7 +2709,6 @@ def test_class_decorators_comma_inside_arguments(output_file: Path, class_decora
 def test_class_decorators_rejects_open_text(
     output_file: Path, capsys: pytest.CaptureFixture[str], class_decorators: str
 ) -> None:
-    """Reject --class-decorators text that leaves a bracket or string of a decorator open, without writing output."""
     run_main_and_assert(
         input_path=DATA_PATH / "jsonschema" / "simple_frozen_test.json",
         output_path=output_file,
@@ -2817,7 +2738,6 @@ def test_class_decorators_rejects_open_text(
     ],
 )
 def test_class_decorators_all_output_types(output_file: Path, output_model_type: str) -> None:
-    """Test --class-decorators works with all output model types that support decorators."""
     run_main_and_assert(
         input_path=DATA_PATH / "jsonschema" / "simple_frozen_test.json",
         output_path=output_file,
@@ -2889,7 +2809,6 @@ def test_use_attribute_docstrings_command_line(output_file: Path) -> None:
 
 @pytest.mark.allow_direct_assert
 def test_filename_with_newline_injection(tmp_path: Path) -> None:
-    """Test that filenames with newlines cannot inject code into generated files."""
     schema_content = """{"type": "object", "properties": {"name": {"type": "string"}}}"""
 
     malicious_filename = """schema.json
@@ -2923,7 +2842,6 @@ os.system('echo INJECTED')
 
 
 def test_filename_with_various_control_characters(tmp_path: Path) -> None:
-    """Test that various control characters in filenames are properly sanitized."""
     schema_content = """{"type": "object", "properties": {"test": {"type": "string"}}}"""
 
     test_cases = [
@@ -2979,7 +2897,6 @@ def test_header_replaces_lone_surrogate_of_file_name(tmp_path: Path, *, enable_c
 
 
 def test_generate_with_nonexistent_file(tmp_path: Path) -> None:
-    """Test that generating from a nonexistent file raises an error."""
     nonexistent_file = tmp_path / "nonexistent.json"
     output_file = tmp_path / "output.py"
 
@@ -2991,7 +2908,6 @@ def test_generate_with_nonexistent_file(tmp_path: Path) -> None:
 
 
 def test_generate_with_invalid_file_format(tmp_path: Path) -> None:
-    """Test that generating from an invalid file format raises an error."""
     invalid_file = tmp_path / "invalid.txt"
     invalid_file.write_text("this is not valid json or yaml or anything")
     output_file = tmp_path / "output.py"
@@ -3091,7 +3007,6 @@ use-specialized-enum = false
 
 
 def test_generate_cli_command_with_false_boolean(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-cli-command with regular boolean set to false (should be skipped)."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 input = "schema.yaml"
@@ -3128,7 +3043,6 @@ strict-types = ["str", "int"]
 
 
 def test_generate_pyproject_config_json_mapping_option_preserves_value(capsys: pytest.CaptureFixture[str]) -> None:
-    """JSON mapping CLI values should not be serialized as key-only TOML lists."""
     run_main_with_args(
         [
             "--generate-pyproject-config",
@@ -3165,7 +3079,6 @@ def test_dataclass_arguments_valid(json_str: str, expected: dict) -> None:
     ],
 )
 def test_dataclass_arguments_invalid(json_str: str, match: str, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test that invalid input is refused as an invalid value of the option."""
     run_main_with_system_exit(
         ["--dataclass-arguments", json_str],
         expected_code=2,
@@ -3196,7 +3109,6 @@ across Python target versions.
 )
 @freeze_time(TIMESTAMP)
 def test_import_overrides(output_file: Path) -> None:
-    """Route generated typing imports through a compatibility module."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "datetime.json",
         output_path=output_file,
@@ -3216,7 +3128,6 @@ def test_import_overrides(output_file: Path) -> None:
 
 @freeze_time(TIMESTAMP)
 def test_generate_import_overrides(output_file: Path) -> None:
-    """Route generated imports through the public generate API."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "datetime.json",
         output_path=output_file,
@@ -3232,7 +3143,6 @@ def test_generate_import_overrides(output_file: Path) -> None:
 
 @freeze_time(TIMESTAMP)
 def test_import_overrides_preserve_alias(output_file: Path) -> None:
-    """Preserve generated import aliases while replacing their modules."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -3248,7 +3158,6 @@ def test_import_overrides_preserve_alias(output_file: Path) -> None:
 
 @freeze_time(TIMESTAMP)
 def test_import_overrides_on_a_target_without_shared_imports(output_file: Path) -> None:
-    """Route generated typing imports through a compatibility module when no module shares a future import."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "datetime.json",
         output_path=output_file,
@@ -3511,7 +3420,6 @@ def test_template_assignment_check_records_the_legacy_typed_dict_and_enum_rows(
 
 @pytest.mark.parametrize("nested", [False, True])
 def test_render_plan_of_a_declared_default_factory_of_none(monkeypatch: pytest.MonkeyPatch, nested: bool) -> None:
-    """A declared ``default_factory`` of ``None`` is not written and passes the render plan's accounting."""
     from datamodel_code_generator.model import get_data_model_types
     from datamodel_code_generator.parser.graphql import GraphQLParser
 
@@ -3533,7 +3441,6 @@ def test_render_plan_of_a_declared_default_factory_of_none(monkeypatch: pytest.M
 
 
 def test_msgspec_constraints_on_a_graphql_scalar() -> None:
-    """A field typed by a GraphQL scalar, an alias without a field, keeps its constraints in msgspec ``Meta``."""
     from datamodel_code_generator.model import get_data_model_types
     from datamodel_code_generator.parser.graphql import GraphQLParser
 
@@ -3717,7 +3624,6 @@ components:
 def test_render_memos_record_the_stale_values_legacy_rows_keep(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, input_name: str, options: dict[str, Any]
 ) -> None:
-    """A report file records the stale self references and dedup keys that today's output keeps; they never raise."""
     report_path = tmp_path / "checks.jsonl"
     monkeypatch.setenv(CHECK_RENDER_MEMOS_ENV, f"report:{report_path}")
     OpenAPIParser(OPEN_API_DATA_PATH / input_name, formatters=[Formatter.BUILTIN], **options).parse()
@@ -3940,7 +3846,6 @@ def test_model_that_changes_its_fields_in_render(
 
 @freeze_time(TIMESTAMP)
 def test_import_overrides_apply_to_additional_imports(output_file: Path) -> None:
-    """Override explicitly included imports without rewriting future imports."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -3955,7 +3860,6 @@ def test_import_overrides_apply_to_additional_imports(output_file: Path) -> None
 
 
 def test_generate_config_accepts_additional_imports(output_file: Path) -> None:
-    """Keep documented bare and dotted imports available through the public config API."""
     config = GenerateConfig(
         input_file_type=InputFileType.JsonSchema,
         additional_imports=["collections"],
@@ -3980,7 +3884,6 @@ def test_generate_config_normalizes_valid_additional_imports(
     import_path: str | None,
     expected_paths: list[str] | None,
 ) -> None:
-    """Accept whitespace-padded and Unicode Python identifiers through GenerateConfig."""
     additional_imports = None if import_path is None else [import_path]
     assert GenerateConfig(additional_imports=additional_imports).additional_imports == expected_paths
 
@@ -3994,13 +3897,11 @@ def test_generate_config_normalizes_valid_additional_imports(
     ],
 )
 def test_generate_config_rejects_invalid_additional_imports(import_path: str) -> None:
-    """Reject non-import syntax before a public config can generate source."""
     with pytest.raises(Error, match="additional_imports must be a Python import path composed of identifiers"):
         GenerateConfig(additional_imports=[import_path])
 
 
 def test_generate_revalidates_mutated_additional_imports() -> None:
-    """Retain import-path validation when a caller mutates a public config object."""
     config = GenerateConfig(input_file_type=InputFileType.JsonSchema)
     config.additional_imports = ["collections.deque\nINJECTION_MARKER = 1"]
     with pytest.raises(Error, match="additional_imports must be a Python import path composed of identifiers"):
@@ -4064,7 +3965,6 @@ def test_generate_reads_additional_imports_of_extra_template_data(
 
 
 def test_generate_ignores_extra_template_data_imports_that_name_none(output_file: Path) -> None:
-    """Import nothing for template data entries whose ``additional_imports`` hold no text, as a run without them."""
     for template_data in ({"Person": {"additional_imports": [" ", 1]}}, None):
         run_generate_file_and_assert(
             input_path=JSON_SCHEMA_DATA_PATH / "person.json",
@@ -4077,7 +3977,6 @@ def test_generate_ignores_extra_template_data_imports_that_name_none(output_file
 
 
 def test_generate_config_reads_additional_imports_of_extra_template_data(output_file: Path) -> None:
-    """Import the template data's imports after the config's own ``additional_imports``, leaving the config as given."""
     config = GenerateConfig(
         input_file_type=InputFileType.JsonSchema,
         additional_imports=["collections"],
@@ -4095,7 +3994,6 @@ def test_generate_config_reads_additional_imports_of_extra_template_data(output_
 
 
 def test_generate_rejects_invalid_additional_imports_of_extra_template_data(output_file: Path) -> None:
-    """Reject an import the template data declares like one given as ``additional_imports``."""
     invalid_import_path = (DATA_PATH / "config" / "additional_imports_invalid.txt").read_text(encoding="utf-8").strip()
     with pytest.raises(Error, match="additional_imports must be a Python import path composed of identifiers"):
         generate(
@@ -4110,7 +4008,6 @@ def test_generate_rejects_invalid_additional_imports_of_extra_template_data(outp
 def test_load_pyproject_config_reads_additional_imports_of_extra_template_data(
     with_pyproject_options: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Generate with the imports of template data given to ``load_pyproject_config`` as overrides."""
     monkeypatch.chdir(tmp_path)
     (tmp_path / "pyproject.toml").write_text(
         '[tool.datamodel-codegen]\nadditional-imports = ["collections"]\n' if with_pyproject_options else "",
@@ -4135,7 +4032,6 @@ def test_load_pyproject_config_reads_additional_imports_of_extra_template_data(
 def test_load_pyproject_config_rejects_invalid_additional_imports_of_extra_template_data(
     in_pyproject: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Reject an import the template data declares when the config is loaded, as ``additional_imports`` is."""
     invalid_import_path = (DATA_PATH / "config" / "additional_imports_invalid.txt").read_text(encoding="utf-8").strip()
     template_data = {"Person": {"additional_imports": [invalid_import_path]}}
     monkeypatch.chdir(tmp_path)
@@ -4149,7 +4045,6 @@ def test_load_pyproject_config_rejects_invalid_additional_imports_of_extra_templ
 
 
 def test_main_rejects_additional_import_injection(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Reject CLI import values that would otherwise escape the generated import block."""
     invalid_import_path = (DATA_PATH / "config" / "additional_imports_invalid.txt").read_text(encoding="utf-8").strip()
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
@@ -4165,7 +4060,6 @@ def test_main_rejects_additional_import_injection(output_file: Path, capsys: pyt
 def test_main_rejects_additional_import_injection_in_extra_template_data(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Reject extra template data import values before source generation starts."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -4301,7 +4195,6 @@ def test_main_refuses_named_path_with_non_identifier_part(
 def test_main_refuses_unterminated_class_decorator_of_a_pyproject_list(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Refuse a pyproject list decorator that does not tokenize: list items are taken as given, not split."""
     shutil.copy(JSON_SCHEMA_DATA_PATH / "person.json", tmp_path / "person.json")
     (tmp_path / "pyproject.toml").write_text(
         '[tool.datamodel-codegen]\ninput = "person.json"\nclass-decorators = [\'@mypkg."""deco\']\n', encoding="utf-8"
@@ -4419,7 +4312,6 @@ is a close one, such as `ItemModel.price` for `Item.price` when the schema's `It
 )
 @freeze_time(TIMESTAMP)
 def test_type_overrides_model_level(output_file: Path) -> None:
-    """Replace schema model types with custom Python types via JSON mapping."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_overrides_test.json",
         output_path=output_file,
@@ -4436,7 +4328,6 @@ def test_type_overrides_model_level(output_file: Path) -> None:
     ["pydantic_v2.BaseModel", "msgspec.Struct", "dataclasses.dataclass", "typing.TypedDict"],
 )
 def test_type_overrides_model_level_collapse_root_models(output_file: Path, output_model_type: str) -> None:
-    """Replace a root model a model-level override names wherever it is used, also when root models collapse."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_overrides_collapsed_root.json",
         output_path=output_file,
@@ -4455,7 +4346,6 @@ def test_type_overrides_model_level_collapse_root_models(output_file: Path, outp
 
 
 def test_type_overrides_model_level_dotted_schema_name(output_dir: Path) -> None:
-    """Replace a schema with a dotted name by its class name, in its module and in the modules that use it."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "type_overrides_dotted_schema_name.yaml",
         output_path=output_dir,
@@ -4674,7 +4564,6 @@ def test_class_keyed_options_name_renamed_class_payload(output_file: Path, monke
 
 @freeze_time(TIMESTAMP)
 def test_type_overrides_model_level_from_file(output_file: Path, tmp_path: Path) -> None:
-    """Replace schema model types from a JSON file mapping."""
     mapping_path = tmp_path / "type_overrides.json"
     mapping_path.write_text(json.dumps({"CustomType": "my_app.types.CustomType"}), encoding="utf-8")
     run_main_and_assert(
@@ -4700,7 +4589,6 @@ def test_type_overrides_model_level_from_file(output_file: Path, tmp_path: Path)
 )
 @freeze_time(TIMESTAMP)
 def test_type_overrides_external_lib(output_file: Path) -> None:
-    """Test --type-overrides with external library types like geojson-pydantic."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_overrides_external_lib.json",
         output_path=output_file,
@@ -4714,7 +4602,6 @@ def test_type_overrides_external_lib(output_file: Path) -> None:
 
 @freeze_time(TIMESTAMP)
 def test_type_overrides_scoped(output_file: Path) -> None:
-    """Test --type-overrides with scoped override replaces specific field only."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_overrides_scoped.json",
         output_path=output_file,
@@ -4737,7 +4624,6 @@ def test_type_overrides_preserved_during_module_reuse(
     collapse_args: list[str],
     output_file: Path,
 ) -> None:
-    """Keep scoped and model-level overrides outside module reuse optimizations."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "reuse_type_overrides.json",
         output_path=output_file,
@@ -4759,7 +4645,6 @@ def test_type_overrides_preserved_during_module_reuse(
 
 @freeze_time(TIMESTAMP)
 def test_type_overrides_nested_types(output_file: Path) -> None:
-    """Test --type-overrides with nested types like List[CustomType]."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_overrides_nested.json",
         output_path=output_file,
@@ -4775,7 +4660,6 @@ def test_type_overrides_nested_types(output_file: Path) -> None:
 def test_type_overrides_model_level_base_class(
     output_file: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test model-level --type-overrides replaces base class references."""
     package_dir = tmp_path / "my_app"
     package_dir.mkdir()
     (package_dir / "__init__.py").write_text("", encoding="utf-8")
@@ -4835,7 +4719,6 @@ def test_type_overrides_model_level_base_class_refuses_annotation(
 
 
 def test_type_overrides_model_level_base_class_takes_bare_class_name(output_file: Path) -> None:
-    """Replace a base class with a bare class name, such as ``Decimal``, as with its class path ``decimal.Decimal``."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_overrides_base_class.json",
         output_path=output_file,
@@ -4884,7 +4767,6 @@ def test_type_overrides_model_level_base_class_refuses_any_before_python_311(
 
 @freeze_time(TIMESTAMP)
 def test_type_overrides_model_level_dict_key(output_file: Path) -> None:
-    """Test model-level --type-overrides replaces dict key references."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_overrides_dict_key.json",
         output_path=output_file,
@@ -4940,7 +4822,6 @@ def test_type_overrides_for_target(output_file: Path, target_python_version: str
 
 
 def test_type_overrides_replace_custom_type_path_unavailable_for_target(output_file: Path) -> None:
-    """Leave a customTypePath the target lacks unchecked when overrides replace every type that would import it."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "custom_type_path_overridden.json",
         output_path=output_file,
@@ -5007,7 +4888,6 @@ def test_type_overrides_reject_types_unavailable_for_target(
     type_overrides: dict[str, str],
     expected_error: str,
 ) -> None:
-    """Reject output that imports a standard-library type introduced after or removed by the target."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / fixture_name,
         output_path=output_file,
@@ -5028,7 +4908,6 @@ def test_type_overrides_reject_types_unavailable_for_target(
 
 
 def test_skip_root_model(tmp_path: Path) -> None:
-    """Test --skip-root-model flag functionality using generate()."""
     output_file = tmp_path / "output.py"
     generate(
         DATA_PATH / "jsonschema" / "skip_root_model_test.json",
@@ -5103,7 +4982,6 @@ def test_check_file_matches(output_file: Path) -> None:
 
 
 def test_check_file_does_not_exist(tmp_path: Path) -> None:
-    """Test --check returns DIFF when file does not exist."""
     run_main_and_assert(
         input_path=DATA_PATH / "jsonschema" / "person.json",
         output_path=tmp_path / "nonexistent.py",
@@ -5114,7 +4992,6 @@ def test_check_file_does_not_exist(tmp_path: Path) -> None:
 
 
 def test_check_file_differs(output_file: Path) -> None:
-    """Test --check returns DIFF when file content differs."""
     output_file.write_text("# Different content\n", encoding="utf-8")
     run_main_and_assert(
         input_path=DATA_PATH / "jsonschema" / "person.json",
@@ -5126,7 +5003,6 @@ def test_check_file_differs(output_file: Path) -> None:
 
 
 def test_check_suffixless_file_matches(tmp_path: Path) -> None:
-    """Test --check returns OK when a single-module output without a suffix matches."""
     input_path = DATA_PATH / "jsonschema" / "person.json"
     output_path = tmp_path / "model"
     run_main_and_assert(
@@ -5147,7 +5023,6 @@ def test_check_suffixless_file_matches(tmp_path: Path) -> None:
 
 
 def test_check_suffixless_file_differs(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --check returns DIFF when a single-module output without a suffix differs."""
     output_path = tmp_path / "model"
     output_path.write_text("# Different content\n", encoding="utf-8")
     run_main_and_assert(
@@ -5163,7 +5038,6 @@ def test_check_suffixless_file_differs(tmp_path: Path, capsys: pytest.CaptureFix
 
 
 def test_check_suffixless_file_does_not_exist(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --check returns DIFF when a single-module output without a suffix does not exist."""
     output_path = tmp_path / "model"
     run_main_and_assert(
         input_path=DATA_PATH / "jsonschema" / "person.json",
@@ -5181,7 +5055,6 @@ def test_check_suffixless_file_does_not_exist(tmp_path: Path, capsys: pytest.Cap
 def test_output_format_json_writes_suffixless_file(
     existing_output: bool, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test --output-format json writes the single-module output without a suffix that it reports."""
     output_path = tmp_path / "model"
     if existing_output:
         output_path.write_text("# Different content\n", encoding="utf-8")
@@ -5198,7 +5071,6 @@ def test_output_format_json_writes_suffixless_file(
 
 
 def test_check_with_stdout_output(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --check with stdout output returns error."""
     run_main_and_assert(
         input_path=DATA_PATH / "jsonschema" / "person.json",
         output_path=None,
@@ -5211,7 +5083,6 @@ def test_check_with_stdout_output(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_check_with_nonexistent_input(tmp_path: Path) -> None:
-    """Test --check with nonexistent input file returns error."""
     run_main_and_assert(
         input_path=tmp_path / "nonexistent.json",
         output_path=tmp_path / "output.py",
@@ -5262,7 +5133,6 @@ def test_check_directory_matches(output_dir: Path) -> None:
 
 
 def test_check_directory_file_differs(output_dir: Path) -> None:
-    """Test --check returns DIFF when a file in directory differs."""
     input_path = OPEN_API_DATA_PATH / "modular.yaml"
     run_main_and_assert(
         input_path=input_path,
@@ -5282,7 +5152,6 @@ def test_check_directory_file_differs(output_dir: Path) -> None:
 
 
 def test_check_directory_missing_file(output_dir: Path) -> None:
-    """Test --check returns DIFF when a generated file is missing."""
     input_path = OPEN_API_DATA_PATH / "modular.yaml"
     run_main_and_assert(
         input_path=input_path,
@@ -5302,7 +5171,6 @@ def test_check_directory_missing_file(output_dir: Path) -> None:
 
 
 def test_check_directory_extra_file(output_dir: Path) -> None:
-    """Test --check returns DIFF when an extra file exists."""
     input_path = OPEN_API_DATA_PATH / "modular.yaml"
     run_main_and_assert(
         input_path=input_path,
@@ -5321,7 +5189,6 @@ def test_check_directory_extra_file(output_dir: Path) -> None:
 
 
 def test_check_directory_does_not_exist(tmp_path: Path) -> None:
-    """Test --check returns DIFF when output directory does not exist."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "modular.yaml",
         output_path=tmp_path / "nonexistent_model",
@@ -5332,7 +5199,6 @@ def test_check_directory_does_not_exist(tmp_path: Path) -> None:
 
 
 def test_check_directory_ignores_pycache(output_dir: Path) -> None:
-    """Test --check ignores __pycache__ directories in actual output."""
     input_path = OPEN_API_DATA_PATH / "modular.yaml"
     run_main_and_assert(
         input_path=input_path,
@@ -5356,7 +5222,6 @@ def test_check_directory_ignores_pycache(output_dir: Path) -> None:
 
 
 def test_check_file_undecodable(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --check reports an existing file the configured encoding cannot decode."""
     output_file.write_bytes(b"\xff\n")
     run_main_and_assert(
         input_path=DATA_PATH / "jsonschema" / "person.json",
@@ -5375,7 +5240,6 @@ def test_check_file_undecodable(output_file: Path, capsys: pytest.CaptureFixture
 def test_check_file_without_byte_order_mark(
     output_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test --check reports an existing file without the byte order mark the configured encoding requires."""
     input_path = tmp_path / "person.json"
     input_path.write_text((DATA_PATH / "jsonschema" / "person.json").read_text(encoding="utf-8"), encoding="utf-16")
     output_file.write_bytes("# Different content\n".encode("utf-16-le"))
@@ -5391,7 +5255,6 @@ def test_check_file_without_byte_order_mark(
 
 
 def test_check_directory_file_undecodable(output_dir: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --check names the file in an output directory the configured encoding cannot decode."""
     input_path = OPEN_API_DATA_PATH / "modular.yaml"
     run_main_and_assert(
         input_path=input_path,
@@ -5416,7 +5279,6 @@ def test_check_directory_file_undecodable(output_dir: Path, capsys: pytest.Captu
 
 
 def test_check_with_invalid_class_name(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --check cleans up temp directory when InvalidClassNameError occurs."""
     invalid_schema = tmp_path / "invalid.json"
     invalid_schema.write_text('{"title": "123InvalidName", "type": "object"}', encoding="utf-8")
     output_path = tmp_path / "output.py"
@@ -5432,7 +5294,6 @@ def test_check_with_invalid_class_name(tmp_path: Path, capsys: pytest.CaptureFix
 
 
 def test_check_with_invalid_file_format(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --check cleans up temp directory when Error occurs (invalid file format)."""
     invalid_file = tmp_path / "invalid.txt"
     invalid_file.write_text("This is not a valid schema format!!!", encoding="utf-8")
     output_path = tmp_path / "output.py"
@@ -5571,7 +5432,6 @@ def test_all_exports_scope_recursive_with_full_prefix(output_dir: Path) -> None:
 
 
 def test_all_exports_collision_resolved_successfully(output_dir: Path) -> None:
-    """Test collision resolution successfully adds prefix when no local model conflict."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "all_exports_collision_success.yaml",
         output_path=output_dir,
@@ -5635,7 +5495,6 @@ def test_all_exports_export_displaced_by_a_prefixed_name_takes_the_next_free_nam
 def test_all_exports_recursive_prefix_collision_with_local_model(
     output_dir: Path, strategy: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test that prefix resolution raises error when renamed export collides with local model."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "all_exports_prefix_collision.yaml",
         output_path=output_dir,
@@ -5667,7 +5526,6 @@ def test_all_exports_scope_recursive_jsonschema_multi_file(output_dir: Path) -> 
 
 @pytest.mark.parametrize("layout", ["sibling", "child", "same"])
 def test_custom_file_header_path_prepend_jsonschema_multi_file(output_dir: Path, layout: str) -> None:
-    """Prepend a custom header while preserving per-file provenance and future imports."""
     input_path = output_dir.parent / "all_exports_multi_file"
     shutil.copytree(JSON_SCHEMA_DATA_PATH / input_path.name, input_path)
     output_path = {"sibling": output_dir, "child": input_path / "generated", "same": input_path}[layout]
@@ -5697,7 +5555,6 @@ def test_custom_file_header_path_prepend_jsonschema_multi_file(output_dir: Path,
 def test_all_exports_recursive_local_model_collision_error(
     output_dir: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test --all-exports-scope=recursive raises error when child export collides with local model."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "all_exports_local_collision.yaml",
         output_path=output_dir,
@@ -5718,7 +5575,6 @@ def test_all_exports_recursive_local_model_collision_error(
 
 
 def test_all_exports_recursive_multiple_collisions_error(output_dir: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --all-exports-scope=recursive lists every colliding export name in sorted order."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "all_exports_multiple_collisions.yaml",
         output_path=output_dir,
@@ -5741,7 +5597,6 @@ def test_all_exports_recursive_multiple_collisions_error(output_dir: Path, capsy
 
 
 def test_all_exports_scope_children_no_child_exports(output_dir: Path) -> None:
-    """Test --all-exports-scope=children when __init__.py has models but no direct child exports."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "all_exports_no_child.yaml",
         output_path=output_dir,
@@ -5755,7 +5610,6 @@ def test_all_exports_scope_children_no_child_exports(output_dir: Path) -> None:
 
 
 def test_all_exports_scope_children_with_local_models(output_dir: Path) -> None:
-    """Test --all-exports-scope=children when __init__.py has both local models and child exports."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "all_exports_with_local_models.yaml",
         output_path=output_dir,
@@ -5856,7 +5710,6 @@ def test_use_specialized_enum_requires_python_311(
     reason="Installed black doesn't support StrEnum formatting",
 )
 def test_use_specialized_enum_with_python_311_ok(output_file: Path) -> None:
-    """Test --use-specialized-enum works with --target-python-version 3.11."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "string_enum.json",
         output_path=output_file,
@@ -5893,7 +5746,6 @@ def test_use_specialized_enum_pyproject_requires_python_311(
 
 
 def test_use_specialized_enum_pyproject_override_with_cli(output_file: Path, tmp_path: Path) -> None:
-    """Test --no-use-specialized-enum CLI can override pyproject.toml use_specialized_enum=true."""
     pyproject_toml = tmp_path / "pyproject.toml"
     pyproject_toml.write_text(
         "[tool.datamodel-codegen]\nuse_specialized_enum = true\n",
@@ -5912,7 +5764,6 @@ def test_use_specialized_enum_pyproject_override_with_cli(output_file: Path, tmp
 def test_cli_input_overrides_pyproject_url(
     output_file: Path, tmp_path: Path, mock_httpx_get: HttpxGetMockFactory
 ) -> None:
-    """Test --input takes precedence over pyproject.toml url setting."""
     pyproject_toml = tmp_path / "pyproject.toml"
     pyproject_toml.write_text(
         '[tool.datamodel-codegen]\nurl = "https://example.com/schema.json"\ninput-file-type = "jsonschema"\n',
@@ -5952,7 +5803,6 @@ def test_cli_url_blocks_unsafe_host(
     mock_httpx_get: HttpxGetMockFactory,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Block local and private network targets."""
     httpx_get_mock = mock_httpx_get()
 
     run_main_with_args(
@@ -5976,7 +5826,6 @@ def test_cli_url_allows_unsafe_host_with_explicit_opt_in(
     output_file: Path,
     mock_httpx_get: HttpxGetMockFactory,
 ) -> None:
-    """Allow trusted private network URL input only when explicitly requested."""
     httpx_get_mock = mock_httpx_get(
         MockHttpxResponse("http://127.0.0.1/schema.json", '{"type": "object", "title": "LocalSchema"}')
     )
@@ -6002,7 +5851,6 @@ def test_cli_url_blocks_unsafe_host_with_explicit_opt_out(
     mock_httpx_get: HttpxGetMockFactory,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Allow CLI to override a configuration file that permits private network requests."""
     pyproject_toml = tmp_path / "pyproject.toml"
     pyproject_toml.write_text(
         "[tool.datamodel-codegen]\nallow-private-network = true\n",
@@ -6034,7 +5882,6 @@ def test_cli_url_blocks_redirect_to_unsafe_host(
     mock_httpx_get: HttpxGetMockFactory,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Validate redirect targets before fetching them."""
     httpx_get_mock = mock_httpx_get(
         MockHttpxResponse(
             "https://example.com/schema.json",
@@ -6064,7 +5911,6 @@ def test_cli_url_blocks_redirect_to_unsafe_host(
 def test_cli_url_overrides_pyproject_input(
     output_file: Path, tmp_path: Path, mock_httpx_get: HttpxGetMockFactory
 ) -> None:
-    """Test --url takes precedence over pyproject.toml input setting."""
     pyproject_toml = tmp_path / "pyproject.toml"
     pyproject_toml.write_text(
         '[tool.datamodel-codegen]\ninput = "config.json"\ninput-file-type = "jsonschema"\n',
@@ -6171,7 +6017,6 @@ def test_use_standard_primitive_types(output_file: Path) -> None:
 
 
 def test_format_code_fallback_on_error(tmp_path: Path, mocker: MockerFixture) -> None:
-    """Test that code generation continues with unformatted output when formatting fails."""
     schema = tmp_path / "schema.json"
     schema.write_text('{"type": "object", "properties": {"name": {"type": "string"}}}', encoding="utf-8")
     output = tmp_path / "output.py"
@@ -6194,7 +6039,6 @@ def test_format_code_fallback_on_error(tmp_path: Path, mocker: MockerFixture) ->
 
 
 def test_format_code_fallback_on_error_init_exports(tmp_path: Path, mocker: MockerFixture) -> None:
-    """Test that __init__.py generation continues with unformatted output when formatting fails."""
     output_dir = tmp_path / "output"
 
     def mock_format_code(_self: CodeFormatter, _code: str) -> str:
@@ -6216,7 +6060,6 @@ def test_format_code_fallback_on_error_init_exports(tmp_path: Path, mocker: Mock
 
 
 def test_init_exports_without_formatting(tmp_path: Path) -> None:
-    """Test that __init__.py exports work correctly when formatting is disabled."""
     output_dir = tmp_path / "output"
     output_dir.mkdir()
 
@@ -6230,7 +6073,6 @@ def test_init_exports_without_formatting(tmp_path: Path) -> None:
 
 
 def test_generate_parent_scoped_naming_backward_compat(tmp_path: Path) -> None:
-    """Test generate() with parent_scoped_naming=True triggers ModelResolver backward compat."""
     output_file = tmp_path / "output.py"
     generate(
         input_=JSON_SCHEMA_DATA_PATH / "naming_strategy" / "input.json",
@@ -6244,7 +6086,6 @@ def test_generate_parent_scoped_naming_backward_compat(tmp_path: Path) -> None:
 
 
 def test_ruff_check_and_format_combined(output_file: Path) -> None:
-    """Test ruff check and format run together in a pipeline for single file."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         output_path=output_file,
@@ -6253,7 +6094,6 @@ def test_ruff_check_and_format_combined(output_file: Path) -> None:
 
 
 def test_ruff_check_only(output_file: Path) -> None:
-    """Test ruff check formatter alone for single file."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         output_path=output_file,
@@ -6262,7 +6102,6 @@ def test_ruff_check_only(output_file: Path) -> None:
 
 
 def test_ruff_format_only(output_file: Path) -> None:
-    """Test ruff format formatter alone for single file."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         output_path=output_file,
@@ -6271,7 +6110,6 @@ def test_ruff_format_only(output_file: Path) -> None:
 
 
 def test_builtin_formatter_does_not_validate_black_support(output_file: Path, mocker: MockerFixture) -> None:
-    """Test dependency-free formatter path does not require Black target support checks."""
     mocker.patch("datamodel_code_generator.__main__.is_supported_in_black", side_effect=AssertionError)
 
     run_main_and_assert(
@@ -6287,7 +6125,6 @@ def test_builtin_formatter_does_not_validate_black_support(output_file: Path, mo
 def test_black_without_target_support_names_black_requirement(
     output_file: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, entrypoint: str
 ) -> None:
-    """Test the CLI and generate() name the black requirement when the installed black cannot format the target."""
     monkeypatch.setattr("datamodel_code_generator.format._get_black_python_version_map", dict)
     message = (
         "Installed black doesn't support Python version 3.15.\n"
@@ -6346,7 +6183,6 @@ def test_missing_formatter_names_its_extra(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test the CLI and generate() name the extra of a requested formatter that is not installed."""
     missing_packages(*missing)
     if entrypoint == "cli":
         formatter_args = [] if formatters is None else ["--formatters", *(formatter.value for formatter in formatters)]
@@ -6382,7 +6218,6 @@ def test_missing_genson_names_its_extra(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test the CLI and generate() name the genson extra for data input when Genson is not installed."""
     missing_packages("genson")
     message = (
         "Please run `pip install 'datamodel-code-generator[genson]'` to generate from JSON, YAML, CSV or dict data."
@@ -6487,7 +6322,6 @@ def test_missing_jinja2_names_its_extra_for_client_templates(
 def test_missing_argcomplete_ends_completion_quietly(
     missing_packages: Callable[..., None], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test a shell completion request without argcomplete ends at once, without output, before parsing arguments."""
     missing_packages("argcomplete")
     monkeypatch.setenv("_ARGCOMPLETE", "1")
     run_main_with_args(["--help"], expected_exit=Exit.ERROR, capsys=capsys, assert_no_stderr=True)
@@ -6565,7 +6399,6 @@ def test_ruff_formats_file_written_in_another_encoding(
 
 
 def test_type_checking_imports_default_to_runtime_imports_for_modular_pydantic_ruff(output_dir: Path) -> None:
-    """Test modular Pydantic output keeps runtime imports by default when Ruff formats a directory."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "modular.yaml",
         output_path=output_dir,
@@ -6690,7 +6523,6 @@ def test_use_type_checking_imports_for_multi_module_pydantic_ruff() -> None:
 
 
 def test_generate_returns_string_when_output_none() -> None:
-    """Test that generate() returns str when output=None for single file."""
     json_schema = '{"type": "object", "properties": {"name": {"type": "string"}}}'
     run_generate_and_assert(
         input_=json_schema,
@@ -6701,7 +6533,6 @@ def test_generate_returns_string_when_output_none() -> None:
 
 
 def test_generate_accepts_path_input(output_file: Path) -> None:
-    """Test generate() reads Path inputs as local schema files."""
     with chdir(output_file.parent):
         relative_root = output_file.parent.relative_to(output_file.parent)
         run_generate_file_and_assert(
@@ -6716,7 +6547,6 @@ def test_generate_accepts_path_input(output_file: Path) -> None:
 
 @pytest.mark.parametrize("custom_formatters", [None, []], ids=["custom-unset", "custom-empty"])
 def test_generate_with_empty_formatters(output_file: Path, custom_formatters: list[str] | None) -> None:
-    """Skip formatter work when the explicit formatter list is empty."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -6728,7 +6558,6 @@ def test_generate_with_empty_formatters(output_file: Path, custom_formatters: li
 
 
 def test_generate_does_not_mutate_extra_template_data() -> None:
-    """Keep reusable GenerateConfig template data isolated per call."""
     config = GenerateConfig(
         input_file_type=InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2BaseModel,
@@ -6750,7 +6579,6 @@ def test_generate_does_not_mutate_extra_template_data() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_copy_template_data_preserves_aliases_and_cycles() -> None:
-    """Keep shared JSON-like values shared within only the detached copy."""
     from datamodel_code_generator._template_data import copy_template_data
 
     shared: list[object] = []
@@ -6766,7 +6594,6 @@ def test_copy_template_data_preserves_aliases_and_cycles() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_deferred_config_rebuild_is_thread_safe() -> None:
-    """Build shared deferred Pydantic config state once under concurrent use."""
     from pydantic import BaseModel as PydanticBaseModel
     from pydantic import ConfigDict
 
@@ -6800,7 +6627,6 @@ def test_deferred_config_rebuild_is_thread_safe() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_generate_serializes_cwd_dependent_extensions(tmp_path: Path) -> None:
-    """Keep cwd-dependent extension calls in their own output context."""
     first_entered = Event()
     second_started = Event()
     second_entered = Event()
@@ -6901,7 +6727,6 @@ def test_generate_in_overlapping_threads_keeps_the_warning_hook(recwarn: pytest.
 
 @pytest.mark.allow_direct_assert
 def test_generate_does_not_capture_legacy_output_cwd(tmp_path: Path) -> None:
-    """Resolve a normal request after a cwd-dependent request restores the caller context."""
     legacy_entered = Event()
     release_legacy = Event()
     normal_started = Event()
@@ -6961,7 +6786,6 @@ def test_generate_does_not_capture_legacy_output_cwd(tmp_path: Path) -> None:
 def test_generate_resolves_relative_custom_template_dir_from_caller_cwd(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Keep API template paths anchored to the caller when output changes cwd."""
     project_root = Path(__file__).parents[2]
     relative_template_dir = Path("tests/data/templates_relative_dir")
     monkeypatch.chdir(project_root)
@@ -7007,7 +6831,6 @@ def test_generate_resolves_relative_custom_template_dir_from_caller_cwd(
 
 
 def test_generate_with_custom_formatter_and_empty_formatters(output_file: Path) -> None:
-    """Keep custom formatting when the built-in formatter list is empty."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -7019,7 +6842,6 @@ def test_generate_with_custom_formatter_and_empty_formatters(output_file: Path) 
 
 
 def test_custom_formatters_text_with_spaces_and_empty_items(output_file: Path) -> None:
-    """Test --custom-formatters reads the modules of a comma-delimited text like --additional-imports reads imports."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -7033,7 +6855,6 @@ def test_custom_formatters_text_with_spaces_and_empty_items(output_file: Path) -
 
 
 def test_parser_formatter_builder_override_with_empty_formatters() -> None:
-    """Keep subclass formatter-builder hooks active with an empty formatter list."""
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
     from tests.data.python.custom_formatters.add_comment import CodeFormatter as AddCommentFormatter
 
@@ -7063,7 +6884,6 @@ def test_parser_formatter_builder_override_with_empty_formatters() -> None:
 
 
 def test_parser_instance_formatter_builder_with_empty_formatters() -> None:
-    """Keep an instance-injected formatter builder active with an empty formatter list."""
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
     from tests.data.python.custom_formatters.add_comment import CodeFormatter as AddCommentFormatter
 
@@ -7094,7 +6914,6 @@ def test_parser_instance_formatter_builder_with_empty_formatters() -> None:
 
 
 def test_generate_keeps_existing_path_string_input() -> None:
-    """Test generate() keeps existing path strings as inline source text."""
     run_generate_and_assert(
         input_=str(JSON_SCHEMA_DATA_PATH / "person.json"),
         input_file_type=InputFileType.Yaml,
@@ -7104,7 +6923,6 @@ def test_generate_keeps_existing_path_string_input() -> None:
 
 
 def test_generate_keeps_non_path_string_input() -> None:
-    """Test generate() keeps non-path strings as inline source text."""
     run_generate_and_assert(
         input_="name: Alice",
         input_file_type=InputFileType.Yaml,
@@ -7142,7 +6960,6 @@ def test_generate_warning_does_not_mask_original_error_with_strict_warning_filte
 
 
 def test_generate_does_not_warn_for_non_existing_path_string_on_failure(tmp_path: Path) -> None:
-    """Test failed string input only warns for values resolving to existing paths."""
     invalid_input_path = tmp_path / "invalid.json"
     invalid_input_path.write_text("{", encoding="utf-8")
 
@@ -7191,7 +7008,6 @@ def test_generate_returns_string_with_dataclass() -> None:
 
 
 def test_generate_uses_multiline_docstring_by_default() -> None:
-    """Test that schema descriptions keep the historical multi-line docstring format."""
     json_schema = '{"title": "Person", "description": "Person model", "type": "object", "properties": {}}'
     run_generate_and_assert(
         input_=json_schema,
@@ -7203,7 +7019,6 @@ def test_generate_uses_multiline_docstring_by_default() -> None:
 
 
 def test_generate_uses_single_line_docstring_when_enabled() -> None:
-    """Test that schema descriptions use one-line docstrings when requested."""
     json_schema = '{"title": "Person", "description": "Person model", "type": "object", "properties": {}}'
     run_generate_and_assert(
         input_=json_schema,
@@ -7228,7 +7043,6 @@ format as the default.""",
     related_options=["--use-schema-description", "--use-field-description"],
 )
 def test_main_use_single_line_docstring(output_file: Path) -> None:
-    """Emit short docstrings on a single line."""
     run_main_and_assert(
         input_path=DATA_PATH / "jsonschema" / "person.json",
         output_path=output_file,
@@ -7249,7 +7063,6 @@ def test_generate_returns_none_when_output_path_provided(tmp_path: Path) -> None
 
 
 def test_generate_file_content_matches_return_value(tmp_path: Path) -> None:
-    """Test that file content matches what would be returned with output=None."""
     json_schema = '{"type": "object", "properties": {"id": {"type": "integer"}}}'
 
     return_result = generate(
@@ -7329,7 +7142,6 @@ def test_generate_returns_dict_for_multiple_modules(tmp_path: Path) -> None:
 
 
 def test_generate_path_lists_keep_caller_or_common_base(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Generate relative and external API path lists without changing module paths."""
     source_dir = JSON_SCHEMA_DATA_PATH / "multiple_files"
     source_names = ("file_d.json", "file_b.json", "file_a.json", "file_c.json")
     absolute_paths = [source_dir / name for name in source_names]
@@ -7387,7 +7199,6 @@ def test_generate_path_lists_keep_caller_or_common_base(monkeypatch: pytest.Monk
 def test_generate_auto_path_list_reuses_detected_first_file(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, use_cache: bool, encoding: str, newline: str
 ) -> None:
-    """Reuse Auto detection text while generating all real path-list sources."""
     reads: dict[str, int] = defaultdict(int)
 
     class CountingPath(type(Path())):
@@ -7418,7 +7229,6 @@ def test_generate_auto_path_list_reuses_detected_first_file(
 
 
 def test_generate_modular_stdout_and_directory_match_fixture(output_dir: Path) -> None:
-    """Keep API stdout and directory emission aligned with the modular fixture."""
     generate_options = {
         "input_file_type": InputFileType.OpenAPI,
     }
@@ -7432,7 +7242,6 @@ def test_generate_modular_stdout_and_directory_match_fixture(output_dir: Path) -
 
 
 def test_generate_multimodule_builtin_directory_matches_fixture(output_dir: Path) -> None:
-    """Keep deferred non-Ruff directory output on its existing write-only path."""
     generate(
         JSON_SCHEMA_DATA_PATH / "all_exports_multi_file",
         input_file_type=InputFileType.JsonSchema,
@@ -7445,7 +7254,6 @@ def test_generate_multimodule_builtin_directory_matches_fixture(output_dir: Path
 
 
 def test_generate_builtin_string_normalization_matches_fixture(output_file: Path) -> None:
-    """Keep double-quote normalization byte-compatible with the external fixture."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -7457,7 +7265,6 @@ def test_generate_builtin_string_normalization_matches_fixture(output_file: Path
 
 
 def test_generate_builtin_string_normalization_module_split(output_dir: Path) -> None:
-    """Keep double-quote normalization byte-compatible for every generated module."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "module_split_single" / "input.json",
         output_path=output_dir,
@@ -7482,7 +7289,6 @@ def test_generated_modules_type_alias_is_exported() -> None:
 
 
 def test_generate_returns_string_with_custom_file_header() -> None:
-    """Default to replacing the generated header when output=None."""
     json_schema = '{"type": "object", "properties": {"name": {"type": "string"}}}'
     custom_header = "# Custom header\n# More comments"
     run_generate_and_assert(
@@ -7512,7 +7318,6 @@ timestamp, version, and command metadata. The default `replace` mode preserves e
     related_options=["--custom-file-header", "--custom-file-header-path", "--enable-version-header"],
 )
 def test_main_custom_file_header_prepend(output_file: Path) -> None:
-    """Choose how a custom file header combines with generated provenance."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         output_path=output_file,
@@ -7532,7 +7337,6 @@ def test_main_custom_file_header_prepend(output_file: Path) -> None:
 
 
 def test_generate_returns_string_with_custom_file_header_prepend() -> None:
-    """Prepend a custom header to provenance when output=None."""
     run_generate_and_assert(
         input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
@@ -7546,7 +7350,6 @@ def test_generate_returns_string_with_custom_file_header_prepend() -> None:
     "mode", [CustomFileHeaderMode.Replace, CustomFileHeaderMode.Prepend], ids=["replace", "prepend"]
 )
 def test_generate_custom_file_header_line_breaks_end_as_file_lines(mode: CustomFileHeaderMode) -> None:
-    """A CR or CRLF in a custom header is written as the file's newline, like the header's other line breaks."""
     run_generate_and_assert(
         input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
@@ -7557,7 +7360,6 @@ def test_generate_custom_file_header_line_breaks_end_as_file_lines(mode: CustomF
 
 
 def test_generate_returns_modules_with_custom_file_header_prepend() -> None:
-    """Prepend custom and per-file provenance headers for output=None modules."""
     result = generate(
         JSON_SCHEMA_DATA_PATH / "all_exports_multi_file",
         input_file_type=InputFileType.JsonSchema,
@@ -7574,7 +7376,6 @@ def test_generate_returns_modules_with_custom_file_header_prepend() -> None:
 
 
 def test_generate_custom_file_header_prepend_after_formatter_comment() -> None:
-    """Extract future imports after comments added by a custom formatter."""
     run_generate_and_assert(
         input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
@@ -7587,7 +7388,6 @@ def test_generate_custom_file_header_prepend_after_formatter_comment() -> None:
 
 
 def test_generate_custom_file_header_prepend_after_formatter_docstring() -> None:
-    """Extract future imports after a module docstring added by a custom formatter."""
     run_generate_and_assert(
         input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
@@ -7600,7 +7400,6 @@ def test_generate_custom_file_header_prepend_after_formatter_docstring() -> None
 
 
 def test_generate_custom_file_header_prepend_after_formatter_parenthesized_docstring() -> None:
-    """Extract future imports after a parenthesized formatter docstring."""
     run_generate_and_assert(
         input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
@@ -7640,7 +7439,6 @@ def test_generate_custom_file_header_prepend_after_formatter_parenthesized_docst
 def test_generate_custom_comment_header_keeps_formatter_docstring_first(
     mode: CustomFileHeaderMode, formatter: str
 ) -> None:
-    """Keep a formatter docstring as the module docstring under a comment-only header."""
     run_generate_and_assert(
         input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
@@ -7653,7 +7451,6 @@ def test_generate_custom_comment_header_keeps_formatter_docstring_first(
 
 
 def test_generate_custom_file_header_with_a_backslash_continued_blank_line(tmp_path: Path, output_file: Path) -> None:
-    """Place the future import before the import of a header whose blank line is continued by a backslash."""
     header_path = tmp_path / "header.txt"
     header_path.write_text("# Header\n\\\n\nimport os\n", encoding="utf-8")
     input_path = tmp_path / "schema.json"
@@ -7731,7 +7528,6 @@ def test_generate_custom_file_header_with_a_backslash_continued_blank_line(tmp_p
     ],
 )
 def test_future_import_insertion_point_handles_tokenizer_boundaries(header: str, expected: int) -> None:
-    """Blank, expression, and malformed headers have deterministic insertion points."""
     assert _find_future_import_insertion_point(header) == expected
 
 
@@ -7739,7 +7535,6 @@ def test_future_import_insertion_point_handles_tokenizer_boundaries(header: str,
 def test_future_import_insertion_point_handles_runtime_tokenizer_syntax_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Treat runtime-specific tokenizer SyntaxError as malformed external input."""
     original_generate_tokens = tokenize.generate_tokens
     runtime_readline_name = f"{_find_future_import_insertion_point.__qualname__}.<locals>.readline"
     syntax_error_injected = False
@@ -7766,7 +7561,6 @@ def test_future_import_insertion_point_handles_runtime_tokenizer_syntax_error(
 
 
 def test_custom_file_header_prepend_preserves_future_import_text(output_file: Path) -> None:
-    """Preserve future-import text inside generated schema descriptions."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "custom_file_header_schema_description_future.json",
         output_path=output_file,
@@ -7783,7 +7577,6 @@ def test_custom_file_header_prepend_preserves_future_import_text(output_file: Pa
 
 
 def test_generate_returns_string_with_custom_file_header_and_code() -> None:
-    """Test generate() with custom_file_header containing code after docstring."""
     json_schema = '{"type": "object", "properties": {"id": {"type": "integer"}}}'
     custom_header = '"""Module docstring."""\n\nimport sys'
     run_generate_and_assert(
@@ -7794,7 +7587,6 @@ def test_generate_returns_string_with_custom_file_header_and_code() -> None:
 
 
 def test_generate_custom_file_header_preserves_runtime_target_tokenizer_boundary() -> None:
-    """Keep 3.10/3.12/3.14 runtime tokenizers behind the target-syntax boundary."""
     run_generate_and_assert(
         input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
@@ -7805,7 +7597,6 @@ def test_generate_custom_file_header_preserves_runtime_target_tokenizer_boundary
 
 
 def test_generate_custom_file_header_does_not_treat_fstring_as_docstring() -> None:
-    """Place future imports before an f-string expression."""
     run_generate_and_assert(
         input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
@@ -7816,7 +7607,6 @@ def test_generate_custom_file_header_does_not_treat_fstring_as_docstring() -> No
 
 
 def test_generate_custom_file_header_does_not_treat_postfix_call_as_docstring() -> None:
-    """Place future imports before a call on a parenthesized string expression."""
     run_generate_and_assert(
         input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
@@ -7826,7 +7616,6 @@ def test_generate_custom_file_header_does_not_treat_postfix_call_as_docstring() 
 
 
 def test_generate_custom_file_header_with_form_feed() -> None:
-    """Preserve a docstring preceded by form-feed whitespace."""
     run_generate_and_assert(
         input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
@@ -7836,7 +7625,6 @@ def test_generate_custom_file_header_with_form_feed() -> None:
 
 
 def test_generate_custom_file_header_comments_only_fast_path() -> None:
-    """Preserve comment contents while placing future imports without tokenization."""
     run_generate_and_assert(
         input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
@@ -7846,7 +7634,6 @@ def test_generate_custom_file_header_comments_only_fast_path() -> None:
 
 
 def test_generate_custom_file_header_with_parenthesized_docstring() -> None:
-    """Place future imports after a parenthesized, concatenated docstring."""
     run_generate_and_assert(
         input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
@@ -7857,7 +7644,6 @@ def test_generate_custom_file_header_with_parenthesized_docstring() -> None:
 
 
 def test_generate_returns_string_with_custom_file_header_no_future() -> None:
-    """Test generate() with custom_file_header when body has no future imports."""
     json_schema = '{"type": "object", "properties": {"id": {"type": "integer"}}}'
     custom_header = "# Custom header for legacy code"
     run_generate_and_assert(
@@ -7880,7 +7666,6 @@ def test_generate_with_dict_jsonschema() -> None:
 
 
 def test_generate_with_dict_jsonschema_boolean_exclusive_bounds_keeps_input_unchanged() -> None:
-    """Test boolean exclusive bounds in dict input are normalized without mutating the caller's schema."""
     schema: dict[str, object] = {
         "type": "object",
         "properties": {
@@ -7935,7 +7720,6 @@ def test_generate_with_dict_xmlschema_raises_error() -> None:
 
 
 def test_generate_with_dict_openapi_validation_warns() -> None:
-    """Test generate() with dict input + validation skips validation with warning."""
     import warnings
 
     from tests.data.dict_input import openapi_dict
@@ -8070,12 +7854,10 @@ def test_generate_extra_template_data_comment_is_safe(
     input_: str,
     generate_kwargs: dict[str, Any],
 ) -> None:
-    """Ensure extra template comments cannot add Python statements."""
     _generate_with_extra_template_comment(input_, **generate_kwargs)
 
 
 def test_main_extra_template_data_comment_is_safe(output_file: Path, tmp_path: Path) -> None:
-    """Ensure CLI extra template comments cannot add Python statements."""
     input_path = tmp_path / "schema.json"
     input_path.write_text(_EXTRA_TEMPLATE_COMMENT_OBJECT_SCHEMA, encoding="utf-8")
     extra_template_data_path = tmp_path / "extra_template_data.json"
@@ -8108,7 +7890,6 @@ def test_main_extra_template_data_comment_is_safe(output_file: Path, tmp_path: P
 
 
 def test_generate_builtin_template_data_is_non_executing() -> None:
-    """Render public built-in template data as literals rather than Python source."""
     generated = generate(
         input_=JSON_SCHEMA_DATA_PATH / "person.json",
         input_file_type=InputFileType.JsonSchema,
@@ -8157,7 +7938,6 @@ def test_main_builtin_template_data_is_non_executing(
     output_model_type: str,
     template_data_path: Path,
 ) -> None:
-    """Keep built-in CLI template data literal-only with fixture-backed output."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -8212,7 +7992,6 @@ def test_main_pydantic_v2_config_warns_for_keys_it_leaves_out(output_file: Path,
 
 
 def test_main_rejects_reserved_builtin_template_data(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    """Reject code-bearing template context keys before built-in output is written."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -8233,7 +8012,6 @@ def test_main_rejects_reserved_builtin_template_data(capsys: pytest.CaptureFixtu
 def test_main_partial_custom_template_dir_keeps_builtin_template_data_safe(
     capsys: pytest.CaptureFixture[str], output_file: Path
 ) -> None:
-    """An include-only custom directory cannot opt a built-in root into raw context."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -8254,7 +8032,6 @@ def test_main_partial_custom_template_dir_keeps_builtin_template_data_safe(
 
 
 def test_main_custom_template_data_remains_unrestricted(output_file: Path) -> None:
-    """Trusted custom templates retain their longstanding raw-context contract."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -8272,8 +8049,6 @@ def test_main_custom_template_data_remains_unrestricted(output_file: Path) -> No
 
 
 def test_generate_extra_template_data_comment_object_is_safe() -> None:
-    """Built-in comments stringify extension objects before treating newlines as comments."""
-
     class Comment:
         def __str__(self) -> str:
             return "safe\n__import__('os').system('id')"
@@ -8294,7 +8069,6 @@ def test_generate_extra_template_data_comment_object_is_safe() -> None:
 @needs("type-statements")
 @pytest.mark.skipif(version.parse(black.__version__) < version.parse("23.3.0"), reason="black too old")
 def test_generate_extra_template_data_comment_is_safe_for_type_statement() -> None:
-    """Ensure type statement comments cannot add Python statements."""
     _generate_with_extra_template_comment(
         _EXTRA_TEMPLATE_COMMENT_ROOT_SCHEMA,
         output_model_type=DataModelType.PydanticV2BaseModel,
@@ -8336,7 +8110,6 @@ def test_generate_with_config_and_kwargs_raises_error(output_file: Path) -> None
 @pytest.mark.allow_direct_assert
 @pytest.mark.parametrize("parse_error", [RuntimeError("parse failed"), _GenerateParseAbort("parse aborted")])
 def test_generate_disposes_parser_when_parse_raises(parse_error: BaseException, mocker: MockerFixture) -> None:
-    """Test generate() releases parser-owned references while preserving parse failures."""
     parser = mocker.Mock()
     parser.parse.side_effect = parse_error
     parser.dispose.side_effect = RuntimeError("dispose failed")
@@ -8399,7 +8172,6 @@ def test_graphql_parser_with_explicit_target_datetime_class() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_jsonschema_parser_with_config_object() -> None:
-    """Test JsonSchemaParser with ParserConfig object to cover config is not None branch."""
     from datamodel_code_generator.config import ParserConfig
     from datamodel_code_generator.format import DatetimeClassType
     from datamodel_code_generator.model.base import DataModel, DataModelFieldBase
@@ -8421,7 +8193,6 @@ def test_jsonschema_parser_with_config_object() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_openapi_parser_with_config_object() -> None:
-    """Test OpenAPIParser with OpenAPIParserConfig object to cover config is not None branch."""
     from datamodel_code_generator.config import OpenAPIParserConfig
     from datamodel_code_generator.model.base import DataModel, DataModelFieldBase
     from datamodel_code_generator.parser.openapi import OpenAPIParser
@@ -8445,7 +8216,6 @@ def test_openapi_parser_with_config_object() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_graphql_parser_with_config_object() -> None:
-    """Test GraphQLParser with GraphQLParserConfig object to cover config is not None branch."""
     from datamodel_code_generator.config import GraphQLParserConfig
     from datamodel_code_generator.format import DatetimeClassType
     from datamodel_code_generator.model.base import DataModel, DataModelFieldBase
@@ -8466,7 +8236,6 @@ def test_graphql_parser_with_config_object() -> None:
 
 
 def test_default_values_invalid_json(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --default-values with invalid JSON file returns error."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -8490,7 +8259,6 @@ def test_default_values_invalid_json(output_file: Path, capsys: pytest.CaptureFi
 def test_aliases_unparsable_json(
     aliases: str, message: str, output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test --aliases JSON the parser cannot build reports a JSON error instead of crashing."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -8518,7 +8286,6 @@ def test_json_config_depth_limit_applies_to_a_file_object() -> None:
 
 
 def test_default_values_non_dict(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --default-values with non-dict JSON file returns error."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -8531,7 +8298,6 @@ def test_default_values_non_dict(output_file: Path, capsys: pytest.CaptureFixtur
 
 
 def test_custom_formatters_kwargs_invalid(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --custom-formatters-kwargs with non-string values returns error."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -8681,7 +8447,6 @@ def test_builtin_preset_formatter_selection(
     formatters: list[str],
     output_file: Path,
 ) -> None:
-    """New presets support builtin and explicit project formatter pipelines."""
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always", FutureWarning)
         run_main_with_args(
@@ -8708,7 +8473,6 @@ def test_builtin_preset_formatter_selection(
 @pytest.mark.parametrize("mode", ["implicit", "explicit", "old-preset", "new-preset", "disabled"])
 @pytest.mark.parametrize("api", [False, True])
 def test_formatter_policy_warning(mode: str, api: bool, output_file: Path) -> None:
-    """Generation keeps its defaults and emits only the agreed short warning."""
     preset = {"old-preset": "standard-py310-20260826", "new-preset": "standard-py310-20260909"}.get(mode)
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always", FutureWarning)
@@ -8751,7 +8515,6 @@ def test_formatter_policy_warning(mode: str, api: bool, output_file: Path) -> No
 @pytest.mark.parametrize("mode", ["builtin", "ruff", "black", "empty", "implicit"])
 @pytest.mark.parametrize("override", [False, True])
 def test_formatter_policy_pyproject(mode: str, override: bool, output_file: Path, tmp_path: Path) -> None:
-    """Respect configured formatters, empty lists and CLI overrides without automatic Ruff selection."""
     shutil.copyfile(DATA_PATH / "config" / "formatter_policy" / f"{mode}.toml", tmp_path / "pyproject.toml")
     with chdir(tmp_path), warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always", FutureWarning)
@@ -8791,7 +8554,6 @@ def test_formatter_policy_pyproject(mode: str, override: bool, output_file: Path
 def test_generation_without_parse_checks(
     monkeypatch: pytest.MonkeyPatch, output_file: Path, input_name: str, args: list[str]
 ) -> None:
-    """Generation with the finality check off, as users run it, writes what the checked run writes."""
     monkeypatch.setenv(CHECK_FACT_FINALITY_ENV, "0")
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / input_name,

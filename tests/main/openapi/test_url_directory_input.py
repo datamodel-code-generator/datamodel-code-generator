@@ -55,7 +55,6 @@ components:
 def test_main_http_openapi_reads_local_refs_from_the_fetched_document_at_any_url_path(
     mock_httpx_get: HttpxGetMockFactory, output_file: Path, url: str
 ) -> None:
-    """A URL ending in a slash or holding an empty segment is fetched once: local refs read the fetched document."""
     httpx_get_mock = mock_httpx_get(MockHttpxResponse(url, OPEN_API_DATA_PATH / "lazy_resolved_models.yaml"))
 
     run_main_url_and_assert(

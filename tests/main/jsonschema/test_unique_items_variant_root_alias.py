@@ -25,7 +25,6 @@ def test_main_jsonschema_unique_items_variant_root_alias(
     output_file: Path,
     use_type_alias: str,
 ) -> None:
-    """Keep a root alias when only its Request/Response child owns uniqueItems."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "unique_items_variant_root_alias.json").read_text())
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,

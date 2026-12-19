@@ -20,7 +20,6 @@ DATA = Path(__file__).parents[1] / "data"
 @pytest.mark.value_checks
 @pytest.mark.parametrize("backend", list(DataModelType))
 def test_generation_observation(backend: DataModelType, tmp_path: Path) -> None:
-    """Freeze bytes, actual engine calls, input immutability, and graph disposal."""
     source = json.loads((DATA / "generation_platform/observation.json").read_text())
     observer = GenerationObserver()
     imports_before = frozenset(sys.modules)

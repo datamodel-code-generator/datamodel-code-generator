@@ -49,7 +49,6 @@ _XML_TEXT_UPDATED = '<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">jala
 
 
 def test_main_xmlschema_purchase_order(output_file: Path) -> None:
-    """Generate models from an XML Schema document."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "purchase_order.xsd",
         output_path=output_file,
@@ -58,7 +57,6 @@ def test_main_xmlschema_purchase_order(output_file: Path) -> None:
 
 
 def test_convert_xml_schema_data_preserves_yaml_safe_non_finite_defaults() -> None:
-    """Keep public XML Schema conversion results serializable by PyYAML."""
     converted = convert_xml_schema_data((XML_SCHEMA_DATA_PATH / "non_finite_enum.xsd").read_text(encoding="utf-8"))
 
     assert_output(
@@ -67,7 +65,6 @@ def test_convert_xml_schema_data_preserves_yaml_safe_non_finite_defaults() -> No
 
 
 def test_main_xmlschema_with_parsed_source_cache(output_file: Path) -> None:
-    """Generate XML Schema models with process-local parsed source cache enabled."""
     _clear_xml_schema_data_cache()
     run_generate_file_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "purchase_order.xsd",
@@ -87,7 +84,6 @@ def test_main_xmlschema_with_parsed_source_cache(output_file: Path) -> None:
     ],
 )
 def test_read_xml_text_detects_byte_order_mark(tmp_path: Path, byte_order_mark: bytes, xml_encoding: str) -> None:
-    """Decode XML source according to its byte order mark."""
     schema_path = tmp_path / "schema.xsd"
     schema_path.write_bytes(byte_order_mark + _XML_TEXT_INITIAL.encode(xml_encoding))
 
@@ -95,7 +91,6 @@ def test_read_xml_text_detects_byte_order_mark(tmp_path: Path, byte_order_mark: 
 
 
 def test_read_xml_text_reads_updated_source(tmp_path: Path) -> None:
-    """Read the current XML source content without retaining stale text."""
     schema_path = tmp_path / "schema.xsd"
     schema_path.write_bytes(_XML_TEXT_INITIAL.encode("latin-1"))
     assert_output(_read_xml_text(schema_path, "latin-1"), name="initial")
@@ -105,7 +100,6 @@ def test_read_xml_text_reads_updated_source(tmp_path: Path) -> None:
 
 
 def test_load_xml_schema_data_from_path_evicts_lru_entries(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Evict old converted XML Schema cache entries after the configured limit."""
     monkeypatch.setattr(xmlschema_parser, "_XML_SCHEMA_DATA_CACHE_MAX_SIZE", 1)
     _clear_xml_schema_data_cache()
     first_path = tmp_path / "first.xsd"
@@ -130,7 +124,6 @@ def test_load_xml_schema_data_from_path_evicts_lru_entries(tmp_path: Path, monke
 
 
 def test_main_xmlschema_purchase_order_from_normalized_external_path(tmp_path: Path, output_file: Path) -> None:
-    """Generate XML Schema models when the external input path needs normalization."""
     redirect_dir = tmp_path / "redirect"
     redirect_dir.mkdir()
     run_main_and_assert(
@@ -145,7 +138,6 @@ def test_main_xmlschema_purchase_order_from_normalized_external_path(tmp_path: P
 
 
 def test_main_xmlschema_directory_input_ignores_its_own_output(tmp_path: Path) -> None:
-    """Generate twice from an XML Schema directory that holds the output, which the second run does not read."""
     input_path = tmp_path / "schemas"
     input_path.mkdir()
     for name in ("purchase_order.xsd", "common.xsd"):
@@ -161,7 +153,6 @@ def test_main_xmlschema_directory_input_ignores_its_own_output(tmp_path: Path) -
 
 
 def test_main_xmlschema_infer_input_file_type(output_file: Path) -> None:
-    """Infer XML Schema input and generate a model."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "single_root_item.xsd",
         output_path=output_file,
@@ -169,7 +160,6 @@ def test_main_xmlschema_infer_input_file_type(output_file: Path) -> None:
 
 
 def test_main_xmlschema_supported_constructs(output_file: Path) -> None:
-    """Generate models for supported XML Schema constructs."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "constructs_matrix.xsd",
         output_path=output_file,
@@ -178,7 +168,6 @@ def test_main_xmlschema_supported_constructs(output_file: Path) -> None:
 
 
 def test_main_xmlschema_edge_cases(output_file: Path) -> None:
-    """Generate models for XML Schema edge cases."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "edge_cases.xsd",
         output_path=output_file,
@@ -188,7 +177,6 @@ def test_main_xmlschema_edge_cases(output_file: Path) -> None:
 
 @pytest.mark.parametrize("extra_args", [["--use-single-value-enum-as-const"], []], ids=["option", "without-option"])
 def test_main_xmlschema_single_value_enum_as_const_keeps_converted(extra_args: list[str], output_file: Path) -> None:
-    """Keep the fixed values of nillable elements as written, as XML Schema is converted rather than read as JSON."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "single_value_enum_as_const.xsd",
         output_path=output_file,
@@ -198,7 +186,6 @@ def test_main_xmlschema_single_value_enum_as_const_keeps_converted(extra_args: l
 
 
 def test_main_xmlschema_fixed_decimal(output_file: Path) -> None:
-    """Generate Decimal defaults for fixed XML Schema decimal values."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "fixed_decimal.xsd",
         output_path=output_file,
@@ -207,7 +194,6 @@ def test_main_xmlschema_fixed_decimal(output_file: Path) -> None:
 
 
 def test_main_xmlschema_special_float_defaults(output_file: Path) -> None:
-    """Generate non-finite float defaults from XML Schema lexical values."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "special_float_defaults.xsd",
         output_path=output_file,
@@ -216,7 +202,6 @@ def test_main_xmlschema_special_float_defaults(output_file: Path) -> None:
 
 
 def test_main_xmlschema_custom_template_non_finite_raw(output_file: Path) -> None:
-    """Keep XML non-finite defaults valid in legacy raw custom templates."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "special_float_defaults.xsd",
         output_path=output_file,
@@ -227,7 +212,6 @@ def test_main_xmlschema_custom_template_non_finite_raw(output_file: Path) -> Non
 
 
 def test_main_xmlschema_custom_template_non_finite_raw_list(output_file: Path) -> None:
-    """Keep nested XML non-finite defaults valid in raw custom templates."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "non_finite_list_default.xsd",
         output_path=output_file,
@@ -238,7 +222,6 @@ def test_main_xmlschema_custom_template_non_finite_raw_list(output_file: Path) -
 
 
 def test_main_xmlschema_non_finite_enum(output_file: Path) -> None:
-    """Keep non-finite enum member names and values valid."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "non_finite_enum.xsd",
         output_path=output_file,
@@ -250,7 +233,6 @@ def test_main_xmlschema_non_finite_enum(output_file: Path) -> None:
 
 
 def test_main_xmlschema_non_finite_inline_enum_default(output_file: Path) -> None:
-    """Resolve a NaN default to its non-finite inline enum member."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "non_finite_inline_enum_default.xsd",
         output_path=output_file,
@@ -263,7 +245,6 @@ def test_main_xmlschema_non_finite_inline_enum_default(output_file: Path) -> Non
 
 
 def test_main_xmlschema_special_float_bounds(output_file: Path) -> None:
-    """Generate non-finite float bounds from XML Schema lexical values."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "special_float_bounds.xsd",
         output_path=output_file,
@@ -272,7 +253,6 @@ def test_main_xmlschema_special_float_bounds(output_file: Path) -> None:
 
 
 def test_main_xmlschema_union_defaults(output_file: Path) -> None:
-    """Generate typed defaults for XML Schema union values."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "union_defaults.xsd",
         output_path=output_file,
@@ -281,7 +261,6 @@ def test_main_xmlschema_union_defaults(output_file: Path) -> None:
 
 
 def test_main_xmlschema_boolean_whitespace_defaults(output_file: Path) -> None:
-    """Generate boolean defaults after XML Schema whitespace normalization."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "boolean_whitespace_defaults.xsd",
         output_path=output_file,
@@ -290,7 +269,6 @@ def test_main_xmlschema_boolean_whitespace_defaults(output_file: Path) -> None:
 
 
 def test_generate_xmlschema_nillable_boolean_api(output_file: Path) -> None:
-    """Generate XSD nillable lexical values through the public Python API."""
     run_generate_file_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "nillable_boolean.xsd",
         output_path=output_file,
@@ -299,7 +277,6 @@ def test_generate_xmlschema_nillable_boolean_api(output_file: Path) -> None:
 
 
 def test_main_xmlschema_nillable_boolean(output_file: Path) -> None:
-    """Treat XML Schema nillable true and 1 lexical values equivalently."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "nillable_boolean.xsd",
         output_path=output_file,
@@ -341,7 +318,6 @@ def test_main_xmlschema_boolean_attribute_spellings(output_file: Path, name: str
 
 
 def test_main_xmlschema_temporal_defaults(output_file: Path) -> None:
-    """Generate typed defaults for XML Schema temporal lexical values."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "temporal_defaults.xsd",
         output_path=output_file,
@@ -350,7 +326,6 @@ def test_main_xmlschema_temporal_defaults(output_file: Path) -> None:
 
 
 def test_main_xmlschema_temporal_default_import_alias(output_file: Path) -> None:
-    """Keep temporal default expressions bound when a generated field reserves the import alias."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "temporal_default_import_alias.xsd",
         output_path=output_file,
@@ -560,7 +535,6 @@ def test_main_xmlschema_union_member_root_keeps_the_converted_default(
 
 
 def test_main_xmlschema_single_root_same_name(output_file: Path) -> None:
-    """Inline a single root type when no other definition references it."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "single_root_item.xsd",
         output_path=output_file,
@@ -569,7 +543,6 @@ def test_main_xmlschema_single_root_same_name(output_file: Path) -> None:
 
 
 def test_main_xmlschema_inline_root(output_file: Path) -> None:
-    """Generate a titled model for a single inline root element."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "inline_root.xsd",
         output_path=output_file,
@@ -578,7 +551,6 @@ def test_main_xmlschema_inline_root(output_file: Path) -> None:
 
 
 def test_main_xmlschema_recursive_root(output_file: Path) -> None:
-    """Keep recursive root definitions addressable."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "recursive_node.xsd",
         output_path=output_file,
@@ -587,7 +559,6 @@ def test_main_xmlschema_recursive_root(output_file: Path) -> None:
 
 
 def test_main_xmlschema_import_resolves_by_namespace(output_file: Path) -> None:
-    """Resolve imported components by namespace without selecting imported roots."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "import_namespace.xsd",
         output_path=output_file,
@@ -596,7 +567,6 @@ def test_main_xmlschema_import_resolves_by_namespace(output_file: Path) -> None:
 
 
 def test_main_xmlschema_imported_namespace_name_collisions(output_file: Path) -> None:
-    """Keep imported definitions distinct when local names collide."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "namespace_collisions.xsd",
         output_path=output_file,
@@ -605,7 +575,6 @@ def test_main_xmlschema_imported_namespace_name_collisions(output_file: Path) ->
 
 
 def test_main_xmlschema_no_namespace_name_collision(output_file: Path) -> None:
-    """Name no-namespace definitions distinctly when imported names collide."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "no_namespace_collision.xsd",
         output_path=output_file,
@@ -614,7 +583,6 @@ def test_main_xmlschema_no_namespace_name_collision(output_file: Path) -> None:
 
 
 def test_main_xmlschema_namespace_fallback(output_file: Path) -> None:
-    """Resolve unprefixed target-namespace names and referenced definitions."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "namespace_fallback.xsd",
         output_path=output_file,
@@ -623,7 +591,6 @@ def test_main_xmlschema_namespace_fallback(output_file: Path) -> None:
 
 
 def test_main_xmlschema_advanced_constructs(output_file: Path) -> None:
-    """Generate models for abstract substitution groups and mixed content."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "advanced_constructs.xsd",
         output_path=output_file,
@@ -637,7 +604,6 @@ def test_main_xmlschema_output_model_types(
     output_model_type: str,
     expected_name: str,
 ) -> None:
-    """Generate representative XML Schema models across supported output backends."""
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
         run_main_and_assert(
@@ -658,7 +624,6 @@ def test_main_xmlschema_output_model_types(
 
 
 def test_main_xmlschema_multiple_substitution_groups(output_file: Path) -> None:
-    """Generate models for elements affiliated with multiple substitution groups."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "multiple_substitution_groups.xsd",
         output_path=output_file,
@@ -667,7 +632,6 @@ def test_main_xmlschema_multiple_substitution_groups(output_file: Path) -> None:
 
 
 def test_main_xmlschema_include_local_elements(output_file: Path) -> None:
-    """Treat included global elements as local root candidates."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "include_local_elements.xsd",
         output_path=output_file,
@@ -676,7 +640,6 @@ def test_main_xmlschema_include_local_elements(output_file: Path) -> None:
 
 
 def test_main_xmlschema_type_element_symbol_spaces(output_file: Path) -> None:
-    """Keep same-name type definitions and element declarations distinct."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "type_element_symbol_spaces.xsd",
         output_path=output_file,
@@ -685,7 +648,6 @@ def test_main_xmlschema_type_element_symbol_spaces(output_file: Path) -> None:
 
 
 def test_main_xmlschema_type_alias_with_field_description_py312(output_file: Path) -> None:
-    """Render a PEP 695 alias and field description through structured generation."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "type_alias_with_field_description.xsd",
         output_path=output_file,
@@ -702,7 +664,6 @@ def test_main_xmlschema_type_alias_with_field_description_py312(output_file: Pat
 
 
 def test_main_xmlschema_model_groups_and_wildcards(output_file: Path) -> None:
-    """Generate models for repeating model groups, defaults, fixed values, and wildcards."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "model_groups_and_wildcards.xsd",
         output_path=output_file,
@@ -711,7 +672,6 @@ def test_main_xmlschema_model_groups_and_wildcards(output_file: Path) -> None:
 
 
 def test_main_xmlschema_spec_constructs(output_file: Path) -> None:
-    """Generate models for additional XML Schema 1.0 declaration and particle constructs."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "spec_constructs.xsd",
         output_path=output_file,
@@ -720,7 +680,6 @@ def test_main_xmlschema_spec_constructs(output_file: Path) -> None:
 
 
 def test_main_xmlschema_list_defaults(output_file: Path) -> None:
-    """Generate list-typed defaults from XML Schema list lexical values."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "list_defaults.xsd",
         output_path=output_file,
@@ -729,7 +688,6 @@ def test_main_xmlschema_list_defaults(output_file: Path) -> None:
 
 
 def test_main_xmlschema_utf16_input(tmp_path: Path, output_file: Path) -> None:
-    """Generate models from XML Schema files that rely on XML encoding detection."""
     input_path = tmp_path / "utf16_schema.xsd"
     input_path.write_text(
         """<?xml version="1.0" encoding="UTF-16"?>
@@ -754,7 +712,6 @@ def test_main_xmlschema_utf16_input(tmp_path: Path, output_file: Path) -> None:
 
 
 def test_main_xmlschema_unicode_ncname_alias(tmp_path: Path, output_file: Path) -> None:
-    """Generate aliases for XML NCName values that are not valid Python identifiers."""
     input_path = tmp_path / "unicode_ncname_schema.xsd"
     input_path.write_text(
         """<?xml version="1.0" encoding="UTF-8"?>
@@ -777,7 +734,6 @@ def test_main_xmlschema_unicode_ncname_alias(tmp_path: Path, output_file: Path) 
 
 
 def test_main_xmlschema_unsupported_xsd_pattern_importable(tmp_path: Path, output_file: Path) -> None:
-    """Skip XSD regex facets that Python/Pydantic cannot compile at import time."""
     input_path = tmp_path / "unsupported_xsd_pattern.xsd"
     input_path.write_text(
         """<?xml version="1.0" encoding="UTF-8"?>
@@ -807,7 +763,6 @@ def test_main_xmlschema_unsupported_xsd_pattern_importable(tmp_path: Path, outpu
 
 
 def test_main_xmlschema_self_extension_without_redefine_importable(tmp_path: Path, output_file: Path) -> None:
-    """Emit the local content for a self-extension when no redefined base exists."""
     input_path = tmp_path / "self_extension_without_redefine.xsd"
     input_path.write_text(
         """<?xml version="1.0" encoding="UTF-8"?>
@@ -835,7 +790,6 @@ def test_main_xmlschema_self_extension_without_redefine_importable(tmp_path: Pat
 
 
 def test_main_xmlschema_redefine_self_references_importable(tmp_path: Path, output_file: Path) -> None:
-    """Resolve self-references inside xs:redefine against the original definition."""
     (tmp_path / "base.xsd").write_text(
         """<?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:redefine" xmlns="urn:redefine">
@@ -898,7 +852,6 @@ def test_main_xmlschema_redefine_self_references_importable(tmp_path: Path, outp
 
 
 def test_main_xmlschema_schema_composition(output_file: Path) -> None:
-    """Generate models from include, redefine, override, and chameleon schemas."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "schema_composition.xsd",
         output_path=output_file,
@@ -907,7 +860,6 @@ def test_main_xmlschema_schema_composition(output_file: Path) -> None:
 
 
 def test_main_xmlschema_xsd11_constructs(output_file: Path) -> None:
-    """Generate models from XML Schema 1.1 open content and alternatives."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "xsd11_constructs.xsd",
         output_path=output_file,
@@ -916,7 +868,6 @@ def test_main_xmlschema_xsd11_constructs(output_file: Path) -> None:
 
 
 def test_main_xmlschema_versioning_auto(output_file: Path) -> None:
-    """Apply XSD 1.1 conditional inclusion when auto-detection sees versioning attributes."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "versioning.xsd",
         output_path=output_file,
@@ -925,7 +876,6 @@ def test_main_xmlschema_versioning_auto(output_file: Path) -> None:
 
 
 def test_main_xmlschema_versioning_xsd10(output_file: Path) -> None:
-    """Apply XSD 1.0 conditional inclusion when requested through --schema-version."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "versioning.xsd",
         output_path=output_file,
@@ -935,7 +885,6 @@ def test_main_xmlschema_versioning_xsd10(output_file: Path) -> None:
 
 
 def test_main_xmlschema_versioning_auto_from_include(output_file: Path) -> None:
-    """Detect XSD 1.1 versioning attributes from included schemas in auto mode."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "versioning_include.xsd",
         output_path=output_file,
@@ -944,7 +893,6 @@ def test_main_xmlschema_versioning_auto_from_include(output_file: Path) -> None:
 
 
 def test_main_xmlschema_versioning_include_xsd10(output_file: Path) -> None:
-    """Keep included XSD versioning conditional on an explicit XSD 1.0 processor version."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "versioning_include.xsd",
         output_path=output_file,
@@ -954,7 +902,6 @@ def test_main_xmlschema_versioning_include_xsd10(output_file: Path) -> None:
 
 
 def test_main_xmlschema_default_open_content_applies_to_empty(output_file: Path) -> None:
-    """Apply defaultOpenContent to empty complex content only when requested."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "default_open_content_applies_to_empty.xsd",
         output_path=output_file,
@@ -972,7 +919,6 @@ def test_main_xmlschema_default_open_content_applies_to_empty_whitespace(output_
 
 
 def test_main_xmlschema_datatypes_and_mixed_content(output_file: Path) -> None:
-    """Generate models from XSD built-in datatypes and complexContent mixed content."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "datatypes_and_mixed_content.xsd",
         output_path=output_file,
@@ -981,7 +927,6 @@ def test_main_xmlschema_datatypes_and_mixed_content(output_file: Path) -> None:
 
 
 def test_main_xmlschema_builtin_datatypes_matrix(output_file: Path) -> None:
-    """Generate models for the W3C XML Schema built-in datatype set."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "builtin_datatypes_matrix.xsd",
         output_path=output_file,
@@ -990,7 +935,6 @@ def test_main_xmlschema_builtin_datatypes_matrix(output_file: Path) -> None:
 
 
 def test_main_xmlschema_datetime_classes_default(output_file: Path) -> None:
-    """Use XML Schema datetime defaults when no datetime class option is set."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "datetime_classes.xsd",
         output_path=output_file,
@@ -999,7 +943,6 @@ def test_main_xmlschema_datetime_classes_default(output_file: Path) -> None:
 
 
 def test_main_xmlschema_datetime_classes_naive(output_file: Path) -> None:
-    """Respect an explicit NaiveDatetime class for XML Schema date-time types."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "datetime_classes.xsd",
         output_path=output_file,
@@ -1009,7 +952,6 @@ def test_main_xmlschema_datetime_classes_naive(output_file: Path) -> None:
 
 
 def test_main_xmlschema_datetime_classes_aware(output_file: Path) -> None:
-    """Respect an explicit AwareDatetime class for XML Schema date-time types."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "datetime_classes.xsd",
         output_path=output_file,
@@ -1022,7 +964,6 @@ def test_main_xmlschema_blocks_relative_schema_location_outside_base_path(
     capsys: pytest.CaptureFixture[str],
     output_file: Path,
 ) -> None:
-    """Reject XML Schema includes that resolve outside the input base path."""
     project_dir = output_file.parent / "project"
     secret_dir = output_file.parent / "secret"
     project_dir.mkdir()
@@ -1061,7 +1002,6 @@ def test_main_xmlschema_blocks_absolute_schema_location_outside_base_path(
     capsys: pytest.CaptureFixture[str],
     output_file: Path,
 ) -> None:
-    """Reject absolute XML Schema includes outside the input base path."""
     project_dir = output_file.parent / "project"
     secret_dir = output_file.parent / "secret"
     project_dir.mkdir()
@@ -1098,7 +1038,6 @@ def test_main_xmlschema_blocks_absolute_schema_location_outside_base_path(
 
 
 def test_main_xmlschema_parse_error(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    """Report invalid XML Schema syntax through the CLI."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "invalid_xml.xml",
         output_path=output_file,
@@ -1111,7 +1050,6 @@ def test_main_xmlschema_parse_error(capsys: pytest.CaptureFixture[str], output_f
 
 
 def test_main_xmlschema_wrong_root_error(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    """Report non-schema XML roots through explicit XML Schema parsing."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "invalid_root.xml",
         output_path=output_file,
@@ -1124,7 +1062,6 @@ def test_main_xmlschema_wrong_root_error(capsys: pytest.CaptureFixture[str], out
 
 
 def test_main_xmlschema_auto_broken_xml_error(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    """Exercise XML Schema auto-detection for malformed XML input."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "invalid_xml.xml",
         output_path=output_file,
@@ -1136,7 +1073,6 @@ def test_main_xmlschema_auto_broken_xml_error(capsys: pytest.CaptureFixture[str]
 
 
 def test_main_xmlschema_auto_wrong_root_error(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    """Exercise XML Schema auto-detection for non-schema XML input."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "invalid_root.xml",
         output_path=output_file,
@@ -1161,7 +1097,6 @@ def test_main_xmlschema_auto_wrong_root_error(capsys: pytest.CaptureFixture[str]
 def test_xmlschema_pattern_alternatives(
     output_file: Path, entrypoint: str, fixture: str, backend: str, suffix: str, *, field_constraints: bool
 ) -> None:
-    """Match the XSD oracle for sibling alternatives and intersect inherited constraints."""
     input_path = XML_SCHEMA_DATA_PATH / f"{fixture}.xsd"
     # Keep the deep regex fixture on its selected formatter; the compact fixture checks default parity.
     explicit_builtin = fixture == "pattern_alternatives"
@@ -1382,7 +1317,6 @@ XSD_PROPERTY_BACKENDS = (
 
 @pytest.mark.parametrize("name", [*XSD_PROPERTY_COLLISIONS, *XSD_PROPERTY_CONTROLS])
 def test_native_xsd_property_names(name: str) -> None:
-    """Confirm collision and reuse fixtures are legal XSD with valid XML instances."""
     source = XML_SCHEMA_DATA_PATH / "field_name_collisions" / name
     valid, invalid = (
         source.with_name(XSD_PROPERTY_SHARED_INSTANCES.get(instance, instance))
@@ -1441,7 +1375,6 @@ def test_xsd_property_reuse(name: str, entrypoint: str, output_file: Path) -> No
 @pytest.mark.parametrize("backend", XSD_PROPERTY_BACKENDS)
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 def test_xsd_ordinary_fields_runtime(backend: DataModelType, entrypoint: str, output_file: Path) -> None:
-    """Keep field order and usable generated types across all supported backends."""
     source = XML_SCHEMA_DATA_PATH / "field_name_collisions/ordinary.xsd"
     if entrypoint == "cli":
         run_main_and_assert(
@@ -1510,7 +1443,6 @@ def test_xsd_ordinary_fields_runtime(backend: DataModelType, entrypoint: str, ou
     ids=lambda value: value["name"] if isinstance(value, dict) else value,
 )
 def test_xmlschema_composed_content(output_file: Path, entrypoint: str, schema_group: str, case: dict) -> None:
-    """Preserve occurrence limits and inherited scalar content through real generation."""
     name = case["name"]
     source = XML_SCHEMA_DATA_PATH / schema_group / f"{name}.xsd"
     if entrypoint == "cli":
@@ -1833,7 +1765,6 @@ def test_main_xmlschema_named_type_element_defaults(output_file: Path, extra_arg
     "generate() returns a list input's modules as a dict, whose helper needs the expected path AGENTS.md forbids"
 )
 def test_generate_xmlschema_from_a_list_of_files(tmp_path: Path) -> None:
-    """Generate one module per XML Schema file given in a list of paths."""
     schema = (
         '<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">'
         '<xs:element name="{name}"><xs:complexType><xs:sequence>'

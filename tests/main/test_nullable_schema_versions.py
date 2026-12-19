@@ -29,7 +29,6 @@ if TYPE_CHECKING:
 def test_null_type_array_definitions_across_jsonschema_versions(
     schema_version: JsonSchemaVersion, output_file: Path
 ) -> None:
-    """Generate valid nullable definitions through the CLI and API without false warnings."""
     input_path = JSON_SCHEMA_DATA_PATH / "null_type_array_definition.json"
     schema = json.loads(input_path.read_text(encoding="utf-8"))
     schema_uri = (
@@ -73,7 +72,6 @@ def test_null_type_array_definitions_across_jsonschema_versions(
 
 
 def test_null_type_array_openapi_30_keeps_strict_warning(output_file: Path) -> None:
-    """Retain the warning for OpenAPI 3.0, where nullable uses a separate keyword."""
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always", UserWarning)
         run_main_and_assert(

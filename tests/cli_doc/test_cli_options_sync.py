@@ -75,7 +75,6 @@ def _fail_if_present(item: _T, collection: Collection[_T], context: str) -> None
 
 
 def test_get_canonical_option() -> None:
-    """Test that get_canonical_option normalizes option aliases."""
     assert get_canonical_option("--help") == "--help"
     assert get_canonical_option("-h") == "--help"
     assert get_canonical_option("--input") == "--input"
@@ -90,7 +89,6 @@ def test_is_manual_doc() -> None:
 
 
 def test_is_excluded_from_docs() -> None:
-    """Test that is_excluded_from_docs remains compatible with manual docs."""
     assert is_excluded_from_docs("--help") is True
     assert is_excluded_from_docs("-h") is True
     assert is_excluded_from_docs("--input") is False
@@ -98,7 +96,6 @@ def test_is_excluded_from_docs() -> None:
 
 
 def test_get_option_meta() -> None:
-    """Test that get_option_meta returns explicit, canonical, and empty metadata."""
     assert get_option_meta("--use-annotated") is CLI_OPTION_META["--use-annotated"]
     assert get_option_meta("--treat-dot-as-module") is CLI_OPTION_META["--no-treat-dot-as-module"]
     assert get_option_meta("--help") is None
@@ -107,7 +104,6 @@ def test_get_option_meta() -> None:
 
 
 def test_get_option_meta_returns_default_for_known_argparse_option(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test that get_option_meta auto-categorizes known argparse options without metadata."""
     option = "--future-option"
 
     def get_future_options() -> frozenset[str]:
@@ -119,13 +115,11 @@ def test_get_option_meta_returns_default_for_known_argparse_option(monkeypatch: 
 
 
 def test_cli_doc_slug_matches_generated_anchor_format() -> None:
-    """CLI documentation slugs should match generated page and anchor paths."""
     assert get_cli_doc_slug("--frozen-dataclasses") == "frozen-dataclasses"
     assert get_cli_doc_slug("Model Customization") == "model-customization"
 
 
 def test_cli_option_doc_path_links_to_generated_cli_reference() -> None:
-    """CLI option documentation paths should point at generated option sections."""
     assert get_cli_option_doc_path("--output-model-type") == "model-customization.md#output-model-type"
     assert (
         get_cli_option_doc_path("--output-model-type", root="/cli-reference", extension="/")
@@ -136,7 +130,6 @@ def test_cli_option_doc_path_links_to_generated_cli_reference() -> None:
 
 
 def test_manual_doc_links_are_rebased_for_the_generated_utility_page() -> None:
-    """Manual sibling and parent links remain valid when embedded one level higher."""
     generated = build_cli_docs.generate_manual_docs_section({
         "--job": "[Sibling](../general-options.md#diff-against) [Parent](../../pyproject_toml.md)"
     })
@@ -151,7 +144,6 @@ def test_manual_doc_links_are_rebased_for_the_generated_utility_page() -> None:
 
 
 def test_cli_option_doc_name_preserves_boolean_variants_and_canonicalizes_aliases() -> None:
-    """Boolean option variants have distinct sections, but regular aliases share one section."""
     assert get_cli_option_doc_name("--treat-dot-as-module") == "--treat-dot-as-module"
     assert get_cli_option_doc_name("--no-treat-dot-as-module") == "--no-treat-dot-as-module"
     assert get_cli_option_doc_name("--capitalise-enum-members") == "--capitalize-enum-members"
@@ -186,7 +178,6 @@ def test_generate_option_section_uses_canonical_anchor_for_aliases() -> None:
 
 
 def test_generate_option_section_preserves_an_explicit_input() -> None:
-    """Usage commands do not prepend the generic input to an explicit schema path."""
     section = generate_option_section(
         "--diff-against",
         CLIDocOption(
@@ -221,7 +212,6 @@ def test_generate_option_section_preserves_an_explicit_input() -> None:
     ],
 )
 def test_generate_option_section_names_the_example_input(input_schema: str | None, usage: str) -> None:
-    """Usage commands name the input file the example renders, or the generic schema without one."""
     section = generate_option_section(
         "--client-body-arguments",
         CLIDocOption(
@@ -242,7 +232,6 @@ def test_generate_option_section_names_the_example_input(input_schema: str | Non
 
 
 def test_documented_related_option_prefers_existing_generated_section() -> None:
-    """Related links should target generated sections, not argparse's longest alias."""
     documented_options = frozenset({
         "--collapse-root-models",
         "--no-use-union-operator",
@@ -267,7 +256,6 @@ def test_documented_related_option_prefers_existing_generated_section() -> None:
 
 
 def test_related_page_tags_prefer_existing_generated_section() -> None:
-    """Related page tags should keep links on generated positive BooleanOptionalAction sections."""
     documented_options = frozenset({
         "--collapse-root-models",
         "--disable-warnings",
@@ -292,7 +280,6 @@ def test_related_page_tags_prefer_existing_generated_section() -> None:
 
 
 def test_format_option_link_uses_current_category_anchor() -> None:
-    """Recipe links should stay on-page when the option belongs to the current category."""
     documented_options = frozenset({"--input", "--target-python-version", "--unknown-option"})
 
     assert _format_option_link("--input", documented_options, current_category=OptionCategory.BASE) == (
@@ -310,7 +297,6 @@ def test_format_option_link_uses_current_category_anchor() -> None:
 
 
 def test_related_option_links_use_current_category_anchor() -> None:
-    """Related option links should stay on-page when the option belongs to the current category."""
     option = build_cli_docs.CLIDocOption(
         option_name="--input",
         examples=[
@@ -339,7 +325,6 @@ def test_related_option_links_use_current_category_anchor() -> None:
 
 
 def test_category_recipe_options_have_registered_metadata() -> None:
-    """Generated recipes should not point at stale CLI option names."""
     for category, recipes in build_cli_docs.CATEGORY_RECIPES.items():
         assert isinstance(category, OptionCategory)
         assert recipes
@@ -350,7 +335,6 @@ def test_category_recipe_options_have_registered_metadata() -> None:
 
 
 def test_homepage_recipe_quick_starts_use_curated_category_metadata() -> None:
-    """README/docs-home recipes should stay bounded while linking to generated option docs."""
     section = build_cli_docs.generate_homepage_recipe_quick_starts(
         cli_reference_root="cli-reference",
         cli_reference_extension=".md",
@@ -368,7 +352,6 @@ def test_homepage_recipe_quick_starts_use_curated_category_metadata() -> None:
 
 
 def test_homepage_recipe_quick_starts_support_readme_links() -> None:
-    """README recipe links should target published extensionless docs URLs."""
     section = build_cli_docs.generate_homepage_recipe_quick_starts(
         cli_reference_root="https://datamodel-code-generator.koxudaxi.dev/cli-reference",
         cli_reference_extension="/",
@@ -380,7 +363,6 @@ def test_homepage_recipe_quick_starts_support_readme_links() -> None:
 
 
 def test_category_recipes_render_before_option_details(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Recipe sections should sit between the category option table and detailed option sections."""
     monkeypatch.setattr(
         build_cli_docs,
         "CATEGORY_RECIPES",
@@ -418,7 +400,6 @@ def test_category_recipes_render_before_option_details(monkeypatch: pytest.Monke
 
 
 def test_category_page_omits_recipes_without_category_data(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Categories without recipe data should keep the previous option-table-to-details shape."""
     monkeypatch.setattr(build_cli_docs, "CATEGORY_RECIPES", {})
     option = build_cli_docs.CLIDocOption(
         option_name="--input",
@@ -485,7 +466,6 @@ def test_topic_pages_group_documented_options_by_metadata() -> None:
 
 
 def test_topic_index_lists_generated_topic_pages() -> None:
-    """CLI reference index should link to generated focused topic pages."""
     option = CLIDocOption(
         option_name="--use-union-operator",
         examples=[
@@ -509,7 +489,6 @@ def test_topic_index_lists_generated_topic_pages() -> None:
 
 
 def test_topic_page_escapes_markdown_table_descriptions() -> None:
-    """Focused topic tables should not turn type syntax into Markdown links."""
     option = CLIDocOption(
         option_name="--no-use-union-operator",
         examples=[
@@ -532,7 +511,6 @@ def test_topic_page_escapes_markdown_table_descriptions() -> None:
 
 
 def test_cli_docs_preserve_injected_doc_example_sections() -> None:
-    """CLI docs regeneration should not delete docs examples injected by the examples builder."""
     generated = (
         "# CLI Reference\n\n"
         "## `--input-model` {#input-model}\n\n"
@@ -567,7 +545,6 @@ def test_cli_docs_preserve_injected_doc_example_sections() -> None:
 
 
 def test_manual_docs_aggregate_rewrites_sibling_links_to_local_anchors() -> None:
-    """Keep manual fragments cross-page-safe while aggregating them onto the utility page."""
     generated = build_cli_docs.generate_manual_docs_section({
         "--all-jobs": "## `--all-jobs` {#all-jobs}\n\n[`--job`](job.md#job)\n",
         "--job": "## `--job` {#job}\n\n[`--all-jobs`](all-jobs.md#all-jobs)\n",
@@ -580,7 +557,6 @@ def test_manual_docs_aggregate_rewrites_sibling_links_to_local_anchors() -> None
 
 
 def test_option_section_renders_implies_and_requires_metadata() -> None:
-    """Generated option docs should include relationship metadata from CLIOptionMeta."""
     section = generate_option_section(
         "--use-missing-sentinel",
         CLIDocOption(
@@ -614,7 +590,6 @@ def test_option_section_renders_implies_and_requires_metadata() -> None:
 
 
 def test_option_section_renders_conditional_requires_metadata() -> None:
-    """Relationship metadata should include source option value conditions."""
     section = generate_option_section(
         "--reuse-scope",
         CLIDocOption(
@@ -639,7 +614,6 @@ def test_option_section_renders_conditional_requires_metadata() -> None:
 
 
 def test_option_section_renders_conflicts_metadata() -> None:
-    """Generated option docs should include conflict metadata from CLIOptionMeta."""
     section = generate_option_section(
         "--custom-file-header",
         CLIDocOption(
@@ -663,7 +637,6 @@ def test_option_section_renders_conflicts_metadata() -> None:
 
 
 def test_relationship_summary_lists_metadata_with_links() -> None:
-    """CLI index relationship summary should list cross-option metadata."""
     option = CLIDocOption(option_name="--use-missing-sentinel")
     summary = build_cli_docs.generate_relationship_summary(
         {OptionCategory.MODEL: {"--use-missing-sentinel": option}},
@@ -691,7 +664,6 @@ def test_relationship_summary_lists_metadata_with_links() -> None:
 
 
 def test_relationship_summary_omits_empty_metadata() -> None:
-    """CLI index relationship summary should not render without relationships."""
     option = CLIDocOption(option_name="--input")
     _fail_if_not_equal(
         build_cli_docs.generate_relationship_summary(
@@ -765,7 +737,6 @@ class TestCLIOptionMetaSync:
             )
 
     def test_option_topic_and_group_are_known_and_non_empty(self) -> None:
-        """Verify that optional topic/group metadata uses known non-empty values."""
         for attr, enum_type in (("topic", OptionTopic), ("group", OptionGroup)):
             for option, meta in CLI_OPTION_META.items():
                 if (value := getattr(meta, attr)) is None:
@@ -776,7 +747,6 @@ class TestCLIOptionMetaSync:
                     pytest.fail(f"{option} {attr} value must not be empty")
 
     def test_option_topic_groups_are_allowed(self) -> None:
-        """Verify that topic metadata only uses groups allowed for that topic."""
         for option, meta in CLI_OPTION_META.items():
             if (topic := meta.topic) is None:
                 continue
@@ -791,7 +761,6 @@ class TestCLIOptionMetaSync:
             )
 
     def test_focused_topics_nav_matches_option_topics(self) -> None:
-        """Verify that focused topic docs stay linked from the site nav."""
         root = Path(__file__).resolve().parents[2]
         with (root / "zensical.toml").open("rb") as f:
             nav = tomllib.load(f)["project"]["nav"]
@@ -869,7 +838,6 @@ def _listing(title: str, items: Iterable[str]) -> str:
 
 
 def test_option_table_matches_the_config_models() -> None:
-    """The rows of the option table and the fields of the config models name each other."""
     cli_fields = {name for name, field in Config.model_fields.items() if not field.exclude}
     cli_names = {generate_name: name for name, generate_name in GENERATE_FIELD_NAMES.items()}
     fields = cli_fields | {cli_names.get(name, name) for name in GenerateConfig.model_fields}

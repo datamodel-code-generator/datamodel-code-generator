@@ -35,14 +35,12 @@ def _run_overview_sync(tmp_path: Path, readme_path: Path, docs_path: Path) -> su
 
 
 def test_check_overview_sync_reports_current_files_are_synchronized() -> None:
-    """The committed README and docs overview blocks stay in sync."""
     result = subprocess.run([sys.executable, str(SCRIPT)], check=True, capture_output=True, text=True)
 
     assert_output(result.stdout)
 
 
 def test_compare_snapshots_reports_changed_fields() -> None:
-    """Snapshot comparison reports only fields that differ."""
     readme = check_overview_sync.OverviewSnapshot(
         tagline="Generate Python data models from schema definitions in seconds.",
         badges=("badge",),
@@ -64,7 +62,6 @@ def test_compare_snapshots_reports_changed_fields() -> None:
 
 
 def test_check_overview_sync_reports_extraction_error_without_traceback(tmp_path: Path) -> None:
-    """Extraction failures should be short CI diagnostics."""
     readme_path = tmp_path / "bad-readme.md"
     docs_path = tmp_path / "docs-index.md"
     readme_path.write_text("No heading\n", encoding="utf-8")
@@ -76,7 +73,6 @@ def test_check_overview_sync_reports_extraction_error_without_traceback(tmp_path
 
 
 def test_check_overview_sync_reports_mismatched_fields(tmp_path: Path) -> None:
-    """Mismatched overview fields should be reported as CI diagnostics."""
     readme_path = tmp_path / "README.md"
     docs_path = tmp_path / "index.md"
     readme_path.write_text(
@@ -114,7 +110,6 @@ def test_check_overview_sync_reports_mismatched_fields(tmp_path: Path) -> None:
 
 
 def test_extract_badges_matches_known_badge_hosts_only() -> None:
-    """Badge extraction checks URL hosts instead of arbitrary substrings."""
     badges = check_overview_sync._extract_badges([
         "# datamodel-code-generator",
         "https://example.com/not-a-badge/img.shields.io",

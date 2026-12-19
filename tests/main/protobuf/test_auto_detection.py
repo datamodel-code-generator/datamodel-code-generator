@@ -45,7 +45,6 @@ def test_protobuf_auto_generation(
     entry: str,
     output_file: Path,
 ) -> None:
-    """Auto and explicit inputs retain identical Python bytes and runtime values."""
     input_path = PROTOBUF_AUTO_PATH / f"{schema}.proto"
     options = {"custom_file_header": "# Protobuf detection regression", "output_model_type": backend}
     match entry:
@@ -88,7 +87,6 @@ def test_protobuf_auto_generation(
 
 @pytest.mark.parametrize("schema", SCHEMAS)
 def test_protobuf_auto_compiler_oracle(schema: str, tmp_path: Path) -> None:
-    """Compile each original source directly without generator preprocessing."""
     input_path = PROTOBUF_AUTO_PATH / f"{schema}.proto"
     output_path = tmp_path / "schema.pb"
     result = protoc.main([
@@ -122,7 +120,6 @@ def test_protobuf_auto_compiler_oracle(schema: str, tmp_path: Path) -> None:
 def test_protobuf_auto_other_formats(
     control: str, input_type: InputFileType | None, entry: str, output_file: Path
 ) -> None:
-    """Declaration-like data in JSON, YAML and CSV retains its previous format."""
     input_path = PAYLOAD_PATH / f"{control}.txt"
     expected_type = InputFileType(CONTROLS[control])
     assert_input_file_type(infer_input_type(input_path.read_text(encoding="utf-8")), expected_type)
@@ -153,7 +150,6 @@ def test_protobuf_auto_other_formats(
 
 @pytest.mark.parametrize("schema", ["plain", "comments", "single", "edition_single"])
 def test_protobuf_auto_inference_imports(schema: str) -> None:
-    """Declaration inference does not load the compiler, parsers or model backends."""
     result = subprocess.check_output(
         [
             sys.executable,
@@ -170,7 +166,6 @@ def test_protobuf_auto_inference_imports(schema: str) -> None:
 def test_protobuf_auto_preserves_inference_errors(
     schema: str, entry: str, output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Unrecognized text still reports the existing inference error without compiling."""
     input_path = PAYLOAD_PATH / f"{schema}.txt"
     if entry == "cli":
         run_main_and_assert(

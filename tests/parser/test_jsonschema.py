@@ -79,7 +79,6 @@ def _json_schema_object(data: dict[str, Any]) -> JsonSchemaObject:
 
 
 def test_json_schema_object_ref_type() -> None:
-    """Keep the public ``ref_type`` property: the kind of the ``$ref``, or None without one."""
     refs = ["#/$defs/Model", "other.json#/Model", "https://example.com/schema.json", None]
     kinds = [_json_schema_object({"$ref": ref} if ref else {}).ref_type for ref in refs]
     assert_output("\n".join(f"{ref}: {kind}" for ref, kind in zip(refs, kinds, strict=True)))
@@ -88,7 +87,6 @@ def test_json_schema_object_ref_type() -> None:
 @pytest.mark.parametrize("entrypoint", ["config", "options", "api"])
 @pytest.mark.parametrize("custom_factory", [False, True])
 def test_parser_template_data_reuse(output_file: Path, entrypoint: str, *, custom_factory: bool) -> None:
-    """Keep caller template data reusable while applying each parser's extra policy."""
     case = json.loads((DATA_PATH.parent / "payloads/parser_template_data_reuse.json").read_text())
     config = JSONSchemaParserConfig(
         extra_template_data=defaultdict(partial(dict) if custom_factory else dict, case["template_data"]),
@@ -139,7 +137,6 @@ def test_parser_template_data_reuse(output_file: Path, entrypoint: str, *, custo
 
 
 def test_parser_template_data_root_cycle(output_file: Path) -> None:
-    """Retain a root alias inside the parser-owned copy without changing caller data."""
     case = json.loads((DATA_PATH.parent / "payloads/parser_template_data_reuse.json").read_text())
     config = JSONSchemaParserConfig(
         extra_template_data=defaultdict(dict, case["template_data"]),
@@ -179,7 +176,6 @@ def test_schema_validator_root_alias_uses_output_model_capability(
     output_model_type: DataModelType,
     output_file: Path,
 ) -> None:
-    """Keep direct-parser root aliases in their output family while preserving Pydantic validators."""
     input_path = DATA_PATH / "unique_items_const_draft6.json"
     model_types = get_data_model_types(
         output_model_type,
@@ -226,7 +222,6 @@ def test_schema_validator_root_alias_uses_output_model_capability(
 
 
 def test_schema_validator_retains_unique_items_for_collapsed_referenced_root_model(output_file: Path) -> None:
-    """Keep uniqueItems validation when a referenced array root model is collapsed."""
     generate(
         {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -264,7 +259,6 @@ def test_schema_validator_retains_unique_items_for_collapsed_referenced_root_mod
 
 
 def test_generated_formatter_mode_only_enabled_for_builtin() -> None:
-    """Keep no-formatter and external-formatter output outside generated fast-path dispatch."""
     model_types = get_data_model_types(
         DataModelType.PydanticV2BaseModel,
         target_python_version=PythonVersion.PY_310,
@@ -298,8 +292,6 @@ def test_generated_formatter_mode_only_enabled_for_builtin() -> None:
 
 
 def test_builtin_formatter_falls_back_for_custom_class_name_generator(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Keep invalid custom names on the full formatter's syntax-error path."""
-
     def invalid_class_name(_: str) -> str:
         return "Bad-Name"
 
@@ -331,8 +323,6 @@ def test_builtin_formatter_falls_back_for_custom_class_name_generator(monkeypatc
 
 
 def test_builtin_formatter_falls_back_for_custom_resolve_reference_action(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Keep custom trailing source on the full formatter's syntax-error path."""
-
     def invalid_resolve_reference_action(_: Iterable[str]) -> str:
         return "BROKEN = ("
 
@@ -369,14 +359,12 @@ def block_dns_by_default(mocker: MockerFixture) -> None:
 
 
 def test_schema_runtime_validation_module_preparation_skips_empty_modules() -> None:
-    """Avoid planning work for modules without opt-in runtime metadata."""
     parser = JsonSchemaParser("", generate_schema_validators=True)
 
     parser._prepare_schema_runtime_validation_module_code([SimpleNamespace(models=[])])
 
 
 def test_object_field_merges_property_count_constraints() -> None:
-    """Dictionary fields preserve schema property-count constraints."""
     parser = JsonSchemaParser("", field_constraints=True)
 
     field = parser.get_object_field(
@@ -425,7 +413,6 @@ def test_object_field_merges_property_count_constraints() -> None:
     ids=["allof-required", "root-required", "inline-required"],
 )
 def test_allof_required_preserves_empty_property_name(schema: dict[str, Any]) -> None:
-    """Test allOf required handling neither misses nor duplicates an empty property name."""
     parser = JsonSchemaParser(json.dumps(schema))
 
     parser.parse(format_=False)
@@ -438,7 +425,6 @@ def test_allof_required_preserves_empty_property_name(schema: dict[str, Any]) ->
 
 
 def test_allof_inheritance_uses_empty_original_name() -> None:
-    """Test an empty property override inherits its own type, not the generated-name collision."""
     parser = JsonSchemaParser(
         json.dumps({
             "title": "Child",
@@ -464,7 +450,6 @@ def test_allof_inheritance_uses_empty_original_name() -> None:
 
 
 def test_read_write_variants_keep_empty_and_generated_name_collision() -> None:
-    """Test request/response deduplication distinguishes empty and generated-looking source names."""
     parser = JsonSchemaParser(
         json.dumps({
             "title": "Model",
@@ -488,7 +473,6 @@ def test_read_write_variants_keep_empty_and_generated_name_collision() -> None:
 
 
 def test_empty_original_name_supports_explicit_serialization_alias() -> None:
-    """Test serialization alias lookup treats an empty original name as present."""
     parser = JsonSchemaParser(
         json.dumps({"title": "Model", "type": "object", "properties": {"": {"type": "string"}}}),
         serialization_aliases={"": "serialized"},
@@ -502,7 +486,6 @@ def test_empty_original_name_supports_explicit_serialization_alias() -> None:
 
 
 def test_schema_runtime_validation_reuses_existing_instance() -> None:
-    """Test schema runtime validation config is reused for a reference."""
     parser = JsonSchemaParser("", generate_schema_validators=True)
 
     runtime_validation = parser._schema_runtime_validation("#/Model")
@@ -511,7 +494,6 @@ def test_schema_runtime_validation_reuses_existing_instance() -> None:
 
 
 def test_schema_runtime_validation_copy_replans_unique_items_paths() -> None:
-    """Replan uniqueItems rules from the variant schema and visible fields."""
     parser = JsonSchemaParser("")
     source_path = "#/UniqueItemsSource"
     target_path = "#/UniqueItemsTarget"
@@ -541,7 +523,6 @@ def test_schema_runtime_validation_copy_replans_unique_items_paths() -> None:
 
 
 def test_schema_validator_helpers_disabled(tmp_path: Path) -> None:
-    """Without --generate-schema-validators, property counts and a oneOf of required names add no validation."""
     run_generate_and_assert(
         input_={
             "type": "object",
@@ -560,7 +541,6 @@ def test_schema_validator_helpers_disabled(tmp_path: Path) -> None:
 
 
 def test_schema_validator_property_count_helper_caches_effective_allof_rule(tmp_path: Path) -> None:
-    """The property counts of allOf members make one rule for the model."""
     run_generate_and_assert(
         input_={
             "type": "object",
@@ -578,7 +558,6 @@ def test_schema_validator_property_count_helper_caches_effective_allof_rule(tmp_
 
 
 def test_schema_validator_adds_all_of_missing_required_field() -> None:
-    """Materialize a required field supplied only by an allOf branch."""
     parser = JsonSchemaParser(
         json.dumps({
             "title": "MissingRequired",
@@ -598,7 +577,6 @@ def test_schema_validator_adds_all_of_missing_required_field() -> None:
 
 
 def test_schema_validator_pattern_property_helpers_collect_inherited_sources() -> None:
-    """Test patternProperties helper walks usable inherited schema sources."""
     parser = JsonSchemaParser("", generate_schema_validators=True)
     parser.raw_obj = {"$defs": {"Loop": {"allOf": [{"$ref": "#/$defs/Loop"}]}}}
     obj = JsonSchemaObject.model_validate({
@@ -625,7 +603,6 @@ def test_parse_id_traverses_property_names_schema() -> None:
 
 
 def test_traverse_schema_objects_preserves_builtin_callback_order() -> None:
-    """Visit built-in child schema fields in their established order."""
     parser = JsonSchemaParser("", generate_schema_validators=True)
     obj = JsonSchemaObject.model_validate({
         "items": {"type": "string"},
@@ -654,7 +631,6 @@ def test_traverse_schema_objects_preserves_builtin_callback_order() -> None:
 
 
 def test_traverse_schema_objects_handles_conditional_schemas_without_child_fields() -> None:
-    """Traverse conditional extras only when schema validators are enabled."""
     obj = JsonSchemaObject.model_validate({
         "if": {"type": "object"},
         "then": {"type": "array"},
@@ -684,7 +660,6 @@ def test_traverse_schema_objects_handles_conditional_schemas_without_child_field
 
 
 def test_traverse_schema_objects_keeps_explicit_empty_child_fields_on_regular_path() -> None:
-    """Do not classify explicitly empty or null child fields as unprovided leaves."""
     parser = JsonSchemaParser("")
     obj = JsonSchemaObject.model_validate({
         "items": None,
@@ -710,7 +685,6 @@ def test_traverse_schema_objects_keeps_explicit_empty_child_fields_on_regular_pa
 
 
 def test_traverse_schema_objects_skips_builtin_leaf_children() -> None:
-    """Stop after the callback for a built-in primitive leaf schema."""
     parser = JsonSchemaParser("")
     visited: list[str] = []
 
@@ -727,8 +701,6 @@ def test_traverse_schema_objects_skips_builtin_leaf_children() -> None:
 
 
 def test_traverse_schema_objects_falls_back_for_parser_subclass_children() -> None:
-    """Keep subclass-defined child traversal reachable for schemas with no built-in children."""
-
     class ExtensionSchema(JsonSchemaObject):
         children: list[JsonSchemaObject] = pydantic.Field(default_factory=list)
 
@@ -770,7 +742,6 @@ def test_traverse_schema_objects_falls_back_for_parser_subclass_children() -> No
 
 
 def test_parse_obj_returns_when_merged_ref_still_has_ref(mocker: MockerFixture) -> None:
-    """Test parse_obj stops after parsing a schema-keyword ref that still resolves as a ref."""
     parser = JsonSchemaParser("")
     obj = JsonSchemaObject.model_validate({"$ref": "#/$defs/Target", "minLength": 1})
     mocker.patch.object(parser, "_merge_ref_with_schema", return_value=obj)
@@ -799,13 +770,11 @@ def test_get_model_by_path(schema: dict, path: str, model: dict) -> None:
 
 @pytest.mark.parametrize("path", [["0"], [0]])
 def test_get_model_by_path_preserves_integer_keys(path: list[str] | list[int]) -> None:
-    """Keep both supported key types when decoding raw lookup paths."""
     assert get_model_by_path([{"type": "integer"}], path) == {"type": "integer"}
     assert get_model_by_path({"0": {"type": "string"}}, path) == {"type": "string"}
 
 
 def test_ref_raw_schema_decodes_json_pointer_segments_once() -> None:
-    """Keep decoded pointer tokens from being decoded again during lookup."""
     once_value = {"type": "string"}
     schema = {
         "$defs": {
@@ -839,14 +808,12 @@ def test_ref_raw_schema_decodes_json_pointer_segments_once() -> None:
     ],
 )
 def test_get_model_by_path_rejects_invalid_list_index(path: str, match: str) -> None:
-    """Test list-index pointer segments are validated, not fed to raw list indexing."""
     schema = {"a": [{"x": 1}, {"y": 2}]}
     with pytest.raises(Error, match=match):
         get_model_by_path(schema, path.split("/"))
 
 
 def test_get_model_by_path_rejects_overlong_list_index() -> None:
-    """Test a digit string above the int conversion limit raises Error, not ValueError."""
     schema = {"a": [{"x": 1}]}
     overlong = "9" * (sys.get_int_max_str_digits() + 1)
     with pytest.raises(Error, match="integer string is too long to parse"):
@@ -854,7 +821,6 @@ def test_get_model_by_path_rejects_overlong_list_index() -> None:
 
 
 def test_split_json_pointer_slow_path_rejects_invalid_list_index() -> None:
-    """Test the slow-path pointer traversal applies the same list-index guard."""
     # "~1" forces the slow path; the escaped key resolves to a list, then the next
     # segment is an invalid index.
     schema = {"weird/key": ["x", "y"]}
@@ -863,7 +829,6 @@ def test_split_json_pointer_slow_path_rejects_invalid_list_index() -> None:
 
 
 def test_split_json_pointer_slow_path_preserves_out_of_range_index() -> None:
-    """Let deferred pointer resolution diagnose a valid but unavailable list index."""
     schema = {"weird/key": ["x", "y"]}
     assert split_json_pointer(schema, "weird~1key/1") == ["weird/key", "1"]
     assert split_json_pointer(schema, "weird~1key/9") == ["weird/key", "9"]
@@ -878,7 +843,6 @@ def test_split_json_pointer_slow_path_preserves_out_of_range_index() -> None:
     ],
 )
 def test_parse_deferred_json_pointer_rejects_invalid_array_index(ref: str, match: str) -> None:
-    """Do not classify syntactically invalid array indices as dangling references."""
     parser = JsonSchemaParser("")
     with pytest.raises(Error, match=match):
         parser.parse_json_pointer({"items": [{}]}, ref, [])
@@ -889,7 +853,6 @@ def test_parse_deferred_json_pointer_rejects_invalid_array_index(ref: str, match
     reason="the int string-conversion length limit is switched off",
 )
 def test_parse_deferred_json_pointer_rejects_overlong_array_index() -> None:
-    """Keep integer-conversion failures outside dangling-reference diagnostics."""
     parser = JsonSchemaParser("")
     overlong = "9" * (sys.get_int_max_str_digits() + 1)
     with pytest.raises(Error, match="integer string is too long to parse"):
@@ -913,18 +876,15 @@ def test_json_schema_object_validates_custom_base_path(
     value: object,
     expected: str | list[str] | None,
 ) -> None:
-    """Test schema custom base paths preserve valid scalar, list, and null values."""
     assert JsonSchemaObject.model_validate({"customBasePath": value}).custom_base_path == expected
 
 
 def test_json_schema_object_rejects_invalid_custom_base_path_list_item() -> None:
-    """Test invalid list members report the schema extension name."""
     with pytest.raises(Error, match="customBasePath must be a dotted Python identifier path: 1"):
         JsonSchemaObject.model_validate({"customBasePath": ["custom.Base", 1]})
 
 
 def test_get_x_python_import_path_handles_empty_and_incomplete_metadata() -> None:
-    """Test x-python-import accepts an empty object but rejects partial metadata."""
     parser = JsonSchemaParser("")
 
     assert parser._get_x_python_import_path({}) is None
@@ -935,7 +895,6 @@ def test_get_x_python_import_path_handles_empty_and_incomplete_metadata() -> Non
 
 
 def test_get_ref_data_type_uses_cached_validated_definition_facts(mocker: MockerFixture) -> None:
-    """Use facts from the already validated definition instead of validating the ref target again."""
     parser = JsonSchemaParser(
         json.dumps({
             "type": "object",
@@ -963,7 +922,6 @@ def test_get_ref_data_type_uses_cached_validated_definition_facts(mocker: Mocker
 
 
 def test_get_ref_data_type_falls_back_when_facts_are_not_cached(mocker: MockerFixture) -> None:
-    """Keep the validation fallback for refs that were not parsed and cached first."""
     parser = JsonSchemaParser("")
     parser.raw_obj = {"$defs": {"User": {"type": "object"}}}
     load_ref_schema_object = mocker.spy(parser, "_load_ref_schema_object")
@@ -974,8 +932,6 @@ def test_get_ref_data_type_falls_back_when_facts_are_not_cached(mocker: MockerFi
 
 
 def test_local_ref_false_schema_facts_fall_back_for_custom_hooks(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Keep custom loader, validator, and schema construction hooks observable."""
-
     class LoaderOverrideParser(JsonSchemaParser):
         loaded_refs: ClassVar[list[str]] = []
 
@@ -1052,8 +1008,6 @@ def test_local_ref_false_schema_facts_fall_back_for_custom_hooks(monkeypatch: py
 
 
 def test_local_ref_false_schema_preserves_custom_fact_cache_output() -> None:
-    """Do not let a custom cache transform change false-ref branch selection."""
-
     class FactCacheOverrideParser(JsonSchemaParser):
         cached_refs: ClassVar[list[str]] = []
 
@@ -1088,8 +1042,6 @@ def test_local_ref_false_schema_preserves_custom_fact_cache_output() -> None:
 
 
 def test_local_ref_false_schema_fast_path_matches_validation_path() -> None:
-    """Keep generated output identical to repeated reference validation."""
-
     class ValidationPathParser(JsonSchemaParser):
         def _uses_builtin_false_ref_facts(self) -> bool:
             return False
@@ -1105,8 +1057,6 @@ def test_local_ref_false_schema_fast_path_matches_validation_path() -> None:
 
 
 def test_array_items_constraints_fast_path_falls_back_for_subclasses() -> None:
-    """Keep parser and schema subclasses on the conventional constraint path."""
-
     class ConstraintParser(JsonSchemaParser):
         @classmethod
         def _get_array_max_items_constraints(cls, _obj: JsonSchemaObject) -> list[int]:
@@ -1121,8 +1071,6 @@ def test_array_items_constraints_fast_path_falls_back_for_subclasses() -> None:
 
 
 def test_array_items_constraints_fast_path_matches_conventional_large_schema() -> None:
-    """Keep large-schema output byte-identical to the conventional path."""
-
     class ConventionalArrayConstraintParser(JsonSchemaParser):
         pass
 
@@ -1137,7 +1085,6 @@ def test_array_items_constraints_fast_path_matches_conventional_large_schema() -
 
 
 def test_resolve_local_ref_path_caches_safe_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Avoid resolving the same local ref path repeatedly after it has passed safety checks."""
     parser = JsonSchemaParser(tmp_path / "schema.json")
     target = tmp_path / "schema.json"
     original_resolve = Path.resolve
@@ -1158,7 +1105,6 @@ def test_resolve_local_ref_path_caches_safe_paths(tmp_path: Path, monkeypatch: p
 
 
 def test_json_schema_directory_input_reads_each_source_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test directory input source text is materialized once per parse."""
     user_path, pet_path = _write_simple_json_schemas(tmp_path)
     read_counts = _track_reads(tmp_path, monkeypatch)
 
@@ -1171,7 +1117,6 @@ def test_json_schema_directory_input_reads_each_source_once(tmp_path: Path, monk
 
 
 def test_json_schema_path_list_input_reads_each_source_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test list input source text is materialized once per parse."""
     user_path, pet_path = _write_simple_json_schemas(tmp_path)
     read_counts = _track_reads(tmp_path, monkeypatch)
 
@@ -1199,13 +1144,11 @@ def test_held_root_ids_late_list_input() -> None:
 
 
 def test_json_schema_parser_warns_for_non_dict_text_source() -> None:
-    """Test non-dict text sources are skipped with a warning."""
     with pytest.warns(UserWarning, match=r"\. is empty or not a dict\. Skipping this file"):
         JsonSchemaParser("[1]").parse(format_=False)
 
 
 def test_json_schema_parser_load_source_dict_rejects_non_dict_text_source() -> None:
-    """Reject non-dict text data before parsing a JSON Schema source."""
     parser = JsonSchemaParser("")
 
     with pytest.raises(TypeError, match="Expected dict, got list"):
@@ -1213,7 +1156,6 @@ def test_json_schema_parser_load_source_dict_rejects_non_dict_text_source() -> N
 
 
 def test_json_schema_parser_load_source_dict_rejects_non_dict_cached_source() -> None:
-    """Reject non-dict parsed data before parsing a JSON Schema source."""
     parser = JsonSchemaParser("")
 
     with pytest.raises(TypeError, match="Expected dict, got list"):
@@ -1221,7 +1163,6 @@ def test_json_schema_parser_load_source_dict_rejects_non_dict_cached_source() ->
 
 
 def test_track_reads_ignores_paths_outside_tmp_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test read tracking ignores files outside the temporary schema directory."""
     read_counts = _track_reads(tmp_path, monkeypatch)
 
     assert Path(__file__).read_text(encoding="utf-8")
@@ -1527,7 +1468,6 @@ def test_json_schema_ref_url_from_local_http_path_with_extension(tmp_path: Path,
     ],
 )
 def test_json_schema_ref_url_from_local_http_path_invalid_path(tmp_path: Path, ref: str) -> None:
-    """Test invalid local HTTP JSON schema reference paths are rejected."""
     parser = JsonSchemaParser("", allow_remote_refs=False, http_local_ref_path=tmp_path)
 
     with pytest.raises(Error, match="Unsupported local HTTP \\$ref URL path"):
@@ -1535,7 +1475,6 @@ def test_json_schema_ref_url_from_local_http_path_invalid_path(tmp_path: Path, r
 
 
 def test_json_schema_ref_url_from_local_http_path_missing_file(tmp_path: Path) -> None:
-    """Test missing local HTTP JSON schema references show the attempted local paths."""
     parser = JsonSchemaParser("", allow_remote_refs=False, http_local_ref_path=tmp_path)
 
     with pytest.raises(Error, match=r"\$ref local file not found for http://example.com/schema"):
@@ -1545,7 +1484,6 @@ def test_json_schema_ref_url_from_local_http_path_missing_file(tmp_path: Path) -
 def test_json_schema_ref_url_from_local_http_path_ignores_non_http_scheme(
     tmp_path: Path, mocker: MockerFixture
 ) -> None:
-    """Test local HTTP path resolution does not handle non-HTTP URL schemes."""
     (tmp_path / "example.com").mkdir()
     (tmp_path / "example.com" / "schema.json").write_text('{"type": "string"}', encoding="utf-8")
     parser = JsonSchemaParser("", http_local_ref_path=tmp_path)
@@ -1555,7 +1493,6 @@ def test_json_schema_ref_url_from_local_http_path_ignores_non_http_scheme(
 
 
 def test_json_schema_ref_url_from_local_http_path_symlink_escape(tmp_path: Path) -> None:
-    """Test local HTTP JSON schema references cannot escape the schema store through symlinks."""
     schema_store = tmp_path / "schemas"
     local_schema = schema_store / "example.com" / "schema.json"
     local_schema.parent.mkdir(parents=True)
@@ -1712,14 +1649,12 @@ def test_apply_root_model_sequence_interface_skips_disabled_alias_and_empty_fiel
     data_model_root: RootModel | TypeAlias,
     fields: list[DataModelFieldBase],
 ) -> None:
-    """Sequence interface helpers are skipped unless the opt-in target is a concrete RootModel with a field."""
     parser._apply_root_model_sequence_interface(data_model_root, fields)
 
     assert data_model_root.methods == []
 
 
 def test_apply_root_model_sequence_interface_skips_non_sequence_root() -> None:
-    """Sequence interface helpers are skipped for scalar RootModel classes."""
     parser = JsonSchemaParser("", use_root_model_sequence_interface=True)
     root_model = _root_model([_root_model_sequence_field(DataType(type="str"))])
 
@@ -1739,7 +1674,6 @@ def test_apply_root_model_sequence_interface_skips_optional_root_field(
     required: bool,
     nullable: bool | None,
 ) -> None:
-    """Sequence interface helpers are skipped when the root field can be None."""
     parser = JsonSchemaParser("", use_root_model_sequence_interface=True)
     root_model = _root_model([
         _root_model_sequence_field(
@@ -1755,7 +1689,6 @@ def test_apply_root_model_sequence_interface_skips_optional_root_field(
 
 
 def test_apply_root_model_sequence_interface_skips_models_without_sequence_method() -> None:
-    """The parser only applies helpers to RootModel implementations that expose the method."""
     parser = JsonSchemaParser("", use_root_model_sequence_interface=True)
     base_model = BaseModel(
         fields=[_root_model_sequence_field(_root_model_sequence_type(DataType(type="str")))],
@@ -1786,7 +1719,6 @@ def test_apply_root_model_sequence_interface_adds_sequence_helpers(
     expected_item_hint: str,
     expected_slice_hint: str,
 ) -> None:
-    """Sequence interface helpers use the wrapped item hint, falling back to Any when needed."""
     parser = JsonSchemaParser("", use_root_model_sequence_interface=True)
     root_model = _root_model([_root_model_sequence_field(data_type)])
 
@@ -1818,7 +1750,6 @@ def test_apply_root_model_sequence_interface_adds_sequence_helpers(
     ],
 )
 def test_get_root_model_sequence_type(data_type: DataType, expected_type: str | None) -> None:
-    """The parser recognizes only non-optional list and sequence RootModel types."""
     parser = JsonSchemaParser("")
 
     result = parser._get_root_model_sequence_type(data_type)
@@ -1996,7 +1927,6 @@ def test_get_data_type_array(schema_types: list[str], result_types: list[str]) -
 
 @pytest.mark.allow_direct_assert
 def test_array_union_constraint_alias_uses_custom_get_data_type() -> None:
-    """Keep custom data-type parser hooks active while rendering internal aliases."""
     model_types = get_data_model_types(
         DataModelType.PydanticV2BaseModel,
         target_python_version=PythonVersion.PY_310,
@@ -2030,20 +1960,17 @@ def test_array_union_constraint_alias_uses_custom_get_data_type() -> None:
 
 
 def test_additional_imports() -> None:
-    """Test that additional imports are inside imports container."""
     new_parser = JsonSchemaParser(source="", additional_imports=["collections.deque"])
     assert len(new_parser.imports) == 1
     assert new_parser.imports["collections"] == {"deque"}
 
 
 def test_additional_imports_reject_invalid_import_path() -> None:
-    """Reject direct parser configuration that could inject generated statements."""
     with pytest.raises(Error, match="additional_imports must be a Python import path composed of identifiers"):
         JsonSchemaParser(source="", additional_imports=["collections.deque\nINJECTION_MARKER = 1"])
 
 
 def test_additional_imports_reject_non_string_after_config_mutation() -> None:
-    """Keep the package error contract when a validated parser config is mutated."""
     config = JSONSchemaParserConfig()
     config.additional_imports = [1]  # ty: ignore[invalid-assignment]
 
@@ -2055,7 +1982,6 @@ def test_additional_imports_reject_non_string_after_config_mutation() -> None:
 
 
 def test_no_additional_imports() -> None:
-    """Test that not additional imports are not affecting imports container."""
     new_parser = JsonSchemaParser(
         source="",
     )
@@ -2063,19 +1989,16 @@ def test_no_additional_imports() -> None:
 
 
 def test_class_decorators() -> None:
-    """Test that class decorators are stored in parser."""
     new_parser = JsonSchemaParser(source="", class_decorators=["@dataclass_json"])
     assert new_parser.class_decorators == ["@dataclass_json"]
 
 
 def test_class_decorators_multiple() -> None:
-    """Test that multiple class decorators are stored in parser."""
     new_parser = JsonSchemaParser(source="", class_decorators=["@dataclass_json", "@my_decorator"])
     assert new_parser.class_decorators == ["@dataclass_json", "@my_decorator"]
 
 
 def test_no_class_decorators() -> None:
-    """Test that no class decorators results in empty list."""
     new_parser = JsonSchemaParser(source="")
     assert new_parser.class_decorators == []
 
@@ -2122,8 +2045,6 @@ def test_no_class_decorators() -> None:
     ],
 )
 def test_json_schema_parser_extension(source_obj: dict[str, Any], generated_classes: str) -> None:
-    """Test JSON schema parser extension with alt_type support."""
-
     class AltJsonSchemaObject(JsonSchemaObject):
         properties: Optional[dict[str, Union[AltJsonSchemaObject, bool]]] = None  # noqa: UP007, UP045
         alt_type: Optional[str] = None  # noqa: UP045
@@ -2144,7 +2065,6 @@ def test_json_schema_parser_extension(source_obj: dict[str, Any], generated_clas
 
 
 def test_create_data_model_with_frozen_dataclasses() -> None:
-    """Test _create_data_model when frozen_dataclasses attribute exists."""
     parser = JsonSchemaParser(
         "",
         data_model_type=DataClass,
@@ -2164,7 +2084,6 @@ def test_create_data_model_with_frozen_dataclasses() -> None:
 
 
 def test_create_data_model_with_keyword_only() -> None:
-    """Test _create_data_model when keyword_only attribute exists."""
     parser = JsonSchemaParser(
         "",
         data_model_type=DataClass,
@@ -2245,7 +2164,6 @@ def test_create_data_model_without_existing_dataclass_arguments() -> None:
 
 
 def test_create_data_model_frozen_and_keyword_only_cleanup() -> None:
-    """Test that frozen and keyword_only are popped from kwargs when existing args present."""
     parser = JsonSchemaParser(
         "",
         data_model_type=DataClass,
@@ -2269,7 +2187,6 @@ def test_create_data_model_frozen_and_keyword_only_cleanup() -> None:
 
 
 def test_create_data_model_with_complex_existing_arguments() -> None:
-    """Test _create_data_model with complex existing dataclass_arguments that get merged."""
     parser = JsonSchemaParser(
         "",
         data_model_type=DataClass,
@@ -2337,7 +2254,6 @@ def test_create_data_model_non_dataclass_with_dataclass_arguments() -> None:
 
 
 def test_parse_type_mappings_invalid_format() -> None:
-    """Test _parse_type_mappings raises ValueError for invalid format."""
     with pytest.raises(ValueError, match="Invalid type mapping format"):
         Parser._parse_type_mappings(["invalid_without_equals"])
 
@@ -2351,7 +2267,6 @@ def test_parse_type_mappings_valid_formats() -> None:
 
 
 def test_get_type_with_mappings_to_format() -> None:
-    """Test _get_type_with_mappings mapping to a format within type_formats."""
     parser = JsonSchemaParser(
         source="",
         type_mappings=["binary=byte"],
@@ -2361,7 +2276,6 @@ def test_get_type_with_mappings_to_format() -> None:
 
 
 def test_get_type_with_mappings_to_type_default() -> None:
-    """Test _get_type_with_mappings mapping to a top-level type's default."""
     parser = JsonSchemaParser(
         source="",
         type_mappings=["binary=boolean"],
@@ -2371,7 +2285,6 @@ def test_get_type_with_mappings_to_type_default() -> None:
 
 
 def test_get_type_with_mappings_unknown_target_fallback() -> None:
-    """Test _get_type_with_mappings falls back to _get_type for unknown target."""
     parser = JsonSchemaParser(
         source="",
         type_mappings=["binary=unknown_format"],
@@ -2437,7 +2350,6 @@ def test_get_ref_body_from_url_file_unc_path(mocker: MockerFixture) -> None:
 
 
 def test_get_ref_body_from_url_file_local_path(mocker: MockerFixture) -> None:
-    """Test _get_ref_body_from_url handles local file:// URLs (no netloc)."""
     parser = JsonSchemaParser("", allow_remote_refs=True)
     mock_load = mocker.patch(
         "datamodel_code_generator.parser.jsonschema.load_data_from_path",
@@ -2453,7 +2365,6 @@ def test_get_ref_body_from_url_file_local_path(mocker: MockerFixture) -> None:
 
 
 def test_merge_ref_with_schema_no_ref() -> None:
-    """Test _merge_ref_with_schema returns object unchanged when no $ref is present."""
     parser = JsonSchemaParser("")
     obj = JsonSchemaObject.model_validate({"type": "string", "minLength": 5})
     result = parser._merge_ref_with_schema(obj)
@@ -2556,7 +2467,6 @@ def test_parse_combined_schema_anyof_with_ref_and_schema_keywords() -> None:
 
 
 def test_parse_enum_empty_enum_not_nullable() -> None:
-    """Test parse_enum returns null type when enum_fields is empty and not nullable."""
     parser = JsonSchemaParser("")
     obj = JsonSchemaObject.model_validate({"type": "integer", "enum": []})
     result = parser.parse_enum("EmptyEnum", obj, ["EmptyEnum"])
@@ -2569,7 +2479,6 @@ def test_parser_refuses_use_annotated_without_field_constraints() -> None:
 
 
 def test_parse_object_and_parse_enum_warn_that_unique_is_ignored() -> None:
-    """The ``unique`` argument of parse_object() and parse_enum() is ignored, and a false one warns."""
     parser = JsonSchemaParser("")
 
     with pytest.warns(UserWarning, match=r"JsonSchemaParser\.parse_object\(\) ignore `unique` argument"):
@@ -2579,13 +2488,11 @@ def test_parse_object_and_parse_enum_warn_that_unique_is_ignored() -> None:
 
 
 def test_json_schema_object_ref_object_name_is_the_last_segment_of_the_reference() -> None:
-    """``ref_object_name`` names the last segment of ``$ref``, and is empty without one."""
     assert JsonSchemaObject.model_validate({"$ref": "#/definitions/Pet"}).ref_object_name == "Pet"
     assert not JsonSchemaObject.model_validate({"type": "string"}).ref_object_name
 
 
 def test_parse_enum_preserves_explicit_null_member() -> None:
-    """Keep a native JSON null member distinct from an unset field default."""
     from datamodel_code_generator.model.enum import NULL_ENUM_MEMBER_VALUE, Enum
 
     parser = JsonSchemaParser("")
@@ -2598,7 +2505,6 @@ def test_parse_enum_preserves_explicit_null_member() -> None:
 
 
 def test_timestamp_with_time_zone_format() -> None:
-    """Test that PostgreSQL timestamp with time zone format maps to datetime."""
     from datamodel_code_generator.parser.jsonschema import json_schema_data_formats
 
     assert json_schema_data_formats["string"]["timestamp with time zone"] == Types.date_time
@@ -2617,7 +2523,6 @@ def test_timestamp_with_time_zone_format() -> None:
     ],
 )
 def test_json_schema_standard_string_formats_map_to_string(format_: str) -> None:
-    """Test standard JSON Schema string formats without dedicated Python types."""
     from datamodel_code_generator.parser.jsonschema import json_schema_data_formats
 
     assert json_schema_data_formats["string"][format_] == Types.string
@@ -2668,7 +2573,6 @@ def test_get_python_type_flags(x_python_type: str, expected: dict[str, bool]) ->
 
 
 def test_bind_python_type_carries_shared_structure_and_ordered_imports() -> None:
-    """One parsed expression drives rendering, imports, and copied DataTypes."""
     parser = JsonSchemaParser("")
     obj = JsonSchemaObject.model_validate({
         "type": "string",
@@ -2703,7 +2607,6 @@ def test_bind_python_type_carries_shared_structure_and_ordered_imports() -> None
 
 
 def test_parse_nested_inline_inherited_schema_fields() -> None:
-    """Nested inline allOf declarations are parsed in their inherited owner scope."""
     parser = JsonSchemaParser("")
     reference = parser.model_resolver.add_ref("#/$defs/Derived", resolved=True)
     schema = JsonSchemaObject.model_validate({
@@ -2725,7 +2628,6 @@ def test_parse_nested_inline_inherited_schema_fields() -> None:
 
 
 def test_merge_all_of_mapping_accepts_only_object_type_lists() -> None:
-    """Merge singleton object type lists without accepting mixed types."""
     parser = JsonSchemaParser("")
     object_only = JsonSchemaObject.model_validate({
         "allOf": [{"type": ["object"], "additionalProperties": {"type": "integer"}}]
@@ -2742,7 +2644,6 @@ def test_merge_all_of_mapping_accepts_only_object_type_lists() -> None:
 
 
 def test_resolve_type_name_from_definitions() -> None:
-    """Test _resolve_type_name_from_definitions resolves imports from $defs with x-python-import."""
     schema_dict: dict[str, Any] = {
         "type": "object",
         "properties": {"status": {"$ref": "#/$defs/Status"}},
@@ -2764,7 +2665,6 @@ def test_resolve_type_name_from_definitions() -> None:
 
 
 def test_resolve_type_name_from_definitions_not_found() -> None:
-    """Test _resolve_type_name_from_definitions returns None when type not in $defs."""
     schema_dict: dict[str, Any] = {"type": "object", "properties": {"name": {"type": "string"}}}
     parser = JsonSchemaParser(json.dumps(schema_dict))
     parser.raw_obj = schema_dict
@@ -2774,7 +2674,6 @@ def test_resolve_type_name_from_definitions_not_found() -> None:
 
 
 def test_resolve_type_name_from_definitions_no_x_python_import() -> None:
-    """Test _resolve_type_name_from_definitions returns the Reference of a $defs entry without x-python-import."""
     schema_dict: dict[str, Any] = {
         "type": "object",
         "properties": {"status": {"$ref": "#/$defs/Status"}},
@@ -2805,8 +2704,6 @@ def test_resolve_type_name_from_definitions_exception_handling() -> None:
 
 @pytest.mark.parametrize("node_count", [100, 200, 400])
 def test_request_response_negative_ring_caches_each_graph_node_once(node_count: int) -> None:
-    """A negative reference ring is traversed once and cached for both variants."""
-
     class CountingJsonSchemaParser(JsonSchemaParser):
         graph_node_calls: Counter[str]
 
@@ -2848,7 +2745,6 @@ def test_request_response_negative_ring_caches_each_graph_node_once(node_count: 
 
 
 def test_request_response_variant_graph_handles_cached_and_internal_refs() -> None:
-    """Variant reachability stops at cached negatives and internal variants."""
     schema: dict[str, Any] = {
         "$defs": {
             "Leaf": {"type": "object", "properties": {"value": {"type": "string"}}},
@@ -2874,7 +2770,6 @@ def test_request_response_variant_graph_handles_cached_and_internal_refs() -> No
 
 
 def test_request_response_schema_graph_helper_edges() -> None:
-    """Schema graph helpers cover tuple items and inline property names."""
     parser = JsonSchemaParser("")
     tuple_schema = JsonSchemaObject.model_validate({
         "items": [{"type": "string"}, False],
@@ -2901,7 +2796,6 @@ def test_request_response_schema_graph_helper_edges() -> None:
 
 
 def test_request_response_variant_affix_keeps_numeric_suffix() -> None:
-    """Variant affixes precede collision indexes."""
     parser = JsonSchemaParser(
         "",
         class_name_prefix="Api",
@@ -2931,7 +2825,6 @@ def test_request_response_variant_affix_keeps_numeric_suffix() -> None:
 
 
 def test_request_response_typed_dict_additional_properties_metadata_uses_variants() -> None:
-    """TypedDict extra-item hints and dependency metadata point at matching variants."""
     model_types = get_data_model_types(
         DataModelType.TypingTypedDict,
         target_python_version=PythonVersion.PY_312,
@@ -2973,7 +2866,6 @@ def test_request_response_typed_dict_additional_properties_metadata_uses_variant
 
 
 def test_request_response_runtime_validation_is_copied_filtered_and_retargeted() -> None:
-    """Runtime rules are independent per variant and use only matching fields and refs."""
     schema: dict[str, Any] = {
         "$defs": {
             "Child": {
@@ -3060,7 +2952,6 @@ def test_request_response_runtime_validation_is_copied_filtered_and_retargeted()
 
 
 def test_request_response_runtime_validation_copy_handles_empty_optional_parts() -> None:
-    """Copy pattern rules without an additional type and discard fully filtered conditional rules."""
     parser = JsonSchemaParser(
         "",
         read_only_write_only_model_type=ReadOnlyWriteOnlyModelType.RequestResponse,
@@ -3122,7 +3013,6 @@ def test_request_response_runtime_validation_copy_handles_empty_optional_parts()
 
 
 def test_all_mode_skips_empty_variant_model() -> None:
-    """Do not register an empty variant in all-model mode."""
     parser = JsonSchemaParser(
         "",
         read_only_write_only_model_type=ReadOnlyWriteOnlyModelType.All,
@@ -3146,7 +3036,6 @@ def test_all_mode_skips_empty_variant_model() -> None:
 
 
 def test_json_schema_object_x_property_names_dict() -> None:
-    """Test OpenAPI x-propertyNames dict is normalized to propertyNames."""
     obj = JsonSchemaObject.model_validate({"x-propertyNames": {"type": "string", "pattern": "^x-"}})
     ignored = JsonSchemaObject.model_validate({"x-propertyNames": "ignored"})
 
@@ -3158,7 +3047,6 @@ def test_json_schema_object_x_property_names_dict() -> None:
 
 
 def test_set_additional_properties_schema_allows_extra_without_typed_runtime() -> None:
-    """Test schema-valued additionalProperties allows extras without typed extra validation."""
     parser = JsonSchemaParser("", use_closed_typed_dict=False)
     parser.extra_template_data["#/Model"] = {}
     parser.set_additional_properties(
@@ -3169,7 +3057,6 @@ def test_set_additional_properties_schema_allows_extra_without_typed_runtime() -
 
 
 def test_set_additional_properties_schema_keeps_typed_dict_extra_items_metadata() -> None:
-    """Test schema-valued additionalProperties still feeds PEP 728 TypedDict metadata."""
     parser = JsonSchemaParser("", use_closed_typed_dict=True)
     parser.extra_template_data["#/Model"] = {}
 
@@ -3186,7 +3073,6 @@ def test_set_additional_properties_schema_keeps_typed_dict_extra_items_metadata(
 
 
 def test_set_unevaluated_properties_schema_allows_extra_without_typed_runtime() -> None:
-    """Test schema-valued unevaluatedProperties allows extras without typed extra validation."""
     parser = JsonSchemaParser("")
     parser.extra_template_data["#/Model"] = {}
 
@@ -3199,7 +3085,6 @@ def test_set_unevaluated_properties_schema_allows_extra_without_typed_runtime() 
 
 
 def test_standard_schema_metadata_is_included_in_field_extras() -> None:
-    """Test standard metadata keys are preserved as field extras by default."""
     parser = JsonSchemaParser("")
     obj = JsonSchemaObject.model_validate({
         "type": "string",
@@ -3220,7 +3105,6 @@ def test_standard_schema_metadata_is_included_in_field_extras() -> None:
 
 
 def test_field_extra_keys_without_x_prefix_removes_exact_prefix() -> None:
-    """Test x-prefixed field extras remove only the exact extension prefix."""
     parser = JsonSchemaParser("", field_extra_keys_without_x_prefix={"x-xml"})
     obj = JsonSchemaObject.model_validate({"type": "string", "x-xml": {"name": "field"}})
 
@@ -3228,7 +3112,6 @@ def test_field_extra_keys_without_x_prefix_removes_exact_prefix() -> None:
 
 
 def test_standard_schema_metadata_is_included_in_model_extras() -> None:
-    """Test standard metadata keys are preserved as model extras by default."""
     parser = JsonSchemaParser("")
     parser.extra_template_data["#/Model"] = {}
     obj = JsonSchemaObject.model_validate({
@@ -3305,7 +3188,6 @@ def test_standard_schema_metadata_is_included_in_model_extras() -> None:
     ],
 )
 def test_build_lightweight_type_edge_cases(schema: dict[str, Any], type_hint: str) -> None:
-    """Test lightweight type inference for boolean and complex schemas."""
     parser = JsonSchemaParser("")
     data_type = parser._build_lightweight_type(JsonSchemaObject.model_validate(schema))
     assert data_type is not None
@@ -3319,7 +3201,6 @@ def test_build_lightweight_type_allof_false() -> None:
 
 
 def test_parse_array_fields_with_prefix_and_unevaluated_schema() -> None:
-    """Test array field parsing combines prefix items with unevaluatedItems schema."""
     parser = JsonSchemaParser("")
     field = parser.parse_array_fields(
         "Model",
@@ -3334,7 +3215,6 @@ def test_parse_array_fields_with_prefix_and_unevaluated_schema() -> None:
 
 
 def test_parse_enum_as_literal_with_literal_and_complex_values() -> None:
-    """Test literal enum parsing keeps scalar literals and infers complex value types."""
     parser = JsonSchemaParser("")
     data_type = parser.parse_enum_as_literal(JsonSchemaObject.model_validate({"enum": ["x", {"a": 1}, None]}))
     assert data_type.type_hint == "Optional[Union[Literal['x'], Dict[str, int]]]"

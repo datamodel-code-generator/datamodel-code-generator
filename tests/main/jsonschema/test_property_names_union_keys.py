@@ -91,7 +91,6 @@ def test_property_names_root_model_union_key_roots(extra_args: list[str], output
 
 @pytest.mark.parametrize("output_model_type", ["pydantic_v2.dataclass", "typing.TypedDict", "dataclasses.dataclass"])
 def test_property_names_root_model_union_keys_output_models(output_file: Path, output_model_type: str) -> None:
-    """Keep the union map key of every backend whose root models are type aliases, which hash as their types."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "property_names_root_model_union_keys.json",
         output_path=output_file,
@@ -102,7 +101,6 @@ def test_property_names_root_model_union_keys_output_models(output_file: Path, o
 
 
 def test_property_names_root_model_union_key_modules(output_dir: Path) -> None:
-    """Type a union map key by the root type of a RootModel of another module, with the imports its module needs."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "property_names_root_model_union_key_modules",
         output_path=output_dir,

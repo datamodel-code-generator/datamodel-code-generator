@@ -23,7 +23,6 @@ if TYPE_CHECKING:
 
 
 def test_main_jsonschema_unique_items_variant_ownership(output_file: Path) -> None:
-    """Keep uniqueItems validation on the visible request or response child field."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "unique_items_variant_ownership.json").read_text())
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,

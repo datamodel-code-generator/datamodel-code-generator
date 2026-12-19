@@ -1202,7 +1202,6 @@ def test_patterns_python_re_rejects_in_a_base_and_an_alias_of_another_module(
     ],
 )
 def test_a_pattern_python_accepts_keeps_its_engine_beside_a_union(output_file: Path, extra_args: list[str]) -> None:
-    r"""Keep ``python-re`` and the backreference ``(a)\1`` that Python accepts: nothing is left out of such a model."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "python_engine_backreference_beside_union.json",
         output_path=output_file,

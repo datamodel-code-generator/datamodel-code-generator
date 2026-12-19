@@ -33,8 +33,6 @@ def test_build_schema_docs_check_is_up_to_date() -> None:
 
 
 def test_build_schema_docs_check_reports_captured_output(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Schema docs check failures include captured process output."""
-
     def fail_check(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[str]:
         return subprocess.CompletedProcess(args=[], returncode=1, stdout="generated diff", stderr="update hint")
 
@@ -45,42 +43,36 @@ def test_build_schema_docs_check_reports_captured_output(monkeypatch: pytest.Mon
 
 
 def test_supported_formats_features_content() -> None:
-    """Supported format feature docs are generated from schema metadata."""
     assert_output(
         build_schema_docs.generate_supported_features_content(),
     )
 
 
 def test_supported_data_types_features_content() -> None:
-    """Supported data type feature docs are generated from schema metadata."""
     assert_output(
         build_schema_docs.generate_supported_data_types_content(),
     )
 
 
 def test_supported_formats_data_format_content() -> None:
-    """Supported format data type docs are generated from schema metadata."""
     assert_output(
         build_schema_docs.generate_data_format_content(include_schema_types=False),
     )
 
 
 def test_supported_data_types_format_content() -> None:
-    """Supported data type format docs are generated from schema metadata."""
     assert_output(
         build_schema_docs.generate_supported_data_types_format_content(),
     )
 
 
 def test_input_format_guide_content() -> None:
-    """Input format guide docs are generated from parser metadata."""
     assert_output(
         build_schema_docs.generate_input_format_guide_content(),
     )
 
 
 def test_update_docs_target_replaces_marked_section(tmp_path: Path) -> None:
-    """Generated docs targets replace only their marked section."""
     docs_path = tmp_path / "doc.md"
     docs_path.write_text("Before\n<!-- BEGIN -->\nstale\n<!-- END -->\nAfter\n", encoding="utf-8")
     target = build_schema_docs.GeneratedDocsTarget(

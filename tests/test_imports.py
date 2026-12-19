@@ -25,7 +25,6 @@ if TYPE_CHECKING:
     ],
 )
 def test_dump(inputs: Sequence[tuple[str | None, str]], value: str) -> None:
-    """Test creating import lines."""
     imports = Imports()
     imports.append(Import(from_=from_, import_=import_) for from_, import_ in inputs)
 
@@ -33,7 +32,6 @@ def test_dump(inputs: Sequence[tuple[str | None, str]], value: str) -> None:
 
 
 def test_is_future_true() -> None:
-    """Test that __future__ imports are identified as future imports."""
     import_ = Import(from_="__future__", import_="annotations")
     assert import_.is_future is True
 
@@ -44,13 +42,11 @@ def test_is_future_false_regular_import() -> None:
 
 
 def test_is_future_false_no_from() -> None:
-    """Test that imports without from_ are not identified as future imports."""
     import_ = Import(from_=None, import_="os")
     assert import_.is_future is False
 
 
 def test_pydantic_import_constants_share_leaf_module() -> None:
-    """Test Pydantic import constants share identity without changing dataclass Field."""
     from datamodel_code_generator.model import imports as model_imports
     from datamodel_code_generator.model import pydantic_base
     from datamodel_code_generator.model.pydantic_v2 import imports as pydantic_v2_imports
@@ -64,7 +60,6 @@ def test_pydantic_import_constants_share_leaf_module() -> None:
 
 
 def test_import_from_full_path_cache_clear_preserves_value() -> None:
-    """Clearing the bounded cache must not change Import.from_full_path results."""
     import_ = Import.from_full_path("typing.Optional")
 
     Import.from_full_path.cache_clear()
@@ -73,7 +68,6 @@ def test_import_from_full_path_cache_clear_preserves_value() -> None:
 
 
 def test_extract_future_with_future_imports() -> None:
-    """Test extracting future imports from mixed imports."""
     imports = Imports()
     imports.append(Import(from_="__future__", import_="annotations"))
     imports.append(Import(from_="typing", import_="Optional"))
@@ -106,7 +100,6 @@ def test_extract_future_only_future_imports() -> None:
 
 
 def test_extract_future_with_alias() -> None:
-    """Test extracting future imports with alias (edge case)."""
     imports = Imports()
     imports.append(Import(from_="__future__", import_="annotations", alias="ann"))
     imports.append(Import(from_="typing", import_="Optional"))
@@ -119,7 +112,6 @@ def test_extract_future_with_alias() -> None:
 
 
 def test_extract_future_moves_dual_binding_entry() -> None:
-    """extract_future migrates a dual-binding entry to the extracted Imports, leaving others behind."""
     imports = Imports()
     imports.append([
         Import(from_="__future__", import_="annotations"),
@@ -136,7 +128,6 @@ def test_extract_future_moves_dual_binding_entry() -> None:
 
 
 def test_remove_nonexistent_import() -> None:
-    """Test that removing non-existent import doesn't crash."""
     imports = Imports()
     imports.append(Import(from_="typing", import_="Optional"))
 
@@ -146,7 +137,6 @@ def test_remove_nonexistent_import() -> None:
 
 
 def test_remove_double_removal() -> None:
-    """Test that double removal of same import doesn't crash."""
     imports = Imports()
     imports.append(Import(from_="typing", import_="Optional"))
 
@@ -179,7 +169,6 @@ def test_remove_cleans_up_reference_paths() -> None:
 
 
 def test_remap_modules_preserves_aliases_and_reference_paths() -> None:
-    """Keep import bookkeeping consistent when remapping one of two referenced aliases."""
     imports = Imports()
     model_import = Import(from_="source", import_="Model", alias="Model_1", reference_path="/model")
     other_import = Import(from_="source", import_="Other", alias="Other_1", reference_path="/other")
@@ -203,7 +192,6 @@ def test_remap_modules_preserves_aliases_and_reference_paths() -> None:
 
 
 def test_remap_modules_moves_dual_binding_entry() -> None:
-    """remap_modules migrates a dual-binding entry to the remapped module key."""
     imports = Imports()
     imports.append([
         Import(from_="collections.abc", import_="Mapping"),
@@ -216,7 +204,6 @@ def test_remap_modules_moves_dual_binding_entry() -> None:
 
 
 def test_remap_modules_rejects_conflicting_aliases_without_mutation() -> None:
-    """Reject overrides that would collapse distinct effective names."""
     imports = Imports()
     imports.append([
         Import(from_="source_a", import_="Model", alias="Model_1"),
@@ -238,7 +225,6 @@ def test_remap_modules_rejects_conflicting_aliases_without_mutation() -> None:
 
 
 def test_remap_modules_preserves_future_reference_paths() -> None:
-    """Keep future imports and their reference metadata outside override handling."""
     imports = Imports()
     future_import = Import(
         from_="__future__",
@@ -256,7 +242,6 @@ def test_remap_modules_preserves_future_reference_paths() -> None:
 
 
 def test_remove_dotted_import_decrements_counter_and_cleans_reference_paths() -> None:
-    """Dotted imports keep their public counters and reference paths consistent."""
     imports = Imports()
     first_import = Import(from_=None, import_="collections.abc", reference_path="/first/path")
     second_import = Import(from_=None, import_="collections.abc", reference_path="/second/path")
@@ -285,7 +270,6 @@ def test_remove_dotted_import_decrements_counter_and_cleans_reference_paths() ->
 
 
 def test_remove_missing_dotted_import_is_noop() -> None:
-    """Removing a dotted import that was never added leaves imports unchanged."""
     imports = Imports()
     imports.append(Import(from_=None, import_="collections.abc"))
 
@@ -296,7 +280,6 @@ def test_remove_missing_dotted_import_is_noop() -> None:
 
 
 def test_remove_dotted_import_keeps_bucket_when_other_dotted_imports_remain() -> None:
-    """Removing one dotted import keeps the import bucket when another remains."""
     imports = Imports()
     first_import = Import(from_=None, import_="collections.abc")
     second_import = Import(from_=None, import_="pathlib.Path")
@@ -311,7 +294,6 @@ def test_remove_dotted_import_keeps_bucket_when_other_dotted_imports_remain() ->
 
 
 def test_remove_unused_dotted_import_uses_bound_package_name() -> None:
-    """A dotted import binds its top-level package rather than its final segment."""
     imports = Imports()
     imports.append(Import(from_=None, import_="package.submodule"))
 
@@ -323,7 +305,6 @@ def test_remove_unused_dotted_import_uses_bound_package_name() -> None:
 
 
 def test_remove_dotted_import_without_bucket_cleans_reference_path() -> None:
-    """Defensive dotted import removal still clears counters and reference paths."""
     imports = Imports()
     import_ = Import(from_=None, import_="collections.abc", reference_path="/stale/path")
     imports.counter[None, "collections.abc"] = 1
@@ -337,7 +318,6 @@ def test_remove_dotted_import_without_bucket_cleans_reference_path() -> None:
 
 
 def test_plain_from_none_alias_cleanup_after_remove_and_remove_unused() -> None:
-    """Plain imports without from_ still record and clean aliases."""
     imports = Imports()
     aliased_import = Import(from_=None, import_="datetime", alias="datetime_module", reference_path="/datetime")
     imports.append(aliased_import)
@@ -371,7 +351,6 @@ def test_plain_from_none_alias_cleanup_after_remove_and_remove_unused() -> None:
 
 
 def test_dotted_direct_import_alias_lifecycle() -> None:
-    """Dotted direct imports retain aliases through use tracking and removal."""
     imports = Imports()
     aliased_import = Import(import_="pkg.models", alias="pkg_1", reference_path="/pkg/models")
     imports.append(aliased_import)
@@ -409,7 +388,6 @@ def test_last_unaliased_remove_clears_existing_alias(
     plain_import: Import,
     expected: str,
 ) -> None:
-    """Alias state belongs to the identity and expires with its final reference."""
     imports = Imports()
     imports.append([aliased_import, plain_import])
 
@@ -421,7 +399,6 @@ def test_last_unaliased_remove_clears_existing_alias(
 
 
 def test_dump_emits_both_bindings_for_keep_unaliased_import() -> None:
-    """`keep_unaliased=True` binds both spellings when the bare name is also imported elsewhere."""
     imports = Imports()
     imports.append([
         Import(from_="collections.abc", import_="Mapping"),
@@ -436,7 +413,6 @@ def test_dump_emits_both_bindings_for_keep_unaliased_import() -> None:
 
 
 def test_remove_aliased_keep_unaliased_import_clears_alias_and_dual_binding() -> None:
-    """Removing the aliased half of a dual-binding pair drops the alias, not just its own count."""
     imports = Imports()
     imports.append([
         Import(from_="collections.abc", import_="Mapping"),
@@ -450,7 +426,6 @@ def test_remove_aliased_keep_unaliased_import_clears_alias_and_dual_binding() ->
 
 
 def test_remove_one_of_two_keep_unaliased_registrations_keeps_dual_binding() -> None:
-    """dual_binding survives while another keep_unaliased registration for the same key remains."""
     imports = Imports()
     bare = Import(from_="collections.abc", import_="Mapping")
     first = Import(from_="collections.abc", import_="Mapping", alias="_Mapping", keep_unaliased=True)
@@ -467,7 +442,6 @@ def test_remove_one_of_two_keep_unaliased_registrations_keeps_dual_binding() -> 
 
 
 def test_reuse_key_after_complete_removal_of_dual_binding_import() -> None:
-    """A key fully removed and re-imported bare does not resurrect its former alias or dual binding."""
     imports = Imports()
     pair = [
         Import(from_="collections.abc", import_="Mapping"),
@@ -484,7 +458,6 @@ def test_reuse_key_after_complete_removal_of_dual_binding_import() -> None:
 
 
 def test_dump_keeps_single_binding_without_keep_unaliased() -> None:
-    """An aliased import without `keep_unaliased` still collapses a same-name unaliased request."""
     imports = Imports()
     imports.append([
         Import(from_="collections.abc", import_="Mapping"),
@@ -495,7 +468,6 @@ def test_dump_keeps_single_binding_without_keep_unaliased() -> None:
 
 
 def test_dump_all_uses_names_actually_bound_by_dotted_imports() -> None:
-    """Exports use the package root unless a direct dotted import has an alias."""
     imports = Imports()
     imports.append([
         Import(import_="pkg.models"),
@@ -508,7 +480,6 @@ def test_dump_all_uses_names_actually_bound_by_dotted_imports() -> None:
 
 
 def test_apply_alias_is_identity_scoped() -> None:
-    """Module-local aliasing updates only an exact tracked identity."""
     imports = Imports()
     imports.apply_alias(Import(from_="missing", import_="Thing", alias="Thing_1"))
     imports.append([
@@ -535,7 +506,6 @@ def test_extract_future_moves_reference_paths() -> None:
 
 
 def test_remove_unused_clears_applied_alias() -> None:
-    """An alias applied after registration must not survive removal of its import."""
     imports = Imports()
     plain = Import(from_="foo", import_="Bar")
     imports.append(plain)
@@ -547,7 +517,6 @@ def test_remove_unused_clears_applied_alias() -> None:
 
 
 def test_independent_alias_lifecycle() -> None:
-    """Remapping and removing a helper leaves the ordinary binding independent."""
     imports = Imports()
     imports.append([
         Import(from_="foo", import_="Bar"),
@@ -569,7 +538,6 @@ def test_independent_alias_lifecycle() -> None:
 
 @pytest.mark.parametrize("used", ["Bar", "HelperBar"])
 def test_remove_unused_independent_alias(used: str) -> None:
-    """Prune the unused binding while retaining the one generated code references."""
     imports = Imports()
     imports.append([
         Import(from_="foo", import_="Bar"),

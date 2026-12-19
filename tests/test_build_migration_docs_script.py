@@ -356,7 +356,6 @@ def _files(directory: Path) -> str:
 
 
 def test_build_migration_docs_check() -> None:
-    """The change list is valid and the committed hub matches it and the registries of the source tree."""
     subprocess.run([sys.executable, str(SCRIPT), "--check"], check=True)
 
 
@@ -378,7 +377,6 @@ def test_build_migration_docs_checks_only_the_committed_hub(tmp_path: Path, caps
 
 
 def test_build_migration_docs_writes_only_the_data(tmp_path: Path) -> None:
-    """`--write-data` writes the guide's JSON to the given file and no page."""
     _write_data(tmp_path, CHANGES, UNRELEASED)
     data = tmp_path / "out" / "migration.json"
     code = main([*_args(tmp_path), "--write-data", str(data)], REGISTRIES)
@@ -862,7 +860,6 @@ source = "release-note"
 
 @pytest.mark.parametrize("case", sorted(INVALID_CASES))
 def test_build_migration_docs_invalid_data(case: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Every problem of the change list is reported, and nothing is written."""
     _write_data(tmp_path, *INVALID_CASES[case], **INVALID_SURFACES.get(case, UNCHANGED))
     code = main(_args(tmp_path), REGISTRIES)
     assert_output(f"exit {code}\n{capsys.readouterr().err}written: {sorted(tmp_path.rglob('*.md'))}\n")
@@ -1010,7 +1007,6 @@ def test_build_migration_docs_stamp_after_a_merge_onto_the_tagged_date(
 def test_build_migration_docs_check_refuses_a_released_preset_the_tree_lost(
     case: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A preset date or name the release ships must stay; a tree that only adds a date passes."""
     _write_data(tmp_path, CHANGES, UNRELEASED, **UNCHANGED)
     presets = dict(REGISTRIES.surface["presets"])
     dates = REGISTRIES.preset_dates
@@ -1061,7 +1057,6 @@ def test_build_migration_docs_stamp_retained_extension(tmp_path: Path, capsys: p
 def test_build_migration_docs_stamp_refuses_an_empty_preset_date(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A release whose new preset date adds no option group and no Python target to the date before is not stamped."""
     data = _write_data(tmp_path, CHANGES, UNRELEASED)
     tree = tmp_path / "tag"
     (tree / "docs" / "data" / "migration" / "unreleased").mkdir(parents=True)
@@ -1110,7 +1105,6 @@ def test_build_migration_docs_preset_line_names_the_record_of_a_value_option(
 
 
 def test_migration_selector_script() -> None:
-    """The hub's script shows the hidden selector, also after the page content changes, and opens the chosen range."""
     driver = """
 const fs = require("fs");
 const vm = require("vm");
@@ -1294,7 +1288,6 @@ def test_build_migration_docs_verify(tmp_path: Path, capsys: pytest.CaptureFixtu
 
 @needs("posix")
 def test_build_migration_docs_record_without_change(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A fixture both releases generate alike is not recorded: the entry claims a change that is not there."""
     data = _write_data(tmp_path, RUN_CHANGES, {}, **UNCHANGED)
     python = f"={sys.executable}"
     code = main(

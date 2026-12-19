@@ -9,7 +9,6 @@ from datamodel_code_generator.parser import DefaultPutDict
 
 @pytest.mark.allow_direct_assert
 def test_get_or_put_returns_existing_value_without_using_default() -> None:
-    """Return cached values without evaluating defaults."""
     cache = DefaultPutDict[str, str]({"schema": "cached"})
 
     def fail_factory(key: str) -> str:  # pragma: no cover
@@ -22,7 +21,6 @@ def test_get_or_put_returns_existing_value_without_using_default() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_get_or_put_stores_truthy_default() -> None:
-    """Store and return a truthy explicit default."""
     cache = DefaultPutDict[str, str]()
 
     assert cache.get_or_put("schema", default="fresh") == "fresh"
@@ -32,7 +30,6 @@ def test_get_or_put_stores_truthy_default() -> None:
 @pytest.mark.allow_direct_assert
 @pytest.mark.parametrize("default", [0, "", False])
 def test_get_or_put_stores_falsy_default(default: object) -> None:
-    """Store and return falsy explicit defaults."""
     cache = DefaultPutDict[str, object]()
 
     assert cache.get_or_put("schema", default=default) == default
@@ -41,7 +38,6 @@ def test_get_or_put_stores_falsy_default(default: object) -> None:
 
 @pytest.mark.allow_direct_assert
 def test_get_or_put_stores_default_factory_value_once() -> None:
-    """Store factory output and avoid calling the factory on cache hits."""
     cache = DefaultPutDict[str, str]()
     calls: list[str] = []
 
@@ -56,7 +52,6 @@ def test_get_or_put_stores_default_factory_value_once() -> None:
 
 
 def test_get_or_put_raises_when_default_and_factory_are_missing() -> None:
-    """Raise the current error when no default source is supplied."""
     cache = DefaultPutDict[str, str]()
 
     with pytest.raises(ValueError, match=r"^Not found default and default_factory$"):
@@ -65,7 +60,6 @@ def test_get_or_put_raises_when_default_and_factory_are_missing() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_shared_runtime_types_preserve_parser_import_identity_and_metadata() -> None:
-    """Parser types remain stable after moving to the shared runtime module."""
     from datamodel_code_generator import _shared_types
     from datamodel_code_generator.parser import LiteralType
 

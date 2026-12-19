@@ -168,7 +168,6 @@ def test_write_pyproject_config_projects(
 
 
 def test_write_pyproject_config_keeps_written_values(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A second run finds every value written and writes nothing."""
     _write(tmp_path, RECOMMEND, capsys)
     assert_output(_write(tmp_path, RECOMMEND, capsys).decode(), name="pyproject")
 
@@ -196,8 +195,6 @@ def test_write_pyproject_config_outside_the_working_directory(
 def test_write_pyproject_config_reads_the_file_again(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Write nothing when pyproject.toml changes while the command runs."""
-
     def edit_meanwhile(text: str, *_: object) -> tuple[str, list[str]]:
         (tmp_path / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
         return text, ["input"]
@@ -225,7 +222,6 @@ def test_write_pyproject_config_reads_the_file_again(
 def test_write_pyproject_config_needs_a_table(
     args: list[str], expected_stderr: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Refuse the option without a command that prints a table, and beside --ignore-pyproject."""
     run_main_with_args(
         [*args, WRITE],
         capsys=capsys,
@@ -236,7 +232,6 @@ def test_write_pyproject_config_needs_a_table(
 
 
 def test_write_pyproject_config_compares_values_by_type(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """An integer where a boolean is wanted is rewritten; the same boolean stays as it is."""
     args = ["--input", "api.yaml", "--input-file-type", "openapi", "--snake-case-field", "--generate-pyproject-config"]
     table = b"[tool.datamodel-codegen]\nsnake-case-field = 1\n"
     assert_output(_write(tmp_path, args, capsys, pyproject=table).decode(), name="pyproject")
@@ -246,7 +241,6 @@ def test_write_pyproject_config_compares_values_by_type(tmp_path: Path, capsys: 
 def test_write_pyproject_config_without_values_creates_nothing(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A command whose only option is a credential has no values: no file is created and none is claimed."""
     tmp_path.mkdir(exist_ok=True)
     with chdir(tmp_path):
         run_main_with_args(

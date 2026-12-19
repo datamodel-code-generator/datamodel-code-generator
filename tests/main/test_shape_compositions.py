@@ -88,7 +88,6 @@ SAMPLE = tuple(
 
 @pytest.mark.allow_direct_assert("The level counts are compared with the bound the library's docstring states.")
 def test_compositions_enumerate_their_stated_bound() -> None:
-    """Each placement yields the levels the docstring states, and every plain shape of the families is a level."""
     assert {name: sum(level.family == name for level in placed_levels()) for name in PLACEMENTS} == PLACED_BOUND
     assert len(plain_levels()) == sum(len(family.shapes()) for family in FAMILIES.values())
 
@@ -360,7 +359,6 @@ def _inventory(*lacking: str) -> dict[str, list[str] | None]:
 
 @pytest.mark.allow_direct_assert("The shared options a release lacks are named.")
 def test_shared_options_are_checked_against_the_base_inventory() -> None:
-    """A base release without ``--formatters`` is named before any generation, as a contract option it lacks is."""
     assert (absent_common_option(_inventory()), absent_common_option(_inventory("--formatters"))) == (
         None,
         "--formatters",
@@ -371,7 +369,6 @@ def test_shared_options_are_checked_against_the_base_inventory() -> None:
 @settings(max_examples=30, deadline=None, suppress_health_check=list(HealthCheck))
 @given(data=st.data())
 def test_a_backend_the_base_lacks_is_skipped(data: st.DataObject) -> None:
-    """A base without one backend still runs: its shared options pass, and only the other backends are drawn."""
     inventory = _inventory(PYDANTIC_V2)
     available = base_backends(inventory)
     example = data.draw(examples(available))
@@ -618,7 +615,6 @@ def test_a_run_refuses_what_the_gate_would_fail(tmp_path: Path, monkeypatch: pyt
 def test_a_run_refuses_a_selector_that_names_an_unreleased_option(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A selector naming an option the latest tag lacks is a problem of the gate and refuses the run as well."""
     record = OUTPUT_TEXT_RECORD.replace('options = "*"', 'options = [["--no-such-option"]]')
     ns = _seeded_run(tmp_path, monkeypatch, record=record)
     with pytest.raises(RefusedError, match="--no-such-option"):
@@ -632,7 +628,6 @@ def test_a_run_refuses_a_selector_that_names_an_unreleased_option(
 def test_an_identity_run_that_compared_nothing_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """An identity run whose evidence has no compared input group exits 1 with its own message, as the gate does."""
     ns = _seeded_run(tmp_path, monkeypatch, identity=True)
     ns.examples, ns.budget, ns.seed = 0, 1.0, 0
     ns.database = ns.json = ns.out = None

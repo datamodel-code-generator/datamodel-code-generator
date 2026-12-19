@@ -97,7 +97,6 @@ def test_untrusted_input(output_file: Path, option_set: str, case: str) -> None:
 
 @pytest.mark.parametrize("option_set", OPTION_SETS)
 def test_untrusted_input_directory(output_dir: Path, option_set: str) -> None:
-    """Read the references between the files of a directory input under --untrusted-input: they are the input."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "external_files_in_directory",
         output_path=output_dir,
@@ -108,7 +107,6 @@ def test_untrusted_input_directory(output_dir: Path, option_set: str) -> None:
 
 @pytest.mark.parametrize("option_set", OPTION_SETS)
 def test_untrusted_input_xml_schema_directory(tmp_path: Path, option_set: str) -> None:
-    """Read the XML Schema import of another file of a directory input under --untrusted-input: it is the input."""
     schemas = XML_SCHEMA_DATA_PATH / "simple_content_inheritance"
     input_dir = tmp_path / "schemas"
     input_dir.mkdir()
@@ -123,7 +121,6 @@ def test_untrusted_input_xml_schema_directory(tmp_path: Path, option_set: str) -
 
 @pytest.mark.parametrize("untrusted_input", [False, True])
 def test_untrusted_input_file_list(monkeypatch: pytest.MonkeyPatch, untrusted_input: bool) -> None:
-    """Read the reference from one file of a list input to another under untrusted_input: both are the input."""
     monkeypatch.chdir(JSON_SCHEMA_DATA_PATH)
     modules = generate(
         [JSON_SCHEMA_DATA_PATH / "external_definitions_root.json", JSON_SCHEMA_DATA_PATH / "external_definitions.json"],
@@ -162,7 +159,6 @@ def test_untrusted_input_refuses(
 
 
 def test_untrusted_input_refuses_validation(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Refuse --validation under --untrusted-input: its validator resolves the references of the document itself."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api.yaml",
         output_path=output_file,
@@ -433,7 +429,6 @@ repetition and Python's ``re`` as text."""
 @pytest.mark.parametrize("case", SCHEMA_VALIDATOR_PYTHON_REGEX)
 @pytest.mark.allow_direct_assert("each refused output, without the switch, matches the pattern with re.search")
 def test_untrusted_input_schema_validators_refuse_python_regex(case: str) -> None:
-    """Refuse a schema whose validators would select names or items with a pattern only Python's ``re`` reads."""
     schema = SCHEMA_VALIDATOR_PYTHON_REGEX[case]
     assert "re.search(" in str(generate(schema, **SCHEMA_VALIDATOR_OPTIONS))
     with pytest.raises(Error) as refused:
@@ -537,7 +532,6 @@ def test_untrusted_input_dynamic_size_limits(limit: str) -> None:
 
 
 def test_untrusted_input_dynamic_refuses_deep_schema_before_hashing() -> None:
-    """Refuse a schema nested 20,000 levels deep with an error, not the RecursionError hashing it would raise."""
     with pytest.raises(Error) as refused:
         generate_dynamic_models(
             _nested_array_schema(20_000), config=GenerateConfig(formatters=[], untrusted_input=True), cache_size=0

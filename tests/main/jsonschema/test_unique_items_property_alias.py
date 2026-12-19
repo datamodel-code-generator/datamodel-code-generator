@@ -13,7 +13,6 @@ if TYPE_CHECKING:
 
 
 def test_main_jsonschema_unique_items_property_alias(output_file: Path) -> None:
-    """Only validate raw names Pydantic accepts as the declared property."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "unique_items_property_alias.json").read_text())
     generate_kwargs = {
         "input_file_type": InputFileType.JsonSchema,

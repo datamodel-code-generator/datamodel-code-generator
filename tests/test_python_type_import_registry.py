@@ -16,7 +16,6 @@ from datamodel_code_generator._python_type_import_registry import (
 
 @pytest.mark.allow_direct_assert
 def test_target_stable_python_type_import_lookup_is_lazy_and_bounded() -> None:
-    """Static lookup is target-aware and bounds user-controlled unknown leaves."""
     get_python_type_import_path.cache_clear()
 
     assert get_python_type_import_path("Callable", (3, 10)) == "collections.abc.Callable"
@@ -68,13 +67,11 @@ def test_target_stable_python_type_import_lookup_is_lazy_and_bounded() -> None:
 )
 @pytest.mark.allow_direct_assert
 def test_ambiguous_collection_types_use_real_runtime_modules(type_name: str, expected_path: str) -> None:
-    """Prefer real ABCs without inventing collections.abc aliases."""
     assert get_python_type_import_path(type_name, (3, 10)) == expected_path
 
 
 @pytest.mark.allow_direct_assert
 def test_qualified_python_type_import_lookup_preserves_explicit_modules() -> None:
-    """Gate known stdlib paths while leaving custom modules and valid choices intact."""
     get_qualified_python_type_import_path.cache_clear()
 
     assert get_qualified_python_type_import_path("typing.TypeIs", (3, 10)) == "typing_extensions.TypeIs"
@@ -95,7 +92,6 @@ def test_qualified_python_type_import_lookup_preserves_explicit_modules() -> Non
 
 @pytest.mark.allow_direct_assert
 def test_target_stable_builtin_type_lookup_is_complete_and_version_gated() -> None:
-    """Recognize public builtin classes without consulting the host runtime."""
     assert is_python_builtin_type_name("property", (3, 10))
     assert is_python_builtin_type_name("ExceptionGroup", (3, 11))
     assert not is_python_builtin_type_name("ExceptionGroup", (3, 10))

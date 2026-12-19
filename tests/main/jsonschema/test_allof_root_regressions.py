@@ -27,7 +27,6 @@ CASES = json.loads((DATA_PATH / "payloads/allof_root_regressions/cases.json").re
 def test_allof_root_regressions(
     tmp_path: Path, case: str, field_constraints: bool, formatter: str, entrypoint: str
 ) -> None:
-    """Exercise real generation, original-schema validity, and native model validation."""
     record = CASES[case]
     source = DATA_PATH / "allof_root_regressions" / record["source"]
     output = tmp_path / "output.py"

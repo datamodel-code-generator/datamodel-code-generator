@@ -338,7 +338,6 @@ def test_interrupted_publication_restores_every_output(tmp_path: Path, monkeypat
 def test_batch_preflight_checks_the_planned_output_roots(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The batch preflight checks the output roots the jobs were planned with, which publication writes to."""
     monkeypatch.chdir(tmp_path)
     Path("pyproject.toml").write_text(
         "[tool.datamodel-codegen.jobs.first]\n"

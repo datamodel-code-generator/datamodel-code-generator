@@ -92,7 +92,6 @@ def _reference_holds(rule: Kept) -> bool:
 
 @pytest.mark.allow_direct_assert("The row counts of the tables are compared with the bound their docstrings state.")
 def test_tables_enumerate_their_stated_bound() -> None:
-    """Each table yields exactly the rows its docstring states, so a dropped or added dimension value fails."""
     assert {name: sum(len(batch.rows) for batch in module.batches()) for name, module in TABLES.items()} == STATED_BOUND
 
 
@@ -167,7 +166,6 @@ def test_constraint_rows_differ_only_as_known(backend: str, contract: str, tmp_p
 @pytest.mark.parametrize("contract", CONTRACTS)
 @pytest.mark.parametrize("backend", _backends(nulls.TABLE))
 def test_null_rows_differ_only_as_known(backend: str, contract: str, tmp_path: Path) -> None:
-    """Every place a model admits or refuses null otherwise than the schema is a known difference, both ways."""
     found = _differences(nulls.TABLE, backend, contract, tmp_path)
     assert not found.uncovered, "differences no rule of decision_tables/rules.py covers:\n" + "\n".join(found.uncovered)
     assert not found.stale, "rules to narrow or remove:\n" + "\n".join(found.stale)
@@ -177,7 +175,6 @@ def test_null_rows_differ_only_as_known(backend: str, contract: str, tmp_path: P
 @pytest.mark.parametrize("contract", CONTRACTS)
 @pytest.mark.parametrize("backend", _backends(tags.TABLE))
 def test_tag_rows_differ_only_as_known(backend: str, contract: str, tmp_path: Path) -> None:
-    """Every discriminated union whose model decides otherwise than the schema is a known difference, both ways."""
     found = _differences(tags.TABLE, backend, contract, tmp_path)
     assert not found.uncovered, "differences no rule of decision_tables/rules.py covers:\n" + "\n".join(found.uncovered)
     assert not found.stale, "rules to narrow or remove:\n" + "\n".join(found.stale)
@@ -186,11 +183,9 @@ def test_tag_rows_differ_only_as_known(backend: str, contract: str, tmp_path: Pa
 @pytest.mark.allow_direct_assert("A pure parser of the tier variable is checked over its values.")
 @pytest.mark.parametrize(("raw", "tier"), [(None, "pr"), ("", "pr"), ("pr", "pr"), ("all", "all")])
 def test_tier_is_read_from_the_environment(raw: str | None, tier: Tier) -> None:
-    """``DCG_DECISION_TABLES`` names the tier; unset or empty is the pull request tier."""
     assert tier_from_env(raw) == tier
 
 
 def test_tier_refuses_other_values() -> None:
-    """A tier other than ``pr`` and ``all`` is refused, so a mistyped nightly setting does not run the PR tier."""
     with pytest.raises(ValueError, match="DCG_DECISION_TABLES"):
         tier_from_env("nightly")

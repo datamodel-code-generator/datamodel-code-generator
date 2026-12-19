@@ -20,7 +20,6 @@ SOURCE = DATA / "generation_platform/api_scope"
     ["pydantic_v2.BaseModel", "pydantic_v2.dataclass", "dataclasses.dataclass", "typing.TypedDict", "msgspec.Struct"],
 )
 def test_api_cli_backends(backend: str, tmp_path: Path) -> None:
-    """Select API scope through real CLI auto-detection for every builtin backend."""
     from tests.main.conftest import run_main_and_assert
 
     source = tmp_path / "api.json"
@@ -43,7 +42,6 @@ def test_api_cli_backends(backend: str, tmp_path: Path) -> None:
 
 
 def test_api_public_surface_annotations() -> None:
-    """Resolve the authorized additive surface without altering old API baselines."""
     import inspect
     from typing import get_type_hints
 

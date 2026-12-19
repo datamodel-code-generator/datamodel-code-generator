@@ -22,35 +22,30 @@ XML_SCHEMA_DATA_PATH = Path(__file__).parent.parent / "data" / "xmlschema"
 
 
 def test_detect_jsonschema_version_draft4() -> None:
-    """Test detection of Draft 4 from $schema field."""
     assert detect_jsonschema_version({"$schema": "http://json-schema.org/draft-04/schema#"}) == snapshot(
         JsonSchemaVersion.Draft4
     )
 
 
 def test_detect_jsonschema_version_draft6() -> None:
-    """Test detection of Draft 6 from $schema field."""
     assert detect_jsonschema_version({"$schema": "http://json-schema.org/draft-06/schema#"}) == snapshot(
         JsonSchemaVersion.Draft6
     )
 
 
 def test_detect_jsonschema_version_draft7() -> None:
-    """Test detection of Draft 7 from $schema field."""
     assert detect_jsonschema_version({"$schema": "http://json-schema.org/draft-07/schema#"}) == snapshot(
         JsonSchemaVersion.Draft7
     )
 
 
 def test_detect_jsonschema_version_2019_09() -> None:
-    """Test detection of Draft 2019-09 from $schema field."""
     assert detect_jsonschema_version({"$schema": "https://json-schema.org/draft/2019-09/schema"}) == snapshot(
         JsonSchemaVersion.Draft201909
     )
 
 
 def test_detect_jsonschema_version_2020_12() -> None:
-    """Test detection of Draft 2020-12 from $schema field."""
     assert detect_jsonschema_version({"$schema": "https://json-schema.org/draft/2020-12/schema"}) == snapshot(
         JsonSchemaVersion.Draft202012
     )
@@ -70,7 +65,6 @@ def test_detect_jsonschema_version_definitions_heuristic() -> None:
 
 
 def test_detect_jsonschema_version_fallback() -> None:
-    """Test fallback to Draft 7 when no indicators present."""
     assert detect_jsonschema_version({"type": "object"}) == snapshot(JsonSchemaVersion.Draft7)
 
 
@@ -79,22 +73,18 @@ def test_detect_jsonschema_version_non_string_schema() -> None:
 
 
 def test_detect_openapi_version_30() -> None:
-    """Test detection of OpenAPI 3.0."""
     assert detect_openapi_version({"openapi": "3.0.0"}) == snapshot(OpenAPIVersion.V30)
 
 
 def test_detect_openapi_version_30_patch() -> None:
-    """Test detection of OpenAPI 3.0.x."""
     assert detect_openapi_version({"openapi": "3.0.3"}) == snapshot(OpenAPIVersion.V30)
 
 
 def test_detect_openapi_version_31() -> None:
-    """Test detection of OpenAPI 3.1."""
     assert detect_openapi_version({"openapi": "3.1.0"}) == snapshot(OpenAPIVersion.V31)
 
 
 def test_detect_openapi_version_fallback() -> None:
-    """Test fallback to OpenAPI 3.1 when no version present."""
     assert detect_openapi_version({"info": {"title": "Test"}}) == snapshot(OpenAPIVersion.V31)
 
 
@@ -103,14 +93,12 @@ def test_detect_openapi_version_non_string() -> None:
 
 
 def test_detect_xmlschema_version_10() -> None:
-    """Test fallback to XML Schema 1.0 when no XSD 1.1 signal is present."""
     assert detect_xmlschema_version("<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'/>") == snapshot(
         XMLSchemaVersion.V10
     )
 
 
 def test_detect_xmlschema_version_11_from_versioning_attributes() -> None:
-    """Test XML Schema 1.1 detection from vc:minVersion."""
     assert detect_xmlschema_version(
         "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' "
         "xmlns:vc='http://www.w3.org/2007/XMLSchema-versioning' vc:minVersion='1.1'/>"
@@ -118,7 +106,6 @@ def test_detect_xmlschema_version_11_from_versioning_attributes() -> None:
 
 
 def test_detect_xmlschema_version_11_from_construct() -> None:
-    """Test XML Schema 1.1 detection from XSD 1.1 elements."""
     assert detect_xmlschema_version(
         "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'><xs:assert test='true()'/></xs:schema>"
     ) == snapshot(XMLSchemaVersion.V11)
@@ -218,7 +205,6 @@ def test_jsonschema_features_2020_12() -> None:
 
 
 def test_jsonschema_features_auto() -> None:
-    """Test Auto version defaults to latest features."""
     assert JsonSchemaFeatures.from_version(JsonSchemaVersion.Auto) == snapshot(
         JsonSchemaFeatures(
             null_in_type_array=True,
@@ -288,7 +274,6 @@ def test_openapi_features_v31() -> None:
 
 
 def test_openapi_features_auto() -> None:
-    """Test Auto version defaults to latest features."""
     assert OpenAPISchemaFeatures.from_openapi_version(OpenAPIVersion.Auto) == snapshot(
         OpenAPISchemaFeatures(
             null_in_type_array=True,
@@ -313,7 +298,6 @@ def test_openapi_features_auto() -> None:
 
 
 def test_openapi_features_inherits_jsonschema() -> None:
-    """Test that OpenAPISchemaFeatures inherits from JsonSchemaFeatures."""
     features = OpenAPISchemaFeatures.from_openapi_version(OpenAPIVersion.V31)
     assert isinstance(features, JsonSchemaFeatures)
     assert features.prefix_items == snapshot(True)
@@ -326,45 +310,37 @@ def test_openapi_features_frozen() -> None:
 
 
 def test_lazy_import_detect_jsonschema_version() -> None:
-    """Test that detect_jsonschema_version can be imported from main module."""
     detect_func = datamodel_code_generator.detect_jsonschema_version
     assert detect_func({"$schema": "http://json-schema.org/draft-07/schema#"}) == snapshot(JsonSchemaVersion.Draft7)
 
 
 def test_lazy_import_detect_openapi_version() -> None:
-    """Test that detect_openapi_version can be imported from main module."""
     detect_func = datamodel_code_generator.detect_openapi_version
     assert detect_func({"openapi": "3.1.0"}) == snapshot(OpenAPIVersion.V31)
 
 
 def test_lazy_import_detect_xmlschema_version() -> None:
-    """Test that detect_xmlschema_version can be imported from main module."""
     detect_func = datamodel_code_generator.detect_xmlschema_version
     assert detect_func("<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'/>") == snapshot(XMLSchemaVersion.V10)
 
 
 def test_lazy_import_jsonschema_version_enum() -> None:
-    """Test that JsonSchemaVersion is exported from main module."""
     assert datamodel_code_generator.JsonSchemaVersion is JsonSchemaVersion
 
 
 def test_lazy_import_openapi_version_enum() -> None:
-    """Test that OpenAPIVersion is exported from main module."""
     assert datamodel_code_generator.OpenAPIVersion is OpenAPIVersion
 
 
 def test_lazy_import_xmlschema_version_enum() -> None:
-    """Test that XMLSchemaVersion is exported from main module."""
     assert datamodel_code_generator.XMLSchemaVersion is XMLSchemaVersion
 
 
 def test_lazy_import_version_mode_enum() -> None:
-    """Test that VersionMode is exported from main module."""
     assert datamodel_code_generator.VersionMode is VersionMode
 
 
 def test_get_data_formats_jsonschema() -> None:
-    """Test that JsonSchema formats exclude OpenAPI-specific formats."""
     from datamodel_code_generator.parser.schema_version import get_data_formats
     from datamodel_code_generator.types import Types
 
@@ -433,7 +409,6 @@ def test_get_data_formats_jsonschema() -> None:
 
 
 def test_get_data_formats_openapi() -> None:
-    """Test that OpenAPI formats include OpenAPI-specific formats."""
     from datamodel_code_generator.parser.schema_version import get_data_formats
     from datamodel_code_generator.types import Types
 
@@ -508,7 +483,6 @@ def _data_format_key_order(data_formats: dict[str, dict[str, object]]) -> dict[s
 
 
 def test_get_data_formats_openapi_matches_jsonschema_public_mapping() -> None:
-    """Pin parity and ordering for data-format table deduplication."""
     from datamodel_code_generator.parser.jsonschema import json_schema_data_formats
     from datamodel_code_generator.parser.schema_version import get_data_formats
 
@@ -579,7 +553,6 @@ def test_get_data_formats_openapi_matches_jsonschema_public_mapping() -> None:
 
 
 def test_jsonschema_parser_schema_features_detection() -> None:
-    """Test that JsonSchemaParser detects schema version from $schema."""
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
     parser = JsonSchemaParser("")
@@ -590,7 +563,6 @@ def test_jsonschema_parser_schema_features_detection() -> None:
 
 
 def test_openapi_parser_schema_features_detection() -> None:
-    """Test that OpenAPIParser detects OpenAPI version from openapi field."""
     from datamodel_code_generator.parser.openapi import OpenAPIParser
 
     parser = OpenAPIParser("")
@@ -601,7 +573,6 @@ def test_openapi_parser_schema_features_detection() -> None:
 
 
 def test_jsonschema_parser_config_version_override() -> None:
-    """Test that JsonSchemaParser uses config version over auto-detection."""
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
     parser = JsonSchemaParser("", jsonschema_version=JsonSchemaVersion.Draft4)
@@ -612,7 +583,6 @@ def test_jsonschema_parser_config_version_override() -> None:
 
 
 def test_openapi_parser_config_version_override() -> None:
-    """Test that OpenAPIParser uses config version over auto-detection."""
     from datamodel_code_generator.parser.openapi import OpenAPIParser
 
     parser = OpenAPIParser("", openapi_version=OpenAPIVersion.V30)
@@ -668,7 +638,6 @@ def test_cli_schema_version_mode() -> None:
 
 
 def test_schema_paths_lenient_mode_draft7() -> None:
-    """Test schema_paths returns both paths in Lenient mode for Draft 7."""
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
     parser = JsonSchemaParser("", jsonschema_version=JsonSchemaVersion.Draft7)
@@ -680,7 +649,6 @@ def test_schema_paths_lenient_mode_draft7() -> None:
 
 
 def test_jsonschema_default_schema_paths_remain_mutable_list() -> None:
-    """Test default schema paths keep the public mutable list shape."""
     from datamodel_code_generator.parser.jsonschema import _DEFAULT_SCHEMA_PATHS, JsonSchemaParser
 
     assert isinstance(JsonSchemaParser.SCHEMA_PATHS, list)
@@ -689,7 +657,6 @@ def test_jsonschema_default_schema_paths_remain_mutable_list() -> None:
 
 
 def test_schema_paths_lenient_mode_2020_12() -> None:
-    """Test schema_paths returns $defs first in Lenient mode for 2020-12."""
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
     parser = JsonSchemaParser("", jsonschema_version=JsonSchemaVersion.Draft202012)
@@ -701,7 +668,6 @@ def test_schema_paths_lenient_mode_2020_12() -> None:
 
 
 def test_schema_paths_strict_mode_draft7() -> None:
-    """Test schema_paths returns only definitions in Strict mode for Draft 7."""
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
     parser = JsonSchemaParser(
@@ -714,7 +680,6 @@ def test_schema_paths_strict_mode_draft7() -> None:
 
 
 def test_schema_paths_strict_mode_2020_12() -> None:
-    """Test schema_paths returns only $defs in Strict mode for 2020-12."""
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
     parser = JsonSchemaParser(
@@ -727,7 +692,6 @@ def test_schema_paths_strict_mode_2020_12() -> None:
 
 
 def test_openapi_schema_paths_unchanged() -> None:
-    """Test that OpenAPI schema_paths uses SCHEMA_PATHS regardless of version mode."""
     from datamodel_code_generator.parser.openapi import OpenAPIParser
 
     parser = OpenAPIParser(
@@ -740,7 +704,6 @@ def test_openapi_schema_paths_unchanged() -> None:
 
 
 def test_nullable_keyword_openapi_31_strict_warning() -> None:
-    """Test that nullable keyword emits warning in OpenAPI 3.1 Strict mode."""
     import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaObject
@@ -784,7 +747,6 @@ def test_nullable_keyword_openapi_30_no_warning() -> None:
 
 
 def test_nullable_keyword_openapi_31_lenient_no_warning() -> None:
-    """Test that nullable keyword does NOT emit warning in OpenAPI 3.1 Lenient mode."""
     import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaObject
@@ -806,7 +768,6 @@ def test_nullable_keyword_openapi_31_lenient_no_warning() -> None:
 
 
 def test_exclusive_as_number_strict_warning_draft4() -> None:
-    """Test that numeric exclusiveMinimum emits warning in Draft 4 Strict mode."""
     import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
@@ -827,7 +788,6 @@ def test_exclusive_as_number_strict_warning_draft4() -> None:
 
 
 def test_exclusive_as_bool_strict_warning_draft7() -> None:
-    """Test that boolean exclusiveMinimum emits warning in Draft 7 Strict mode."""
     import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
@@ -990,7 +950,6 @@ def test_read_only_no_warning_draft7() -> None:
 
 
 def test_write_only_no_warning_openapi_30() -> None:
-    """Test that writeOnly does NOT emit warning in OpenAPI 3.0."""
     import warnings
 
     from datamodel_code_generator.parser.openapi import OpenAPIParser
@@ -1095,7 +1054,6 @@ Default is 'auto' (detected from openapi field).""",
     golden_output="openapi/api.py",
 )
 def test_cli_schema_version_openapi_parametrized(openapi_version: str) -> None:
-    """Test --schema-version option with different OpenAPI versions."""
     from datamodel_code_generator import generate
 
     result = generate(
@@ -1132,7 +1090,6 @@ def test_cli_schema_version_xmlschema_parametrized(
 
 
 def test_xmlschema_strict_warning_for_xsd11_construct() -> None:
-    """Test strict mode warning for XSD 1.1 constructs under XML Schema 1.0."""
     from datamodel_code_generator import generate
 
     with pytest.warns(UserWarning, match="XSD 1.1 construct"):
@@ -1146,7 +1103,6 @@ def test_xmlschema_strict_warning_for_xsd11_construct() -> None:
 
 
 def test_xmlschema_strict_warning_for_versioning_attributes() -> None:
-    """Test strict mode warning for XSD 1.1 versioning attributes under XML Schema 1.0."""
     from datamodel_code_generator import generate
 
     with pytest.warns(UserWarning, match="versioning attributes"):
@@ -1160,7 +1116,6 @@ def test_xmlschema_strict_warning_for_versioning_attributes() -> None:
 
 
 def test_xmlschema_strict_xsd10_without_xsd11_features_does_not_warn() -> None:
-    """Test strict XML Schema 1.0 mode for a plain XSD 1.0 schema."""
     import warnings
 
     from datamodel_code_generator import generate
@@ -1283,7 +1238,6 @@ def test_graphql_schema_version_not_supported() -> None:
 
 
 def test_e2e_exclusive_maximum_as_bool_strict_warning_draft7() -> None:
-    """Test that boolean exclusiveMaximum emits warning in Draft 7 Strict mode via generate()."""
     import json
     import tempfile
     import warnings
@@ -1321,7 +1275,6 @@ def test_e2e_exclusive_maximum_as_bool_strict_warning_draft7() -> None:
 
 
 def test_e2e_exclusive_maximum_as_number_strict_warning_draft4() -> None:
-    """Test that numeric exclusiveMaximum emits warning in Draft 4 Strict mode via generate()."""
     import json
     import tempfile
     import warnings
@@ -1358,7 +1311,6 @@ def test_e2e_exclusive_maximum_as_number_strict_warning_draft4() -> None:
 
 
 def test_read_schema_version_per_document_keeps_a_subclass_schema_features() -> None:
-    """Keep the version a parser subclass's ``schema_features`` decides, with a warning, under the option."""
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
     from tests.conftest import assert_output
 
@@ -1433,7 +1385,6 @@ _OPENAPI_POSITIONAL_FIELDS = (
 def test_schema_features_keep_the_positional_parameters_of_0_97_0(
     features_class: type[JsonSchemaFeatures], fields: tuple[str, ...]
 ) -> None:
-    """Pass the fields by position in 0.97.0's order: each lands on its field; ``contains_counts`` is by keyword."""
     features = features_class(*(f"value {name}" for name in fields))
     assert {name: getattr(features, name) for name in fields} == {name: f"value {name}" for name in fields}
     assert features.contains_counts is False

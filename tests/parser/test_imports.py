@@ -52,7 +52,6 @@ def test_jsonschema_parser_import_does_not_load_inactive_model_generators() -> N
 
 @pytest.mark.allow_direct_assert
 def test_plain_jsonschema_generation_does_not_load_structured_python_type_modules() -> None:
-    """Keep all x-python-type-only modules off the ordinary schema path."""
     module_names = (
         "datamodel_code_generator._python_type_binding",
         "datamodel_code_generator._python_type_import_registry",
@@ -73,7 +72,6 @@ def test_plain_jsonschema_generation_does_not_load_structured_python_type_module
 
 @pytest.mark.allow_direct_assert
 def test_generation_import_does_not_load_pydantic_v2_dependency_policy() -> None:
-    """Keep the generic generation index independent from the Pydantic v2 backend and version gate."""
     module_names = (
         "datamodel_code_generator.model.pydantic_v2",
         "datamodel_code_generator.model.pydantic_v2.version",
@@ -90,7 +88,6 @@ def test_generation_import_does_not_load_pydantic_v2_dependency_policy() -> None
 
 @pytest.mark.allow_direct_assert
 def test_parser_model_compatibility_attributes_remain_available() -> None:
-    """Parser modules should keep moved compatibility attributes available."""
     code = (
         "from datamodel_code_generator.parser import base, jsonschema\n"
         "from datamodel_code_generator.parser.base import dataclass_model, msgspec_model\n"
@@ -109,7 +106,6 @@ def test_parser_model_compatibility_attributes_remain_available() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_parser_model_compatibility_attributes_load_in_process() -> None:
-    """Parser module compatibility shims should resolve expected model objects."""
     from datamodel_code_generator.parser import base, jsonschema
 
     assert base.dataclass_model.DataClass.__name__ == "DataClass"
@@ -118,7 +114,6 @@ def test_parser_model_compatibility_attributes_load_in_process() -> None:
 
 
 def test_parser_model_compatibility_attributes_reject_unknown_names() -> None:
-    """Parser module compatibility shims should reject unknown attributes."""
     from datamodel_code_generator.parser import base, jsonschema
 
     with pytest.raises(AttributeError, match="missing_model"):
@@ -129,7 +124,6 @@ def test_parser_model_compatibility_attributes_reject_unknown_names() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_parser_behavior_capabilities_have_no_concrete_helper_dependencies() -> None:
-    """Keep output-specific field and reuse behavior behind DataModel capabilities."""
     from datamodel_code_generator.model.base import DataModel
     from datamodel_code_generator.parser import base
 

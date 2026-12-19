@@ -39,7 +39,6 @@ PAYLOADS = DATA_PATH / "payloads/annotated_string_keys"
 def test_annotated_string_keys(
     output_file: Path, entrypoint: str, formatter: str, case: dict[str, Any], backend: str
 ) -> None:
-    """Check exact output everywhere and native constraints where the installed Pydantic supports the case."""
     source = JSON_SCHEMA_DATA_PATH / "annotated_string_keys" / f"{case['schema']}.json"
     runs = installed_pydantic_runs_target(case["options"].get("target_pydantic_version")) and (
         not (minimum := case.get("minimum_pydantic_version"))
@@ -100,7 +99,6 @@ def test_annotated_string_keys(
 
 @pytest.mark.parametrize("formatters", [[Formatter.BUILTIN], [Formatter.BLACK, Formatter.ISORT]])
 def test_annotated_alias_formatting(output_file: Path, formatters: list[Formatter]) -> None:
-    """Keep aliased annotations loadable across compact, expanded and union layouts."""
     source = (DATA_PATH / "python/annotated_string_key_aliases.py").read_text()
     formatter = CodeFormatter(PythonVersion.PY_310, formatters=formatters, builtin_format_line_length=88)
     output_file.write_text(formatter.format_code(source), encoding="utf-8")

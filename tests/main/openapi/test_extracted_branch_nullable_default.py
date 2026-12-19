@@ -22,7 +22,6 @@ KEEP_DEFAULTS_OFF = "--keep-field-defaults-off-branch-roots"
 @pytest.mark.parametrize("keep", [False, True], ids=["without_option", "keep"])
 @pytest.mark.parametrize("constraint_option", ["--field-constraints", "--use-annotated"])
 def test_extracted_branch_nullable_default(output_file: Path, constraint_option: str, *, keep: bool) -> None:
-    """Require the value of ``Grade`` and accept null as a supplied value with the option."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "extracted_branch_nullable_default.yaml",
         output_path=output_file,

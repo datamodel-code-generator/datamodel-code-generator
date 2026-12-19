@@ -130,7 +130,6 @@ def _heki(*args: str, cwd: Path, config: Path = CONTRACTS) -> subprocess.Complet
 
 @pytest.mark.allow_direct_assert("an older heki must stop with a clear error, not be stored as an expected output")
 def test_the_contracts_require_the_pinned_heki() -> None:
-    """``required-version`` of scripts/heki.toml is at least the heki that the ``heki`` dependency group pins."""
     assert tomllib.loads(MAIN)["required-version"] == f">={check_ratchets.heki_pin(ROOT)}"
 
 
@@ -252,7 +251,6 @@ report of the contracts, which report a group once."""
 @needs("heki")
 @pytest.mark.allow_direct_assert("the guard of the package must fail the test, not be stored as an expected output")
 def test_the_package_has_no_import_cycle_that_runs_while_its_modules_load(tmp_path: Path) -> None:
-    """No import cycle of the package runs while its modules load: at module or class level, under a guard too."""
     config = tmp_path / "module_level_cycles.toml"
     config.write_text(MODULE_LEVEL_CYCLES, encoding="utf-8")
 
@@ -321,7 +319,6 @@ def _reports(result: subprocess.CompletedProcess[str]) -> str:
 @needs("heki")
 @pytest.mark.parametrize("case", ["fact_writes", "import_cycles", "shared_objects"])
 def test_heki_reports_the_seeded_violations(tmp_path: Path, case: str) -> None:
-    """The contracts of the repository report what the docstrings of each seeded package say, and nothing else."""
     _seeded(case, tmp_path)
 
     result = _heki(
@@ -333,7 +330,6 @@ def test_heki_reports_the_seeded_violations(tmp_path: Path, case: str) -> None:
 
 @needs("heki")
 def test_the_module_level_guard_reports_only_the_cycle_that_runs_while_its_modules_load(tmp_path: Path) -> None:
-    """The guard of the imports that run while their modules load reports the module-level cycle of the seeded ones."""
     (config := tmp_path / "module_level_cycles.toml").write_text(MODULE_LEVEL_CYCLES, encoding="utf-8")
 
     assert_output(_reports(_heki("--output-format", "json", cwd=_seeded("import_cycles", tmp_path), config=config)))
@@ -711,7 +707,6 @@ def test_host_contracts_cover_the_files_where_slf001_is_off() -> None:
     "the rule names of the ratchet must fail the test, not be stored as an expected output"
 )
 def test_the_ratchet_knows_every_rule_of_the_pinned_heki() -> None:
-    """The names and code families the ratchet reads in suppression comments are the rules the pinned heki lists."""
     heki = shutil.which("heki", path=sysconfig.get_path("scripts")) or "heki"
     result = subprocess.run(
         [heki, "rule", "--all", "--output-format", "json"], capture_output=True, text=True, check=False
@@ -1054,7 +1049,6 @@ name-mangled method, and functions outside its body call it and read it by the m
 @needs("heki")
 @pytest.mark.allow_direct_assert("the findings heki gives on a seeded package are its verdict, not a stored output")
 def test_heki_reports_what_bypasses_the_pass_pipeline(tmp_path: Path) -> None:
-    """Only ``GenerationStore.seal_facts`` builds ``FinalFacts``; only ``Parser``'s body reaches its mangled names."""
     _write_seeded_files(tmp_path, SEEDED_PIPELINE)
     contracts = tmp_path / "contracts.toml"
     _contracts_file(contracts, [(HAND_WRITTEN / "pipeline.toml").read_text(encoding="utf-8")])
@@ -1073,7 +1067,6 @@ def test_heki_reports_what_bypasses_the_pass_pipeline(tmp_path: Path) -> None:
 
 @needs("heki")
 def test_heki_reports_a_fact_write_between_the_passes(tmp_path: Path) -> None:
-    """The glue between the passes writes no fact: the parser method a hook calls does, a pass may."""
     _seeded("passes", tmp_path)
     contracts = tmp_path / "contracts.toml"
     _contracts_file(contracts, [_hand_written_table("store.toml", "effect-boundaries", "pass-glue")])
@@ -1120,7 +1113,6 @@ def test_heki_reports_a_when_that_reads_what_the_run_produces(tmp_path: Path) ->
 
 @pytest.mark.allow_direct_assert("a boundary without the help of its kind must fail, not be stored as an output")
 def test_each_effect_boundary_carries_the_help_its_ratchet_prints() -> None:
-    """The boundaries of each kind print one message, the help that the rise of the kind's baseline sites prints too."""
     contracts = [
         name
         for entry in tomllib.loads(BASELINE.read_text(encoding="utf-8"))["entries"]
@@ -1754,7 +1746,6 @@ def inherited_rows(root: Path, rows: Iterable[AttributeFact]) -> list[str]:
 @needs("heki")
 @pytest.mark.allow_direct_assert("a row on a class that does not declare its attribute must fail, not be stored")
 def test_each_row_names_the_class_that_declares_its_attribute() -> None:
-    """A row names a class that declares its attribute, not one that only inherits it or one that has none."""
     assert inherited_rows(ROOT, ATTRIBUTE_FACTS) == [], (
         "name the class that declares the attribute in its row of scripts/fact_tables.py"
     )

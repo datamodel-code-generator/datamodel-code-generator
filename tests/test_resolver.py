@@ -65,7 +65,6 @@ def test_enum_field_name_resolver_without_a_target_reads_the_oldest_target() -> 
 
 
 def test_model_resolver_default_field_policy_is_lazy_and_compatible() -> None:
-    """Load output-owned defaults only when their legacy model type is requested."""
     resolver = ModelResolver()
 
     assert resolver.get_valid_field_name("schema") == "schema_"
@@ -80,7 +79,6 @@ def test_model_resolver_default_field_policy_is_lazy_and_compatible() -> None:
 
 
 def test_output_field_name_resolver_legacy_exports_are_lazy_aliases() -> None:
-    """Keep existing direct resolver imports compatible after moving ownership."""
     from datamodel_code_generator.model.msgspec import MsgspecFieldNameResolver as OutputMsgspecFieldNameResolver
     from datamodel_code_generator.reference import DEFAULT_FIELD_NAME_RESOLVERS, MsgspecFieldNameResolver
 
@@ -101,7 +99,6 @@ def test_output_field_name_resolver_legacy_exports_are_lazy_aliases() -> None:
 
 
 def test_model_resolver_preserves_mutable_legacy_default_registry() -> None:
-    """Honor the resolver registry snapshot used by existing extensions."""
     from datamodel_code_generator.reference import DEFAULT_FIELD_NAME_RESOLVERS
 
     class CustomFieldNameResolver(FieldNameResolver):
@@ -118,7 +115,6 @@ def test_model_resolver_preserves_mutable_legacy_default_registry() -> None:
 
 
 def test_model_resolver_preserves_removed_legacy_default() -> None:
-    """Keep missing registry entries missing in resolver snapshots."""
     from datamodel_code_generator.reference import DEFAULT_FIELD_NAME_RESOLVERS
 
     original_resolver_classes = DEFAULT_FIELD_NAME_RESOLVERS.copy()
@@ -133,7 +129,6 @@ def test_model_resolver_preserves_removed_legacy_default() -> None:
 
 
 def test_model_resolver_lazy_field_aliases_are_isolated_from_input() -> None:
-    """Preserve eager resolver isolation while constructing resolvers lazily."""
     aliases = {"schema": "schema_name"}
     resolver = ModelResolver(aliases=aliases)
     aliases.clear()
@@ -142,7 +137,6 @@ def test_model_resolver_lazy_field_aliases_are_isolated_from_input() -> None:
 
 
 def test_model_resolver_public_field_mapping_preserves_independent_instances_and_replacement() -> None:
-    """Retain the mutable plain-dict compatibility surface outside the fast path."""
     resolver = ModelResolver(
         field_name_resolver_classes={
             ModelType.PYDANTIC: FieldNameResolver,
@@ -197,7 +191,6 @@ def test_model_resolver_builds_a_resolver_class_that_takes_the_arguments_of_0_89
 
 
 def test_model_resolver_output_providers_load_only_for_compatibility_access() -> None:
-    """Exercise the lazy fast path and the full legacy mapping in a fresh process."""
     result = subprocess.run(
         [
             sys.executable,
@@ -328,7 +321,6 @@ def test_model_resolver_pickles_are_compatible_across_the_resolver_state_rename(
 
 
 def test_model_resolver_reference_name_cache_preserves_multiplicity() -> None:
-    """Keep a name reserved until every non-unique reference releases it."""
     delete_resolver = ModelResolver()
     delete_resolver.add(["first"], "User", class_name=True, unique=False)
     delete_resolver.add(["second"], "User", class_name=True, unique=False)
@@ -423,7 +415,6 @@ def test_pydantic_field_name_fast_path_matches_conventional_resolution(
     ignore_snake_case_field: bool,
     upper_camel: bool,
 ) -> None:
-    """Keep the built-in fast path equivalent to the conventional resolver."""
     resolver = PydanticFieldNameResolver(
         snake_case_field=snake_case_field,
         capitalise_enum_members=capitalise_enum_members,
@@ -463,7 +454,6 @@ class _CustomPydanticFieldNameResolver(PydanticFieldNameResolver):
 
 
 def test_pydantic_field_name_fast_path_preserves_subclass_validation_behavior() -> None:
-    """Keep custom Pydantic resolvers on the existing validation path."""
     resolver = _CustomPydanticFieldNameResolver()
 
     assert resolver.get_valid_name("account_id") == "account_id"
@@ -471,7 +461,6 @@ def test_pydantic_field_name_fast_path_preserves_subclass_validation_behavior() 
 
 
 def test_get_valid_field_name_alias_for_unicode_ncname() -> None:
-    """Keep the source name as an alias when XML NCName is not a Python identifier."""
     resolver = FieldNameResolver()
     field_name, alias = resolver.get_valid_field_name_and_alias("ำ62")
     assert field_name == "field_ue33_62"
@@ -479,19 +468,16 @@ def test_get_valid_field_name_alias_for_unicode_ncname() -> None:
 
 
 def test_get_valid_field_name_upper_camel_unicode_ncname() -> None:
-    """Apply stable fallback names before upper-camel conversion."""
     resolver = FieldNameResolver()
     assert resolver.get_valid_name("ำ62", upper_camel=True) == "FieldUe3362"
 
 
 def test_get_valid_field_name_enum_unicode_ncname() -> None:
-    """Apply stable fallback names before enum member capitalization."""
     resolver = FieldNameResolver(capitalise_enum_members=True)
     assert resolver.get_valid_name("ำ62") == "FIELD_UE33_62"
 
 
 def test_ascii_identifier_fallback_prefixes_empty_and_numeric_names() -> None:
-    """Generate stable fallback names for values that cannot stand as identifiers."""
     resolver = FieldNameResolver()
     assert resolver._ascii_identifier_fallback("") == "field_"
     assert resolver._ascii_identifier_fallback("1") == "field_1"
@@ -506,7 +492,6 @@ def test_hierarchical_flat_alias() -> None:
 
 
 def test_hierarchical_scoped_alias() -> None:
-    """Test scoped alias resolution (ClassName.field)."""
     resolver = FieldNameResolver(
         aliases={
             "User.name": "user_name",
@@ -529,7 +514,6 @@ def test_hierarchical_scoped_alias() -> None:
 
 
 def test_hierarchical_alias_priority() -> None:
-    """Test that scoped aliases have priority over flat aliases."""
     resolver = FieldNameResolver(
         aliases={
             "User.name": "scoped_name",
@@ -552,7 +536,6 @@ def test_hierarchical_class_name_provided_but_no_scoped_aliases() -> None:
 
 
 def test_hierarchical_scoped_alias_not_matching() -> None:
-    """Test when scoped alias exists but doesn't match current class."""
     resolver = FieldNameResolver(
         aliases={
             "Other.name": "other_name",
@@ -565,7 +548,6 @@ def test_hierarchical_scoped_alias_not_matching() -> None:
 
 
 def test_hierarchical_no_alias_match() -> None:
-    """Test that unmatched fields return valid name without alias."""
     resolver = FieldNameResolver(aliases={"other": "other_alias"})
     field_name, alias = resolver.get_valid_field_name_and_alias("name")
     assert field_name == "name"
@@ -573,7 +555,6 @@ def test_hierarchical_no_alias_match() -> None:
 
 
 def test_hierarchical_backward_compatibility() -> None:
-    """Test that existing flat alias behavior is preserved."""
     resolver = FieldNameResolver(aliases={"name": "name_", "id": "id_"})
     field_name, alias = resolver.get_valid_field_name_and_alias("name")
     assert field_name == "name_"
@@ -585,7 +566,6 @@ def test_hierarchical_backward_compatibility() -> None:
 
 
 def test_hierarchical_dotted_field_name_alias() -> None:
-    """Test that field names containing dots can be aliased (backward compat)."""
     resolver = FieldNameResolver(aliases={"filter.name": "filter_name_alias"})
     field_name, alias = resolver.get_valid_field_name_and_alias("filter.name")
     assert field_name == "filter_name_alias"
@@ -593,7 +573,6 @@ def test_hierarchical_dotted_field_name_alias() -> None:
 
 
 def test_hierarchical_dotted_field_name_without_class_name() -> None:
-    """Test dotted field name alias works without class_name parameter."""
     resolver = FieldNameResolver(
         aliases={
             "a.b": "a_b_alias",
@@ -606,7 +585,6 @@ def test_hierarchical_dotted_field_name_without_class_name() -> None:
 
 
 def test_hierarchical_path_parameter_backward_compatibility() -> None:
-    """Test that path parameter is accepted but ignored."""
     resolver = FieldNameResolver(aliases={"name": "name_alias"})
     field_name, alias = resolver.get_valid_field_name_and_alias("name", path=["root", "properties", "name"])
     assert field_name == "name_alias"
@@ -614,7 +592,6 @@ def test_hierarchical_path_parameter_backward_compatibility() -> None:
 
 
 def test_multiple_aliases_flat() -> None:
-    """Test multiple aliases return list including original field name."""
     resolver = FieldNameResolver(aliases={"my_field": ["my-field", "myField"]})
     field_name, aliases = resolver.get_valid_field_name_and_alias("my_field")
     assert field_name == "my_field"  # First alias validated to valid identifier
@@ -622,7 +599,6 @@ def test_multiple_aliases_flat() -> None:
 
 
 def test_multiple_aliases_scoped() -> None:
-    """Test multiple aliases with scoped format (ClassName.field)."""
     resolver = FieldNameResolver(
         aliases={
             "User.name": ["user-name", "userName"],
@@ -657,7 +633,6 @@ def test_multiple_aliases_mixed_with_single() -> None:
 
 
 def test_empty_list_aliases_flat() -> None:
-    """Test empty list aliases are ignored and field is treated as no alias."""
     resolver = FieldNameResolver(aliases={"my_field": []})
     field_name, alias = resolver.get_valid_field_name_and_alias("my_field")
     assert field_name == "my_field"
@@ -665,7 +640,6 @@ def test_empty_list_aliases_flat() -> None:
 
 
 def test_empty_list_aliases_scoped() -> None:
-    """Test empty list aliases with scoped format are ignored."""
     resolver = FieldNameResolver(aliases={"User.name": []})
     field_name, alias = resolver.get_valid_field_name_and_alias("name", class_name="User")
     assert field_name == "name"
@@ -673,7 +647,6 @@ def test_empty_list_aliases_scoped() -> None:
 
 
 def test_unsupported_alias_values_are_ignored() -> None:
-    """Alias values that are neither strings nor non-empty lists fall through."""
     resolver = FieldNameResolver(aliases=cast("dict[str, str | list[str]]", {"name": ("alias",)}))
 
     field_name, alias = resolver.get_valid_field_name_and_alias("name")
@@ -683,7 +656,6 @@ def test_unsupported_alias_values_are_ignored() -> None:
 
 
 def test_alias_lists_with_non_string_values_are_ignored() -> None:
-    """Alias lists must contain only strings before they are used."""
     resolver = FieldNameResolver(aliases=cast("dict[str, str | list[str]]", {"name": [123, "alias"]}))
 
     field_name, alias = resolver.get_valid_field_name_and_alias("name")
@@ -693,7 +665,6 @@ def test_alias_lists_with_non_string_values_are_ignored() -> None:
 
 
 def test_model_resolver_unique_name_hints_keep_numbered_sequence() -> None:
-    """Keep duplicate model names in the same numbered order while storing the next hint."""
     resolver = ModelResolver()
 
     names = [resolver.add(["models", str(index)], "Name", class_name=True).name for index in range(5)]
@@ -703,7 +674,6 @@ def test_model_resolver_unique_name_hints_keep_numbered_sequence() -> None:
 
 
 def test_model_resolver_unique_name_direct_probe_does_not_consume_hint() -> None:
-    """Keep direct uniqueness probes stable when the returned name is not registered."""
     resolver = ModelResolver()
     resolver.add(["models", "0"], "Name", class_name=True)
 
@@ -712,7 +682,6 @@ def test_model_resolver_unique_name_direct_probe_does_not_consume_hint() -> None
 
 
 def test_model_resolver_unique_name_hints_reuse_deleted_suffix() -> None:
-    """Reuse a freed duplicate suffix after deleting a reference."""
     resolver = ModelResolver()
     for index in range(4):
         resolver.add(["models", str(index)], "Name", class_name=True)
@@ -723,7 +692,6 @@ def test_model_resolver_unique_name_hints_reuse_deleted_suffix() -> None:
 
 
 def test_model_resolver_unique_name_hints_reuse_renamed_suffix() -> None:
-    """Reuse a freed duplicate suffix after renaming an existing reference."""
     resolver = ModelResolver()
     for index in range(3):
         resolver.add(["models", str(index)], "Name", class_name=True)
@@ -734,7 +702,6 @@ def test_model_resolver_unique_name_hints_reuse_renamed_suffix() -> None:
 
 
 def test_model_resolver_unique_name_hints_clear_on_reuse_reset() -> None:
-    """Clear duplicate-name hints when the resolver naming state is reset."""
     resolver = ModelResolver()
     for index in range(3):
         resolver.add(["models", str(index)], "Name", class_name=True)
@@ -746,7 +713,6 @@ def test_model_resolver_unique_name_hints_clear_on_reuse_reset() -> None:
 
 
 def test_model_resolver_unique_name_hints_reuse_custom_suffix() -> None:
-    """Reuse a freed duplicate suffix when duplicate-name-suffix is configured."""
     resolver = ModelResolver(duplicate_name_suffix_map={"model": "Schema"})
     names = [resolver.add(["models", str(index)], "Name", class_name=True).name for index in range(4)]
 
@@ -758,7 +724,6 @@ def test_model_resolver_unique_name_hints_reuse_custom_suffix() -> None:
 
 
 def test_model_resolver_unique_name_hints_invalidate_delimited_suffix() -> None:
-    """Invalidate suffix hints for non-camel duplicate names."""
     resolver = ModelResolver()
     resolver._unique_name_start_hints["Name", "Schema", "_"] = 3
 
@@ -768,7 +733,6 @@ def test_model_resolver_unique_name_hints_invalidate_delimited_suffix() -> None:
 
 
 def test_model_resolver_unique_name_hints_scale_same_enum_names() -> None:
-    """Keep hundreds of duplicate enum names in the same numbered order."""
     resolver = ModelResolver()
 
     names = [

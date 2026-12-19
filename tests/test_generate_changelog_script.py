@@ -20,7 +20,6 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "generate_changelog.s
 @needs("posix")
 @pytest.mark.parametrize("repo", [None, "datamodel-code-generator/datamodel-code-generator", "another/project"])
 def test_prepend_release_entry_replaces_existing_tag(tmp_path: Path, repo: str | None) -> None:
-    """Existing release entries are replaced instead of duplicated."""
     changelog = tmp_path / "CHANGELOG.md"
     changelog.write_text(
         textwrap.dedent(

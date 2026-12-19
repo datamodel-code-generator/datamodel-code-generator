@@ -413,7 +413,6 @@ UNBOUND_NAME_CASES = [
 @pytest.mark.allow_direct_assert("checks the scope rules of the audit on small modules")
 @pytest.mark.parametrize(("source", "expected"), UNBOUND_NAME_CASES)
 def test_unbound_names_follow_python_scope_rules(source: str, expected: set[str]) -> None:
-    """Each construct binds or loads names the way Python scopes do."""
     assert unbound_names(SourceModule(source)) == expected
 
 
@@ -444,7 +443,6 @@ def test_generated_modules_bind_the_names_they_use(bucket: int) -> None:
 
 @pytest.mark.allow_direct_assert("checks the shape of the shrink-only unbound name allowlist")
 def test_unbound_name_allowlist_names_stored_modules() -> None:
-    """Allowlist groups are sorted, each has a reason, and every entry names a stored module exactly once."""
     entries = [entry for group in UNBOUND_NAME_VIOLATIONS.values() for entry in group]
 
     assert sorted(UNBOUND_NAME_VIOLATIONS) == sorted(UNBOUND_NAME_GROUP_REASONS)

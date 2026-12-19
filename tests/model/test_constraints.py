@@ -56,7 +56,6 @@ def _find_neutral_pydantic_base_imports(source_path: Path) -> list[str]:
 
 
 def test_constraint_public_surface_compatibility() -> None:
-    """Keep legacy imports, metadata, schemas, and pickles compatible."""
     lines = [
         f"Constraints identity: {SharedConstraints is LegacyConstraints}",
         f"PatternConstraints identity: {SharedPatternConstraints is LegacyPatternConstraints}",
@@ -94,7 +93,6 @@ def test_constraint_public_surface_compatibility() -> None:
 
 
 def test_neutral_model_imports_do_not_load_pydantic_backend() -> None:
-    """Keep dataclass and msgspec cold imports independent of the Pydantic backend."""
     result = subprocess.run(
         [
             sys.executable,
@@ -128,7 +126,6 @@ print(f"legacy pattern identity: {LegacyPatternConstraints is PatternConstraints
 
 
 def test_only_pydantic_backend_imports_pydantic_base() -> None:
-    """Prevent neutral layers from depending on the Pydantic backend again."""
     violations = _find_neutral_pydantic_base_imports(SOURCE_PATH)
     assert_output(
         "".join(f"{violation}\n" for violation in violations) or "No neutral-layer pydantic_base imports.\n",
@@ -136,7 +133,6 @@ def test_only_pydantic_backend_imports_pydantic_base() -> None:
 
 
 def test_pydantic_base_boundary_detector_reports_forbidden_imports() -> None:
-    """Keep both supported import forms covered by an external fixture."""
     violations = _find_neutral_pydantic_base_imports(BOUNDARY_FIXTURE_PATH)
     assert_output(
         "".join(f"{violation}\n" for violation in violations),

@@ -119,7 +119,6 @@ def test_output_path_does_not_overwrite_input(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Reject destructive output before the input schema is changed."""
     source = DATA_PATH / "jsonschema" / "person.json"
     input_path = tmp_path / source.name
     shutil.copyfile(source, input_path)
@@ -144,7 +143,6 @@ def test_model_metadata_path_does_not_overwrite_input(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Apply the input protection to optional generated artifacts."""
     source = DATA_PATH / "jsonschema" / "person.json"
     input_path = tmp_path / source.name
     shutil.copyfile(source, input_path)
@@ -169,7 +167,6 @@ def test_symlinked_output_path_does_not_overwrite_input(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Resolve a file symlink before checking for input overwrite."""
     source = DATA_PATH / "jsonschema" / "person.json"
     input_path = tmp_path / source.name
     shutil.copyfile(source, input_path)
@@ -192,7 +189,6 @@ def test_symlinked_output_path_does_not_overwrite_input(
 
 @needs("symlinks")
 def test_generate_symlinked_output_path_does_not_overwrite_input(tmp_path: Path) -> None:
-    """Protect public API inputs when an output keeps its symlink spelling."""
     source = DATA_PATH / "jsonschema" / "person.json"
     input_path = tmp_path / source.name
     shutil.copyfile(source, input_path)
@@ -209,7 +205,6 @@ def test_generate_symlinked_output_path_does_not_overwrite_input(tmp_path: Path)
 
 @needs("symlinks")
 def test_generate_hardlinked_output_path_does_not_overwrite_input(tmp_path: Path) -> None:
-    """Protect public API inputs when an output is a hardlink."""
     source = DATA_PATH / "jsonschema" / "person.json"
     input_path = tmp_path / source.name
     shutil.copyfile(source, input_path)
@@ -225,7 +220,6 @@ def test_generate_hardlinked_output_path_does_not_overwrite_input(tmp_path: Path
 
 
 def test_generate_list_input_does_not_overwrite_input(tmp_path: Path) -> None:
-    """Protect every file supplied through the public list-input API."""
     source = DATA_PATH / "jsonschema" / "person.json"
     input_path = tmp_path / source.name
     shutil.copyfile(source, input_path)
@@ -243,13 +237,11 @@ def test_generate_list_input_does_not_overwrite_input(tmp_path: Path) -> None:
     [pytest.param([], id="empty"), pytest.param(["person.json"], id="strings")],
 )
 def test_generate_list_input_that_is_no_path_list_is_refused(input_: list[str]) -> None:
-    """Refuse a list input that is empty or holds anything but paths."""
     with pytest.raises(Error, match="List input is only supported for file path lists"):
         generate(input_, input_file_type=InputFileType.JsonSchema)
 
 
 def test_json_input_directory_is_a_clean_cli_error(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A directory given with ``--input-file-type json`` is refused: the sample has to be a file."""
     source_path = tmp_path / "samples"
     source_path.mkdir()
     (source_path / "sample.json").write_text('{"name": "dcg"}\n', encoding="utf-8")
@@ -278,7 +270,6 @@ def test_output_path_can_write_inside_input_directory(
     input_file_type: InputFileType,
     update_lock: bool,
 ) -> None:
-    """Repeated API and CLI generation retain inputs and ignore their own artifacts."""
     source = DATA_PATH / "jsonschema" / "person.json"
     input_path = tmp_path / "schemas"
     input_path.mkdir()
@@ -337,7 +328,6 @@ def test_invalid_pyproject_configuration_is_a_clean_cli_error(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Invalid pyproject values report a usage error instead of a traceback."""
     shutil.copyfile(DATA_PATH / "config" / "pyproject_invalid_target.toml", tmp_path / "pyproject.toml")
     monkeypatch.chdir(tmp_path)
 
@@ -365,7 +355,6 @@ def test_pyproject_http_pairs_that_are_no_list_are_a_clean_cli_error(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """An HTTP header or query parameter setting of pyproject.toml that is no list is refused, naming its value."""
     (tmp_path / "pyproject.toml").write_text(f"[tool.datamodel-codegen]\n{setting}\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
 
@@ -373,7 +362,6 @@ def test_pyproject_http_pairs_that_are_no_list_are_a_clean_cli_error(
 
 
 def test_http_header_without_a_colon_is_a_clean_cli_error(capsys: pytest.CaptureFixture[str]) -> None:
-    """A ``--http-headers`` value without the separator is refused, naming the value."""
     run_main_with_args(
         ["--http-headers", "NoColon"],
         expected_exit=Exit.ERROR,
@@ -383,7 +371,6 @@ def test_http_header_without_a_colon_is_a_clean_cli_error(capsys: pytest.Capture
 
 
 def test_pyproject_http_pairs_may_be_written_as_arrays(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A header of pyproject.toml written as a ``[name, value]`` array is taken as the pair it is."""
     (tmp_path / "pyproject.toml").write_text(
         '[tool.datamodel-codegen]\nhttp-headers = [["X-Token", "secret"]]\nhttp-query-parameters = [["page", "1"]]\n',
         encoding="utf-8",
@@ -405,7 +392,6 @@ def test_pyproject_http_pairs_may_be_written_as_arrays(tmp_path: Path, monkeypat
 
 @pytest.mark.allow_direct_assert("states the facts of the public Config class, which writes no output")
 def test_config_takes_unset_values_and_item_access() -> None:
-    """The public ``Config`` keeps ``None`` for its optional settings and reads settings by item or ``get``."""
     config = Config(http_headers=None, url=None, class_name_affix_scope=None)
 
     assert config.http_headers is None
@@ -437,7 +423,6 @@ def test_directory_input_preserves_nonstandard_schema_files(
     header: str | None,
     yaml_key: str | None,
 ) -> None:
-    """Output location and suffix alone cannot identify a generated artifact."""
     input_path = tmp_path / "schemas"
     output_path = input_path / "generated"
     output_path.mkdir(parents=True)
@@ -483,7 +468,6 @@ def test_directory_input_preserves_nonstandard_schema_files(
 def test_directory_input_custom_header_trailing_newlines(
     tmp_path: Path, mode: str, trailing: str, comment_header: bool
 ) -> None:
-    """Recognize the emitted prepend/replace header without changing its output."""
     input_path = tmp_path / "schemas"
     input_path.mkdir()
     shutil.copyfile(DATA_PATH / "jsonschema" / "person.json", input_path / "person.json")
@@ -517,7 +501,6 @@ def test_directory_input_custom_header_trailing_newlines(
 @needs("symlinks")
 @pytest.mark.parametrize("target_inside", [False, True])
 def test_directory_input_excludes_metadata_symlink_spellings(tmp_path: Path, target_inside: bool) -> None:
-    """Exclude both a configured metadata symlink and its in-directory target."""
     input_path = tmp_path / "schemas"
     input_path.mkdir()
     shutil.copyfile(DATA_PATH / "jsonschema" / "person.json", input_path / "person.json")
@@ -535,7 +518,6 @@ def test_directory_input_excludes_metadata_symlink_spellings(tmp_path: Path, tar
 
 
 def test_directory_input_does_not_ignore_unrelated_bytecode(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A Python cache is excluded only when its source is recognized as generated output."""
     input_path = tmp_path / "schemas"
     output_path = input_path / "generated"
     output_path.mkdir(parents=True)
@@ -554,7 +536,6 @@ def test_directory_input_does_not_ignore_unrelated_bytecode(tmp_path: Path, caps
 
 
 def test_directory_input_retains_type_aliases_without_future_imports(tmp_path: Path) -> None:
-    """Recognize generated assignment-only modules without parsing target-version syntax."""
     source_path = tmp_path / "schemas"
     source_path.mkdir()
     shutil.copyfile(DATA_PATH / "jsonschema" / "external_collapse" / "child.json", source_path / "child.json")
@@ -585,7 +566,6 @@ def test_directory_input_retains_type_aliases_without_future_imports(tmp_path: P
 def test_directory_auto_input_does_not_infer_from_generated_files(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A directory containing only previous output has no schema to infer."""
     source_path = tmp_path / "schemas"
     source_path.mkdir()
     shutil.copyfile(stored_expected(DATA_PATH / "expected" / "main" / "person.py"), source_path / "person.py")
@@ -600,7 +580,6 @@ def test_directory_auto_input_does_not_infer_from_generated_files(
 
 
 def test_directory_auto_input_without_files(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A directory that holds only directories has no file to infer the input type from."""
     source_path = tmp_path / "schemas"
     (source_path / "empty").mkdir(parents=True)
     run_main_and_assert(
@@ -675,7 +654,6 @@ def test_single_module_output_directory_is_a_clean_cli_error(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Single-module output rejects existing plain and dotted directories."""
     output_path = tmp_path / directory_name
     output_path.mkdir()
 
@@ -691,7 +669,6 @@ def test_single_module_output_directory_is_a_clean_cli_error(
 
 
 def test_modular_output_file_is_a_clean_cli_error(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Modular output rejects an existing file at the output path and leaves it untouched."""
     existing_file = DATA_PATH / "expected" / "main" / "person.py"
     output_path = tmp_path / "output"
 
@@ -708,7 +685,6 @@ def test_modular_output_file_is_a_clean_cli_error(tmp_path: Path, capsys: pytest
 
 
 def test_modular_output_below_a_file_names_the_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A file above the output path is named as the path that is not a directory, not the modular output refusal."""
     occupied_path = tmp_path / "occupied"
 
     run_main_and_assert(
@@ -824,7 +800,6 @@ def test_model_metadata_directory_is_a_clean_cli_error(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Model metadata rejects a directory destination before generation writes output."""
     metadata_path = tmp_path / "metadata.json"
     metadata_path.mkdir()
 
@@ -908,7 +883,6 @@ def test_cli_input_errors_are_clean(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Custom formatter imports and input decoding report CLI errors without tracebacks."""
     run_main_and_assert(
         input_path=input_path,
         output_path=output_file,
@@ -1004,7 +978,6 @@ def test_openapi_section_of_the_wrong_type_names_its_location(
     scopes: tuple[str, ...],
     expected_stderr_contains: str,
 ) -> None:
-    """A section that the schemas or paths walk reads, of the wrong type, is the API scope's located error."""
     input_path = tmp_path / "api.yaml"
     input_path.write_text(document, encoding="utf-8")
     run_main_and_assert(
@@ -1026,7 +999,6 @@ def test_missing_custom_file_header_is_a_clean_cli_error(
     capsys: pytest.CaptureFixture[str],
     directory_input: bool,
 ) -> None:
-    """Custom header I/O failures report a CLI error without a traceback."""
     header_path = tmp_path / "missing-header.txt"
     input_path = DATA_PATH / "jsonschema" / "person.json"
     if directory_input:
@@ -1048,7 +1020,6 @@ def test_missing_custom_file_header_is_a_clean_cli_error(
 
 
 def test_remote_lock_modes_are_mutually_exclusive_in_public_config() -> None:
-    """The public config model preserves the parser's remote lock policy guard."""
     with pytest.raises(ValueError, match="--update-lock and --locked cannot be used together"):
         GenerateConfig(update_lock=True, locked=True)
 
@@ -1057,7 +1028,6 @@ def test_missing_input_conflict_preserves_missing_file_error(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Do not replace the established missing-input diagnostic with a conflict."""
     missing_path = tmp_path / "missing.json"
     run_main_and_assert(
         input_path=missing_path,
@@ -1074,7 +1044,6 @@ def test_output_and_model_metadata_paths_must_differ(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Reject two generated artifacts targeting the same path."""
     run_main_and_assert(
         input_path=DATA_PATH / "jsonschema" / "person.json",
         output_path=output_file,
@@ -1094,7 +1063,6 @@ def test_lockfile_path_conflicts_are_rejected_before_writing(
     capsys: pytest.CaptureFixture[str],
     target: str,
 ) -> None:
-    """The CLI refuses a lock path that aliases any generated or source artifact."""
     source = tmp_path / "schema.json"
     source.write_text('{"title":"Schema","type":"object"}', encoding="utf-8")
     lockfile = source if target == "input" else tmp_path / "remote.lock"
@@ -1119,7 +1087,6 @@ def test_lockfile_path_conflicts_are_rejected_before_writing(
 
 @pytest.mark.allow_direct_assert
 def test_public_api_rejects_lockfile_output_conflicts_before_writing(tmp_path: Path) -> None:
-    """Public generation shares the CLI's lockfile preflight protection."""
     source = tmp_path / "schema.json"
     source.write_text('{"title":"Schema","type":"object"}', encoding="utf-8")
     lockfile = tmp_path / "remote.lock"
@@ -1141,7 +1108,6 @@ def test_cli_rejects_lockfile_inside_directory_input(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """A directory input cannot contain the lock that generation may replace."""
     input_directory = tmp_path / "schemas"
     input_directory.mkdir()
     (input_directory / "schema.json").write_text('{"title":"Schema","type":"object"}', encoding="utf-8")
@@ -1166,7 +1132,6 @@ def test_cli_rejects_default_project_lock_inside_root_directory_input(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """The project-root default lock is unsafe when the project root is the input."""
     project = tmp_path / "project"
     project.mkdir()
     (project / "pyproject.toml").write_text("[tool.datamodel-codegen]\n", encoding="utf-8")
@@ -1192,7 +1157,6 @@ def test_cli_rejects_resolved_lockfile_alias_inside_directory_input(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Containment checks resolve an existing symlinked parent of the lock path."""
     input_directory = tmp_path / "schemas"
     input_directory.mkdir()
     (input_directory / "schema.json").write_text('{"title":"Schema","type":"object"}', encoding="utf-8")
@@ -1218,7 +1182,6 @@ def test_public_api_rejects_lockfile_inside_any_listed_directory_input(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """List input preflight covers every directory, not only the first one."""
     input_directories = [tmp_path / "first", tmp_path / "second"]
     for index, directory in enumerate(input_directories):
         directory.mkdir()
@@ -1243,7 +1206,6 @@ def test_public_api_rejects_lockfile_inside_any_listed_directory_input(
 @needs("symlinks")
 @pytest.mark.allow_direct_assert
 def test_public_api_rejects_lockfile_inside_resolved_directory_input_alias(tmp_path: Path) -> None:
-    """A symlink-spelled directory input protects its resolved contents too."""
     input_directory = tmp_path / "schemas"
     input_directory.mkdir()
     (input_directory / "schema.json").write_text('{"title":"Schema","type":"object"}', encoding="utf-8")
@@ -1267,7 +1229,6 @@ def test_public_api_rejects_default_lock_inside_root_directory_input(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The public API default lock is relative to the caller's working directory."""
     (tmp_path / "schema.json").write_text('{"title":"Schema","type":"object"}', encoding="utf-8")
     monkeypatch.chdir(tmp_path)
 
@@ -1283,7 +1244,6 @@ def test_public_api_rejects_default_lock_inside_root_directory_input(
 
 @needs("symlinks")
 def test_generate_output_and_model_metadata_symlinks_must_differ(tmp_path: Path) -> None:
-    """Reject public API artifact paths that alias the same existing file."""
     source = DATA_PATH / "jsonschema" / "person.json"
     output_path = tmp_path / source.name
     shutil.copyfile(source, output_path)
@@ -1305,7 +1265,6 @@ def test_generate_output_and_model_metadata_symlinks_must_differ(tmp_path: Path)
 
 @needs("symlinks")
 def test_generate_output_and_model_metadata_hardlinks_must_differ(tmp_path: Path) -> None:
-    """Reject public API artifact paths that are hardlinks to the same file."""
     source = DATA_PATH / "jsonschema" / "person.json"
     output_path = tmp_path / source.name
     shutil.copyfile(source, output_path)
@@ -1337,7 +1296,6 @@ def test_malformed_input_error_messages(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Known malformed inputs emit concise diagnostics and a non-zero exit code; an empty input needs no fixture."""
     input_path = MALFORMED_DATA_PATH / fixture_name
     if fixture_name == "empty_jsonschema.json":
         (input_path := output_file.parent / fixture_name).write_text("", encoding="utf-8")
@@ -1801,7 +1759,6 @@ def test_schema_location_error_messages(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Errors name the document and the JSON Pointer of the schema they reject, as model metadata does."""
     run_main_and_assert(
         input_path=MALFORMED_DATA_PATH / fixture_name,
         output_path=output_file,
@@ -1884,7 +1841,6 @@ def test_request_response_legacy_error_names_dedupe_option(
 def test_request_response_dedupe_generates_legacy_stops(
     input_path: Path, input_file_type: InputFileTypeLiteral, output_file: Path
 ) -> None:
-    """Generate with --dedupe-request-response-variants the inputs that stop without it."""
     run_main_and_assert(
         input_path=input_path,
         output_path=output_file,
@@ -2023,7 +1979,6 @@ def test_unsatisfiable_schema_error_names_location(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """An error about branches that leave no value names the schema that holds them."""
     (input_path := output_file.parent / "schema.json").write_text(json.dumps(schema), encoding="utf-8")
     run_main_and_assert(
         input_path=input_path,
@@ -2040,7 +1995,6 @@ def test_unsatisfiable_schema_error_names_location(
 
 
 def test_schema_validation_error_details_name_the_model(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Pydantic's error details name the schema model inside a union, as in 0.86.0, beside the schema location."""
     (input_path := output_file.parent / "schema.json").write_text(
         json.dumps({"type": "object", "properties": {"x": {"type": "integer", "minimum": "low"}}}), encoding="utf-8"
     )
@@ -2151,7 +2105,6 @@ def test_uncached_source_parse_error_has_source_context(
     parser: JsonSchemaParser,
     source: Source,
 ) -> None:
-    """Contextualize known failures when source text reaches the uncached loader boundary."""
     with pytest.raises(InvalidFileFormatError, match=source.path.name):
         parser._load_source_dict(source)
 
@@ -2167,7 +2120,6 @@ def test_missing_input_error_messages(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Missing local input paths emit concise diagnostics regardless of explicit type."""
     run_main_and_assert(
         input_path=MALFORMED_DATA_PATH / "missing.json",
         output_path=output_file,
@@ -2213,7 +2165,6 @@ def test_dangling_local_ref_warns_and_preserves_generated_output(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Default mode warns while retaining the legacy fallback model byte-for-byte."""
     with pytest.warns(DanglingRefWarning, match=r"Unresolved local \$ref.+dangling_local_ref\.json") as warning_records:
         run_main_and_assert(
             input_path=MALFORMED_DATA_PATH / "dangling_local_ref.json",
@@ -2234,7 +2185,6 @@ def test_dangling_local_ref_warns_and_preserves_generated_output(
 
 
 def test_dangling_local_ref_warning_is_filtered_as_the_package(tmp_path: Path) -> None:
-    """`PYTHONWARNINGS=error:::datamodel_code_generator` makes the dangling `$ref` warning an error, as before."""
     package = Path(inspect.getfile(generate)).parent
     result = subprocess.run(
         [
@@ -2264,7 +2214,6 @@ def test_dangling_local_ref_warning_is_filtered_as_the_package(tmp_path: Path) -
 
 
 def test_dangling_component_ref_warning_names_the_parse_caller(output_file: Path) -> None:
-    """The diagnostics warnings of an OpenAPI document name ``OpenAPIParser.parse()``, which calls the base one."""
     with pytest.warns(DanglingRefWarning) as warning_records:
         run_main_with_args([
             "--input",
@@ -2308,8 +2257,6 @@ def debug_tracing(monkeypatch: pytest.MonkeyPatch) -> Iterator[ModuleType]:
 
 @pytest.mark.usefixtures("debug_tracing")
 def test_dangling_ref_warning_names_the_caller_of_a_traced_parse() -> None:
-    """Under the tracing wrappers that ``--debug`` installs, the diagnostics warnings name the caller of ``parse()``."""
-
     @snooper_to_methods()
     class TracedParser(JsonSchemaParser):
         """A parser whose methods, ``parse()`` included, run inside the tracing wrappers."""
@@ -2414,7 +2361,6 @@ def test_auto_detected_dangling_ref_keeps_source_context_and_generated_output(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Keep auto-detected source context without changing generated output."""
     with pytest.warns(DanglingRefWarning, match=r"Unresolved local \$ref.+auto_dangling_local_ref\.json"):
         run_main_and_assert(
             input_path=MALFORMED_DATA_PATH / "auto_dangling_local_ref.json",
@@ -2429,7 +2375,6 @@ def test_dangling_local_ref_strict_cli_error(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """The opt-in CLI mode promotes only the unresolved local-ref diagnostic."""
     run_main_and_assert(
         input_path=MALFORMED_DATA_PATH / "dangling_local_ref.json",
         output_path=output_file,
@@ -2446,7 +2391,6 @@ def test_out_of_range_array_ref_warns_and_generates_importable_fallback(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Route an unresolved array index through the default dangling-ref fallback."""
     with pytest.warns(DanglingRefWarning, match=r"#/items/9.+out_of_range_array_ref\.json"):
         run_main_and_assert(
             input_path=MALFORMED_DATA_PATH / "out_of_range_array_ref.json",
@@ -2464,7 +2408,6 @@ def test_out_of_range_array_ref_strict_cli_error(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Promote an unresolved array index through the existing strict-ref diagnostic."""
     run_main_and_assert(
         input_path=MALFORMED_DATA_PATH / "out_of_range_array_ref.json",
         output_path=output_file,
@@ -2481,7 +2424,6 @@ def test_multiple_dangling_refs_strict_error_is_aggregate_and_deduplicated(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """List every unique source/ref pair once in a deterministic strict-mode error."""
     run_main_and_assert(
         input_path=MALFORMED_DATA_PATH / "multiple_dangling_refs.json",
         output_path=output_file,
@@ -2499,7 +2441,6 @@ def test_multiple_dangling_refs_strict_error_is_aggregate_and_deduplicated(
 
 
 def test_dangling_ref_warning_is_not_duplicated_by_stdout_repair() -> None:
-    """Emit one warning when invalid dotted-module output triggers an internal reparse."""
     schema: dict[str, YamlValue] = {
         "openapi": "3.0.0",
         "info": {"title": "Invalid dotted schema name", "version": "1.0.0"},
@@ -2539,7 +2480,6 @@ def test_openapi_dangling_component_ref_warns(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Apply deferred dangling-ref diagnostics to OpenAPI component schemas."""
     with pytest.warns(DanglingRefWarning, match=r"#/components/schemas/Missing.+dangling_component_ref\.yaml"):
         run_main_and_assert(
             input_path=MALFORMED_DATA_PATH / "dangling_component_ref.yaml",
@@ -2588,7 +2528,6 @@ def test_cross_file_empty_ref_is_valid_in_strict_mode(
     output_dir: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Resolve a valid pointer after its target file was already parsed."""
     run_main_and_assert(
         input_path=MALFORMED_DATA_PATH / "cross_file_empty_ref",
         output_path=output_dir,
@@ -2613,7 +2552,6 @@ def test_parse_deferred_json_pointer(
     ref: str,
     expected_warning: str | None,
 ) -> None:
-    """Resolve deferred JSON pointers without conflating missing and empty schemas."""
     parser = JsonSchemaParser("")
     parser.parse_json_pointer(raw, ref, [])
     if expected_warning is None:
@@ -2625,7 +2563,6 @@ def test_parse_deferred_json_pointer(
 
 
 def test_parse_file_object_path_without_resolved_ref() -> None:
-    """Preserve private-call behavior when object paths are supplied without a ref string."""
     parser = JsonSchemaParser("")
     parser._parse_file({"$defs": {"Empty": {}}}, "Empty", [], ["$defs", "Empty"])
     assert_output(
@@ -2638,7 +2575,6 @@ def test_external_dangling_pointer_strict_cli_error(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Apply strict pointer validation while loading an external schema file."""
     run_main_and_assert(
         input_path=MALFORMED_DATA_PATH / "external_dangling_ref.json",
         output_path=output_file,
@@ -2655,7 +2591,6 @@ def test_external_dangling_pointer_warns_and_preserves_output(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Warn after parsing a missing fragment in an existing external schema."""
     with pytest.warns(DanglingRefWarning, match=r"#/\$defs/Missing.+empty_local_ref\.json"):
         run_main_and_assert(
             input_path=MALFORMED_DATA_PATH / "external_dangling_ref.json",
@@ -2671,7 +2606,6 @@ def test_boolean_openapi_schema_remains_valid(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Skip discriminator inspection for valid boolean OpenAPI schemas."""
     run_main_and_assert(
         input_path=MALFORMED_DATA_PATH / "boolean_schema_openapi.yaml",
         output_path=output_file,
@@ -2683,7 +2617,6 @@ def test_boolean_openapi_schema_remains_valid(
 
 
 def test_dangling_local_ref_strict_generate_api() -> None:
-    """Expose strict local-ref validation through generate() keyword options."""
     with pytest.raises(Error, match=r"Unresolved local \$ref"):
         generate(
             MALFORMED_DATA_PATH / "dangling_local_ref.json",
@@ -2695,7 +2628,6 @@ def test_dangling_local_ref_strict_generate_api() -> None:
 
 
 def test_dangling_local_ref_strict_generate_config() -> None:
-    """Expose strict local-ref validation through GenerateConfig."""
     config = GenerateConfig(
         input_file_type=InputFileType.JsonSchema,
         strict_refs=True,
@@ -2712,7 +2644,6 @@ def test_dangling_local_ref_strict_pyproject(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Load strict local-ref validation from pyproject configuration."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=MALFORMED_DATA_PATH / "dangling_local_ref.json",
@@ -2736,8 +2667,6 @@ def test_dangling_ref_warning_is_not_emitted_before_parsing_finishes(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """A later parser failure wins because pending dangling-ref warnings are not emitted early."""
-
     def raise_late_parser_error(*_args: object, **_kwargs: object) -> None:
         message = "late parser failure"
         raise RuntimeError(message)
@@ -2799,8 +2728,6 @@ def test_input_parse_exception_during_render_keeps_traceback(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Input exception classes outside decoder boundaries still reach the traceback catch-all."""
-
     def raise_during_render(*_args: object, **_kwargs: object) -> None:
         raise_error()
 
@@ -2817,7 +2744,6 @@ def test_input_parse_exception_during_render_keeps_traceback(
 
 
 def test_external_ref_parse_error_has_format_and_source_context() -> None:
-    """External JSON/YAML decoding failures are translated at the reference-load boundary."""
     with pytest.raises(
         InvalidFileFormatError,
         match=r"Invalid file format for jsonschema at .+truncated_jsonschema\.json",
@@ -2830,7 +2756,6 @@ def test_external_ref_parse_error_has_format_and_source_context() -> None:
 
 
 def test_external_ref_non_dict_data_is_misformatted_input(tmp_path: Path) -> None:
-    """Translate the decoder's non-mapping result at the exact referenced-file load boundary."""
     ref_path = tmp_path / "list.json"
     ref_path.write_text("[]", encoding="utf-8")
     parser = JsonSchemaParser("", base_path=tmp_path)
@@ -2846,7 +2771,6 @@ def test_external_ref_cache_type_error_is_not_misclassified(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Let cache implementation failures retain their original exception type."""
     parser = JsonSchemaParser("", base_path=tmp_path)
 
     def raise_cache_error(*_args: object, **_kwargs: object) -> None:
@@ -2860,7 +2784,6 @@ def test_external_ref_cache_type_error_is_not_misclassified(
 
 
 def test_external_ref_transport_type_error_is_not_misclassified(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Let transport failures outside text decoding retain their original exception type."""
     parser = JsonSchemaParser("")
 
     def raise_transport_error(*_args: object, **_kwargs: object) -> None:
@@ -2897,7 +2820,6 @@ def test_malformed_remote_ref_body_has_format_and_url_context(
     userinfo: str,
     query: str,
 ) -> None:
-    """Translate malformed fetched bodies at the decoder boundary with their URL, without its secrets."""
     origin = local_http_server.removeprefix("http://")
     _SchemaHandler.routes[f"/{filename}"] = (200, {"content-type": "application/json"}, body)
     try:
@@ -2915,7 +2837,6 @@ def test_malformed_remote_ref_body_has_format_and_url_context(
 
 
 def test_invalid_external_ref_omits_credentials_and_query(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Name an external reference with two fragments without its userinfo or query."""
     run_main_and_assert(
         input_path=_write_ref_root(tmp_path, "http://user:secret@example.com/x.json?token=SECRET#/a#b"),
         output_path=tmp_path / "model.py",
@@ -2930,7 +2851,6 @@ def test_invalid_external_ref_omits_credentials_and_query(tmp_path: Path, capsys
 def test_missing_embedded_anchor_omits_credentials_and_query(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Name a reference to a missing anchor of an embedded resource without its userinfo or query."""
     resource = "https://user:secret@example.com/pet.json?token=SECRET"
     root = tmp_path / "root.json"
     root.write_text(
@@ -2965,7 +2885,6 @@ def test_local_http_ref_errors_omit_credentials_and_query(
     path: str,
     expected: str,
 ) -> None:
-    """Name a mirrored HTTP reference without its userinfo or query, and look it up by host."""
     mirror = tmp_path / "mirror"
     mirror.mkdir()
     run_main_and_assert(
@@ -3030,7 +2949,6 @@ def test_remote_url_errors_omit_credentials_and_query(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Name a rejected remote input by its scheme, host, port and path only."""
     run_main_with_args(
         ["--url", url, "--input-file-type", "jsonschema", "--output", str(tmp_path / "model.py")],
         expected_exit=Exit.ERROR,
@@ -3051,7 +2969,6 @@ def test_remote_fetch_errors_omit_credentials_and_query(
     userinfo: str,
     path: str,
 ) -> None:
-    """Name a failed fetch by the URL without its userinfo, query or fragment, keeping an `@` in its path."""
     origin = local_http_server.removeprefix("http://")
     run_main_with_args(
         [
@@ -3073,7 +2990,6 @@ def test_remote_resource_ref_warning_omits_credentials_and_query(
     local_http_server: str,  # ruff: ignore[redefined-while-unused] - Request the imported fixture.
     tmp_path: Path,
 ) -> None:
-    """Name a credential-bearing reference to an in-document $id by its URL without userinfo or query."""
     origin = local_http_server.removeprefix("http://")
     url = f"http://user:secret@{origin}/pet.json?token=SECRET"
     api = tmp_path / "api.yaml"
@@ -3113,7 +3029,6 @@ def test_remote_dangling_ref_omits_credentials_and_query(
     capsys: pytest.CaptureFixture[str],
     strict_refs: bool,
 ) -> None:
-    """Name the remote document of a dangling reference without its userinfo or query."""
     origin = local_http_server.removeprefix("http://")
     _SchemaHandler.routes["/remote.json"] = (200, {"content-type": "application/json"}, b'{"definitions": {}}')
     root = tmp_path / "root.json"
@@ -3170,8 +3085,6 @@ def test_unexpected_parser_error_keeps_traceback(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Unexpected parser failures still reach the existing traceback catch-all."""
-
     def raise_unexpected_error(*_args: object, **_kwargs: object) -> None:
         message = "unexpected parser failure"
         raise RuntimeError(message)
@@ -3189,8 +3102,6 @@ def test_unexpected_parser_error_keeps_traceback(
 
 
 def test_parser_base_exception_is_not_translated(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Non-Exception control-flow failures are disposed and re-raised unchanged."""
-
     def raise_keyboard_interrupt(*_args: object, **_kwargs: object) -> None:
         raise KeyboardInterrupt
 
@@ -3208,8 +3119,6 @@ def test_parser_internal_missing_file_keeps_traceback(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Do not misclassify unrelated parser, template, or plugin file failures as missing input."""
-
     def raise_internal_file_error(*_args: object, **_kwargs: object) -> None:
         message = "formatter-plugin.json"
         raise FileNotFoundError(message)
@@ -3228,7 +3137,6 @@ def test_parser_internal_missing_file_keeps_traceback(
 
 @pytest.mark.allow_direct_assert("checks the latin-1 module starts with the encodable header")
 def test_cli_latin1_custom_header_writes_module(output_file: Path) -> None:
-    """An encodable custom header still exits 0 and writes the module for --encoding latin-1."""
     header = "# Cafe"
     run_main_and_assert(
         input_path=DATA_PATH / "jsonschema" / "person.json",
@@ -3246,7 +3154,6 @@ def test_cli_unencodable_custom_header_is_one_error_line(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Latin-1 cannot encode the issue header, so the CLI exits 2 and does not touch the destination."""
     schema = tmp_path / "schema.json"
     schema.write_text(ISSUE_SCHEMA, encoding="utf-8")
     with pytest.raises(UnicodeEncodeError) as encode_failure:
@@ -3293,7 +3200,6 @@ def test_cli_unencodable_later_module_leaves_every_module(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """An encode failure in one module of modular output writes none of the modules."""
     output = tmp_path / "model"
     output.mkdir()
     original = b"# precious\n"
@@ -3322,7 +3228,6 @@ def test_cli_unknown_encoding_is_one_error_line(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """An unknown encoding or a codec that is not a text encoding exits 2 on one line and writes nothing."""
     schema = tmp_path / "schema.json"
     schema.write_text(ISSUE_SCHEMA, encoding="utf-8")
     expected_stderr = f"{message}\n"
@@ -3355,7 +3260,6 @@ def test_cli_unknown_encoding_is_one_error_line(
 
 @pytest.mark.allow_direct_assert("compares output bytes an encode failure must leave unchanged")
 def test_generate_unencodable_custom_header_leaves_existing_output(tmp_path: Path) -> None:
-    """The public API raises the encode error and leaves an existing output file unchanged."""
     schema = tmp_path / "schema.json"
     schema.write_text(ISSUE_SCHEMA, encoding="utf-8")
     output = tmp_path / "out.py"
@@ -3380,7 +3284,6 @@ def test_generate_unencodable_custom_header_leaves_existing_output(tmp_path: Pat
 @ENCODING_ERRORS
 @pytest.mark.allow_direct_assert("checks an unknown encoding creates neither the output nor its parent")
 def test_generate_unknown_encoding_does_not_create_output(encoding: str, message: str, tmp_path: Path) -> None:
-    """The public API rejects an unknown encoding or a binary codec before creating the output path."""
     schema = tmp_path / "schema.json"
     schema.write_text(ISSUE_SCHEMA, encoding="utf-8")
     output = tmp_path / "missing" / "out.py"
@@ -3402,7 +3305,6 @@ def test_cli_unencodable_model_metadata_leaves_outputs(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Latin-1 cannot encode a model title in the metadata, so the CLI exits 2 and changes neither file."""
     output, metadata = tmp_path / "out.py", tmp_path / "meta.json"
     original = b"# precious\n"
     output.write_bytes(original)
@@ -3421,7 +3323,6 @@ def test_cli_unencodable_model_metadata_leaves_outputs(
 
 @pytest.mark.allow_direct_assert("checks an unencodable metadata file creates neither output")
 def test_generate_unencodable_model_metadata_writes_nothing(tmp_path: Path) -> None:
-    """The public API raises the metadata encode error before writing the models or the metadata."""
     output, metadata = tmp_path / "models" / "out.py", tmp_path / "meta" / "meta.json"
 
     with pytest.raises(Error, match=rf"^{re.escape(UNENCODABLE_METADATA_ERROR)}$"):

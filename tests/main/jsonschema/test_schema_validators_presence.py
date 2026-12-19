@@ -26,7 +26,6 @@ _CASES = json.loads((DATA_PATH / "payloads/schema_validators_presence_cases.json
 @pytest.mark.parametrize("case_name", _CASES)
 @pytest.mark.parametrize("template", ["compiled", "builtin_jinja", "custom_directory"])
 def test_schema_validators_presence(output_file: Path, tmp_path: Path, case_name: str, template: str) -> None:
-    """Compare generated code and execute presence rules through each template path."""
     case = _CASES[case_name]
     custom_dir = None
     if template == "builtin_jinja":
@@ -66,7 +65,6 @@ def test_schema_validators_presence(output_file: Path, tmp_path: Path, case_name
 
 @pytest.mark.parametrize("case_name", ["schema_validators_presence_else", "schema_validators_not_required"])
 def test_schema_validators_presence_custom_helper(output_file: Path, case_name: str) -> None:
-    """Reject incompatible custom helpers before producing incorrect runtime rules."""
     run_generate_and_assert(
         input_=JSON_SCHEMA_DATA_PATH / f"{case_name}.json",
         input_file_type=InputFileType.JsonSchema,

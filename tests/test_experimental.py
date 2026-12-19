@@ -22,7 +22,6 @@ if TYPE_CHECKING:
 
 
 def test_experimental_registry_has_stable_required_metadata() -> None:
-    """Every registry entry has enough data for docs, CLI output, and release notes."""
     ids = set(EXPERIMENTAL_FEATURES)
 
     for feature_id, feature in EXPERIMENTAL_FEATURES.items():
@@ -35,7 +34,6 @@ def test_experimental_registry_has_stable_required_metadata() -> None:
 
 
 def test_experimental_json_output_is_machine_readable() -> None:
-    """JSON output is suitable for downstream release tooling."""
     payload = json.loads(render_experimental_features("json"))
 
     assert isinstance(payload, list)
@@ -44,7 +42,6 @@ def test_experimental_json_output_is_machine_readable() -> None:
 
 
 def test_experimental_format_functions_write_the_listing() -> None:
-    """The public function of each format writes what the listing in that format prints."""
     assert render_experimental_features_json() + "\n" == render_experimental_features("json")
     assert render_experimental_features_table() == render_experimental_features("table")
     assert json.loads(render_experimental_features_json()) == [
@@ -53,7 +50,6 @@ def test_experimental_format_functions_write_the_listing() -> None:
 
 
 def test_experimental_table_output_includes_registered_features() -> None:
-    """Table output contains registered targets and compatibility notes."""
     output = render_experimental_features("table")
     compact_output = " ".join(output.split())
 
@@ -80,7 +76,6 @@ def test_experimental_table_output_includes_registered_features() -> None:
 
 
 def test_experimental_markdown_output_includes_details() -> None:
-    """Markdown output contains both summary and detail sections."""
     output = render_experimental_features("markdown")
 
     assert "| ID | Kind | Target | Since | Tracking |" in output
@@ -100,7 +95,6 @@ def test_experimental_markdown_output_includes_details() -> None:
 
 
 def test_experimental_markdown_output_can_omit_header() -> None:
-    """Generated snippets can omit the page-level heading."""
     output = render_experimental_features_markdown(include_header=False)
 
     assert not output.startswith("# Experimental Features")
@@ -153,7 +147,6 @@ def test_release_note_output_includes_agent_skill_installation() -> None:
 
 
 def test_experimental_markdown_includes_tracking_issue(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Markdown details include optional tracking metadata when it is registered."""
     monkeypatch.setitem(
         EXPERIMENTAL_FEATURES,
         "test.tracked-feature",

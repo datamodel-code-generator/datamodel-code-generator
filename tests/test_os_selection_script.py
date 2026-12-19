@@ -27,14 +27,12 @@ def _run_script(*args: str) -> subprocess.CompletedProcess[str]:
 
 @pytest.mark.allow_direct_assert("an entry naming a test that no longer exists must fail, not be stored as output")
 def test_selection_names_only_existing_tests() -> None:
-    """Every entry of tests/os_selection.toml names a test module or a test function of today's suite."""
     result = _run_script("check")
     assert (result.returncode, result.stderr) == (0, "")
 
 
 @pytest.mark.allow_direct_assert("the list grows with each test of scripts/: its members are checked, not stored")
 def test_ubuntu_only_prints_the_tests_of_scripts() -> None:
-    """The modules Windows and macOS never run hold the tests of scripts/, this module among them."""
     modules = _run_script("ubuntu-only").stdout.splitlines()
     assert modules == sorted(modules)
     assert {"tests/main/test_payload_validation.py", "tests/test_os_selection_script.py"} <= set(modules)
@@ -49,7 +47,6 @@ def _write(root: Path, name: str, text: str) -> Path:
 
 
 def test_check_reports_each_stale_entry(tmp_path: Path) -> None:
-    """The check names a glob that matches no file and a test that is gone or in a module Windows never runs."""
     _write(
         tmp_path, "tests/test_a.py", "def test_a():\n    pass\n\n\nclass TestB:\n    def test_c(self):\n        pass\n"
     )
@@ -81,14 +78,12 @@ def test_check_reports_each_stale_entry(tmp_path: Path) -> None:
 )
 @pytest.mark.allow_direct_assert("each case names the functions the cover must choose")
 def test_greedy_cover_takes_the_most_arcs_per_duration(kept: tuple[str, ...], chosen: list[str]) -> None:
-    """The cover runs every arc the kept tests leave unrun, taking the cheapest arcs per duration first."""
     arcs = {"a": {(1, 1, 2), (1, 2, 3), (1, 3, 4)}, "b": {(1, 3, 4), (1, 4, 5)}, "c": {(1, 4, 5)}, "d": {(1, 1, 2)}}
     weights = {"a": 3, "b": 1, "c": 1, "d": 1}
     assert os_selection.greedy_cover(arcs, weights, kept) == chosen
 
 
 def test_write_cover_replaces_only_the_cover(tmp_path: Path) -> None:
-    """Writing the cover keeps the comments and every other entry of the file."""
     path = _write(
         tmp_path,
         "os_selection.toml",

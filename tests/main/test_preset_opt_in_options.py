@@ -781,7 +781,6 @@ def _case_file_problems() -> list[str]:
 
 @pytest.mark.allow_direct_assert("states that the case files match the option rows; no generation output shows it")
 def test_case_files_match_the_joined_options() -> None:
-    """Every option a date from DERIVED_FROM on adds has one case file, and every case file names such an option."""
     assert _case_file_problems() == []
 
 
@@ -1239,7 +1238,6 @@ def test_preset_option_turned_off(
 def test_option_list_in_pyproject(
     pyproject: str, pyproject_args: list[str], options_args: list[str], tmp_path: Path
 ) -> None:
-    """A pyproject.toml list gives a list option its values, and an empty list turns off the values a preset sets."""
     project = tmp_path / "project"
     project.mkdir()
     (project / "pyproject.toml").write_text(f"[tool.datamodel-codegen]\n{pyproject}\n", encoding="utf-8")

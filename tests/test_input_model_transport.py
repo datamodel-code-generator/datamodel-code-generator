@@ -22,7 +22,6 @@ from tests.conftest import assert_output
 
 @pytest.mark.allow_direct_assert
 def test_python_type_expression_collector_preserves_identity_and_prunes() -> None:
-    """Equal IR is interned while equal rendering never merges different IR."""
     collector = PythonTypeExpressionCollector()
     name_token = collector.add(PythonTypeName("Alias"))
     opaque_token = collector.add(PythonTypeOpaqueText("Alias"))
@@ -62,7 +61,6 @@ def test_python_type_expression_collector_preserves_identity_and_prunes() -> Non
 
 @pytest.mark.allow_direct_assert
 def test_input_model_transport_normalizes_unqualified_runtime_symbols() -> None:
-    """Preserve the historical spelling of runtime symbols without a module."""
     collector = PythonTypeExpressionCollector()
     name_token = _transport_python_type_expr(PythonTypeRuntimeSymbol("", ("Alias",)), collector)
     qualified_token = _transport_python_type_expr(
@@ -89,7 +87,6 @@ def test_input_model_transport_normalizes_unqualified_runtime_symbols() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_jsonschema_parser_rejects_transport_token_without_context() -> None:
-    """Keep the historical explicit failure when a build token loses its context."""
     collector = PythonTypeExpressionCollector()
     token = collector.add(PythonTypeName("str"))
     obj = JsonSchemaObject.model_validate({"type": "string", "x-python-type": token})
@@ -99,7 +96,6 @@ def test_jsonschema_parser_rejects_transport_token_without_context() -> None:
 
 
 def test_load_model_schema_public_contract_keeps_rendered_json_types() -> None:
-    """The public loader remains a JSON-compatible dict with canonical text."""
     schema = load_model_schema(
         ["tests.data.python.input_model.structured_annotations:StructuredAnnotations"],
         InputFileType.JsonSchema,
@@ -114,7 +110,6 @@ def test_load_model_schema_public_contract_keeps_rendered_json_types() -> None:
 
 
 def test_load_model_schema_public_dict_contract_stays_json_compatible() -> None:
-    """Public dict loading remains separate from the private CLI envelope."""
     schema = load_model_schema(
         ["tests.data.python.input_model.dict_schemas:USER_SCHEMA"],
         InputFileType.JsonSchema,
@@ -135,7 +130,6 @@ def test_load_model_schema_public_dict_contract_stays_json_compatible() -> None:
     ],
 )
 def test_input_model_transport_property_names_uses_expression(python_type: PythonTypeName) -> None:
-    """Transport supported key types and preserve the string fallback for unsupported ones."""
     collector = PythonTypeExpressionCollector()
     token = collector.add(python_type)
     loaded = collector.loaded_schema({
@@ -152,7 +146,6 @@ def test_input_model_transport_property_names_uses_expression(python_type: Pytho
 
 
 def test_input_model_transport_property_names_survives_schema_copy() -> None:
-    """Keep neutral key IR through the parser's real patternProperties schema copy."""
     collector = PythonTypeExpressionCollector()
     token = collector.add(PythonTypeName("int"))
     loaded = collector.loaded_schema({
@@ -178,7 +171,6 @@ def test_input_model_transport_property_names_survives_schema_copy() -> None:
 
 
 def test_input_model_transport_externalizes_field_metadata() -> None:
-    """Field metadata receives canonical text, never an internal token."""
     collector = PythonTypeExpressionCollector()
     token = collector.add(PythonTypeName("str"))
     loaded = collector.loaded_schema({
@@ -201,7 +193,6 @@ def test_input_model_transport_externalizes_field_metadata() -> None:
 
 
 def test_input_model_transport_externalizes_schema_extensions() -> None:
-    """Template and model extras receive canonical extension text."""
     for value, expressions in (
         (PythonTypeSchemaAnnotation(PythonTypeName("str")), None),
         ("private-token", {"private-token": PythonTypeName("str")}),
@@ -220,7 +211,6 @@ def test_input_model_transport_externalizes_schema_extensions() -> None:
 
 
 def test_input_model_transport_survives_local_ref_and_allof_merges() -> None:
-    """Tokens stay attached through local definitions, siblings, and inheritance."""
     collector = PythonTypeExpressionCollector()
     token = collector.add(PythonTypeName("int"))
     loaded = collector.loaded_schema({
@@ -248,7 +238,6 @@ def test_input_model_transport_survives_local_ref_and_allof_merges() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_input_model_transport_survives_external_ref() -> None:
-    """An ordinary external ref does not force internal IR through text."""
     collector = PythonTypeExpressionCollector()
     token = collector.add(PythonTypeName("int"))
     loaded = collector.loaded_schema({
@@ -271,7 +260,6 @@ def test_input_model_transport_survives_external_ref() -> None:
 
 
 def test_input_model_transport_parses_only_external_raw_python_type() -> None:
-    """A referenced raw extension still uses the public text compatibility path."""
     collector = PythonTypeExpressionCollector()
     token = collector.add(PythonTypeName("int"))
     loaded = collector.loaded_schema({
@@ -292,7 +280,6 @@ def test_input_model_transport_parses_only_external_raw_python_type() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_input_model_transport_fingerprint_includes_expression_ir() -> None:
-    """Retry safety detects equal schema structure carrying different neutral IR."""
     first_schema = {"type": "string", "x-python-type": PythonTypeSchemaAnnotation(PythonTypeName("str"))}
     second_schema = {"type": "string", "x-python-type": PythonTypeSchemaAnnotation(PythonTypeName("int"))}
     first = JsonSchemaParser(first_schema)

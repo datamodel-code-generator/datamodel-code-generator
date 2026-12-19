@@ -53,7 +53,6 @@ def test_directory_input_skips_hidden_binary_files(
 def test_directory_input_skips_hidden_binary_files_beside_the_output(
     tmp_path: Path, input_file_type: InputFileTypeLiteral | None
 ) -> None:
-    """Skip it where the output directory lies inside the input directory too (the directory input filter)."""
     input_dir = tmp_path / "schemas"
     _write_schemas(input_dir)
     (input_dir / ".DS_Store").write_bytes(FINDER_METADATA)
@@ -66,7 +65,6 @@ def test_directory_input_skips_hidden_binary_files_beside_the_output(
 
 
 def test_directory_input_keeps_hidden_text_files(tmp_path: Path) -> None:
-    """Keep a hidden file that reads as text an input: its schema becomes a module as it always did."""
     input_dir = tmp_path / "schemas"
     _write_schemas(input_dir)
     (input_dir / ".draft.json").write_text(json.dumps({"title": "Draft", "type": "object"}), encoding="utf-8")
@@ -79,7 +77,6 @@ def test_directory_input_keeps_hidden_text_files(tmp_path: Path) -> None:
 
 
 def test_directory_input_keeps_hidden_files_that_are_text_in_the_encoding(tmp_path: Path) -> None:
-    """Keep a hidden UTF-16 schema an input with ``--encoding utf-16``, though its bytes hold NUL."""
     input_dir = tmp_path / "schemas"
     _write_schemas(input_dir, "utf-16")
     (input_dir / ".schemas").mkdir()

@@ -51,13 +51,11 @@ from tests.main.conftest import XML_SCHEMA_DATA_PATH
     ],
 )
 def test_xmlschema_literal_helpers_are_re_exported_by_identity(reexported: object, original: object) -> None:
-    """Keep underscore helper imports stable through the xmlschema shim."""
     assert reexported is original
 
 
 @pytest.mark.allow_direct_assert
 def test_xmlschema_literal_reexport_contract_is_explicit() -> None:
-    """Keep compatibility re-exports listed as an explicit module contract."""
     assert dict(_XMLSCHEMA_LITERAL_REEXPORTS) == {
         "DAY_TIME_DURATION_PATTERN": DAY_TIME_DURATION_PATTERN,
         "IMPORT_DATETIME_MODULE": IMPORT_DATETIME_MODULE,
@@ -70,7 +68,6 @@ def test_xmlschema_literal_reexport_contract_is_explicit() -> None:
 
 
 def test_xmlschema_parser_config_none_renders_non_finite_enum() -> None:
-    """Generate source-safe non-finite enum values through the config-free parser path."""
     parser = XMLSchemaParser(XML_SCHEMA_DATA_PATH / "non_finite_enum.xsd", config=None)
 
     assert_output(
@@ -80,7 +77,6 @@ def test_xmlschema_parser_config_none_renders_non_finite_enum() -> None:
 
 
 def test_xmlschema_parser_config_none_resolves_non_finite_enum_default() -> None:
-    """Resolve a non-finite default to its enum member through the parser path."""
     parser = XMLSchemaParser(
         XML_SCHEMA_DATA_PATH / "non_finite_inline_enum_default.xsd",
         config=None,
@@ -96,7 +92,6 @@ def test_xmlschema_parser_config_none_resolves_non_finite_enum_default() -> None
 @pytest.mark.allow_direct_assert
 @pytest.mark.parametrize("value", ["inf", "+inf", "-inf", "nan"])
 def test_safe_float_rejects_python_only_non_finite_literals(value: str) -> None:
-    """Reject non-finite spellings outside the XML Schema lexical space."""
     assert _safe_float(value) is None
 
 
@@ -111,7 +106,6 @@ def test_safe_float_rejects_python_only_non_finite_literals(value: str) -> None:
     ],
 )
 def test_safe_float_strips_xml_schema_whitespace(value: str, expected: float) -> None:
-    """Strip XML Schema whitespace before parsing supported float literals."""
     assert _safe_float(value) == expected
 
 
@@ -126,14 +120,12 @@ def test_safe_float_strips_xml_schema_whitespace(value: str, expected: float) ->
     ],
 )
 def test_safe_bool_collapses_xml_schema_whitespace(value: str, expected: bool) -> None:
-    """Apply XML Schema whiteSpace=collapse before parsing boolean literals."""
     assert _safe_bool(value) is expected
 
 
 @pytest.mark.allow_direct_assert
 @pytest.mark.parametrize("value", ["True", "False", " true false "])
 def test_safe_bool_rejects_values_outside_xml_schema_lexical_space(value: str) -> None:
-    """Reject Python-only spellings and invalid collapsed boolean values."""
     assert _safe_bool(value) is None
 
 
@@ -152,7 +144,6 @@ def test_safe_bool_rejects_values_outside_xml_schema_lexical_space(value: str) -
     ],
 )
 def test_temporal_expression_helpers_reject_invalid_lexical_values(parse: Any, value: str) -> None:
-    """Reject temporal defaults outside the supported XML Schema lexical space."""
     assert parse(value) is None
 
 
@@ -197,7 +188,6 @@ def test_temporal_expression_helpers_parse_supported_lexical_values(parse: Any, 
     ],
 )
 def test_temporal_expression_helpers_strip_xml_schema_whitespace(parse: Any, value: str, expected: str) -> None:
-    """Strip XML Schema whitespace before parsing supported temporal literals."""
     expression = parse(value)
 
     assert expression is not None
@@ -221,7 +211,6 @@ def test_temporal_expression_helpers_strip_xml_schema_whitespace(parse: Any, val
     ],
 )
 def test_safe_day_time_duration_expression_parses_supported_components(value: str, expected: str) -> None:
-    """Parse XML Schema dayTimeDuration components into datetime.timedelta expressions."""
     expression = _safe_day_time_duration_expression(value)
 
     assert expression is not None
@@ -230,7 +219,6 @@ def test_safe_day_time_duration_expression_parses_supported_components(value: st
 
 @pytest.mark.allow_direct_assert
 def test_collect_python_expression_imports_from_dict_values() -> None:
-    """Collect imports from Python expressions nested in mapping defaults."""
     expression = _safe_date_expression("2026-06-04")
 
     assert expression is not None

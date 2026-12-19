@@ -45,8 +45,6 @@ def _run_codegen(args: Sequence[str], *, cwd: Path | None = None) -> str:
 
 
 def test_run_codegen_reports_failure(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Codegen helper reports captured output when the CLI fails."""
-
     def fake_run(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[str]:
         return subprocess.CompletedProcess(["datamodel-codegen"], 2, stdout="out", stderr="err")
 
@@ -77,7 +75,6 @@ def test_skill_single_file_recipes_match_expected_output(
     input_type: str,
     extra_args: tuple[str, ...],
 ) -> None:
-    """Representative single-file recipes match checked-in expected output."""
     output = tmp_path / "models.py"
     _run_codegen([
         "--input",
@@ -109,7 +106,6 @@ def test_skill_graphql_recipe_matches_expected_output(tmp_path: Path) -> None:
 
 
 def test_skill_input_model_recipe_matches_expected_output(tmp_path: Path) -> None:
-    """Python model input retargeting matches checked-in expected output."""
     output = tmp_path / "input_model.py"
     _run_codegen([
         "--input-model",
@@ -122,7 +118,6 @@ def test_skill_input_model_recipe_matches_expected_output(tmp_path: Path) -> Non
 
 
 def test_skill_directory_output_recipe_matches_expected_package(tmp_path: Path) -> None:
-    """Directory output matches checked-in expected package files."""
     output = tmp_path / "skill_models"
     _run_codegen([
         "--input",
@@ -139,7 +134,6 @@ def test_skill_directory_output_recipe_matches_expected_package(tmp_path: Path) 
 
 
 def test_skill_recipe_check_mode_matches_expected_output(tmp_path: Path) -> None:
-    """The documented --check workflow matches checked-in expected output."""
     output = tmp_path / "checked_models.py"
     base_args = [
         "--input",
@@ -156,7 +150,6 @@ def test_skill_recipe_check_mode_matches_expected_output(tmp_path: Path) -> None
 
 
 def test_skill_recommend_options_recipe(tmp_path: Path) -> None:
-    """The option discovery recipe prints a recommendation whose arguments are the command that generates the models."""
     shutil.copy(FIXTURES / "openapi.yaml", tmp_path / "openapi.yaml")
     payload = _run_codegen(
         [

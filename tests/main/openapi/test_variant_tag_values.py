@@ -206,7 +206,6 @@ def test_nested_variant_of_several_values(output_model_type: str, args: list[str
 
 
 def test_object_values_of_a_tag_property(output_file: Path) -> None:
-    """Generate a union whose variant's tag property admits only objects, which tag no variant, as in 0.97.0."""
     _generate_and_decode(
         "object_values", "pydantic_v2.BaseModel", output_file, ({"kind": {"code": 1}}, {"kind": "dog"})
     )

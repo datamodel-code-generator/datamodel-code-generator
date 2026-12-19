@@ -24,7 +24,6 @@ def test_failure_diagnostics(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Untrusted records can select fixed labels but cannot publish their content."""
     execution_path = DATA_PATH / str(case["input"])
     if repeat := case.get("repeat"):
         execution_path = tmp_path / "execution.json"

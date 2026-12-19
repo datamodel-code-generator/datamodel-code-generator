@@ -108,7 +108,6 @@ def test_collapse_nested_discriminators(output_file: Path, output_model_type: st
 
 @pytest.mark.parametrize("output_model_type", ["dataclasses.dataclass", "typing.TypedDict"])
 def test_collapse_nested_discriminators_of_models_without_argument(output_file: Path, output_model_type: str) -> None:
-    """Write the same models with and without the option where the output type writes no ``discriminator=``."""
     for option_set in OPTION_SETS.values():
         run_main_and_assert(
             input_path=INPUT,

@@ -166,7 +166,6 @@ def test_nullable_item_union_forms(output_file: Path, output_model_type: str, op
     ],
 )
 def test_nullable_item_forms_with_single_dict_maps(output_file: Path, single_dict: tuple[str, ...]) -> None:
-    """Write the null of a nullable map item once, whether or not the map takes its own null."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "nullable_item_forms.yaml",
         output_path=output_file,
@@ -176,7 +175,6 @@ def test_nullable_item_forms_with_single_dict_maps(output_file: Path, single_dic
 
 
 def test_nullable_item_forms_without_strict_nullable(output_file: Path) -> None:
-    """Leave every item as it is without --strict-nullable, which declares no null at a nullable item."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "nullable_item_forms.yaml",
         output_path=output_file,

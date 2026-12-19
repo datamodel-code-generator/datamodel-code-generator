@@ -89,7 +89,6 @@ def _config() -> dict:
 
 @pytest.mark.allow_direct_assert("a hook that misses a module fails on its own, not through a stored output")
 def test_local_hooks_run_when_their_scripts_change() -> None:
-    """A local hook's ``files`` pattern matches its entry script and every checker module that script imports."""
     found = missing_files(ROOT, _config())
     assert not {hook: paths for hook, paths in found.items() if paths}, MISSING_FAILURE_MESSAGE
     assert_output("".join(f"{hook}: {', '.join(paths) or 'none missing'}\n" for hook, paths in found.items()))
@@ -97,7 +96,6 @@ def test_local_hooks_run_when_their_scripts_change() -> None:
 
 @pytest.mark.allow_direct_assert("the seeded gap must be found, not only stored")
 def test_a_pattern_without_an_imported_module_misses_it() -> None:
-    """A hook whose pattern lacks a module its script imports, here the source model, reports that module."""
     config = _config()
     for repo in config["repos"]:
         for hook in repo["hooks"] if repo["repo"] == "local" else []:
@@ -130,7 +128,6 @@ def _workflow() -> dict:
 
 @pytest.mark.allow_direct_assert("a gate that misses a module fails on its own, not through a stored output")
 def test_behaviour_gate_runs_when_its_scripts_change() -> None:
-    """The gate workflow's ``paths`` match every script its steps run and every checker module those scripts import."""
     found = gate_misses(ROOT, _workflow())
     assert not any(found.values()), f"add these to the paths of {GATE_WORKFLOW}: {found}"
     assert_output("".join(f"{event}: {', '.join(paths) or 'none missing'}\n" for event, paths in found.items()))
@@ -138,7 +135,6 @@ def test_behaviour_gate_runs_when_its_scripts_change() -> None:
 
 @pytest.mark.allow_direct_assert("the seeded gap must be found, not only stored")
 def test_gate_paths_without_an_imported_module_miss_it() -> None:
-    """Gate paths that lack a module a gate script imports, here the comparator, report that module."""
     workflow = _workflow()
     events = workflow.get("on", workflow.get(True))
     for event in ("pull_request", "push"):
@@ -173,7 +169,6 @@ def gate_files(root: Path, entries: list[str]) -> list[str]:
     "a list that drifts from the gate's files fails on its own, not through a stored output"
 )
 def test_oracle_files_are_the_files_the_gate_runs() -> None:
-    """``ORACLE_FILES``, the files whose change also runs the base's gate, are every ``scripts`` file the gate runs."""
     ran = gate_files(ROOT, [GATE_ENTRY])
     assert sorted(ORACLE_FILES) == ran, (
         f"missing from ORACLE_FILES in {GATE_ENTRY}: {sorted(set(ran) - set(ORACLE_FILES))}; "
@@ -194,7 +189,6 @@ def lint_skipped_hooks(root: Path) -> set[str]:
 
 @pytest.mark.allow_direct_assert("a hook that one runner skips and the other runs fails on its own")
 def test_lint_workflow_skips_the_hooks_pre_commit_ci_skips() -> None:
-    """The Lint workflow and pre-commit.ci skip the same hooks: those that build a tox environment neither has."""
     ci_skip = set(_config()["ci"]["skip"])
     lint_skip = lint_skipped_hooks(ROOT)
     only_ci, only_lint = sorted(ci_skip - lint_skip), sorted(lint_skip - ci_skip)
@@ -232,7 +226,6 @@ def _locked() -> dict[str, set[str]]:
 
 @pytest.mark.allow_direct_assert("a hook pin that is not the locked version fails on its own")
 def test_hook_dependency_pins_are_locked_versions() -> None:
-    """Every pinned ``additional_dependencies`` entry of a hook is a version that ``uv.lock`` locks."""
     config = _config()
     assert not (found := pin_mismatches(config, _locked())), found
     assert_output(
@@ -248,7 +241,6 @@ def test_hook_dependency_pins_are_locked_versions() -> None:
 
 @pytest.mark.allow_direct_assert("the seeded pin must be found, not only stored")
 def test_a_hook_pin_the_lock_does_not_hold_is_reported() -> None:
-    """A hook that pins another version, or a package the lock does not hold, is reported."""
     config = {
         "repos": [
             {"repo": "local", "hooks": [{"id": "heki", "additional_dependencies": ["heki==0.2.3", "tomli"]}]},

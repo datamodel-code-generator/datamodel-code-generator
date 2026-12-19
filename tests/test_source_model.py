@@ -465,7 +465,6 @@ def render_form(path: Path) -> str:
 
 @pytest.mark.parametrize("form", FORM_PATHS, ids=_form_id)
 def test_model_answers_on_every_form(form: Path) -> None:
-    """The model's answers on each form, the same on every supported Python (newer grammar from its version on)."""
     if _min_python(form) > PYTHON:
         pytest.skip(f"{_form_id(form)} needs Python {'.'.join(map(str, _min_python(form)))}")
     assert_output(render_form(form))
@@ -487,14 +486,12 @@ def _dotted(relative: str) -> str:
 
 @pytest.mark.parametrize("chunk", range(CHUNKS))
 def test_model_agrees_with_the_compiler(chunk: int) -> None:
-    """Every Python file of the repository (stored generated outputs aside) is read the compiler's way."""
     for path in _repository_files()[chunk::CHUNKS]:
         relative = path.relative_to(ROOT).as_posix()
         source_model.SourceModule(path.read_text(encoding="utf-8"), relative, _dotted(relative), verify=True).compiled()
 
 
 def test_a_read_the_model_misses_stops_the_check() -> None:
-    """The compiler check is two-way: a read the compiler counts and the model lacks is a disagreement."""
     model = source_model.SourceModule(
         "def f(key, rest):\n    return {key: 1, **rest}\n", "pkg/two_way.py", "pkg.two_way", verify=False
     )
@@ -505,7 +502,6 @@ def test_a_read_the_model_misses_stops_the_check() -> None:
 
 
 def test_a_binding_the_model_misses_stops_the_check() -> None:
-    """A name the compiler binds in a scope and the model does not is a disagreement."""
     model = source_model.SourceModule("y = 1\n", "pkg/binding.py", "pkg.binding", verify=False)
     model.module_scope.bindings.clear()
     assert_output("\n".join(model.disagreements()) + "\n")
@@ -549,7 +545,6 @@ DISAGREEMENTS: dict[str, Callable[[source_model.SourceModule], object]] = {
 
 
 def test_the_compiler_check_stops_on_every_disagreement() -> None:
-    """Each kind of disagreement between the model and the compiler gives its own message."""
     found = []
     for label, change in DISAGREEMENTS.items():
         model = source_model.SourceModule(CHECKED, "pkg/checked.py", "pkg.checked", verify=False)
@@ -559,7 +554,6 @@ def test_the_compiler_check_stops_on_every_disagreement() -> None:
 
 
 def test_compiled_stops_on_a_scope_without_its_code_object() -> None:
-    """A scope with no code object of its key, and a code object no scope claims, both stop `compiled()`."""
     renamed = source_model.SourceModule(CHECKED, "pkg/checked.py", "pkg.checked", verify=False)
     renamed.scopes[1].code_name = "other"
     dropped = source_model.SourceModule(CHECKED, "pkg/checked.py", "pkg.checked", verify=False)
@@ -581,7 +575,6 @@ PAIRED = (
 
 
 def test_compiled_pairs_each_scope_with_its_own_code_object() -> None:
-    """Each scope gets the code object compiled from its own node, whatever the order of nesting and evaluation."""
     model = source_model.SourceModule(PAIRED, "pkg/paired.py", "pkg.paired")
     paired = [
         f"{_name(scope)} at {scope.line}:{getattr(scope.node, 'col_offset', 0)} -> {code.co_qualname} {code.co_names}"
@@ -591,7 +584,6 @@ def test_compiled_pairs_each_scope_with_its_own_code_object() -> None:
 
 
 def test_a_module_the_compiler_rejects_stops_the_check() -> None:
-    """A module `ast` reads and the compiler rejects (a late future import) stops both checks at its line."""
     model = source_model.SourceModule("x = 1\nfrom __future__ import annotations\n", "pkg/late.py", verify=False)
     with pytest.raises(source_model.SourceModelError) as error:
         model.compiled()
@@ -599,7 +591,6 @@ def test_a_module_the_compiler_rejects_stops_the_check() -> None:
 
 
 def test_question_captures_nest() -> None:
-    """Nested captures each keep the questions asked inside them, also when they have recorded the same ones."""
     model = source_model.SourceModule("x = 1\n", verify=False)
     with source_model.questions_asked() as outer:
         model.bindings()
@@ -610,7 +601,6 @@ def test_question_captures_nest() -> None:
 
 
 def test_the_model_refuses_what_it_has_no_rule_for() -> None:
-    """A refusal names the file, the line, the form and the fix: a model rule and a form in the same pull request."""
     with pytest.raises(source_model.SourceModelError) as error:
         source_model.SourceModule("def f():\n    nonlocal x\n    x = 1\n", "pkg/refused.py", "pkg.refused")
     assert_output(str(error.value) + "\n")
@@ -1476,7 +1466,6 @@ def test_verdict_problems() -> None:
 
 @pytest.mark.allow_direct_assert("a verdict gate fails on its own, never through a stored output a fix run accepts")
 def test_verdicts_name_registered_rules() -> None:
-    """Every section of `verdicts.toml` is a registered rule."""
     unregistered = sorted(set(tomllib.loads(VERDICTS.read_text(encoding="utf-8"))) - set(RULES))
     assert not unregistered, f"sections of {VERDICTS.relative_to(ROOT)} without a rule in RULES: {unregistered}"
     assert_output(f"unregistered sections: {unregistered or 'none'}\n")
@@ -1484,7 +1473,6 @@ def test_verdicts_name_registered_rules() -> None:
 
 @pytest.mark.allow_direct_assert("a verdict gate fails on its own, never through a stored output a fix run accepts")
 def test_rules_declare_what_they_ask() -> None:
-    """Every module that imports the model (read with the model's own imports) has a rule in `RULES`."""
     importers = {
         _dotted(relative)
         for path in _repository_files()

@@ -147,7 +147,6 @@ def test_union_mode_kept_as_field_extra_not_a_mode(output_file: Path, tmp_path: 
 def test_union_mode_kept_as_field_extra_beside_union_mode_option(
     union_mode: str, output_file: Path, tmp_path: Path
 ) -> None:
-    """Write the ``--union-mode`` value on a field that keeps another one: the output equals the option's alone."""
     for kept, output_path in ((["--field-extra-keys", "union_mode"], output_file), ([], tmp_path / "unkept.py")):
         run_main_and_assert(
             input_path=DATA_PATH / "fields.json",

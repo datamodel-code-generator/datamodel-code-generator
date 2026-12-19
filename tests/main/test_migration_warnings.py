@@ -38,7 +38,6 @@ NOTICE_FACTS = ("black-before-24.3", "isort-before-6")
 )
 @pytest.mark.parametrize("entry", ["cli", "pyproject", "api", "profile", "job"])
 def test_migration_notices_real_generation(selection: str, entry: str, tmp_path: Path) -> None:
-    """Resolve actual settings and preserve generated dataclass output in each installed dependency environment."""
     shutil.copyfile(DATA_PATH / "jsonschema" / "migration_notice.json", tmp_path / "schema.json")
     source = DATA_PATH / "config" / "migration_warnings" / f"{selection}.toml"
     table = {
@@ -86,7 +85,6 @@ def test_migration_notices_real_generation(selection: str, entry: str, tmp_path:
 
 @pytest.mark.parametrize("selection", ["implicit", "both", "new-preset"])
 def test_migration_notices_batch_deduplicated(selection: str, tmp_path: Path) -> None:
-    """One CLI invocation reports each migration once even with warnings configured as always."""
     shutil.copyfile(DATA_PATH / "jsonschema" / "migration_notice.json", tmp_path / "schema.json")
     source = (DATA_PATH / "config" / "migration_warnings" / f"{selection}.toml").read_text(encoding="utf-8")
     (tmp_path / "pyproject.toml").write_text(
@@ -105,7 +103,6 @@ def test_migration_notices_batch_deduplicated(selection: str, tmp_path: Path) ->
 
 @pytest.mark.parametrize("action", ["ignore", "error"])
 def test_migration_api_warning_filters(action: str, tmp_path: Path) -> None:
-    """The Python API preserves user warning suppression and warning-as-error behavior."""
     config = GenerateConfig(
         input_file_type="jsonschema",
         output_model_type="dataclasses.dataclass",
@@ -125,7 +122,6 @@ def test_migration_api_warning_filters(action: str, tmp_path: Path) -> None:
 
 
 def test_migration_error_filter_is_not_consumed_by_cli_scope(tmp_path: Path) -> None:
-    """A warning promoted to an error remains an error on subsequent generation attempts."""
     with cli_migration_warning_scope(), warnings.catch_warnings():
         warnings.simplefilter("error", FutureWarning)
         for _ in range(2):
@@ -151,7 +147,6 @@ def _optional_dependency_notices(recorded: list[warnings.WarningMessage]) -> str
 @pytest.mark.parametrize("kind", ["schema", "json", "csv", "custom-template"])
 @pytest.mark.parametrize("entry", ["api", "cli"])
 def test_optional_dependency_notices_real_generation(kind: str, entry: str, tmp_path: Path) -> None:
-    """Jinja2 and Genson notices show only when custom templates or data inputs need them."""
     schema, input_file_type = {
         "schema": (DATA_PATH / "jsonschema" / "migration_notice.json", "jsonschema"),
         "json": (DATA_PATH / "json" / "pet.json", "json"),
@@ -185,7 +180,6 @@ def test_optional_dependency_notices_real_generation(kind: str, entry: str, tmp_
 
 
 def test_optional_dependency_notices_deduplicated_in_one_cli_invocation(tmp_path: Path) -> None:
-    """One CLI invocation reports each optional dependency once even when several jobs need it."""
     shutil.copyfile(DATA_PATH / "json" / "pet.json", tmp_path / "pet.json")
     job = (
         f'input = "pet.json"\ninput-file-type = "json"\nformatters = ["builtin"]\ndisable-timestamp = true\n'
@@ -505,7 +499,6 @@ def test_item_names_by_the_option_read_no_inflect(
 
 @pytest.mark.parametrize("scope", ["api", "cli"])
 def test_item_name_notice_in_every_generation(scope: str, inflect_install: Callable[[str, str], None]) -> None:
-    """Warn of the item names in each of two generations of one process, and once in one CLI invocation."""
     inflect_install("7.6.0", BLOCKED_INFLECT)
     with cli_migration_warning_scope() if scope == "cli" else contextlib.nullcontext():
         notices = [notice for _ in range(2) for notice in _generate_item_names(SINGULAR_WORDS_INPUT)[1]]
@@ -515,7 +508,6 @@ def test_item_name_notice_in_every_generation(scope: str, inflect_install: Calla
 def test_item_name_notice_names_the_words_of_each_job_in_a_cli_batch(
     inflect_install: Callable[[str, str], None], tmp_path: Path
 ) -> None:
-    """Two jobs of one CLI invocation that change different words each warn, naming their own words."""
     inflect_install("7.6.0", BLOCKED_INFLECT)
     other_words = tmp_path / "progress.yaml"
     other_words.write_text(

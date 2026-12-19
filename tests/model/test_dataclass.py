@@ -21,7 +21,6 @@ def test_data_model_field_process_const() -> None:
 
 
 def test_data_model_field_process_const_no_const() -> None:
-    """Test process_const when no const is in extras."""
     field = DataModelField(name="test_field", data_type=DataType(type="str"), required=True, extras={})
 
     original_nullable = field.nullable
@@ -50,7 +49,6 @@ def test_data_model_field_optional_none_preserves_field_semantics(
     strip_default_none: bool,
     expected: str,
 ) -> None:
-    """Preserve optional defaults whenever field metadata bypasses the template default."""
     field = DataModelField(
         name="value",
         data_type=DataType(type="str"),
@@ -64,7 +62,6 @@ def test_data_model_field_optional_none_preserves_field_semantics(
 
 
 def test_data_model_field_init_false_preserves_default_factory() -> None:
-    """Do not add a competing None default when init-disabled fields use a factory."""
     field = DataModelField(
         name="value",
         data_type=DataType(type="list"),
@@ -77,7 +74,6 @@ def test_data_model_field_init_false_preserves_default_factory() -> None:
 
 
 def test_data_model_field_init_false_prefers_computed_nested_default_factory() -> None:
-    """A computed nested factory must replace the otherwise necessary None default."""
     nested_reference = Reference(path="Nested", original_name="Nested", name="Nested")
     DataClass(reference=nested_reference, fields=[])
     field = DataModelField(
@@ -93,7 +89,6 @@ def test_data_model_field_init_false_prefers_computed_nested_default_factory() -
 
 
 def test_data_model_field_nested_constructor_rejects_recursive_mapping_factories() -> None:
-    """Self- and mutually recursive defaults must not generate recursive factories."""
     node_reference = Reference(path="Node", original_name="Node", name="Node")
     DataClass(
         reference=node_reference,
@@ -173,7 +168,6 @@ def test_data_model_field_preserves_plain_mapping_default(
     default: dict[str, str],
     expected: str,
 ) -> None:
-    """Keep mapping factories when no nested dataclass constructor applies."""
     field = DataModelField(name="value", data_type=data_type, default=default)
 
     assert str(field) == expected
@@ -192,7 +186,6 @@ def test_data_model_field_process_const_preserves_explicit_falsy_default(
     default: bool | int | str,
     type_: str,
 ) -> None:
-    """Do not treat explicit falsy schema defaults as missing defaults."""
     field = DataModelField(
         name="test_field",
         data_type=DataType(type=type_),

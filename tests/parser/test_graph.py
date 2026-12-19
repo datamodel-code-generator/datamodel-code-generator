@@ -9,7 +9,6 @@ from datamodel_code_generator._graph import stable_toposort
 
 @pytest.mark.allow_direct_assert
 def test_stable_toposort_breaks_ties_by_input_order() -> None:
-    """Equal-key nodes retain input order."""
     nodes = ["schema", "model", "field"]
 
     assert stable_toposort(nodes, {}, key=lambda _: 0) == ["schema", "model", "field"]
@@ -17,7 +16,6 @@ def test_stable_toposort_breaks_ties_by_input_order() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_stable_toposort_ignores_edges_outside_node_set() -> None:
-    """Edges from or to unknown nodes are ignored."""
     nodes = ["model", "schema"]
     edges = {
         "external": {"model"},
@@ -29,7 +27,6 @@ def test_stable_toposort_ignores_edges_outside_node_set() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_stable_toposort_appends_cycle_remainder_in_key_order() -> None:
-    """Cycle fallback appends blocked nodes deterministically by key."""
     nodes = ["beta", "alpha", "free"]
     edges = {
         "alpha": {"beta"},
@@ -42,7 +39,6 @@ def test_stable_toposort_appends_cycle_remainder_in_key_order() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_stable_toposort_cycle_fallback_preserves_duplicate_nodes() -> None:
-    """Cycle fallback preserves duplicate input nodes while excluding emitted nodes."""
     nodes = ["beta", "alpha", "alpha", "free"]
     edges = {
         "alpha": {"beta"},
@@ -55,7 +51,6 @@ def test_stable_toposort_cycle_fallback_preserves_duplicate_nodes() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_stable_toposort_keeps_duplicate_sources_before_destinations() -> None:
-    """All occurrences of a source precede the destination it constrains."""
     nodes = ["a", "a", "b"]
     edges = {"a": {"b"}}
     order = {"a": 1, "b": 0}

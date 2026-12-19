@@ -20,7 +20,6 @@ from tests.main.conftest import (
 @pytest.mark.parametrize("entrypoint", ["generate", "cli"])
 @pytest.mark.parametrize("api_scope", [False, True], ids=["schemas", "schemas-api"])
 def test_reused_inherited_bases(tmp_path: Path, entrypoint: str, api_scope: bool) -> None:
-    """Collapse duplicate parents while keeping required nested fields and diamond inheritance."""
     output = tmp_path / "models"
     source = OPEN_API_DATA_PATH / "allof_required_inherited_nested_inline.yaml"
     if entrypoint == "generate":

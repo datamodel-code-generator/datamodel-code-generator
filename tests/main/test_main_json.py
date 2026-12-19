@@ -74,7 +74,6 @@ def test_space_and_special_characters_json(output_file: Path) -> None:
 
 
 def test_main_json_failed(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test JSON code generation with broken input file."""
     run_main_and_assert(
         input_path=JSON_DATA_PATH / "broken.json",
         output_path=output_file,
@@ -149,7 +148,6 @@ def test_simple_json_snake_case_field(output_file: Path) -> None:
 
 
 def test_main_http_json(mock_httpx_get: HttpxGetMockFactory, output_file: Path) -> None:
-    """Test JSON code generation from HTTP URL."""
     httpx_get_mock = mock_httpx_get(MockHttpxResponse("https://example.com/pet.json", JSON_DATA_PATH / "pet.json"))
     run_main_url_and_assert(
         url="https://example.com/pet.json",

@@ -23,7 +23,6 @@ if TYPE_CHECKING:
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 @pytest.mark.parametrize("include_api", [False, True], ids=["schemas", "schemas-api"])
 def test_collapsed_tree_reuse_partial(output_dir: Path, entrypoint: str, *, include_api: bool) -> None:
-    """Generate and validate the existing partial-schema package with inherited roots."""
     if entrypoint == "cli":
         with chdir(output_dir.parent):
             run_main_and_assert(

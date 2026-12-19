@@ -105,7 +105,6 @@ def _reported(report: Path) -> str:
 
 
 def test_finality_guards_leave_deep_copies_unguarded(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A deep copy of a list that a store operation set is a plain list, and writing it changes nothing checked."""
     monkeypatch.setenv(CHECK_FACT_FINALITY_ENV, "1")
     parser = CopyingParser(SCHEMA, formatters=[Formatter.BUILTIN])
     parser.copy_types = []
@@ -117,7 +116,6 @@ def test_finality_guards_leave_deep_copies_unguarded(monkeypatch: pytest.MonkeyP
 
 @pytest.mark.parametrize("flag", ["finality", "off"])
 def test_finality_guards_are_installed_only_while_a_parse_is_armed(monkeypatch: pytest.MonkeyPatch, flag: str) -> None:
-    """With the finality check on, the graph classes are guarded while a parse runs, and given back."""
     monkeypatch.setenv(CHECK_FACT_FINALITY_ENV, "1" if flag == "finality" else "0")
     parser = InstallRecordingParser(SCHEMA, formatters=[Formatter.BUILTIN])
 
@@ -127,7 +125,6 @@ def test_finality_guards_are_installed_only_while_a_parse_is_armed(monkeypatch: 
 
 
 def test_finality_guards_of_a_nested_parse(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """A parse run inside a pass keeps the guards of the parse around it: both parses report their writes."""
     report = tmp_path / "violations.jsonl"
     monkeypatch.setenv(CHECK_FACT_FINALITY_ENV, f"report:{report}")
     parser = NestingParser(SCHEMA, formatters=[Formatter.BUILTIN])
@@ -138,7 +135,6 @@ def test_finality_guards_of_a_nested_parse(monkeypatch: pytest.MonkeyPatch, tmp_
 
 
 def test_finality_guards_keep_what_the_parsed_graph_shares(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Objects that several holders share at the end of L1 are guarded once, and a shared list stays one list."""
     monkeypatch.setenv(CHECK_FACT_FINALITY_ENV, "1")
     parser = SharingParser(SCHEMA.with_name("combined_array.json"), formatters=[Formatter.BUILTIN])
 

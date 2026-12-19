@@ -63,7 +63,6 @@ def _written(root: Path) -> str:
 def test_cli_preset_error_before_delimiter_error(
     tmp_path: Path, output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A preset for another Python target meets --original-field-name-delimiter without --snake-case-field."""
     with chdir(tmp_path):
         run_main_and_assert(
             input_path=PERSON,
@@ -94,7 +93,6 @@ def test_cli_preset_error_before_delimiter_error(
 def test_cli_config_validation_before_preset_error(
     tmp_path: Path, output_file: Path, capsys: pytest.CaptureFixture[str], validated_args: list[str]
 ) -> None:
-    """Options a config validator refuses together, or deprecates, meet a preset for another Python target."""
     (tmp_path / "header.txt").write_text("# header\n", encoding="utf-8")
     with chdir(tmp_path):
         run_main_and_assert(
@@ -118,7 +116,6 @@ def test_cli_config_validation_before_preset_error(
 def test_cli_pyproject_read_error_before_validator_error(
     tmp_path: Path, output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A --profile that pyproject.toml lacks meets two command-line options that a config validator refuses together."""
     (tmp_path / "pyproject.toml").write_text("[tool.datamodel-codegen]\ndisable-timestamp = true\n", encoding="utf-8")
     (tmp_path / "header.txt").write_text("# header\n", encoding="utf-8")
     with chdir(tmp_path):
@@ -144,7 +141,6 @@ def test_cli_pyproject_read_error_before_validator_error(
 def test_cli_use_annotated_deprecation_reuse_scope_warning_and_collapse_refusal(
     tmp_path: Path, output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A Pydantic v2 run without --use-annotated sets --reuse-scope tree and a collapse strategy without its switch."""
     with chdir(tmp_path):
         run_main_and_assert(
             input_path=PERSON,
@@ -168,7 +164,6 @@ def test_cli_use_annotated_deprecation_reuse_scope_warning_and_collapse_refusal(
 def test_cli_run_option_refusal_before_generate_sentinel_refusal(
     tmp_path: Path, output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A collapse strategy without --collapse-root-models meets --use-missing-sentinel with an older pydantic target."""
     with chdir(tmp_path):
         run_main_and_assert(
             input_path=PERSON,
@@ -229,7 +224,6 @@ def test_api_target_preset_error_before_sentinel_check(
 def test_dynamic_jinja2_deprecation_before_sentinel_refusal(
     build: Callable[..., object], tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A custom template directory meets --use-missing-sentinel with an older pydantic target in dynamic generation."""
     config = GenerateConfig(
         output_model_type="pydantic_v2.BaseModel",
         custom_template_dir=tmp_path,
@@ -946,7 +940,6 @@ def test_cli_option_relation_rows(
     ],
 )
 def test_api_config_refuses_option_relations(options: dict[str, Any], capsys: pytest.CaptureFixture[str]) -> None:
-    """A generate() config that sets both lock modes or both targets is refused while it is validated."""
     with pytest.raises((Error, ValidationError)) as raised:
         GenerateConfig(**options)
     assert_output(_seen(capsys) + _refusal(raised.value))
@@ -964,7 +957,6 @@ def test_api_config_refuses_option_relations(options: dict[str, Any], capsys: py
 def test_loaded_config_refuses_option_relations_of_its_table(
     table: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """load_pyproject_config() validates its table as the command line validates pyproject.toml."""
     (tmp_path / "pyproject.toml").write_text(TABLE + table, encoding="utf-8")
     with pytest.raises((Error, ValidationError)) as raised:
         load_pyproject_config(tmp_path)
@@ -975,7 +967,6 @@ def test_loaded_config_refuses_option_relations_of_its_table(
 def test_api_runs_option_pairs_only_the_command_line_refuses(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """generate() and a loaded config run the pairs the command line's validator, delimiter and run checks refuse."""
     (tmp_path / "pyproject.toml").write_text(
         f'{TABLE}original-field-name-delimiter = "_"\ncollapse-root-models-name-strategy = "child"\n', encoding="utf-8"
     )

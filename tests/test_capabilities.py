@@ -57,17 +57,14 @@ MALFORMED = (
 
 
 def test_clauses_hold_by_release_series() -> None:
-    """``==`` matches leading components, zero-padded; an order compares the release cut to the value's length."""
     assert_output("".join(f"{clause}: {condition_holds(clause, FACTS)}\n" for clause in CLAUSES))
 
 
 def test_clauses_read_a_short_pin_padded_with_zeros() -> None:
-    """Every operator reads the pin ``2`` as the release 2.0, as PEP 440 pads releases, and as the lane installs it."""
     assert_output("".join(f"{clause}: {condition_holds(clause, SHORT_PIN)}\n" for clause in SHORT_PIN_CLAUSES))
 
 
 def test_malformed_clauses_say_why() -> None:
-    """A clause with an unknown fact, a value of the wrong shape or an order on a fact that is no version is refused."""
     lines = [f"{clause}: {condition_problem(clause)}\n" for clause in (*MALFORMED, *CLAUSES)]
     assert_output("".join(lines))
 
@@ -82,7 +79,6 @@ def test_malformed_clauses_say_why() -> None:
     ],
 )
 def test_missing_names_the_capabilities_an_environment_lacks(names: tuple[str, ...]) -> None:
-    """Each capability the facts lack is named with its reason; a name outside the table is refused."""
     try:
         found = capabilities.missing(names, FACTS)
     except ValueError as error:
@@ -91,7 +87,6 @@ def test_missing_names_the_capabilities_an_environment_lacks(names: tuple[str, .
 
 
 def test_needs_skips_where_the_running_environment_lacks_a_capability() -> None:
-    """The mark skips exactly where `missing` names a capability of the running environment, with its reasons."""
     names = ("posix", "black-before-24")
     mark = capabilities.needs(*names).mark
     lacking = capabilities.missing(names, expected_environment_facts())

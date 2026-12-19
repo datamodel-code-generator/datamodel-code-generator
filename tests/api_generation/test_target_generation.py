@@ -64,7 +64,6 @@ if TYPE_CHECKING:
 def test_target_render(
     case: str, tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Generate models once, plan target files, and write them like model output: overwrite, never delete."""
     assert_output(target_render_report(case, tmp_path, monkeypatch, capsys))
 
 
@@ -83,7 +82,6 @@ def test_target_render_untyped_nullable_maps(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Write the 0.83.0 models of nullable maps beside the server without --use-typed-nullable-map-values."""
     assert_output(target_render_report(case, tmp_path, monkeypatch, capsys))
     assert_directory_content(tmp_path / directory, pattern=pattern)
 
@@ -103,7 +101,6 @@ def test_target_render_object_document_loaded_by_pointer(
 def test_target_render_timestamp(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Head every Python file with the configured lines and one batch timestamp, then encode it."""
     with freeze_time("2026-09-25 12:00:00"):
         assert_output(target_render_report("format", tmp_path, monkeypatch, capsys))
 
@@ -114,7 +111,6 @@ def test_target_render_http(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Record URL documents by origin and content, merging equal documents read from one origin."""
     documents = SOURCE / "spec" / "http"
     routes = {f"/{path.relative_to(documents).as_posix()}": path for path in documents.rglob("*.json")}
     for route, path in routes.items():
@@ -130,8 +126,6 @@ def test_target_render_http(
 def test_target_render_lock_failure(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Propagate a failure to stage the remote lock update after releasing the accepted sources."""
-
     def fail(*_args: object) -> None:
         msg = "No space left on device"
         raise OSError(msg)
@@ -155,7 +149,6 @@ def _failing(original: Callable[..., None], failures: dict[int, OSError], destin
 def test_target_generate_rollback(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Undo the models, the package, the metadata and the lock together, and discard the staged lock update."""
     discarded: list[bool] = []
     discard, failure = RemoteReferenceLock.discard_stage, OSError("No space left on device")
 
@@ -249,7 +242,6 @@ def test_target_render_nested_models_symlink(
 def test_target_render_local_references_symlink(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse a reference through a symlink in the input directory to a file outside it, before reading the file."""
     assert_output(
         target_render_report("local-references-symlink", tmp_path, monkeypatch, capsys),
     )
@@ -259,7 +251,6 @@ def test_target_render_local_references_symlink(
 def test_target_generate_modes(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Create new files with the umask default, as model output does, while preserving replacement permissions."""
     mask = os.umask(0o027)
     try:
         assert_output(target_render_report("publication-modes", tmp_path, monkeypatch, capsys))
@@ -271,7 +262,6 @@ def test_target_generate_modes(
 def test_target_pyproject_output(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Publish the package where --server-output points instead of the pyproject.toml server output."""
     monkeypatch.chdir(tmp_path)
     shutil.copytree(SOURCE / "spec", tmp_path / "spec")
     run_main_and_assert(

@@ -26,7 +26,6 @@ from tests.conftest import assert_output, assert_warnings_do_not_contain
 
 
 def test_deprecation_registry_has_stable_required_metadata() -> None:
-    """Every registry entry has enough data for docs, CLI output, and release notes."""
     ids = set(DEPRECATIONS)
 
     for deprecation_id, deprecation in DEPRECATIONS.items():
@@ -40,7 +39,6 @@ def test_deprecation_registry_has_stable_required_metadata() -> None:
 
 
 def test_deprecation_json_output_is_machine_readable() -> None:
-    """JSON output is suitable for downstream release tooling."""
     payload = json.loads(render_deprecations("json"))
 
     assert isinstance(payload, list)
@@ -50,14 +48,12 @@ def test_deprecation_json_output_is_machine_readable() -> None:
 
 
 def test_deprecation_format_functions_write_the_listing() -> None:
-    """The public function of each format writes what the listing in that format prints."""
     assert render_deprecations_json() + "\n" == render_deprecations("json")
     assert render_deprecations_table() == render_deprecations("table")
     assert json.loads(render_deprecations_json()) == [deprecation_as_dict(item) for item in iter_deprecations()]
 
 
 def test_deprecation_markdown_output_includes_details() -> None:
-    """Markdown output contains both summary and detail sections."""
     output = render_deprecations("markdown")
 
     assert "| ID | Status | Kind | Target | Since | Removal | Replacement |" in output
@@ -67,7 +63,6 @@ def test_deprecation_markdown_output_includes_details() -> None:
 
 
 def test_deprecation_markdown_output_can_omit_header() -> None:
-    """Generated snippets can omit the page-level heading."""
     output = render_deprecations_markdown(include_header=False)
 
     assert not output.startswith("# Deprecations")
@@ -105,7 +100,6 @@ def test_release_note_output_includes_scheduled_removals(monkeypatch: pytest.Mon
 
 
 def test_scheduled_deprecation_release_note_and_warning(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Scheduled entries render separately without emitting runtime warnings."""
     scheduled = Deprecation(
         id="test.scheduled-change",
         kind="cli-option",
@@ -129,13 +123,11 @@ def test_scheduled_deprecation_release_note_and_warning(monkeypatch: pytest.Monk
 
 
 def test_warn_deprecated_uses_registered_message() -> None:
-    """Warning helpers emit the registered message and category."""
     with pytest.warns(DeprecationWarning, match=deprecation_message("cli.parent-scoped-naming")):
         warn_deprecated("cli.parent-scoped-naming")
 
 
 def test_python_version_has_type_alias_warns_and_answers() -> None:
-    """The deprecated ``PythonVersion.has_type_alias`` warns with its registered message and still answers."""
     with pytest.warns(DeprecationWarning, match=deprecation_message("python-api.python-version-has-type-alias")):
         assert PythonVersion.PY_311.has_type_alias is True
 
@@ -145,7 +137,6 @@ def _emit_deprecation_warning() -> None:
 
 
 def test_warn_deprecated_points_to_caller() -> None:
-    """A notice names the code that called into the package."""
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always")
         _emit_deprecation_warning()
@@ -155,7 +146,6 @@ def test_warn_deprecated_points_to_caller() -> None:
 
 
 def test_warn_deprecated_takes_an_explicit_stacklevel() -> None:
-    """A caller that passes ``stacklevel`` gets the frame it names, as before notices named the caller."""
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always")
         warn_deprecated("cli.parent-scoped-naming", stacklevel=1)
@@ -165,7 +155,6 @@ def test_warn_deprecated_takes_an_explicit_stacklevel() -> None:
 
 
 def test_dependency_notice_release_comparisons() -> None:
-    """Numeric boundaries include prereleases without changing local/postrelease ordering."""
     from datamodel_code_generator.deprecations import _dependency_version_is_legacy
 
     cases = json.loads(

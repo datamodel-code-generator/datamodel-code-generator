@@ -190,7 +190,6 @@ def test_kubernetes_extensions_directory(output_dir: Path, recwarn: pytest.Warni
 
 
 def test_kubernetes_extensions_referenced_document(output_file: Path) -> None:
-    """Read the extensions of a document that only a reference of the input loads."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "kubernetes_extensions" / "gadget.yaml",
         output_path=output_file,

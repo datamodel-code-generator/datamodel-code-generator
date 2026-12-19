@@ -92,7 +92,6 @@ def _generated_formatter_guarded_config_fields() -> set[str]:
 
 
 def test_generated_formatter_parser_config_contract() -> None:
-    """Require every new parser option to receive an explicit fast-path audit in CI."""
     guarded_fields = _generated_formatter_guarded_config_fields()
     config_types = sorted(
         (
@@ -120,7 +119,6 @@ def test_generated_formatter_parser_config_contract() -> None:
 
 
 def test_generated_formatter_matches_full_formatter_corpus() -> None:
-    """Keep the fast helper byte-identical to the conventional formatter on generated source."""
     formatted_cases: list[str] = []
     corpus = (PYTHON_DATA_PATH / "builtin_formatter_generated_corpus.txt").read_text(encoding="utf-8")
     for case in corpus.split("\n\f\n"):

@@ -36,7 +36,6 @@ PACKAGE_SAMPLES = {"tools": ("tools",), "tools-mcp": ("tools", "mcp_server")}
 @pytest.mark.parametrize("case", ["no-success", "no-success-unpack", "modelless-bodies"])
 @pytest.mark.parametrize("backend", list(DataModelType))
 def test_client_typing_no_success(backend: DataModelType, case: str, tmp_path: Path) -> None:
-    """Type-check error-only methods in both signature styles, and the codecs of a package with no model classes."""
     _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, case, ()))
 
@@ -101,7 +100,6 @@ def test_client_typing(backend: DataModelType, case: str, tmp_path: Path) -> Non
     ],
 )
 def test_client_typing_fields(backend: DataModelType, case: str, tmp_path: Path) -> None:
-    """Check calls that give a body's fields: each media's overloads, the witnesses of an optional body, and views."""
     _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, case, ("fields",)))
 
@@ -117,7 +115,6 @@ def test_client_typing_fields(backend: DataModelType, case: str, tmp_path: Path)
     ],
 )
 def test_client_typing_pagination(backend: DataModelType, tmp_path: Path) -> None:
-    """Check pagination helpers: typed items and pages, sync and asyncio pagers, and misuses of each."""
     _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, "pagination", ("pagination",)))
 
@@ -133,7 +130,6 @@ def test_client_typing_pagination(backend: DataModelType, tmp_path: Path) -> Non
     ],
 )
 def test_client_typing_polling(backend: DataModelType, tmp_path: Path) -> None:
-    """Check polling helpers: typed results and polls, sync and asyncio handles, and misuses of each."""
     _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, "polling", ("polling",)))
 
@@ -149,7 +145,6 @@ def test_client_typing_polling(backend: DataModelType, tmp_path: Path) -> None:
     ],
 )
 def test_client_typing_uploads(backend: DataModelType, tmp_path: Path) -> None:
-    """Check upload helpers: typed results, sync and asyncio handles and sources, and misuses of each."""
     _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, "uploads", ("uploads",)))
 
@@ -202,13 +197,11 @@ def test_client_typing_package(case: str, tmp_path: Path) -> None:
     ],
 )
 def test_client_typing_webhooks(backend: DataModelType, tmp_path: Path) -> None:
-    """Check webhook helpers: event and key types in both modes, replay stores, and misuses of each."""
     _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, "webhooks-typing", ("webhook_helpers",)))
 
 
 def test_client_typing_public_keys(tmp_path: Path) -> None:
-    """Check Ed25519 and RSA-PSS helpers next to an HMAC one: key wrappers, events, and misuses of each key type."""
     _require_type_checking()
     assert_output(
         client_typing_report(
@@ -218,7 +211,6 @@ def test_client_typing_public_keys(tmp_path: Path) -> None:
 
 
 def test_client_typing_adapters(tmp_path: Path) -> None:
-    """Check adapter, mapped, and unsigned helpers: one invariant key type, union events, and misuses of each."""
     _require_type_checking()
     assert_output(
         client_typing_report(tmp_path, DataModelType.PydanticV2BaseModel, "webhooks-adapters", ("adapter_helpers",))
@@ -236,7 +228,6 @@ def test_client_typing_adapters(tmp_path: Path) -> None:
     ],
 )
 def test_client_typing_caches(backend: DataModelType, tmp_path: Path) -> None:
-    """Check cache helpers: typed results in both modes, stores, invalidation, mutations, and misuses of each."""
     _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, "caching-typing", ("cache_helpers",)))
 
@@ -252,13 +243,11 @@ def test_client_typing_caches(backend: DataModelType, tmp_path: Path) -> None:
     ],
 )
 def test_client_typing_streams(backend: DataModelType, tmp_path: Path) -> None:
-    """Check SSE helpers: typed events and data, unknown events, sync and asyncio streams, and misuses of each."""
     _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, "streams", ("streams",)))
 
 
 def test_client_typing_stream_resume(tmp_path: Path) -> None:
-    """Check resumable stream helpers: checkpoints, sync and asyncio resumes, and misuses of each."""
     _require_type_checking()
     assert_output(
         client_typing_report(tmp_path, DataModelType.PydanticV2BaseModel, "stream-resume", ("stream_resume",))
@@ -276,7 +265,6 @@ def test_client_typing_stream_resume(tmp_path: Path) -> None:
     ],
 )
 def test_client_typing_ndjson(backend: DataModelType, tmp_path: Path) -> None:
-    """Check NDJSON helpers: typed records and data, unknown records, sync and asyncio streams, and misuses of each."""
     _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, "ndjson", ("ndjson",)))
 
@@ -295,7 +283,6 @@ def test_client_typing_sockets(backend: DataModelType, tmp_path: Path) -> None:
 
 
 def test_client_typing_missing(tmp_path: Path) -> None:
-    """Check a package of Pydantic dataclasses whose unset optional members hold MISSING, and the misuses of them."""
     _require_type_checking()
     assert_output(client_typing_report(tmp_path, DataModelType.PydanticV2Dataclass, "missing-sentinel", ("missing",)))
 
@@ -311,20 +298,17 @@ def test_client_typing_unions(backend: DataModelType, tmp_path: Path) -> None:
 
 
 def test_client_typing_compression(tmp_path: Path) -> None:
-    """Check request coding settings on client, view, call, and helper options."""
     _require_type_checking()
     assert_output(client_typing_report(tmp_path, DataModelType.PydanticV2BaseModel, "compression", ("compression",)))
 
 
 def test_client_typing_auth(tmp_path: Path) -> None:
-    """Check constructor credentials of each scheme kind, OAuth providers, and native Auth settings."""
     _require_type_checking()
     assert_output(client_typing_report(tmp_path, DataModelType.PydanticV2BaseModel, "auth", ("auth",)))
 
 
 @pytest.mark.parametrize("case", ["media", "pets"])
 def test_client_typing_media_ranges(case: str, tmp_path: Path) -> None:
-    """Keep exact response overloads narrow while accepting concrete types within success ranges."""
     _require_type_checking()
     sample = "media_ranges" if case == "media" else "media_ranges_only"
     target = "pets/resources/files" if case == "media" else "pets/resources/pets/photos"
@@ -334,13 +318,11 @@ def test_client_typing_media_ranges(case: str, tmp_path: Path) -> None:
 
 
 def test_client_typing_regenerated_user_code(tmp_path: Path) -> None:
-    """Check user code clean against one API version, then each checker's errors where the next version breaks it."""
     _require_type_checking()
     assert_output(client_regenerated_typing_report(tmp_path))
 
 
 def test_declared_not_modified_result_type(tmp_path: Path) -> None:
-    """Check the optional result of operations declaring a 304, and reject using it as the model unnarrowed."""
     _require_type_checking()
     assert_output(
         client_typing_report(
@@ -354,7 +336,6 @@ def test_declared_not_modified_result_type(tmp_path: Path) -> None:
 
 
 def test_event_stream_schema_types(tmp_path: Path) -> None:
-    """Check the text events of the helpers derived from 3.1 event streams, and reject their data as an object."""
     _require_type_checking()
     assert_output(
         client_typing_report(

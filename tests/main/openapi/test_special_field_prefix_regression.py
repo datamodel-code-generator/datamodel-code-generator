@@ -19,7 +19,6 @@ DRIVER = DATA / "python/core_special_field_prefix_generate.py"
 @pytest.mark.parametrize("api_scope", [False, True], ids=["schemas", "schemas-api"])
 @pytest.mark.parametrize("route", ["cli", "generate"])
 def test_special_field_prefix_discriminator(route: str, api_scope: bool, tmp_path: Path) -> None:
-    """Complete generation with distinct percent-key models and canonical discriminator references."""
     output = tmp_path / "models.py"
     if route == "cli":
         (tmp_path / "pyproject.toml").write_text("[tool.datamodel-codegen]\nformatters = []\n", encoding="utf-8")

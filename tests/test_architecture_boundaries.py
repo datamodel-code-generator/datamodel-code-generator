@@ -13,7 +13,6 @@ FIXTURE_ROOT = Path(__file__).parent / "data" / "architecture_boundaries"
 
 
 def test_architecture_boundary_source_classification() -> None:
-    """Keep entrypoint, model, schema graph, parser core, requirement, constraint and check flag ownership explicit."""
     source_root = ROOT / "src" / "datamodel_code_generator"
     paths = (
         source_root / "__init__.py",

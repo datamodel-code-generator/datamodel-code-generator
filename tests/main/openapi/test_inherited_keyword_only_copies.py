@@ -110,7 +110,6 @@ def test_inherited_keyword_only_copies(
 
 @pytest.mark.parametrize("output_model_type", ["msgspec.Struct", "pydantic_v2.BaseModel", "typing.TypedDict"])
 def test_inherited_keyword_only_copies_other_backends(output_file: Path, output_model_type: str) -> None:
-    """Write no copy where the output has no positional constructor: msgspec flattens the bases, the others name."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "allof_bases_required_after_default.yaml",
         output_path=output_file,
@@ -191,7 +190,6 @@ def test_base_forward_reference_assignment(output_file: Path, recwarn: pytest.Wa
 
 
 def test_base_forward_reference_assignment_modules(output_dir: Path, recwarn: pytest.WarningsRecorder) -> None:
-    """Keep the keyword-only ``z`` of a child whose base, in a module processed later, writes ``ref`` by assignment."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "allof_base_forward_reference_assignment_modules.yaml",
         output_path=output_dir,

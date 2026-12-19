@@ -117,14 +117,12 @@ def _setup_and_clear_cache() -> None:
 
 
 def test_simple_model() -> None:
-    """Test generating a simple model and validating data."""
     schema = make_object_schema({"name": {"type": "string"}, "age": {"type": "integer"}}, required=["name"])
     assert_dynamic_models(schema, {"Model": {"name": "John", "age": 30}})
     assert_dynamic_models(schema, {"Model": {"name": "Jane"}}, name="optional")
 
 
 def test_nested_models() -> None:
-    """Test generating nested models and validating nested data."""
     schema = make_object_schema({"user": {"type": "object", "properties": {"name": {"type": "string"}}}})
     assert_dynamic_models(schema, {"Model": {"user": {"name": "Alice"}}})
 
@@ -134,7 +132,6 @@ def test_nested_models() -> None:
     ["unsafe_custom_base_path_scalar.json", "unsafe_custom_base_path_list_nested.json"],
 )
 def test_generate_apis_reject_unsafe_custom_base_path(fixture_name: str) -> None:
-    """Reject unsafe scalar and nested list customBasePath values before dynamic execution."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / fixture_name).read_text(encoding="utf-8"))
     config = make_config()
 
@@ -145,7 +142,6 @@ def test_generate_apis_reject_unsafe_custom_base_path(fixture_name: str) -> None
 
 
 def test_asyncapi_dynamic_models() -> None:
-    """Test auto-detecting AsyncAPI input for dynamic models."""
     schema: dict[str, Any] = {
         "asyncapi": "2.6.0",
         "info": {"title": "User Events", "version": "1.0.0"},
@@ -180,7 +176,6 @@ def test_asyncapi_dynamic_models() -> None:
 def test_generation_without_module_name_leaves_builtins_unchanged(
     generate_module: bool, module_split_mode: ModuleSplitMode | None, cache_size: int, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test the generated classes do not get the ``builtins`` module, whose namespace Pydantic would change."""
     schema = {
         "$defs": {
             "Node": {
@@ -210,7 +205,6 @@ def test_generation_without_module_name_leaves_builtins_unchanged(
 
 
 def test_enum_model() -> None:
-    """Test generating model with enum and validating enum values."""
     schema = make_object_schema({"status": {"type": "string", "enum": ["active", "inactive"]}})
     assert_dynamic_models(schema, {"Model": {"status": "active"}})
 
@@ -220,7 +214,6 @@ def test_enum_model() -> None:
 
 
 def test_imported_model_classes_are_not_returned() -> None:
-    """Return only classes defined by the generated module."""
     schema = json.loads((DATA_PATH / "imported_model_classes.json").read_text(encoding="utf-8"))
     config = GenerateConfig(
         input_file_type=InputFileType.JsonSchema,
@@ -248,7 +241,6 @@ def test_imported_model_classes_are_not_returned() -> None:
 def test_generated_root_model_aliases(
     cache_size: int, module_name: str | None, module_split_mode: ModuleSplitMode | None, use_aliases: bool
 ) -> None:
-    """Return declared RootModel aliases in order without publishing imported dependencies."""
     from tests.data.dynamic_models.root_model_alias_imports import ImportedIntegerRoot
 
     schema = json.loads((DATA_PATH / "root_model_aliases.json").read_text(encoding="utf-8"))
@@ -318,7 +310,6 @@ def test_generated_root_model_aliases(
 
 @pytest.mark.parametrize("include_private", [False, True])
 def test_private_root_model_aliases(include_private: bool) -> None:
-    """Keep private alias naming consistent with ordinary dynamic models."""
     schema = json.loads((DATA_PATH / "private_root_model_alias.json").read_text(encoding="utf-8"))
     models = generate_dynamic_models(
         schema,
@@ -338,7 +329,6 @@ def test_private_root_model_aliases(include_private: bool) -> None:
 
 @pytest.mark.parametrize("include_private", [False, True])
 def test_root_model_alias_assignments_ignore_nested_and_attribute_targets(include_private: bool) -> None:
-    """Extract top-level aliases while preserving private and non-model exclusions."""
     schema = json.loads((DATA_PATH / "private_root_model_alias.json").read_text(encoding="utf-8"))
     config = GenerateConfig(
         input_file_type=InputFileType.JsonSchema,
@@ -362,7 +352,6 @@ def test_root_model_alias_assignments_ignore_nested_and_attribute_targets(includ
 
 
 def test_ordinary_type_alias_extraction_is_unchanged() -> None:
-    """Plain typing aliases remain outside the dynamic model-class result."""
     schema = json.loads((DATA_PATH / "root_model_aliases.json").read_text(encoding="utf-8"))
     payloads = json.loads((DATA_PATH / "root_model_alias_payloads.json").read_text(encoding="utf-8"))
     config = GenerateConfig(
@@ -383,7 +372,6 @@ def test_ordinary_type_alias_extraction_is_unchanged() -> None:
 @pytest.mark.parametrize("use_aliases", [False, True], ids=["classes", "aliases"])
 @pytest.mark.parametrize("split_modules", [False, True])
 def test_root_model_alias_cli_output_is_unchanged(tmp_path: Path, use_aliases: bool, split_modules: bool) -> None:
-    """CLI code matches baseline Python bytes and validates through the same RootModel fields."""
     output = tmp_path / ("models" if split_modules else "models.py")
     args = [
         "--input",
@@ -449,7 +437,6 @@ def test_circular_reference() -> None:
 
 
 def test_allof_inheritance() -> None:
-    """Test generating models with allOf inheritance."""
     schema: dict[str, Any] = {
         "$defs": {
             "Base": {"type": "object", "properties": {"id": {"type": "integer"}}},
@@ -463,7 +450,6 @@ def test_allof_inheritance() -> None:
 
 
 def test_validation_error() -> None:
-    """Test that validation errors are raised for invalid data."""
     schema = make_object_schema({"count": {"type": "integer"}}, required=["count"])
     models = generate_dynamic_models(schema)
     Model = models["Model"]
@@ -476,7 +462,6 @@ def test_validation_error() -> None:
 
 
 def test_cache_hit() -> None:
-    """Test that cached models are returned."""
     schema = make_object_schema({"name": {"type": "string"}})
     models1 = generate_dynamic_models(schema)
     models2 = generate_dynamic_models(schema)
@@ -484,14 +469,12 @@ def test_cache_hit() -> None:
 
 
 def test_cache_miss_different_schema() -> None:
-    """Test that different schemas create different models."""
     models1 = generate_dynamic_models(make_object_schema({"name": {"type": "string"}}))
     models2 = generate_dynamic_models(make_object_schema({"age": {"type": "integer"}}))
     assert models1 is not models2
 
 
 def test_cache_miss_different_config() -> None:
-    """Test that different configs create different cache entries."""
     schema = make_object_schema({"name": {"type": "string"}})
     models1 = generate_dynamic_models(schema, config=make_config(class_name="User"))
     models2 = generate_dynamic_models(schema, config=make_config(class_name="Person"))
@@ -513,7 +496,6 @@ def test_cache_distinguishes_schema_order(
     fixture_prefix: str,
     payload_name: str,
 ) -> None:
-    """Keep cached models aligned with both orders of order-sensitive schemas."""
     first_schema = json.loads((DATA_PATH / f"{fixture_prefix}_first.json").read_text(encoding="utf-8"))
     second_schema = json.loads((DATA_PATH / f"{fixture_prefix}_second.json").read_text(encoding="utf-8"))
     payloads = json.loads((DATA_PATH / "cache_order_payloads.json").read_text(encoding="utf-8"))[payload_name]
@@ -569,7 +551,6 @@ def test_cache_distinguishes_schema_order(
 
 
 def test_cache_hits_do_not_reorder_fifo_eviction() -> None:
-    """Keep cache hits from changing which entry FIFO eviction removes."""
     schemas = [
         json.loads((DATA_PATH / f"cache_field_order_{name}.json").read_text(encoding="utf-8"))
         for name in ("first", "second", "third")
@@ -590,7 +571,6 @@ def test_cache_hits_do_not_reorder_fifo_eviction() -> None:
 
 
 def test_module_name_is_applied_for_same_schema_with_different_runtime_modules() -> None:
-    """Test generated models keep the requested module name for identical schemas."""
     schema = make_object_schema({"name": {"type": "string"}}, required=["name"])
 
     runtime_model = generate_dynamic_models(schema, module_name="runtime_models")["Model"]
@@ -613,7 +593,6 @@ def test_module_name_is_applied_for_same_schema_with_different_runtime_modules()
 def test_module_name_of_importable_module(
     module_name: str, base_class: str | None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Import a module that module_name names before the generated code imports from it, instead of masking it."""
     forget_modules(monkeypatch, module_name)
     config = GenerateConfig(
         input_file_type=InputFileType.JsonSchema,
@@ -647,7 +626,6 @@ def test_target_model_names_filters_single_model() -> None:
 
 
 def test_target_model_names_with_module_name() -> None:
-    """Test module_name is assigned when filtering returned dynamic models."""
     schema = make_object_schema({"name": {"type": "string"}}, required=["name"])
 
     models = generate_dynamic_models(
@@ -690,7 +668,6 @@ def test_target_model_names_filters_multiple_models() -> None:
 
 
 def test_target_model_names_does_not_reduce_cached_models() -> None:
-    """Test target filtering does not cache a reduced model dictionary."""
     schema: dict[str, Any] = {
         "openapi": "3.0.0",
         "info": {"title": "User API", "version": "1.0.0"},
@@ -716,7 +693,6 @@ def test_target_model_names_does_not_reduce_cached_models() -> None:
 
 
 def test_target_model_names_raises_for_missing_model() -> None:
-    """Test target filtering gives available names when requested models are missing."""
     schema: dict[str, Any] = {
         "openapi": "3.0.0",
         "info": {"title": "User API", "version": "1.0.0"},
@@ -740,7 +716,6 @@ def test_target_model_names_raises_for_missing_model() -> None:
 
 
 def test_target_model_names_rejects_empty_sequence() -> None:
-    """Test target filtering rejects an empty target model name sequence."""
     schema = make_object_schema({"name": {"type": "string"}})
 
     with pytest.raises(Error, match="target_model_names must contain at least one model name"):
@@ -748,7 +723,6 @@ def test_target_model_names_rejects_empty_sequence() -> None:
 
 
 def test_target_model_names_rejects_string() -> None:
-    """Test target filtering rejects a string instead of a model name sequence."""
     schema = make_object_schema({"name": {"type": "string"}})
 
     with pytest.raises(Error, match="target_model_names must be a sequence of model names"):
@@ -756,7 +730,6 @@ def test_target_model_names_rejects_string() -> None:
 
 
 def test_target_model_names_rejects_invalid_names() -> None:
-    """Test target filtering rejects empty and non-string model names."""
     schema = make_object_schema({"name": {"type": "string"}})
 
     with pytest.raises(Error, match=r"target_model_names contains invalid model names: '', 1"):
@@ -771,7 +744,6 @@ def test_cache_disabled() -> None:
 
 
 def test_cache_eviction() -> None:
-    """Test that old entries are evicted when cache is full."""
     for i in range(5):
         generate_dynamic_models(make_object_schema({f"field{i}": {"type": "string"}}), cache_size=3)
     assert clear_dynamic_models_cache() == 3
@@ -790,7 +762,6 @@ def test_cache_shrinks_when_smaller_size_requested() -> None:
 
 
 def test_cache_hit_shrinks_when_smaller_size_requested() -> None:
-    """Test that a cache hit still enforces a smaller cache_size."""
     schemas = [make_object_schema({f"field{i}": {"type": "string"}}) for i in range(5)]
     cached_models = [generate_dynamic_models(schema, cache_size=10) for schema in schemas]
 
@@ -835,7 +806,6 @@ def test_concurrent_different_schemas() -> None:
 
 
 def test_numeric_constraints() -> None:
-    """Test models with numeric constraints validate properly."""
     schema = make_object_schema({"age": {"type": "integer", "minimum": 0, "maximum": 150}})
     assert_dynamic_models(schema, {"Model": {"age": 30}})
 
@@ -847,7 +817,6 @@ def test_numeric_constraints() -> None:
 
 
 def test_string_constraints() -> None:
-    """Test models with string constraints validate properly."""
     schema = make_object_schema({"email": {"type": "string", "pattern": r"^[\w\.-]+@[\w\.-]+\.\w+$"}})
     assert_dynamic_models(schema, {"Model": {"email": "test@example.com"}})
 
@@ -857,21 +826,18 @@ def test_string_constraints() -> None:
 
 
 def test_explicit_input_file_type() -> None:
-    """Test passing explicit input_file_type via config."""
     schema = make_object_schema({"name": {"type": "string"}})
     models = generate_dynamic_models(schema, config=make_config())
     assert sorted(models.keys()) == ["Model"]
 
 
 def test_openapi_auto_detection() -> None:
-    """Test that OpenAPI schemas are auto-detected and models work."""
     with (DATA_PATH / "openapi_schema.json").open() as f:
         openapi_schema = json.load(f)
     assert_dynamic_models(openapi_schema, {"User": {"id": 1, "name": "Alice"}})
 
 
 def test_force_optional_discriminator_literals() -> None:
-    """Keep force-optional discriminator literals valid in dynamic Pydantic v2 models."""
     schema = load_yaml_dict_from_path(OPEN_API_DATA_PATH / "discriminator_force_optional.yaml", "utf-8")
     config = GenerateConfig(
         input_file_type=InputFileType.OpenAPI,
@@ -890,7 +856,6 @@ def test_force_optional_discriminator_literals() -> None:
 
 
 def test_optional_literal_discriminator_tags() -> None:
-    """Accept payloads without an optional one-value Literal tag, which Pydantic models fill with the tag value."""
     schema = load_yaml_dict_from_path(OPEN_API_DATA_PATH / "discriminator_optional_literal.yaml", "utf-8")
     config = GenerateConfig(
         input_file_type=InputFileType.OpenAPI,
@@ -911,14 +876,12 @@ def test_optional_literal_discriminator_tags() -> None:
 
 
 def test_config_with_auto_input_type() -> None:
-    """Test that input_file_type=Auto in config is auto-detected."""
     schema = make_object_schema({"name": {"type": "string"}})
     models = generate_dynamic_models(schema, config=GenerateConfig(class_name="User"))
     assert sorted(models.keys()) == ["User"]
 
 
 def test_leading_underscore_class_name_default_unchanged() -> None:
-    """Test leading underscore class names are normalized by default."""
     schema = make_object_schema({"name": {"type": "string"}})
     config = GenerateConfig(
         input_file_type=InputFileType.JsonSchema,
@@ -934,7 +897,6 @@ def test_leading_underscore_class_name_default_unchanged() -> None:
 
 
 def test_allow_leading_underscore_class_name() -> None:
-    """Test dynamic models return explicitly allowed leading underscore class names."""
     schema = make_object_schema({"name": {"type": "string"}})
     config = GenerateConfig(
         input_file_type=InputFileType.JsonSchema,
@@ -958,7 +920,6 @@ def test_non_serializable_schema_skips_cache() -> None:
 
 
 def test_dynamic_cache_key_does_not_retain_schema_payload() -> None:
-    """Test cache keys keep digests instead of the original schema text."""
     from datamodel_code_generator import dynamic as dcg
 
     unique_description = "schema-payload-marker-that-should-not-be-in-cache-key"
@@ -973,7 +934,6 @@ def test_dynamic_cache_key_does_not_retain_schema_payload() -> None:
 
 
 def test_dynamic_cache_key_does_not_depend_on_hash_seed() -> None:
-    """Test the cache key sorts set-valued settings, so processes with other hash seeds compute the same key."""
     from datamodel_code_generator.dynamic import _make_cache_key
 
     schema = make_object_schema({"name": {"type": "string"}})
@@ -999,7 +959,6 @@ def test_dynamic_cache_key_does_not_depend_on_hash_seed() -> None:
 
 
 def test_cache_hit_inside_lock() -> None:
-    """Test a cache hit when the lock is taken again after the lookups made outside it (double-checked locking)."""
     from datamodel_code_generator import dynamic as dcg
     from datamodel_code_generator.dynamic import _make_cache_key
 
@@ -1045,7 +1004,6 @@ def test_cache_hit_inside_lock() -> None:
 
 
 def test_multi_module_output() -> None:
-    """Test generating models with multi-module output (module_split_mode=Single)."""
     schema: dict[str, Any] = {
         "$defs": {
             "User": {
@@ -1075,7 +1033,6 @@ def test_multi_module_output() -> None:
 
 
 def test_multi_module_relative_parent_import(tmp_path: Path) -> None:
-    """Resolve parent-package imports before executing generated modules."""
     schema = json.loads((DATA_PATH / "relative_parent_import.json").read_text(encoding="utf-8"))
     payload_path = DATA_PATH / "relative_parent_import_payload.json"
     payload = json.loads(payload_path.read_text(encoding="utf-8"))
@@ -1155,7 +1112,6 @@ def test_multi_module_relative_parent_import(tmp_path: Path) -> None:
 
 
 def test_multi_module_restores_preexisting_modules_after_execution_failure() -> None:
-    """Restore every user module when dynamic execution succeeds or raises."""
     schema = json.loads((DATA_PATH / "relative_parent_import.json").read_text(encoding="utf-8"))
     config = GenerateConfig(
         input_file_type=InputFileType.JsonSchema,
@@ -1207,7 +1163,6 @@ def test_multi_module_restores_preexisting_modules_after_execution_failure() -> 
 
 
 def test_multi_module_output_with_module_name() -> None:
-    """Test module_name is assigned to generated multi-module classes."""
     schema: dict[str, Any] = {
         "$defs": {
             "User": {
@@ -1236,7 +1191,6 @@ def test_multi_module_output_with_module_name() -> None:
 
 
 def test_generated_code_matches_expected() -> None:
-    """Test that generate() produces expected code for a complex schema."""
     schema: dict[str, Any] = {
         "$defs": {
             "Address": {
@@ -1274,7 +1228,6 @@ def test_generated_code_matches_expected() -> None:
 
 
 def test_build_module_edges_ignores_unresolvable_relative_imports() -> None:
-    """Ignore invalid relative imports while building generated-module dependencies."""
     from datamodel_code_generator.dynamic import _build_module_edges
 
     fixture = json.loads((DATA_PATH / "relative_import_edge_cases.json").read_text(encoding="utf-8"))
@@ -1288,7 +1241,6 @@ def test_build_module_edges_ignores_unresolvable_relative_imports() -> None:
 
 
 def test_build_module_edges_no_matching_import() -> None:
-    """Test _build_module_edges when import doesn't match any module."""
     from datamodel_code_generator.dynamic import _build_module_edges
 
     modules = {
@@ -1301,7 +1253,6 @@ def test_build_module_edges_no_matching_import() -> None:
 
 
 def test_execute_multi_module_without_init() -> None:
-    """Test _execute_multi_module without __init__.py to cover package registration branch."""
     from datamodel_code_generator.dynamic import _execute_multi_module
 
     modules = {
@@ -1314,7 +1265,6 @@ def test_execute_multi_module_without_init() -> None:
 
 
 def test_multi_module_output_restores_existing_module_name() -> None:
-    """Test dynamic generation restores an existing user-provided module name."""
     package_name = "runtime_package_restore"
     user_module_name = f"{package_name}.user"
     original_user_module = types.ModuleType(user_module_name)
@@ -1390,7 +1340,6 @@ def test_multiple_aliases_required_field_code_output() -> None:
 
 
 def test_execute_multi_module_enum_only() -> None:
-    """Test _execute_multi_module with enum only to cover non-BaseModel branch."""
     from datamodel_code_generator.dynamic import _execute_multi_module
 
     modules = {
@@ -1414,7 +1363,6 @@ def describe_source_refs(module: DynamicModule) -> dict[str, object]:
 
 
 def test_dynamic_module_root_class_and_source_refs() -> None:
-    """Test the root class is the class of the document, not the definition whose name the title asks for."""
     schema = json.loads((DATA_PATH / "source_refs.json").read_text(encoding="utf-8"))
     module = generate_dynamic_module(schema)
     assert module.root_class is not None
@@ -1580,7 +1528,6 @@ DYNAMIC_MODULE_SOURCE_REF_CASES: dict[str, tuple[dict[str, Any] | Path, dict[str
     ("schema", "options"), DYNAMIC_MODULE_SOURCE_REF_CASES.values(), ids=DYNAMIC_MODULE_SOURCE_REF_CASES.keys()
 )
 def test_dynamic_module_source_refs(schema: dict[str, Any] | Path, options: dict[str, Any]) -> None:
-    """Test a location shared by several classes keeps the one parsed there, and keys only locations in documents."""
     if isinstance(schema, Path):
         schema = load_yaml_dict_from_path(schema, "utf-8")
     module = generate_dynamic_module(schema, config=GenerateConfig(**options))
@@ -1589,14 +1536,12 @@ def test_dynamic_module_source_refs(schema: dict[str, Any] | Path, options: dict
 
 
 def test_dynamic_module_source_refs_of_referenced_files(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test the classes of files that references read are keyed by the file path and the pointer in the file."""
     monkeypatch.chdir(DATA_PATH / "source_ref_files")
     schema = json.loads(Path("schema.json").read_text(encoding="utf-8"))
     assert_output(f"{json.dumps(describe_source_refs(generate_dynamic_module(schema)), indent=2)}\n")
 
 
 def test_dynamic_module_source_refs_of_split_output() -> None:
-    """Test split output keys the classes that share a name in different modules, which models holds one of."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "nested_person.json").read_text(encoding="utf-8"))
     module = generate_dynamic_module(schema, module_name="runtime_source_refs")
     assert list(module.models) == list(generate_dynamic_models(schema, module_name="runtime_source_refs"))
@@ -1611,7 +1556,6 @@ def test_dynamic_module_source_refs_of_split_output() -> None:
 
 
 def test_dynamic_module_caches_entries_of_its_own() -> None:
-    """Test the module function shares the cache, its size and its clearing, but not the entries of model calls."""
     schema = make_object_schema({"name": {"type": "string"}})
     other_schema = make_object_schema({"age": {"type": "integer"}})
     module = generate_dynamic_module(schema)
@@ -1677,7 +1621,6 @@ def forget_registered_modules() -> Iterator[None]:
 
 
 def test_registered_module_pickles_load_in_another_process(tmp_path: Path) -> None:
-    """Test a process that runs the same generation loads the pickles of registered classes and instances."""
     pickle_path = tmp_path / "models.pickle"
     script = REGISTERED_PICKLE_SCRIPT.format(schema=REGISTERED_SCHEMA, extra_keys={f"x-key-{n}" for n in range(9)})
 
@@ -1704,7 +1647,6 @@ def test_registered_module_pickles_load_in_another_process(tmp_path: Path) -> No
 
 @pytest.mark.usefixtures("forget_registered_modules")
 def test_registered_module_stays_in_sys_modules() -> None:
-    """Test a registered module stays importable and gives its classes to later calls, also without the cache."""
     module = generate_dynamic_module(REGISTERED_SCHEMA, module_name="runtime_registered", register_module=True)
     doc = cast("type[pydantic.BaseModel]", module.root_class)
     instance = doc.model_validate({"child": {"x": 1}, "mode": "b", "names": ["q"]})
@@ -1723,7 +1665,6 @@ def test_registered_module_stays_in_sys_modules() -> None:
 
 @pytest.mark.usefixtures("forget_registered_modules")
 def test_registered_module_name_is_derived_from_the_schema_and_settings() -> None:
-    """Test the derived name differs for another property order and stays outside the cache and its eviction."""
     module = generate_dynamic_module(REGISTERED_SCHEMA, register_module=True)
     reordered = {**REGISTERED_SCHEMA, "properties": dict(reversed(REGISTERED_SCHEMA["properties"].items()))}
     other = generate_dynamic_module(reordered, register_module=True, cache_size=1)
@@ -1738,7 +1679,6 @@ def test_registered_module_name_is_derived_from_the_schema_and_settings() -> Non
 
 @pytest.mark.usefixtures("forget_registered_modules")
 def test_registered_split_output_stays_in_sys_modules() -> None:
-    """Test split output keeps its package and modules registered, so the classes of every module pickle."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "nested_person.json").read_text(encoding="utf-8"))
     module = generate_dynamic_module(schema, module_name="runtime_registered_package", register_module=True)
     nested = module.models_by_source_ref["#/definitions/empty_parent.nested.deep.Json"]
@@ -1759,7 +1699,6 @@ def test_registered_split_output_stays_in_sys_modules() -> None:
 
 @pytest.mark.usefixtures("forget_registered_modules")
 def test_registered_module_lives_until_removed_from_sys_modules() -> None:
-    """Test removing a registered module frees it, and a later call registers new classes under the name."""
     module = generate_dynamic_module(REGISTERED_SCHEMA, module_name="runtime_registered", register_module=True)
     registered = weakref.ref(sys.modules["runtime_registered"])
     del sys.modules["runtime_registered"]
@@ -1803,7 +1742,6 @@ def test_registered_module_lives_until_removed_from_sys_modules() -> None:
 def test_register_module_refuses_names_it_cannot_own(
     schema: dict[str, Any], module_name: str | None, message: str
 ) -> None:
-    """Test registration never replaces a module, and needs a name that pickle can import."""
     generate_dynamic_module(REGISTERED_SCHEMA, module_name="runtime_registered", register_module=True)
 
     with pytest.raises(Error, match=re.escape(message)):
@@ -1814,7 +1752,6 @@ def test_register_module_refuses_names_it_cannot_own(
 def test_register_module_refuses_the_name_of_an_importable_module(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test registration refuses a name that a module file has, and leaves that module to import."""
     (tmp_path / "runtime_registered_importable.py").write_text("VALUE = 1\n", encoding="utf-8")
     monkeypatch.syspath_prepend(str(tmp_path))
 
@@ -1826,7 +1763,6 @@ def test_register_module_refuses_the_name_of_an_importable_module(
 
 @pytest.mark.usefixtures("forget_registered_modules")
 def test_register_module_below_a_package(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test a dotted name registers below a package that is imported first, so that pickle finds the classes."""
     (tmp_path / "runtime_registered_app").mkdir()
     (tmp_path / "runtime_registered_app" / "__init__.py").write_text("", encoding="utf-8")
     monkeypatch.syspath_prepend(str(tmp_path))
@@ -1865,7 +1801,6 @@ print(generate_dynamic_models(schema, module_name="app_models.generated")["Model
 
 
 def test_dynamic_calls_import_packages_that_generate_dynamic_models(tmp_path: Path) -> None:
-    """Test a package whose import generates dynamic models can hold the module of a dynamic call."""
     result = subprocess.run(
         [sys.executable, "-c", REENTRANT_PACKAGE_SCRIPT, str(tmp_path)],
         capture_output=True,
@@ -1898,7 +1833,6 @@ print(module is sys.modules["app_leaf_module"].GENERATED, module.root_class.__mo
 
 
 def test_dynamic_calls_import_modules_that_generate_dynamic_models_in_themselves(tmp_path: Path) -> None:
-    """Test a call names a module not imported yet whose import generates the same models, and gets its classes."""
     result = subprocess.run(
         [sys.executable, "-c", LEAF_MODULE_SCRIPT, str(tmp_path)],
         capture_output=True,
@@ -1912,7 +1846,6 @@ def test_dynamic_calls_import_modules_that_generate_dynamic_models_in_themselves
 
 @pytest.mark.usefixtures("forget_registered_modules")
 def test_register_module_refuses_a_name_with_modules_below_it() -> None:
-    """Test registration refuses a name with modules left below it, and registers once they go as the message says."""
     schema = json.loads((JSON_SCHEMA_DATA_PATH / "nested_person.json").read_text(encoding="utf-8"))
     other_schema = {**schema, "description": "Another schema"}
     module = generate_dynamic_module(schema, module_name="runtime_registered_package", register_module=True)
@@ -1946,7 +1879,6 @@ def test_register_module_refuses_a_name_with_modules_below_it() -> None:
 
 @pytest.mark.usefixtures("forget_registered_modules")
 def test_register_module_with_a_name_for_settings_that_cannot_be_serialized() -> None:
-    """Test a config with a callable registers under a given name, which no later call can be matched to."""
     config = GenerateConfig(custom_class_name_generator=str.title)
     module = generate_dynamic_module(
         REGISTERED_SCHEMA, config=config, module_name="runtime_registered", register_module=True
@@ -1965,7 +1897,6 @@ def test_register_module_with_a_name_for_settings_that_cannot_be_serialized() ->
 
 @pytest.mark.usefixtures("forget_registered_modules")
 def test_register_module_from_threads() -> None:
-    """Test threads that register one schema get one module and the same classes."""
     with ThreadPoolExecutor(max_workers=10) as executor:
         modules = list(
             executor.map(lambda _: generate_dynamic_module(REGISTERED_SCHEMA, register_module=True), range(10))
@@ -1979,7 +1910,6 @@ def test_register_module_from_threads() -> None:
 def test_register_module_leaves_nothing_registered_when_the_code_fails(
     module_split_mode: ModuleSplitMode | None,
 ) -> None:
-    """Test generated code that raises leaves no module of the name behind, in single and split output."""
     config = GenerateConfig(base_class="runtime_registered_missing.Base", module_split_mode=module_split_mode)
 
     with pytest.raises(ModuleNotFoundError, match="runtime_registered_missing"):
@@ -2016,7 +1946,6 @@ TRAILING_SPACES_SCHEMA = {
 def test_dynamic_generation_formats_only_where_the_config_selects_formatters(
     options: dict[str, Any], *, formatted: bool, default_formatters: bool, generate_module: bool
 ) -> None:
-    """Skip formatting without selected formatters; formatters, custom formatters and presets keep it."""
     config = GenerateConfig(use_schema_description=True, **options)
 
     with warnings.catch_warnings(record=True) as caught:

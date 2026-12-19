@@ -152,7 +152,6 @@ def test_fastapi_cli_quotes_text_alike_whatever_python_runs(tmp_path: Path, monk
 def test_fastapi_cli_generate(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Write the models and the server package, check an edit and a missing generated file, then rewrite both."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("pets.yaml"),
@@ -520,7 +519,6 @@ def test_fastapi_cli_generation_json(
 def test_fastapi_cli_pyproject(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Write the same models and package from pyproject.toml alone as from the options, then check them."""
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path, "pyproject-server.toml")
     run_main_with_args([])
@@ -531,7 +529,6 @@ def test_fastapi_cli_pyproject(
 
 
 def test_fastapi_cli_ignore_pyproject(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Generate only the models when --ignore-pyproject leaves out the server pyproject.toml selects."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("pets.yaml"),
@@ -545,7 +542,6 @@ def test_fastapi_cli_ignore_pyproject(tmp_path: Path, monkeypatch: pytest.Monkey
 
 
 def test_fastapi_cli_unselected_pyproject(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Ignore server settings that only pyproject.toml holds while no server is selected."""
     monkeypatch.chdir(tmp_path)
     (tmp_path / "pyproject.toml").write_text(
         (CLI / "pyproject-configured.toml").read_text(encoding="utf-8").replace('generate-server = "fastapi"\n', ""),
@@ -638,7 +634,6 @@ def test_fastapi_cli_json_file_documents(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Resolve the documents that the operation references of a JSON file name against the file's directory."""
     project, work = tmp_path / "project", tmp_path / "project" / "work"
     work.mkdir(parents=True)
     shutil.copytree(CLI / "json-files", project / "api")
@@ -652,7 +647,6 @@ def test_fastapi_cli_json_file_documents(
 
 
 def test_fastapi_cli_generate_pyproject_config(capsys: pytest.CaptureFixture[str]) -> None:
-    """Print the server options of a command line as [tool.datamodel-codegen] keys, like model options."""
     run_main_with_args(
         ["--input", "pets.yaml", "--output", "models.py", *SERVER, *CONFIGURED, "--generate-pyproject-config"],
         capsys=capsys,
@@ -663,7 +657,6 @@ def test_fastapi_cli_generate_pyproject_config(capsys: pytest.CaptureFixture[str
 def test_fastapi_cli_generate_cli_command(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Print the server keys of pyproject.toml as command-line options, like model keys."""
     monkeypatch.chdir(tmp_path)
     shutil.copy2(CLI / "pyproject-configured.toml", tmp_path / "pyproject.toml")
     run_main_with_args(["--generate-cli-command"], capsys=capsys, derived_stdout=True)
@@ -680,7 +673,6 @@ def test_fastapi_cli_lockfile(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Publish the remote lock an update asks for at its default path next to the run or at the explicit one."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("pets.yaml"),
@@ -695,7 +687,6 @@ def test_fastapi_cli_lockfile(
 def test_fastapi_cli_include_paths(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Write the package where --server-output points without the paths --openapi-include-paths leaves out."""
     monkeypatch.chdir(tmp_path)
     include = ["--openapi-include-paths", "/pets*"]
     run_main_and_assert(
@@ -721,7 +712,6 @@ def test_fastapi_cli_include_paths(
 
 
 def test_fastapi_cli_stdin(tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
-    """Read the OpenAPI document from standard input, check the result, and refuse an unsupported backend."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         stdin_path=SOURCE / "pets.yaml",
@@ -788,7 +778,6 @@ def test_fastapi_cli_stdin(tmp_path: Path, capsys: pytest.CaptureFixture[str], m
 def test_fastapi_cli_usage(
     arguments: list[str], message: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Refuse server options without the server, and a server without the settings it requires."""
     run_main_and_assert(
         input_path=SOURCE / "pets.yaml",
         output_path=tmp_path / "models.py",
@@ -809,7 +798,6 @@ def test_fastapi_cli_usage(
 def test_fastapi_cli_input_file_type(
     input_file_type: InputFileTypeLiteral | None, given: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Refuse a server unless the input is given as OpenAPI, before reading the input."""
     run_main_and_assert(
         input_path=tmp_path / "missing.yaml",
         output_path=tmp_path / "models.py",
@@ -830,7 +818,6 @@ def test_fastapi_cli_input_file_type(
 def test_fastapi_cli_pyproject_input_file_type(
     line: str, given: str, tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse a server pyproject.toml selects unless it gives the input as OpenAPI, writing nothing."""
     monkeypatch.chdir(tmp_path)
     (tmp_path / "pyproject.toml").write_text(
         (CLI / "pyproject-server.toml").read_text(encoding="utf-8").replace('input-file-type = "openapi"\n', line),
@@ -851,7 +838,6 @@ def test_fastapi_cli_pyproject_input_file_type(
 def test_fastapi_cli_removed_options(
     case_name: str, tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse the removed reporting options as unknown options, before anything is generated."""
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path)
     run_main_with_system_exit(
@@ -871,7 +857,6 @@ def test_fastapi_cli_removed_options(
 def test_fastapi_cli_invalid_unselected_pyproject(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse an invalid server key of pyproject.toml like an invalid model key, though no server is selected."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("pets.yaml"),
@@ -889,7 +874,6 @@ def test_fastapi_cli_invalid_unselected_pyproject(
 def test_fastapi_cli_information(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Run an information command as it runs without the server options, writing nothing."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=SOURCE / "pets.yaml",
@@ -911,7 +895,6 @@ def test_fastapi_cli_information(
 def test_fastapi_cli_models_as_given(
     server: list[str], options: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Write the models a model-only run writes, with the generation timestamp exactly when the options keep it."""
     monkeypatch.chdir(tmp_path)
     with freeze_time(TIMESTAMP):
         run_main_and_assert(
@@ -1017,7 +1000,6 @@ def test_fastapi_cli_output_options(options: list[str], tmp_path: Path, monkeypa
 def test_fastapi_cli_api_scope_required(
     scopes: list[str], tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse a server whose given scopes leave out the api scope, instead of adding it to the models."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("pets.yaml"),
@@ -1035,7 +1017,6 @@ def test_fastapi_cli_api_scope_required(
 def test_fastapi_cli_strict_date_time_refused(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse a server whose models hold a strict date or time type, which its text values cannot satisfy."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("pets.yaml"),
@@ -1074,7 +1055,6 @@ def test_fastapi_cli_strict_date_time_refused(
 def test_fastapi_cli_model_option_errors(
     options: list[str], stderr: str, tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse model options a model-only run refuses, before the server runs."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("pets.yaml"),
@@ -1092,7 +1072,6 @@ def test_fastapi_cli_model_option_errors(
 def test_fastapi_cli_model_option_warning(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Warn of a model option without effect as a model-only run does, and write the same files."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("pets.yaml"),
@@ -1114,7 +1093,6 @@ def test_fastapi_cli_model_option_warning(
     ids=["shown", "disabled"],
 )
 def test_fastapi_cli_disable_warnings(options: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Silence the model warnings of a server run with --disable-warnings, as for a model-only run."""
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path)
     with warnings.catch_warnings(record=True) as recorded:
@@ -1154,7 +1132,6 @@ def test_fastapi_cli_target_python(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Refuse a server generation for a target Python version older than 3.11, from an option or a preset."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("pets.yaml"),
@@ -1184,7 +1161,6 @@ def test_fastapi_cli_target_python(
 def test_fastapi_cli_target_pydantic(
     arguments: list[str], tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse a server generation whose explicit target pydantic version is older than the pydantic it requires."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("pets.yaml"),
@@ -1268,7 +1244,6 @@ def test_fastapi_cli_dataclass_missing_sentinel(
 
 
 def test_fastapi_cli_target_python_pyproject(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Take the target Python version from pyproject.toml when the command line leaves it out."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("pets.yaml"),
@@ -1280,7 +1255,6 @@ def test_fastapi_cli_target_python_pyproject(tmp_path: Path, monkeypatch: pytest
 
 
 def test_fastapi_cli_input_model(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Refuse a server generated from Python models, which carry no API operations."""
     run_main_with_args(
         ["--input-model", "models:Pet", "--output", str(tmp_path / "models.py"), *_server()],
         expected_exit=Exit.ERROR,
@@ -1308,7 +1282,6 @@ def test_fastapi_cli_conflicts(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Refuse the model mode conflicts, and a remote lock inside the server output, before writing anything."""
     monkeypatch.chdir(tmp_path)
     root = tmp_path.resolve()
     run_main_and_assert(
@@ -1372,7 +1345,6 @@ def test_fastapi_cli_input_diff(
 def test_fastapi_cli_input_diff_model_name_map_warnings(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Report the --model-name-map keys that match no model once, for the current input and not for the baseline."""
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path)
     shutil.copy2(CLI / "pets-baseline.yaml", tmp_path / "pets-baseline.yaml")
@@ -1395,7 +1367,6 @@ def test_fastapi_cli_input_diff_model_name_map_warnings(
 
 
 def test_fastapi_cli_job(tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
-    """Write the models and the package of a server job as a single run does, check them, then check a drift."""
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path, "pyproject-jobs.toml")
     run_main_with_args(["--job", "server"])
@@ -1473,7 +1444,6 @@ def test_fastapi_cli_layout_errors(
 def test_fastapi_cli_model_and_form_dependencies(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Print the requirements the models add to the server's, such as the email, ULID, and --use-pendulum types."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("contacts.yaml"),
@@ -1500,7 +1470,6 @@ def test_fastapi_cli_pydantic_dependency(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Print the pydantic requirement that the pydantic imports of the models need, next to those imports."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("contacts.yaml"),
@@ -1530,7 +1499,6 @@ def test_fastapi_cli_pydantic_dependency(
 def test_fastapi_cli_missing_sentinel_models_as_given(
     server: list[str], options: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Write the models a model-only run writes when they use MISSING, which a server needs a 2.14 target for."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("contacts.yaml"),
@@ -1566,7 +1534,6 @@ def test_fastapi_cli_nested_models_example(
 def test_fastapi_cli_nested_job(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Write the models of a server job inside its own package, as a single run can, then check both as one tree."""
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path, "pyproject-nested-jobs.toml")
     run_main_with_args(["--all-jobs"])
@@ -1616,7 +1583,6 @@ def test_fastapi_cli_leftover_files(
 
 
 def test_fastapi_cli_naming_hint(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Point to --recommend-options after a server run whose models are mostly numbered collisions, not in a check."""
     monkeypatch.chdir(tmp_path)
     shutil.copy2(DATA / "recommend_options" / "naming_hint.yaml", tmp_path / "naming_hint.yaml")
     lines = []
@@ -1634,7 +1600,6 @@ def test_fastapi_cli_naming_hint(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 def test_fastapi_cli_mixed_jobs(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Run a model-only job and a server job together; both write the models a model-only run writes."""
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path, "pyproject-mixed-jobs.toml")
     run_main_with_args(["--all-jobs"])
@@ -1691,7 +1656,6 @@ def test_fastapi_cli_shadowed_modules(
 def test_fastapi_cli_jobs_json(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Report a server job in the batch document with the payloads and the warnings of a single server run."""
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path, "pyproject-mixed-jobs.toml")
     run_main_with_args(["--all-jobs", "--output-format", "json"])
@@ -1729,7 +1693,6 @@ def test_fastapi_cli_jobs_json(
 def test_fastapi_cli_jobs_json_paths(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Name the files of each server job in the batch document relative to that job's model output directory."""
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path, "pyproject-layout-jobs.toml")
     shutil.copytree(DATA / "generation_platform" / "targets" / "spec", tmp_path / "spec")
@@ -2101,7 +2064,6 @@ def test_fastapi_cli_job_precedence(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Take each server setting of a job from the command line, then the job table, then its profile."""
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path, "pyproject-mixed-jobs.toml")
     run_main_with_args(arguments)
@@ -2112,7 +2074,6 @@ def test_fastapi_cli_job_precedence(
 
 
 def test_fastapi_cli_job_lockfile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Publish the remote lock a server job updates with the batch, next to pyproject.toml."""
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path, "pyproject-jobs.toml")
     run_main_with_args(["--job", "server", "--update-lock"])
@@ -2217,7 +2178,6 @@ def test_fastapi_cli_config_errors(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Report model settings and run options that fail before any file is written."""
     monkeypatch.chdir(tmp_path)
     (tmp_path / "metadata").mkdir()
     run_main_and_assert(
@@ -2367,7 +2327,6 @@ def test_fastapi_cli_json_errors(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Refuse a JSON server option whose value does not have the documented shape, like a JSON model option."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("pets.yaml"),
@@ -2385,7 +2344,6 @@ def test_fastapi_cli_json_errors(
 def test_fastapi_cli_pyproject_json_error(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Refuse a pyproject.toml server table whose value does not have the documented shape."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("pets.yaml"),
@@ -2684,7 +2642,6 @@ location and name such as `query:limit` or `header:X-Request-Id`, to the argumen
 def test_fastapi_cli_options(
     arguments: list[str], generated: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Write the server file each server option changes."""
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("options.yaml"),

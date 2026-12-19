@@ -100,7 +100,6 @@ def test_use_plain_alias_for_recursive_models(output_file: Path, output: str, ta
 
 @pytest.mark.parametrize("output", OUTPUTS)
 def test_recursive_model_alias_warns(output_file: Path, output: str, recwarn: pytest.WarningsRecorder) -> None:
-    """Keep the 0.89.0 aliases without the option, and warn about each one that two classes use, not ``Solo``."""
     run_main_and_assert(
         input_path=TWO_USERS,
         output_path=output_file,
@@ -217,7 +216,6 @@ def test_named_back_alias_plain(output_file: Path, output: str, target_python_ve
 
 @pytest.mark.parametrize("output", OUTPUTS)
 def test_named_back_alias_after_its_class(output_file: Path, output: str) -> None:
-    """Write the aliases that their model names back as the same schema does that lists them after the model."""
     for input_path in (NAMED_BACK, NAMED_BACK_AFTER):
         run_main_and_assert(
             input_path=input_path,

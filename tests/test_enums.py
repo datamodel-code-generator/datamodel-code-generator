@@ -9,7 +9,6 @@ from tests.conftest import assert_output
 
 
 def test_is_pydantic_version_at_least() -> None:
-    """Target Pydantic versions compare by semantic version order."""
     cases = [
         ("2.12 >= 2.12", TargetPydanticVersion.V2_12, TargetPydanticVersion.V2_12),
         ("2.12 >= 2.11", TargetPydanticVersion.V2_12, TargetPydanticVersion.V2_11),

@@ -113,7 +113,6 @@ def test_main_yaml_sample_data_auto_detection(
 
 
 def test_main_yaml_root_list(output_file: Path) -> None:
-    """Test YAML file with list as root element generates a list root model."""
     run_main_and_assert(
         input_path=YAML_DATA_PATH / "root_list.yaml",
         output_path=output_file,
@@ -122,7 +121,6 @@ def test_main_yaml_root_list(output_file: Path) -> None:
 
 
 def test_main_yaml_unsupported_set_tag(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test YAML file with a set tag fails with invalid file format error."""
     run_main_and_assert(
         input_path=YAML_DATA_PATH / "unsupported_set_tag.yaml",
         output_path=output_file,
@@ -134,7 +132,6 @@ def test_main_yaml_unsupported_set_tag(output_file: Path, capsys: pytest.Capture
 
 
 def test_main_yaml_deprecated_bool(output_file: Path) -> None:
-    """Test YAML file with deprecated bool syntax emits deprecation warning."""
     with pytest.warns(DeprecationWarning, match=r"YAML bool 'True' is deprecated"):
         run_main_and_assert(
             input_path=YAML_DATA_PATH / "deprecated_bool.yaml",
@@ -230,7 +227,6 @@ def test_main_yaml_integer_beyond_int64(output_file: Path) -> None:
 def test_main_yaml_ryaml_error_when_pyyaml_cannot_read(
     output_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str], document: str
 ) -> None:
-    """Report ryaml's error for a document PyYAML cannot read either, such as an integer beyond the digit limit."""
     input_path = tmp_path / "document.yaml"
     input_path.write_text(document)
     run_main_and_assert(
@@ -384,7 +380,6 @@ def test_main_yaml_1_1_numbers(output_file: Path, document: str, reading: str) -
 @pytest.mark.parametrize("yaml_backend", ["pyyaml"], indirect=True)
 @pytest.mark.usefixtures("yaml_backend")
 def test_main_yaml_1_1_numbers_in_data(output_file: Path, reading: str) -> None:
-    """Read the YAML 1.1-only numbers of YAML data as numbers, or as their text under the option."""
     run_main_and_assert(
         input_path=YAML_DATA_PATH / "yaml_1_1_numbers.yaml",
         output_path=output_file,

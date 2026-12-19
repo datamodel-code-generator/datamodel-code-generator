@@ -83,7 +83,6 @@ msgspec and TypedDict output are not changed.""",
     ],
 )
 def test_deserialize_model_default_values(output_file: Path, extra_args: list[str]) -> None:
-    """Build the models a list, tuple, map or nested model default holds with ``model``, keep them dicts without it."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults.json",
         output_path=output_file,
@@ -126,7 +125,6 @@ def test_deserialize_model_default_values_leave_other_output_types(output_model_
 
 
 def test_deserialize_model_default_values_in_fixed_length_tuples(output_file: Path) -> None:
-    """Build each item of a fixed-length tuple default as the model of the tuple's items."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults.json",
         output_path=output_file,
@@ -188,7 +186,6 @@ def test_deserialize_model_default_values_of_avro_records(output_file: Path, ext
     ],
 )
 def test_deserialize_model_default_values_of_leaf_values(output_file: Path, extra_args: list[str]) -> None:
-    """Write the enum members and decimals of a default at every depth, inside the models it builds too."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_leaf_values.json",
         output_path=output_file,
@@ -554,7 +551,6 @@ def _field_source(text: str) -> str:
 
 
 def test_deserialize_model_default_values_with_snake_case_field(tmp_path: Path) -> None:
-    """Write the default of a field by its Python name as without ``model``, and build a default by a schema key."""
     for index, extra_args in enumerate(([], ["--deserialize-default-values", "model"])):
         output_file = tmp_path / f"output{index}.py"
         run_main_and_assert(
@@ -579,7 +575,6 @@ def test_deserialize_model_default_values_with_snake_case_field(tmp_path: Path) 
     ],
 )
 def test_deserialize_model_default_values_in_a_custom_template(output_file: Path, extra_args: list[str]) -> None:
-    """Hand a custom dataclass template the default as released, not the call the built-in template writes."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_enum_member.json",
         output_path=output_file,
@@ -619,7 +614,6 @@ def test_deserialize_model_default_values_of_other_shapes(output_file: Path, ste
 
 
 def test_deserialize_model_default_values_of_pydantic_values_of_another_kind(output_file: Path) -> None:
-    """Read an object default of an array type by the type of its items, as released: a strict date becomes one."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_wrong_kind.json",
         output_path=output_file,

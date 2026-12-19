@@ -1260,7 +1260,6 @@ def test_modules_use_shared_assertion_helpers(pytestconfig: pytest.Config) -> No
 
 
 def test_allowlists_stay_exact(pytestconfig: pytest.Config) -> None:
-    """Every allowlist entry still matches a violation, and every group is sorted without duplicates."""
     findings = _collect_findings(TESTS_ROOT, _configured_exempt_files(pytestconfig))
     misordered = _malformed_groups()
     stale = _stale_entries(findings, _allowlist_entries())
@@ -1276,14 +1275,12 @@ def test_allowlists_stay_exact(pytestconfig: pytest.Config) -> None:
 
 
 def test_direct_assert_exemptions_stay_frozen(pytestconfig: pytest.Config) -> None:
-    """The direct-assert exemption list never grows, and each exempt file still needs its exemption."""
     if not (problems := _exemption_problems(TESTS_ROOT, _configured_exempt_files(pytestconfig), FROZEN_EXEMPT_FILES)):
         return
     pytest.fail("\n".join((EXEMPTION_FAILURE_MESSAGE, *problems)), pytrace=False)  # pragma: no cover
 
 
 def test_helper_exclusions_stay_frozen() -> None:
-    """Platform helper modules are never excluded from ruff, and their coverage exclusions never grow."""
     unlinted, uncovered = _configured_helper_exclusions(TESTS_ROOT.parent / "pyproject.toml")
     if not (
         problems := [
@@ -1296,7 +1293,6 @@ def test_helper_exclusions_stay_frozen() -> None:
 
 
 def test_modules_never_patch_the_complete_module_registry() -> None:
-    """Module import seams must restore only exact entries; imported aliases stay reserved when shadowed."""
     whole_registry_patches = [
         whole_registry_patch
         for path in _iter_test_files(TESTS_ROOT)
@@ -1319,7 +1315,6 @@ def test_modules_never_patch_the_complete_module_registry() -> None:
 def test_modules_never_patch_the_complete_module_registry_reports_details(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Unsafe registry patches report the exact test location and safe replacement."""
     test_file = tmp_path / "test_unsafe.py"
     test_file.write_text(
         """\
@@ -1337,7 +1332,6 @@ patch.dict(sys.modules, {"unsafe": None})
 
 
 def test_configured_exempt_files_exist(pytestconfig: pytest.Config) -> None:
-    """Configured direct-assert exemptions must point to existing test files."""
     if not (
         missing := sorted(path for path in _configured_exempt_files(pytestconfig) if not (TESTS_ROOT / path).is_file())
     ):
@@ -1358,13 +1352,11 @@ class _MissingExemptConfig:
 
 
 def test_configured_exempt_files_exist_reports_missing_file() -> None:
-    """Missing configured direct-assert exemptions are reported clearly."""
     with pytest.raises(pytest.fail.Exception, match=r"tests/missing\.py"):
         test_configured_exempt_files_exist(_MissingExemptConfig())  # type: ignore[arg-type]
 
 
 def test_collect_whole_sys_modules_patches_covers_supported_targets(tmp_path: Path) -> None:
-    """The registry guard recognizes string, attribute, alias, and keyword targets."""
     test_file = tmp_path / "test_module_registry.py"
     test_file.write_text(
         """\
@@ -1408,7 +1400,6 @@ dict()
 
 
 def test_collect_whole_sys_modules_patches_covers_local_aliases(tmp_path: Path) -> None:
-    """Aliases imported in function scope and exact mocker calls are guarded."""
     test_file = tmp_path / "test_local_module_registry.py"
     test_file.write_text(
         """\
@@ -1465,7 +1456,6 @@ def test_local_aliases(mocker):
 
 
 def test_collect_whole_sys_modules_patches_keeps_imported_aliases_reserved_when_shadowed(tmp_path: Path) -> None:
-    """A parameter, a local rebinding or another function's import does not free an imported sys/patch alias."""
     test_file = tmp_path / "test_shadowed_module_registry.py"
     test_file.write_text(
         """\
@@ -1500,7 +1490,6 @@ def test_alias_of_another_function():
 
 
 def test_collect_whole_sys_modules_patches_ignores_unrelated_calls(tmp_path: Path) -> None:
-    """Unrelated patch-like APIs, targets, and exact-entry monkeypatches remain allowed."""
     test_file = tmp_path / "test_unrelated_module_registry.py"
     test_file.write_text(
         """\
@@ -1529,12 +1518,10 @@ monkeypatch.setitem(sys.modules, "safe", None)
     ],
 )
 def test_normalize_exempt_file_accepts_tests_prefix(raw_path: str, expected: Path) -> None:
-    """Config paths may be relative to tests/ or include the tests/ prefix."""
     assert _normalize_exempt_file(raw_path) == expected
 
 
 def test_assert_httpx_get_kwargs_accepts_expected_urls_with_explicit_call_count(mocker: MockerFixture) -> None:
-    """Explicit call_count works with multi-URL HTTP client assertions."""
     mock_get = create_httpx_get_mock(mocker)
     mock_get(
         "https://example.com/person.json",
@@ -1561,7 +1548,6 @@ def test_assert_httpx_get_kwargs_accepts_expected_urls_with_explicit_call_count(
 
 
 def test_assert_httpx_get_kwargs_accepts_called_true(mocker: MockerFixture) -> None:
-    """called=True asserts that at least one URL request was made."""
     mock_get = create_httpx_get_mock(mocker)
     mock_get(
         "https://example.com/person.json",
@@ -1576,7 +1562,6 @@ def test_assert_httpx_get_kwargs_accepts_called_true(mocker: MockerFixture) -> N
 
 
 def test_assert_httpx_get_kwargs_validates_call_options_for_every_call(mocker: MockerFixture) -> None:
-    """HTTP option checks apply to all recorded URL requests."""
     mock_get = create_httpx_get_mock(mocker)
     expected_headers = [("Authorization", "Bearer token")]
     expected_params = [("version", "v2")]
@@ -1607,7 +1592,6 @@ def test_assert_httpx_get_kwargs_validates_call_options_for_every_call(mocker: M
 
 
 def test_assert_httpx_get_kwargs_reports_call_option_mismatch_per_call(mocker: MockerFixture) -> None:
-    """HTTP option failures catch mismatches before the last URL request."""
     mock_get = create_httpx_get_mock(mocker)
     mock_get(
         "https://example.com/person.json",
@@ -1631,7 +1615,6 @@ def test_assert_httpx_get_kwargs_reports_call_option_mismatch_per_call(mocker: M
 
 
 def test_assert_httpx_get_kwargs_validates_params_contains_for_every_call(mocker: MockerFixture) -> None:
-    """Subset query parameter checks apply to all recorded URL requests."""
     mock_get = create_httpx_get_mock(mocker)
     mock_get(
         "https://example.com/person.json",
@@ -1658,7 +1641,6 @@ def test_assert_httpx_get_kwargs_validates_params_contains_for_every_call(mocker
 
 
 def test_assert_httpx_get_kwargs_reports_params_contains_mismatch_per_call(mocker: MockerFixture) -> None:
-    """Subset query parameter failures identify the request that mismatched."""
     mock_get = create_httpx_get_mock(mocker)
     mock_get(
         "https://example.com/person.json",
@@ -1682,7 +1664,6 @@ def test_assert_httpx_get_kwargs_reports_params_contains_mismatch_per_call(mocke
 
 
 def test_mock_httpx_get_returns_response_for_registered_url(mock_httpx_get: HttpxGetMockFactory) -> None:
-    """URL-bound HTTP mocks return fixture content for the registered URL."""
     mock_httpx_get(MockHttpxResponse("https://example.com/schema.json", '{"type": "object"}'))
 
     response = _get_httpx().get("https://example.com/schema.json")
@@ -1691,7 +1672,6 @@ def test_mock_httpx_get_returns_response_for_registered_url(mock_httpx_get: Http
 
 
 def test_mock_httpx_get_rejects_unregistered_url(mock_httpx_get: HttpxGetMockFactory) -> None:
-    """URL-bound HTTP mocks fail when code fetches an unexpected URL."""
     mock_httpx_get(MockHttpxResponse("https://example.com/schema.json", '{"type": "object"}'))
 
     with pytest.raises(pytest.fail.Exception, match="Unexpected HTTP client URL"):
@@ -1699,7 +1679,6 @@ def test_mock_httpx_get_rejects_unregistered_url(mock_httpx_get: HttpxGetMockFac
 
 
 def test_assert_generated_model_json_validation_without_attribute_check(tmp_path: Path) -> None:
-    """Generated-model validation helper supports tests that only check rejection type."""
     output_path = tmp_path / "generated_model.py"
     output_path.write_text(
         "from pydantic import BaseModel\n\nclass Model(BaseModel):\n    name: str\n",
@@ -1717,7 +1696,6 @@ def test_assert_generated_model_json_validation_without_attribute_check(tmp_path
 
 
 def test_generated_model_json_helpers_restore_existing_module(tmp_path: Path) -> None:
-    """Generated-model validation helpers restore an existing sys.modules entry."""
     output_path = tmp_path / "generated_model.py"
     output_path.write_text(
         "from pydantic import BaseModel\n\nclass Model(BaseModel):\n    value: int\n",
@@ -1780,7 +1758,6 @@ def test_generated_package_model_validation_restores_existing_modules(tmp_path: 
 
 @needs("target-newer-than-runtime")
 def test_run_main_runtime_validation_skips_newer_python_target(tmp_path: Path) -> None:
-    """Runtime validation follows generated-code compatibility guards."""
     input_path = tmp_path / "schema.json"
     input_path.write_text('{"type": "object", "properties": {"value": {"type": "integer"}}}', encoding="utf-8")
 
@@ -2236,7 +2213,6 @@ def test_two_markers(monkeypatch):
 
 
 def test_collect_findings_reports_asserts_in_every_scope(tmp_path: Path) -> None:
-    """Asserts are found in every block and scope, outside typing-only blocks and explained allow markers."""
     assert _probe_findings(tmp_path, {"test_scopes.py": ASSERT_SCOPES_PROBE}) == [
         'direct-assert test_scopes.py:7 <module>: assert "module block"',
         'direct-assert test_scopes.py:9 <module>: assert "with block"',
@@ -2252,7 +2228,6 @@ def test_collect_findings_reports_asserts_in_every_scope(tmp_path: Path) -> None
 
 
 def test_collect_findings_reports_disguised_asserts(tmp_path: Path) -> None:
-    """Raising AssertionError in any spelling, pytest.fail, and unittest.TestCase count as direct asserts."""
     assert _probe_findings(tmp_path, {"test_disguised.py": DISGUISED_PROBE}) == [
         "disguised-assert test_disguised.py:10 test_raises: raise AssertionError",
         'disguised-assert test_disguised.py:14 test_raises_message: raise AssertionError("message")',
@@ -2270,7 +2245,6 @@ def test_collect_findings_reports_disguised_asserts(tmp_path: Path) -> None:
 
 
 def test_collect_findings_reports_assertion_helpers_in_report_helpers(tmp_path: Path) -> None:
-    """Report helpers define no assertion helpers of their own, while test modules may."""
     assert _probe_findings(
         tmp_path,
         {"data/python/helpers.py": HELPER_NAMES_PROBE, "test_helpers.py": "def assert_local():\n    pass\n"},
@@ -2287,7 +2261,6 @@ def test_collect_findings_reports_assertion_helpers_in_report_helpers(tmp_path: 
 
 
 def test_collect_findings_reports_private_imports(tmp_path: Path) -> None:
-    """Private modules and names are found however they are reached, including through re-exporting helpers."""
     assert _probe_findings(
         tmp_path,
         {
@@ -2324,7 +2297,6 @@ def test_collect_findings_reports_private_imports(tmp_path: Path) -> None:
 
 
 def test_collect_findings_reports_normal_path_mocks(tmp_path: Path) -> None:
-    """Hooks, patches, setattr, assignments, and sys.modules entries that replace internals need an abnormal path."""
     assert _probe_findings(
         tmp_path, {"test_mocks.py": MOCK_PROBE, "data/python/reexport.py": REEXPORT_PROBE, **CYCLE_PROBES}
     ) == [
@@ -2481,7 +2453,6 @@ def test_collect_findings_reports_foreign_patches_in_platform_modules(tmp_path: 
 
 
 def test_collect_findings_applies_rules_by_module_kind(tmp_path: Path) -> None:
-    """Exempt tests, shared helper libraries, and fixtures skip the assert rules but keep the others."""
     module = "from datamodel_code_generator import _source\n\nassert True\n\n\ndef assert_shared():\n    pass\n"
     findings = _probe_findings(
         tmp_path,
@@ -2744,7 +2715,6 @@ def test_collect_findings_reports_data_modules_and_embedded_sources(tmp_path: Pa
 
 
 def test_exemption_problems_report_growth_removal_and_stale_files(tmp_path: Path) -> None:
-    """The exemption list matches its frozen copy, and each exempt file still needs the exemption."""
     for name, source in {"test_asserts.py": "assert True\n", "test_clean.py": "pass\n", "test_new.py": ""}.items():
         (tmp_path / name).write_text(source, encoding="utf-8")
     configured = frozenset({Path("test_asserts.py"), Path("test_clean.py"), Path("test_new.py"), Path("test_gone.py")})
@@ -2758,7 +2728,6 @@ def test_exemption_problems_report_growth_removal_and_stale_files(tmp_path: Path
 
 
 def test_helper_exclusion_problems_report_growth_removal_and_missing_files(tmp_path: Path) -> None:
-    """A helper exclusion list matches its frozen copy, and each listed file still exists."""
     (tmp_path / "kept.py").write_text("", encoding="utf-8")
     (tmp_path / "new.py").write_text("", encoding="utf-8")
     configured = frozenset({Path("kept.py"), Path("new.py"), Path("gone.py")})
@@ -2772,7 +2741,6 @@ def test_helper_exclusion_problems_report_growth_removal_and_missing_files(tmp_p
 
 
 def test_configured_helper_exclusions_keep_only_platform_helper_modules(tmp_path: Path) -> None:
-    """Only entries under the platform helper directories are compared with the frozen lists."""
     pyproject = tmp_path / "pyproject.toml"
     pyproject.write_text(
         "[tool.ruff]\n"
@@ -2789,7 +2757,6 @@ def test_configured_helper_exclusions_keep_only_platform_helper_modules(tmp_path
 
 
 def test_guard_failure_groups_findings_by_rule(tmp_path: Path) -> None:
-    """Failures explain each rule once and list every location under it."""
     (tmp_path / "test_rules.py").write_text(
         "from datamodel_code_generator import _source\n\nassert True\nassert False\n", encoding="utf-8"
     )
@@ -2807,14 +2774,12 @@ def test_guard_failure_groups_findings_by_rule(tmp_path: Path) -> None:
 
 
 def test_guard_failure_passes_clean_modules(tmp_path: Path) -> None:
-    """Modules without findings pass the guard."""
     (tmp_path / "test_clean.py").write_text("def test_clean():\n    pass\n", encoding="utf-8")
 
     assert _guard_failure(tmp_path, ()) is None
 
 
 def test_allowlist_entries_match_by_file_module_or_scope() -> None:
-    """Entries name a whole file, an imported module, or one enclosing scope; entries without a violation are stale."""
     findings = [
         Finding(PRIVATE_IMPORT, Path("test_a.py"), "<module>", 1, "datamodel_code_generator._source"),
         Finding(PRIVATE_IMPORT, Path("test_a.py"), "<module>", 2, "datamodel_code_generator._client"),
@@ -2835,7 +2800,6 @@ def test_allowlist_entries_match_by_file_module_or_scope() -> None:
 
 
 def test_malformed_groups_reports_unsorted_duplicate_and_unexplained_groups() -> None:
-    """Allowlist groups stay sorted and explained, and an entry belongs to one group only."""
     assert _malformed_groups({"FIRST": {"spies": ("b", "a")}, "SECOND": {"other": ("a",)}}) == [
         "  FIRST['spies'] is not sorted",
         "  a appears more than once",

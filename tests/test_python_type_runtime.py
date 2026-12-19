@@ -52,7 +52,6 @@ class RuntimeNamespace:
 
 @pytest.mark.allow_direct_assert
 def test_runtime_type_cache_uses_identity_without_retaining_classes() -> None:
-    """User equality cannot merge runtime symbols and cached classes remain collectible."""
     _python_type_expr_from_runtime_cached.cache_clear()
 
     class EqualMeta(type):
@@ -101,7 +100,6 @@ def test_runtime_type_cache_uses_identity_without_retaining_classes() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_runtime_python_type_codec_builds_structure_without_text_reparse() -> None:
-    """Runtime generics, Callable shapes, Literal values, and symbols stay structural."""
     from collections.abc import Callable
 
     expression = python_type_expr_from_runtime(
@@ -119,7 +117,6 @@ def test_runtime_python_type_codec_builds_structure_without_text_reparse() -> No
 
 @pytest.mark.allow_direct_assert
 def test_runtime_python_type_codec_handles_forward_refs_annotated_and_callable_forms() -> None:
-    """Boundary-only opaque text and all Callable parameter shapes remain explicit."""
     from collections.abc import Callable
 
     assert python_type_expr_from_runtime(Annotated[int, []]) == PythonTypeName("int")
@@ -136,7 +133,6 @@ def test_runtime_python_type_codec_handles_forward_refs_annotated_and_callable_f
 
 @pytest.mark.allow_direct_assert
 def test_runtime_codec_covers_fallbacks_paramspec_and_full_name_policies() -> None:
-    """Runtime-only edge shapes remain structured without target-grammar inference."""
     from collections.abc import Callable
     from types import SimpleNamespace
 

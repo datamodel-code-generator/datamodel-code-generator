@@ -223,7 +223,6 @@ DYNAMIC_CASES: dict[str, tuple[dict[str, object], GenerateConfig]] = {
 
 @pytest.mark.parametrize(("input_", "config"), DYNAMIC_CASES.values(), ids=DYNAMIC_CASES.keys())
 def test_generate_with_metadata_agrees_with_dynamic_module(input_: dict[str, object], config: GenerateConfig) -> None:
-    """Test each class of generate_dynamic_module() is the model of its location, and which locations it leaves out."""
     result = generate_with_metadata(input_, config=config)
     module = generate_dynamic_module(input_, config=config, cache_size=0)
     facts = {
@@ -254,7 +253,6 @@ ROOT_PAYLOADS: dict[str, tuple[str, str, str]] = {
 def test_root_model_validates_a_payload_from_stored_code(
     case: str, payloads: tuple[str, str, str], tmp_path: Path
 ) -> None:
-    """Test the stored code, loaded as a module, validates the document through the root model, class or alias."""
     input_, config = CASES[case]
     result = generate_with_metadata(input_, config=config)
     output_path = tmp_path / "stored_models.py"
@@ -305,19 +303,16 @@ REFUSED_CONFIGS: dict[str, tuple[GenerateConfig, str]] = {
 def test_options_that_write_or_select_a_target_are_refused_before_reading_input(
     config: GenerateConfig, message: str, tmp_path: Path
 ) -> None:
-    """Test an option that writes a file or selects a server or client is refused before the input is read."""
     with pytest.raises(ValueError, match=re.escape(message)):
         generate_with_metadata(tmp_path / "missing.json", config=config)
 
 
 def test_config_and_options_together_are_refused() -> None:
-    """Test a config and options together are refused with generate()'s error."""
     with pytest.raises(ValueError, match=re.escape("Cannot specify both 'config' and keyword arguments.")):
         generate_with_metadata({}, config=GenerateConfig(), input_file_type=InputFileType.JsonSchema)
 
 
 def test_api_scope_without_models() -> None:
-    """Test an OpenAPI document whose api scope has no models gives no code, empty metadata, and fresh payloads."""
     document = {"openapi": "3.1.0", "info": {"title": "Empty", "version": "1"}, "paths": {}}
     result = generate_with_metadata(document, input_file_type=InputFileType.OpenAPI, openapi_scopes=[OpenAPIScope.Api])
     again = generate_with_metadata(

@@ -69,7 +69,6 @@ def _reset_subinterpreter_unsupported(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @_SKIP_BLACK
 def test_openapi_api_exec_current_version(output_file: Path) -> None:
-    """Test that api.yaml schema generates executable code on current Python."""
     run_main_and_assert(
         varies_with=("native-deferred-annotations",),
         input_path=OPEN_API_DATA_PATH / "api.yaml",
@@ -82,7 +81,6 @@ def test_openapi_api_exec_current_version(output_file: Path) -> None:
 
 @_SKIP_BLACK
 def test_openapi_modular_relative_output_exec_current_version(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test that a relative package output is imported from the working directory of each run."""
     for name in ("first", "second"):
         (tmp_path / name).mkdir()
         monkeypatch.chdir(tmp_path / name)
@@ -99,7 +97,6 @@ def test_openapi_modular_relative_output_exec_current_version(tmp_path: Path, mo
 
 @_SKIP_BLACK
 def test_jsonschema_nested_packages_exec_current_version(tmp_path: Path) -> None:
-    """Test that the nested packages of each output are imported from that output."""
     for name in ("exact_imports_collapse_root_models_title", "exact_imports_collapse_root_models"):
         (tmp_path / name).mkdir()
         run_main_and_assert(
@@ -118,7 +115,6 @@ def test_jsonschema_nested_packages_exec_current_version(tmp_path: Path) -> None
 
 @_SKIP_BLACK
 def test_openapi_with_refs_exec_current_version(output_file: Path) -> None:
-    """Test that OpenAPI schema with $ref generates executable code."""
     run_main_and_assert(
         varies_with=("native-deferred-annotations",),
         input_path=OPEN_API_DATA_PATH / "body_and_parameters.yaml",
@@ -131,7 +127,6 @@ def test_openapi_with_refs_exec_current_version(output_file: Path) -> None:
 
 @_SKIP_BLACK
 def test_openapi_allof_exec_current_version(output_file: Path) -> None:
-    """Test that OpenAPI schema with allOf generates executable code."""
     run_main_and_assert(
         varies_with=("native-deferred-annotations",),
         input_path=OPEN_API_DATA_PATH / "allof.yaml",
@@ -144,7 +139,6 @@ def test_openapi_allof_exec_current_version(output_file: Path) -> None:
 
 @_SKIP_BLACK
 def test_jsonschema_person_exec_current_version(output_file: Path) -> None:
-    """Test that person.json schema generates executable code on current Python."""
     run_main_and_assert(
         varies_with=("native-deferred-annotations",),
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
@@ -157,7 +151,6 @@ def test_jsonschema_person_exec_current_version(output_file: Path) -> None:
 
 @_SKIP_BLACK
 def test_jsonschema_nested_array_exec_current_version(output_file: Path) -> None:
-    """Test that nested array JSON Schema generates executable code."""
     run_main_and_assert(
         varies_with=("native-deferred-annotations",),
         input_path=JSON_SCHEMA_DATA_PATH / "nested_array.json",
@@ -170,7 +163,6 @@ def test_jsonschema_nested_array_exec_current_version(output_file: Path) -> None
 
 @_SKIP_BLACK
 def test_jsonschema_circular_reference_exec_current_version(output_file: Path) -> None:
-    """Test that circular reference JSON Schema generates executable code."""
     run_main_and_assert(
         varies_with=("native-deferred-annotations",),
         input_path=JSON_SCHEMA_DATA_PATH / "circular_reference.json",
@@ -183,7 +175,6 @@ def test_jsonschema_circular_reference_exec_current_version(output_file: Path) -
 
 @pytest.mark.allow_direct_assert
 def test_validate_output_files_imports_generated_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test generated single-file outputs are imported during validation."""
     sentinel = tmp_path / "sentinel.txt"
     output_file = tmp_path / "output.py"
     output_file.write_text(
@@ -199,7 +190,6 @@ def test_validate_output_files_imports_generated_file(tmp_path: Path, monkeypatc
 
 @pytest.mark.allow_direct_assert
 def test_validate_output_files_uses_successful_subinterpreter(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test generated single-file outputs skip normal import after subinterpreter validation."""
     sentinel = tmp_path / "sentinel.txt"
     output_file = tmp_path / "output.py"
     output_file.write_text(
@@ -237,7 +227,6 @@ def test_validate_output_files_imports_generated_package_modules(
 
 @pytest.mark.allow_direct_assert
 def test_try_import_generated_output_uses_subinterpreter(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test generated output import uses subinterpreters when available."""
     fake_interpreters = _FakeInterpreters()
     output_file = tmp_path / "output.py"
     output_file.write_text("VALUE = 1\n", encoding="utf-8")
@@ -252,7 +241,6 @@ def test_try_import_generated_output_uses_subinterpreter(tmp_path: Path, monkeyp
 def test_try_import_generated_output_falls_back_for_unsupported_subinterpreter_extension(
     output_file: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test subinterpreter-incompatible extensions fall back to normal imports."""
     fake_interpreters = _FakeInterpreters(
         RuntimeError("ImportError: module _pydantic_core does not support loading in subinterpreters")
     )
@@ -266,7 +254,6 @@ def test_try_import_generated_output_falls_back_for_unsupported_subinterpreter_e
 def test_try_import_generated_output_caches_unsupported_subinterpreter_extension(
     output_file: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test subinterpreter-incompatible extensions are detected once per worker."""
     fake_interpreters = _FakeInterpreters(
         RuntimeError("ImportError: module _pydantic_core does not support loading in subinterpreter")
     )
@@ -282,7 +269,6 @@ def test_try_import_generated_output_caches_unsupported_subinterpreter_extension
 def test_try_import_generated_output_reraises_subinterpreter_import_errors(
     output_file: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test generated import errors are not hidden by the subinterpreter path."""
     fake_interpreters = _FakeInterpreters(RuntimeError("generated import failed"))
     monkeypatch.setattr(main_conftest, "_get_concurrent_interpreters_module", lambda: fake_interpreters)
 

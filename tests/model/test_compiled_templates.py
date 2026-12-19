@@ -772,7 +772,6 @@ def _runtime_edge_output() -> str:
     ["model", "fastapi", "client"],
 )
 def test_template_inventory_is_derived_from_all_builtin_sources(template_set: str) -> None:
-    """The checked-in inventory records every currently supported template feature."""
     template_dir = TEMPLATE_SETS[template_set][0]
     inventory = template_compiler_inventory.inventory_templates(template_dir)
     template_paths = "\n".join(
@@ -791,7 +790,6 @@ def test_template_inventory_is_derived_from_all_builtin_sources(template_set: st
 
 
 def test_inventory_rejects_new_features_with_path_line_and_compiler_guidance(tmp_path: Path) -> None:
-    """Unsupported syntax must be rejected at generation time rather than miscompiled."""
     template = tmp_path / "mapping_dot.jinja2"
     template.write_text("{% set values = {'key': 'value'} %}\n{{ values.key }}\n", encoding="utf-8")
 
@@ -806,7 +804,6 @@ def test_inventory_rejects_new_features_with_path_line_and_compiler_guidance(tmp
 
 
 def test_inventory_rejects_unknown_filter_with_actionable_diagnostic(tmp_path: Path) -> None:
-    """Feature inventory errors identify the exact unsupported filter and source location."""
     template = tmp_path / "unknown_filter.jinja2"
     template.write_text("{{ value|upper }}\n", encoding="utf-8")
 
@@ -868,7 +865,6 @@ def test_inventory_rejects_unsafe_supported_shapes(
     source: str,
     diagnostic: str,
 ) -> None:
-    """Accepted node classes must not permit constructs the compiler would misrender."""
     tmp_path.joinpath(filename).write_text(source, encoding="utf-8")
 
     with pytest.raises(ValueError, match=diagnostic):
@@ -876,7 +872,6 @@ def test_inventory_rejects_unsafe_supported_shapes(
 
 
 def test_inventory_rejects_include_capture_of_parent_macro(tmp_path: Path) -> None:
-    """Static includes cannot call a macro that exists only in the including module."""
     tmp_path.joinpath("parent.jinja2").write_text(
         "{% macro get_type_hint() %}parent{% endmacro %}{% include 'child.jinja2' %}",
         encoding="utf-8",
@@ -895,7 +890,6 @@ def test_inventory_rejects_include_capture_of_parent_macro(tmp_path: Path) -> No
 
 @needs("symlinks")
 def test_inventory_rejects_template_source_symlink_outside_root(tmp_path: Path) -> None:
-    """Template discovery must not read a source reached through an escaping symlink."""
     template_dir = tmp_path / "templates"
     template_dir.mkdir()
     outside_template = tmp_path / "outside.jinja2"
@@ -914,7 +908,6 @@ def test_inventory_rejects_template_source_symlink_outside_root(tmp_path: Path) 
 
 @needs("symlinks")
 def test_inventory_accepts_template_source_symlink_within_root(tmp_path: Path) -> None:
-    """A source alias remains valid when its resolved target stays inside the template root."""
     source = tmp_path / "source.jinja2"
     source.write_text("safe\n", encoding="utf-8")
     tmp_path.joinpath("linked.jinja2").symlink_to(source)
@@ -924,7 +917,6 @@ def test_inventory_accepts_template_source_symlink_within_root(tmp_path: Path) -
 
 @needs("symlinks")
 def test_inventory_rejects_broken_template_source_symlink(tmp_path: Path) -> None:
-    """Broken source aliases fail with an actionable compiler diagnostic."""
     tmp_path.joinpath("broken.jinja2").symlink_to(tmp_path / "missing.jinja2")
 
     with pytest.raises(
@@ -955,7 +947,6 @@ def test_inventory_normalizes_template_source_resolution_errors(
     tmp_path: Path,
     error: OSError | RuntimeError,
 ) -> None:
-    """Resolution failures retain the source location and compiler guidance."""
     tmp_path.joinpath("template.jinja2").write_text("safe\n", encoding="utf-8")
 
     def fail_resolve(*_: Any, **__: Any) -> Path:
@@ -972,7 +963,6 @@ def test_inventory_normalizes_template_source_resolution_errors(
 
 
 def test_inventory_rejects_template_source_directory(tmp_path: Path) -> None:
-    """A directory whose name matches the source suffix is not a template file."""
     tmp_path.joinpath("directory.jinja2").mkdir()
 
     with pytest.raises(
@@ -990,7 +980,6 @@ def test_template_source_read_keeps_the_verified_descriptor_after_symlink_swap(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """A swap after validation cannot redirect the actual template read outside the root."""
     template = tmp_path / "template.jinja2"
     template.write_text("safe\n", encoding="utf-8")
     outside_template = tmp_path / "outside.jinja2"
@@ -1018,7 +1007,6 @@ def test_template_source_read_rejects_symlink_swapped_after_validation(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """A swap between containment validation and open is rejected before reading."""
     template = tmp_path / "template.jinja2"
     template.write_text("safe\n", encoding="utf-8")
     outside_template = tmp_path / "outside.jinja2"
@@ -1042,7 +1030,6 @@ def test_template_source_read_rejects_symlink_swapped_after_validation(
 
 
 def test_compile_template_rejects_static_include_outside_template_root(tmp_path: Path) -> None:
-    """Static include escapes use the same guarded source-path diagnostic."""
     template_dir = tmp_path / "templates"
     template_dir.mkdir()
     template_dir.joinpath("parent.jinja2").write_text("{% include '../outside.jinja2' %}", encoding="utf-8")
@@ -1060,7 +1047,6 @@ def test_compile_template_rejects_static_include_outside_template_root(tmp_path:
 
 
 def test_compiler_rejects_generated_module_name_collisions() -> None:
-    """Different template paths cannot silently overwrite one generated module."""
     from scripts.compile_builtin_templates import _validate_module_names
 
     with pytest.raises(
@@ -1086,7 +1072,6 @@ def test_compile_check_detects_missing_and_stale_generated_files(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """--check reports each missing or stale artifact without writing it."""
     from scripts import compile_builtin_templates
 
     generated_dir = tmp_path / "generated"
@@ -1130,7 +1115,6 @@ def test_compile_check_detects_missing_and_stale_generated_files(
     "a stored failing status would let --inline-snapshot=fix accept a drift of the generated files"
 )
 def test_compile_check_matches_checked_in_generated_artifacts() -> None:
-    """The public generation command leaves the working tree untouched when current."""
     from scripts import compile_builtin_templates
 
     stderr = io.StringIO()
@@ -1142,14 +1126,12 @@ def test_compile_check_matches_checked_in_generated_artifacts() -> None:
 
 
 def test_every_built_in_template_matches_its_jinja_oracle() -> None:
-    """Every generated root/include/macro renderer remains byte-for-byte Jinja-compatible."""
     assert_output(_render_all_builtin_templates(compiled=False), name="rendered")
     assert_output(_render_all_builtin_templates(compiled=True), name="rendered")
 
 
 @pytest.mark.parametrize("target", ["fastapi", "client"])
 def test_target_templates_match_jinja_oracle(target: str) -> None:
-    """Compare shipped renderer bytes with Jinja before a formatter can hide template differences."""
     from jinja2 import FileSystemLoader
 
     template_dir, output_dir = TEMPLATE_SETS[target][:2]
@@ -1173,19 +1155,16 @@ def test_target_templates_match_jinja_oracle(target: str) -> None:
 
 
 def test_branch_variants_match_jinja_for_models_macros_and_namespace_state() -> None:
-    """Optional contexts and output branches retain their exact Jinja whitespace and values."""
     assert_output(_render_template_branch_cases(compiled=False), name="rendered")
     assert_output(_render_template_branch_cases(compiled=True), name="rendered")
 
 
 def test_runtime_subset_matches_jinja_for_missing_filters_loops_and_namespace() -> None:
-    """The compact standalone runtime preserves exactly the built-in Jinja subset."""
     assert_output(_render_runtime_subset(compiled=False), name="rendered")
     assert_output(_render_runtime_subset(compiled=True), name="rendered")
 
 
 def test_runtime_edge_and_error_paths_remain_explicit() -> None:
-    """Unsupported runtime operations fail loudly and non-template helpers stay deterministic."""
     assert_output(_runtime_edge_output())
 
     with pytest.raises(TypeError, match="cannot assign attribute on a non-namespace object"):
@@ -1195,7 +1174,6 @@ def test_runtime_edge_and_error_paths_remain_explicit() -> None:
 
 
 def test_model_rendering_uses_generated_renderers_with_real_model_objects() -> None:
-    """Real Pydantic and dataclass models keep their exact pre-formatter Jinja output."""
     pydantic_reference = _reference("PydanticModel")
     pydantic_model = BaseModel(
         fields=[
@@ -1273,8 +1251,6 @@ def test_model_rendering_uses_generated_renderers_with_real_model_objects() -> N
 
 
 def test_template_base_extension_seams_and_unknown_templates_stay_on_jinja(tmp_path: Path) -> None:
-    """Direct, external, and unknown template consumers retain the original Jinja path."""
-
     class DirectTemplate(TemplateBase):
         @cached_property
         def template_file_path(self) -> Path:
@@ -1354,8 +1330,6 @@ def test_template_base_extension_seams_and_unknown_templates_stay_on_jinja(tmp_p
 
 
 def test_external_base_model_module_helper_stays_on_jinja(monkeypatch: pytest.MonkeyPatch) -> None:
-    """External subclasses retain Jinja when inheriting the module helper renderer."""
-
     class ExternalBaseModel(BaseModel):
         pass
 
@@ -1395,7 +1369,6 @@ def test_module_runtime_validation_helper_uses_generated_or_custom_jinja_rendere
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """Module helpers bypass Jinja only when no model has a custom template directory."""
     reference = _reference("RuntimeModel")
     model = BaseModel(
         fields=[],
@@ -1453,7 +1426,6 @@ def test_module_runtime_validation_helper_uses_generated_or_custom_jinja_rendere
 
 
 def test_module_property_count_runtime_validation_helper_uses_custom_jinja_renderer(tmp_path: Path) -> None:
-    """Keep property-only runtime validation compatible with a custom helper template."""
     custom_dir = tmp_path / "pydantic_v2"
     custom_dir.mkdir()
     custom_dir.joinpath("schema_runtime_validation_helpers.jinja2").write_text(
@@ -1482,7 +1454,6 @@ def test_module_property_count_runtime_validation_helper_uses_custom_jinja_rende
 
 
 def test_module_unique_items_runtime_validation_requires_supported_custom_helper(tmp_path: Path) -> None:
-    """Fail clearly instead of emitting a custom helper that silently skips uniqueItems."""
     no_override_reference = _reference("NoOverrideUniqueItemsRuntimeModel")
     no_override_model = BaseModel(
         fields=[],
@@ -1533,7 +1504,6 @@ def test_module_unique_items_runtime_validation_requires_supported_custom_helper
 
 
 def test_module_runtime_validation_helper_gates() -> None:
-    """Do not render helper code when runtime validation is unavailable or disabled."""
     disabled_model = BaseModel(fields=[], reference=_reference("DisabledRuntimeModel"))
     enabled_without_runtime_reference = _reference("EnabledWithoutRuntimeModel")
     enabled_without_runtime_model = BaseModel(

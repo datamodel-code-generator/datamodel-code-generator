@@ -553,7 +553,6 @@ CLASSIFY_CASES = {
 
 @pytest.mark.parametrize("case", sorted(CLASSIFY_CASES))
 def test_classify_cell(case: str) -> None:
-    """Each cell gets one class from the signatures of both sides; the changes behind it are listed."""
     base, candidate, input_path, entries = CLASSIFY_CASES[case]
     verdict = classify_cell(
         base,
@@ -583,7 +582,6 @@ ALLOWLIST_CASES = {
 
 @pytest.mark.parametrize("case", sorted(ALLOWLIST_CASES))
 def test_allowlist_problems(case: str) -> None:
-    """An entry needs public decision references; a table with entries belongs to the base release or an older one."""
     base, entries = ALLOWLIST_CASES[case]
     assert_output("\n".join(Allowlist(base, entries).problems("0.86.0")) + "\n")
 
@@ -621,7 +619,6 @@ REPORT_CASES = {
 
 @pytest.mark.parametrize("case", sorted(REPORT_CASES))
 def test_report_stale_entries_by_tier(case: str) -> None:
-    """The PR tier is a sample and judges no staleness; the full tiers do; malformed entries fail every tier."""
     tier, entries, label, shard = REPORT_CASES[case][:4]
     allowlist = Allowlist("0.86.0", entries)
     cell = behaviour_diff.Cell(Path(label), label, "jsonschema", "pydantic_v2.BaseModel")
@@ -675,7 +672,6 @@ BASE_SKIP_PROBLEM_CASES = {
 
 @pytest.mark.parametrize("case", sorted(BASE_SKIP_PROBLEM_CASES))
 def test_base_skip_problems(case: str) -> None:
-    """A `[[base_skip]]` entry needs an input, releases, a reason and public issue references."""
     allowlist = Allowlist("0.86.0", [], [BASE_SKIP_PROBLEM_CASES[case]])
     assert_output("\n".join(allowlist.problems("0.86.0")) + "\n")
 
@@ -692,7 +688,6 @@ BASE_SKIP_CASES = {
 
 @pytest.mark.parametrize("case", sorted(BASE_SKIP_CASES))
 def test_base_skip_for(case: str) -> None:
-    """A release is skipped on an input when one of the entry's `bases` is it or a maximum at or above it."""
     allowlist = Allowlist("0.86.0", [], [{**BASE_SKIP_ENTRY, "bases": BASE_SKIP_CASES[case]}])
     skipped = {
         version: (allowlist.skip_for("tests/data/a.json", version), allowlist.skip_applies(0, version))
@@ -715,7 +710,6 @@ BASE_SKIPPED_CASES = {
 
 @pytest.mark.parametrize("case", sorted(BASE_SKIPPED_CASES))
 def test_classify_base_skipped(case: str) -> None:
-    """A cell whose release did not run is skipped when the candidate generated and imported, a violation otherwise."""
     verdict = classify_base_skipped(BASE_SKIPPED_CASES[case], note="base skipped: loops (#5935)")
     assert_output(json.dumps(asdict(verdict) | {"accepted_by": []}, indent=2) + "\n")
 
@@ -733,7 +727,6 @@ BASE_SKIP_REPORT_CASES = {
 
 @pytest.mark.parametrize("case", sorted(BASE_SKIP_REPORT_CASES))
 def test_report_base_skipped_cells_and_stale_entries(case: str) -> None:
-    """The report counts the skipped cells per entry; shard 1 of a whole-tier run fails an entry that covers no cell."""
     tier, shard, select, used, base = BASE_SKIP_REPORT_CASES[case]
     allowlist = Allowlist("0.86.0", [], [BASE_SKIP_ENTRY])
     label = "tests/data/a.json" if used else "tests/data/a.yaml"
@@ -927,7 +920,6 @@ INVENTORY = {
 
 @pytest.mark.parametrize("case", sorted(OPT_IN_CASES))
 def test_opt_in_reason(case: str) -> None:
-    """A cell is opt-in when the release lacks one of its options or option values."""
     assert_output(f"{behaviour_diff.opt_in_reason(OPT_IN_CASES[case], INVENTORY)}\n")
 
 
@@ -948,14 +940,12 @@ WITHOUT_OPTION_CASES = {
 
 @pytest.mark.parametrize("case", sorted(WITHOUT_OPTION_CASES))
 def test_without_option(case: str) -> None:
-    """The baseline of a new option's example keeps every other option of the cell."""
     options, reason = WITHOUT_OPTION_CASES[case]
     flags = {"--snake-case-field", "--pin-aliases-with-alias-generator", "--use-annotated"}
     assert_output(" ".join(behaviour_diff.without_option(options, reason, flags)) + "\n")
 
 
 def test_preset_option_sets() -> None:
-    """The newest released date runs for py310 and py314 with every type; older dates for py312 with two types."""
     presets = [
         f"{family}-py{python}-{date}"
         for date in ("20260909", "20261017")
@@ -1001,7 +991,6 @@ FAMILY_MODE_CASES = {
 @pytest.mark.allow_direct_assert("the mode is the oracle of the key, never a stored output a fix run accepts")
 @pytest.mark.parametrize("case", sorted(FAMILY_MODE_CASES))
 def test_families_key_judges_or_reports_the_family_cells(case: str, tmp_path: Path) -> None:
-    """The `families` key judges the family cells with `fail`; `report`, no key and no file report them only."""
     text, mode = FAMILY_MODE_CASES[case]
     path = tmp_path / "allowlist.toml"
     if text is not None:
@@ -1010,7 +999,6 @@ def test_families_key_judges_or_reports_the_family_cells(case: str, tmp_path: Pa
 
 
 def test_families_key_refuses_another_value(tmp_path: Path) -> None:
-    """A `families` value other than `report` or `fail` stops the gate."""
     path = tmp_path / "allowlist.toml"
     path.write_text('families = "warn"\n', encoding="utf-8")
     with pytest.raises(SystemExit) as refused:
@@ -1478,7 +1466,6 @@ SIGNATURE_CASES: dict[str, tuple[str, dict[str, str], list[dict[str, Any]] | Non
     ],
 )
 def test_signature(case: str, tmp_path: Path) -> None:
-    """The signature of a generated module is independent of how its types are spelled."""
     backend, files, payloads = SIGNATURE_CASES[case]
     for name, text in files.items():
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
@@ -1494,13 +1481,11 @@ def test_signature(case: str, tmp_path: Path) -> None:
 
 
 def test_guide_names_accepted_changes_by_the_records() -> None:
-    """The gate names accepted changes by the titles of the change records of docs/data/migration."""
     titled = [record.id for record in read_records(behaviour_diff.MIGRATION_DATA) if record.title]
     assert_output(json.dumps({"titled": bool(titled)}))
 
 
 def test_candidate_payload_path_does_not_import_the_guide_builder() -> None:
-    """Importing the gate script, as every candidate payload subprocess does, does not load the guide builder."""
     code = (
         "import sys; sys.path.insert(0, sys.argv[1]); import scripts.behaviour_diff; "
         "print('scripts.build_migration_docs' in sys.modules)"
@@ -1513,7 +1498,6 @@ def test_candidate_payload_path_does_not_import_the_guide_builder() -> None:
 
 @needs("posix")
 def test_gate(tmp_path: Path) -> None:
-    """The gate generates the selected fixtures on both sides; the PR tier judges no stale entry."""
     allowlist = tmp_path / "allowlist.toml"
     allowlist.write_text(
         'base = "0.0.0"\n[[accepted]]\ninput = "tests/data/jsonschema/person.json"\nreason = "r"\ndecision = "#1"\n',
@@ -1551,7 +1535,6 @@ def test_gate(tmp_path: Path) -> None:
 
 @needs("posix")
 def test_gate_skips_the_release_on_a_listed_input(tmp_path: Path) -> None:
-    """A release that `[[base_skip]]` names does not run for the input: its cells are `base-skipped`."""
     allowlist = tmp_path / "allowlist.toml"
     allowlist.write_text(
         'base = "0.0.0"\n[[base_skip]]\ninput = "tests/data/jsonschema/person.json"\nbases = ["<=0.0.0"]\n'
@@ -1643,7 +1626,6 @@ def test_gate_shards_judge_the_stale_entries_of_an_unsharded_run(tmp_path: Path)
 
 @needs("linux")
 def test_gate_memory_cap_fails_the_run_and_is_not_cached(tmp_path: Path) -> None:
-    """A run over its memory cap fails on both sides; like a timeout it is not cached, so the next run tries again."""
     allowlist = tmp_path / "allowlist.toml"
     allowlist.write_text('base = "0.0.0"\n', encoding="utf-8")
     outputs = []
@@ -1708,7 +1690,6 @@ FIRST_IMPORT_TREE = {
 
 
 def test_first_import_errors(tmp_path: Path) -> None:
-    """A module that imports only after a sibling (0.86.0 output of a cycle below a package) fails imported first."""
     signature = _tree_signature(FIRST_IMPORT_TREE, "pydantic_v2.BaseModel", tmp_path)
     errors = {
         module: sig["import_error"].partition(":")[0] + ": " + sig["import_error"].split(": ")[1]
@@ -2019,7 +2000,6 @@ EXAMPLE_CASES: dict[str, dict[str, Any]] = {
 
 @pytest.mark.parametrize("case", sorted(EXAMPLE_CASES))
 def test_example_value(case: str) -> None:
-    """The probe value of a validator's own schema reaches every property, map value and item."""
     assert_output(json.dumps(example_value(EXAMPLE_CASES[case])) + "\n")
 
 
@@ -2121,7 +2101,6 @@ PROJECT_RUN_CASES = {
 @needs("posix")
 @pytest.mark.parametrize("case", sorted(PROJECT_RUN_CASES))
 def test_project_cell_problems_are_violations(case: str, tmp_path: Path) -> None:
-    """A project whose checkout fails or lacks the input is one violation, never a crash of the shard."""
     repo_name = PROJECT_RUN_CASES[case]
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -2556,7 +2535,6 @@ def main(argv):
 
 @needs("posix")
 def test_identity_compares_the_output_of_runs_that_fail_alike(tmp_path: Path) -> None:
-    """Two sides that fail with the same status and message but wrote different files are a difference."""
     repo = tmp_path / "repo"
     _fake_generator(repo, ["first"], None)
     package = repo / "src" / "datamodel_code_generator"
@@ -2874,7 +2852,6 @@ def test_identity_picks_family_cells(case: str, tmp_path: Path, monkeypatch: pyt
 
 @needs("posix", "no-sys-monitoring")
 def test_catalog_refuses_an_interpreter_without_sys_monitoring(tmp_path: Path) -> None:
-    """`catalog` refuses Python 3.11, which records nothing a cell ran, before any worker: no catalog of no keys."""
     out = tmp_path / "catalog.json.gz"
     with pytest.raises(SystemExit) as refused:
         behaviour_diff.main(["catalog", str(out), "--select", "no/such/input", "--cache-dir", str(tmp_path / "cache")])
@@ -2893,7 +2870,6 @@ BASE_ARGUMENT_CASES = {
 
 @pytest.mark.parametrize("case", sorted(BASE_ARGUMENT_CASES))
 def test_base_gate_gets_no_head_only_option(case: str) -> None:
-    """The base's gate gets the head's arguments without `--verdicts` and `--pick`, or a prefix of either, and value."""
     argv = BASE_ARGUMENT_CASES[case]
     assert_output(f"{argv} -> {behaviour_diff.base_arguments(argv)}\n")
 
@@ -2903,7 +2879,6 @@ def test_base_gate_gets_no_head_only_option(case: str) -> None:
 )
 @needs("posix")
 def test_identity_refuses_a_shard(tmp_path: Path) -> None:
-    """A shard of an identity run cannot judge what the whole run compared: `--identity --shard 1/2` is refused."""
     argv, _ = _identity_argv(tmp_path, "tests/data/jsonschema/plain.json")
     with pytest.raises(SystemExit) as refused, redirect_stderr(stderr := StringIO()):
         behaviour_diff.main([*argv, "--shard", "1/2"])
@@ -2986,8 +2961,8 @@ def test_gate_identity_of_a_candidate_revision(tmp_path: Path) -> None:
     assert_output("\n".join([f"exit={code}", *summary]) + "\n")
 
 
+@needs("posix")
 def test_guide_writes_the_page_of_gate_cells(tmp_path: Path) -> None:
-    """`guide` reads the cells of a gate run (`--cells`) and writes the page data of the release they compare."""
     cells = tmp_path / "cells.jsonl"
     row = {"input": "tests/data/jsonschema/person.json", "file_type": "jsonschema", "type": "pydantic_v2.BaseModel"}
     row |= {"options": "default", "kind": "default", "class": "same", "notes": [], "accepted_by": []}
@@ -3027,7 +3002,6 @@ def _tree(directory: Path) -> dict[str, str]:
 
 @needs("posix")
 def test_record_shards_merge_into_the_unsharded_record(tmp_path: Path) -> None:
-    """The records of `record --shard I/N` merge into the unsharded record; a missing shard fails the merge."""
     common = [
         "0.0.0",
         str(ROOT),
@@ -3082,7 +3056,6 @@ def test_record_shards_merge_into_the_unsharded_record(tmp_path: Path) -> None:
 
 @needs("posix")
 def test_records_follow_the_signer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A record carries the hash of the signer that wrote it; signatures and records of two signers do not mix."""
     common = [
         "0.0.0",
         str(ROOT),
@@ -3140,8 +3113,8 @@ def test_records_follow_the_signer(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     assert_output("\n".join(lines).replace(str(tmp_path), "<tmp>") + "\n")
 
 
+@needs("posix")
 def test_shard_argument_and_shard_part_records(tmp_path: Path) -> None:
-    """A malformed `--shard` is a usage error and `query` refuses a record that is only one shard part."""
     usage = []
     for command in (["record", "0.0.0", str(ROOT)], ["gate", "0.0.0"]):
         with pytest.raises(SystemExit) as error, redirect_stderr(StringIO()) as stderr:
@@ -3175,7 +3148,6 @@ class _MetaWithCallable:
     ],
 )
 def test_meta_items_drop_memory_addresses(meta: object) -> None:
-    """Metadata whose text carries a memory address is dropped, whether it is a dataclass or not."""
     assert_output(json.dumps(meta_items(meta)) + "\n")
 
 
@@ -3261,7 +3233,6 @@ def test_constraint_spellings(before: str, after: str) -> None:
     ],
 )
 def test_annotation_text_of_other_metadata(annotation: str) -> None:
-    """Metadata that is no constraint class keeps its own text; a call or value that cannot be resolved its source."""
     module = ModuleType("generated")
     exec(CONSTRAINT_SPELLING_NAMESPACE, module.__dict__)
     assert_output(canonical(annotation, Context(module), meta=True) + "\n")
@@ -4811,7 +4782,6 @@ def _cells_run(case: CellsCase, tmp_path: Path, python: str) -> tuple[str, str]:
 
 @needs("posix")
 def test_guide_runs_the_gate_of_the_release(tmp_path: Path, shared_root: Path) -> None:
-    """Without `--cells`, `guide` runs the gate of the release against the previous one and writes its page."""
     repo = tmp_path / "repo"
     _cells_project(CellsCase("pass", "release run", base=COMMENT_OTHER | OUTPUT_TEXT_OTHER), repo)
     release = _git("rev-parse", CELLS_TAG, cwd=repo)
@@ -4829,7 +4799,6 @@ def test_guide_runs_the_gate_of_the_release(tmp_path: Path, shared_root: Path) -
 
 @pytest.mark.allow_direct_assert("the shipped table's keys are the oracle, never a stored output a fix run accepts")
 def test_shipped_allowlist_accepts_nothing() -> None:
-    """Change records judge every differing cell: the shipped table keeps its `base`, `[[base_skip]]` and `families`."""
     table = tomllib.loads(behaviour_diff.DEFAULT_ALLOWLIST.read_text(encoding="utf-8"))
     assert set(table) <= {"base", "base_skip", behaviour_diff.FAMILIES_KEY}, sorted(table)
 
@@ -4840,7 +4809,6 @@ def test_shipped_allowlist_accepts_nothing() -> None:
 @needs("posix")
 @pytest.mark.parametrize("case", sorted(CELLS_CASES))
 def test_cells_oracle(case: str, tmp_path: Path, shared_root: Path) -> None:
-    """The gate gives each oracle case the verdict of the cell gate: a case that fails, fails on that verdict."""
     verdict, log = cells_verdict(CELLS_CASES[case], tmp_path, shared_root)
     assert verdict == CELLS_CASES[case].verdict, log
 
@@ -4956,7 +4924,6 @@ def test_cells_shards_report_what_the_unsharded_run_reports(case: str, tmp_path:
 def test_cells_stored_side_that_draws_nothing_fails(
     tmp_path: Path, shared_root: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A stored module whose head side wrote no draws (the timeout, a crash) fails its proof; it is no empty pass."""
     draw = behaviour_diff.stored_side
 
     def stopped(
@@ -4977,7 +4944,6 @@ def test_cells_stored_side_that_draws_nothing_fails(
 def test_cells_selector_over_the_cell_limit_is_refused(
     tmp_path: Path, shared_root: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A selector that names more cells than the limit stops the gate with a message that names the record."""
     case = CELLS_CASES["pass: options * covers the preset cells"]
     monkeypatch.setattr(behaviour_diff, "SELECTOR_CELL_LIMIT", 10)
     verdict, log = cells_verdict(case, tmp_path, shared_root)
@@ -5067,7 +5033,6 @@ KINDS_CASES = {
 
 @pytest.mark.parametrize("case", sorted(KINDS_CASES))
 def test_kinds(case: str) -> None:
-    """A cell's difference has the kinds of the facts that differ: output, exit, warnings and messages."""
     assert_output(json.dumps(sorted(kinds(FACTS_BASE, KINDS_CASES[case]))) + "\n")
 
 
@@ -5077,7 +5042,6 @@ def test_kinds(case: str) -> None:
     ids=["a fifth element", "a missing element"],
 )
 def test_kinds_refuses_facts_of_another_length(facts: str) -> None:
-    """Facts of another length are refused: an element no kind reads would never show as a difference."""
     base = json.loads(facts)
     with pytest.raises(ValueError, match="4 elements") as raised:
         kinds(base, base)
@@ -5108,7 +5072,6 @@ CHANGE_LINE_CASES: dict[str, tuple[list[Change], tuple[int, int], Warnings, tupl
 
 
 def test_change_refuses_an_aspect_the_records_cannot_name() -> None:
-    """A change's aspect is one a record's selector can name, so a new aspect is added to the records' list first."""
     with pytest.raises(ValueError, match="ASPECTS") as raised:
         Change("__init__", "Model", "colour", "red -> blue")
     assert_output(f"{raised.value}\n")
@@ -5116,7 +5079,6 @@ def test_change_refuses_an_aspect_the_records_cannot_name() -> None:
 
 @pytest.mark.parametrize("case", sorted(CHANGE_LINE_CASES))
 def test_change_lines(case: str) -> None:
-    """A cell's change lines: its behaviour changes, then its exit, warning and message lines."""
     changes, exits, warnings, messages = CHANGE_LINE_CASES[case]
     lines = change_lines(changes, exits=exits, warnings=warnings, messages=messages)
     assert_output(json.dumps(lines, indent=1) + "\n")
@@ -5190,7 +5152,6 @@ COVERS_CASES: dict[str, tuple[CellSelector, behaviour_diff.Cell]] = {
 
 @pytest.mark.parametrize("case", sorted(COVERS_CASES))
 def test_covers(case: str) -> None:
-    """A selector covers a run cell whose input its globs name over the tree, with a listed backend and option set."""
     assert_output(json.dumps(covers(*COVERS_CASES[case])) + "\n")
 
 
@@ -5796,7 +5757,6 @@ def test_judge(case: str) -> None:
 
 
 def test_write_tree_writes_back_the_bytes_an_output_was_read_with(tmp_path: Path) -> None:
-    """Write a byte that an output tree holds as a lone surrogate back as that byte (the nightly tier crashed on it)."""
     raw = b'PATTERN = "\x8f"'  # no newline: text mode writes the platform's newline
     text = raw.decode("utf-8", errors="surrogateescape")
     behaviour_diff._write_tree({"model.py": text}, tmp_path)

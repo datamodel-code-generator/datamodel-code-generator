@@ -20,7 +20,6 @@ if TYPE_CHECKING:
 
 
 def test_root_model() -> None:
-    """Test RootModel generation with optional field."""
     root_model = RootModel(
         fields=[
             DataModelFieldBase(
@@ -50,7 +49,6 @@ def test_root_model() -> None:
 
 
 def test_root_model_sequence_interface() -> None:
-    """RootModel can render sequence interface helpers."""
     root_model = RootModel(
         fields=[
             DataModelFieldBase(
@@ -95,7 +93,6 @@ def test_root_model_sequence_interface() -> None:
 
 
 def test_root_model_sequence_interface_with_decorator() -> None:
-    """RootModel sequence interface keeps decorators before the class definition."""
     root_model = RootModel(
         decorators=["@some_decorator"],
         fields=[
@@ -116,7 +113,6 @@ def test_root_model_sequence_interface_with_decorator() -> None:
 
 
 def test_root_model_sequence_interface_rejects_unsupported_custom_template(tmp_path: Path) -> None:
-    """Unsupported custom RootModel templates fail when sequence interface helpers are requested."""
     template_path = tmp_path / "pydantic_v2" / "RootModel.jinja2"
     template_path.parent.mkdir()
     template_path.write_text(
@@ -142,7 +138,6 @@ def test_root_model_sequence_interface_rejects_unsupported_custom_template(tmp_p
 
 
 def test_root_model_sequence_interface_accepts_supported_custom_template(tmp_path: Path) -> None:
-    """Custom RootModel templates can opt in by rendering sequence template variables."""
     template_path = tmp_path / "pydantic_v2" / "RootModel.jinja2"
     template_path.parent.mkdir()
     template_path.write_text(
@@ -188,7 +183,6 @@ def test_root_model_sequence_interface_accepts_supported_custom_template(tmp_pat
 
 
 def test_root_model_sequence_interface_add_any_import() -> None:
-    """Sequence interface helpers import Any when the wrapped item type is Any."""
     root_model = RootModel(
         fields=[
             DataModelFieldBase(
@@ -238,7 +232,6 @@ def test_root_model_custom_base_class_is_ignored() -> None:
 
 @pytest.mark.parametrize("additional_properties", [True, False])
 def test_root_model_ignores_extra_config(additional_properties: bool) -> None:
-    """RootModel must not render ConfigDict(extra=...) because Pydantic rejects it."""
     root_model = RootModel(
         fields=[
             DataModelFieldBase(
@@ -256,7 +249,6 @@ def test_root_model_ignores_extra_config(additional_properties: bool) -> None:
 
 
 def test_root_model_ignores_arbitrary_types_config() -> None:
-    """RootModel must not render arbitrary_types_allowed for custom root types."""
     root_model = RootModel(
         fields=[
             DataModelFieldBase(
@@ -272,7 +264,6 @@ def test_root_model_ignores_arbitrary_types_config() -> None:
 
 
 def test_root_model_renders_existing_config_object() -> None:
-    """RootModel renders config objects with their derived config_items."""
     root_model = RootModel(
         fields=[
             DataModelFieldBase(
@@ -298,7 +289,6 @@ def test_root_model_renders_existing_config_object() -> None:
 
 
 def test_root_model_renders_late_config_dict() -> None:
-    """RootModel syncs config_items for config added after initialization."""
     root_model = RootModel(
         fields=[
             DataModelFieldBase(
@@ -319,7 +309,6 @@ def test_root_model_renders_late_config_dict() -> None:
 
 
 def test_root_model_renders_late_config_after_literal_validation() -> None:
-    """A config set after a render with literal validation replaces the config that render synthesized."""
     root_model = RootModel(
         fields=[
             DataModelFieldBase(
@@ -346,7 +335,6 @@ def test_root_model_renders_late_config_after_literal_validation() -> None:
 
 
 def test_root_model_include_only_custom_dir_keeps_builtin_context_safe(tmp_path: Path) -> None:
-    """A custom include directory does not make the built-in RootModel context raw."""
     root_model = RootModel(
         fields=[DataModelFieldBase(name="root", data_type=DataType(type="str"), required=True)],
         reference=Reference(name="Root", path="Root"),
@@ -359,7 +347,6 @@ def test_root_model_include_only_custom_dir_keeps_builtin_context_safe(tmp_path:
 
 
 def test_root_model_rejects_external_config_items() -> None:
-    """Built-in RootModel rendering reserves its code-bearing config items."""
     root_model = RootModel(
         fields=[
             DataModelFieldBase(

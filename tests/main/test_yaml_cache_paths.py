@@ -22,7 +22,6 @@ _SAME_MTIME_NS = 1_234_567_890_000_000_000
 def test_load_yaml_dict_from_path_keeps_relative_cwd_cache_entries_distinct(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Parse same-named YAML schemas by their caller-relative locations."""
     schema_root = tmp_path / "schemas"
     for directory_name in ("a", "b"):
         shutil.copytree(_YAML_CACHE_DATA_PATH / directory_name, schema_root / directory_name)

@@ -18,7 +18,6 @@ CASES = json.loads((DATA / "generation_platform/attempts.json").read_text())
 
 @pytest.mark.parametrize("case", CASES, ids=operator.itemgetter("name"))
 def test_generation_attempt_lifetime(case: dict[str, str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Preserve the independent S01 trace oracle with real target session ownership."""
     failure = case.get("failure", "")
     source = (DATA / "generation_platform" / case["input"]).resolve()
     if failure in {"source_change", "discard"}:

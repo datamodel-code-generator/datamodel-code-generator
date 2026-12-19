@@ -142,7 +142,6 @@ def test_dataclass_kw_only_true_only() -> None:
 
 
 def test_dataclass_legacy_keyword_only() -> None:
-    """Test that legacy 'frozen' argument is supported if dataclass_arguments is not set."""
     reference = Reference(path="TestModel", name="TestModel")
     field = DataModelField(
         name="field1",
@@ -161,7 +160,6 @@ def test_dataclass_legacy_keyword_only() -> None:
 
 
 def test_dataclass_legacy_frozen() -> None:
-    """Test that legacy 'frozen' argument is supported if dataclass_arguments is not set."""
     reference = Reference(path="TestModel", name="TestModel")
     field = DataModelField(
         name="field1",
@@ -199,7 +197,6 @@ def test_dataclass_with_custom_dataclass_arguments() -> None:
 
 
 def test_dataclass_both_legacy_and_dataclass_arguments() -> None:
-    """Test that dataclass_arguments take precedence over legacy flags."""
     reference = Reference(path="TestModel", name="TestModel")
     field = DataModelField(
         name="field1",

@@ -137,7 +137,6 @@ def placement_problems(records: Iterable[Placement]) -> list[str]:
 
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
 def test_decision_homes_are_defined_in_src() -> None:
-    """Every home of a record is a definition of src/ that the record's core cell names."""
     problems = _problems(DECISION_HOMES)
 
     assert not problems, "\n".join(problems)
@@ -145,7 +144,6 @@ def test_decision_homes_are_defined_in_src() -> None:
 
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
 def test_an_explicit_core_cell_says_more_than_its_homes() -> None:
-    """A record leaves `core` out where the cell is the list of its homes, so none repeats it."""
     repeated = [
         f"{record.decision[:60]}..."
         for record in DECISION_HOMES
@@ -157,7 +155,6 @@ def test_an_explicit_core_cell_says_more_than_its_homes() -> None:
 
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
 def test_places_of_a_not_routed_cell_are_read_back() -> None:
-    """The places a cell lists are the unrouted places of its record, which `where` reads from the page."""
     problems = [
         f"{record.decision[:60]}...: the cell lists {read} for {places}"
         for record in DECISION_HOMES
@@ -170,7 +167,6 @@ def test_places_of_a_not_routed_cell_are_read_back() -> None:
 
 @pytest.mark.allow_direct_assert("a pure rule of two strings, checked as a table")
 def test_a_place_holds_the_scopes_below_it() -> None:
-    """A def holds its scopes within and a module its defs."""
     assert [
         Caller("types.py", "DataType").holds("types.py", "DataType.type_hint"),
         Caller("types.py", "DataType").holds("types.py", "Other"),
@@ -181,7 +177,6 @@ def test_a_place_holds_the_scopes_below_it() -> None:
 
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
 def test_decisions_are_recorded_once() -> None:
-    """No two records hold the same decision."""
     repeated = [decision for decision, count in Counter(r.decision for r in DECISION_HOMES).items() if count > 1]
 
     assert not repeated, "\n".join(repeated)
@@ -189,7 +184,6 @@ def test_decisions_are_recorded_once() -> None:
 
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
 def test_the_page_table_is_written_from_the_records() -> None:
-    """The decision table of docs/architecture.md is the table the records write, row for row."""
     docs = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
     written = f"{DECISION_BEGIN_MARKER}{generate_decision_table()}{DECISION_END_MARKER}"
 
@@ -198,7 +192,6 @@ def test_the_page_table_is_written_from_the_records() -> None:
 
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
 def test_placements_name_passes_of_the_pipeline_tables() -> None:
-    """Every pass a placement row puts its decision after is a pass of the pipeline tables and named by its place."""
     problems = placement_problems(PLACEMENTS)
 
     assert not problems, "\n".join(problems)
@@ -206,7 +199,6 @@ def test_placements_name_passes_of_the_pipeline_tables() -> None:
 
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
 def test_the_placement_table_is_written_from_the_records() -> None:
-    """The placement table of docs/architecture.md is the table the records write, row for row."""
     docs = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
     written = f"{PLACEMENT_BEGIN_MARKER}{generate_placement_table()}{PLACEMENT_END_MARKER}"
 
@@ -215,7 +207,6 @@ def test_the_placement_table_is_written_from_the_records() -> None:
 
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
 def test_builder_homes_are_stated_and_defined() -> None:
-    """Every builder record's passage is on the page and names its builder; src/ defines what it names."""
     page = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
     problems = builder_problems(default_repo(), BUILDER_HOMES, page)
 
@@ -362,7 +353,6 @@ def _seeded_builder_repo(root: Path) -> Repo:
 
 @pytest.mark.allow_direct_assert("the problems of seeded records are the check's verdict, not a stored output")
 def test_builder_problems_on_seeded_records(tmp_path: Path) -> None:
-    """A passage the page lacks or that names another builder, a missing def, no table, no reach are problems."""
     records = (
         *SEEDED_BUILDERS,
         BuilderHome(
@@ -420,7 +410,6 @@ SEEDED_PLACEMENTS = (
 
 @pytest.mark.allow_direct_assert("the problems of seeded records are the check's verdict, not a stored output")
 def test_placement_check_fails_on_seeded_records() -> None:
-    """A pass no table runs, unnamed or left out, a fact of no table, a repeat: problems."""
     assert placement_problems(SEEDED_PLACEMENTS) == [
         "seeded: a pass no table runs...: no_such_pass is no pass of the pipeline tables",
         "seeded: a pass the place cell does not name...: the place cell does not name name_models",

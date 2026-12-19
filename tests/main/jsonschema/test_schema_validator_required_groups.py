@@ -135,7 +135,6 @@ def test_schema_validator_required_groups(output_file: Path, option: tuple[str, 
 
 @pytest.mark.parametrize("template", ["builtin_jinja", "custom_directory"])
 def test_schema_validator_required_groups_templates(output_file: Path, tmp_path: Path, template: str) -> None:
-    """Check the branch group rules through the built-in templates and an empty template folder."""
     custom_dirs = {
         "builtin_jinja": TEMPLATE_DIR,
         "custom_directory": tmp_path,
@@ -274,7 +273,6 @@ def test_schema_validator_required_groups_modules(output_dir: Path) -> None:
 
 
 def test_schema_validator_required_groups_read_only(output_file: Path) -> None:
-    """A request model keeps the branch and site group rules of its properties and drops those of a read-only one."""
     run_main_and_assert(
         input_path=READ_ONLY_PATH,
         output_path=output_file,
@@ -498,7 +496,6 @@ def test_schema_validator_required_groups_sites(output_file: Path, option: tuple
 
 
 def test_schema_validator_required_groups_sites_draft_7(output_file: Path) -> None:
-    """Leave the keywords beside a draft-07 ``$ref`` unchecked, as that draft ignores them; an allOf site checks."""
     run_main_and_assert(
         input_path=SITES_DRAFT_7_PATH,
         output_path=output_file,
@@ -615,7 +612,6 @@ def test_schema_validator_required_groups_unbuilt_root(
     "option", [(), ("--allow-population-by-field-name",)], ids=["default", "population_by_field_name"]
 )
 def test_schema_validator_required_groups_mapped_site(output_file: Path, option: tuple[str, ...]) -> None:
-    """Check a site whose ``$ref`` --external-ref-mapping maps by JSON names; none where field names may key it."""
     with _site_warnings(option):
         run_main_and_assert(
             input_path=MAPPED_SITE_PATH,

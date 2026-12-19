@@ -88,7 +88,6 @@ def test_restated_field_below_keyword_only_struct(output_file: Path, shape: str,
 
 
 def test_restated_field_below_keyword_only_struct_use_default(output_file: Path) -> None:
-    """Under ``--use-default`` the field that ``L`` declares again with a default stays required, after one."""
     run_main_and_assert(
         input_path=INPUTS / "use_default.json",
         output_path=output_file,
@@ -107,7 +106,6 @@ def test_restated_field_below_keyword_only_struct_use_default(output_file: Path)
     ],
 )
 def test_restated_field_below_keyword_only_struct_modules(output_dir: Path, option_set: tuple[str, ...]) -> None:
-    """Each of the three structs in a module of its own: only the module of ``Leaf`` changes."""
     run_main_and_assert(
         input_path=OPENAPI_INPUTS / "modules.json",
         output_path=output_dir,
@@ -186,7 +184,6 @@ def test_restated_field_below_keyword_only_struct_keeps(
 def test_restated_field_below_keyword_only_struct_other_backends(
     output_file: Path, output_model_type: str, stem: str
 ) -> None:
-    """Dataclasses keep a field declared again where it was first declared, so their output stays as it was."""
     run_main_and_assert(
         input_path=INPUTS / f"{stem}.json",
         output_path=output_file,
@@ -200,7 +197,6 @@ def test_restated_field_below_keyword_only_struct_other_backends(
 def test_restated_field_below_keyword_only_struct_other_backends_modules(
     output_dir: Path, output_model_type: str
 ) -> None:
-    """The modules of dataclasses stay as they were."""
     run_main_and_assert(
         input_path=OPENAPI_INPUTS / "modules.json",
         output_path=output_dir,

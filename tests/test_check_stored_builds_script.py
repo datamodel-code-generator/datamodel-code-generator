@@ -400,7 +400,6 @@ def heki_run(tmp_path_factory: pytest.TempPathFactory) -> tuple[int, dict[tuple[
     "each shape's verdict is the check's contract and is compared with the table of shapes in this module"
 )
 def test_reports_each_heki_shape(name: str, heki_run: tuple[int, dict[tuple[str, str], list[str]], str]) -> None:
-    """Each heki shape the libraries refuse fails at its stage with the library's own exception, unexempted."""
     code, rows, _ = heki_run
     stage, error, _ = HEKI_SHAPES[name]
     assert code == 1
@@ -411,7 +410,6 @@ def test_reports_each_heki_shape(name: str, heki_run: tuple[int, dict[tuple[str,
 @pytest.mark.parametrize("name", sorted(OK_CONTROLS))
 @pytest.mark.allow_direct_assert("a control has no row, which no stored output can say")
 def test_ok_controls_pass(name: str, heki_run: tuple[int, dict[tuple[str, str], list[str]], str]) -> None:
-    """The controls build: no row names them."""
     _, rows, _ = heki_run
     assert not [key for key in rows if key[0] == name]
 
@@ -463,7 +461,6 @@ def test_values_find_an_every_value_constraint(tmp_path: Path, capsys: pytest.Ca
 
 @pytest.mark.allow_direct_assert("the verdict of each quote is compared with the table of quotes in the test")
 def test_exempt_on_purpose_needs_quote(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """An on-purpose line exempts its objects only when its quote is in the test's texts; else it is a problem."""
     repo = _repo(
         tmp_path,
         {
@@ -538,7 +535,6 @@ def _line(
 def test_upstream_entry_needs_version(
     line: str, problem: str | None, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Each kind needs its fact: upstream a library version, bug an issue, legacy a real option or preset."""
     repo = _repo(tmp_path, {"untagged.py": HEKI_SHAPES["ms_untagged_two"][2]})
     _write(repo, {check_stored_builds.EXEMPTIONS: line})
     code, out, _ = _check(repo, capsys)
@@ -548,7 +544,6 @@ def test_upstream_entry_needs_version(
 
 @pytest.mark.allow_direct_assert("the verdict each table line gives is compared with the expected one")
 def test_line_covers_the_errors_it_names(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A line covers a failure of the exception class it names; the same object failing with another class fails."""
     repo = _repo(tmp_path, {"untagged.py": HEKI_SHAPES["ms_untagged_two"][2]})
     verdicts = {}
     for errors in (("TypeError",), ("ValueError",), ("ValueError", "TypeError")):
@@ -564,7 +559,6 @@ def test_line_covers_the_errors_it_names(tmp_path: Path, capsys: pytest.CaptureF
 
 @pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
 def test_second_failure_in_exempted_unit_fails(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A line covers the objects it names: a second refusal in the same unit still fails."""
     repo = _repo(
         tmp_path,
         {
@@ -597,7 +591,6 @@ def test_second_failure_in_exempted_unit_fails(tmp_path: Path, capsys: pytest.Ca
 
 @pytest.mark.allow_direct_assert("the units a run selects are the contract, compared with the case")
 def test_changed_only_selection(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """With a base, an unchanged failing unit is not run; a changed or added one is."""
     repo = _repo(tmp_path, {"old.py": HEKI_SHAPES["enum_int_str"][2], "kept.py": "VALUE = 1\n"})
     _git(repo, "checkout", "-q", "-b", "change")
     _write(repo, {f"{EXPECTED}/kept.py": "VALUE = 2\n"})
@@ -628,7 +621,6 @@ def test_trigger_change_runs_all(path: str, tmp_path: Path, capsys: pytest.Captu
 def test_many_changed_units_build_only(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Above `VALUES_LIMIT` changed units a run builds them only and says the nightly tier draws their values."""
     repo = _repo(tmp_path, {"a.py": "VALUE = 1\n", "b.py": "VALUE = 1\n"})
     length_on_int = "from pydantic import BaseModel, Field\n\nclass Count(BaseModel):\n    n: int = Field(min_length=1)"
     _write(repo, {f"{EXPECTED}/a.py": f"{length_on_int}\n", f"{EXPECTED}/b.py": f"{length_on_int}\n"})
@@ -666,7 +658,6 @@ def test_generated_module_under_another_suffix(tmp_path: Path, capsys: pytest.Ca
 
 @pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
 def test_units_build_with_a_fixed_hash_seed(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Every unit builds with the same hash seed, so a verdict that depends on the order of a set never flips."""
     repo = _repo(tmp_path, {"seeded.py": "import sys\n\nif sys.flags.hash_randomization:\n    raise ValueError\n"})
     code, _out, rows = _check(repo, capsys)
     assert (code, rows) == (0, {})
@@ -674,7 +665,6 @@ def test_units_build_with_a_fixed_hash_seed(tmp_path: Path, capsys: pytest.Captu
 
 @pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
 def test_worker_death_fails_its_unit_and_the_units_left(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A unit that kills its worker fails as a whole, and so does every unit no worker was left to build."""
     repo = _repo(
         tmp_path,
         {
@@ -738,7 +728,6 @@ def test_alias_of_arbitrary_class_retried_with_config(
 
 @pytest.mark.allow_direct_assert("the failing objects of a run on a temporary repository are the contract")
 def test_alias_of_msgspec_output_built_with_msgspec(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """An alias of msgspec output builds with msgspec: one naming a `Meta` constraint, one of an alias-only module."""
     repo = _repo(
         tmp_path,
         {
@@ -775,7 +764,6 @@ def test_alias_of_msgspec_output_built_with_msgspec(tmp_path: Path, capsys: pyte
 
 @pytest.mark.allow_direct_assert("the verdict of a run on a temporary repository is the contract")
 def test_draw_budget_not_a_failure(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """An object whose draws outrun the budget is reported as not drawn, and the check passes."""
     repo = _repo(
         tmp_path,
         {"slow.py": "from pydantic import BaseModel\n\nclass Deep(BaseModel):\n    a: list[dict[str, list[int]]]\n"},
@@ -788,7 +776,6 @@ def test_draw_budget_not_a_failure(tmp_path: Path, capsys: pytest.CaptureFixture
 
 @pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
 def test_child_crash_and_timeout(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A unit that kills its process or hangs fails as a whole; the other units still build."""
     repo = _repo(
         tmp_path,
         {
@@ -810,7 +797,6 @@ def test_child_crash_and_timeout(tmp_path: Path, capsys: pytest.CaptureFixture[s
 
 @pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
 def test_line_covers_the_messages_it_names(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A line naming messages covers only the missing module or the timeout phase it names, not another one."""
     repo = _repo(
         tmp_path,
         {
@@ -859,7 +845,6 @@ def test_line_covers_the_messages_it_names(tmp_path: Path, capsys: pytest.Captur
 
 @pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
 def test_draw_crash_fails_the_unit(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A model whose schema kills the process that draws its values fails its unit as a crash."""
     repo = _repo(
         tmp_path,
         {
@@ -929,7 +914,6 @@ def test_draw_dies_with_its_unit(tmp_path: Path, capsys: pytest.CaptureFixture[s
 
 @pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
 def test_child_stalls_after_its_result(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A unit whose process writes its result and then does not end is judged by its result within the unit's time."""
     repo = _repo(tmp_path, {"stall.py": "import os\nimport time\n\nos._exit = lambda status: time.sleep(600)\n"})
     started = time.monotonic()
     code, _out, rows = _check(repo, capsys, "--all", "--timeout", "3")
@@ -951,7 +935,6 @@ why = "r"
 
 @pytest.mark.allow_direct_assert("the verdicts and problems of a run on a temporary repository are the contract")
 def test_timeout_line_gives_a_unit_more_time(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A `[[timeout]]` line gives the units of its test item the seconds it names; other units keep the run's."""
     repo = _repo(
         tmp_path,
         {"slow.py": "import time\n\ntime.sleep(2)\n", "slower.py": "import time\n\ntime.sleep(60)\n"},
@@ -1375,7 +1358,6 @@ def test_failure_on_a_line_the_test_wrote(tmp_path: Path, capsys: pytest.Capture
 
 @pytest.mark.allow_direct_assert("the summary line of a run on a temporary repository is the contract")
 def test_module_printing_to_stdout(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A unit that prints while it is imported changes neither the result nor the summary."""
     repo = _repo(
         tmp_path, {"loud.py": 'import sys\n\nprint("{not json")\nprint("noise", file=sys.stderr)\nVALUE = 1\n'}
     )
@@ -1408,13 +1390,11 @@ def test_module_printing_to_stdout(tmp_path: Path, capsys: pytest.CaptureFixture
 )
 @pytest.mark.allow_direct_assert("a pure function's result is compared with the parameter")
 def test_alias_names(source: str, names: list[str]) -> None:
-    """The module-level aliases of a source, by each form; other bindings are none."""
     assert check_stored_builds.alias_names(source) == names
 
 
 @pytest.mark.allow_direct_assert("the counts the ratchet prints for a tree are the contract")
 def test_ratchet_counts_lines_that_only_fall(tmp_path: Path) -> None:
-    """The ratchet counts the bug, legacy and upstream lines per kind; on-purpose lines and a broken table differ."""
     table = tmp_path / "tree" / check_stored_builds.EXEMPTIONS
     table.parent.mkdir(parents=True)
     script = [

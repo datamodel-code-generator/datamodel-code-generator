@@ -146,7 +146,6 @@ SELECTOR_CASES: dict[str, dict[str, object]] = {
 
 @pytest.mark.parametrize("case", sorted(SELECTOR_CASES))
 def test_parse_entry_cells(case: str) -> None:
-    """`[[change.cells]]` tables become selectors (`"*"` is None); each that is none is refused with every reason."""
     record, problems = parse_entry(SELECTOR_CASES[case], "unreleased/x.toml")
     cells = [asdict(selector) for selector in record.cells] if record else None
     assert_output(json.dumps({"cells": cells, "problems": problems}, indent=1) + "\n")
@@ -339,7 +338,6 @@ STAMPED_CASES = {
 
 @pytest.mark.parametrize("case", sorted(STAMPED_CASES))
 def test_without_cells(case: str) -> None:
-    """The stamp drops each `[[change.cells]]` table up to the next table; cells written otherwise are refused."""
     try:
         output = without_cells(STAMPED_CASES[case])
     except ValueError as error:
@@ -364,7 +362,6 @@ SURFACE_CASES: dict[str, CellSelector] = {
 
 @pytest.mark.parametrize("case", sorted(SURFACE_CASES))
 def test_selector_surface(case: str) -> None:
-    """A selector's option sets name each option, each value and each preset's date as surface items."""
     assert_output(json.dumps(selector_surface(SURFACE_CASES[case])) + "\n")
 
 
@@ -436,6 +433,5 @@ OWNER_CASES: dict[str, tuple[str, str]] = {
 
 @pytest.mark.parametrize("case", sorted(OWNER_CASES))
 def test_owner_of(case: str) -> None:
-    """A stored output is told from model output by its test node and label."""
     nodeid, label = OWNER_CASES[case]
     assert_output(f"{owner_of(nodeid, label).value}\n")

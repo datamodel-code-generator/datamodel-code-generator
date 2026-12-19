@@ -26,7 +26,6 @@ _PACKAGE_IMPORTS = [("", None), ("parent", "ParentModel"), ("parent.child", None
 def test_generate_reuse_with_empty_modules(
     output_dir: Path, include_api: bool, module_path: str, model_name: str | None
 ) -> None:
-    """Compare generated package bytes and import each retained module and model."""
     run_generate_file_and_assert(
         input_path=OPEN_API_DATA_PATH / "all_exports_no_child.yaml",
         output_path=output_dir,
@@ -46,7 +45,6 @@ def test_generate_reuse_with_empty_modules(
 def test_cli_reuse_with_empty_modules(
     output_dir: Path, include_api: bool, module_path: str, model_name: str | None
 ) -> None:
-    """Compare CLI package bytes, then explicitly import each retained module and model."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "all_exports_no_child.yaml",
         output_path=output_dir,

@@ -153,7 +153,6 @@ def jobs_project(tmp_path: Path) -> dict[str, Path]:
 
 @freeze_time("2019-07-26")
 def test_main(output_file: Path) -> None:
-    """Test basic main function with OpenAPI input."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api.yaml",
         output_path=output_file,
@@ -163,7 +162,6 @@ def test_main(output_file: Path) -> None:
 
 @freeze_time("2019-07-26")
 def test_main_base_class(output_file: Path, tmp_path: Path) -> None:
-    """Test main function with custom base class."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api.yaml",
         output_path=output_file,
@@ -195,7 +193,6 @@ def test_main_modular(output_dir: Path) -> None:
 @pytest.mark.isolate_builtin_formatter_config
 @freeze_time(TIMESTAMP)
 def test_main_modular_no_file(capsys: pytest.CaptureFixture[str]) -> None:
-    """Preserve legacy concatenated modular text stdout by default."""
     run_main_with_args(
         ["--input", str(OPEN_API_DATA_PATH / "modular.yaml")],
         expected_exit=Exit.OK,
@@ -213,7 +210,6 @@ def test_main_modular_no_file(capsys: pytest.CaptureFixture[str]) -> None:
     ],
 )
 def test_main_fail_on_multi_module_stdout(input_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Reject concatenated modular text only when explicitly requested."""
     run_main_with_args(
         [
             "--input",
@@ -268,7 +264,6 @@ def test_fail_on_multi_module_stdout_single_file(capsys: pytest.CaptureFixture[s
 @pytest.mark.isolate_builtin_formatter_config
 @freeze_time(TIMESTAMP)
 def test_main_modular_json_no_file(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test modular JSON output preserves each generated module on stdout."""
     run_main_with_args(
         [
             "--input",
@@ -288,7 +283,6 @@ def test_main_modular_json_no_file(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_single_module_mapping_text_stdout(capsys: pytest.CaptureFixture[str]) -> None:
-    """Preserve valid text stdout for a generated mapping with one module."""
     module = "class Model:\n    pass"
     _write_generated_result({("model.py",): module}, None, fail_on_multi_module_stdout=True)
 
@@ -306,7 +300,6 @@ def test_main_modular_filename(output_file: Path) -> None:
 
 @pytest.mark.isolate_builtin_formatter_config
 def test_main_no_file(capsys: pytest.CaptureFixture[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test main function on non-modular file with no output name."""
     monkeypatch.chdir(tmp_path)
 
     with freeze_time(TIMESTAMP):
@@ -347,7 +340,6 @@ def test_main_custom_template_dir(
 @needs("black-before-24")
 @freeze_time("2019-07-26")
 def test_pyproject(output_file: Path, tmp_path: Path) -> None:
-    """Test main function with pyproject.toml configuration."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api.yaml",
         output_path=output_file,
@@ -358,7 +350,6 @@ def test_pyproject(output_file: Path, tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("language", ["UK", "US"])
 def test_pyproject_respects_both_spellings_of_capitalize_enum_members_flag(language: str, tmp_path: Path) -> None:
-    """Test that both UK and US spellings of capitalise are accepted."""
     pyproject_toml_data = f"""
 [tool.datamodel-codegen]
 capitali{"s" if language == "UK" else "z"}e-enum-members = true
@@ -395,7 +386,6 @@ input-file-type = "jsonschema"
 
 @freeze_time("2019-07-26")
 def test_pyproject_with_tool_section(output_file: Path, tmp_path: Path) -> None:
-    """Test that a pyproject.toml with [tool.datamodel-codegen] section is found and applied."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 target-python-version = "3.10"
@@ -553,7 +543,6 @@ def test_main_use_field_description_example(output_file: Path) -> None:
 
 @freeze_time("2022-11-11")
 def test_main_use_field_description_example_dataclass(output_file: Path) -> None:
-    """Test single example docstrings with dataclass output."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "single_line_description_with_example.json",
         output_path=output_file,
@@ -748,7 +737,6 @@ def test_capitalise_enum_members_and_use_subclass_enum_builtin_conflict(output_f
 
 
 def test_use_subclass_enum_builtin_conflict_no_capitalise(output_file: Path) -> None:
-    """Test use-subclass-enum without capitalise adds underscore for builtin conflicts."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "enum_builtin_conflict_two.json",
         output_path=output_file,
@@ -763,7 +751,6 @@ def test_use_subclass_enum_builtin_conflict_no_capitalise(output_file: Path) -> 
 
 
 def test_no_subclass_enum_no_capitalise_builtin_names(output_file: Path) -> None:
-    """Test default behavior with builtin names has no underscore suffix."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "enum_builtin_conflict_two.json",
         output_path=output_file,
@@ -833,7 +820,6 @@ def test_generate_pyproject_config_with_list_options(capsys: pytest.CaptureFixtu
 
 
 def test_generate_pyproject_config_with_float_option(capsys: pytest.CaptureFixture[str]) -> None:
-    """Serialize finite floating-point CLI options as TOML values."""
     run_main_with_args(
         ["--generate-pyproject-config", "--http-timeout", "1.5"],
         capsys=capsys,
@@ -843,7 +829,6 @@ def test_generate_pyproject_config_with_float_option(capsys: pytest.CaptureFixtu
 
 
 def test_generate_pyproject_config_float_round_trip(tmp_path: Path, output_file: Path) -> None:
-    """Preserve normal output when generated floating-point config is used."""
     config_output = generate_pyproject_config(Namespace(http_timeout=1.5))
     assert_output(config_output, name="config")
     tomllib.loads(config_output)
@@ -872,7 +857,6 @@ def test_generate_pyproject_config_float_round_trip(tmp_path: Path, output_file:
 
 
 def test_pyproject_delimited_list_options_accept_toml_lists(tmp_path: Path, output_file: Path) -> None:
-    """Read the options the command line writes as a comma-separated string from pyproject.toml as TOML lists too."""
     (tmp_path / "pyproject.toml").write_text(
         "[tool.datamodel-codegen]\n"
         'additional-imports = ["typing.final", "functools.lru_cache"]\n'
@@ -936,7 +920,6 @@ def test_generate_pyproject_config_excludes_meta_options(capsys: pytest.CaptureF
 def test_generated_config_leaves_out_the_option_only_the_command_line_reads(
     command_args: list[str], tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Leave out of generated configuration and commands the stdout option that pyproject.toml does not read."""
     (tmp_path / "pyproject.toml").write_text(
         '[tool.datamodel-codegen]\ninput = "m.json"\nfail-on-multi-module-stdout = true\n', encoding="utf-8"
     )
@@ -959,7 +942,6 @@ def test_generate_pyproject_config_with_enum_option(capsys: pytest.CaptureFixtur
 
 
 def test_generate_pyproject_config_escapes_toml_strings(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-pyproject-config escapes special characters in TOML basic strings."""
     run_main_with_args(
         [
             "--generate-pyproject-config",
@@ -1035,7 +1017,6 @@ strict-types = ["str", "int"]
 def test_generate_cli_command_writes_an_empty_list_as_the_option_off(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Write an empty list as the --no- option of the parser, and leave out one that has no --no- option."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 input = "schema.yaml"
@@ -1051,7 +1032,6 @@ strict-types = []
 def test_generate_cli_command_writes_an_empty_formatters_list_as_no_formatters(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Write ``formatters = []`` as --no-formatters, so that the command alone leaves the output unformatted too."""
     shutil.copy(JSON_SCHEMA_DATA_PATH / "pet_simple.json", tmp_path / "schema.json")
     (pyproject_toml := tmp_path / "pyproject.toml").write_text(
         """[tool.datamodel-codegen]
@@ -1073,7 +1053,6 @@ formatters = []
 def test_generate_pyproject_config_writes_no_formatters_as_an_empty_formatters_list(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Write --no-formatters as ``formatters = []``, which --generate-cli-command writes back as --no-formatters."""
     run_main_with_args(["--generate-pyproject-config", "--no-formatters"], capsys=capsys, derived_stdout=True)
 
 
@@ -1127,7 +1106,6 @@ http-headers = ["Authorization: Bearer token", "X-Custom: value"]
 
 
 def test_generate_cli_command_with_false_boolean(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-cli-command preserves the existing negative snake-case flag."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 input = "schema.yaml"
@@ -1142,7 +1120,6 @@ snake-case-field = false
 def test_generate_cli_command_with_false_boolean_optional_actions(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test --generate-cli-command preserves false BooleanOptionalAction values."""
     shutil.copy(FALSE_BOOLEAN_OPTIONAL_ACTIONS_PYPROJECT, tmp_path / "pyproject.toml")
 
     with chdir(tmp_path):
@@ -1152,7 +1129,6 @@ def test_generate_cli_command_with_false_boolean_optional_actions(
 def test_generate_cli_command_json_with_false_boolean_optional_actions(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test JSON CLI command output preserves false BooleanOptionalAction values."""
     shutil.copy(FALSE_BOOLEAN_OPTIONAL_ACTIONS_PYPROJECT, tmp_path / "pyproject.toml")
 
     with chdir(tmp_path):
@@ -1177,7 +1153,6 @@ def test_generate_cli_command_reconstructs_false_boolean_optional_actions(
     input_name: str,
     output_model_type: str,
 ) -> None:
-    """Test reconstructed CLI commands retain false BooleanOptionalAction behavior."""
     shutil.copy(JSON_SCHEMA_DATA_PATH / input_name, tmp_path / "schema.json")
     (tmp_path / "pyproject.toml").write_text(
         (DATA_PATH / "config" / "false_boolean_round_trip.toml")
@@ -1206,7 +1181,6 @@ def test_generate_cli_command_reconstructs_false_boolean_optional_actions(
 
 
 def test_generate_cli_command_with_mapping_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-cli-command prints table options in the form their CLI options accept."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 input = "schema.yaml"
@@ -1236,7 +1210,6 @@ external-ref-mapping = {}
 
 
 def test_generate_cli_command_reconstructs_mapping_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test reconstructed CLI commands apply table options like the pyproject configuration."""
     shutil.copy(JSON_SCHEMA_DATA_PATH / "person.json", tmp_path / "schema.json")
     shutil.copy(DATA_PATH / "config" / "mapping_round_trip.toml", tmp_path / "pyproject.toml")
     config_output = tmp_path / "from-config.py"
@@ -1261,7 +1234,6 @@ def test_generate_cli_command_reconstructs_mapping_options(tmp_path: Path, capsy
 def test_generate_cli_command_reconstructs_external_ref_mapping_with_equals_path(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test a reconstructed external-ref-mapping keeps a file path that contains `=`."""
     shutil.copytree(DATA_PATH / "config" / "external_ref_mapping_round_trip", tmp_path, dirs_exist_ok=True)
     config_output = tmp_path / "from-config.py"
     command_output = tmp_path / "from-command.py"
@@ -1319,7 +1291,6 @@ field-extra-keys = ["-x"]
     ],
 )
 def test_generate_cli_command_reruns(tmp_path: Path, capsys: pytest.CaptureFixture[str], settings: str) -> None:
-    """Test a printed CLI command generates what its pyproject.toml configuration generates."""
     shutil.copy(JSON_SCHEMA_DATA_PATH / "person.json", tmp_path / "O'Brien $HOME.json")
     (tmp_path / "pyproject.toml").write_text(
         f"[tool.datamodel-codegen]\ndisable-timestamp = true\n{settings}", encoding="utf-8"
@@ -1345,7 +1316,6 @@ def test_generate_cli_command_reruns(tmp_path: Path, capsys: pytest.CaptureFixtu
 
 
 def test_generate_cli_command_excludes_excluded_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-cli-command excludes options like debug, version, etc."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 input = "schema.yaml"
@@ -1366,7 +1336,6 @@ disable-warnings = true
 )
 @freeze_time("2019-07-26")
 def test_pyproject_with_profile(output_file: Path, tmp_path: Path) -> None:
-    """Test loading a named profile from pyproject.toml."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 target-python-version = "3.10"
@@ -1445,7 +1414,6 @@ BLACK_ARGS = ["--input", "schema.json", "--ignore-pyproject", "--formatters", "b
 def test_invalid_pyproject_toml_is_a_configuration_error(
     args: list[str], project_dir: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Report a pyproject.toml that is not valid TOML as an error naming the file, wherever the run reads it."""
     (tmp_path / "pyproject.toml").write_text(
         '[tool.datamodel-codegen]\ninput = "schema.json\noutput = "model.py"\n', encoding="utf-8"
     )
@@ -1468,7 +1436,6 @@ def test_invalid_pyproject_toml_is_a_configuration_error(
 
 @freeze_time("2019-07-26")
 def test_ignore_pyproject_option(output_file: Path, tmp_path: Path) -> None:
-    """Test --ignore-pyproject ignores pyproject.toml configuration."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 snake-case-field = true
@@ -1498,7 +1465,6 @@ enable-version-header = true
 
 
 def test_pyproject_profile_rejects_non_table_profiles(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Report a clean configuration error when the profiles value is not a TOML table."""
     input_file = JSON_SCHEMA_DATA_PATH / "person.json"
     output_file = tmp_path / "output.py"
     (tmp_path / "pyproject.toml").write_text(
@@ -1555,7 +1521,6 @@ def test_pyproject_path_of_an_unknown_user_is_a_configuration_error(
     args: list[str],
     option: str,
 ) -> None:
-    """A ``~user`` that names no user in a pyproject.toml path ends in an error that names the option and the value."""
     monkeypatch.chdir(tmp_path)
     (tmp_path / "pyproject.toml").write_text(pyproject, encoding="utf-8")
 
@@ -1591,7 +1556,6 @@ def test_pyproject_path_of_an_unknown_user_is_a_configuration_error(
 def test_command_line_path_of_an_unknown_user_is_a_configuration_error(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, option: str, message: str
 ) -> None:
-    """A ``~user`` that names no user in a path option ends in a configuration error, not a RuntimeError."""
     monkeypatch.chdir(tmp_path)
 
     run_main_and_assert(
@@ -1606,7 +1570,6 @@ def test_command_line_path_of_an_unknown_user_is_a_configuration_error(
 
 @freeze_time("2019-07-26")
 def test_profile_overrides_base_config_shallow_merge(output_file: Path, tmp_path: Path) -> None:
-    """Test that profile settings shallow-merge (replace) base settings for lists."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 strict-types = ["str", "int"]
@@ -1655,7 +1618,6 @@ target-python-version = "3.11"
 
 
 def test_pyproject_job_runs_selected_profile(jobs_project: dict[str, Path], tmp_path: Path) -> None:
-    """Run one named job with its reusable profile settings."""
     with chdir(tmp_path):
         run_main_with_args(["--job", "strict", "--formatters", "builtin"])
 
@@ -1664,7 +1626,6 @@ def test_pyproject_job_runs_selected_profile(jobs_project: dict[str, Path], tmp_
 
 
 def test_pyproject_jobs_run_in_toml_declaration_order(jobs_project: dict[str, Path], tmp_path: Path) -> None:
-    """Run selected jobs in TOML order even when CLI selection order differs."""
     with chdir(tmp_path):
         run_main_with_args(["--job", "strict", "--job", "plain", "--output-format", "json", "--formatters", "builtin"])
 
@@ -1673,7 +1634,6 @@ def test_pyproject_jobs_run_in_toml_declaration_order(jobs_project: dict[str, Pa
 
 
 def test_pyproject_all_jobs_runs_every_job(jobs_project: dict[str, Path], tmp_path: Path) -> None:
-    """Run every named job from the project configuration."""
     with chdir(tmp_path):
         run_main_with_args(["--all-jobs", "--formatters", "builtin"])
 
@@ -1682,7 +1642,6 @@ def test_pyproject_all_jobs_runs_every_job(jobs_project: dict[str, Path], tmp_pa
 
 
 def test_selected_jobs_defensively_rejects_all_jobs_with_named_job() -> None:
-    """Reject an invalid namespace even if selection bypasses argument parsing."""
     args = Namespace(all_jobs=True, job=["plain"])
 
     with pytest.raises(Error, match="--all-jobs cannot be used with --job"):
@@ -1690,7 +1649,6 @@ def test_selected_jobs_defensively_rejects_all_jobs_with_named_job() -> None:
 
 
 def test_pyproject_job_command_header_uses_batch_invocation(jobs_project: dict[str, Path], tmp_path: Path) -> None:
-    """Keep the reproducible job-selection command in generated file headers."""
     pyproject_path = tmp_path / "pyproject.toml"
     pyproject_path.write_text(
         pyproject_path.read_text(encoding="utf-8").replace(
@@ -1706,7 +1664,6 @@ def test_pyproject_job_command_header_uses_batch_invocation(jobs_project: dict[s
 
 
 def test_pyproject_jobs_check_does_not_write_output(jobs_project: dict[str, Path], tmp_path: Path) -> None:
-    """Check every job without replacing a stale generated file."""
     with chdir(tmp_path):
         run_main_with_args(["--all-jobs", "--formatters", "builtin"])
         run_main_with_args(["--all-jobs", "--check", "--formatters", "builtin"])
@@ -1718,7 +1675,6 @@ def test_pyproject_jobs_check_does_not_write_output(jobs_project: dict[str, Path
 
 @pytest.mark.usefixtures("jobs_project")
 def test_pyproject_jobs_json_is_one_ordered_payload(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Emit one structured JSON document whose results follow TOML declaration order."""
     with chdir(tmp_path):
         run_main_with_args(["--job", "strict", "--job", "plain", "--output-format", "json", "--formatters", "builtin"])
 
@@ -1733,7 +1689,6 @@ def test_pyproject_jobs_json_is_one_ordered_payload(tmp_path: Path, capsys: pyte
 def test_pyproject_jobs_json_keeps_unicode_line_separators_inside_strings(
     separator: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Indent the JSON of a job without breaking a string that holds U+2028, U+2029 or U+0085 of the generated file."""
     schema = {
         "title": "Pet",
         "type": "object",
@@ -1756,7 +1711,6 @@ def test_pyproject_jobs_json_keeps_unicode_line_separators_inside_strings(
 def test_pyproject_jobs_json_reports_check_results(
     jobs_project: dict[str, Path], tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Preserve each job's check payload and the batch difference exit code."""
     with chdir(tmp_path):
         run_main_with_args(["--all-jobs", "--formatters", "builtin"])
         jobs_project["strict"].write_text("stale\n", encoding="utf-8")
@@ -1783,7 +1737,6 @@ def test_pyproject_jobs_json_rejects_invalid_inner_payload_without_stdout(
     payload: str,
     error: str,
 ) -> None:
-    """Return a clean CLI error rather than partial batch JSON for malformed inner job output."""
     monkeypatch.setattr(main_module, "_generation_output_json", lambda *_args, **_kwargs: payload)
 
     with chdir(tmp_path):
@@ -1803,7 +1756,6 @@ def test_pyproject_jobs_json_rejects_invalid_inner_payload_without_stdout(
 def test_pyproject_jobs_json_publish_failure_has_no_batch_payload(
     jobs_project: dict[str, Path], tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Do not emit a successful-looking batch JSON document when transactional publication fails."""
     monkeypatch.setattr(
         main_module,
         "_publish_staged_job_plans",
@@ -1827,7 +1779,6 @@ def test_pyproject_jobs_json_publish_failure_has_no_batch_payload(
 def test_pyproject_jobs_json_spool_failure_has_no_batch_payload(
     jobs_project: dict[str, Path], tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Report a temporary spool failure without publishing code or emitting partial JSON."""
     monkeypatch.setattr(
         main_module.tempfile,
         "TemporaryFile",
@@ -1859,7 +1810,6 @@ def test_pyproject_jobs_json_spool_failure_has_no_batch_payload(
 def test_pyproject_jobs_reject_cli_command_only_modes(
     jobs_project: dict[str, Path], tmp_path: Path, capsys: pytest.CaptureFixture[str], args: list[str], message: str
 ) -> None:
-    """Reject command-only modes before a selected job can generate output."""
     with chdir(tmp_path):
         run_main_with_args(args, expected_exit=Exit.ERROR, capsys=capsys, expected_stderr_contains=message)
 
@@ -1871,7 +1821,6 @@ def test_pyproject_jobs_reject_cli_command_only_modes(
 def test_pyproject_jobs_reject_input_diff_from_every_configuration_layer_without_publication(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], provenance: str
 ) -> None:
-    """Reject inherited or explicit input comparison before staging, publication, or watch startup."""
     old_input = (JSON_SCHEMA_DATA_PATH / "person.json").resolve()
     new_input = (JSON_SCHEMA_DATA_PATH / "person.json").resolve()
     output_paths = (tmp_path / "api.py", tmp_path / "events.py")
@@ -1927,7 +1876,6 @@ emit-model-metadata = "{metadata_paths[1].as_posix()}"
 def test_pyproject_job_custom_formatter_resolves_relative_resources_from_original_output(
     tmp_path: Path,
 ) -> None:
-    """Keep formatter resource lookup at the logical output while publishing from staging."""
     output_path = tmp_path / "generated" / "models.py"
     output_path.parent.mkdir()
     shutil.copyfile(
@@ -2002,7 +1950,6 @@ def test_custom_formatter_resolves_relative_resources_from_the_output_in_every_m
 
 
 def test_custom_formatter_resolves_relative_resources_from_the_output_directory_with_ruff(tmp_path: Path) -> None:
-    """Read a relative path of the formatter kwargs where a directory output lies, also in the deferred Ruff step."""
     output_dir = tmp_path / "generated" / "models"
     output_dir.mkdir(parents=True)
     shutil.copyfile(DATA_PATH / "python" / "custom_formatters" / "license_example.txt", output_dir / "license.txt")
@@ -2062,7 +2009,6 @@ def test_pyproject_jobs_reject_incompatible_watch_modes(
     args: list[str],
     message: str,
 ) -> None:
-    """Validate the outer batch scheduler before generation or watcher startup."""
     with chdir(tmp_path):
         run_main_with_args(args, expected_exit=Exit.ERROR, capsys=capsys, expected_stderr_contains=message)
 
@@ -2076,7 +2022,6 @@ def test_pyproject_jobs_report_batch_watch_startup_error(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Report a watcher startup failure after the initial transaction publishes."""
     from datamodel_code_generator import watch
 
     def fail_watch(*_args: object, **_kwargs: object) -> Exit:
@@ -2100,7 +2045,6 @@ def test_pyproject_jobs_report_batch_watch_startup_error(
 def test_pyproject_jobs_watch_retains_failed_initial_generation_dependencies(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Retain a full batch graph when its initial watched generation cannot be staged."""
     from datamodel_code_generator.watch_dependencies import WatchDependencies
 
     input_path = tmp_path / "schema.json"
@@ -2244,7 +2188,6 @@ aliases = "unprofiled-aliases.json"
 def test_pyproject_jobs_reject_configured_command_only_modes(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], command_option: str
 ) -> None:
-    """Reject job command-only modes that would otherwise skip generation."""
     output_path = tmp_path / "output.py"
     (tmp_path / "pyproject.toml").write_text(
         f"""
@@ -2284,7 +2227,6 @@ def test_pyproject_job_input_clears_inherited_alternate_sources(
     profile_config: str,
     job_profile: str,
 ) -> None:
-    """Use the job file input instead of an inherited URL or input-model source."""
     output_path = tmp_path / "output.py"
     profile = f"\n[tool.datamodel-codegen.profiles.inherited]\n{profile_config}\n" if profile_config else ""
     (tmp_path / "pyproject.toml").write_text(
@@ -2309,7 +2251,6 @@ output = "{output_path.as_posix()}"
 
 
 def test_pyproject_job_rejects_hyphenated_input_model(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Reject the TOML spelling of an alternate input source before generation starts."""
     output_path = tmp_path / "output.py"
     (tmp_path / "pyproject.toml").write_text(
         f"""
@@ -2338,7 +2279,6 @@ output = "{output_path.as_posix()}"
 
 @pytest.mark.allow_direct_assert
 def test_pyproject_job_plan_preserves_watch_provenance(jobs_project: dict[str, Path], tmp_path: Path) -> None:
-    """Keep the resolved raw config, CLI settings, and project path for batch watch planning."""
     with chdir(tmp_path):
         args = arg_parser.parse_args([
             "--job",
@@ -2365,7 +2305,6 @@ def test_pyproject_job_plan_preserves_watch_provenance(jobs_project: dict[str, P
 
 @pytest.mark.allow_direct_assert
 def test_pyproject_job_plan_uses_base_watch_scheduler(jobs_project: dict[str, Path], tmp_path: Path) -> None:
-    """Apply base watch settings only to the outer batch scheduler."""
     pyproject_path = tmp_path / "pyproject.toml"
     pyproject_path.write_text(
         pyproject_path.read_text(encoding="utf-8").replace(
@@ -2399,7 +2338,6 @@ def test_pyproject_jobs_json_handles_unsupported_inner_payload(
     payload: str,
     context: str,
 ) -> None:
-    """Return a CLI error if a future inner job emits an unsupported JSON shape."""
     monkeypatch.setattr(
         "datamodel_code_generator.__main__._generation_output_json",
         lambda *_args, **_kwargs: payload,
@@ -2426,7 +2364,6 @@ def test_pyproject_jobs_json_handles_unsupported_inner_payload(
 def test_pyproject_jobs_reject_job_specific_cli_options(
     jobs_project: dict[str, Path], tmp_path: Path, capsys: pytest.CaptureFixture[str], args: list[str], message: str
 ) -> None:
-    """Reject ambiguous selection and per-job CLI settings before generation starts."""
     with chdir(tmp_path):
         run_main_with_args(args, expected_exit=Exit.ERROR, capsys=capsys, expected_stderr_contains=message)
 
@@ -2437,7 +2374,6 @@ def test_pyproject_jobs_reject_job_specific_cli_options(
 def test_pyproject_jobs_preflight_rejects_overlapping_outputs(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Reject output overlap before the first job writes generated code."""
     output_path = tmp_path / "generated.py"
     (tmp_path / "pyproject.toml").write_text(
         f"""
@@ -2478,7 +2414,6 @@ output = "{output_path.as_posix()}"
 def test_pyproject_jobs_preflight_protects_other_job_inputs(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], writer_artifact: str
 ) -> None:
-    """Reject output or metadata paths that could overwrite another job's input."""
     source_input = JSON_SCHEMA_DATA_PATH / "person.json"
     protected_parent = tmp_path / "schemas"
     protected_parent.mkdir()
@@ -2516,7 +2451,6 @@ output = "{reader_output.as_posix()}"
 
 
 def test_pyproject_jobs_reject_non_table_definition(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Reject malformed TOML job entries before any output can be written."""
     (tmp_path / "pyproject.toml").write_text(
         """
 [tool.datamodel-codegen]
@@ -2550,7 +2484,6 @@ def test_pyproject_jobs_abort_runtime_errors_without_publishing(
     output_format: list[str],
     existing_content: str | None,
 ) -> None:
-    """Retain existing output and metadata when a later external input cannot generate."""
     good_output = tmp_path / "good.py"
     metadata_output = tmp_path / "good.metadata.json"
     bad_input = DATA_PATH / "json" / "broken.json"
@@ -2592,7 +2525,6 @@ output = "{(tmp_path / "invalid.py").as_posix()}"
 
 
 def test_pyproject_jobs_publish_model_metadata(tmp_path: Path) -> None:
-    """Publish generated code and model metadata only after their job succeeds."""
     output_path = tmp_path / "generated" / "generated.py"
     metadata_path = tmp_path / "generated" / "generated.metadata.json"
     (tmp_path / "pyproject.toml").write_text(
@@ -2618,7 +2550,6 @@ emit-model-metadata = "{metadata_path.as_posix()}"
 
 
 def test_pyproject_jobs_directory_output_overlays_generated_files(tmp_path: Path) -> None:
-    """Replace only generated files in a directory job and retain unrelated existing files."""
     output_path = tmp_path / "models"
     extra_file = output_path / "keep.py"
     output_path.mkdir()
@@ -2647,7 +2578,6 @@ output = "{output_path.as_posix()}"
 def test_pyproject_jobs_preflight_rejects_hardlinked_other_job_input(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Reject a batch output hardlinked to another job's external input without mutating it."""
     external_input = tmp_path / "external-person.json"
     external_input.write_text((JSON_SCHEMA_DATA_PATH / "person.json").read_text(encoding="utf-8"), encoding="utf-8")
     hardlinked_output = tmp_path / "hardlinked.py"
@@ -2683,7 +2613,6 @@ output = "{(tmp_path / "reader.py").as_posix()}"
 
 @needs("symlinks")
 def test_pyproject_jobs_reject_nested_output_symlink_escape(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Reject a generated directory file that would escape through an existing nested symlink."""
     output_path = tmp_path / "models"
     protected_directory = tmp_path / "schemas"
     protected_input = protected_directory / "bar.py"
@@ -2726,7 +2655,6 @@ input-file-type = "jsonschema"
 def test_pyproject_jobs_rejects_output_root_swapped_after_preflight(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Use the output root resolved during planning if an output ancestor is swapped before staging."""
     output_root = tmp_path / "output"
     original_root = tmp_path / "original-output"
     attacker_root = tmp_path / "attacker-output"
@@ -2772,7 +2700,6 @@ output = "{output_path.as_posix()}"
 def test_pyproject_jobs_rejects_output_ancestor_swap_between_validation_and_publication(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Bind replacement to the planned root if an output directory is swapped immediately after validation."""
     output_root = tmp_path / "models"
     original_root = tmp_path / "original-models"
     attacker_root = tmp_path / "attacker-models"
@@ -2822,7 +2749,6 @@ output = "{output_root.as_posix()}"
 
 @pytest.mark.allow_direct_assert
 def test_pyproject_jobs_publish_rollback_restores_prior_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Restore every earlier replacement if publication fails after its backup was journaled."""
     first_staged = tmp_path / "first.staged.py"
     new_staged = tmp_path / "new.staged.py"
     second_staged = tmp_path / "second.staged.py"
@@ -2857,7 +2783,6 @@ def test_pyproject_jobs_publish_rollback_restores_prior_files(tmp_path: Path, mo
 
 @pytest.mark.allow_direct_assert
 def test_pyproject_jobs_reject_duplicate_publication_targets_before_mutating_files(tmp_path: Path) -> None:
-    """A common publication journal refuses duplicate immutable destinations before its first write."""
     first_staged = tmp_path / "first.staged.py"
     second_staged = tmp_path / "second.staged.py"
     target = tmp_path / "target.py"
@@ -2876,7 +2801,6 @@ def test_pyproject_jobs_reject_duplicate_publication_targets_before_mutating_fil
 def test_pyproject_jobs_publish_first_replacement_failure_removes_backup(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Leave the original target and no hidden backup when its first replacement cannot start."""
     staged_file = tmp_path / "generated.py"
     target = tmp_path / "target.py"
     staged_file.write_text("generated\n", encoding="utf-8")
@@ -2902,7 +2826,6 @@ def test_pyproject_jobs_publish_first_replacement_failure_removes_backup(
 @needs("symlinks")
 @pytest.mark.allow_direct_assert
 def test_pyproject_jobs_publish_replaces_symlink_without_mutating_its_target(tmp_path: Path) -> None:
-    """Back up a symlink entry and atomically replace it without changing its original referent."""
     staged_file = tmp_path / "generated.py"
     original_target = tmp_path / "original.py"
     output_link = tmp_path / "output.py"
@@ -2921,7 +2844,6 @@ def test_pyproject_jobs_publish_replaces_symlink_without_mutating_its_target(tmp
 def test_pyproject_jobs_failed_replacement_discards_unchanged_symlink_backup(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Retain the original symlink and remove its backup when the atomic replacement fails."""
     staged_file = tmp_path / "generated.py"
     original_target = tmp_path / "original.py"
     output_link = tmp_path / "output.py"
@@ -2950,7 +2872,6 @@ def test_pyproject_jobs_failed_replacement_discards_unchanged_symlink_backup(
 
 @pytest.mark.allow_direct_assert
 def test_pyproject_jobs_publish_falls_back_to_copy_backup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Use a copy backup when the filesystem cannot make a hardlink for an existing target."""
     staged_file = tmp_path / "generated.py"
     target = tmp_path / "target.py"
     staged_file.write_text("generated\n", encoding="utf-8")
@@ -2972,7 +2893,6 @@ def test_pyproject_jobs_publish_falls_back_to_copy_backup(tmp_path: Path, monkey
 def test_backup_existing_target_retries_collisions_without_overwriting(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, copy_backup: bool
 ) -> None:
-    """Claim backup names atomically for both hardlink and exclusive-copy paths."""
     target = tmp_path / "target.py"
     colliding_backup = tmp_path / ".target.py.collision.bak"
     expected_backup = tmp_path / ".target.py.available.bak"
@@ -3006,7 +2926,6 @@ def test_backup_existing_target_retries_collisions_without_overwriting(
 def test_backup_existing_symlink_retries_collision_without_overwriting(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Claim a symlink backup name directly and preserve the original link target."""
     referent = tmp_path / "referent.py"
     target = tmp_path / "target.py"
     colliding_backup = tmp_path / ".target.py.collision.bak"
@@ -3029,7 +2948,6 @@ def test_backup_existing_symlink_retries_collision_without_overwriting(
 
 
 def test_copy_backup_without_fchmod(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Use the platform chmod fallback when ``fchmod`` is unavailable."""
     target = tmp_path / "target.py"
     target.write_text("stale\n", encoding="utf-8")
     monkeypatch.setattr(os, "link", lambda *_args, **_kwargs: (_ for _ in ()).throw(OSError("no hardlink")))
@@ -3044,7 +2962,6 @@ def test_copy_backup_without_fchmod(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 def test_pyproject_jobs_partial_copy_backup_failure_removes_backup(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Remove a partially copied hidden backup if the hardlink and copy fallback both fail."""
     target = tmp_path / "target.py"
     target.write_text("stale\n", encoding="utf-8")
 
@@ -3078,7 +2995,6 @@ def test_pyproject_jobs_partial_copy_backup_failure_removes_backup(
 def test_pyproject_jobs_post_publish_check_does_not_recreate_missing_parent(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Roll back through the pinned directory without recreating a detached destination path."""
     target_parent = tmp_path / "output"
     detached_parent = tmp_path / "detached-output"
     staged_file = tmp_path / "generated.py"
@@ -3106,7 +3022,6 @@ def test_pyproject_jobs_post_publish_check_does_not_recreate_missing_parent(
 def test_pyproject_jobs_rollback_helpers_report_unrecoverable_paths(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Return targets, backups, and directories that cannot be rolled back cleanly."""
     target = tmp_path / "target.py"
     missing_backup = tmp_path / "missing.bak"
     target.write_text("generated\n", encoding="utf-8")
@@ -3139,7 +3054,6 @@ def test_pyproject_jobs_rollback_helpers_report_unrecoverable_paths(
 def test_pyproject_jobs_parent_and_rollback_helpers_handle_races(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Keep transaction journals accurate when competing filesystem changes win a race."""
     created_directories: list[Path] = []
     monkeypatch.setattr(publication_module, "_create_directory", lambda _directory: False)
     publication_module._create_target_parent(tmp_path / "generated" / "model.py", created_directories)
@@ -3155,7 +3069,6 @@ def test_pyproject_jobs_parent_and_rollback_helpers_handle_races(
 def test_pyproject_jobs_restore_backup_replaces_when_samefile_is_unavailable(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Restore a backup if samefile cannot inspect a raced target path."""
     backup = tmp_path / "backup.py"
     target = tmp_path / "target.py"
     backup.write_text("stale\n", encoding="utf-8")
@@ -3182,7 +3095,6 @@ def test_pyproject_jobs_restore_backup_replaces_when_samefile_is_unavailable(
 @needs("symlinks")
 @pytest.mark.allow_direct_assert
 def test_pyproject_jobs_restore_backup_discards_unchanged_symlink_backup(tmp_path: Path) -> None:
-    """Remove a symlink backup when a failed replacement left its target unchanged."""
     original = tmp_path / "original.py"
     backup = tmp_path / "backup.py"
     target = tmp_path / "target.py"
@@ -3199,7 +3111,6 @@ def test_pyproject_jobs_restore_backup_discards_unchanged_symlink_backup(tmp_pat
 @needs("posix")
 @pytest.mark.allow_direct_assert
 def test_pyproject_jobs_publish_reports_failed_rollback(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Include unrecovered paths when both publication and rollback fail."""
     staged_file = tmp_path / "generated.py"
     target = tmp_path / "target.py"
     staged_file.write_text("generated\n", encoding="utf-8")
@@ -3382,7 +3293,6 @@ def test_command_line_asks_for_the_hard_open_file_limit(
     refused: tuple[int | str, ...],
     asked: list[int | str],
 ) -> None:
-    """Ask for the hard limit, then ``OPEN_MAX`` (10240) where the kernel refuses it, each above the soft limit."""
     import resource
 
     def spelled(limit: int | str) -> int:
@@ -3414,7 +3324,6 @@ def test_command_line_runs_without_the_resource_module(tmp_path: Path, monkeypat
 @needs("posix")
 @pytest.mark.allow_direct_assert
 def test_pyproject_jobs_publish_preserves_existing_file_mode(tmp_path: Path) -> None:
-    """Keep an existing output's permission bits when atomically replacing its contents."""
     staged_file = tmp_path / "generated.py"
     target = tmp_path / "target.py"
     staged_file.write_text("generated\n", encoding="utf-8")
@@ -3429,7 +3338,6 @@ def test_pyproject_jobs_publish_preserves_existing_file_mode(tmp_path: Path) -> 
 
 @pytest.mark.allow_direct_assert
 def test_pyproject_jobs_publish_rejects_directory_file_target(tmp_path: Path) -> None:
-    """Do not replace an existing directory when a staged generated file collides with it."""
     staged_file = tmp_path / "generated.py"
     target = tmp_path / "target.py"
     staged_file.write_text("generated\n", encoding="utf-8")
@@ -3444,7 +3352,6 @@ def test_pyproject_jobs_publish_rejects_directory_file_target(tmp_path: Path) ->
 @pytest.mark.allow_direct_assert
 @needs("posix")
 def test_pyproject_jobs_publish_nested_output_and_preserve_mode(tmp_path: Path) -> None:
-    """Publish into new parent directories and preserve the mode on a later replacement."""
     output_path = tmp_path / "created" / "nested" / "model.py"
     (tmp_path / "pyproject.toml").write_text(
         f"""
@@ -3474,7 +3381,6 @@ output = "{output_path.as_posix()}"
 def test_pyproject_jobs_staging_failure_removes_earlier_staging(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Remove already prepared staging when a later job's metadata staging cannot be made."""
     first_output = tmp_path / "first.py"
     second_output = tmp_path / "second.py"
     metadata_output = tmp_path / "second.metadata.json"
@@ -3529,7 +3435,6 @@ emit-model-metadata = "{metadata_output.as_posix()}"
 def test_pyproject_jobs_staging_failure_keeps_primary_error_when_anchor_cleanup_fails(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Report both failed anchor cleanups without masking the original staging failure."""
     first_output = tmp_path / "first.py"
     second_output = tmp_path / "second.py"
     metadata_output = tmp_path / "second.metadata.json"
@@ -3597,7 +3502,6 @@ emit-model-metadata = "{metadata_output.as_posix()}"
 def test_pyproject_jobs_cleanup_failure_after_success_is_a_clean_error(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Return a normal diagnostic if final staging cleanup fails after publishing output."""
     output = tmp_path / "person.py"
     (tmp_path / "pyproject.toml").write_text(
         f"""
@@ -3638,7 +3542,6 @@ output = "{output.as_posix()}"
 def test_pyproject_jobs_reraises_generation_failure_after_attempting_staging_cleanup(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Keep a primary runner failure while reporting a cleanup failure from every staged resource."""
     output = tmp_path / "person.py"
     (tmp_path / "pyproject.toml").write_text(
         f"""
@@ -3829,7 +3732,6 @@ def test_pyproject_jobs_reject_invalid_definitions_before_writing(
     args: list[str],
     message: str,
 ) -> None:
-    """Reject invalid job definitions and paths before a generation can write output."""
     output_path = tmp_path / "generated"
     pyproject = '[tool.datamodel-codegen]\ninput-file-type = "jsonschema"\n' + config
     pyproject = pyproject.replace("$INPUT", (JSON_SCHEMA_DATA_PATH / "person.json").as_posix())
@@ -3844,7 +3746,6 @@ def test_pyproject_jobs_reject_invalid_definitions_before_writing(
 
 @pytest.mark.allow_direct_assert
 def test_pyproject_jobs_require_project_configuration(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Require a project configuration rather than silently falling back to stdin."""
     from datamodel_code_generator.watch_dependencies import WatchDependencies
 
     dependencies = WatchDependencies()
@@ -3855,7 +3756,6 @@ def test_pyproject_jobs_require_project_configuration(tmp_path: Path, capsys: py
 
 
 def test_pyproject_jobs_normalize_project_path_errors(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Report unreadable project configuration files as planning errors instead of tracebacks."""
     pyproject_path = tmp_path / "pyproject.toml"
     output_path = tmp_path / "output.py"
     pyproject_path.write_text(
@@ -3896,7 +3796,6 @@ output = "output.py"
 
 
 def test_pyproject_invalid_config_returns_error(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Report configuration validation errors without attempting generation."""
     output_path = tmp_path / "output.py"
     (tmp_path / "pyproject.toml").write_text(
         """
@@ -3923,7 +3822,6 @@ original-field-name-delimiter = "_"
 
 
 def test_help_shows_new_options() -> None:
-    """Test that profile and job selection options appear in help."""
     assert_output(arg_parser.format_help())
 
 
@@ -3968,7 +3866,6 @@ target-python-version = "3.11"
 )
 @freeze_time("2019-07-26")
 def test_cli_args_override_profile_and_base(output_file: Path, tmp_path: Path) -> None:
-    """Test that CLI arguments take precedence over profile and base settings."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 target-python-version = "3.10"
@@ -4007,7 +3904,6 @@ target-python-version = "3.11"
 
 
 def test_ignore_pyproject_with_profile(tmp_path: Path) -> None:
-    """Test that --ignore-pyproject ignores --profile as well."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 snake-case-field = true
@@ -4150,7 +4046,6 @@ conint/confloat with ge/le parameters.""",
 )
 @freeze_time("2019-07-26")
 def test_use_non_positive_negative_number_constrained_types(output_file: Path) -> None:
-    """Use NonPositive/NonNegative types for number constraints."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "use_non_positive_negative.json",
         output_path=output_file,
@@ -4161,7 +4056,6 @@ def test_use_non_positive_negative_number_constrained_types(output_file: Path) -
 
 @freeze_time("2019-07-26")
 def test_use_non_positive_negative_number_constrained_types_with_use_annotated(output_file: Path) -> None:
-    """Use NonPositive/NonNegative types combined with --use-annotated."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "use_non_positive_negative.json",
         output_path=output_file,
@@ -4287,7 +4181,6 @@ def test_custom_file_header(output_file: Path) -> None:
 
 @freeze_time("2019-07-26")
 def test_no_alias_without_option(output_file: Path) -> None:
-    """Generate the output the --no-alias, --use-serialization-alias and --custom-file-header docs compare with."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "no_alias.json",
         output_path=output_file,
@@ -4394,7 +4287,6 @@ or public endpoint.""",
 )
 @freeze_time("2019-07-26")
 def test_allow_private_network_cli_doc(mock_httpx_get: HttpxGetMockFactory, output_file: Path) -> None:
-    """Allow trusted private network schema endpoints."""
     mock_get = mock_httpx_get(
         MockHttpxResponse("http://127.0.0.1/schema.json", JSON_SCHEMA_DATA_PATH / "pet_simple.json")
     )
@@ -4588,7 +4480,6 @@ def test_custom_formatters_kwargs_option(output_file: Path) -> None:
 
 @freeze_time("2019-07-26")
 def test_custom_formatters_kwargs_inline_json_option(output_file: Path) -> None:
-    """Pass custom formatter kwargs via inline JSON."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "pet_simple.json",
         output_path=output_file,
@@ -4761,7 +4652,6 @@ def test_lockfile_remote_lock_cli_doc(
     output_file: Path,
     tmp_path: Path,
 ) -> None:
-    """Create a usable lock for the remote URL shown in the generated docs."""
     schema_url = "https://api.example.com/schema.json"
     mock_httpx_get(MockHttpxResponse(schema_url, JSON_SCHEMA_DATA_PATH / "pet_simple.json"))
     lockfile = tmp_path / "datamodel-codegen.lock"
@@ -4796,7 +4686,6 @@ def test_update_remote_lock_cli_doc(
     output_file: Path,
     tmp_path: Path,
 ) -> None:
-    """Create a usable lock for the remote URL shown in the generated docs."""
     schema_url = "https://api.example.com/schema.json"
     mock_httpx_get(MockHttpxResponse(schema_url, JSON_SCHEMA_DATA_PATH / "pet_simple.json"))
     lockfile = tmp_path / "datamodel-codegen.lock"
@@ -4830,7 +4719,6 @@ def test_locked_remote_lock_cli_doc(
     output_file: Path,
     tmp_path: Path,
 ) -> None:
-    """Verify the remote URL shown in the docs against an existing lock."""
     schema_url = "https://api.example.com/schema.json"
     response = MockHttpxResponse(schema_url, JSON_SCHEMA_DATA_PATH / "pet_simple.json")
     mock_httpx_get(response, response)
@@ -5117,7 +5005,6 @@ def test_generate_prompt_with_options(capsys: pytest.CaptureFixture[str]) -> Non
 
 
 def test_generate_prompt_with_list_options(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-prompt with list options (e.g., --strict-types), a list turned off, and a JSON mapping."""
     run_main_with_args(
         [
             "--strict-types",
@@ -5135,7 +5022,6 @@ def test_generate_prompt_with_list_options(capsys: pytest.CaptureFixture[str]) -
 
 
 def test_generate_prompt_json(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-prompt --output-format json emits structured option metadata."""
     run_main_with_args(
         GENERATE_PROMPT_JSON_ARGS,
         expected_exit=Exit.OK,
@@ -5156,7 +5042,6 @@ def test_output_format_json_schema_generate_prompt(capsys: pytest.CaptureFixture
 
 
 def test_output_format_json_schema_validates_generate_prompt_json(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test prompt JSON output conforms to its emitted JSON Schema."""
     run_main_with_args(GENERATE_PROMPT_JSON_SCHEMA_ARGS)
     schema = json.loads(capsys.readouterr().out)
     payload = json.loads(stored_expected(EXPECTED_MAIN_KR_PATH / "generate_prompt_json.stdout.txt").read_text())
@@ -5165,7 +5050,6 @@ def test_output_format_json_schema_validates_generate_prompt_json(capsys: pytest
 
 
 def test_output_format_json_schema_generation(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --output-format-json-schema generation emits the generation JSON Schema."""
     run_main_with_args(
         [
             "--output-format-json-schema",
@@ -5179,7 +5063,6 @@ def test_output_format_json_schema_generation(capsys: pytest.CaptureFixture[str]
 
 
 def test_output_format_json_schema_model_metadata(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --output-format-json-schema model-metadata emits the metadata JSON Schema."""
     run_main_with_args(
         [
             "--output-format-json-schema",
@@ -5193,7 +5076,6 @@ def test_output_format_json_schema_model_metadata(capsys: pytest.CaptureFixture[
 
 
 def test_output_format_json_schema_structured_output(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --output-format-json-schema structured-output emits the JSON Schema for all structured outputs."""
     run_main_with_args(
         [
             "--output-format-json-schema",
@@ -5207,7 +5089,6 @@ def test_output_format_json_schema_structured_output(capsys: pytest.CaptureFixtu
 
 
 def test_output_format_json_schema_config(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --output-format-json-schema config emits the JSON config schema."""
     run_main_with_args(
         [
             "--output-format-json-schema",
@@ -5221,7 +5102,6 @@ def test_output_format_json_schema_config(capsys: pytest.CaptureFixture[str]) ->
 
 
 def test_output_format_json_schema_validates_generation_json() -> None:
-    """Test generation JSON output conforms to its emitted JSON Schema."""
     schema = json.loads(
         stored_expected(EXPECTED_MAIN_KR_PATH / "output_format_json_schema_generation.stdout.txt").read_text()
     )
@@ -5235,7 +5115,6 @@ def test_output_format_json_schema_validates_generation_json() -> None:
 def test_output_format_json_schema_validates_model_metadata_json(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test generated model metadata conforms to the emitted JSON Schema."""
     metadata_path = output_file.parent / "metadata" / "model-map.json"
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "model_metadata_base_model_name.json",
@@ -5262,8 +5141,6 @@ def test_output_format_json_schema_validates_model_metadata_json(
 
 
 def test_output_format_json_json_ready_values() -> None:
-    """Test JSON output normalization handles CLI values used in configs."""
-
     class Payload(pydantic.BaseModel):
         name: str
         skipped: str | None = None
@@ -5280,7 +5157,6 @@ def test_output_format_json_json_ready_values() -> None:
 
 
 def test_output_format_json_generation_mapping_payload() -> None:
-    """Test mapping generation results become per-module JSON files."""
     output = _generation_output_json(
         _generated_files_from_result({
             ("models", "user.py"): "class User:\n    pass\n",
@@ -5290,7 +5166,6 @@ def test_output_format_json_generation_mapping_payload() -> None:
 
 
 def test_output_format_json_normalizes_multiple_generation_output_paths(output_file: Path) -> None:
-    """Test generated output path normalization only replaces matching file paths."""
     disk_output = json.dumps({
         "output": output_file.as_posix(),
         "files": [
@@ -5332,7 +5207,6 @@ def test_output_format_json_normalizes_multiple_generation_output_paths(output_f
     ],
 )
 def test_output_format_json_schema_validates_structured_json(payload_name: str) -> None:
-    """Test structured JSON outputs conform to their emitted JSON Schema."""
     schema = json.loads(
         stored_expected(EXPECTED_MAIN_KR_PATH / "output_format_json_schema_structured_output.stdout.txt").read_text()
     )
@@ -5351,7 +5225,6 @@ def test_output_format_json_schema_validates_prompt_json_as_structured_output() 
 
 
 def test_output_format_json_generation_stdout(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test normal generation can emit generated content as JSON."""
     run_main_with_args(
         [
             "--input",
@@ -5388,7 +5261,6 @@ def test_output_format_json_generate_pyproject_config(capsys: pytest.CaptureFixt
 
 
 def test_output_format_json_generate_pyproject_config_with_float_option(capsys: pytest.CaptureFixture[str]) -> None:
-    """Emit floating-point pyproject options in structured JSON."""
     run_main_with_args(
         ["--generate-pyproject-config", "--http-timeout", "1.5", "--output-format", "json"],
         expected_exit=Exit.OK,
@@ -5399,7 +5271,6 @@ def test_output_format_json_generate_pyproject_config_with_float_option(capsys: 
 
 
 def test_generate_pyproject_config_helper_uses_default_formatter() -> None:
-    """Test the pyproject config helper returns text output by default."""
     assert_output(
         generate_pyproject_config(
             Namespace(
@@ -5466,7 +5337,6 @@ def test_output_format_json_list_experimental(capsys: pytest.CaptureFixture[str]
 
 @freeze_time(TIMESTAMP)
 def test_output_format_json_generation_output_file(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    """Test --output-format json can mirror a generated single output file."""
     run_main_with_args(
         [
             "--input",
@@ -5490,7 +5360,6 @@ def test_output_format_json_generation_output_file(capsys: pytest.CaptureFixture
 
 @freeze_time(TIMESTAMP)
 def test_output_format_json_generation_output_directory(capsys: pytest.CaptureFixture[str], output_dir: Path) -> None:
-    """Test --output-format json reports generated multi-file modules."""
     run_main_with_args(
         [
             "--input",
@@ -5513,7 +5382,6 @@ def test_output_format_json_generation_output_directory(capsys: pytest.CaptureFi
 
 
 def test_output_format_json_check_success(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --check can emit structured JSON when files are up-to-date."""
     with chdir(tmp_path):
         run_main_with_args(
             [
@@ -5550,7 +5418,6 @@ def test_output_format_json_check_success(tmp_path: Path, capsys: pytest.Capture
 
 
 def test_output_format_json_check_missing_output_directory(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --check can emit structured JSON when files differ."""
     with chdir(tmp_path):
         run_main_with_args(
             [
@@ -5573,7 +5440,6 @@ def test_output_format_json_check_missing_output_directory(tmp_path: Path, capsy
 
 
 def test_output_format_json_check_missing_output_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --check reports a missing single-file output through structured JSON."""
     with chdir(tmp_path):
         output_path = Path("output.py")
         run_main_with_args(
@@ -5604,7 +5470,6 @@ def test_output_format_json_check_output_file_difference(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test --check can emit structured JSON for single-file differences."""
     with chdir(tmp_path):
         output_path = Path("output.py")
         output_path.write_text("outdated\n", encoding="utf-8")
@@ -5665,7 +5530,6 @@ def test_output_format_json_check_text_reports_output_file_difference(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test --check reports single-file differences in text output."""
     with chdir(tmp_path):
         output_path = Path("output.py")
         output_path.write_text("outdated\n", encoding="utf-8")
@@ -5717,7 +5581,6 @@ def test_output_format_json_check_text_reports_output_directory_differences(
 
 
 def test_output_format_json_rejects_watch(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --watch cannot be combined with --output-format json."""
     run_main_with_args(
         [
             "--input",
@@ -5764,7 +5627,6 @@ extends = "_base"
 
 @freeze_time("2019-07-26")
 def test_profile_extends_multiple_parents(output_file: Path, tmp_path: Path) -> None:
-    """Test profile inheritance with multiple extends (list)."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 target-python-version = "3.10"
@@ -5825,7 +5687,6 @@ extends = "_middle"
 
 
 def test_profile_extends_circular_error(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test error when circular extends is detected: the chain is named in the order the profiles extend."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 
@@ -5896,7 +5757,6 @@ extends = "api"
 
 @freeze_time("2019-07-26")
 def test_profile_extends_child_overrides_parent(output_file: Path, tmp_path: Path) -> None:
-    """Test that child profile settings override parent settings."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 target-python-version = "3.10"

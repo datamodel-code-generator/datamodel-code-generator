@@ -56,7 +56,6 @@ def _raise_for_failed_process(result: subprocess.CompletedProcess[str]) -> None:
 
 
 def test_build_release_benchmark_docs_check_is_up_to_date() -> None:
-    """Check that committed release benchmark docs match the committed JSON dataset."""
     result = subprocess.run(
         [sys.executable, str(SCRIPT), "--check"],
         cwd=ROOT,
@@ -72,7 +71,6 @@ def test_build_release_benchmark_docs_check_is_up_to_date() -> None:
 
 
 def test_release_benchmark_renderers_use_fixture_data() -> None:
-    """Render Markdown from an external benchmark data fixture."""
     data = build_release_benchmark_docs.load_benchmark_data(FIXTURE_DATA, notes_path=FIXTURE_NOTES)
 
     assert_output(
@@ -81,7 +79,6 @@ def test_release_benchmark_renderers_use_fixture_data() -> None:
 
 
 def test_release_benchmark_chart_range_e2e_uses_fixture_data() -> None:
-    """The chart model executes focused ranges, scaling, and a detached main snapshot."""
     payload = json.loads(CHART_RANGES_FIXTURE.read_text(encoding="utf-8"))
     data = build_release_benchmark_docs.load_benchmark_data(CHART_RANGES_FIXTURE, notes_path=None)
     script_path = ROOT / "docs" / "assets" / "benchmarks" / "release-benchmarks.js"
@@ -159,7 +156,6 @@ console.log(JSON.stringify({
 
 
 def test_release_benchmark_workflow_keeps_one_safe_sync_branch() -> None:
-    """The production workflow queues runs and reads pending data without checking out its code."""
     workflow = (ROOT / ".github" / "workflows" / "release-benchmarks.yaml").read_text(encoding="utf-8")
     sync_branch = 'sync_branch="docs/release-benchmark-data"'
     trusted_checkout = 'git checkout -B "$sync_branch" origin/main'
@@ -194,7 +190,6 @@ def test_release_benchmark_workflow_keeps_one_safe_sync_branch() -> None:
 
 @pytest.mark.skipif(shutil.which("jq") is None, reason="release benchmark PR filtering requires jq")
 def test_release_benchmark_pr_lookup_ignores_forks() -> None:
-    """Execute the workflow filter against same-name fork and target repository PRs."""
     workflow = (ROOT / ".github" / "workflows" / "release-benchmarks.yaml").read_text(encoding="utf-8")
     lookup = workflow[workflow.index("gh pr list") :]
     query = lookup.split("--jq '", 1)[1].split("'", 1)[0]
@@ -213,7 +208,6 @@ def test_release_benchmark_pr_lookup_ignores_forks() -> None:
 
 
 def test_release_benchmark_docs_cli_writes_expected_outputs(tmp_path: Path) -> None:
-    """The CLI can render fixture-backed Markdown to a caller-selected path."""
     docs_path = tmp_path / "performance-benchmarks.md"
     result = subprocess.run(
         [
@@ -304,7 +298,6 @@ def test_release_benchmark_docs_escape_hostile_text(tmp_path: Path) -> None:
 
 
 def test_collect_release_benchmark_cli_validation() -> None:
-    """The collector rejects invalid numeric options before benchmarking."""
     result = subprocess.run(
         [
             sys.executable,
@@ -332,7 +325,6 @@ def test_collect_release_benchmark_cli_validation() -> None:
 
 
 def test_collect_release_benchmark_failure_helpers() -> None:
-    """Timeouts and old formatter argument errors are classified predictably."""
     timeout_result = _run_subprocess(
         [sys.executable, "-c", "import time; time.sleep(2)"],
         timeout=1,
@@ -348,7 +340,6 @@ def test_collect_release_benchmark_failure_helpers() -> None:
 
 
 def test_collect_release_benchmark_install_specs() -> None:
-    """Release versions use PyPI pins and main can use an exact GitHub revision."""
     output = "\n".join((
         f"release: {_install_spec('v0.65.0')}",
         f"main: {_install_spec('main')}",
@@ -360,7 +351,6 @@ def test_collect_release_benchmark_install_specs() -> None:
 
 
 def test_collect_release_benchmark_main_snapshot_metadata_uses_pinned_ref() -> None:
-    """The collector records the resolved main SHA for both result input forms."""
     fixture_result = json.loads((FIXTURE_DIR / "collector_main_result.json").read_text(encoding="utf-8"))
     result = BenchmarkResult(
         version="main",
@@ -393,7 +383,6 @@ def test_collect_release_benchmark_main_snapshot_metadata_uses_pinned_ref() -> N
 
 
 def test_release_benchmark_error_helpers_redact_public_output() -> None:
-    """Benchmark errors redact volatile temp paths and summarize noisy failures."""
     path_error = (
         'Traceback (most recent call last): File "/tmp/dcg-release-bench-abc123/venv/lib/python3.14/'
         'site-packages/datamodel_code_generator/__main__.py", line 1, in <module>'
@@ -420,7 +409,6 @@ def test_release_benchmark_error_helpers_redact_public_output() -> None:
 
 
 def test_select_release_benchmark_versions_cli_writes_usage_based_selection(tmp_path: Path) -> None:
-    """The selector uses version download data and writes a deterministic selection artifact."""
     output_path = tmp_path / "release-benchmark-selection.json"
     result = subprocess.run(
         [
@@ -456,7 +444,6 @@ def test_select_release_benchmark_versions_cli_writes_usage_based_selection(tmp_
 
 
 def test_select_release_benchmark_versions_can_always_include_main(tmp_path: Path) -> None:
-    """The selector appends main without consuming the release-version limit."""
     output_path = tmp_path / "release-benchmark-selection.json"
     result = subprocess.run(
         [
@@ -493,7 +480,6 @@ def test_select_release_benchmark_versions_can_always_include_main(tmp_path: Pat
 
 
 def test_select_release_benchmark_versions_main_only_skips_external_sources(tmp_path: Path) -> None:
-    """The main-only CI path succeeds without reading release or download sources."""
     output_path = tmp_path / "release-benchmark-selection.json"
     unavailable_source = FIXTURE_DIR / "main_only_unavailable_source.json"
     result = subprocess.run(
@@ -529,7 +515,6 @@ def test_select_release_benchmark_versions_main_only_skips_external_sources(tmp_
 
 
 def test_merge_release_benchmarks_carries_main_snapshot_metadata(tmp_path: Path) -> None:
-    """The merged workflow artifact identifies the exact main commit that was measured."""
     output_path = tmp_path / "release-benchmarks.json"
     result = subprocess.run(
         [
@@ -564,7 +549,6 @@ def test_merge_release_benchmarks_carries_main_snapshot_metadata(tmp_path: Path)
 
 
 def test_merge_release_benchmarks_does_not_pin_an_explicitly_unpinned_snapshot(tmp_path: Path) -> None:
-    """An explicit empty snapshot SHA must not fall back to the fragment collector SHA."""
     output_path = tmp_path / "release-benchmarks.json"
     result = subprocess.run(
         [
@@ -606,7 +590,6 @@ def test_merge_release_benchmarks_does_not_pin_an_explicitly_unpinned_snapshot(t
 
 
 def test_merge_release_benchmarks_cli_writes_expected_payload(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The merge CLI combines selection metadata and per-version fragments."""
     monkeypatch.delenv("GITHUB_RUN_ID", raising=False)
     selection_path = tmp_path / "release-benchmark-selection.json"
     selector_result = subprocess.run(
@@ -664,7 +647,6 @@ def test_merge_release_benchmarks_cli_writes_expected_payload(tmp_path: Path, mo
 
 
 def test_update_release_benchmark_history_writes_expected_payload(tmp_path: Path) -> None:
-    """The release benchmark history updater merges a workflow artifact into committed data."""
     base_path = tmp_path / "base.json"
     base_payload = FIXTURE_DATA.read_text(encoding="utf-8")
     base_payload = base_payload.replace(
@@ -701,7 +683,6 @@ def test_update_release_benchmark_history_writes_expected_payload(tmp_path: Path
 
 
 def test_update_release_benchmark_history_empty_base_uses_incoming_metadata(tmp_path: Path) -> None:
-    """A first committed benchmark history can be created from the incoming artifact alone."""
     output_path = tmp_path / "release-benchmarks.json"
     update_release_benchmark_history.merge_release_benchmark_history(
         base_data_path=tmp_path / "missing-base.json",
@@ -719,7 +700,6 @@ def test_update_release_benchmark_history_empty_base_uses_incoming_metadata(tmp_
 
 
 def test_update_release_benchmark_history_replaces_the_complete_main_snapshot(tmp_path: Path) -> None:
-    """Fresh main results cannot retain rows or metadata from an older main snapshot."""
     output_path = tmp_path / "release-benchmarks.json"
     result = subprocess.run(
         [
@@ -748,7 +728,6 @@ def test_update_release_benchmark_history_replaces_the_complete_main_snapshot(tm
 
 
 def test_update_release_benchmark_history_discards_stale_main_snapshots(tmp_path: Path) -> None:
-    """An out-of-date artifact cannot retain or restore a stale main snapshot."""
     output_path = tmp_path / "release-benchmarks.json"
     result = subprocess.run(
         [
@@ -779,7 +758,6 @@ def test_update_release_benchmark_history_discards_stale_main_snapshots(tmp_path
 
 
 def test_update_release_benchmark_history_keeps_the_current_main_snapshot(tmp_path: Path) -> None:
-    """A stale artifact cannot replace a base snapshot that matches current main."""
     output_path = tmp_path / "release-benchmarks.json"
     result = subprocess.run(
         [
@@ -848,7 +826,6 @@ def _release_benchmark_metadata_error(path: Path, metadata: dict[str, object] | 
 
 
 def test_update_release_benchmark_history_helper_edges(tmp_path: Path) -> None:
-    """Small merge helpers keep metadata edge cases deterministic."""
     invalid_payload = tmp_path / "invalid-payload.json"
     invalid_payload.write_text("[]", encoding="utf-8")
     invalid_entries = tmp_path / "invalid-entries.json"
@@ -1026,7 +1003,6 @@ def test_update_release_benchmark_history_helper_edges(tmp_path: Path) -> None:
 
 
 def test_select_release_benchmark_versions_skips_unsafe_external_versions() -> None:
-    """Malformed external version labels are ignored instead of aborting selection."""
     releases = select_release_benchmark_versions._release_versions({
         "releases": {
             "0.64.1<script>": [{"upload_time_iso_8601": "2026-06-19T00:00:00Z"}],

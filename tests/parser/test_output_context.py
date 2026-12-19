@@ -33,13 +33,11 @@ _OUTPUT_CAPABILITIES: dict[DataModelType, tuple[bool, bool, bool, bool, bool]] =
 
 @pytest.mark.allow_direct_assert
 def test_output_capability_matrix_covers_every_data_model_type() -> None:
-    """Require every output target to declare an intentional capability contract."""
     assert set(_OUTPUT_CAPABILITIES) == set(DataModelType)
 
 
 @pytest.mark.allow_direct_assert
 def test_parser_output_context_import_preserves_model_context_identity() -> None:
-    """Keep the established parser import path as a zero-cost compatibility alias."""
     assert ParserOutputModelContext is OutputModelContext
     assert OutputModelContext.__module__ == "datamodel_code_generator.parser._output_context"
 
@@ -64,7 +62,6 @@ def test_output_capabilities_for_standard_generation_types(
     expected_capabilities: tuple[bool, bool, bool, bool, bool],
     target_python_version: PythonVersion,
 ) -> None:
-    """Resolve stable capabilities for every canonical output target."""
     model_types = get_data_model_types(output_model_type, target_python_version=target_python_version)
     context = OutputModelContext.from_generation_types(
         data_model_type=model_types.data_model,
@@ -117,7 +114,6 @@ def test_pydantic_root_model_variants_preserve_annotated_constraint_capability(
     use_type_alias: bool,
     use_root_model_type_alias: bool,
 ) -> None:
-    """Accept every canonical Pydantic root representation without changing nested aliases."""
     model_types = get_data_model_types(
         DataModelType.PydanticV2BaseModel,
         target_python_version=target_python_version,
@@ -152,7 +148,6 @@ def test_annotated_constraint_capability_requires_both_gates(
     use_annotated: bool,
     configured_types_are_builtin: bool,
 ) -> None:
-    """Keep optional and custom generator configurations on the legacy path."""
     model_types = get_data_model_types(
         DataModelType.PydanticV2BaseModel,
         target_python_version=PythonVersion.PY_311,
@@ -214,7 +209,6 @@ def test_mixed_builtin_generation_contexts_fail_closed_for_annotated_constraints
     field_target: DataModelType,
     manager_target: DataModelType,
 ) -> None:
-    """Reject incompatible built-in component contexts without changing model semantics."""
     data_model_types = get_data_model_types(data_model_target, target_python_version=PythonVersion.PY_311)
     root_types = get_data_model_types(root_target, target_python_version=PythonVersion.PY_311)
     field_types = get_data_model_types(field_target, target_python_version=PythonVersion.PY_311)
@@ -239,7 +233,6 @@ def test_mixed_builtin_generation_contexts_fail_closed_for_annotated_constraints
 
 @pytest.mark.allow_direct_assert
 def test_output_context_stores_reference_metadata_for_data_and_root_model_types() -> None:
-    """Keep custom data and root model metadata encodings aligned with either output shape."""
     model_types = get_data_model_types(
         DataModelType.TypingTypedDict,
         target_python_version=PythonVersion.PY_311,
@@ -336,7 +329,6 @@ def test_output_context_stores_reference_metadata_for_data_and_root_model_types(
 
 @pytest.mark.allow_direct_assert
 def test_output_context_capabilities_preserve_mutability() -> None:
-    """Keep the established mutable compatibility surface after moving ownership."""
     model_types = get_data_model_types(
         DataModelType.DataclassesDataclass,
         target_python_version=PythonVersion.PY_311,
@@ -366,7 +358,6 @@ def test_output_context_capabilities_preserve_mutability() -> None:
 )
 @pytest.mark.allow_direct_assert
 def test_custom_generation_type_subclasses_fail_closed_for_annotated_constraints(custom_component: str) -> None:
-    """Keep inherited custom generator classes on the parser's legacy path."""
     model_types = get_data_model_types(
         DataModelType.PydanticV2BaseModel,
         target_python_version=PythonVersion.PY_311,
@@ -421,7 +412,6 @@ def test_custom_generation_type_subclasses_fail_closed_for_annotated_constraints
 )
 @pytest.mark.allow_direct_assert
 def test_parser_extension_hooks_keep_legacy_signatures_and_fail_closed(custom_component: str) -> None:
-    """Avoid passing internal output context through established subclass hooks."""
     hook_calls: list[str] = []
 
     def parse_item(
@@ -531,7 +521,6 @@ def test_parser_extension_hooks_keep_legacy_signatures_and_fail_closed(custom_co
 
 @pytest.mark.allow_direct_assert
 def test_parse_item_skips_parent_constraint_cache_for_unconstrained_children() -> None:
-    """Preserve the constraint-check ordering on the parse-item hot path."""
     parser = JsonSchemaParser("{}")
     parent = JsonSchemaObject.model_validate({"type": "array"})
     child = JsonSchemaObject.model_validate({"type": "string"})
@@ -553,7 +542,6 @@ def test_parse_item_skips_parent_constraint_cache_for_unconstrained_children() -
 )
 @pytest.mark.allow_direct_assert
 def test_constrained_item_fast_path_preserves_legacy_short_circuits(schema_case: str) -> None:
-    """Keep type overrides, enums, and titled aliases on their established paths."""
     schema_data: dict[str, Any] = {"title": "TitledValue", "type": "integer", "minimum": 1}
     match schema_case:
         case "python-override":
@@ -602,7 +590,6 @@ def test_constrained_item_fast_path_preserves_legacy_short_circuits(schema_case:
 
 @pytest.mark.allow_direct_assert
 def test_output_context_import_does_not_load_output_backends() -> None:
-    """Keep importing the context independent from concrete output backends."""
     result = subprocess.run(
         [
             sys.executable,
@@ -624,7 +611,6 @@ def test_output_context_import_does_not_load_output_backends() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_pydantic_nested_constraint_alias_import_is_lazy() -> None:
-    """Load the Pydantic compatibility alias only when resolution needs it."""
     result = subprocess.run(
         [
             sys.executable,
@@ -658,7 +644,6 @@ def test_pydantic_nested_constraint_alias_import_is_lazy() -> None:
 @pytest.mark.parametrize("omit_redundant_constraints", [False, True])
 @pytest.mark.allow_direct_assert("a custom type manager is reachable only through the parser configuration")
 def test_type_manager_with_the_released_constructor_keeps_working(omit_redundant_constraints: bool) -> None:
-    """Build a custom type manager whose constructor has the 0.86.0 signature and pass it the option as an attribute."""
     model_types = get_data_model_types(
         DataModelType.PydanticV2BaseModel,
         target_python_version=PythonVersion.PY_311,
