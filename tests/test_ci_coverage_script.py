@@ -383,9 +383,16 @@ class _ArtifactServer(ThreadingHTTPServer):
     # The script opens DOWNLOAD_WORKERS connections at once; macOS resets the ones a smaller listen backlog cannot hold.
     request_queue_size = ci_coverage.DOWNLOAD_WORKERS
 
-    def __init__(self, artifacts: list[dict[str, object]], blobs: dict[int, bytes], failures: dict[int, int]) -> None:
+    def __init__(
+        self,
+        artifacts: list[dict[str, object]],
+        blobs: dict[int, bytes],
+        failures: dict[int, int],
+        unlisted: dict[int, int],
+    ) -> None:
         super().__init__(("127.0.0.1", 0), _ArtifactHandler)
-        self.artifacts, self.blobs, self.failures = artifacts, blobs, failures
+        self.artifacts, self.blobs, self.failures, self.unlisted = artifacts, blobs, failures, unlisted
+        self.listings = 0
 
 
 class _ArtifactHandler(BaseHTTPRequestHandler):
@@ -407,7 +414,10 @@ class _ArtifactHandler(BaseHTTPRequestHandler):
         authorized = self.headers.get("Authorization") == "Bearer token"
         if path == "/repos/owner/repo/actions/runs/7/artifacts" and authorized:
             page = int(query.rpartition("page=")[2])
-            self._send(200, json.dumps({"artifacts": self.server.artifacts[(page - 1) * 100 : page * 100]}).encode())
+            self.server.listings += page == 1
+            unlisted = {key for key, listings in self.server.unlisted.items() if self.server.listings <= listings}
+            listed = [artifact for artifact in self.server.artifacts if artifact["id"] not in unlisted]
+            self._send(200, json.dumps({"artifacts": listed[(page - 1) * 100 : page * 100]}).encode())
         elif (match := re.fullmatch(r"/repos/owner/repo/actions/artifacts/(\d+)/zip", path)) and authorized:
             self._send(302, location=f"/blob/{match[1]}")
         elif (match := re.fullmatch(r"/blob/(\d+)", path)) and "Authorization" not in self.headers:
@@ -421,8 +431,11 @@ class _ArtifactHandler(BaseHTTPRequestHandler):
             self._send(401 if path.startswith("/repos/") else 403)
 
 
-DOWNLOAD_CASES = ("complete", "flaky", "unavailable", "digest-mismatch", "no-token")
-"""`flaky` fails an artifact's first blob request, `unavailable` all three attempts."""
+DOWNLOAD_CASES = ("complete", "flaky", "unavailable", "digest-mismatch", "no-token", "listed-late", "never-listed")
+"""`flaky` fails an artifact's first blob request, `unavailable` all three attempts.
+
+The first two listings leave an artifact out in `listed-late`, all three in `never-listed`.
+"""
 
 
 def _artifact_server(case: str, staged: Path) -> _ArtifactServer:
@@ -458,7 +471,8 @@ def _artifact_server(case: str, staged: Path) -> _ArtifactServer:
     if case == "digest-mismatch":
         artifacts[5]["digest"] = "sha256:foreign"
     failures = {13: {"flaky": 1, "unavailable": 3}.get(case, 0)}
-    return _ArtifactServer([*artifacts[:60], stale, expired, *others, *artifacts[60:]], blobs, failures)
+    unlisted = {14: {"listed-late": 2, "never-listed": 3}.get(case, 0)}
+    return _ArtifactServer([*artifacts[:60], stale, expired, *others, *artifacts[60:]], blobs, failures, unlisted)
 
 
 @pytest.mark.parametrize("case", DOWNLOAD_CASES)

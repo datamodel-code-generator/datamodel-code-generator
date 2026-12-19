@@ -55,6 +55,8 @@ subprocess-wrong-sha	ci_coverage_script/coverage_artifact_cli[subprocess-wrong-s
 complete	ci_coverage_script/download_unpacks_the_artifacts_prepare_reads[complete].txt
 digest-mismatch	ci_coverage_script/download_unpacks_the_artifacts_prepare_reads[digest-mismatch].txt
 flaky	ci_coverage_script/download_unpacks_the_artifacts_prepare_reads[flaky].txt	= ci_coverage_script/download_unpacks_the_artifacts_prepare_reads[complete].txt
+listed-late	ci_coverage_script/download_unpacks_the_artifacts_prepare_reads[listed-late].txt	= ci_coverage_script/download_unpacks_the_artifacts_prepare_reads[complete].txt
+never-listed	ci_coverage_script/download_unpacks_the_artifacts_prepare_reads[never-listed].txt
 no-token	ci_coverage_script/download_unpacks_the_artifacts_prepare_reads[no-token].txt
 unavailable	ci_coverage_script/download_unpacks_the_artifacts_prepare_reads[unavailable].txt
 [test_executed_exclusions]

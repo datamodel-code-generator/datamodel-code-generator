@@ -1,0 +1,6 @@
+{
+  "code": 1,
+  "prepared": 0,
+  "stderr": "Coverage artifacts differ: missing=['.coverage.client-httpx2-min-e2e-ubuntu-24.04'], unexpected=[]\n",
+  "stdout": "Downloaded 87 coverage artifacts\n"
+}
