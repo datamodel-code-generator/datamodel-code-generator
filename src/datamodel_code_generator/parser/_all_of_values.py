@@ -9,6 +9,7 @@ methods that tests call or that other parts of the parser call stay on the parse
 
 from __future__ import annotations
 
+import copy
 import json
 from dataclasses import dataclass
 from functools import cached_property, partial, reduce
@@ -550,7 +551,7 @@ def intersect_all_of_value_parts(
     ):
         row_extras["const"] = added["const"] = const_part[extras_key]["const"]
     intersection = _intersect_parts(parser, dumps, row, where=where, parts=(_ALL_OF_PARTS,))
-    keywords = intersection.keywords
+    keywords = copy.copy(intersection.keywords)
     dropped = set(intersection.unsatisfiable)
     if "array" not in declared_types(keywords.get("type")):
         dropped.update(_ALL_OF_VALUE_ITEM_KEYWORDS)

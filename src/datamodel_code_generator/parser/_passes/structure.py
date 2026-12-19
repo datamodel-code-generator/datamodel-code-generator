@@ -630,8 +630,8 @@ def create_shared_module_from_duplicates(  # noqa: PLR0912
     inherits = parser.data_model_type.SUPPORTS_TREE_SCOPE_REUSE_MODEL_INHERITANCE
     updated_models: list[DataModel] = []
 
-    module_models_sets: dict[tuple[str, ...], set[DataModel]] = {
-        module: set(models) for module, models in module_models
+    module_by_model: dict[DataModel, tuple[str, ...]] = {
+        model: module for module, models in module_models for model in models
     }
     models_to_remove: dict[tuple[str, ...], set[DataModel]] = defaultdict(set)
     seeded = {module for merge in parser._import_cycle_seeds.merges for module in merge}
@@ -644,8 +644,9 @@ def create_shared_module_from_duplicates(  # noqa: PLR0912
         return [*shared_models, *(model for _, listed in module_models for model in listed)]
 
     for duplicate_module, duplicate_model, _, canonical_model in duplicates:
-        listed_models = module_models_sets.get(duplicate_module, ())
-        if duplicate_model not in listed_models:  # pragma: no cover - invariant: a duplicate is listed in its module
+        if (  # pragma: no cover - invariant: a duplicate is listed in its module
+            module_by_model.get(duplicate_model) != duplicate_module
+        ):
             msg = f"Duplicate model {duplicate_model.name} not found in module {duplicate_module}"
             raise RuntimeError(msg)
 
@@ -661,13 +662,12 @@ def create_shared_module_from_duplicates(  # noqa: PLR0912
             updated_models.append(updated)
 
     for canonical in canonical_models_seen:
-        for module, models_set in module_models_sets.items():
-            if canonical in models_set:
-                models_to_remove[module].add(canonical)
-                break
-        else:  # pragma: no cover - invariant: a canonical model is listed in a module
+        if (  # pragma: no cover - invariant: a canonical model is listed in a module
+            module := module_by_model.get(canonical)
+        ) is None:
             msg = f"Canonical model {canonical.name} not found in any module"
             raise RuntimeError(msg)
+        models_to_remove[module].add(canonical)
 
     for module, models in module_models:
         to_remove = models_to_remove.get(module)

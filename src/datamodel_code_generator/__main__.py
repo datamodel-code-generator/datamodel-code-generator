@@ -188,7 +188,7 @@ from datamodel_code_generator._project_config import (
 )
 from datamodel_code_generator._run_record import RunOptions
 from datamodel_code_generator.arguments import _reset_namespace, arg_parser, namespace
-from datamodel_code_generator.deprecations import render_deprecations, warn_deprecated
+from datamodel_code_generator.deprecations import cli_migration_warning_scope, render_deprecations, warn_deprecated
 
 _LAZY_EXPORTS = {"Config": _get_config_class}
 __getattr__, __dir__ = _lazy_exports.module_hooks(__name__, _LAZY_EXPORTS)
@@ -380,14 +380,24 @@ class BatchPlan(NamedTuple):
     pyproject_path: Path
 
 
-class _StagedJobPlan(NamedTuple):
+class _StagedJobPlan:
     """One batch job with its generated artifacts redirected to staging, a check or target job with none."""
 
-    plan: JobPlan
-    config: Config
-    staging: _StagedOutputs | None
-    staging_contexts: tuple[tempfile.TemporaryDirectory[str], ...]
-    targets: list[Any] | None = None
+    __slots__ = ("config", "plan", "staging", "staging_contexts", "targets")
+
+    def __init__(
+        self,
+        plan: JobPlan,
+        config: Config,
+        staging: _StagedOutputs | None,
+        staging_contexts: tuple[tempfile.TemporaryDirectory[str], ...],
+        targets: list[Any] | None = None,
+    ) -> None:
+        self.plan = plan
+        self.config = config
+        self.staging = staging
+        self.staging_contexts = staging_contexts
+        self.targets = targets
 
     @property
     def output(self) -> Path | None:
@@ -1506,7 +1516,9 @@ def _stage_job_plans(plans: Sequence[JobPlan]) -> tuple[_StagedJobPlan, ...]:
     targets: list[Any] = []
     try:
         for plan in plans:
-            staged_plans.append(_stage_job_plan(plan)._replace(targets=targets))  # noqa: PERF401
+            staged = _stage_job_plan(plan)
+            staged.targets = targets
+            staged_plans.append(staged)
     except OSError as exc:
         cleanup_errors = _cleanup_staged_job_plans(staged_plans)
         if cleanup_error := _staging_cleanup_error(exc, cleanup_errors):
@@ -2618,9 +2630,6 @@ def main(args: Sequence[str] | None = None) -> Exit:
     soft limit on open files to the hard limit (``raise_open_file_limit``).
     """
     from datamodel_code_generator._naming_hint import naming_hint_scope  # ruff: ignore[import-outside-top-level]
-    from datamodel_code_generator.deprecations import (  # ruff: ignore[import-outside-top-level]
-        cli_migration_warning_scope,
-    )
 
     if args is None:
         from datamodel_code_generator._open_file_limit import (  # ruff: ignore[import-outside-top-level]

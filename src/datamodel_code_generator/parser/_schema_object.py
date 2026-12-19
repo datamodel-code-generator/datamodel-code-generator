@@ -29,7 +29,7 @@ from datamodel_code_generator._json_schema import DEFINITION_KEYS, declared_type
 from datamodel_code_generator._regex_syntax import read_pattern
 from datamodel_code_generator.parser._null_facts import null_sources, resolve_null_facts
 from datamodel_code_generator.parser._schema_graph import SCHEMA_GRAPH, canonical_ref_spelling, validate_resolved_ref
-from datamodel_code_generator.parser.base import SPECIAL_PATH_FORMAT
+from datamodel_code_generator.reference import _SPECIAL_PATH_FORMAT as SPECIAL_PATH_FORMAT
 from datamodel_code_generator.reference import SCHEMA_LOCATION_KEY, is_url
 from datamodel_code_generator.types import FloatConstraint, UnionIntFloat  # noqa: TC001 - pydantic field types
 from datamodel_code_generator.util import BaseModel
