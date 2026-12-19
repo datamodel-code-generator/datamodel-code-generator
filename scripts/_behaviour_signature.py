@@ -345,12 +345,33 @@ def canonical_node(node: ast.expr, ctx: Context, *, meta: bool, depth: int, seen
     return TYPING_ALIASES.get(head, head) + "[" + ", ".join(map(sub, elements)) + "]"
 
 
+class _Text:
+    """The text of a value, written without quotes in the repr of a container."""
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+
+    def __repr__(self) -> str:
+        return self.text
+
+
+def _stable_repr(value: object) -> str:
+    """Return a value's repr with the members of each set sorted: their order follows the hash seed of the process."""
+    if isinstance(value, dict):
+        return repr({_Text(_stable_repr(key)): _Text(_stable_repr(item)) for key, item in value.items()})
+    if isinstance(value, list):
+        return repr([_Text(_stable_repr(item)) for item in value])
+    if isinstance(value, tuple):
+        return repr(tuple(_Text(_stable_repr(item)) for item in value))
+    if isinstance(value, set | frozenset):
+        return f"{type(value).__name__}([{', '.join(sorted(map(_stable_repr, value)))}])"
+    return repr(value)
+
+
 def _default_text(value: object, factory: object = None) -> str:
     if factory is not None:
         return "factory:" + getattr(factory, "__qualname__", type(factory).__name__)
-    if isinstance(value, set | frozenset):  # the order of a set's repr follows the hash seed of the process
-        return f"{type(value).__name__}({sorted(map(repr, value))})"
-    text = repr(value)
+    text = _stable_repr(value)
     return "<obj>" if " at 0x" in text else text
 
 

@@ -1361,6 +1361,8 @@ from pydantic.alias_generators import to_camel
 class Model(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel)
     pet_tags: set[str] = {"cat", "dog", "bird", "fish"}
+    tag_groups: list[set[str]] = [{"cat", "dog", "bird"}, {"fish"}]
+    tags_by_size: dict[str, tuple[frozenset[str], ...]] = {"small": (frozenset({"cat", "bird", "fish"}),)}
 """
         },
         None,
