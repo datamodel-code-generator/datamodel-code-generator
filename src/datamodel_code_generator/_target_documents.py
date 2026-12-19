@@ -30,17 +30,14 @@ JSONObject: TypeAlias = "dict[str, JSONValue]"
 
 
 def canonical_bytes(value: JSONValue) -> bytes:
-    """Encode JSON with sorted keys, no whitespace, UTF-8, and no non-finite numbers."""
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
 
 
 def sha256(data: bytes) -> str:
-    """Return the lowercase hexadecimal SHA-256 of bytes."""
     return hashlib.sha256(data).hexdigest()
 
 
 def document_identity(document: str, base: Path) -> str:
-    """Canonicalize a document name: URLs and URNs as written, paths as resolved file URIs."""
     parts = urlsplit(document)
     match parts.scheme:
         case "file":
@@ -82,7 +79,6 @@ class DocumentTable:
     __slots__ = ("_lookup", "pointers")
 
     def __init__(self, batch: GeneratedTypeContractBatch, source: RootInput) -> None:
-        """Order the non-root documents by their identity, one pointer per identity, without reading them."""
         first, *others = batch.documents
         entries = sorted(
             (document_identity(document.uri, source.base), document.uri, document.id) for document in others
@@ -95,22 +91,18 @@ class DocumentTable:
             self.pointers[document] = self._lookup[identity] = self._lookup[name] = pointer
 
     def pointer(self, document: str | None, base: Path) -> str | None:
-        """Return the pointer of an explicitly named document, the root when unnamed."""
         if document is None:
             return ROOT_POINTER
         return self._lookup.get(document) or self._lookup.get(document_identity(document, base))
 
     def source(self, location: SourceLocation) -> JSONObject:
-        """Return the persistent reference of one source location."""
         return {"document": self.pointers[location.document], "pointer": location.pointer}
 
     def operation(self, operation: OperationId) -> JSONObject:
-        """Return the persistent reference of an operation's root use site."""
         return self.source(operation.use_site)
 
 
 def portable(value: object, refer: Callable[[OperationRef | SchemaRef], JSONValue]) -> JSONValue:
-    """Project a validated helper setting into canonical JSON, with references as source references."""
     match value:
         case OperationRef() | SchemaRef():
             return refer(value)
@@ -125,5 +117,4 @@ def portable(value: object, refer: Callable[[OperationRef | SchemaRef], JSONValu
 
 
 def shown(path: Path, cwd: Path) -> Path:
-    """Spell an output path for a message: relative to the working directory when it lies inside it."""
     return location.relative_to(cwd) if (location := cwd / expand_user(path)).is_relative_to(cwd) else location

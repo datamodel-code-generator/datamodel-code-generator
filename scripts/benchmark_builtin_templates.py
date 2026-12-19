@@ -69,13 +69,11 @@ def _renderers() -> dict[str, Callable[[], str]]:
 
 
 def _measure(function: Callable[[], str], *, number: int, repeats: int) -> float:
-    """Return a robust median per-call duration in microseconds."""
     samples = repeat(function, number=number, repeat=repeats)
     return statistics.median(samples) * 1_000_000 / number
 
 
 def _positive_int(value: str) -> int:
-    """Parse an integer that can produce at least one benchmark sample."""
     if (parsed := int(value)) > 0:
         return parsed
     error_message = "must be a positive integer"
@@ -83,7 +81,6 @@ def _positive_int(value: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run string-building and isolated renderer measurements."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--number", type=_positive_int, default=100_000, help="calls per sample")
     parser.add_argument("--repeats", type=_positive_int, default=7, help="number of samples")

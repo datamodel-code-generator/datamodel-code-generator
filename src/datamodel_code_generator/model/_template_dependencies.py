@@ -25,6 +25,5 @@ class DependencyTrackingLoader(FileSystemLoader):
 
     @override
     def get_source(self, environment: Environment, template: str) -> tuple[str, str, Callable[[], bool]]:
-        """Track a candidate before loading so failures retain their negative dependencies."""
         self._remember(self._directory.joinpath(*split_template_path(template)))
         return super().get_source(environment, template)

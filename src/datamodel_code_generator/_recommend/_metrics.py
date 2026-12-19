@@ -85,7 +85,6 @@ class SchemaVocabulary:
     joined_words: str
 
     def contains_doubled(self, segment: str) -> bool:
-        """Return whether a schema word contains the segment twice in a row."""
         return _norm(segment) * 2 in self.joined_words
 
 
@@ -116,7 +115,6 @@ def _component_names(document: Mapping[str, Any]) -> tuple[set[str], set[str]]:
 
 
 def schema_vocabulary(document: Mapping[str, Any] | None) -> SchemaVocabulary:
-    """Collect the vocabulary of the loaded input document; without one, class names are measured on their own."""
     words: set[str] = set()
     operation_ids: set[str] = set()
     components: set[str] = set()
@@ -186,14 +184,12 @@ def readable_location(tokens: Sequence[str]) -> str:
 
 
 def _identity_steps(identity: str) -> list[str]:
-    """Return the steps of a model's identity path: its decoded pointer, or its parts after the document."""
     if (fragment := fragment_part(identity)) is not None and (tokens := fragment_tokens(fragment)):
         return list(tokens)
     return [part for part in _ROOT_REF.sub("", identity).split("/") if part]
 
 
 def name_records(metadata: ModelMetadata | None, identities: Sequence[str]) -> tuple[NameRecord, ...]:
-    """Return the classes of a model metadata payload in generation order, matched by their identity paths."""
     records: list[NameRecord] = []
     for model, identity in zip(metadata["models"] if metadata is not None else (), identities, strict=True):
         steps: list[str] = []
@@ -213,7 +209,6 @@ def name_records(metadata: ModelMetadata | None, identities: Sequence[str]) -> t
 
 
 def _classify(name: str, vocabulary: SchemaVocabulary, all_names: frozenset[str]) -> frozenset[str]:
-    """Return the problem classes of a name: long, and at most one of numbered, statuscode and generic."""
     normalized = _norm(name)
     if normalized in vocabulary.components:
         return frozenset()
@@ -292,12 +287,10 @@ class NameMetrics:
 
     @property
     def problems_percent(self) -> float:
-        """Return the problem names as a percentage of the classes, rounded to one decimal."""
         return round(100 * self.problems / self.types, 1) if self.types else 0.0
 
 
 def name_metrics(records: Sequence[NameRecord], vocabulary: SchemaVocabulary) -> NameMetrics:
-    """Measure the class names of one configuration against the vocabulary of its input."""
     all_names = frozenset(_norm(record.name) for record in records)
     classes = [_classify(record.name, vocabulary, all_names) for record in records]
     counts = Counter(kind for kinds in classes for kind in kinds)
@@ -431,7 +424,6 @@ def _location_key(record: NameRecord) -> str:
 
 
 def location_changes(before: Sequence[NameRecord], after: Sequence[NameRecord], *, examples: int = 3) -> NameChanges:
-    """Compare the class names two generations give each schema location."""
     matches = _match(before, after, _location_key)
     families = Counter(_TRAILING_DIGITS.sub("", record.name) for record in before)
     chosen = sorted(
@@ -466,7 +458,6 @@ def _fingerprint(record: NameRecord) -> frozenset[str] | None:
 
 
 def name_stability(old: Sequence[NameRecord], new: Sequence[NameRecord], *, examples: int = 3) -> NameStability:
-    """Compare the class names one configuration gives a previous and a current input."""
     fingerprints = _match(old, new, _fingerprint)
     return NameStability(
         fingerprints_matched=fingerprints.matched,

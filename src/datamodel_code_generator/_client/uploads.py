@@ -58,12 +58,10 @@ class _Uploads:
     """Check and plan every enabled upload helper of a client target."""
 
     def __init__(self, checks: _Polls) -> None:
-        """Keep the shared polling and pagination checks."""
         self.checks = checks
         self.pages = checks.pages
 
     def helper(self, helper: Helper, create: OperationSpec) -> tuple[UploadSpec | None, list[Diagnostic]]:
-        """Check one enabled helper against its operations, and plan it when every check passes."""
         tree = helper.tree
         probe, append = (self.pages.spec(tree[name]["operation"]) for name in ("probe", "append"))
         problems = list(self.unsupported(helper, create))
@@ -82,7 +80,6 @@ class _Uploads:
 
     @staticmethod
     def unsupported(helper: Helper, create: OperationSpec) -> Iterator[Diagnostic]:
-        """Refuse remote abort and a session URL, which later upload helpers add."""
         tree = helper.tree
         for where, present, what in (
             (f"{helper.at}.abort", "abort" in tree, "remote abort"),
@@ -96,11 +93,9 @@ class _Uploads:
                 yield _problem("E_CLIENT_UNSUPPORTED", "target", where, message, create)
 
     def successes(self, spec: OperationSpec) -> list[_Source]:
-        """Return an operation's success responses, each with the type of its JSON body with a codec."""
         return [_Source(spec, response, self.checks.model(response)) for response in spec.responses if response.success]
 
     def created(self, helper: Helper, create: OperationSpec, problems: list[Diagnostic]) -> list[_Source]:
-        """Return the create operation's success responses, refusing an operation without one."""
         if not (sources := self.successes(create)):
             message = (
                 f"{_label(create)} must declare a success response for the upload helper {stable_repr(helper.name)}"
@@ -117,7 +112,6 @@ class _Uploads:
         what: str,
         types: frozenset[str] = _INTEGER,
     ) -> Iterator[Diagnostic]:
-        """Check that a count or checksum goes to a path, query, or header parameter of its types, never credentials."""
         if (problem := self.pages.credential(helper, spec, target, at, what)) is not None:
             yield problem
         elif target["in"] not in _PARAMETERS:
@@ -130,7 +124,6 @@ class _Uploads:
             yield from self.pages.fits(helper, spec, target, types, at, what, null=False)
 
     def size(self, helper: Helper, create: OperationSpec, problems: list[Diagnostic]) -> ParameterSpec | None:
-        """Check where the create operation writes the content's size, returning the parameter it fills."""
         if (target := helper.tree["create"].get("size")) is None:
             return None
         found = list(self.count(helper, create, target, f"{helper.at}.create.size", "size"))
@@ -140,7 +133,6 @@ class _Uploads:
     def typed(  # noqa: PLR0917
         self, helper: Helper, sources: Sequence[_Source], read: Mapping[str, Any], at: str, what: str, wanted: str
     ) -> Iterator[Diagnostic]:
-        """Check that a selector reads values of one JSON type, or header text, from each response, never the status."""
         if not sources:
             return
         spec = sources[0].spec
@@ -157,7 +149,6 @@ class _Uploads:
             yield _value_types_problem(helper, spec, what, others, f"{wanted} values fit", at, joined=", ".join)
 
     def expiry(self, helper: Helper, created: Sequence[_Source]) -> Iterator[Diagnostic]:
-        """Check that a server expiry reads strings from every create response."""
         if (read := helper.tree["create"].get("expires_at")) is not None:
             yield from self.typed(helper, created, read, f"{helper.at}.create.expires_at", "server expiry", "string")
 
@@ -193,11 +184,9 @@ class _Uploads:
     def required(
         helper: Helper, spec: OperationSpec, part: str, written: list[tuple[str, ...]], *, body: bool = True
     ) -> Iterator[Diagnostic]:
-        """Refuse a required parameter or body of one call that nothing the helper writes fills."""
         return _Polls.required(helper, spec, written, f"{helper.at}.{part}.bindings", body=body)
 
     def probe(self, helper: Helper, probe: OperationSpec, sources: Mapping[str, list[_Source]]) -> Iterator[Diagnostic]:
-        """Check the probe: its bindings, what it requires, and a success response giving the remote offset."""
         at = f"{helper.at}.probe"
         yield from self.bindings(helper, probe, "probe", sources)
         yield from self.required(helper, probe, "probe", self.keys(helper.tree["probe"]["bindings"]))
@@ -210,13 +199,11 @@ class _Uploads:
 
     @staticmethod
     def keys(bindings: list[Mapping[str, Any]]) -> list[tuple[str, ...]]:
-        """Return the keys of the targets bindings write."""
         return [_target_key(item["target"]) for item in bindings]
 
     def append(
         self, helper: Helper, append: OperationSpec, sources: Mapping[str, list[_Source]]
     ) -> Iterator[Diagnostic]:
-        """Check the append: one binary request media, its offset and length counts, its checksum, and bindings."""
         tree, at, name = helper.tree["append"], f"{helper.at}.append", helper.name
         body = append.body
         if body is None or len(body.media) != 1 or body.media[0].kind != "binary":
@@ -255,7 +242,6 @@ class _Uploads:
     def completion(
         self, helper: Helper, sources: Mapping[str, list[_Source]], problems: list[Diagnostic]
     ) -> OperationSpec | None:
-        """Check a completion operation: one JSON success response of the result schema, and its bindings."""
         completion, at, pages = helper.tree["completion"], f"{helper.at}.completion", self.pages
         if completion["kind"] != "operation":
             return None
@@ -276,7 +262,6 @@ class _Uploads:
 
 
 def plan_uploads(polls: _Polls | None) -> tuple[tuple[UploadSpec, ...], dict[str, list[Diagnostic]]]:
-    """Plan every enabled upload helper, returning them and each checked helper's problems."""
     if polls is None:
         return (), {}
     return polls.pages.each(("resumable_upload",), _Uploads(polls).helper)

@@ -207,7 +207,6 @@ def _searches_any(pattern: str, names: Iterable[str]) -> bool:
 
 
 def _is_empty_property_schema(item: JsonSchemaObject, *, allowed_keywords: frozenset[str] = frozenset()) -> bool:
-    """Return whether a schema contains only metadata and explicitly handled keywords."""
     if item.dynamicRef is not None or item.recursiveRef is not None:
         return False
     other_fields = item.model_fields_set - item.__metadata_only_fields__ - {"extras"} - allowed_keywords
@@ -257,7 +256,6 @@ def _input_names(names_by_property: Mapping[str, tuple[str, ...]] | None, name: 
 def get_required_groups(
     parser: SchemaValidatorsHost, items: Sequence[JsonSchemaObject | bool]
 ) -> tuple[tuple[str, ...], ...]:
-    """Return the property names each item requires, or nothing unless every item only requires properties."""
     if not items:
         return ()
 
@@ -348,7 +346,6 @@ def _branch_group_rules(
 
 
 def has_required_group_validators(parser: SchemaValidatorsHost, obj: JsonSchemaObject) -> bool:
-    """Return whether obj has a oneOf, anyOf, or not required-property group."""
     return bool(
         get_required_groups(parser, obj.oneOf)
         or get_required_groups(parser, obj.anyOf)
@@ -396,14 +393,12 @@ def has_schema_validator_constraints(parser: SchemaValidatorsHost, obj: JsonSche
 
 
 def has_pattern_properties_validator(parser: SchemaValidatorsHost, obj: JsonSchemaObject) -> bool:
-    """Return whether schema runtime validation owns patternProperties dispatch."""
     return parser.generate_schema_validators and any(
         source.patternProperties for source in parser._iter_schema_validation_sources(obj)
     )
 
 
 def has_core_schema_runtime_rules(parser: SchemaValidatorsHost, runtime_validation: SchemaRuntimeValidation) -> bool:  # noqa: ARG001
-    """Return whether rendering this model shadows an inherited core validator."""
     return bool(
         runtime_validation.pattern_properties
         or runtime_validation.required_groups
@@ -414,12 +409,10 @@ def has_core_schema_runtime_rules(parser: SchemaValidatorsHost, runtime_validati
 
 
 def has_property_count_validator(parser: SchemaValidatorsHost, obj: JsonSchemaObject) -> bool:
-    """Return whether an object or its allOf sources constrain property counts."""
     return get_property_count_rule(parser, obj) is not None
 
 
 def get_property_count_rule(parser: SchemaValidatorsHost, obj: JsonSchemaObject) -> PropertyCountRule | None:
-    """Aggregate one immutable count rule and cache it for this parse only."""
     cache_key = id(obj)
     if (cached := parser._property_count_rule_cache.get(cache_key)) is not None and cached[0] is obj:
         return cached[1]
@@ -479,7 +472,6 @@ def should_parse_object_with_schema_validators(parser: SchemaValidatorsHost, obj
 
 
 def field_input_names(parser: SchemaValidatorsHost, field: DataModelFieldBase) -> tuple[str, ...]:
-    """Return Pydantic's ordered raw input names for one declared field."""
     names: list[str] = []
 
     def append_name(value: str | None) -> None:
@@ -506,7 +498,6 @@ def field_input_names(parser: SchemaValidatorsHost, field: DataModelFieldBase) -
 
 
 def field_alias_generator_input_name(parser: SchemaValidatorsHost, field: DataModelFieldBase) -> str | None:
-    """Return the generated Pydantic validation alias for one field."""
     if field.name is None or not isinstance(generator := parser.config.alias_generator, AliasGenerator):
         return None
     return generate_alias(generator.value, field.name, parser.target_python_version)
@@ -517,7 +508,6 @@ def get_input_names_by_property(
     fields: Sequence[DataModelFieldBase],
     base_classes: Sequence[Reference],
 ) -> dict[str, tuple[str, ...]]:
-    """Return the raw input names of each property that the fields and the base classes declare."""
     names_by_property: dict[str, tuple[str, ...]] = {}
     for field in fields:
         if field.name == parser.data_model_type.TYPED_EXTRA_FIELD_NAME:
@@ -551,7 +541,6 @@ def required_group_input_names(
     groups: Sequence[Sequence[str]],
     names_by_property: dict[str, tuple[str, ...]],
 ) -> tuple[tuple[tuple[str, ...], ...], ...]:
-    """Return each group of property names as the raw input names of its properties."""
     return tuple(tuple(_input_names(names_by_property, property_name) for property_name in group) for group in groups)
 
 
@@ -678,14 +667,12 @@ def schema_item_may_accept_container(
     container_type: Literal["array", "object"],
     visited_refs: frozenset[_TargetNode],
 ) -> bool:
-    """Return whether a schema item can accept one raw JSON container shape."""
     if isinstance(item, JsonSchemaObject):
         return schema_may_accept_container(parser, item, container_type, visited_refs)
     return item
 
 
 def schema_literal_values(parser: SchemaValidatorsHost, obj: JsonSchemaObject) -> tuple[object, ...] | None:
-    """Return direct const/enum values after their JSON Schema intersection."""
     has_const = "const" in obj.extras and parser._features_at(obj).const_support
     const = obj.extras.get("const") if has_const else None
     has_enum = "enum" in obj.model_fields_set
@@ -704,7 +691,6 @@ def schema_may_accept_container(
     container_type: Literal["array", "object"],
     visited_refs: frozenset[_TargetNode],
 ) -> bool:
-    """Return whether a schema can accept one raw JSON container shape."""
     if obj.is_boolean_schema_false:
         return False
     if obj.ref:
@@ -732,7 +718,6 @@ def unique_items_path_container_type(
     parser: SchemaValidatorsHost,  # noqa: ARG001
     path: UniqueItemsPath,
 ) -> Literal["array", "object"]:
-    """Return the raw container shape needed for one relative uniqueItems path: an array for an item step."""
     if not path:
         return "array"
     match path[0]:
@@ -759,11 +744,9 @@ class RuleScope:
     at_root: bool = False
 
     def without_sites(self) -> RuleScope:
-        """Return the scope of a schema the holder does not type itself."""
         return RuleScope(self.property_input_names, None)
 
     def entering(self, site_owners: tuple[JsonSchemaObject, ...] | None) -> RuleScope:
-        """Return the scope of the items or map values of the schema, whose holder field still holds its models."""
         return RuleScope(site_owners=site_owners, holds_models=self.holds_models)
 
 
@@ -889,7 +872,6 @@ def _union_constant_values(
 
 
 def _same_json_value(value: object, other: object) -> bool:
-    """Return whether two booleans or numbers are one JSON value: equal, and both booleans or both numbers."""
     return isinstance(value, bool) is isinstance(other, bool) and value == other
 
 
@@ -919,7 +901,6 @@ def get_common_executable_unique_items_paths(
     *,
     filter_array_branches: bool = True,
 ) -> set[UniqueItemsPath]:
-    """Return paths every branch delegates to an executable validator."""
     executable_data_types = (
         tuple(data_type for data_type in data_types if data_type_may_accept_array(parser, data_type))
         if filter_array_branches
@@ -940,7 +921,6 @@ def data_type_may_accept_array(
     data_type: DataType,
     visited: frozenset[int] = frozenset(),
 ) -> bool:
-    """Return whether a generated type can receive an array from raw input."""
     data_type_id = id(data_type)
     if data_type_id in visited:
         return False
@@ -970,7 +950,6 @@ def get_executable_unique_items_paths(  # noqa: PLR0911
     data_type: DataType,
     path: UniqueItemsPath,
 ) -> set[UniqueItemsPath]:
-    """Return raw paths delegated by every applicable generated type branch."""
     if data_type.reference and isinstance(data_type.reference.source, DataModel):
         source = data_type.reference.source
         runtime_validation = source.schema_runtime_validation
@@ -1300,7 +1279,6 @@ class _ContainsRefs:
     """
 
     def __init__(self) -> None:
-        """Start with no target."""
         self.matchers: list[ContainsMatcher | bool] = []
         self.indexes: dict[_TargetNode, int] = {}
 
@@ -1349,7 +1327,6 @@ def _contains_matcher(
 def _contains_value_keywords(
     parser: SchemaValidatorsHost, schema: JsonSchemaObject, *, const_support: bool
 ) -> tuple[tuple[str, object], ...] | None:
-    """Return the type, const, enum, string and numeric keywords of a contains matcher's schema, None where inexact."""
     matcher: list[tuple[str, object]] = []
     if schema.type is not None:
         matcher.append(("type", declared_types(schema.type)))
@@ -1575,7 +1552,6 @@ def _register_path_rules(
     rules: list[_PathRule],
     replaced_kinds: AbstractSet[type[_PathRule]],
 ) -> None:
-    """Add the rules of each kind that has some, or whose inherited rules the model replaces, to its validation."""
     if not rules and not replaced_kinds:
         return
     runtime_validation = parser._schema_runtime_validation(reference_path)
@@ -1612,7 +1588,6 @@ def pattern_rule_additional_properties(
 
 
 def rule_rejects_pattern(value: object) -> bool:
-    """Return whether the patternProperties rules reject the keys of a pattern instead of typing its value."""
     return value is False or _is_false_all_of(value)
 
 
@@ -1622,7 +1597,6 @@ def plain_pattern_value_type(
     *,
     allow_minimum: bool = False,
 ) -> str | None:
-    """Identify inhabited primitives, optionally allowing integer minimum-only constraints."""
     if not isinstance(schema, JsonSchemaObject) or schema.extras:
         return None
     if schema.model_fields_set <= {"type", "default", "title", "description"}:
@@ -1635,7 +1609,6 @@ def plain_pattern_value_type(
 
 
 def plain_pattern_object(cls: type[SchemaValidatorsHost], schema: object) -> dict[str, str] | None:
-    """Recognize open objects whose primitive properties have a common JSON witness."""
     if not isinstance(schema, JsonSchemaObject):
         return None
     if (
@@ -1657,7 +1630,6 @@ def plain_pattern_object(cls: type[SchemaValidatorsHost], schema: object) -> dic
 
 
 def declared_pattern_rejects_value(cls: type[SchemaValidatorsHost], declared: object, pattern: object) -> bool:
-    """Prove a skipped pattern rejects some value accepted by a simple declared field."""
     declared_type = plain_pattern_value_type(cls, declared)
     if declared_type is not None:
         if rule_rejects_pattern(pattern):
@@ -1787,7 +1759,6 @@ def pattern_validation_with_undeclared_required(
     *,
     declared_witness: bool = False,
 ) -> Literal["models"] | None:
-    """Reuse the object compatibility proof after missing names receive raw required validation."""
     pair_size = 2
     if not obj.patternProperties or len(obj.patternProperties) != pair_size:
         return None
@@ -1918,7 +1889,6 @@ def _add_rule(
 
 
 def add_property_count_validator(parser: SchemaValidatorsHost, reference_path: str, obj: JsonSchemaObject) -> None:
-    """Add raw-object property-count rules from this schema and its allOf sources."""
     if (property_count_rule := get_property_count_rule(parser, obj)) is None:
         return
     parser._schema_runtime_validation(reference_path).property_count = property_count_rule
@@ -2016,7 +1986,6 @@ def add_schema_validators(  # noqa: PLR0917
     *,
     include_property_count: bool = True,
 ) -> None:
-    """Register every runtime validation rule this schema and its allOf sources contribute."""
     pattern_validators = collect_pattern_property_validators(parser, name, obj, path)
     names_by_property = get_input_names_by_property(parser, fields, base_classes)
     add_pattern_properties_validator(parser, reference_path, obj, pattern_validators, names_by_property)
@@ -2070,7 +2039,6 @@ def is_required_only_schema(
     *,
     allow_empty: bool = False,
 ) -> TypeIs[JsonSchemaObject]:
-    """Return whether a combined-schema branch is only a property presence rule."""
     if not isinstance(item, JsonSchemaObject):
         return False
     if not item.required and not (allow_empty and "required" in item.model_fields_set):
@@ -2275,7 +2243,6 @@ def add_conditional_bounds_validator(
 def _branch_bounds(
     parser: SchemaValidatorsHost, branch: JsonSchemaObject, names_by_property: Mapping[str, tuple[str, ...]]
 ) -> ConditionalBounds:
-    """Return the numeric bounds a then or else branch puts on properties, by their raw input names."""
     bounds: list[tuple[tuple[str, ...], BoundKeyword, int | float]] = []
     for source in _bound_sources(parser, branch):
         for property_name, property_schema in (source.properties or {}).items():
@@ -2311,7 +2278,6 @@ def get_conditional_predicate(
     parser: SchemaValidatorsHost,
     obj: JsonSchemaObject,
 ) -> tuple[tuple[str, tuple[object, ...]], ...] | None:
-    """Extract supported required-property predicates without dropping other conditions."""
     if_schema = get_conditional_schema(parser, obj, "if")
     if not isinstance(if_schema, JsonSchemaObject) or not if_schema.required:
         return None

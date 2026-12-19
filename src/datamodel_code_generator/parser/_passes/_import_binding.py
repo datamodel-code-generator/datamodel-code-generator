@@ -80,7 +80,6 @@ class ReferenceImportTarget:
 
     @property
     def same_module(self) -> bool:
-        """Return whether the model is one of the module itself, which the module names without an import."""
         return not (self.from_ and self.import_)
 
     def expression(self, name: str, binding: str) -> str | None:
@@ -118,7 +117,6 @@ def shared_future_bindings(shared_imports: Imports) -> frozenset[str]:
 
 
 def keep_off_shared_bindings(resolver: ModelResolver, shared_imports: Imports) -> None:
-    """Keep the resolver of a module from giving any of its names a name that an import every module shares binds."""
     resolver.exclude_names.update(shared_import_bindings(shared_imports))
 
 

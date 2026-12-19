@@ -189,7 +189,6 @@ def _tuned_gc() -> Generator[None]:
 
 
 def get_version() -> str:
-    """Return the version embedded by the build backend."""
     from datamodel_code_generator._version import __version__  # noqa: PLC0415
 
     return __version__
@@ -197,7 +196,6 @@ def get_version() -> str:
 
 @contextlib.contextmanager
 def chdir(path: Path | None) -> Generator[None]:
-    """Change working directory and return to previous on exit; a missing directory is its nearest existing parent."""
     if path is None:
         yield
         return
@@ -211,7 +209,6 @@ def chdir(path: Path | None) -> Generator[None]:
 
 
 def _absolute_generation_path(path: Path | None, base_path: Path) -> Path | None:
-    """Resolve a relative generation path against an explicit base."""
     if path is None or path.is_absolute():
         return path
     return base_path / path
@@ -229,14 +226,12 @@ def _absolute_config_paths(config: GenerateConfig, fields: tuple[str, ...], base
 
 
 def _path_list_base_path(input_paths: list[Path], caller_cwd: Path) -> Path:
-    """Choose a list-input base without changing caller-relative module paths."""
     if all(path.is_relative_to(caller_cwd) for path in input_paths):
         return caller_cwd
     return Path(os.path.commonpath(path.parent for path in input_paths))
 
 
 def _settings_path_from(base_path: Path, settings_path: Path | None) -> Path:
-    """Resolve formatter settings from one explicit context root."""
     if settings_path is None:
         return base_path
     if settings_path.is_absolute():
@@ -245,14 +240,12 @@ def _settings_path_from(base_path: Path, settings_path: Path | None) -> Path:
 
 
 def _output_context_path(output: Path | None, caller_cwd: Path) -> Path:
-    """Return the directory observed by legacy output-context consumers."""
     if output is None:
         return caller_cwd
     return (output if output.is_dir() else output.parent).resolve()
 
 
 def _uses_legacy_process_state(config: GenerateConfig) -> bool:
-    """Return whether generation may observe the process working directory."""
     return bool(
         config.custom_template_dir or getattr(config, "custom_class_name_generator", None) or config.custom_formatters
     )
@@ -265,7 +258,6 @@ JSON_SCHEMA_URLS: tuple[str, ...] = (
 
 
 def is_schema(data: dict) -> bool:
-    """Check if the data dict is a JSON Schema."""
     schema = data.get("$schema")
     if isinstance(schema, str) and any(schema.startswith(u) for u in JSON_SCHEMA_URLS):
         return True
@@ -357,7 +349,6 @@ RAW_DATA_TYPES: list[InputFileType] = [kind for kind, row in _INPUT_TYPES.items(
 def _written_paths(
     output: Path | None, model_metadata: Path | None, lockfile: Path | None
 ) -> tuple[tuple[str, Path | None], ...]:
-    """Return each path a generation writes with the label its refusals name it by, in the order they are checked."""
     return (("Output", output), ("Model metadata", model_metadata), ("Remote lock", lockfile))
 
 
@@ -625,7 +616,6 @@ def _format_file_header(
     header_suffix: str | None,
     filename: str | None,
 ) -> str:
-    """Format a per-file header, skipping all work for replace mode."""
     if header_suffix is None:
         return header_prefix
     from datamodel_code_generator._python_syntax import comment_line_text  # noqa: PLC0415
@@ -725,7 +715,6 @@ def _build_module_content(
 
 
 def _build_header_with_future_imports(header: str, future_imports: str) -> str:
-    """Insert future imports at the same boundary when rendering or recognizing output."""
     insertion_point = _find_future_import_insertion_point(header)
     header_before = header[:insertion_point].rstrip()
     header_after = header[insertion_point:].strip()
@@ -738,7 +727,6 @@ def _build_header_with_future_imports(header: str, future_imports: str) -> str:
 
 @_lru_cache(maxsize=1)
 def _get_internal_parser_config_model() -> type[Any]:
-    """Return the historical permissive parser config for private callers."""
     from pydantic import BaseModel, ConfigDict  # noqa: PLC0415
 
     class _InternalParserConfig(BaseModel):
@@ -820,7 +808,6 @@ def _create_parser_config(
     additional_options: ParserConfigDict,
     decoded_input: _DecodedInput | None = None,
 ) -> Any:
-    """Create the lightweight config for already-validated generation options."""
     return _create_typed_parser_config(
         generate_config, _get_internal_parser_config_model(), additional_options, decoded_input
     )
@@ -832,7 +819,6 @@ def _configure_parser_config_context(
     generate_config: GenerateConfig,
     decoded_input: _DecodedInput | None = None,
 ) -> ParserConfigT:
-    """Attach neutral source and retry policies without importing typed config models."""
     from datamodel_code_generator._parser_context import ParserSourceContext  # noqa: PLC0415
 
     parser_config._source_context = ParserSourceContext.of(  # noqa: SLF001
@@ -895,7 +881,6 @@ def _resolve_schema_version(input_file_type: InputFileType, schema_version: str 
 
 
 def _require_genson() -> None:
-    """Require Genson, which infers a schema from raw data, then announce that it becomes optional."""
     from datamodel_code_generator.deprecations import warn_undeclared_extra  # noqa: PLC0415
 
     require_extra("genson", "generate from JSON, YAML, CSV or dict data")
@@ -1007,7 +992,6 @@ def _validate_mapping_input(
     input_: _GenerationInput,
     input_file_type: InputFileType,
 ) -> None:
-    """Reject mapping inputs for formats that require text or a file."""
     if isinstance(input_, Mapping) and (refusal := _INPUT_TYPES[input_file_type].dict_refusal) is not None:
         raise Error(refusal)
 
@@ -1195,7 +1179,6 @@ def _refuse_output_layout(layout: OutputLayout | None, destination: Path, *, com
 
 
 def _ensure_file_output_path(path: Path, error_message: str) -> None:
-    """Reject an existing directory where a generated file is required."""
     if not path.is_dir():
         return
     raise Error(error_message)
@@ -1225,7 +1208,6 @@ def _write_results_to_output(
     header_suffix: str | None,
     has_custom_file_header: bool,
 ) -> list[Path]:
-    """Write one file or a sorted collection of generated modules to disk, and return the files written."""
     if isinstance(results, str):
         _refuse_output_layout("module", output)
     elif not names_directory(output):
@@ -1286,7 +1268,6 @@ def _format_deferred_output(
 
 
 def _default_input_filename(input_: _GenerationInput) -> str:
-    """Return the file name a header shows for an input that names none, such as a dict given directly."""
     match input_:
         case str():
             return "<stdin>"
@@ -1367,7 +1348,6 @@ def _emit_results(
 
 
 def _model_metadata_text(metadata: ModelMetadata | None, encoding: str) -> str:
-    """Return the text of the model metadata file, refusing an encoding that cannot write it."""
     from datamodel_code_generator.model_metadata import dump_model_metadata  # noqa: PLC0415
 
     _ensure_output_text_encodable(text := f"{dump_model_metadata(metadata)}\n", encoding)
@@ -1391,7 +1371,6 @@ def _prepare_generate_facade_config(config: GenerateConfig) -> GenerateConfig:
 
 
 def _warn_facade_dependencies(config: GenerateConfig) -> None:
-    """Warn of a template directory, which needs Jinja2."""
     from datamodel_code_generator.deprecations import warn_deprecated  # ruff: ignore[import-outside-top-level]
 
     if config.custom_template_dir:
@@ -1399,7 +1378,6 @@ def _warn_facade_dependencies(config: GenerateConfig) -> None:
 
 
 def _check_facade_outputs(config: GenerateConfig) -> None:
-    """Refuse a metadata path that is a directory, then an unknown output encoding, before any input is read with it."""
     if (metadata_path := config.emit_model_metadata) is not None:
         _ensure_file_output_path(metadata_path, _MODEL_METADATA_OUTPUT_DIRECTORY_ERROR)
     _ensure_output_text_encodable("", config.encoding)
@@ -1408,7 +1386,6 @@ def _check_facade_outputs(config: GenerateConfig) -> None:
 def _prepare_atomic_generation_remote_lock(
     input_: _GenerationInput, config: GenerateConfig, caller_cwd: Path
 ) -> tuple[GenerateConfig, Path, RemoteReferenceLock]:
-    """Prepare the existing atomic update policy without resolving the original config."""
     from datamodel_code_generator._lock_plan import remote_lock_plan  # noqa: PLC0415
     from datamodel_code_generator.remote_lock import RemoteReferenceLock  # noqa: PLC0415
 
@@ -1426,7 +1403,6 @@ def _generate_with_atomic_remote_update(
     *,
     use_output_cwd: bool,
 ) -> str | GeneratedModules | None:
-    """Generate into private staging and publish output, metadata, and update lock together."""
     from datamodel_code_generator._publication import (  # noqa: PLC0415
         StagingDirectory,
         artifact_roots,
@@ -1468,7 +1444,6 @@ def _generate_with_atomic_remote_update(
 
 
 def _prepare_generation_config(config: GenerateConfig, caller_cwd: Path) -> tuple[GenerateConfig, Path, Path]:
-    """Resolve configuration paths before any process-relative generation work."""
     from datamodel_code_generator._config_fields import CALLER_RELATIVE_PATH_FIELDS  # noqa: PLC0415
     from datamodel_code_generator._option_rules import (  # noqa: PLC0415
         _validate_alias_generator,
@@ -1491,7 +1466,6 @@ def _prepare_generation_config(config: GenerateConfig, caller_cwd: Path) -> tupl
 
 
 def _prepare_generation_extra_template_data(config: GenerateConfig) -> defaultdict[str, dict[str, Any]] | None:
-    """Preserve facade dictionary defaults; the parser owns the nested copy."""
     data = config.extra_template_data
     if isinstance(data, defaultdict) and data.default_factory is not dict:
         return defaultdict(dict, data)
@@ -1535,7 +1509,6 @@ def _build_generation_parser(
 
 
 def _prepare_directory_input(input_: _GenerationInput, config: GenerateConfig) -> GenerateConfig:
-    """Identify configured artifacts only when generation overlaps a directory input."""
     if not isinstance(input_, Path) or not input_.is_dir():
         return config
 
@@ -1590,7 +1563,6 @@ def _prepare_directory_input(input_: _GenerationInput, config: GenerateConfig) -
 def _resolve_generation_remote_lock(
     input_: _GenerationInput, config: GenerateConfig, caller_cwd: Path
 ) -> GenerateConfig:
-    """Resolve the ordinary remote-lock policy, retaining identity when inactive."""
     remote_lock = config.remote_lock
     plan = None
     if config.remote_lock_resolved:
@@ -1672,7 +1644,6 @@ def _prepare_generation_input(  # noqa: PLR0912, PLR0914, PLR0915
     dataclass_arguments: DataclassArguments | None,
     skip_root_model: bool,
 ) -> _RunInput:
-    """Normalize input, resolve the remote lock, and retain only parse-ready values."""
     if (
         isinstance(input_, list)
         and input_file_type != InputFileType.MCPTools
@@ -1806,7 +1777,6 @@ def _prepare_generation_input(  # noqa: PLR0912, PLR0914, PLR0915
 
 
 def _parse_with_disposal(run: _GenerationRun, parser: Any) -> _ParserResults:
-    """Parse with one parser of a run and dispose it if parsing fails."""
     config = run.config
     try:
         with _warn_on_input_string_path_failure(run.input_):
@@ -1835,7 +1805,6 @@ def _parse_with_disposal(run: _GenerationRun, parser: Any) -> _ParserResults:
 
 
 def _parse_collapse_root_models_retry(run: _GenerationRun, parser: Any) -> _ParserResults:
-    """Parse the compatibility retry without repeating user-visible warnings."""
     try:
         return _parse_with_disposal(run, parser)
     except _CollapseRootModelsRecursionError as retry_exc:
@@ -1985,7 +1954,6 @@ def _parse_yaml_numbers_again(
 
 
 def _reparse_caches(parser: Any) -> _ReparseCaches:
-    """Return the remote text cache, reference cache and base path a parse again of a parser's input reuses."""
     return parser.remote_text_cache, getattr(parser, "remote_object_cache", None), parser.base_path
 
 
@@ -2020,7 +1988,6 @@ def _parse_with_import_cycle_seeds(run: _GenerationRun, parsed: _Attempt, replac
 def _same_model_placement(
     parser: Any, results: _ParserResults, other_parser: Any, other_results: _ParserResults
 ) -> bool:
-    """Return whether two parses write the same modules with the same models other than typed map values."""
     return (
         isinstance(other_results, str) == isinstance(results, str)
         and (isinstance(results, str) or set(other_results) == set(results))
@@ -2029,7 +1996,6 @@ def _same_model_placement(
 
 
 def _dispose_capture_parser(parser: Any, capture: GenerationCaptureSession[object] | None, *, discard: bool) -> None:
-    """Release a capture parser without replacing an active primary failure; without a capture, just dispose it."""
     if capture is None:
         parser.dispose()
         return
@@ -2292,7 +2258,6 @@ def _run_generation(
     use_output_cwd: bool,
     capture: GenerationCaptureSession[object] | None = None,
 ) -> str | GeneratedModules | None:
-    """Generate models after capturing all process-relative state."""
     return _run_generation_with_metadata(input_, config, caller_cwd, use_output_cwd=use_output_cwd, capture=capture)[0]
 
 
@@ -2484,7 +2449,6 @@ def _collect_model_metadata(
 
 
 def infer_input_type(text: str) -> InputFileType:
-    """Automatically detect the input file type from text content."""
     return _infer_input(text)[0]
 
 
@@ -2588,7 +2552,6 @@ inferred_swagger_2_message = (
 
 
 def detect_xmlschema_version(source: Any) -> XMLSchemaVersion:
-    """Detect XML Schema version from XSD 1.1 versioning attributes and constructs."""
     from datamodel_code_generator.parser.xmlschema import (  # noqa: PLC0415
         detect_xmlschema_version as _detect_xmlschema_version,
     )

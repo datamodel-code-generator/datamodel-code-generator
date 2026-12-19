@@ -205,7 +205,6 @@ def reject_unavailable_imports(parser: TypeOverridesHost, contexts: Sequence[Mod
 
 
 def resolve_type_import(parser: TypeOverridesHost, type_name: str) -> Import | None:
-    """Resolve a type through target-stable metadata, never host imports."""
     from datamodel_code_generator._python_type_import_registry import (  # noqa: PLC0415
         PythonTypeUnavailableError,
         get_python_type_import_path,
@@ -221,7 +220,6 @@ def resolve_type_import(parser: TypeOverridesHost, type_name: str) -> Import | N
 
 
 def is_target_python_builtin_type(parser: TypeOverridesHost, type_name: str) -> bool:
-    """Recognize builtins against the target version, never the host runtime."""
     from datamodel_code_generator._python_type_import_registry import (  # noqa: PLC0415
         is_python_builtin_type_name,
     )
@@ -230,12 +228,10 @@ def is_target_python_builtin_type(parser: TypeOverridesHost, type_name: str) -> 
 
 
 def resolve_qualified_type_import(parser: TypeOverridesHost, qualified_name: str) -> Import:
-    """Resolve known stdlib paths against the target without host imports."""
     return _qualified_python_type_import(get_target_python_type_path(parser, qualified_name))
 
 
 def _registry_import(binding: object, version_key: tuple[int, int]) -> bool:
-    """Return whether what a bare name binds is the import of a type that the registry lists for the target."""
     from datamodel_code_generator._python_type_import_registry import is_known_python_type_path  # noqa: PLC0415
 
     return isinstance(binding, Import) and is_known_python_type_path(_import_path(binding), version_key)

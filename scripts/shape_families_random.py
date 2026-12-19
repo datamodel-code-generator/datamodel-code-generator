@@ -216,11 +216,9 @@ class Finding:
 
     @property
     def key(self) -> tuple[str, tuple[str, ...]]:
-        """The class a run reports once: the kind and the family of each level."""
         return self.kind, tuple(level.family for level in self.example.chain)
 
     def record(self, shape: Shape) -> dict[str, object]:
-        """Return the finding as JSON data, with the composition's schema."""
         return {
             "kind": self.kind,
             "levels": [{"family": level.family, "params": dict(level.params)} for level in self.example.chain],
@@ -259,13 +257,11 @@ class Explorer:
         close_gate(self.gate)
 
     def judgeable(self, example: Example) -> bool:
-        """Return whether the payload suite finds a seed for an example's composition; count it where it does not."""
         if not (found := bool(value_neighbours(schema_case(compose(example.chain))))):
             self.counts["no seed"] += 1
         return found
 
     def findings(self, example: Example) -> list[Finding]:
-        """Return the findings no rule covers of one judgeable example."""
         shape = compose(example.chain)
         directory = Path(tempfile.mkdtemp(dir=self.scratch))
         try:
@@ -344,7 +340,6 @@ class Explorer:
 
 
 def report(finding: Finding, out: Path | None, index: int) -> str:
-    """Return the text of a finding: the smallest composition, its witness, schema and command."""
     shape = compose(finding.example.chain)
     document = json.dumps(shape.document)
     schema = "composition.json"
@@ -408,7 +403,6 @@ def _round(
 
 
 def explore(explorer: Explorer, ns: argparse.Namespace) -> list[Finding]:
-    """Draw rounds of examples until the budget or the example count is spent; return the findings, once each."""
     deadline = time.monotonic() + ns.budget
     findings: list[Finding] = []
     number = 0
@@ -517,7 +511,6 @@ def explorer_of(ns: argparse.Namespace, scratch: Path) -> Explorer:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the random composition tier of this checkout."""
     ns = _parse_args(argv)
     package = Path(datamodel_code_generator.__file__).resolve().parent
     if not package.is_relative_to(ROOT / "src"):
@@ -527,7 +520,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def run(ns: argparse.Namespace) -> int:
-    """Run the tier for parsed arguments; return 1 on a finding or on incomplete identity evidence, else 0."""
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="shape-compositions-") as scratch:
         try:

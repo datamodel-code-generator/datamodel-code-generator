@@ -89,7 +89,6 @@ class CodecRuntime:
 
     @property
     def modules(self) -> tuple[str, ...]:
-        """Return the runtime modules a package of the backend copies for its codec."""
         return tuple(map(codec_file, (*self.imports, self.module)))
 
 
@@ -182,17 +181,14 @@ class ClientCodecs:
     backend: CodecBackend
 
     def __contains__(self, use: TypeUseId) -> bool:
-        """Return whether a selected use has an acquired native codec."""
         return any(item.use == use for item in self.uses)
 
     @property
     def runtime(self) -> CodecRuntime:
-        """Return the codec runtime of the package's backend."""
         return CODEC_RUNTIMES[self.backend]
 
     @property
     def extras(self) -> bool:
-        """Return whether a codec writes the extra members of Pydantic dataclasses."""
         return any(item.extras for item in self.uses)
 
 
@@ -229,7 +225,6 @@ class _Planner:
     def shape(  # ruff: ignore[too-many-return-statements, too-many-branches]
         self, value: TypeView, schema: SourceLocation | None, declared: UnionDiscriminator | None = None
     ) -> Shape:
-        """Return a type's conversion; an alias passes the discriminator it declares to the union it stands for."""
         if is_none(value):
             return None
         if isinstance(value, UnionType):
@@ -358,7 +353,6 @@ class _Planner:
     def discriminator(
         self, models: list[SymbolId], declared: UnionDiscriminator | None
     ) -> tuple[str | None, tuple[tuple[str | int | bool, SymbolId], ...]]:
-        """Return a union's discriminator property and the model of each of its values: the tags the model reads."""
         if declared is None:
             self.report(
                 f"The union of {english_list((self.symbols[item].name for item in models), 'and', 'each')} "

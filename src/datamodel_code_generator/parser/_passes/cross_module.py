@@ -283,7 +283,6 @@ def warn_enums_admitting_other_values(parser: CrossModuleHost) -> None:
 
 
 def _stale_renamed_import(imports: Imports, data_type: DataType, renamed_types: Sequence[ModelRename]) -> Import | None:
-    """Return the import of a module that still names a data type's type by one of the names it had before."""
     return next(
         (
             import_
@@ -299,7 +298,6 @@ def _stale_renamed_import(imports: Imports, data_type: DataType, renamed_types: 
 
 
 def import_removed_reuse_canonicals(parser: CrossModuleHost, run: CrossModuleRun) -> None:
-    """Import the kept model where a module processed earlier imported a duplicate that reuse removed."""
     if not (users := parser._removed_reuse_users):
         return
     for ctx in run.contexts:
@@ -390,7 +388,6 @@ def import_renamed_types(parser: CrossModuleHost, run: CrossModuleRun) -> None:
 
 
 def _module_qualified_name(reference: Reference, model_path_to_module_name: Mapping[str, str]) -> str:
-    """Return the name of the referenced model qualified by its module, or its short name in the root module."""
     module_name = _get_model_module_name(cast("DataModel", reference.source), model_path_to_module_name)
     return dotted_name(module_name, reference.short_name)
 
@@ -497,7 +494,6 @@ def _unbound_generic_name(name: str, bound_names: AbstractSet[str]) -> str:
 
 
 def _warn_config_left_without_generic_base_class(parser: CrossModuleHost) -> None:
-    """Warn that the output type has no generic base class to carry the run-level configuration its models write."""
     if not (left := parser.data_model_type.config_left_without_generic_base_class(parser.generic_base_class_config)):
         return
     items = ", ".join(f"{name}={value}" for name, value in left.items())

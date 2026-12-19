@@ -302,7 +302,6 @@ class EnumTagMembers:
 
 
 def field_source_name(*, name: str | None, original_name: str | None, alias: str | None) -> str | None:
-    """Return the name the document gives a field: its original name, else its alias, else its Python name."""
     return original_name if original_name is not None else alias or name
 
 
@@ -433,7 +432,6 @@ def variant_tags(source: VariantTagSource, facts: VariantTagFacts, /) -> Variant
 
 
 def _named_tags(facts: VariantTagFacts) -> VariantTags:
-    """Return the tag of the model reuse replaced, else the one an inline variant inherits, else the path segment."""
     if (reused := facts.reused_tag()) is not None:
         return VariantTags((reused,), "reused-schema-field")
     if (inline := facts.inline_tag()) is not None:
@@ -507,7 +505,6 @@ class MappingPath(str):  # noqa: FURB189 - it must be a str wherever a mapping p
     located: str | None
 
     def __new__(cls, path: str, located: str | None = None) -> Self:
-        """Return the path, text as written, with the location it names."""
         self = super().__new__(cls, path)
         self.located = located
         return self

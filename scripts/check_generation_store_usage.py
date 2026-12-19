@@ -90,7 +90,6 @@ def _model_or_error(path: Path) -> SourceModule | SourceModelError:
 
 
 def checked_rows(rows: tuple[AttributeFact, ...]) -> tuple[AttributeFact, ...]:
-    """Return the rows; refuse a second row of one attribute."""
     seen: set[tuple[str, str]] = set()
     for row in rows:
         if (row.owner, row.attribute) in seen:
@@ -120,7 +119,6 @@ class Violation:
     target: str = ""
 
     def format(self) -> str:
-        """Format violation for CLI output."""
         return f"{self.path.as_posix()}:{self.line}:{self.column}: {self.message} (in {self.function})"
 
 
@@ -137,7 +135,6 @@ def _attribute_chain(node: ast.AST) -> tuple[str, ...]:
 
 
 def _bound_targets(target: ast.AST) -> Iterator[ast.AST]:
-    """Yield the targets an assignment binds, looking into tuple, list and starred targets only."""
     match target:
         case ast.Tuple(elts=items) | ast.List(elts=items):
             for item in items:
@@ -149,18 +146,15 @@ def _bound_targets(target: ast.AST) -> Iterator[ast.AST]:
 
 
 def _type_names(model: SourceModule, node: ast.expr | None) -> set[str]:
-    """Return the names an annotation gives in its type positions: each name, and the last part of each chain."""
     return set() if node is None else {ast.unparse(item).rpartition(".")[2] for item in model.type_expressions(node)}
 
 
 @cache
 def _spellings(model: SourceModule) -> dict[ast.AST, Reference]:
-    """Return the name occurrence of each name node of a model's tree."""
     return {reference.node: reference for reference in model.references}
 
 
 def _spelled(model: SourceModule, node: ast.AST) -> str | None:
-    """Return the name a node spells when it is a name, else None."""
     return reference.name if (reference := _spellings(model).get(node)) is not None else None
 
 
@@ -310,12 +304,10 @@ def table_problems(
 
 
 def check_default_targets() -> list[Violation]:
-    """Check the table against the declarations of the package."""
     return table_problems()
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args(argv)
     if violations := check_default_targets():

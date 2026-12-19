@@ -30,17 +30,14 @@ class _RegistryPage:
 
 
 def _render_registry_json(entries: Iterable[Mapping[str, object]]) -> str:
-    """Render registry entries as stable JSON."""
     return dump_json(list(entries), "sorted-ascii")
 
 
 def _render_registry_entries_json(entries: Iterable[Any]) -> str:
-    """Render registry entries, each a dataclass of primitive values, as stable JSON."""
     return _render_registry_json(map(asdict, entries))
 
 
 def _render_registry_table(entries: Sequence[Any], page: _RegistryPage) -> str:
-    """Render registry entries as a stable plain text table, then their wrapped notes when the page lists them."""
     rows = [page.columns, *map(page.cells, entries)]
     widths = [max(len(row[index]) for row in rows) for index in range(len(rows[0]))]
     lines = [
@@ -59,7 +56,6 @@ def _render_registry_table(entries: Sequence[Any], page: _RegistryPage) -> str:
 
 
 def _render_registry_markdown(entries: Sequence[Any], page: _RegistryPage, *, include_header: bool) -> str:
-    """Render registry entries as a Markdown page: a summary table, then the details, message and note of each."""
     lines = (
         [
             f"# {page.title}",
@@ -101,7 +97,6 @@ def _render_registry(entries: Sequence[Any], page: _RegistryPage, format_: Liter
 
 
 def _render_release_notes(sections: Iterable[tuple[str, Iterable[str]]]) -> str:
-    """Render the release-note sections that have items: the heading, a blank line, a bullet per item, a blank line."""
     lines: list[str] = []
     for heading, items in sections:
         if bullets := [f"- {item}" for item in items]:

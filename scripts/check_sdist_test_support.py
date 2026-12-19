@@ -57,7 +57,6 @@ def _local_script_files(root: Path) -> frozenset[PurePosixPath]:
 
 
 def check_sdist_test_support(sdist: Path, root: Path) -> None:
-    """Fail when the sdist ships tests without the script helpers they import."""
     archive_files = _archive_files(sdist)
     if not _contains_top_level(archive_files, "tests"):
         return
@@ -70,7 +69,6 @@ def check_sdist_test_support(sdist: Path, root: Path) -> None:
 
 
 def main() -> None:
-    """Run the sdist test-support check."""
     parser = argparse.ArgumentParser()
     parser.add_argument("dist_dir", type=Path)
     args = parser.parse_args()

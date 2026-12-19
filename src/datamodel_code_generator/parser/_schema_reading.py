@@ -64,7 +64,6 @@ def _with_ref_siblings(parser: _RefSiblingsMerger, schema: JsonSchemaObject) -> 
 
 
 def _schema_dump(schema: JsonSchemaObject | bool) -> dict[str, Any] | bool:  # ruff: ignore[boolean-annotated-positional-parameter]
-    """Return the keywords a schema object sets as a dict, or a boolean schema itself."""
     return schema.model_dump(exclude_unset=True, by_alias=True) if isinstance(schema, JsonSchemaObject) else schema
 
 
@@ -151,7 +150,6 @@ def _schema_keywords(schema: object) -> dict[str, Any] | None:
 
 
 def _writes_reference(keywords: dict[str, Any]) -> bool:
-    """Return whether dumped schema keywords write a reference, whose target depends on the document read."""
     return any(keyword in keywords for keyword in ("$ref", "$dynamicRef", "$recursiveRef"))
 
 
@@ -272,7 +270,6 @@ def _is_object_only_type(type_: str | list[str] | None) -> bool:
 
 
 def _object_map_other_types(obj: JsonSchemaObject) -> list[str] | None:
-    """Return the type array of an object map whose types other than object and null join the dict in a union."""
     match obj.type:
         case list() as types if "object" in types and not set(types) <= {"object", "null"}:
             return types
@@ -342,7 +339,6 @@ def _without_contains_keywords(extras: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def unescape_json_pointer_segment(segment: str) -> str:
-    """Decode one URI-fragment JSON Pointer token in RFC evaluation order."""
     return decode_token(segment)
 
 
@@ -539,7 +535,6 @@ _DocumentEntries = Literal["object", "names", "maps"]
 def _document_child_entries(
     entries: _DocumentEntries, key: object, named_entry_maps: frozenset[str]
 ) -> _DocumentEntries | None:
-    """Return how the value under a key of a document object is read, or None when it holds no schemas."""
     if entries == "names":
         return "object"
     if key in _NON_SCHEMA_KEYWORDS or (isinstance(key, str) and key.startswith("x-") and key not in _DOCUMENT_KEYWORDS):
@@ -578,5 +573,4 @@ def _ref_edge_child_entries(
 
 
 def _is_plain_name_fragment(ref: str) -> bool:
-    """Return whether a reference is a plain-name fragment, which names an anchor instead of a location."""
     return ref.startswith("#") and not is_pointer_fragment(ref[1:])

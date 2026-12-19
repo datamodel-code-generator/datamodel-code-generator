@@ -43,7 +43,6 @@ def read_peak_rss_bytes(*, reset: bool) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run one no-formatter generation measurement in the current process."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="JSON Schema input path")
     parser.add_argument("output", type=Path, help="generated Python output path")

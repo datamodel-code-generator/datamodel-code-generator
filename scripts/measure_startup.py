@@ -141,7 +141,6 @@ def _measure_case(case: Case, runs: int) -> CaseResult:
 
 
 def main() -> int:
-    """Run startup/import measurements."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=int, default=5, help="number of fresh subprocess runs per case")
     parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")

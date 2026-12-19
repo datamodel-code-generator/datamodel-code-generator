@@ -173,16 +173,13 @@ class Schema:
     versions: tuple[Version, ...]
 
     def location(self, version: Version) -> str:
-        """Return the URL of one pinned version."""
         return self.url.replace("{ref}", version.ref)
 
     def label(self, version: Version) -> str:
-        """Return a short label for messages."""
         return f"{self.schema_id}@{version.ref[:SHORT_REF]}"
 
     @property
     def basename(self) -> str:
-        """The file name the spec is stored under, as published upstream."""
         return urllib.parse.urlsplit(self.url).path.rsplit("/", 1)[-1]
 
 
@@ -224,7 +221,6 @@ class Run:
 
     @property
     def failed(self) -> bool:
-        """Whether the recommendation itself failed."""
         return "error" in self.payload
 
 
@@ -234,7 +230,6 @@ def _default_cache_dir() -> Path:
 
 
 def _safe(text: object) -> str:
-    """Return one sanitized line of at most MESSAGE_LIMIT characters for reports."""
     line = next((part for part in str(text).splitlines() if part.strip()), "")
     return UNSAFE_TEXT.sub("?", line.strip())[:MESSAGE_LIMIT]
 
@@ -403,7 +398,6 @@ def _sha256(path: Path) -> str:
 
 
 def _stream(response: Any, out: IO[bytes], url: str, label: str) -> str:
-    """Copy a response into a file, failing closed on a scheme change or an oversized body; return its sha256."""
     if urllib.parse.urlsplit(response.geturl()).scheme != urllib.parse.urlsplit(url).scheme:
         msg = f"{label}: redirected to another scheme"
         raise CalibrationError(msg)
@@ -435,7 +429,6 @@ def _download(url: str, target: Path, label: str) -> str:
 
 
 def _fetch(schema: Schema, version: Version, cache_dir: Path) -> tuple[Path, str]:
-    """Return the verified local copy of one version and whether it was cached or fetched."""
     label = schema.label(version)
     target = cache_dir / schema.schema_id / version.ref / schema.basename
     if target.is_file() and _sha256(target) == version.sha256:
@@ -538,7 +531,6 @@ def _fetch_subjects(schemas: Iterable[Schema], cache_dir: Path) -> list[Subject]
 
 @functools.cache
 def _cli() -> Callable[[Sequence[str]], int]:
-    """Return the datamodel-codegen entry point, keeping this process's Ctrl-C handler over the one it installs."""
     handler = signal.getsignal(signal.SIGINT)
     from datamodel_code_generator.__main__ import main  # ruff: ignore[import-outside-top-level] - keeps --help fast
 
@@ -616,7 +608,6 @@ def _context(subject: Subject, settings: Settings) -> list[str]:
 
 
 def _invocation(subject: Subject, settings: Settings) -> list[str]:
-    """Return the recommender command for a subject; --output is a virtual path that selects the layout."""
     output = subject.input_path.parent / VIRTUAL_OUTPUTS[subject.schema.layout]
     baseline = ["--diff-against", str(subject.baseline_path)] if subject.baseline_path else []
     return [
@@ -635,7 +626,6 @@ def _invocation(subject: Subject, settings: Settings) -> list[str]:
 
 
 def _settings(output_model_type: str, target_python_version: str) -> Settings:
-    """Return the run settings with the latest standard preset for the target Python version."""
     from datamodel_code_generator import DataModelType, PythonVersion  # ruff: ignore[import-outside-top-level]
     from datamodel_code_generator.preset import latest_preset_name  # ruff: ignore[import-outside-top-level]
 
@@ -704,7 +694,6 @@ def _option(name: str, value: Any) -> list[str]:
 
 
 def _plan(values: Mapping[str, Any], effective: Mapping[str, Any]) -> tuple[dict[str, Any], list[str]]:
-    """Return the grid values the preset does not already give, and the options that set them."""
     delta = {name: value for name, value in values.items() if effective[name] != value}
     return delta, [token for name, value in delta.items() for token in _option(name, value)]
 
@@ -727,7 +716,6 @@ def _condition_adapter() -> Any:
 
 
 def _evaluate(when: Any, signals: Mapping[str, Any]) -> bool:
-    """Evaluate a rule condition of the rules data with the recommender's own evaluator."""
     from datamodel_code_generator._recommend._rules import (  # ruff: ignore[import-outside-top-level, import-private-name]
         matches,
     )
@@ -742,7 +730,6 @@ def _rules_path() -> Path:
 
 
 def _upstream(schemas: Iterable[Schema]) -> list[dict[str, Any]]:
-    """Ask each schema's source repository for its HEAD with git ls-remote; nothing is downloaded."""
     rows: list[dict[str, Any]] = []
     for schema in schemas:
         newest = schema.versions[-1]
@@ -818,13 +805,11 @@ def _split(
 
 
 def _selected(payload: Mapping[str, Any]) -> dict[str, Any] | None:
-    """Return the measurement of the candidate the trial selected, None when every candidate failed."""
     trial = payload["trial"]
     return None if trial["selected"] is None else _measurement(_candidate(trial, trial["selected"]))
 
 
 def _without(arguments: Sequence[str], options: frozenset[str]) -> list[str]:
-    """Return the arguments without the given options and their values."""
     kept: list[str] = []
     skip = False
     for token in arguments:
@@ -896,7 +881,6 @@ def _applies(rule: Mapping[str, Any], subject: Subject, settings: Settings) -> b
 
 
 def _verdict(run: Run, points: list[dict[str, dict[str, Any]]], decision: str, value: Mapping[str, Any]) -> str | None:
-    """Return whether the grid prefers the rule's values on this schema: fire, hold or either."""
     inside, outside = (_best_rank(run, indexes) for indexes in _split(points, decision, value))
     if inside is None or outside is None:
         return None
@@ -914,7 +898,6 @@ def _disagreements(when: Any, cases: list[tuple[Run, str]]) -> dict[str, list[st
 
 
 def _leaves(node: Any, path: tuple[str | int, ...] = ()) -> Iterator[tuple[tuple[str | int, ...], dict[str, Any]]]:
-    """Yield the numeric bound leaves of a predicate tree with their paths."""
     if not isinstance(node, dict):
         return
     value = node.get("value")
@@ -961,7 +944,6 @@ def _bound(value: float, op: str) -> float:
 
 
 def _thresholds(leaf: Mapping[str, Any], cases: list[tuple[Run, str]]) -> list[float]:
-    """Return the candidate thresholds of a leaf as the rules data would record them: observed values and one beyond."""
     observed = sorted({operand for run, _ in cases if (operand := _operand(leaf, run.payload["signals"])) is not None})
     if not observed:
         return []
@@ -972,7 +954,6 @@ def _thresholds(leaf: Mapping[str, Any], cases: list[tuple[Run, str]]) -> list[f
 def _threshold_proposal(
     index: int, rule: Mapping[str, Any], cases: list[tuple[Run, str]], current: dict[str, list[str]]
 ) -> dict[str, Any] | None:
-    """Return the single leaf change that removes most calibration disagreements without hurting the holdout."""
     best: tuple[tuple[float, ...], dict[str, Any]] | None = None
     for path, leaf in _leaves(rule["when"]):
         for value in _thresholds(leaf, cases):
@@ -1048,7 +1029,6 @@ def _rule_rows(
 def _preset_value(
     run: Run, points: Sequence[Mapping[str, Mapping[str, Any]]], decision: str, value: Mapping[str, Any]
 ) -> bool:
-    """Return whether a grid value is what the preset gives a run's input kind, from the delta of its configurations."""
     index = _split(points, decision, value)[0][0]
     return not any(name in run.grid[index]["delta"] for name in value)
 
@@ -1060,7 +1040,6 @@ def _preset_point(
     decision: str,
     value: Mapping[str, Any],
 ) -> int | None:
-    """Return the grid point of the preset with only this value changed for a run's input kind, if the grid has it."""
     target = {
         axis: value
         if axis == decision
@@ -1134,7 +1113,6 @@ def _isolated_environment(home: Path) -> dict[str, str]:
 
 
 def _without_local_paths(text: str, cwd: Path) -> str:
-    """Replace the working directory, this interpreter's prefixes and the home directory with placeholders."""
     places = {"<tmp>": cwd, "<prefix>": Path(sys.prefix), "<base prefix>": Path(sys.base_prefix), "<home>": Path.home()}
     for old, new in sorted(
         {(str(variant), name) for name, path in places.items() for variant in (path, path.resolve())},
@@ -1145,7 +1123,6 @@ def _without_local_paths(text: str, cwd: Path) -> str:
 
 
 def _isolated_run(command: list[str], *, cwd: Path, env: dict[str, str], timeout: int) -> str | None:
-    """Run one command in cwd; return None on success, else its last exception line (or last line), paths replaced."""
     try:
         completed = subprocess.run(
             command, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout, check=False
@@ -1160,7 +1137,6 @@ def _isolated_run(command: list[str], *, cwd: Path, env: dict[str, str], timeout
 
 
 def _import_check(subject: Subject, arguments: list[str]) -> str:
-    """Generate one configuration into a fresh directory and import it in an isolated interpreter."""
     with tempfile.TemporaryDirectory(prefix="dcg-calibration-") as name:
         root = Path(name)
         (home := root / "home").mkdir()
@@ -1189,7 +1165,6 @@ def _import_check(subject: Subject, arguments: list[str]) -> str:
 def _import_targets(
     runs: list[Run], summaries: Mapping[str, Mapping[str, Any]], candidates: list[dict[str, Any]], settings: Settings
 ) -> dict[tuple[str, tuple[str, ...]], list[str]]:
-    """Return the configurations to import per schema: recommended, grid best and preset proposals."""
     targets: dict[tuple[str, tuple[str, ...]], list[str]] = {}
     for run in runs:
         schema_id = run.subject.schema.schema_id
@@ -1231,7 +1206,6 @@ def _calibration(
     grid: Mapping[str, Any],
     kept: Mapping[str, Any],
 ) -> dict[str, Any]:
-    """Return the proposed calibration file: this run's schemas, and the kept entries of schemas it did not select."""
     return {
         "format_version": CALIBRATION_FORMAT,
         "rules_revision": rules_document.get("rules_revision"),
@@ -1286,7 +1260,6 @@ def _changes(before: Mapping[str, Any], after: Mapping[str, Any]) -> list[str]:
 
 
 def _drift(previous: Mapping[str, Any] | None, current: Mapping[str, Any]) -> list[str]:
-    """Compare this run with the last accepted calibration file."""
     if previous is None:
         return ["No previous calibration file; every result is new."]
     header = {key: value for key, value in current.items() if key != "schemas"}
@@ -1585,7 +1558,6 @@ def _select(manifest: Manifest, only: Sequence[str] | None) -> list[Schema]:
 def _settle_candidates(
     candidates: list[dict[str, Any]], results: Mapping[tuple[str, tuple[str, ...]], str] | None
 ) -> None:
-    """Set each candidate's status; a proposal needs the preset with its value imported on every schema of the run."""
     for candidate in candidates:
         import_arguments = candidate.pop("import_arguments")
         unchecked = sorted(schema_id for schema_id, arguments in import_arguments.items() if arguments is None)
@@ -1733,7 +1705,6 @@ def _run(ns: argparse.Namespace) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run the calibration."""
     ns = _parse_args(argv)
     try:
         return _run(ns)

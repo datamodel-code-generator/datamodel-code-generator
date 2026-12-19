@@ -61,12 +61,10 @@ def fold_key(text: str, target_python_version: PythonVersion | None) -> str:
 
 
 def windows_device(name: str, target_python_version: PythonVersion) -> bool:
-    """Return whether a name is a Windows device name, compared as file names compare."""
     return fold_key(name, target_python_version) in WINDOWS_DEVICES
 
 
 def path_placeholders(path: str) -> list[str]:
-    """Return the placeholder names of a path template in order, with repeats."""
     return PATH_PLACEHOLDER.findall(path)
 
 
@@ -103,7 +101,6 @@ class NameScope:
         folded: bool = False,
         target_python_version: PythonVersion | None = None,
     ) -> None:
-        """Hold the support names the namespace defines itself."""
         self._folded = folded
         self._target_python_version = target_python_version
         self._taken = {self._key(name) for name in reserved}
@@ -115,7 +112,6 @@ class NameScope:
         return isinstance(name, str) and self._key(name) in self._taken
 
     def take(self, name: str) -> bool:
-        """Hold an explicit name, returning False when the scope already holds it."""
         if (key := self._key(name)) in self._taken:
             return False
         self._taken.add(key)
@@ -164,12 +160,10 @@ class TargetNames:
 
     @property
     def python_version(self) -> PythonVersion:
-        """The target Python version whose Unicode rules the names follow."""
         return self._resolver.target_python_version or PythonVersionMin
 
     @classmethod
     def of(cls, model_resolver: ModelResolver) -> TargetNames:
-        """Capture the naming rules of a parser's model resolver."""
         from datamodel_code_generator.reference import ModelType  # noqa: PLC0415
 
         return cls(
@@ -179,17 +173,14 @@ class TargetNames:
         )
 
     def function(self, text: str) -> str:
-        """Return the snake_case name of a method, handler, resource, or module, in NFKC form."""
         return self._written(self._function.get_valid_name(self._written(text)))
 
     def pascal(self, text: str) -> str:
-        """Return the UpperCamel class name the models would give, in NFKC form."""
         return self._written(
             self._resolver.get_valid_name(self._written(text), ignore_snake_case_field=True, upper_camel=True)
         )
 
     def _written(self, text: str) -> str:
-        """Return text in the NFKC form Python reads an identifier in, before naming it and after its case changed."""
         return nfkc(text, self.python_version)
 
     def claim(self, scope: NameScope, candidates: Sequence[Candidate], *, camel: bool = False) -> list[str]:
@@ -232,5 +223,4 @@ class TargetNames:
         return alias if isinstance(alias := self._resolver.aliases.get(wire_name), str) else None
 
     def argument(self, wire_name: str) -> str:
-        """Return the name a model field named after a wire name takes."""
         return self._resolver.get_valid_field_name_and_alias(wire_name)[0]

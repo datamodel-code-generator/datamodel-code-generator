@@ -76,7 +76,6 @@ class DefaultPutDict(UserDict[TK, TV]):
         default: TV | None = None,
         default_factory: Callable[[TK], TV] | None = None,
     ) -> TV:
-        """Get value for key, or compute and store it if missing."""
         if key in self:
             return self[key]
         if default is not None:
@@ -93,11 +92,9 @@ class Error(Exception):
     """Base exception for datamodel-code-generator errors."""
 
     def __init__(self, message: str) -> None:
-        """Initialize with message."""
         self.message: str = message
 
     def __str__(self) -> str:
-        """Return string representation."""
         return self.message
 
 
@@ -133,7 +130,6 @@ class InvalidClassNameError(Error):
     """Raised when a schema title cannot be converted to a valid Python class name."""
 
     def __init__(self, class_name: str) -> None:
-        """Initialize with class name."""
         self.class_name = class_name
         from datamodel_code_generator.python_literal import stable_repr  # noqa: PLC0415
 
@@ -151,7 +147,6 @@ class InvalidFileFormatError(Error):
         *,
         source: str | Path | None = None,
     ) -> None:
-        """Initialize with original error, input file type, and source context."""
         self.original_error = original_error
         self.input_file_type = input_file_type
         self.source = source
@@ -173,14 +168,12 @@ class SchemaParseError(Error):
         path: list[str] | None = None,
         original_error: Exception | None = None,
     ) -> None:
-        """Initialize with message, schema path, and optional original error."""
         self.path = path or []
         self.original_error = original_error
         full_message = self._format_message(message)
         super().__init__(message=full_message)
 
     def _format_message(self, message: str) -> str:
-        """Format message with schema path context."""
         if self.path:
             path_str = redact_path(self.path)
             return f"Error at schema path '{path_str}': {message}"

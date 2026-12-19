@@ -96,7 +96,6 @@ def loop_last_iter(value: Iterable[Any] | _Missing) -> Iterator[tuple[Any, bool]
 
 
 def getattr_(value: Any, name: str) -> Any:
-    """Match Jinja's attribute-first, mapping-item fallback lookup."""
     if value is MISSING:
         return MISSING
     try:
@@ -140,7 +139,6 @@ def namespace(**values: Any) -> Namespace:
 
 
 def render(render_with_scope: Callable[[Scope], str], /, **context: Any) -> str:
-    """Render a generated template from its context, the one entry every generated renderer shares."""
     return render_with_scope(Scope(context))
 
 
@@ -156,7 +154,6 @@ def filter_indent(
     first: bool = False,  # noqa: FBT001, FBT002
     blank: bool = False,  # noqa: FBT001, FBT002
 ) -> str:
-    """Indent the Jinja subset used by the built-in templates."""
     text = stringify(value)
     prefix = width if isinstance(width, str) else " " * width
     newline = "\n"
@@ -201,7 +198,6 @@ def filter_repr(value: Any) -> str:
 
 
 def filter_selectattr(value: Any, attribute: str, test: str = "bool", expected: Any = MISSING) -> list[Any]:
-    """Implement the selectattr form used by schema runtime validation."""
     if test != "equalto" or expected is MISSING:
         error_message = "the standalone template runtime supports selectattr(..., 'equalto', value) only"
         raise ValueError(error_message)

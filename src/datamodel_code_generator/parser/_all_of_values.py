@@ -179,7 +179,6 @@ def _enum_narrowed_by_part_consts(
 
 
 def _is_enumless_const(part: JsonSchemaObject) -> bool:
-    """Return whether a value part holds a const and no enum."""
     return "const" in part.extras and not part.enum
 
 
@@ -188,7 +187,6 @@ def _non_null_types(type_: str | list[str] | None) -> str | list[str] | None:
 
 
 def _excludes_objects(type_: str | list[str] | None) -> bool:
-    """Return whether a schema type is written and names no object."""
     return type_ is not None and "object" not in declared_types(type_)
 
 
@@ -349,7 +347,6 @@ def schema_requires_model_type(
     resolve_ref: bool = False,
     visited_refs: frozenset[_TargetNode] | None = None,
 ) -> bool:
-    """Return whether a schema describes a model-shaped object."""
     if item.ref:
         if (
             not resolve_ref
@@ -367,7 +364,6 @@ def allof_requires_model_type(
     resolve_ref: bool = False,
     visited_refs: frozenset[_TargetNode] | None = None,
 ) -> bool:
-    """Return whether allOf members describe a model-shaped schema."""
     return any(
         isinstance(item, JsonSchemaObject)
         and (
@@ -492,7 +488,6 @@ def collect_all_of_value_parts(
 
 
 def _writes_value_part(parser: AllOfValuesHost, schema: JsonSchemaObject) -> bool:
-    """Return whether the own keywords of an allOf schema are one of its parts: a value keyword or an item schema."""
     item_schemas = (getattr(schema, keyword) for keyword in _ALL_OF_VALUE_ITEM_KEYWORDS)
     return schema_has_own_value_keywords(parser, schema) or any(item is not None for item in item_schemas)
 
@@ -694,7 +689,6 @@ def _same_enforced_keywords(
 
 
 def _same_bool_kinds(left: object, right: object) -> bool:
-    """Return whether two values Python equates hold a bool in the same places."""
     if isinstance(left, dict) and isinstance(right, dict):
         return all(_same_bool_kinds(value, right[key]) for key, value in left.items())
     if isinstance(left, list) and isinstance(right, list):
@@ -958,7 +952,6 @@ def raise_unsatisfiable_schema(
 
 
 def schema_signature(parser: AllOfValuesHost, prop_schema: JsonSchemaObject | bool) -> str | bool:  # noqa: ARG001, FBT001
-    """Normalize property schema for comparison across allOf items."""
     if isinstance(prop_schema, bool):
         return prop_schema
     return json.dumps(prop_schema.model_dump(exclude_unset=True, by_alias=True), sort_keys=True, default=repr)
@@ -1360,7 +1353,6 @@ def merge_all_of_object(parser: AllOfValuesHost, obj: JsonSchemaObject) -> JsonS
 def merge_all_of_root_value_nodes(
     parser: AllOfValuesHost, nodes: list[JsonSchemaObject | bool]
 ) -> dict[str, Any] | bool:
-    """Intersect schema nodes without dropping constraints on nested properties."""
     first = nodes[0]
     if len(nodes) == 1:
         return _schema_dump(first)
@@ -1435,7 +1427,6 @@ def merge_all_of_root_value_children(  # noqa: PLR0912
 
 
 def is_all_of_mapping_item(parser: AllOfValuesHost, schema: JsonSchemaObject) -> bool:
-    """Return whether an allOf item is an object map, which a mapping-shaped allOf merges into one root map."""
     return not (
         schema.properties
         or _declares_key_keywords(schema)
@@ -1508,7 +1499,6 @@ def _map_counts(parser: AllOfValuesHost, schemas: Sequence[JsonSchemaObject]) ->
 
 
 def merge_all_of_root_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaObject | None:  # noqa: PLR0912
-    """Unwrap one value schema or merge mapping-shaped allOf items into a root schema."""
     obj = site.obj
     if obj.properties or _declares_key_keywords(obj):
         return None
@@ -1611,7 +1601,6 @@ def merge_all_of_root_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSc
 def merge_all_of_value_schema(
     parser: AllOfValuesHost, obj: JsonSchemaObject, path: list[str], base_classes: list[Reference]
 ) -> JsonSchemaObject | None:
-    """Rewrite a named allOf whose members describe one scalar value as the schema it is without allOf."""
     if (
         any(_is_special_path(element) for element in path)
         or any(
@@ -1815,7 +1804,6 @@ def _value_or_reference(
 
 
 def unsatisfiable_value_keywords(parser: AllOfValuesHost, parts: Sequence[JsonSchemaObject]) -> tuple[str, ...]:
-    """Return the keywords of several value parts that have no value in common, none for a single part."""
     if len(parts) <= 1:
         return ()
     dumps = [part.model_dump(exclude_unset=True, by_alias=True) for part in parts]

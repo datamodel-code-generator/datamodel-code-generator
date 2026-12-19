@@ -17,7 +17,6 @@ _T = TypeVar("_T")
 
 
 def all_or_none(values: Iterable[_T | None], /) -> tuple[_T, ...] | None:
-    """Return the values in order, or None when one of them is None."""
     found: list[_T] = []
     for value in values:
         if value is None:

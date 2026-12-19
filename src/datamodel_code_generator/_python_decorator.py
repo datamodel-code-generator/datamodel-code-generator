@@ -32,7 +32,6 @@ _OPEN_QUOTE_TOKENS: Final = frozenset((token.ERRORTOKEN, quote) for quote in "'\
 
 
 def _is_parenthesized_name(body: str, name: str) -> bool:
-    """Match a name wrapped only in parentheses without invoking the tokenizer."""
     index = 0
     depth = 0
     body_length = len(body)
@@ -94,7 +93,6 @@ def string_token_spans(
 
 
 def _significant_tokens(source: str) -> tuple[tokenize.TokenInfo, ...] | None:
-    """Tokenize one logical outer decorator shape with balanced brackets."""
     result: list[tokenize.TokenInfo] = []
     brackets: list[str] = []
     logical_line_ended = False
@@ -127,7 +125,6 @@ def _significant_tokens(source: str) -> tuple[tokenize.TokenInfo, ...] | None:
 
 
 def _consume_group(tokens: tuple[tokenize.TokenInfo, ...], index: int) -> int | None:
-    """Return the index after one balanced group with valid separators."""
     # Each frame stores the state of the current comma-delimited component:
     # 0 is empty, 1 has content, 2 follows a comma, and 3 follows '='. Bracket
     # pairing was already validated while tokenizing.
@@ -165,7 +162,6 @@ def _parse_direct_target(
     tokens: tuple[tokenize.TokenInfo, ...],
     index: int,
 ) -> tuple[str, int, bool] | None:
-    """Parse a possibly parenthesized name with at most one direct call."""
     wrapper_depth = 0
     while index < len(tokens) and tokens[index].string == "(":
         wrapper_depth += 1

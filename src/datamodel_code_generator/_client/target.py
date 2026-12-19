@@ -121,7 +121,6 @@ class ClientTarget:
     selector: str = "--generate-client"
 
     def __init__(self, protocol_base: Path) -> None:
-        """Resolve the documents that the helper JSON object names against protocol_base."""
         self.protocol_base = protocol_base
 
     def render(self, request: TargetRequest) -> TargetRender:
@@ -216,7 +215,6 @@ def _warn(
     *,
     asyncapi: bool,
 ) -> None:
-    """Warn of each operation or channel skipped, then of each request body media left out, with its findings."""
     for subject, found in skipped:
         warn(f"{output}: Skipping {subject}, {_why(found, asyncapi=asyncapi)}: {error_text(found)}", stacklevel=3)
     for subject, name, found in (media for operation in left_out.values() for media in operation):
@@ -225,7 +223,6 @@ def _warn(
 
 
 def _why(found: list[Diagnostic], *, asyncapi: bool) -> str:
-    """Return why a warning leaves something out: the features its findings use that the client does not support."""
     features = ", ".join(
         dict.fromkeys(feature_label(item.feature, asyncapi=asyncapi) for item in found if item.feature)
     )
@@ -264,18 +261,15 @@ def _kept(
 
 
 def _operation(operation: OperationContract) -> str:
-    """Return how a skip warning names an operation: its method and path, and its operationId."""
     named = "" if operation.operation_id is None else f" (operationId {stable_repr(operation.operation_id)})"
     return f"{label(operation)}{named}"
 
 
 def _channel(channel: ChannelContract) -> str:
-    """Return how a skip warning names an AsyncAPI channel: by its id or address."""
     return f"channel {stable_repr(channel.name)}"
 
 
 def _skips(channel: ChannelContract) -> list[Diagnostic]:
-    """Return the findings of what an AsyncAPI channel declares that the client cannot open."""
     return [
         Diagnostic(
             code="E_CLIENT_UNSUPPORTED",
@@ -295,7 +289,6 @@ def _attempt(
     protocols: Protocols | None,
     target: _TargetTables,
 ) -> TargetRender | APIGenerationError:
-    """Render the request's operations, or return the error that refuses them."""
     try:
         return _render(request, config, protocols, target)
     except APIGenerationError as error:
@@ -310,7 +303,6 @@ class _TargetTables:
     """
 
     def __init__(self, request: TargetRequest) -> None:
-        """Index the request's batch once for the target, whose attempts plan fewer of its operations."""
         batch = request.batch
         self.tables = BatchTables(batch)
         self.facts = ModelFacts(self.tables.kinds.tables, batch.type_uses)
@@ -324,7 +316,6 @@ def _render(  # ruff: ignore[too-many-locals]
     protocols: Protocols | None,
     target: _TargetTables,
 ) -> TargetRender:
-    """Plan the request's operations, bind their codecs, and render the package."""
     backend = _BACKENDS[request.model_config.output_model_type]
     wire = _wire(request, target.tables, brackets=config.deep_object_brackets)
     facts, types, selected = target.facts, target.types, target.selected
@@ -525,7 +516,6 @@ class _HelperDigests:
     """Digest each rendered helper's contract closure."""
 
     def __init__(self, request: TargetRequest, types: TypeNames, facts: ModelFacts) -> None:
-        """Spell types by the full paths of their names."""
         self.request = request
         self.facts = facts
         self.spelling = TargetModule(types, qualified=True)
@@ -590,7 +580,6 @@ class _HelperDigests:
         return self.digest(spec.helper.kind, signature, spec.operation, list(spec.schemas), uses)
 
     def messages(self, routes: tuple[MessageRoute, ...]) -> object:
-        """Return the signature of a WebSocket direction: its one message's type, else each message's."""
         if len(routes) < 2:  # noqa: PLR2004
             return None if not routes else self.type(routes[0].use)
         return [
@@ -605,7 +594,6 @@ class _HelperDigests:
         ]
 
     def call(self, helper: Helper, operation: OperationSpec, settings: JSONValue) -> dict[str, object]:
-        """Return the name, parameters, and settings of a helper's signature for the operation it calls."""
         return {
             "name": helper.name,
             "parameters": [(item.python_name, item.required, self.type(item.use)) for item in operation.parameters],
@@ -613,7 +601,6 @@ class _HelperDigests:
         }
 
     def body(self, operation: OperationSpec) -> object:
-        """Return the requiredness and the typed media of an operation's request body, or None without one."""
         if (body := operation.body) is None:
             return None
         return body.required, [(item.media_type, self.type(item.use)) for item in body.media]
@@ -626,7 +613,6 @@ class _HelperDigests:
         schemas: list[JSONObject],
         uses: list[object],
     ) -> str:
-        """Return the digest of a helper's contract closure from its one signature, operation, schemas, and uses."""
         operations = [] if operation is None else [self.request.documents.operation(operation.contract.id)]
         closure = {
             "kind": kind,
@@ -657,7 +643,6 @@ class _HelperDigests:
         return self.spelling.hint(value)
 
     def type(self, use: TypeUseBinding | None) -> str | None:
-        """Return a use's final type spelled with the import locations of its names, or None without a schema."""
         return None if use is None or use.type is None else self.spelled(use.type)
 
     def contract(self, use: TypeUseBinding) -> object:
@@ -685,7 +670,6 @@ class _HelperDigests:
         return {"type": self.type(use), "models": models}
 
     def field(self, facts: ModelFieldFacts | None) -> tuple[object, ...]:
-        """Return a model field's contract facts: requiredness, nullability, direction, type and default."""
         return (
             ()
             if facts is None
@@ -702,7 +686,6 @@ class _HelperDigests:
 
 
 def _named(value: TypeView) -> tuple[SymbolId, ...]:
-    """Return the generated symbols a type names, through its members, arguments, metadata base and enum literals."""
     nested: tuple[TypeView, ...] = (
         *getattr(value, "members", ()),
         *getattr(value, "arguments", ()),
@@ -724,7 +707,6 @@ def _is_mapping(value: object) -> TypeIs[Mapping[object, object]]:
 
 
 def _projection(value: object) -> JSONValue:
-    """Project normalized contract mappings, sequences, and scalar values into canonical JSON."""
     if _is_sequence(value):
         return [_projection(item) for item in value]
     if _is_mapping(value):

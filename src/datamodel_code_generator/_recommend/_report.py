@@ -174,7 +174,6 @@ def _trial_footnotes(trial: Trial, *, stability: bool) -> list[str]:
 
 
 def _trial_lines(trial: Trial) -> list[str]:
-    """Render the candidates' table and the changes from the current configuration."""
     stability = any(outcome.stability is not None for outcome in trial.outcomes)
     headers = [
         "candidate",
@@ -243,7 +242,6 @@ def _disagreement_text(disagreement: Disagreement, preset: str) -> str:
 
 
 def _start_lines(recommendation: Recommendation, signals: Signals) -> list[str]:
-    """Render the preset to start from and the options to add on top of it."""
     added = sum(len(option.values) for option in recommendation.recommendations)
     return [
         "",
@@ -259,12 +257,10 @@ def _start_lines(recommendation: Recommendation, signals: Signals) -> list[str]:
 
 
 def _optional(recommendation: Recommendation, section: str) -> list[Option]:
-    """Return the optional rule outcomes of one section of the report."""
     return [option for option in recommendation.optional if option.decision.rule.optional == section]
 
 
 def render_text(recommendation: Recommendation, *, command: str | None, pyproject: str | None) -> str:
-    """Render a recommendation as the text report; with nothing to run, it shows the schema and the notes only."""
     signals = recommendation.signals or _NO_SIGNALS
     lines = [
         f"Option recommendations (experimental; {recommendation.mode} mode; rules {recommendation.rules_revision})",
@@ -397,7 +393,6 @@ def _nested(table: tuple[str, ...], values: dict[str, Any]) -> dict[str, Any]:
 def render_json(
     recommendation: Recommendation, *, content: str, arguments: list[str], written: Mapping[str, object] | None = None
 ) -> str:
-    """Render a recommendation as the recommend-options JSON payload."""
     return dump_json(
         recommendation_payload(recommendation, content=content, arguments=arguments, written=written), "ordered"
     )
@@ -406,7 +401,6 @@ def render_json(
 def recommendation_payload(
     recommendation: Recommendation, *, content: str, arguments: list[str], written: Mapping[str, object] | None = None
 ) -> dict[str, Any]:
-    """Return the recommend-options JSON payload of a recommendation as JSON values, with what was written if given."""
     from datamodel_code_generator._structured_output import (  # noqa: PLC0415
         RecommendBaselinePayload,
         RecommendContextPayload,

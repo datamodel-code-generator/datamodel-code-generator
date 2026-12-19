@@ -33,11 +33,9 @@ class _Caches:
     """Check and plan every enabled cache helper of a client target."""
 
     def __init__(self, pages: _Pages) -> None:
-        """Keep the pagination checks' response codec uses."""
         self.pages = pages
 
     def helper(self, helper: Helper, spec: OperationSpec) -> tuple[CacheSpec | None, list[Diagnostic]]:
-        """Check one enabled helper against its operation, and plan it when every check passes."""
         at, name, label, tree = helper.at, helper.name, _label(spec.contract), helper.tree
         problems: list[Diagnostic] = []
         method = spec.contract.method
@@ -87,7 +85,6 @@ class _Caches:
 
 
 def plan_caches(pages: _Pages | None) -> tuple[tuple[CacheSpec, ...], dict[str, list[Diagnostic]]]:
-    """Plan every enabled cache helper, returning the planned ones and each checked helper's problems."""
     if pages is None:
         return (), {}
     return pages.each(("cache",), _Caches(pages).helper)

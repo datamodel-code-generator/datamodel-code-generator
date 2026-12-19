@@ -22,12 +22,10 @@ from scripts._external_e2e import (
 
 
 def iter_schema_paths(schema_pass_root: Path) -> list[Path]:
-    """Return Apache Avro C schema pass files in deterministic order."""
     return sorted(path for path in schema_pass_root.iterdir() if path.is_file())
 
 
 def main() -> int:
-    """Run the Apache Avro schema pass e2e check."""
     args = build_parser(
         __doc__,
         "schema_pass_root",

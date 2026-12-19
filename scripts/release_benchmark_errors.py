@@ -14,19 +14,16 @@ _BENCHMARK_TEMP_PATH_PATTERN = re.compile(
 
 
 def sanitize_benchmark_error(error: str) -> str:
-    """Remove volatile benchmark worker paths from captured error output."""
     if not error:
         return ""
     return _BENCHMARK_TEMP_PATH_PATTERN.sub("<benchmark-temp>", error)
 
 
 def compact_benchmark_error(error: str) -> str:
-    """Normalize captured benchmark error output for JSON and docs."""
     return " ".join(sanitize_benchmark_error(error).split())
 
 
 def summarize_benchmark_error(*, status: str, formatter: str, error: str) -> str:
-    """Return a short public-facing error explanation."""
     if not (note := compact_benchmark_error(error)):
         return ""
 

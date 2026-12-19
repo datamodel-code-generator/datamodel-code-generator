@@ -144,7 +144,6 @@ class CatalogCell:
         return kind, hashlib.sha256(text.encode()).hexdigest()
 
     def row(self) -> Record:
-        """Return the cell as a JSON row."""
         return {
             "kind": self.kind,
             "label": self.label,
@@ -196,7 +195,6 @@ class Catalog:
         return catalog
 
     def cells_of(self, key: Key) -> frozenset[int]:
-        """Return the cells that ran a key."""
         if (found := self.keys.get(key)) is None:
             return frozenset()
         if found not in self.decoded:
@@ -204,7 +202,6 @@ class Catalog:
         return self.decoded[found]
 
     def write(self, path: Path) -> None:
-        """Write the catalog as gzip JSON."""
         keys: Record = {"line": {}, "code": {}, **{kind: {} for kind in POSITIONED}, "file": {}}
         for (kind, where, item), found in sorted(self.keys.items(), key=lambda pair: str(pair[0])):
             if kind == "file":
@@ -260,7 +257,6 @@ class FileMap:
     replaced: tuple[tuple[int, str, str], ...] = ()
 
     def lines(self, line: int) -> list[int]:
-        """Return the catalog lines of a side's line: by its offset, or the lines its hunk replaced or surrounds."""
         if self.catalog is None:
             return []
         shift = 0
@@ -336,7 +332,6 @@ def file_maps(repo: Path, catalog: str, side: str | None) -> dict[str, FileMap]:
 
 
 def _below_package(name: str, prefix: str) -> str | None:
-    """Return a diff header's path below the package, None for /dev/null or a path outside it."""
     path = name.removeprefix(prefix)
     return path.removeprefix(PACKAGE_SOURCE) if path.startswith(PACKAGE_SOURCE) else None
 
@@ -359,7 +354,6 @@ def _span_lines(where: str) -> list[int]:
 
 
 def probe_keys(probe: Record) -> list[Key]:
-    """Return the keys of a probe on its own side's revision (module docstring); none for an unmeasurable one."""
     match probe["kind"]:
         case "start":
             return [("code", probe["code"][0], probe["code"][1])]
@@ -412,7 +406,6 @@ class Sources:
         return self.found[side, path]
 
     def code(self, side: str, key: list[object]) -> CodeType | None:
-        """Return the code object of a probe's key on a side, None where the side's file has none."""
         return self._codes(side, str(key[0])).get(tuple(key))
 
     def held(self, key: Key) -> int:
@@ -487,7 +480,6 @@ def translated(key: Key, maps: dict[str, FileMap]) -> list[Key]:
 
 
 def _translated_all(keys: list[Key], maps: dict[str, FileMap]) -> set[Key] | None:
-    """Return the catalog keys of sub-line keys, None where one of them has none (its text changed)."""
     found: set[Key] = set()
     for key in keys:
         if not (moved := translated(key, maps)):
@@ -573,7 +565,6 @@ class Pick:
     picked: list[int]
 
     def lines(self) -> list[str]:
-        """Return the pick as text: the counts, the cells, and the requirements no catalog cell meets."""
         counts = {status: sum(item.status == status for item in self.found) for status in STATUSES}
         finer = sum(item.sub_line and item.status == "cells" for item in self.found)
         text = [
@@ -596,7 +587,6 @@ class Pick:
         return text
 
     def data(self) -> Record:
-        """Return the pick as JSON: the picked cells (gate rows) and each requirement."""
         return {
             "catalog": self.catalog.revision,
             "cells": [self.catalog.cells[index].row() for index in self.picked],

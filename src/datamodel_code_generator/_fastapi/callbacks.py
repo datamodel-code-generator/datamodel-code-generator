@@ -29,7 +29,6 @@ class CallbackIndex:
     """Index the callback operations the parser walked by the callback object they belong to."""
 
     def __init__(self, batch: GeneratedTypeContractBatch) -> None:
-        """Keep the batch whose operations include every walked callback operation."""
         self.batch = batch
 
     @cached_property
@@ -51,7 +50,6 @@ class CallbackIndex:
     def nodes(
         self, contract: OperationContract, key: str, active: frozenset[SourceLocation] = frozenset()
     ) -> tuple[CallbackNode, ...]:
-        """Return an operation's callback operations under its key; a callback inside itself is not repeated."""
         nodes: list[CallbackNode] = []
         for callback in contract.callbacks:
             if (location := callback.declaration.location) in active:
@@ -72,7 +70,6 @@ class CallbackIndex:
 
 
 def flattened(nodes: tuple[CallbackNode, ...]) -> Iterator[CallbackNode]:
-    """Yield callback operations depth first, each before the callbacks it contains."""
     for node in nodes:
         yield node
         yield from flattened(node.callbacks)

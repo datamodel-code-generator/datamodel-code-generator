@@ -42,7 +42,6 @@ def plan_schema_runtime_validation_bases(
     get_external_capabilities: Callable[[_Model], SchemaRuntimeValidationCapabilities],
     get_model_requirements: Callable[[_Model, SchemaRuntimeValidation], SchemaRuntimeValidationCapabilities],
 ) -> dict[int, SchemaRuntimeValidationCapabilities]:
-    """Plan the exact runtime-helper capabilities each generated model lacks."""
     effective_capabilities_by_model: dict[int, SchemaRuntimeValidationCapabilities] = {}
     missing_capabilities_by_model: dict[int, SchemaRuntimeValidationCapabilities] = {}
     resolving_model_ids: set[int] = set()
@@ -125,7 +124,6 @@ def render_contains_rules(rules: Iterable[ContainsRule]) -> tuple[str, ...]:
 
 
 def render_conditional_bounds_rules(rules: Iterable[ConditionalBoundsRule]) -> tuple[str, ...]:
-    """Render the condition and the then and else bounds of each conditional bounds check."""
     return _render_path_rules(
         "__json_schema_conditional_bounds__",
         ((rule.condition, rule.then_bounds, rule.else_bounds) for rule in rules),
@@ -171,7 +169,6 @@ def _render_path_rules(name: str, rules: Iterable[tuple[object, ...]]) -> tuple[
 
 
 def render_property_count_validation_base(class_name: str, base_class_name: str) -> str:
-    """Render the shared raw-mapping property-count validator base."""
     return f"""class {class_name}({base_class_name}):
     __json_schema_property_count_rule__: ClassVar[tuple[Any, ...]] = ()
 
@@ -471,7 +468,6 @@ holds a match. Only the patterns it finds where ``re.search`` does reach it (``s
 
 
 def _pattern_search(*, matches_with_pydantic_core: bool) -> str:
-    """Return the call that the validators find a pattern in a name or an item with."""
     return "cls._json_schema_pattern_search" if matches_with_pydantic_core else "re.search"
 
 

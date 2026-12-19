@@ -91,7 +91,6 @@ class _StagingFallback(NamedTuple):
 
 
 def _validate_anchor_path(anchor: PublicationAnchor) -> None:
-    """Reject a lexical fallback whose planned parent was replaced after preflight."""
     try:
         path_stat = anchor.path.stat()
     except OSError as exc:
@@ -101,7 +100,6 @@ def _validate_anchor_path(anchor: PublicationAnchor) -> None:
 
 
 def _private_name(prefix: str) -> str:
-    """Return one unpredictable private directory or file component."""
     return f"{prefix}{token_hex(16)}"
 
 
@@ -110,7 +108,6 @@ def _directory_open_flags() -> int:
 
 
 def _open_target_directory(path: Path) -> int:
-    """Open an existing concrete directory without following components."""
     if not path.is_absolute():  # pragma: no cover - all callers pre-resolve destinations
         raise OSError(f"publication destination is not absolute: {path}")
     flags = _directory_open_flags()
@@ -155,7 +152,6 @@ def _pinned_directory(path: Path, pins: dict[Path, int], created_directories: li
 
 
 def publication_anchor(path: Path) -> PublicationAnchor:
-    """Snapshot and hold the deepest existing concrete directory for *path*."""
     path = existing_ancestor(path, error=missing_root)
     if os.name == "nt":  # pragma: no cover - Windows uses checked path fallback
         path_stat = path.stat()
@@ -166,7 +162,6 @@ def publication_anchor(path: Path) -> PublicationAnchor:
 
 
 def close_anchor(anchor: PublicationAnchor | None) -> None:
-    """Release an anchor after every source using it has been published or discarded."""
     if anchor is not None and anchor.directory_fd is not None:
         os.close(anchor.directory_fd)
 
@@ -174,7 +169,6 @@ def close_anchor(anchor: PublicationAnchor | None) -> None:
 def release_all(
     resources: Iterable[tempfile.TemporaryDirectory[str] | StagingDirectory | PublicationAnchor | None],
 ) -> list[OSError]:
-    """Clean each staging directory and close each anchor in order, keeping every failure instead of stopping."""
     errors: list[OSError] = []
     for resource in resources:
         try:
@@ -363,7 +357,6 @@ class StagingDirectory:
 
     @classmethod
     def create(cls, anchor: PublicationAnchor, *, prefix: str) -> StagingDirectory:
-        """Reserve and open a private child of an already-pinned publication anchor."""
         if anchor.directory_fd is None:
             _validate_anchor_path(anchor)
             path = type(anchor.path)(tempfile.mkdtemp(prefix=prefix, dir=anchor.path))
@@ -416,7 +409,6 @@ class StagingDirectory:
                 os.close(parent_fd)
 
     def _validate_path_fallback(self) -> None:
-        """Fail closed if a Windows lexical staging location no longer names the reserved directory."""
         fallback = cast("_StagingFallback", self._fallback)
         try:
             path_stat = self.path.stat()
@@ -430,7 +422,6 @@ class StagingDirectory:
             raise OSError(f"private staging directory changed: {self.path}")
 
     def create_file(self, *, prefix: str) -> tuple[int, str]:
-        """Create a no-follow, exclusive staged source through the held directory fd."""
         if self._closed:
             raise OSError("private staging directory is already closed")
         if self.directory_fd is None:  # pragma: no cover - Windows lexical fallback
@@ -451,7 +442,6 @@ class StagingDirectory:
         raise FileExistsError(f"could not reserve private staged file under {self.path}")
 
     def discard_file(self, name: str) -> None:
-        """Discard one staged source through the held directory fd."""
         if self.directory_fd is None:  # pragma: no cover - Windows lexical fallback
             self._validate_path_fallback()
         with suppress(FileNotFoundError):
@@ -459,14 +449,12 @@ class StagingDirectory:
         self._files.discard(name)
 
     def _unlink_file(self, name: str) -> None:
-        """Remove one staged source through the held directory fd, or by path on the Windows fallback."""
         if self.directory_fd is None:  # pragma: no cover - Windows lexical fallback
             _unlink(self.path / name)
         else:
             _unlink(name, dir_fd=self.directory_fd)
 
     def cleanup(self) -> None:
-        """Best-effort clean staged sources and remove only our pinned directory entry."""
         if self._closed:
             return
         cleanup_error: OSError | None = None
@@ -486,7 +474,6 @@ class StagingDirectory:
             raise cleanup_error
 
     def _discard_files(self) -> OSError | None:
-        """Remove every tracked source while preserving the first cleanup failure."""
         cleanup_error: OSError | None = None
         for name in tuple(self._files):
             try:
@@ -500,7 +487,6 @@ class StagingDirectory:
         return cleanup_error
 
     def _remove_directory(self) -> OSError | None:
-        """Remove the owned empty staging directory through its pinned parent when available."""
         try:
             if self.directory_fd is None:
                 _rmdir(self.path)
@@ -527,7 +513,6 @@ def _open_file_at(path: str | Path, flags: int, mode: int, directory_fd: int | N
 
 
 def _chmod_backup_at(backup: str | Path, backup_fd: int, mode: int, directory_fd: int | None) -> None:
-    """Apply destination mode bits through the safest handle supported by the platform."""
     if (fchmod := getattr(os, "fchmod", None)) is not None:
         fchmod(backup_fd, mode)
     elif os.chmod in os.supports_fd:
@@ -546,7 +531,6 @@ def _set_backup_times_at(
     target_stat: os.stat_result,
     directory_fd: int | None,
 ) -> None:
-    """Preserve destination timestamps through a descriptor or no-follow operation."""
     timestamps = (target_stat.st_atime_ns, target_stat.st_mtime_ns)
     if os.utime in os.supports_fd:
         os.utime(backup_fd, ns=timestamps)
@@ -622,7 +606,6 @@ def _planned_staged_file(file: tuple[Path, Path] | StagedFile) -> StagedFile:
 
 
 def _create_directory(directory: Path) -> bool:
-    """Create one directory and report whether this transaction created it."""
     try:
         directory.mkdir()
     except FileExistsError:
@@ -633,7 +616,6 @@ def _create_directory(directory: Path) -> bool:
 
 
 def _create_target_parent(target: Path, created_directories: list[Path]) -> None:
-    """Create a target parent while recording only transaction-owned directories."""
     missing_directories: list[Path] = []
     existing_ancestor(target.parent, test="exists", error=missing_root, missing=missing_directories)
     for directory in reversed(missing_directories):
@@ -876,7 +858,6 @@ def _publish_staged_files_at(files: Sequence[StagedFile]) -> None:  # noqa: PLR0
 
 
 def _publish_staged_files_by_path(files: Sequence[StagedFile]) -> None:  # pragma: no cover - Windows fallback
-    """Publish through the checked Windows backup and rollback journal."""
     journal: list[_PublishedFile] = []
     created_directories: list[Path] = []
     try:

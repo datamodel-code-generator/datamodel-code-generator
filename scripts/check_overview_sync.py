@@ -141,7 +141,6 @@ def _extract_feature_bullets(lines: list[str]) -> tuple[str, ...]:
 
 
 def extract_snapshot(path: Path, *, source: str) -> OverviewSnapshot:
-    """Extract synchronized overview fields from README.md or docs/index.md."""
     lines = _read_lines(path)
     if source == "readme":
         privacy_note = _extract_readme_privacy_note(lines)
@@ -160,7 +159,6 @@ def extract_snapshot(path: Path, *, source: str) -> OverviewSnapshot:
 
 
 def compare_snapshots(readme: OverviewSnapshot, docs: OverviewSnapshot) -> tuple[str, ...]:
-    """Return field names that differ between README and docs overview blocks."""
     return tuple(
         field_name
         for field_name in OverviewSnapshot.__dataclass_fields__
@@ -169,7 +167,6 @@ def compare_snapshots(readme: OverviewSnapshot, docs: OverviewSnapshot) -> tuple
 
 
 def parse_args() -> argparse.Namespace:
-    """Parse command-line arguments."""
     parser = argparse.ArgumentParser(description="Check README/docs overview synchronization")
     parser.add_argument("--readme", type=Path, default=README_PATH, help="README path")
     parser.add_argument("--docs-index", type=Path, default=DOCS_INDEX_PATH, help="docs/index.md path")
@@ -185,7 +182,6 @@ def _extract_snapshot_for_cli(path: Path, *, source: str) -> OverviewSnapshot:
 
 
 def main() -> int:
-    """Run the overview synchronization check."""
     args = parse_args()
     try:
         readme = _extract_snapshot_for_cli(args.readme, source="readme")

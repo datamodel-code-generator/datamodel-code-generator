@@ -54,7 +54,6 @@ class _StructuredImportAliasState:
     kept_base_bindings: set[tuple[_ImportKey, str]]
 
     def collect_base(self, base_class: BaseClassDataType) -> None:
-        """Record the identity a base imports and the alias it binds, or reserve the name of a base nothing imports."""
         if (base_import := base_class.import_) is not None:
             self.base_import_keys.add(key := _import_key(base_import))
             if base_import.alias:
@@ -103,33 +102,28 @@ class _StructuredImportAliasState:
         return "base-follows-binding"
 
     def collect_import(self, imports_by_name: _ImportsByName, import_: Import) -> None:
-        """Record an exact import identity under its effective binding name."""
         name = import_.binding_name
         imports_by_name.setdefault(name, {}).setdefault(_import_key(import_), import_)
         self.used_names.add(name)
 
     def collect_ordinary_import(self, import_: Import) -> None:
-        """Record the canonical binding already established for one identity."""
         self.collect_import(self.ordinary_imports_by_name, import_)
         key = _import_key(import_)
         if key not in self.ordinary_imports_by_key or import_.alias:
             self.ordinary_imports_by_key[key] = import_
 
     def reserve_unbound_name(self, expression: PythonTypeExpr) -> PythonTypeExpr:
-        """Reserve plain leaves while preserving the immutable expression tree."""
         if isinstance(expression, PythonTypeName):
             self.reserved_names.add(expression.value)
             self.used_names.add(expression.value)
         return expression
 
     def unique_alias(self, name: str, *, field_collision: bool = False) -> str:
-        """Allocate the deterministic spelling used by existing collision policy."""
         if field_collision:
             return _aliased_name(name, self.used_names.__contains__, "padded")
         return first_free(name, self.used_names.__contains__, "underscore", start=1)[0]
 
     def alias_import(self, import_: Import, alias: str) -> None:
-        """Bind one exact import identity to an alias."""
         self.aliased_imports[_import_key(import_)] = _aliased_as(import_, alias)
         self.used_names.add(alias)
 
@@ -139,7 +133,6 @@ def _collect_data_type_imports(
     data_types: Iterable[DataType],
     all_model_field_names: set[str],
 ) -> None:
-    """Collect ordinary and structured identities from field DataTypes."""
     for data_type in data_types:
         if data_type.import_:
             state.collect_ordinary_import(data_type.import_)
@@ -165,7 +158,6 @@ def _structured_import_keys(state: _StructuredImportAliasState) -> set[_ImportKe
 
 
 def _collect_field_runtime_imports(state: _StructuredImportAliasState, models: Iterable[DataModel]) -> None:
-    """Collect runtime expressions stored in defaults outside DataType kwargs."""
     for model in models:
         for field in model.fields:
             imports = field.runtime_expression_imports
@@ -196,7 +188,6 @@ def _collect_model_context_imports(
     models: Iterable[DataModel],
     import_aggregates: Iterable[Imports],
 ) -> None:
-    """Collect parser/model bindings without reaching into model internals."""
     structured_import_keys = _structured_import_keys(state)
     for model in models:
         for base_class in model.base_classes:
@@ -236,7 +227,6 @@ def resolve_structured_import_aliases(
     all_model_field_names: set[str],
     import_aggregates: Iterable[Imports] = (),
 ) -> StructuredImportAliases:
-    """Prefer established module bindings and alias structured imports around them."""
     reserved_names = set(all_model_field_names)
     reserved_names.update(model.class_name for model in models)
     state = _StructuredImportAliasState(

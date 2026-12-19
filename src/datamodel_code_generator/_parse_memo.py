@@ -125,7 +125,6 @@ class ParseMemo:
     )
 
     def __init__(self) -> None:
-        """Start with no values."""
         self._slots: dict[tuple[MemoTable, MemoKey], _Slot] = {}
         self._epochs: dict[tuple[MemoTable, MemoKey], int] = {}
         self._clock = 0
@@ -155,7 +154,6 @@ class ParseMemo:
         self._deep[id(model)] = self._clock
 
     def bump_node(self, node: object) -> None:
-        """Bump the fields whose derived values read a data type node, or its member list, and the field holding it."""
         readers = self._readers
         for key in (id(node), id(getattr(node, "data_types", None))):
             if (fields := readers.get(key)) is not None:
@@ -165,7 +163,6 @@ class ParseMemo:
             self.bump_field(field)
 
     def revision(self, field: Any) -> tuple[int, int]:
-        """Return the revisions of a field and of its model's own attributes."""
         return self._revisions.get(id(field), 0), self._own.get(id(field.parent), 0)
 
     def derived(
@@ -209,7 +206,6 @@ class ParseMemo:
         return False
 
     def _models_hold(self, entry: _Derived) -> bool:
-        """Return whether the revisions of the models a kept value read hold: its model's own, the others' deep."""
         deep = self._deep
         return (
             entry.own == self._own.get(id(entry.parent), 0)
@@ -326,7 +322,6 @@ class ParseMemo:
         return value
 
     def forget(self, table: MemoTable, key: MemoKey, owner: object) -> None:
-        """Bump the owner's epoch in the table, so that no value it kept there is returned again."""
         slot_key = (table, key)
         if (slot := self._slots.get(slot_key)) is not None and slot.owner is owner:
             self._epochs[slot_key] = self._epochs.get(slot_key, 0) + 1
@@ -361,7 +356,6 @@ def memoized(table: MemoTable, key: MemoKey, owner: object, args: Hashable, comp
 
 
 def forget(table: MemoTable, key: MemoKey, owner: object) -> None:
-    """Drop what the current parse kept for the owner in the table; outside a parse nothing is kept."""
     if (memo := PARSE_MEMO.get()) is not None:
         memo.forget(table, key, owner)
 
@@ -401,7 +395,6 @@ def bump_model(model: object) -> None:
 
 @contextmanager
 def rendering_memo() -> Generator[ParseMemo, None, None]:
-    """Yield a memo of the rendering's own, current while the block runs; outside a parse, a union rendering uses it."""
     memo = ParseMemo()
     with context_values({PARSE_MEMO: memo}):
         yield memo

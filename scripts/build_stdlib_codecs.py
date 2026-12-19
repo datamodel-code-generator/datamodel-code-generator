@@ -19,7 +19,6 @@ BACKENDS = {"stdlib_dataclasses.py": "dataclass", "stdlib_typeddicts.py": "typed
 
 
 def derived_sources() -> dict[Path, str]:
-    """Render the codec module of each backend from the one source, in memory."""
     environment = Environment(
         autoescape=select_autoescape(["html", "xml"], default_for_string=False),
         keep_trailing_newline=True,
@@ -32,7 +31,6 @@ def derived_sources() -> dict[Path, str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Write the derived modules, or report those that differ from what the source derives."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail if a derived codec module is stale")
     args = parser.parse_args(argv)

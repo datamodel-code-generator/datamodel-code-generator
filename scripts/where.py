@@ -138,12 +138,10 @@ class Row:
 
     @property
     def key(self) -> str:
-        """Return the first cell: the decision, the row id, the pass or the note's number."""
         return self.cells[0]
 
     @property
     def text(self) -> str:
-        """Return every cell."""
         return " ".join(self.cells)
 
 
@@ -170,12 +168,10 @@ class Found(NamedTuple):
 
     @property
     def name(self) -> str:
-        """Return the last part of the qualified name."""
         return self.qualname.rpartition(".")[2]
 
     @property
     def package_path(self) -> str:
-        """Return the path the page's cells use: relative to the package directory."""
         return self.path.removeprefix(PACKAGE_DIR)
 
     @property
@@ -237,12 +233,10 @@ def read_words(text: str) -> frozenset[str]:
 
 
 def clip(line: str) -> str:
-    """Return the line cut to the width, keeping its indent."""
     return line if len(line) <= WIDTH else line[: WIDTH - 3] + "..."
 
 
 def word(name: str) -> re.Pattern[str]:
-    """Return the pattern of a name that is not part of a longer word."""
     return re.compile(rf"(?<![\w-]){re.escape(name)}(?![\w-])")
 
 
@@ -378,7 +372,6 @@ def _hook_body(name: str) -> tuple[object, ...]:
 
 
 def _registry(cls: type[Parser]) -> list[str]:
-    """Return the names of the decisions in the registry of a parser class, in the order they run."""
     return [decision.spec["name"] for decision in cls._DECISION_PASSES]
 
 
@@ -458,7 +451,6 @@ class Repo:
         return _text(self.root, path)
 
     def model(self, path: str) -> SourceModule:
-        """Return the source model of a module path; its text is read first, where a failed read raises."""
         self.text(path)
         tree, name = self.names[path]
         return tree.module(name)
@@ -478,7 +470,6 @@ class Repo:
         return None
 
     def found(self, path: str, scope: Scope) -> Found:
-        """Return the definition a scope makes."""
         _, module = self.names[path]
         model = self.model(path)
         lines = self.text(path).splitlines()
@@ -517,7 +508,6 @@ class Repo:
         return sorted(found, key=_site_key)
 
     def elsewhere(self, name: str, found: list[Found]) -> list[Found]:
-        """Return the definitions of the last part of a qualified name that the qualified name does not reach."""
         known = {(site.path, site.line) for site in found}
         return [site for site in self.definitions(name.rpartition(".")[2]) if (site.path, site.line) not in known]
 
@@ -561,12 +551,10 @@ class Repo:
         return reads
 
     def _spelling(self, names: set[tuple[str, str]], path: str, *, everywhere: bool) -> list[str]:
-        """Return the defining file and the files that import one of the names or read it as an attribute, or all."""
         wanted = {name for _, name in names}
         return [rel for rel in self.names if everywhere or rel == path or not wanted.isdisjoint(self.words_of(rel))]
 
     def chains(self, path: str) -> dict[ast.expr, ast.Attribute]:
-        """Return each expression of a module path that an attribute reads, with that attribute, found once."""
         if (chains := self._chains.get(path)) is None:
             tree = self.model(path).tree
             chains = self._chains[path] = {
@@ -581,7 +569,6 @@ class Repo:
         return words
 
     def _reexports(self, path: str, names: set[tuple[str, str]]) -> set[tuple[str, str]]:
-        """Return the module-level names of a file whose binding reads one of the names."""
         _, module = self.names[path]
         model = self.model(path)
         return {
@@ -639,7 +626,6 @@ def _site_key(site: Found) -> tuple[str, int]:
 
 
 def _cited(found: tuple[Cite, ...], sites: list[Found]) -> bool:
-    """Whether a cell cites a definition: its file and its name, or the class that holds it."""
     return any(
         cite.file == site.package_path
         and cite.name
@@ -655,7 +641,6 @@ def _narrowest(cell: str, wanted: Callable[[Caller], bool]) -> int | None:
 
 
 def _listed(cell: str, sites: list[Found]) -> int | None:
-    """Return how broad the narrowest place a not-routed cell lists that holds a definition is: def or module."""
     return _narrowest(
         cell,
         lambda place: any(
@@ -665,7 +650,6 @@ def _listed(cell: str, sites: list[Found]) -> int | None:
 
 
 def _by_breadth(rows: list[Row], breadth: Callable[[Row], int | None]) -> list[Row]:
-    """Return the rows whose breadth is not None, the rows that name a def first, then module, directory and layer."""
     ranked = [(found, row) for row in rows if (found := breadth(row)) is not None]
     return [row for _, row in sorted(ranked, key=itemgetter(0))]
 
@@ -698,7 +682,6 @@ def _note_line(row: Row) -> str:
 
 
 def _symbol_rows(page: Page, sites: list[Found]) -> list[Section]:
-    """Return the page rows that cite a definition: homes, sites, legacy rows and case notes."""
     homes = [row for row in page.decisions if _cited(cites(row.cells[1]), sites)]
     listed = _by_breadth([row for row in page.decisions if row not in homes], lambda row: _listed(row.cells[2], sites))
     legacy = [row for row in page.legacy if _cited(cites(row.cells[1]), sites)]
@@ -713,7 +696,6 @@ def _symbol_rows(page: Page, sites: list[Found]) -> list[Section]:
 
 
 def tests_section(repo: Repo, path: str) -> Section:
-    """Return the tests of a file: its mirror test module and the rows of the related-tests table that name it."""
     mirror = next((test for test in mirrors(path) if (repo.root / test).exists()), None)
     fired = [
         rule
@@ -729,7 +711,6 @@ def tests_section(repo: Repo, path: str) -> Section:
 
 
 def _related_row_line(rule: dict) -> str:
-    """One related-tests row: the tests it selects and the environments it asks for (either may be absent)."""
     parts = [", ".join(rule["tests"])] if rule.get("tests") else []
     if rule.get("envs"):
         parts.append(f"envs {', '.join(rule['envs'])}")
@@ -752,7 +733,6 @@ def _user_lines(repo: Repo, sites: list[Found]) -> list[str]:
 
 
 def symbol_block(repo: Repo, query: str, sites: list[Found], others: list[Found]) -> Block:
-    """Return the answer for a symbol: its definitions, its users, the rows that name it and its tests."""
     methods = [site for site in sites if site.parent == "class"]
     counts = repo.attribute_users(methods[0].name, methods) if methods else {}
     rows = _symbol_rows(repo.page, sites)
@@ -774,7 +754,6 @@ def symbol_block(repo: Repo, query: str, sites: list[Found], others: list[Found]
 
 
 def path_block(repo: Repo, path: str) -> Block:
-    """Return the answer for a file: its docstring, the rows that name it, the passes it defines and its tests."""
     model = repo.model(path)
     package_path = path.removeprefix(PACKAGE_DIR)
     names = _passes()
@@ -810,7 +789,6 @@ def path_block(repo: Repo, path: str) -> Block:
 
 
 def line_block(repo: Repo, path: str, line: int, kinds: set[Kind]) -> list[Block]:
-    """Return the scope chain of a line and the answer for its innermost definition (or its file) if asked for."""
     source = repo.text(path).splitlines()
     if not 1 <= line <= len(source):
         message = f"{path}:{line}: the file has {len(source)} lines"
@@ -839,7 +817,6 @@ def _names_pass(found: tuple[Cite, ...], name: str) -> bool:
 
 
 def pass_block(repo: Repo, table_pass: TablePass) -> Block:
-    """Return the answer for a pass: where the pipeline runs it, its definition, users and the rows that name it."""
     name = table_pass.name
     order = table_passes()
     index = order.index(table_pass)
@@ -872,7 +849,6 @@ def pass_block(repo: Repo, table_pass: TablePass) -> Block:
 
 
 def fact_block(member: Fact | RenderFact) -> Block:
-    """Return the answer for a fact: the attributes that hold it, and where the finality check freezes each."""
     attributes = []
     for row in ATTRIBUTE_FACTS:
         if member in row.facts:
@@ -889,7 +865,6 @@ def fact_block(member: Fact | RenderFact) -> Block:
 
 
 def _option_lines(option: OptionInfo) -> list[str]:
-    """Return what the option tables say about an option: help section, relations, recommender, presets, docs."""
     flag = option.flag
     meta = CLI_OPTION_META.get(flag)
     cell = "no documentation row"
@@ -915,7 +890,6 @@ def _option_lines(option: OptionInfo) -> list[str]:
 
 
 def option_block(repo: Repo, option: OptionInfo) -> Block:
-    """Return the answer for an option: the tables that describe it, its readers and the rows that name it."""
     dest = option.dest
     pattern = re.compile(rf"\.{re.escape(dest)}\b")
     counts = {rel: len(pattern.findall(repo.text(rel))) for rel in repo.names}
@@ -944,7 +918,6 @@ def option_block(repo: Repo, option: OptionInfo) -> Block:
 
 
 def legacy_block(repo: Repo, row: Row) -> Block:
-    """Return the answer for a legacy row: what it keeps, its option, and the code that spells its id."""
     key = row.cells[0].strip("`")
     flag = next((cite.name for cite in cites(row.cells[1]) if cite.name.startswith("--")), None)
     option = _option_of(flag) if flag else None
@@ -965,7 +938,6 @@ def legacy_block(repo: Repo, row: Row) -> Block:
 
 
 def issue_block(repo: Repo, query: str) -> Block:
-    """Return the answer for an issue number or a plan id: the rows and notes that name it."""
     plain = query.upper().replace("-", "")
     pattern = word(query)
     legacy = [
@@ -984,7 +956,6 @@ def issue_block(repo: Repo, query: str) -> Block:
 
 
 def _named_blocks(repo: Repo, query: str, kinds: set[Kind]) -> list[Block]:
-    """Return the blocks of a name, running only the lookups of the kinds asked for."""
     blocks = [fact_block(member) for member in _facts(query)] if Kind.FACT in kinds else []
     table_pass = _passes().get(query)
     if table_pass is not None and Kind.PASS in kinds:
@@ -1033,12 +1004,10 @@ def _filled(block: Block) -> bool:
 
 
 def known_names() -> set[str]:
-    """Return the names the tables use for options, passes and facts."""
     return {*CLI_OPTION_META, *_passes(), *(member.value for enum in (Fact, RenderFact) for member in enum)}
 
 
 def near_names(query: str) -> list[str]:
-    """Return up to five names of the tables that resemble the query."""
     return difflib.get_close_matches(query, sorted(known_names() - {query}), n=5)
 
 
@@ -1070,7 +1039,6 @@ def _render_block(block: Block, share: int | None) -> list[str]:
 
 
 def render(blocks: list[Block], *, everything: bool) -> list[str]:
-    """Return the lines of the blocks, each block within its share of the line limit unless everything is asked."""
     out: list[str] = []
     for index, block in enumerate(blocks):
         share = None if everything else (LIMIT - len(out)) // (len(blocks) - index)

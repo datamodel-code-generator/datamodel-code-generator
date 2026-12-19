@@ -177,7 +177,6 @@ def _same_state(state: _FinalizeState[Any]) -> _FinalizeState[Any]:
 
 
 def _writes_unique_sets_in_modules(parser: PipelineHost, _: object) -> bool:
-    """Return whether the module passes write the uniqueItems sets: --use-unique-items-as-set, not by value."""
     return parser.use_unique_items_as_set and not parser.use_unique_items_as_set_by_value
 
 

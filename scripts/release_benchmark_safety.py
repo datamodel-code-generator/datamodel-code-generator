@@ -68,12 +68,10 @@ INCOMING_METADATA_KEYS = (
 
 
 def string(value: object) -> str:
-    """Return a benchmark string value or an empty string."""
     return value if isinstance(value, str) else ""
 
 
 def version_sort_key(version: str) -> tuple[int, int, int, int, int, str]:
-    """Sort release-like versions before the synthetic main benchmark."""
     normalized = version.strip().removeprefix("v")
     if normalized == "main":
         return 1, 0, 0, 0, 0, normalized
@@ -90,7 +88,6 @@ def version_sort_key(version: str) -> tuple[int, int, int, int, int, str]:
 
 
 def unsafe_value_message(path: Path, field: str, value: str, *, index: int | None = None) -> str:
-    """Build a stable validation error for unsafe benchmark metadata."""
     location = f"Benchmark entry #{index}" if isinstance(index, int) else "Benchmark metadata"
     return f"{location} in {path} has unsafe {field}: {value!r}"
 
@@ -127,7 +124,6 @@ def safe_optional_field(
 
 
 def validated_benchmark_entry(raw: Mapping[str, object], *, path: Path, index: int) -> dict[str, object]:
-    """Validate fields that are later used in Markdown, HTML attributes, or paths."""
     entry = dict(raw)
     for field, pattern in ENTRY_FIELDS:
         entry[field] = safe_required_field(entry, field, pattern, path=path, index=index)
@@ -138,7 +134,6 @@ def validated_benchmark_entry(raw: Mapping[str, object], *, path: Path, index: i
 
 
 def safe_release_version(value: object, *, path: Path, field: str, index: int | None = None) -> str:
-    """Return a release version that is safe for docs labels and artifact names."""
     if not isinstance(value, str) or not (version := value.strip()):
         return ""
     if SAFE_LABEL_PATTERN.fullmatch(version):
@@ -147,7 +142,6 @@ def safe_release_version(value: object, *, path: Path, field: str, index: int | 
 
 
 def safe_timestamp(value: object, *, path: Path, field: str, index: int | None = None) -> str:
-    """Return a timestamp that cannot introduce Markdown or HTML tokens."""
     if not isinstance(value, str) or not (uploaded_at := value.strip()):
         return ""
     if SAFE_TIMESTAMP_PATTERN.fullmatch(uploaded_at):
@@ -156,7 +150,6 @@ def safe_timestamp(value: object, *, path: Path, field: str, index: int | None =
 
 
 def safe_release_dates(raw_dates: Mapping[object, object], *, path: Path) -> dict[str, str]:
-    """Validate the release date mapping before it is rendered into docs."""
     release_dates: dict[str, str] = {}
     for version, uploaded_at in raw_dates.items():
         safe_version = safe_release_version(version, path=path, field="release_dates version")
@@ -167,7 +160,6 @@ def safe_release_dates(raw_dates: Mapping[object, object], *, path: Path) -> dic
 
 
 def safe_metadata_value(metadata: Mapping[str, object], key: str, *, path: Path) -> str:
-    """Return an allowlisted metadata scalar as a safe string."""
     value = metadata.get(key)
     if key in METADATA_VERSION_LIST_KEYS and isinstance(value, str):
         versions = [
@@ -191,7 +183,6 @@ def safe_metadata_value(metadata: Mapping[str, object], key: str, *, path: Path)
 
 
 def safe_incoming_metadata(metadata: Mapping[str, object], *, path: Path) -> dict[str, str]:
-    """Filter incoming workflow metadata to the fields rendered by docs."""
     return {
         key: safe_value
         for key in INCOMING_METADATA_KEYS
@@ -200,12 +191,10 @@ def safe_incoming_metadata(metadata: Mapping[str, object], *, path: Path) -> dic
 
 
 def runner_os() -> str:
-    """Return the benchmark runner OS label from environment or platform."""
     return os.environ.get("OS") or os.environ.get("RUNNER_OS") or platform.platform()
 
 
 def generated_metadata(*, runs: int, warmups: int, python_version: str | None = None) -> dict[str, str]:
-    """Build standard collection metadata for a benchmark JSON artifact."""
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     return {
         "generated_at": generated_at,

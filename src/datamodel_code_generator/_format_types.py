@@ -46,19 +46,16 @@ class PythonVersion(Enum):
 
     @cached_property
     def version_key(self) -> tuple[int, int]:
-        """Return (major, minor) tuple for version comparison."""
         major, minor = self.value.split(".")
         return int(major), int(minor)
 
     def _meets(self, construct: PythonConstruct) -> bool:
-        """Return whether this target has a construct of the requirement table."""
         from datamodel_code_generator._requirements import python_target_meets  # noqa: PLC0415
 
         return python_target_meets(construct, self.version_key)
 
     @property
     def has_union_operator(self) -> bool:
-        """Check if Python version supports the union operator (|)."""
         return self._meets("python.union_operator")
 
     @property
@@ -75,12 +72,10 @@ class PythonVersion(Enum):
 
     @property
     def has_typed_dict_non_required(self) -> bool:
-        """Check if Python version supports TypedDict NotRequired."""
         return self._meets("python.typed_dict_not_required")
 
     @property
     def has_typed_dict_read_only(self) -> bool:
-        """Check if Python version supports TypedDict ReadOnly (PEP 705)."""
         return self._meets("python.typed_dict_read_only")
 
     @property
@@ -93,12 +88,10 @@ class PythonVersion(Enum):
 
     @property
     def has_kw_only_dataclass(self) -> bool:
-        """Check if Python version supports kw_only in dataclasses."""
         return self._meets("python.kw_only_dataclass")
 
     @property
     def has_type_statement(self) -> bool:
-        """Check if Python version supports type statements."""
         return self._meets("python.type_statement")
 
     @property
@@ -108,12 +101,10 @@ class PythonVersion(Enum):
 
     @property
     def has_native_deferred_annotations(self) -> bool:
-        """Check if Python version has native deferred annotations (Python 3.14+)."""
         return self._meets("python.deferred_annotations")
 
     @property
     def has_strenum(self) -> bool:
-        """Check if Python version supports StrEnum."""
         return self._meets("python.strenum")
 
 

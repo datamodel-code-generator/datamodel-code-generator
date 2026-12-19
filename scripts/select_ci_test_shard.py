@@ -97,7 +97,6 @@ def _collect_test_items(root: Path = TESTS_ROOT) -> list[str]:
 
 
 def median_weight(weights: Mapping[str, int]) -> int:
-    """Return the median measured weight, used for tests that have none yet, or 1 when nothing is measured."""
     if not (ordered := sorted(weights.values())):
         return 1
     middle = len(ordered) // 2
@@ -112,7 +111,6 @@ def _is_profile(profile: object) -> bool:
 
 
 def _read_weights(path: Path) -> dict[str, Any]:
-    """Return the validated measured-weight document."""
     document = json.loads(path.read_text(encoding="utf-8"))
     match document:
         case {"version": int(version), "profiles": dict(profiles)} if version == WEIGHTS_VERSION and all(
@@ -129,7 +127,6 @@ def _profile_weights(document: dict[str, Any], profile: str) -> Profile:
 
 
 def _item_test_counts(measured: Mapping[str, Weights]) -> Weights:
-    """Return the number of measured tests of each measured item: its slow tests plus its fast time over their mean."""
     slow: dict[str, list[int]] = {}
     for test, weight in measured["slow"].items():
         slow.setdefault(test_item(test), []).append(weight)
@@ -143,7 +140,6 @@ def _item_test_counts(measured: Mapping[str, Weights]) -> Weights:
 
 
 def _file_node_means(nodes: Mapping[str, int]) -> Weights:
-    """Return the mean measured weight of the test functions of each split file."""
     totals: dict[str, list[int]] = {}
     for nodeid, weight in nodes.items():
         total = totals.setdefault(nodeid.partition("::")[0], [0, 0])
@@ -153,7 +149,6 @@ def _file_node_means(nodes: Mapping[str, int]) -> Weights:
 
 
 def _item_weight(item: str, weights: Profile, fallback: tuple[int, int], node_means: Mapping[str, int]) -> int:
-    """Return an item's measured weight, the mean of its file's measured functions, or the profile median."""
     if "::" not in item:
         return weights[0].get(item, fallback[0])
     return weights[1].get(item) or node_means.get(item.partition("::")[0], fallback[1])
@@ -164,7 +159,6 @@ def _is_excluded(item: str, excluded: tuple[str, ...]) -> bool:
 
 
 def _measured_items(item: str) -> list[str]:
-    """Return the measured items a recipe item stands for: the test functions of a case-grouped file, else itself."""
     return _collect_split_nodeids(Path(item)) if item in CASE_GROUPED_FILES else [item]
 
 
@@ -190,7 +184,6 @@ def _build_recipe_items(
 
 
 def test_item(nodeid: str) -> str:
-    """Return the shard item a pytest node id belongs to: its test function in a split file, else its file."""
     file = nodeid.partition("::")[0]
     return nodeid.partition("[")[0] if file in SPLIT_NODE_FILES else file
 
@@ -255,7 +248,6 @@ def _write_json(path: Path, document: object, *, compact: bool = False) -> None:
 
 
 def _module_file(classname: str, modules: dict[str, str]) -> tuple[str, str] | None:
-    """Split a JUnit classname into its known test module and class chain."""
     parts = classname.split(".")
     for end in range(len(parts), 0, -1):
         if (file := modules.get(".".join(parts[:end]))) is not None:
@@ -268,7 +260,6 @@ def _milliseconds(totals: dict[str, float]) -> Weights:
 
 
 def _report_durations(path: Path, modules: dict[str, str]) -> dict[str, float]:
-    """Return the duration of each test of a sharded module in one JUnit report."""
     from xml.etree.ElementTree import iterparse  # noqa: PLC0415
 
     durations: dict[str, float] = {}
@@ -287,7 +278,6 @@ def _report_durations(path: Path, modules: dict[str, str]) -> dict[str, float]:
 
 
 def _test_medians(runs: list[list[dict[str, float]]]) -> dict[str, float]:
-    """Return each test's median duration over the runs, each the reports of one shard group, that ran it."""
     durations: dict[str, list[float]] = {}
     for reports in runs:
         totals: dict[str, float] = {}
@@ -300,7 +290,6 @@ def _test_medians(runs: list[list[dict[str, float]]]) -> dict[str, float]:
 
 
 def _at_median_speed(report: dict[str, float], medians: dict[str, float]) -> dict[str, float]:
-    """Divide a report's durations by how much longer its tests ran than their medians, when both sums are nonzero."""
     actual = sum(report.values())
     expected = sum(medians[test] for test in report)
     speed = actual / expected if actual and expected else 1.0
@@ -340,7 +329,6 @@ def _junit_weights(runs: list[list[Path]], files: Iterable[str]) -> tuple[Weight
 
 
 def _record_weights(path: Path, profile: str, runs: list[list[Path]], *, run_id: str, sha: str) -> None:
-    """Replace one profile's measured weights with durations from the JUnit reports of one or more shard group runs."""
     document = _read_weights(path)
     files, nodes, slow, fast = _junit_weights(runs, _collect_test_files())
     document["profiles"][profile] = {
@@ -364,7 +352,6 @@ def _part_base(item: str) -> str:
 
 
 def _assign_shards(weights: Mapping[str, int], shard_total: int) -> tuple[list[list[str]], list[int]]:
-    """Assign items heaviest-first to the lightest shard that holds no other part of the same item."""
     shards: list[list[str]] = [[] for _ in range(shard_total)]
     shard_weights = [0] * shard_total
     holders: dict[str, set[int]] = {}
@@ -437,7 +424,6 @@ def select_parted_shard(
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Select a shard, serialize its reproducible recipe, or record measured weights."""
     parser = argparse.ArgumentParser()
     parser.add_argument("shard_index", type=int, nargs="?")
     parser.add_argument("shard_total", type=int, nargs="?")

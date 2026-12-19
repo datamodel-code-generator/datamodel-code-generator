@@ -27,7 +27,6 @@ class HashableComparable(Hashable, Protocol):
 
 
 def to_hashable(item: Any) -> HashableComparable:
-    """Convert an item to a hashable and comparable representation."""
     if isinstance(item, (list, tuple)):
         try:
             return tuple(sorted((to_hashable(i) for i in item), key=lambda v: (str(type(v)), v)))

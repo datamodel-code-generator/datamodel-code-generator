@@ -101,13 +101,11 @@ def keyword_argument(name: str, value: str, /) -> str:
 
 
 def tuple_display(items: Iterable[str], /) -> str:
-    """Return the tuple display of expression texts, with the comma a lone item needs."""
     texts = tuple(items)
     return f"({', '.join(texts)}{',' if len(texts) == 1 else ''})"
 
 
 def list_display(items: Iterable[str], /) -> str:
-    """Return the list display of expression texts."""
     return f"[{', '.join(items)}]"
 
 
@@ -118,7 +116,6 @@ def set_display(items: Iterable[str], /) -> str:
 
 
 def dict_display(entries: Iterable[tuple[str, str]], /) -> str:
-    """Return the dict display of the texts of each entry's key and value."""
     return f"{{{', '.join(f'{key}: {value}' for key, value in entries)}}}"
 
 
@@ -128,7 +125,6 @@ def module_import(name: str, /) -> str:
 
 
 def from_import(module: str, names: Iterable[str], /) -> str:
-    """Return the import statement of names from a module, each written as an import statement lists it."""
     return f"from {module} import {', '.join(names)}"
 
 
@@ -153,7 +149,6 @@ def _without_surrogates(text: str) -> str:
 
 
 def _normalize_string(value: str) -> str:
-    """Return the underlying built-in string without invoking subclass overrides."""
     return value if type(value) is str else str.__str__(value)  # noqa: PLC2801 - bypass untrusted subclass overrides
 
 
@@ -190,7 +185,6 @@ def escape_docstring(value: str | None) -> str | None:
 
 
 def _ends_with_unescaped_quote(value: str) -> bool:
-    """Return whether *value* ends with a double quote that is not escaped."""
     if not value.endswith('"'):
         return False
 
@@ -203,7 +197,6 @@ def _ends_with_unescaped_quote(value: str) -> bool:
 
 
 def _single_line_docstring(escaped: str) -> str:
-    """Return the one-line docstring of escaped text, with its last double quote escaped so it cannot close it."""
     if _ends_with_unescaped_quote(escaped):
         escaped = f'{escaped[:-1]}\\"'
     return f'"""{escaped}"""'
@@ -265,7 +258,6 @@ def comment_line_text(value: str, /) -> str:
 
 
 def inline_comment_safe(value: str | None) -> str | None:
-    """Make a value safe for a generated inline Python comment."""
     if value is None:
         return None
     safe_value = comment_safe(value) or ""

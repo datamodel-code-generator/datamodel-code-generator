@@ -197,20 +197,17 @@ def _plan_classes(plan: ServerPlan, written: set[str]) -> dict[str, str]:
 
 
 def _chain(module: Module, members: Iterable[str]) -> str:
-    """Return a union of support types as the model generator writes it, each member once in the order first seen."""
     parts = tuple(dict.fromkeys(members))
     return " | ".join(parts) if module.union("T", "U") == "T | U" else module.union(*parts)
 
 
 def _reads_inputs(spec: OperationSpec) -> bool:
-    """Return whether an operation reads an input through an adapter."""
     return (spec.body is not None and spec.body.decision.transport == "adapter") or any(
         argument.kind == "adapter" for argument in spec.arguments
     )
 
 
 def _keeps_extras(spec: OperationSpec) -> bool:
-    """Return whether an operation's response media, or chosen primary media, writes extras of Pydantic dataclasses."""
     primary = spec.primary
     return any(
         media is not None and media.extras and not bodyless
@@ -222,7 +219,6 @@ def _keeps_extras(spec: OperationSpec) -> bool:
 
 
 def _route_names(spec: OperationSpec, group: GroupSpec) -> dict[str, str]:
-    """Name what one route adder defines so that none equals the method, an argument, or another of its names."""
     scope = NameScope((spec.python_name, *(argument.name for argument in spec.arguments), *keyword.kwlist))
     return {
         key: scope.claim(base)
@@ -248,7 +244,6 @@ class Module(TargetModule):
     """
 
     def static(self, value: TypeView) -> str:
-        """Return the type type checkers read: a constrained scalar as its base."""
         match value:
             case ConstructorType() if value.hint is None and value.base is not None:
                 return self.hint(value.base)
@@ -259,14 +254,12 @@ class Module(TargetModule):
         return self.hint(value)
 
     def annotation(self, value: TypeView, *metadata: str) -> str:
-        """Return the annotation FastAPI validates with, joined by extra metadata such as a parameter declaration."""
         base, own = self.parts(value)
         if not (items := (*own, *metadata)):
             return base
         return subscript_text(self.name("typing", "Annotated"), (base, *items))
 
     def parts(self, value: TypeView) -> tuple[str, tuple[str, ...]]:
-        """Return a type's validating base and the Annotated metadata that constrains a constrained scalar."""
         if isinstance(value, ConstructorType) and value.base is not None:
             return self.hint(value.base), self.constraints(value, value.base)
         return self.validating(value), ()
@@ -282,7 +275,6 @@ class Module(TargetModule):
         return self.hint(value, static=False)
 
     def constraints(self, value: ConstructorType, base: BuiltinType | ImportedType) -> tuple[str, ...]:
-        """Return the metadata of a constrained scalar's keywords, split as the model generator splits them."""
         keywords = dict(value.keywords)
         name = base.name if isinstance(base, BuiltinType) else base.import_.import_
         raw = {key: item.value if isinstance(item, LiteralScalar) else item for key, item in keywords.items()}
@@ -308,12 +300,10 @@ class UserModule(Module):
     """
 
     def __init__(self, types: TypeNames, reserved: Iterable[str], package: str) -> None:
-        """Keep the server package the module imports from."""
         super().__init__(types, reserved)
         self.package = package
 
     def local(self, module: str, name: str) -> str:  # noqa: ARG002
-        """Return the local name of a name the server package exports, imported from the package."""
         return self.name(self.package, name)
 
 
@@ -494,22 +484,18 @@ class Owned:
 
     @property
     def stem(self) -> str:
-        """Return the module's name within its package."""
         return self.module.rpartition(".")[2]
 
     @property
     def path(self) -> PurePosixPath:
-        """Return the module's file relative to the directory that holds the server package."""
         return PurePosixPath(SERVICES, f"{self.stem}.py")
 
     @property
     def file(self) -> str:
-        """Return the module's file relative to the server package, where its README is."""
         return f"../{self.path}"
 
     @property
     def stub(self) -> str:
-        """Return the stub as generation writes it, formatted like the other generated modules."""
         return implementation_text(self.path)
 
 
@@ -553,7 +539,6 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
         self.scheme_names = {scheme.name: scheme.python_name for scheme in plan.schemes}
 
     def files(self) -> tuple[RenderedFile, ...]:
-        """Return every rendered server file in the fixed artifact order."""
         generated = PurePosixPath("_generated")
         files = (
             self.file(PurePosixPath("__init__.py"), "package", self.package()),
@@ -622,7 +607,6 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
         )
 
     def authorize_stub(self) -> Templated:
-        """Return the module generation writes once for the authorize function of a secured document."""
         package = self.config.package
         module = UserModule(self.types, {"authorize", "requirement_sets", "credentials"}, package)
         return templated(
@@ -646,7 +630,6 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
         )
 
     def next_steps(self) -> NextSteps:
-        """Return the README, the entrypoint and its application, and the implementations it imports."""
         return NextSteps(
             readme=Path("README.md"),
             app=f"{self.config.package}.main:app",
@@ -680,7 +663,6 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
 
     @staticmethod
     def facade(module: str, docstring: str, imports: str = "", exports: Iterable[str] = ()) -> Templated:
-        """Return a package initializer of the facade role: its docstring, imports, and exports."""
         return templated(
             "facade.jinja2",
             facade_template.render_with_scope,
@@ -711,7 +693,6 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
         return templated("openapi.jinja2", openapi_template.render_with_scope)
 
     def readme(self) -> Templated:
-        """Return the README of the target root: the operations, how to implement and connect them, and regeneration."""
         plan, config = self.plan, self.config
         info = dict(plan.info)
         groups, owned = plan.groups, self.owned
@@ -832,7 +813,6 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
         )
 
     def routers(self) -> Iterator[RenderedFile]:
-        """Return the router modules: one routes module, or a package with one module per group."""
         if self.config.layout == "single":
             group = self.plan.groups[0] if self.plan.groups else None
             yield self.file(PurePosixPath("routes.py"), "router", self.router(group, level=1))
@@ -842,7 +822,6 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
             yield self.file(PurePosixPath("routers", f"{group.stem}.py"), "router", self.router(group, level=2))
 
     def router(self, group: GroupSpec | None, *, level: int) -> Templated:
-        """Return one router module, rendered from its builtin template."""
         operations = () if group is None else group.operations
         groups = () if group is None else (group,)
         services = [group.stem for group in groups]
@@ -895,7 +874,6 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
         )
 
     def route(self, module: Module, spec: OperationSpec, group: GroupSpec, names: dict[str, str]) -> Route:
-        """Return the records of one operation's route adder: method lookup, principal, endpoint, and registration."""
         plan = f"{module.local('_generated', 'contract')}.{self.classes[spec.key]}"
         handler, record = names["handler"], names["record"]
         principal = "" if spec.security is None else names["principal"]
@@ -982,7 +960,6 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
         )
 
     def security(self) -> Templated:
-        """Return the security module: one overridable FastAPI dependency for each scheme the operations use."""
         module = Module(self.types, set(self.scheme_names.values()), level=1)
         schemes = [_scheme(module, scheme, self.scheme_names[scheme.name]) for scheme in self.plan.schemes]
         return templated(
@@ -996,7 +973,6 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
     def parameter(
         self, module: Module, spec: OperationSpec, argument: Argument, plan: str, principal: str
     ) -> Parameter:
-        """Return the endpoint parameter of one handler argument that FastAPI or an adapter supplies."""
         if argument.kind == "request":
             return Parameter("request", module.name("fastapi", "Request"))
         if argument.kind == "principal":
@@ -1040,13 +1016,11 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
 
     @staticmethod
     def media_type(module: Module, media: MediaSpec) -> str:
-        """Return one media's payload type: the model's type, or the media surface without a schema."""
         if (value := _payload(media)) is None:
             return module.name("typing", "Any") if media.kind == "json" else "str" if media.kind == "text" else "bytes"
         return module.static(value)
 
     def services_module(self) -> Templated:
-        """Return the services module: one Protocol per router group with an abstract method per operation."""
         groups = self.plan.groups
         reserved = {"PrincipalT_contra", *(group.service for group in groups)}
         for spec in self.plan.operations:
@@ -1092,13 +1066,11 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
         )
 
     def parameters(self, module: Module, spec: OperationSpec, principal: str) -> list[Parameter]:
-        """Return the keyword-only parameters of one operation's method, typed as the endpoint passes them."""
         return [
             Parameter(argument.name, self.surface(module, spec, argument, principal)) for argument in spec.arguments
         ]
 
     def surface(self, module: Module, spec: OperationSpec, argument: Argument, principal: str) -> str:
-        """Return the type a method receives for one argument."""
         match argument.kind:
             case "request":
                 return module.name("fastapi", "Request")
@@ -1115,7 +1087,6 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
         return self.body_type(module, body)
 
     def results(self, module: Module, spec: OperationSpec) -> list[str]:
-        """Return the members of a method's result type, in the order the result type spells them."""
         payloads = dict.fromkeys(
             self.media_type(module, media)
             for response in spec.responses
@@ -1141,7 +1112,6 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
         return [payload]
 
     def contract(self) -> Templated:
-        """Return the contract module: the dependency keys, and each operation's plans and request adapters."""
         reserved = {"OperationDependencies", *self.classes.values()}
         module = Module(self.types, reserved, level=2)
         typed_dict = module.name("typing", "TypedDict")
@@ -1168,7 +1138,6 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
 
     @staticmethod
     def operation_plan(module: Module, spec: OperationSpec, name: str) -> Plan:
-        """Return one operation's plan class: adapter parameter record, request adapters, and responses."""
         adapters = [argument for argument in spec.arguments if argument.kind == "adapter"]
         parameters = tuple(
             Parameter(argument.name, _parameter_type(module, argument.parameter)) for argument in adapters
@@ -1218,7 +1187,6 @@ def _responses_plan(module: Module, spec: OperationSpec) -> ResponsesPlan:
 
 
 def _declared(module: Module, media: MediaSpec | None, *, null: bool) -> str:
-    """Return the Declared value of a response's media, its kind, charset, and model, or of a response without one."""
     entries: list[str] = []
     if media is not None:
         entries.append(f"media_type={stable_repr(media.media_type)}")
@@ -1263,17 +1231,14 @@ def _native(module: Module, name: str, field: NativeField, plan: ParameterPlan |
 
 
 def _checked(media: MediaSpec) -> TypeView | None:
-    """Return the model type that validates a media's body: any but raw bytes the models leave unconstrained."""
     return None if (use := coded_use(media.kind, media.use)) is None else use.type
 
 
 def _payload(media: MediaSpec) -> TypeView | None:
-    """Return the model type of a media's payload, or None for binary media and media without a schema."""
     return None if media.kind == "binary" or media.use is None else media.use.type
 
 
 def _none(module: Module, text: str, value: TypeView | None) -> str:
-    """Return a runtime annotation that also takes None, as FastAPI declares an optional input."""
     return text if admits_none(value) else module.optional(text)
 
 
@@ -1335,7 +1300,6 @@ def _parameter_type(module: Module, parameter: ParameterSpec | None) -> str:
 
 
 def _parameter_arguments(module: Module, adapters: Sequence[Argument]) -> str:
-    """Return the ParameterArgument constructors of an operation's adapter parameters, as one tuple."""
     arguments: list[str] = []
     for argument in adapters:
         parameter = argument.parameter
@@ -1351,7 +1315,6 @@ def _parameter_arguments(module: Module, adapters: Sequence[Argument]) -> str:
 
 
 def _json_part(module: Module, part: JsonPartSpec) -> str:
-    """Return the JsonPart constructor of one multipart member, with the adapter of its field, value, or items."""
     repeated = ", repeated=True" if part.repeated else ""
     untyped = ", untyped=True" if part.untyped else ""
     adapter = (
@@ -1369,13 +1332,11 @@ def _json_part(module: Module, part: JsonPartSpec) -> str:
 
 
 def _file_part(module: Module, part: FilePartSpec) -> str:
-    """Return the FilePart constructor of one multipart member holding files, whose parts are read as their octets."""
     repeated = (keyword_argument("repeated", "True"),) if part.repeated else ()
     return call_text(module.local("_runtime.server.requests", "FilePart"), (stable_repr(part.name), *repeated))
 
 
 def _body_media(module: Module, body: BodySpec) -> str:
-    """Return the BodyMedia constructors of an adapter body, as one tuple."""
     media: list[str] = []
     for item in body.media:
         entries = [f"media_type={stable_repr(item.media_type)}", f"kind={stable_repr(item.kind)}"]
@@ -1508,12 +1469,10 @@ def _wiring(module: Module, services: str, *, secured: bool) -> str:
 
 
 def _principal_type(module: Module, spec: OperationSpec) -> str:
-    """Return the type of the principal an operation's handler receives, with None when it accepts no credentials."""
     return _optional_principal(module, spec, module.local("_runtime.server.security", "PrincipalT"))
 
 
 def _optional_principal(module: Module, spec: OperationSpec, principal: str) -> str:
-    """Return the principal type with None added when the operation accepts no credentials (the one decision)."""
     return module.optional(principal) if spec.security is not None and spec.security.anonymous else principal
 
 
@@ -1559,7 +1518,6 @@ def _dependency_sequence(module: Module) -> str:
 
 
 def _credential_type(module: Module, scheme: SchemeSpec) -> str:
-    """Return the type of the credential a scheme's FastAPI dependency returns."""
     match scheme.kind:
         case "basic":
             return module.optional(module.name("fastapi.security", "HTTPBasicCredentials"))
@@ -1573,7 +1531,6 @@ def _credential_type(module: Module, scheme: SchemeSpec) -> str:
 
 
 def _scheme(module: Module, scheme: SchemeSpec, name: str) -> Scheme:
-    """Return the module-level dependency of one scheme: a FastAPI security class, or a function to override."""
     if scheme.kind == "custom":
         return Scheme(name, escape_docstring(scheme.name) or "", "", ())
     facts = dict(scheme.declaration.facts)

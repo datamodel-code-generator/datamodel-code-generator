@@ -341,7 +341,6 @@ class BodySpec:
 
     @property
     def form(self) -> bool:
-        """Return whether FastAPI reads the body natively as a form model."""
         return self.decision.transport == "fastapi_native" and self.media[0].kind == "form"
 
 
@@ -391,7 +390,6 @@ class SecuritySpec:
 
     @property
     def anonymous(self) -> bool:
-        """Return whether an alternative requires no scheme, so the handler may receive no principal."""
         return not all(self.requirements)
 
 
@@ -426,17 +424,14 @@ class OperationSpec:
 
     @property
     def key(self) -> str:
-        """Return the operation reference: the root use-site pointer."""
         return self.contract.id.use_site.pointer
 
     @property
     def head(self) -> bool:
-        """Return whether the operation is a HEAD operation, which sends no body."""
         return self.contract.method == "head"
 
     @property
     def native_primary(self) -> bool:
-        """Return whether FastAPI's response_model sends bare primary values, which would leave out extra members."""
         return (
             (primary := self.primary) is not None
             and primary.decision.transport == "fastapi_native"
@@ -454,7 +449,6 @@ class GroupSpec:
 
     @property
     def secured(self) -> bool:
-        """Return whether an operation of the group uses security, so its methods receive a principal."""
         return any(spec.security is not None for spec in self.operations)
 
 
@@ -469,12 +463,10 @@ class ServerPlan:
 
 
 def _file_stem_conflict(stem: str, target_python_version: PythonVersion) -> bool:
-    """Return whether a file stem is reserved by the package layout or by Windows device names, folded as the target."""
     return fold_key(stem, target_python_version) == "__init__" or windows_device(stem, target_python_version)
 
 
 def _unresolved(code: str, kind: str, declaration: WireDeclaration) -> Diagnostic | None:
-    """Return the problem of a declaration whose reference reaches no object, or whose document does not load."""
     if (item := unresolved_reference(declaration)) is None:
         return None
     reason = (
@@ -488,7 +480,6 @@ def _unresolved(code: str, kind: str, declaration: WireDeclaration) -> Diagnosti
 
 
 def _link_operation_problem(link: WireDeclaration) -> str | None:
-    """Return why a link does not name its operation with exactly one string operationRef or operationId."""
     named = [(key, value) for key, value in link.facts if key in {"operationRef", "operationId"}]
     if not named:
         return f"The link {stable_repr(link.name)} names no operation with operationRef or operationId"
@@ -501,7 +492,6 @@ def _link_operation_problem(link: WireDeclaration) -> str | None:
 
 
 def invalid_links(operations: Iterable[OperationContract]) -> tuple[Diagnostic, ...]:
-    """Return the problems of the operations' response links that reach no link naming an operation."""
     problems: list[Diagnostic] = []
     for operation in operations:
         for link in (child for response in operation.responses for child in children_of(response, "link")):
@@ -513,7 +503,6 @@ def invalid_links(operations: Iterable[OperationContract]) -> tuple[Diagnostic, 
 
 
 def _json_type(encoding: WireDeclaration) -> bool:
-    """Return whether an encoding's contentType names one JSON media type, rather than several or a range."""
     return (single := single_media(encoding)) is not None and media_kind(single) == "json"
 
 
@@ -615,7 +604,6 @@ def _planned(
 
 
 def _content_part(member: FormMember, plan: ParameterPlan | None) -> JsonPartSpec | None:
-    """Return the JSON part that parses a URL-encoded member's JSON content, as its whole value."""
     if plan is None or media_kind(plan.content_media_type or "") != "json":
         return None
     return JsonPartSpec(member.name, member.type)
@@ -670,16 +658,13 @@ class Planner:  # noqa: PLR0904
         self.raise_problems()
 
     def raise_problems(self) -> None:
-        """Stop the phase when it reported any failure."""
         raise_planned(self.problems)
 
     def selected(self, option: str, values: Mapping[OperationSelector, SettingT]) -> dict[str, SettingT]:
-        """Resolve the operation selectors of one per-operation setting to operation keys."""
         entries = ((f"{option} entry", option, selector, value) for selector, value in values.items())
         return resolve_settings(SERVER, self.request, entries, self.problems)
 
     def plan(self) -> ServerPlan:
-        """Plan names, then each operation's boundaries, arguments, and route, then the router groups."""
         operations = self.request.operations
         names = self.operation_names(operations)
         self.raise_problems()
@@ -707,11 +692,9 @@ class Planner:  # noqa: PLR0904
         return ServerPlan(operations=specs, groups=groups, schemes=schemes, info=self.info())
 
     def group_name(self, operation: OperationContract) -> str:
-        """Return the name an operation's group derives, the scope a duplicate name of the operation lives in."""
         return self.target_names.function(group_basis(group_key(operation, single=self.config.layout == "single")))
 
     def operation_names(self, operations: tuple[OperationContract, ...]) -> list[str]:
-        """Name each operation's handler: explicit names first, which must differ, then derived ones suffixed apart."""
         names, taken = claim(
             self.target_names,
             NameScope(),
@@ -792,7 +775,6 @@ class Planner:  # noqa: PLR0904
             self.problems.append(_problem("F_ROUTE_INVALID", message, spec.contract.id.use_site))
 
     def operation(self, operation: OperationContract, name: str, pascal: str) -> OperationSpec:
-        """Plan one operation's parameters, body, responses, arguments, and route path."""
         try:
             wire_names: tuple[str, ...] | None = placeholders(operation.path)
         except RouteError as error:
@@ -828,7 +810,6 @@ class Planner:  # noqa: PLR0904
         )
 
     def security(self, operation: OperationContract) -> SecuritySpec | None:
-        """Return the operation's effective security alternatives, or None when none of them names a scheme."""
         if (requirements := security_requirements(operation)) is None:
             message = f"The security of {label(operation)} is not a list of security requirement objects"
             self.problems.append(_problem("F_SECURITY_INVALID", message, operation.id.use_site))
@@ -854,7 +835,6 @@ class Planner:  # noqa: PLR0904
         return SecuritySpec(requirements=requirements)
 
     def scheme(self, operation: OperationContract, name: str) -> None:
-        """Record a scheme the first time an operation requires it, or report one the document does not declare."""
         if name in self.schemes:
             return
         if (declaration := operation_schemes(self.scheme_catalogues, operation).get(name)) is None:
@@ -875,7 +855,6 @@ class Planner:  # noqa: PLR0904
             self.schemes[name] = scheme
 
     def info(self) -> tuple[tuple[str, JSONValue], ...]:
-        """Return the FastAPI settings the root document's info, tags, and servers supply, in constructor order."""
         root = {
             key: found for key, value in self.request.batch.document_facts if (found := json_value(value)) is not None
         }
@@ -894,7 +873,6 @@ class Planner:  # noqa: PLR0904
     def route(
         self, operation: OperationContract, arguments: tuple[Argument, ...], wire_names: tuple[str, ...] | None
     ) -> RoutePath:
-        """Rename the placeholders an ordinary route cannot match by their wire names."""
         if wire_names is None:
             return RoutePath(path=operation.path, route_path=operation.path, placeholders=(), slots=())
         own = {
@@ -911,7 +889,6 @@ class Planner:  # noqa: PLR0904
             return RoutePath(path=operation.path, route_path=operation.path, placeholders=wire_names, slots=())
 
     def use(self, uses: tuple[TypeUseId, ...]) -> TypeUseBinding | None:
-        """Return the first type use of a declaration, reporting a type no generated module can import."""
         use = first_use(self.uses, uses)
         if (
             use is not None
@@ -924,7 +901,6 @@ class Planner:  # noqa: PLR0904
         return use
 
     def bound(self, use: TypeUseBinding | None) -> TypeUseBinding | None:
-        """Return a request use, reporting a schema the model generator gave no type."""
         if use is not None and use.schema is not None and isinstance(refusal := native_type(use), Refusal):
             self.problems.append(binding_problem(refusal.code, refusal.message, use.id.use_site))
         return use
@@ -932,7 +908,6 @@ class Planner:  # noqa: PLR0904
     def parameter(
         self, operation: OperationContract, declaration: WireDeclaration, repeated: AbstractSet[str]
     ) -> ParameterSpec:
-        """Decide how the server receives one effective parameter: natively when FastAPI reads its style and type."""
         location, name = parameter_place(declaration)
         use = self.bound(self.use(type_uses(declaration)))
         plan = self.parameter_plans.get(operation.id, {}).get((location, name))
@@ -1013,7 +988,6 @@ class Planner:  # noqa: PLR0904
         return value, default
 
     def member(self, value: TypeView) -> GeneratedSymbolType | None:
-        """Return the enum type whose members a default names: the type, its one member besides None, or its item."""
         match value:
             case GeneratedSymbolType() if self.symbols[value.symbol].kind == "enum":
                 return value
@@ -1066,7 +1040,6 @@ class Planner:  # noqa: PLR0904
         return value
 
     def kind(self, value: TypeView) -> ValueKind | None:
-        """Return whether FastAPI reads a parameter type as a scalar, as a sequence of scalars, or as neither."""
         kind: ValueKind | None = None
         match value:
             case UnionType():
@@ -1081,7 +1054,6 @@ class Planner:  # noqa: PLR0904
         return kind
 
     def literal(self, value: TypeView) -> bool:
-        """Return whether a type accepts only enum members or literals, which FastAPI matches against query text."""
         if isinstance(value, UnionType | GenericType):
             members = value.members if isinstance(value, UnionType) else value.arguments
             return any(self.literal(member) for member in members)
@@ -1090,7 +1062,6 @@ class Planner:  # noqa: PLR0904
         return isinstance(value, LiteralType)
 
     def strict_bytes(self, value: TypeView | None, seen: frozenset[SymbolId] = frozenset()) -> bool:
-        """Return whether a type holds pydantic's StrictBytes, also inside its root models and aliases."""
         match value:
             case UnionType():
                 return any(self.strict_bytes(item, seen) for item in value.members)
@@ -1105,11 +1076,9 @@ class Planner:  # noqa: PLR0904
         return False
 
     def textless(self, value: TypeView) -> bool:
-        """Return whether a type takes values FastAPI's text is not: enum members, literals, or strict scalars."""
         return self.literal(value) or _strict(value)
 
     def scalar(self, value: TypeView) -> bool:
-        """Return whether FastAPI reads a type as one scalar value: a builtin, enum, literal, or constrained scalar."""
         match value:
             case BuiltinType():
                 return value.name in _SCALAR_BUILTINS
@@ -1125,7 +1094,6 @@ class Planner:  # noqa: PLR0904
 
     @staticmethod
     def documentation(declaration: WireDeclaration, use: TypeUseBinding | None) -> Iterator[tuple[str, object]]:
-        """Yield a parameter's documentation keywords: its schema's title, description, deprecation, and examples."""
         schema = {
             key: found
             for key, value in (() if use is None or use.schema is None else use.keywords)
@@ -1172,7 +1140,6 @@ class Planner:  # noqa: PLR0904
         return spec
 
     def unsupported(self, operation: OperationContract, media: Iterable[MediaSpec], encoding: str = "") -> None:
-        """Report request media that only the request body mode reads."""
         self.problems.extend(
             _problem(
                 "F_MEDIA_UNSUPPORTED",
@@ -1556,7 +1523,6 @@ def json_literal(value: FrozenLiteral) -> JSONValue:
 
 
 def json_value(value: FrozenLiteral) -> JSONValue | None:
-    """Return a recorded literal as JSON, or None when it has no JSON form."""
     try:
         return json_literal(value)
     except NotJSONError:
@@ -1564,12 +1530,10 @@ def json_value(value: FrozenLiteral) -> JSONValue | None:
 
 
 def is_json_scalar(value: object) -> TypeIs[str | int | float | bool | None]:
-    """Return whether a value is a finite JSON scalar."""
     return value is None or isinstance(value, (bool, int, str)) or (isinstance(value, float) and isfinite(value))
 
 
 def _member(source: object, key: str) -> JSONValue | None:
-    """Return a recorded JSON member of an info source, or None when it has none."""
     return as_mapping(source).get(key)
 
 
@@ -1594,7 +1558,6 @@ def _primary(
 
 
 def _native(plan: ParameterPlan, location: ParameterLocation, kind: ValueKind | None, *, repeated: bool) -> bool:
-    """Return whether FastAPI reads a parameter's style and type natively, so no adapter reads it."""
     return (
         plan.content_media_type is None
         and kind is not None
@@ -1632,7 +1595,6 @@ def _constrained(value: TypeView, constraints: tuple[tuple[str, TypeArgument], .
 
 
 def _strict(value: TypeView) -> bool:
-    """Return whether a type holds a strict int, float, or bool: a pydantic Strict type or strict constrained one."""
     match value:
         case UnionType():
             return any(map(_strict, value.members))
@@ -1648,7 +1610,6 @@ def _strict(value: TypeView) -> bool:
 
 
 def _literal(value: FrozenLiteral | None) -> LiteralScalar | LiteralSequence | None:
-    """Return a recorded JSON boolean, number, or string, or a list of them, as a literal."""
     if isinstance(value, LiteralSequence):
         return None if (items := all_or_none(map(_scalar, value.items))) is None else LiteralSequence("list", items)
     return _scalar(value)
@@ -1659,7 +1620,6 @@ def _scalar(value: FrozenLiteral | None) -> LiteralScalar | None:
 
 
 def _default(facts: ModelFieldFacts) -> Default | LiteralScalar | LiteralSequence:
-    """Return the literal default a root model or alias declares, or absence."""
     emitted = facts.backend.emitted
     match emitted.emitted_default_kind, emitted.emitted_default_value:
         case "literal", LiteralScalar() as value:
@@ -1672,7 +1632,6 @@ def _default(facts: ModelFieldFacts) -> Default | LiteralScalar | LiteralSequenc
 
 
 def _slotted(argument: Argument, slots: Mapping[str, str]) -> Argument:
-    """Declare a native path argument by the slot its placeholder takes in the route path."""
     native = argument.native
     if native is None or argument.location != "path" or (slot := slots.get(native.alias)) is None:
         return argument
@@ -1680,7 +1639,6 @@ def _slotted(argument: Argument, slots: Mapping[str, str]) -> Argument:
 
 
 def _declaring(responses: tuple[ResponseSpec, ...], status: int) -> ResponseSpec | None:
-    """Return the response that declares a status: exact, then the same status class, then default."""
     return declaring(status, {response.status: response for response in responses})
 
 

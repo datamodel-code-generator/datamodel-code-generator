@@ -20,7 +20,6 @@ def _diagnostic(code: str, option_path: str | None, message: str) -> Diagnostic:
 
 
 def config_error(*, code: str, option_path: str | None, message: str) -> APIGenerationError:
-    """Raise one configuration diagnostic as an API generation error."""
     return APIGenerationError((_diagnostic(code, option_path, message),))
 
 
@@ -50,7 +49,6 @@ class TargetConfig:
         self.check_target(NEWEST_TARGET)
 
     def check_target(self, target_python_version: PythonVersion) -> None:
-        """Reject the values the target Python version does not allow, such as names that are not its identifiers."""
         if diagnostics := tuple(self._problems(target_python_version)):
             raise APIGenerationError(diagnostics, option_prefix=self._option_prefix)
 

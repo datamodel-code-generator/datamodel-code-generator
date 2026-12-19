@@ -54,7 +54,6 @@ class Subclass:
 
 
 def name_set(values: Iterable[str]) -> str:
-    """Return the set literal of names, in the order given."""
     return set_display(map(stable_repr, values))
 
 

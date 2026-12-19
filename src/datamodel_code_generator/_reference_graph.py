@@ -236,11 +236,9 @@ class GroupGraph(Generic[_GroupT]):
     """The targets of each group, one entry per group."""
 
     def components(self) -> list[set[_GroupT]]:
-        """Return every strongly connected component, leaves first."""
         return strongly_connected_components(self.edges)
 
     def circular_components(self) -> list[set[_GroupT]]:
-        """Return the components on a cycle, sorted by their smallest group."""
         return find_circular_sccs(self.edges)
 
     def dependency_order(self, key: Callable[[_GroupT], int]) -> list[_GroupT]:

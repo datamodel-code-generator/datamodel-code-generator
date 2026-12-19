@@ -51,7 +51,6 @@ def get_config_attributes(
     config_attributes_v2: list[ConfigAttribute],
     config_attributes_v2_11: list[ConfigAttribute],
 ) -> list[ConfigAttribute]:
-    """Get config attributes based on target Pydantic version."""
     target_version = extra_template_data.get("target_pydantic_version")
     if isinstance(target_version, TargetPydanticVersion | str) and pydantic_target_meets(
         "pydantic.validate_by_name", target_version

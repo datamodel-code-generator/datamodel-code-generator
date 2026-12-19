@@ -57,7 +57,6 @@ def _resolve_preset(
 
 
 def _preset_updates(config: BaseGenerateConfig, record: RunOptions) -> dict[str, Any]:
-    """Return the values the preset of a config gives the fields that are not explicit to it."""
     return {} if config.preset is None else _resolve_preset(config.preset, config, record.preset_explicit).updates()
 
 

@@ -75,14 +75,12 @@ class PackageIndex:
         self._resolved: dict[str, str] = {}
 
     def file(self, module: str) -> Path | None:
-        """Return the file of a module of the package, None for any other module."""
         package, *parts = module.split(".")
         relative = self._source_root.joinpath(*parts)
         paths = (relative.with_name(f"{relative.name}.py"), relative / "__init__.py")
         return next((path for path in paths if package == ROOT_PACKAGE and path.is_file()), None)
 
     def model(self, module: str) -> SourceModule | None:
-        """Return the model of a module of the package, read once; None for any other module or one it refuses."""
         if module not in self._models:
             self._models[module] = None
             if (path := self.file(module)) is not None:

@@ -142,7 +142,6 @@ def expected_index() -> RefsIndex:
 
 
 def stored(path: Path) -> Path:
-    """Return where the expected output a path names is stored, following the index."""
     return expected_index().stored_path(path)
 
 
@@ -152,12 +151,10 @@ def docs_output(test: str, name: str) -> Path:
 
 
 def read_text(path: Path) -> str:
-    """Read a UTF-8 fixture file, or the expected output stored for it."""
     return stored(path).read_text(encoding="utf-8").rstrip()
 
 
 def read_python_output(path: Path) -> str:
-    """Read generated Python output without volatile generated-file headers."""
     return PYTHON_GENERATED_HEADER_PATTERN.sub("", read_text(path), count=1)
 
 
@@ -177,12 +174,10 @@ def error_findings(*paths: Path, keep: Callable[[str], bool] = bool) -> str:
 
 
 def fenced(language: str, content: str) -> str:
-    """Render a fixture verbatim, including its original formatting."""
     return f"\n<!-- fmt: off -->\n\n```{language}\n{content.rstrip()}\n```\n\n<!-- fmt: on -->\n"
 
 
 def command(arguments: Iterable[str]) -> str:
-    """Render the datamodel-codegen command of tested arguments, one option with its values a line."""
     lines: list[str] = []
     for argument in arguments:
         if argument.startswith("--"):
@@ -193,7 +188,6 @@ def command(arguments: Iterable[str]) -> str:
 
 
 def newest_preset() -> str:
-    """Return the newest standard preset of the quick start's Python version, which every guide and its tests use."""
     from scripts import build_preset_docs  # ruff: ignore[import-outside-top-level]
 
     return build_preset_docs._get_latest_preset_name_by_prefix(  # ruff: ignore[private-member-access]
@@ -202,12 +196,10 @@ def newest_preset() -> str:
 
 
 def with_newest_preset(text: str) -> str:
-    """Fill the preset placeholder of a documentation fixture with the newest standard preset."""
     return text.replace(PRESET_PLACEHOLDER, newest_preset())
 
 
 def read_with_newest_preset(path: Path) -> str:
-    """Read a documentation fixture with its preset placeholder filled in."""
     return with_newest_preset(read_text(path))
 
 
@@ -232,7 +224,6 @@ def api_quick_start_arguments(target: str) -> tuple[str, ...]:
 
 
 def docs_project_arguments(project: str) -> tuple[str, ...]:
-    """Return the arguments of a documentation project: its target's quick start's and the project's own."""
     target, options = DOCS_PROJECT_OPTIONS[project]
     return (*api_quick_start_arguments(target), *options)
 
@@ -284,17 +275,14 @@ def file_tree(listing: str, *, depth: int | None = None) -> str:
 
 
 def indented(content: str) -> str:
-    """Indent a rendered example for a content tab, ending it where the indented end marker starts."""
     return f"\n{indent_markdown(content.strip())}\n\n    "
 
 
 def details(summary: str, language: str, content: str) -> str:
-    """Render a collapsible Markdown details block containing a code fence."""
     return f"\n<details>\n<summary>{summary}</summary>\n{fenced(language, content)}</details>\n"
 
 
 def render_file_example(*, language: str, path: Path, strip_python_header: bool = False) -> str:
-    """Render one fixture file as a Markdown code block."""
     content = read_python_output(path) if strip_python_header else read_text(path)
     return fenced(language, content)
 
@@ -315,12 +303,10 @@ def render_labeled_code_block(block: MarkdownCodeBlock) -> str:
 
 
 def indent_markdown(content: str, *, prefix: str = "    ") -> str:
-    """Indent Markdown content for an admonition body."""
     return "\n".join(f"{prefix}{line}" if line else "" for line in content.splitlines())
 
 
 def render_cli_example(*blocks: MarkdownCodeBlock) -> str:
-    """Render a MkDocs example block from labeled code examples."""
     if not blocks:
         return ""
     body = "\n\n".join(render_labeled_code_block(block).strip() for block in blocks)
@@ -338,7 +324,6 @@ def blocks(path: Path | str, *needles: str, limit: int | None = None, separator:
 
 
 def client_blocks(case_name: str, module: str, *needles: str, limit: int | None = None, separator: str = "\n\n") -> str:
-    """Generate a tested client's module in a scratch directory and select its documentation blocks."""
     from tempfile import TemporaryDirectory  # ruff: ignore[import-outside-top-level]
 
     from tests.api_generation.support.client_generation import (  # ruff: ignore[import-outside-top-level]
@@ -361,19 +346,16 @@ def client_blocks(case_name: str, module: str, *needles: str, limit: int | None 
 
 
 def json_helpers(path: Path, *names: str) -> str:
-    """Return a helper file's object with only the definitions of the named helpers, in file order."""
     members = re.split(r",\n(?=  \")", read_text(path).removeprefix("{\n").removesuffix("\n}"))
     kept = [member for member in members if json.loads(member.partition(":")[0]) in names]
     return "{\n" + ",\n".join(kept) + "\n}"
 
 
 def directory_files(path: Path) -> list[Path]:
-    """Return stable file entries for generated directory examples."""
     return sorted(file for file in stored(path).iterdir() if file.is_file())
 
 
 def directory_tree(path: Path, *, root_name: str) -> str:
-    """Render a stable text tree for generated directory examples."""
     lines = [f"{root_name}/"]
     files = directory_files(path)
     for index, file in enumerate(files):
@@ -383,7 +365,6 @@ def directory_tree(path: Path, *, root_name: str) -> str:
 
 
 def render_reuse_scope_tree_example() -> str:
-    """Render tested reuse-scope tree output with representative files."""
     output_path = EXPECTED_MAIN / "jsonschema" / "main_jsonschema" / "reuse_scope_tree"
     lines = [
         "",
@@ -419,7 +400,6 @@ def _file_example(
 
 
 def render_webhook_error_fields() -> str:
-    """Render the kept webhook exception fields from their constructor annotations."""
     from inspect import Parameter, signature  # ruff: ignore[import-outside-top-level]
     from typing import get_type_hints  # ruff: ignore[import-outside-top-level]
 
@@ -461,7 +441,6 @@ def excerpt(path: Path, *needles: str) -> str:
 
 
 def api_overview_examples(page: str, path: Path) -> tuple[DocsExample, ...]:
-    """Return the server and client overview of README.md or docs/index.md, rendered from the tested tutorial."""
     return tuple(
         DocsExample(example_id=f"{page}.server-client.{name}", path=path, render=render)
         for name, render in (
@@ -526,7 +505,6 @@ def api_overview_examples(page: str, path: Path) -> tuple[DocsExample, ...]:
 
 
 def fastapi_server_examples() -> tuple[DocsExample, ...]:
-    """Return the tutorial and how-to examples of docs/fastapi-server.md, rendered from the tested projects."""
     app, test = HOWTO / "app" / "main.py", HOWTO / "test_app.py"
     return tuple(
         DocsExample(example_id=f"fastapi-server.{name}", path=DOCS / "fastapi-server.md", render=render)
@@ -596,12 +574,10 @@ def fastapi_server_examples() -> tuple[DocsExample, ...]:
 
 
 def script_output(path: Path) -> str:
-    """Return what a documentation script printed, without the exit status a successful run records."""
     return read_text(path).removeprefix("exit 0\n")
 
 
 def client_script_examples(script: str) -> tuple[tuple[str, Callable[[], str]], ...]:
-    """Return a client how-to script and what it printed, as rendered example sections."""
     return (
         (f"howto.{script}", lambda: fenced("python", read_text(CLIENT_HOWTO / f"{script}.py"))),
         (
@@ -612,7 +588,6 @@ def client_script_examples(script: str) -> tuple[tuple[str, Callable[[], str]], 
 
 
 def python_client_examples() -> tuple[DocsExample, ...]:
-    """Return the tutorial and how-to examples of docs/python-client.md, rendered from the tested projects."""
     arguments = api_quick_start_arguments("client")
     return tuple(
         DocsExample(example_id=f"python-client.{name}", path=DOCS / "python-client.md", render=render)
@@ -654,7 +629,6 @@ def python_client_examples() -> tuple[DocsExample, ...]:
 
 
 def docs_examples() -> tuple[DocsExample, ...]:
-    """Return all generated docs example sections."""
     return (
         *api_overview_examples("readme", ROOT / "README.md"),
         *api_overview_examples("index", DOCS / "index.md"),
@@ -1188,7 +1162,6 @@ def docs_examples() -> tuple[DocsExample, ...]:
 
 
 def replace_example(content: str, example: DocsExample) -> tuple[str, bool]:
-    """Replace one generated example section in Markdown."""
     begin_marker = BEGIN_MARKER_TEMPLATE.format(example_id=example.example_id)
     end_marker = END_MARKER_TEMPLATE.format(example_id=example.example_id)
     pattern = re.compile(rf"{re.escape(begin_marker)}.*?{re.escape(end_marker)}", re.DOTALL)
@@ -1201,7 +1174,6 @@ def replace_example(content: str, example: DocsExample) -> tuple[str, bool]:
 
 
 def iter_examples_by_path() -> Iterable[tuple[Path, tuple[DocsExample, ...]]]:
-    """Yield docs examples grouped by Markdown file."""
     examples_by_path: dict[Path, list[DocsExample]] = {}
     for example in docs_examples():
         examples_by_path.setdefault(example.path, []).append(example)
@@ -1210,7 +1182,6 @@ def iter_examples_by_path() -> Iterable[tuple[Path, tuple[DocsExample, ...]]]:
 
 
 def update_docs_examples(*, check: bool = False) -> int:
-    """Update or check generated documentation examples."""
     changed_content_by_path = {}
     out_of_date_paths = []
     missing_markers = False
@@ -1250,7 +1221,6 @@ def update_docs_examples(*, check: bool = False) -> int:
 
 
 def main() -> int:
-    """Parse arguments and build docs examples."""
     parser = argparse.ArgumentParser(description="Build docs examples from tested fixtures")
     parser.add_argument(
         "--check",

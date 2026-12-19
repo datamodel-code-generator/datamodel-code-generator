@@ -35,7 +35,6 @@ def names_profile(name: str | None) -> TypeGuard[str]:
 
 
 def profile_table_keys(name: str | None) -> tuple[str, ...]:
-    """Return the keys of the table a profile selection names below the settings table: none if it names no profile."""
     return ("profiles", name) if names_profile(name) else ()
 
 
@@ -90,7 +89,6 @@ def _resolve_profile_extends(
 
 
 def _find_datamodel_codegen_project_config_with_path(source: Path) -> tuple[Path, Mapping[str, Any]] | None:
-    """Return the closest datamodel-codegen TOML table and its pyproject path."""
     current_path = source
     while current_path != current_path.parent:
         pyproject_path = current_path / "pyproject.toml"
@@ -110,7 +108,6 @@ def _get_pyproject_toml_config_with_path(
     source: Path,
     profile: str | None = None,
 ) -> tuple[dict[str, Any], Path | None]:
-    """Return resolved project config together with the project file that supplied it."""
     if (project_config := _find_datamodel_codegen_project_config_with_path(source)) is not None:
         pyproject_path, tool_config = project_config
         base_config: dict[str, Any] = {
@@ -136,7 +133,6 @@ def _get_pyproject_toml_config_with_path(
 
 
 def _normalize_pyproject_config(config: Mapping[str, Any]) -> dict[str, Any]:
-    """Convert TOML option spelling to Config field spelling."""
     normalized = {field_name(key): value for key, value in config.items()}
     for alias, field in FIELD_ALIASES.items():
         if alias in normalized and field not in normalized:
