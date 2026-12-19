@@ -1,0 +1,11 @@
+[[change]]
+id = "where-counts-union-member-hints"
+category = "internal"
+title = "The where answers count one more read of a type hint"
+summary = "Import collection reads the written hint of each union member, so scripts.where lists one more use in model/_field_imports.py."
+refs = ["#8103", "#8217"]
+covers = [
+    "where_script/where_grammar[line-in-a-method].txt",
+    "where_script/where_grammar[method-with-users].txt",
+    "where_script/where_grammar[symbol-of-a-file].txt",
+]

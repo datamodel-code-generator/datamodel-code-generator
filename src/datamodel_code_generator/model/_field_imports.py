@@ -19,9 +19,7 @@ import ast
 from functools import lru_cache
 from typing import TYPE_CHECKING, Any, Final, Literal, Protocol, TypeVar
 
-from datamodel_code_generator._container_kinds import container_shape
 from datamodel_code_generator._graph_links import type_children
-from datamodel_code_generator._internal_utils import to_hashable
 from datamodel_code_generator._records import mutable_record
 from datamodel_code_generator._target_unicode import lent_text
 from datamodel_code_generator.imports import IMPORT_ANNOTATED, IMPORT_ANY, IMPORT_OPTIONAL, IMPORT_UNION, Import
@@ -101,18 +99,6 @@ def _annotation_typing_import_names(annotation: str) -> frozenset[str]:
     return frozenset(node.id for node in _names_of(tree) if node.id in _TYPING_IMPORT_NAMES)
 
 
-class _ReferenceView(Protocol):
-    """A reference as import collection reads it: ``Reference``."""
-
-    @property
-    def path(self) -> str:
-        """The path of the referenced schema."""
-
-    @property
-    def source(self) -> object:
-        """The model the reference resolves to."""
-
-
 class _PythonTypeView(Protocol):
     """A type the document writes as Python (``x-python-type``), as import collection reads it."""
 
@@ -121,7 +107,7 @@ class _PythonTypeView(Protocol):
         """The parsed type expression."""
 
 
-class _DataTypeView(Protocol):  # noqa: PLR0904
+class _DataTypeView(Protocol):
     """A data type as import collection reads it: ``DataType``. ``_ANY`` is its ``ANY``."""
 
     @property
@@ -129,11 +115,7 @@ class _DataTypeView(Protocol):  # noqa: PLR0904
         """The name the hint writes."""
 
     @property
-    def alias(self) -> str | None:
-        """The alias the hint writes instead of ``type``."""
-
-    @property
-    def reference(self) -> _ReferenceView | None:
+    def reference(self) -> object | None:
         """The model the type names."""
 
     @property
@@ -203,22 +185,6 @@ class _DataTypeView(Protocol):  # noqa: PLR0904
     @property
     def is_optional(self) -> bool:
         """Whether the type is optional."""
-
-    @property
-    def is_custom_type(self) -> bool:
-        """Whether the type is a custom type."""
-
-    @property
-    def is_func(self) -> bool:
-        """Whether the type is a function call."""
-
-    @property
-    def strict(self) -> bool:
-        """Whether the type is strict."""
-
-    @property
-    def use_standard_collections(self) -> bool:
-        """Whether the hint writes standard collections."""
 
     @property
     def use_generic_container(self) -> bool:
@@ -376,19 +342,6 @@ def write_pre_render_nullability(field: FieldImportsHost[_D], data_type: _D) -> 
         data_type._materialize_render_state("member-null")
 
 
-def import_key(import_: Import | None) -> tuple[str, str | None, str | None, str | None] | None:
-    if import_ is None:
-        return None
-    return (import_.import_, import_.from_, import_.alias, import_.reference_path)
-
-
-def reference_source_import_key(reference: _ReferenceView | None) -> tuple[bool, bool] | None:
-    if reference is None:
-        return None
-    source = reference.source
-    return (bool(getattr(source, "nullable", False)), bool(getattr(source, "is_alias", False)))
-
-
 def can_collect_imports_without_type_hint(
     field: FieldImportsHost[_D],
     *,
@@ -452,7 +405,7 @@ def add_typing_import_names(field: FieldImportsHost[_D], data_type: _D, names: _
 
 def add_union_typing_import_names(field: FieldImportsHost[_D], data_type: _D, names: _TypingImportNames) -> None:
     """Add the typing imports a union needs; one whose members all write nothing or None renders ``Any``."""
-    branch_keys: set[tuple[Any, ...]] = set()
+    written: set[str] = set()
     has_none = False
     writes_member = False
     for child in data_type.data_types:
@@ -460,7 +413,8 @@ def add_union_typing_import_names(field: FieldImportsHost[_D], data_type: _D, na
         if field._data_type_renders_none(child):
             has_none = True
             continue
-        branch_keys.add(data_type_import_key(field, child))
+        if not data_type.use_union_operator:
+            written.add(child.type_hint)
         writes_member = writes_member or data_type_writes_hint(child)
 
     if has_none and not data_type.preserve_union_member_order and not data_type.use_union_operator:
@@ -468,7 +422,7 @@ def add_union_typing_import_names(field: FieldImportsHost[_D], data_type: _D, na
     ordered_none_branch_count = int(data_type.preserve_union_member_order and has_none)
     if not writes_member and data_type.data_types and not ordered_none_branch_count:
         names.any_ = True
-    if len(branch_keys) + ordered_none_branch_count > 1 and not data_type.use_union_operator:
+    if len(written) + ordered_none_branch_count > 1 and not data_type.use_union_operator:
         names.add(IMPORT_UNION.import_)
 
 
@@ -547,34 +501,6 @@ def field_admits_none(field: FieldImportsHost[_D]) -> bool:
         data_type.admits_none
         or field._data_type_renders_none(data_type)
         or field_none_source(field, hint_has_none=False) is not None
-    )
-
-
-def data_type_import_key(field: FieldImportsHost[_D], data_type: _D) -> tuple[Any, ...]:
-    return (
-        data_type.__class__,
-        data_type.alias,
-        data_type.type,
-        data_type.python_type,
-        import_key(data_type.import_),
-        data_type.reference.path if data_type.reference else None,
-        reference_source_import_key(data_type.reference),
-        tuple(data_type_import_key(field, child) for child in data_type.data_types),
-        data_type_import_key(field, data_type.dict_key) if data_type.dict_key else None,
-        tuple(data_type.literals),
-        tuple(data_type.enum_member_literals),
-        to_hashable(data_type.kwargs),
-        data_type.strict,
-        data_type.is_custom_type,
-        data_type.admits_none,
-        data_type.is_func,
-        *container_shape(data_type),
-        data_type.use_standard_collections,
-        data_type.use_generic_container,
-        data_type.use_union_operator,
-        data_type.preserve_union_member_order,
-        data_type.use_serialize_as_any,
-        data_type.discriminator,
     )
 
 
