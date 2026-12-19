@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Switch",
+  "type": "object",
+  "properties": {
+    "enabled": {
+      "description": "Older clients send 1 for true.",
+      "anyOf": [{"enum": [1]}, {"enum": [true]}]
+    }
+  },
+  "required": ["enabled"]
+}

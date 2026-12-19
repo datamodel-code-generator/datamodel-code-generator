@@ -1,0 +1,20 @@
+[[change]]
+id = "union-import-of-differently-written-members"
+category = "crash-fix"
+title = "A union of members Python compares equal imports Union"
+summary = "With --no-use-union-operator a union whose members are written differently but hold values Python compares equal, such as Literal[1] beside Literal[True], was written as Union[...] without its import, so the annotation named an undefined Union (since 0.65.1). Its import is written now. A union whose members are all written the same, such as a mapping whose keys all render Any, no longer imports an unused Union."
+refs = ["#8103", "#8217"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/jsonschema/union_members_equal_in_python/union_members_equal_in_python[dataclasses.dataclass].py",
+    "main/jsonschema/union_members_equal_in_python/union_members_equal_in_python[pydantic_v2.BaseModel].py",
+    "main/jsonschema/union_members_equal_in_python/union_members_equal_in_python[pydantic_v2.dataclass].py",
+    "main/jsonschema/union_members_equal_in_python/union_members_equal_in_python[typing.TypedDict].py",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~27e88a9d.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_jsonschema_union_members_equal_in_python.json].txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~a5f73d81.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_union_members_equal_in_python.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_union_members_equal_in_python.json].errors.txt",
+]

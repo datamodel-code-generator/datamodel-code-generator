@@ -11,7 +11,7 @@ symbol types.py:DataType.type_hint
   users of .type_hint by name (attribute types are not resolved) (23):
     src/datamodel_code_generator/_target_binding.py x1
     src/datamodel_code_generator/_target_module.py x1
-    src/datamodel_code_generator/model/_field_imports.py x1
+    src/datamodel_code_generator/model/_field_imports.py x2
     src/datamodel_code_generator/model/base.py x3
     src/datamodel_code_generator/model/msgspec.py x12
     src/datamodel_code_generator/model/pydantic_base.py x8
