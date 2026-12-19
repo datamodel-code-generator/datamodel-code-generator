@@ -3082,7 +3082,10 @@ def test_record_shards_merge_into_the_unsharded_record(tmp_path: Path) -> None:
 
 @needs("posix")
 def test_a_signature_is_kept_for_the_same_files_and_signer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A signature is read back for equal files, payloads and scripts only, and a failed one is computed again."""
+    """A signature is read back for equal files, payloads, scripts and variables only.
+
+    A failed one, and one of a module that imports the generator, whose code is in no key, is computed every time.
+    """
     kept = tmp_path / "cache" / "signatures"
     gate = SimpleNamespace(
         signature_python=None,
@@ -3118,6 +3121,11 @@ def test_a_signature_is_kept_for_the_same_files_and_signer(tmp_path: Path, monke
     sign("a timeout", field="name: bytes")
     gate.timeout = 60
     sign("the same after the timeout", field="name: bytes")
+    for case in ("a module that imports the generator", "the same module again"):
+        sign(case, field="name: str\n\n\nfrom datamodel_code_generator.enums import DataModelType")
+    with monkeypatch.context() as patch:
+        patch.setenv("PYDANTIC_ERRORS_INCLUDE_URL", "0")
+        sign("another variable of Pydantic")
     with monkeypatch.context() as patch:
         signer = tmp_path / "signer.py"
         signer.write_bytes(behaviour_diff.SIGNATURE_SCRIPT.read_bytes() + b"# another signer\n")

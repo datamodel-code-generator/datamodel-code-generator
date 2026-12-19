@@ -351,6 +351,7 @@ PICK_OPTION = "--pick"
 HEAD_ONLY_OPTIONS = (VERDICTS_OPTION, PICK_OPTION)
 """The options of the head's gate its base's gate does not get (`base_arguments`)."""
 REGEX_SPECIAL = re.compile(r"[\\.^$*+?{}\[\]|()]")
+GENERATOR_IMPORT = re.compile(rb"^\s*(?:import|from)\s+datamodel_code_generator\b", re.MULTILINE)
 MSGSPEC_IMPORT = re.compile(r"^\s*(?:import msgspec|from msgspec\b)", re.MULTILINE)
 COMPANION_LINE = re.compile(r"^(?:valid: |invalid .*: rejected \()", re.MULTILINE)
 NOT_COMPARED_STOPPED = "not compared: the timeout or the memory cap stopped both sides"
@@ -1213,19 +1214,23 @@ def signature(
     """Compute a behaviour signature in a fresh process of the candidate's interpreter, or read the one kept for it.
 
     With `targets`, `target` is a run's directory whose target packages are signed beside its models. A signature
-    depends only on the files the signed modules can import, the payloads, the backend, the signer, the interpreter and
-    its packages (no output of a cell imports the generator), so one computed from the same of each is kept in the cache
+    depends only on the files the signed modules can import, the payloads, the backend, the signer, the interpreter, its
+    packages and the variables it and Pydantic read, so one computed from the same of each is kept in the cache
     directory, for this version of the script alone: the base's gate (`base_gate`) must not read what a changed one
-    keeps. A failed one (the timeout, a crash) is not kept.
+    keeps. A failed one (the timeout, a crash) and one of a module that imports the generator, whose code changes
+    between two commits, are not kept.
     """
-    flags = [_behaviour_signature.TARGETS_FLAG] if targets else []
     python = gate.signature_python or gate.candidate_python
+    flags = [_behaviour_signature.TARGETS_FLAG] if targets else []
+    arguments = [backend, *([str(payloads)] if payloads else []), *flags]
     root = target if targets else target.parent
-    files = [
-        (path.relative_to(root).as_posix(), _file_hash(path)) for path in sorted(root.rglob("*")) if path.is_file()
-    ]
-    drawn = _file_hash(payloads) if payloads else None
-    signer = [_file_hash(Path(__file__)), signer_hash(), *_installed(python)]
+    contents = [(path, path.read_bytes()) for path in sorted(root.rglob("*")) if path.is_file()]
+    if any(GENERATOR_IMPORT.search(content) for _, content in contents):
+        return _signed(python, gate.timeout, target, arguments)
+    files = [(path.relative_to(root).as_posix(), _digest(content)) for path, content in contents]
+    drawn = _digest(payloads.read_bytes()) if payloads else None
+    read = sorted(item for item in os.environ.items() if item[0].startswith(("PYTHON", "PYDANTIC")))
+    signer = [_digest(Path(__file__).read_bytes()), signer_hash(), *_installed(python), read]
     given = [*signer, files, drawn, None if targets else target.name, backend, flags]
     kept = gate.payload_dir.with_name("signatures") / f"{_stable(json.dumps(given))}.json"
     with gate.lock:
@@ -1233,7 +1238,7 @@ def signature(
     with lock:
         if kept.exists():
             return json.loads(kept.read_text(encoding="utf-8"))
-        signed = _signed(python, gate.timeout, target, [backend, *([str(payloads)] if payloads else []), *flags])
+        signed = _signed(python, gate.timeout, target, arguments)
         if not signed.get(SIGNATURE_FAILED):
             _write_json(kept, signed, sort_keys=False)  # the notes of a cell print its mappings in the signer's order
     return signed
@@ -3092,8 +3097,8 @@ def release_environment(python: Path) -> str:
     return json.dumps([*compare_release._probe(python), pins])  # ruff: ignore[private-member-access]
 
 
-def _file_hash(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def _digest(content: bytes) -> str:
+    return hashlib.sha256(content).hexdigest()
 
 
 def signer_hash() -> str:
@@ -3101,7 +3106,7 @@ def signer_hash() -> str:
 
     A signature is only comparable with one the same signer wrote, so records and their signature files carry it.
     """
-    return _file_hash(SIGNATURE_SCRIPT)
+    return _digest(SIGNATURE_SCRIPT.read_bytes())
 
 
 def record_cell(gate: Gate, cell: Cell, args: list[str], out: Path, identity: str) -> dict[str, Any]:

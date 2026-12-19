@@ -4,5 +4,8 @@ another module: computed, 2 kept
 another payload: computed, 3 kept
 a timeout: signature timed out after 0s, 3 kept
 the same after the timeout: computed, 4 kept
-another signer: computed, 5 kept
-another version of the gate: computed, 6 kept
+a module that imports the generator: computed, 4 kept
+the same module again: computed, 4 kept
+another variable of Pydantic: computed, 5 kept
+another signer: computed, 6 kept
+another version of the gate: computed, 7 kept
