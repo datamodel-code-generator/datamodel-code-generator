@@ -1,0 +1,35 @@
+{
+  "decoders": {
+    "Model": "TypeError: Type '<function dumps>' is not supported"
+  },
+  "items": {
+    "Model": {
+      "bases": [
+        "Struct"
+      ],
+      "config": {},
+      "fields": {
+        "pair": {
+          "alias": null,
+          "ctype": "tuple[json.dumps, own]",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "tuple[json.dumps, own]",
+          "validation_alias": null
+        }
+      },
+      "kind": "msgspec.Struct",
+      "positional": [
+        "pair"
+      ]
+    },
+    "own": {
+      "kind": "function"
+    }
+  },
+  "names": [
+    "Model",
+    "own"
+  ]
+}

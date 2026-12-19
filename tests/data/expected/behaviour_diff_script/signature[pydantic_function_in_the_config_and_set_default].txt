@@ -1,0 +1,51 @@
+{
+  "adapters": {
+    "Model": "ok"
+  },
+  "items": {
+    "Model": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {
+        "alias_generator": "pydantic.to_camel"
+      },
+      "fields": {
+        "pet_tags": {
+          "alias": "petTags",
+          "ctype": "set[str]",
+          "default": "set(['bird', 'cat', 'dog', 'fish'])",
+          "required": false,
+          "serialization_alias": "petTags",
+          "type": "set[str]",
+          "validation_alias": "'petTags'"
+        },
+        "tag_groups": {
+          "alias": "tagGroups",
+          "ctype": "list[set[str]]",
+          "default": "[set(['bird', 'cat', 'dog']), set(['fish'])]",
+          "required": false,
+          "serialization_alias": "tagGroups",
+          "type": "list[set[str]]",
+          "validation_alias": "'tagGroups'"
+        },
+        "tags_by_size": {
+          "alias": "tagsBySize",
+          "ctype": "dict[str, tuple[frozenset[str], ...]]",
+          "default": "{'small': (frozenset(['bird', 'cat', 'fish']),)}",
+          "required": false,
+          "serialization_alias": "tagsBySize",
+          "type": "dict[str, tuple[frozenset[str], ...]]",
+          "validation_alias": "'tagsBySize'"
+        }
+      },
+      "kind": "BaseModel"
+    }
+  },
+  "names": [
+    "Model"
+  ],
+  "probes": {
+    "Model": "accept"
+  }
+}

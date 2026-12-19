@@ -29,6 +29,7 @@ import importlib
 import importlib.util
 import inspect
 import json
+import re
 import subprocess
 import sys
 import types
@@ -250,7 +251,7 @@ def canonical(tp: object, ctx: Context, *, meta: bool, depth: int = 0, seen: fro
         return "Literal[" + ", ".join(sorted(map(repr, args))) + "]"
     if origin is not None:
         return sub(origin) + (f"[{', '.join(map(sub, args))}]" if args else "")
-    if isinstance(tp, type):
+    if isinstance(tp, type | types.FunctionType):
         if ctx.own(tp) or tp.__module__ in {"builtins", "typing"}:
             return tp.__qualname__
         return f"{tp.__module__.split('.')[0]}.{tp.__qualname__}"
@@ -344,10 +345,33 @@ def canonical_node(node: ast.expr, ctx: Context, *, meta: bool, depth: int, seen
     return TYPING_ALIASES.get(head, head) + "[" + ", ".join(map(sub, elements)) + "]"
 
 
+class _Text:
+    """The text of a value, written without quotes in the repr of a container."""
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+
+    def __repr__(self) -> str:
+        return self.text
+
+
+def _stable_repr(value: object) -> str:
+    """Return a value's repr with the members of each set sorted: their order follows the hash seed of the process."""
+    if isinstance(value, dict):
+        return repr({_Text(_stable_repr(key)): _Text(_stable_repr(item)) for key, item in value.items()})
+    if isinstance(value, list):
+        return repr([_Text(_stable_repr(item)) for item in value])
+    if isinstance(value, tuple):
+        return repr(tuple(_Text(_stable_repr(item)) for item in value))
+    if isinstance(value, set | frozenset):
+        return f"{type(value).__name__}([{', '.join(sorted(map(_stable_repr, value)))}])"
+    return repr(value)
+
+
 def _default_text(value: object, factory: object = None) -> str:
     if factory is not None:
         return "factory:" + getattr(factory, "__qualname__", type(factory).__name__)
-    text = repr(value)
+    text = _stable_repr(value)
     return "<obj>" if " at 0x" in text else text
 
 
@@ -420,7 +444,9 @@ def _pydantic_item(cls: type, ctx: Context) -> dict[str, Any] | None:
     with contextlib.suppress(Exception):
         cls.model_rebuild(raise_errors=False, _types_namespace=ctx.namespace)
     config = {
-        key: repr(cls.model_config.get(key)) for key in PYDANTIC_CONFIG_KEYS if cls.model_config.get(key) is not None
+        key: canonical(value, ctx, meta=False) if isinstance(value, types.FunctionType) else repr(value)
+        for key in PYDANTIC_CONFIG_KEYS
+        if (value := cls.model_config.get(key)) is not None
     }
     fields = cls.model_fields
     if issubclass(cls, pydantic.RootModel):
@@ -690,9 +716,13 @@ TARGETS_FLAG = "--targets"
 
 
 def _error_text(kind: str, message: str, limit: int) -> str:
-    """Return the exception class name and the first line of its message, the tree's location written as `<tree>`."""
+    """Return the exception class name and the first line of its message, the tree's location written as `<tree>`.
+
+    The memory address of an object the message names (msgspec refuses a type by its repr) is left out.
+    """
     if TREE_ROOT[0]:
         message = message.replace(TREE_ROOT[0], "<tree>")
+    message = re.sub(r" at 0x[0-9a-f]+", "", message)
     text = message.splitlines()[0][:limit] if message else ""
     return f"{kind}: {text}"
 
