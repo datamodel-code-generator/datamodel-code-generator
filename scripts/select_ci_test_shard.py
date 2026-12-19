@@ -244,9 +244,14 @@ def _load_recipe_items(path: Path) -> list[dict[str, int | str]]:
     return _validate_recipe_items(recipe["items"])
 
 
-def _write_json(path: Path, document: object) -> None:
+def _write_json(path: Path, document: object, *, compact: bool = False) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    text = (
+        json.dumps(document, separators=(",", ":"), sort_keys=True)
+        if compact
+        else json.dumps(document, indent=2, sort_keys=True)
+    )
+    path.write_text(text + "\n", encoding="utf-8")
 
 
 def _module_file(classname: str, modules: dict[str, str]) -> tuple[str, str] | None:
@@ -345,7 +350,7 @@ def _record_weights(path: Path, profile: str, runs: list[list[Path]], *, run_id:
         "provenance": {"run_id": run_id, "sha": sha},
         "slow": slow,
     }
-    _write_json(path, document)
+    _write_json(path, document, compact=True)
 
 
 def _check_shard(shard_index: int, shard_total: int) -> None:
