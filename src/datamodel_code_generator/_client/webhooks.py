@@ -84,17 +84,14 @@ _WEBHOOKS: Final = "_runtime.protocols.webhooks"
 
 
 def _algorithm(signature: Mapping[str, Any]) -> _Algorithm:
-    """Return the builtin algorithm of a signature, the configured one for a body HMAC."""
     return _ALGORITHMS[signature.get("algorithm", signature["kind"])]
 
 
 def key_class(kind: str) -> str | None:
-    """Return the name of the key class of a builtin signature kind, None for an adapter or no signature."""
     return None if (algorithm := _ALGORITHMS.get(kind)) is None else algorithm.key
 
 
 def webhook_dependencies(specs: tuple[WebhookSpec, ...]) -> tuple[str, ...]:
-    """Return cryptography when a helper verifies a public-key signature, and nothing otherwise."""
     builtins = (_ALGORITHMS.get(spec.helper.tree["signature"]["kind"]) for spec in specs)
     return (_CRYPTOGRAPHY,) if any(item is not None and item.module == _PUBLIC_KEYS for item in builtins) else ()
 
@@ -117,7 +114,6 @@ class WebhookSpec:
 
 
 def _names(helpers: tuple[Helper, ...], target_python_version: PythonVersion) -> Iterator[tuple[Helper, Diagnostic]]:
-    """Refuse a webhook name whose module path is the keys module, or whose packages differ from another's by case."""
     spellings: dict[str, str] = {}
     for helper in helpers:
         parts = helper.name.split(".")
@@ -163,7 +159,6 @@ def webhook_uses(planner: HelperPlanner | None) -> tuple[tuple[WebhookSpec, ...]
     ]
 
     def event(helper: Helper, name: str | None, reference: SchemaRef, at: str) -> WebhookEvent | None:
-        """Return the event a schema reference binds, adding the helper's problem when there is none."""
         if (expected := schema_type(reference, "request")) == "missing":
             problems[helper.name].append(
                 _problem("E_CONFIG_VALUE", "config", at, missing_schema(helper, "event_schema", reference))
@@ -189,7 +184,6 @@ def webhook_uses(planner: HelperPlanner | None) -> tuple[tuple[WebhookSpec, ...]
 def plan_webhooks(
     events: tuple[WebhookSpec, ...], codecs: ClientCodecs, problems: dict[str, list[Diagnostic]]
 ) -> tuple[WebhookSpec, ...]:
-    """Plan every helper whose events have acquired native codecs and no other problem."""
     return tuple(
         spec
         for spec in events
@@ -211,7 +205,6 @@ class _Webhooks:
         self.accessors = accessors
 
     def files(self) -> tuple[tuple[PurePosixPath, Templated], ...]:
-        """Return the package's webhook files, nothing without helpers, and a keys module only for builtin kinds."""
         if not self.specs:
             return ()
         packages: dict[PurePosixPath, set[bool]] = {}
@@ -243,7 +236,6 @@ class _Webhooks:
         )
 
     def keys(self) -> Templated | None:
-        """Return the keys module, which imports the key class of each selected builtin kind only, or None for none."""
         modules: dict[str, set[str]] = {}
         for spec in self.specs:
             if (algorithm := _ALGORITHMS.get(spec.helper.tree["signature"]["kind"])) is not None:
@@ -258,12 +250,10 @@ class _Webhooks:
         )
 
     def decoder(self, module: TargetModule, event: WebhookEvent) -> str:
-        """Return the runtime decoder of one event type."""
         codec = self.accessors[event.use.id].reference(module)
         return call_text(module.local(_EVENTS, "EventDecoder"), (codec,))
 
     def event(self, module: TargetModule, spec: WebhookSpec) -> tuple[str, str]:
-        """Return the spelling of a helper's event type, the union of its mapped types, and its decoder."""
         types: dict[str, None] = {}
         for event in spec.events:
             assert event.use.type is not None
@@ -278,7 +268,6 @@ class _Webhooks:
 
     @staticmethod
     def plan(module: TargetModule, spec: WebhookSpec, event: str, decoder: str) -> tuple[str | None, Plan]:
-        """Return the spelling of a builtin helper's key type, None for another kind, and its plan."""
         helper = spec.helper
         signature = helper.tree["signature"]
         kind = signature["kind"]
@@ -309,7 +298,6 @@ class _Webhooks:
         return key, Plan("_PLAN", annotation, plan, values)
 
     def module(self, spec: WebhookSpec) -> Templated:
-        """Return a helper's module: its plan and its sync and asyncio verify functions, or its decode function."""
         helper = spec.helper
         signature = helper.tree["signature"]
         kind = signature["kind"]
@@ -341,7 +329,6 @@ class _Webhooks:
 
     @staticmethod
     def function(module: TargetModule, event: str, key: str | None, *, asynchronous: bool) -> Function:
-        """Return the sync or asyncio verify function of a builtin helper, or of an adapter one without a key."""
         keys = module.local(_WEBHOOKS, "KeySet")
         verifier = (
             ()
@@ -386,7 +373,6 @@ class _Webhooks:
 
     @staticmethod
     def unsigned(module: TargetModule, event: str) -> Function:
-        """Return the decode function of a helper without a signature."""
         return Function(
             "decode_unverified",
             (Parameter("raw_body", "bytes"),),
@@ -403,5 +389,4 @@ def webhook_files(
     types: TypeNames,
     accessors: Mapping[TypeUseId, UseAccessors],
 ) -> tuple[tuple[PurePosixPath, Templated], ...]:
-    """Return the path and module of every webhook file of a package, nothing without webhook helpers."""
     return _Webhooks(specs, types, accessors).files()

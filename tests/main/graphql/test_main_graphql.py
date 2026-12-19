@@ -69,7 +69,6 @@ def test_main_graphql_simple_star_wars(output_model: str, output_file: Path) -> 
 
 @LEGACY_BLACK_SKIP
 def test_main_graphql_different_types_of_fields(output_file: Path) -> None:
-    """Test GraphQL code generation with different field types."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "different-types-of-fields.graphql",
         output_path=output_file,
@@ -179,7 +178,6 @@ def test_main_use_default_kwarg(output_file: Path) -> None:
     reason="Installed black doesn't support Python 3.12 target version",
 )
 def test_main_graphql_empty_list_default(output_file: Path) -> None:
-    """Test GraphQL generation with empty list default values."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "empty_list_default.graphql",
         output_path=output_file,
@@ -240,7 +238,6 @@ def test_main_graphql_collapse_root_models_keeps_list_item_enums(
 
 
 def test_main_graphql_custom_scalar_types(output_file: Path) -> None:
-    """Test GraphQL code generation with custom scalar types."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "custom-scalar-types.graphql",
         output_path=output_file,
@@ -311,7 +308,6 @@ def test_main_graphql_field_aliases(output_file: Path) -> None:
 
 
 def test_main_graphql_multiple_aliases_pydantic_v2(output_file: Path) -> None:
-    """Test GraphQL with multiple aliases using Pydantic v2 AliasChoices."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "multiple-aliases.graphql",
         output_path=output_file,
@@ -327,7 +323,6 @@ def test_main_graphql_multiple_aliases_pydantic_v2(output_file: Path) -> None:
 
 @LEGACY_BLACK_SKIP
 def test_main_graphql_serialization_aliases_pydantic_v2(output_file: Path) -> None:
-    """Test GraphQL with explicit Pydantic v2 serialization aliases."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "multiple-aliases.graphql",
         output_path=output_file,
@@ -353,7 +348,6 @@ def test_main_graphql_casing(output_file: Path) -> None:
 
 
 def test_main_graphql_enums(output_file: Path) -> None:
-    """Test GraphQL code generation with enums."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "enums.graphql",
         output_path=output_file,
@@ -565,7 +559,6 @@ def test_main_graphql_enums_dated_preset(output_file: Path) -> None:
 
 
 def test_main_graphql_union(output_file: Path) -> None:
-    """Test GraphQL code generation with union types."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "union.graphql",
         output_path=output_file,
@@ -743,7 +736,6 @@ def test_main_graphql_additional_imports_in_extra_template_data_inline_json(outp
 
 
 def test_main_graphql_additional_imports_in_extra_template_data_list_format(output_file: Path) -> None:
-    """Test additional_imports specified in extra-template-data JSON file (list format)."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "additional-imports.graphql",
         output_path=output_file,
@@ -801,7 +793,6 @@ def test_main_graphql_custom_formatters(output_file: Path) -> None:
 
 
 def test_main_graphql_use_standard_collections(output_file: Path) -> None:
-    """Test GraphQL code generation with standard collections."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "use-standard-collections.graphql",
         output_path=output_file,

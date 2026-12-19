@@ -14,5 +14,4 @@ if TYPE_CHECKING:
 
 
 def unchanged(rewritten: Iterable[object], original: Iterable[object]) -> bool:
-    """Return whether each rewritten part is the original part at its position, the same object."""
     return all(new is old for new, old in zip(rewritten, original, strict=True))

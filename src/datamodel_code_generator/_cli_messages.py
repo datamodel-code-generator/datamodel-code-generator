@@ -12,7 +12,6 @@ if TYPE_CHECKING:
 
 
 def _recommend_options_conflict(args: Namespace) -> str | None:
-    """Return the first option that cannot be combined with --recommend-options."""
     conflicts = (
         (args.check, "--check"),
         (args.watch, "--watch"),
@@ -47,5 +46,4 @@ def _invalid_class_name_message(error: InvalidClassNameError, args: Namespace, c
 
 
 def _first_conflict(conflicts: Iterable[tuple[object, str]]) -> str | None:
-    """Return the message of the first conflict that applies."""
     return next((message for applies, message in conflicts if applies), None)

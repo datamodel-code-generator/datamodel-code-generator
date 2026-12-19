@@ -247,19 +247,16 @@ _BUILTIN_TYPE_ATTRIBUTE_INTRODUCED_IN: dict[str, tuple[int, int]] = {
 
 
 def is_target_name(module: str, name: str, introduced: tuple[int, int], target_version: tuple[int, int]) -> bool:
-    """Return whether the target has a listed name: introduced at or before it and not removed by it."""
     removed = _PYTHON_NAME_REMOVED_IN.get((module, name))
     return introduced <= target_version and (removed is None or target_version < removed)
 
 
 def is_target_builtin_name(name: str, target_version: tuple[int, int]) -> bool:
-    """Return whether the target's builtins namespace has a listed name."""
     return is_target_name("builtins", name, _PYTHON_BUILTIN_INTRODUCED_IN.get(name, (3, 10)), target_version)
 
 
 @lru_cache(maxsize=16)
 def target_builtin_names(target_version: tuple[int, int]) -> frozenset[str]:
-    """Return the public names of the target's builtins namespace: classes, functions, constants and site helpers."""
     return frozenset(
         name
         for name in PYTHON_BUILTIN_TYPE_NAMES | _PYTHON_BUILTIN_VALUE_NAMES
@@ -279,7 +276,6 @@ def target_builtin_type_attributes(target_version: tuple[int, int]) -> frozenset
 
 @lru_cache(maxsize=16)
 def target_stdlib_module_names(target_version: tuple[int, int]) -> frozenset[str]:
-    """Return the top-level standard library module names of the target."""
     from datamodel_code_generator import _target_stdlib_data as data  # noqa: PLC0415
 
     index = data.TARGETS.index("{}.{}".format(*target_version))

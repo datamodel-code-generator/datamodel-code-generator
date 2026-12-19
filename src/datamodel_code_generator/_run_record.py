@@ -35,12 +35,10 @@ class RunOptions:
     """Each field an option stage gave a value, with the stage that gave it last, in the order they were first given."""
 
     def __deepcopy__(self, memo: Mapping[int, Any]) -> RunOptions:
-        """Return the record itself: the deep copy of a config shares the history of its source."""
         return self
 
     @property
     def given(self) -> frozenset[str]:
-        """The fields a source of the run gave: never one that only a preset or an implied setting set."""
         return frozenset(self.fields_set).union(self.pyproject, self.arguments)
 
     @property
@@ -54,7 +52,6 @@ class RunOptions:
 
     @property
     def set_fields(self) -> frozenset[str]:
-        """The fields that have a value from a source or from an option stage: what a later stage leaves alone."""
         return self.given.union(self.staged)
 
     @property
@@ -71,9 +68,7 @@ class RunOptions:
         return self.arguments.get(name, self.pyproject.get(name, self.fields_set.get(name)))
 
     def staged_by(self, stage: str) -> tuple[str, ...]:
-        """Return the fields whose value an option stage gave, in the order it gave them."""
         return tuple(name for name, giver in self.staged.items() if giver == stage)
 
     def after(self, stage: str, values: Mapping[str, Any]) -> RunOptions:
-        """Return the record of the run after an option stage gave these values; the same record if it gave none."""
         return replace(self, staged={**self.staged, **dict.fromkeys(values, stage)}) if values else self

@@ -66,7 +66,6 @@ def _pyproject_toml_value(key: str, value: object) -> TomlValue:
 
 
 def _cli_config_values(args: Namespace) -> dict[str, TomlValue]:
-    """Return the configuration values of CLI arguments, keyed by field name."""
     return {
         key: _pyproject_toml_value(key, value)
         for key, value in sorted(vars(args).items())
@@ -86,7 +85,6 @@ def _format_pyproject_config(config_data: Mapping[str, TomlValue], table: tuple[
 
 
 def generate_pyproject_config(args: Namespace) -> str:
-    """Generate pyproject.toml [tool.datamodel-codegen] section from CLI arguments."""
     return _format_pyproject_config(_pyproject_config_data(args))
 
 
@@ -121,7 +119,6 @@ def _value_words(flag: str, field: str, items: Sequence[object]) -> list[str]:
 
 
 def _cli_command_words(config: Mapping[str, TomlValue]) -> list[str]:
-    """Return the shell words of the command that a pyproject.toml configuration sets, option by option in key order."""
     from datamodel_code_generator.cli_options import _option_arguments  # noqa: PLC0415
 
     words: list[str] = []
@@ -141,12 +138,10 @@ def _cli_command_words(config: Mapping[str, TomlValue]) -> list[str]:
 
 
 def generate_cli_command(config: dict[str, TomlValue]) -> str:
-    """Generate CLI command from pyproject.toml configuration."""
     return " ".join(("datamodel-codegen", *_cli_command_words(config)))
 
 
 def _shareable_values(values: Mapping[str, TomlValue]) -> tuple[dict[str, TomlValue], list[str]]:
-    """Return config values to print or write, leaving out credentials and redacting URLs, and the notes saying so."""
     notes: list[str] = []
     shared: dict[str, TomlValue] = {}
     for name, value in values.items():
@@ -323,7 +318,6 @@ def _write_pyproject_table(
 
 
 def _written_text(written: _WrittenConfig, values: Mapping[str, TomlValue], notes: Sequence[str], command: str) -> str:
-    """Return the report of a written table, without a final newline: the keys, the notes, and the next command."""
     if written.keys:
         head = f"{'Created' if written.created else 'Updated'} {written.path}:"
         body = _format_pyproject_config({key: values[key] for key in written.keys}, written.table).splitlines()

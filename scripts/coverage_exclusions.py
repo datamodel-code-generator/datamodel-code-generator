@@ -102,7 +102,6 @@ def executed_exclusions(data_file: Path) -> list[tuple[str, int, int, str]]:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Print the executed exclusions of the coverage data file given as the only argument (report only)."""
     (data_file,) = sys.argv[1:] if argv is None else argv
     found = executed_exclusions(Path(data_file))
     print(HEADER_MESSAGE.format(count=len(found)))

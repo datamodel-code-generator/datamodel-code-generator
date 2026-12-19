@@ -26,7 +26,6 @@ COMMIT = "\0"
 
 
 def record_prs(repository: Path, revision: str = "HEAD") -> dict[str, int]:
-    """Return the number of the pull request that added each fragment the revision holds, by record id."""
     held = subprocess.run(
         ["git", "-C", str(repository), "ls-tree", "--name-only", "-z", revision, FRAGMENTS],
         capture_output=True,
@@ -66,7 +65,6 @@ def record_prs(repository: Path, revision: str = "HEAD") -> dict[str, int]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Print the record ids and pull request numbers as JSON."""
     parser = argparse.ArgumentParser(prog="record_prs.py", description=__doc__.splitlines()[0])
     parser.add_argument("--repository", type=Path, default=Path(), help="the repository (default: the current one)")
     parser.add_argument("--revision", default="HEAD", help="the revision whose fragments are listed (default: HEAD)")

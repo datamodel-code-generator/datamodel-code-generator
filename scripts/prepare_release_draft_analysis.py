@@ -53,7 +53,6 @@ CHANGELOG_SAFE_EXACT_PATHS = frozenset({
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parse command-line paths supplied by the release workflow."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--changed-files-path", required=True, type=Path)
     parser.add_argument("--expected-changed-files", required=True, type=int)
@@ -63,7 +62,6 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def _is_safe_path(path: str) -> bool:
-    """Return whether one exact changed path cannot affect released behavior."""
     if not path or path != path.strip():
         return False
     if path in SAFE_EXACT_PATHS:
@@ -75,7 +73,6 @@ def _is_safe_path(path: str) -> bool:
 
 
 def _is_safe_changelog_path(path: str) -> bool:
-    """Return whether one exact changed path can be omitted from release notes."""
     if not path or path != path.strip():
         return False
     if path in CHANGELOG_SAFE_EXACT_PATHS:
@@ -87,7 +84,6 @@ def _is_safe_changelog_path(path: str) -> bool:
 
 
 def _paths_from_record(raw_record: str) -> tuple[str, ...] | None:
-    """Parse one exact GitHub API file record without ambiguous framing."""
     if not (record := raw_record.strip()):
         return None
     try:
@@ -105,7 +101,6 @@ def _paths_from_record(raw_record: str) -> tuple[str, ...] | None:
 
 
 def _classify_file_changes(changed_files: Iterable[str], expected_changed_files: int) -> tuple[bool, bool]:
-    """Return semantic-analysis and changelog policies from one file-record stream."""
     if expected_changed_files <= 0:
         return True, False
 
@@ -127,7 +122,6 @@ def _classify_file_changes(changed_files: Iterable[str], expected_changed_files:
 
 
 def _release_draft_policies(changed_files_path: Path, expected_changed_files: int) -> tuple[bool, bool]:
-    """Return fail-closed semantic-analysis and changelog decisions."""
     try:
         with changed_files_path.open(encoding="utf-8") as changed_files:
             return _classify_file_changes(changed_files, expected_changed_files)
@@ -136,7 +130,6 @@ def _release_draft_policies(changed_files_path: Path, expected_changed_files: in
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Write release-analysis and changelog-routing decisions for the workflow."""
     args = _parse_args(argv)
     requires_claude, skip_changelog = _release_draft_policies(args.changed_files_path, args.expected_changed_files)
     if not requires_claude:

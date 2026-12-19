@@ -91,7 +91,6 @@ _NAMING_HINT: ContextVar[NamingHint | None] = ContextVar("naming_hint", default=
 
 @contextmanager
 def naming_hint_scope() -> Generator[None]:
-    """Show the naming hint at most once within one command line invocation, including its watch regenerations."""
     with context_values({_NAMING_HINT: NamingHint()}):
         yield
 
@@ -109,11 +108,9 @@ def collect_class_names(*, wanted: bool) -> NamingHint | None:
 
 
 def collecting_class_names() -> bool:
-    """Return whether the running parse keeps the final class names of its models for the hint."""
     return (hint := _NAMING_HINT.get()) is not None and hint.collecting
 
 
 def record_class_names(names: tuple[tuple[str, str], ...]) -> None:
-    """Record the class names of the parse a generation keeps, while the invocation collects them."""
     if (hint := _NAMING_HINT.get()) is not None and hint.collecting:
         hint.names = names

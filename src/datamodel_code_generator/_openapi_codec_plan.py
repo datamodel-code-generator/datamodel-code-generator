@@ -42,12 +42,10 @@ class ExtrasRuntime:
 
     @property
     def paths(self) -> tuple[str, ...]:
-        """Return the files below the runtime package a target copies for the module, as it declares them."""
         return tuple(map(codec_file, (*self.imports, self.name)))
 
     @property
     def module(self) -> str:
-        """Return the module's dotted path below the generated package."""
         return codec_module(self.name)
 
 
@@ -55,17 +53,14 @@ EXTRAS: Final = ExtrasRuntime()
 
 
 def codec_file(name: str) -> str:
-    """Return the file of a model codec runtime module below the runtime package, as a target declares its copy."""
     return f"model_codecs/{name}.py"
 
 
 def codec_module(name: str) -> str:
-    """Return the dotted path of a model codec runtime module below the generated package."""
     return f"_runtime.model_codecs.{name}"
 
 
 def artifact_module(artifact: ModelArtifactAddress) -> str:
-    """Return the dotted module path of a model artifact below its model package."""
     if artifact.result_key == "single":
         return artifact.model_package.removesuffix(".__init__")
     return dotted_module(artifact.relative_path, artifact.model_package)
@@ -107,7 +102,6 @@ def extras_symbols(
 
 
 def named_symbols(value: TypeView) -> Iterator[SymbolId]:
-    """Yield the generated symbols a type names, among its members and arguments too."""
     match value:
         case GeneratedSymbolType():
             yield value.symbol

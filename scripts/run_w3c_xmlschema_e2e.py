@@ -40,7 +40,6 @@ class SchemaDocument:
 
 
 def iter_valid_schema_documents(suite_root: Path) -> Iterable[SchemaDocument]:
-    """Yield schemaDocument entries whose schemaTest expects a valid schema."""
     namespace = {"ts": TEST_SUITE_NAMESPACE}
     href_key = f"{{{XLINK_NAMESPACE}}}href"
     for test_set in sorted(suite_root.rglob("*.testSet")):
@@ -59,7 +58,6 @@ def iter_valid_schema_documents(suite_root: Path) -> Iterable[SchemaDocument]:
 
 
 def main() -> int:
-    """Run the W3C XML Schema generation e2e check."""
     args = build_parser(
         __doc__,
         "suite_root",

@@ -55,7 +55,6 @@ def option_records(parser: ArgumentParser) -> tuple[OptionSearchItem, ...]:
 
 
 def _record(action: Action) -> OptionSearchItem:
-    """Return the item of an argparse action, its documentation read by flag, as only a --no- form may have a row."""
     flags = action.option_strings
     metas = [(flag, meta) for flag in flags if (meta := CLI_OPTION_META.get(flag)) is not None]
     row = next(option for option in OPTIONS if not set(option.flags).isdisjoint(flags))
@@ -82,7 +81,6 @@ def _record(action: Action) -> OptionSearchItem:
 
 
 def preset_participation(dest: str) -> list[PresetParticipation]:
-    """Return, for each kind of dated preset that sets the field in any of its dates, where it starts and ends now."""
     return list(_participations().get(dest, ()))
 
 
@@ -120,7 +118,6 @@ def _participations() -> dict[str, tuple[PresetParticipation, ...]]:
 
 
 def _group_item(group: PresetOptionGroup, field: str) -> PresetGroupItem:
-    """Return a preset group as the item of a field it sets, the value as pyproject.toml spells it."""
     return PresetGroupItem(
         title=group.title,
         value=next(item.pyproject_value for item in group.config.items() if item.field_name == field),
@@ -172,7 +169,6 @@ def search_options(query: str, records: Iterable[OptionSearchItem]) -> list[Opti
 
 
 def _searched_text(record: OptionSearchItem) -> str:
-    """Return the text of a record that words are searched in."""
     choices = [str(choice) for choice in record.choices or ()]
     return _normal(
         " ".join([*record.flags, record.dest, record.category, record.group or "", record.description, *choices])
@@ -180,14 +176,12 @@ def _searched_text(record: OptionSearchItem) -> str:
 
 
 def render_option_search(query: str, rows: list[OptionSearchItem]) -> str:
-    """Return the text of the rows the query finds, one block per row, or the line that says none matches."""
     if not rows:
         return NO_MATCH.format(query=query)
     return "\n\n".join("\n".join(_row_lines(row)) for row in rows)
 
 
 def _row_lines(row: OptionSearchItem) -> list[str]:
-    """Return the lines of a row: its flags, then indented what it is, sets, relates to and how it is decided."""
     lines = [
         ", ".join(row.flags),
         f"{INDENT}category: {row.category}",
@@ -203,7 +197,6 @@ def _row_lines(row: OptionSearchItem) -> list[str]:
 
 
 def _relation_lines(row: OptionSearchItem, relation: OptionRelationItem) -> list[str]:
-    """Return the lines of a relation: it, the value of its flag it holds for, then the message that explains it."""
     value = "" if relation.value is None else f"={_text(relation.value)}"
     source = "" if relation.flag == row.name else f" (from {relation.flag})"
     when = "" if relation.when is None else f" when {relation.flag}={_text(relation.when)}"
@@ -214,7 +207,6 @@ def _relation_lines(row: OptionSearchItem, relation: OptionRelationItem) -> list
 
 
 def label_lines(item: OptionSearchItem) -> list[str]:
-    """Return the lines that say which dated presets set an option and what the recommender's registry says of it."""
     lines = [
         f"preset {participation.kind}: since {participation.first}; {participation.newest} sets "
         + ("; ".join(map(_group_text, participation.groups)) or "nothing")
@@ -224,7 +216,6 @@ def label_lines(item: OptionSearchItem) -> list[str]:
 
 
 def _group_text(group: PresetGroupItem) -> str:
-    """Return the value a preset group gives and the outputs it gives it for, none for every output."""
     strenum = [f"Python {REQUIREMENTS['python.strenum'].minimum}+"] if group.python_strenum else []
     scope = [*group.output_model_types, *(f"{kind} input" for kind in group.input_file_types), *strenum]
     return f"{_text(group.value)} for {', '.join(scope)}" if scope else _text(group.value)

@@ -86,7 +86,6 @@ def _runtime_imports(source: str) -> str:
 
 
 def module_name_for_path(relative_path: Path) -> str:
-    """Return a stable, valid Python module name for a template-relative path."""
     stem = relative_path.with_suffix("").as_posix().replace("/", "_").replace("-", "_")
     return "_".join(part.lower() for part in stem.split("_"))
 
@@ -527,21 +526,18 @@ class _Compiler:
 
     @staticmethod
     def _has_direct_attribute(node: nodes.Expr, attribute: str) -> bool:
-        """Return whether an attribute is guaranteed on its field/runtime binding."""
         if (path := _Compiler._attribute_path(node)) is None:
             return False
         return attribute in _DIRECT_ATTRIBUTE_PATHS.get(path, ())
 
     @staticmethod
     def _has_object_attributes(node: nodes.Expr) -> bool:
-        """Return whether an expression is rooted in a model/runtime object binding."""
         if (path := _Compiler._attribute_path(node)) is None:
             return False
         return path[0] in {"_field", "data_type", "field", "rule"}
 
     @staticmethod
     def _attribute_path(node: nodes.Expr) -> tuple[str, ...] | None:
-        """Return a static attribute path rooted at a local template binding."""
         candidate = cast("Any", node)
         match candidate:
             case nodes.Name():
@@ -553,7 +549,6 @@ class _Compiler:
 
 
 def compile_template(template_dir: Path, relative_path: Path, environment: Environment) -> str:
-    """Compile one template source to deterministic Python source."""
     source = _read_template_source(template_dir, template_dir / relative_path)
     ast = environment.parse(source)
     return _Compiler(template_dir, relative_path, ast, source).compile()

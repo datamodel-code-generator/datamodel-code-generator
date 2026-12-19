@@ -11,7 +11,6 @@ from typing import Any
 
 
 def _resolve_pr(payload: Any, pr_number: int, repository: str) -> dict[str, str]:
-    """Validate merged PR metadata without relying on a mutable base-branch name."""
     match payload:
         case {
             "number": int(number),
@@ -41,7 +40,6 @@ def _resolve_pr(payload: Any, pr_number: int, repository: str) -> dict[str, str]
 
 
 def _validate_ancestry(merge_sha: str, trusted_sha: str) -> None:
-    """Require the merged change to be included in the pinned trusted workflow commit."""
     if not re.fullmatch(r"[0-9a-f]{40}", trusted_sha):
         message = "Expected a full pinned workflow commit SHA."
         raise SystemExit(message)
@@ -60,7 +58,6 @@ def _validate_ancestry(merge_sha: str, trusted_sha: str) -> None:
 
 
 def main() -> None:
-    """Validate API metadata before writing any GitHub Actions outputs."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pr-path", required=True, type=Path)
     parser.add_argument("--pr-number", required=True, type=int)

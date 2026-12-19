@@ -292,7 +292,6 @@ class _ByValue:
             yield from (field for field in model.effective_fields if id(field) not in read)
 
     def _bases(self, model: DataModel) -> Iterator[DataModel]:
-        """Return the live models a model names as its bases."""
         return (
             base
             for data_type in model.base_classes
@@ -358,7 +357,6 @@ def _write_unique_items_as_sets(facts: FinalFacts, writer: _DecisionWriter) -> N
 
 
 def _view_key(model: DataModel) -> ModelKey:
-    """Return the model key of a live model, by which the walk of its bases tells models apart."""
     return model_key_of(model.reference)
 
 
@@ -370,7 +368,6 @@ def _item_types(node: Any, index: int) -> Sequence[Any]:
 
 
 def _plain(value: object) -> object:
-    """Return a value of a default with its arrays as lists and its objects as dicts, as the schema writes them."""
     match value:
         case list() | tuple():
             return [_plain(item) for item in value]

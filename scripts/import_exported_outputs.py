@@ -24,12 +24,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def release(text: str) -> tuple[int, ...]:
-    """Return the major and minor release numbers of a version string."""
     return tuple(int(part) for part in text.split(".")[:2])
 
 
 def main(export_root: Path) -> int:
-    """Compile and import the exported outputs, and report the ones that fail."""
     import_code = compile((export_root / "import_code.py").read_text(encoding="utf-8"), "import_code.py", "exec")
     pydantic = release(installed_version("pydantic"))
     checked = imported = failed = 0

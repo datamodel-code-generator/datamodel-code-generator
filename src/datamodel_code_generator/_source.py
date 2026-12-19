@@ -98,7 +98,6 @@ class DirectoryInputFilter:
     headers: tuple[str, ...]
 
     def _is_generated(self, text: str) -> bool:
-        """Require Python output after a header that a schema may also share."""
         for header in self.headers:
             if not text.startswith(header):
                 continue
@@ -136,7 +135,6 @@ class DirectoryInputFilter:
         return False
 
     def iter_files(self, paths: Iterable[Path], encoding: str) -> Iterator[tuple[Path, bytes | None]]:
-        """Retain candidate bytes so recognizing an artifact never rereads a schema."""
         for path in paths:
             if not path.is_file() or path in self.files:
                 continue
@@ -166,7 +164,6 @@ def input_text(path: Path, encoding: str, data: bytes | None = None) -> str:
 
 
 def enable_parsed_source_cache() -> Callable[[], None]:
-    """Enable the process-local parsed source cache and return a restore callback."""
     global _enable_parsed_source_cache, _parsed_source_cache_enable_count  # noqa: PLW0603
 
     with _parser_source_data_cache_lock:
@@ -230,7 +227,6 @@ def load_yaml(stream: str | TextIO) -> YamlValue:
 
 
 def _load_pyyaml(text: str) -> YamlValue:
-    """Load YAML content with PyYAML, its YAML 1.1-only numbers read as the generation run reads them."""
     import yaml  # noqa: PLC0415
 
     from datamodel_code_generator.util import read_yaml_text, settle_yaml_numbers  # noqa: PLC0415
@@ -246,12 +242,10 @@ def _expect_dict(result: YamlValue) -> dict[str, YamlValue]:
 
 
 def load_yaml_dict(stream: str | TextIO) -> dict[str, YamlValue]:
-    """Load YAML and return as dict. Raises TypeError if result is not a dict."""
     return _expect_dict(load_yaml(stream))
 
 
 def load_yaml_dict_from_path(path: Path, encoding: str) -> dict[str, YamlValue]:
-    """Load a YAML mapping from a path, caching by path, modification time and the reading of YAML 1.1-only numbers."""
     from datamodel_code_generator.util import record_watch_dependency, yaml_number_reading_key  # noqa: PLC0415
 
     record_watch_dependency(path)
@@ -266,13 +260,11 @@ def _load_yaml_dict_from_path_cached(
     encoding: str,
     reading: str,  # noqa: ARG001  # Used as cache key: the reading of YAML 1.1-only numbers
 ) -> dict[str, YamlValue]:
-    """Load a YAML mapping from a path after cache-key normalization."""
     with path.open(encoding=encoding) as stream:
         return load_yaml_dict(stream)
 
 
 def is_openapi(data: Mapping[str, Any]) -> bool:
-    """Check if the data dict is an OpenAPI specification."""
     return "openapi" in data
 
 
@@ -282,7 +274,6 @@ def is_swagger_2(data: Mapping[str, Any]) -> bool:
 
 
 def is_asyncapi(data: Mapping[str, Any]) -> bool:
-    """Check if the data dict is an AsyncAPI specification."""
     return "asyncapi" in data
 
 
@@ -294,7 +285,6 @@ def _first_significant_text_char(text: str) -> str | None:
 
 
 def _is_json_text(text: str) -> bool:
-    """Return whether text starts like JSON after whitespace and BOM."""
     return _first_significant_text_char(text) in {"{", "["}
 
 
@@ -307,7 +297,6 @@ def _load_json(text: str) -> YamlValue:
 
 
 def _load_json_document(text: str) -> YamlValue | None:
-    """Return the value of text when it is a JSON document, or None when it is not (it may still be YAML)."""
     if not _is_json_text(text):
         return None
 
@@ -318,12 +307,10 @@ def _load_json_document(text: str) -> YamlValue | None:
 
 
 def _is_xml_text(text: str) -> bool:
-    """Return whether text starts like XML after whitespace and BOM."""
     return _first_significant_text_char(text) == "<"
 
 
 def _has_protobuf_declaration(text: str) -> bool:
-    """Recognize an explicit Protobuf declaration before attempting YAML decoding."""
     if _first_significant_text_char(text) not in {"s", "e", "/"}:
         return False
 
@@ -331,7 +318,6 @@ def _has_protobuf_declaration(text: str) -> bool:
 
 
 def _is_protobuf_text(text: str) -> bool:
-    """Return whether text contains a leading Protocol Buffers declaration."""
     for line in text.splitlines():
         stripped = line.lstrip()
         if not stripped or stripped.startswith("//"):
@@ -357,12 +343,10 @@ def load_text_data(text: str, *, mapping: bool) -> YamlValue:
 
 
 def load_data(text: str) -> dict[str, YamlValue]:
-    """Load text as a JSON or YAML mapping based on its content."""
     return cast("dict[str, YamlValue]", load_text_data(text, mapping=True))
 
 
 def load_data_from_path(path: Path, encoding: str) -> dict[str, YamlValue]:
-    """Load a JSON or YAML mapping from a path."""
     return _expect_dict(_read_parser_source_data_from_path(path, encoding)[1])
 
 
@@ -387,7 +371,6 @@ def _load_parser_source_data_from_path_bytes(resolved_path: Path, data: bytes, e
 
 
 def _load_cached_parser_source_data(cache_key: _ParserSourceDataCacheKey) -> YamlValue | None:
-    """Return a cached decode, counting the YAML 1.1-only numbers the document held for the generation run."""
     with _parser_source_data_cache_lock:
         if (cached_data := _parser_source_data_cache.recent(cache_key)) is None:
             return None

@@ -48,7 +48,6 @@ def pointer_tokens(ref: str, *, strict: bool = True) -> tuple[str, ...] | None:
 
 
 def check_pointer_interpretation(raw: dict[str, YamlValue], original: str, resolved: str) -> None:
-    """Compare declaration addresses, including mappings whose values are aliases."""
     if (tokens := pointer_tokens(original)) is None:
         return
     fragment = fragment_text(original)
@@ -59,7 +58,6 @@ def check_pointer_interpretation(raw: dict[str, YamlValue], original: str, resol
 
 
 def pointer_fragment(tokens: Sequence[str]) -> str:
-    """Encode raw declaration tokens without conflating slashes or literal percent signs."""
     return "/" + "/".join(quote(escape_token(token), safe="~") for token in tokens) if tokens else ""
 
 
@@ -128,7 +126,6 @@ class _CanonicalKeysResolver(ModelResolver):
 
     @override
     def resolve_ref(self, path: Sequence[str] | str) -> str:
-        """Canonicalize pointers before and after the file, base and identifier resolution."""
         original = path if isinstance(path, str) else self.join_path(tuple(path))
         resolved = canonical_ref(super().resolve_ref(canonical_ref(original, form=self._key_form)), form=self._key_form)
         self._note_resolved(original, resolved)
@@ -188,7 +185,6 @@ class EscapedPointerModelResolver(_WrittenPathKeysResolver):
 
     @override
     def ref_original_name(self, ref: str, path: str) -> str:
-        """Return the name a reference derives: the last token of its pointer, decoded."""
         name = super().ref_original_name(ref, path)
         return decode_token(name) if (fragment := fragment_text(ref)) and is_pointer_fragment(fragment) else name
 
@@ -208,17 +204,14 @@ class ApiModelResolver(_CanonicalKeysResolver):
 
     @cached_property
     def original_refs(self) -> dict[str, list[str]]:
-        """Keep spellings for checks against documents loaded by the existing engine."""
         return {}
 
     @cached_property
     def loaded_documents(self) -> dict[str, dict[str, YamlValue]]:
-        """Borrow only documents already acquired by the model engine."""
         return {}
 
     @override
     def _note_resolved(self, original: str, resolved: str) -> None:
-        """Keep the spelling of a resolved reference, and check its pointer against the document it names if loaded."""
         spellings = self.original_refs.setdefault(resolved, [])
         if original not in spellings:
             spellings.append(original)

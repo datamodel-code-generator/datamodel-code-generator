@@ -20,7 +20,6 @@ class PythonTypeUnavailableError(ValueError):
         super().__init__(type_name, target_version)
 
     def __str__(self) -> str:
-        """Name the type and the target that lacks it."""
         return f"{self.type_name} is unavailable for target Python {'.'.join(map(str, self.target_version))}"
 
 
@@ -329,7 +328,6 @@ _PYTHON_TYPE_BACKPORTS: dict[str, tuple[tuple[int, int], str]] = {
 
 
 def _is_target_type(module: str, type_name: str, target_version: tuple[int, int]) -> bool:
-    """Return whether the target has a listed type: introduced at or before it and not removed by it."""
     if module == "builtins":
         return is_target_builtin_name(type_name, target_version)
     introduced = _TARGET_STABLE_PYTHON_TYPE_INTRODUCED_IN.get((module, type_name), (3, 10))
@@ -347,7 +345,6 @@ def is_python_builtin_type_name(type_name: str, target_version: tuple[int, int])
 
 @lru_cache(maxsize=256)
 def get_python_type_import_path(type_name: str, target_version: tuple[int, int]) -> str | None:
-    """Return a static import path, distinguishing unknown names and names the target lacks."""
     if (backport := _PYTHON_TYPE_BACKPORTS.get(type_name)) and target_version < backport[0]:
         return f"{backport[1]}.{type_name}"
     if import_path := _PYTHON_TYPE_IMPORT_PATHS.get(type_name):
@@ -366,7 +363,6 @@ def get_python_type_import_path(type_name: str, target_version: tuple[int, int])
 
 @lru_cache(maxsize=256)
 def get_qualified_python_type_import_path(qualified_name: str, target_version: tuple[int, int]) -> str:
-    """Resolve a known stdlib path for a target while preserving its module choice."""
     module, separator, type_name = qualified_name.rpartition(".")
     if not separator:
         return qualified_name

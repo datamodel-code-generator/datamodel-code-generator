@@ -57,7 +57,6 @@ for witness, output, report in json.loads(sys.argv[1]):
 
 
 def witness_problems(known: Iterable[KnownWrite] = KNOWN_WRITES) -> list[str]:
-    """Run each witness with the check reporting and return the entries whose witness no longer makes them."""
     entries = list(known)
     runs = sorted({entry.witness for entry in entries})
     with TemporaryDirectory() as directory:
@@ -95,7 +94,6 @@ def witness_problems(known: Iterable[KnownWrite] = KNOWN_WRITES) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point."""
     parser = argparse.ArgumentParser(
         prog="check_fact_finality.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )

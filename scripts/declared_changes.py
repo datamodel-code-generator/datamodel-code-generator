@@ -156,7 +156,6 @@ _PARSED: dict[tuple[str, str], dict[Reference, tuple[Line, ...]]] = {}
 
 
 def git(repo: Path, *args: str, stdin: bytes | None = None) -> bytes:
-    """Run git in a repository and return its output; a failure raises CalledProcessError."""
     return subprocess.run(["git", "-C", str(repo), *args], input=stdin, capture_output=True, check=True).stdout
 
 
@@ -187,7 +186,6 @@ class Side:
     """One revision of a repository, or its working tree (`rev` None), read through git."""
 
     def __init__(self, repo: Path, rev: str | None) -> None:
-        """List the files the check reads; their contents are read on demand."""
         self.repo, self.rev = repo, rev
         self.files = self._list()
         self.paths = sorted(self.files)
@@ -196,7 +194,6 @@ class Side:
 
     @property
     def name(self) -> str:
-        """Return the revision as messages name it."""
         return self.rev or "the working tree"
 
     def _list(self) -> dict[str, str]:
@@ -209,14 +206,12 @@ class Side:
         return dict(zip(paths, ids.decode().split(), strict=True))
 
     def read(self, path: str) -> bytes:
-        """Return the bytes of a listed file."""
         if self.rev is None:
             return (self.repo / path).read_bytes()
         self.load([path])
         return self._blobs[path]
 
     def load(self, paths: Iterable[str]) -> None:
-        """Read the blobs of many files of a revision with one git process."""
         wanted = [path for path in dict.fromkeys(paths) if path not in self._blobs]
         if self.rev is None or not wanted:
             return
@@ -229,11 +224,9 @@ class Side:
             position = header + 2 + size
 
     def preload(self, storages: Iterable[str]) -> None:
-        """Read the stored files of many storages of a revision with one git process; a tree reads its own."""
         self.load(path for storage in storages if (path := f"{EXPECTED}{storage}") in self.files)
 
     def text(self, path: str) -> str | None:
-        """Return the text of a file, or None when the side has no such file."""
         return self.read(path).decode("utf-8") if path in self.files else None
 
     def members(self, storage: str) -> list[tuple[str, str]]:
@@ -248,13 +241,11 @@ class Side:
         ]
 
     def raw(self, storage: str) -> object:
-        """Return the blob ids a storage holds: equal ids are equal units; unequal ids may still be equal units."""
         if split_label(storage)[1] is None:
             return self.files.get(f"{EXPECTED}{storage}")
         return tuple((relative, self.files[path]) for relative, path in self.members(storage))
 
     def digest(self, storage: str) -> str | None:
-        """Return the digest of the unit a storage holds, as the ledger computes it; None when nothing is stored."""
         if storage not in self._digests:
             name, pattern = split_label(storage)
             value: object = None
@@ -331,7 +322,6 @@ class Side:
 
     @cached_property
     def records(self) -> dict[str, tuple[Record | None, str, list[str]]]:
-        """Return each fragment by its id (file stem): its record, None if it holds none, its text and its problems."""
         found: dict[str, tuple[Record | None, str, list[str]]] = {}
         for path in self.paths:
             stem = path.removeprefix(FRAGMENTS).removesuffix(".toml")
@@ -357,7 +347,6 @@ class Side:
         return [str(row["version"]) for row in tomllib.loads(text).get("release", [])] if text else []
 
     def generator(self) -> dict[str, str]:
-        """Return the files whose change changes what the package generates."""
         return {path: blob for path, blob in self.files.items() if path.startswith(GENERATOR)}
 
     @cached_property
@@ -369,7 +358,6 @@ class Side:
 
 
 def _same(old: Side, old_lines: tuple[Line, ...], new: Side, new_lines: tuple[Line, ...]) -> bool:
-    """Return whether two sides' lines of a reference compare equal units with the same predicates and flags."""
     if [line[:2] for line in old_lines] != [line[:2] for line in new_lines]:
         return False
     return all(
@@ -399,16 +387,13 @@ class Diff:
     vanished: set[str] = field(default_factory=set)
 
     def rows(self) -> list[Row]:
-        """Return the references that need a record with their state; the added ones only on a generator step."""
         rows = [(CHANGED, ref) for ref in self.changed] + [(REMOVED, ref) for ref in self.removed]
         return sorted(rows + [(ADDED, ref) for ref in self.added if self.generator], key=operator.itemgetter(1))
 
     def carried(self, needs: dict[str, set[Row]]) -> list[tuple[Reference, Reference]]:
-        """Return the moves whose removed reference's label needs a record: the added reference takes the need."""
         return [(removed, added) for removed, added in self.pairs if removed.label in needs]
 
     def moving(self) -> set[str]:
-        """Return every label with a reference that changed, was removed, moved or was added."""
         return {ref.label for refs in (self.changed, self.removed, self.moved, self.added) for ref in refs}
 
 
@@ -467,7 +452,6 @@ def diff(old: Side, new: Side, *, generator: bool | None = None) -> Diff:
 
 
 def _unreleased(side: Side, tag: Side) -> dict[str, Record]:
-    """Return the records of a side that the tag does not contain: a fragment the tag contains is released."""
     return {
         stem: record for stem, (record, _, _) in side.records.items() if record is not None and stem not in tag.records
     }
@@ -516,7 +500,6 @@ class Report:
 
     @property
     def refused(self) -> list[str]:
-        """The problems of the labels that need the gate's proof: its refusal, or no verdict for their contents."""
         return [
             problem
             for proof in self.proofs
@@ -526,7 +509,6 @@ class Report:
 
     @property
     def failed(self) -> bool:
-        """Return whether the change breaks a rule; on main a pending stamp does too."""
         return bool(
             self.undeclared
             or self.over_claimed
@@ -539,7 +521,6 @@ class Report:
 
 
 def _kinds(label: str, *sides: Side) -> set[Owner]:
-    """Return the kinds of stored output the references of a label compare on any of the sides."""
     return {owner_of(reference.nodeid, label) for reference in _holders(label, *sides)}
 
 
@@ -712,13 +693,11 @@ def _release(tag: Side, side: Side, needs: dict[str, set[Row]]) -> tuple[set[str
 
 
 def _branch(repo: Path) -> str:
-    """Return the id a record of this branch gets: the branch name as a slug."""
     name = os.environ.get("GITHUB_HEAD_REF") or git(repo, "branch", "--show-current").decode().strip()
     return SLUG.sub("-", name.lower()).strip("-") or "<id>"
 
 
 def _merge_base(repo: Path, head: str | None) -> str | None:
-    """Return the merge base of a revision (the working tree's HEAD for None) with origin/main, None without one."""
     try:
         return git(repo, "merge-base", DEFAULT_BASE, head or "HEAD").decode().strip()
     except subprocess.CalledProcessError:
@@ -878,7 +857,6 @@ def _commands(
 
 
 def _ids(branch: str) -> Iterator[str]:
-    """Yield the ids a new record of the branch may take: the branch's slug, then the slug numbered."""
     yield branch
     yield from (f"{branch}-{number}" for number in count(2))
 
@@ -888,7 +866,6 @@ def _more(items: list[str]) -> list[str]:
 
 
 def format_report(report: Report) -> str:
-    """Return the report as the check prints it."""
     lines = [f"declared changes: {report.head} against {report.base}, release since {report.tag}"]
     if report.undeclared:
         lines.append(f"{len(report.undeclared)} stored outputs this change moves are not declared:")
@@ -956,7 +933,6 @@ def _tag(repo: Path, tag: str | None, head: str | None) -> str:
 
 
 def _sides(repo: Path, ns: argparse.Namespace) -> tuple[Side, Side, Side]:
-    """Return the base, head and tag sides the arguments name; the base defaults to the merge base with origin/main."""
     head = getattr(ns, "head", None)
     if head is not None:
         _rev(repo, head)
@@ -1031,7 +1007,6 @@ def declare(repo: Path, ns: argparse.Namespace) -> int:
 
 
 def prune(repo: Path, ns: argparse.Namespace) -> int:
-    """Drop the covered labels that do not move against the base (added here) or no longer differ from the tag."""
     base, head, tag = _sides(repo, ns)
     base_needs, moved = _needs(_history(repo, tag, base)), diff(base, head)
     claimable = _claimable(moved, set(_release(tag, base, base_needs)[1]))
@@ -1189,7 +1164,6 @@ def _judged_by_base(repo: Path, ns: argparse.Namespace) -> int | None:
 
 
 def main(argv: list[str] | None = None, repo: Path | None = None) -> int:
-    """Script entrypoint."""
     ns = _parse_args(argv)
     repo = repo or Path.cwd()
     if getattr(ns, "ci", False) and ns.verdicts and not ns.verdicts.exists():

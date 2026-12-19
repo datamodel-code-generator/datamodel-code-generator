@@ -144,13 +144,11 @@ _LITERAL_PARTS: Final = "its values and the constraints beside them"
 
 
 def _keep_values_as_written(obj: JsonSchemaObject, values: list[Any]) -> JsonSchemaObject:
-    """Keep on a schema copy that holds only some enum values those as written, unless it keeps earlier ones."""
     obj.__dict__.setdefault(VALUES_AS_WRITTEN_KEY, values)
     return obj
 
 
 def _literal_constraints(obj: JsonSchemaObject, written: frozenset[str] = NO_KEYWORDS) -> dict[str, float | str]:
-    """Return the limits of the keywords a literal check decides that a schema sets and its field does not write."""
     keys = (key for key in obj.__constraint_field_order__ if key in LITERAL_DECIDABLE_KEYWORDS and key not in written)
     return _constraint_values(obj, keys, as_numbers=True)
 
@@ -167,7 +165,6 @@ def _literal_met(
 
 
 def _carried_constraint_keywords(data_type: DataType) -> frozenset[str]:
-    """Return the keywords that a type, or a member of a union it is, consumed itself, which its field leaves out."""
     if data_type in CONTAINERS.without("legacy-abstract-containers-as-unions"):
         return data_type._consumed_constraints
     return data_type._consumed_constraints.union(*(member._consumed_constraints for member in data_type.data_types))
@@ -202,7 +199,6 @@ def can_hold_array(data_type: DataType, *, models: bool) -> bool:
 
 
 def admits_array(obj: JsonSchemaObject) -> bool:
-    """Return whether the types a schema declares admit an array: it declares none, or an array is one of them."""
     return obj.type is None or "array" in declared_types(obj.type)
 
 
@@ -515,7 +511,6 @@ def literal_written(
 
 
 def check_literal_const(parser: ValueKeywordsHost, obj: JsonSchemaObject, const: object) -> None:
-    """Warn when a const does not meet every constraint beside it that the literal check decides."""
     if not parser.checks_literal_values:
         return
     decided, met, _ = _literal_met(obj, [const], NO_KEYWORDS)
@@ -626,7 +621,6 @@ def _field_holds_literal(parser: ValueKeywordsHost, data_type: DataType | None) 
 
 
 def has_effective_constraints(parser: ValueKeywordsHost, obj: JsonSchemaObject) -> bool:
-    """Return whether direct or derived constraints require a generated field."""
     if obj.properties or obj.patternProperties or obj.required:
         return False
     if obj.is_object or obj.propertyNames is not None:
@@ -655,7 +649,6 @@ def has_effective_constraints(parser: ValueKeywordsHost, obj: JsonSchemaObject) 
 
 
 def accepts_number_constraints(parser: ValueKeywordsHost, types: Sequence[str], format_: str | None) -> bool:
-    """Return whether a declared type of the schema holds numbers, as number, integer or a numeric string format."""
     format_ = format_ or "default"
     return any(
         type_ in {"number", "integer"}
@@ -671,7 +664,6 @@ def accepts_number_constraints(parser: ValueKeywordsHost, types: Sequence[str], 
 
 
 def declared_kinds(parser: ValueKeywordsHost, type_: str | list[str] | None, format_: str | None) -> DeclaredKinds:
-    """Return the JSON kinds whose keywords a schema's declared types hold, with its format."""
     if type_ is None:
         return DeclaredKinds()
     types = declared_types(type_)
@@ -739,7 +731,6 @@ def keywords_taken(
 def get_constraint_values(
     parser: ValueKeywordsHost, obj: JsonSchemaObject, data_type: DataType | None = None
 ) -> dict[str, Any]:
-    """Return JSON Schema constraint values, with the type-dependent keywords that the field takes."""
     return split_constraint_values(parser, obj, data_type)[0]
 
 
@@ -842,7 +833,6 @@ def type_enforced_keywords(parser: ValueKeywordsHost, obj: JsonSchemaObject, dat
 def mark_type_dependent_constraints(
     parser: ValueKeywordsHost, model_field: DataModelFieldBase, obj: JsonSchemaObject
 ) -> None:
-    """Remember the keywords the emitted type decides, so a scoped type override decides them again."""
     if not parser._type_override_imports:
         return
     declared = declared_constraint_keywords(parser, obj)
@@ -853,7 +843,6 @@ def mark_type_dependent_constraints(
 
 
 def is_fixed_length_tuple(parser: ValueKeywordsHost, obj: JsonSchemaObject) -> bool:
-    """Check if an array field represents a fixed-length tuple."""
     return (
         get_fixed_positional_items(parser, obj) is not None
         or get_fixed_length_homogeneous_tuple_length(parser, obj) is not None
@@ -861,7 +850,6 @@ def is_fixed_length_tuple(parser: ValueKeywordsHost, obj: JsonSchemaObject) -> b
 
 
 def get_fixed_length_homogeneous_tuple_length(parser: ValueKeywordsHost, obj: JsonSchemaObject) -> int | None:
-    """Return the length of an opted-in homogeneous fixed-length tuple."""
     if (
         not parser.use_tuple_for_fixed_length_arrays
         or obj.prefixItems is not None
@@ -934,7 +922,6 @@ def get_list_item_schemas(
     include_true_tail_schema: bool = False,
     force_prefix_items: bool = False,
 ) -> list[JsonSchemaObject | bool]:
-    """Return the item schemas whose union the list form of an array holds; none means any item."""
     if obj.prefixItems is not None and (force_prefix_items or has_prefix_items_tail_schema_or_boolean(parser, obj)):
         return positions_with_tail(type(parser), obj, "prefixItems", include_true_schema=include_true_tail_schema)
 
@@ -954,7 +941,6 @@ def get_list_item_schemas(
 
 
 def get_property_count_constraints(cls: type[ValueKeywordsHost], obj: JsonSchemaObject) -> dict[str, int]:
-    """Return dict length constraints derived from object property-count keywords."""
     constraints: dict[str, int] = {}
     if obj.minProperties is not None:
         constraints["minItems"] = obj.minProperties
@@ -994,7 +980,6 @@ def should_parse_empty_object_as_dict(parser: ValueKeywordsHost, obj: JsonSchema
 
 
 def get_array_max_items_constraints(cls: type[ValueKeywordsHost], obj: JsonSchemaObject) -> list[int]:
-    """Return the upper length bounds of an array: its first false position and each tuple its false tail closes."""
     max_items: list[int] = []
     for key, positions in (
         ("prefixItems", obj.prefixItems),
@@ -1048,7 +1033,6 @@ def get_contains_count_constraints(obj: JsonSchemaObject, *, counts_defined: boo
 
 
 def get_effective_array_length(cls: type[SchemaRefsHost], obj: JsonSchemaObject) -> int | None:
-    """Return the length that the effective length bounds fix, the bounds the length constraints come from."""
     derived = cls._get_array_items_constraints(obj)
     min_items = derived.get("minItems", obj.minItems)
     return min_items if min_items is not None and min_items == derived.get("maxItems", obj.maxItems) else None
@@ -1165,7 +1149,6 @@ def get_position_validation_keywords(
 
 
 def get_array_constraints(parser: ValueKeywordsHost, obj: JsonSchemaObject, data_type: DataType) -> dict[str, Any]:
-    """Return direct and boolean-schema array constraints."""
     constraints = get_constraint_values(parser, obj, data_type)
     constraints.update(parser._get_array_items_constraints(obj))
     return constraints
@@ -1175,7 +1158,6 @@ def get_first_false_schema_index(
     cls: type[ValueKeywordsHost],  # noqa: ARG001
     items: Sequence[JsonSchemaObject | bool],
 ) -> int | None:
-    """Return the first tuple/prefix item index that rejects every value."""
     return next((index for index, item in enumerate(items) if item is False), None)
 
 
@@ -1204,14 +1186,12 @@ def resolve_array_field_required_nullable(parser: ValueKeywordsHost, obj: JsonSc
 
 
 def get_scalar_data_type_from_json_value(parser: ValueKeywordsHost, value: object) -> DataType | None:
-    """Infer a normal Python type from a scalar JSON value."""
     if (type_ := _SCALAR_VALUE_TYPES.get(literal_value_kind(value))) is None:
         return None
     return parser.data_type_manager.get_data_type(type_)
 
 
 def get_data_type_from_json_value(parser: ValueKeywordsHost, value: object) -> DataType:
-    """Infer a normal Python type from a JSON value."""
     scalar_type = get_scalar_data_type_from_json_value(parser, value)
     if scalar_type is not None:
         return scalar_type
@@ -1277,7 +1257,6 @@ def bounded_const_type(parser: ValueKeywordsHost, const: object, obj: JsonSchema
 
 
 def _type_takes_const_bounds(parser: ValueKeywordsHost) -> bool:
-    """Return whether the type of a float const takes its bounds: under the option, where the field does not."""
     return (
         parser.use_bounds_for_float_const
         and not parser.field_constraints

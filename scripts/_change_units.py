@@ -177,7 +177,6 @@ class FileChange:
 
     @property
     def renamed(self) -> bool:
-        """Whether the file moved: it is on both sides under different paths."""
         return self.base is not None and self.head is not None and self.base != self.head
 
 
@@ -256,12 +255,10 @@ def file_changes(repo: Path, base: str, candidate: str | None) -> list[FileChang
 
 
 def _bytecode(path: str) -> bool:
-    """Whether a path is bytecode a run left in the tree (a working tree without an ignore file stages it)."""
     return "__pycache__" in Path(path).parts or path.endswith((".pyc", ".pyo"))
 
 
 def module_name(path: str) -> str:
-    """Return the dotted name of a module of the package from its path below the package."""
     parts = [PACKAGE, *Path(path).with_suffix("").parts]
     return ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
 
@@ -276,7 +273,6 @@ class Side:
         self.models: dict[str, SourceModule] = {}
 
     def model(self, path: str) -> SourceModule:
-        """Return the model of a module of this side by its path below the package."""
         if path not in self.models:
             name = module_name(path)
             self.models[path] = self.tree.module(name) if name in self.tree.paths else self._read(path, name)
@@ -291,7 +287,6 @@ class Side:
 
 
 def _key(model: SourceModule, token_start: Position, kind: int, text: str) -> tuple[int, str, int]:
-    """Return what the token diff compares of a token: its type, text and the indentation of its statement."""
     statement = model.statement_at(token_start[0])
     return kind, text, statement.col_offset if statement is not None else -1
 
@@ -313,7 +308,6 @@ def _hunk_tokens(model: SourceModule, lines: range) -> list[tuple[Position, tupl
 
 
 def changed_tokens(sides: dict[str, Side], change: FileChange) -> dict[str, set[Position]]:
-    """Return the tokens a Python file's hunks remove (base) and add (head), by start position."""
     found: dict[str, set[Position]] = {"base": set(), "head": set()}
     models = {
         side: sides[side].model(path) for side, path in zip(SIDES, (change.base, change.head), strict=True) if path
@@ -341,12 +335,10 @@ class Statement:
 
     @property
     def module(self) -> str:
-        """The dotted name of its module."""
         return module_name(self.path)
 
 
 def _statements(model: SourceModule) -> Iterator[tuple[ast.stmt, Scope]]:
-    """Yield the statements of the module body and of every class body that runs at import, with their scope."""
     scopes = [model.module_scope]
     while scopes:
         scope = scopes.pop()
@@ -355,7 +347,6 @@ def _statements(model: SourceModule) -> Iterator[tuple[ast.stmt, Scope]]:
 
 
 def _binding_key(model: SourceModule, node: ast.stmt, scope: Scope) -> str:
-    """Return the key a statement binds under: a definition's qualname, else the names it binds and its kind."""
     extent = model.extent(node)
     defined = {child.node: child for child in scope.children}
     if node in defined:
@@ -365,13 +356,11 @@ def _binding_key(model: SourceModule, node: ast.stmt, scope: Scope) -> str:
 
 
 def class_order(model: SourceModule, scope: Scope) -> list[str]:
-    """Return the binding keys of the statements of a class body that bind names, in source order."""
     keys = [_binding_key(model, node, scope) for node in getattr(scope.node, "body", [])]
     return [key for key in keys if "|" not in key or key.split("|")[-2]]
 
 
 def reordered_classes(before: SourceModule, after: SourceModule) -> list[tuple[Scope, Scope]]:
-    """Return the classes of a module on both sides whose binding statements both sides hold come in another order."""
     heads = {(scope.qualname, scope.ordinal): scope for scope in after.scopes if scope.kind == "class"}
     found = []
     for scope in before.scopes:
@@ -383,7 +372,6 @@ def reordered_classes(before: SourceModule, after: SourceModule) -> list[tuple[S
 
 
 def _free_names(model: SourceModule, node: ast.stmt) -> set[str]:
-    """Return the names a statement reads from its module or from builtins."""
     extent = model.extent(node)
     return {
         reference.name
@@ -460,7 +448,6 @@ class Moves:
         return set(before[: before.index(removed.key)]) & common == set(after[: after.index(added.key)]) & common
 
     def _dropped(self, removed: Statement) -> bool:
-        """Whether a pair no longer holds: a free name leads elsewhere, or the class around it is another class."""
         added = self.pairs.get(id(removed))
         if added is None:
             return False
@@ -473,7 +460,6 @@ class Moves:
         return not all(self.corresponds(removed.module, added.module, name) for name in names)
 
     def _definitions(self, side: str, module: str, name: str) -> set[tuple[str, ...]]:
-        """Return where a module-level name of a module of a side leads, as comparable keys."""
         tree = self.sides[side].tree
         if module not in tree.paths:
             return {("unreadable", module, name)}
@@ -488,14 +474,12 @@ class Moves:
         return found
 
     def corresponds(self, base_module: str, head_module: str, name: str) -> bool:
-        """Whether a name read in a base module and in a head module resolves to corresponding bindings."""
         before, after = self._definitions("base", base_module, name), self._definitions("head", head_module, name)
         return all(any(self._pairs_with(item, other) for other in after) for item in before) and all(
             any(self._pairs_with(item, other) for item in before) for other in after
         )
 
     def _pairs_with(self, before: tuple[str, ...], after: tuple[str, ...]) -> bool:
-        """Whether a base and a head definition correspond: the same name in paired modules, or moved together."""
         if before[0] != after[0] or before[0] in {"unreadable", "cycle"}:
             return False
         if before[0] not in {"package", "module", "attribute"}:
@@ -509,7 +493,6 @@ class Moves:
         return partner is not None and partner is self.by_line.get(("head", after[1], int(after[3])))
 
     def moved_lines(self, side: str) -> dict[str, set[int]]:
-        """Return the lines of the paired statements of a side, by path."""
         found: dict[str, set[int]] = {}
         for statement in {id(item): item for item in self.by_line.values()}.values():
             if statement.side == side and id(statement) in self.pairs:
@@ -520,7 +503,6 @@ class Moves:
 
 
 def changes(repo: Path, base: str, candidate: str | None, roots: dict[str, Path]) -> tuple[dict[str, Side], Changes]:
-    """Return the sides and what the candidate changes: changed tokens per side and path, and the changed files."""
     sides = {name: Side(name, roots[name]) for name in SIDES}
     found = Changes()
     lines: dict[str, dict[str, set[int]]] = {"base": {}, "head": {}}
@@ -576,7 +558,6 @@ def changes(repo: Path, base: str, candidate: str | None, roots: dict[str, Path]
 
 
 def _moved_meaning(moves: Moves, change: FileChange) -> set[Position]:
-    """Return the tokens of the statements of a renamed file whose free names no longer resolve as they did."""
     base, head = module_name(change.base or ""), module_name(change.head or "")
     model = moves.sides["head"].model(change.head or "")
     found: set[Position] = set()
@@ -671,7 +652,6 @@ class Code:
         return [self.path, code.co_qualname, code.co_firstlineno, *first_position(code)]
 
     def lifted(self, scope: Scope) -> Scope:
-        """Return the scope itself, or the nearest enclosing one that has a code object on this interpreter."""
         probe: Scope | None = scope
         while probe is not None and probe not in self.objects:
             probe = probe.parent
@@ -682,7 +662,6 @@ class Code:
         return offset if text.isascii() else len(text.encode()[:offset].decode(errors="replace"))
 
     def instructions(self, scope: Scope) -> list[Positioned]:
-        """Return the instructions of a scope's code object with a position: start, end, offset, and if evidence."""
         return self._positioned(scope)[0]
 
     def nops(self, scope: Scope, spans: Iterable[tuple[Position, Position]]) -> list[int]:
@@ -729,7 +708,6 @@ class Code:
 
 
 def _same_probe(one: Probe, other: Probe) -> bool:
-    """Whether two probes need the same thing to run (where each was found aside)."""
     keys = ("kind", "code", "offsets", "file", "readers")
     return all(getattr(one, key) == getattr(other, key) for key in keys)
 
@@ -771,7 +749,6 @@ class Mapper:
         """The code objects (path, qualname) that compile a typing-only token: what only type checkers read."""
 
     def code(self, path: str) -> Code:
-        """Return the code objects of a module of this side."""
         if path not in self.codes:
             self.codes[path] = Code(self.side.model(path), path)
         return self.codes[path]
@@ -800,7 +777,6 @@ class Mapper:
 
     @staticmethod
     def _compiling(code: Code, position: Position) -> list[Scope]:
-        """Return the code objects a token compiles into: its owner's, and for a header token the enclosing one's."""
         model = code.model
         found = [code.lifted(model.owner(*position))]
         header = model.header_of(*position)
@@ -809,7 +785,6 @@ class Mapper:
         return found
 
     def probes(self, code: Code, position: Position) -> list[tuple[Scope, Probe, str]]:
-        """Return the probes a changed token needs, each with the unit (scope) it belongs to and a note."""
         model = code.model
         header = model.header_of(*position)
         owner = code.lifted(model.owner(*position))
@@ -830,7 +805,6 @@ class Mapper:
 
     @staticmethod
     def _body_probe(code: Code, owner: Scope, position: Position) -> Probe:
-        """Return the instruction probe of a token: inside its innermost node, never outside its segment."""
         model = code.model
         segment = model.segment(*position)
         spans = segment.spans
@@ -924,7 +898,6 @@ def target_names(model: SourceModule, statement: ast.stmt, scope: Scope, positio
 
 
 def _element_pairs(statement: ast.stmt) -> list[tuple[ast.AST, ...]]:
-    """Return each target of a tuple or list assignment with the value it gets, where each gets one element."""
     targets = getattr(statement, "targets", [])
     targets = targets[0] if len(targets) == 1 else None
     values = getattr(statement, "value", None)
@@ -979,7 +952,6 @@ class Readers:
         self.leads: dict[str, frozenset[str]] = {}
 
     def code(self, path: str) -> Code:
-        """Return the code objects of a module of this side."""
         if path not in self.codes:
             self.codes[path] = Code(self.side.model(path), path)
         return self.codes[path]
@@ -994,7 +966,6 @@ class Readers:
         return self.found[key]
 
     def canonical(self, origin: str) -> frozenset[str]:
-        """Return the dotted paths an origin names: itself and where the package's imports and re-exports lead it."""
         if (found := self.leads.get(origin)) is None:
             found = self.leads[origin] = self._canonical(origin, frozenset())
         return found
@@ -1013,7 +984,6 @@ class Readers:
         return frozenset(found)
 
     def _names(self, dotted: str, name: str) -> set[str]:
-        """Return the names a binding is imported under anywhere in the package: its own and each re-export's."""
         names = {name}
         while True:
             word = re.compile(rf"\b(?:{'|'.join(map(re.escape, sorted(names)))})\b")
@@ -1093,7 +1063,6 @@ class Readers:
     def _reader(
         self, path: str, node: ast.expr, receiver: list[str] | None, chain: list[str] | None
     ) -> list[dict[str, object]]:
-        """Return the reader of a load: the instructions inside it, the last one alone where it checks its object."""
         if chain == ["?"]:
             return []
         code = self.code(path)
@@ -1144,7 +1113,6 @@ def _instructions(code: CodeType) -> list[tuple[tuple[str, object], int | None]]
 
 
 def changed_bindings(codes: dict[str, Code], scopes: dict[str, Scope]) -> dict[str, list[str]]:
-    """Return, per side, the names bound by the statements of a module body whose compiled instructions differ."""
     found = {side: _instructions(codes[side].objects[scopes[side]]) for side in SIDES}
     keys = {side: [item for item, _ in found[side]] for side in SIDES}
     lines: dict[str, set[int | None]] = {side: set() for side in SIDES}
@@ -1397,7 +1365,6 @@ def function_docstring(model: SourceModule, position: Position) -> bool:
 
 
 def _deferred(sides: dict[str, Side], found: Changes) -> bool:
-    """Whether any changed token is a function annotation under the future import (the reader sites then matter)."""
     return any(
         sides[side].model(path).typing_only(*position) == "deferred-annotation"
         for side in SIDES

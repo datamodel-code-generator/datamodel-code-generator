@@ -214,7 +214,6 @@ class BuildRecord:
 
     @property
     def root(self) -> bool:
-        """Return whether every builder frame open when the model was recorded built a model."""
         return all(frame.model is not None for frame in self.frames if frame.claim is None)
 
     def claim_for(self, reference: object) -> Claim | None:
@@ -245,7 +244,6 @@ class NamingFrames:
     __slots__ = ("_claims", "_stack", "_variant_bases")
 
     def __init__(self) -> None:
-        """Start with no frame open."""
         self._stack: list[BuildFrame] = []
         self._variant_bases: dict[ModelKey, object] = {}
         self._claims: dict[ModelKey, Claim] = {}
@@ -256,7 +254,6 @@ class NamingFrames:
         return frame
 
     def close(self) -> None:
-        """Close the innermost frame."""
         self._stack.pop()
 
     @staticmethod
@@ -306,13 +303,11 @@ class NamingScope:
     __slots__ = ("_claim", "_frame", "_frames")
 
     def __init__(self, frames: NamingFrames | None = None, claim: Claim | None = None) -> None:
-        """Hold the frames to open a frame in, if any, and the claim the frame makes."""
         self._frames = frames
         self._claim = claim
         self._frame: BuildFrame | None = None
 
     def __enter__(self) -> NamingScope:
-        """Open the frame."""
         if self._frames is not None:
             self._frame = self._frames.open(self._claim)
         return self
@@ -323,7 +318,6 @@ class NamingScope:
         _exc_value: BaseException | None,
         _traceback: TracebackType | None,
     ) -> None:
-        """Close the frame."""
         if self._frames is not None:
             self._frames.close()
 
@@ -392,7 +386,6 @@ class NameClaim:
 
     @property
     def name(self) -> str:
-        """The name L1 gave the model, its module included."""
         return f"{self.module}{self.cls}"
 
 
@@ -437,7 +430,6 @@ class NamingRules:
 
     @property
     def legacy(self) -> bool:
-        """Whether no rule is on, so the plan names no model."""
         return not (self.strategy or self.allof_union_members)
 
 
@@ -455,7 +447,6 @@ class PlannedName:
 
     @property
     def name(self) -> str:
-        """The name the plan gives the model, its module included."""
         return f"{self.module}{self.cls}"
 
 
@@ -885,7 +876,6 @@ def _planned(
     restores: Mapping[ModelKey, NameRestore],
     claims: Mapping[ModelKey, NameClaim],
 ) -> NamingPlan:
-    """Return the plan of the names that differ from those L1 gave, in module, class or base, and the restores."""
     return NamingPlan(
         rules,
         {

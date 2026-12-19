@@ -408,7 +408,6 @@ def _combined(parts: list[tuple[Requirement, ...] | None]) -> tuple[Requirement,
 
 
 def _merged(chosen: Requirement, alternative: Requirement) -> Requirement:
-    """Return what meeting both requirements needs: every scheme of either, with all the scopes either needs of it."""
     merged: dict[str, dict[str, None]] = {}
     for name, scopes in (*chosen, *alternative):
         merged.setdefault(name, {}).update(dict.fromkeys(scopes))
@@ -421,7 +420,6 @@ def _undescribed(value: YamlValue) -> YamlValue:
 
 
 def _unordered(security: tuple[Requirement, ...] | None) -> _Unordered | None:
-    """Return a security's alternatives as a set, each the set of its schemes with their scopes, in no order."""
     if security is None:
         return None
     return frozenset(frozenset((name, frozenset(scopes)) for name, scopes in alternative) for alternative in security)
@@ -652,7 +650,6 @@ class _Reader:
         return servers
 
     def channels(self) -> Iterator[ReadChannel]:
-        """Yield every channel the document lists, in document order."""
         holder = self.document.root.child("channels")
         for key, value in as_mapping(self.document.value(holder)).items():
             use_site = holder.child(name := str(key))
@@ -935,7 +932,6 @@ class _Reader:
         return [(server, security) for server, security in found if server is not None]
 
     def parameters(self, declaration: SchemaLocation, channel: Mapping[str, YamlValue]) -> Iterator[ReadParameter]:
-        """Yield the parameters of a channel's address, with the schema an AsyncAPI 2 parameter declares."""
         holder = declaration.child("parameters")
         for key, value in as_mapping(channel.get("parameters")).items():
             if (found := self.document.resolved(value, holder.child(name := str(key)))) is None:
@@ -1066,7 +1062,6 @@ class _Reader:
         return operation, (operation.get("security"), holder)
 
     def message(self, walked: WalkedMessage, action: object, skips: Skips) -> Iterator[ReadMessage]:
-        """Yield one message as the application sends or receives it, recording why a client cannot read its payload."""
         declaration = walked.declaration
         message = as_mapping(self.document.value(declaration))
         pointer = declaration.pointer

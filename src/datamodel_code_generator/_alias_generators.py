@@ -32,19 +32,16 @@ _SNAKE_STEPS: Final = (
 
 
 def to_pascal(snake: str, target_python_version: PythonVersion | None = None) -> str:
-    """Convert a snake_case string to PascalCase."""
     return _PASCAL_UNDERSCORE.sub(lambda match: match.group(1), title(snake, target_python_version))
 
 
 def to_camel(snake: str, target_python_version: PythonVersion | None = None) -> str:
-    """Convert a snake_case string to camelCase, keeping camelCase input without a digit before a lowercase letter."""
     if _CAMEL_ALREADY.match(snake) and not _DIGIT_LOWER.search(snake):
         return snake
     return _LEADING_UPPER.sub(lambda match: match.group(1).lower(), to_pascal(snake, target_python_version))
 
 
 def to_snake(camel: str, target_python_version: PythonVersion | None = None) -> str:
-    """Convert a PascalCase, camelCase, or kebab-case string to snake_case."""
     snake = camel
     for step in _SNAKE_STEPS:
         snake = step.sub(lambda match: f"{match.group(1)}_{match.group(2)}", snake)
@@ -61,7 +58,6 @@ _GENERATORS: Final[dict[str, Callable[[str, PythonVersion | None], str]]] = {
 def generate_alias(
     generator_name: str, field_name: str, target_python_version: PythonVersion | None = None
 ) -> str | None:
-    """Return the alias that the named generator gives a field, or None for a generator dcg cannot run."""
     generate = next((generate for name, generate in _GENERATORS.items() if name == generator_name), None)
     if generate is None:
         return None

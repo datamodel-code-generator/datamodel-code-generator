@@ -22,7 +22,6 @@ class PythonTypeExpr:
     __slots__ = ()
 
     def __deepcopy__(self, _memo: dict[int, object]) -> PythonTypeExpr:
-        """Share immutable expressions across copied model graphs."""
         return self
 
 
@@ -180,7 +179,6 @@ class PythonTypeLiteralValue(PythonTypeExpr):
             raise ValueError(msg)
 
     def __eq__(self, other: object) -> bool:
-        """Compare both the literal value and its exact Python type."""
         return (
             isinstance(other, PythonTypeLiteralValue)
             and type(self.value) is type(other.value)
@@ -188,7 +186,6 @@ class PythonTypeLiteralValue(PythonTypeExpr):
         )
 
     def __hash__(self) -> int:
-        """Hash consistently with type-sensitive literal equality."""
         return hash((type(self.value), self.value))
 
 
@@ -232,7 +229,6 @@ _COMMON_TYPE_NAMES = {
 
 
 def python_type_name(value: str) -> PythonTypeName:
-    """Return a shared semantic node for common unqualified names."""
     return _COMMON_TYPE_NAMES.get(value) or PythonTypeName(value)
 
 
@@ -288,7 +284,6 @@ def _with_children(
 
 
 def render_python_type_expr(expression: PythonTypeExpr) -> str:  # ruff: ignore[too-many-return-statements, too-many-branches]
-    """Render an expression with stable formatting and no AST round trip."""
     match expression:
         case PythonTypeName() | PythonTypeBoundName() | PythonTypeOpaqueText():
             return expression.value
@@ -338,7 +333,6 @@ if TYPE_CHECKING:
 
 
 def __getattr__(name: str) -> object:
-    """Load the raw-text parser only when the compatibility API requests it."""
     if name != "parse_python_type_annotation":
         raise AttributeError(name)
 
@@ -402,7 +396,6 @@ def _iter_names(expression: PythonTypeExpr, *, form: _NameForm) -> Iterator[str]
 
 
 def iter_python_type_expr_names(expression: PythonTypeExpr) -> Iterator[str]:
-    """Yield semantic leaf names in stable structure order."""
     return _iter_names(expression, form="terminal")
 
 
@@ -412,7 +405,6 @@ def iter_python_type_expr_head_names(expression: PythonTypeExpr) -> Iterator[str
 
 
 def python_type_expr_base_name(expression: PythonTypeExpr) -> str:
-    """Return the terminal base name of an annotation expression."""
     if isinstance(expression, PythonTypeSubscript):
         return python_type_expr_base_name(expression.base)
     if isinstance(expression, PythonTypeName | PythonTypeBoundName):
@@ -425,7 +417,6 @@ def python_type_expr_base_name(expression: PythonTypeExpr) -> str:
 
 
 def python_type_expr_arguments(expression: PythonTypeExpr) -> tuple[PythonTypeExpr, ...]:
-    """Return top-level generic or union arguments."""
     if isinstance(expression, PythonTypeSubscript):
         return expression.arguments
     if isinstance(expression, PythonTypeUnion):
@@ -449,7 +440,6 @@ def iter_python_type_expr_built_leaves(expression: PythonTypeExpr) -> Iterator[P
 
 
 def iter_python_type_expr_qualified_names(expression: PythonTypeExpr) -> Iterator[str]:
-    """Yield dotted syntactic and runtime names in stable traversal order."""
     return _iter_names(expression, form="qualified")
 
 
@@ -457,7 +447,6 @@ def rewrite_python_type_expr(
     expression: PythonTypeExpr,
     transform_leaf: Callable[[PythonTypeExpr], PythonTypeExpr],
 ) -> PythonTypeExpr:
-    """Rewrite leaves while sharing every unchanged immutable subtree."""
     if (children := _children(expression, "all")) is None:
         return transform_leaf(expression)
     return _with_children(

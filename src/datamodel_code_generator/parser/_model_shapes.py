@@ -144,15 +144,12 @@ class ReuseGroups:
     """The model keys of the models whose names yield, which every other user orders after the others."""
 
     def is_typed_map_value(self, model: _Referenced) -> bool:
-        """Return whether a model yields the canonical place to the models that do not."""
         return model_key_of(model.reference) in self.typed_map_values
 
     def site_models_last(self, models: list[ReferencedT]) -> list[ReferencedT]:
-        """Order the site models after the others, which then stay canonical in same-name deduplication."""
         return _yielding_last(models, self.site_models)
 
     def typed_map_values_last(self, models: list[ReferencedT]) -> list[ReferencedT]:
-        """Order the models whose names yield after the others, which then stay canonical and keep their names."""
         return _yielding_last(models, self.typed_map_values)
 
     def yields_to(self, model: _Referenced, other: _Referenced) -> bool:
@@ -160,7 +157,6 @@ class ReuseGroups:
         return self.is_typed_map_value(model) and not self.is_typed_map_value(other)
 
     def canonical_pair(self, first: ReferencedT, duplicate: ReferencedT) -> tuple[ReferencedT, ReferencedT]:
-        """Return the canonical and the duplicate of a pair that a user found in model order."""
         return (duplicate, first) if self.yields_to(first, duplicate) else (first, duplicate)
 
 
@@ -172,12 +168,10 @@ def _yielding_last(models: list[ReferencedT], yielding: frozenset[ModelKey]) -> 
 
 
 def skips_root_model(row: ShapeRow, *, collapse_root_models: bool) -> bool:
-    """Return whether the user of a row leaves root models out of the comparison."""
     return row.root_models == "skipped" or (row.root_models == "skipped-when-collapsed" and collapse_root_models)
 
 
 def reuse_candidate_key(model_type: type, bases: Iterable[Hashable], field_names: Iterable[str | None]) -> Key:
-    """Return what a reuse duplicate shares with the model it duplicates before rendering: type, bases, field names."""
     return model_type, tuple(bases), tuple(field_names)
 
 
@@ -201,7 +195,6 @@ class _ImportLike(Protocol):
 
 
 def stdout_fingerprint(rendered: str, imports: Iterable[_ImportLike]) -> Key:
-    """Return the final rendered definition of a model and its imports with aliases equal to their names dropped."""
     return rendered, tuple(
         sorted({
             (False, "", import_.import_, "")

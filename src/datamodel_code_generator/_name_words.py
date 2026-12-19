@@ -21,7 +21,6 @@ ASCII_WORD: Final = re.compile(r"[A-Za-z0-9]+")
 
 
 def first_upper(text: str) -> str:
-    """Return text with its first character upper-cased and the others as written."""
     return f"{text[:1].upper()}{text[1:]}"
 
 

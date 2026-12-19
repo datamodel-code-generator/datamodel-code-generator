@@ -157,7 +157,6 @@ def rejected_patterns(fields: Iterable[FieldUseBinding]) -> frozenset[str]:
 
 
 def _type_patterns(value: TypeView) -> Iterator[str]:
-    """Yield the patterns of a type's constrained strings, those of its arguments and members included."""
     match value:
         case ConstructorType():
             yield from _keyword_patterns(value.keywords)
@@ -177,7 +176,6 @@ def _keyword_patterns(keywords: Iterable[tuple[str, TypeArgument]]) -> Iterator[
 
 
 def _written(value: TypeArgument) -> object:
-    """Return the value a keyword argument writes: a literal's, that of the source text of one, else None."""
     if isinstance(value, SourceExpression):
         return literal_eval(value.text)
     return value.value if isinstance(value, LiteralScalar) else None
@@ -186,21 +184,18 @@ def _written(value: TypeArgument) -> object:
 def _argument(
     name: str, use: TypeUseBinding | None, coded: Container[TypeUseId], *, required: bool = False
 ) -> ToolArgumentSpec | None:
-    """Return the argument of a type use that has a codec, or None."""
     if use is None or use.type is None or use.id not in coded:
         return None
     return ToolArgumentSpec(name=name, use=use, required=required)
 
 
 def _credential(parameter: ParameterSpec, secret: dict[str, frozenset[str]]) -> bool:
-    """Return whether a parameter sits at a credential's position, which the client fills and no tool argument may."""
     if (names := secret.get(parameter.location)) is None:
         return False
     return (parameter.wire_name.lower() if parameter.location == "header" else parameter.wire_name) in names
 
 
 def _body_media(spec: OperationSpec) -> MediaSpec | None:
-    """Return the request media a tool sends its body as: the one a call sends by default, else the first JSON one."""
     assert spec.body is not None
     media = spec.body.media
     if (default := spec.body.default) is not None:
@@ -215,7 +210,6 @@ def _reasons(
     coded: Container[TypeUseId],
     secret: dict[str, frozenset[str]],
 ) -> Iterator[str]:
-    """Yield why an operation has no tool: an argument or a success result that is no JSON value, or a HEAD method."""
     if spec.head:
         yield "a HEAD response has no body to return"
     taken = {item.name for item in arguments}
@@ -238,5 +232,4 @@ def _reasons(
 
 
 def _subject(spec: OperationSpec) -> str:
-    """Return how a warning names an operation: its method and path, and its client method."""
     return f"{spec.contract.method.upper()} {spec.contract.path} (client.{spec.resource}.{spec.name})"

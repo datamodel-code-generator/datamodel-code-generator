@@ -81,14 +81,12 @@ class APIGenerationError(Error):
     """Report target failures as ordinary dcg errors, retaining internal findings in phase order."""
 
     def __init__(self, diagnostics: tuple[Diagnostic, ...], *, option_prefix: str | None = None) -> None:
-        """Keep the internal findings and describe errors without diagnostic codes or stages."""
         self.diagnostics = diagnostics
         self.option_prefix = option_prefix
         super().__init__(error_text(diagnostics, option_prefix))
 
 
 def error_text(diagnostics: Iterable[Diagnostic], option_prefix: str | None = None) -> str:
-    """Describe findings as an error describes them: each at its location or option, without codes or stages."""
     return "; ".join(_error_message(item, option_prefix) for item in diagnostics)
 
 

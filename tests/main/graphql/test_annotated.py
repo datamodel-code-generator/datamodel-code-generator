@@ -45,7 +45,6 @@ def test_annotated(output_file: Path) -> None:
 
 
 def test_annotated_use_standard_collections(output_file: Path) -> None:
-    """Test GraphQL annotated types with standard collections."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "annotated.graphql",
         output_path=output_file,
@@ -60,7 +59,6 @@ def test_annotated_use_standard_collections(output_file: Path) -> None:
 
 
 def test_annotated_use_standard_collections_use_union_operator(output_file: Path) -> None:
-    """Test GraphQL annotated types with standard collections and union operator."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "annotated.graphql",
         output_path=output_file,
@@ -108,7 +106,6 @@ def test_annotated_use_union_operator(output_file: Path) -> None:
 
 
 def test_annotated_field_aliases(output_file: Path) -> None:
-    """Test GraphQL annotated types with field aliases."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "field-aliases.graphql",
         output_path=output_file,

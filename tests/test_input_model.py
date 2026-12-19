@@ -236,7 +236,6 @@ def test_input_model_dict_without_type_error(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test that dict without --input-file-type raises error."""
     run_input_model_error_and_assert(
         input_model="tests.data.python.input_model.dict_schemas:USER_SCHEMA",
         extra_args=["--output", str(tmp_path / "output.py")],
@@ -2371,7 +2370,6 @@ def test_input_model_ref_strategy_reuse_all_no_regeneration(tmp_path: Path) -> N
 
 
 def test_input_model_ref_strategy_without_input_model(tmp_path: Path) -> None:
-    """Test that --input-model-ref-strategy is ignored without --input-model."""
     schema_file = tmp_path / "schema.json"
     schema_file.write_text('{"type": "object", "properties": {"name": {"type": "string"}}}')
 
@@ -2446,7 +2444,6 @@ def test_input_model_ref_strategy_typeddict_reuse_foreign(tmp_path: Path) -> Non
 
 
 def test_input_model_ref_strategy_reuse_foreign_same_family_typeddict(tmp_path: Path) -> None:
-    """Test reuse-foreign imports TypedDict when output is TypedDict (same family)."""
     run_input_model_and_assert(
         input_model="tests.data.python.input_model.mixed_nested:ModelWithTypedDict",
         output_path=tmp_path / "output.py",
@@ -2474,7 +2471,6 @@ def test_input_model_ref_strategy_reuse_foreign_different_family_regenerate(tmp_
 
 
 def test_input_model_ref_strategy_reuse_foreign_same_family_dataclass(tmp_path: Path) -> None:
-    """Test reuse-foreign imports dataclass when output is dataclass (same family)."""
     run_input_model_and_assert(
         input_model="tests.data.python.input_model.mixed_nested:ModelWithDataclass",
         output_path=tmp_path / "output.py",
@@ -3059,7 +3055,6 @@ def test_simple_type_name_none_type() -> None:
 
 
 def test_simple_type_name_generic_type() -> None:
-    """Test _simple_type_name with generic type (has origin)."""
     from datamodel_code_generator.input_model import _simple_type_name
 
     result = _simple_type_name(list[str])

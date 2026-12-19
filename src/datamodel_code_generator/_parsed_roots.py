@@ -25,14 +25,12 @@ _PARSED_ROOTS: ContextVar[list[ParsedRoot] | None] = ContextVar("parsed_roots", 
 
 @contextlib.contextmanager
 def parsed_roots_recorded() -> Generator[list[ParsedRoot]]:
-    """Record the schemas the walk of the generations run inside parses, in the order it parses them."""
     record: list[ParsedRoot] = []
     with context_values({_PARSED_ROOTS: record}):
         yield record
 
 
 def parsed_roots_restarted() -> None:
-    """Forget the roots of the parse before, where a parse starts: a record describes the one parse generation keeps."""
     if (record := _PARSED_ROOTS.get()) is not None:
         record.clear()
 

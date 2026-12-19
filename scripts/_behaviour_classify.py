@@ -96,7 +96,6 @@ class Change:
 
     @property
     def behaviour(self) -> bool:
-        """Whether the change can change behaviour (a new name or module cannot)."""
         return self.aspect not in INFO_ASPECTS
 
     def line(self) -> str:
@@ -146,7 +145,6 @@ def _order_changed(old: list[str] | None, new: list[str] | None) -> bool:
 
 
 def item_changes(module: str, name: str, old: dict[str, Any], new: dict[str, Any]) -> list[Change]:
-    """Return the changes of one public name present on both sides."""
     if old == new:
         return []
     if old.get("kind") != new.get("kind"):
@@ -166,7 +164,6 @@ def item_changes(module: str, name: str, old: dict[str, Any], new: dict[str, Any
 
 
 def module_changes(module: str, old: dict[str, Any], new: dict[str, Any]) -> list[Change]:
-    """Return the changes between two signatures of one module."""
     old_items, new_items = old.get("items", {}), new.get("items", {})
     changes = [
         Change(module, name, "numbered-name-removed" if NUMBERED.match(name) else "name-removed", "removed")
@@ -196,7 +193,6 @@ def import_paths(signature: dict[str, Any]) -> dict[str, set[str]]:
 
 
 def diff(old: dict[str, Any], new: dict[str, Any]) -> list[Change]:
-    """Return every change between two signatures, modules and re-exports included."""
     if "package" not in old and "package" not in new:
         return module_changes("__init__", old, new)
     old_modules, new_modules = _modules(old), _modules(new)
@@ -230,7 +226,6 @@ def diff(old: dict[str, Any], new: dict[str, Any]) -> list[Change]:
 
 
 def import_errors(signature: dict[str, Any]) -> dict[str, str]:
-    """Return the import error of each module that failed to import."""
     return {module: sig["import_error"] for module, sig in _modules(signature).items() if "import_error" in sig}
 
 
@@ -257,7 +252,6 @@ def unusable_output_error(signature: dict[str, Any]) -> str | None:
 
 
 def unusable_items(signature: dict[str, Any]) -> set[tuple[str, str]]:
-    """Return the (module, name) pairs no validator can be built for, or whose introspection failed."""
     unusable = set()
     for module, sig in _modules(signature).items():
         for key in ("decoders", "adapters"):
@@ -323,7 +317,6 @@ def payload_changes(old: dict[str, Any], new: dict[str, Any]) -> list[Change]:
 
 
 def rejects_every_valid_payload(signature: dict[str, Any], valid_ids: frozenset[str]) -> bool:
-    """Return whether a side accepts none of the schema-valid payloads (it could not be depended on)."""
     verdicts = (signature.get("payloads") or {}).get("verdicts") or {}
     checked = [verdicts[key] for key in valid_ids if key in verdicts]
     return bool(checked) and all(verdict != "accept" for verdict in checked)
@@ -339,7 +332,6 @@ class Allowlist:
 
     @classmethod
     def load(cls, path: Path) -> Allowlist:
-        """Read an allowlist file."""
         data = tomllib.loads(path.read_text(encoding="utf-8"))
         return cls(data.get("base"), list(data.get("accepted", [])), list(data.get("base_skip", [])))
 
@@ -360,7 +352,6 @@ class Allowlist:
         return _names_input(entry, input_path) and backend in entry.get("backends", [backend])
 
     def match(self, input_path: str, backend: str, change: Change) -> int | None:
-        """Return the index of the first entry that accepts the change, or None."""
         for index, entry in enumerate(self.entries):
             if not self.covers(index, input_path, backend):
                 continue
@@ -462,7 +453,6 @@ def classify_cell(  # ruff: ignore[too-many-return-statements]
     same_bytes: bool = False,
     valid_payloads: frozenset[str] = frozenset(),
 ) -> Verdict:
-    """Classify one cell from both sides' generation status and signatures."""
     if not base.generated and not candidate.generated:
         return Verdict("both-fail")
     if not base.generated:
@@ -711,12 +701,10 @@ def _line_matches(line: str, selector: CellSelector) -> bool:
 
 
 def _line_kind(line: str) -> CellKind:
-    """Return the kind of difference a change line shows: exit, warnings or messages by its aspect, else output."""
     return ASPECT_KINDS.get(_line_aspect(line), CellKind.OUTPUT)
 
 
 def _feature_applies(feature: str, cell: RunCell) -> bool:
-    """Return whether an experimental feature is in a cell: its option is set, or the cell's input is of its type."""
     kind, _, name = feature.partition(".")
     if kind == "input-format":
         return cell.file_type == name
@@ -770,7 +758,6 @@ def evidence_problem(record: Record, cell: RunCell, found: frozenset[CellKind], 
 
 
 def _admits(record: Record) -> frozenset[CellKind]:
-    """Return the kinds of a cell's difference a record's category admits; a record without a category admits none."""
     return frozenset() if record.category is None else RULES[record.category].cells.kinds
 
 
@@ -893,7 +880,6 @@ def judge(cell: RunCell, found: frozenset[CellKind], records: Sequence[Record], 
 
 
 def _read(text: str) -> SourceModule:
-    """Return the model of a module's text with the docstring of the module, each class and each function dropped."""
     model = SourceModule(text, "<rule (b)>")
     for scope in model.scopes:
         body = getattr(scope.node, "body", None) if scope.kind in {"module", "class", "function"} else None
@@ -983,7 +969,6 @@ def _config_values(scope: Scope) -> list[tuple[str, ast.AST]]:
 
 
 def _unions(node: ast.AST) -> Iterable[tuple[ast.AST, list[ast.expr]]]:
-    """Yield each union below a node with its members (a union nested in a union is part of the outer one)."""
     if (members := _union_members(node)) is not None:
         yield node, members
         for member in members:
@@ -994,7 +979,6 @@ def _unions(node: ast.AST) -> Iterable[tuple[ast.AST, list[ast.expr]]]:
 
 
 def _where(scope: Scope) -> str:
-    """Return where a scope is: its qualified name and its ordinal, as the source model pairs scopes across texts."""
     return f"{scope.qualname}#{scope.ordinal}"
 
 

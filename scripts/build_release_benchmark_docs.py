@@ -179,7 +179,6 @@ def _note_from_raw(raw: object, *, path: Path, index: int) -> BenchmarkNote:
 
 
 def load_benchmark_notes(path: Path | None = NOTES_PATH) -> tuple[BenchmarkNote, ...]:
-    """Load optional human-authored release benchmark notes."""
     if path is None or not path.exists():
         return ()
     payload = json.loads(path.read_text(encoding="utf-8"))
@@ -194,7 +193,6 @@ def load_benchmark_notes(path: Path | None = NOTES_PATH) -> tuple[BenchmarkNote,
 
 
 def load_benchmark_data(path: Path = DATA_PATH, *, notes_path: Path | None = NOTES_PATH) -> BenchmarkData:
-    """Load and validate release benchmark JSON data."""
     payload = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(payload, dict):
         msg = f"Benchmark data in {path} must be a JSON object"
@@ -267,7 +265,6 @@ def _scenario_table_lines(data: BenchmarkData) -> tuple[str, ...]:
 
 
 def render_scenario_guidance(data: BenchmarkData) -> tuple[str, ...]:
-    """Render static benchmark scenario and metric guidance from the loaded data."""
     lines = [
         "## Scenario Guide",
         "",
@@ -309,7 +306,6 @@ def render_scenario_guidance(data: BenchmarkData) -> tuple[str, ...]:
 
 
 def render_release_benchmark_markdown(data: BenchmarkData) -> str:
-    """Render the release benchmark documentation shell."""
     data_state = "available" if data.entries else "empty"
     return "\n".join((
         "# Performance Benchmarks",
@@ -379,7 +375,6 @@ def build_docs(
     notes_path: Path | None = NOTES_PATH,
     docs_path: Path = DOCS_PATH,
 ) -> int:
-    """Generate or check release benchmark documentation outputs."""
     docs = _generated_docs(data_path, docs_path, notes_path)
     if check:
         if not (out_of_date := tuple(doc.path for doc in docs if not _doc_is_current(doc))):
@@ -397,7 +392,6 @@ def build_docs(
 
 
 def parse_args() -> argparse.Namespace:
-    """Parse command-line arguments."""
     parser = argparse.ArgumentParser(description="Build release benchmark documentation")
     parser.add_argument("--check", action="store_true", help="Check whether generated benchmark docs are up to date")
     parser.add_argument("--data", type=Path, default=DATA_PATH, help="Benchmark JSON data path")
@@ -407,7 +401,6 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
-    """Script entrypoint."""
     args = parse_args()
     return build_docs(check=args.check, data_path=args.data, notes_path=args.notes, docs_path=args.docs)
 

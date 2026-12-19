@@ -142,7 +142,6 @@ def _implied_notice(
 
 
 def _target_side(config: Any) -> tuple[str, str]:
-    """Return the kind of the run's target, as its messages name it, and the option that selects it."""
     return ("fastapi", "--generate-server") if config.generate_client is None else ("client", "--generate-client")
 
 
@@ -235,7 +234,6 @@ def _run(  # noqa: PLR0917
 def _join(
     batch: list[tuple[str, PlannedTarget, str | None]], job: str, planned: PlannedTarget, notice: str | None
 ) -> None:
-    """Append a job's planned target to its batch, refusing a server package that shares an earlier job's services."""
     from datamodel_code_generator._api_generation import check_shared_services  # noqa: PLC0415
 
     check_shared_services(job, planned, ((earlier, target) for earlier, target, _ in batch))
@@ -257,12 +255,10 @@ def publish_targets(files: Iterable[StagedFile], targets: Sequence[tuple[str, Pl
 
 
 def _shown(path: Path) -> str:
-    """Return a path relative to the working directory when it lies inside it."""
     return shown(path, working_directory()).as_posix()
 
 
 def _payload_base(project: GeneratedProject, models: Path) -> Path:
-    """Return the directory payload paths are relative to, as in the model payload: the model output or its parent."""
     rendered = [artifact.path for artifact in project.artifacts if artifact.kind == "model"]
     return models.parent if models in rendered or (not rendered and not names_directory(models)) else models
 
@@ -283,7 +279,6 @@ def _target_payload(
 
 
 def _payload_fields(target: TargetConfig, project: GeneratedProject, config: Any) -> dict[str, Any]:
-    """Return what both JSON reports record of a target: its package, its runtime dependencies and what it implied."""
     return {
         "package": target.package,
         "dependencies": list(project.dependencies),
@@ -292,7 +287,6 @@ def _payload_fields(target: TargetConfig, project: GeneratedProject, config: Any
 
 
 def _implied_payload(config: Any) -> ImpliedPayload | None:
-    """Return the settings the target implied as the payload records them, or None when it implied none."""
     if not (implied := _implied(config)):
         return None
     from datamodel_code_generator._structured_output import ImpliedPayload  # noqa: PLC0415
@@ -471,7 +465,6 @@ def _taken_over(project: GeneratedProject) -> GeneratedArtifact | None:
 
 
 def _generated(project: GeneratedProject) -> Iterator[GeneratedArtifact]:
-    """Yield the artifacts of a project that generation owns, leaving out the user modules it writes only once."""
     return (artifact for artifact in project.artifacts if artifact.kind != "implementation")
 
 
@@ -583,7 +576,6 @@ def _base(config: Any, pyproject_path: Path | None, field: str) -> Path:
 
 
 def _failure(error: Exception, namespace: Namespace, config: Any) -> None:
-    """Preserve model CLI error hints and unexpected-error tracebacks."""
     message = str(error)
     if isinstance(error, InvalidClassNameError):
         message = _invalid_class_name_message(error, namespace, config.class_name)

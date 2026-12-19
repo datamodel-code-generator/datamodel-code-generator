@@ -251,7 +251,6 @@ class ResponseSpec:
 
     @property
     def json_use(self) -> TypeUseBinding | None:
-        """Return the use of the response's one media when it is JSON, or None."""
         media = self.media
         return media[0].use if len(media) == 1 and media[0].kind == "json" else None
 
@@ -265,7 +264,6 @@ class ServerSpec:
 
     @property
     def default_url(self) -> str:
-        """Return the URL a call sends to without a server selection: each variable at its default."""
         return _defaulted(self.url, self.variables).rstrip("/")
 
 
@@ -292,7 +290,6 @@ class FieldBranch:
 
     @property
     def required(self) -> bool:
-        """Return whether a call giving these fields must give some of them."""
         return any(field.required for field in self.fields)
 
 
@@ -334,12 +331,10 @@ class OperationSpec:
 
     @property
     def head(self) -> bool:
-        """Return whether the operation is a HEAD operation, whose responses have no body."""
         return self.contract.method == "head"
 
     @property
     def field_names(self) -> tuple[str, ...]:
-        """Return the field arguments of the operation's method: every media's field names, first seen first."""
         return tuple(dict.fromkeys(field.python_name for branch in self.fields for field in branch.fields))
 
 
@@ -354,7 +349,6 @@ class ResourceSpec:
 
     @property
     def parts(self) -> tuple[str, ...]:
-        """Return the namespace's dotted parts."""
         return _namespace_parts(self.namespace)
 
 
@@ -369,7 +363,6 @@ class ClientPlan:
 
     @property
     def roots(self) -> tuple[ResourceSpec, ...]:
-        """Return the top-level resources, which the clients expose as attributes."""
         return tuple(resource for resource in self.resources if "." not in resource.namespace)
 
 
@@ -445,11 +438,9 @@ class Planner:
         self.namespaces = self.tag_namespaces()
 
     def raise_problems(self) -> None:
-        """Stop the phase when it reported any failure."""
         raise_planned(self.problems)
 
     def resolved(self) -> dict[str, ClientOperationConfig]:
-        """Resolve each operation setting's reference to its operation key."""
         entries = (
             ("operation setting", f"operations[{index}].ref", item.ref, item)
             for index, item in enumerate(self.config.operations)
@@ -457,7 +448,6 @@ class Planner:
         return resolve_settings(CLIENT, self.request, entries, self.problems)
 
     def plan(self) -> ClientPlan:
-        """Plan each selected operation, then its resource namespaces and the names they must keep apart."""
         specs = self.named(tuple(starmap(self.operation, enumerate(self.request.operations))))
         self.raise_problems()
         resources = self.resources(specs)
@@ -468,7 +458,6 @@ class Planner:
         )
 
     def operation(self, index: int, operation: OperationContract) -> OperationSpec:
-        """Plan one operation's names, arguments, media, responses, and servers."""
         setting = self.settings.get(operation.id.use_site.pointer)
         name = self.method(operation, setting)
         resource = self.resource(operation, setting)
@@ -517,7 +506,6 @@ class Planner:
         parameters: tuple[ParameterSpec, ...],
         security: SecurityBinding | None,
     ) -> None:
-        """Reject ownership shared by the key contract and an effective request header or security scheme."""
         metadata = setting.runtime.idempotency
         assert metadata is not None
         owners = {parameter_key(item.location, item.wire_name) for item in parameters}
@@ -594,7 +582,6 @@ class Planner:
         return name
 
     def _explicit_method(self, operation: OperationContract) -> bool:
-        """Return whether the operation's settings name its method."""
         return (setting := self.settings.get(operation.id.use_site.pointer)) is not None and setting.name is not None
 
     def named(self, specs: tuple[OperationSpec, ...]) -> tuple[OperationSpec, ...]:
@@ -707,13 +694,11 @@ class Planner:
         return tuple(specs)
 
     def use(self, uses: tuple[TypeUseId, ...]) -> TypeUseBinding | None:
-        """Return the first type use of a declaration."""
         return first_use(self.uses, uses)
 
     def media(  # ruff: ignore[too-many-locals]
         self, operation: OperationContract, declaration: WireDeclaration, *, request: bool
     ) -> MediaSpec:
-        """Return one media declaration with its normalized type, kind, type use, and form member plans."""
         media_type = declared_media_type(CLIENT, operation, declaration, self.problems)
         use = item = self.use(declaration.schemas)
         bare = essence(media_type)
@@ -862,7 +847,6 @@ class Planner:
         return media_of, headers_of
 
     def _headers(self, declaration: WireDeclaration) -> tuple[HeaderSpec, ...]:
-        """Return the headers with a schema a response or encoding declares, with the plans that read their values."""
         return tuple(
             HeaderSpec(name=child.name or "", required=is_required(child), use=use, plan=plan)
             for child in children_of(declaration, "header")
@@ -1014,7 +998,6 @@ class Planner:
         )
 
     def _part_plans(self, use: TypeUseBinding | None) -> tuple[tuple[PartPlan, ...], PartPlan | None]:
-        """Return how the parts of a multipart response are read: each member's kind, then any other part's."""
         if use is None or use.schema is None:
             return (), None
         parts = _parts(use)
@@ -1041,7 +1024,6 @@ class Planner:
     def body(
         self, operation: OperationContract, declaration: WireDeclaration, setting: ClientOperationConfig | None
     ) -> BodySpec:
-        """Plan a request body: its media and the media a call without media_type sends, never a media range."""
         media = self.media_list(operation, declaration, request=True)
         declared = [item.media_type for item in media]
         default = None if len(declared) != 1 or media_range(declared[0]) else declared[0]
@@ -1058,7 +1040,6 @@ class Planner:
     def media_list(
         self, operation: OperationContract, declaration: WireDeclaration, *, request: bool
     ) -> tuple[MediaSpec, ...]:
-        """Return the declared media of a body or response, rejecting media types that normalize alike."""
         media = tuple(self.media(operation, child, request=request) for child in children_of(declaration, "media"))
         self.problems.extend(
             _problem(
@@ -1075,7 +1056,6 @@ class Planner:
     def response(
         self, operation: OperationContract, declaration: WireDeclaration, configured: tuple[int, ...]
     ) -> ResponseSpec:
-        """Plan one declared response and classify it as a possible success or error."""
         status = declaration.name or ""
         headers = self._headers(declaration)
         self.problems.extend(
@@ -1100,7 +1080,6 @@ class Planner:
     def check_statuses(
         self, operation: OperationContract, responses: tuple[ResponseSpec, ...], success_statuses: tuple[int, ...]
     ) -> None:
-        """Require every configured success status to select a declared response."""
         keys = {response.status for response in responses}
         self.problems.extend(
             _problem(
@@ -1119,7 +1098,6 @@ class Planner:
         responses: tuple[ResponseSpec, ...],
         setting: ClientOperationConfig | None,
     ) -> str | None:
-        """Return the configured success media type, which must be a concrete media of a success body."""
         if setting is None or setting.response_media_type is None:
             return None
         media_type = normalize_media_type(setting.response_media_type)
@@ -1162,11 +1140,9 @@ class Planner:
         return tuple(resolved)
 
     def _resource_pascal(self, namespace: str) -> str:
-        """Return the PascalCase name of a resource namespace: the class name of each of its parts, joined."""
         return "".join(map(self.names.pascal, _namespace_parts(namespace)))
 
     def resources(self, specs: tuple[OperationSpec, ...]) -> tuple[ResourceSpec, ...]:
-        """Group operations by namespace, with every parent namespace, and check the names each resource holds."""
         members: dict[str, list[OperationSpec]] = {}
         for spec in specs:
             for namespace in _opened(spec.resource):
@@ -1200,19 +1176,16 @@ class Planner:
 
 
 def _namespace_parts(namespace: str) -> tuple[str, ...]:
-    """Return the names of a dotted resource namespace."""
     return tuple(namespace.split("."))
 
 
 def _opened(namespace: str) -> Iterator[str]:
-    """Yield each namespace a resource namespace opens, its outermost first and itself last."""
     parts = _namespace_parts(namespace)
     for size in range(1, len(parts) + 1):
         yield ".".join(parts[:size])
 
 
 def _default(use: TypeUseBinding | None, argument: TypeView | None) -> LiteralScalar | None:
-    """Return the default the schema of a builtin scalar argument, or one or None, declares when it is of its type."""
     if argument is None or use is None:
         return None
     if len(members := present(argument)) != 1:
@@ -1284,7 +1257,6 @@ def success_media(responses: tuple[ResponseSpec, ...]) -> tuple[str, ...]:
 
 
 def reachable(concrete: str, media: tuple[str, ...]) -> tuple[str, ...]:
-    """Return the media type of one response a concrete type dispatches to: itself, then type/*, then */*."""
     return tuple(found for found in (most_specific(concrete, media),) if found is not None)
 
 
@@ -1309,12 +1281,10 @@ def _unsupported(kind: MediaKind, essence: str, use: TypeUseBinding | None, *, r
 
 
 def _parts(use: TypeUseBinding | None) -> PartFacts:
-    """Return what the schema of a multipart body or response says of its parts, nothing for one without a schema."""
     return _UNDECLARED if use is None or use.parts is None else use.parts
 
 
 def _members(use: TypeUseBinding) -> list[tuple[str, SourceLocation, ModelFieldFacts]]:
-    """Return the members of a form-data use as its model declares them, allOf branches included."""
     return [
         (name, schema, facts)
         for name, schema, member in property_members(use.members)
@@ -1355,7 +1325,6 @@ def _part_use(
 
 
 def _encoded(media: WireDeclaration) -> WireDeclaration | None:
-    """Return the first encoding of a multipart response, which no builtin reader applies."""
     return next(
         (
             child
@@ -1407,12 +1376,10 @@ def _declared(url: str, variables: tuple[tuple[str, str, tuple[str, ...]], ...])
 
 
 def member_parts(media: MediaSpec) -> tuple[PartSpec, ...]:
-    """Return the plans of a body or response sent or read as parts: each declared member, then any other part."""
     return (*(media.members or ()), *(() if media.extra is None else (media.extra,)))
 
 
 def part_uses(plan: ClientPlan) -> Iterator[TypeUseBinding]:
-    """Yield the type use of each part holding no files, of every body or response sent or read as parts."""
     for spec in plan.operations:
         media = (
             *(() if spec.body is None else spec.body.media),
@@ -1422,12 +1389,10 @@ def part_uses(plan: ClientPlan) -> Iterator[TypeUseBinding]:
 
 
 def _coded(media: MediaSpec) -> TypeUseBinding | None:
-    """Return the type use whose codec reads or writes a body, unless the body is sent or read as parts."""
     return None if media.members is not None else coded_use(media.kind, media.use)
 
 
 def plan_uses(plan: ClientPlan) -> Iterator[TypeUseId]:
-    """Yield every type use whose codec the client binds: parameters, bodies or their parts, responses, and headers."""
     for spec in plan.operations:
         yield from (parameter.use.id for parameter in spec.parameters if parameter.use is not None)
         if spec.body is not None:
@@ -1440,7 +1405,6 @@ def plan_uses(plan: ClientPlan) -> Iterator[TypeUseId]:
 
 
 def encoding_header_uses(request: TargetRequest) -> Iterator[TypeUseId]:
-    """Yield the uses of the headers the encodings of the selected operations' request bodies declare."""
     for operation in request.operations:
         yield from (use for header in encoding_headers(operation) for use in type_uses(header))
 

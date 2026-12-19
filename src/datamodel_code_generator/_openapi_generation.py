@@ -22,7 +22,6 @@ class SourceLease:
     """
 
     def __init__(self) -> None:
-        """Create an empty lease without retaining an input or parser."""
         self._raw: list[dict[str, YamlValue]] = []
         self._locations: list[str] = []
         self._declared: dict[str, tuple[int, str]] = {}
@@ -37,7 +36,6 @@ class SourceLease:
         self._locations.append(location)
 
     def exists(self, location: SourceLocation) -> bool:
-        """Return whether a plain JSON pointer names a node of a held document, an integer YAML key included."""
         tokens = pointer_tokens(location.pointer)
         return descend(self._raw[location.document], tokens, "canonical", MISSING) is not MISSING
 
@@ -49,20 +47,16 @@ class SourceLease:
         return tuple(zip(self._locations, self._raw, strict=True))
 
     def declare(self, declared: Mapping[str, tuple[int, str]], roots: tuple[str, ...]) -> None:
-        """Keep what the parser's schema resources name in the held documents, and the base it gives each root."""
         self._declared = dict(declared)
         self._roots = roots
 
     def declared(self) -> Mapping[str, tuple[int, str]]:
-        """Return each URI the parser's schema resources name in a held document, to its identity and a pointer."""
         return self._declared
 
     def roots(self) -> tuple[str, ...]:
-        """Return the base URI the parser gives the root of each held document, empty for one it never prepared."""
         return self._roots
 
     def close(self) -> None:
-        """Release all borrowed mappings; repeated cleanup remains harmless."""
         self._raw.clear()
         self._locations.clear()
         self._declared = {}
@@ -101,7 +95,6 @@ class TargetGenerationSession:
         return factories.get(input_file_type)
 
     def __call__(self, *, source: _ParserSource, config: OpenAPIParserConfig | AsyncAPIParserConfig) -> OpenAPIParser:
-        """Construct one target parser attempt of an OpenAPI input."""
         from datamodel_code_generator._target_binding import TargetApiOpenAPIParser  # noqa: PLC0415
 
         return self._numbered(
@@ -113,19 +106,16 @@ class TargetGenerationSession:
     def asyncapi_attempt(
         self, *, source: _ParserSource, config: OpenAPIParserConfig | AsyncAPIParserConfig
     ) -> OpenAPIParser:
-        """Construct one target parser attempt of an AsyncAPI input."""
         from datamodel_code_generator._target_binding import TargetAsyncAPIParser  # noqa: PLC0415
 
         return self._numbered(TargetAsyncAPIParser(source, config=cast("AsyncAPIParserConfig", config)))
 
     def _numbered(self, parser: TargetParser) -> TargetParser:
-        """Give a new attempt the next attempt identity."""
         self._next_attempt += 1
         parser.attempt = AttemptId(self._next_attempt)
         return parser
 
     def freeze_attempt(self, parser: OpenAPIParser, results: str | dict[tuple[str, ...], Result]) -> AttemptId:
-        """Bind an attempt before its parser is disposed, replacing the previous candidate on success."""
         from datamodel_code_generator._target_binding import MetadataCycleError, bind_operations  # noqa: PLC0415
 
         target: TargetParser = cast("TargetParser", parser)
@@ -151,7 +141,6 @@ class TargetGenerationSession:
 
     @staticmethod
     def discard_attempt(parser: OpenAPIParser) -> None:
-        """Release a rejected attempt's records after the driver's original parser disposal."""
         target: TargetParser = cast("TargetParser", parser)
         target.release_records()
 
@@ -159,11 +148,9 @@ class TargetGenerationSession:
         """Binding failures propagate where they occur, so no repair can hide one."""
 
     def take_accepted_batch(self) -> GeneratedTypeContractBatch:
-        """Transfer the accepted values."""
         return cast("BoundAttempt", self._candidate).batch
 
     def take_product(self, artifacts: tuple[ModelArtifact, ...], *, allow_empty_api: bool) -> ModelGenerationProduct:
-        """Transfer the accepted batch and its source documents with the emitted artifacts."""
         batch = self.take_accepted_batch()
         bound = cast("BoundAttempt", self._candidate)
         lease = SourceLease()
@@ -174,7 +161,6 @@ class TargetGenerationSession:
         return ModelGenerationProduct(artifacts, allow_empty_api, batch, lease, self._model_imports)
 
     def close(self) -> None:
-        """Release the bound candidate."""
         self._candidate = None
 
 
@@ -189,7 +175,6 @@ class ModelGenerationProduct:
     model_imports: frozenset[str]
 
     def close(self) -> None:
-        """Release borrowed source mappings without invalidating frozen values or bytes."""
         self.source_lease.close()
 
 

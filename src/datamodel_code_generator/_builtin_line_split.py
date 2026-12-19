@@ -870,7 +870,6 @@ def _left_hand_split(line: _Line, _mode: _Mode, _features: Collection[_Feature])
 
 
 def _should_split_funcdef_with_rhs(line: _Line) -> bool:
-    """Return whether the return annotation of a definition has a magic trailing comma."""
     return_type_leaves: list[_Leaf] = []
     in_return_type = False
     for leaf in line.leaves:
@@ -1074,7 +1073,6 @@ def _new_string(value: str, like: _Leaf) -> _Leaf:
 
 
 def _string_merge(line: _Line, mode: _Mode, _features: Collection[_Feature]) -> Iterator[_Line]:
-    """Merge each group of implicitly joined strings into one string and record where it was joined (StringMerger)."""
     leaves = line.leaves
     merged: dict[int, tuple[int, _Leaf]] = {}
     index = 0
@@ -1184,7 +1182,6 @@ _HIGHER_THAN_PERCENT_AFTER: Final = frozenset({token.DOUBLESTAR, token.LSQB, tok
 
 
 def _string_paren_strip(line: _Line, _mode: _Mode, _features: Collection[_Feature]) -> Iterator[_Line]:
-    """Remove parentheses around a string that do not call, index or hold a dictionary value (StringParenStripper)."""
     leaves = line.leaves
     strip: list[int] = []
     index = 0
@@ -1272,7 +1269,6 @@ def _validate_split_string(line: _Line, string_idx: int, mode: _Mode) -> None:
 
 
 def _prefers_paren_wrap(leaves: Sequence[_Leaf]) -> bool:
-    """Return whether the line starts with a string that is a whole element of a list, set or tuple."""
     return (
         leaves[0].type == token.STRING
         and leaves[0].wrap_element

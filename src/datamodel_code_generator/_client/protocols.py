@@ -121,7 +121,6 @@ def _encodable(text: str) -> bool:
 
 
 def _literal_problem(value: object) -> str | None:
-    """Return why a value is no JSON literal: another type, or text with a lone surrogate."""
     for item in json_nodes(value):
         match item:
             case None | bool() | int() | list():
@@ -141,7 +140,6 @@ def _literal_problem(value: object) -> str | None:
 
 
 def selector_record(selector: Mapping[str, Any]) -> Selector:
-    """Return the runtime record of a selector's metadata, raising ValueError for a value the record refuses."""
     from datamodel_code_generator._runtime.protocols import records  # noqa: PLC0415
 
     match selector["from"]:
@@ -153,7 +151,6 @@ def selector_record(selector: Mapping[str, Any]) -> Selector:
 
 
 def target_record(target: Mapping[str, Any]) -> RequestTarget:
-    """Return the runtime record of a request target's metadata, raising ValueError for a value the record refuses."""
     from datamodel_code_generator._runtime.protocols import records  # noqa: PLC0415
 
     match location := target["in"]:
@@ -196,7 +193,6 @@ class _Validator:  # noqa: PLR0904
         self.problems.append(_diagnostic("E_CONFIG_CONFLICT", at, message))
 
     def record(self, value: object, at: str, spec: Spec, noun: str) -> Tree | _Invalid:
-        """Convert a mapping by the spec, refusing unknown and missing keys; any invalid member invalidates it."""
         if not isinstance(value, Mapping):
             return self.value(at, f"{at} must be {noun}")
         for key in value:
@@ -216,7 +212,6 @@ class _Validator:  # noqa: PLR0904
         return result if known and all(item is not INVALID for item in result.values()) else INVALID
 
     def tagged(self, value: object, at: str, key: str, variants: Mapping[str, Spec], noun: str) -> Tree | _Invalid:
-        """Convert a mapping whose tag key selects the spec of its other keys."""
         if not isinstance(value, Mapping):
             return self.value(at, f"{at} must be {noun}")
         if key not in value:
@@ -317,7 +312,6 @@ class _Validator:  # noqa: PLR0904
         return schema
 
     def selector(self, value: object, at: str, *, every: bool = False, body: bool = False) -> object:
-        """Convert a selector, which may select every occurrence of a header only in a binding value."""
         variants: dict[str, Spec] = {"body": {"pointer": (self.text, REQUIRED)}}
         if not body:
             variants["header"] = {
@@ -399,7 +393,6 @@ class _Validator:  # noqa: PLR0904
         return convert
 
     def helpers(self, value: Mapping[str, object], at: str) -> tuple[Helper, ...]:
-        """Validate each helper in declaration order, refusing invalid and colliding names."""
         names: list[tuple[str, str]] = []
         helpers: list[Helper] = []
         for name, body in value.items():
@@ -417,7 +410,6 @@ class _Validator:  # noqa: PLR0904
         return tuple(helpers)
 
     def helper(self, name: str, value: object, at: str) -> Helper | None:
-        """Validate one helper and its kind-specific settings."""
         if not isinstance(value, Mapping):
             self.value(at, f"{at} must be a helper definition")
             return None
@@ -472,7 +464,6 @@ class _Validator:  # noqa: PLR0904
         )
 
     def continuation(self, value: object, at: str) -> object:
-        """Convert a continuation, refusing an end at the empty string and counts without exactly one end evidence."""
         count: Spec = {
             "write": (self.target, REQUIRED),
             "first": (self.natural, REQUIRED),
@@ -515,7 +506,6 @@ class _Validator:  # noqa: PLR0904
         return step
 
     def polling(self, value: object, at: str) -> Tree | _Invalid:
-        """Convert a polling helper, refusing state sets that share a value and immediate statuses it accepts."""
         polling = self.record(
             value,
             at,
@@ -581,7 +571,6 @@ class _Validator:  # noqa: PLR0904
         return self.record(value, at, spec, "an immediate result")
 
     def upload(self, value: Mapping[object, object], at: str, name: str) -> Tree | _Invalid:
-        """Convert a resumable upload helper of the offset profile; the parts profile is not supported yet."""
         if value.get("profile") == "parts":
             message = f"The parts profile of the resumable_upload helper {stable_repr(name)} is not supported yet"
             self.problems.append(_unsupported(f"{at}.profile", message))
@@ -651,7 +640,6 @@ class _Validator:  # noqa: PLR0904
         return self.tagged(value, at, "kind", variants, "a completion")
 
     def stream(self, value: object, at: str, *, sse: bool) -> Tree | _Invalid:
-        """Convert an SSE or NDJSON helper, refusing raw and error events without a discriminator."""
         final: Spec = {} if sse else {"final_line": (self.choice("require_newline", "allow_eof"), REQUIRED)}
         stream = self.record(
             value,
@@ -715,7 +703,6 @@ class _Validator:  # noqa: PLR0904
         return INVALID if any(item is INVALID for item in schemas.values()) else schemas
 
     def completion(self, value: object, at: str, *, sse: bool) -> object:
-        """Convert a completion; an NDJSON sentinel is a whole line, so it cannot contain a line feed."""
         sentinel = self.nonempty if sse else self.line
         variants: dict[str, Spec] = {"eof": {}, "sentinel": {"value": (sentinel, REQUIRED)}}
         if sse:
@@ -723,7 +710,6 @@ class _Validator:  # noqa: PLR0904
         return self.tagged(value, at, "kind", variants, "a completion")
 
     def resume(self, value: object, at: str, *, sse: bool) -> object:
-        """Convert a resume setting; a disabled one takes no other key, and an event ID cursor is SSE only."""
         if not isinstance(value, Mapping):
             return self.value(at, f"{at} must be a mapping")
         if (enabled := value.get("enabled", False)) is False:
@@ -780,7 +766,6 @@ class _Validator:  # noqa: PLR0904
         return self.distinct(at, self.items(value, at, subprotocol), "a subprotocol")
 
     def message(self, value: object, at: str) -> object:
-        """Convert a message definition, giving it the frame its codec defaults to and refusing a mismatched one."""
         spec: Spec = {
             "codec": (self.choice(*MESSAGE_CODECS), REQUIRED),
             "frame": (self.choice("text", "binary"), OMITTED),
@@ -831,7 +816,6 @@ class _Validator:  # noqa: PLR0904
         return self.value(at, f"{at} must name a header, not '*'") if value == "*" else self.header(value, at)
 
     def webhook(self, value: object, at: str) -> Tree | _Invalid:
-        """Convert a webhook helper with a fixed signature preset or application verifier."""
         return self.record(
             value,
             at,
@@ -845,7 +829,6 @@ class _Validator:  # noqa: PLR0904
         )
 
     def signature(self, value: object, at: str) -> object:
-        """Convert fixed signature settings without interpreting arbitrary signed parts."""
         body: Spec = {
             "header": (self.header, REQUIRED),
             "encoding": (self.choice("hex", "base64"), "hex"),
@@ -886,7 +869,6 @@ def _targets(bindings: Sequence[Tree], at: str) -> tuple[tuple[str, Tree], ...]:
 
 
 def _links(kind: str, tree: Tree, at: str) -> Iterator[Link]:
-    """Yield the operations a valid helper sends, its entry operation first, with the targets each one takes."""
     match kind:
         case "pagination":
             continuation = tree["continuation"]
@@ -924,7 +906,6 @@ def _links(kind: str, tree: Tree, at: str) -> Iterator[Link]:
 
 
 def _upload_links(tree: Tree, at: str) -> Iterator[Link]:
-    """Yield the operations an upload helper sends, its create operation first, with the targets each one takes."""
     create = tree["create"]
     sized = ((f"{at}.create.size", create["size"]),) if "size" in create else ()
     yield Link(at=f"{at}.create.operation", ref=create["operation"], targets=sized)

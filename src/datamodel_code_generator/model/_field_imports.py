@@ -360,7 +360,6 @@ def import_state_target(field: FieldImportsHost[_D], *, needs_annotated: bool, d
 
 
 def write_pre_render_nullability(field: FieldImportsHost[_D], data_type: _D) -> None:
-    """Write the None of the nullable models the type names and of bare None union members, as L3 imports did."""
     if data_type.reference:
         data_type._materialize_render_state("reference-null")
 
@@ -396,7 +395,6 @@ def can_collect_imports_without_type_hint(
     needs_annotated: bool,
     data_type: _D | None = None,
 ) -> bool:
-    """Return whether imports can be collected without rendering the type hint."""
     if needs_annotated:
         return False
     if field.parent and field.parent.has_forward_reference:
@@ -509,7 +507,6 @@ def data_type_renders_importable_hint(field: FieldImportsHost[_D], data_type: _D
 
 
 def data_type_writes_hint(data_type: _DataTypeView) -> bool:
-    """Return whether a data type writes a hint: a renderable structure or a hint of its own."""
     return data_type_has_renderable_structure(data_type) or bool(data_type.type_hint)
 
 
@@ -545,7 +542,6 @@ def field_none_source(
 
 
 def field_admits_none(field: FieldImportsHost[_D]) -> bool:
-    """Return whether the field's annotation admits None, from the facts final at B1 and without rendering it."""
     data_type = field.data_type
     return (
         data_type.admits_none
@@ -583,7 +579,6 @@ def data_type_import_key(field: FieldImportsHost[_D], data_type: _D) -> tuple[An
 
 
 def can_skip_data_type_imports(field: FieldImportsHost[_D], *, data_type: _D | None = None) -> bool:
-    """Return whether the simple DataType cannot contribute imports."""
     data_type = data_type or field.data_type
     return not (
         data_type.import_
@@ -607,6 +602,5 @@ def needs_optional_import_without_type_hint(field: FieldImportsHost[_D], *, data
 
 
 def has_renderable_data_type_without_type_hint(field: FieldImportsHost[_D], *, data_type: _D | None = None) -> bool:
-    """Return whether this simple DataType renders to something other than None."""
     data_type = data_type or field.data_type
     return not data_type._writes_nothing_of_its_own

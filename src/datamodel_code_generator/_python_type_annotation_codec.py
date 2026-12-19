@@ -45,7 +45,6 @@ def _parse_python_type_annotation_ast(type_str: str) -> ast.expr:
 
 
 def _python_type_union_from_ast(node: ast.BinOp) -> PythonTypeUnion:
-    """Convert and flatten a bit-or tree iteratively in source order."""
     pending: list[ast.expr] = [node]
     items: list[PythonTypeExpr] = []
     while pending:

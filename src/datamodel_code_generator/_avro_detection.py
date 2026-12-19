@@ -56,7 +56,6 @@ def _is_avro_typed_schema(schema: Mapping[str, object], type_name: str) -> bool:
 
 
 def is_avro_schema_data(data: YamlValue) -> bool:
-    """Return whether loaded data appears to be an Avro schema."""
     match data:
         case [*_] as union:
             return _is_avro_union(union)

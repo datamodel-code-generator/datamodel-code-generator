@@ -154,7 +154,6 @@ def _get_config_class() -> type[Config]:
         _run_options: RunOptions = PrivateAttr(default_factory=RunOptions)
 
         def get(self, item: str) -> Any:
-            """Get attribute value by name."""
             return getattr(self, item)
 
         def __getitem__(self, item: str) -> Any:
@@ -167,7 +166,6 @@ def _get_config_class() -> type[Config]:
         @field_validator(*JSON_CONFIG_FIELDS, mode="before")
         @classmethod
         def validate_json_config(cls, value: Any, info: ValidationInfo) -> Any:
-            """Load and validate JSON configuration values from inline JSON or file paths."""
             if value is None:
                 return value
             from datamodel_code_generator.json_config import JsonConfigError, load_json_config_field  # noqa: PLC0415
@@ -197,7 +195,6 @@ def _get_config_class() -> type[Config]:
         @field_validator("url", mode="before")
         @classmethod
         def validate_url(cls, value: Any) -> ParseResult | None:
-            """Validate and parse URL."""
             if value is None:
                 return None
             if not isinstance(value, str) or not is_url(value):
@@ -212,7 +209,6 @@ def _get_config_class() -> type[Config]:
         @field_validator("http_headers", mode="before")
         @classmethod
         def validate_http_headers(cls, value: Any) -> list[tuple[str, str]] | None:
-            """Validate HTTP headers, the whole list at once, as each_item=True of Pydantic 1.5.1 could not."""
             return _validate_http_key_value_options(
                 value,
                 separator=":",
@@ -223,7 +219,6 @@ def _get_config_class() -> type[Config]:
         @field_validator("http_query_parameters", mode="before")
         @classmethod
         def validate_http_query_parameters(cls, value: Any) -> list[tuple[str, str]] | None:
-            """Validate HTTP query parameters."""
             return _validate_http_key_value_options(
                 value,
                 separator="=",
@@ -234,7 +229,6 @@ def _get_config_class() -> type[Config]:
         @model_validator(mode="before")
         @classmethod
         def split_additional_imports(cls, values: dict[str, Any]) -> dict[str, Any]:
-            """Validate and split additional imports."""
             if (additional_imports := _delimited_items(values.get("additional_imports"))) is not None:
                 values["additional_imports"] = additional_imports
             return values
@@ -242,7 +236,6 @@ def _get_config_class() -> type[Config]:
         @model_validator(mode="before")
         @classmethod
         def validate_custom_formatters(cls, values: dict[str, Any]) -> dict[str, Any]:
-            """Validate and split custom formatters."""
             if (custom_formatters := _delimited_items(values.get("custom_formatters"))) is not None:
                 values["custom_formatters"] = custom_formatters
             return values
@@ -250,7 +243,6 @@ def _get_config_class() -> type[Config]:
         @model_validator(mode="before")
         @classmethod
         def validate_naming_strategy_migration(cls, values: dict[str, Any]) -> dict[str, Any]:
-            """Migrate deprecated --parent-scoped-naming to --naming-strategy."""
             if values.get("parent_scoped_naming") and not values.get("naming_strategy"):
                 values["naming_strategy"] = NamingStrategy.ParentPrefixed
                 warn_deprecated("cli.parent-scoped-naming")
@@ -259,7 +251,6 @@ def _get_config_class() -> type[Config]:
         @model_validator(mode="before")
         @classmethod
         def validate_allow_extra_fields_migration(cls, values: dict[str, Any]) -> dict[str, Any]:
-            """Migrate deprecated --allow-extra-fields to --extra-fields."""
             if values.get("allow_extra_fields") and not values.get("extra_fields"):
                 values["extra_fields"] = "allow"
                 warn_deprecated("cli.allow-extra-fields")
@@ -268,7 +259,6 @@ def _get_config_class() -> type[Config]:
         @model_validator(mode="before")
         @classmethod
         def validate_class_decorators(cls, values: dict[str, Any]) -> dict[str, Any]:
-            """Validate and split class decorators, adding @ prefix if missing."""
             if (class_decorators := _delimited_items(values.get("class_decorators"), _decorator_items)) is not None:
                 values["class_decorators"] = [
                     stripped if stripped.startswith("@") else f"@{stripped}"
@@ -280,7 +270,6 @@ def _get_config_class() -> type[Config]:
         @model_validator(mode="before")
         @classmethod
         def validate_external_ref_mapping(cls, values: dict[str, Any]) -> dict[str, Any]:
-            """Parse external_ref_mapping from list of KEY=VALUE strings to dict."""
             raw = values.get("external_ref_mapping")
             if raw is not None and isinstance(raw, list):
                 mapping: dict[str, str] = {}
@@ -295,7 +284,6 @@ def _get_config_class() -> type[Config]:
 
         @model_validator(mode="after")
         def validate_output_datetime_class(self: Self) -> Self:
-            """Validate output datetime class compatibility."""
             from datamodel_code_generator._option_rules import _validate_output_datetime_class  # noqa: PLC0415
 
             _validate_output_datetime_class(self.output_model_type, self.output_datetime_class)
@@ -303,7 +291,6 @@ def _get_config_class() -> type[Config]:
 
         @model_validator(mode="after")
         def validate_alias_generator(self: Self) -> Self:
-            """Validate alias generator compatibility."""
             from datamodel_code_generator._option_rules import _validate_alias_generator  # noqa: PLC0415
 
             _validate_alias_generator(self.output_model_type, self.alias_generator)
@@ -319,7 +306,6 @@ def _get_config_class() -> type[Config]:
 
         @model_validator(mode="after")
         def validate_root(self: Self) -> Self:
-            """Validate root model configuration."""
             from datamodel_code_generator._option_rules import enable_implied_options  # noqa: PLC0415
 
             enable_implied_options(self, "use_annotated")
@@ -328,7 +314,6 @@ def _get_config_class() -> type[Config]:
         @field_validator("input_model", mode="before")
         @classmethod
         def coerce_input_model_to_list(cls, v: str | list[str] | None) -> list[str] | None:
-            """Convert string input_model to list for backwards compatibility."""
             if isinstance(v, str):
                 return [v]
             return v
@@ -336,7 +321,6 @@ def _get_config_class() -> type[Config]:
         @field_validator("class_name_affix_scope", mode="before")
         @classmethod
         def validate_class_name_affix_scope(cls, v: str | ClassNameAffixScope | None) -> ClassNameAffixScope:
-            """Convert string to ClassNameAffixScope enum."""
             if v is None:
                 return ClassNameAffixScope.All
             if isinstance(v, str):
@@ -346,7 +330,6 @@ def _get_config_class() -> type[Config]:
         @field_validator("schema_validator_base_class_name")
         @classmethod
         def validate_schema_validator_base_class_name(cls, v: str | None) -> str | None:
-            """Validate schema validator base class name."""
             from datamodel_code_generator._format_types import NEWEST_TARGET  # noqa: PLC0415
             from datamodel_code_generator.base_config import _schema_validator_base_class_name_error  # noqa: PLC0415
 
@@ -383,7 +366,6 @@ def _get_config_class() -> type[Config]:
         list_experimental: Optional[str] = None
 
         def merge_args(self, args: Namespace) -> None:
-            """Merge command-line arguments into config."""
             set_args = _prepare_cli_config_args(_explicit_config_args(args))
             explicit_input_sources = {
                 field_name for field_name in ("input", "url", "input_model") if field_name in set_args
@@ -416,13 +398,11 @@ def _get_config_class() -> type[Config]:
 
 
 def _explicit_config_args(args: Namespace) -> dict[str, _RawConfigValue]:
-    """Return command-line values that explicitly target Config fields."""
     config_class = _get_config_class()
     return {field: value for field in config_class.get_fields() if (value := getattr(args, field, None)) is not None}
 
 
 def _prepare_cli_config_args(set_args: Mapping[str, _RawConfigValue]) -> dict[str, _RawConfigValue]:
-    """Return the command-line values with the options they imply, as merging copies only the given fields."""
     from datamodel_code_generator._option_rules import implied_options  # noqa: PLC0415
 
     return {**set_args, **implied_options(set_args)}

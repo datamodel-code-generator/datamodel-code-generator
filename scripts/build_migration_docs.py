@@ -274,7 +274,6 @@ class MigrationDataError(Exception):
     """The change list or the files it is read from are invalid."""
 
     def __init__(self, problems: list[str]) -> None:
-        """Keep every problem found, in the order found."""
         super().__init__("\n".join(problems))
         self.problems = problems
 
@@ -289,27 +288,22 @@ class Layout:
 
     @property
     def releases(self) -> Path:
-        """Return the release table."""
         return self.data / "releases.toml"
 
     @property
     def derived(self) -> Path:
-        """Return the table of facts the source tree cannot know."""
         return self.data / "derived.toml"
 
     @property
     def changes(self) -> Path:
-        """Return the directory of the released hand-written entries."""
         return self.data / "changes"
 
     @property
     def unreleased(self) -> Path:
-        """Return the directory of the unreleased fragments."""
         return self.data / UNRELEASED
 
     @property
     def surface(self) -> Path:
-        """Return the public surface of the latest release."""
         return self.data / "surface.json"
 
     @property
@@ -319,7 +313,6 @@ class Layout:
 
     @property
     def output_changes(self) -> Path:
-        """Return the directory of the per-release output statistics pages."""
         return self.docs.parent / "output-changes"
 
 
@@ -361,22 +354,18 @@ class Range:
 
     @property
     def first(self) -> str:
-        """Return the oldest source release."""
         return self.sources[0]
 
     @property
     def last(self) -> str:
-        """Return the newest source release."""
         return self.sources[-1]
 
     @property
     def span(self) -> str:
-        """Return the releases as a heading names them."""
         return self.first if self.first == self.last else f"{self.first} through {self.last}"
 
     @property
     def page(self) -> str:
-        """Return the file name of the range page."""
         return f"from-{self.first}.md"
 
 
@@ -395,7 +384,6 @@ class Guide:
 
     @property
     def latest(self) -> str:
-        """Return the latest published release."""
         return self.releases[-1]["version"]
 
     def entries_of(self, release: str) -> list[dict[str, Any]]:
@@ -404,7 +392,6 @@ class Guide:
 
 
 def current_registries() -> Registries:
-    """Return the registries of this source tree."""
     dates = sorted({name.rsplit("-", 1)[1] for name in get_preset_names()})
     return Registries(
         iter_deprecations(),
@@ -562,7 +549,6 @@ class _Releases:
 def _derived_changes(
     registries: Registries, presets: dict[str, str], releases: _Releases, problems: list[str]
 ) -> dict[str, dict[str, Any]]:
-    """Return the entries the registries give, by id."""
     changes: dict[str, dict[str, Any]] = {}
     for item in registries.deprecations:
         affects = _registry_affects(item.kind, item.target)
@@ -802,7 +788,6 @@ def _keep_configs(changes: list[dict[str, Any]], problems: list[str]) -> dict[st
 def _ranges(
     releases: list[dict[str, str]], changes: list[dict[str, Any]], complete_from: str, problems: list[str]
 ) -> list[Range]:
-    """Group consecutive source releases whose steps that need an action are the same, and complete or not alike."""
     configs = _keep_configs(changes, problems)
     ranges: list[Range] = []
     for index, release in enumerate(releases[:-1]):
@@ -907,7 +892,6 @@ def _check_released(
 def _check_removals(
     current: Surface, released: Surface, changes: dict[str, dict[str, Any]], problems: list[str]
 ) -> None:
-    """Report each item of the latest release's surface that is gone and that no unreleased entry names."""
     named = {
         (key, value)
         for entry in changes.values()
@@ -925,12 +909,10 @@ def _check_removals(
 
 
 def previous_release(versions: list[str], entry: dict[str, Any]) -> str:
-    """Return the release before an entry's release, the latest one for an unreleased entry: its output is recorded."""
     return versions[entry["index"] - 1]
 
 
 def fixture_key(entry: dict[str, Any]) -> str:
-    """Return the key of an entry's fixture: a record is stale once the schema or the arguments change."""
     verify = entry["verify"]
     return hashlib.sha256(json.dumps([verify["schema"], verify["args"]]).encode()).hexdigest()[:16]
 
@@ -960,7 +942,6 @@ def _check_records(
 
 
 def _facts(registries: Registries, released_surface: Surface, changes: dict[str, dict[str, Any]]) -> Facts:
-    """Return what the rules of the records read: the derived entries give the releases of features and presets."""
     unreleased = {entry_id for entry_id, entry in changes.items() if entry["release"] == UNRELEASED}
     features = {feature.id for feature in registries.experimental}
     presets = {f"{PRESET_SURFACE}{preset.date}" for preset in registries.preset_dates}
@@ -1050,7 +1031,6 @@ def _details_link(entry: dict[str, Any], base: str) -> str:
 
 
 def entry_markdown(entry: dict[str, Any], level: int = 3) -> list[str]:
-    """Return one entry in full: heading with its release and anchor, summary, details and the before/after lines."""
     release = "unreleased" if entry["release"] == UNRELEASED else entry["release"]
     lines = [f"{'#' * level} {entry['title']} ({release}) {{ #{entry['anchor']} }}", "", entry["summary"], ""]
     if affects := _affects_line(entry):
@@ -1110,12 +1090,10 @@ def _keep_block(group: Range, latest: str) -> list[str]:
 
 
 def _is_deprecation(entry: dict[str, Any]) -> bool:
-    """Return whether an entry is a deprecation of the registry, or a hand entry that extends one by its id."""
     return entry["id"].startswith(DEPRECATION_PREFIX)
 
 
 def _action_sections(action: str, entries: list[dict[str, Any]]) -> list[tuple[str, list[dict[str, Any]]]]:
-    """Return the headings of one action's entries; the warnings that deprecate nothing get their own heading."""
     sections = [(ACTIONS[action], entries)]
     if action == "warn":
         sections = [
@@ -1137,7 +1115,6 @@ def _short_line(entry: dict[str, Any], base: str) -> str:
 
 
 def _incomplete_note(group: Range, complete_from: str) -> list[str]:
-    """Return the warning a range whose steps are incomplete starts with, pointing to the changelog."""
     if group.complete:
         return []
     return [
@@ -1187,7 +1164,6 @@ def guide_page(title: str, intro: str, group: Range, guide: Guide, base: str) ->
 
 
 def range_page(guide: Guide, group: Range) -> str:
-    """Return the page of one range of source releases."""
     intro = f"For datamodel-code-generator {group.span} ({len(group.sources)} releases)."
     if len(group.sources) == 1:
         intro = f"For datamodel-code-generator {group.first}."
@@ -1196,7 +1172,6 @@ def range_page(guide: Guide, group: Range) -> str:
 
 
 def raw_page(guide: Guide, version: str) -> str:
-    """Return the self-contained Markdown of the steps from one exact release, for coding agents."""
     versions = [release["version"] for release in guide.releases]
     if version == guide.latest:
         return f"# datamodel-code-generator {version}\n\n{version} is the latest release: nothing to change.\n"
@@ -1214,7 +1189,6 @@ def _incomplete_mark(group: Range) -> str:
 
 
 def hub_page(guide: Guide) -> str:
-    """Return the hub: how to read the guide, the release selector and the table of ranges."""
     floor = guide.releases[0]["version"]
     lines = [
         f"# Upgrading to {guide.latest}",
@@ -1282,7 +1256,6 @@ def hub_page(guide: Guide) -> str:
 
 
 def changes_page(guide: Guide, layout: Layout) -> str:
-    """Return every entry by release, newest first."""
     dates = {release["version"]: release["date"] for release in guide.releases}
     lines = [
         "# All Changes by Release",
@@ -1312,7 +1285,6 @@ def changes_page(guide: Guide, layout: Layout) -> str:
 
 
 def to_json(guide: Guide) -> str:
-    """Return the releases, entries and ranges for tools."""
     data = {
         "schema_version": SCHEMA_VERSION,
         "latest": guide.latest,
@@ -1343,7 +1315,6 @@ def to_json(guide: Guide) -> str:
 
 
 def _release_note_refs(records: list[str], refs: list[str], prs: dict[str, int]) -> str:
-    """Return the suffix of an item: the pull requests that added its records, then the refs, once each."""
     refs = dict.fromkeys([*(f"#{prs[record]}" for record in records if record in prs), *refs])
     return f" ({', '.join(refs)})" if refs else ""
 
@@ -1404,17 +1375,14 @@ def release_notes(guide: Guide, release: str, prs: dict[str, int] | None = None)
 
 
 def has_breaking(guide: Guide, release: str) -> bool:
-    """Return whether a release has a change that needs an action or changes output."""
     return any(entry["action"] in BREAKING_ACTIONS for entry in guide.entries_of(release))
 
 
 def committed_files(guide: Guide, layout: Layout) -> dict[Path, str]:
-    """Return the committed generated page, the hub, and its text."""
     return {layout.docs / HUB_PAGE: hub_page(guide)}
 
 
 def deploy_files(guide: Guide, layout: Layout) -> dict[Path, str]:
-    """Return the generated files the docs deploy builds and the repository does not commit, and their text."""
     return {layout.docs / CHANGES_PAGE: changes_page(guide, layout), layout.json: to_json(guide)}
 
 
@@ -1429,7 +1397,6 @@ def _toml_rows(table: dict[str, str]) -> str:
 
 
 def _surface_json(surface: Surface) -> str:
-    """Return a surface as surface.json keeps it: without the help texts, which may change freely."""
     options = {
         name: {"aliases": option["aliases"], "choices": option["choices"]}
         for name, option in surface["options"].items()
@@ -1438,7 +1405,6 @@ def _surface_json(surface: Surface) -> str:
 
 
 def _tag_surface(tag_tree: Path) -> Surface:
-    """Return the public surface of a release tag's tree; raise MigrationDataError if it cannot be read."""
     try:
         return read_surface(tag_tree / "src")
     except subprocess.CalledProcessError as error:
@@ -1528,7 +1494,6 @@ def stamp(layout: Layout, version: str, tag_tree: Path, date: str, registries: R
 
 
 def check(guide: Guide, layout: Layout) -> list[str]:
-    """Return the committed generated files that are missing or out of date; the deploy builds the others."""
     return sorted(
         path.name
         for path, text in committed_files(guide, layout).items()
@@ -1571,7 +1536,6 @@ class Generations:
             return self.runners[version]
 
     def tree(self, version: str, entry: dict[str, Any], flags: list[str] | None = None) -> dict[str, str] | str:
-        """Return the generated files of an entry's fixture, or the error of a failed generation."""
         with tempfile.TemporaryDirectory() as name:
             schema = Path(name) / "schema.json"
             schema.write_text(entry["verify"]["schema"], encoding="utf-8")
@@ -1580,7 +1544,6 @@ class Generations:
         return outcome.tree if outcome.ok else f"{version} failed: {outcome.error}"
 
     def close(self) -> None:
-        """Stop every worker."""
         for runner in self.runners.values():
             runner.close()
 
@@ -1591,7 +1554,6 @@ def _model_type(entry: dict[str, Any]) -> str:
 
 
 def signature(tree: dict[str, str], entry: dict[str, Any]) -> dict[str, Any]:
-    """Return the behaviour signature of generated files, as the behaviour gate takes it."""
     from scripts import behaviour_diff  # ruff: ignore[import-outside-top-level] - only --record/--verify need it
 
     with tempfile.TemporaryDirectory() as name:
@@ -1722,7 +1684,6 @@ def _run_entries(guide: Guide, ids: list[str]) -> list[dict[str, Any]]:
 
 
 def record(layout: Layout, ids: list[str], generations: Generations, registries: Registries | None) -> int:
-    """Record the previous release's output of each named entry whose claims hold; print one line per entry."""
     guide = load(layout, registries, records=False)
     entries = _run_entries(guide, ids)
     with ThreadPoolExecutor(generations.jobs) as pool:
@@ -1741,7 +1702,6 @@ def record(layout: Layout, ids: list[str], generations: Generations, registries:
 def verify(
     layout: Layout, ids: list[str], generations: Generations, registries: Registries | None, *, text: bool
 ) -> int:
-    """Check the claims of each named entry with a fixture, or of all of them; print one line per entry."""
     guide = load(layout, registries)
     records = _read_records(layout)
     entries = _run_entries(guide, ids)
@@ -1828,7 +1788,6 @@ def _next_release(guide: Guide, ns: argparse.Namespace) -> int:
 
 
 def run(ns: argparse.Namespace, registries: Registries | None = None) -> int:
-    """Run the command the arguments name."""
     layout = Layout(ns.data_dir, ns.docs_dir, ns.json)
     if ns.stamp:
         date = ns.date or datetime.now(UTC).date().isoformat()
@@ -1864,7 +1823,6 @@ def run(ns: argparse.Namespace, registries: Registries | None = None) -> int:
 
 
 def main(argv: list[str] | None = None, registries: Registries | None = None) -> int:
-    """Script entrypoint."""
     ns = _parse_args(argv)
     try:
         return run(ns, registries)

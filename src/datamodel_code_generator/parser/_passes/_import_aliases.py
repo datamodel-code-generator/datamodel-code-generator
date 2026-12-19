@@ -64,7 +64,6 @@ def _ordinary_field_shadow_aliases(
     models: list[DataModel],
     all_model_field_names: set[str],
 ) -> tuple[dict[_ImportKey, Import], bool, bool]:
-    """Run the narrow fast path and report whether structured imports exist."""
     aliases: dict[_ImportKey, Import] = {}
     has_python_type = False
     has_runtime_expressions = False
@@ -92,7 +91,6 @@ def _apply_structured_import_aliases(
     aliased_imports: dict[_ImportKey, Import],
     kept_base_bindings: frozenset[tuple[_ImportKey, str]] = frozenset(),
 ) -> None:
-    """Rewrite every identity-carrying structured consumer of selected imports, the kept base bindings aside."""
     for model in models:
         for field in model.fields:
             _alias_field_runtime_expressions(builder, field, aliased_imports)
@@ -112,7 +110,6 @@ def _alias_field_runtime_expressions(
     field: DataModelFieldBase,
     aliased_imports: dict[_ImportKey, Import],
 ) -> None:
-    """Rewrite a field only when its producer registered a runtime expression."""
     imports = field.runtime_expression_imports
     if not imports or (rewritten_imports := rewrite_runtime_imports(imports, aliased_imports)) is imports:
         return
@@ -179,7 +176,6 @@ def _alias_base_class_imports(
     aliased_imports: dict[tuple[str | None, str], Import],
     kept_base_bindings: frozenset[tuple[_ImportKey, str]] = frozenset(),
 ) -> None:
-    """Apply aliased imports to a model's base classes, those whose identity and alias are kept aside."""
     for base_class in model.base_classes:
         if (base_import := base_class.import_) is not None and (
             _import_key(base_import),
@@ -193,14 +189,12 @@ def _alias_additional_imports(
     model: DataModel,
     aliased_imports: dict[tuple[str | None, str], Import],
 ) -> None:
-    """Replace every additional import with the module's canonical identity binding."""
     for index, import_ in enumerate(model._additional_imports):
         if (aliased_import := _aliased_import(import_, aliased_imports)) is not None:
             model._additional_imports[index] = aliased_import
 
 
 def alias_module_shadowed_imports(host: RuntimeExpressionFlagsHost, state: _ModuleState[ParseConfigView]) -> None:
-    """Alias the imports a field name of the module hides and keep the aliases for the types later passes write."""
     state.decided_import_aliases = alias_shadowed_imports(host, state.model_list, state.all_module_fields)
 
 
@@ -319,7 +313,6 @@ def alias_shadowed_imports(
     *,
     module_imports: Imports | None = None,
 ) -> DecidedImportAliases | None:
-    """Alias the imports whose names a field name of the models hides; return the aliases written, if any."""
     ordinary_aliases, has_python_type, has_runtime_expressions = _ordinary_field_shadow_aliases(
         models,
         all_model_field_names,

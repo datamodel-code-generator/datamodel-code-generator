@@ -10,7 +10,6 @@ import pytest
 
 
 def parse_args() -> argparse.Namespace:
-    """Parse command-line arguments."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "suite_root",
@@ -26,7 +25,6 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
-    """Run the JSON-Schema-Test-Suite conformance pytest module."""
     args = parse_args()
     suite_root = args.suite_root.resolve()
     if not suite_root.is_dir():

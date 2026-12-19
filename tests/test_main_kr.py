@@ -175,7 +175,6 @@ def test_main_base_class(output_file: Path, tmp_path: Path) -> None:
 
 @freeze_time("2019-07-26")
 def test_target_python_version(output_file: Path) -> None:
-    """Test main function with target Python version."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api.yaml",
         output_path=output_file,
@@ -1225,7 +1224,6 @@ external-ref-mapping = {"../common/a b.yaml" = "pkg.models", "$HOME/other.yaml" 
 def test_generate_cli_command_skips_empty_external_ref_mapping(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test --generate-cli-command omits an empty external-ref-mapping table."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 input = "schema.yaml"
@@ -4064,7 +4062,6 @@ def test_profile_without_pyproject_errors(tmp_path: Path, capsys: pytest.Capture
 
 @freeze_time("2019-07-26")
 def test_allof_with_description_generates_class_not_alias(output_file: Path) -> None:
-    """Test that allOf with description generates class definition, not alias."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "allof_with_description_only.yaml",
         output_path=output_file,
@@ -5149,7 +5146,6 @@ def test_generate_prompt_json(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_output_format_json_schema_generate_prompt(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --output-format-json-schema generate-prompt emits the prompt JSON Schema."""
     run_main_with_args(
         GENERATE_PROMPT_JSON_SCHEMA_ARGS,
         expected_exit=Exit.OK,
@@ -5741,7 +5737,6 @@ def test_output_format_json_rejects_watch(capsys: pytest.CaptureFixture[str]) ->
 
 @freeze_time("2019-07-26")
 def test_profile_extends_single_parent(output_file: Path, tmp_path: Path) -> None:
-    """Test profile inheritance with single extends."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 target-python-version = "3.10"
@@ -5800,7 +5795,6 @@ extends = ["_snake", "_constraints"]
 
 @freeze_time("2019-07-26")
 def test_profile_extends_chain(output_file: Path, tmp_path: Path) -> None:
-    """Test profile inheritance chain (a extends b extends c)."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 target-python-version = "3.10"

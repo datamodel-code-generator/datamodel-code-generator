@@ -172,7 +172,6 @@ ENVIRONMENTS = {
 
 
 def payloads_in(log: str) -> list[str]:
-    """Return every distinct payload printed in a CI log, in order."""
     seen: dict[str, None] = {}
     for match in re.finditer(rf"{re.escape(PAYLOAD_PREFIX)}(\S+)", log):
         seen.setdefault(match.group(1), None)
@@ -180,7 +179,6 @@ def payloads_in(log: str) -> list[str]:
 
 
 def run_apply(data: dict[str, object], modules: Iterable[str], root: Path = ROOT) -> int:
-    """Run an apply-only pytest session that writes the data into the expected files and sidecars."""
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory, "apply.json")
         path.write_text(json.dumps(data), encoding="utf-8")
@@ -209,7 +207,6 @@ def index_for(module: str, root: Path = ROOT) -> RefsIndex:
 
 
 def _decode(text: str) -> Payload | ValueError:
-    """Return the payload a text holds, or the error that says why it does not decode."""
     try:
         return decode_payload(text)
     except ValueError as error:
@@ -335,7 +332,6 @@ def disagreeing_storages(lines: Mapping[Path, list[RefLine]], compared: Mapping[
 
 
 def _selects(sidecar: Path, line: RefLine, target: Path, test: str) -> bool:
-    """Return whether a selection (a directory, module or sidecar, and an optional test or item) takes in a line."""
     inside = sidecar.is_relative_to(target) if target.is_dir() else sidecar == target.with_suffix(REFS_SUFFIX)
     return inside and (not test or test in {line.function, line.item} or line.function.startswith(f"{test}::"))
 
@@ -436,7 +432,6 @@ def ci_logs(reference: str) -> str:
 
 
 def from_ci(reference: str, root: Path = ROOT) -> int:
-    """Apply every payload of a CI run; when gh cannot read its logs, say how to go on instead."""
     try:
         log = ci_logs(reference)
     except GhError as error:
@@ -450,7 +445,6 @@ def from_ci(reference: str, root: Path = ROOT) -> int:
 
 
 def where(nodeid: str, root: Path = ROOT) -> int:
-    """Print the labels an item compares and where each is stored."""
     module, _, rest = nodeid.partition("::")
     function, _, param = rest.partition("[")
     param = param.removesuffix("]")
@@ -478,7 +472,6 @@ def where(nodeid: str, root: Path = ROOT) -> int:
 
 
 def tox_command() -> list[str]:
-    """Return how to run tox: the installed one, or tox with tox-uv through uvx."""
     if tox := shutil.which("tox"):
         return [tox]
     return ["uvx", "--from", "tox>=4.32", "--with", "tox-uv", "tox"]
@@ -520,7 +513,6 @@ def observe(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run the command line."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--apply", nargs="+", metavar="PAYLOAD", help="apply dcg-expected-fix payloads")

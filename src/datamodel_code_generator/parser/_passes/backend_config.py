@@ -67,7 +67,6 @@ def collect_set_item_references(models: list[DataModel]) -> list[Reference]:
 
 
 def mark_set_item_models_hashable(parser: RenderPrepHost, models: list[DataModel]) -> None:
-    """Mark models used as set/frozenset items with hash flag for __hash__ generation, found by model key."""
     set_item_references = collect_set_item_references(models)
     if not set_item_references:
         return
@@ -174,6 +173,5 @@ def _binds_quoted_name(name: str, reference: Reference, imports: Imports) -> boo
 
 
 def finalize_sequence_interface(state: _FinalizeState[Any]) -> None:
-    """Let each root model decide whether it renders the sequence interface."""
     for model in state.all_models:
         model.finalize_sequence_interface()

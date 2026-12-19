@@ -176,12 +176,10 @@ class ResolvedRef(str):  # noqa: FURB189 - it must be a str wherever the parser 
         return resolved
 
     def __deepcopy__(self, memo: dict[int, object]) -> Self:
-        """Return this value: it is immutable."""
         return self
 
     @override
     def __reduce__(self) -> tuple[type[str], tuple[str]]:
-        """Pickle as the plain string."""
         return str, (str(self),)
 
 
@@ -459,7 +457,6 @@ class ResourceRegistry:
     embeds: bool = False
 
     def forget(self, document: str) -> None:
-        """Drop what an earlier registration of a document left, before it is registered again."""
         for key in self.keys.get(document, ()):
             if document_part(self.locations.get(key, "")) == document:
                 self.locations.pop(key, None)
@@ -525,7 +522,6 @@ class ResourceRegistry:
         return urljoin(self.resource_entries(self.bases, document, pointer, ""), ref)
 
     def location(self, absolute: str) -> str | None:
-        """Return the location an absolute reference names in a registered schema resource, if any."""
         return None if (found := uri_entry(self.locations, absolute)) is None else f"{found[0]}{found[1]}"
 
 
@@ -604,7 +600,6 @@ class SchemaGraphBuilder:
     )
 
     def __init__(self) -> None:
-        """Start an empty graph."""
         self.locations: dict[int, SchemaLocation] = {}
         self.registry = ResourceRegistry()
         self.documents: dict[str, DocumentRecord] = {}
@@ -621,11 +616,9 @@ class SchemaGraphBuilder:
         self._schemas: dict[tuple[int, type[Any]], Any] = {}
 
     def record(self, document: str) -> DocumentRecord:
-        """Return the record of a document by its registry name, which starts empty the first time it is asked for."""
         return self.documents.setdefault(document, DocumentRecord())
 
     def known(self, document: str) -> DocumentRecord:
-        """Return what the parse knows of a document by its registry name: an empty record for one it never met."""
         return self.documents.get(document, _NO_RECORD)
 
     def is_converted(self, location: SchemaLocation) -> bool:
@@ -694,7 +687,6 @@ class SchemaGraphBuilder:
         return value
 
     def node(self, raw: object) -> SchemaNodeId | None:
-        """Return the node a JSON object of a loaded document is, or None for a value the graph does not locate."""
         location = self.locations.get(id(raw)) if isinstance(raw, dict) else None
         return None if location is None else SchemaNodeId(location)
 
@@ -766,7 +758,6 @@ class SchemaGraphBuilder:
         return read
 
     def is_mounted(self, value: object) -> bool:
-        """Return whether a converted schema was indexed at the location of the value it was converted from."""
         return id(value) in self._mounted
 
     def index_document(

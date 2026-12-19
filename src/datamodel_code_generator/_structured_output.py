@@ -33,7 +33,6 @@ _TARGET_DESCRIPTION = "The package and runtime dependencies of a server or clien
 
 
 def _absent_when_unset(schema: JsonDict) -> None:
-    """Leave the default out of an optional key's schema: the payload omits the key rather than printing null."""
     schema.pop("default")
 
 
@@ -560,12 +559,10 @@ _STRUCTURED_OUTPUT_ADAPTER = TypeAdapter(StructuredOutputPayload)
 
 
 def _dump_payload(payload: GenerationPayload | CheckOutputPayload) -> str:
-    """Dump a payload, leaving out the target of a model-only run and the keys a server's or client's target lacks."""
     return dump_json(payload.model_dump(mode="json", by_alias=True, exclude=_absent(payload)), "ordered")
 
 
 def _absent(payload: GenerationPayload | CheckOutputPayload) -> dict[str, Any] | set[str]:
-    """Return the keys a payload leaves out: its target for a model-only run, or the keys its target lacks."""
     if (target := payload.target) is None:
         return {"target"}
     absent: dict[str, Any] = {name: True for name in _NEXT_STEPS if getattr(target, name, None) is None}
@@ -575,7 +572,6 @@ def _absent(payload: GenerationPayload | CheckOutputPayload) -> dict[str, Any] |
 
 
 def batch_job_json(job: BatchJobPayload) -> dict[str, Any]:
-    """Return a job's entry of the batch payload, leaving out what its payload leaves out."""
     return job.model_dump(mode="json", by_alias=True, exclude={"result": _absent(job.result)})
 
 

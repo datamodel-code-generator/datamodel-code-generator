@@ -42,7 +42,6 @@ class BoundPythonType:
     definitions: tuple[tuple[str, str], ...] = ()
 
     def __deepcopy__(self, _memo: Mapping[int, object]) -> BoundPythonType:
-        """Share the immutable binding across copied model graphs."""
         return self
 
     def names_class_outside(
@@ -89,7 +88,6 @@ def alias_bound_python_type(
     bound_type: BoundPythonType,
     aliases: dict[_ImportKey, Import],
 ) -> BoundPythonType:
-    """Alias imports and their semantic leaves together without a text round trip."""
     module_aliases: dict[str, str] = {}
     imports: list[Import] = []
     changed = False
