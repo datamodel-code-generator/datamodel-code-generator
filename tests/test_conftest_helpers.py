@@ -3304,6 +3304,30 @@ def test_ledger_runs_keep_the_modules_they_import(
         sys.modules.pop("ledger_kept", None)
 
 
+def test_modules_of_a_temporary_folder_leave_with_their_test(ledger: LedgerProject) -> None:
+    """Import each test's own ``pets``, not the one an earlier test of the process left imported (#8117)."""
+    ledger.write(
+        "test_pets.py",
+        """
+        import importlib
+
+        import pytest
+
+        from tests.conftest import _forget_temporary_modules
+
+
+        @pytest.mark.parametrize("place", ["pets.py", "pets/__init__.py", "pets/models.py"])
+        def test_import(place, tmp_path, monkeypatch):
+            (tmp_path / place).parent.mkdir(exist_ok=True)
+            (tmp_path / place).write_text("")
+            monkeypatch.syspath_prepend(tmp_path)
+            name = place.removesuffix(".py").removesuffix("/__init__").replace("/", ".")
+            assert importlib.import_module(name).__file__ == str(tmp_path / place)
+        """,
+    )
+    ledger.run("suite").assert_outcomes(passed=3)
+
+
 def test_ledger_observe_ignores_failures(ledger: LedgerProject, tmp_path: Path) -> None:
     ledger.write(
         "test_m.py",

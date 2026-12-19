@@ -794,12 +794,9 @@ def pytest_collection_modifyitems(
     config: pytest.Config,
     items: list[pytest.Item],
 ) -> None:
-    """Collect CLI doc metadata from tests with cli_doc marker.
-
-    CLI doc metadata is always collected for test_cli_doc_coverage.py; its markers are validated, and their expected
-    paths resolved through the index, only when --collect-cli-docs is used.
-    """
-    collect_cli_docs = config.getoption("--collect-cli-docs", default=False)
+    """Collect and validate the metadata of the ``cli_doc`` markers when --collect-cli-docs asks for it."""
+    if not config.getoption("--collect-cli-docs", default=False):
+        return
     validation_errors: list[tuple[str, list[str]]] = []
 
     for item in items:
@@ -807,18 +804,17 @@ def pytest_collection_modifyitems(
         if marker is None:
             continue
 
-        if collect_cli_docs:  # pragma: no cover
-            errors = _validate_cli_doc_marker(item.nodeid, cast("CliDocKwargs", marker.kwargs))
-            if errors:
-                validation_errors.append((item.nodeid, errors))
-                continue
+        errors = _validate_cli_doc_marker(item.nodeid, cast("CliDocKwargs", marker.kwargs))
+        if errors:  # pragma: no cover
+            validation_errors.append((item.nodeid, errors))
+            continue
 
         # Get option_description from marker kwargs (required field)
         option_description = marker.kwargs.get("option_description", "")
 
         config.stash[CLI_DOC_ITEMS].append({
             "node_id": item.nodeid,
-            "marker_kwargs": _stored_cli_doc_paths(config, item, marker.kwargs) if collect_cli_docs else marker.kwargs,
+            "marker_kwargs": _stored_cli_doc_paths(config, item, marker.kwargs),
             "option_description": option_description,
         })
 
@@ -2988,6 +2984,22 @@ def assert_generated_file_matches_output(result: object, output_file: Path) -> N
         diff = _format_diff(expected, actual, output_file)
         msg = f"Generated output differs from {output_file}\n{diff}"
         raise AssertionError(msg)
+
+
+@pytest.fixture(autouse=True)
+def _forget_temporary_modules(tmp_path_factory: pytest.TempPathFactory) -> Generator[None, None, None]:
+    """Remove the modules a test imported from a temporary folder from ``sys.modules`` when the test ends.
+
+    One left there would stand in for the next test's package of the same name (#8117). A module that a fixture of a
+    wider scope imported was there before the test, and stays.
+    """
+    before = set(sys.modules)
+    yield
+    temporary = repr(str(tmp_path_factory.getbasetemp()))[1:-1]
+    for name in sys.modules.keys() - before:
+        values = vars(module) if isinstance(module := sys.modules[name], ModuleType) else {}
+        if temporary in repr((values.get("__file__"), values.get("__path__"))):
+            del sys.modules[name]
 
 
 @pytest.fixture(autouse=True)
