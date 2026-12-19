@@ -745,7 +745,7 @@ class Modular(Protocol):
 
     @property
     def module_name(self) -> str:
-        """Return the module name."""
+        """Return the dotted Python module path where this object is defined."""
         raise NotImplementedError
 
 
@@ -957,7 +957,7 @@ class DataType(_BaseModel):  # noqa: PLR0904
         drop_child(self.reference, self)
 
     def remove_reference(self) -> None:
-        """Remove the reference from this DataType."""
+        """Detach this type from its target reference and clear reverse-reference tracking."""
         self.replace_reference(None)
 
     def swap_with(self, new_data_type: DataType) -> None:

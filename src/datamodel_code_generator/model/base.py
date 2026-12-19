@@ -170,6 +170,8 @@ from datamodel_code_generator.types import (
     _hints_in_one_string,
     _uses_default_attr,
     chain_as_tuple,
+    merge_normalized_constraint,
+    strict_number_constraint,
 )
 
 if TYPE_CHECKING:
@@ -620,8 +622,6 @@ def _normalized_constraint_kwargs(
     A constraint that ``drop`` returns an entry for, given its item, keyword, value and normalized form (None where
     ``strict_number_constraint`` leaves it out), goes to ``omitted`` as that entry.
     """
-    from datamodel_code_generator.types import merge_normalized_constraint, strict_number_constraint  # noqa: PLC0415
-
     values: dict[str, Any] = {}
     sources: dict[str, tuple[str, ...]] = {}
     for k, v in constraints.items():
@@ -1368,8 +1368,6 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
         and takes every field value in ``values`` when it is made, so no caller finishes it by hand. A copy given
         ``extras`` or ``default`` owns those instead of a copy of this field's.
         """
-        from datamodel_code_generator.types import _copy_data_type  # noqa: PLC0415
-
         copied_data_type = data_type or _copy_data_type(self.data_type, register_references=register_references)
         update: dict[str, Any] = {"data_type": copied_data_type, "parent": None}
         if "extras" not in values:
@@ -2320,7 +2318,7 @@ class TemplateBase(ABC):
 
     @abstractmethod
     def render(self) -> str:
-        """Render the template to a string."""
+        """Render the Jinja2 template with subclass-supplied context variables."""
         raise NotImplementedError
 
     def _render(self, *args: Any, **kwargs: Any) -> str:

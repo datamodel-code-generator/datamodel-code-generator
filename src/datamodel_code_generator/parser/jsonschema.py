@@ -165,7 +165,7 @@ from datamodel_code_generator._option_rules import implied_options
 from datamodel_code_generator._parsed_roots import record_parsed_root
 from datamodel_code_generator._paths import file_uri_path
 from datamodel_code_generator._python_syntax import subscript_text
-from datamodel_code_generator._records import record
+from datamodel_code_generator._records import mutable_record, record
 from datamodel_code_generator._regex_syntax import (
     conjoin_patterns,
     lookahead_patterns,
@@ -957,7 +957,8 @@ def _excluded_null_members(
     return null_members if len(null_members) < len(members) else []
 
 
-class _UnionWalk(NamedTuple):
+@mutable_record(slots=True)
+class _UnionWalk:
     """The walk over the union parts of one allOf site (``_parse_all_of_union_parts``)."""
 
     branch_schemas: dict[str, JsonSchemaObject]
@@ -4319,11 +4320,11 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         return data_type
 
     def parse_any_of(self, name: str, obj: JsonSchemaObject, path: list[str]) -> list[DataType]:
-        """Parse anyOf schema into a list of data types."""
+        """Parse an ``anyOf`` keyword via ``parse_combined_schema`` and return branch types."""
         return self.parse_combined_schema(name, obj, path, "anyOf")
 
     def parse_one_of(self, name: str, obj: JsonSchemaObject, path: list[str]) -> list[DataType]:
-        """Parse oneOf schema into a list of data types."""
+        """Parse a ``oneOf`` keyword via ``parse_combined_schema`` and return branch types."""
         return self.parse_combined_schema(name, obj, path, "oneOf")
 
     def _has_pattern_properties_validator(self, obj: JsonSchemaObject) -> bool:
@@ -4732,7 +4733,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         object, ``_combined_schema_members`` read again without warnings. Unless ``legacy-union-parts-joined`` is
         kept, a ``$ref`` branch a discriminator expanded holds the models of its subtypes (``_expanded_variants``).
         """
-        walk = walk._replace(within=walk.within.union(filter(None, (schema.schema_location,))))
+        walk = replace(walk, within=walk.within.union(filter(None, (schema.schema_location,))))
         for keyword, parse in (("anyOf", self.parse_any_of), ("oneOf", self.parse_one_of)):
             if getattr(schema, keyword):
                 part_path = (
@@ -6969,7 +6970,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         parent: JsonSchemaObject,
         singular_name: bool = True,  # noqa: FBT001, FBT002
     ) -> list[DataType]:
-        """Parse a list of items into data types."""
+        """Resolve each array item subschema, mapping boolean ``True`` to ``Any`` and applying nullability."""
         return [
             self.data_type_manager.get_data_type(Types.any)
             if item is True

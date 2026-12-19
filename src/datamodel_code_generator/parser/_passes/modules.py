@@ -13,11 +13,12 @@ the run through ``ModulesRun``.
 
 from __future__ import annotations
 
+from collections import defaultdict
 from dataclasses import replace
 from functools import partial
 from itertools import chain
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Any, Final, Literal, NamedTuple, TypeAlias, cast, final, get_args
+from typing import TYPE_CHECKING, Any, Final, Literal, TypeAlias, cast, final, get_args
 
 from typing_extensions import Protocol, Unpack, override
 
@@ -45,6 +46,7 @@ from datamodel_code_generator._model_keys import (
     model_key_of,
     names_by_path,
 )
+from datamodel_code_generator._records import mutable_record
 from datamodel_code_generator._reference_graph import (
     EdgeKind,
     GraphSnapshot,
@@ -2937,7 +2939,8 @@ def rename_fields_hiding_types(parser: ModulesHost, models: list[DataModel], *, 
             )
 
 
-class _HidingRenameScope(NamedTuple):
+@mutable_record(slots=True)
+class _HidingRenameScope:
     """The models that the rename of a field hiding a type, or of the types it hides, reads."""
 
     class_names: set[str]
@@ -3437,14 +3440,20 @@ def type_users_of_looping_ref_chains_by_any(parser: DroppedRootModelUsersHost, r
         *((dropped, frozenset[int]()) for dropped in parser._self_named_root_models),
         *((loop[0], frozenset(map(id, loop))) for loop in alias_loops(models, ()).values()),
     ]
+    if not chains:
+        return
+    ap_owners: dict[str, list[DataModel]] = defaultdict(list)
+    for model in models:
+        for path in dict.fromkeys(model.additional_properties_reference_classes):
+            ap_owners[path].append(model)
     for head, members in chains:
         reference = head.reference
         type_reference_users(parser, reference, any_type, kept_owners=members)
-        for model in models:
-            if reference.path in (classes := model.additional_properties_reference_classes):
-                type_additional_properties_users(
-                    parser, model, reference, any_type, {path for path in classes if path != reference.path}
-                )
+        for model in ap_owners.get(reference.path, ()):
+            classes = model.additional_properties_reference_classes
+            type_additional_properties_users(
+                parser, model, reference, any_type, {path for path in classes if path != reference.path}
+            )
 
 
 def apply_base_stand_in_imports(parser: ModulesHost, run: ModulesRun) -> None:

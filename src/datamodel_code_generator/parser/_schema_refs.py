@@ -37,7 +37,7 @@ from typing_extensions import Protocol, final
 from datamodel_code_generator._graph import reach
 from datamodel_code_generator._json_pointer import document_part, join_pointer, split_reference
 from datamodel_code_generator._json_schema import REF_PRE_PASS_FIELDS, REF_PRE_PASS_POSITIONS, subschema_entries
-from datamodel_code_generator._records import record
+from datamodel_code_generator._records import mutable_record, record
 from datamodel_code_generator._scc import find_circular_sccs, strongly_connected_components
 from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator._url_redaction import named_location
@@ -1353,7 +1353,8 @@ def ref_cycle_document(parser: SchemaRefsHost, ref_to_check: str) -> Generator[o
         yield read_ref_value(parser, ref_to_check, reading="legacy-cycle-through-scalar")
 
 
-class _RefCycleFrame(NamedTuple):
+@mutable_record(slots=True)
+class _RefCycleFrame:
     """A reference the cycle walk follows: the resolution context of its document and the schemas left to walk there."""
 
     ref: str

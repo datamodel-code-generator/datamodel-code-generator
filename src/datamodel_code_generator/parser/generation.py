@@ -341,7 +341,7 @@ class ModelFact:
 
     @property
     def class_name(self) -> str:
-        """The model's class name."""
+        """Unqualified Python class identifier emitted for this model."""
         return self.model.class_name
 
 

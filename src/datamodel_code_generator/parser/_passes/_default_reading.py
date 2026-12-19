@@ -19,7 +19,7 @@ from typing_extensions import Protocol, final, override
 
 from datamodel_code_generator._container_kinds import ARRAYS, MAPPINGS
 from datamodel_code_generator._copy_on_change import unchanged
-from datamodel_code_generator._records import record
+from datamodel_code_generator._records import mutable_record, record
 from datamodel_code_generator.enums import DefaultValueType
 from datamodel_code_generator.imports import IMPORT_DATETIME_MODULE
 from datamodel_code_generator.model.base import (
@@ -54,7 +54,7 @@ _ARRAY_VALUES: Final = (list, tuple, set, frozenset)
 
 
 @final
-@record(eq=False)
+@mutable_record(slots=True, eq=False)
 class DefaultWalk:
     """The traversal of a default along a type; each step the backend reads its own way goes to ``reading``.
 

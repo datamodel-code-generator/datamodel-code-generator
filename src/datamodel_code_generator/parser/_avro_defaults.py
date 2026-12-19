@@ -15,11 +15,10 @@ from typing import TYPE_CHECKING, TypedDict
 from datamodel_code_generator.imports import Import
 from datamodel_code_generator.parser._passes._shared import register_runtime_expression
 from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
+from datamodel_code_generator.python_literal import PythonRuntimeExpression, _isoformat_expression, stable_repr
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-
-    from datamodel_code_generator.python_literal import PythonRuntimeExpression
 
 
 class AvroConverterOptions(TypedDict):
@@ -30,12 +29,6 @@ class AvroConverterOptions(TypedDict):
 
 
 def _logical_default_expression(kind: str, value: str) -> PythonRuntimeExpression:
-    from datamodel_code_generator.python_literal import (  # ruff: ignore[import-outside-top-level]
-        PythonRuntimeExpression,
-        _isoformat_expression,
-        stable_repr,
-    )
-
     if kind == "decimal":
         return PythonRuntimeExpression.from_import_call(Import(from_="decimal", import_="Decimal"), stable_repr(value))
     if kind == "timedelta":

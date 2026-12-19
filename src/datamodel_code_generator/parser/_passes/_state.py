@@ -176,7 +176,7 @@ class _KeptHolder:
     """The import of the root model that the holder's module had there."""
 
 
-@record(eq=False)
+@mutable_record(slots=True, eq=False)
 class _KeptParentRoot:
     """A root model that the ``parent`` strategy named its inner model after and kept for its later holders."""
 
