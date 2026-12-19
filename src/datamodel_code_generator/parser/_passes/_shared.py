@@ -183,14 +183,12 @@ class _InheritedTypeModifiers:
 
     @property
     def excludes_null(self) -> bool:
-        """Return whether the overriding schema drops the inherited null."""
         return self.null_rule is not None
 
 
 def iter_models_field_data_types(
     models: Iterable[DataModel],
 ) -> Iterator[tuple[DataModel, DataModelFieldBase, DataType]]:
-    """Yield (model, field, data_type) for all models, fields, and nested data types."""
     for model in models:
         for field in model.fields:
             for data_type in field.data_type.all_data_types:
@@ -237,7 +235,6 @@ def required_fields_a_default_lacks(
 
 
 def _unwrap_default_scalar_data_type(data_type: DataType) -> DataType:
-    """Unwrap aliases and nullable scalar wrappers without traversing unions or containers."""
     data_type = _unwrap_type_alias(data_type)
     while (
         data_type.type is None
@@ -252,7 +249,6 @@ def _unwrap_default_scalar_data_type(data_type: DataType) -> DataType:
 
 
 def _resolve_default_scalar_data_type(data_type: DataType) -> DataType | None:
-    """Resolve one backend-neutral scalar leaf without traversing unions or containers."""
     if data_type._is_container:
         return None
     if data_type.reference or data_type.data_types:
@@ -269,7 +265,6 @@ def _resolve_default_scalar_data_type(data_type: DataType) -> DataType | None:
 
 
 def _detach_deferred_inherited_field_parents(field: DataModelFieldBase) -> None:
-    """Break parent cycles on a deferred field that is about to be discarded."""
     field.parent = None
     clear_parents(field.data_type)
     match field.__dict__.get(_DEFERRED_INHERITED_TYPE_KEY):
@@ -282,7 +277,6 @@ def _restore_inherited_field_names_for_unique_aliases(
     fields: Sequence[DataModelFieldBase],
     inherited_fields: Mapping[str, DataModelFieldBase],
 ) -> bool:
-    """Keep the Python name of every required inherited field when wire aliases must be unique; True when one moved."""
     restored = False
     for field in fields:
         if not (original_name := field.original_name):
@@ -394,7 +388,6 @@ class GenericBaseHost(Protocol):
 
 
 def generic_base_config(host: GenericBaseHost) -> dict[str, Any] | None:
-    """Return the configuration of the generic base class the output's models inherit from, or None without one."""
     return host.generic_base_class_config if host.use_generic_base_class else None
 
 
@@ -791,7 +784,6 @@ class RuntimeExpressionFlagsHost(GraphBuilderHost, Protocol):
 
 
 def register_runtime_expression(host: RuntimeExpressionFlagsHost) -> None:
-    """Mark a parser-owned expression created after the initial import scan."""
     host._has_runtime_expressions = True
 
 
@@ -806,7 +798,6 @@ def field_name_model_type_of(data_model_type: type[DataModel]) -> ModelType:
 
 
 def _distinct_bases(host: GraphBuilderHost, base_dedup: BaseDedup, model: DataModel) -> None:
-    """Give each child of a merged model its bases once each, told apart by module and type hint or by reference."""
     for child in model.reference.iter_data_model_children():
         bases = child.base_classes
         host._graph_builder.set_base_classes(
@@ -881,7 +872,6 @@ def normalize_default_value_constraints(
     data_type_manager: DataTypeManager,
     import_overrides: dict[str, str] | None,
 ) -> bool:
-    """Keep backend-declared runtime constraint values structured until alias resolution."""
     normalized = False
     for model, _, data_type in iter_models_field_data_types(models):
         if (
@@ -919,7 +909,6 @@ def normalize_default_value_constraints(
 def resolve_default_value_descriptor(
     data_type_manager: DataTypeManager, data_type: DataType
 ) -> tuple[Import, DefaultValueDescriptor] | None:
-    """Return a backend-declared scalar descriptor and its emitted annotation import."""
     if (scalar_data_type := _resolve_default_scalar_data_type(data_type)) is None:
         return None
     if (annotation_import := scalar_data_type.import_) is None:
@@ -930,7 +919,6 @@ def resolve_default_value_descriptor(
 
 
 def has_import_override(import_overrides: dict[str, str] | None, *imports: Import) -> bool:
-    """Avoid changing generated defaults when an import policy redirects their bindings."""
     if not import_overrides:
         return False
     return any(
@@ -960,7 +948,6 @@ def apply_inherited_field_default(
     model_resolver: ModelResolver,
     apply_default_values_for_required_fields: bool,
 ) -> None:
-    """Resolve an inherited schema default in the derived class scope."""
     if model_resolver.default_value_overrides and (raw := raw_schema_default(inherited_field)) is not None:
         field.default, field.has_default = model_resolver.resolve_default_value(
             field.original_name or field.name or "", *raw, class_name=scope.name, output_names=scope.output_names
@@ -1387,23 +1374,19 @@ class _ReuseOptimizationContext:
 
     @classmethod
     def from_type_overrides(cls, type_overrides: Mapping[str, str]) -> _ReuseOptimizationContext:
-        """Build reuse constraints without importing output-backend policy."""
         return cls(type_override_classes(type_overrides))
 
     @property
     def constrains(self) -> bool:
-        """Return whether any model is kept out of reuse."""
         return bool(self.type_override_model_names or self.base_stand_in_keys)
 
     def allows_model(self, model: DataModel) -> bool:
-        """Return whether reuse can preserve all pending parser semantics."""
         return (
             model.class_name not in self.type_override_model_names
             and model_key_of(model.reference) not in self.base_stand_in_keys
         )
 
     def eligible_models(self, models: Iterable[DataModel]) -> Iterable[DataModel]:
-        """Return models eligible for reuse without allocating on the fast path."""
         if not self.constrains:
             return models
         return (model for model in models if self.allows_model(model))
@@ -1512,7 +1495,6 @@ def add_model_path_to_list(
     model: DataModel,
     /,
 ) -> list[str]:
-    """Add the model's path to the paths, a new list for None, unless the model is a type alias or listed."""
     if paths is None:
         paths = []
     if model.is_alias:
@@ -1652,7 +1634,6 @@ class _FieldTagFacts:
     field that redeclares the tag field of a tagged msgspec base."""
 
     def _tag_type(self) -> DataType:
-        """Return the field's type, or the one member that is no None of the union of it and None it is."""
         data_type = self.field.data_type
         if self.keeps_null or not data_type.data_types:
             return data_type
@@ -1882,7 +1863,6 @@ def union_structs(data_types: Iterable[DataType]) -> tuple[DataModel, ...]:
 
 
 def _get_model_module_name(model: DataModel, model_path_to_module_name: Mapping[str, str]) -> str:
-    """Return the module name scope planning gives a model, or the model's own module name."""
     module_name = _module_name_of(model_path_to_module_name, model.reference)
     return model.module_name if module_name is None else module_name
 
@@ -2085,7 +2065,6 @@ def unhashable_unique_sets(
 
 
 def holds_own_unique_items_set(field: DataModelFieldBase) -> bool:
-    """Return whether a set --use-unique-items-as-set wrote is the field's type or a member of its union."""
     return any(map(is_unique_items_set, _unique_items_arrays(field.data_type, sets=True)))
 
 
@@ -2208,7 +2187,6 @@ def _beside_its_kind(
 
 
 def _union_kind(data_type: DataType) -> Literal["array", "map"] | None:
-    """Return whether a union member is array-like or a map, read through the nodes that hold one member only."""
     while not (data_type in ARRAYS or data_type in MAPPINGS) and len(data_type.data_types) == 1:
         data_type = data_type.data_types[0]
     if data_type in ARRAYS:
@@ -2264,7 +2242,6 @@ def unique_items_positions(model: DataModel) -> tuple[tuple[_Path, ...], ...]:
 
 
 def _nodes_with_paths(data_type: DataType, path: _Path) -> Iterator[tuple[_Path, DataType]]:
-    """Yield the nodes of a type tree, each after the nodes it holds, with its path of indexes from the root."""
     for index, nested in enumerate(data_type.data_types):
         yield from _nodes_with_paths(nested, (*path, index))
     yield path, data_type
@@ -2768,7 +2745,6 @@ def _assign_module_name(
 
 
 def _parsed_rule_data_types(model: DataModel) -> Iterator[DataType]:
-    """Yield the data types of the parser's schema validator rules of a model, held by a type alias too."""
     return _rule_data_types(model, unwritable=True)
 
 
@@ -2796,7 +2772,6 @@ def _keeps_instance_field(field: DataModelFieldBase, source_name: str, *, is_cla
 
 
 def _format_tags(tags: list[DiscriminatorValue]) -> str:
-    """Spell discriminator tags as the document writes them."""
     return ", ".join(map(stable_repr, tags))
 
 
@@ -2840,7 +2815,6 @@ _STRING_OR_TARGET_IDENTIFIER_SOURCE: Final = _STRING_LITERAL_SOURCE + r"""^[ \t]
 
 
 def _string_or_identifier_pattern(text: str, target_python_version: PythonVersion) -> re.Pattern[str]:
-    """Return the pattern that finds string literals, field declarations and names in text, as the target names them."""
     return (
         _STRING_OR_IDENTIFIER_PATTERN
         if text.isascii()
@@ -2852,7 +2826,6 @@ SPECIAL_PATH_FORMAT: str = _SPECIAL_PATH_FORMAT
 
 
 def get_special_path(keyword: str, path: list[str]) -> list[str]:
-    """Create a special path marker for internal reference tracking."""
     return _special_path(keyword, path)
 
 
@@ -2891,7 +2864,6 @@ class UnusedModels:
     __slots__ = ("_ids",)
 
     def __init__(self, models: Iterable[DataModel]) -> None:
-        """Take the models that leave."""
         self._ids = {id(model) for model in models}
 
     def __contains__(self, model: object) -> bool:

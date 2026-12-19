@@ -25,7 +25,6 @@ class _OutputDecodeError(UnicodeError):
 
 
 def _read_existing_output(path: Path, encoding: str) -> str:
-    """Read an existing output file with LF line endings, naming it when the encoding cannot decode it."""
     try:
         return normalize_newlines(path.read_text(encoding=encoding))
     except UnicodeError as e:
@@ -41,19 +40,16 @@ class OutputComparisonOptions(NamedTuple):
     directory_display_path: str | None = None
 
     def directory_file_path(self, path: Path) -> str:
-        """Qualify a directory entry when comparing several output roots; a single-module output keeps its own name."""
         if not path.parts and self.single_file_display_path is not None:
             return self.single_file_display_path
         return (path if self.directory_display_path is None else Path(self.directory_display_path) / path).as_posix()
 
     @property
     def fromfile_suffix(self) -> str:
-        """Return the unified-diff label suffix for the baseline output."""
         return " (baseline input)" if self.input_diff else ""
 
     @property
     def tofile_suffix(self) -> str:
-        """Return the unified-diff label suffix for the current output."""
         return " (current input)" if self.input_diff else " (expected)"
 
 
@@ -67,7 +63,6 @@ OutputComparisonPolicy: TypeAlias = tuple[
 
 
 def _output_comparison_policy(*, input_diff: bool) -> OutputComparisonPolicy:
-    """Return shared missing and extra reporting values for one comparison."""
     if input_diff:
         missing_message_suffix = "generated only from current input"
         return (
@@ -110,7 +105,6 @@ def _compare_single_file(
 
 
 def _unified_diff(comparison: OutputComparisonOptions, display_path: str, actual: str, generated: str) -> list[str]:
-    """Return the diff lines from an existing output to the generated one, labelled for the comparison."""
     return list(
         difflib.unified_diff(
             actual.splitlines(keepends=True),
@@ -222,7 +216,6 @@ def _compare_generated_directories(
     encoding: str,
     comparison: OutputComparisonOptions,
 ) -> OutputComparison:
-    """Build one directory manifest comparison report."""
     differences: list[ComparisonDifference] = []
     content_parts: list[str] = []
     changed_files, missing_files, extra_files = _compare_directories(
@@ -255,7 +248,6 @@ def _compare_generated_outputs(
     encoding: str,
     comparison: OutputComparisonOptions,
 ) -> OutputComparison:
-    """Compare formatted generated output without retaining full file manifests in memory."""
     if comparison.is_directory_output:
         return _compare_generated_directories(generated_output, actual_output, encoding, comparison)
     return _compare_generated_single_file(generated_output, actual_output, encoding, comparison)
@@ -290,7 +282,6 @@ def _write_comparison_output(
     kind: Literal["check", "input-diff"] = "check",
     target: TargetPayload | None = None,
 ) -> None:
-    """Write a common comparison report in text or structured JSON, with the target of a server or client run."""
     if output_format == "json":
         sys.stdout.write(
             _check_output_json(

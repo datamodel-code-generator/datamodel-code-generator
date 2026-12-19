@@ -63,7 +63,6 @@ class Protocols:
     python_version: PythonVersion
 
     def source(self, reference: SchemaRef) -> JSONObject:
-        """Return the source reference of a schema reference: its document's pointer and its own."""
         return {"document": self.documents[reference], "pointer": reference.pointer}
 
 
@@ -130,7 +129,6 @@ class _Resolver:
         self.sources = {pointer: document for document, pointer in request.documents.pointers.items()}
 
     def identity(self, document: str | None) -> str | None:
-        """Return a named document's identity relative to the base; a malformed name raises ValueError."""
         if document is None:
             return None
         if "\x00" in document:
@@ -139,7 +137,6 @@ class _Resolver:
         return document_identity(document, self.base)
 
     def link(self, link: Link) -> Iterator[Diagnostic]:
-        """Resolve one operation reference, and check each request target it takes."""
         reference = link.ref
         try:
             document = self.identity(reference.document)
@@ -158,7 +155,6 @@ class _Resolver:
                 yield _problem("E_CONFIG_VALUE", "config", at, f"{at}: {message}", found)
 
     def schema(self, at: str, schema: SchemaRef) -> Iterator[Diagnostic]:
-        """Locate a schema reference's document, resolved against the base, among the accepted input's documents."""
         try:
             document = self.identity(schema.document)
         except ValueError:
@@ -176,18 +172,15 @@ class HelperPlanner:
     """Check a client target's helpers against the selected operations and the value uses of their schemas."""
 
     def __init__(self, protocols: Protocols, plan: ClientPlan, request: TargetRequest, facts: ModelFacts) -> None:
-        """Index the selected operations by identity, and keep the models' facts, which give the use of each schema."""
         self.protocols = protocols
         self.request = request
         self.facts = facts
         self.operations = {spec.contract.id: spec for spec in plan.operations}
 
     def spec(self, reference: OperationRef) -> OperationSpec:
-        """Return the selected operation a helper reference names."""
         return self.operations[self.protocols.operations[reference].id]
 
     def location(self, reference: SchemaRef) -> SourceLocation | None:
-        """Return the location of a schema reference, or None when its document has no such pointer."""
         location = self.protocols.locations[reference]
         return location if self.request.lease.exists(location) else None
 
@@ -235,7 +228,6 @@ def missing_schema(helper: Helper, noun: str, reference: SchemaRef) -> str:
 
 
 def _target_problem(operation: OperationContract, target: Mapping[str, Any]) -> str | None:
-    """Return why an operation cannot take a request target: an undeclared parameter, querystring, or body."""
     declared = [parameter_place(item) for item in operation.parameters]
     querystrings = {name for location, name in declared if location == "querystring"}
     location, name = target["in"], target.get("name", "")
@@ -251,7 +243,6 @@ def _target_problem(operation: OperationContract, target: Mapping[str, Any]) -> 
 
 
 def helper_calls(protocols: Protocols | None) -> frozenset[OperationId]:
-    """Return every operation an enabled helper sends; a disabled helper generates no code that calls one."""
     if protocols is None:
         return frozenset()
     return frozenset(
@@ -260,7 +251,6 @@ def helper_calls(protocols: Protocols | None) -> frozenset[OperationId]:
 
 
 def helper_operations(protocols: Protocols | None) -> frozenset[OperationId]:
-    """Return the operations an enabled sending helper calls, whose methods also take the helper's arguments."""
     if protocols is None:
         return frozenset()
     return frozenset(
@@ -300,7 +290,6 @@ def helper_problems(planner: HelperPlanner | None, checked: Mapping[str, list[Di
 def class_clashes(
     helpers: Iterable[tuple[str, str]], target_python_version: PythonVersion
 ) -> Iterator[tuple[int, str]]:
-    """Yield the index of each helper name, with its kind, that gives a class name an earlier name gave, and why."""
     owners: dict[str, tuple[str, ...]] = {}
     for index, (name, kind) in enumerate(helpers):
         for parts, class_name in helper_classes(name, kind, target_python_version):
@@ -316,7 +305,6 @@ def class_clashes(
 
 
 def _class_problems(helpers: tuple[Helper, ...], protocols: Protocols) -> Iterator[Diagnostic]:
-    """Refuse an enabled helper whose name gives a namespace or helper class name another name already gave."""
     for index, message in class_clashes(((helper.name, helper.kind) for helper in helpers), protocols.python_version):
         helper = helpers[index]
         entry = OperationRef(pointer=protocols.operations[helper.links[0].ref].id.use_site.pointer)

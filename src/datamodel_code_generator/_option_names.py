@@ -39,7 +39,6 @@ DELIMITED_FIELDS: Final = frozenset({"additional_imports", "class_decorators", "
 
 
 def option_flag(field: str, *, negative: bool = False) -> str:
-    """Return the option of a config field, or its --no- form."""
     return f"--{'no-' if negative else ''}{field.replace('_', '-')}"
 
 
@@ -83,26 +82,22 @@ def values_arguments(values: Iterable[tuple[str, object]], *, negative: Callable
 
 
 def shell_command(arguments: Iterable[str]) -> str:
-    """Return the shell command that runs datamodel-codegen with the arguments, each quoted as the shell needs."""
     import shlex  # noqa: PLC0415
 
     return shlex.join(("datamodel-codegen", *arguments))
 
 
 def hyphenated(config: Mapping[str, Any], *, ordered: bool = False) -> dict[str, Any]:
-    """Return config values keyed by their hyphenated names, sorted by field name when ordered."""
     return {key.replace("_", "-"): value for key, value in (sorted(config.items()) if ordered else config.items())}
 
 
 def toml_value(value: object) -> Any:
-    """Return a config value as pyproject.toml spells it, for comparing rule values with a configuration."""
     if isinstance(value, Enum):
         return str(value.value)
     return [toml_value(item) for item in value] if isinstance(value, tuple | list) else value
 
 
 def json_ready(value: Any) -> Any:
-    """Return a config value as JSON holds it: an enum's value, a path in POSIX form, a model's JSON dump, lists."""
     from pydantic import BaseModel  # noqa: PLC0415
 
     if isinstance(value, Enum):
@@ -119,7 +114,6 @@ def json_ready(value: Any) -> Any:
 
 
 def compact_json(value: Mapping[str, Any]) -> str:
-    """Return a mapping option as the compact JSON text its command-line option reads."""
     return json.dumps(json_ready(value), ensure_ascii=False, separators=(",", ":"))
 
 
@@ -141,12 +135,10 @@ def mapping_argument(field: str, value: Mapping[str, Any]) -> str:
 
 
 def delimited_items(text: str) -> list[str]:
-    """Return the items of a delimited-list option of plain names: its parts between commas, stripped, not empty."""
     return [stripped for item in text.split(",") if (stripped := item.strip())]
 
 
 def delimited_text(items: Iterable[object]) -> str:
-    """Return the text of a delimited-list option that reads as the items: their texts joined by commas."""
     return ",".join(map(str, items))
 
 
@@ -181,12 +173,10 @@ def config_table(*named: str) -> tuple[str, ...]:
 
 
 def configured_value(config: object, field: str) -> Any:
-    """Return the value a config holds for a field as pyproject.toml spells it, the spelling rule values compare in."""
     return toml_value(getattr(config, field))
 
 
 def split_external_ref_mapping(item: object) -> tuple[str, str]:
-    """Split a FILE_PATH=PYTHON_PACKAGE mapping, raising ValueError with the message --external-ref-mapping reports."""
     if not isinstance(item, str) or "=" not in item:
         from datamodel_code_generator.python_literal import stable_repr  # noqa: PLC0415
 

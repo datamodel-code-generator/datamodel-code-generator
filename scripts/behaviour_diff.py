@@ -439,12 +439,10 @@ class Cell:
 
     @property
     def option_label(self) -> str:
-        """The option set as one string."""
         return " ".join(self.options) or "default"
 
     @property
     def run_label(self) -> str:
-        """The cell as the report names it: input, output model type, option set and the pins of its environment."""
         pins = f" | requires {' '.join(self.requires)}" if self.requires else ""
         return f"{self.label} | {self.backend} | {self.option_label}{pins}"
 
@@ -473,7 +471,6 @@ class Candidate:
 
     @property
     def repo(self) -> Path:
-        """The repository the candidate's revisions and a revision base resolve in."""
         return repository() if self.revision else self.root
 
 
@@ -494,12 +491,10 @@ class Result:
 
     @property
     def final(self) -> Verdict:
-        """The verdict the run fails on: the records' where the facts differ, else the classification."""
         return self.judged or self.verdict
 
     @property
     def changed(self) -> bool:
-        """Whether the records judge the cell as a change for users: its facts differ, and not back to the tag's."""
         return self.judged is not None and self.judged.cls != RESTORED
 
 
@@ -537,7 +532,6 @@ class Project:
 
 
 def load_projects(manifest: Path, cache_dir: Path) -> tuple[dict[str, Project], list[Cell]]:
-    """Return the projects of a manifest and one cell per job: the project's own arguments on its own schema."""
     data = json.loads(manifest.read_text(encoding="utf-8"))
     projects: dict[str, Project] = {}
     cells = []
@@ -567,7 +561,6 @@ def load_projects(manifest: Path, cache_dir: Path) -> tuple[dict[str, Project], 
 
 
 def project_of(gate: Gate, cell: Cell) -> Project | None:
-    """Return the project a cell of the projects tier belongs to."""
     if cell.kind != "project":
         return None
     return gate.projects[cell.label.removeprefix("project:").partition("/")[0]]
@@ -591,7 +584,6 @@ class Sides:
         return outcome
 
     def close(self) -> None:
-        """Stop the workers of every runner."""
         for runner in (self.base, self.candidate, self.rerun):
             if runner is not None:
                 runner.close()
@@ -671,7 +663,6 @@ def environment_sides(
 
 
 def sides_of_locked(gate: Gate) -> Sides:
-    """Return the gate's own sides, those of the locked environment."""
     return Sides(gate.base, gate.candidate, gate.rerun, gate.cache)
 
 
@@ -746,18 +737,15 @@ def tag_outcome(gate: Gate, plan: Plan, cell: Cell) -> compare_release.Outcome |
 
 
 def pinned_sides(gate: Gate) -> list[Sides]:
-    """Return the sides of each set of pins the gate built, read under its lock: other cells may be adding theirs."""
     with gate.requires_lock:
         return [sides for sides in gate.sides.values() if isinstance(sides, Sides)]
 
 
 def every_sides(gate: Gate) -> list[Sides]:
-    """Return the gate's own sides and those of each set of pins it built."""
     return [sides_of_locked(gate), *pinned_sides(gate)]
 
 
 def close_gate(gate: Gate) -> None:
-    """Stop the workers of every side of the gate and remove the environments of its sets of pins."""
     for sides in [*every_sides(gate), *gate.tags.values()]:
         sides.close()
     if gate.requires_dir is not None:
@@ -770,7 +758,6 @@ def repository() -> Path:
 
 
 def latest_tag() -> str:
-    """Return the latest release tag reachable from HEAD."""
     return compare_release.git(repository(), "describe", "--tags", "--abbrev=0").stdout.strip()
 
 
@@ -793,7 +780,6 @@ def resolve_candidate(spec: str | None, python: Path | None, cache_dir: Path) ->
 
 
 def option_inventory(python: Path, env: dict[str, str] | None = None) -> dict[str, list[str] | None]:
-    """Return every option of an interpreter's datamodel-codegen with its choices."""
     output = subprocess.run(
         [str(python), "-c", OPTION_INVENTORY], capture_output=True, text=True, check=True, env=env
     ).stdout
@@ -816,12 +802,10 @@ def opt_in_reason(args: list[str], inventory: dict[str, list[str] | None]) -> st
 
 
 def changed_files(candidate: Candidate, base: str) -> list[str]:
-    """Return the files under tests/data that changed between the release and the candidate."""
     return changed_paths(candidate.repo, base, candidate.revision, ("tests/data",))
 
 
 def added_files(candidate: Candidate, base: str, directory: str) -> list[str]:
-    """Return the files added below tests/data/<directory> since the release."""
     revision = [candidate.revision] if candidate.revision else []
     args = ("diff", "--name-only", "--diff-filter=A", base, *revision, "--", f"tests/data/{directory}")
     return sorted(compare_release.git(candidate.repo, *args).stdout.split())
@@ -854,7 +838,6 @@ def _stable(text: str) -> str:
 
 
 def pr_inputs(inputs: list[tuple[str, str]], changed: list[str], allowlist: Allowlist) -> list[tuple[str, str]]:
-    """Return the inputs of the PR tier: changed ones, ones the allowlist names and a fixed sample."""
     sample = {name for name, _ in sorted(inputs, key=lambda item: _stable(item[0]))[:PR_SAMPLE]}
     return [
         (name, file_type)
@@ -963,7 +946,6 @@ def anchor_cells(root: Path, types: list[str]) -> list[Cell]:
 
 
 def payload_index(gate: Gate) -> list[PayloadCase]:
-    """Write the payload-validation cases of the candidate once and return their index."""
     with gate.lock:
         if gate.payload_index is None:
             candidate = gate.candidate_info
@@ -978,7 +960,6 @@ def payload_index(gate: Gate) -> list[PayloadCase]:
 
 
 def payload_cells(gate: Gate, types: list[str]) -> list[Cell]:
-    """Write the payload-validation cases of the candidate and return their cells."""
     index = payload_index(gate)
     return [
         Cell(
@@ -1111,7 +1092,6 @@ def families_judged(path: Path) -> bool:
 
 
 def in_verdict(gate: Gate, cell: Cell) -> bool:
-    """Return whether a cell counts in the run's verdict: every cell but a family cell the run reports only."""
     return cell.kind != FAMILY_KIND or gate.families_judged
 
 
@@ -1316,7 +1296,6 @@ def _signed(python: Path, timeout: int, target: Path, arguments: list[str]) -> d
 
 
 def payloads_for(gate: Gate, cell: Cell) -> Path | None:
-    """Return the fixed payload vector of a payload case, drawn once with the candidate's test harness."""
     if cell.payload_key is None:
         return None
     digest = _stable(json.dumps([cell.label, cell.input.read_text(encoding="utf-8"), PAYLOAD_VALID, PAYLOAD_INVALID]))
@@ -1446,7 +1425,6 @@ def judge_outcomes(
 
 
 def identity_verdict(base: compare_release.Outcome, candidate: compare_release.Outcome) -> Verdict:
-    """Return the identity verdict of a cell: any difference is a violation; a run a cap stopped is not compared."""
     if changes := compare_release.identity_changes(base, candidate):
         return Verdict("violation", tuple(detail for _, detail in changes))
     if base.ok:
@@ -1455,7 +1433,6 @@ def identity_verdict(base: compare_release.Outcome, candidate: compare_release.O
 
 
 def not_compared(results: list[Result]) -> list[Result]:
-    """Mark the cells of an input that fails on both sides in every cell as not compared."""
     cells = Counter(result.cell.label for result in results)
     failed = Counter(result.cell.label for result in results if result.verdict.cls == "both-fail")
     return [
@@ -1479,7 +1456,6 @@ def input_group(cell: Cell) -> str:
 
 
 def option_changes(base: dict[str, list[str] | None], candidate: dict[str, list[str] | None]) -> list[str]:
-    """Return each option and option value one side's datamodel-codegen has and the other's lacks."""
 
     def surface(inventory: dict[str, list[str] | None]) -> set[str]:
         return {
@@ -1527,7 +1503,6 @@ class Plan:
     landed: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
     def selectors(self) -> list[tuple[Record, int, CellSelector]]:
-        """Return each selector of the judged records with its record and its 1-based index there."""
         return [(record, index, selector) for record in self.judged for index, selector in enumerate(record.cells, 1)]
 
 
@@ -1587,7 +1562,6 @@ def read_fragments(texts: dict[str, str], *, strict: bool) -> tuple[dict[str, Re
 
 
 def _fragment_ids(texts: dict[str, str]) -> set[str]:
-    """Return the ids the fragments of a revision name, whether or not their tables hold a record."""
     ids: set[str] = set()
     for text in texts.values():
         with contextlib.suppress(tomllib.TOMLDecodeError):
@@ -1708,7 +1682,6 @@ def landed_records(repo: Path, plan: Plan, added: Sequence[Record]) -> dict[str,
 
 
 def surface_problems(plan: Plan, inventory: dict[str, list[str] | None]) -> list[str]:
-    """Return the selectors that name an option, option value, preset or input type the latest tag lacks (M3)."""
     found = []
     for record, index, selector in plan.selectors():
         sets = [list(option_set) for option_set in selector.options or ()]
@@ -1736,7 +1709,6 @@ def plan_surface_problems(gate: Gate, inventory: dict[str, list[str] | None] | N
 
 
 def tag_inventory(gate: Gate, cache_dir: Path) -> dict[str, list[str] | None]:
-    """Return the options of the latest tag's datamodel-codegen, run from its tree with the candidate's interpreter."""
     plan, candidate = gate.plan, gate.candidate_info
     if plan is None or plan.tag_commit is None:
         msg = "the latest tag's options cannot be read: the repository has no tag in the candidate's history"
@@ -1797,7 +1769,6 @@ def _model_module(name: str) -> bool:
 
 
 def _differing(old: compare_release.Facts, new: compare_release.Facts) -> list[str]:
-    """Return the files whose hash differs between two sides' facts, or that one side lacks."""
     before, after = dict(old[1]), dict(new[1])
     return sorted(name for name in before.keys() | after.keys() if before.get(name) != after.get(name))
 
@@ -1846,7 +1817,6 @@ def payload_case_equal(gate: Gate, cell: Cell, case: PayloadCase) -> bool:
 
 
 def payloads_equal(gate: Gate, cell: Cell) -> bool:
-    """Return whether every payload case under a cell's input gives equal verdicts and parsed values (6.1)."""
     cases = [case for case in payload_index(gate) if _under(f"tests/data/{case['case_id']}", cell.label)]
     if not cases:
         with gate.lock:
@@ -1884,7 +1854,6 @@ def companion_equal(gate: Gate, cell: Cell, records: Sequence[Record]) -> bool:
 
 
 def removed_options(gate: Gate, cell: Cell) -> frozenset[str]:
-    """Return the options of a cell the candidate's datamodel-codegen no longer has."""
     with gate.lock:
         if gate.head_inventory is None:
             gate.head_inventory = option_inventory(gate.candidate.side.python, gate.candidate.env)
@@ -2338,7 +2307,6 @@ def picked_cells(gate: Gate) -> list[Cell]:
 
 
 def _picked_input(gate: Gate, row: _cell_catalog.CatalogCell, keys: dict[str, str]) -> Path | None:
-    """Return the input of a picked row: a fixture below the candidate, a family shape's spelling of its file type."""
     if row.kind != FAMILY_KIND:
         return gate.candidate_info.root / row.label
     if (key := keys.get(row.label)) is None or row.file_type not in FAMILY_SPELLINGS:
@@ -2833,7 +2801,6 @@ def _report(results: list[Result], gate: Gate, ns: argparse.Namespace, shard: Sh
 
 
 def build_gate(ns: argparse.Namespace) -> Gate:
-    """Return the gate of a base and a candidate."""
     cache_dir = ns.cache_dir.absolute()
     candidate = resolve_candidate(ns.candidate, ns.candidate_python, cache_dir)
     if ns.base_python is not None and not (
@@ -2948,7 +2915,6 @@ def opt_in_result(cell: Cell, reason: str, offered: dict[str, list[str] | None])
 
 
 def cached_outputs(gate: Gate) -> int:
-    """Return how many base outputs the run took from the caches: the gate's and those of its sets of pins."""
     return gate.cache.hits + sum(sides.cache.hits for sides in pinned_sides(gate))
 
 
@@ -3090,7 +3056,6 @@ def _write_json(path: Path, data: object) -> None:
 
 
 def release_environment(python: Path) -> str:
-    """Return the identity of a release environment: interpreter and package versions, not where it is installed."""
     freeze = subprocess.run(
         ["uv", "pip", "freeze", "--python", str(python)], capture_output=True, text=True, check=True
     ).stdout
@@ -3168,7 +3133,6 @@ def catalog_main(ns: argparse.Namespace) -> int:
 
 
 def record_main(ns: argparse.Namespace) -> int:
-    """Write the behaviour record of one release: every fixture and payload case x type with default options."""
     started = time.monotonic()
     cache_dir, out = ns.cache_dir.absolute(), ns.out.absolute()
     recorder = resolve_candidate(None, None, cache_dir)
@@ -3263,7 +3227,6 @@ def merge_record_main(ns: argparse.Namespace) -> int:
 
 
 def load_records(directory: Path) -> tuple[dict[str, dict[str, Any]], Callable[[str], dict[str, Any]]]:
-    """Return every record in a directory and a cached signature loader."""
     records = {
         path.stem: json.loads(path.read_text(encoding="utf-8"))
         for path in directory.glob("*.json")
@@ -3360,7 +3323,6 @@ def _generate(runner: compare_release.Runner, args: list[str]) -> compare_releas
 
 
 def _restoring_options(gate: Gate, cell: Cell, old: compare_release.Outcome, ns: argparse.Namespace) -> list[str]:
-    """Return the options that make the candidate reproduce the release's behaviour signature for a cell."""
     candidate = gate.candidate_info
     head = sides_of(gate, cell).candidate
     new = _generate(head, cell.args())
@@ -3408,7 +3370,6 @@ def _row_cell(row: dict[str, Any], root: Path) -> Cell:
 
 
 def enrich_accepted(gate: Gate, rows: list[dict[str, Any]], data: dict[str, Any], ns: argparse.Namespace) -> None:
-    """Add an example diff and the options that keep the old output to every accepted change."""
     root = gate.candidate_info.root
     for group in data["accepted"]:
         members = [row for row in rows if row["class"] == "accepted" and row["input"] in group["inputs"]]
@@ -3427,7 +3388,6 @@ def enrich_accepted(gate: Gate, rows: list[dict[str, Any]], data: dict[str, Any]
 
 
 def enrich_opt_in(gate: Gate, rows: list[dict[str, Any]], data: dict[str, Any]) -> None:
-    """Add, for each new option, the candidate's output with and without it on its smallest affected input."""
     root = gate.candidate_info.root
     candidate = gate.candidate_info
     flags = {
@@ -3459,7 +3419,6 @@ def enrich_opt_in(gate: Gate, rows: list[dict[str, Any]], data: dict[str, Any]) 
 
 
 def render_notes(data: dict[str, Any]) -> str:
-    """Return the release-note fragment of a release page's data."""
     version, previous = data["version"], data["previous"]
     totals = Counter()
     for by_class in data["counts"].values():
@@ -3484,14 +3443,12 @@ def render_notes(data: dict[str, Any]) -> str:
 
 
 def name_accepted_changes(data: dict[str, Any], records: Iterable[Record]) -> None:
-    """Give each accepted change of a release page the title of the change record it names, or else its reason."""
     titles = {record.id: record.title for record in records if record.title}
     for group in data["accepted"]:
         group["release_note"] = titles.get(group["migration"], group["reason"])
 
 
 def guide_main(ns: argparse.Namespace) -> int:
-    """Write a release page's data (and release notes) from a gate run of the release against the previous one."""
     gate = build_gate(ns)
     try:
         if not ns.cells:
@@ -3560,7 +3517,6 @@ def _payload_cases(root: Path, out: Path) -> None:
 
 
 def _draw_payloads(root: Path, case_id: str, out: Path) -> None:
-    """Draw a fixed vector of valid and near-miss invalid payloads for one case (derandomised)."""
     import signal  # ruff: ignore[import-outside-top-level]
 
     _candidate_tests(root)
@@ -3625,7 +3581,6 @@ def _draw_payloads(root: Path, case_id: str, out: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run a subcommand."""
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["_payload-cases"]:
         _payload_cases(Path(argv[1]), Path(argv[2]))

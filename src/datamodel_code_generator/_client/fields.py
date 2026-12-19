@@ -158,14 +158,12 @@ class _Fields:
         )
 
     def base(self, field: ModelField) -> str:
-        """Return the name a field's argument derives from: its model field's name, or for a key, a field's name."""
         return (
             field.name if explicit_name(field.name, self.names.python_version) else self.names.argument(field.wire_name)
         )
 
 
 def _local(spec: OperationSpec) -> bool:
-    """Return whether the document that names the operation declares its request body."""
     return (body := spec.contract.request_body) is not None and declared_by(body, spec.contract)
 
 
@@ -176,7 +174,6 @@ def plan_fields(
     names: TargetNames,
     helpers: Container[OperationId] = (),
 ) -> tuple[ClientPlan, tuple[Diagnostic, ...]]:
-    """Return the plan with each operation's field branches, and the problems of naming them."""
     fields = _Fields(facts, codecs, names, helpers)
     operations = tuple(fields.operation(spec) for spec in plan.operations)
     resources = tuple(

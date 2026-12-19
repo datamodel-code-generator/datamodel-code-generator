@@ -145,14 +145,12 @@ class ClientGenerationConfig(TargetConfig):
 
 
 def _protocol_problems(value: Mapping[str, object], target_python_version: PythonVersion) -> Iterator[Diagnostic]:
-    """Validate the helper JSON object, loading the helper definitions only for a configuration with helpers."""
     from datamodel_code_generator._client.protocols import validate  # noqa: PLC0415
 
     yield from validate(value, target_python_version)[1]
 
 
 def absolute(value: object) -> bool:
-    """Return whether a value is a base URL that generated clients accept, as their runtime checks it."""
     try:
         return isinstance(value, str) and is_base_url(value)
     except ValueError:
@@ -176,12 +174,10 @@ def _tuple_of(value: object, kind: type[RecordT]) -> TypeIs[tuple[RecordT, ...]]
 
 
 def _text(value: object) -> TypeIs[str]:
-    """Return whether a value is text; a JSON object key is, but a Python mapping's key may be any object."""
     return isinstance(value, str)
 
 
 def _key_order(key: object) -> tuple[bool, str]:
-    """Order the keys of an object by their text, then any key that is no text by its repr."""
     return (False, key) if _text(key) else (True, stable_repr(key))
 
 
@@ -192,7 +188,6 @@ def _one_of(value: object, choices: frozenset[str]) -> bool:
 def _resource_name_problems(
     value: tuple[ResourceName, ...], target_python_version: PythonVersion
 ) -> Iterator[Diagnostic]:
-    """Refuse a namespace that is no dotted resource path; the tags are the distinct keys of a JSON object."""
     for index, item in enumerate(value):
         if (problem := namespace_problem(item.namespace, target_python_version)) is not None:
             yield _diagnostic("E_CONFIG_VALUE", f"resource_names[{index}].namespace", problem)
@@ -209,7 +204,6 @@ def _operation_problems(
 def _field_name_problems(
     item: ClientOperationConfig, default: object, at: str, target_python_version: PythonVersion
 ) -> Iterator[Diagnostic]:
-    """Refuse an invalid body mode, and field names that are malformed, repeated, or for a body-only operation."""
     if item.body_arguments is not None and not _one_of(item.body_arguments, _BODY_ARGUMENTS):
         allowed = english_list((*map(stable_repr, get_args(BodyArguments)), "None"), "or", "serial")
         yield _diagnostic("E_CONFIG_VALUE", f"{at}.body_arguments", f"body_arguments must be {allowed}")
@@ -306,7 +300,6 @@ def _idempotency_problems(value: IdempotencyMetadata, at: str) -> Iterator[Diagn
 def _parameter_name_problems(
     value: tuple[ParameterName, ...], at: str, target_python_version: PythonVersion
 ) -> Iterator[Diagnostic]:
-    """Refuse an argument name that is no identifier; locations and names are the distinct keys of a JSON object."""
     for index, item in enumerate(value):
         if not explicit_name(item.python_name, target_python_version):
             yield _diagnostic(
@@ -328,7 +321,6 @@ def _object(value: object, at: str) -> Mapping[str, Any]:
 
 
 def _members(value: object, at: str, keys: frozenset[str]) -> Mapping[str, Any]:
-    """Return a JSON object whose members are all known, or refuse it."""
     if unknown := sorted(set(members := _object(value, at)) - keys, key=_key_order):
         option_path, message = f"{at}.{unknown[0]}", f"{at} has no key {stable_repr(unknown[0])}"
         raise _EntryError(option_path, message, code="E_CONFIG_UNKNOWN")

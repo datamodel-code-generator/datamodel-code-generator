@@ -102,7 +102,6 @@ class RenderPrepHost(
 
 
 def unbind_hidden_type_fields(parser: RenderPrepHost, state: _PreparedModule[Any]) -> None:
-    """Leave fields unbound where they hide a type of their class's annotations and the model can."""
     for model in state.model_list:
         if (names := _hidden_type_names(model)) and model.unbind_fields(names):
             parser._graph_builder.note_changed_models(model)
@@ -124,7 +123,6 @@ def settle_module_unused_models(
 
 
 def collect_live_models(state: _PreparedModule[Any]) -> None:
-    """Take the models of the module that are not unused."""
     if not (unused_models := state.current_unused_models):
         state.live_models = state.model_list
         return
@@ -132,7 +130,6 @@ def collect_live_models(state: _PreparedModule[Any]) -> None:
 
 
 def collect_all_models(state: _FinalizeState[Any]) -> None:
-    """Take the models of every module, before unused models leave them."""
     state.all_models = _context_models(state.contexts)
 
 

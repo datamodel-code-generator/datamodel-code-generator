@@ -117,7 +117,6 @@ class StdoutRepairHost(Protocol[ContextT, ResultT]):
 def find_invalid_inferred_modules(
     parser: StdoutRepairHost[ContextT, ResultT], sorted_data_models: SortedDataModels
 ) -> set[ModulePath]:
-    """Return non-canonical module paths created by automatic dotted-name inference."""
     invalid_modules: set[ModulePath] = set()
     for model in sorted_data_models.values():
         original_name = model.reference.original_name
@@ -139,12 +138,10 @@ def find_invalid_inferred_modules(
 
 
 def stdout_model_fingerprint(model: DataModel) -> HashableComparable:
-    """Return the final rendered definition without using the pre-processing dedup cache."""
     return stdout_fingerprint(model.render(class_name=model.class_name), model.imports)
 
 
 def get_source_data_fingerprint(parser: StdoutRepairHost[ContextT, ResultT]) -> bytes | None:
-    """Hash parsed root and reference data without allocating one serialized copy."""
     from pickle import Pickler  # noqa: PLC0415, S403
 
     digest = sha256()
@@ -178,7 +175,6 @@ def inspect_invalid_dotted_stdout(
     config: StdoutParseConfig,
     results: dict[ModulePath, ResultT],
 ) -> None:
-    """Record a narrow repair plan after every module transformation has completed."""
     if not (parser.repair_invalid_dotted_stdout or parser.forced_invalid_dotted_stdout_repair_modules):
         return
     invalid_modules = (
@@ -238,7 +234,6 @@ def inspect_invalid_dotted_stdout(
 
 
 def model_inventory(parser: StdoutRepairHost[ContextT, ResultT], models: Sequence[DataModel]) -> tuple[str, ...]:
-    """Return the paths of the models other than typed map values, which a retry with untyped values omits."""
     groups = parser._reuse_groups
     return tuple(sorted(model.path for model in models if not groups.is_typed_map_value(model)))
 
@@ -248,7 +243,6 @@ def flatten_invalid_modules(
     live_models: list[DataModel],
     affected_models: list[DataModel],
 ) -> bool:
-    """Flatten selected inferred modules while preserving all unaffected names."""
     resolver = parser.model_resolver
     affected_model_ids = {id(model) for model in affected_models}
     unavailable_names = resolver.exclude_names | {
@@ -295,7 +289,6 @@ def apply_forced_invalid_dotted_stdout_repair(
     module_models: ModuleModels,
     module_split_mode: ModuleSplitMode | None,
 ) -> bool:
-    """Apply the repair roots proven necessary by a completed legacy pass."""
     if module_split_mode is not None or not (affected_modules := parser.forced_invalid_dotted_stdout_repair_modules):
         return False
     live_models = [model for _, models in module_models for model in models]

@@ -87,7 +87,6 @@ PEP695_TYPE_ALIAS_PLACEHOLDER = "__datamodel_codegen_builtin_type_alias__"
 
 
 def _split_python_lines(source: str) -> list[str]:
-    """Split physical Python lines while preserving Unicode separators."""
     if not source:
         return []
     lines = normalize_newlines(source).split("\n")
@@ -255,7 +254,6 @@ def _has_comment_token(line: str) -> bool:
 
 
 def _pep695_type_alias_start(line: str) -> re.Match[str] | None:
-    """Match the start of a type statement named with any identifier, or the letters lent for its characters."""
     return (
         PEP695_TYPE_ALIAS_START_PATTERN
         if line.isascii()
@@ -486,7 +484,6 @@ def _build_builtin_import_block(
 
 
 def _import_group(import_lines: list[str], line_comments: Mapping[str, list[str]], names: _ImportNames) -> str:
-    """Sort the import lines of one section, each after its comments, with a blank line before comments after a line."""
     group: list[str] = []
     for import_line in sorted(dict.fromkeys(import_lines), key=lambda line: _import_line_sort_key(line, names)):
         if comments := line_comments.get(import_line):
@@ -976,7 +973,6 @@ class _EmptyLineTracker:
         return block
 
     def _follows_module_docstring(self, flags: int) -> bool:
-        """Return whether a line other than a definition follows the module docstring, after comments only."""
         return (
             self.previous is not None
             and bool(self.previous & _DOCSTRING)
@@ -1337,7 +1333,6 @@ def _normalize_string_quotes(code: str) -> str:
 
 
 def _normalize_string_quotes_if_needed(code: str, *, source_is_valid: bool) -> str:
-    """Normalize string quotes when the already-validated source may contain a candidate."""
     if type(code) is not str or not source_is_valid or any(character in code for character in "'\\\t\f"):
         return _normalize_string_quotes(code)
     return code
@@ -1350,7 +1345,6 @@ def _finalize_builtin_code(
     source_is_valid: bool = False,
     blank_lines_placed: bool = False,
 ) -> str:
-    """End the code with one newline, put black's top-level blank lines unless they are placed, and normalize quotes."""
     formatted_code = code.strip("\n") if blank_lines_placed else _normalize_top_level_blank_lines(code.strip("\n"))
     if string_normalization:
         formatted_code = _normalize_string_quotes_if_needed(formatted_code, source_is_valid=source_is_valid)
@@ -1358,13 +1352,11 @@ def _finalize_builtin_code(
 
 
 def _join_import_block(import_block: str, body: str) -> str:
-    """Join the import block and the body, two blank lines before a leading definition and one otherwise."""
     separator = "\n\n\n" if body.startswith((*_DEF_PREFIXES, "@")) else "\n\n"
     return f"{import_block}{separator}{body}"
 
 
 def _generated_import_prefix_end(lines: list[str]) -> int | None:
-    """Return the end of a simple generated import prefix, or None when unsupported."""
     line_index = 0
     import_end = 0
     while line_index < len(lines):
@@ -1398,7 +1390,6 @@ def _try_apply_builtin_generated_formatter(  # noqa: PLR0911
     string_normalization: bool,
     python_version: PythonVersion | None,
 ) -> str | None:
-    """Format trusted generated code without parsing the complete module."""
     if wrap_string_literal or string_normalization:
         return None
     if python_version is not None and python_version.version_key > sys.version_info[:2]:
@@ -1456,7 +1447,6 @@ def _apply_builtin_generated_formatter(
     string_normalization: bool = False,
     python_version: PythonVersion | None = None,
 ) -> str:
-    """Format generator-owned source, falling back for unsupported code."""
     if (
         formatted := _try_apply_builtin_generated_formatter(
             code,

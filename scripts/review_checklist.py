@@ -249,7 +249,6 @@ def report(items: list[Item], lines: list[Line], against: str) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Print the review items the diff triggers, or the problems of an invalid table."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "--base", default="origin/main", help="git revision whose merge base with HEAD the diff starts at"

@@ -107,7 +107,6 @@ def _line_for(option: str, action: argparse.Action) -> str:
 
 
 def build_cli_options_reference() -> str:
-    """Build the skill CLI options reference from the current argparse definitions."""
     options_by_category: dict[OptionCategory, list[tuple[str, argparse.Action]]] = defaultdict(list)
     for option, action in _iter_long_options():
         options_by_category[_category_for(option)].append((option, action))
@@ -144,7 +143,6 @@ def build_cli_options_reference() -> str:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Write or check the generated skill CLI options reference."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Fail when the generated reference is out of date.")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Path to write or check.")

@@ -245,7 +245,6 @@ def test_jsonschema_features_frozen() -> None:
 
 
 def test_openapi_features_v30() -> None:
-    """Test OpenAPI 3.0 features."""
     assert OpenAPISchemaFeatures.from_openapi_version(OpenAPIVersion.V30) == snapshot(
         OpenAPISchemaFeatures(
             null_in_type_array=False,
@@ -265,7 +264,6 @@ def test_openapi_features_v30() -> None:
 
 
 def test_openapi_features_v31() -> None:
-    """Test OpenAPI 3.1 features."""
     assert OpenAPISchemaFeatures.from_openapi_version(OpenAPIVersion.V31) == snapshot(
         OpenAPISchemaFeatures(
             null_in_type_array=True,
@@ -765,7 +763,6 @@ def test_nullable_keyword_openapi_31_strict_warning() -> None:
 
 
 def test_nullable_keyword_openapi_30_no_warning() -> None:
-    """Test that nullable keyword does NOT emit warning in OpenAPI 3.0."""
     import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaObject

@@ -337,7 +337,6 @@ def _retained_indices(first: Sequence[Any], second: Sequence[Any]) -> list[int]:
 
 
 def _same_values(first: Sequence[Any], second: Sequence[Any]) -> bool:
-    """Return whether each of two lists lists every value of the other."""
     return len(_retained_indices(first, second)) == len(first) and len(_retained_indices(second, first)) == len(second)
 
 
@@ -373,7 +372,6 @@ def intersect_constraint(keyword: str, first: Any, second: Any) -> Any:
 def warn_unsatisfiable(
     where: str, keywords: Iterable[str], parts: str = "the referenced or inherited schema and its own keywords"
 ) -> None:
-    """Warn that no value satisfies every part of a schema, whose generated code keeps its earlier form."""
     names = ", ".join(f"`{keyword}`" for keyword in keywords)
     warn(
         f"{where}: no value satisfies every part of this schema ({parts}), since no value meets all of their "
@@ -414,7 +412,6 @@ def _intersect_values(keyword: str, parts: Sequence[Mapping[str, Any]]) -> Any:
 
 
 def _crosses(schema: Mapping[str, Any], lower: Sequence[str], upper: Sequence[str]) -> bool:
-    """Return whether the lower and upper bounds of one dimension of a schema admit no value."""
     lows = [(value, keyword.startswith("exclusive")) for keyword in lower if (value := schema.get(keyword)) is not None]
     highs = [
         (value, keyword.startswith("exclusive")) for keyword in upper if (value := schema.get(keyword)) is not None
@@ -429,7 +426,6 @@ def _crosses(schema: Mapping[str, Any], lower: Sequence[str], upper: Sequence[st
 
 
 def bounds_admit_no_value(schema: Mapping[str, Any]) -> bool:
-    """Return whether the bounds of any dimension of a schema admit no value."""
     return any(_crosses(schema, lower, upper) for lower, upper in _BOUND_DIMENSIONS)
 
 
@@ -461,7 +457,6 @@ def common_types(first: Sequence[str], second: Sequence[str]) -> tuple[str, ...]
 
 
 def enum_metadata(enum_parts: Sequence[Mapping[str, Any]], key: str, index: int) -> object:
-    """Return the annotation of a retained enum value: the first part's, else that of the next part that has one."""
     value = json_value_key(enum_parts[0]["enum"][index])
     positions = (
         index
@@ -603,7 +598,6 @@ class _Reconciler:
         updates.update({keyword: value for keyword, value in merged.items() if row.get(keyword) != value})
 
     def _pattern(self, parts: Sequence[Mapping[str, Any]], row: dict[str, Any], updates: dict[str, Any]) -> None:
-        """Write the conjunction of the parts' patterns, unless the row's pattern implies each of them."""
         patterns = [pattern for part in parts if isinstance(pattern := part.get("pattern"), str)]
         if len(set(patterns)) <= 1 or (
             isinstance(row_pattern := row.get("pattern"), str)

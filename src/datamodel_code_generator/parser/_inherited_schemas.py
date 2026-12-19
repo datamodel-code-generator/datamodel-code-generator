@@ -237,7 +237,6 @@ def _reads_schemas_alone(parser: InheritedSchemasHost) -> bool:
 
 
 def inherited_schema(parser: InheritedSchemasHost, resolved_ref: str) -> _InheritedSchema:
-    """Return the record of the inherited schema at a reference key, loading the schema at the first ask."""
     if (found := parser._inherited_schema_records.get(resolved_ref)) is None:
         schema = _schema_refs.shared_schema_object(parser, parser._get_ref_raw_schema(resolved_ref), [resolved_ref])
         found = parser._inherited_schema_records[resolved_ref] = _InheritedSchema(schema)
@@ -269,7 +268,6 @@ def model_schema_at(parser: InheritedSchemasHost, resolved_ref: str) -> JsonSche
 
 
 def _base_list(parser: InheritedSchemasHost, refs: tuple[str, ...]) -> _BaseList:
-    """Return the record of a tuple of reference keys."""
     if (found := parser._inherited_base_lists.get(refs)) is None:
         found = parser._inherited_base_lists[refs] = _BaseList()
     return found
@@ -330,7 +328,6 @@ def walk_inherited_schemas(
 
 
 def _walk_c3(parser: InheritedSchemasHost, linearized: tuple[str, ...]) -> Iterator[_InheritedVisit]:
-    """Yield the parts of the inherited schemas at the keys of a C3 order, each schema first."""
     for resolved_ref in linearized:
         for part in _parts_at(parser, resolved_ref):
             yield part, resolved_ref, None
@@ -356,7 +353,6 @@ def _walk_inline_first(
 def _walk_ancestors_first(
     parser: InheritedSchemasHost, resolved_ref: str, entered: set[_TargetNode]
 ) -> Iterator[_InheritedVisit]:
-    """Yield the parts of the ancestors of the schema at a key, then its own parts, members first; each schema once."""
     if _is_special_path(resolved_ref):
         return
     schema = model_schema_at(parser, resolved_ref)
@@ -373,7 +369,6 @@ def _walk_ancestors_first(
 def _walk_direct_then_grandparents(
     parser: InheritedSchemasHost, base_classes: list[Reference], visited: frozenset[_TargetNode]
 ) -> Iterator[_InheritedVisit]:
-    """Yield each base as written until the first whose allOf names parents, then it again with them and the path."""
     with_parents: _InheritedVisit | None = None
     for schema, path, resolved_ref in iter_inherited_schema_objects(parser, base_classes, visited):
         yield schema, resolved_ref, None
@@ -407,7 +402,6 @@ def inline_all_of_parts(
 
 
 def _nested_schema_objects(value: object) -> Iterator[JsonSchemaObject]:
-    """Yield the schema objects a keyword value holds: the value itself, or the members of its list or map."""
     match value:
         case JsonSchemaObject():
             yield value
@@ -510,7 +504,6 @@ def get_inherited_override_shape(
     parser: InheritedSchemasHost,  # noqa: ARG001
     schema: JsonSchemaObject,
 ) -> dict[str, Any]:
-    """Return only keywords that can change an inherited property's type shape."""
     return _dump_without_keywords(
         schema,
         {
@@ -563,7 +556,6 @@ def get_inherited_schema_types(
     parent_ref: str,
     active: frozenset[_TargetNode] = frozenset(),
 ) -> frozenset[str]:
-    """Infer JSON instance types accepted by an inherited schema."""
     schema, parent_ref, active = resolve_inherited_parent_property(parser, schema, parent_ref, active)
     nullable_types = frozenset(("null",)) if parser._null_facts(schema, "inherited-types").admits_null else frozenset()
     if direct_types := frozenset(declared_types(schema.type)):
@@ -606,7 +598,6 @@ def get_inherited_schema_types(
 
 
 def get_inherited_constraint_fields(parser: InheritedSchemasHost, schema: JsonSchemaObject) -> frozenset[str]:  # noqa: ARG001
-    """Return top-level validation constraints that need type-compatible placement."""
     fields = {field for _, fields in keyword_kinds() for field in fields if field in schema.model_fields_set}
     if schema.extras.keys() & _INHERITED_ARRAY_EXTRA_CONSTRAINT_FIELDS:
         fields.add(JsonSchemaObject.__extra_key__)
@@ -614,7 +605,6 @@ def get_inherited_constraint_fields(parser: InheritedSchemasHost, schema: JsonSc
 
 
 def get_inherited_distributed_fields(parser: InheritedSchemasHost, schema: JsonSchemaObject) -> frozenset[str]:
-    """Return type-specific keywords that must follow compatible union branches."""
     fields = set(get_inherited_constraint_fields(parser, schema))
     for _, container_fields in _INHERITED_CONTAINER_TYPE_FIELDS:
         fields.update(container_fields & schema.model_fields_set)
@@ -622,7 +612,6 @@ def get_inherited_distributed_fields(parser: InheritedSchemasHost, schema: JsonS
 
 
 def get_inherited_field_compatible_types(parser: InheritedSchemasHost, field: str) -> frozenset[str]:  # noqa: ARG001
-    """Return the JSON instance types to which one schema keyword applies."""
     if field == JsonSchemaObject.__extra_key__:
         return frozenset({"array"})
     return next(
@@ -644,7 +633,6 @@ def select_inherited_distributed_shape(
     distributed_fields: frozenset[str],
     parent_types: frozenset[str],
 ) -> dict[str, Any]:
-    """Select child keywords that apply to one inherited JSON type branch."""
     result: dict[str, Any] = {}
     for field, value in child.items():
         if field not in distributed_fields:
@@ -668,7 +656,6 @@ def remove_inherited_distributed_shape(
     child: dict[str, Any],
     distributed_fields: frozenset[str],
 ) -> dict[str, Any]:
-    """Remove distributed keywords while preserving unrelated extension values."""
     result = {field: value for field, value in child.items() if field not in distributed_fields}
     if (
         JsonSchemaObject.__extra_key__ in distributed_fields
@@ -684,7 +671,6 @@ def drop_incompatible_inherited_constraints(
     child: dict[str, Any],
     parent_types: frozenset[str],
 ) -> dict[str, Any]:
-    """Avoid applying schema constraints to incompatible Python value types."""
     result = child
     for compatible_types, constraint_fields in keyword_kinds():
         if parent_types and parent_types <= compatible_types:
@@ -708,7 +694,6 @@ def drop_incompatible_inherited_constraints(
 
 
 def is_unconstrained_inherited_schema(parser: InheritedSchemasHost, schema: object) -> bool:
-    """Return whether a raw subschema adds no validation to an inherited type."""
     if schema is True:
         return True
     if not isinstance(schema, dict):
@@ -718,7 +703,6 @@ def is_unconstrained_inherited_schema(parser: InheritedSchemasHost, schema: obje
 
 
 def remove_unconstrained_compositions(parser: InheritedSchemasHost, schema_dict: dict[str, Any]) -> dict[str, Any]:
-    """Remove composition branches that make an inherited override universally valid."""
     result = schema_dict.copy()
     if isinstance(any_of := result.get("anyOf"), list) and any(
         is_unconstrained_inherited_schema(parser, item) for item in any_of
@@ -743,7 +727,6 @@ def get_flattenable_inherited_constraint_items(
     keyword: str,
     raw_items: list[Any],
 ) -> list[dict[str, Any]] | None:
-    """Return normalized constraint-only branches when composition flattening is equivalent."""
     items = raw_items
     match keyword:
         case "allOf":
@@ -764,7 +747,6 @@ def get_flattenable_inherited_constraint_items(
 
 
 def normalize_inherited_nested_schema_value(parser: InheritedSchemasHost, value: object) -> object | None:
-    """Normalize schema-valued container keywords without copying unchanged branches."""
     match value:
         case JsonSchemaObject() as nested_schema:
             if (normalized := normalize_inherited_constraint_compositions(parser, nested_schema)) is nested_schema:
@@ -787,7 +769,6 @@ def normalize_inherited_nested_schema_value(parser: InheritedSchemasHost, value:
 def normalize_inherited_constraint_compositions(
     parser: InheritedSchemasHost, schema: JsonSchemaObject
 ) -> JsonSchemaObject:
-    """Flatten constraint-only compositions before resolving their inherited type."""
     nested_updates = {
         field_name: normalized
         for field_name in INHERITED_SCHEMA_KEYWORDS
@@ -826,7 +807,6 @@ def is_inherited_type_narrowing(
     child_types: frozenset[str],
     parent_types: frozenset[str],
 ) -> bool:
-    """Return whether explicit child JSON types are contained by the inherited types."""
     return not parent_types or child_types <= admitted_types(parent_types)
 
 
@@ -836,7 +816,6 @@ def is_partial_inherited_property(
     parent: JsonSchemaObject,
     context: tuple[str, frozenset[_TargetNode]] = ("", frozenset()),
 ) -> bool:
-    """Return whether a child schema only narrows metadata/constraints of its inherited type."""
     parent_ref, _ = context
     child_dict = remove_unconstrained_compositions(parser, get_inherited_override_shape(parser, child))
     if not child_dict:
@@ -880,7 +859,6 @@ def is_partial_inherited_nested_value(
     context: tuple[str, frozenset[_TargetNode]] = ("", frozenset()),
     schema_map: bool = False,
 ) -> bool:
-    """Compare one nested schema keyword using JSON Schema intersection semantics."""
     parent_ref, active = context
     if child is None or child is True or parent is True or parent is False:
         return True
@@ -933,7 +911,6 @@ def is_partial_inherited_nested_value(
 
 
 def has_inherited_constraints(parser: InheritedSchemasHost, schema: JsonSchemaObject) -> bool:
-    """Return whether a partial schema contains constraints at any container depth."""
     if (
         schema.has_constraint
         or schema.enum
@@ -950,7 +927,6 @@ def has_inherited_constraints(parser: InheritedSchemasHost, schema: JsonSchemaOb
 
 
 def mark_inherited_materialized_type_shapes(parser: InheritedSchemasHost, schema: JsonSchemaObject) -> None:
-    """Mark synthesized schemas whose container constraints need a root wrapper."""
     schema.__dict__[_INHERITED_MATERIALIZED_TYPE_SHAPE_KEY] = True
     for field_name in _MODELED_POSITIONS:
         for nested_schema in _nested_schema_objects(getattr(schema, field_name)):
@@ -962,7 +938,6 @@ def preserve_inherited_materialized_type_shape(
     source: JsonSchemaObject,
     target: JsonSchemaObject,
 ) -> JsonSchemaObject:
-    """Propagate the internal materialization marker across schema normalization."""
     if source.__dict__.get(_INHERITED_MATERIALIZED_TYPE_SHAPE_KEY):
         mark_inherited_materialized_type_shapes(parser, target)
     return target
@@ -1027,7 +1002,6 @@ def get_nested_inherited_active(
     child: dict[str, Any],
     active: frozenset[_TargetNode],
 ) -> frozenset[_TargetNode]:
-    """Permit recursive expansion only along the finite child override path."""
     if child and isinstance(parent_ref := parent.get("$ref"), str):
         return active - {inherited_node(parser, _schema_refs.ref_path(parser, parent_ref))}
     return active
@@ -1042,7 +1016,6 @@ def merge_inherited_union_branch(
     *,
     excludes_null: bool,
 ) -> object:
-    """Apply type-specific child keywords to one compatible inherited branch."""
     if not isinstance(parent, dict):
         return parent
     parent = cast("dict[str, Any]", parent)
@@ -1083,7 +1056,6 @@ def merge_inherited_type_shape_dict(  # noqa: PLR0914
     parent_ref: str,
     active: frozenset[_TargetNode] = frozenset(),
 ) -> dict[str, Any]:
-    """Fill missing type-shape keywords while keeping child validation precedence."""
     parent_obj = parser._schema_object(parent)
     effective_parent, effective_ref, next_active = resolve_inherited_parent_property(
         parser,
@@ -1371,7 +1343,6 @@ def mark_partial_inherited_fields(
     deferred_property_names: frozenset[str],
     source_obj: JsonSchemaObject,
 ) -> None:
-    """Mark partial properties so late forward resolution uses the canonical parent type."""
     if not deferred_property_names:
         return
     properties = source_obj.properties or {}
@@ -1399,7 +1370,6 @@ def get_deferred_inherited_parse_object(
     source_obj: JsonSchemaObject,
     deferred_property_names: frozenset[str],
 ) -> JsonSchemaObject:
-    """Strip nested type work that late canonical inheritance will replace."""
     if not (deferred_property_names and source_obj.properties):
         return source_obj
     properties = source_obj.properties.copy()
@@ -1425,7 +1395,6 @@ def sanitize_untyped_boolean_inherited_property(
     parser: InheritedSchemasHost,
     child: JsonSchemaObject,
 ) -> JsonSchemaObject | None:
-    """Drop type-specific constraints when a boolean parent supplies no usable type."""
     if parser.allof_merge_mode != AllOfMergeMode.NoMerge or child.type is not None:
         return None
     if any((child.ref, child.allOf, child.anyOf, child.oneOf, child.enum, "const" in child.extras)):
@@ -1781,7 +1750,6 @@ def get_allof_parent_references(
     inherited: Iterable[Reference] = (),
     defining_ref: str | None = None,
 ) -> list[Reference]:
-    """Collect effective allOf parents once, preserving declaration precedence."""
     references = {reference.path: reference for reference in inherited}
     for ref in iter_allof_refs(parser, schema):
         reference = (
@@ -1826,7 +1794,6 @@ def get_inherited_schema_ancestor_paths(
 
 
 def sort_inherited_base_classes_for_mro(parser: InheritedSchemasHost, base_classes: list[Reference]) -> list[Reference]:
-    """Match the stable descendant-before-ancestor ordering used at render time."""
     return sort_descendants_first(
         base_classes,
         lambda base: base.path or None,
@@ -1963,7 +1930,6 @@ def union_model_restated_names(
 
 
 def _without_checks(declaration: JsonSchemaObject) -> dict[str, Any]:
-    """Return the dump of a declaration without its check keywords and documentation."""
     return _dump_without_keywords(declaration, _CHECK_KEYWORDS | _DOCUMENTATION_KEYWORDS)
 
 
@@ -2056,12 +2022,10 @@ def optional_inherited_required_names(
 
 
 def get_inline_required_names(parser: InheritedSchemasHost, schema: JsonSchemaObject) -> tuple[str, ...]:
-    """Collect required names in declaration order from one schema and inline allOf items."""
     return tuple(dict.fromkeys(name for source in inline_all_of_parts(parser, schema) for name in source.required))
 
 
 def get_inline_property_names(parser: InheritedSchemasHost, schema: JsonSchemaObject) -> frozenset[str]:
-    """Collect properties declared directly by one schema and its inline allOf items."""
     return frozenset(name for source in inline_all_of_parts(parser, schema) for name in source.properties or ())
 
 
@@ -2070,7 +2034,6 @@ def get_inherited_field_owner_reference(
     reference: Reference,
     schema: JsonSchemaObject,
 ) -> Reference:
-    """Apply the same title-based class scope as normal object parsing."""
     if schema.allOf or (owner_name := parser._apply_title_as_name(reference.name, schema)) == reference.name:
         return reference
 
@@ -2187,7 +2150,6 @@ def parse_inherited_schema_fields(
 def iter_inherited_schema_objects(
     parser: InheritedSchemasHost, base_classes: list[Reference], visited: frozenset[_TargetNode]
 ) -> Iterator[tuple[JsonSchemaObject, frozenset[_TargetNode], str]]:
-    """Yield inherited schema objects not visited yet, with the visited schema nodes they add to."""
     for base in sort_inherited_base_classes_for_mro(parser, base_classes):
         if not base.path:  # pragma: no cover - not proven unreachable
             continue
@@ -2211,7 +2173,6 @@ def load_inherited_schema_object(parser: InheritedSchemasHost, resolved_ref: str
 
 
 def get_generated_base_models(parser: InheritedSchemasHost, base_classes: list[Reference]) -> list[DataModel]:
-    """Resolve generated direct bases without traversing their fields."""
     data_models: list[DataModel] = []
     for base in base_classes:
         data_model = base.source if isinstance(base.source, DataModel) else None
@@ -2225,7 +2186,6 @@ def get_generated_base_models(parser: InheritedSchemasHost, base_classes: list[R
 def get_inherited_field_map(
     parser: InheritedSchemasHost, base_classes: list[Reference]
 ) -> dict[str, DataModelFieldBase]:
-    """Build the effective generated field map once for a set of direct bases."""
     inherited_fields = get_inherited_fields(get_generated_base_models(parser, base_classes))
     deferred_names = {
         name
@@ -2247,7 +2207,6 @@ def get_inherited_field(
     base_classes: list[Reference],
     inherited_fields: dict[str, DataModelFieldBase] | None = None,
 ) -> DataModelFieldBase | None:
-    """Get an inherited generated field from parsed base models."""
     return (inherited_fields if inherited_fields is not None else get_inherited_field_map(parser, base_classes)).get(
         prop_name
     )

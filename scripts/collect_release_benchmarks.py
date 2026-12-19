@@ -324,7 +324,6 @@ def benchmark_version(
     config: BenchmarkConfig,
     main_ref: str = MAIN_VERSION,
 ) -> list[BenchmarkResult]:
-    """Benchmark one released datamodel-code-generator version."""
     with tempfile.TemporaryDirectory(prefix="datamodel-code-generator-release-bench-") as tmp:
         tmp_path = Path(tmp)
         venv_python = _create_venv(tmp_path / "venv")
@@ -382,7 +381,6 @@ def _payload(
 
 
 def parse_args() -> argparse.Namespace:
-    """Parse command-line arguments."""
     parser = argparse.ArgumentParser(description="Collect datamodel-code-generator release benchmarks")
     parser.add_argument(
         "--versions",
@@ -438,7 +436,6 @@ def _validate_args(args: argparse.Namespace) -> str:
 
 
 def main() -> int:
-    """Script entrypoint."""
     args = parse_args()
     if error := _validate_args(args):
         print(error, file=sys.stderr)

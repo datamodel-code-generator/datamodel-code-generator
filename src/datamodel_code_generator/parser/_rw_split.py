@@ -76,7 +76,6 @@ _Site: TypeAlias = "SchemaSite[JsonSchemaObject]"
 
 
 def _has_map_keywords(obj: JsonSchemaObject) -> bool:
-    """Return whether a schema has keywords that type the keys or values of an object map."""
     return _declares_key_keywords(obj) or isinstance(obj.additionalProperties, JsonSchemaObject)
 
 
@@ -109,7 +108,6 @@ def _rw_facts_need_variant(facts: tuple[bool, bool, bool, bool], suffix: Literal
 def _rw_variant_fields(
     fields: Iterable[DataModelFieldBase], suffix: Literal["Request", "Response"]
 ) -> list[DataModelFieldBase]:
-    """Return the fields the Request or Response variant keeps: all but the read-only or the write-only ones."""
     direction = _rw_direction(suffix)
     return [field for field in fields if not _rw_variant_flag(direction, field.read_only, field.write_only)]
 
@@ -425,7 +423,6 @@ def collect_inherited_fields_for_request_response(
     base_classes: list[Reference],
     active: frozenset[str] = frozenset(),
 ) -> list[DataModelFieldBase]:
-    """Collect canonical inherited fields in declaration order with C3 winners."""
     if not base_classes:
         return []
 
@@ -464,13 +461,11 @@ def unregister_temporary_field_references(
     parser: RwSplitHost,
     fields: Iterable[DataModelFieldBase],
 ) -> None:
-    """Keep temporary raw fields out of the live reverse-reference graph."""
     for field in fields:
         unregister_temporary_type(parser, field.data_type)
 
 
 def unregister_temporary_type(parser: RwSplitHost, data_type: DataType | None) -> None:  # noqa: ARG001
-    """Keep a type built only to read facts from out of the live reverse-reference graph."""
     drop_tree(data_type)
 
 
@@ -487,12 +482,10 @@ def copy_unregistered_fields(
     parser: RwSplitHost,
     fields: Iterable[DataModelFieldBase],
 ) -> list[DataModelFieldBase]:
-    """Copy fields for temporary inheritance work without registering reverse edges."""
     return [parser._copy_model_field(field, register_references=False) for field in fields]
 
 
 def clear_inherited_field_caches(parser: RwSplitHost) -> None:
-    """Release temporary inheritance state after parsing."""
     for cached_fields in chain(
         parser._raw_inherited_fields_cache.values(),
         parser._request_response_fields.values(),
@@ -525,7 +518,6 @@ def merge_inherited_field_overrides(
     inherited_fields: list[DataModelFieldBase],
     fields: list[DataModelFieldBase],
 ) -> list[DataModelFieldBase]:
-    """Overlay declarations on inherited fields while resolving deferred partial types."""
     deduplicated: dict[str, DataModelFieldBase] = {}
     overridden_fields: dict[str, DataModelFieldBase] = {}
     for field in chain(inherited_fields, fields):
@@ -596,7 +588,6 @@ def prepare_required_inherited_field(
     *,
     overriding_field: DataModelFieldBase | None = None,
 ) -> None:
-    """Remove inherited constructor defaults while retaining explicit child metadata."""
     explicit_extras = (
         parser.generation_store.builder().take_explicit_field_extras(overriding_field)
         if overriding_field is not None
@@ -614,7 +605,6 @@ def get_raw_inherited_fields(
     reference: Reference,
     active: frozenset[str],
 ) -> list[DataModelFieldBase]:
-    """Recursively materialize one raw schema's effective fields without live reverse edges."""
     resolved_ref = reference.path
     if (cached_fields := parser._raw_inherited_fields_cache.get(resolved_ref)) is not None:
         return copy_unregistered_fields(parser, cached_fields)
@@ -755,7 +745,6 @@ def splits_root_model(parser: RwSplitHost, reference: Reference, fields: list[Da
 
 
 def rw_model_fields_split(parser: RwSplitHost, fields: list[DataModelFieldBase]) -> bool:
-    """Return whether fields split their model: one is flagged or, under request-response, references variants."""
     return any(field.read_only or field.write_only for field in fields) or (
         parser.read_only_write_only_model_type == ReadOnlyWriteOnlyModelType.RequestResponse
         and fields_reference_rw_model_variant(parser, fields, "Request")
@@ -910,7 +899,6 @@ def ref_schema_generates_variant(
     resolved_ref: str,
     suffix: Literal["Request", "Response"],
 ) -> bool:
-    """Check whether a referenced schema generates the requested read/write variant."""
     cache_key = resolved_ref, suffix
     if (cached := parser._rw_model_variant_requirement_cache.get(cache_key)) is not None:
         return cached
@@ -942,7 +930,6 @@ def request_response_ref_schema_generates_variant(
     parser: RwSplitHost,
     resolved_ref: str,
 ) -> bool:
-    """Resolve Request/Response variant reachability once per graph node."""
     pending = [resolved_ref]
     parent_by_ref: dict[str, str | None] = {resolved_ref: None}
     matched_ref: str | None = None
@@ -1012,7 +999,6 @@ def fields_reference_rw_model_variant(
     fields: Iterable[DataModelFieldBase],
     suffix: Literal["Request", "Response"],
 ) -> bool:
-    """Return whether any nested field reference needs the requested variant."""
     return data_types_reference_rw_model_variant(parser, (field.data_type for field in fields), suffix)
 
 
@@ -1021,7 +1007,6 @@ def data_types_reference_rw_model_variant(
     data_types: Iterable[DataType],
     suffix: Literal["Request", "Response"],
 ) -> bool:
-    """Return whether any reference these types name, nested ones included, needs the requested variant."""
     return any(
         (reference := nested_data_type.reference) and type_names_rw_variant(parser, reference, suffix)
         for data_type in data_types
@@ -1204,7 +1189,6 @@ def _is_imported_ref(parser: RwSplitHost, schema: JsonSchemaObject, defining_ref
 
 
 def lightweight_type_keys(parser: RwSplitHost, data_type: DataType | None) -> tuple[str, ...]:
-    """Return the keys of the models a lightweight type names, and drop the type, which is built only to read them."""
     keys = (
         () if data_type is None else tuple(item.reference.path for item in data_type.all_data_types if item.reference)
     )
@@ -1314,7 +1298,6 @@ def schema_builds_map_model(parser: RwSplitHost, schema: JsonSchemaObject, defin
 
 
 def resolve_rw_model_reference(parser: RwSplitHost, ref: str, defining_ref: str) -> str | None:
-    """Resolve a type-producing ref while keeping configured imports as graph leaves."""
     with parser._inherited_ref_context(defining_ref):
         if parser._resolve_external_ref_mapping(ref) is not None:
             return None
@@ -1327,7 +1310,6 @@ def get_rw_property_name_sources(
     property_names: JsonSchemaObject | bool | None,
     defining_ref: str,
 ) -> tuple[tuple[str, ...], tuple[JsonSchemaObject, ...]]:
-    """Mirror propertyNames key parsing without following ignored nested shapes."""
     if not isinstance(property_names, JsonSchemaObject):
         return (), ()
     if _merges_ref_siblings(property_names):
@@ -1348,7 +1330,6 @@ def schema_has_rw_model_fields(
     schema: JsonSchemaObject,
     defining_ref: str,
 ) -> bool:
-    """Resolve read/write flags on fields exactly as object parsing does."""
     with parser._inherited_ref_context(defining_ref):
         return any(
             isinstance(prop, JsonSchemaObject) and any(resolve_field_flags(parser, prop, either=True))
@@ -1363,7 +1344,6 @@ def get_rw_model_variant_reference(
     *,
     loaded: bool = False,
 ) -> Reference:
-    """Create a variant reference, reserving request/response paths for recursive uses."""
     cache_key: tuple[str, str] | None = None
     if parser.read_only_write_only_model_type == ReadOnlyWriteOnlyModelType.RequestResponse:
         cache_key = base_reference.path, suffix
@@ -1406,7 +1386,6 @@ def update_data_type_ref_for_variant(
     data_type: DataType,
     suffix: Literal["Request", "Response"],
 ) -> None:
-    """Recursively update data type references to point to variant models."""
     for nested_data_type in data_type.all_data_types:
         if (reference := nested_data_type.reference) and type_names_rw_variant(parser, reference, suffix):
             base_reference = parser.model_resolver.add_ref(reference.path, resolved=True)
@@ -1468,7 +1447,6 @@ def create_variant_model(  # noqa: PLR0917
     *,
     source_fields: Sequence[DataModelFieldBase] = (),
 ) -> None:
-    """Create a Request or Response model variant."""
     if not model_fields and parser.read_only_write_only_model_type != ReadOnlyWriteOnlyModelType.RequestResponse:
         return
     reference, model_fields = prepare_rw_model_variant(
@@ -1519,7 +1497,6 @@ def create_object_model(
     base_classes: list[Reference] | None = None,
     nullable: bool | None = None,
 ) -> DataModel:
-    """Create and register the model of an object schema, nullable as given or else where the schema admits null."""
     model = parser._create_data_model(
         model_type=model_type,
         reference=reference,

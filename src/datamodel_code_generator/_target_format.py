@@ -18,11 +18,9 @@ class TargetCodeFormatter(CodeFormatter):
     """
 
     def __init__(self, *args: Any, model_package: str, package: str, **kwargs: Any) -> None:
-        """Build the model formatter, naming the top-level model and target packages as third party."""
         self.roots = list(dict.fromkeys(name.partition(".")[0] for name in (model_package, package)))
         super().__init__(*args, known_third_party=self.roots, **kwargs)
 
     def _ruff_check_command(self, *paths: str, ruff_path: str | None = None) -> tuple[str, ...]:
-        """Return the model Ruff check command with the model and target packages third party for the isort rules."""
         option = f"lint.isort.known-third-party = {json.dumps(self.roots)}"
         return (*super()._ruff_check_command(ruff_path=ruff_path), "--config", option, *paths)

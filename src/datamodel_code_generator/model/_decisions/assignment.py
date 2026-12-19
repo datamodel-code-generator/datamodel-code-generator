@@ -208,7 +208,6 @@ class DataclassItems(NamedTuple):
     dropped: tuple[str, ...]
 
     def names(self) -> tuple[str, ...]:
-        """Return the names of the arguments, in order."""
         return tuple(name for name, _ in self.written)
 
 
@@ -251,7 +250,6 @@ def written_data(keys: Collection[str]) -> WrittenData:
 
 
 def participates_in_constructor(row: AssignmentRow, *, init_excluded: bool, class_var: bool) -> bool:
-    """Return whether a field takes part in its model's constructor."""
     if row == "dataclass":
         return not init_excluded
     return not class_var if row in {"model", "pydantic-dataclass"} else True

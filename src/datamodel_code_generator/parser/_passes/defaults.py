@@ -88,7 +88,6 @@ _DECIMAL_WARNING_EXAMPLE_LIMIT: Final = 5
 
 
 def _takes_validated_defaults(source: DataModel, *, root_model_aliases: bool) -> bool:
-    """Return whether Pydantic validates a default into a model: no enum, no alias, or a root model alias (option)."""
     return not isinstance(source, Enum) and (not source.is_alias or (root_model_aliases and source.IS_ROOT_MODEL))
 
 
@@ -117,12 +116,10 @@ def _contains_model_reference(data_type: DataType, *, root_model_aliases: bool =
 
 
 def _needs_validate_default(data_type: DataType, *, root_model_aliases: bool = False) -> bool:
-    """Check if a field needs validate_default=True to coerce defaults into model instances."""
     return _contains_model_reference(data_type, root_model_aliases=root_model_aliases)
 
 
 def _applies_default(field: DataModelFieldBase) -> bool:
-    """Return whether the default of a field is one that render preparation reads: set, and in effect for the field."""
     return not (requires_value(field) or _default_state(field.default) != "value" or isinstance(field.default, Member))
 
 
@@ -193,7 +190,6 @@ def _incomplete_model_default(model: DataModel, field: DataModelFieldBase, targe
 
 
 def _incomplete_model_defaults_message(fields: list[str]) -> str:
-    """Return the warning naming the fields whose object default their model rejects, as it lacks required fields."""
     count = len(fields)
     return (
         f"The {for_count(count, 'default')} of {english_list(fields, 'and')} {for_count(count, 'lacks', 'lack')} "
@@ -252,7 +248,6 @@ def deserialize_decimal_default(
     field: DataModelFieldBase,
     descriptor: DefaultValueDescriptor,
 ) -> object | None:
-    """Return the Decimal default of one Decimal recipe after backend classification, or record its warning."""
     default_type = type(field.default)
     if default_type.__module__ == "decimal" and default_type.__name__ == "Decimal":
         # Retain the constructor identity for alias resolution.
@@ -267,7 +262,6 @@ def deserialize_decimal_default(
 
 
 def record_decimal_default_warning(parser: RenderPrepHost, model: DataModel, field: DataModelFieldBase) -> None:
-    """Record a bounded example set without retaining every affected field."""
     parser._decimal_default_warning_count += 1
     if (examples := parser._decimal_default_warning_examples) is None:
         examples = parser._decimal_default_warning_examples = []
@@ -276,7 +270,6 @@ def record_decimal_default_warning(parser: RenderPrepHost, model: DataModel, fie
 
 
 def _nested_factories_decided() -> AbstractContextManager[None]:
-    """Return the block in which the fields' nested factories answer as render preparation decided them."""
     return cast("RenderReady", RENDER_READY.get()).nested_factories_decided()
 
 
@@ -361,7 +354,6 @@ def _logical_default_in(value: _LogicalDefault | _UnrepresentableDefault, classe
 
 
 def _physical_classes(physical: object) -> frozenset[str]:
-    """Return the classes that take a physical value: an integer, the integer classes; bytes, the bytes classes."""
     return _INTEGER_CLASSES if isinstance(physical, int) else _BYTES_CLASSES
 
 
@@ -529,7 +521,6 @@ def _endless_builds(
 
 
 def _construction_of(model: DefaultConstructionHost, selected: SelectedValues) -> _DefaultConstruction | None:
-    """Return how the runtime builds the models the defaults of a model's fields hold, as its type declares."""
     return model.default_construction(selected)
 
 
@@ -576,7 +567,6 @@ def _decided_default_values(reads: Sequence[_DefaultRead]) -> list[_DefaultWrite
 
 
 def _named_modules(ctx: ModuleContextView) -> set[str]:
-    """Return the modules of the models of a module and of the models they name."""
     return {model.module_name for model in ctx.models} | {
         source.module_name
         for model in ctx.models
@@ -603,7 +593,6 @@ def _names_no_new_module(named: Iterable[DataType], modules: set[str]) -> bool:
 
 
 def decide_nested_model_default_factories(parser: RenderPrepHost, state: _FinalizeState[Any]) -> None:
-    """Decide the nested models' default factories over the model lists the modules write, unused models gone."""
     leaving = run_unused_models(parser, state)
     cast("RenderReady", RENDER_READY.get()).nested_factories = parser._nested_model_default_factory_decision(
         [leaving.written(ctx.models) for ctx in state.contexts],

@@ -62,7 +62,6 @@ class PythonTypeExpressionCollector:
         return isinstance(token, str) and token in self._arbitrary_types
 
     def loaded_schema(self, schema: dict[str, object]) -> LoadedInputModelSchema:
-        """Resolve build-only tokens into neutral IR at the input-model boundary."""
         return LoadedInputModelSchema(
             _resolve_python_type_expressions(schema, self._expressions, self._arbitrary_types)
         )

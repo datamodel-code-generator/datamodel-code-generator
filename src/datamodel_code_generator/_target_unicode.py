@@ -78,7 +78,6 @@ def _escape(code_point: int) -> str:
 
 
 def _ranges(texts: Iterable[str]) -> list[tuple[int, int]]:
-    """Return the inclusive code point ranges of table strings."""
     ranges: list[tuple[int, int]] = []
     for text in texts:
         for token in text.split():
@@ -102,12 +101,10 @@ def _without(ranges: Sequence[tuple[int, int]], code_points: Iterable[int]) -> l
 
 
 def _class(ranges: Iterable[tuple[int, int]]) -> str:
-    """Return the body of a regular expression class matching code point ranges."""
     return "".join(_escape(start) if start == end else f"{_escape(start)}-{_escape(end)}" for start, end in ranges)
 
 
 def _host_case(character: str) -> _Case:
-    """Return the running interpreter's case data of a character no target changes."""
     cased = character.islower() or character.istitle()
     sigma = ("A" + _SIGMA + character).lower()[1] if cased else ("A" + character + _SIGMA).lower()[-1]
     flags = (
@@ -138,7 +135,6 @@ class _TargetUnicode:
 
     @cached_property
     def identifier_character(self) -> re.Pattern[str]:
-        """Match a character an identifier may hold after its first."""
         return re.compile(f"[{_class(self._set('IDENTIFIER_CONTINUE'))}]")
 
     @cached_property
@@ -153,22 +149,18 @@ class _TargetUnicode:
 
     @cached_property
     def numeric(self) -> re.Pattern[str]:
-        """Match a numeric character."""
         return re.compile(f"[{_class(self._set('NUMERIC'))}]")
 
     @cached_property
     def assigned(self) -> list[tuple[int, int]]:
-        """Return the ranges of the characters the target has."""
         return self._set("ASSIGNED")
 
     @cached_property
     def added(self) -> re.Pattern[str]:
-        """Match a character the first target does not have, whose compositions the tables list."""
         return re.compile(f"[^{_class(_ranges(self._data.ASSIGNED[:1]))}]")
 
     @cached_property
     def unassigned(self) -> re.Pattern[str]:
-        """Match a character the target does not have."""
         return re.compile(f"[^{_class(self.assigned)}]")
 
     @cached_property
@@ -201,22 +193,18 @@ class _TargetUnicode:
 
     @cached_property
     def case(self) -> dict[str, _Case]:
-        """Return the case data of each character whose case data differs between targets."""
         return self._latest(self._data.CASE_CHANGES, ("", "", "", "", 0), _Case)
 
     @cached_property
     def case_special(self) -> re.Pattern[str]:
-        """Match a character whose case data differs between targets or that the target does not have."""
         return re.compile(f"[^{_class(_without(self.assigned, map(ord, self.case)))}]")
 
     @cached_property
     def normalization(self) -> dict[str, _Normalization]:
-        """Return the normalization data of each character whose data differs between targets."""
         return self._latest(self._data.NORMALIZATION_CHANGES, ("", "", 0), _Normalization)
 
     @cached_property
     def compositions(self) -> dict[tuple[str, str], str]:
-        """Return the canonical compositions of the target that some target lacks."""
         return {
             (chr(first), chr(second)): chr(composite)
             for index, first, second, composite in self._data.COMPOSITION_CHANGES
@@ -225,7 +213,6 @@ class _TargetUnicode:
 
     @cached_property
     def normalization_special(self) -> re.Pattern[str]:
-        """Match a character whose normalization differs between targets or that the target does not have."""
         code_points = {
             *map(ord, self.normalization),
             *(code_point for _, *pair, _ in self._data.COMPOSITION_CHANGES for code_point in pair),
@@ -267,7 +254,6 @@ class _TargetUnicode:
         )
 
     def primary_composite(self, first: str, second: str) -> str | None:
-        """Return the character two characters compose to, if any."""
         if (composite := self.compositions.get((first, second))) is not None:
             return composite
         leading, vowel = ord(first) - _HANGUL_LEADING, ord(second) - _HANGUL_VOWEL
@@ -284,7 +270,6 @@ class _TargetUnicode:
         return None
 
     def normalize(self, value: str, *, compatibility: bool) -> str:
-        """Return the NFC or NFKC form of text: decompose, order combining marks, then compose."""
         characters = [
             character
             for original in value
@@ -343,7 +328,6 @@ field names the Pydantic resolver keeps as given).
 
 
 def is_python_name(value: str, target: PythonVersion | None = None, *, rule: NameRule = "target") -> bool:
-    """Return whether text is a name Python binds: an identifier by the rule's characters, and no keyword."""
     identifier = is_identifier(value, target) if rule == "target" else value.isascii() and value.isidentifier()
     return identifier and not keyword.iskeyword(value)
 
@@ -478,12 +462,10 @@ def _normalized(value: str, target: PythonVersion | None, *, compatibility: bool
 
 
 def nfc(value: str, target: PythonVersion | None) -> str:
-    """Return the NFC form of text in the target."""
     return _normalized(value, target, compatibility=False)
 
 
 def nfkc(value: str, target: PythonVersion | None) -> str:
-    """Return the NFKC form of text in the target, which Python gives an identifier when it parses it."""
     return _normalized(value, target, compatibility=True)
 
 
@@ -517,7 +499,6 @@ def string_repr(value: str, target: PythonVersion | None) -> str:
 
 
 def is_nfkc(value: str, target: PythonVersion | None) -> bool:
-    """Return whether text is in NFKC form in the target."""
     return value.isascii() or nfkc(value, target) == value
 
 
@@ -534,7 +515,6 @@ class HostIdentifiers:
     __slots__ = ("_given_back", "_lent", "_pools", "_used", "source")
 
     def __init__(self, source: str, unknown: Iterable[str]) -> None:
-        """Lend letters for the unknown characters of source."""
         self._used = set(source)
         self._used.update(
             nfkc("".join(sorted(character for character in self._used if not character.isascii())), NEWEST_TARGET)
@@ -555,7 +535,6 @@ class HostIdentifiers:
         self._given_back[ord(placeholder)] = character
 
     def restore_text(self, text: str) -> str:
-        """Return text taken from the source with each lent letter given back."""
         return text.translate(self._given_back)
 
     def restore_name(self, name: str) -> str:
@@ -566,7 +545,6 @@ class HostIdentifiers:
         return nfkc(name.translate(self._given_back), NEWEST_TARGET)
 
     def parsed_name(self, name: str) -> str:
-        """Return a name the running interpreter parsed from the source as the target parses it, still lent."""
         if not any(ord(character) in self._given_back for character in name):
             return name
         target_name = self.restore_name(name)
@@ -577,13 +555,11 @@ class HostIdentifiers:
 
 
 def _placeholders(length: int, used: set[str]) -> Iterator[str]:
-    """Return the letters of a UTF-8 length that can be lent, in a fixed order: those the source does not use."""
     code_points = chain.from_iterable(range(start, end + 1) for start, end in _PLACEHOLDER_RANGES[length])
     return (character for character in map(chr, code_points) if character not in used)
 
 
 def _unknown(text: str) -> list[str]:
-    """Return the characters of text an identifier of the newest target may hold that the running interpreter lacks."""
     newest = _unicode(NEWEST_TARGET).identifier_character
     return sorted(
         character

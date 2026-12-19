@@ -62,11 +62,9 @@ def implementations_docstring(server: str) -> str:
 
 
 def implementations_owner(text: str) -> re.Match[str] | None:
-    """Return where the docstring of an initializer of implementations names its server package, if it does."""
     return _IMPLEMENTATIONS_OWNER.search(text)
 
 
 def adopted(owner: re.Match[str], server: str) -> str:
-    """Return an initializer of implementations whose docstring names another server package as this one's."""
     text = owner.string
     return f"{text[: owner.start(1)]}{_owner(server, main=bool(owner[2]))}{text[owner.end() :]}"

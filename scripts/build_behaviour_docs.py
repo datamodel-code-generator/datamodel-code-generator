@@ -89,7 +89,6 @@ def _diff_block(diff: str) -> list[str]:
 
 
 def render_release(data: dict[str, Any]) -> str:
-    """Return the page of one release from its summary."""
     version, previous = data["version"], data["previous"]
     classes = data["classes"]
     rows = [[backend, *(data["counts"][backend].get(cls, 0) for cls in classes)] for backend in data["types"]]
@@ -245,7 +244,6 @@ def render_comparison(comparison: dict[str, Any], level: int = 2) -> str:
 
 
 def expected_pages(data_dir: Path = DATA_DIR) -> dict[str, str]:
-    """Return every page the committed summaries produce, by file name, and the page that points to the guide."""
     pages = {
         f"{path.stem}.md": render_release(json.loads(path.read_text(encoding="utf-8")))
         for path in sorted(data_dir.glob("*.json"))
@@ -254,7 +252,6 @@ def expected_pages(data_dir: Path = DATA_DIR) -> dict[str, str]:
 
 
 def build_docs(*, check: bool, data_dir: Path = DATA_DIR, docs_dir: Path = DOCS_DIR) -> int:
-    """Write the pages, or report the ones that are out of date or have no summary."""
     pages = expected_pages(data_dir)
     existing = {path.name for path in docs_dir.glob("*.md")} if docs_dir.is_dir() else set()
     if check:
@@ -277,7 +274,6 @@ def build_docs(*, check: bool, data_dir: Path = DATA_DIR, docs_dir: Path = DOCS_
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Script entrypoint."""
     parser = argparse.ArgumentParser(description="Build the output-change pages")
     parser.add_argument("--check", action="store_true", help="Check whether docs/output-changes is up to date")
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)

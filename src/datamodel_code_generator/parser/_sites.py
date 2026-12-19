@@ -82,7 +82,6 @@ class RefSite:
 
     @property
     def occurrence(self) -> SiteOccurrence:
-        """The site without its key and provenance."""
         return SiteOccurrence(self.owner, self.field, self.path, self.node, self.target, self.kind, self.eager)
 
 

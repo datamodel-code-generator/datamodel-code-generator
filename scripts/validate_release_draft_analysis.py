@@ -59,7 +59,6 @@ PLAIN_TEXT_MARKDOWN_RE = re.compile(r"[\[\]<>@#]")
 
 
 def _parse_args() -> argparse.Namespace:
-    """Parse validator CLI arguments."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--analysis-path", required=True, type=Path)
     parser.add_argument("--deleted-lines-path", required=True, type=Path)
@@ -87,7 +86,6 @@ def _parse_claude_output(raw_output: str) -> dict[str, Any]:
 
 
 def _read_marker(marker_path: Path) -> str:
-    """Return the non-empty read-boundary marker or fail closed."""
     try:
         marker = marker_path.read_text(encoding="utf-8").strip()
     except OSError:
@@ -100,7 +98,6 @@ def _read_marker(marker_path: Path) -> str:
 
 
 def _read_execution_messages(execution_path: Path) -> list[Any]:
-    """Load Claude's execution record or fail closed."""
     try:
         with execution_path.open(encoding="utf-8") as execution_file:
             messages = json.load(execution_file)
@@ -114,7 +111,6 @@ def _read_execution_messages(execution_path: Path) -> list[Any]:
 
 
 def _validate_marker_not_leaked(marker: str, *outputs: str) -> None:
-    """Fail closed if the canary marker appears in Claude output."""
     if not any(marker in output for output in outputs):
         return
     print("Read-boundary marker appeared in Claude output; refusing to update the draft.", file=sys.stderr)
@@ -122,7 +118,6 @@ def _validate_marker_not_leaked(marker: str, *outputs: str) -> None:
 
 
 def _message_content(message: dict[str, Any]) -> list[Any]:
-    """Return an SDK message's content blocks, or no blocks for an unrelated frame."""
     payload = message.get("message")
     if not isinstance(payload, dict) or not isinstance(content := payload.get("content"), list):
         return []
@@ -130,7 +125,6 @@ def _message_content(message: dict[str, Any]) -> list[Any]:
 
 
 def _read_tool_uses(messages: list[Any]) -> dict[str, str]:
-    """Map each Read tool-use ID to its exact requested file path."""
     tool_uses: dict[str, str] = {}
     for message in messages:
         if not isinstance(message, dict) or message.get("type") != "assistant":
@@ -149,7 +143,6 @@ def _read_tool_uses(messages: list[Any]) -> dict[str, str]:
 
 
 def _tool_results(messages: list[Any]) -> dict[str, tuple[bool, Any]]:
-    """Map SDK user tool-result IDs to their error state and structured tool output."""
     results: dict[str, tuple[bool, Any]] = {}
     for message in messages:
         if not isinstance(message, dict) or message.get("type") != "user":
@@ -169,7 +162,6 @@ def _tool_results(messages: list[Any]) -> dict[str, tuple[bool, Any]]:
 
 
 def _matches_complete_initial_lines(content: str, file_path: str, num_lines: int) -> bool:
-    """Return whether content ends at the trusted artifact's requested line boundary."""
     if content.count("\n") + 1 != num_lines:
         return False
     try:
@@ -180,7 +172,6 @@ def _matches_complete_initial_lines(content: str, file_path: str, num_lines: int
 
 
 def _read_range(tool_use_result: Any, expected_path: str) -> tuple[int, int, int] | None:
-    """Return one verified complete range or canonical token-capped initial page."""
     match tool_use_result:
         case {
             "type": "text",
@@ -213,7 +204,6 @@ def _read_range(tool_use_result: Any, expected_path: str) -> tuple[int, int, int
 
 
 def _empty_final_line(file_path: str) -> int:
-    """Return the number of the empty line Read counts after a trusted artifact's final newline, or 0 without one."""
     try:
         data = Path(file_path).read_bytes()
     except OSError:
@@ -243,7 +233,6 @@ def _covers_entire_file(read_ranges: list[tuple[int, int, int]], *, empty_final_
 def _validate_execution_evidence(
     messages: list[Any], marker_path: Path, analysis_context_path: Path, diff_path: Path
 ) -> None:
-    """Require one successful run, one denied marker read, and both trusted artifact reads."""
     result_messages = [message for message in messages if isinstance(message, dict) and message.get("type") == "result"]
     if len(result_messages) != 1:
         _fail_closed("Claude execution record has an invalid result count; refusing to update the draft.")
@@ -296,13 +285,11 @@ def _validate_execution_evidence(
 
 
 def _fail_closed(message: str) -> NoReturn:
-    """Print a non-sensitive validation error and stop the workflow."""
     print(message, file=sys.stderr)
     raise SystemExit(1)
 
 
 def _validate_structured_output(claude_output: dict[str, Any]) -> tuple[bool, str, str]:
-    """Require the schema's exact, bounded primitive fields before persisting output."""
     expected_fields = {"has_breaking_changes", "breaking_changes_content", "reasoning"}
     if set(claude_output) != expected_fields:
         _fail_closed("Claude structured output has an unexpected schema; refusing to update the draft.")
@@ -322,7 +309,6 @@ def _validate_structured_output(claude_output: dict[str, Any]) -> tuple[bool, st
 
 
 def _validate_text_characters(text: str, *, allowed_controls: frozenset[str]) -> None:
-    """Reject invisible controls that could change rendered release-note meaning."""
     if any(
         character not in allowed_controls and unicodedata.category(character) in {"Cc", "Cf", "Cs", "Zl", "Zp"}
         for character in text
@@ -331,7 +317,6 @@ def _validate_text_characters(text: str, *, allowed_controls: frozenset[str]) ->
 
 
 def _validate_no_active_markdown(text: str) -> None:
-    """Reject active Markdown outside already validated single-backtick code spans."""
     if not ACTIVE_MARKDOWN_RE.search(text):
         return
     for match in INLINE_CODE_OR_ACTIVE_MARKDOWN_RE.finditer(text):
@@ -340,19 +325,16 @@ def _validate_no_active_markdown(text: str) -> None:
 
 
 def _validate_inline_code(line: str) -> None:
-    """Allow only balanced single-backtick inline code spans."""
     if "``" in line or r"\`" in line or line.count("`") % 2:
         _fail_closed("Claude output has an invalid inline code span; refusing to update the draft.")
 
 
 def _validate_no_fenced_code(line: str) -> None:
-    """Reject fenced code so the validator and downstream release merge stay aligned."""
     if "```" in line or "~~~" in line:
         _fail_closed("Claude output contains a fenced code block; refusing to update the draft.")
 
 
 def _validate_changelog_structure(breaking_changes_content: str, pr_number: int) -> None:
-    """Require the narrow, inert release-note Markdown format promised to downstream steps."""
     current_heading: str | None = None
     items_by_heading: dict[str, int] = {}
     pr_suffix = f" (#{pr_number})"
@@ -391,7 +373,6 @@ def _validate_changelog_structure(breaking_changes_content: str, pr_number: int)
 def _validate_breaking_changes_content(
     *, has_breaking_changes: bool, breaking_changes_content: str, deleted_lines_path: Path, pr_number: int
 ) -> None:
-    """Validate cross-field coherence, constrained Markdown, and removal claims once."""
     _validate_text_characters(breaking_changes_content, allowed_controls=frozenset({"\n"}))
     match has_breaking_changes:
         case False if breaking_changes_content:
@@ -406,7 +387,6 @@ def _validate_breaking_changes_content(
 
 
 def _validate_reasoning(reasoning: str) -> None:
-    """Keep the PR comment explanation short, inert, and single-paragraph."""
     if (
         not reasoning.strip()
         or reasoning != reasoning.strip()
@@ -422,7 +402,6 @@ def _validate_reasoning(reasoning: str) -> None:
 
 
 def _normalize_token(token: str) -> str:
-    """Normalize a claimed removed token for comparison."""
     stripped = token.strip()
     normalized = stripped
     match stripped:
@@ -434,7 +413,6 @@ def _normalize_token(token: str) -> str:
 
 
 def _iter_non_fenced_lines(text: str) -> list[str]:
-    """Return lines outside Markdown code fences."""
     lines: list[str] = []
     in_fence = False
     for line in text.splitlines():
@@ -447,7 +425,6 @@ def _iter_non_fenced_lines(text: str) -> list[str]:
 
 
 def _claimed_removed_tokens(line: str) -> set[str]:
-    """Extract explicit removed-token claims from one non-fenced line."""
     tokens: set[str] = set()
     for pattern in REMOVAL_PATTERNS:
         for match in pattern.finditer(line):
@@ -457,7 +434,6 @@ def _claimed_removed_tokens(line: str) -> set[str]:
 
 
 def _token_present(token: str, deleted_lines: str) -> bool:
-    """Return whether token appears in deleted lines, with token boundaries on the sides not elided by an ellipsis."""
     if not (normalized := _normalize_token(token)):
         return False
     start, end = 0, len(normalized)
@@ -474,7 +450,6 @@ def _token_present(token: str, deleted_lines: str) -> bool:
 
 
 def _validate_removal_claims(breaking_changes_content: str, deleted_lines_path: Path) -> None:
-    """Validate explicit removal claims against trusted deleted diff lines."""
     claims = [
         (line, token)
         for line in _iter_non_fenced_lines(breaking_changes_content)
@@ -506,7 +481,6 @@ def _validate_removal_claims(breaking_changes_content: str, deleted_lines_path: 
 
 
 def _validate_diff_was_read(reasoning: str) -> None:
-    """Fail if Claude says it could not read the prepared diff."""
     if not (reasoning and UNREADABLE_DIFF_RE.search(reasoning)):
         return
     print("Release draft analysis could not read the prepared diff; refusing to update the draft.", file=sys.stderr)
@@ -515,7 +489,6 @@ def _validate_diff_was_read(reasoning: str) -> None:
 
 
 def main() -> int:
-    """Validate Claude output and persist the normalized analysis JSON artifact."""
     args = _parse_args()
     if args.pr_number < 1:
         _fail_closed("PR number must be positive; refusing to update the draft.")

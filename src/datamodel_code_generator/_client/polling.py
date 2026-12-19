@@ -62,7 +62,6 @@ class PollingSpec:
 
     @property
     def result(self) -> Literal["inline", "operation", "none"]:
-        """Return how the helper gives its result."""
         return self.helper.tree["result"]["kind"]
 
 
@@ -86,7 +85,6 @@ class _Result:
 
 
 def _declared(reached: _Reached) -> tuple[TypeView, tuple[ItemStep, ...]] | None:
-    """Return the type and accessor steps of the property a pointer ends at, when it has a schema and model facts."""
     member = reached.member
     return (
         None
@@ -99,20 +97,16 @@ class _Polls:
     """Check and plan every enabled polling helper of a client target."""
 
     def __init__(self, pages: _Pages) -> None:
-        """Keep the shared pagination checks."""
         self.pages = pages
 
     @cached_property
     def spelling(self) -> TargetModule:
-        """Return the static type speller that compares the types of an immediate result, built when first read."""
         return TargetModule(TypeNames(self.pages.request.batch), qualified=True)
 
     def model(self, response: ResponseSpec) -> TypeView | None:
-        """Return the type of a response's one JSON media with a codec, or None for any other response."""
         return None if (use := _page_use([response])) is None or use.id not in self.pages.codecs else use.type
 
     def helper(self, helper: Helper, create: OperationSpec) -> tuple[PollingSpec | None, list[Diagnostic]]:
-        """Check one enabled helper against its operations, and plan it when every check passes."""
         tree = helper.tree
         at = helper.at
         poll = self.pages.spec(tree["poll"])
@@ -149,7 +143,6 @@ class _Polls:
         ), problems
 
     def expiry(self, helper: Helper, created: Sequence[_Source]) -> Iterator[Diagnostic]:
-        """Check that a declared server expiry reads strings from every accepted create response."""
         if (read := helper.tree.get("expires_at")) is None or not created:
             return
         at = f"{helper.at}.expires_at"
@@ -162,7 +155,6 @@ class _Polls:
     def cancel(
         self, helper: Helper, sources: Mapping[str, list[_Source]], problems: list[Diagnostic]
     ) -> OperationSpec | None:
-        """Check a declared remote cancellation: a success response its receipt holds, and its bindings."""
         if (declared := helper.tree.get("remote_cancel")) is None:
             return None
         at, spec = f"{helper.at}.remote_cancel", self.pages.spec(declared["operation"])
@@ -177,7 +169,6 @@ class _Polls:
         return None if found else spec
 
     def created(self, helper: Helper, create: OperationSpec, problems: list[Diagnostic]) -> list[_Source]:
-        """Return the create responses the accepted statuses select, refusing a status no success response declares."""
         sources: list[_Source] = []
         for index, status in enumerate(helper.tree["accepted_statuses"]):
             if (response := success_response(create, status)) is None:
@@ -215,7 +206,6 @@ class _Polls:
         return None if found is None else frozenset(found)
 
     def states(self, helper: Helper, polled: _Source) -> Iterator[Diagnostic]:
-        """Check that the state is read from the poll response and that each declared state has a type it reads."""
         tree = helper.tree
         types = self.read(helper, [polled], tree["state"], f"{helper.at}.state", "state")
         if isinstance(types, Diagnostic):
@@ -317,7 +307,6 @@ class _Polls:
     def reached(  # noqa: PLR0917
         self, helper: Helper, source: _Source, selector: Mapping[str, Any], reference: Any, at: str, what: str
     ) -> _Result | Diagnostic:
-        """Return the type and accessor of the property a body pointer names, checked against the declared schema."""
         name, spec = helper.name, source.spec
         if selector["from"] != "body":
             message = (
@@ -337,7 +326,6 @@ class _Polls:
     def result(
         self, helper: Helper, polled: _Source, created: list[_Source], problems: list[Diagnostic]
     ) -> _Result | None:
-        """Check the result: an inline one in the final poll, a fetch and its bindings, or none."""
         result, at = helper.tree["result"], f"{helper.at}.result"
         checked: _Result | Diagnostic = _Result()
         match result["kind"]:
@@ -409,7 +397,6 @@ class _Polls:
 
 
 def plan_polling(polls: _Polls | None) -> tuple[tuple[PollingSpec, ...], dict[str, list[Diagnostic]]]:
-    """Plan every enabled polling helper, returning them and each checked helper's problems."""
     if polls is None:
         return (), {}
     return polls.pages.each(("polling",), polls.helper)

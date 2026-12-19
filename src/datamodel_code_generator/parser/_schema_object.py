@@ -87,12 +87,10 @@ def _located(data: dict[str, Any], location: SchemaLocation | None) -> dict[str,
 
 
 def _dump_location(data: object) -> SchemaLocation | None:
-    """Return the location a dumped schema object remembers, if it is one."""
     return data.schema_location if isinstance(data, _LocatedDict) else None
 
 
 def _source_location(values: object) -> SchemaLocation | None:
-    """Return the location of the input a model is validated from: a located dump or a document object."""
     return (
         values.schema_location
         if isinstance(values, _LocatedDict)
@@ -103,7 +101,6 @@ def _source_location(values: object) -> SchemaLocation | None:
 
 
 def _take_input_location(values: Any, handler: ValidatorFunctionWrapHandler) -> Any:
-    """Validate the fields of a located model; the instance takes the location of the input they come from."""
     fields = handler(values)
     if (location := _source_location(values)) is not None:
         fields[0][SCHEMA_LOCATION_KEY] = location
@@ -128,7 +125,6 @@ def _located_model_schema(source: Any, handler: GetCoreSchemaHandler) -> CoreSch
 
 
 def _locate(obj: _SchemaT, location: SchemaLocation | None) -> _SchemaT:
-    """Give a schema object that a copy step created the location of the schema object it stands for, if it has one."""
     obj.__dict__[SCHEMA_LOCATION_KEY] = location
     return obj
 
@@ -302,7 +298,6 @@ def _has_map_key_keywords(schema: JsonSchemaObject) -> bool:
 
 
 def _evaluates_no_property(schema: object) -> bool:
-    """Return whether a raw subschema evaluates no property of the object it applies to."""
     return isinstance(schema, bool) or (isinstance(schema, dict) and _PROPERTY_EVALUATING_KEYWORDS.isdisjoint(schema))
 
 
@@ -327,7 +322,6 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
 
         @classmethod
         def get_fields(cls) -> dict[str, Any]:
-            """Get fields for Pydantic v2 models."""
             return cls.model_fields
 
     __constraint_field_order__: ClassVar[tuple[str, ...]] = (
@@ -386,7 +380,6 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
     @model_validator(mode="before")
     @classmethod
     def validate_exclusive_maximum_and_exclusive_minimum(cls, values: Any) -> Any:
-        """Validate and convert boolean exclusive maximum and minimum to numeric values."""
         if not isinstance(values, dict):
             return values
         if not isinstance(values.get("exclusiveMaximum"), bool) and not isinstance(
@@ -405,7 +398,6 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
     @model_validator(mode="before")
     @classmethod
     def collect_extra_fields(cls, values: Any) -> Any:
-        """Collect raw schema extension fields without overriding known schema fields."""
         if not isinstance(values, dict):
             return values
         alias_extras = values.get(cls.__extra_key__, {})
@@ -507,7 +499,6 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
 
     @property
     def python_field_overrides(self) -> Mapping[str, str]:
-        """Read only converter-owned replacement metadata."""
         if (annotation := self.extras.get(_PYTHON_FIELD_OVERRIDES_KEY)) is None:
             return {}
         from datamodel_code_generator.input_model_result import PythonFieldOverrides  # noqa: PLC0415
@@ -523,13 +514,11 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
     @field_validator("ref", "dynamicRef", mode="wrap")
     @classmethod
     def _keep_resolved_ref(cls, value: Any, handler: ValidatorFunctionWrapHandler) -> Any:
-        """Keep the edge of a reference keyword of a loaded document, also when validation normalizes its value."""
         return validate_resolved_ref(value, handler)
 
     @field_validator("required", mode="before")
     @classmethod
     def validate_required(cls, value: Any) -> Any:
-        """Validate and normalize required field values."""
         if value is None:
             return []
         if isinstance(value, list):  # pragma: no branch  # noqa: PLR1702
@@ -556,7 +545,6 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
     @field_validator("type", mode="before")
     @classmethod
     def validate_null_type(cls, value: Any) -> Any:
-        """Validate and convert unquoted null type to string "null"."""
         # TODO[openapi]: This should be supported only for OpenAPI 3.1+
         # See: https://github.com/koxudaxi/datamodel-code-generator/issues/2477#issuecomment-3192480591
         if value is None:
@@ -628,11 +616,9 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
     @classmethod
     @override
     def __get_pydantic_core_schema__(cls, source: Any, handler: GetCoreSchemaHandler, /) -> CoreSchema:
-        """Validate schema objects so that each takes the location of the document object or located dump it is from."""
         return _located_model_schema(source, handler)
 
     def model_dump(self, **kwargs: Any) -> dict[str, Any]:
-        """Dump the object; during a parse, each dumped schema object remembers the location of its source."""
         data = super().model_dump(**kwargs)
         if SCHEMA_GRAPH.get() is None or kwargs.get("mode", "python") != "python":
             return data
@@ -640,7 +626,6 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
 
     @property
     def schema_location(self) -> SchemaLocation | None:
-        """Return the location of the schema object this object stands for."""
         return self.__dict__.get(SCHEMA_LOCATION_KEY)
 
     def with_schema_location(self, location: SchemaLocation | None) -> Self:
@@ -652,7 +637,6 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
         return copied
 
     def model_post_init(self, __context: Any, /) -> None:
-        """Apply post-validation compatibility handling for extension metadata."""
         # Support x-propertyNames extension for OpenAPI 3.0
         if "x-propertyNames" in self.extras and self.propertyNames is None:
             x_prop_names = self.extras.pop("x-propertyNames")
@@ -663,7 +647,6 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
 
     @cached_property
     def is_object(self) -> bool:
-        """Check if the schema represents an object type."""
         return self.properties is not None or (
             self.type == "object" and not self.allOf and not self.oneOf and not self.anyOf and not self.ref
         )
@@ -685,13 +668,11 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
 
     @cached_property
     def ref_object_name(self) -> str:
-        """Extract the object name from the reference path."""
         return (self.ref or "").rsplit("/", 1)[-1]
 
     @field_validator("items", mode="before")
     @classmethod
     def validate_items(cls, values: Any) -> Any:
-        """Validate items field, converting empty dicts to None."""
         return None if values == {} else values
 
     @field_validator("custom_base_path", mode="before")
@@ -715,17 +696,14 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
 
     @cached_property
     def has_default(self) -> bool:
-        """Check if the schema has a default value or default factory."""
         return "default" in self.model_fields_set or "default_factory" in self.extras
 
     @cached_property
     def has_constraint(self) -> bool:
-        """Check if the schema has any constraint fields set."""
         return bool(self.__constraint_fields__ & self.model_fields_set)
 
     @cached_property
     def ref_type(self) -> JSONReference | None:
-        """Get the reference type (LOCAL, REMOTE, or URL)."""
         if self.ref:
             return get_ref_type(self.ref)
         return None
@@ -749,7 +727,6 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
 
     @cached_property
     def has_multiple_types(self) -> bool:
-        """Check if the type is a list with multiple non-null types."""
         return isinstance(self.type, list) and len(non_null_types(self.type)) > 1
 
     @cached_property
@@ -797,7 +774,6 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
 
     @property
     def writes_schema_keywords(self) -> bool:
-        """Check if the schema writes a keyword that affects it, that is one besides the metadata ones."""
         return self._writes_schema_keywords_besides(set())
 
     @property
@@ -857,7 +833,6 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
 
 @lru_cache
 def get_ref_type(ref: str) -> JSONReference:
-    """Determine the type of reference (LOCAL, REMOTE, or URL)."""
     if ref[0] == "#":
         return JSONReference.LOCAL
     if is_url(ref):
@@ -903,10 +878,8 @@ EXCLUDE_FIELD_KEYS = (set(JsonSchemaObject.get_fields()) - DEFAULT_FIELD_KEYS - 
 
 
 def _named_path(location: SchemaLocation | None, path: list[str]) -> list[str]:
-    """Return the path a message names: the schema location, or the parse path when the location is unknown."""
     return path if location is None else [str(location)]
 
 
 def _schema_node(schema: JsonSchemaObject, resolved_ref: str) -> SchemaNodeId | str:
-    """Return the schema graph node a loaded schema object stands for, or its key when it has no location."""
     return resolved_ref if (location := schema.schema_location) is None else cast("SchemaNodeId", location)

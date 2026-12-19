@@ -59,7 +59,6 @@ def _get_inherited_type_modifiers(
     null_rule: NullRule | None = None,
     drops_null_members: bool = False,
 ) -> _InheritedTypeModifiers:
-    """Compress a partial type before replacing its forward placeholder."""
     list_wrapper = _copy_data_type(data_type, register_references=False) if data_type._wraps_one_list else None
     return _InheritedTypeModifiers(
         null_rule=null_rule,
@@ -95,7 +94,6 @@ def _merge_data_type_modifiers(
     *,
     preserve_inherited_kwargs: bool = False,
 ) -> None:
-    """Merge an overriding type's container modifiers into an inherited type."""
     if current_type.excludes_null:
         new_type.is_optional = False
     if new_type._is_container or not (new_type.reference or new_type.type):
@@ -146,7 +144,6 @@ def _apply_inherited_field_nullability(
     copied_field: DataModelFieldBase,
     current_type: _InheritedTypeModifiers,
 ) -> None:
-    """Keep omission optionality separate from the schema's null intersection: an optional copy's type admits None."""
     if not copied_field.required and current_type.is_optional:
         copied_field.data_type.is_optional = True
         builder.clear_target_null(copied_field.data_type)

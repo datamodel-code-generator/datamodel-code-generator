@@ -102,7 +102,6 @@ def test_dataclass_frozen_attribute() -> None:
 
 
 def test_dataclass_frozen_false_attribute() -> None:
-    """Test that frozen attribute defaults to False."""
     reference = Reference(path="TestModel", name="TestModel")
 
     dataclass = DataClass(

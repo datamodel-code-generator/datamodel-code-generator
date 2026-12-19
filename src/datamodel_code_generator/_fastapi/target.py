@@ -43,7 +43,6 @@ class FastAPITarget:
     selector: str = "--generate-server"
 
     def render(self, request: TargetRequest) -> TargetRender:  # noqa: PLR6301
-        """Plan the selected operations and render the package, with the custom template directory's overrides."""
         config = request.config
         assert isinstance(config, FastAPIConfig)
         wire = plan_wire(
@@ -90,7 +89,6 @@ class FastAPITarget:
 
 
 def _check_links(plan: ServerPlan, request: TargetRequest) -> None:
-    """Refuse a link of a declared response that names no operation."""
     index = CallbackIndex(request.batch)
     callbacks = list(
         {

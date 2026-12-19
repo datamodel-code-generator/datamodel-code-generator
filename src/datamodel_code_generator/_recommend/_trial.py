@@ -73,7 +73,6 @@ class CandidateOutcome:
 
 
 def _score(outcome: CandidateOutcome) -> tuple[int, int, int, int, int, int]:
-    """Return the ranking key of a candidate, lower is better: its class names, then its fields without constraints."""
     if (metrics := outcome.metrics) is None:
         return 1, 0, 0, 0, 0, 0
     return (
@@ -108,7 +107,6 @@ def rank(outcomes: Sequence[CandidateOutcome]) -> tuple[CandidateOutcome, ...]:
 
 
 def _rejection(error: Exception) -> str:
-    """Return the one-line reason a candidate's generation failed, naming the exception unless it is dcg's own."""
     message, name = str(error).strip().partition("\n")[0], type(error).__name__
     if isinstance(error, Error):
         return message or name

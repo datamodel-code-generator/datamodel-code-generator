@@ -37,12 +37,10 @@ if TYPE_CHECKING:
 
 
 def _is_generic_class_container(data_type: DataType) -> bool:
-    """Return whether the type subscripts a generic class, whose arguments mypy resolves eagerly."""
     return data_type in GENERIC_CONTAINERS or (data_type.is_tuple and data_type.use_standard_collections)
 
 
 def _iter_alias_references(data_type: DataType, *, in_container: bool = False) -> Iterator[tuple[DataModel, bool]]:
-    """Yield each referenced deferrable alias with whether a container encloses the reference."""
     in_container = in_container or _is_generic_class_container(data_type)
     if (
         (reference := data_type.reference)
@@ -57,7 +55,6 @@ def _iter_alias_references(data_type: DataType, *, in_container: bool = False) -
 def _iter_outermost_containers(
     data_type: DataType, wrappers: tuple[DataType, ...] = ()
 ) -> Iterator[tuple[DataType, tuple[DataType, ...]]]:
-    """Yield each container no other container encloses, with the types that wrap it."""
     if _is_generic_class_container(data_type):
         yield data_type, wrappers
         return
@@ -66,7 +63,6 @@ def _iter_outermost_containers(
 
 
 def _only_groups_members(data_type: DataType) -> bool:
-    """Return whether the type only groups its members, so an enclosing union can hold them directly."""
     return _groups_members(data_type) and not data_type._is_forward_reference
 
 
@@ -107,7 +103,6 @@ def _container_item_aliases(model: DataModel) -> Iterator[DataModel]:
 
 
 def _alias_reference_cycles(models: Sequence[DataModel]) -> dict[int, int]:
-    """Map each alias on a cycle whose every reference is a container item to that cycle."""
     starts = [model for model in models if model.DEFERS_RECURSIVE_TYPE_HINT]
     walk = walk_graph(
         GraphSnapshot.ALIAS_CYCLES, EdgeKind.CONTAINER_ITEM, starts, _model_key_of_model, _container_item_aliases
@@ -119,7 +114,6 @@ def _alias_reference_cycles(models: Sequence[DataModel]) -> dict[int, int]:
 def _iter_cycle_containers(
     data_type: DataType, cycle: int, cycles: Mapping[int, int], forward_references: Collection[int]
 ) -> Iterator[tuple[DataType, tuple[DataType, ...], set[bool]]]:
-    """Yield each outermost container with its wrappers and whether its cycle references are forward ones."""
     for container, wrappers in _iter_outermost_containers(data_type):
         yield (
             container,
@@ -340,7 +334,6 @@ def quote_forward_enum_member_literals(
     *,
     use_typing_generics: bool,
 ) -> bool:
-    """Write each enum member literal of the field whose enum is defined later as a string; return whether any."""
     member_literals = _forward_enum_member_literals(field, positions, index)
     for member_literal in member_literals:
         member_literal._set_forward_reference()
@@ -465,7 +458,6 @@ def update_type_aliases(
 
 
 def update_module_type_aliases(parser: RenderPrepHost, state: _PreparedModule[Any]) -> None:
-    """Quote forward references and defer recursive containers; without future imports a hidden type is a string."""
     update_type_aliases(
         state.model_list,
         parser.pydantic_v2_root_model_type,

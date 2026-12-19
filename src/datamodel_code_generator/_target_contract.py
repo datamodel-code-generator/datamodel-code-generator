@@ -64,7 +64,6 @@ class SourceLocation:
     role: Literal["declaration", "use", "schema"]
 
     def child(self, token: str) -> SourceLocation:
-        """Return the location of a keyword's value below this one."""
         return dataclasses.replace(self, pointer=f"{self.pointer}/{token}")
 
 
@@ -129,17 +128,14 @@ FrozenLiteral: TypeAlias = LiteralScalar | LiteralSequence | LiteralMapping
 
 
 def literal_fact(facts: Iterable[tuple[str, FrozenLiteral]], name: str) -> FrozenLiteral | None:
-    """Return the first fact recorded under a name, as recorded."""
     return next((value for key, value in facts if key == name), None)
 
 
 def scalar_fact(facts: Iterable[tuple[str, FrozenLiteral]], name: str) -> object:
-    """Return the value of the first scalar fact recorded under a name."""
     return next((value.value for key, value in facts if key == name and isinstance(value, LiteralScalar)), None)
 
 
 def literal_text(value: object) -> str | None:
-    """Return the text a recorded literal holds: the value of a string scalar, or None for any other literal."""
     return value.value if isinstance(value, LiteralScalar) and isinstance(value.value, str) else None
 
 
@@ -643,7 +639,6 @@ class OperationContract:
 
     @property
     def operation_id(self) -> str | None:
-        """Return the operationId the operation declares as a nonempty string, or None."""
         if not self.explicit_operation_id:
             return None
         value = scalar_fact(self.facts, "operationId")
@@ -704,11 +699,9 @@ class OpenAPIVersions:
     documents: tuple[tuple[SourceDocumentId, OpenAPIVersion], ...] = ()
 
     def of(self, location: SourceLocation) -> OpenAPIVersion:
-        """Return the version the document of a location is read by."""
         return next((version for document, version in self.documents if document == location.document), self.root)
 
     def declared(self, declaration: WireDeclaration) -> OpenAPIVersion:
-        """Return the version the document that declares a parameter, an encoding or a header is read by."""
         return self.of(declaration.declaration.location)
 
 
@@ -745,7 +738,6 @@ class GeneratedTypeContractBatch:
 
     @property
     def versions(self) -> OpenAPIVersions:
-        """Return the OpenAPI version each loaded document is read by."""
         return OpenAPIVersions(self.openapi, self.document_versions)
 
 
@@ -765,12 +757,10 @@ API_KEY_LOCATIONS: Final[dict[object, ApiKeyLocation]] = {location: location for
 
 
 def fact(declaration: WireDeclaration | OperationContract, name: str) -> object:
-    """Return one scalar wire fact of a declaration or an operation."""
     return scalar_fact(declaration.facts, name)
 
 
 def parameter_location(declaration: WireDeclaration) -> ParameterLocation:
-    """Return the location a parameter declaration sends its value in, one of the five the API walk accepts."""
     return LOCATIONS[fact(declaration, "in")]
 
 
@@ -850,7 +840,6 @@ def is_required(declaration: WireDeclaration) -> bool:
 
 
 def operation_literal(operation: OperationContract, name: str) -> FrozenLiteral | None:
-    """Return one effective wire fact of an operation as recorded, such as its security or servers."""
     return literal_fact(operation.facts, name)
 
 
@@ -915,7 +904,6 @@ def scope_problem(
 
 
 def scheme_catalogues(batch: GeneratedTypeContractBatch) -> dict[SourceDocumentId, dict[str, WireDeclaration]]:
-    """Return the security schemes each loaded document declares, by name, in the order the batch binds them."""
     catalogues: dict[SourceDocumentId, dict[str, WireDeclaration]] = {}
     for declaration in batch.security_schemes:
         catalogues.setdefault(declaration.use_site.document, {})[declaration.name or ""] = declaration
@@ -925,7 +913,6 @@ def scheme_catalogues(batch: GeneratedTypeContractBatch) -> dict[SourceDocumentI
 def operation_schemes(
     catalogues: Mapping[SourceDocumentId, Mapping[str, SchemeT]], operation: OperationContract
 ) -> Mapping[str, SchemeT]:
-    """Return the schemes the security requirements of an operation name: those of the document that uses it."""
     return catalogues.get(operation.id.use_site.document, {})
 
 
@@ -936,34 +923,28 @@ def http_scheme(declaration: WireDeclaration) -> str | None:
 
 
 def unresolved_reference(declaration: WireDeclaration) -> SourceReference | None:
-    """Return the first reference of a declaration that reaches no object or whose document does not load, or None."""
     return next((item for item in declaration.references if item.state != "resolved"), None)
 
 
 def label(operation: OperationContract) -> str:
-    """Return the method and path that name an operation in messages, and the address of a channel's handshake."""
     if operation.id.kind == "channel":
         return f"channel {operation.path}"
     return f"{operation.method.upper()} {operation.path}"
 
 
 def type_uses(declaration: WireDeclaration) -> tuple[TypeUseId, ...]:
-    """Return the type uses of a declaration: its own, then those of its children."""
     return (*declaration.schemas, *(use for child in declaration.children for use in child.schemas))
 
 
 def children_of(declaration: WireDeclaration, kind: WireKind) -> Iterator[WireDeclaration]:
-    """Return the children of a declaration of one kind, in order."""
     return (child for child in declaration.children if child.kind == kind)
 
 
 def request_media(operation: OperationContract) -> tuple[WireDeclaration, ...]:
-    """Return the media of an operation's request body, none without one."""
     return () if operation.request_body is None else operation.request_body.children
 
 
 def encoding_headers(operation: OperationContract) -> Iterator[WireDeclaration]:
-    """Return the headers the encodings of an operation's request body declare, in order."""
     return (
         header
         for media in request_media(operation)
@@ -977,12 +958,10 @@ def uses_by_id(batch: GeneratedTypeContractBatch) -> dict[TypeUseId, TypeUseBind
 
 
 def symbols_by_id(batch: GeneratedTypeContractBatch) -> dict[SymbolId, FinalModelSymbol]:
-    """Return a batch's emitted symbols by their identity."""
     return {symbol.id: symbol for symbol in batch.symbols}
 
 
 def members_by_consumer(batch: GeneratedTypeContractBatch) -> dict[SymbolId, list[FieldUseBinding]]:
-    """Return a batch's field bindings by the symbol that has them, each in the order its class declares them."""
     members: dict[SymbolId, list[FieldUseBinding]] = {}
     for member in batch.fields:
         members.setdefault(member.consumer, []).append(member)
@@ -990,7 +969,6 @@ def members_by_consumer(batch: GeneratedTypeContractBatch) -> dict[SymbolId, lis
 
 
 def property_members(members: Iterable[FieldUseBinding]) -> Iterator[tuple[str, SourceLocation, FieldUseBinding]]:
-    """Yield each property member of a model, its allOf branches' included, with its wire name and schema."""
     for member in members:
         if member.member_kind == "property" and member.wire_name is not None and member.schema is not None:
             yield member.wire_name, member.schema, member
@@ -1005,12 +983,10 @@ def wrapped_facts(members: Mapping[SymbolId, Sequence[FieldUseBinding]], symbol:
 
 
 def wrapped_type(members: Mapping[SymbolId, Sequence[FieldUseBinding]], symbol: SymbolId) -> TypeView | None:
-    """Return the type an alias or root model stands for, or None when the batch binds none."""
     return None if (facts := wrapped_facts(members, symbol)) is None else facts.type
 
 
 def schema_uses(uses: Iterable[TypeUseBinding]) -> dict[tuple[SourceDocumentId, str, Direction], TypeUseBinding]:
-    """Index the value use of each schema occurrence by its location and the direction whose model it projects."""
     return {
         (use.id.use_site.document, use.id.use_site.pointer, use.id.direction): use
         for use in uses

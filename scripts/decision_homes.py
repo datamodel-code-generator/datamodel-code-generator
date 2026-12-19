@@ -69,7 +69,6 @@ class Caller(NamedTuple):
 
     @property
     def breadth(self) -> int:
-        """Return how much the place holds: 0 for a def or class, 1 for a module."""
         return 0 if self.name else 1
 
     def holds(self, path: str, qualname: str = "") -> bool:
@@ -82,12 +81,10 @@ class Caller(NamedTuple):
 
 
 def _place(place: Caller) -> str:
-    """Return a place as the cell names it: a module, or a def or class by its module."""
     return f"`{place.path}` (`{place.name}`)" if place.name else f"`{place.path}`"
 
 
 def _listing(places: tuple[Caller, ...]) -> str:
-    """Return places as the cell lists them, the defs of one module together and each note after its places."""
     groups: list[str] = []
     listed: list[str] = []
     for place in places:
@@ -145,7 +142,6 @@ class DecisionHome(NamedTuple):
 
     @property
     def not_routed(self) -> str:
-        """The Markdown of the last cell: the places not routed through the home."""
         return _listing(self.unrouted) or "-"
 
 

@@ -159,7 +159,6 @@ class Signals:
 
 
 def normalize_name(name: str) -> str:
-    """Return a name reduced to lowercase letters and digits, as class names compare after case conversion."""
     return _NORMALIZE.sub("", name.lower())
 
 
@@ -192,7 +191,6 @@ def _redundant_constraint(node: Mapping[str, Any], *, at_property: bool) -> bool
 
 
 def _single_literal(node: object) -> tuple[str, object] | None:
-    """Return the form and value of a schema that allows exactly one value."""
     if not isinstance(node, dict):
         return None
     if "const" in node:
@@ -219,12 +217,10 @@ def _unmodeled_pattern_properties(node: Mapping[str, Any]) -> bool:
 
 
 def _types(node: Mapping[str, Any]) -> frozenset[str]:
-    """Return the JSON types a schema declares, from a type name or a list of them."""
     return frozenset(declared_types(node.get("type")))
 
 
 def _member_types(node: Mapping[str, object]) -> frozenset[str]:
-    """Return the JSON types the anyOf and oneOf members of a schema declare."""
     return frozenset(
         name
         for keyword in ("anyOf", "oneOf")
@@ -236,12 +232,10 @@ def _member_types(node: Mapping[str, object]) -> frozenset[str]:
 
 
 def _title(node: Mapping[str, Any]) -> str:
-    """Return a schema's title without surrounding whitespace; empty when it has none or the title is blank."""
     return title.strip() if isinstance(title := node.get("title"), str) else ""
 
 
 def _subschemas(node: Mapping[str, Any]) -> Iterator[object]:
-    """Yield the subschemas of a schema object that are not keyed by a name."""
     for keyword in _SUBSCHEMA_KEYWORDS:
         value = node.get(keyword)
         yield from value if isinstance(value, list) else (value,)
@@ -264,14 +258,12 @@ def _example_text(counter: Counter[str]) -> str:
 
 
 def _local_tokens(ref: object) -> tuple[str, ...] | None:
-    """Return the tokens a local JSON Pointer reference names, its fragment percent-decoded as generation reads it."""
     if not isinstance(ref, str) or not ref.startswith("#/"):
         return None
     return reference_tokens(ref[1:])
 
 
 def _resolve_local(document: Mapping[str, Any], ref: object) -> object:
-    """Return the node a local JSON Pointer reference points at, or None."""
     if (tokens := _local_tokens(ref)) is None:
         return None
     return descend(cast("Any", document), tokens, "canonical")
@@ -294,7 +286,6 @@ def _reference_targets(refs: Mapping[tuple[str, ...], str], node: object) -> lis
 
 
 def _content(node: object) -> object:
-    """Return a hashable form of a schema's whole content, its documentation and extensions included."""
     if isinstance(node, dict):
         return frozenset((str(name), _content(value)) for name, value in node.items())
     if isinstance(node, list):
@@ -346,7 +337,6 @@ def _components(document: Mapping[str, Any], kind: SchemaKind) -> dict[str, Any]
 
 
 def _component_refs(kind: SchemaKind, components: Iterable[str]) -> dict[tuple[str, ...], str]:
-    """Return the component each local reference names, by the tokens of its pointer."""
     prefixes = (("$defs",), ("definitions",)) if kind == "jsonschema" else (("components", "schemas"),)
     return {(*prefix, key): key for key in components for prefix in prefixes}
 
@@ -394,7 +384,6 @@ def _parsed_schemas(
 
 
 def _as_walked(role: str, node: YamlValue) -> object:
-    """Return a schema generation parses in a role as the walk reads it, apart from a parameter of the paths scope."""
     if role == "item":
         return item_schema_array(node)
     return (
@@ -405,7 +394,6 @@ def _as_walked(role: str, node: YamlValue) -> object:
 
 
 def _schema_object_type() -> type[JsonSchemaObject]:
-    """Return the parser's schema object, imported when a signal first reads a schema as the parser does."""
     from datamodel_code_generator.parser.jsonschema import JsonSchemaObject  # noqa: PLC0415
 
     return JsonSchemaObject
@@ -423,7 +411,6 @@ def _is_inline_object_body(schema: object) -> bool:
 
 
 def _message_schemas(document: Mapping[str, Any]) -> Iterator[tuple[str, object]]:
-    """Yield the payload and header schemas of AsyncAPI messages in components and channels."""
     components = as_mapping(document.get("components"))
     messages: list[tuple[str, object]] = list(as_mapping(components.get("messages")).items())
     for name, channel in [
@@ -494,7 +481,6 @@ class _Dialect:
 
 
 def _dialect(document: Mapping[str, Any], kind: SchemaKind) -> _Dialect:
-    """Return how generation reads a document, from its declared or detected version, as the parsers decide it."""
     from datamodel_code_generator.parser.schema_version import (  # noqa: PLC0415
         OpenAPISchemaFeatures,
         document_dialect,
@@ -537,7 +523,6 @@ class _Walker:
         self.converted_contents: set[object] = set()
 
     def shape(self, node: object) -> int:
-        """Return an interned id of a schema's structure, ignoring documentation keywords."""
         key: object = ("v", type(node).__name__, repr(node))
         if isinstance(node, dict):
             key = tuple(
@@ -550,7 +535,6 @@ class _Walker:
         return self.shape_ids.setdefault(key, len(self.shape_ids))
 
     def count_validation_keywords(self, node: Mapping[str, Any]) -> None:
-        """Count the uniqueItems, patternProperties and multipleOf keywords of a schema."""
         counts = self.counts
         counts["unique_items"] += node.get("uniqueItems") is True
         counts["pattern_properties"] += isinstance(patterns := node.get("patternProperties"), dict) and bool(patterns)
@@ -582,7 +566,6 @@ class _Walker:
             self.formats[format_] += 1
 
     def count_reference(self, node: Mapping[str, Any], component: str) -> bool:
-        """Record a reference and count the validation keywords beside it where they apply; return whether it is one."""
         if not self.record_reference(node, component):
             return False
         if self.dialect.ref_siblings:
@@ -593,7 +576,6 @@ class _Walker:
         return True
 
     def record_reference(self, node: Mapping[str, Any], component: str) -> bool:
-        """Record a reference to a named schema; return whether the node is a reference."""
         if not isinstance(ref := node.get("$ref"), str):
             return False
         if (tokens := _local_tokens(ref)) is not None and (target := self.refs.get(tokens)) is not None:
@@ -656,7 +638,6 @@ class _Walker:
         return False
 
     def record_name(self, name: str, parent: str, parents: defaultdict[str, set[str]]) -> None:
-        """Record the parent of an inline model named after a property."""
         if name:
             self.name_parents[name].add(parent)
             parents[name].add(parent)
@@ -685,7 +666,6 @@ class _Walker:
         self.walk_children(node, parent=parent, name=name, depth=depth, component=component)
 
     def walk_children(self, node: Mapping[str, Any], *, parent: str, name: str, depth: int, component: str) -> None:
-        """Walk the subschemas of one schema object."""
         self.counts["one_member_sites"] += self.is_read_as_its_member(node)
         if not self.dialect.ref_siblings and isinstance(members := node.get("allOf"), list):
             self.counts["property_counts_beside_ignored_ref"] += sum(
@@ -709,7 +689,6 @@ class _Walker:
             self.walk(member, parent=parent, name=name, depth=depth, component=component)
 
     def count_variants(self, node: Mapping[str, Any], branches: list[dict[str, Any]]) -> None:
-        """Count one oneOf/anyOf: its inline variants, and the literal tags and keys that could name them."""
         real = [branch for branch in branches if not _is_null(branch)]
         if len(real) > 1:
             self.counts["unions"] += 1
@@ -748,7 +727,6 @@ class _Walker:
         return target if isinstance(target, str) and target in self.component_keys else None
 
     def count_tags(self, branches: list[dict[str, Any]]) -> None:
-        """Count inline branches named by a distinct literal tag or a single required key, as generation names them."""
         values: defaultdict[str, list[str]] = defaultdict(list)
         for branch in branches:
             for name, (_, value) in self.tags(branch).items():
@@ -788,7 +766,6 @@ class _Walker:
 
     @staticmethod
     def tags(branch: Mapping[str, Any]) -> dict[str, tuple[str, object]]:
-        """Return the literal tag properties declared directly on one schema."""
         return {
             name: literal
             for name, value in as_mapping(branch.get("properties")).items()
@@ -825,7 +802,6 @@ class _Walker:
             return False
 
     def _local_target(self, ref: object) -> object:
-        """Return the node a local reference names, following a reference that names a reference."""
         target = _resolve_local(self.document, ref)
         for _ in range(_TAG_REFERENCE_DEPTH):
             if not (isinstance(target, dict) and "$ref" in target and len(target) == 1):
@@ -861,7 +837,6 @@ class _Walker:
             return False
 
     def tagged_behind_ref(self, branch: Mapping[str, Any], depth: int = 0) -> bool:
-        """Return whether a schema the branch references or merges through allOf declares a literal tag."""
         if depth > _TAG_REFERENCE_DEPTH:
             return False
         groups = [branch.get("allOf")]
@@ -882,7 +857,6 @@ def _reachable(start: str, edges: Mapping[str, set[str]]) -> set[str]:
 
 
 def _reference_cycles(references: Mapping[str, set[str]]) -> int:
-    """Count groups of two or more dotted-key namespaces whose schemas reference each other in a cycle."""
     edges: defaultdict[str, set[str]] = defaultdict(set)
     for source, targets in references.items():
         edges[_module(source)].update(_module(target) for target in targets)
@@ -927,7 +901,6 @@ def _count_names(counts: Counter[str], walker: _Walker, keys: AbstractSet[str]) 
 
 
 def _walk_components(walker: _Walker, components: Mapping[str, Any], roots: Iterable[str] | None) -> dict[str, Any]:
-    """Walk the named schemas generation emits: all of them, or those the roots reference, and those they reference."""
     pending = (
         sorted(components)
         if roots is None

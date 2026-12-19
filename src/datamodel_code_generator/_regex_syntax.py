@@ -84,12 +84,10 @@ _PY_314 = (3, 14)
 
 @cache
 def _compiled(source: str) -> re.Pattern[str]:
-    """Compile one of this module's own patterns on first use, so that importing it costs no compilation."""
     return re.compile(source)
 
 
 def has_lookaround(pattern: str) -> bool:
-    """Return whether a pattern holds a lookahead or lookbehind."""
     return _compiled(_LOOKAROUND_PATTERN).search(pattern) is not None
 
 
@@ -118,7 +116,6 @@ def _rust_rejects_escape(escape: str | None, rejected: frozenset[str]) -> bool:
 
 
 def _regex_token_requirements(match: re.Match[str]) -> tuple[bool, tuple[int, int]] | None:
-    """Return whether a token outside character classes is Rust-rejected and the Python its syntax needs."""
     if (code := match["code"]) is not None:
         return _names_no_scalar_value(code), _PY_310
     if (escape := match["escape"]) is not None:
@@ -216,7 +213,6 @@ def _scan_tokens(pattern: str, *, read_verbose: bool) -> _TokenScan | None:
 
 
 def _without_space(text: str) -> str:
-    """Return the text of a verbose pattern without the whitespace and comments Rust drops from it."""
     return _compiled(_VERBOSE_SPACE_RUN).sub("", text)
 
 
@@ -589,7 +585,6 @@ An alternation whose earlier branch always matches first (``a|ab\w{300}``) and a
 
 
 def _escapes(text: str) -> Iterator[str]:
-    """Yield each escape of a pattern, read from its start so that an escaped backslash escapes nothing else."""
     return (match.group() for match in _compiled(_ESCAPE).finditer(text) if match.group().startswith("\\"))
 
 
@@ -665,13 +660,11 @@ class _PythonGroup:
         self.last = (low * lower, 0 if 0 in {high, upper} else high * upper)
 
     def branch(self) -> None:
-        """End a branch of the group."""
         self.add((0, 0))
         self.branches.append((self.low, self.high))
         self.low, self.high = 0, 0
 
     def width(self) -> tuple[int, float]:
-        """End the last branch and return the least and the greatest width of the group."""
         self.branch()
         return min(low for low, _ in self.branches), max(high for _, high in self.branches)
 
@@ -687,7 +680,6 @@ class _PythonGrammar:
         self.behind: int | None = None
 
     def read(self, part: re.Match[str]) -> bool | None:
-        """Return True where the part makes Python reject the pattern, False where it ends the reading undecided."""
         if part["unclosed"] is not None:
             return True
         if part["other"] is not None:
@@ -709,7 +701,6 @@ class _PythonGrammar:
         return None
 
     def _reference(self, part: re.Match[str]) -> bool | None:
-        """Read a reference, which needs its group closed before it and, in a lookbehind, defined before that."""
         index = int(part["reference"]) if part["reference"] else self.names.get(part["named_reference"], 0)
         if (width := self.widths.get(index)) is None or (self.behind is not None and index > self.behind):
             return True
@@ -717,7 +708,6 @@ class _PythonGrammar:
         return None
 
     def _open(self, part: re.Match[str]) -> None:
-        """Open a group, numbering it where it captures."""
         index = None
         if part["open"] == "(" or part["name"] is not None:
             index = len(self.widths) + 1
@@ -945,7 +935,6 @@ class _SizeScan:
         return (0, 0, 0) if character in _ZERO_WIDTH else (_SIZES["literal"], 0, self._literal_size(ord(character)))
 
     def _literal_size(self, code: int) -> int:
-        """Return the least size of one copy of a character, a class of its code point: none beyond ASCII."""
         return self._members_size(set(), 0, 1 << code & _ASCII, negated=False)
 
     def _class_size(self, members: str, *, negated: bool) -> int:
@@ -1046,7 +1035,6 @@ class _SizeScan:
         return not self.folded or self.reading.folds
 
     def _group(self) -> tuple[int, int, int]:
-        """Return the three sizes of a group; a group that only sets flags has none."""
         if (flags := _compiled(_FLAG_GROUP).match(self.pattern, self.position)) is not None and flags["end"] == ")":
             self.position = flags.end()
             return 0, 0, 0
@@ -1099,7 +1087,6 @@ def _member_ascii(name: str) -> int:
 
 
 def _class_character(part: str) -> int | None:
-    """Return the code point a character of a class or its escape names; None for an escape of a set of them."""
     if len(part) == 1:
         return ord(part)
     letter = part[1:]
@@ -1120,7 +1107,6 @@ def _code_point(item: str) -> int | None:
 
 @cache
 def _ascii_characters(members: str) -> int:
-    """Return the ASCII characters that a class of plain characters and ranges of them holds, as bits."""
     held = 0
     for part in _compiled(r"(?s)(.)(?:-(.))?").finditer(members):
         held |= (1 << ord(part[2] or part[1]) + 1) - (1 << ord(part[1]))
@@ -1128,7 +1114,6 @@ def _ascii_characters(members: str) -> int:
 
 
 def _range_count(characters: int) -> int:
-    """Return how many ranges the ASCII characters (bits) make."""
     return (characters & ~(characters << 1)).bit_count()
 
 
@@ -1399,7 +1384,6 @@ _ESCAPED_WHITESPACE_CONTROL: Final = r"(?<!\\)(?:\\\\)*\\[\t\n\x0c\r]"
 
 
 def literal_pattern_value(pattern: str) -> str | None:
-    """Return the string a pattern of plain characters and escaped regex metacharacters only searches for."""
     if _REGEX_META_CHARACTERS.isdisjoint(pattern):
         return pattern
     if _compiled(_LITERAL_PATTERN).fullmatch(pattern) is None:
@@ -1524,7 +1508,6 @@ def _search(pattern: str, value: str, *, full: bool = False) -> bool | None:
 
 
 def _class_admits(pattern: str, character: str) -> bool:
-    """Return whether a pattern that is one character class or class escape admits a printable ASCII character."""
     return (
         _compiled(_SINGLE_CLASS).fullmatch(pattern) is not None
         and character.isascii()
@@ -1659,7 +1642,6 @@ def lookahead_patterns(patterns: Sequence[str]) -> str:
 
 
 def _conjoinable(patterns: Sequence[str]) -> bool:
-    """Return whether one expression conjoins patterns: each reads alike, sets no global flags and repeats no name."""
     names: set[str] = set()
     for pattern in patterns:
         structure = _structure(pattern)

@@ -106,7 +106,6 @@ def takes_member_null(*, is_container: bool, keeps_member_order: bool, member_co
 
 
 def takes_item_null(*, keeps_member_order: bool, member_count: int) -> bool:
-    """Return whether the union of a container's items takes over the None of its items, inside the container."""
     return member_count > 1 and not keeps_member_order
 
 

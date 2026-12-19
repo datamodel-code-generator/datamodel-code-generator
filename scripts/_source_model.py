@@ -458,7 +458,6 @@ class Unreadable:
     lines: tuple[int, ...] = ()
 
     def __str__(self) -> str:
-        """Render the reason with its lines."""
         where = f" (lines {', '.join(map(str, self.lines))})" if self.lines else ""
         return f"unreadable: {self.reason}{where}"
 
@@ -505,11 +504,9 @@ class Scope:
         return {((3, 12), (99, 0)): "3.11 only", ((3, 12), (3, 14)): "3.11, 3.14+"}.get(self._inlined_from(), "yes")
 
     def compiles_on(self, version: tuple[int, int]) -> bool:
-        """Whether the scope has a code object of its own on a Python version."""
         return self.code_object != "no" and not self.inlined_on(version)
 
     def inlined_on(self, version: tuple[int, int]) -> bool:
-        """Whether a comprehension's names live in the enclosing scope's symbol table on a Python version."""
         start, end = self._inlined_from()
         return start <= version < end
 
@@ -540,7 +537,6 @@ class Scope:
 
     @property
     def sees_class(self) -> bool:
-        """Whether code in this annotation scope reads the namespace of the class it sits in (PEP 695)."""
         probe: Scope | None = self
         while probe is not None and probe.kind in _ANNOTATION_SCOPES:
             probe = probe.parent
@@ -582,7 +578,6 @@ class Condition:
 
     @property
     def operands(self) -> tuple[str, ...]:
-        """The kinds of the operands of a boolean test."""
         return self.test.operands
 
     @property
@@ -698,7 +693,6 @@ class Import:
 
     @property
     def unconditional(self) -> bool:
-        """Whether the import runs whenever its module is imported: module level, no condition on the way."""
         return self.scope.kind == "module" and not self.guard
 
     @property
@@ -871,7 +865,6 @@ def bases(scope: Scope) -> list[ast.expr]:
 
 
 def annotation(binding: Binding) -> ast.expr | None:
-    """Return the annotation of the parameter a binding makes, None for any other binding or a parameter without one."""
     _ask("bindings")
     return binding.node.annotation if isinstance(binding.node, ast.arg) else None
 
@@ -954,7 +947,6 @@ class _Extents(_SourceText):
 
     @staticmethod
     def extent(node: ast.stmt) -> range:
-        """Return the lines of a statement, from its first decorator to its last line."""
         _ask("extents")
         return range(_first_line(node), (node.end_lineno or node.lineno) + 1)
 
@@ -964,13 +956,11 @@ class _Extents(_SourceText):
         return self._clauses(node)
 
     def statement_at(self, line: int) -> ast.stmt | None:
-        """Return the innermost statement that holds a line: any line of a simple statement, a compound one's header."""
         _ask("extents")
         return self._line_statements.get(line)
 
     @property
     def code_lines(self) -> frozenset[int]:
-        """The lines that hold a code token (not blank, not comment-only; every line of a multi-line string)."""
         _ask("extents")
         return self._code_lines
 
@@ -990,7 +980,6 @@ class _Extents(_SourceText):
         return range(scope.first_line, self._code_token_before(body).start[0] + 1) if body is not None else range(0)
 
     def tokens(self, lines: Iterable[int] | None = None) -> list[SourceToken]:
-        """Return the code tokens (on the given lines) with the scope region that owns each and its role there."""
         _ask("extents")
         wanted = None if lines is None else set(lines)
         found = []
@@ -1003,7 +992,6 @@ class _Extents(_SourceText):
         return found
 
     def source(self, node: ast.expr | ast.stmt) -> str:
-        """Return a node's source text: its tokens with every run of whitespace, line breaks and comments one space."""
         _ask("extents")
         end = self._end(node)
         index = bisect_left(self._starts, self._position(node))
@@ -1054,7 +1042,6 @@ class _Extents(_SourceText):
         return found
 
     def _case_of(self, node: ast.Match, position: tuple[int, int]) -> Segment | None:
-        """Return the segment of the case after the first whose keyword, pattern or guard holds a position, if any."""
         for case in node.cases[1:]:
             start = self._name_before("case", self._position(case.pattern))
             if start <= position < self._statement_start(case.body[0]):
@@ -1266,7 +1253,6 @@ class _Suppressions(_Extents):
         return self._comments
 
     def suppressions(self, tool: str | None = None) -> list[Suppression]:
-        """Return the suppression comments (of one tool: ruff, type, ty, pyright, heki, coverage)."""
         _ask("suppressions")
         return [item for item in self._suppressions if tool is None or item.tool == tool]
 
@@ -1349,7 +1335,6 @@ class _Suppressions(_Extents):
 
     @cached_property
     def _line_starts(self) -> dict[int, tokenize.TokenInfo]:
-        """The token that starts each line outside strings (a comment or code), by line."""
         starts: dict[int, tokenize.TokenInfo] = {}
         depth = 0
         for token in self._tokens:
@@ -1406,12 +1391,10 @@ class _CompilerCheck(_Suppressions):
         return found
 
     def verify(self) -> None:
-        """Compare the model with the compiler's symbol table on the running interpreter; raise on a disagreement."""
         if problems := self.disagreements():
             raise SourceModelError(problems[0])
 
     def disagreements(self) -> list[str]:
-        """Return where the model and the compiler's symbol table disagree on the running interpreter (the first)."""
         try:
             self._compare(self._module_scope, self._symbol_table())
         except SourceModelError as error:
@@ -1420,7 +1403,6 @@ class _CompilerCheck(_Suppressions):
 
     @cached_property
     def _code(self) -> types.CodeType:
-        """The module's code object on the running interpreter; a module the compiler rejects is a disagreement."""
         try:
             return compile(self.text, self.path, "exec", dont_inherit=True)
         except SyntaxError as error:
@@ -1463,7 +1445,6 @@ class _CompilerCheck(_Suppressions):
             self._compare(child, child_table)
 
     def _compiled_away(self, scope: Scope) -> bool:
-        """Return whether the compiler never sees a scope: one inside an annotation the future import defers."""
         return self.future_annotations and bool(scope.annotation)
 
     def _compare_bindings(
@@ -1581,7 +1562,6 @@ class _Reads(_CompilerCheck):
 
     @property
     def annotations(self) -> list[Annotation]:
-        """Every annotation: of a parameter, a return and an annotated assignment, in the order the walk meets them."""
         _ask("references")
         return self._annotations
 
@@ -1714,7 +1694,6 @@ class SourceModule(_TypingForms):
     """
 
     def __init__(self, text: str, path: str = "<source>", module: str = "", *, verify: bool | None = None) -> None:
-        """Read the module: one walk over the tree, then resolution and classification."""
         self.text, self.path, self.module = text, path, module
         self.is_package = Path(path).name == "__init__.py"
         self.lines = _LINE_BREAK.split(text.removesuffix("\n").removesuffix("\r"))
@@ -1757,7 +1736,6 @@ class SourceModule(_TypingForms):
     # ---- the answers ---------------------------------------------------------------------------------------------
     @property
     def scopes(self) -> list[Scope]:
-        """Every scope, in source order (a parent before its children)."""
         _ask("bindings")
         return self._scopes
 
@@ -1768,19 +1746,16 @@ class SourceModule(_TypingForms):
 
     @property
     def references(self) -> list[Reference]:
-        """Every name occurrence, including the names of strings in type positions."""
         _ask("references")
         return self._references
 
     @property
     def imports(self) -> list[Import]:
-        """Every import, static and literal dynamic, in source order (none from an annotation that never runs)."""
         _ask("imports")
         return self._imports
 
     @property
     def dynamic_sites(self) -> list[DynamicSite]:
-        """The statements that may bind names the source does not spell."""
         _ask("bindings")
         return self._dynamic
 
@@ -1795,7 +1770,6 @@ class SourceModule(_TypingForms):
         return self._defined[node]
 
     def bindings(self, name: str | None = None, scope: Scope | None = None) -> list[Binding]:
-        """Return the bindings of a name (spelled or mangled) and/or of a scope, in source order per scope."""
         _ask("bindings")
         return [
             binding
@@ -1850,7 +1824,6 @@ class SourceModule(_TypingForms):
         return next((binding for binding in bindings if binding.node is parameters[0]), None)
 
     def resolve(self, node: ast.Name) -> Resolution:
-        """Return what a name occurrence reads or binds: its scope and the binding sites there."""
         _ask("references")
         return self._resolved[node]
 
@@ -1871,7 +1844,6 @@ class SourceModule(_TypingForms):
         return self._origins(node, frozenset())
 
     def uses(self, binding: Binding) -> list[Use]:
-        """Return the loads that may read a binding (a class body's fallback reads included), with how each is used."""
         _ask("references")
         return self._uses.get(binding, [])
 
@@ -2546,12 +2518,10 @@ class SourceModule(_TypingForms):
 def _annotated(
     node: ast.expr | None, scope: Scope, mode: str, target: ast.AST | None = None, value: ast.expr | None = None
 ) -> Annotation | None:
-    """Return the annotation a node is, or None where the source writes none."""
     return None if node is None else Annotation(node, scope, mode, node.lineno, target, value)
 
 
 def _assigned(node: ast.AST) -> list[tuple[str, ast.expr, ast.expr]]:
-    """Return the targets a node assigns, each with its form and the expression it evaluates for them."""
     if isinstance(node, ast.Assign):
         return [("assign", target, node.value) for target in node.targets]
     if isinstance(node, ast.AnnAssign) and node.value is not None:
@@ -2564,7 +2534,6 @@ def _assigned(node: ast.AST) -> list[tuple[str, ast.expr, ast.expr]]:
 
 
 def _pair(found: dict[ast.AST, Assignment], kind: str, target: ast.expr, value: ast.expr, element: ast.expr) -> None:
-    """Record what a target takes, and pair the items of an unpacking target with the items of a value as long."""
     _record(found, target, Assignment(kind, value, element))
 
 
@@ -2613,7 +2582,6 @@ def name_reads(node: ast.expr) -> list[ast.Name]:
 
 
 def _receiver_use(parent: ast.Subscript | ast.Attribute, grandparent: ast.AST | None) -> str:
-    """Return the use of a value a subscript or an attribute is taken on: a store, a delete, a method call or a read."""
     if not isinstance(parent.ctx, ast.Load):
         kind = "subscript" if isinstance(parent, ast.Subscript) else "attribute"
         return f"{kind}-{'del' if isinstance(parent.ctx, ast.Del) else 'store'}"
@@ -2709,7 +2677,6 @@ def _code_loads(code: types.CodeType) -> Iterator[tuple[types.CodeType, int, int
 
 
 def _inlined(scope: Scope) -> list[Scope]:
-    """Return the scope and the comprehensions inlined into its symbol table on the running Python (PEP 709)."""
     group = [scope]
     version = (sys.version_info.major, sys.version_info.minor)
     index = 0
@@ -2720,7 +2687,6 @@ def _inlined(scope: Scope) -> list[Scope]:
 
 
 def _statements_within(body: list[ast.stmt]) -> Iterator[ast.stmt]:
-    """Yield the statements of a body and of its compound statements, without entering definitions."""
     todo: list[ast.AST] = list(body)
     while todo:
         node = todo.pop()
@@ -2874,7 +2840,6 @@ class SourceTree:
         return source in self.paths and source != importer and name in self.module(source).module_scope.bindings
 
     def import_edges(self) -> list[Edge]:
-        """Return the import edges between the tree's modules (parents, submodules, literal dynamic imports)."""
         _ask("imports")
         edges: list[Edge] = []
         for importer in self.paths:

@@ -75,17 +75,14 @@ class PaginationSpec:
 
     @property
     def continuation(self) -> Mapping[str, Any]:
-        """Return the helper's normalized continuation."""
         return self.helper.tree["continuation"]
 
     @property
     def follows(self) -> bool:
-        """Return whether the helper follows the URLs a server gives: a next-URL or Link continuation."""
         return self.continuation["kind"] in _FOLLOWED
 
     @property
     def evidence(self) -> Literal["has_more", "total"]:
-        """Return which end evidence an offset or page-number continuation reads."""
         return evidence(self.continuation)
 
 
@@ -104,7 +101,6 @@ class _Reached:
 
 
 def _field_facts(reached: _Reached) -> ModelFieldFacts | None:
-    """Return the model facts of the property a pointer ends at, or None when it ends at no property with them."""
     return None if reached.member is None else reached.member.model_facts
 
 
@@ -151,7 +147,6 @@ def _target_key(target: Mapping[str, Any]) -> tuple[str, ...]:
 
 
 def _overlaps(first: tuple[str, ...], second: tuple[str, ...]) -> bool:
-    """Return whether two targets write the same value, or one a member of the other's body or querystring value."""
     if first[0] not in _POINTED or first[:-1] != second[:-1]:
         return first == second
     one, other = first[-1], second[-1]
@@ -159,7 +154,6 @@ def _overlaps(first: tuple[str, ...], second: tuple[str, ...]) -> bool:
 
 
 def _relation(first: tuple[str, ...], second: tuple[str, ...]) -> str:
-    """Return how a refusal says a target relates to another one it overlaps: the same target, or overlapping it."""
     return "the same target as" if first == second else "a target overlapping that of"
 
 
@@ -196,14 +190,12 @@ def _fits(kind: str, accepted: frozenset[str] | None) -> bool:
 
 
 def _branches(value: TypeView) -> bool:
-    """Return whether a type is a union of several types or a mapping, which no accessor reads through."""
     return isinstance(value, UnionType) or (
         isinstance(value, GenericType) and value.tuple_form != "fixed" and len(value.arguments) == 2  # noqa: PLR2004
     )
 
 
 def _sequence(value: TypeView) -> TypeIs[GenericType]:
-    """Return whether a type is a list or a tuple of one item type, as a JSON array decodes to."""
     return (
         isinstance(value, GenericType)
         and value.tuple_form != "fixed"
@@ -354,14 +346,12 @@ class _Pages(HelperPlanner):
     def credential(
         self, helper: Helper, spec: OperationSpec, target: Mapping[str, Any], at: str, what: str
     ) -> Diagnostic | None:
-        """Refuse a value written where a request carries credentials, which no helper writes."""
         if (place := credential_place(target, self.secret_headers, self.secret_queries, spec)) is None:
             return None
         message = f"The {what} of {stable_repr(helper.name)} writes {place}, which carries credentials no helper writes"
         return _problem("E_CONFIG_VALUE", "config", at, message, spec)
 
     def helper(self, helper: Helper, spec: OperationSpec) -> tuple[PaginationSpec | None, list[Diagnostic]]:
-        """Check one enabled helper against its operation, and plan it when every check passes."""
         tree = helper.tree
         at, name = helper.at, helper.name
         problems: list[Diagnostic] = []
@@ -403,7 +393,6 @@ class _Pages(HelperPlanner):
         page: TypeUseBinding,
         problems: list[Diagnostic],
     ) -> tuple[tuple[ItemStep, ...], TypeView] | None:
-        """Check that the items pointer selects an array of the page whose items the item schema describes."""
         at, name = helper.at, helper.name
         pointer = helper.tree["items"]["pointer"]
         reached = self.reached(helper, spec, body, pointer, f"{at}.items", "items", lambda found: found)
@@ -510,7 +499,6 @@ class _Pages(HelperPlanner):
     def cursor(
         self, helper: Helper, spec: OperationSpec, body: TypeView, headers: tuple[HeaderSpec, ...]
     ) -> Iterator[Diagnostic]:
-        """Check that the cursor reads a declared value whose types its target accepts, and that its ends are typed."""
         at = f"{helper.at}.continuation"
         continuation = helper.tree["continuation"]
         types = self.read(helper, spec, body, headers, continuation["read"], f"{at}.read", "cursor")
@@ -522,7 +510,6 @@ class _Pages(HelperPlanner):
 
     @staticmethod
     def ends(helper: Helper, spec: OperationSpec, types: _Types, what: str) -> Iterator[Diagnostic]:
-        """Check that a null the continuation reads ends the traversal and that each end value is of a type it reads."""
         at, name = f"{helper.at}.continuation", helper.name
         ends = helper.tree["continuation"]["end"]
         if types is not None and "null" in types and {"kind": "null"} not in ends:
@@ -571,7 +558,6 @@ class _Pages(HelperPlanner):
     def link(
         helper: Helper, spec: OperationSpec, body: TypeView, headers: tuple[HeaderSpec, ...]
     ) -> Iterator[Diagnostic]:
-        """Check that the page response declares the Link header and that the relation is one RFC 8288 relation type."""
         del body
         at, name = f"{helper.at}.continuation", helper.name
         continuation = helper.tree["continuation"]
@@ -656,7 +642,6 @@ class _Pages(HelperPlanner):
     def values(
         self, helper: Helper, spec: OperationSpec, body: TypeView, headers: tuple[HeaderSpec, ...]
     ) -> Iterator[Diagnostic]:
-        """Check the bindings of a helper, which screened them before, against the page and its continuation's write."""
         continuation = helper.tree["continuation"]
         followed = (kind := continuation["kind"]) in _FOLLOWED
         return self.bindings(
@@ -791,7 +776,6 @@ def credential_place(
 
 
 def _sent_field(operation: OperationSpec, name: str, queries: frozenset[str]) -> str | None:
-    """Return a declared property an exploded form object query parameter sends as a scheme's query field, or None."""
     plan = next(
         (item.plan for item in operation.parameters if item.location == "query" and item.wire_name == name), None
     )
@@ -816,7 +800,6 @@ def _unsent(target: Mapping[str, Any], continuation: Mapping[str, Any]) -> str |
 
 
 def _page_use(successes: Sequence[ResponseSpec]) -> TypeUseBinding | None:
-    """Return the use of the one JSON media with a schema of the one success response, which has a body, or None."""
     return None if len(successes) != 1 or successes[0].bodyless else successes[0].json_use
 
 

@@ -33,7 +33,6 @@ SOURCE_ROOT = ROOT / PACKAGE_DIR
 
 
 def module_name(path: str) -> str:
-    """Return the dotted module of a path relative to the package directory."""
     parts = path.removesuffix(".py").split("/")
     return ".".join([PACKAGE, *parts[: -1 if parts[-1] == "__init__" else None]])
 
@@ -56,7 +55,6 @@ def import_layers(repo: Repo) -> dict[str, list[str]]:
 
 
 def _constant_values(repo: Repo, name: str) -> set[str]:
-    """Return the strings a name is bound to in the package, at module or class level, through aliases of constants."""
     modules = package_modules(repo)
     paths = {module: rel for rel, module in modules.items()}
     values: set[str] = set()
@@ -95,7 +93,6 @@ def container(row: AttributeFact) -> str:
 
 
 def package_functions(repo: Repo) -> set[str]:
-    """Return the dotted name of every function and method the package defines."""
     return {
         f"{module}.{scope.qualname}"
         for rel, module in package_modules(repo).items()
@@ -108,7 +105,6 @@ class Classes:
     """The classes of the package by dotted name, each with its bases read by origin."""
 
     def __init__(self, repo: Repo) -> None:
-        """Read the class scopes of the package's modules."""
         index = PackageIndex(repo.root / PACKAGE_DIR)
         self.modules: dict[str, list[str]] = {}
         """The classes by the module that defines them, as ``module`` and ``qualname`` joined by a dot."""
@@ -142,7 +138,6 @@ class Protocols:
     """The members the Protocols of the package declare, by name, and the classes of the package, by dotted name."""
 
     def __init__(self, repo: Repo) -> None:
-        """Read the class scopes of the package's modules."""
         self.classes: set[str] = set()
         self.members: dict[str, set[str]] = defaultdict(set)
         for rel, module in package_modules(repo).items():

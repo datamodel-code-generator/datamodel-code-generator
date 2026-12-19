@@ -568,7 +568,6 @@ class ConstraintOptions:
 
 
 def _class_keywords(zero_bound_classes: Mapping[str, tuple[str, ...]], type_name: str | None) -> tuple[str, ...]:
-    """Return the keywords a type enforces by its class: the zero bound of a zero-bound class."""
     return zero_bound_classes.get(type_name, ()) if type_name else ()
 
 
@@ -979,7 +978,6 @@ def json_number(value: object) -> TypeIs[int | float]:
 
 
 def _meets_length(value: object, keyword: str, limit: float) -> bool:
-    """Return whether a JSON value meets a length keyword, counting the code points of a string."""
     if not isinstance(value, str):
         return True
     return len(value) >= limit if keyword == "minLength" else len(value) <= limit
@@ -1106,7 +1104,6 @@ def integer_bound(
 
 
 def is_non_finite(number: float) -> bool:
-    """Return whether a number has no finite float: an infinity, NaN, or an int beyond the float range."""
     return not isfinite(saturating_float(number))
 
 

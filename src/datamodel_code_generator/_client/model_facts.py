@@ -87,7 +87,6 @@ class ModelField:
 
 
 def _declared_root(symbol: FinalModelSymbol) -> bool:
-    """Return whether a symbol is a root model its backend declares."""
     return symbol.kind == "root" and symbol.facts is not None
 
 
@@ -98,7 +97,6 @@ class ModelFacts:
     """
 
     def __init__(self, tables: TypeTables, uses: Sequence[TypeUseBinding]) -> None:
-        """Read the batch's symbols by identity and its field bindings by consuming symbol from its tables."""
         self.tables = tables
         self.symbols = tables.symbols
         self.members = tables.members
@@ -107,18 +105,15 @@ class ModelFacts:
 
     @cached_property
     def schemas(self) -> dict[tuple[SourceDocumentId, str, Direction], TypeUseBinding]:
-        """Return the value use of each schema occurrence by its location and direction, indexed when first read."""
         return schema_uses(self._uses)
 
     def symbol(self, value: TypeView) -> FinalModelSymbol | None:
-        """Return the model or root model a type names when its backend declares it, or None for any other type."""
         if not isinstance(value, GeneratedSymbolType):
             return None
         symbol = self.symbols[value.symbol]
         return symbol if symbol.kind in _MODELS and symbol.facts is not None else None
 
     def fields(self, symbol: SymbolId) -> tuple[ModelField, ...]:
-        """Return the fields a model declares by wire name, its own and inherited, leaving out tags and extra items."""
         if (found := self.planned.get(symbol)) is None:
             found = self.planned[symbol] = tuple(self._fields(self.symbols[symbol]))
         return found
@@ -151,7 +146,6 @@ class ModelFacts:
             )
 
     def root(self, symbol: SymbolId) -> TypeView | None:
-        """Return the type an alias or root symbol stands for, or None when the batch binds none."""
         return wrapped_type(self.members, symbol)
 
     def argument(
@@ -177,19 +171,15 @@ class ModelFacts:
         return value
 
     def _aliased(self, symbol: FinalModelSymbol) -> bool:
-        """Return whether a symbol is an alias the batch binds a type to."""
         return is_alias(symbol) and self.root(symbol.id) is not None
 
     def _stepped(self, symbol: FinalModelSymbol) -> bool:
-        """Return whether a symbol is such an alias, or a root model its backend declares and the batch binds."""
         return (is_alias(symbol) or _declared_root(symbol)) and self.root(symbol.id) is not None
 
     def plain(self, value: TypeView) -> TypeView:
-        """Return the type an alias stands for, through aliases of aliases, or any other type itself."""
         return cast("TypeView", self.tables.wrapper_chain(value, through=self._aliased, nullable=False)[0])
 
     def unwrapped(self, value: TypeView, steps: list[ItemStep]) -> TypeView:
-        """Return the type a root model or a union of one type and None stands for, adding each root step taken."""
         found, named = self.tables.wrapper_chain(value, through=self._stepped)
         steps.extend(
             ItemStep("root", "root")
@@ -224,7 +214,6 @@ class ModelFacts:
 
 
 def _name(value: TypeView) -> str | None:
-    """Return the dotted name of a builtin or imported type, or None for any other type, a module import included."""
     if isinstance(value, BuiltinType):
         return value.name
     return _import_path(value.import_) if isinstance(value, ImportedType) and value.import_.from_ else None

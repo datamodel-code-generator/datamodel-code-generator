@@ -37,17 +37,14 @@ a decoded one."""
 
 
 def escape_token(token: str | int, /) -> str:
-    """Return one reference token as a pointer writes it; an integer (a list index or YAML key) as its decimal text."""
     return str(token).replace("~", "~0").replace("/", "~1")
 
 
 def unescape_token(token: str, /) -> str:
-    """Return the reference token an escaped pointer token stands for."""
     return token.replace("~1", "/").replace("~0", "~")
 
 
 def decode_token(token: str, /) -> str:
-    """Return the reference token a token of a URI fragment stands for: percent-decoded, then unescaped."""
     return unescape_token(unquote(token))
 
 
@@ -71,14 +68,12 @@ def pointer_tokens(pointer: str, /) -> tuple[str, ...]:
 
 
 def pointer_opening(fragment: str, /, *, row: OpeningRow = "uri-fragment") -> int | None:
-    """Return the length of the opening of the pointer a fragment writes, or None when none opens it."""
     if row == "uri-fragment":
         return opening.end() if (opening := _POINTER_OPENING.match(fragment)) else None
     return 1 if fragment.startswith("/") else None
 
 
 def is_pointer_fragment(fragment: str, /, *, row: OpeningRow = "uri-fragment") -> bool:
-    """Return whether a fragment locates by pointer, an empty one the whole document, instead of naming an anchor."""
     return not fragment or pointer_opening(fragment, row=row) is not None
 
 
@@ -97,7 +92,6 @@ def uri_entry(declared: Mapping[str, _T], absolute: str, /) -> tuple[_T, str] | 
 
 
 def fragment_tokens(fragment: str, /) -> tuple[str, ...] | None:
-    """Return the reference tokens of a decoded URI fragment: none when empty, None when it is a plain name."""
     if not is_pointer_fragment(fragment, row="decoded"):
         return None
     return pointer_tokens(fragment)

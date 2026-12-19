@@ -145,7 +145,6 @@ class _Artifact(TypedDict):
 
 
 def _artifacts(api: str, repository: str, run_id: str) -> list[_Artifact]:
-    """Return the newest unexpired artifact of each coverage name of a run; a rerun lists the older attempts too."""
     newest: dict[str, _Artifact] = {}
     page = 1
     while True:
@@ -267,7 +266,6 @@ def _report(root: Path, compare_branch: str) -> int:
 
 
 def _act(args: argparse.Namespace) -> int:
-    """Run the parsed action, returning the exit status of a report."""
     match args.action:
         case "record":
             _record(args.path, args.run_id, args.sha)
@@ -283,7 +281,6 @@ def _act(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Run the artifact CLI, returning errors without a traceback."""
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
     for action in ("record", "prepare"):

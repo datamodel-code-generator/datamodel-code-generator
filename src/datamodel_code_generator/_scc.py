@@ -58,7 +58,6 @@ class _TarjanState(Generic[NodeT]):
         self.sorted_cache: dict[NodeT, list[NodeT]] = {}
 
     def get_sorted_neighbors(self, node: NodeT) -> list[NodeT]:
-        """Get sorted neighbors with lazy memoization."""
         cached: list[NodeT] | None = self.sorted_cache.get(node)
         if cached is None:
             cached = sorted(self.graph.get(node, ()))
@@ -66,7 +65,6 @@ class _TarjanState(Generic[NodeT]):
         return cached
 
     def extract_scc(self, root: NodeT) -> None:
-        """Pop nodes from stack to form an SCC rooted at the given node."""
         scc: set[NodeT] = set()
         while True:
             w: NodeT = self.stack.pop()
@@ -77,7 +75,6 @@ class _TarjanState(Generic[NodeT]):
         self.result.append(scc)
 
     def initialize_node(self, node: NodeT) -> None:
-        """Initialize a node for DFS traversal."""
         self.index[node] = self.lowlinks[node] = self.index_counter
         self.index_counter += 1
         self.stack.append(node)
@@ -85,7 +82,6 @@ class _TarjanState(Generic[NodeT]):
 
 
 def _strongconnect(state: _TarjanState[NodeT], start: NodeT) -> None:
-    """Execute Tarjan's strongconnect algorithm iteratively."""
     state.initialize_node(start)
     call_stack: list[_Frame[NodeT]] = [_Frame(start, 0, _Phase.VISIT)]
 
@@ -135,7 +131,6 @@ def strongly_connected_components(graph: Mapping[NodeT, AbstractSet[NodeT]]) -> 
 
 
 def is_circular(component: AbstractSet[NodeT], graph: Mapping[NodeT, AbstractSet[NodeT]]) -> bool:
-    """Return whether a strongly connected component is on a cycle: of several nodes, or of one with a self-edge."""
     return len(component) > 1 or (node := next(iter(component))) in graph.get(node, ())
 
 

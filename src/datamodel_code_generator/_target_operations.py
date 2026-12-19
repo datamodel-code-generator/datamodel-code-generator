@@ -121,13 +121,11 @@ class PlanError(Exception):
     """Report every failure of one planning phase."""
 
     def __init__(self, diagnostics: list[Diagnostic]) -> None:
-        """Keep the ordered diagnostics."""
         super().__init__(diagnostics[0].message)
         self.diagnostics = tuple(diagnostics)
 
 
 def raise_planned(problems: list[Diagnostic]) -> None:
-    """Stop a planning phase that reported any failure, with every failure in order."""
     if problems:
         raise PlanError(problems)
 
@@ -147,7 +145,6 @@ UNSPELLABLE: Final = Refusal(
 
 
 def native_type(use: TypeUseBinding) -> TypeView | Refusal:
-    """Return the native type the model generator gave a use, or the refusal of a use it gave none."""
     if use.state == "bound" and use.type is not None:
         return use.type
     code = "BND_MODEL_SCOPE_REQUIRED" if use.state == "not_generated" else use.reason or "MC_BINDING_MISSING"
@@ -155,7 +152,6 @@ def native_type(use: TypeUseBinding) -> TypeView | Refusal:
 
 
 def operation_ref(operation: OperationId) -> OperationRef:
-    """Return the reference that selects a root operation: the pointer of its use site in the root document."""
     return OperationRef(pointer=operation.use_site.pointer)
 
 
@@ -219,7 +215,6 @@ def operation_docstring(
 
 
 def parameter_notes(declaration: WireDeclaration, use: TypeUseBinding | None) -> tuple[str | None, bool]:
-    """Return a parameter's description, its own or else its schema's, and whether it or its schema deprecates it."""
     keywords = () if use is None or use.schema is None else use.keywords
     own, schema = fact(declaration, "description"), scalar_fact(keywords, "description")
     description = own if isinstance(own, str) else schema if isinstance(schema, str) else None
@@ -239,7 +234,6 @@ def response_bodyless(operation: OperationContract, key: str) -> bool:
 
 
 def first_use(uses: Mapping[TypeUseId, TypeUseBinding], ids: Iterable[TypeUseId]) -> TypeUseBinding | None:
-    """Return the first type use of a declaration that the batch binds."""
     return next((uses[use] for use in ids if use in uses), None)
 
 
@@ -252,19 +246,16 @@ def declared_in(declaration: DeclarationId, document: SourceDocumentId) -> bool:
 
 
 def local(operation: OperationContract) -> bool:
-    """Return whether the document that names the operation's path item declares the operation itself."""
     return declared_in(operation.declaration, operation.id.use_site.document)
 
 
 def declared_by(declaration: WireDeclaration, operation: OperationContract) -> bool:
-    """Return whether the document that names an operation's path item declares one of its declarations."""
     return declared_in(declaration.declaration, operation.id.use_site.document)
 
 
 def declared_media_type(
     policy: TargetPolicy, operation: OperationContract, declaration: WireDeclaration, problems: list[Diagnostic]
 ) -> str:
-    """Return a media declaration's normalized type, reporting a key that no Content-Type header carries."""
     media_type, problem = declared_media(declaration.name or "")
     if problem is not None:
         message = f"The media type {stable_repr(declaration.name)} of {label(operation)} {problem}"
@@ -277,7 +268,6 @@ def json_null(
     use: TypeUseBinding | None,
     tables: TypeTables,
 ) -> bool:
-    """Return whether a body or response of a media kind sends None as JSON null: JSON whose type takes null."""
     return kind == "json" and tables.takes_null(None if use is None else use.type)
 
 
@@ -290,25 +280,21 @@ def coded_use(kind: MediaKind, use: TypeUseBinding | None) -> TypeUseBinding | N
 
 
 def tags(operation: OperationContract) -> tuple[str, ...]:
-    """Return an operation's tags in declaration order."""
     if not isinstance(value := operation_literal(operation, "tags"), LiteralSequence):
         return ()
     return tuple(text for item in value.items if (text := literal_text(item)) is not None)
 
 
 def group_tag(operation: OperationContract) -> str | None:
-    """Return the tag that groups an operation: its first, or None for an operation without one."""
     return found[0] if (found := tags(operation)) else None
 
 
 def derived_name(names: TargetNames, operation: OperationContract) -> str:
-    """Return the snake_case name an operation derives from its operationId, or from its method and path."""
     basis = operation_basis(operation.method, operation.path, operation.operation_id, names.python_version)
     return names.function(basis)
 
 
 def type_names(names: TargetNames, items: Iterable[tuple[str, OperationContract, tuple[str, ...]]]) -> list[str]:
-    """Claim the PascalCase type name of each named operation in its scopes, as model classes are told apart."""
     return names.claim(
         NameScope(), [(names.pascal(name), local(operation), scopes) for name, operation, scopes in items], camel=True
     )
@@ -417,7 +403,6 @@ def resolve_settings(
 def placeholder_problems(
     policy: TargetPolicy, operation: OperationContract, placeholders: Iterable[str], declared: Container[str]
 ) -> Iterator[Diagnostic]:
-    """Yield each path placeholder no declared path parameter fills, then each path parameter no placeholder names."""
     named = f" of {label(operation)}" if policy.placeholder_label else ""
     for placeholder in dict.fromkeys(placeholders):
         if placeholder not in declared:

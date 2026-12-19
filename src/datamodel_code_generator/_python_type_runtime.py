@@ -60,7 +60,6 @@ def _runtime_origin_expr(origin: object, *, qualify: bool) -> PythonTypeExpr:
 
 
 def _callable_parameter_expr(parameters: object) -> PythonTypeExpr:
-    """Normalize the runtime parameter portion of a Callable annotation."""
     if parameters is ...:
         return PythonTypeEllipsis()
     if isinstance(parameters, (list, tuple)):
@@ -132,15 +131,12 @@ class _IdentityWeakRef:
         self._reference: ReferenceType[object] = ref(value)
 
     def __call__(self) -> object | None:
-        """Return the live referent without retaining it."""
         return self._reference()
 
     def __hash__(self) -> int:
-        """Hash independently of a user-defined referent hash."""
         return self._identity
 
     def __eq__(self, other: object) -> bool:
-        """Compare live referents by identity and never invoke their equality."""
         if not isinstance(other, _IdentityWeakRef):
             return NotImplemented
         if self is other:
@@ -176,10 +172,8 @@ def _cached_runtime_expression(tp: object, *, full_name: bool) -> PythonTypeExpr
 
 
 def python_type_expr_from_runtime(tp: object) -> PythonTypeExpr:
-    """Convert a runtime typing object to an exact semantic expression."""
     return _cached_runtime_expression(tp, full_name=False)
 
 
 def python_type_expr_from_runtime_full_name(tp: object) -> PythonTypeExpr:
-    """Convert a runtime type using the historical generic-name policy."""
     return _cached_runtime_expression(tp, full_name=True)

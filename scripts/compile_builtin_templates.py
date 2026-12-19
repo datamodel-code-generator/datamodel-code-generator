@@ -111,7 +111,6 @@ def template_sets() -> tuple[tuple[Path, Path, str, bool], ...]:
 
 
 def generated_sources() -> dict[Path, str]:
-    """Generate and validate all standalone renderer source files of every template set in memory."""
     environment = build_environment()
     sources: dict[Path, str] = {}
     for template_dir, output_dir, docstring, registry in template_sets():
@@ -132,7 +131,6 @@ def generated_sources() -> dict[Path, str]:
 
 
 def _validate_module_names(template_paths: Iterable[Path]) -> None:
-    """Reject template paths that would overwrite one generated module."""
     modules: dict[str, Path] = {}
     for path in template_paths:
         module_name = module_name_for_path(path)
@@ -152,7 +150,6 @@ def _validate_module_names(template_paths: Iterable[Path]) -> None:
 
 
 def _validate_source(source: str, path: Path) -> None:
-    """Validate generated Python before writing it to the repository."""
     try:
         ast.parse(source, filename=str(path), feature_version=(3, 10))
     except SyntaxError as error:  # pragma: no cover - protects generated output
@@ -161,7 +158,6 @@ def _validate_source(source: str, path: Path) -> None:
 
 
 def _format_python(source: str, path: Path) -> str:
-    """Apply the repository formatter while source is still in memory."""
     result = subprocess.run(
         [sys.executable, "-m", "ruff", "format", "--stdin-filename", str(path), "-"],
         check=True,
@@ -188,7 +184,6 @@ def _orphan_paths(sources: dict[Path, str]) -> list[Path]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Generate renderers or report files that differ from generated output."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail if generated template renderers are stale")
     parser.add_argument("--inventory", action="store_true", help="validate the current template feature subset")

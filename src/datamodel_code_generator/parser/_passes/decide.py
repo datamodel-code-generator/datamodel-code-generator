@@ -62,7 +62,6 @@ class DecideHost(ReplacedRootsHost, GenerationStoreHost, TargetPythonVersionHost
 
 
 def decide(parser: DecideHost, runner: Runner, run: FinishRun[Any, Any, Any]) -> None:
-    """Seal the facts final at B1 and run the decisions of the registry on them in its order, when it holds any."""
     if not (decisions := tuple(d for d in parser._DECISION_PASSES if d.when is None or d.when(parser))):
         return
     unused = run_unused_models(parser, run)

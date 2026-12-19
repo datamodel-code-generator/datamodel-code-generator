@@ -108,7 +108,6 @@ def type_additional_properties_users(
 
 
 def _named_alias(model: DataModel) -> TypeAliasBase | None:
-    """Return the type alias that a built-in type alias writes as its whole value, by nothing but its name."""
     if (target := _referenced_alias(model)) is None or model._uses_custom_root_template:
         return None
     field = model.fields[0]
@@ -123,7 +122,6 @@ def _named_alias(model: DataModel) -> TypeAliasBase | None:
 
 
 def _referenced_alias(model: DataModel) -> TypeAliasBase | None:
-    """Return the type alias that the one field of a type alias names by its type, written as it may be."""
     if (
         not isinstance(model, TypeAliasBase)
         or len(model.fields) != 1

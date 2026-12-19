@@ -24,7 +24,6 @@ CONFIG_EXTRA_KEYS: Final[frozenset[str]] = frozenset({
 
 
 def get_config_extra(extra_template_data: Mapping[str, object]) -> ConfigExtra | None:
-    """Get extra field configuration for ConfigDict."""
     if extra_template_data.get("force_extra_allow"):
         return "'allow'"
 

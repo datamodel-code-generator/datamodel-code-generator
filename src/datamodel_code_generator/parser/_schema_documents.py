@@ -343,7 +343,6 @@ def _searched(tree: Mapping[str, object], pointer: str) -> bool:
 
 
 def _document_location(location: str, document: str) -> str:
-    """Return a registry location as a reference from a document, local when it lies in the document."""
     target_document, pointer = split_reference(location)
     return f"#{pointer}" if target_document == document else location
 
@@ -657,7 +656,6 @@ def document_as_written(parser: SchemaDocumentsHost, document: dict[str, YamlVal
 
 
 def load_ref_data_from_text(parser: SchemaDocumentsHost, text: str, source: str) -> dict[str, YamlValue]:
-    """Decode one referenced text body and contextualize only that operation."""
     try:
         return read_document(parser, load_data(text), parser.raw_obj)
     except (json.JSONDecodeError, TypeError, *get_yaml_parse_errors()) as exc:
@@ -665,7 +663,6 @@ def load_ref_data_from_text(parser: SchemaDocumentsHost, text: str, source: str)
 
 
 def load_ref_data_from_local_http_file(parser: SchemaDocumentsHost, path: Path, ref: str) -> dict[str, YamlValue]:
-    """Decode a local HTTP mirror while locking the same raw bytes as HTTP."""
     if parser._remote_response_observer is None:
         return parser._load_ref_data_from_path(path)
     data = path.read_bytes()
@@ -726,7 +723,6 @@ def document_key(parser: DocumentNamesHost, path_parts: Sequence[str]) -> str:
 
 
 def schema_resource_document(parser: DocumentNamesHost, path_parts: list[str]) -> str:
-    """Identify one physical schema document without changing its public reference names."""
     document = document_key(parser, path_parts)
     if (location := (names := parser._graph.names).get(document)) is None:
         location = document if not document or is_url(document) else (parser.base_path / document).resolve().as_posix()
@@ -740,7 +736,6 @@ def current_document(parser: DocumentNamesHost) -> str:
 
 
 def located_document(parser: DocumentNamesHost, location: SchemaLocation) -> DocumentId:
-    """Identify the physical schema document that a location of a loaded document is in."""
     return DocumentId(schema_resource_document(parser, [location.document]))
 
 
@@ -869,7 +864,6 @@ def duplicate_name_location(parser: SchemaResourcesHost, uri: str) -> str | None
 
 
 def document_source(parser: SchemaResourcesHost, document: str) -> str:
-    """Return how diagnostics name a registered document: its redacted path, else the input's diagnostics path."""
     path_parts = cast("list[str]", parser._graph.known(document).path_parts)
     return redact_url("/".join(path_parts) or parser._source_path_for_diagnostics())
 
@@ -897,7 +891,6 @@ def declared_location(parser: SchemaResourcesHost, absolute: str, document: str 
 
 
 def warn_resource_ref(parser: SchemaResourcesHost, message: str) -> None:
-    """Record a warning about a reference to a registered schema resource, printed once the schemas are parsed."""
     parser._resource_ref_warnings.add(message)
 
 
@@ -944,7 +937,6 @@ def reference_uri(registry: ResourceRegistry, base: str, reference: str) -> str:
 def resolve_schema_resource_ref(
     parser: SchemaResourcesHost, reference: str, base: str, document: str, *, nested_scope: bool
 ) -> str:
-    """Resolve registered resources before considering a physical document fetch."""
     if parser._graph.known(document).lenient is not None:
         return resolve_lenient_resource_ref(parser, reference, base, document)
     registry = parser._schema_resource_registry
@@ -1080,7 +1072,6 @@ def ref_value_in(
 
 
 def lenient_pointer_exists(parser: SchemaResourcesHost, document: str, reference: str) -> bool:
-    """Return whether a local JSON pointer reference names a location in a lenient document."""
     lenient = parser._graph.known(document).lenient
     return ref_value_in(parser, lenient, reference, or_missing=True) is not _MISSING_JSON_POINTER
 
@@ -1317,7 +1308,6 @@ def mount_converted_schema(
 
 
 def add_id_callback(parser: SchemaDocumentsHost, obj: JsonSchemaObject, path: list[str]) -> None:
-    """Add $id and $anchor to model resolver."""
     if obj.id:
         parser.model_resolver.add_id(obj.id, path)
     if obj.anchor:
@@ -1325,7 +1315,6 @@ def add_id_callback(parser: SchemaDocumentsHost, obj: JsonSchemaObject, path: li
 
 
 def parse_ref(parser: SchemaDocumentsHost, obj: JsonSchemaObject, path: list[str]) -> None:
-    """Recursively parse all $ref references in a schema object, unless only the used ones are loaded."""
     if parser._loads_only_used_references:
         return
     parser._traverse_schema_objects(obj, path, parser._resolve_ref_callback)
@@ -1333,12 +1322,10 @@ def parse_ref(parser: SchemaDocumentsHost, obj: JsonSchemaObject, path: list[str
 
 
 def parse_id(parser: SchemaDocumentsHost, obj: JsonSchemaObject, path: list[str]) -> None:
-    """Recursively parse all $id fields in a schema object."""
     parser._traverse_schema_objects(obj, path, partial(add_id_callback, parser))
 
 
 def get_context_source_path_parts(parser: SchemaDocumentsHost) -> Iterator[tuple[Source, list[str]]]:
-    """Get source and path parts for each input file with context managers."""
     source = parser.source
     if isinstance(source, list) or (isinstance(source, Path) and source.is_dir()):
         parser.current_source_path = Path()
@@ -1415,7 +1402,6 @@ def is_input_document_root(parser: SchemaDocumentsHost, key: str) -> bool:
 
 
 def iter_local_source_paths(parser: SchemaDocumentsHost, source: Path | list[Path]) -> Iterator[Path]:
-    """Yield the paths of the local input files: the files of an input directory, or the listed input files."""
     if parser._cache_local_sources and parser._source_context.directory_input_filter is not None:
         parser._local_source_cache = tuple(parser._iter_source_uncached())
         yield from (parser.base_path / cached.path for cached in parser._local_source_cache)
@@ -1426,7 +1412,6 @@ def iter_local_source_paths(parser: SchemaDocumentsHost, source: Path | list[Pat
 
 
 def load_source_dict(parser: SchemaDocumentsHost, source: Source) -> dict[str, YamlValue]:
-    """Load a source into a schema dictionary."""
     if source.raw_data is None:
         try:
             return read_document(parser, load_data(source.text))
@@ -1450,7 +1435,6 @@ def load_source_dict(parser: SchemaDocumentsHost, source: Source) -> dict[str, Y
 
 
 def cache_source_ref_body(parser: SchemaDocumentsHost, source: Source, raw_obj: dict[str, YamlValue]) -> None:
-    """Cache a local source body for later local $ref resolution."""
     if not source.path.parts:
         return
     parser.remote_object_cache[str((parser.base_path / source.path).resolve())] = raw_obj
@@ -1539,7 +1523,6 @@ def iter_definition_namespace_entries(
 
 
 def _namespace_members(parser: SchemaResourcesHost, raw: dict[str, YamlValue]) -> Iterator[tuple[str, YamlValue]]:
-    """Yield the members of a version namespace of definitions that hold its entries: no keyword, no extension."""
     known_keys = known_schema_object_raw_keys(parser)
     for key, value in raw.items():
         if (key_str := str(key)) not in known_keys and not key_str.startswith("x-") and isinstance(value, (dict, bool)):

@@ -109,12 +109,10 @@ class AssignmentFacts:
 
     @property
     def has_default(self) -> bool:
-        """Return whether the constructor gives the field a default, a value or a factory."""
         return self.constructor_default != "none"
 
     @property
     def has_place_default(self) -> bool:
-        """Return whether the field counts as having a default for its own place in the constructor."""
         return self.place_assigned and self.has_default
 
     @property
@@ -267,7 +265,6 @@ class CallArguments:
     __slots__ = ("_entries", "factory", "omitted")
 
     def __init__(self, omitted: list[Omitted]) -> None:
-        """Start with no argument and the omissions the field already knows."""
         self._entries: dict[str, Kwarg] = {}
         self.omitted = omitted
         self.factory: Kwarg | None = None
@@ -284,7 +281,6 @@ class CallArguments:
         return self._entries.get(name)
 
     def names(self) -> tuple[str, ...]:
-        """Return the names of the arguments in the order they were added."""
         return tuple(self._entries)
 
     def put(self, name: str, value: Any, why: Why, items: tuple[str, ...] = ()) -> None:
@@ -312,11 +308,9 @@ class CallArguments:
         return entry.value
 
     def omit(self, item: str, value: Any, reason: OmitReason, why: Why) -> None:
-        """Record a declared item the call does not write."""
         self.omitted.append(Omitted(item, value, reason, why))
 
     def omit_entry(self, entry: Kwarg, reason: OmitReason, why: Why) -> None:
-        """Record the items of an argument the call does not write."""
         for item in entry.items:
             self.omit(item, entry.value, reason, why)
 
@@ -325,11 +319,9 @@ class CallArguments:
         return any(item in entry.items for entry in self._entries.values())
 
     def data(self) -> dict[str, Any]:
-        """Return the arguments as a mapping of names to values, in order."""
         return {name: entry.value for name, entry in self._entries.items()}
 
     def kwargs(self) -> tuple[Kwarg, ...]:
-        """Return the arguments in order."""
         return tuple(self._entries.values())
 
 
@@ -367,7 +359,6 @@ class CallPlan:
     callee: CallKind = "Field"
 
     def written_items(self) -> Iterator[str]:
-        """Yield the declared items the call's arguments write."""
         arguments = (*self.kwargs, self.factory) if self.factory is not None else self.kwargs
         for argument in arguments:
             yield from argument.items
@@ -427,7 +418,6 @@ class FieldRenderPlan:
     written_type: object = None
 
     def written_items(self) -> frozenset[str]:
-        """Return the declared items the calls, or the default written alone, write."""
         items = {item for call in (self.call, self.annotated_call) if call is not None for item in call.written_items()}
         if self.bare_default:
             items.update(self.default.items)
@@ -544,7 +534,6 @@ class RenderReady:
     def freeze(
         self, field: PlannedField, plan: FieldRenderPlan, import_plan: FieldRenderPlan | None, hint: object
     ) -> None:
-        """Keep the field's plan, the plan the import snapshot reads if different, and the expression of its hint."""
         self._plans[id(field)] = _FrozenPlan(field, plan, import_plan, self._frozen_inputs(field, plan), hint)
 
     def plan_of(self, field: object) -> FieldRenderPlan | None:
@@ -609,7 +598,6 @@ class RenderReady:
         return None if plan.written_type is None else _FieldRevision(*memo.revision(field))
 
     def _unchanged(self, field: Any, inputs: _FieldRevision | RenderInputs) -> bool:
-        """Return whether what a frozen plan read from its field holds: its revisions, or its contents."""
         if type(inputs) is _FieldRevision:
             return self.memo is not None and self.memo.revision(field) == inputs
         return unchanged_render_inputs(cast("RenderInputs", inputs))
@@ -620,7 +608,6 @@ class RenderReady:
 
     @contextmanager
     def nested_factories_decided(self) -> Generator[None, None, None]:
-        """Let the nested-factory decision answer the fields' factories while the block builds the plans to freeze."""
         self._deciding = True
         try:
             yield
@@ -629,7 +616,6 @@ class RenderReady:
 
     @contextmanager
     def rebuilding(self) -> Generator[None, None, None]:
-        """Answer no frozen plan while the block rebuilds plans from the fields' facts, to compare them."""
         self._rebuilding = True
         try:
             yield
@@ -651,7 +637,6 @@ RENDER_READY: Final[ContextVar[RenderReady | None]] = ContextVar("render_ready",
 
 
 def visible_nested_factories() -> NestedFactoryMetadata | None:
-    """Return the nested-factory decision while the running parse builds the plans it freezes, else None."""
     if (ready := RENDER_READY.get()) is None:
         return None
     return ready.deciding_nested_factories()
@@ -760,7 +745,6 @@ class _FieldCallWriter:
 
     @override
     def __str__(self) -> str:
-        """Generate field() call or default value representation."""
         return self._plan_text(cast("_PlanSource", self)._render_plan())  # noqa: SLF001
 
 

@@ -431,7 +431,6 @@ class _Tracer:
         return (path, code.co_qualname, code.co_firstlineno, *_first_position(code))
 
     def _find(self, code: CodeType, _: int) -> object:
-        """Arm the local events of a unit's code object at its first start, and record that start."""
         if (code.co_qualname, code.co_firstlineno) in self.names and id(code) not in self.armed:
             key = self._key(code)
             if key is not None and (index := self.codes.get(key)) is not None:
@@ -444,7 +443,6 @@ class _Tracer:
         return self.events[index] | (self.cache_events if id(code) in self.caches else 0)
 
     def _hits(self) -> int:
-        """Return how often the dirty caches of the running job have found a value."""
         return sum(wrapper.cache_info().hits for wrapper in self.dirty)
 
     def _start(self, code: CodeType, _: int) -> object:
@@ -495,7 +493,6 @@ class _Tracer:
         where: tuple[int, int],
         checks: list[tuple[list[str], list[str]]],
     ) -> bool:
-        """Record the class attributes an instruction reads on the objects its chains name; return whether some wait."""
         waiting = False
         for chain, receiver in checks:
             event = ("load", *where, *receiver)
@@ -535,7 +532,6 @@ class _Tracer:
                     sys.monitoring.set_local_events(LOCAL_TOOL, code, events | self.cache_events)
 
     def begin(self) -> None:
-        """Start a job: clear the dirty caches and make every probe report again."""
         if not self.started:
             self.startup, self.started = set(self.log), True
         for wrapper in self.dirty:
@@ -552,11 +548,9 @@ class _Tracer:
         self.active = True
 
     def end(self) -> None:
-        """End a job's generation: what runs next (the comparator's own checks) does not count."""
         self.active = False
 
     def request(self, names: list[str]) -> None:
-        """Count the modules a job imports, and those the import running now imports."""
         self.requested.update(names)
         if self.windows:
             self.windows[-1][1].update(names)
@@ -605,7 +599,6 @@ class _Tracer:
         return [index for index, probe in enumerate(self.probes) if _satisfied(probe, events)]
 
     def stop(self) -> None:
-        """Stop tracing before the worker exits: a callback must not run while the interpreter shuts down."""
         self.active = False
         monitoring = sys.monitoring
         monitoring.set_events(HANDLED_TOOL, 0)
@@ -764,7 +757,6 @@ def instruction_place(code: CodeType, offset: int) -> str | None:
 
 @functools.cache
 def _units(code: CodeType) -> tuple[bytes, list[tuple[int | None, int | None, int | None, int | None]]]:
-    """Return a code object's bytecode and the position of each of its code units, read once."""
     return code.co_code, list(code.co_positions())
 
 
@@ -954,7 +946,6 @@ class _Recorder:
         importlib.import_module = import_module
 
     def settle(self) -> Record:
-        """End the record of the CLI's import and return it; what runs next is the import of the other modules."""
         startup = self.keys()
         self.begin()
         self.requires = {}
@@ -975,16 +966,13 @@ class _Recorder:
         self.imported = (self.lines, self.codes, self.starts, self.arms, self.files)
 
     def begin(self) -> None:
-        """Start a job's record."""
         self.lines, self.codes, self.files, self.starts, self.arms = {}, {}, {}, {}, {}
         self.requested, self.active = set(), True
 
     def end(self) -> None:
-        """End a job's record: what runs next (the comparator's own checks) does not count."""
         self.active = False
 
     def _used(self) -> set[str]:
-        """Return the paths of the modules the record used and of those their imports imported."""
         pending = [name for name, path in self.names.items() if path in self.lines or path in self.codes]
         pending += self.requested
         seen: set[str] = set()
@@ -995,7 +983,6 @@ class _Recorder:
         return {self.names[name] for name in seen if name in self.names}
 
     def keys(self) -> Record:
-        """Return what the record holds, as JSON, with what importing each module it used ran."""
         kept: list[Mapping[str, Iterable[int | str]]] = [self.lines, self.codes, self.starts, self.arms]
         found = [{path: set(items) for path, items in record.items()} for record in kept]
         files = set().union(*self.files.values())
@@ -1365,7 +1352,6 @@ class Outcome:
     keys: list[Record] | None = None
 
     def stopped(self) -> bool:
-        """Whether the timeout or the memory cap stopped the run: another cap may let it finish."""
         return self.code in {-signal.SIGALRM, OUT_OF_MEMORY}
 
 
@@ -1530,14 +1516,12 @@ def built(root: Path, build: Callable[[], object]) -> Path:
 
 
 def _base_python(version: str, candidate: Path, cache_dir: Path) -> Path:
-    """Install the release next to the candidate's other packages, pinned to the same versions."""
     python_version, pins = _candidate_packages(candidate)
     root = cache_dir / "venvs" / _environment_name(version, python_version, pins)
     return built(root, lambda: _install_base(version, python_version, pins, root)) / "bin" / "python"
 
 
 def _install_base(version: str, python_version: str, pins: list[str], root: Path) -> None:
-    """Create the release environment with the candidate's package versions pinned."""
     print(f"installing datamodel-code-generator {version} into {root}", file=sys.stderr, flush=True)
     subprocess.run(["uv", "venv", "-q", "--python", python_version, str(root)], check=True)
     requirements = root / "pins.txt"
@@ -1619,7 +1603,6 @@ class Base:
     package: Path | None = None
 
     def env(self) -> dict[str, str]:
-        """Return the environment of the base's processes: a revision's tree on PYTHONPATH, nothing of the caller's."""
         return run_environment(self.source)
 
 
@@ -1843,7 +1826,6 @@ class Runner:
         return _failure_line(log)
 
     def close(self) -> None:
-        """Stop all workers."""
         for worker in self.workers.values():
             worker.close()
 
@@ -1869,7 +1851,6 @@ def _hashed_files(path: Path, *, hidden: bool = False) -> list[Path]:
 
 @functools.cache
 def _content_hash(path: Path) -> str | None:
-    """Hash a file, or every file under a directory with its relative path; None when something is unreadable."""
     digest = hashlib.sha256()
     try:
         for file in _hashed_files(path, hidden=True):
@@ -1993,7 +1974,6 @@ class Units:
         return found
 
     def key(self, side: str) -> str:
-        """Return the digest of a side's probes, what a cached outcome of that side ran depends on."""
         return _digest(json.dumps(self.probes.get(side, []), sort_keys=True))
 
 
@@ -2029,7 +2009,6 @@ def changed_units(
 
 
 def tested_lines(data: Path) -> dict[str, set[int]]:
-    """Return the lines of the package a coverage.py data file (the test suite's) records as run, by path below it."""
     from coverage import CoverageData  # ruff: ignore[import-outside-top-level] - only the driver reads test coverage
 
     coverage = CoverageData(basename=str(data))
@@ -2160,7 +2139,6 @@ class Evidence:
         ]
 
     def group_problems(self) -> list[str]:
-        """Return why the input groups are incomplete: some compared nothing, or none ran."""
         empty = sum(not counts[0] for counts in self.groups.values())
         problems = [f"input groups that compared nothing: {empty}"] if empty else []
         return [*problems, *([] if self.groups else ["no input group"])]
@@ -2192,7 +2170,6 @@ class Evidence:
         return problems
 
     def _report_units(self, tests: dict[str, set[int]] | None) -> list[str]:
-        """Print what became of each changed code object and return the problems."""
         units = self.units.units if self.units else []
         for path in self.units.unreferenced if self.units else []:
             print(f"evidence: removed, unreferenced on base: {path}")
@@ -2280,7 +2257,6 @@ def add_evidence_args(parser: argparse.ArgumentParser) -> None:
 
 
 def measured_key(units: Units | None, python: Path) -> str:
-    """Return what keys a traced base's cached outcomes: its probes, the interpreter that measured, these scripts."""
     if units is None:
         return ""
     version = subprocess.run(
@@ -2322,7 +2298,6 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the comparison."""
     ns = _parse_args(argv)
     _content_hash.cache_clear()
     _referenced_files.cache_clear()

@@ -54,7 +54,6 @@ _NONE: Final = "None"
 
 
 def _written(members: Iterable[DataType]) -> Iterator[DataType]:
-    """Yield the members a union is written with, spreading each member that is a union only grouping its members."""
     for member in members:
         if _union_members(member) and _groups_members(member):
             yield from _written(member.data_types)
@@ -91,7 +90,6 @@ def _wrapped_none(member: DataType) -> bool:
 
 
 def _may_move(named: list[OrderKind | Reference | None]) -> bool:
-    """Return whether a bool member may follow a float member, a member naming a model counting as either."""
     floats = False
     for kind in named:
         either = kind is not None and not isinstance(kind, str)

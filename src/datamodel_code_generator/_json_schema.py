@@ -212,7 +212,6 @@ def admits_only_null(schema_type: object, enum: object, keywords: Mapping[str, o
 
 
 def literal_value_kind(value: object, /) -> LiteralValueKind:
-    """Return the kind of a JSON value; a bool is no int."""
     if value is None:
         return "none"
     if isinstance(value, bool):

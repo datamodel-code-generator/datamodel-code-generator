@@ -42,12 +42,10 @@ class Templated:
     values: Mapping[str, object]
 
     def render(self, role: Role) -> str:
-        """Render the module through a target's roles: a custom template directory's override, or the builtin."""
         return role(self.role, partial(render_compiled, self.compiled))(**self.values)
 
 
 def templated(role: str, compiled: Callable[[Scope], str], **values: object) -> Templated:
-    """Return the module a role renders from these values."""
     return Templated(role, compiled, values)
 
 
@@ -72,7 +70,6 @@ class TemplateOverlay:
         custom_template_dir: Path,
         data: Mapping[str, object] = MappingProxyType({}),
     ) -> None:
-        """Find the roles the directory overrides."""
         self.directory = custom_template_dir / self.SUBDIR
         self.data = data
         self.roles = frozenset(
@@ -94,7 +91,6 @@ class TemplateOverlay:
 
     @cached_property
     def environment(self) -> Environment:
-        """Return the Jinja environment of the model templates, loading this directory before the builtin roles."""
         _require_jinja2()
         from jinja2 import ChoiceLoader, FileSystemLoader  # noqa: PLC0415
 
@@ -135,7 +131,6 @@ class TemplateOverlay:
         return render
 
     def problem(self, message: str) -> Diagnostic:
-        """Return the diagnostic of a template of this target that does not render."""
         return Diagnostic(
             code=self.INVALID,
             severity="error",
@@ -146,10 +141,8 @@ class TemplateOverlay:
 
 
 def builtin_role(_name: str, compiled: Callable[..., str]) -> Callable[..., str]:
-    """Return the compiled builtin renderer of a role, for a target without a template directory."""
     return compiled
 
 
 def roles(templates: TemplateOverlay | None) -> Role:
-    """Return the roles a target renders through: its template directory's overrides, or the builtins without one."""
     return builtin_role if templates is None else templates.role

@@ -9,7 +9,6 @@ from datamodel_code_generator.enums import _ExitCode
 
 
 def install_agent_skill_command(agent: str, scope: str, *, overwrite: bool) -> int:
-    """Install an Agent Skill without loading generation dependencies."""
     from datamodel_code_generator.agent_skill import (  # noqa: PLC0415
         AgentName,
         AgentSkillError,
@@ -31,7 +30,6 @@ def install_agent_skill_command(agent: str, scope: str, *, overwrite: bool) -> i
 
 
 def run_agent_skill_installer(args: list[str]) -> int:
-    """Parse only the normal CLI arguments needed for the installer fast path."""
     from datamodel_code_generator.arguments import _reset_namespace, arg_parser, namespace  # noqa: PLC0415
 
     _reset_namespace(namespace)

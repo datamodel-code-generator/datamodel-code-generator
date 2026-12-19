@@ -67,7 +67,6 @@ def drawn(target: type, output_model_type: str) -> list[object]:
 
 
 def main(argv: list[str]) -> int:
-    """Write the draws, or the verdicts of the given values, of the stored module named on the command line."""
     sys.dont_write_bytecode = True
     signal.alarm(TIMEOUT)
     target, output_model_type, out = Path(argv[0]), argv[1], Path(argv[2])

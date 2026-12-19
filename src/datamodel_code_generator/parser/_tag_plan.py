@@ -240,7 +240,6 @@ class TagCapabilities:
 
 @cache
 def tag_capabilities(model_type: type[DataModel], field_type: type[DataModelFieldBase]) -> TagCapabilities:
-    """Return the rows of a model class and a field class, read once per pair."""
     return TagCapabilities(
         variant_takes_tag=model_type.SUPPORTS_DISCRIMINATOR,
         writes_argument=field_type.SUPPORTS_DISCRIMINATOR,
@@ -344,7 +343,6 @@ def located_mapping(mapping: dict[str, str] | None, data_types: Iterable[DataTyp
 
 
 def union_site(model: DataModel, field: DataModelFieldBase) -> UnionSite | None:
-    """Return the site a field of a model is, or None where its extras carry no discriminator naming a property."""
     match field.extras.get("discriminator"):
         case {"propertyName": str() as property_name} as discriminator if property_name:
             written: Mapping[str, Any] = discriminator
@@ -410,7 +408,6 @@ class SiteNames:
 
 
 def site_names(property_name: str, namer: FieldNamer) -> SiteNames:
-    """Return the names a union's property takes in any class."""
     return SiteNames(property_name, *namer(property_name, None))
 
 
@@ -591,7 +588,6 @@ def _schema_path_segment(model: DataModel | Reference) -> str:
 
 
 def collapsed_duplicate(collapsed_users: CollapsedReuseUsers, data_type: DataType) -> DataModel | None:
-    """Return the duplicate that collapsed reuse removed where a type named it, which names the kept model now."""
     user, reference = collapsed_users.get(id(data_type), (None, None))
     if user is data_type and reference is not None and isinstance(removed := reference.source, DataModel):
         return removed
@@ -651,7 +647,6 @@ class TagOptions:
     """Mapping keys are read against the type the schema declares (``--read-mapping-keys-by-schema-tag-type``)."""
 
     def reading(self, inline_variants: InlineVariantTags, union_written: UnionWrittenTags) -> TagReading:
-        """Return the reading with these options, the inline variants and the written tag fields, no merged tags."""
         return TagReading(
             inline_variants, union_written, self.enum_member_tags, {}, self.every_value, self.schema_key_types
         )
@@ -763,7 +758,6 @@ def _listed_by_variant(sites: Iterable[_MergeSite]) -> dict[tuple[int, str], lis
 
 
 def _every_tag(tags: Iterable[tuple[DiscriminatorValue, ...]]) -> tuple[DiscriminatorValue, ...]:
-    """Return every tag of the lists once, by type and value, in the order they come."""
     return tuple({tag_key(tag, "type-and-value"): tag for tag in chain.from_iterable(tags)}.values())
 
 
@@ -838,7 +832,6 @@ def tags_of_variant(
 def _declared_tag_field(
     variant: DataModel, field_name: str, mode: TagFieldMatch, *, property_name: str, union_written: UnionWrittenTags
 ) -> DataModelFieldBase | None:
-    """Return the tag field a variant declares, else the nearest one it inherits from a schema, or None."""
     return next(
         chain(
             _own_tag_fields(variant, field_name, mode),
@@ -1000,11 +993,9 @@ class _VariantTagFacts:
         return self.reading.merged_tags.get((id(self.model), self.property_name))
 
     def own_tag(self) -> DiscriminatorValue | None:
-        """Return the tag of the variant's own tag field."""
         return _find_discriminator_value(_own_tag_fields(self.model, self.field_name, self.field_name_mode), self.site)
 
     def reused_tag(self) -> DiscriminatorValue | None:
-        """Return the tag of the model reuse replaced with the variant."""
         return _find_reused_discriminator_value(
             self.model, self.field_name, field_name_mode=self.field_name_mode, site=self.site
         )
@@ -1103,24 +1094,19 @@ class _VariantTagFacts:
         return values
 
     def mapping_keys(self) -> tuple[list[str], dict[str, str]]:
-        """Return the mapping keys naming the variant or its bases, and the mapping, whose keys are all of them."""
         return _get_mapping_discriminator_values(self.model, self.mapping), self.mapping
 
     def other_values(self) -> Iterator[DiscriminatorValue]:
-        """Return the values the tag fields of the union's other variants admit."""
         variant = id(self.model)
         return (value for key, values in self.declared.items() if key != variant for value in values)
 
     def every_value(self) -> bool:
-        """Return whether a variant a mapping names takes the other values of its tag field too."""
         return self.reading.every_value
 
     def takes_one_tag(self) -> bool:
-        """Return whether the variant's class takes exactly one tag (a msgspec Struct)."""
         return self.model.REQUIRES_TAGGED_UNION_DISCRIMINATOR
 
     def named(self) -> bool:
-        """Return whether the variant has a name to be tagged by: its schema path ends in no internal marker."""
         return not _is_special_path(self.path_segment())
 
     def enum_member_tag_field(self) -> bool:
@@ -1330,7 +1316,6 @@ class _VariantTagKeys:
 
 
 def _shared_tag_variants(variants: Sequence[_VariantTagKeys]) -> set[tuple[int, str]]:
-    """Return the variants of a union one of whose tag keys a variant of another owner also has."""
     owners: defaultdict[object, set[int]] = defaultdict(set)
     for variant in variants:
         for key in variant.keys:
@@ -1412,7 +1397,6 @@ def site_validity(
 
 
 def has_reused_variant(data_types: Iterable[DataType]) -> bool:
-    """Return whether reuse replaced a variant of a union with an empty subclass."""
     return any(
         isinstance(source := data_type.reference.source, DataModel) and source.reused_reference is not None
         for data_type in data_types
@@ -1519,7 +1503,6 @@ def iter_tag_field_decisions(
 
 
 def mapped_struct_tag(values: Sequence[DiscriminatorValue], enum_source: Enum | None) -> DiscriminatorValue | None:
-    """Return the wire tag of a variant whose discriminator resolves to exactly one value."""
     if len(values) != 1:
         return None
     return enum_discriminator_literal(enum_source, values[0]) if enum_source else values[0]
@@ -1546,14 +1529,12 @@ def appended_takes_struct_tag(
 
 
 def _iter_mapping_discriminator_values(discriminator_model: DataModel, mapping: dict[str, str]) -> Iterator[str]:
-    """Yield the mapping values that select a variant, computed when the first one is asked for."""
     yield from _get_mapping_discriminator_values(discriminator_model, mapping)
 
 
 def _iter_derived_fields(
     model: DataModel, derived_models: Mapping[ModelKey, list[DataModel]], visited: _ModelKeys
 ) -> Iterator[DataModelFieldBase]:
-    """Yield the fields that the classes derived from the model declare, each class once."""
     for derived_model in derived_models.get(model_key_of(model.reference), ()):
         if not visited.first(derived_model):
             continue
@@ -1562,7 +1543,6 @@ def _iter_derived_fields(
 
 
 def _base_fields(model: DataModel) -> Iterator[DataModelFieldBase]:
-    """Return the fields of the bases of a model, each base's own and those it inherits."""
     return (field_ for base_model in _find_base_classes(model) for field_ in base_model.iter_all_fields())
 
 
@@ -1911,7 +1891,6 @@ class VariantTags:
     others: dict[str, list[DiscriminatorValue]]
 
     def warning_messages(self) -> Iterator[str]:
-        """Describe the tags that the generated variant cannot carry."""
         if self.others:
             name = self.variant.class_name
             unions = ", ".join(f"{union} ({_format_tags(tags)})" for union, tags in self.others.items())
@@ -1936,17 +1915,14 @@ class StructTagDecision:
 
 
 def _redeclared_tag_field(tag_fields: AbstractSet[str], field_: DataModelFieldBase) -> str | None:
-    """Return the tag field of a tagged base that a field redeclares, by its Python or its source name, or None."""
     return redeclared_tag_field(tag_fields, name=field_.name, original_name=field_.original_name, alias=field_.alias)
 
 
 def _bases_keep_instance_field(model: DataModel, source_name: str) -> bool:
-    """Return whether a base of a model, or a base of that, keeps an instance field that the document names so."""
     return any(_keeps_instance_field(field_, source_name) for field_ in _base_fields(model))
 
 
 def _structs_sharing_a_union(models: Iterable[DataModel]) -> set[int]:
-    """Return the ids of the structs that a union lists beside another struct, which msgspec decodes only if tagged."""
     shared: set[int] = set()
     for model in models:
         for field_ in model.fields:
@@ -1957,7 +1933,6 @@ def _structs_sharing_a_union(models: Iterable[DataModel]) -> set[int]:
 
 
 def _has_cyclic_ancestry(model: DataModel) -> bool:
-    """Return whether the base classes of a model, however distant, inherit from one another in a cycle."""
     walk = _base_walk((model,))
     return walk.graph.acyclic_order((EdgeKind.BASE,)) is None
 
@@ -2058,7 +2033,6 @@ class TagPlan:
     """What L6 decided for the msgspec structs below tagged bases, in the order it wrote them."""
 
     def reset(self) -> None:
-        """Forget what the passes of an earlier parse recorded after L3."""
         self.inline_variants = None
         self.merged_variants = None
         self.unions.clear()
@@ -2071,7 +2045,6 @@ class TagPlan:
 
     @property
     def opted_out(self) -> list[DataModel]:
-        """Return the structs below tagged bases that L6 leaves untagged."""
         return [decision.model for decision in self.struct_tags if decision.kind == "opted-out"]
 
     def inline_variant_tags(
@@ -2229,7 +2202,6 @@ class TagPlan:
             recorded.others.pop(union_name, None)
 
     def record_settled(self, site: UnionSite, status: SiteStatus) -> None:
-        """Remember that the end of L5 drops the discriminator of a union site."""
         self.unions.setdefault(id(site.field), UnionTagDecision(site, None, status)).status = status
 
 

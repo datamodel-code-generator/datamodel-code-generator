@@ -128,7 +128,6 @@ class WirePlan:
 
     @property
     def kinds(self) -> LexicalKinds:
-        """Return the reader of the bound lexical kinds of the batch."""
         return self.tables.kinds
 
 
@@ -148,7 +147,6 @@ class BatchTables:
     """
 
     def __init__(self, batch: GeneratedTypeContractBatch) -> None:
-        """Index the batch's types, type uses and security schemes."""
         self.batch = batch
         self.kinds = LexicalKinds(batch, TypeTables.of(batch))
         self.uses = uses_by_id(batch)
@@ -222,7 +220,6 @@ def _carried(kind: MediaKind, *, octets: bool, text: bool) -> MediaKind:
 
 
 def operation_uses(operation: OperationContract) -> tuple[TypeUseId, ...]:
-    """Return the type uses of an operation's parameters, responses, and body, without encoding headers."""
     pending = [*operation.parameters, *operation.responses]
     if operation.request_body is not None:
         pending.append(operation.request_body)
@@ -291,7 +288,6 @@ def plan_wire(
 def _binary_text(
     batch: GeneratedTypeContractBatch, operations: Sequence[OperationContract], requested: frozenset[TypeUseId] | None
 ) -> Iterator[CodecDiagnostic]:
-    """Yield a diagnostic for each requested use of the operations that carries a raw binary string as text."""
     labels = {operation.id: label(operation) for operation in operations}
     yield from (
         CodecDiagnostic(
@@ -336,7 +332,6 @@ def _unnamed(planner: _WirePlanner, operation: OperationContract) -> Iterator[Co
 
 
 def _carrier(use: TypeUseId, label: str) -> str:
-    """Name the parameter, body, response, header or part header a use's value is, in its operation."""
     where = "request body" if use.role.startswith("request") else f"response {use.status}"
     match use.role:
         case "parameter":
@@ -353,7 +348,6 @@ def _carrier(use: TypeUseId, label: str) -> str:
 def _form(
     planner: _WirePlanner, use: TypeUseBinding, encodings: tuple[WireDeclaration, ...]
 ) -> tuple[TypeUseId, tuple[FieldPlan, ...], FieldPlan | None, tuple[ParameterPlan, ...]] | None:
-    """Return the member plans of a URL-encoded use: each member's field, or the parameter plan its encoding gives."""
     try:
         bound = _schema_use(planner, (use.id,), use.id.use_site)
         styled = {
@@ -423,7 +417,6 @@ class FormMember:
 
 
 def form_members(kinds: LexicalKinds, use: TypeUseBinding) -> Iterator[FormMember]:
-    """Yield how each property a form's model declares is written, its allOf branches' included, by its field's type."""
     encoding = use.encoding
     shaped = {
         shape.name: shape.kind.source
@@ -478,7 +471,6 @@ def _additional(planner: _WirePlanner, use: TypeUseBinding) -> FieldPlan | None:
 
 
 def _text(member: FormMember) -> FieldPlan:
-    """Return the text plan of a URL-encoded member, refusing one whose type has no one kind."""
     if member.kind is None:
         raise _PlanError(member.source, NO_SCALAR_KIND, "structured_parameter_values")
     return FieldPlan(member.name, member.kind, repeated=member.repeated)
@@ -562,12 +554,10 @@ def _distinct(form: TypeUseBinding, names: list[str], encoded: tuple[ParameterPl
 
 
 def _styled(encoding: WireDeclaration) -> bool:
-    """Return whether an encoding gives its member a query parameter's style or content."""
     return any(fact(encoding, key) is not None for key in (*STYLED, "contentType"))
 
 
 def content_types(encoding: WireDeclaration) -> tuple[str, ...] | None:
-    """Return the media types an encoding's contentType lists, none without one, or None when one is no media type."""
     if (declared := fact(encoding, "contentType")) is None:
         return ()
     try:
@@ -577,7 +567,6 @@ def content_types(encoding: WireDeclaration) -> tuple[str, ...] | None:
 
 
 def single_media(encoding: WireDeclaration) -> str | None:
-    """Return the one contentType of an encoding, or None when it names none, several media types or a range."""
     if (found := content_types(encoding)) is None or len(found) != 1 or media_range(found[0]):
         return None
     return found[0]
@@ -633,7 +622,6 @@ def _encoding(  # noqa: PLR0914
 
 
 def parameter_plans(wire: WirePlan) -> dict[OperationId, dict[tuple[ParameterLocation, str], ParameterPlan]]:
-    """Index each operation's parameter plans by the location and name their declarations give them."""
     return {operation: dict(planned) for operation, planned in wire.parameters}
 
 
@@ -650,7 +638,6 @@ def form_styled(encoding: WireDeclaration, versions: OpenAPIVersions, *, multipa
 
 
 def _allow_reserved(version: OpenAPIVersion, location: ParameterLocation, declaration: WireDeclaration) -> bool:
-    """Return the effective allowReserved flag for the parameter's OpenAPI version and location."""
     return fact(declaration, "allowReserved") is True and not (
         location == "path" and version in {OpenAPIVersion.V30, OpenAPIVersion.V31}
     )
@@ -672,7 +659,6 @@ def _planned(
 
 
 def _headers(operation: OperationContract, requested: frozenset[TypeUseId] | None) -> Iterator[WireDeclaration]:
-    """Yield the headers of an operation's responses, then the requested ones its request body's encodings declare."""
     for response in operation.responses:
         yield from children_of(response, "header")
     yield from (
@@ -965,7 +951,6 @@ def _content_parameter(
 
 
 def _finite(planner: _WirePlanner, declaration: WireDeclaration) -> None:
-    """Refuse a parameter whose schema declares a non-finite default, which no JSON number or parameter text writes."""
     for use in (planner.uses[item] for item in type_uses(declaration) if item in planner.uses):
         if isinstance(value := getattr(use.default, "value", None), float) and not isfinite(value):
             location = _located(use)
@@ -973,7 +958,6 @@ def _finite(planner: _WirePlanner, declaration: WireDeclaration) -> None:
 
 
 def _schema_use(planner: _WirePlanner, uses: tuple[TypeUseId, ...], source: SourceLocation) -> TypeUseBinding:
-    """Return the first of a declaration's type uses, in the order of the batch, that has a schema."""
     if not (found := [use for item in uses if (use := planner.uses.get(item)) is not None and use.schema]):
         raise _PlanError(source, "A style-based parameter requires a schema")
     return min(found, key=lambda use: planner.order[use.id])
@@ -984,12 +968,10 @@ def _located(use: TypeUseBinding) -> SourceLocation:
 
 
 def _encoded(use: TypeUseBinding) -> EncodingFacts:
-    """Return how a use's value is written as text, as the binder read it from the type and members the use binds."""
     return cast("EncodingFacts", use.encoding)
 
 
 def _member_shape(form: TypeUseBinding, name: str, member: SourceLocation) -> TextShape:
-    """Return how one member of a form is written as a parameter value; one its model types no field for has no kind."""
     found = dict(_encoded(form).members).get(name)
     return TextShape("scalar", KindAt(member, None)) if found is None else found
 
@@ -1024,7 +1006,6 @@ def _shape(
 
 
 def _field(member: MemberShape) -> FieldPlan:
-    """Return a member's plan: any string without a kind of its own, a repeated array member in its items' kind."""
     return FieldPlan(member.name, "string" if member.kind is None else _kind(member.kind), repeated=member.repeated)
 
 
@@ -1032,7 +1013,6 @@ class LexicalKinds:
     """Read the lexical kind of a form member (``TypeTables.member_kind``) and the other properties its model keeps."""
 
     def __init__(self, batch: GeneratedTypeContractBatch, tables: TypeTables) -> None:
-        """Keep the batch's tables, and the batch whose root values the first lookup indexes."""
         self._batch = batch
         self.tables = tables
 
@@ -1062,5 +1042,4 @@ class LexicalKinds:
         )
 
     def text(self, use: TypeUseBinding) -> bool:
-        """Return whether a use's type takes strings read as they come and rejects null, as a text content's must."""
         return self.tables.lexical_kind(use.type) == "string" and not self.tables.takes_null(use.type)

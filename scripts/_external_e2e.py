@@ -19,7 +19,6 @@ if TYPE_CHECKING:
 
 
 def iter_generated_modules(generated: object) -> Iterable[tuple[tuple[str, ...] | None, str]]:
-    """Normalize datamodel-code-generator single and multi-module outputs."""
     if isinstance(generated, str):
         yield None, generated
     elif isinstance(generated, Mapping):
@@ -30,7 +29,6 @@ def iter_generated_modules(generated: object) -> Iterable[tuple[tuple[str, ...] 
 
 @contextmanager
 def sys_path_entry(path: str) -> Generator[None]:
-    """Temporarily prepend an import path."""
     sys.path.insert(0, path)
     try:
         yield
@@ -39,14 +37,12 @@ def sys_path_entry(path: str) -> Generator[None]:
 
 
 def remove_imported_modules(module_prefix: str) -> None:
-    """Remove generated modules from sys.modules after import validation."""
     for name in list(sys.modules):
         if name == module_prefix or name.startswith(f"{module_prefix}."):
             del sys.modules[name]
 
 
 def import_module_from_path(module_name: str, module_path: Path) -> ModuleType:
-    """Import a generated single-file module from a concrete path."""
     spec = spec_from_file_location(module_name, module_path)
     if spec is None or spec.loader is None:
         msg = f"Could not create import spec for {module_path}"
@@ -58,7 +54,6 @@ def import_module_from_path(module_name: str, module_path: Path) -> ModuleType:
 
 
 def import_module_from_code(module_name: str, module_code: str, temp_prefix: str) -> ModuleType:
-    """Import generated single-file code as a temporary Python module."""
     with tempfile.TemporaryDirectory(prefix=temp_prefix) as temporary_directory:
         module_path = Path(temporary_directory) / f"{module_name}.py"
         module_path.write_text(module_code, encoding="utf-8")
@@ -66,7 +61,6 @@ def import_module_from_code(module_name: str, module_code: str, temp_prefix: str
 
 
 def write_generated_module(path: Path, module_code: str) -> None:
-    """Write a generated module, creating parent packages as needed."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(module_code, encoding="utf-8")
 
@@ -76,7 +70,6 @@ def import_generated_modules(
     generated_modules: list[tuple[tuple[str, ...] | None, str]],
     temp_prefix: str,
 ) -> None:
-    """Import generated single and multi-module output as executable Python models."""
     with tempfile.TemporaryDirectory(prefix=temp_prefix) as temporary_directory:
         temp_path = Path(temporary_directory)
         if len(generated_modules) == 1 and generated_modules[0][0] is None:
@@ -112,7 +105,6 @@ def build_parser(
     expected: Mapping[str, str],
     progress: tuple[int, str] | None = None,
 ) -> argparse.ArgumentParser:
-    """Build the command line the external-corpus runners share."""
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument(root, type=Path, help=root_help)
     for flag, help_text in expected.items():
@@ -135,7 +127,6 @@ def build_parser(
 
 
 def resolve_root(path: Path, label: str) -> Path | None:
-    """Resolve a corpus directory, or print why it is missing."""
     root = path.resolve()
     if root.is_dir():
         return root
@@ -144,7 +135,6 @@ def resolve_root(path: Path, label: str) -> Path | None:
 
 
 def count_mismatch(expected: int | None, found: int, noun: str) -> bool:
-    """Print and return True when a pinned corpus count differs from what was found."""
     if expected is None or expected == found:
         return False
     print(f"Expected {expected} {noun}, found {found}.", file=sys.stderr)
@@ -152,7 +142,6 @@ def count_mismatch(expected: int | None, found: int, noun: str) -> bool:
 
 
 def syntax_failure(code: str, label: str) -> str | None:
-    """Return a failure line when code is not valid Python."""
     try:
         ast.parse(code)
     except SyntaxError as exc:
@@ -161,7 +150,6 @@ def syntax_failure(code: str, label: str) -> str | None:
 
 
 def module_failures(label: str, generated_modules: list[tuple[tuple[str, ...] | None, str]]) -> list[str]:
-    """Return the failure lines for empty or invalid generated modules."""
     failures: list[str] = []
     for module_path, module_code in generated_modules:
         module_label = f"{label} {'/'.join(module_path) if module_path else '<single module>'}"
@@ -179,7 +167,6 @@ def report_progress(interval: int, index: int, of: str, failures: list[str], sta
 
 
 def finish(checked: str, started_at: float, failures: list[str], label: str, max_failures: int) -> int:
-    """Print the summary and the failures; return the runner's exit status."""
     print(f"{checked} in {time.monotonic() - started_at:.1f}s")
     if not failures:
         return 0

@@ -64,7 +64,6 @@ def _ranges(code_points: list[int]) -> list[list[int]]:
 
 
 def _case_flags(character: str) -> int:
-    """Return the Lowercase, Uppercase, Lt and Case_Ignorable bits CPython stores for a character."""
     title = character.istitle() and not character.isupper()
     cased = character.islower() or character.istitle()
     sigma = ("A" + SIGMA + character).lower()[1] if cased else ("A" + character + SIGMA).lower()[-1]
@@ -72,7 +71,6 @@ def _case_flags(character: str) -> int:
 
 
 def probe() -> dict[str, Any]:
-    """Return what the running interpreter answers for every code point."""
     word = re.compile(r"\w")
     members: dict[str, list[int]] = {name: [] for name in SET_NAMES}
     case: dict[int, list[Any]] = {}
@@ -167,7 +165,6 @@ def _changes(values: list[Any], default: Any) -> list[tuple[int, Any]]:
 
 
 def merge(probes: list[dict[str, Any]]) -> dict[str, Any]:
-    """Merge the answers of every target into tables a target reads by its index."""
     sets: dict[str, list[list[list[int]]]] = {}
     for name in SET_NAMES:
         additions: list[list[list[int]]] = []
@@ -224,18 +221,15 @@ def merge(probes: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def _hex_ranges(ranges: list[list[int]]) -> str:
-    """Spell ranges with at least four hexadecimal digits, so that no code point reads as a word."""
     return " ".join(f"{start:04x}" if start == end else f"{start:04x}-{end:04x}" for start, end in ranges)
 
 
 def _string(value: str) -> str:
-    """Return a double-quoted literal that spells every non-ASCII character as an escape."""
     escaped = value.encode("unicode_escape").decode("ascii").replace('"', '\\"')
     return f'"{escaped}"'
 
 
 def _wrapped(text: str, indent: str) -> list[str]:
-    """Split space-separated text into string literal lines no wider than the line width."""
     lines: list[str] = []
     current = ""
     for token in text.split(" "):
@@ -258,7 +252,6 @@ def _mapping(value: str, code_point: int) -> str:
 
 
 def _change_rows(texts: dict[int, str]) -> list[str]:
-    """Return one row per inclusive code point range of consecutive characters that share the spelled changes."""
     return [
         f"    (0x{start:X}, 0x{end:X}): {text},"
         for text, group in groupby(texts.items(), key=itemgetter(1))
@@ -267,7 +260,6 @@ def _change_rows(texts: dict[int, str]) -> list[str]:
 
 
 def render(tables: dict[str, Any]) -> str:
-    """Return the source of the data module."""
     targets = ", ".join(_string(target) for target in tables["targets"])
     unicode_versions = ", ".join(_string(version) for version in tables["unicode"])
     lines = [
@@ -363,7 +355,6 @@ def render(tables: dict[str, Any]) -> str:
 
 
 def _rule_problems(version: str, sets: dict[str, list[list[int]]]) -> list[str]:
-    """Compare the generator's target rules for the running interpreter's version with the running interpreter."""
     from datamodel_code_generator import PythonVersion  # noqa: PLC0415
     from datamodel_code_generator import _target_unicode as rules  # noqa: PLC0415, PLC2701
     from datamodel_code_generator import _target_unicode_data as data  # noqa: PLC0415, PLC2701
@@ -449,7 +440,6 @@ def _rule_problems(version: str, sets: dict[str, list[list[int]]]) -> list[str]:
 
 
 def render_stdlib(tables: dict[str, Any]) -> str:
-    """Return the source of the standard library module name module."""
     targets = ", ".join(_string(target) for target in tables["targets"])
     lines = [
         '"""The top-level standard library module names of each target Python version, from its CPython interpreter.',
@@ -477,7 +467,6 @@ def render_stdlib(tables: dict[str, Any]) -> str:
 
 
 def _check_interpreter() -> list[str]:
-    """Compare the tables and rules of the running interpreter's version with the running interpreter."""
     sys.path.insert(0, str(ROOT / "src"))
     from datamodel_code_generator import _target_stdlib_data as stdlib  # noqa: PLC0415, PLC2701
     from datamodel_code_generator import _target_unicode_data as data  # noqa: PLC0415, PLC2701
@@ -512,7 +501,6 @@ def _parse_ranges(text: str) -> list[list[int]]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Write the data modules, or report what differs from the interpreters' answers."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="fail if a data module is stale")
     parser.add_argument("--check-interpreter", action="store_true", help="check the running interpreter's tables")

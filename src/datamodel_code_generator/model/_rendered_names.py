@@ -185,7 +185,6 @@ _NAME_SCOPES: Final = (
 
 
 def _local_names(scope: ast.AST) -> set[str]:
-    """Return the names a function, lambda or comprehension binds itself: its parameters and its assigned names."""
     arguments = getattr(scope, "args", None)
     parameters = (
         (*arguments.posonlyargs, *arguments.args, *arguments.kwonlyargs, arguments.vararg, arguments.kwarg)

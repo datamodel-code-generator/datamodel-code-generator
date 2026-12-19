@@ -129,7 +129,6 @@ class _ModuleNames(dict[str, str]):  # noqa: FURB189
     __slots__ = ("assigned", "by_key")
 
     def __init__(self) -> None:
-        """Start without entries."""
         super().__init__()
         self.by_key: dict[ModelKey, str] = {}
         self.assigned: dict[str, str] = {}
@@ -301,7 +300,6 @@ class PydanticFloors:
     __slots__ = ("_floors", "_refused_bytes_patterns", "_unmatched_type_override_keys")
 
     def __init__(self) -> None:
-        """Start with no parse recorded."""
         self._floors: WeakKeyDictionary[object, PydanticFloor] = WeakKeyDictionary()
         self._refused_bytes_patterns: WeakKeyDictionary[object, tuple[str, ...]] = WeakKeyDictionary()
         self._unmatched_type_override_keys: WeakKeyDictionary[object, str] = WeakKeyDictionary()
@@ -316,7 +314,6 @@ class PydanticFloors:
 
     @staticmethod
     def report_unmatched_type_override_keys(message: str | None) -> None:
-        """Emit the warning that the kept parse recorded, if it recorded one, once its parsers are disposed."""
         if message is not None:
             report_unmatched_type_override_keys(message)
 
@@ -394,7 +391,6 @@ def settle_diagnostics_suppressed(*, suppress_parse_warnings: bool) -> bool:
 
 
 def parse_warnings_reported() -> bool:
-    """Return whether a parse of the generation run finished L1; outside a generation run, a parse before did."""
     return (diagnostics := _SETTLE_DIAGNOSTICS.get()) is None or diagnostics.parse_reported
 
 
@@ -414,7 +410,6 @@ def parse_warnings_shown_once() -> Generator[None]:
 
 
 def mark_settle_diagnostics_reported() -> None:
-    """Record that a parse of the generation run reported the settle diagnostics."""
     if (diagnostics := _SETTLE_DIAGNOSTICS.get()) is not None:
         diagnostics.reported = True
 
@@ -553,7 +548,6 @@ class _FinalizeState(Generic[ContextT]):
     additional_properties_models: list[DataModel] = dataclasses.field(default_factory=list)
 
     def collect_additional_properties_models(self) -> bool:
-        """Take the models whose additional properties reference classes; return whether there is any."""
         self.additional_properties_models = [
             model for model in self.all_models if len(model.additional_properties_reference_classes)
         ]

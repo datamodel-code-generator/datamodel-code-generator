@@ -142,7 +142,6 @@ def parameter_plan(local: Callable[[str, str], str], plan: ParameterPlan) -> str
 
 
 def model_dependencies(imported: frozenset[str]) -> tuple[str, ...]:
-    """Return the requirements of the optional libraries that the imported module and member names need, in order."""
     return tuple(
         dict.fromkeys(
             requirement
@@ -186,6 +185,5 @@ def pydantic_target_problem(
 
 
 def pydantic_dependency(imported: frozenset[str]) -> str:
-    """Return the pydantic requirement: the tested floor, raised to the newest minimum of what the models import."""
     minimums = (minimum for name, minimum in PYDANTIC_IMPORT_MINIMUMS if name in imported)
     return f"pydantic>={max((PYDANTIC_FLOOR, *minimums), key=_pydantic_version_key)}"

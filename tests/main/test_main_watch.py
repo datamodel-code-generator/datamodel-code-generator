@@ -718,7 +718,6 @@ def test_wait_for_watch_cli_reports_timeout(monkeypatch: pytest.MonkeyPatch) -> 
 
 @pytest.mark.allow_direct_assert
 def test_stop_watch_cli_joins_threads_after_completed_process() -> None:
-    """Test watch CLI cleanup joins stream reader threads after completed process."""
 
     class CompletedProcess:
         def poll(self) -> int:
