@@ -1,0 +1,33 @@
+{
+  "adapters": {
+    "Model": "ok"
+  },
+  "items": {
+    "Model": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {
+        "alias_generator": "pydantic.to_camel"
+      },
+      "fields": {
+        "pet_tags": {
+          "alias": "petTags",
+          "ctype": "set[str]",
+          "default": "set([\"'bird'\", \"'cat'\", \"'dog'\", \"'fish'\"])",
+          "required": false,
+          "serialization_alias": "petTags",
+          "type": "set[str]",
+          "validation_alias": "'petTags'"
+        }
+      },
+      "kind": "BaseModel"
+    }
+  },
+  "names": [
+    "Model"
+  ],
+  "probes": {
+    "Model": "accept"
+  }
+}

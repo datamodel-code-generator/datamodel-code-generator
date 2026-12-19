@@ -1334,6 +1334,37 @@ SIGNATURE_CASES: dict[str, tuple[str, dict[str, str], list[dict[str, Any]] | Non
             {"id": "i0", "payload": {"name": 1}},
         ],
     ),
+    "msgspec_functions_in_a_type": (
+        "msgspec.Struct",
+        {
+            "model.py": """from json import dumps
+
+from msgspec import Struct
+
+
+def own() -> None: ...
+
+
+class Model(Struct):
+    pair: tuple[dumps, own]
+"""
+        },
+        None,
+    ),
+    "pydantic_function_in_the_config_and_set_default": (
+        "pydantic_v2.BaseModel",
+        {
+            "model.py": """from pydantic import BaseModel, ConfigDict
+from pydantic.alias_generators import to_camel
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel)
+    pet_tags: set[str] = {"cat", "dog", "bird", "fish"}
+"""
+        },
+        None,
+    ),
     "msgspec_payload_verdicts": (
         "msgspec.Struct",
         {
