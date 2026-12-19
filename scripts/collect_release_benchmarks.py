@@ -21,7 +21,6 @@ import tempfile
 import time
 import venv
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
 from pathlib import Path
 
 try:
@@ -30,9 +29,9 @@ except ModuleNotFoundError:  # pragma: no cover - direct script execution
     from release_benchmark_errors import compact_benchmark_error
 
 try:
-    from scripts.release_benchmark_safety import MAIN_VERSION
+    from scripts.release_benchmark_safety import MAIN_VERSION, generated_metadata, runner_os
 except ModuleNotFoundError:  # pragma: no cover - direct script execution
-    from release_benchmark_safety import MAIN_VERSION
+    from release_benchmark_safety import MAIN_VERSION, generated_metadata, runner_os
 
 ROOT = Path(__file__).resolve().parents[1]
 GITHUB_PACKAGE_URL = "git+https://github.com/datamodel-code-generator/datamodel-code-generator.git"
@@ -171,10 +170,6 @@ def _install_command(python_path: Path, version: str, *, main_ref: str) -> list[
     return [str(python_path), "-m", "pip", "install", spec]
 
 
-def _runner_os() -> str:
-    return os.environ.get("OS") or os.environ.get("RUNNER_OS") or platform.platform()
-
-
 def _create_venv(path: Path) -> Path:
     venv.EnvBuilder(with_pip=True, clear=True).create(path)
     return _venv_python(path)
@@ -253,7 +248,7 @@ def _failed_result(version: str, case: BenchmarkCase, formatter: str, *, status:
     return BenchmarkResult(
         version=version,
         python_version=platform.python_version(),
-        os=_runner_os(),
+        os=runner_os(),
         input_type=case.input_type,
         case=case.name,
         formatter=formatter,
@@ -277,7 +272,7 @@ def _successful_result(
     return BenchmarkResult(
         version=version,
         python_version=platform.python_version(),
-        os=_runner_os(),
+        os=runner_os(),
         input_type=case.input_type,
         case=case.name,
         formatter=formatter,
@@ -372,20 +367,10 @@ def _payload(
     warmups: int,
     main_ref: str = MAIN_VERSION,
 ) -> dict[str, object]:
-    generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
-    metadata = {
-        "generated_at": generated_at,
-        "workflow": os.environ.get("GITHUB_WORKFLOW", "local"),
-        "workflow_run_id": os.environ.get("GITHUB_RUN_ID", ""),
-        "collector_sha": os.environ.get("GITHUB_SHA", ""),
-        "os": _runner_os(),
-        "python_version": platform.python_version(),
-        "runs_per_case": str(runs),
-        "warmups_per_case": str(warmups),
-    }
+    metadata = generated_metadata(runs=runs, warmups=warmups)
     if any(_result_version(result) == MAIN_VERSION for result in results):
         metadata.update({
-            "main_snapshot_generated_at": generated_at,
+            "main_snapshot_generated_at": metadata["generated_at"],
             "main_snapshot_workflow_run_id": os.environ.get("GITHUB_RUN_ID", ""),
             "main_snapshot_collector_sha": main_ref if re.fullmatch(r"[0-9a-f]{40}", main_ref) else "",
         })
