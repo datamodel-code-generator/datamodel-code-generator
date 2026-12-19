@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any, Literal, TypeAlias, Union
 
 from typing_extensions import Protocol, final
 
-from datamodel_code_generator._json_pointer import is_pointer_fragment
+from datamodel_code_generator._json_pointer import is_pointer_fragment, split_reference
 from datamodel_code_generator._json_schema import admits_only_null
 from datamodel_code_generator._records import record
 from datamodel_code_generator._url_redaction import is_url
@@ -508,7 +508,7 @@ def _names_local_file(path: str) -> bool:
     A bare name names a schema, a fragment a schema of the document itself, and a URL no local file; an anchor is
     known only to the document it is in, which the mapping need not name a variant of.
     """
-    file_part, _, fragment = path.partition("#")
+    file_part, fragment = split_reference(path)
     return "/" in path and bool(file_part) and not is_url(path) and is_pointer_fragment(fragment)
 
 

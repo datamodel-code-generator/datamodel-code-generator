@@ -19,7 +19,7 @@ from itertools import islice
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Final, Literal, TypeAlias, cast
 
-from typing_extensions import Protocol, Sentinel, final
+from typing_extensions import Protocol, Sentinel, final, override
 
 from datamodel_code_generator._constraint_applicability import (
     ITEM_COUNT_KEYWORDS,
@@ -29,7 +29,7 @@ from datamodel_code_generator._constraint_applicability import (
     keyword_kinds,
 )
 from datamodel_code_generator._copy_on_change import unchanged
-from datamodel_code_generator._json_pointer import document_part
+from datamodel_code_generator._json_pointer import document_part, partition_reference
 from datamodel_code_generator._json_schema import (
     COMBINATOR_POSITIONS,
     MODELED_SCHEMA_MAPS,
@@ -426,6 +426,16 @@ def _dump_drops_inherited_null(dump: Mapping[str, Any]) -> bool:
 
 class InheritedSchemasHost(RwSplitHost, Protocol):
     """The options, caches and hooks of the parser that the inherited schema reading reads."""
+
+    @property
+    @override
+    def _inherited_base_lists(self) -> dict[tuple[str, ...], _BaseList]:
+        """The per-base-tuple inherited schema cache."""
+
+    @property
+    @override
+    def _inherited_schema_records(self) -> dict[str, _InheritedSchema]:
+        """The per-reference inherited schema cache."""
 
     @property
     def field_name_model_type(self) -> ModelType:
@@ -2064,7 +2074,7 @@ def get_inherited_field_owner_reference(
     if schema.allOf or (owner_name := parser._apply_title_as_name(reference.name, schema)) == reference.name:
         return reference
 
-    source_path, marker, fragment = reference.path.partition("#")
+    source_path, marker, fragment = partition_reference(reference.path)
     if not marker:  # pragma: no cover - not proven unreachable
         return reference
     path = [f"{source_path}#", *fragment.removeprefix("/").split("/")]

@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Any, Final, Literal, TypeAlias, final
 from typing_extensions import Self, assert_never
 
 from datamodel_code_generator import _constraint_applicability as _applicability
+from datamodel_code_generator._json_pointer import document_part
 from datamodel_code_generator._records import record
 from datamodel_code_generator.model._decisions.enum_kind import is_literal_kind, is_tag_kind, literal_value_kind
 
@@ -582,7 +583,7 @@ def schema_path_keys(schema_path: str, /) -> tuple[MappingPathKey, ...]:
     Its path relative to the document is that of its file with the dot segments removed (``_without_dot_segments``),
     also without its first segment; its location is the schema path itself, which is relative to the base of the parse.
     """
-    relative = _without_dot_segments(schema_path[: schema_path.find("#")])
+    relative = _without_dot_segments(document_part(schema_path))
     return (
         ("name", schema_path.rsplit("/", 1)[-1]),
         ("schema", schema_path.rsplit("#/", maxsplit=1)[-1]),

@@ -19,7 +19,13 @@ from urllib.parse import urljoin, urlsplit
 
 from datamodel_code_generator._document_reader import MISSING, as_mapping, descend, discriminator_mapping_ref
 from datamodel_code_generator._free_names import first_free
-from datamodel_code_generator._json_pointer import join_pointer, pointer_tokens, reference_tokens, uri_entry
+from datamodel_code_generator._json_pointer import (
+    join_pointer,
+    partition_reference,
+    pointer_tokens,
+    reference_tokens,
+    uri_entry,
+)
 from datamodel_code_generator._json_schema import INSTANCE_DATA_KEYWORDS, NAMED_SCHEMA_MAPS
 from datamodel_code_generator._openapi_objects import COMPONENT_KINDS, COMPONENT_ROLES, OBJECT_MEMBERS
 from datamodel_code_generator._paths import file_uri
@@ -94,7 +100,7 @@ class SourceDocument:
         is the one the parser gives the resource, so an identifier the copy meets below it joins as the parser joins it.
         """
         for start in (base, self.uris[document]):
-            resource, mark, fragment = urljoin(start, ref).partition("#")
+            resource, mark, fragment = partition_reference(urljoin(start, ref))
             resource = self.aliases.get(resource, resource)
             if (found := uri_entry(self.declared, f"{resource}{mark}{fragment}")) is None:
                 continue

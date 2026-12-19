@@ -1360,6 +1360,13 @@ class GenerationStore:  # noqa: PLR0904
         self.refresh()
         return self._facts
 
+    def _built_model_base_references(self) -> dict[int, tuple[Reference | None, ...]]:
+        """Return the ordered base references of every post-parse model registered in this store."""
+        return {id(model): tuple(base.reference for base in model.base_classes) for model in self._built_models}
+
+    def _on_enter_render(self) -> None:
+        """Run once when the pipeline enters the render phase."""
+
     def builder(self) -> GraphBuilder:
         """Return the capability to change the graph of this store, through which every mutation goes."""
         return self._builder
@@ -1367,6 +1374,8 @@ class GenerationStore:  # noqa: PLR0904
     def enter_phase(self, phase: Phase) -> None:
         """Mark that the pipeline enters ``phase``; in check mode, the finality checks compare every model here."""
         self.phase = phase
+        if phase is Phase.RENDER:
+            self._on_enter_render()
 
     @property
     def renames(self) -> Sequence[ModelRename]:

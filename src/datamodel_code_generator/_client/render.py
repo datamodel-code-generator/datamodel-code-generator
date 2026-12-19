@@ -9,7 +9,7 @@ from itertools import starmap
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, Any, Final, Literal, TypeAlias
 
-from datamodel_code_generator._api_generation import RenderedFile, runtime_files
+from datamodel_code_generator._api_generation import RenderedFile, RoleRenderer, runtime_files
 from datamodel_code_generator._client._compiled_templates import arguments as arguments_template
 from datamodel_code_generator._client._compiled_templates import client as client_template
 from datamodel_code_generator._client._compiled_templates import helper_plans as helper_plans_template
@@ -3454,7 +3454,7 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
         return shape.function(plan, "connect", (), returns, summary, opener)
 
 
-class ClientRenderer:
+class ClientRenderer(RoleRenderer):
     """Render every module of one client package from its plan, codec plan, and wire plan."""
 
     def __init__(
@@ -3517,10 +3517,6 @@ class ClientRenderer:
     def accessors(self) -> dict[TypeUseId, UseAccessors]:
         """Return the codec accessors of every bound use."""
         return {item.use: item for item in self.bindings.uses}
-
-    def file(self, path: PurePosixPath, kind: str, module: Templated) -> RenderedFile:
-        """Return one generated file of the package, rendered through its role."""
-        return RenderedFile(path=path, kind=kind, text=module.render(self.role))
 
     def readme(
         self, capabilities: Capabilities, runtime: tuple[PurePosixPath, ...], resources: _Resources, *, bodies: bool

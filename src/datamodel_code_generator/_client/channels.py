@@ -24,6 +24,7 @@ from datamodel_code_generator._client.protocol_plan import Protocols, class_clas
 from datamodel_code_generator._client.protocols import Helper, Link
 from datamodel_code_generator._client.sockets import direction_messages
 from datamodel_code_generator._openapi_wire_plan import EVENT_STREAM
+from datamodel_code_generator._target_config import _diagnostic
 from datamodel_code_generator._target_contract import ChannelSkip
 from datamodel_code_generator._target_naming import NameScope
 from datamodel_code_generator._target_operations import CLIENT, claim, local, resolve_settings
@@ -133,14 +134,14 @@ def _names(request: TargetRequest, config: ClientGenerationConfig, channels: tup
             given[index] = resource, (at := f"operations[{found[0]}].resource")
             items.append(resource)
             if "." in resource:
-                refused.append(_refusal("E_CONFIG_VALUE", at, "A channel's resource must be one Python identifier"))
+                refused.append(_diagnostic("E_CONFIG_VALUE", at, "A channel's resource must be one Python identifier"))
         else:
             items.append((names.function("_".join(_WORDS.findall(channel.name)) or "root"), local(handshake), ()))
     chosen, taken = claim(
         names, NameScope(), items, RESERVED_MEMBERS, {name for name, _ in given.values() if "." in name}
     )
     refused.extend(
-        _refusal(
+        _diagnostic(
             "E_NAME_COLLISION",
             [at for resource, at in given.values() if resource == name][1],
             f"The resource {stable_repr(name)} names more than one channel",
@@ -149,7 +150,7 @@ def _names(request: TargetRequest, config: ClientGenerationConfig, channels: tup
     )
     if not refused:
         refused.extend(
-            _refusal(
+            _diagnostic(
                 "E_NAME_COLLISION", given.get(index, ("", f"operations[{pointers[index]!r}].resource"))[1], message
             )
             for index, message in class_clashes(
@@ -160,11 +161,6 @@ def _names(request: TargetRequest, config: ClientGenerationConfig, channels: tup
     if refused:
         raise APIGenerationError((*problems, *refused), option_prefix=OPTION_PREFIX)
     return chosen
-
-
-def _refusal(code: str, at: str, message: str) -> Diagnostic:
-    """Return the refusal of a channel's setting."""
-    return Diagnostic(code=code, severity="error", stage="config", message=message, option_path=at)
 
 
 def _stream(

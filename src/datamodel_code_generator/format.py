@@ -22,13 +22,12 @@ from typing import TYPE_CHECKING, Any, Final, cast
 from warnings import warn
 from weakref import ReferenceType, WeakKeyDictionary, ref
 
-from typing_extensions import Sentinel
-
 from datamodel_code_generator import _format_types
 from datamodel_code_generator._message_text import install_command, is_installed
 from datamodel_code_generator._module_paths import is_below_name, is_within_name
 from datamodel_code_generator._paths import working_directory
 from datamodel_code_generator._process import run_captured
+from datamodel_code_generator._process_state import ABSENT as _MISSING_PARENT_ATTRIBUTE
 from datamodel_code_generator._process_state import PROCESS_STATE_LOCK
 from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator.deprecations import warn_deprecated, warn_legacy_dependency
@@ -222,9 +221,6 @@ def _restore_watch_package(
         parent_module.__dict__.pop(child_name, None)
     else:
         setattr(parent_module, child_name, parent_attribute)
-
-
-_MISSING_PARENT_ATTRIBUTE = Sentinel("_MISSING_PARENT_ATTRIBUTE")
 
 
 def _fresh_watch_package(module: ModuleType) -> ModuleType:

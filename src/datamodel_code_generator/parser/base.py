@@ -53,6 +53,7 @@ from datamodel_code_generator._context_scope import context_values
 from datamodel_code_generator._graph import reaching
 from datamodel_code_generator._internal_utils import HashableComparable
 from datamodel_code_generator._internal_utils import get_most_of_parent as _get_most_of_parent
+from datamodel_code_generator._json_pointer import fragment_part as _fragment_part
 from datamodel_code_generator._json_pointer import fragment_tokens
 from datamodel_code_generator._lazy_exports import module_hooks as _module_hooks
 from datamodel_code_generator._model_keys import ModelKey, is_item_counts_site, model_key_of
@@ -440,8 +441,9 @@ class StdoutBindingContext(NamedTuple):
 
 
 def _source_path_from_reference_path(reference_path: str) -> list[str] | None:
-    _, separator, fragment = reference_path.partition("#")
-    return list(tokens) if separator and (tokens := fragment_tokens(fragment)) is not None else None
+    if (fragment := _fragment_part(reference_path)) is None:
+        return None
+    return list(tokens) if (tokens := fragment_tokens(fragment)) is not None else None
 
 
 def _metadata_location(location: str, input_document: str | None) -> str:
