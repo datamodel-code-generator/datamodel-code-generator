@@ -1,16 +1,20 @@
-"""A local HTTP/2 TLS server whose response headers precede a delayed body."""
+"""A local HTTP/2 TLS server whose response headers precede a body it can hold back."""
 
 from __future__ import annotations
 
 import ssl
 import threading
-import time
+from contextlib import contextmanager
 from socketserver import BaseRequestHandler, ThreadingTCPServer
+from typing import TYPE_CHECKING
 
 import h2.config
 import h2.connection
 import h2.events
 import trustme
+
+if TYPE_CHECKING:
+    from collections.abc import Generator
 
 
 class _Handler(BaseRequestHandler):
@@ -37,19 +41,19 @@ class _Handler(BaseRequestHandler):
                         [(":status", "200"), ("content-type", "application/octet-stream")],
                     )
                     self.request.sendall(connection.data_to_send())
-                    time.sleep(self.server.delay)
+                    self.server.released.wait()
                     connection.send_data(event.stream_id, b"ready", end_stream=True)
             if outgoing := connection.data_to_send():
                 self.request.sendall(outgoing)
 
 
 class Http2Fixture(ThreadingTCPServer):
-    """Serve delayed bodies on localhost over an independently trusted HTTP/2 TLS connection."""
+    """Serve small bodies on localhost over an independently trusted HTTP/2 TLS connection."""
 
     daemon_threads = True
 
-    def __init__(self, delay: float) -> None:
-        """Listen on localhost, delaying each body by the given seconds."""
+    def __init__(self) -> None:
+        """Listen on localhost, sending each body after its headers unless it is held."""
         authority = trustme.CA()
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.minimum_version = ssl.TLSVersion.TLSv1_2
@@ -57,7 +61,8 @@ class Http2Fixture(ThreadingTCPServer):
         authority.issue_cert("localhost").configure_cert(context)
         self.client_context = ssl.create_default_context()
         authority.configure_trust(self.client_context)
-        self.delay = delay
+        self.released = threading.Event()
+        self.released.set()
         self.requests = 0
         self.protocols: list[str | None] = []
         super().__init__(("127.0.0.1", 0), _Handler)
@@ -66,8 +71,17 @@ class Http2Fixture(ThreadingTCPServer):
         self._thread = threading.Thread(target=self.serve_forever, kwargs={"poll_interval": 0.005}, daemon=True)
         self._thread.start()
 
+    @contextmanager
+    def held(self) -> Generator[None]:
+        """Send the headers of the block's requests, and their bodies only once the block ends."""
+        self.released.clear()
+        try:
+            yield
+        finally:
+            self.released.set()
+
     def handle_error(self, request: object, client_address: object) -> None:
-        """Accept a client closing its socket before the server finishes its delayed body."""
+        """Accept a client closing its socket before the server sends the body it held."""
 
     def stop(self) -> None:
         """Stop accepting connections and release the listening socket."""
