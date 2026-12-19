@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import importlib
-import time
+import threading
+from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
 import httpx2
@@ -22,27 +23,34 @@ from tests.api_generation.support.client_runtime import (
 from tests.api_generation.support.fixture_http2 import Http2Fixture
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Callable, Iterator
+    from collections.abc import AsyncIterator, Callable, Generator, Iterator
     from types import ModuleType
 
 
-class _DelayedBody(httpx2.SyncByteStream):
-    """Let the TLS server send headers before it waits to send the response body."""
+class _HeldBody(httpx2.SyncByteStream):
+    """Let the TLS server send headers, then keep the response body until it is released."""
 
-    def __init__(self, delay: float) -> None:
-        self.delay = delay
+    def __init__(self, released: threading.Event) -> None:
+        self.released = released
 
     def __iter__(self) -> Iterator[bytes]:
-        time.sleep(self.delay)
+        self.released.wait()
         yield b"ready"
 
 
-def _delayed(delay: float, status: int = 200) -> Callable[[httpx2.Request], httpx2.Response]:
-    return lambda _: httpx2.Response(
-        status,
-        headers={"content-type": "text/plain", "content-length": "5"},
-        stream=_DelayedBody(delay),
-    )
+@contextmanager
+def _held(exchange: Exchange, status: int = 200) -> Generator[None]:
+    """Answer the next request with headers whose body does not come before the block ends.
+
+    A body that comes a fixed time after a deadline still reaches a read the machine resumes too late.
+    """
+    released = threading.Event()
+    headers = {"content-type": "text/plain", "content-length": "5"}
+    exchange.respond(lambda _: httpx2.Response(status, headers=headers, stream=_HeldBody(released)))
+    try:
+        yield
+    finally:
+        released.set()
 
 
 class _ReadCapFailure(httpx2.SyncByteStream, httpx2.AsyncByteStream):
@@ -128,12 +136,14 @@ def deadline_streams(package: ModuleType, lines: list[str]) -> None:
     options = importlib.import_module(f"{package.__name__}.options")
     exchange = Exchange(lines)
     with exchange.client() as native_client_148, package.Client(http_client=native_client_148) as api:
-        exchange.respond(_delayed(1.5))
-        with api.with_streaming_response.request_raw(
-            "GET",
-            "https://example.com/handoff",
-            options=options.RequestOptions(total_timeout=1),
-        ) as response:
+        with (
+            _held(exchange),
+            api.with_streaming_response.request_raw(
+                "GET",
+                "https://example.com/handoff",
+                options=options.RequestOptions(total_timeout=1),
+            ) as response,
+        ):
             record(lines, "stream read past the acquisition deadline", response.read)
         for label, timeout in (("default", options.UNSET), ("disabled", httpx2.Timeout(5.0, read=None))):
             seen: list[float | None] = []
@@ -149,22 +159,24 @@ def deadline_streams(package: ModuleType, lines: list[str]) -> None:
             ("idle", options.RequestOptions(total_timeout=5, timeout=httpx2.Timeout(5.0, read=0.2))),
             ("read", options.RequestOptions(timeout=httpx2.Timeout(5.0, read=0.2))),
         ):
-            exchange.respond(_delayed(2))
-            with api.with_streaming_response.request_raw(
-                "GET", f"https://example.com/{label}", options=settings
-            ) as response:
+            with (
+                _held(exchange),
+                api.with_streaming_response.request_raw(
+                    "GET", f"https://example.com/{label}", options=settings
+                ) as response,
+            ):
                 lines.append(f"  stream {label} {outcome(response.read).partition(' secondary ')[0]}")
         for status in (200, 503):
-            exchange.respond(_delayed(2, status))
-            record(
-                lines,
-                f"buffered acquisition {status}",
-                lambda: api.request_raw(
-                    "GET",
-                    "https://example.com/buffered",
-                    options=options.RequestOptions(total_timeout=1, max_retries=0),
-                ),
-            )
+            with _held(exchange, status):
+                record(
+                    lines,
+                    f"buffered acquisition {status}",
+                    lambda: api.request_raw(
+                        "GET",
+                        "https://example.com/buffered",
+                        options=options.RequestOptions(total_timeout=1, max_retries=0),
+                    ),
+                )
         exchange.respond(raw_response(200, b'{"ready":true}', "application/json"))
         saved = api.request_raw("GET", "https://example.com/saved")
         for primary in (False, True):
@@ -216,7 +228,7 @@ def _interruptions(package: ModuleType, lines: list[str]) -> None:
 
 def _http2(package: ModuleType, lines: list[str]) -> None:
     options = importlib.import_module(f"{package.__name__}.options")
-    server = Http2Fixture(0)
+    server = Http2Fixture()
     try:
         with (
             httpx2.Client(http1=False, http2=True, verify=server.client_context, trust_env=False) as http,
@@ -224,12 +236,14 @@ def _http2(package: ModuleType, lines: list[str]) -> None:
         ):
             warmed = api.request_raw("GET", server.url, options=options.RequestOptions(total_timeout=10))
             lines.append(f"  HTTP2 sync warm connection {warmed.read()!r}")
-            server.delay = 1.5
-            with api.with_streaming_response.request_raw(
-                "GET",
-                server.url,
-                options=options.RequestOptions(total_timeout=1),
-            ) as response:
+            with (
+                server.held(),
+                api.with_streaming_response.request_raw(
+                    "GET",
+                    server.url,
+                    options=options.RequestOptions(total_timeout=1),
+                ) as response,
+            ):
                 record(lines, "HTTP2 stream read past the acquisition deadline", response.read)
         lines.append(f"  HTTP2 sync protocols {server.protocols!r} requests {server.requests}")
     finally:
@@ -240,13 +254,13 @@ async def _async_streams(package: ModuleType, lines: list[str]) -> None:
     options = importlib.import_module(f"{package.__name__}.options")
     exchange = Exchange(lines)
     async with exchange.async_client() as native_client_268, package.AsyncClient(http_client=native_client_268) as api:
-        exchange.respond(_delayed(1.5))
-        async with api.with_streaming_response.request_raw(
-            "GET",
-            "https://example.com/handoff",
-            options=options.RequestOptions(total_timeout=1),
-        ) as response:
-            await arecord(lines, "async stream read past the acquisition deadline", response.read)
+        with _held(exchange):
+            async with api.with_streaming_response.request_raw(
+                "GET",
+                "https://example.com/handoff",
+                options=options.RequestOptions(total_timeout=1),
+            ) as response:
+                await arecord(lines, "async stream read past the acquisition deadline", response.read)
         for label, timeout in (("default", options.UNSET), ("disabled", httpx2.Timeout(5.0, read=None))):
             seen: list[float | None] = []
             exchange.respond(_read_cap_failure(seen))
@@ -261,32 +275,34 @@ async def _async_streams(package: ModuleType, lines: list[str]) -> None:
             ("idle", options.RequestOptions(total_timeout=5, timeout=httpx2.Timeout(5.0, read=0.2))),
             ("read", options.RequestOptions(timeout=httpx2.Timeout(5.0, read=0.2))),
         ):
-            exchange.respond(_delayed(2))
-            async with api.with_streaming_response.request_raw(
-                "GET", f"https://example.com/{label}", options=settings
-            ) as response:
-                lines.append(f"  async stream {label} {(await aoutcome(response.read)).partition(' secondary ')[0]}")
-        exchange.respond(_delayed(2))
-        await arecord(
-            lines,
-            "async buffered acquisition",
-            lambda: api.request_raw(
-                "GET",
-                "https://example.com/buffered",
-                options=options.RequestOptions(total_timeout=1, max_retries=0),
-            ),
-        )
-        exchange.respond(_delayed(2))
-        async with api.with_streaming_response.request_raw("GET", "https://example.com/native-cancel") as response:
-            reader = asyncio.create_task(response.read())
-            await asyncio.sleep(0)
-            reader.cancel()
-            try:
-                await reader
-            except asyncio.CancelledError:
-                lines.append("  async stream native cancellation propagated")
-            else:
-                lines.append("  async stream native cancellation not propagated")
+            with _held(exchange):
+                async with api.with_streaming_response.request_raw(
+                    "GET", f"https://example.com/{label}", options=settings
+                ) as response:
+                    lines.append(
+                        f"  async stream {label} {(await aoutcome(response.read)).partition(' secondary ')[0]}"
+                    )
+        with _held(exchange):
+            await arecord(
+                lines,
+                "async buffered acquisition",
+                lambda: api.request_raw(
+                    "GET",
+                    "https://example.com/buffered",
+                    options=options.RequestOptions(total_timeout=1, max_retries=0),
+                ),
+            )
+        with _held(exchange):
+            async with api.with_streaming_response.request_raw("GET", "https://example.com/native-cancel") as response:
+                reader = asyncio.create_task(response.read())
+                await asyncio.sleep(0)
+                reader.cancel()
+                try:
+                    await reader
+                except asyncio.CancelledError:
+                    lines.append("  async stream native cancellation propagated")
+                else:
+                    lines.append("  async stream native cancellation not propagated")
         exchange.respond(raw_response(200, b'{"ready":true}', "application/json"))
         saved = await api.request_raw("GET", "https://example.com/saved")
         for action in ("read", "iter_bytes", "iter_raw_bytes", "raise_for_status"):
@@ -388,7 +404,7 @@ async def _async_interruptions(package: ModuleType, lines: list[str]) -> None:
 
 async def _async_http2(package: ModuleType, lines: list[str]) -> None:
     options = importlib.import_module(f"{package.__name__}.options")
-    server = Http2Fixture(0)
+    server = Http2Fixture()
     try:
         async with (
             httpx2.AsyncClient(http1=False, http2=True, verify=server.client_context, trust_env=False) as http,
@@ -396,13 +412,13 @@ async def _async_http2(package: ModuleType, lines: list[str]) -> None:
         ):
             warmed = await api.request_raw("GET", server.url, options=options.RequestOptions(total_timeout=10))
             lines.append(f"  HTTP2 async warm connection {await warmed.read()!r}")
-            server.delay = 1.5
-            async with api.with_streaming_response.request_raw(
-                "GET",
-                server.url,
-                options=options.RequestOptions(total_timeout=1),
-            ) as response:
-                await arecord(lines, "HTTP2 async stream read past the acquisition deadline", response.read)
+            with server.held():
+                async with api.with_streaming_response.request_raw(
+                    "GET",
+                    server.url,
+                    options=options.RequestOptions(total_timeout=1),
+                ) as response:
+                    await arecord(lines, "HTTP2 async stream read past the acquisition deadline", response.read)
         lines.append(f"  HTTP2 async protocols {server.protocols!r} requests {server.requests}")
     finally:
         server.stop()
