@@ -3024,6 +3024,7 @@ def test_watch_with_no_collected_dependencies_stops_cleanly(tmp_path: Path) -> N
 
 
 WATCH_STEPS_TIMEOUT_SECONDS = 60.0
+PENDING_SUFFIX = ".pending"
 
 
 @dataclass(frozen=True)
@@ -3083,7 +3084,8 @@ def _watch_in_steps(
     generation after the last step stops watch mode. With ``late_events``, each batch of events arrives after two polls
     without events, as on a slow runner: when a dependency changed, those polls start a fingerprint fallback, and the
     batch arrives once the generation it started has ended. The changes before ``_OnceHandled`` steps and those of
-    ``_Announced`` steps arrive as the batches those steps describe.
+    ``_Announced`` steps arrive as the batches those steps describe; no batch names the pending file of a
+    ``_write_atomically``, which a poll may or may not see.
     """
     import watchfiles
 
@@ -3142,7 +3144,9 @@ def _watch_in_steps(
             if announcement:
                 yield from deliver(announcement)
             yield from deliver({
-                (change, path) for change, path in reported if Path(path).resolve() not in dropped_paths
+                (change, path)
+                for change, path in reported
+                if not path.endswith(PENDING_SUFFIX) and Path(path).resolve() not in dropped_paths
             })
 
     def run_once_handled(step: _OnceHandled) -> None:
@@ -3209,7 +3213,7 @@ def _watch_in_steps(
 
 
 def _write_atomically(path: Path, content: str) -> None:
-    pending = path.with_name(f".{path.name}.pending")
+    pending = path.with_name(f".{path.name}{PENDING_SUFFIX}")
     pending.write_text(content, encoding="utf-8")
     pending.replace(path)
 
