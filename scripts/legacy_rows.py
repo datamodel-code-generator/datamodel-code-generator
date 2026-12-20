@@ -2307,10 +2307,11 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
     LegacyRow(
         "legacy-custom-type-root-keeps-subscript",
         (
-            "a Pydantic v2 root model whose value is a class that `customTypePath` names is written "
-            "`RootModel[<class>]` without `arbitrary_types_allowed`, as in 0.104.0, so a class Pydantic builds only "
-            "with the key fails to import; with the option the root takes `RootModel[Any]`, the key and the class on "
-            "`root` (`_counts_classes_named_by_text`, `JsonSchemaParser._custom_type`)"
+            "a Pydantic v2 root model whose value is a class that `customTypePath` or `x-python-import` names is "
+            "written `RootModel[<class>]` without `arbitrary_types_allowed`, as in 0.104.0, so a class Pydantic builds "
+            "only with the key fails to import; with the option the root takes `RootModel[Any]`, the key and the class "
+            "on `root` (`_counts_classes_named_by_text`, `JsonSchemaParser._custom_type`, "
+            "`JsonSchemaParser._python_import_type_maker`)"
         ),
         fix=7593,
         witness=(

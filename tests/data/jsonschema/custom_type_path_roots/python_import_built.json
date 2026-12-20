@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Status": {"type": "integer", "x-python-import": {"module": "http", "name": "HTTPStatus"}},
+    "Moment": {"type": "string", "x-python-import": {"module": "datetime", "name": "datetime"}},
+    "Key": {"type": "string", "x-python-import": {"module": "uuid", "name": "UUID"}},
+    "Amount": {"type": "number", "x-python-import": {"module": "decimal", "name": "Decimal"}},
+    "Anything": {"x-python-import": {"module": "typing", "name": "Any"}},
+    "Statuses": {"type": "array", "items": {"$ref": "#/$defs/Status"}},
+    "StatusOrText": {"anyOf": [{"$ref": "#/$defs/Status"}, {"type": "string"}]},
+    "Moments": {"type": "array", "items": {"$ref": "#/$defs/Moment"}},
+    "Keys": {"type": "object", "additionalProperties": {"$ref": "#/$defs/Key"}},
+    "Amounts": {"type": "array", "items": {"$ref": "#/$defs/Amount"}},
+    "Values": {"type": "array", "items": {"$ref": "#/$defs/Anything"}}
+  }
+}

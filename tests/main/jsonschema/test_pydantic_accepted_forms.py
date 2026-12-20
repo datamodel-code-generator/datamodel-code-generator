@@ -1949,6 +1949,24 @@ CUSTOM_TYPE_PATH_ROOT_PAYLOADS: dict[str, dict[str, dict[str, object]]] = {
         }
     },
     "date_holder": {"DateHolder": {"date": {"day": "2024-01-02"}, "text": {"day": "x"}, "missing": {}}},
+    "python_import": {
+        "Plain": {"queue": QUEUE, "object": {}},
+        "Items": {"queues": [QUEUE], "texts": ["x"]},
+        "Mapping": {"queues": {"k": QUEUE}, "texts": {"k": "x"}},
+        "Either": {"queue": QUEUE, "number": 3, "digits": "3", "text": "x"},
+        "Nullable": {"queue": QUEUE, "null": None, "object": {}},
+        "Markers": {"none": [], "texts": ["x"]},
+        "Batches": {"queues": [[QUEUE]], "texts": [["x"]]},
+        "Holder": {"queues": {"items": [QUEUE], "either": QUEUE}, "text": {"items": ["x"]}, "missing": {}},
+    },
+    "python_import_built": {
+        "Statuses": {"codes": [200, 404], "unknown": [1]},
+        "StatusOrText": {"code": 200, "text": "x", "unknown": 1},
+        "Moments": {"moments": ["2024-01-02T03:04:05"], "texts": ["x"]},
+        "Keys": {"keys": {"k": "12345678-1234-5678-1234-567812345678"}, "texts": {"k": "x"}},
+        "Amounts": {"amounts": ["1.5"], "texts": ["x"]},
+        "Values": {"values": [1, "x", None], "object": {}},
+    },
 }
 
 
@@ -2001,17 +2019,18 @@ RELEASED_PRESET = ("--preset", "standard-py311-20261127")
 
 @pytest.mark.cli_doc(
     options=[USE_ROOT_MODEL_ANY_FOR_CUSTOM_TYPE_PATH],
-    option_description="""Write a customTypePath root as RootModel[Any] with the class on root.
+    option_description="""Write a customTypePath or x-python-import root as RootModel[Any] with the class on root.
 
-A `pydantic_v2.BaseModel` root model whose root holds a class named by `customTypePath` is written as
-`RootModel[<class>]`, as 0.104.0 writes it. Pydantic builds the type in the brackets with the default config, before
+A `pydantic_v2.BaseModel` root model whose root holds a class named by `customTypePath` or `x-python-import` is written
+as `RootModel[<class>]`, as 0.104.0 writes it. Pydantic builds the type in the brackets with the default config, before
 the model's own config applies, so a module whose class Pydantic cannot build, such as `queue.Queue` or a plain class
 of the project, fails at import with `PydanticSchemaGenerationError`. With this option such a root is written as
 `RootModel[Any]` with `arbitrary_types_allowed=True` and the class on `root`, the form a root of an `--input-model`
 class takes, so the module imports and the root accepts an instance of the class. A class Pydantic builds anyway,
-such as `datetime.date`, takes the same form and parses the same values. A model that builds the class itself writes
-`arbitrary_types_allowed=True` with or without the option: through a type alias of the class
-(`--use-type-alias`), as a pydantic dataclass, whose roots are type aliases, or through a root that
+such as `datetime.date`, takes the same form and parses the same values; a class an `x-python-import` names that the
+generator writes itself, such as `datetime.datetime`, `decimal.Decimal` or `uuid.UUID`, keeps its root. A model that
+builds the class itself writes `arbitrary_types_allowed=True` with or without the option: through a type alias of the
+class (`--use-type-alias`), as a pydantic dataclass, whose roots are type aliases, or through a root that
 `--collapse-root-models` inlines. A model that names a root model gets no key.""",
     input_schema="jsonschema/custom_type_path_roots/root.json",
     cli_args=[USE_ROOT_MODEL_ANY_FOR_CUSTOM_TYPE_PATH],
@@ -2054,10 +2073,20 @@ such as `datetime.date`, takes the same form and parses the same values. A model
         _custom_type_path_root_case("date_holder", "collapse", COLLAPSE_ROOT_MODELS),
         _custom_type_path_root_case("date_holder", "type-alias", "--use-type-alias"),
         _custom_type_path_root_case("date_holder", "dataclass", *PYDANTIC_DATACLASS),
+        _custom_type_path_root_case("python_import", "default"),
+        _custom_type_path_root_case("python_import", "annotated", "--use-annotated"),
+        _custom_type_path_root_case("python_import", "root-alias", USE_ROOT_MODEL_TYPE_ALIAS),
+        _custom_type_path_root_case(
+            "python_import", "map-roots-as-classes", USE_ROOT_MODEL_TYPE_ALIAS, KEEP_CONSTRAINED_MAP_ROOTS_AS_CLASSES
+        ),
+        _custom_type_path_root_case("python_import", "every-ref", "--use-x-python-import-for-every-ref"),
+        _custom_type_path_root_case("python_import", "dataclass", *PYDANTIC_DATACLASS),
+        _custom_type_path_root_case("python_import_built", "default"),
+        _custom_type_path_root_case("python_import_built", "root-alias", USE_ROOT_MODEL_TYPE_ALIAS),
     ],
 )
 def test_custom_type_path_roots_import_under_an_option(tmp_path: Path, input_name: str, extra_args: list[str]) -> None:
-    """Import the roots of a ``customTypePath`` class and the models that hold them (#7593).
+    """Import the roots of a ``customTypePath`` or ``x-python-import`` class and the models that hold them (#7593).
 
     Each case generates without ``--use-root-model-any-for-custom-type-path`` (``default``) and with it (``option``),
     imports the module and parses Python payloads, a ``queue.Queue`` among them. By default a root of the class
@@ -2074,6 +2103,10 @@ def test_custom_type_path_roots_import_under_an_option(tmp_path: Path, input_nam
     type alias or as a pydantic dataclass, writes the key in both runs: ``Holder`` imported in none of them before,
     ``DateHolder`` imported before and parses the same values. Type aliases and pydantic dataclass roots write no
     root model and stay as they are.
+    ``python_import`` names the class by ``x-python-import`` (#8252), ``Markers`` a nested one by its ``qualname``: the
+    option writes its roots the same way, ``Batches``, a root of such a root, keeps its form. In ``python_import_built``
+    a root of an enum takes the form too and parses the same values; a root of a class the generator writes itself
+    (``datetime``, ``UUID``, ``Decimal``, ``typing.Any``) is the same in both runs.
     """
     outcomes = ""
     for name, option_args in (("default", []), ("option", [USE_ROOT_MODEL_ANY_FOR_CUSTOM_TYPE_PATH])):

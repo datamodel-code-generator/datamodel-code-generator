@@ -1,0 +1,40 @@
+default
+Statuses
+codes: valid [<HTTPStatus.OK: 200>, <HTTPStatus.NOT_FOUND: 404>]
+unknown: enum
+StatusOrText
+code: valid <HTTPStatus.OK: 200>
+text: valid 'x'
+unknown: enum, string_type
+Moments
+moments: valid [datetime.datetime(2024, 1, 2, 3, 4, 5)]
+texts: datetime_from_date_parsing
+Keys
+keys: valid {'k': UUID('12345678-1234-5678-1234-567812345678')}
+texts: uuid_parsing
+Amounts
+amounts: valid [Decimal('1.5')]
+texts: decimal_parsing
+Values
+values: valid [1, 'x', None]
+object: list_type
+option
+Statuses
+codes: valid [<HTTPStatus.OK: 200>, <HTTPStatus.NOT_FOUND: 404>]
+unknown: enum
+StatusOrText
+code: valid <HTTPStatus.OK: 200>
+text: valid 'x'
+unknown: enum, string_type
+Moments
+moments: valid [datetime.datetime(2024, 1, 2, 3, 4, 5)]
+texts: datetime_from_date_parsing
+Keys
+keys: valid {'k': UUID('12345678-1234-5678-1234-567812345678')}
+texts: uuid_parsing
+Amounts
+amounts: valid [Decimal('1.5')]
+texts: decimal_parsing
+Values
+values: valid [1, 'x', None]
+object: list_type

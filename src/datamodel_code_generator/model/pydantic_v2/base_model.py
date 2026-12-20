@@ -1981,8 +1981,9 @@ def _holds_arbitrary_type(fields: Iterable[DataModelFieldBase], *, text: bool = 
     """Return whether a type of the fields is one a model builds only with ``arbitrary_types_allowed``.
 
     A type is one where the parser marked it (``needs_arbitrary_types``: a class of an input model, or a class named
-    by ``customTypePath`` under ``--use-root-model-any-for-custom-type-path``) or, with ``text``, where it is a class
-    named by text (``names_class_by_text``). Both are assumed to need the key, as the class is unknown.
+    by ``customTypePath`` or ``x-python-import`` under ``--use-root-model-any-for-custom-type-path``) or, with
+    ``text``, where it is a class named by text (``names_class_by_text``). Both are assumed to need the key, as the
+    class is unknown.
     """
     for field in fields:
         for data_type in (root,) if _is_plain_leaf(root := field.data_type) else root.all_data_types:

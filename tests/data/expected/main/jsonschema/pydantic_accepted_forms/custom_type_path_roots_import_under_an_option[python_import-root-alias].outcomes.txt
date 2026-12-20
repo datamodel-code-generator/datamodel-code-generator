@@ -1,0 +1,18 @@
+default
+Plain: import fails with PydanticSchemaGenerationError
+Items: import fails with PydanticSchemaGenerationError
+Mapping: import fails with PydanticSchemaGenerationError
+Either: import fails with PydanticSchemaGenerationError
+Nullable: import fails with PydanticSchemaGenerationError
+Markers: import fails with PydanticSchemaGenerationError
+Batches: import fails with PydanticSchemaGenerationError
+Holder: import fails with PydanticSchemaGenerationError
+option
+Plain: import fails with PydanticSchemaGenerationError
+Items: import fails with PydanticSchemaGenerationError
+Mapping: import fails with PydanticSchemaGenerationError
+Either: import fails with PydanticSchemaGenerationError
+Nullable: import fails with PydanticSchemaGenerationError
+Markers: import fails with PydanticSchemaGenerationError
+Batches: import fails with PydanticSchemaGenerationError
+Holder: import fails with PydanticSchemaGenerationError

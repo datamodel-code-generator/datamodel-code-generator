@@ -1,0 +1,38 @@
+[[change]]
+id = "root-model-any-for-python-import-classes"
+category = "decided-change"
+title = "--use-root-model-any-for-custom-type-path also takes the classes an x-python-import names"
+summary = "With --use-root-model-any-for-custom-type-path, which the dated presets since 20261128 set, a Pydantic v2 RootModel whose root holds a class an x-python-import names (the class itself, an array, a map, a union or a nullable of it) is now written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, as a customTypePath class already is. Before, such a root was RootModel[<class>] and the module failed at import for a class Pydantic does not build, such as logging.Logger. A root of a class Pydantic builds, such as an enum or a Pydantic model of the user's package, takes the same form: its name, fields and parsed values stay, its base changes from RootModel[<class>] to RootModel[Any], and under --use-root-model-type-alias it becomes a class instead of an alias. The classes the generator writes itself (datetime, Decimal, UUID and the typing forms) and the imports --input-model writes keep their roots. Without the option nothing changes."
+refs = ["#1", "#8252"]
+decision = ["#1"]
+kind = "default-output"
+action = "keep"
+source = "release-note"
+keep = { flags = ["--no-use-root-model-any-for-custom-type-path"], note = "The flag also keeps the roots of customTypePath classes as RootModel[<class>]." }
+covers = [
+    "build_preset_docs_script/build_preset_docs_json_format.txt",
+    "build_preset_docs_script/preset_metadata_renderers.preset_history_markdown.txt",
+    "build_preset_docs_script/preset_metadata_renderers.presets_json.txt",
+    "build_preset_docs_script/preset_metadata_renderers.presets_markdown.txt",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import_built-default].default.py",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import_built-default].option.py",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import_built-default].outcomes.txt",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import_built-root-alias].default.py",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import_built-root-alias].option.py",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import_built-root-alias].outcomes.txt",
+    "main/main_general/show_help[False].txt",
+    "main/main_general/show_help[True].txt",
+    "main_kr/generate_prompt_basic.stdout.txt",
+    "main_kr/generate_prompt_json.stdout.txt",
+    "main_kr/generate_prompt_with_list_options.stdout.txt",
+    "main_kr/generate_prompt_with_options.stdout.txt",
+    "main_kr/generate_prompt_with_question.stdout.txt",
+    "main_kr/help_shows_new_options.txt",
+    "prompt/generate_prompt_uses_default_parser_for_text_output.txt",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/custom_type_path_roots/python_import_built.json"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+aspects = ["config"]

@@ -1,0 +1,58 @@
+default
+Plain
+queue: PydanticSchemaGenerationError
+object: PydanticSchemaGenerationError
+Items
+queues: PydanticSchemaGenerationError
+texts: PydanticSchemaGenerationError
+Mapping
+queues: PydanticSchemaGenerationError
+texts: PydanticSchemaGenerationError
+Either
+queue: PydanticSchemaGenerationError
+number: PydanticSchemaGenerationError
+digits: PydanticSchemaGenerationError
+text: PydanticSchemaGenerationError
+Nullable
+queue: PydanticSchemaGenerationError
+null: PydanticSchemaGenerationError
+object: PydanticSchemaGenerationError
+Markers
+none: PydanticSchemaGenerationError
+texts: PydanticSchemaGenerationError
+Batches
+queues: PydanticSchemaGenerationError
+texts: PydanticSchemaGenerationError
+Holder
+queues: valid {'items': [QUEUE], 'either': QUEUE}
+text: is_instance_of
+missing: valid {'items': None, 'either': None}
+option
+Plain
+queue: PydanticSchemaGenerationError
+object: PydanticSchemaGenerationError
+Items
+queues: PydanticSchemaGenerationError
+texts: PydanticSchemaGenerationError
+Mapping
+queues: PydanticSchemaGenerationError
+texts: PydanticSchemaGenerationError
+Either
+queue: PydanticSchemaGenerationError
+number: PydanticSchemaGenerationError
+digits: PydanticSchemaGenerationError
+text: PydanticSchemaGenerationError
+Nullable
+queue: PydanticSchemaGenerationError
+null: PydanticSchemaGenerationError
+object: PydanticSchemaGenerationError
+Markers
+none: PydanticSchemaGenerationError
+texts: PydanticSchemaGenerationError
+Batches
+queues: PydanticSchemaGenerationError
+texts: PydanticSchemaGenerationError
+Holder
+queues: valid {'items': [QUEUE], 'either': QUEUE}
+text: is_instance_of
+missing: valid {'items': None, 'either': None}

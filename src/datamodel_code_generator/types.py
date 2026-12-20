@@ -799,7 +799,8 @@ class DataType(_BaseModel):  # noqa: PLR0904
     needs_arbitrary_types: bool = False
     """Whether the type names a class that Pydantic is assumed to build only with ``arbitrary_types_allowed``.
 
-    An input model's class, or with ``--use-root-model-any-for-custom-type-path`` a class named by ``customTypePath``.
+    An input model's class, or with ``--use-root-model-any-for-custom-type-path`` a class named by ``customTypePath``
+    or an ``x-python-import``.
     """
     names_unknown_class: bool = False
     """Whether the type is an ``x-python-type`` text on an object schema that names a class the generator does not know.
