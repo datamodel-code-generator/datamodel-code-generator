@@ -1,0 +1,31 @@
+openapi: 3.0.3
+info:
+  title: Jobs
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    Queue:
+      type: object
+      x-python-import:
+        module: queue
+        name: Queue
+    UrgentQueue:
+      description: A queue of its own class.
+      allOf:
+        - $ref: '#/components/schemas/Queue'
+    core.Queues:
+      type: array
+      items:
+        $ref: '#/components/schemas/Queue'
+    core.Jobs:
+      type: array
+      items:
+        customTypePath: queue.Queue
+    api.Holder:
+      type: object
+      properties:
+        queues:
+          $ref: '#/components/schemas/core.Queues'
+        jobs:
+          $ref: '#/components/schemas/core.Jobs'

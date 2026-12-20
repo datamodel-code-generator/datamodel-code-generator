@@ -2222,18 +2222,19 @@ def remove_unused_models(parser: ImportsHost[Any], state: _FinalizeState[Any]) -
     """Remove the unused models from their modules, and their imports from the module imports.
 
     A model leaves the output, and the store's emitted models, only when the list it leaves is the one its module
-    writes; the list the module structure recorded may be an earlier one.
+    writes; the list the module structure recorded may be an earlier one. A model that stays written keeps its imports;
+    ``remove_unused_imports`` takes those no written model names.
     """
     with cast("RenderReady", RENDER_READY.get()).import_view():
         for unused_model, module, models, written in unused_model_lists(parser, state):
             if unused_model in models:  # pragma: no branch
-                parser._import_ledger.remove(
-                    state.module_to_import[module],
-                    state.model_imports.get(unused_model, unused_model.imports),
-                    ImportProducer("unused-models", unused_model),
-                )
                 parser._graph_builder.set_module_models(models, [m for m in models if m is not unused_model])
                 if written:
+                    parser._import_ledger.remove(
+                        state.module_to_import[module],
+                        state.model_imports.get(unused_model, unused_model.imports),
+                        ImportProducer("unused-models", unused_model),
+                    )
                     parser._graph_builder.retire_model(unused_model)
 
 
