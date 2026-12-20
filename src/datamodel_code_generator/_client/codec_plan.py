@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Final, Literal, TypeAlias, get_args
 
 from datamodel_code_generator._client.model_facts import _name
@@ -201,6 +201,7 @@ class _Planner:
     def __init__(self, backend: CodecBackend, facts: ModelFacts) -> None:
         self.backend, self.facts = backend, facts
         self.symbols = facts.symbols
+        self.tables = replace(facts.tables, mapped=True)
         self.models: dict[SymbolId, Model] = {}
         self.building: set[SymbolId] = set()
         self.aliases: set[SymbolId] = set()
@@ -227,11 +228,13 @@ class _Planner:
     ) -> Shape:
         if is_none(value):
             return None
+        if isinstance(value, BoundType) and value.mapping is not None:
+            value = value.mapping
         if isinstance(value, UnionType):
             return self.union(value, schema, declared or value.discriminator)
         if isinstance(value, GeneratedSymbolType):
             symbol = self.symbols[value.symbol]
-            if (facts := self.facts.tables.wrapped(value, self.aliases)) is not None:
+            if (facts := self.tables.wrapped(value, self.aliases)) is not None:
                 self.aliases.add(value.symbol)
                 try:
                     return self.shape(facts.type, schema, declared or symbol.discriminator)
@@ -296,10 +299,7 @@ class _Planner:
         union the wrapped union merged the member from.
         """
         for member in members:
-            if (
-                isinstance(member, GeneratedSymbolType)
-                and (facts := self.facts.tables.wrapped(member, seen)) is not None
-            ):
+            if isinstance(member, GeneratedSymbolType) and (facts := self.tables.wrapped(member, seen)) is not None:
                 own = self.symbols[member.symbol].discriminator or (
                     facts.type.discriminator if isinstance(facts.type, UnionType) else None
                 )
@@ -329,7 +329,7 @@ class _Planner:
         model_shapes = [Class(GeneratedSymbolType(symbol)) for symbol in models]
         kinds: dict[JSONKind, Shape] = {}
         for member, shape in shapes:
-            found = self.facts.tables.json_kinds(member, "codec")
+            found = self.tables.json_kinds(member, "codec")
             for kind in (kind for kind in _ALL_KINDS if found is None or kind in found):
                 if (
                     kind in kinds

@@ -1,0 +1,16 @@
+openapi: 3.1.0
+info:
+  title: Mapping annotation of lists
+  version: "1"
+  description: A query object whose x-python-type names a mapping of lists, which the query string cannot spell.
+servers: [{url: "https://example.com"}]
+paths:
+  /mapping-of-lists:
+    get:
+      operationId: getMappingOfLists
+      parameters:
+        - name: labels
+          in: query
+          required: true
+          schema: {type: object, x-python-type: 'Mapping[str, Sequence[int]]'}
+      responses: {"204": {description: Done.}}

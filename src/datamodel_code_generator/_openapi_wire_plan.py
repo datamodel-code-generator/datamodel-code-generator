@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import copy
 from dataclasses import dataclass, replace
 from functools import cached_property
 from math import isfinite
@@ -156,6 +157,7 @@ class BatchTables:
 
 class _WirePlanner:
     def __init__(self, tables: BatchTables, *, writes: bool = False, brackets: bool = False) -> None:
+        """Give a planner that `writes` one that reads no annotation as a mapping, for a plan refused as one."""
         self.tables = tables
         self.writes = writes
         self.brackets = brackets
@@ -165,6 +167,8 @@ class _WirePlanner:
         self.uses = tables.uses
         self.order = tables.order
         self.schemes = tables.schemes
+        self.as_text: _WirePlanner | None = None
+        self.as_text = copy(self) if writes else None
 
 
 def declared_media(name: str) -> tuple[str, str | None]:
@@ -364,6 +368,8 @@ def _form(
         )
         encoded = _distinct(bound, [field.name for field in fields], encoded)
     except _PlanError as error:
+        if planner.as_text is not None:
+            return _form(planner.as_text, use, encodings)
         _refused(planner, error, use.id.owner, (use.id,))
         return None
     return use.id, fields, additional, encoded
@@ -385,6 +391,8 @@ def _styles(
         names = [member.name for member in form_members(planner.kinds, bound) if member.name not in styled]
         encoded = _distinct(bound, names, encoded)
     except _PlanError as error:
+        if planner.as_text is not None:
+            return _styles(planner.as_text, use, encodings)
         _refused(planner, error, use.id.owner, (use.id,))
         return None
     return use.id, encoded
@@ -654,6 +662,8 @@ def _planned(
     try:
         return _parameter(planner, declaration, names, written=written)
     except _PlanError as error:
+        if planner.as_text is not None:
+            return _planned(planner.as_text, operation, declaration, names, written=written)
         _refused(planner, error, operation, type_uses(declaration))
     return None
 
@@ -960,7 +970,9 @@ def _finite(planner: _WirePlanner, declaration: WireDeclaration) -> None:
 def _schema_use(planner: _WirePlanner, uses: tuple[TypeUseId, ...], source: SourceLocation) -> TypeUseBinding:
     if not (found := [use for item in uses if (use := planner.uses.get(item)) is not None and use.schema]):
         raise _PlanError(source, "A style-based parameter requires a schema")
-    return min(found, key=lambda use: planner.order[use.id])
+    use = min(found, key=lambda use: planner.order[use.id])
+    objects = None if planner.as_text is None or use.encoding is None else use.encoding.objects
+    return use if objects is None else replace(use, encoding=objects)
 
 
 def _located(use: TypeUseBinding) -> SourceLocation:

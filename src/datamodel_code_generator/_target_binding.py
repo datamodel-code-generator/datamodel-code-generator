@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from ast import literal_eval
 from contextlib import contextmanager, suppress
+from copy import copy
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from functools import cached_property
@@ -27,6 +28,7 @@ from typing_extensions import override
 
 from datamodel_code_generator._asyncapi_connections import ReadMember, Walk, WalkedMessage, read
 from datamodel_code_generator._container_kinds import (
+    BUILTIN_CONTAINERS,
     CONTAINER_FLAGS,
     CONTAINERS,
     ITEM_CONTAINERS,
@@ -34,6 +36,7 @@ from datamodel_code_generator._container_kinds import (
     SLOT_CLASSES,
     WRITTEN_CONTAINERS,
     given_container_of,
+    is_mapping_class,
     written_slot,
 )
 from datamodel_code_generator._document_reader import MISSING, as_mapping, descend, document_statuses, string_key
@@ -53,6 +56,15 @@ from datamodel_code_generator._openapi_paths import inherited_security
 from datamodel_code_generator._openapi_wire_plan import EVENT_STREAM, FORMS, message_codec, message_kind
 from datamodel_code_generator._paths import file_uri
 from datamodel_code_generator._python_syntax import subscript_text
+from datamodel_code_generator._python_type_annotation import (
+    PythonTypeBoundName,
+    PythonTypeExpr,
+    PythonTypeName,
+    PythonTypeRuntimeSymbol,
+    PythonTypeSubscript,
+    render_python_type_expr,
+    rewrite_python_type_expr,
+)
 from datamodel_code_generator._runtime.model_codecs.media import media_kind, normalized
 from datamodel_code_generator._shared_types import Error, SchemaParseError
 from datamodel_code_generator._site_facts import ANNOTATION_KEYWORDS, site_facts_of
@@ -1802,13 +1814,6 @@ class _Hints:
 
         The model generator's own aliases of those names stay out of the text, so a target module names them itself.
         """
-        from datamodel_code_generator._python_type_annotation import (  # noqa: PLC0415
-            PythonTypeBoundName,
-            PythonTypeRuntimeSymbol,
-            render_python_type_expr,
-            rewrite_python_type_expr,
-        )
-
         slots: dict[str, str] = {}
 
         def placeholder(import_: Import) -> str:
@@ -1921,7 +1926,7 @@ class _Projector:
 
     def _base(self, data_type: DataType) -> TypeView | None:
         if data_type.python_type is not None:
-            return BoundType(data_type.python_type, self.hints.leaf(data_type))
+            return BoundType(data_type.python_type, self.hints.leaf(data_type), _mapping(data_type.python_type))
         if data_type.type is not None:
             return self._atomic(data_type)
         if data_type.data_types or data_type.is_tuple:
@@ -2169,7 +2174,8 @@ class _Projector:
             case ImportedType():
                 return ImportedType(resolve(value.import_), value.qualified_suffix)
             case BoundType():
-                return replace(value, binding=_bound(value.binding, resolve))
+                mapping = None if value.mapping is None else self._imports(value.mapping)
+                return replace(value, binding=_bound(value.binding, resolve), mapping=mapping)
             case GenericType():
                 return replace(
                     value,
@@ -2200,13 +2206,29 @@ def _argument_import(value: TypeArgument, resolve: Callable[[Import], Import]) -
     return replace(value, import_=resolve(value.import_)) if isinstance(value, ImportedExpression) else value
 
 
-def _bound(value: BoundPythonType, resolve: Callable[[Import], Import]) -> BoundPythonType:
-    from datamodel_code_generator._python_type_annotation import (  # noqa: PLC0415
-        PythonTypeBoundName,
-        PythonTypeRuntimeSymbol,
-        rewrite_python_type_expr,
-    )
+def _mapping(binding: BoundPythonType) -> GenericType | UnionType | None:
+    """Return the mapping an annotation names, alone or with None, its container arguments annotations of their own."""
 
+    def named(item: PythonTypeExpr) -> TypeView:
+        match item:
+            case PythonTypeName(value=name) if name in _BUILTINS and name not in BUILTIN_CONTAINERS:
+                return _BUILTINS[name]
+            case PythonTypeBoundName():
+                return ImportedType(Import(import_=item.import_name, from_=item.import_from))
+        return BoundType(part := replace(binding, expression=item), mapping=_mapping(part))
+
+    if len(choices := binding.union_choices()) != 1 or not isinstance(found := choices[0], PythonTypeExpr):
+        return None
+    base, arguments = (found.base, found.arguments) if isinstance(found, PythonTypeSubscript) else (found, ())
+    known = isinstance(base, PythonTypeBoundName) and is_mapping_class(base.import_name, base.import_from)
+    if not known and base != PythonTypeName("dict"):
+        return None
+    items = tuple(map(named, arguments)) or (_BUILTINS["str"], ImportedType(IMPORT_ANY))
+    mapping = GenericType(_BUILTINS["dict"], items, slot="dict")
+    return mapping if found == binding.expression else UnionType((mapping, NoneType()), preserve_order=False)
+
+
+def _bound(value: BoundPythonType, resolve: Callable[[Import], Import]) -> BoundPythonType:
     resolved = tuple(resolve(import_) for import_ in value.imports)
     names = {
         (original.from_, original.import_, original.binding_name): actual
@@ -3614,8 +3636,11 @@ class _UseFacts(_SchemaUses):
         )
 
     def encodings(self) -> None:
+        mapped = copy(self)
+        mapped.tables = replace(self.tables, mapped=True)
         for use, members in self.texts.items():
-            self.uses[use] = replace(self.uses[use], encoding=self.encoding(self.uses[use], members=members))
+            facts, maps = (item.encoding(self.uses[use], members=members) for item in (self, mapped))
+            self.uses[use] = replace(self.uses[use], encoding=facts if maps == facts else replace(facts, objects=maps))
 
 
 class _Octets(_UseFacts):
@@ -4791,7 +4816,6 @@ if TYPE_CHECKING:
         ReadServer,
     )
     from datamodel_code_generator._model_keys import ModelKey
-    from datamodel_code_generator._python_type_annotation import PythonTypeExpr
     from datamodel_code_generator._python_type_binding import BoundPythonType
     from datamodel_code_generator._runtime.model_codecs.media import LexicalKind, MediaKind
     from datamodel_code_generator._site_facts import Projection, SiteFacts, TypeUseRole

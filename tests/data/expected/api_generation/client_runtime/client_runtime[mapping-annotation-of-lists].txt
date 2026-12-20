@@ -1,0 +1,6 @@
+# mapping-annotation-of-lists pydantic_v2.BaseModel
+  > GET https://example.com/mapping-of-lists
+    [host: example.com, accept-encoding: gzip, deflate] b''
+  {} = None
+  {'a': [1, 2]} ! DecodeError: DecodeError(operation_id='getMappingOfLists', reason='unencodable', location='query.labels') [operation_id='getMappingOfLists', location=('query', 'labels'), body_bytes=b'', truncated=False, cause=ParameterEncodingError('The list value does not have the string lexical kind')] unencodable
+  unused responders: 1

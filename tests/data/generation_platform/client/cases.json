@@ -847,6 +847,16 @@
     },
     "modules": [["models.py"], ["client", "_operations.py"], ["client", "_generated", "model_bindings.py"]]
   },
+  "mapping-annotation-of-lists": {
+    "input": "mapping-annotation-of-lists.yaml",
+    "backends": ["pydantic_v2.BaseModel"],
+    "modules": [["models.py"], ["client", "_operations.py"]]
+  },
+  "mapping-annotations": {
+    "input": "mapping-annotations.yaml",
+    "backends": ["pydantic_v2.BaseModel"],
+    "modules": [["models.py"], ["client", "_operations.py"]]
+  },
   "held-extras": {
     "input": "held-extras.yaml",
     "backends": ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"],

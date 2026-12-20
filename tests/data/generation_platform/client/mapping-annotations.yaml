@@ -1,0 +1,100 @@
+openapi: 3.1.0
+info:
+  title: Mapping annotations
+  version: "1"
+  description: >-
+    Objects that leave their properties to an x-python-type naming a mapping, sent as query parameters and as a
+    URL-encoded body, and two places no object is written in, a joined cookie and a property of a URL-encoded body.
+servers: [{url: "https://example.com"}]
+paths:
+  /dict:
+    get:
+      operationId: getDict
+      parameters:
+        - name: labels
+          in: query
+          required: true
+          schema: {type: object, x-python-type: 'dict[str, int]'}
+      responses: {"204": {description: Done.}}
+  /dict-or-none:
+    get:
+      operationId: getDictOrNone
+      parameters:
+        - name: labels
+          in: query
+          required: true
+          schema: {type: [object, 'null'], x-python-type: 'dict[str, int] | None'}
+      responses: {"204": {description: Done.}}
+  /dict-of-any:
+    get:
+      operationId: getDictOfAny
+      parameters:
+        - name: labels
+          in: query
+          required: true
+          schema: {type: object, x-python-type: 'dict[str, Any]'}
+      responses: {"204": {description: Done.}}
+  /bare-dict:
+    get:
+      operationId: getBareDict
+      parameters:
+        - name: labels
+          in: query
+          required: true
+          schema: {type: object, x-python-type: dict}
+      responses: {"204": {description: Done.}}
+  /deep:
+    get:
+      operationId: getDeep
+      parameters:
+        - name: labels
+          in: query
+          required: true
+          style: deepObject
+          explode: true
+          schema: {type: object, x-python-type: 'dict[str, int]'}
+      responses: {"204": {description: Done.}}
+  /component:
+    get:
+      operationId: getComponent
+      parameters:
+        - name: labels
+          in: query
+          required: true
+          schema: {$ref: '#/components/schemas/Counts'}
+      responses: {"204": {description: Done.}}
+  /form:
+    post:
+      operationId: postForm
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: {$ref: '#/components/schemas/Counts'}
+      responses: {"204": {description: Done.}}
+  /joined-cookie:
+    get:
+      operationId: getJoinedCookie
+      parameters:
+        - {name: page, in: query, schema: {type: integer}}
+        - name: labels
+          in: cookie
+          explode: false
+          schema: {type: object, x-python-type: 'dict[str, int]'}
+      responses: {"204": {description: Done.}}
+  /form-property:
+    post:
+      operationId: postFormProperty
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name: {type: string}
+                labels: {type: [object, 'null'], x-python-type: 'dict[str, int] | None'}
+      responses: {"204": {description: Done.}}
+components:
+  schemas:
+    Counts: {type: object, x-python-type: 'dict[str, int]'}

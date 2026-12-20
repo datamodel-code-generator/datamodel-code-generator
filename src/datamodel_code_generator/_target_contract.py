@@ -217,10 +217,11 @@ class ImportedType:
 
 @dataclass(frozen=True, slots=True)
 class BoundType:
-    """Reuse an existing immutable semantic Python annotation without reparsing it."""
+    """Reuse an existing immutable semantic Python annotation without reparsing it, and the `mapping` it names."""
 
     binding: BoundPythonType
     hint: ModelHint | None = dataclasses.field(default=None, compare=False, repr=False)
+    mapping: GenericType | UnionType | None = dataclasses.field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -532,7 +533,7 @@ class EncodingFacts:
     is, and the type of their values, when the model it holds, or a base of it, types them, or its mapping does.
     `declared` says the class it holds takes them by the configuration it applies, or as its schema's `true` or a
     schema where that configuration does not drop them, where one whose schema leaves them unsaid takes them by
-    default.
+    default. `objects` is the same by the mappings of its annotations (`BoundType.mapping`), where that differs.
     """
 
     value: TextShape
@@ -540,6 +541,7 @@ class EncodingFacts:
     members: tuple[tuple[str, TextShape], ...] = ()
     extras: tuple[SourceLocation, TypeView] | None = None
     declared: bool = False
+    objects: EncodingFacts | None = None
 
 
 @dataclass(frozen=True, slots=True)

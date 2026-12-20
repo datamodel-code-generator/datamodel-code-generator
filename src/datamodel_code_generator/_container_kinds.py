@@ -196,6 +196,12 @@ def is_known_typing_class(module: str | None, name: str) -> bool:
     return module in _KNOWN_TYPING_MODULES and name in _KNOWN_TYPING_NAMES
 
 
+def is_mapping_class(name: str, module: str | None = "typing") -> bool:
+    """Return whether a class an x-python-type names is a mapping container (``dict``, ``Mapping``, ...)."""
+    given = GIVEN_CONTAINERS.get(name) if is_known_typing_class(module, name) else None
+    return given is not None and given.slot in MAPPINGS.slots
+
+
 def given_container_of(name: str | None, slot: str) -> GivenContainer | None:
     """Return the container the class ``name`` an ``x-python-type`` names gives a node in ``slot``, if it gives one."""
     if name is None or (given := GIVEN_CONTAINERS[name]).slot != slot:

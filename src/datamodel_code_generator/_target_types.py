@@ -244,11 +244,12 @@ class TypeTables:
     """A batch's symbols by identity and its field bindings by consuming symbol, and the readers of types through them.
 
     A planner builds it once per batch (``of``) and the binder once over the tables it fills, so no reader indexes a
-    batch of its own.
+    batch of its own. With `mapped`, an annotation that names a mapping (``BoundType.mapping``) is read as one.
     """
 
     symbols: Mapping[SymbolId, FinalModelSymbol]
     members: Mapping[SymbolId, Sequence[FieldUseBinding]]
+    mapped: bool = False
 
     @classmethod
     def of(cls, batch: GeneratedTypeContractBatch) -> TypeTables:
@@ -299,6 +300,8 @@ class TypeTables:
         while True:
             if nullable and (member := sole_present(value)) is not None:
                 value = member
+            elif self.mapped and isinstance(value, BoundType) and value.mapping is not None:
+                value = value.mapping
             elif isinstance(value, GeneratedSymbolType) and value.symbol not in named:
                 named.append(value.symbol)
                 if not through(self.symbols[value.symbol]):
@@ -433,6 +436,8 @@ class TypeTables:
                 kinds = None
             case NoneType():
                 kinds = row.kinds & NULL_KINDS
+            case BoundType() if self.mapped and value.mapping is not None:
+                kinds = self._kinds(value.mapping, row, seen)
             case UnionType():
                 kinds = _joined(self._kinds(member, row, seen) for member in value.members)
             case ConstructorType():

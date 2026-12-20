@@ -52,6 +52,7 @@ from tests.api_generation.scenarios.client_headers import headers, native_bounda
 from tests.api_generation.scenarios.client_held_extras import held_extras
 from tests.api_generation.scenarios.client_hooks import hooks
 from tests.api_generation.scenarios.client_item_streams import item_streams
+from tests.api_generation.scenarios.client_mapping_annotations import mapping_annotation_of_lists, mapping_annotations
 from tests.api_generation.scenarios.client_missing_sentinel import missing_members
 from tests.api_generation.scenarios.client_mock_transport import mock_transport
 from tests.api_generation.scenarios.client_multipart import (
@@ -1141,6 +1142,12 @@ SCENARIOS: Final[dict[str, tuple[str, tuple[str, ...], Callable[[ModuleType, lis
     "allof-alias-members": ("allof-alias-members", _ALLOF_SITE_BACKENDS, allof_sites),
     "allof-read-through": ("allof-read-through", _ALLOF_SITE_BACKENDS, allof_sites),
     "allof-polymorphism-reused": ("allof-polymorphism-reused", _ALLOF_SITE_BACKENDS, allof_polymorphism),
+    "mapping-annotations": ("mapping-annotations", BACKENDS, mapping_annotations),
+    "mapping-annotation-of-lists": (
+        "mapping-annotation-of-lists",
+        ("pydantic_v2.BaseModel",),
+        mapping_annotation_of_lists,
+    ),
 }
 
 

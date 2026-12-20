@@ -1,0 +1,16 @@
+[[change]]
+id = "client-mapping-annotations-as-objects"
+category = "experimental"
+title = "Generated clients write an object typed by a mapping x-python-type as an object"
+summary = "A generated client now writes an object schema whose x-python-type names a mapping, such as dict[str, int], Mapping[str, Any], dict or dict[str, int] | None, as an object where the same schema with additionalProperties has a form: as a query, header, path or cookie parameter, as a URL-encoded body, and as a form member whose encoding gives it a style. Before, such a call worked only without the mapping and raised an unencodable error with one, an operation with such a deepObject, spaceDelimited or pipeDelimited parameter or such a URL-encoded body was left out of the client with a warning, and the dataclass and TypedDict clients had no conversion for the type. A response header of such a type is read as an object too. Where an object has no form, a cookie parameter with explode: false or a dict[str, int] | None property of a URL-encoded body without a style, the operation stays as it was: it is sent without the mapping and raises with one. A list as a value of the mapping still raises at the call, and a multipart body that is such a mapping as a whole is still left out. Signatures, the models and generated servers are unchanged."
+refs = ["#8315", "#7928"]
+decision = ["#8315"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+covers = [
+    "api_generation/client_generation/client_render[bound-text-import-overrides].pydantic_v2_BaseModel/",
+    "api_generation/client_runtime/client_runtime[mapping-annotation-of-lists].txt",
+    "api_generation/client_runtime/client_runtime[mapping-annotations].txt",
+]
