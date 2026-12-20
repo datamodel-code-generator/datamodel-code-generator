@@ -3622,24 +3622,22 @@ def test_validation_property_owner_scope(tmp_path: Path, roots: str, entrypoint:
     assert_output(json.dumps(dict(source_module.owner_calls), indent=2), name="counts")
     with _generated_model(output, f"owner_scope_{roots}", names[0]) as generated:
         module = sys.modules[generated.__module__]
-        for name, role in (
-            ("Plain", "plain_runtime"),
-            ("Duplicate", "duplicate_runtime"),
-            ("Container", "container_runtime"),
-            ("NestedDuplicate", "nestedduplicate_runtime"),
-            ("InlineDuplicate", "inlineduplicate_runtime"),
-        ):
-            if name not in names:
-                continue
+        for name in names:
             payload = {"first": 1, "second": 2, "third": 3} if name == "Plain" else {"wire": [1, 1, 2]}
             if name in {"Container", "NestedDuplicate", "InlineDuplicate"}:
                 payload = {"item": payload}
             for model in (getattr(source_module, name), getattr(module, name)):
                 instance = model.model_validate(payload)
-                assert_output(
-                    json.dumps(instance.model_dump(mode="json", by_alias=True), separators=(",", ":")),
-                    name=role,
-                )
+                dumped = json.dumps(instance.model_dump(mode="json", by_alias=True), separators=(",", ":"))
+                for expected_name, role in (
+                    ("Plain", "plain_runtime"),
+                    ("Duplicate", "duplicate_runtime"),
+                    ("Container", "container_runtime"),
+                    ("NestedDuplicate", "nestedduplicate_runtime"),
+                    ("InlineDuplicate", "inlineduplicate_runtime"),
+                ):
+                    if name == expected_name:
+                        assert_output(dumped, name=role)
 
 
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
