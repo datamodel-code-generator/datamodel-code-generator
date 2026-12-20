@@ -722,7 +722,7 @@ def _error_text(kind: str, message: str, limit: int) -> str:
     """
     if TREE_ROOT[0]:
         message = message.replace(TREE_ROOT[0], "<tree>")
-    message = re.sub(r" at 0x[0-9a-f]+", "", message)
+    message = re.sub(r" at 0x[0-9a-fA-F]+", "", message)
     text = message.splitlines()[0][:limit] if message else ""
     return f"{kind}: {text}"
 

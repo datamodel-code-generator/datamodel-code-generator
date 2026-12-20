@@ -1,0 +1,41 @@
+{
+  "decoders": {
+    "Model": "TypeError: Type '<Codec>' is not supported"
+  },
+  "items": {
+    "CODEC": {
+      "kind": "other",
+      "type": "Codec"
+    },
+    "Codec": {
+      "bases": [],
+      "kind": "class"
+    },
+    "Model": {
+      "bases": [
+        "Struct"
+      ],
+      "config": {},
+      "fields": {
+        "codec": {
+          "alias": null,
+          "ctype": "<Codec at 0x000001EAD7E73950>",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "<Codec at 0x000001EAD7E73950>",
+          "validation_alias": null
+        }
+      },
+      "kind": "msgspec.Struct",
+      "positional": [
+        "codec"
+      ]
+    }
+  },
+  "names": [
+    "CODEC",
+    "Codec",
+    "Model"
+  ]
+}
