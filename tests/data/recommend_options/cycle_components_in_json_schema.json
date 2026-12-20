@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "order": {
+      "$ref": "#/components/schemas/shop.Order"
+    }
+  },
+  "components": {
+    "schemas": {
+      "shop.Order": {
+        "type": "object",
+        "properties": {
+          "customer": {
+            "$ref": "#/components/schemas/crm.Customer"
+          }
+        }
+      },
+      "crm.Customer": {
+        "type": "object",
+        "properties": {
+          "last_order": {
+            "$ref": "#/components/schemas/shop.Order"
+          }
+        }
+      }
+    }
+  }
+}

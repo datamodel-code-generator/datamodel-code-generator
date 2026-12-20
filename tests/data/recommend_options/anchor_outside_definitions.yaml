@@ -1,0 +1,8 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+type: object
+properties:
+  address: &address {type: object, properties: {owner: {$ref: '#/$defs/sales.Customer'}}}
+$defs:
+  sales.Customer: {type: object, properties: {home: {$ref: '#/x-address'}}}
+  stock.Product: {type: object, properties: {sku: {type: string}}}
+x-address: *address

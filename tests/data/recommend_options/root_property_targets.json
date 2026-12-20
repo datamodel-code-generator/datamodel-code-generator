@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Customer",
+  "type": "object",
+  "properties": {
+    "address": {
+      "type": "object",
+      "properties": {
+        "city": {
+          "type": "string"
+        },
+        "zone": {
+          "type": "string",
+          "enum": [
+            "north",
+            "south"
+          ]
+        }
+      }
+    },
+    "contacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        }
+      }
+    },
+    "code": {
+      "type": "string",
+      "format": "uuid"
+    }
+  },
+  "$defs": {
+    "Branch": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "$ref": "#/properties/address"
+        },
+        "contacts": {
+          "$ref": "#/properties/contacts"
+        },
+        "code": {
+          "$ref": "#/properties/code"
+        }
+      }
+    }
+  }
+}

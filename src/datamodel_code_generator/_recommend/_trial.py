@@ -35,6 +35,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator._recommend._metrics import NameMetrics, NameRecord, NameStability, SchemaVocabulary
     from datamodel_code_generator._recommend_vocabulary import OptionValue
     from datamodel_code_generator._shared_types import DefaultPutDict
+    from datamodel_code_generator.config import GenerateConfig
     from datamodel_code_generator.enums import InputFileType
 
     TrialInput = Path | str | ParseResult | Mapping[str, Any]
@@ -61,7 +62,8 @@ class TrialCandidate:
 class CandidateOutcome:
     """The class names one candidate generates, or the error that rejects it.
 
-    ``dropped_constraints`` counts the fields dcg warns the candidate generates without some of their constraints.
+    A candidate that only the earlier version of the input stopped has both, and no metrics. ``dropped_constraints``
+    counts the fields dcg warns the candidate generates without some of their constraints.
     """
 
     candidate: TrialCandidate
@@ -92,7 +94,10 @@ def rank(outcomes: Sequence[CandidateOutcome]) -> tuple[CandidateOutcome, ...]:
     class names at the same locations, fewer added options and then the option spelling come first.
     """
     first_seen: dict[tuple[tuple[str, str], ...], int] = {}
-    names = [tuple(sorted((record.path, record.name) for record in outcome.records)) for outcome in outcomes]
+    names = [
+        tuple(sorted((record.path, record.name) for record in (outcome.records if outcome.metrics else ())))
+        for outcome in outcomes
+    ]
     for index, generated in enumerate(names):
         first_seen.setdefault(generated, index)
     order = {
@@ -137,36 +142,25 @@ def _run_candidate(
     remote_text_cache: DefaultPutDict[str, str],
 ) -> tuple[CandidateOutcome, InputFileType | None]:
 
-    def generate() -> tuple[tuple[NameRecord, ...], tuple[NameRecord, ...] | None, InputFileType | None, int]:
-        with dropped_constraints_recorded() as dropped:
-            metadata, identities, input_file_type = _collect_model_metadata(
-                input_, config, remote_text_cache=remote_text_cache
-            )
-        previous = (
-            None
-            if previous_input is None
-            else name_records(
-                *_collect_model_metadata(
-                    previous_input,
-                    config.model_copy(update={"input_file_type": input_file_type}),
-                    remote_text_cache=remote_text_cache,
-                )[:2]
-            )
+    def generate(source: TrialInput, run_config: GenerateConfig) -> tuple[tuple[NameRecord, ...], InputFileType | None]:
+        metadata, identities, parsed_type = _collect_model_metadata(
+            source, run_config, remote_text_cache=remote_text_cache
         )
-        return name_records(metadata, identities), previous, input_file_type, len(dropped.warnings)
+        return name_records(metadata, identities), parsed_type
 
-    if isinstance(generated := _attempt(generate), str):
+    with dropped_constraints_recorded() as dropped:
+        generated = _attempt(partial(generate, input_, config))
+    if isinstance(generated, str):
         return CandidateOutcome(candidate, (), None, None, generated), None
-    records, previous, input_file_type, dropped = generated
-    outcome = CandidateOutcome(
-        candidate,
-        records,
-        name_metrics(records, vocabulary),
-        None if previous is None else name_stability(previous, records),
-        None,
-        dropped,
-    )
-    return outcome, input_file_type
+    records, input_file_type = generated
+    stability = None
+    if previous_input is not None:
+        previous_config = config.model_copy(update={"input_file_type": input_file_type})
+        if isinstance(previous := _attempt(partial(generate, previous_input, previous_config)), str):
+            return CandidateOutcome(candidate, records, None, None, previous), None
+        stability = name_stability(previous[0], records)
+    metrics = name_metrics(records, vocabulary)
+    return CandidateOutcome(candidate, records, metrics, stability, None, len(dropped.warnings)), input_file_type
 
 
 def parsed_roots(

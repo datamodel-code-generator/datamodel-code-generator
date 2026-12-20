@@ -1,0 +1,30 @@
+[[change]]
+id = "recommend-options-follows-json-schema-references"
+category = "experimental"
+title = "--recommend-options follows references of JSON Schema inputs outside the definitions"
+summary = "For a JSON Schema, --recommend-options follows a JSON Pointer reference to a schema of the same document outside $defs and definitions, the root included: a cycle of dotted namespaces through it counts and recommends --no-treat-dot-as-module, and the schema counts as a component unless it already counts as an inline object or enum. For OpenAPI without the parameters scope, a query parameter that only refers to a schema closes no cycle, since generation writes no class for it. A property that a reference names counts its formats and types once. Where only the --diff-against document stops the current configuration, the full report still prints the changes from the current configuration. Generated code does not change."
+refs = ["#8320"]
+decision = ["#8320"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.recommend-options"] }
+covers = [
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[json-schema-anchor].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[json-schema-cycle-components].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[json-schema-cycle-definition-property].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[json-schema-cycle-inside-namespace].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[json-schema-cycle-root].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[json-schema-cycle-two-hops].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[json-schema-cycle].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[json-schema-root-properties].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[parameter-all-of-one-of].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[parameter-all-of].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[parameter-object].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[parameter-parameters].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[parameter].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[schema-outside-components].stdout.txt",
+    "main/main_recommend_options/recommend_options_measures_with_the_preset[diff-against-changes].stdout.txt",
+    "main/main_recommend_options/recommend_options_measures_with_the_preset[diff-against].stdout.txt",
+    "main/main_recommend_options/recommend_options_measures_with_the_preset[input-without-changes].stdout.txt",
+]

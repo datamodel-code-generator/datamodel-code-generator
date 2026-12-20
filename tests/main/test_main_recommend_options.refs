@@ -69,6 +69,19 @@ cycle-body	main/main_recommend_options/recommend_options_follows_references_outs
 cycle-component-property	main/main_recommend_options/recommend_options_follows_references_outside_components[cycle-component-property].stdout.txt
 cycle-inside-namespace	main/main_recommend_options/recommend_options_follows_references_outside_components[cycle-inside-namespace].stdout.txt
 cycle-two-hops	main/main_recommend_options/recommend_options_follows_references_outside_components[cycle-two-hops].stdout.txt
+json-schema-anchor	main/main_recommend_options/recommend_options_follows_references_outside_components[json-schema-anchor].stdout.txt
+json-schema-cycle	main/main_recommend_options/recommend_options_follows_references_outside_components[json-schema-cycle].stdout.txt
+json-schema-cycle-components	main/main_recommend_options/recommend_options_follows_references_outside_components[json-schema-cycle-components].stdout.txt
+json-schema-cycle-definition-property	main/main_recommend_options/recommend_options_follows_references_outside_components[json-schema-cycle-definition-property].stdout.txt
+json-schema-cycle-inside-namespace	main/main_recommend_options/recommend_options_follows_references_outside_components[json-schema-cycle-inside-namespace].stdout.txt
+json-schema-cycle-root	main/main_recommend_options/recommend_options_follows_references_outside_components[json-schema-cycle-root].stdout.txt
+json-schema-cycle-two-hops	main/main_recommend_options/recommend_options_follows_references_outside_components[json-schema-cycle-two-hops].stdout.txt
+json-schema-root-properties	main/main_recommend_options/recommend_options_follows_references_outside_components[json-schema-root-properties].stdout.txt
+parameter	main/main_recommend_options/recommend_options_follows_references_outside_components[parameter].stdout.txt
+parameter-all-of	main/main_recommend_options/recommend_options_follows_references_outside_components[parameter-all-of].stdout.txt
+parameter-all-of-one-of	main/main_recommend_options/recommend_options_follows_references_outside_components[parameter-all-of-one-of].stdout.txt
+parameter-object	main/main_recommend_options/recommend_options_follows_references_outside_components[parameter-object].stdout.txt
+parameter-parameters	main/main_recommend_options/recommend_options_follows_references_outside_components[parameter-parameters].stdout.txt
 reference-body	main/main_recommend_options/recommend_options_follows_references_outside_components[reference-body].stdout.txt
 variant	main/main_recommend_options/recommend_options_follows_references_outside_components[variant].stdout.txt
 [test_recommend_options_for_projects]
@@ -201,6 +214,8 @@ text	main/main_recommend_options/recommend_options_in_prompt[text].txt
 asyncapi	main/main_recommend_options/recommend_options_measures_with_the_preset[asyncapi].stdout.txt
 default-mode	main/main_recommend_options/recommend_options_measures_with_the_preset[default-mode].stdout.txt
 diff-against	main/main_recommend_options/recommend_options_measures_with_the_preset[diff-against].stdout.txt
+diff-against-changes	main/main_recommend_options/recommend_options_measures_with_the_preset[diff-against-changes].stdout.txt
+input-without-changes	main/main_recommend_options/recommend_options_measures_with_the_preset[input-without-changes].stdout.txt
 json	main/main_recommend_options/recommend_options_measures_with_the_preset[json].stdout.txt
 openapi	main/main_recommend_options/recommend_options_measures_with_the_preset[openapi].stdout.txt
 [test_recommend_options_quotes_arguments]
