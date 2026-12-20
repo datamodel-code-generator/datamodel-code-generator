@@ -751,8 +751,11 @@ def test_host_contracts_cover_the_files_where_slf001_is_off() -> None:
     lint = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["ruff"]["lint"]
     ignores = lint["per-file-ignores"]
     globs = [glob for glob, rules in ignores.items() if glob.startswith("src/") and "private-member-access" in rules]
-    assert "banned-api" not in lint.get("ignore", [])
-    assert not [glob for glob, rules in ignores.items() if "banned-api" in rules]
+    banned_api_rules = {"TID", "TID251", "banned-api"}
+    assert ({"ALL"} | banned_api_rules) & set(lint.get("select", []))
+    assert "sys._getframe" in lint["flake8-tidy-imports"]["banned-api"]
+    assert banned_api_rules.isdisjoint(lint.get("ignore", []))
+    assert not [glob for glob, rules in ignores.items() if banned_api_rules & set(rules)]
     host = tomllib.loads((HAND_WRITTEN / "host_private.toml").read_text(encoding="utf-8"))
     concerns = host["groups"]["host-concerns"]
 
