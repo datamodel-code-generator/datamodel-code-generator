@@ -1,0 +1,106 @@
+openapi: 3.1.0
+info:
+  title: Required body fields by media type
+  version: 1.0.0
+servers:
+  - url: https://api.example.com
+paths:
+  /signup:
+    post:
+      operationId: signup
+      tags: [signups]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nickname, email]
+              properties:
+                name: {type: string, description: The name to register.}
+                nickname: {type: string, description: The nickname to show.}
+                email: {type: string, description: The address to write to.}
+                note: {type: string, description: A note for the staff.}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [name, email]
+              properties:
+                name: {type: string, description: The name to register.}
+                nickname: {type: string, description: The nickname to show.}
+                email: {type: string, description: The address to write to.}
+                note: {type: string, description: A note for the staff.}
+      responses:
+        '204': {description: Done.}
+  /import:
+    post:
+      operationId: importCodes
+      tags: [signups]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: {type: string, description: The code to import.}
+          application/vnd.example+json:
+            schema:
+              type: object
+              properties:
+                code: {type: string, description: The code to import.}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: {type: string, description: The code to import.}
+      responses:
+        '204': {description: Done.}
+  /update:
+    post:
+      operationId: updateSignup
+      tags: [signups]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: {type: string, description: The name to register.}
+                email: {type: string, description: The address to write to.}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [name, email]
+              properties:
+                name: {type: string, description: The name to register.}
+                email: {type: string, description: The address to write to.}
+      responses:
+        '204': {description: Done.}
+  /update-codes:
+    post:
+      operationId: updateCodes
+      tags: [signups]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: {type: string, description: The code to import.}
+          application/vnd.example+json:
+            schema:
+              type: object
+              properties:
+                code: {type: string, description: The code to import.}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: {type: string, description: The code to import.}
+      responses:
+        '204': {description: Done.}

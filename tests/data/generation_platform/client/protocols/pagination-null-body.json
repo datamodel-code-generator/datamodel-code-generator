@@ -1,0 +1,15 @@
+{
+  "lookups.all": {
+    "kind": "pagination",
+    "operation": "/paths/~1lookups/post",
+    "items": {"from": "body", "pointer": "/data"},
+    "item_schema": {"pointer": "/components/schemas/Item"},
+    "continuation": {
+      "kind": "offset",
+      "write": {"in": "body", "pointer": "/offset"},
+      "first": 0,
+      "step": {"literal": 2},
+      "has_more": {"from": "body", "pointer": "/has_more"}
+    }
+  }
+}

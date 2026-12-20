@@ -136,6 +136,7 @@ pagination-counts	api_generation/client_runtime/client_runtime[pagination-counts
 pagination-exact-totals	api_generation/client_runtime/client_runtime[pagination-exact-totals].txt
 pagination-limits	api_generation/client_runtime/client_runtime[pagination-limits].txt
 pagination-links	api_generation/client_runtime/client_runtime[pagination-links].txt
+pagination-null-body	api_generation/client_runtime/client_runtime[pagination-null-body].txt
 pagination-paths	api_generation/client_runtime/client_runtime[pagination-paths].txt
 pagination-querystring	api_generation/client_runtime/client_runtime[pagination-querystring].txt
 pagination-resume	api_generation/client_runtime/client_runtime[pagination-resume].txt

@@ -1,0 +1,16 @@
+[[change]]
+id = "client-body-field-required-media"
+category = "experimental"
+title = "Note the media types that require a body field in a client docstring"
+summary = "With --use-schema-description and --client-body-arguments both, the Args: section of a client method notes a body field that only some media types of the request body require with the media types, as 'required without body for application/x-www-form-urlencoded' (several joined by 'or', in the order the document declares them; 'required if any body field is given for ...' where the body is optional). A field every media type requires keeps its note, and a field no media type requires has none. Clients generated without --use-schema-description are unchanged."
+refs = ["#8307"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+covers = [
+    "api_generation/client_cli/options[use-schema-description-body-required-media].client.py",
+    "api_generation/client_cli/options[use-schema-description-body-required-media].py",
+    "api_generation/client_cli/options[use-schema-description-body-shapes-validators].client.py",
+    "api_generation/client_cli/options[use-schema-description-body-shapes].client.py",
+]

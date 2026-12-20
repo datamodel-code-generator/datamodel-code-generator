@@ -1095,7 +1095,8 @@ docstrings are, on one line with `--use-single-line-docstring` when it has no se
 `--use-schema-description` an `Args:` section follows, naming each parameter with its description (its own, else its
 schema's), then the request body (`body`) and each body field the method takes with theirs, and in parentheses what
 the signature does not say: `deprecated`, the wire name where it differs from the argument's, and when a body or a
-body field is required. A `Returns:` section names each success response by its status key with its description and
+body field is required. A body field that only some of the media types require names them, for example
+`required without body for application/x-www-form-urlencoded`. A `Returns:` section names each success response by its status key with its description and
 that of its schema, `default` only when no other success response is declared, and a deprecated operation ends with
 `Deprecated.`. A template that does not parse or render stops the run with an `Error` that names the file in the
 custom template directory and, when Jinja knows it, the line.
