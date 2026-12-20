@@ -46,7 +46,8 @@ def _arguments(spec: OperationSpec, taken: set[str]) -> Iterator[str]:
     Every parameter is an argument of each method. The body's text is its own description, else its first described
     schema's; it says what a call gives instead of it when one without arguments sends no valid body
     (`BodySpec.alternative`). A field, which stands for that field in each media that has it, takes the first
-    description of them.
+    description of them; it is noted as required when a call without a body must give it, for the media types that
+    require it when not every media type does.
     """
     for parameter in spec.parameters:
         flags = ["deprecated"] if parameter.deprecated else []
@@ -64,8 +65,14 @@ def _arguments(spec: OperationSpec, taken: set[str]) -> Iterator[str]:
     for name in fields:
         found = [[field for field in branch.fields if field.python_name == name] for branch in spec.fields]
         named = [field for branch in found for field in branch]
-        required = all(any(field.required for field in branch) for branch in found)
-        flags = [f"required {'if any body field is given' if optional else 'without body'}"] if required else []
+        requiring = [
+            branch.media_type
+            for branch, members in zip(spec.fields, found, strict=True)
+            if any(field.required for field in members)
+        ]
+        flags = [f"required {'if any body field is given' if optional else 'without body'}"] if requiring else []
+        if flags and len(requiring) < len(found):
+            flags[0] += f" for {' or '.join(requiring)}"
         text = next((text for field in named if (text := field.description.strip())), "")
         yield _item(name, text, flags, dict.fromkeys(field.wire_name for field in named))
 

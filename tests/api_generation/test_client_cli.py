@@ -1603,6 +1603,12 @@ value does not tell apart stay left out. `--no-client-deep-object-brackets` turn
             id="use-schema-description-body-shapes-validators",
         ),
         pytest.param(
+            "options-described-required-media.yaml",
+            ["--use-schema-description", "--client-body-arguments", "both"],
+            "client/resources/signups/_sync.py",
+            id="use-schema-description-body-required-media",
+        ),
+        pytest.param(
             "options-described-reuse.yaml",
             [
                 "--use-schema-description",

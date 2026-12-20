@@ -548,7 +548,7 @@ class BodiesResource:
         Args:
             body
             query: Text to look for.
-            name: The name to register.
+            name (required without body for application/x-www-form-urlencoded): The name to register.
 
         Returns:
             204: Done.
@@ -1305,7 +1305,7 @@ class BodiesWithResponse:
         Args:
             body
             query: Text to look for.
-            name: The name to register.
+            name (required without body for application/x-www-form-urlencoded): The name to register.
 
         Returns:
             204: Done.
@@ -2062,7 +2062,7 @@ class BodiesWithRawResponse:
         Args:
             body
             query: Text to look for.
-            name: The name to register.
+            name (required without body for application/x-www-form-urlencoded): The name to register.
 
         Returns:
             204: Done.
@@ -2819,7 +2819,7 @@ class BodiesWithStreamingResponse:
         Args:
             body
             query: Text to look for.
-            name: The name to register.
+            name (required without body for application/x-www-form-urlencoded): The name to register.
 
         Returns:
             204: Done.

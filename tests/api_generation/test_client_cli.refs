@@ -131,6 +131,8 @@ use-schema-description-body-fields-ref-alone	api_generation/client_cli/options[u
 use-schema-description-body-fields-ref-alone	api_generation/client_cli/options[use-schema-description-body-fields-ref-alone].py
 use-schema-description-body-fields-reuse-model	api_generation/client_cli/options[use-schema-description-body-fields-reuse-model].client.py
 use-schema-description-body-fields-reuse-model	api_generation/client_cli/options[use-schema-description-body-fields-reuse-model].py
+use-schema-description-body-required-media	api_generation/client_cli/options[use-schema-description-body-required-media].client.py
+use-schema-description-body-required-media	api_generation/client_cli/options[use-schema-description-body-required-media].py
 use-schema-description-body-shapes	api_generation/client_cli/options[use-schema-description-body-shapes].client.py
 use-schema-description-body-shapes	api_generation/client_cli/options[use-schema-description-body-shapes].py
 use-schema-description-body-shapes-validators	api_generation/client_cli/options[use-schema-description-body-shapes-validators].client.py
