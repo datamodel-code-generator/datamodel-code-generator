@@ -12,4 +12,8 @@ covers = [
     "source_model/every_rule_states_its_verdicts[import-cycle].txt",
     "source_rules/counts_are_printed_as_ratchet_keys.txt",
     "source_rules/rule_reports_its_site_and_not_the_near_miss[third-party-private-import].txt",
+    "where_script/where_grammar[line-in-a-comprehension].txt",
+    "where_script/where_grammar[line-in-a-script].txt",
+    "where_script/where_grammar[path-with-no-rows].txt",
+    "where_script/where_grammar[users-through-a-reexport].txt",
 ]

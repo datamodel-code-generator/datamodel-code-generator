@@ -13,5 +13,5 @@ symbol DEFAULT_FORMATTERS
   rows: none name it; the page lists no home for it (docs/architecture.md "One home per decision")
   tests (3):
     mirror: none
-    row where-reads-scripts: tests/test_where_script.py
+    row where-reads-scripts: tests/test_where_script.py, tests/test_build_heki_contracts_script.py::test_repository_heki_guards_report_no_findings
     other rows (by changed lines): source-model-importers

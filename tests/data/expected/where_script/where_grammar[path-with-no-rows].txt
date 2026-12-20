@@ -5,5 +5,5 @@ path scripts/where.py
   tests (4):
     mirror: tests/test_where_script.py
     row source-model-rules: tests/test_source_model.py::test_every_rule_states_its_verdicts
-    row where-reads-scripts: tests/test_where_script.py
+    row where-reads-scripts: tests/test_where_script.py, tests/test_build_heki_contracts_script.py::test_repository_heki_guards_report_no_findings
     other rows (by changed lines): source-model-importers
