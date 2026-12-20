@@ -344,6 +344,16 @@ def test_main_asyncapi_v2_operation_bindings_of_two_documents(output_dir: Path) 
     )
 
 
+def test_main_asyncapi_v2_operation_bindings_of_subtypes_in_another_document(output_dir: Path) -> None:
+    """Read a discriminated base in an operation binding as its subtypes of every document (#8295)."""
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "operation_bindings_v2" / "subtypes_in_another_document",
+        output_path=output_dir,
+        input_file_type="asyncapi",
+        extra_args=[*PY310_TARGET_ARGS, "--disable-timestamp"],
+    )
+
+
 def test_main_asyncapi_v2_operation_bindings_that_are_no_schema(output_file: Path) -> None:
     """Leave out the bindings of an AsyncAPI 2 operation whose Kafka `groupId` is a string, with a warning (#8295)."""
     with warnings.catch_warnings(record=True) as recorded:

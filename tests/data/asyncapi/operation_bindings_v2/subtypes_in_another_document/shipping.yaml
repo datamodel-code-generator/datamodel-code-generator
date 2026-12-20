@@ -1,0 +1,13 @@
+asyncapi: 2.6.0
+info:
+  title: Shipping
+  version: 1.0.0
+channels:
+  shipping:
+    subscribe:
+      message:
+        payload:
+          type: object
+          properties:
+            id:
+              type: string

@@ -6,6 +6,7 @@ OpenAPI/JSON Schema parser stack.
 
 from __future__ import annotations
 
+from collections import defaultdict
 from contextlib import contextmanager
 from dataclasses import replace
 from functools import partial, reduce
@@ -364,11 +365,11 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         return cast("OpenAPISchemaFeatures", self._schema_features_for(self.raw_obj))
 
     def _collect_discriminator_schemas(self) -> None:
-        """Collect discriminator metadata from component schemas."""
-        self._discriminator_documents.clear()
-        self._discriminator_schemas.clear()
-        self._discriminator_subtypes.clear()
-        self._string_discriminators.clear()
+        """Collect discriminator metadata from component schemas, in new collections for each input document."""
+        self._discriminator_documents = set()
+        self._discriminator_schemas = {}
+        self._discriminator_subtypes = defaultdict(list)
+        self._string_discriminators = set()
         self._collect_discriminator_document(self.raw_obj)
 
     @override
@@ -1107,11 +1108,12 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         """Parse AsyncAPI component schemas and message payload/header schemas.
 
         The schemas of the traits and bindings of AsyncAPI 2 operations come after those of every document, so every
-        other schema is named before them; one a reference names by then is left to it.
+        other schema is named before them; one a reference names by then is left to it. They read the discriminators
+        their own document and those it loaded declare, as its other schemas do.
         """
         parsed_paths: set[tuple[str, ...]] = set()
         context_sources: dict[tuple[str, ...], AsyncAPIContext] = {}
-        operation_schemas: list[tuple[Path, list[AsyncAPISchema]]] = []
+        operation_schemas = []
         with self._parsing_session(lambda: self._resolve_asyncapi_unparsed_json_pointer(context_sources)):
             self._prepare_input_documents()
             for path, raw in self._input_documents.items():
@@ -1129,13 +1131,25 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
                 context_sources[tuple(path_parts)] = self._current_asyncapi_context()
                 self._collect_discriminator_schemas()
                 channel_schemas = self._iter_channels_operation_schemas(specification, path_parts)
-                operation_schemas.append((source.path, channel_schemas))
+                discriminators = (
+                    self._discriminator_documents,
+                    self._discriminator_schemas,
+                    self._discriminator_subtypes,
+                    self._string_discriminators,
+                )
+                operation_schemas.append((source.path, channel_schemas, discriminators))
                 self._parse_asyncapi_schemas(
                     self._iter_asyncapi_schemas(specification, path_parts), parsed_paths, context_sources
                 )
-            for source_path, schemas in operation_schemas:
+            for source_path, schemas, discriminators in operation_schemas:
                 if self.current_source_path is not None:
                     self.current_source_path = source_path
+                (
+                    self._discriminator_documents,
+                    self._discriminator_schemas,
+                    self._discriminator_subtypes,
+                    self._string_discriminators,
+                ) = discriminators
                 unnamed = [schema for schema in schemas if self.model_resolver.get(schema.path) is None]
                 self._parse_asyncapi_schemas(unnamed, parsed_paths, context_sources)
 
