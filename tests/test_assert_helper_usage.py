@@ -93,7 +93,6 @@ PATCH_CALLS = frozenset({
     ("unittest", "mock", "patch", "object"),
 })
 PATCH_TARGET_KEYWORDS = frozenset({"target", "in_dict"})
-REGISTRY_PATCH_CALLS = frozenset({("mocker", "patch", "dict"), ("unittest", "mock", "patch", "dict")})
 SETATTR_CALLS = frozenset({("builtins", "delattr"), ("builtins", "setattr"), ("delattr",), ("setattr",)})
 TYPE_CALLS = frozenset({("builtins", "type"), ("type",)})
 GETATTR_CALLS = frozenset({("builtins", "getattr"), ("getattr",)})
@@ -266,20 +265,10 @@ class Finding:
 
 
 @dataclass(frozen=True)
-class WholeSysModulesPatch:
-    """A patch.dict call that replaces the complete module registry on teardown."""
-
-    path: Path
-    lineno: int
-    statement: str
-
-
-@dataclass(frozen=True)
 class _Analysis:
-    """Every finding and registry patch of one module, whichever rules apply to it."""
+    """Every finding of one module, whichever rules apply to it."""
 
     findings: tuple[Finding, ...]
-    registry_patches: tuple[WholeSysModulesPatch, ...]
 
 
 def _static_text(node: ast.AST | None) -> tuple[str, bool] | None:
@@ -788,11 +777,6 @@ class _ModuleAnalyzer:
             return node.value == "sys.modules"
         return self.reserved(node) == SYS_MODULES
 
-    def is_whole_sys_modules_patch(self, call: ast.Call) -> bool:
-        if self.reserved(call.func) not in REGISTRY_PATCH_CALLS:
-            return False
-        return (target := _patch_target(call)) is not None and self.is_sys_modules(target)
-
     def replaces_internal_module_entry(self, function: tuple[str, ...], call: ast.Call, target: ast.expr) -> bool:
         """Whether a patch of sys.modules sets or removes a package or generated runtime module."""
         if not self.is_sys_modules(target):
@@ -911,15 +895,7 @@ class _ModuleAnalyzer:
             for rule, node, scope, statement in self.records
             if not self.allowed(rule, scope)
         ]
-        registry_patches = [
-            WholeSysModulesPatch(path=self.path, lineno=node.lineno, statement=self.lines.segment(node))
-            for node, _, _ in self.calls
-            if self.is_whole_sys_modules_patch(node)
-        ]
-        return _Analysis(
-            findings=tuple(sorted(findings, key=lambda finding: finding.lineno)),
-            registry_patches=tuple(registry_patches),
-        )
+        return _Analysis(findings=tuple(sorted(findings, key=lambda finding: finding.lineno)))
 
     def decide_assertion_errors(self) -> None:
         """Record raised assertion errors and unittest.TestCase subclasses."""
@@ -1064,10 +1040,6 @@ def _platform_outputs(tests_root: Path) -> list[Path]:
     }
     stored.update((tests_root / PLATFORM_OUTPUT).rglob("*"))
     return sorted(path for path in stored if path.suffix in PLATFORM_OUTPUT_SUFFIXES and path.is_file())
-
-
-def _collect_whole_sys_modules_patches(path: Path, tests_root: Path = TESTS_ROOT) -> list[WholeSysModulesPatch]:
-    return list(_analyze(path, tests_root).registry_patches)
 
 
 def _is_test_file(path: Path, tests_root: Path) -> bool:
@@ -1292,45 +1264,6 @@ def test_helper_exclusions_stay_frozen() -> None:
     pytest.fail("\n".join((EXCLUSION_FAILURE_MESSAGE, *problems)), pytrace=False)  # pragma: no cover
 
 
-def test_modules_never_patch_the_complete_module_registry() -> None:
-    whole_registry_patches = [
-        whole_registry_patch
-        for path in _iter_test_files(TESTS_ROOT)
-        for whole_registry_patch in _collect_whole_sys_modules_patches(path, TESTS_ROOT)
-    ]
-    if not whole_registry_patches:
-        return
-
-    details = "\n".join(f"  tests/{patch.path}:{patch.lineno}: {patch.statement}" for patch in whole_registry_patches)
-    pytest.fail(
-        "patch.dict(sys.modules, ...) restores the complete module registry and invalidates lazy-import caches. "
-        "For deterministic static enforcement, imported sys/patch aliases are reserved across every scope, "
-        "including when shadowed. "
-        "Use monkeypatch.setitem(sys.modules, name, value) so only the intended entry is restored.\n"
-        f"{details}",
-        pytrace=False,
-    )
-
-
-def test_modules_never_patch_the_complete_module_registry_reports_details(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    test_file = tmp_path / "test_unsafe.py"
-    test_file.write_text(
-        """\
-import sys
-from unittest.mock import patch
-
-patch.dict(sys.modules, {"unsafe": None})
-""",
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(sys.modules[__name__], "TESTS_ROOT", tmp_path)
-
-    with pytest.raises(pytest.fail.Exception, match=r"(?s)monkeypatch\.setitem.*tests/test_unsafe\.py:4"):
-        test_modules_never_patch_the_complete_module_registry()
-
-
 def test_configured_exempt_files_exist(pytestconfig: pytest.Config) -> None:
     if not (
         missing := sorted(path for path in _configured_exempt_files(pytestconfig) if not (TESTS_ROOT / path).is_file())
@@ -1354,159 +1287,6 @@ class _MissingExemptConfig:
 def test_configured_exempt_files_exist_reports_missing_file() -> None:
     with pytest.raises(pytest.fail.Exception, match=r"tests/missing\.py"):
         test_configured_exempt_files_exist(_MissingExemptConfig())  # type: ignore[arg-type]
-
-
-def test_collect_whole_sys_modules_patches_covers_supported_targets(tmp_path: Path) -> None:
-    test_file = tmp_path / "test_module_registry.py"
-    test_file.write_text(
-        """\
-import sys as system
-from sys import modules as registry
-from unittest.mock import patch as patcher
-
-patcher.dict("sys.modules", {"one": None})
-mocker.patch.dict(system.modules, {"two": None})
-patcher.dict(registry, {"three": None})
-patcher.dict(in_dict="sys.modules", values={"four": None})
-monkeypatch.setitem(system.modules, "safe", None)
-patcher.dict("other.registry", {"safe": None})
-dict()
-""",
-        encoding="utf-8",
-    )
-
-    assert _collect_whole_sys_modules_patches(test_file, tmp_path) == [
-        WholeSysModulesPatch(
-            Path("test_module_registry.py"),
-            5,
-            'patcher.dict("sys.modules", {"one": None})',
-        ),
-        WholeSysModulesPatch(
-            Path("test_module_registry.py"),
-            6,
-            'mocker.patch.dict(system.modules, {"two": None})',
-        ),
-        WholeSysModulesPatch(
-            Path("test_module_registry.py"),
-            7,
-            'patcher.dict(registry, {"three": None})',
-        ),
-        WholeSysModulesPatch(
-            Path("test_module_registry.py"),
-            8,
-            'patcher.dict(in_dict="sys.modules", values={"four": None})',
-        ),
-    ]
-
-
-def test_collect_whole_sys_modules_patches_covers_local_aliases(tmp_path: Path) -> None:
-    test_file = tmp_path / "test_local_module_registry.py"
-    test_file.write_text(
-        """\
-def test_local_aliases(mocker):
-    import sys as system
-    from sys import modules as registry
-    from unittest import mock as mock_module
-    from unittest.mock import patch as patcher
-    import unittest as unit
-    import unittest.mock
-    import unittest.mock as imported_mock
-    patcher.dict(in_dict=system.modules, values={"one": None})
-    mock_module.patch.dict(registry, {"two": None})
-    mocker.patch.dict("sys.modules", {"three": None})
-    unit.mock.patch.dict(system.modules, {"four": None})
-    unittest.mock.patch.dict(registry, {"five": None})
-    imported_mock.patch.dict(system.modules, {"six": None})
-""",
-        encoding="utf-8",
-    )
-
-    assert _collect_whole_sys_modules_patches(test_file, tmp_path) == [
-        WholeSysModulesPatch(
-            Path("test_local_module_registry.py"),
-            9,
-            'patcher.dict(in_dict=system.modules, values={"one": None})',
-        ),
-        WholeSysModulesPatch(
-            Path("test_local_module_registry.py"),
-            10,
-            'mock_module.patch.dict(registry, {"two": None})',
-        ),
-        WholeSysModulesPatch(
-            Path("test_local_module_registry.py"),
-            11,
-            'mocker.patch.dict("sys.modules", {"three": None})',
-        ),
-        WholeSysModulesPatch(
-            Path("test_local_module_registry.py"),
-            12,
-            'unit.mock.patch.dict(system.modules, {"four": None})',
-        ),
-        WholeSysModulesPatch(
-            Path("test_local_module_registry.py"),
-            13,
-            'unittest.mock.patch.dict(registry, {"five": None})',
-        ),
-        WholeSysModulesPatch(
-            Path("test_local_module_registry.py"),
-            14,
-            'imported_mock.patch.dict(system.modules, {"six": None})',
-        ),
-    ]
-
-
-def test_collect_whole_sys_modules_patches_keeps_imported_aliases_reserved_when_shadowed(tmp_path: Path) -> None:
-    test_file = tmp_path / "test_shadowed_module_registry.py"
-    test_file.write_text(
-        """\
-import sys as system
-from unittest.mock import patch as patcher
-
-
-def test_shadowed_by_parameter(system):
-    patcher.dict(system.modules, {"one": None})
-
-
-def test_patch_shadowed_by_parameter(patcher):
-    patcher.dict("sys.modules", {"two": None})
-
-
-def test_shadowed_by_local():
-    system = object()
-    patcher.dict(system.modules, {"three": None})
-
-
-def setup_alias():
-    import sys as other_system
-
-
-def test_alias_of_another_function():
-    patcher.dict(other_system.modules, {"four": None})
-""",
-        encoding="utf-8",
-    )
-
-    assert [patch.lineno for patch in _collect_whole_sys_modules_patches(test_file, tmp_path)] == [6, 10, 15, 23]
-
-
-def test_collect_whole_sys_modules_patches_ignores_unrelated_calls(tmp_path: Path) -> None:
-    test_file = tmp_path / "test_unrelated_module_registry.py"
-    test_file.write_text(
-        """\
-import sys
-from unittest.mock import patch
-
-foo.patch.dict(sys.modules, {"safe": None})
-factory().patch.dict(sys.modules, {"safe": None})
-patch.dict("other.registry", {"safe": None})
-patch.dict(factory(), {"safe": None})
-patch.dict()
-monkeypatch.setitem(sys.modules, "safe", None)
-""",
-        encoding="utf-8",
-    )
-
-    assert _collect_whole_sys_modules_patches(test_file, tmp_path) == []
 
 
 @pytest.mark.parametrize(

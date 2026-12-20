@@ -1,0 +1,11 @@
+extend-exclude = ["tests/data"]
+
+[lint]
+select = ["IMP201"]
+
+[[import-boundaries]]
+name = "third-party-private"
+forbid-imports = ["_[!_]*", "*._[!_]*"]
+allow-imports = ["<project>", "<stdlib>", "_typeshed", "model.*", "hypothesis_jsonschema._from_schema"]
+type-checking = "report"
+fail = true

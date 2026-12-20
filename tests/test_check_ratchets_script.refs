@@ -32,8 +32,6 @@ fix-enabled	check_ratchets_script/check_ratchets_against_base[fix-enabled].txt
 form-swap	check_ratchets_script/check_ratchets_against_base[form-swap].txt
 hidden-by-config	check_ratchets_script/check_ratchets_against_base[hidden-by-config].txt
 hook-exclude-widened	check_ratchets_script/check_ratchets_against_base[hook-exclude-widened].txt
-import-cycles	check_ratchets_script/check_ratchets_against_base[import-cycles].txt
-import-cycles-ignored-files	check_ratchets_script/check_ratchets_against_base[import-cycles-ignored-files].txt	= check_ratchets_script/check_ratchets_against_base[form-swap].txt
 moved-line	check_ratchets_script/check_ratchets_against_base[moved-line].txt	= check_ratchets_script/check_ratchets_against_base[form-swap].txt
 named-outputs	check_ratchets_script/check_ratchets_against_base[named-outputs].txt
 named-outputs-fall	check_ratchets_script/check_ratchets_against_base[named-outputs-fall].txt

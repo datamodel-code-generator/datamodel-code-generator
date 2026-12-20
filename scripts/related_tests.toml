@@ -233,7 +233,6 @@ paths = [
   "scripts/_behaviour_classify.py",
   "scripts/_change_units.py",
   "scripts/_decision_home_reads.py",
-  "scripts/_import_cycles.py",
   "scripts/_package_classes.py",
   "scripts/_package_layers.py",
   "scripts/_source_model.py",
@@ -477,7 +476,13 @@ tests = ["tests/test_build_heki_contracts_script.py::test_the_package_has_no_hek
 id = "heki-pin"
 prs = [7515]
 incident = "the move to heki 0.4.0 passed the local quick check and failed seven tests that run heki on seeded packages in CI: a pin rewrites scripts/heki.toml, and no row selected those tests"
-paths = ["scripts/heki.toml", "scripts/heki_contracts/*"]
+paths = [
+  "scripts/heki.toml",
+  "scripts/heki_contracts/*",
+  "scripts/heki_cycles.toml",
+  "scripts/heki_tests.toml",
+  "scripts/heki_third_party.toml",
+]
 tests = ["tests/test_build_heki_contracts_script.py"]
 
 [[rule]]

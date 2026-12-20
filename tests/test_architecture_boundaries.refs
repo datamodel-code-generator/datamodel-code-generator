@@ -2,5 +2,3 @@
 # Each line records the expected output a test compares; to accept changed output add --inline-snapshot=fix (see AGENTS.md).
 [test_architecture_boundary_source_classification]
 	architecture_boundaries/architecture_boundary_source_classification.txt
-[test_import_cycles_count_the_imports_that_close_them]
-	architecture_boundaries/import_cycles_count_the_imports_that_close_them.txt
