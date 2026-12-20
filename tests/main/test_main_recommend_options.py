@@ -498,6 +498,40 @@ def test_recommend_options_follows_references_outside_components(
     )
 
 
+@pytest.mark.parametrize(
+    ("inputs", "args", "mode"),
+    [
+        pytest.param([INPUT_PATH / "events_inline_trait_headers.yaml"], [], ("quick",), id="asyncapi"),
+        pytest.param(
+            [INPUT_PATH / "events_inline_trait_headers.yaml"], ["--output-format", "json"], ("quick",), id="json"
+        ),
+        pytest.param([INPUT_PATH / "events_inline_trait_headers.yaml"], [], (), id="default-mode"),
+        pytest.param(
+            [INPUT_PATH / "events.yaml", INPUT_PATH / "events_inline_trait_headers.yaml"],
+            ["--diff-against", "events_inline_trait_headers.yaml", "--output", "models.py"],
+            (),
+            id="diff-against",
+        ),
+        pytest.param([DATA_PATH / "openapi" / "ref_sibling_cycle_description.yaml"], [], ("quick",), id="openapi"),
+    ],
+)
+def test_recommend_options_measures_with_the_preset(
+    inputs: list[Path], args: list[str], mode: tuple[str, ...], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Measure a schema the configuration cannot generate on a generation with the preset, and say so (#8308).
+
+    The counts and the options that follow from them are those of that generation, also in the default mode, which
+    needs the size of the input, and for a --diff-against document.
+    """
+    _recommend(
+        tmp_path,
+        capsys,
+        ["--input", inputs[0].name, "--target-python-version", "3.14", *args],
+        inputs=_inputs(*inputs),
+        mode=mode,
+    )
+
+
 def test_recommend_options_reads_consts_at_roots(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Suggest --read-const-at-roots for the definitions that hold a const and no type (#7714).
 

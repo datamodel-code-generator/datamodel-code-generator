@@ -197,6 +197,12 @@ json	main/main_recommend_options/recommend_options_in_prompt[json].txt
 text	main/main_recommend_options/recommend_options_in_prompt[text].txt
 [test_recommend_options_json_schema]
 	main/main_recommend_options/recommend_options_json_schema.stdout.txt
+[test_recommend_options_measures_with_the_preset]
+asyncapi	main/main_recommend_options/recommend_options_measures_with_the_preset[asyncapi].stdout.txt
+default-mode	main/main_recommend_options/recommend_options_measures_with_the_preset[default-mode].stdout.txt
+diff-against	main/main_recommend_options/recommend_options_measures_with_the_preset[diff-against].stdout.txt
+json	main/main_recommend_options/recommend_options_measures_with_the_preset[json].stdout.txt
+openapi	main/main_recommend_options/recommend_options_measures_with_the_preset[openapi].stdout.txt
 [test_recommend_options_quotes_arguments]
 	main/main_recommend_options/recommend_options_quotes_arguments.stdout.txt
 [test_recommend_options_reads_consts_at_roots]

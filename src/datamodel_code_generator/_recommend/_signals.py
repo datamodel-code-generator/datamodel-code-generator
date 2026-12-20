@@ -153,14 +153,16 @@ _TAG_REFERENCE_DEPTH = 5
 class Signals:
     """Counts and example texts measured on one schema document, and the normalized names of its schemas.
 
-    ``not_measured`` is why the counts that read the parser's record of a generation are missing from ``counts``: the
-    generation's error, empty when it ran.
+    ``error`` is why the generation of the configuration failed, empty when it ran. The counts are then those of the
+    generation with ``preset``, or, where that is empty, the ones that read the parser's record of a generation are
+    missing from ``counts``.
     """
 
     counts: Mapping[str, int]
     facts: Mapping[str, str]
     component_names: frozenset[str] = frozenset()
-    not_measured: str = ""
+    error: str = ""
+    preset: str = ""
 
 
 def normalize_name(name: str) -> str:
@@ -948,7 +950,7 @@ def _unmeasured_left_out(
 
     That is the count of the roots whose type their const decides and, of an API document, whose walk reads only what
     generation parses, every count and fact but those of the document itself: its label, scopes and root title, and
-    its operations outside the api scope. ``not_measured`` says why: the generation's error.
+    its operations outside the api scope.
     """
     if not isinstance(parsed, str):
         return signals
@@ -958,7 +960,6 @@ def _unmeasured_left_out(
         signals,
         counts={name: count for name, count in signals.counts.items() if name not in unmeasured},
         facts={name: text for name, text in signals.facts.items() if name not in unmeasured},
-        not_measured=parsed,
     )
 
 

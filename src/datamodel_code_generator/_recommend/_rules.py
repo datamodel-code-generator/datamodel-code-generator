@@ -238,7 +238,7 @@ def _condition_signals(condition: Condition) -> frozenset[str]:
 def matches(condition: Condition, counts: Mapping[str, int]) -> bool:
     """Evaluate a rule condition against signal counts; one that reads a count ``counts`` lacks does not match.
 
-    A count is missing where the measurement left it out (``Signals.not_measured``).
+    A count is missing where the measurement left it out (``Signals.error``).
     """
     if not _condition_signals(condition) <= counts.keys():
         return False

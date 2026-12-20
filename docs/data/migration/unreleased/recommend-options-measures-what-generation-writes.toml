@@ -1,8 +1,8 @@
 [[change]]
 id = "recommend-options-measures-what-generation-writes"
 category = "experimental"
-title = "--recommend-options follows references outside components/schemas"
-summary = "For OpenAPI and AsyncAPI, --recommend-options follows a reference to any schema generation parses, not only to one in components/schemas: a cycle of dotted namespaces through such a schema, or through a property of a component, counts and recommends --no-treat-dot-as-module, and a variant outside the components that two discriminated unions tag differently counts like a component. A schema that a YAML anchor puts in two places counts for each, as generation writes a class for each. Generated code does not change."
+title = "--recommend-options measures schemas the configuration cannot generate and references outside components"
+summary = "For OpenAPI and AsyncAPI, --recommend-options follows a reference to any schema generation parses, not only to one in components/schemas: a cycle of dotted namespaces through such a schema, or through a property of a component, counts and recommends --no-treat-dot-as-module, and a variant outside the components that two discriminated unions tag differently counts like a component. A schema that a YAML anchor puts in two places counts for each, as generation writes a class for each. Where the configuration cannot generate the schema or the --diff-against document and no --preset is set, the counts that read a generation are those of one with the latest standard preset, and a note says so with the error; before, they were not measured, and the --diff-against document ended the default mode with an error. Generated code does not change."
 refs = ["#1"]
 decision = ["#1"]
 kind = "experimental"
@@ -19,4 +19,9 @@ covers = [
     "main/main_recommend_options/recommend_options_follows_references_outside_components[cycle].stdout.txt",
     "main/main_recommend_options/recommend_options_follows_references_outside_components[reference-body].stdout.txt",
     "main/main_recommend_options/recommend_options_follows_references_outside_components[variant].stdout.txt",
+    "main/main_recommend_options/recommend_options_measures_with_the_preset[asyncapi].stdout.txt",
+    "main/main_recommend_options/recommend_options_measures_with_the_preset[default-mode].stdout.txt",
+    "main/main_recommend_options/recommend_options_measures_with_the_preset[diff-against].stdout.txt",
+    "main/main_recommend_options/recommend_options_measures_with_the_preset[json].stdout.txt",
+    "main/main_recommend_options/recommend_options_measures_with_the_preset[openapi].stdout.txt",
 ]
