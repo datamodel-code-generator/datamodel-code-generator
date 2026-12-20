@@ -8348,5 +8348,111 @@
         }
       }
     ]
+  },
+  "mapping-annotations": {
+    "input": "server-mapping-annotations.yaml",
+    "services": "naming",
+    "backends": [
+      "pydantic_v2.BaseModel",
+      "pydantic_v2.dataclass"
+    ],
+    "package_snapshots": [],
+    "requests": [
+      {
+        "method": "GET",
+        "url": "/counts?a=1&b=2"
+      },
+      {
+        "method": "GET",
+        "url": "/counts?a=1&page=3"
+      },
+      {
+        "method": "GET",
+        "url": "/counts?a=x"
+      },
+      {
+        "method": "GET",
+        "url": "/counts"
+      },
+      {
+        "method": "GET",
+        "url": "/places/a,x,b,y",
+        "headers": {
+          "X-Limits": "a,1",
+          "Cookie": "c=2"
+        }
+      },
+      {
+        "method": "GET",
+        "url": "/places/a,x",
+        "headers": {
+          "X-Limits": "a,x"
+        }
+      },
+      {
+        "method": "GET",
+        "url": "/two?a=1&page=3"
+      },
+      {
+        "method": "GET",
+        "url": "/beside-deep?a=1&point%5Bx%5D=2"
+      },
+      {
+        "method": "GET",
+        "url": "/lists?a=1"
+      },
+      {
+        "method": "POST",
+        "url": "/form",
+        "headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "content": "name=x&a=1"
+      },
+      {
+        "method": "POST",
+        "url": "/form",
+        "headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "content": "a=x"
+      },
+      {
+        "method": "POST",
+        "url": "/form",
+        "headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "content": "name=x"
+      },
+      {
+        "method": "GET",
+        "url": "/unions?a=1&b=2"
+      },
+      {
+        "method": "GET",
+        "url": "/unions?a=x"
+      },
+      {
+        "method": "GET",
+        "url": "/unions-with-lists?a=1&a=2"
+      },
+      {
+        "method": "POST",
+        "url": "/whole-form",
+        "headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "content": "a=1&b=2"
+      },
+      {
+        "method": "POST",
+        "url": "/whole-form",
+        "headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "content": "a=x"
+      }
+    ]
   }
 }

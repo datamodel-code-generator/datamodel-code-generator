@@ -1,0 +1,99 @@
+# mapping-annotations
+serve pydantic_v2.BaseModel
+service DefaultService: get_beside_deep, get_counts, get_lists, get_places, get_two, get_unions, get_unions_with_lists, post_form, post_whole_form
+service DefaultService without its methods: TypeError
+> GET /counts?a=1&b=2
+  get_counts(limits={'a': 1, 'b': 2}, page=None)
+< 204 - b''
+> GET /counts?a=1&page=3
+  get_counts(limits={'a': 1}, page=3)
+< 204 - b''
+> GET /counts?a=x
+< 422 application/json [{"type": "int_parsing", "loc": ["query", "limits", "a"]}]
+> GET /counts
+  get_counts(limits=None, page=None)
+< 204 - b''
+> GET /places/a,x,b,y
+  get_places(labels={'a': 'x', 'b': 'y'}, X_Limits={'a': 1}, seen={'c': 2})
+< 204 - b''
+> GET /places/a,x
+< 422 application/json [{"type": "int_parsing", "loc": ["header", "X-Limits", "a"]}]
+> GET /two?a=1&page=3
+  get_two(limits=None, labels=None, page=3)
+< 204 - b''
+> GET /beside-deep?a=1&point%5Bx%5D=2
+  get_beside_deep(limits=None, point=BesideDeepGetQueryPointParameter(x=2))
+< 204 - b''
+> GET /lists?a=1
+  get_lists(limits=None)
+< 204 - b''
+> POST /form
+  post_form(body=FormPostRequest(name='x', limits={'a': 1}))
+< 204 - b''
+> POST /form
+< 422 application/json [{"type": "int_parsing", "loc": ["body", "limits", "a"]}]
+> POST /form
+  post_form(body=FormPostRequest(name='x', limits=None))
+< 204 - b''
+> GET /unions?a=1&b=2
+  get_unions(limits={'a': 1, 'b': 2})
+< 204 - b''
+> GET /unions?a=x
+< 422 application/json [{"type": "int_parsing", "loc": ["query", "limits", "a"]}]
+> GET /unions-with-lists?a=1&a=2
+  get_unions_with_lists(limits=None)
+< 204 - b''
+> POST /whole-form
+  post_whole_form(body=WholeFormPostRequest(root={'a': 1, 'b': 2}))
+< 204 - b''
+> POST /whole-form
+< 422 application/json [{"type": "int_parsing", "loc": ["body", "a"]}]
+serve pydantic_v2.dataclass
+service DefaultService: get_beside_deep, get_counts, get_lists, get_places, get_two, get_unions, get_unions_with_lists, post_form, post_whole_form
+service DefaultService without its methods: TypeError
+> GET /counts?a=1&b=2
+  get_counts(limits={'a': 1, 'b': 2}, page=None)
+< 204 - b''
+> GET /counts?a=1&page=3
+  get_counts(limits={'a': 1}, page=3)
+< 204 - b''
+> GET /counts?a=x
+< 422 application/json [{"type": "int_parsing", "loc": ["query", "limits", "a"]}]
+> GET /counts
+  get_counts(limits=None, page=None)
+< 204 - b''
+> GET /places/a,x,b,y
+  get_places(labels={'a': 'x', 'b': 'y'}, X_Limits={'a': 1}, seen={'c': 2})
+< 204 - b''
+> GET /places/a,x
+< 422 application/json [{"type": "int_parsing", "loc": ["header", "X-Limits", "a"]}]
+> GET /two?a=1&page=3
+  get_two(limits=None, labels=None, page=3)
+< 204 - b''
+> GET /beside-deep?a=1&point%5Bx%5D=2
+  get_beside_deep(limits=None, point=BesideDeepGetQueryPointParameter(x=2))
+< 204 - b''
+> GET /lists?a=1
+  get_lists(limits=None)
+< 204 - b''
+> POST /form
+  post_form(body=FormPostRequest(name='x', limits={'a': 1}))
+< 204 - b''
+> POST /form
+< 422 application/json [{"type": "int_parsing", "loc": ["body", "limits", "a"]}]
+> POST /form
+  post_form(body=FormPostRequest(name='x', limits=MISSING))
+< 204 - b''
+> GET /unions?a=1&b=2
+  get_unions(limits={'a': 1, 'b': 2})
+< 204 - b''
+> GET /unions?a=x
+< 422 application/json [{"type": "int_parsing", "loc": ["query", "limits", "a"]}]
+> GET /unions-with-lists?a=1&a=2
+  get_unions_with_lists(limits=None)
+< 204 - b''
+> POST /whole-form
+  post_whole_form(body={'a': 1, 'b': 2})
+< 204 - b''
+> POST /whole-form
+< 422 application/json [{"type": "int_parsing", "loc": ["body", "a"]}]

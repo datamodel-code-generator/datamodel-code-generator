@@ -533,7 +533,8 @@ class EncodingFacts:
     is, and the type of their values, when the model it holds, or a base of it, types them, or its mapping does.
     `declared` says the class it holds takes them by the configuration it applies, or as its schema's `true` or a
     schema where that configuration does not drop them, where one whose schema leaves them unsaid takes them by
-    default. `objects` is the same by the mappings of its annotations (`BoundType.mapping`), where that differs.
+    default. `objects` is the same by the mappings of its annotations (`BoundType.mapping`), where that differs;
+    such facts are `listed` when a mapping's values are or may be containers, whose text cannot be read back.
     """
 
     value: TextShape
@@ -542,6 +543,7 @@ class EncodingFacts:
     extras: tuple[SourceLocation, TypeView] | None = None
     declared: bool = False
     objects: EncodingFacts | None = None
+    listed: bool = False
 
 
 @dataclass(frozen=True, slots=True)

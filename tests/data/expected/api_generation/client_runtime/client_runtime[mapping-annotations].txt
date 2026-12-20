@@ -11,6 +11,9 @@
   > GET https://example.com/bare-dict?a=1&b=2
     [host: example.com, accept-encoding: gzip, deflate] b''
   bare_dict = None
+  > GET https://example.com/builtins-dict?a=1&b=2
+    [host: example.com, accept-encoding: gzip, deflate] b''
+  builtins_dict = None
   > GET https://example.com/deep?labels%5Ba%5D=1&labels%5Bb%5D=2
     [host: example.com, accept-encoding: gzip, deflate] b''
   deep = None

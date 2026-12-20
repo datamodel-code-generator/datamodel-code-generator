@@ -43,6 +43,15 @@ paths:
           required: true
           schema: {type: object, x-python-type: dict}
       responses: {"204": {description: Done.}}
+  /builtins-dict:
+    get:
+      operationId: getBuiltinsDict
+      parameters:
+        - name: labels
+          in: query
+          required: true
+          schema: {type: object, x-python-type: 'builtins.dict[str, int]'}
+      responses: {"204": {description: Done.}}
   /deep:
     get:
       operationId: getDeep

@@ -15,7 +15,7 @@ def mapping_annotations(package: ModuleType, lines: list[str]) -> None:
     exchange = Exchange(lines)
     wire = {"a": 1, "b": 2}
     with exchange.client() as http, package.Client(http_client=http) as api:
-        for name in ("dict", "dict_or_none", "dict_of_any", "bare_dict", "deep", "component"):
+        for name in ("dict", "dict_or_none", "dict_of_any", "bare_dict", "builtins_dict", "deep", "component"):
             operation = f"get{name.title().replace('_', '')}"
             labels = argument(package, operation, "query", "labels", wire)
             exchange.respond(raw_response(204))

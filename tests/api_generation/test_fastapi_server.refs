@@ -104,6 +104,8 @@ kinds-literal	api_generation/fastapi_server/fastapi_server[kinds-literal].packag
 kinds-literal	api_generation/fastapi_server/fastapi_server[kinds-literal].report.txt
 locals	api_generation/fastapi_server/fastapi_server[locals].package/
 locals	api_generation/fastapi_server/fastapi_server[locals].report.txt
+mapping-annotations	api_generation/fastapi_server/fastapi_server[mapping-annotations].package/
+mapping-annotations	api_generation/fastapi_server/fastapi_server[mapping-annotations].report.txt
 naming	api_generation/fastapi_server/fastapi_server[naming].package/
 naming	api_generation/fastapi_server/fastapi_server[naming].report.txt
 naming-full-path	api_generation/fastapi_server/fastapi_server[naming-full-path].package/
@@ -200,6 +202,7 @@ forms	api_generation/fastapi_server/generated_client[forms].txt
 forms_30	api_generation/fastapi_server/generated_client[forms_30].txt
 forms_read_only	api_generation/fastapi_server/generated_client[forms_read_only].txt
 headers	api_generation/fastapi_server/generated_client[headers].txt
+mapping_annotations	api_generation/fastapi_server/generated_client[mapping_annotations].txt
 merged_nullable	api_generation/fastapi_server/generated_client[merged_nullable].txt
 ndjson	api_generation/fastapi_server/generated_client[ndjson].txt
 nullable	api_generation/fastapi_server/generated_client[nullable].txt
