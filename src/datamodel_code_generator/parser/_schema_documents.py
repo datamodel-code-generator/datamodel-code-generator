@@ -1254,11 +1254,9 @@ def index_document(parser: SchemaDocumentsHost, raw: dict[str, Any], path_parts:
     """Return a loaded document as a tree whose JSON objects the schema graph locates (L0).
 
     The document is named as reference paths name it. A copy of the root keeps the document as written that
-    ``_document_as_written`` returns for the loaded one. A mounted converted schema keeps its locations.
+    ``_document_as_written`` returns for the loaded one.
     """
-    if (graph := parser._schema_graph) is None or graph.is_mounted(raw):
-        return raw
-    indexed = graph.index_document(
+    indexed = parser._graph.index_document(
         raw,
         document_root(parser, path_parts),
         DocumentId(schema_resource_document(parser, path_parts)),

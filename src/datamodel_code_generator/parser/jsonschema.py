@@ -8645,7 +8645,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """Return a loaded document as a tree whose JSON objects the schema graph locates (L0).
 
         The document is named as reference paths name it. A copy of the root keeps the document as written that
-        ``_document_as_written`` returns for the loaded one. A mounted converted schema keeps its locations.
+        ``_document_as_written`` returns for the loaded one.
         """
         return _schema_documents.index_document(self, raw, path_parts)
 
