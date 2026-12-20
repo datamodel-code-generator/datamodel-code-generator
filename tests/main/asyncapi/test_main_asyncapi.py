@@ -14,7 +14,7 @@ import yaml
 from datamodel_code_generator import DataModelType, InputFileType, inferred_message
 from datamodel_code_generator.__main__ import Exit
 from datamodel_code_generator.parser.asyncapi import AsyncAPIParser
-from tests.conftest import assert_output, assert_warnings_contain
+from tests.conftest import MockHttpxResponse, assert_httpx_get_kwargs, assert_output, assert_warnings_contain
 from tests.main.conftest import (
     ASYNC_API_DATA_PATH,
     BACKEND_GOLDEN_CASES,
@@ -36,6 +36,8 @@ ASYNCAPI_CONVERTER_MODULES = (
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.conftest import HttpxGetMockFactory
 
 
 @pytest.mark.allow_direct_assert
@@ -586,6 +588,27 @@ def test_main_asyncapi_xml_schema_format(output_file: Path) -> None:
         input_file_type="asyncapi",
         extra_args=PY310_TARGET_ARGS,
     )
+
+
+@pytest.mark.parametrize(
+    "input_name",
+    [
+        pytest.param("protobuf-schema-format.yaml", id="protobuf"),
+        pytest.param("protobuf-local-import.yaml", id="protobuf-import"),
+        pytest.param("xml-schema-format.yaml", id="xml-schema"),
+    ],
+)
+def test_main_asyncapi_converted_schemas_with_escaped_ref_pointers(
+    output_file: Path, tmp_path: Path, input_name: str
+) -> None:
+    """Resolve the references of a converted schema to its named types in either reading of pointers."""
+    for path, option in ((output_file, []), (tmp_path / "read_escaped.py", ["--read-escaped-ref-pointers"])):
+        run_main_and_assert(
+            input_path=ASYNC_API_DATA_PATH / input_name,
+            output_path=path,
+            input_file_type="asyncapi",
+            extra_args=[*PY310_TARGET_ARGS, *option],
+        )
 
 
 def test_main_asyncapi_non_finite_embedded_schemas(output_file: Path) -> None:
@@ -1235,6 +1258,52 @@ def test_main_asyncapi_schema_references_into_multi_format_schema_objects(output
         input_file_type="asyncapi",
         extra_args=[*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel"],
     )
+
+
+@pytest.mark.parametrize("input_name", ["lone_reference", "unused_mapping"])
+def test_main_asyncapi_reference_reads_only_the_documents_it_names(output_file: Path, input_name: str) -> None:
+    """Load the file a reference names as any reference does, and no file for a mapping entry that is no variant.
+
+    The other components of the file of a lone `$ref` to an Avro component are written beside the converted one. A
+    discriminator mapping can name a file that does not exist, and selects a variant by the schema its wrapper holds.
+    """
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "wrapper_references" / f"{input_name}.yaml",
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=[*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel"],
+    )
+
+
+def test_main_asyncapi_references_to_wrapper_components_with_escaped_names(output_file: Path, tmp_path: Path) -> None:
+    """Name one class after the key of a component that a JSON pointer escapes, in either reading of pointers."""
+    for path, option in ((output_file, []), (tmp_path / "read_escaped.py", ["--read-escaped-ref-pointers"])):
+        run_main_and_assert(
+            input_path=ASYNC_API_DATA_PATH / "wrapper_references" / "escaped_names.yaml",
+            output_path=path,
+            input_file_type="asyncapi",
+            extra_args=[*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel", *option],
+        )
+
+
+def test_main_asyncapi_references_to_wrapper_components_at_a_url(
+    output_file: Path, mock_httpx_get: HttpxGetMockFactory
+) -> None:
+    """Read Avro and XML Schema components of documents at a URL, requesting only the documents references name.
+
+    The first document refers to the second by a relative path, and its discriminator mapping names a third one that no
+    variant is in.
+    """
+    urls = [f"https://example.com/schemas/{name}.yaml" for name in ("site", "readings")]
+    remote = ASYNC_API_DATA_PATH / "wrapper_references" / "remote"
+    httpx_get_mock = mock_httpx_get(*(MockHttpxResponse(url, remote / url.rpartition("/")[2]) for url in urls))
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "wrapper_references" / "remote_documents.yaml",
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=[*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel", "--allow-remote-refs"],
+    )
+    assert_httpx_get_kwargs(httpx_get_mock, call_count=2, expected_urls=urls)
 
 
 def test_main_asyncapi_plain_name_anchor_in_multi_format_schema_object(output_file: Path) -> None:

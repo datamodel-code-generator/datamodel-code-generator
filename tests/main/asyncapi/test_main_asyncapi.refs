@@ -56,6 +56,13 @@ DataModelType.PydanticV2BaseModel-pydantic_v2	main/asyncapi/main_asyncapi/avro_u
 [test_main_asyncapi_components_that_are_not_an_object]
 list	main/asyncapi/main_asyncapi/components_that_are_not_an_object[list].py	= main/asyncapi/non_object_components.py
 null	main/asyncapi/main_asyncapi/components_that_are_not_an_object[null].py	= main/asyncapi/non_object_components.py
+[test_main_asyncapi_converted_schemas_with_escaped_ref_pointers]
+protobuf	main/asyncapi/main_asyncapi/converted_schemas_with_escaped_ref_pointers[protobuf].2.py	= main/asyncapi/main_asyncapi/protobuf_schema_format.py
+protobuf	main/asyncapi/main_asyncapi/converted_schemas_with_escaped_ref_pointers[protobuf].py	= main/asyncapi/main_asyncapi/protobuf_schema_format.py
+protobuf-import	main/asyncapi/main_asyncapi/converted_schemas_with_escaped_ref_pointers[protobuf-import].2.py	= main/asyncapi/main_asyncapi/protobuf_schema_format_local_import.py
+protobuf-import	main/asyncapi/main_asyncapi/converted_schemas_with_escaped_ref_pointers[protobuf-import].py	= main/asyncapi/main_asyncapi/protobuf_schema_format_local_import.py
+xml-schema	main/asyncapi/main_asyncapi/converted_schemas_with_escaped_ref_pointers[xml-schema].2.py	= main/asyncapi/main_asyncapi/xml_schema_format.py
+xml-schema	main/asyncapi/main_asyncapi/converted_schemas_with_escaped_ref_pointers[xml-schema].py	= main/asyncapi/main_asyncapi/xml_schema_format.py
 [test_main_asyncapi_discriminator_state_isolated_per_document]
 	main/asyncapi/main_asyncapi/discriminator_state_isolated_per_document/
 [test_main_asyncapi_dynamic_ref]
@@ -110,10 +117,18 @@ typed-dict	main/asyncapi/main_asyncapi/output_model_types[typed-dict].py
 [test_main_asyncapi_read_schema_version_per_document_external_ref_siblings]
 first-read	main/asyncapi/main_asyncapi/read_schema_version_per_document_external_ref_siblings[first-read].py
 per-document	main/asyncapi/main_asyncapi/read_schema_version_per_document_external_ref_siblings[per-document].py	= main/asyncapi/main_asyncapi/read_schema_version_per_document_external_ref_siblings[first-read].py
+[test_main_asyncapi_reference_reads_only_the_documents_it_names]
+lone_reference	main/asyncapi/main_asyncapi/reference_reads_only_the_documents_it_names[lone_reference].py
+unused_mapping	main/asyncapi/main_asyncapi/reference_reads_only_the_documents_it_names[unused_mapping].py
 [test_main_asyncapi_reference_to_multi_format_schema_object]
 	main/asyncapi/main_asyncapi/reference_to_multi_format_schema_object.py
 [test_main_asyncapi_reference_to_multi_format_schema_object_of_another_document]
 	main/asyncapi/main_asyncapi/reference_to_multi_format_schema_object_of_another_document.py
+[test_main_asyncapi_references_to_wrapper_components_at_a_url]
+	main/asyncapi/main_asyncapi/references_to_wrapper_components_at_a_url.py
+[test_main_asyncapi_references_to_wrapper_components_with_escaped_names]
+	main/asyncapi/main_asyncapi/references_to_wrapper_components_with_escaped_names.2.py	= main/asyncapi/main_asyncapi/references_to_wrapper_components_with_escaped_names.py
+	main/asyncapi/main_asyncapi/references_to_wrapper_components_with_escaped_names.py
 [test_main_asyncapi_root_message_ref]
 	main/asyncapi/main_asyncapi/root_message_ref.py
 [test_main_asyncapi_schema_format_bare_json_schema_media_type]

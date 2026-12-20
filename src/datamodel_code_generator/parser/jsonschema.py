@@ -3359,10 +3359,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """
         if isinstance(ref, ResolvedRef):
             key = _schema_refs.ref_key(self, ref)
-            component, mapping = self._wrapped_components.get(key.key), key.mapping
-            reference = self.model_resolver._add_ref_at(  # noqa: SLF001
-                key.key, key.spelling, component and component.rpartition("/")[2]
-            )
+            (component, name), mapping = self._wrapped_components.get(key.key, (None, None)), key.mapping
+            reference = self.model_resolver._add_ref_at(key.key, key.spelling, name)  # noqa: SLF001
             if component is not None:
                 reference.__dict__[SCHEMA_PATH_KEY] = component
         else:
@@ -8486,6 +8484,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             msg = f"$ref path is a directory: {ref}"
             raise Error(msg) from None
 
+    def _parse_reserved_ref(self, reference: Reference) -> None:
+        """Parse a target of the document being parsed where it is reserved; by default it waits for its document."""
+
     def resolve_ref(self, object_ref: str) -> Reference:
         """Resolve a reference by loading and parsing the referenced schema."""
         _validate_external_ref(object_ref)
@@ -8505,6 +8506,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         ):
             reference = self.model_resolver.add_ref(ref, resolved=True)
             self.reserved_refs[tuple(self.model_resolver.current_root)].add(ref)
+            self._parse_reserved_ref(reference)
             return reference
 
         relative_path = document_part(ref)
@@ -8596,8 +8598,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         self._schema_graph = graph = SchemaGraphBuilder()
         self._input_documents: dict[str, dict[str, YamlValue]] = {}
         self._url_reads: dict[str, dict[str, YamlValue] | None] = {}
-        self._wrapped_components: dict[str, str] = {}
-        """The key of the component that holds a schema in a wrapper, by the key the schema is read at.
+        self._wrapped_components: dict[str, tuple[str, str]] = {}
+        """The key and name of the component that holds a schema in a wrapper, by the key the schema is read at.
 
         The model of the schema is named after the component, and a discriminator selects it as the component's schema.
         """

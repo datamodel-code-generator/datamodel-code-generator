@@ -290,14 +290,18 @@ def _reference_targets(refs: Mapping[tuple[str, ...], str], node: object) -> lis
 
 def _content(node: object) -> object:
     if isinstance(node, dict):
-        return frozenset((str(name), _content(value)) for name, value in node.items())
+        ref = {"$ref": value.rpartition("/")[2]} if isinstance(value := node.get("$ref"), str) else {}
+        return frozenset((str(name), _content(value)) for name, value in {**node, **ref}.items())
     if isinstance(node, list):
         return tuple(map(_content, node))
     return type(node).__name__, repr(node)
 
 
 class _ConvertedDocument(dict[str, Any]):  # noqa: FURB189
-    """A JSON Schema document converted from an AsyncAPI schema in another format, whose references name its schemas."""
+    """A JSON Schema converted from an AsyncAPI schema in another format, whose references name its schemas."""
+
+    home: tuple[str, ...] = ()
+    """The pointer tokens the parser keeps it at in the AsyncAPI document, which its references start with."""
 
 
 def definition_schemas(document: Mapping[str, Any]) -> dict[str, Any]:
@@ -343,7 +347,10 @@ def _recorded_nodes(
         node = descend(cast("Any", document), tokens, "canonical") if converted is None else converted
         if location in declared and tokens[:2] == _COMPONENT_SCHEMAS and tokens[3:] == ("schema",):
             tokens = tokens[:3]
-        yield role, tokens, key, _ConvertedDocument(as_mapping(node)) if role == "avro" else node
+        if role == "avro":
+            node = _ConvertedDocument(as_mapping(node))
+            node.home = key[-2].removeprefix("#/"), key[-1]
+        yield role, tokens, key, node
 
 
 def _parsed_schemas(
@@ -589,14 +596,15 @@ class _Walker:
         kept apart from those of the other documents and from components of the same name, as generation names them,
         unless generation merges them (``merges_converted``). Return whether the root was walked.
         """
-        definitions = definition_schemas(document)
+        definitions = as_mapping(as_mapping(document.get("components")).get("schemas"))
+        container, mount = document.home
         walker = copy(self)
-        walker.document = document
-        walker.refs = _component_refs("jsonschema", definitions)
+        walker.document = {container: {mount: document}}
+        walker.refs = {(container, mount, *_COMPONENT_SCHEMAS, name): name for name in definitions}
         walker.component_keys = frozenset(definitions)
         walker.references = defaultdict(set)
         walker.converted_definitions = definitions
-        root = {name: value for name, value in document.items() if name not in DEFINITION_KEYS and name != "$schema"}
+        root = {name: value for name, value in document.items() if name not in {"components", "$schema"}}
         if not walker.walk_named(key, root):
             return False
         self.other_components.extend(_walk_components(walker, definitions, [key]).items())

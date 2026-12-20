@@ -109,8 +109,7 @@ class RefEdge:
     """The reference the parser resolves in ``document`` (``canonical_ref_spelling``): the value it reads there, which
     for a schema converted from another format is the path it keeps the schema at, not ``ref``."""
     home: str | None = None
-    """The document, by reference-path name, that ``spelling`` resolves in when it is not the one holding ``source``:
-    the parser keeps a schema converted from another format in a document of its own."""
+    """None: ``spelling`` resolves in the document holding ``source``, where a converted schema is kept too."""
 
 
 @final
@@ -134,8 +133,7 @@ class ConvertedRefs:
     mounted: Callable[[str], str]
     """Gives the reference to the location a target is mounted at, which an edge carries for a reference."""
     home: str | None
-    """The document, by reference-path name, the parser resolves the references in when it is not the one holding the
-    schema's value: the parser keeps the schema in a document of its own."""
+    """None: the parser resolves the references in the document holding the schema's value, where it is kept."""
 
 
 def pointer_ref_spelling(value: str) -> str:

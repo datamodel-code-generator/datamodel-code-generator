@@ -1288,13 +1288,11 @@ def mount_converted_schema(
     converted: dict[str, Any],
     location: SchemaLocation | None,
     container: str = "",
-    home: str | None = None,
 ) -> dict[str, Any]:
     """Locate a JSON Schema converted from a value of a document at the location of that value (L0).
 
     Its references are local: below ``container``, the pointer the parser keeps the schema at in the document, or
-    to its own root. Their edges name the locations their targets are mounted at, and resolve in ``home``, the
-    document the parser keeps the schema in when that is not the document of the value.
+    to its own root. Their edges name the locations their targets are mounted at.
     """
     if location is None or (graph := parser._schema_graph) is None:
         return converted  # pragma: no cover - the values a parser converts are in documents it has indexed
@@ -1304,7 +1302,7 @@ def mount_converted_schema(
 
     document = located_document(parser, location)
     graph.record(document).converted.add(location)
-    return graph.mount(converted, location, document, parser._ref_reading("object"), ConvertedRefs(mounted_ref, home))
+    return graph.mount(converted, location, document, parser._ref_reading("object"), ConvertedRefs(mounted_ref, None))
 
 
 def add_id_callback(parser: SchemaDocumentsHost, obj: JsonSchemaObject, path: list[str]) -> None:

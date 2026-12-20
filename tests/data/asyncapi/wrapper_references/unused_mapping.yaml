@@ -1,0 +1,24 @@
+asyncapi: 3.0.0
+info:
+  title: A discriminator mapping with entries that are no variants
+  version: 1.0.0
+channels:
+  pets:
+    address: pets
+    messages:
+      pet:
+        payload:
+          oneOf:
+            - $ref: './shared/pets.yaml#/components/schemas/Cat'
+            - $ref: './shared/pets.yaml#/components/schemas/Dog'
+          discriminator:
+            propertyName: kind
+            mapping:
+              cat: './shared/pets.yaml#/components/schemas/Cat'
+              dog: './shared/pets.yaml#/components/schemas/Dog/schema'
+              bird: 'birds.yaml#/components/schemas/Bird'
+operations:
+  receivePets:
+    action: receive
+    channel:
+      $ref: '#/channels/pets'

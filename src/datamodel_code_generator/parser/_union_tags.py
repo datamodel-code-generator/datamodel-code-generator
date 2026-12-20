@@ -480,7 +480,7 @@ def discriminator_mapping_refs(parser: UnionTagsHost, mapping: Mapping[str, Any]
 
 
 def located_mapping_paths(
-    parser: UnionTagsHost, paths: Mapping[str, str], refs: Mapping[str, str], components: Mapping[str, str]
+    parser: UnionTagsHost, paths: Mapping[str, str], refs: Mapping[str, str], components: Mapping[str, tuple[str, str]]
 ) -> dict[str, MappingPath]:
     """Return the paths of a discriminator mapping, each with the location the parser resolves it to (``MappingPath``).
 
@@ -496,11 +496,13 @@ def located_mapping_paths(
     }
 
 
-def _mapping_location(parser: UnionTagsHost, path: str, ref: str, components: Mapping[str, str]) -> str | None:
+def _mapping_location(
+    parser: UnionTagsHost, path: str, ref: str, components: Mapping[str, tuple[str, str]]
+) -> str | None:
     if not (local_file := _names_local_file(path)) and not path.startswith("#/"):
         return None
-    key = _schema_refs.ref_path(parser, ref)
-    return components.get(key, key if local_file and not is_url(key) else None)
+    key = _schema_refs.loaded_ref_path(parser, ref)
+    return components.get(key, (key if local_file and not is_url(key) else None, ""))[0]
 
 
 def _names_local_file(path: str) -> bool:

@@ -536,26 +536,29 @@ def derived_ref(parser: SchemaRefsHost, value: str, source: SchemaLocation | Non
     return ResolvedRef(value, RefEdge(source, keyword, document, ref, canonical_ref_spelling(str(ref))))
 
 
-def compute_edge_key(parser: SchemaRefsHost, edge: RefEdge) -> RefKey:
+def compute_edge_key(parser: SchemaRefsHost, edge: RefEdge, *, loads: bool = True) -> RefKey:
     """Resolve the reference of an edge as the document that holds it resolves it (``_compute_ref_key``).
 
-    A plain name resolves in the schema resource enclosing the edge's source; one in a document of its own (``home``)
-    in that document's root resource.
+    A plain name resolves in the schema resource enclosing the edge's source.
     """
-    with parser._home_context(edge.home or edge.source.document):
-        return compute_ref_key(parser, edge.spelling, embedded=True, pointer="" if edge.home else edge.source.pointer)
+    with parser._home_context(edge.source.document):
+        return compute_ref_key(parser, edge.spelling, embedded=True, pointer=edge.source.pointer, loads=loads)
 
 
-def compute_ref_key(parser: SchemaRefsHost, ref: str, *, embedded: bool, pointer: str = "") -> RefKey:
+def compute_ref_key(
+    parser: SchemaRefsHost, ref: str, *, embedded: bool, pointer: str = "", loads: bool = True
+) -> RefKey:
     """Resolve a reference in the current context: its mapping, embedded resource, normalized spelling and key.
 
     ``embedded`` resolves a reference through the schema resource an `$id` of the current document embeds first. A
     plain name left after that names the anchor of its schema resource (``plain_name_ref``), the one enclosing
-    ``pointer`` of the current document, where the reference is written.
+    ``pointer`` of the current document, where the reference is written. Without ``loads``, one into a document that is
+    not loaded yet keeps the key of the value it names (``_read_schema_key``).
     """
     if (mapping := parser._resolve_external_ref_mapping(ref)) is not None:
         return RefKey(parser.model_resolver.resolve_ref(ref), ref, mapping)
-    if embedded and (registry := (graph := parser._graph).registry).embeds:
+    graph = parser._graph
+    if embedded and (registry := graph.registry).embeds:
         document = current_document(parser)
         ref = resolve_schema_resource_ref(
             parser, ref, registry.root_bases.get(document, document), document, nested_scope=False
@@ -568,9 +571,9 @@ def compute_ref_key(parser: SchemaRefsHost, ref: str, *, embedded: bool, pointer
     key = parser.model_resolver.resolve_ref(ref)
     if (location := held_resource_location(parser, key)) is not None:
         return RefKey(location_ref(parser, location), location)
-    if (read := parser._read_schema_key(key)) != key and document_part(read) != document_part(key):
-        ref = read
-    return RefKey(read, ref)
+    if loads or graph.known(schema_resource_document(parser, [document_part(key)])).tree is not None:
+        key = parser._read_schema_key(key)
+    return RefKey(key, ref)
 
 
 def ref_key(parser: SchemaRefsHost, ref: str, *, embedded: bool = True) -> RefKey:
@@ -588,18 +591,15 @@ def ref_path(parser: SchemaRefsHost, ref: str) -> str:
     return ref_key(parser, ref).key if isinstance(ref, ResolvedRef) else parser.model_resolver.resolve_ref(ref)
 
 
-def outside_home(parser: SchemaRefsHost, ref: str) -> bool:
-    """Return whether a reference with an edge is read outside the document it resolves in, the one parsed now.
+def loaded_ref_path(parser: SchemaRefsHost, ref: str) -> str:
+    """Return the reference key a reference names, as ``ref_path`` does, without loading a document to read it."""
+    resolve = parser.model_resolver.resolve_ref
+    return compute_edge_key(parser, ref.edge, loads=False).key if isinstance(ref, ResolvedRef) else resolve(ref)
 
-    That is the document that holds it, or for a schema converted from another format, the document of its own the
-    schema is kept in (``home``).
-    """
-    if not isinstance(ref, ResolvedRef):
-        return False
-    edge = ref.edge
-    return (edge.document if edge.home is None else schema_resource_document(parser, [edge.home])) != current_document(
-        parser
-    )
+
+def outside_home(parser: SchemaRefsHost, ref: str) -> bool:
+    """Return whether a reference with an edge is read outside the document that holds it, the one parsed now."""
+    return isinstance(ref, ResolvedRef) and ref.edge.document != current_document(parser)
 
 
 def is_local_ref(parser: SchemaRefsHost, ref: str) -> bool:
