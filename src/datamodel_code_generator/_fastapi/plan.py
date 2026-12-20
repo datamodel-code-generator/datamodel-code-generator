@@ -29,6 +29,7 @@ from datamodel_code_generator._openapi_codec_plan import extras_symbols, named_s
 from datamodel_code_generator._openapi_wire_plan import (
     FORMS,
     NO_SCALAR_KIND,
+    as_objects,
     body_kind,
     content_types,
     form_extras,
@@ -1207,6 +1208,9 @@ class Planner:  # noqa: PLR0904
         schema no builtin encoding writes, such as one that is no object, is refused as the client refuses to send it.
         """
         assert media.use is not None
+        if media.kind == "form" and (facts := media.use.encoding) is not None and facts.form.problem is not None:
+            media = replace(media, use=as_objects(media.use))
+            assert media.use is not None
         members = tuple(form_members(self.wire.kinds, media.use))
         encoded = self.encoded(media, members)
         json_members = _json_members(media, self.wire.versions)
@@ -1288,7 +1292,11 @@ class Planner:  # noqa: PLR0904
         its member then maps to None.
         """
         assert media.use is not None
-        textless = frozenset(member.name for member in members if member.kind is None)
+        objects = as_objects(media.use).encoding
+        shapes = () if objects is None else objects.members
+        textless = frozenset(member.name for member in members if member.kind is None).union(
+            name for name, shape in shapes if shape.shape == "object"
+        )
         multipart = media.kind == "multipart"
         encodings = tuple(
             child for child in media.encodings if _planned(child, self.wire.versions, textless, multipart=multipart)

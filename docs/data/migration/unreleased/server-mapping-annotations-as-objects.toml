@@ -1,0 +1,17 @@
+[[change]]
+id = "server-mapping-annotations-as-objects"
+category = "experimental"
+title = "Generated FastAPI servers read an object typed by a mapping x-python-type as an object"
+summary = "The server side of the same change in generated clients: a generated FastAPI server now reads an object schema whose x-python-type names a mapping, such as dict[str, int], Mapping[str, str] or dict, as it reads the same schema with additionalProperties, as a query, header, path or cookie parameter and as a URL-encoded body. A form member whose encoding gives it a style is read so too where it is typed dict[str, int] | None or by a component; one typed dict[str, int] is read as before. Before, an optional exploded query or cookie parameter or form member reached the method as None whatever the request sent and a required query parameter always answered 422, a deepObject parameter or member or such a URL-encoded body stopped the generation, and the other parameters answered 422 when sent. A value the mapping does not take, such as ?a=x for dict[str, int], now answers 422. An exploded mapping takes every name the document does not declare, so another query name, cookie or form field with such a value answers 422 too. These stay as before: a cookie parameter with explode: false, a mapping whose values are or may be lists or mappings, such as dict[str, str | list[str]], and an operation where the names of the parameters could not be told apart, such as two of these in one query or one beside a deepObject. Generated clients now read builtins.dict[str, int] as dict[str, int] too. Signatures, the models and the served OpenAPI document are unchanged."
+refs = ["#8319", "#8309"]
+decision = ["#8319"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client", "cli-option.generate-server"] }
+covers = [
+    "api_generation/client_runtime/client_runtime[mapping-annotations].txt",
+    "api_generation/fastapi_server/fastapi_server[mapping-annotations].package/",
+    "api_generation/fastapi_server/fastapi_server[mapping-annotations].report.txt",
+    "api_generation/fastapi_server/generated_client[mapping_annotations].txt",
+]

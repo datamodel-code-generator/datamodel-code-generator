@@ -31,11 +31,13 @@ from datamodel_code_generator._container_kinds import (
     BUILTIN_CONTAINERS,
     CONTAINER_FLAGS,
     CONTAINERS,
+    GIVEN_CONTAINERS,
     ITEM_CONTAINERS,
     MAPPINGS,
     SLOT_CLASSES,
     WRITTEN_CONTAINERS,
     given_container_of,
+    is_known_typing_class,
     is_mapping_class,
     written_slot,
 )
@@ -1926,7 +1928,8 @@ class _Projector:
 
     def _base(self, data_type: DataType) -> TypeView | None:
         if data_type.python_type is not None:
-            return BoundType(data_type.python_type, self.hints.leaf(data_type), _mapping(data_type.python_type))
+            mapping = _mapping(data_type.python_type, self.hints)
+            return BoundType(data_type.python_type, self.hints.leaf(data_type), mapping)
         if data_type.type is not None:
             return self._atomic(data_type)
         if data_type.data_types or data_type.is_tuple:
@@ -2206,7 +2209,7 @@ def _argument_import(value: TypeArgument, resolve: Callable[[Import], Import]) -
     return replace(value, import_=resolve(value.import_)) if isinstance(value, ImportedExpression) else value
 
 
-def _mapping(binding: BoundPythonType) -> GenericType | UnionType | None:
+def _mapping(binding: BoundPythonType, hints: _Hints) -> GenericType | UnionType | None:
     """Return the mapping an annotation names, alone or with None, its container arguments annotations of their own."""
 
     def named(item: PythonTypeExpr) -> TypeView:
@@ -2215,17 +2218,28 @@ def _mapping(binding: BoundPythonType) -> GenericType | UnionType | None:
                 return _BUILTINS[name]
             case PythonTypeBoundName():
                 return ImportedType(Import(import_=item.import_name, from_=item.import_from))
-        return BoundType(part := replace(binding, expression=item), mapping=_mapping(part))
+        part = replace(binding, expression=item)
+        return BoundType(part, hints.hint(hints.bound(part)), _mapping(part, hints))
 
     if len(choices := binding.union_choices()) != 1 or not isinstance(found := choices[0], PythonTypeExpr):
         return None
     base, arguments = (found.base, found.arguments) if isinstance(found, PythonTypeSubscript) else (found, ())
     known = isinstance(base, PythonTypeBoundName) and is_mapping_class(base.import_name, base.import_from)
-    if not known and base != PythonTypeName("dict"):
+    if not known and replace(binding, expression=base).builtin_name() != "dict":
         return None
     items = tuple(map(named, arguments)) or (_BUILTINS["str"], ImportedType(IMPORT_ANY))
     mapping = GenericType(_BUILTINS["dict"], items, slot="dict")
     return mapping if found == binding.expression else UnionType((mapping, NoneType()), preserve_order=False)
+
+
+def _names_container(value: TypeView | None) -> bool:
+    """Return whether an annotation names a container class, alone or in a union."""
+    return isinstance(value, BoundType) and value.binding.names_class_outside(
+        lambda name: name not in BUILTIN_CONTAINERS,
+        lambda module, name: (
+            name not in GIVEN_CONTAINERS or not (module == "builtins" or is_known_typing_class(module, name))
+        ),
+    )
 
 
 def _bound(value: BoundPythonType, resolve: Callable[[Import], Import]) -> BoundPythonType:
@@ -3639,8 +3653,13 @@ class _UseFacts(_SchemaUses):
         mapped = copy(self)
         mapped.tables = replace(self.tables, mapped=True)
         for use, members in self.texts.items():
-            facts, maps = (item.encoding(self.uses[use], members=members) for item in (self, mapped))
-            self.uses[use] = replace(self.uses[use], encoding=facts if maps == facts else replace(facts, objects=maps))
+            bound = self.uses[use]
+            facts, maps = (item.encoding(bound, members=members) for item in (self, mapped))
+            if maps != facts:
+                held = (bound.type, *(member.type for _, _, member in _typed(bound.members)))
+                listed = any(_names_container(mapped.tables.contained(item, "values")) for item in held)
+                facts = replace(facts, objects=replace(maps, listed=listed))
+            self.uses[use] = replace(bound, encoding=facts)
 
 
 class _Octets(_UseFacts):

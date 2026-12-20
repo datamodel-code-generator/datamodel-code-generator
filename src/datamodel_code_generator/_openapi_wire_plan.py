@@ -157,7 +157,7 @@ class BatchTables:
 
 class _WirePlanner:
     def __init__(self, tables: BatchTables, *, writes: bool = False, brackets: bool = False) -> None:
-        """Give a planner that `writes` one that reads no annotation as a mapping, for a plan refused as one."""
+        """Give the planner one that reads no annotation as a mapping, for a plan refused as one."""
         self.tables = tables
         self.writes = writes
         self.brackets = brackets
@@ -168,7 +168,7 @@ class _WirePlanner:
         self.order = tables.order
         self.schemes = tables.schemes
         self.as_text: _WirePlanner | None = None
-        self.as_text = copy(self) if writes else None
+        self.as_text = copy(self)
 
 
 def declared_media(name: str) -> tuple[str, str | None]:
@@ -739,8 +739,10 @@ def _reserving(plan: ParameterPlan, plans: list[ParameterPlan]) -> ParameterPlan
 def _parameters(
     planner: _WirePlanner, operation: OperationContract
 ) -> tuple[tuple[tuple[ParameterLocation, str], ParameterPlan], ...]:
+    """Return the parameter plans of an operation, which a reader reads without mapping annotations if names collide."""
     declarations = operation.parameters
     auth = auth_names(planner.schemes, operation)
+    reported = len(planner.diagnostics)
     names = [*(parameter_place(item) for item in declarations), *auth]
     planned = [
         (parameter_place(declaration), plan)
@@ -754,7 +756,11 @@ def _parameters(
             for place, plan in planned
         ]
     plans = [plan for _, plan in planned]
-    planner.diagnostics.extend(parameter_collisions(operation, plans, auth, writes=planner.writes))
+    collisions = parameter_collisions(operation, plans, auth, writes=planner.writes)
+    if collisions and not planner.writes and planner.as_text is not None:
+        del planner.diagnostics[reported:]
+        return _parameters(planner.as_text, operation)
+    planner.diagnostics.extend(collisions)
     return tuple((place, _reserving(plan, plans)) for place, plan in planned)
 
 
@@ -971,8 +977,13 @@ def _schema_use(planner: _WirePlanner, uses: tuple[TypeUseId, ...], source: Sour
     if not (found := [use for item in uses if (use := planner.uses.get(item)) is not None and use.schema]):
         raise _PlanError(source, "A style-based parameter requires a schema")
     use = min(found, key=lambda use: planner.order[use.id])
-    objects = None if planner.as_text is None or use.encoding is None else use.encoding.objects
-    return use if objects is None else replace(use, encoding=objects)
+    return use if planner.as_text is None else as_objects(use, writes=planner.writes)
+
+
+def as_objects(use: TypeUseBinding, *, writes: bool = False) -> TypeUseBinding:
+    """Return a use read by the mappings its annotations name, unless only a writer can (`listed`)."""
+    objects = None if use.encoding is None else use.encoding.objects
+    return use if objects is None or (objects.listed and not writes) else replace(use, encoding=objects)
 
 
 def _located(use: TypeUseBinding) -> SourceLocation:

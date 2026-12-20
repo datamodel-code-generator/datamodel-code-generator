@@ -1,0 +1,106 @@
+openapi: 3.1.0
+info:
+  title: Mapping annotations
+  version: "1"
+  description: >-
+    Objects that leave their properties to an x-python-type naming a mapping, read beside other parameters. Two of
+    them, or one beside a deepObject, cannot be told apart in one query, and the text of a list, alone or
+    in a union, cannot be read back, so those operations read none.
+paths:
+  /counts:
+    get:
+      operationId: getCounts
+      parameters:
+        - name: limits
+          in: query
+          schema: {type: object, x-python-type: 'dict[str, int]'}
+        - {name: page, in: query, schema: {type: integer}}
+      responses: {"204": {description: Done.}}
+  /places/{labels}:
+    get:
+      operationId: getPlaces
+      parameters:
+        - name: labels
+          in: path
+          required: true
+          schema: {type: object, x-python-type: 'Mapping[str, str]'}
+        - name: X-Limits
+          in: header
+          schema: {type: object, x-python-type: 'dict[str, int]'}
+        - name: seen
+          in: cookie
+          schema: {type: object, x-python-type: 'dict[str, int]'}
+      responses: {"204": {description: Done.}}
+  /two:
+    get:
+      operationId: getTwo
+      parameters:
+        - name: limits
+          in: query
+          schema: {type: object, x-python-type: 'dict[str, int]'}
+        - name: labels
+          in: query
+          schema: {type: object, x-python-type: 'dict[str, str]'}
+        - {name: page, in: query, schema: {type: integer}}
+      responses: {"204": {description: Done.}}
+  /beside-deep:
+    get:
+      operationId: getBesideDeep
+      parameters:
+        - name: limits
+          in: query
+          schema: {type: object, x-python-type: 'dict[str, int]'}
+        - name: point
+          in: query
+          style: deepObject
+          explode: true
+          schema: {type: object, properties: {x: {type: integer}}}
+      responses: {"204": {description: Done.}}
+  /lists:
+    get:
+      operationId: getLists
+      parameters:
+        - name: limits
+          in: query
+          schema: {type: object, x-python-type: 'dict[str, list[int]]'}
+      responses: {"204": {description: Done.}}
+  /unions:
+    get:
+      operationId: getUnions
+      parameters:
+        - name: limits
+          in: query
+          schema: {type: object, x-python-type: 'dict[str, int | None]'}
+      responses: {"204": {description: Done.}}
+  /unions-with-lists:
+    get:
+      operationId: getUnionsWithLists
+      parameters:
+        - name: limits
+          in: query
+          schema: {type: object, x-python-type: 'dict[str, str | list[str]]'}
+      responses: {"204": {description: Done.}}
+  /whole-form:
+    post:
+      operationId: postWholeForm
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: {type: object, x-python-type: 'dict[str, int | None]'}
+      responses: {"204": {description: Done.}}
+  /form:
+    post:
+      operationId: postForm
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name: {type: string}
+                limits: {type: [object, 'null'], x-python-type: 'dict[str, int] | None'}
+            encoding:
+              limits: {style: form, explode: true}
+      responses: {"204": {description: Done.}}

@@ -1,0 +1,47 @@
+models shared True
+# mapping_annotations in-process sync, in-process async
+get_dict
+  > GET /dict?a=1&b=2
+  get_dict(labels={'a': 1, 'b': 2})
+  < 204 -
+  = None
+get_dict_or_none
+  > GET /dict-or-none?a=1&b=2
+  get_dict_or_none(labels={'a': 1, 'b': 2})
+  < 204 -
+  = None
+get_dict_of_any
+  > GET /dict-of-any?a=1&b=2
+  get_dict_of_any(labels={'a': '1', 'b': '2'})
+  < 204 -
+  = None
+get_bare_dict
+  > GET /bare-dict?a=1&b=2
+  get_bare_dict(labels={'a': '1', 'b': '2'})
+  < 204 -
+  = None
+get_builtins_dict
+  > GET /builtins-dict?a=1&b=2
+  get_builtins_dict(labels={'a': 1, 'b': 2})
+  < 204 -
+  = None
+get_deep
+  > GET /deep?labels%5Ba%5D=1&labels%5Bb%5D=2
+  get_deep(labels={'a': 1, 'b': 2})
+  < 204 -
+  = None
+get_component
+  > GET /component?a=1&b=2
+  get_component(labels={'a': 1, 'b': 2})
+  < 204 -
+  = None
+post_form
+  > POST /form [application/x-www-form-urlencoded]
+  post_form(body=Counts(root={'a': 1, 'b': 2}))
+  < 204 -
+  = None
+get_joined_cookie
+  > GET /joined-cookie?page=2
+  get_joined_cookie(page=2, labels=None)
+  < 204 -
+  = None
