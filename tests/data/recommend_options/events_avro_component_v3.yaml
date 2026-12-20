@@ -1,0 +1,37 @@
+asyncapi: 3.0.0
+info:
+  title: Users
+  version: 1.0.0
+channels:
+  users:
+    address: users
+    messages:
+      UserCreated:
+        $ref: '#/components/messages/UserCreated'
+operations:
+  publishUser:
+    action: send
+    channel:
+      $ref: '#/channels/users'
+components:
+  messages:
+    UserCreated:
+      payload:
+        $ref: '#/components/schemas/UserRecord'
+  schemas:
+    UserRecord:
+      schemaFormat: application/vnd.apache.avro;version=1.9.0
+      schema:
+        type: record
+        name: User
+        fields:
+          - name: id
+            type: {type: string, logicalType: uuid}
+          - name: role
+            type: {type: enum, name: Role, symbols: [admin, guest]}
+          - name: address
+            type:
+              type: record
+              name: Address
+              fields:
+                - {name: city, type: string}

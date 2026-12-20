@@ -9756,12 +9756,13 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             self._parse_referenced_root(reference.name, raw, ref)
             return
         models = self._get_model_by_json_pointer(raw, object_paths, ref)
+        location = self._member_location(raw, *object_paths)
+        record_parsed_root("target", location, object_paths)
         if definition:
             tokens = self._pointer_path_tokens(ref, reference_paths)
             path = self._pointer_parse_path(path_parts, tokens)
             self._parse_pointer_definition(raw, object_paths, models, tokens[-1], path)
         else:
-            location = self._member_location(raw, *object_paths)
             self._parse_pointer_target(models, ref, reference_paths, path_parts, location)
 
     def _parse_pointer_target(

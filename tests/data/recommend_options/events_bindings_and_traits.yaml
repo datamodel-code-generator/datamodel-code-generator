@@ -1,0 +1,94 @@
+asyncapi: 2.6.0
+info:
+  title: Account streams
+  version: 1.0.0
+channels:
+  accounts.{accountEmail}.updated:
+    parameters:
+      accountEmail:
+        schema:
+          type: string
+          format: email
+      region:
+        $ref: '#/components/parameters/Region'
+    bindings:
+      ws:
+        query:
+          type: object
+          properties:
+            since:
+              type: string
+              format: date-time
+        headers:
+          type: object
+          properties:
+            encoding:
+              type: string
+              enum: [json, cbor]
+    subscribe:
+      traits:
+        - $ref: '#/components/operationTraits/Consumer'
+      message:
+        $ref: '#/components/messages/AccountUpdated'
+  accounts.closed:
+    publish:
+      traits:
+        - $ref: '#/components/operationTraits/Consumer'
+      message:
+        $ref: '#/components/messages/AccountClosed'
+components:
+  parameters:
+    Region:
+      schema:
+        type: string
+        enum: [eu, us]
+  operationTraits:
+    Consumer:
+      bindings:
+        kafka:
+          groupId:
+            type: string
+            pattern: '^accounts-'
+          clientId:
+            type: string
+            enum: [accounts-app]
+  messageTraits:
+    CommonHeaders:
+      headers:
+        type: object
+        properties:
+          replyTo:
+            type: string
+            format: email
+          attempt:
+            type: integer
+  messages:
+    AccountUpdated:
+      traits:
+        - $ref: '#/components/messageTraits/CommonHeaders'
+      bindings:
+        kafka:
+          key:
+            type: string
+            format: email
+      payload:
+        type: object
+        properties:
+          plan:
+            type: string
+            enum: [free, paid]
+    AccountClosed:
+      traits:
+        - $ref: '#/components/messageTraits/CommonHeaders'
+      bindings:
+        http:
+          headers:
+            type: object
+            properties:
+              retryAfter:
+                type: integer
+      payload:
+        type: object
+        properties:
+          reason:
+            type: string

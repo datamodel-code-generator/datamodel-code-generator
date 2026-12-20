@@ -442,7 +442,9 @@ class ApiOpenAPIParser(OpenAPIParser):
                 self.parse_obj(reference.name, self._validate_schema_object(raw, [ref]), [ref])
             return
         models = self._get_model_by_json_pointer(raw, tokens, ref)
-        self._parse_raw_at(tokens[-1], models, [*path_parts, "#", *tokens], self._member_location(raw, *tokens))
+        location = self._member_location(raw, *tokens)
+        record_parsed_root("target", location, tokens)
+        self._parse_raw_at(tokens[-1], models, [*path_parts, "#", *tokens], location)
 
     def _parse_file(
         self,

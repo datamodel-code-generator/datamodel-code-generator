@@ -1,0 +1,25 @@
+openapi: 3.1.0
+info:
+  title: Shop
+  version: 1.0.0
+paths: {}
+x-schemas:
+  Address:
+    type: object
+    properties:
+      street: {type: string}
+      kind: {type: string, enum: [home, work]}
+  Shipment:
+    type: object
+    properties:
+      to: {$ref: '#/x-schemas/Address'}
+components:
+  schemas:
+    Filter:
+      type: object
+      properties:
+        kind: {$ref: '#/x-schemas/Address/properties/kind'}
+    Order:
+      type: object
+      properties:
+        ship: {$ref: '#/x-schemas/Shipment'}

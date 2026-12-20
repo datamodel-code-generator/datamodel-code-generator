@@ -1,0 +1,39 @@
+asyncapi: 3.0.0
+info:
+  title: Warehouse streams
+  version: 1.0.0
+channels:
+  stock:
+    address: stock
+    messages:
+      Moved:
+        payload:
+          schemaFormat: application/vnd.google.protobuf;version=3
+          schema: |
+            syntax = "proto3";
+            enum Reason { SALE = 0; RETURN = 1; }
+            message StockMoved { string sku = 1; int32 quantity = 2; Reason reason = 3; }
+      Counted:
+        payload:
+          schemaFormat: application/xml;version=1.0
+          schema: |
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:complexType name="Shelf">
+                <xs:sequence>
+                  <xs:element name="countedOn" type="xs:date"/>
+                </xs:sequence>
+              </xs:complexType>
+              <xs:element name="StockCounted">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="shelf" type="Shelf"/>
+                    <xs:element name="total" type="xs:integer"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:schema>
+components:
+  schemas:
+    Sku:
+      type: string
+      maxLength: 12
