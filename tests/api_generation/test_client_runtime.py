@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-pytest.importorskip("httpx2")
+pytest.importorskip("httpx2")  # ruff: ignore[banned-api]
 
 from typing import TYPE_CHECKING, Final
 

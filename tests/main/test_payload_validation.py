@@ -296,7 +296,7 @@ def _outside_reach_marks(
 
 def _skip_marks(reason: str | None) -> tuple[pytest.MarkDecorator, ...]:
     """Skip a parameter for the reason given; none without one."""
-    return (pytest.mark.skip(reason=reason),) if reason else ()
+    return (pytest.mark.skip(reason=reason),) if reason else ()  # ruff: ignore[banned-api]
 
 
 def _pydantic_v2_legacy_runtime_exclusion_reason(

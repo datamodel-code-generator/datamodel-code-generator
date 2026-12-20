@@ -26,7 +26,7 @@ ENABLED = "DATAMODEL_CODE_GENERATOR_CLIENT_TYPING_E2E"
 def _require_type_checking() -> None:
     """Skip a test unless the environment enables type checking generated packages, which the typing lanes do."""
     if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+        pytest.skip(f"{ENABLED} enables type checking generated packages")  # ruff: ignore[banned-api]
 
 
 PACKAGE_SAMPLES = {"tools": ("tools",), "tools-mcp": ("tools", "mcp_server")}

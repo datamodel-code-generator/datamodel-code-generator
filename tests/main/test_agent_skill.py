@@ -161,7 +161,7 @@ def test_install_skill_never_replaces_a_symlink(
     try:
         target.symlink_to(link_source, target_is_directory=True)
     except (NotImplementedError, OSError):  # pragma: no cover - platform capability
-        pytest.skip("this platform cannot create directory symlinks")
+        pytest.skip("this platform cannot create directory symlinks")  # ruff: ignore[banned-api]
 
     with chdir(tmp_path):
         run_main_with_args(["--install-skill", "codex", "--overwrite-skill"], expected_exit=Exit.ERROR)

@@ -41,7 +41,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 _CURRENT_PYTHON_VERSION = PythonVersion(CURRENT_PYTHON_VERSION)
-_SKIP_BLACK = pytest.mark.skipif(
+_SKIP_BLACK = pytest.mark.skipif(  # ruff: ignore[banned-api]
     not is_supported_in_black(_CURRENT_PYTHON_VERSION),
     reason=f"Installed black doesn't support Python {CURRENT_PYTHON_VERSION}",
 )

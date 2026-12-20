@@ -12,7 +12,7 @@ import pytest
 
 from tests.capabilities import needs
 
-pytest.importorskip("fastapi")
+pytest.importorskip("fastapi")  # ruff: ignore[banned-api]
 
 from scripts.build_docs_examples import (
     CLIENT_HOWTO,

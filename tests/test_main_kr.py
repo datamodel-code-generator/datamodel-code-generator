@@ -2917,7 +2917,7 @@ def test_backup_existing_symlink_retries_collision_without_overwriting(
     try:
         target.symlink_to(referent.name)
     except (NotImplementedError, OSError):  # pragma: no cover - platform capability
-        pytest.skip("this platform cannot create symlinks")
+        pytest.skip("this platform cannot create symlinks")  # ruff: ignore[banned-api]
     colliding_backup.write_text("unrelated\n", encoding="utf-8")
     candidate_names = iter((colliding_backup.name, expected_backup.name))
     monkeypatch.setattr(publication_module, "_backup_name", lambda _target_name: next(candidate_names))
@@ -3756,7 +3756,7 @@ output = "output.py"
         pyproject_path.chmod(0)
     except OSError:  # pragma: no cover - platform capability
         _assert_file_does_not_exist(output_path)
-        pytest.skip("this platform cannot remove read permission from the project file")
+        pytest.skip("this platform cannot remove read permission from the project file")  # ruff: ignore[banned-api]
     try:
         try:
             pyproject_path.read_text(encoding="utf-8")
@@ -3764,7 +3764,7 @@ output = "output.py"
             pass
         else:  # pragma: no cover - root/privileged user or Windows permission semantics
             _assert_file_does_not_exist(output_path)
-            pytest.skip("the current user can read files with mode 000")
+            pytest.skip("the current user can read files with mode 000")  # ruff: ignore[banned-api]
         with chdir(tmp_path):
             run_main_with_args(
                 ["--job", "api"],

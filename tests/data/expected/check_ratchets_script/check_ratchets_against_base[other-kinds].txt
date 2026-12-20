@@ -31,7 +31,6 @@ ruff-config:ignore:INP                             1       1       0
 ruff-config:per-file:tests/**/*.py:S101            1       1       0
 ruff:FURB113@src                                   0       1      +1
 ruff:PLC0415@src                                   1       1       0
-source-rule:raw-skip                               0       1      +1
 ty-config:deprecated                               0       1      +1
 ty-config:import-not-found                         0       1      +1
 ty-ignore:import-not-found@src                     0       1      +1
@@ -99,9 +98,6 @@ pytest-config:filterwarnings-ignore rose by 1 (0 -> 1). Fix the warning's cause,
 
 ruff:FURB113@src rose by 1 (0 -> 1). Fix the finding instead of suppressing it. A noqa comment, a `ruff: ignore` comment and a per-file ignore count the same, so moving one changes nothing; if one must stay, remove another suppression of this rule in the same area.
   src/pkg/d.py: 0 -> 1 (lines 24)
-
-source-rule:raw-skip rose by 1 (0 -> 1). Say what the test needs with a capability of tests/capabilities.py (`@needs("symlinks")`), adding one with its reason when none fits; delete a skip that no lane takes; `python scripts/check_source_rules.py --rule raw-skip` prints each site with its detail.
-  tests/test_d.py: 0 -> 1 (lines 8)
 
 ty-config:deprecated rose by 1 (0 -> 1). A ty rule set below error hides its findings: fix them and keep the rule an error.
   pyproject.toml: 0 -> 1

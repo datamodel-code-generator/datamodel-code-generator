@@ -188,7 +188,7 @@ def test_release_benchmark_workflow_keeps_one_safe_sync_branch() -> None:
     assert_output(output)
 
 
-@pytest.mark.skipif(shutil.which("jq") is None, reason="release benchmark PR filtering requires jq")
+@pytest.mark.skipif(shutil.which("jq") is None, reason="release benchmark PR filtering requires jq")  # ruff: ignore[banned-api]
 def test_release_benchmark_pr_lookup_ignores_forks() -> None:
     workflow = (ROOT / ".github" / "workflows" / "release-benchmarks.yaml").read_text(encoding="utf-8")
     lookup = workflow[workflow.index("gh pr list") :]

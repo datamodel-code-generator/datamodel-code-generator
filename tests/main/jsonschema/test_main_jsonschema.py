@@ -631,7 +631,7 @@ def test_main_keep_model_order_matrix_keep_model_order_field_references(
     """
     target_version = PythonVersion(target_python_version)
     if not is_supported_in_black(target_version):
-        pytest.skip(f"Installed black ({black.__version__}) doesn't support Python {target_python_version}")
+        pytest.skip(f"Installed black ({black.__version__}) doesn't support Python {target_python_version}")  # ruff: ignore[banned-api]
 
     extra_args = [
         "--target-python-version",
@@ -3383,7 +3383,7 @@ def test_main_jsonschema_field_type_collision_runtime(
         ],
     )
     if sys.version_info[:2] < tuple(map(int, target_python_version.split("."))):
-        pytest.skip(f"the output targets Python {target_python_version} or later")
+        pytest.skip(f"the output targets Python {target_python_version} or later")  # ruff: ignore[banned-api]
     payload_path = DATA_PATH / "payloads" / "field_type_collision_runtime"
     with _generated_model(output_file, "field_type_collision_runtime", "Payload") as model:
         validator = partial(msgspec.json.decode, type=model)
@@ -3534,7 +3534,7 @@ def test_main_jsonschema_field_type_collision_dataclass(
         ],
     )
     if sys.version_info[:2] < tuple(map(int, target_python_version.split("."))):
-        pytest.skip(f"the output targets Python {target_python_version} or later")
+        pytest.skip(f"the output targets Python {target_python_version} or later")  # ruff: ignore[banned-api]
     with _generated_model(output_file, "field_type_collision_dataclass", "Leaf") as leaf:
         classes = {name: value for name, value in vars(sys.modules[leaf.__module__]).items() if is_dataclass(value)}
         hints = {

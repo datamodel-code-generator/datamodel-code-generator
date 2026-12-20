@@ -11,8 +11,8 @@ environment (`expected_environment_facts`).
 Each entry is ``name: (clauses, reason)``. The capability holds where every clause holds; a clause is one or more
 alternatives joined by ``|``, each ``<fact><op><value>`` (``platform!=win32``, ``black>=24``,
 ``formatter==builtin|black>=24``; `tests.units.condition_problem`). The table is a literal, so
-``scripts/check_source_rules.py`` reads it from the source without importing it: ``raw-skip`` counts every skip
-outside this module, ``dead-capability`` fails on a capability that no lane of the CI matrix
+``scripts/check_source_rules.py`` reads it from the source without importing it: ruff's ``TID251`` (``banned-api``)
+forbids raw skips outside this module, ``dead-capability`` fails on a capability that no lane of the CI matrix
 (``.github/workflows/test.yaml``) has, and ``never-run`` on a test whose capabilities together exclude every lane.
 """
 
@@ -215,4 +215,4 @@ def holds(name: str) -> bool:
 def needs(*names: str) -> pytest.MarkDecorator:
     """Return the mark that skips a test where the running environment lacks any of the named capabilities."""
     lacking = missing(names, _facts())
-    return pytest.mark.skipif(bool(lacking), reason="; ".join(lacking) or "every capability holds")
+    return pytest.mark.skipif(bool(lacking), reason="; ".join(lacking) or "every capability holds")  # ruff: ignore[banned-api]

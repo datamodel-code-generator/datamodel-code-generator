@@ -31,7 +31,7 @@ OPTIONS = [
 
 def test_fastapi_install(tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
     if not os.environ.get("DATAMODEL_CODE_GENERATOR_FASTAPI_INSTALL_E2E"):
-        pytest.skip("DATAMODEL_CODE_GENERATOR_FASTAPI_INSTALL_E2E enables installing generated servers")
+        pytest.skip("DATAMODEL_CODE_GENERATOR_FASTAPI_INSTALL_E2E enables installing generated servers")  # ruff: ignore[banned-api]
     monkeypatch.chdir(tmp_path)
     run_main_and_assert(
         input_path=Path("contacts.yaml"),

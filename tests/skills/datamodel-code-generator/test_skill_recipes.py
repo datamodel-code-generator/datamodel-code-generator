@@ -90,7 +90,7 @@ def test_skill_single_file_recipes_match_expected_output(
 
 
 def test_skill_graphql_recipe_matches_expected_output(tmp_path: Path) -> None:
-    pytest.importorskip("graphql", reason="GraphQL optional dependency is not installed")
+    pytest.importorskip("graphql", reason="GraphQL optional dependency is not installed")  # ruff: ignore[banned-api]
 
     output = tmp_path / "graphql_models.py"
     _run_codegen([

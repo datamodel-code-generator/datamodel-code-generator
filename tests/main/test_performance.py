@@ -873,7 +873,7 @@ def test_perf_formatter_matrix_large_models_pydantic_v2(
     formatters: list[Formatter] | None,
 ) -> None:
     if formatter_case == "ruff" and shutil.which("ruff") is None:
-        pytest.skip("ruff executable is not available")
+        pytest.skip("ruff executable is not available")  # ruff: ignore[banned-api]
 
     output_file = tmp_path / "output.py"
     options = {

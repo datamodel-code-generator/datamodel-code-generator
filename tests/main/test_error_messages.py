@@ -2241,7 +2241,7 @@ def debug_tracing(monkeypatch: pytest.MonkeyPatch) -> Iterator[ModuleType]:
     functions the decoration of ``snooper_to_methods`` wraps, come back afterwards, so no wrapper changes a frame a
     later test's warnings name.
     """
-    pysnooper = pytest.importorskip("pysnooper")
+    pysnooper = pytest.importorskip("pysnooper")  # ruff: ignore[banned-api]
     monkeypatch.setattr(pysnooper.tracer, "DISABLED", pysnooper.tracer.DISABLED)
     namespaces = [
         (vars(module), dict(vars(module)))

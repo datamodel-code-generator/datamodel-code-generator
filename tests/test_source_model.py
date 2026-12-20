@@ -465,7 +465,7 @@ def render_form(path: Path) -> str:
 @pytest.mark.parametrize("form", FORM_PATHS, ids=_form_id)
 def test_model_answers_on_every_form(form: Path) -> None:
     if _min_python(form) > PYTHON:
-        pytest.skip(f"{_form_id(form)} needs Python {'.'.join(map(str, _min_python(form)))}")
+        pytest.skip(f"{_form_id(form)} needs Python {'.'.join(map(str, _min_python(form)))}")  # ruff: ignore[banned-api]
     assert_output(render_form(form))
 
 

@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 
 HTTP_DATA_PATH = Path(__file__).parent / "data"
 PET_SCHEMA_PATH = HTTP_DATA_PATH / "jsonschema" / "pet_simple.json"
-needs_openssl = pytest.mark.skipif(shutil.which("openssl") is None, reason="OpenSSL is needed to hash a CA directory")
+needs_openssl = pytest.mark.skipif(shutil.which("openssl") is None, reason="OpenSSL is needed to hash a CA directory")  # ruff: ignore[banned-api]
 
 
 def _selected_http_backend() -> HTTPBackend:

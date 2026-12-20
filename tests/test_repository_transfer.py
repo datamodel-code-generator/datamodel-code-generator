@@ -18,7 +18,7 @@ DATA = ROOT / "tests/data/repository_transfer"
 EXPECTED = ROOT / "tests/data/expected/repository_transfer"
 
 
-@pytest.mark.skipif(shutil.which("node") is None, reason="Workflow JavaScript requires Node.js")
+@pytest.mark.skipif(shutil.which("node") is None, reason="Workflow JavaScript requires Node.js")  # ruff: ignore[banned-api]
 def test_release_notification_references() -> None:
     workflow = yaml.safe_load((ROOT / ".github/workflows/release-notify.yaml").read_text())
     job = workflow["jobs"]["notify"]

@@ -176,17 +176,6 @@ CHECKOUT_INPUTS = ("pyproject.toml", CAPABILITY_HOME)
 """
 CAPABILITY_TABLE = "CAPABILITIES"
 NEEDS = "tests.capabilities.needs"
-SKIP_ORIGINS = frozenset({
-    "pytest.importorskip",
-    "pytest.mark.skip",
-    "pytest.mark.skipif",
-    "pytest.skip",
-    "unittest.SkipTest",
-    "unittest.skip",
-    "unittest.skipIf",
-    "unittest.skipUnless",
-})
-"""The skip markers, calls and exceptions, by the origin the source model gives a name or attribute chain."""
 POSIX_ONLY_CALLS = frozenset({"os.fork", "os.mkfifo", "signal.SIGKILL"})
 """The names that exist on POSIX only, by the origin the source model gives a name or attribute chain."""
 POSIX_ONLY_MODULES = frozenset({"resource", "fcntl"})
@@ -929,23 +918,6 @@ def _test_modules(tree: Tree) -> Iterator[Module]:
     for module in tree.tests:
         if module.rel != CAPABILITY_HOME and not module.rel.startswith(TEST_DATA):
             yield module
-
-
-def raw_skip(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
-    """Report a skip marker, call or exception in the tests outside the capability table (``tests/capabilities.py``).
-
-    A site is a read of ``pytest.mark.skip``/``skipif``, ``pytest.skip``, ``pytest.importorskip`` or a ``unittest``
-    skip, by origin (an alias counts, a local of the same name does not).
-
-    Review class: a test that verifies nothing on some or all lanes, added by copying a neighbour's ``skipif``.
-    """
-    for module in _test_modules(tree):
-        model = module.model
-        loads: list[ast.expr] = [reference.node for reference in model.references if reference.context == "load"]
-        loads += [node for node in module.nodes if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load)]
-        for node in loads:
-            if (origin := model.origin(node)) in SKIP_ORIGINS:
-                yield Finding(module.rel, node.lineno, "raw-skip", origin)
 
 
 @dataclass(frozen=True)
@@ -2309,12 +2281,6 @@ RULES: tuple[Rule, ...] = (
         "fix the race the retry or sleep hides (wait on an event, a condition or an injected clock) or delete the test "
         "with the reason in the commit; never add an entry to scripts/test_sleep_allowlist.toml",
         absolute=True,
-    ),
-    Rule(
-        "raw-skip",
-        raw_skip,
-        'say what the test needs with a capability of tests/capabilities.py (`@needs("symlinks")`), adding one with '
-        "its reason when none fits; delete a skip that no lane takes",
     ),
     Rule(
         "dead-capability",

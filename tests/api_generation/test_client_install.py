@@ -48,7 +48,7 @@ def test_client_install(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     if not os.environ.get("DATAMODEL_CODE_GENERATOR_CLIENT_INSTALL_E2E"):
-        pytest.skip("DATAMODEL_CODE_GENERATOR_CLIENT_INSTALL_E2E enables installing generated clients")
+        pytest.skip("DATAMODEL_CODE_GENERATOR_CLIENT_INSTALL_E2E enables installing generated clients")  # ruff: ignore[banned-api]
     import httpx2
 
     from tests.api_generation.support.fixture_server import FixtureServer, _contexts, stop_servers
