@@ -1,0 +1,53 @@
+asyncapi: 3.0.0
+info:
+  title: References to Multi Format Schema Objects of another document
+  version: 1.0.0
+channels:
+  notes:
+    address: notes
+    messages:
+      envelope:
+        payload:
+          type: object
+          properties:
+            trace:
+              $ref: './shared/schemas.yaml#/components/schemas/Trace'
+            traces:
+              type: array
+              items:
+                $ref: './shared/schemas.yaml#/components/schemas/Trace'
+            event:
+              $ref: './shared/schemas.yaml#/components/schemas/Event'
+            reading:
+              $ref: './shared/schemas.yaml#/components/schemas/Reading'
+            order:
+              $ref: './shared/schemas.yaml#/components/schemas/Order'
+            ping:
+              $ref: './shared/schemas.yaml#/components/schemas/Ping'
+            change:
+              $ref: './shared/schemas.yaml#/components/schemas/Change'
+            heldTrace:
+              $ref: './shared/schemas.yaml#/components/schemas/Trace/schema'
+            heldSample:
+              $ref: './shared/schemas.yaml#/components/schemas/Sample/schema'
+            external:
+              $ref: './shared/schemas.yaml#/components/schemas/External'
+      named:
+        payload:
+          allOf:
+            - $ref: './shared/schemas.yaml#/components/schemas/Trace'
+            - type: object
+              properties:
+                name:
+                  type: string
+      sample:
+        payload:
+          $ref: './shared/schemas.yaml#/components/schemas/Sample'
+      reading:
+        payload:
+          $ref: './shared/schemas.yaml#/components/schemas/Reading'
+operations:
+  receiveNotes:
+    action: receive
+    channel:
+      $ref: '#/channels/notes'

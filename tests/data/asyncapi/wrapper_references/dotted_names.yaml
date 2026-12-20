@@ -1,0 +1,22 @@
+asyncapi: 3.0.0
+info:
+  title: References to Multi Format Schema Objects with dotted names
+  version: 1.0.0
+channels:
+  orders:
+    address: orders
+    messages:
+      created:
+        payload:
+          $ref: './shared/events.yaml#/components/schemas/order.created.v1'
+      recreated:
+        payload:
+          type: object
+          properties:
+            order:
+              $ref: './shared/events.yaml#/components/schemas/order.created.v2'
+operations:
+  receiveOrders:
+    action: receive
+    channel:
+      $ref: '#/channels/orders'

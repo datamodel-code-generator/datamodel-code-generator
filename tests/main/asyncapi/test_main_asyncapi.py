@@ -1157,6 +1157,86 @@ def test_main_asyncapi_reference_to_multi_format_schema_object_of_another_docume
     )
 
 
+@pytest.mark.parametrize("input_name", ["same_document", "other_document"])
+def test_main_asyncapi_schema_references_to_multi_format_schema_objects(output_file: Path, input_name: str) -> None:
+    """Read a `$ref` inside a schema to a component wrapper as the schema it holds (#8189, #8190).
+
+    A property, array items, `allOf`, a discriminator and a payload name one class of each component, in JSON Schema,
+    OpenAPI, Avro and XML Schema; a component refers to itself and to its siblings. A discriminator selects the variants
+    by its mapping or by the component names. Protocol Buffers has no root schema, so a reference to it keeps any value.
+    In the other document, a `$ref` to the schema a component holds names the same class, before or after one to the
+    component, and an Avro component that cannot be converted keeps any value, whether something refers to it or not.
+    """
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "wrapper_references" / f"{input_name}.yaml",
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=[*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel"],
+    )
+    for model_name, valid_json, invalid_json, expected_error_type, expected_repr in (
+        (
+            "NotesEnvelopePayload",
+            '{"traces": [{"span": {"spanId": "a"}}]}',
+            '{"traces": [{"span": {}}]}',
+            "missing",
+            None,
+        ),
+        (
+            "Event",
+            '{"kind": "deleted"}',
+            '{"kind": "other"}',
+            "union_tag_invalid",
+            "Event(root=Deleted(kind='deleted', reason=None))",
+        ),
+        (
+            "Change",
+            '{"action": "Removed"}',
+            '{"action": "other"}',
+            "union_tag_invalid",
+            "Change(root=Removed(action='Removed', by=None))",
+        ),
+        ("NotesEnvelopePayload", '{"order": {"id": 1}}', '{"order": {}}', "missing", None),
+        ("NotesNamedPayload", '{"span": {"spanId": "a"}, "name": "b"}', '{"name": "b"}', "missing", None),
+        ("NotesReadingPayload", '{"value": 1.5, "unit": "KELVIN"}', '{"value": 1.5, "unit": "x"}', "enum", None),
+    ):
+        assert_generated_model_json_validation(
+            output_file,
+            module_name=f"asyncapi_schema_references_to_multi_format_schema_objects_{input_name}",
+            model_name=model_name,
+            valid_json=valid_json,
+            invalid_json=invalid_json,
+            expected_error_type=expected_error_type,
+            expected_repr=expected_repr,
+        )
+
+
+@pytest.mark.parametrize("input_name", ["inputs", "dotted_names.yaml"])
+def test_main_asyncapi_schema_references_to_multi_format_schema_objects_in_modules(
+    output_dir: Path, input_name: str
+) -> None:
+    """Write the models of a wrapper in the module its place and its name give it.
+
+    That is the module of its own input, when an input read before it refers to it, and for the dotted names of the
+    versions of one event, in Avro in a file that a `$ref` loads, the module before the last dot.
+    """
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "wrapper_references" / input_name,
+        output_path=output_dir,
+        input_file_type="asyncapi",
+        extra_args=[*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel"],
+    )
+
+
+def test_main_asyncapi_schema_references_into_multi_format_schema_objects(output_file: Path) -> None:
+    """Name one class by a `$ref` to a wrapper and by one to the schema it holds, and keep pointers below it."""
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "wrapper_references" / "held_schema_pointer.yaml",
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=[*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel"],
+    )
+
+
 def test_main_asyncapi_plain_name_anchor_in_multi_format_schema_object(output_file: Path) -> None:
     """Resolve a plain-name `$anchor` inside the schema a component Multi Format Schema Object holds (#6841)."""
     run_main_and_assert(

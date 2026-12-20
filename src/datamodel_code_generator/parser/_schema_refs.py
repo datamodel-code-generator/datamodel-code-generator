@@ -299,6 +299,9 @@ class SchemaRefsHost(SchemaResourcesHost, Protocol):
     def _normalize_external_ref(self, ref: str) -> str:
         """Resolve an external anchor before falling back to legacy shorthand pointers."""
 
+    def _read_schema_key(self, key: str) -> str:
+        """Return the key of the schema that the value a reference key names is read as."""
+
     def _parse_schema_obj(
         self,
         name: str,
@@ -552,12 +555,12 @@ def compute_ref_key(parser: SchemaRefsHost, ref: str, *, embedded: bool, pointer
     """
     if (mapping := parser._resolve_external_ref_mapping(ref)) is not None:
         return RefKey(parser.model_resolver.resolve_ref(ref), ref, mapping)
-    if embedded and (registry := parser._schema_resource_registry).embeds:
+    if embedded and (registry := (graph := parser._graph).registry).embeds:
         document = current_document(parser)
         ref = resolve_schema_resource_ref(
             parser, ref, registry.root_bases.get(document, document), document, nested_scope=False
         )
-        if not ref.startswith("#") and parser._graph.known(document_part(ref)).path_parts is not None:
+        if not ref.startswith("#") and graph.known(document_part(ref)).path_parts is not None:
             return RefKey(location_ref(parser, ref), ref)
     ref = parser._normalize_external_ref(ref)
     if _is_plain_name_fragment(ref):
@@ -565,7 +568,9 @@ def compute_ref_key(parser: SchemaRefsHost, ref: str, *, embedded: bool, pointer
     key = parser.model_resolver.resolve_ref(ref)
     if (location := held_resource_location(parser, key)) is not None:
         return RefKey(location_ref(parser, location), location)
-    return RefKey(key, ref)
+    if (read := parser._read_schema_key(key)) != key and document_part(read) != document_part(key):
+        ref = read
+    return RefKey(read, ref)
 
 
 def ref_key(parser: SchemaRefsHost, ref: str, *, embedded: bool = True) -> RefKey:

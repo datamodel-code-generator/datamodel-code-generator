@@ -476,6 +476,7 @@ from datamodel_code_generator.reference import BINARY_CONTENT_KEY as BINARY_CONT
 from datamodel_code_generator.reference import (
     SCHEMA_LOCATION_CONFLICT_KEY,
     SCHEMA_LOCATION_KEY,
+    SCHEMA_PATH_KEY,
     ModelType,
     Reference,
     SchemaLocation,
@@ -3308,7 +3309,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         (``discriminator_mapping_refs``); its location is the one ``located_mapping_paths`` gives.
         """
         refs = _union_tags.discriminator_mapping_refs(self, mapping)
-        return _union_tags.located_mapping_paths(self, mapping if text == "written" else refs, refs)
+        paths = mapping if text == "written" else refs
+        return _union_tags.located_mapping_paths(self, paths, refs, self._wrapped_components)
 
     def _reference_location(self, documents: Container[str], holder: str, ref: str) -> SchemaLocation | None:
         """Return the schema a `$ref` or `$dynamicRef` of a loaded schema names, as the parser resolves it.
@@ -3351,12 +3353,18 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
     def _add_ref(self, ref: str) -> Reference:
         """Return the Reference at the key of a reference's edge, named after the edge's spelling if it is new.
 
+        One to a schema a component holds in a wrapper is named after the component, and has its schema path.
         A plain string is added as ``ModelResolver.add_ref`` adds it in the current context. The package and fragment
         that ``--external-ref-mapping`` maps a reference to are recorded for its Reference (``_mapped_references``).
         """
         if isinstance(ref, ResolvedRef):
             key = _schema_refs.ref_key(self, ref)
-            reference, mapping = self.model_resolver._add_ref_at(key.key, key.spelling), key.mapping  # noqa: SLF001
+            component, mapping = self._wrapped_components.get(key.key), key.mapping
+            reference = self.model_resolver._add_ref_at(  # noqa: SLF001
+                key.key, key.spelling, component and component.rpartition("/")[2]
+            )
+            if component is not None:
+                reference.__dict__[SCHEMA_PATH_KEY] = component
         else:
             reference, mapping = self.model_resolver.add_ref(ref), self._resolve_external_ref_mapping(ref)
         if mapping is not None:
@@ -8397,6 +8405,11 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """Resolve an external anchor before falling back to legacy shorthand pointers."""
         return _schema_documents.normalize_external_ref(self, ref)
 
+    @staticmethod
+    def _read_schema_key(key: str) -> str:
+        """Return the key of the schema that the value a reference key names is read as: the value itself."""
+        return key
+
     def _resolve_local_ref_path(self, path: Path, ref: str) -> Path:
         if cached_path := self._local_ref_path_cache.get(path):
             return cached_path
@@ -8483,6 +8496,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             reference = self._add_ref(object_ref)
             self.model_resolver.mark_loaded(reference)
             return reference
+        if key.key in self._wrapped_components and isinstance(object_ref, ResolvedRef):
+            self._add_ref(object_ref)
 
         ref = key.key
         if get_ref_type(ref) == JSONReference.LOCAL or (
@@ -8581,6 +8596,11 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         self._schema_graph = graph = SchemaGraphBuilder()
         self._input_documents: dict[str, dict[str, YamlValue]] = {}
         self._url_reads: dict[str, dict[str, YamlValue] | None] = {}
+        self._wrapped_components: dict[str, str] = {}
+        """The key of the component that holds a schema in a wrapper, by the key the schema is read at.
+
+        The model of the schema is named after the component, and a discriminator selects it as the component's schema.
+        """
         self._schema_resource_registry = graph.registry
         self._referring_dialect: DocumentDialect | None = None
         self._document_roles: dict[str, dict[str, None]] = {}

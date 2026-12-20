@@ -19,16 +19,16 @@ class Tag(BaseModel):
     label: str
 
 
-class TagAlias(RootModel[Tag]):
-    root: Tag
-
-
 class NotesNotePayload(RootModel[Note]):
     root: Note
 
 
 class NotesNoteHeaders(RootModel[NoteHeaders]):
     root: NoteHeaders
+
+
+class TagAlias(RootModel[Tag]):
+    root: Tag
 
 
 class TagsTagPayload(RootModel[TagAlias]):

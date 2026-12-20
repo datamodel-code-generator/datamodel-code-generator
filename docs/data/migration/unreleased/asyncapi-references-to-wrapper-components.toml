@@ -1,0 +1,37 @@
+[[change]]
+id = "asyncapi-references-to-wrapper-components"
+category = "experimental"
+title = "A reference to an AsyncAPI wrapper component names the model of the schema it holds"
+summary = "A `$ref` in an AsyncAPI schema, payload or headers to a component Multi Format Schema Object (`schemaFormat` + `schema`), of the same document or of another one, names the model of the schema the component holds. Before, a `$ref` in a schema named `class Trace(RootModel[Any])`, which accepts any value, and the fields were in a second class that nothing used: `TraceModel` in the same document, or `Trace1` in another. Now there is one `class Trace(BaseModel)`, an `allOf` member that is such a reference is a base class, and a discriminator tags the variants. A `$ref` to `.../Trace/schema` in another document names `Trace` too, where the class was `Schema` when nothing else named it. References to an Avro or XML Schema component name the converted model in the same way; a component that cannot be converted, one in a loaded file that nothing refers to, and one in Protocol Buffers still accept any value. A payload or headers that refer to such a component of another file load that file as any other reference does, so its other component schemas are written too. With `--use-title-as-name`, which the practical presets set, an Avro record named by a component key with dots, such as `order.created.v1`, takes its record name in the root module, as a titled schema does; when no other name makes a module, the output is one file and `--output` must name a file instead of a directory. The order of the classes in a module can change."
+refs = ["#8317"]
+decision = ["#8317"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["input-format.asyncapi"], input_file_types = ["asyncapi"] }
+covers = [
+    "main/asyncapi/main_asyncapi/reference_to_multi_format_schema_object.py",
+    "main/asyncapi/main_asyncapi/schema_references_into_multi_format_schema_objects.py",
+    "main/asyncapi/main_asyncapi/schema_references_to_multi_format_schema_objects[other_document].py",
+    "main/asyncapi/main_asyncapi/schema_references_to_multi_format_schema_objects[same_document].py",
+    "main/asyncapi/main_asyncapi/schema_references_to_multi_format_schema_objects_in_modules[dotted_names.yaml]/",
+    "main/asyncapi/main_asyncapi/schema_references_to_multi_format_schema_objects_in_modules[inputs]/",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_wrapper_references_dotted_names.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_wrapper_references_held_schema_pointer.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_wrapper_references_inputs_api.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_wrapper_references_inputs_schemas.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_wrapper_references_other_document.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_wrapper_references_same_document.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_wrapper_references_shared_events.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_wrapper_references_shared_schemas.yaml].txt",
+]
+
+[[change.cells]]
+input = ["tests/data/asyncapi/multi-format-schema-refs.yaml"]
+backends = "*"
+options = "*"
+
+[[change.cells]]
+input = ["tests/data/asyncapi/wrapper_references/**"]
+backends = "*"
+options = "*"

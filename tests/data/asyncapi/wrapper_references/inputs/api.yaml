@@ -1,0 +1,42 @@
+asyncapi: 3.0.0
+info:
+  title: References to Multi Format Schema Objects of an input read later
+  version: 1.0.0
+channels:
+  notes:
+    address: notes
+    messages:
+      envelope:
+        payload:
+          type: object
+          properties:
+            trace:
+              $ref: './schemas.yaml#/components/schemas/Trace'
+            traces:
+              type: array
+              items:
+                $ref: './schemas.yaml#/components/schemas/Trace'
+            event:
+              $ref: './schemas.yaml#/components/schemas/Event'
+            reading:
+              $ref: './schemas.yaml#/components/schemas/Reading'
+            order:
+              $ref: './schemas.yaml#/components/schemas/Order'
+            ping:
+              $ref: './schemas.yaml#/components/schemas/Ping'
+      named:
+        payload:
+          allOf:
+            - $ref: './schemas.yaml#/components/schemas/Trace'
+            - type: object
+              properties:
+                name:
+                  type: string
+      reading:
+        payload:
+          $ref: './schemas.yaml#/components/schemas/Reading'
+operations:
+  receiveNotes:
+    action: receive
+    channel:
+      $ref: '#/channels/notes'

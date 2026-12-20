@@ -480,22 +480,27 @@ def discriminator_mapping_refs(parser: UnionTagsHost, mapping: Mapping[str, Any]
 
 
 def located_mapping_paths(
-    parser: UnionTagsHost, paths: Mapping[str, str], refs: Mapping[str, str]
+    parser: UnionTagsHost, paths: Mapping[str, str], refs: Mapping[str, str], components: Mapping[str, str]
 ) -> dict[str, MappingPath]:
     """Return the paths of a discriminator mapping, each with the location the parser resolves it to (``MappingPath``).
 
     The location of the path of a key is the reference key of ``refs`` under that key (``discriminator_mapping_refs``),
     relative to the base of the parse, so a path through a symlinked directory names the file the link leads to, and a
     path of a mapping that another document declares is resolved there. Only a path to a local file, whole or at a
-    JSON pointer, has one (``_names_local_file``); a path that resolves to a URL has none.
+    JSON pointer, has one (``_names_local_file``); a path that resolves to a URL has none. A path to a schema that a
+    component holds in a wrapper has the component's (``components``), which is the schema path of its model.
     """
     return {
-        tag: MappingPath(
-            path, key if _names_local_file(path) and not is_url(key := _schema_refs.ref_path(parser, ref)) else None
-        )
+        tag: MappingPath(paths[tag], _mapping_location(parser, paths[tag], ref, components))
         for tag, ref in refs.items()
-        for path in (paths[tag],)
     }
+
+
+def _mapping_location(parser: UnionTagsHost, path: str, ref: str, components: Mapping[str, str]) -> str | None:
+    if not (local_file := _names_local_file(path)) and not path.startswith("#/"):
+        return None
+    key = _schema_refs.ref_path(parser, ref)
+    return components.get(key, key if local_file and not is_url(key) else None)
 
 
 def _names_local_file(path: str) -> bool:

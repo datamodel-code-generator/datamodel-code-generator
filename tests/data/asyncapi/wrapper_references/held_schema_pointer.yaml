@@ -1,0 +1,51 @@
+asyncapi: 3.0.0
+info:
+  title: References into and to Multi Format Schema Objects
+  version: 1.0.0
+channels:
+  notes:
+    address: notes
+    messages:
+      note:
+        payload:
+          type: object
+          properties:
+            whole:
+              $ref: '#/components/schemas/Note'
+            held:
+              $ref: '#/components/schemas/Note/schema'
+            author:
+              $ref: '#/components/schemas/Note/schema/properties/author'
+            heldPage:
+              $ref: '#/components/schemas/Page/schema'
+            page:
+              $ref: '#/components/schemas/Page'
+            draft:
+              $ref: '#/components/schemas/Draft'
+operations:
+  receiveNotes:
+    action: receive
+    channel:
+      $ref: '#/channels/notes'
+components:
+  schemas:
+    Note:
+      schema:
+        type: object
+        properties:
+          author:
+            type: object
+            properties:
+              name:
+                type: string
+    Page:
+      schema:
+        type: object
+        properties:
+          number:
+            type: integer
+    Draft:
+      type: object
+      properties:
+        schema:
+          type: string

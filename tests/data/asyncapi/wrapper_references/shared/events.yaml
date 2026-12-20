@@ -1,0 +1,25 @@
+asyncapi: 3.0.0
+info:
+  title: Versions of one event as Avro schemas
+  version: 1.0.0
+channels: {}
+components:
+  schemas:
+    order.created.v1:
+      schemaFormat: application/vnd.apache.avro;version=1.9.0
+      schema:
+        type: record
+        name: OrderCreated
+        fields:
+          - name: id
+            type: string
+    order.created.v2:
+      schemaFormat: application/vnd.apache.avro;version=1.9.0
+      schema:
+        type: record
+        name: OrderCreated
+        fields:
+          - name: id
+            type: string
+          - name: total
+            type: double

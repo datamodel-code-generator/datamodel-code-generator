@@ -9,8 +9,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import replace
 from functools import partial, reduce
-from itertools import starmap
-from typing import TYPE_CHECKING, Any, ClassVar, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Final, cast
 
 from pydantic import Field, StrictStr, ValidationError
 from typing_extensions import Unpack, override
@@ -25,7 +24,7 @@ from datamodel_code_generator._document_reader import (
     string_keys,
     trait_layers,
 )
-from datamodel_code_generator._json_pointer import escape_token
+from datamodel_code_generator._json_pointer import document_part, escape_token
 from datamodel_code_generator._json_pointer import split_reference as _split_reference
 from datamodel_code_generator._json_schema import definition_ref
 from datamodel_code_generator._lazy_exports import module_hooks as _module_hooks
@@ -96,6 +95,7 @@ XML_SCHEMA_FORMATS: frozenset[str] = frozenset({
     "text/xml",
 })
 RAML_SCHEMA_FORMATS: frozenset[str] = frozenset({"application/raml+yaml"})
+_CONVERTED_ROOT_KINDS: Final = frozenset(("avro", "xmlschema"))
 SCHEMA_FORMAT_KIND_BY_MEDIA_TYPE: dict[str, str] = {
     **dict.fromkeys(ASYNCAPI_SCHEMA_FORMATS, "asyncapi"),
     **dict.fromkeys(JSON_SCHEMA_FORMATS, "jsonschema"),
@@ -257,26 +257,21 @@ def _check_multi_format_schema_object(raw_schema: YamlValue, path: list[str]) ->
         raise Error(msg) from error
 
 
-def _held_schema_object(value: YamlValue) -> YamlValue:
-    """Return the schema object a Multi Format Schema Object holds where it is read as one, else ``value``.
+def _wrapped_schema(value: YamlValue) -> tuple[str, YamlValue] | None:
+    """Return the kind and the schema of a Multi Format Schema Object the parser reads, else None.
 
-    That is a schema object or a boolean schema in an AsyncAPI, JSON Schema or OpenAPI ``schemaFormat`` (or none), as
-    ``_iter_schema_format_schemas`` reads it. A wrapper it refuses (no ``schema`` object, a ``schemaFormat`` that is no
-    string) or converts from another format, and any other value, is ``value`` itself.
+    That is a schema object or a boolean schema in an AsyncAPI, JSON Schema or OpenAPI ``schemaFormat`` (or none), read
+    in place, or a schema in a format that ``_iter_schema_format_schemas`` converts. A wrapper it refuses (no
+    ``schema``, a ``schemaFormat`` that is no string or names no format it reads) and any other value is None.
     """
     if (
         (held := held_schema(value)) is None
-        or not isinstance(schema := held[0], dict | bool)
         or not isinstance(schema_format := as_mapping(value).get("schemaFormat"), str | None)
-        or schema_format_kind(schema_format or None) not in SCHEMA_OBJECT_KINDS
+        or (kind := schema_format_kind(schema_format or None)) is None
+        or (not isinstance(held[0], dict | bool) if kind in SCHEMA_OBJECT_KINDS else held[0] is None)
     ):
-        return value
-    return schema
-
-
-def _component_entry(key: str, value: YamlValue, path: list[str]) -> tuple[str, YamlValue, list[str]]:
-    """Return a definitions entry as the schema a Multi Format Schema Object holds, at its ``schema``, else as is."""
-    return (key, value, path) if (held := _held_schema_object(value)) is value else (key, held, [*path, "schema"])
+        return None
+    return kind, held[0]
 
 
 def _unsupported_schema_format_error(schema_format: str, path: list[str]) -> Error:
@@ -342,6 +337,8 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
     ) -> None:
         """Initialize the AsyncAPI parser."""
         super().__init__(source=source, config=config, **options)
+        self._read_components: dict[str, list[AsyncAPISchema]] = {}
+        self._loaded_components: dict[str, AsyncAPISchema] = {}
 
     @property
     def _placeholder_titles(self) -> bool:
@@ -377,11 +374,89 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
     ) -> tuple[list[tuple[str, YamlValue, list[str]]], list[tuple[str, YamlValue, list[str]]]]:
         """Return the entries of a loaded document's ``components.schemas``, each read as the walk reads a component.
 
-        A Multi Format Schema Object that holds a schema object is that schema at its ``schema`` member
-        (``_held_schema_object``), where ``_iter_schema_format_schemas`` parses the component of an input document.
+        A wrapper that holds a schema object is that schema, where ``_component_schemas`` parses it. One in a format
+        that converts to a root schema is no entry: whether a reference names it is known after the last one is read
+        (``_parse_loaded_components``).
         """
         validated, parsed = super()._definition_entries_read(schema_path, definitions, path_parts)
-        return list(starmap(_component_entry, validated)), list(starmap(_component_entry, parsed))
+        for key, value, path in parsed:
+            if (wrapped := _wrapped_schema(value)) is not None and wrapped[0] in _CONVERTED_ROOT_KINDS:
+                location = self._member_location(definitions, key)
+                self._loaded_components[self.model_resolver.join_path(tuple(path))] = self._schema(
+                    key, value, path, location=location
+                )
+        validated, parsed = (
+            [
+                (key, wrapped[1], [*path, "schema"])
+                if wrapped is not None and wrapped[0] in SCHEMA_OBJECT_KINDS
+                else (key, value, path)
+                for key, value, path in entries
+                for wrapped in (_wrapped_schema(value),)
+                if self.model_resolver.join_path(tuple(path)) not in self._loaded_components
+            ]
+            for entries in (validated, parsed)
+        )
+        return validated, parsed
+
+    def _parse_loaded_components(self) -> None:
+        """Parse the component wrappers of loaded documents that hold a schema in a format converted to a root schema.
+
+        One that a reference names is read as the schemas it converts to, any other as the wrapper: any value.
+        """
+        for key, component in list(self._loaded_components.items()):
+            for schema in self._read_components.get(key, [component]):
+                if not self._reserved_ref_loaded(self.model_resolver.join_path(tuple(schema.path))):
+                    self._parse_asyncapi_schema(schema)
+
+    def _component_schemas(self, name: str, value: YamlValue, path: list[str]) -> list[AsyncAPISchema]:
+        """Return the schemas the component schema ``name`` at ``path`` is read as, read once."""
+        if (schemas := self._read_components.get(key := self.model_resolver.join_path(tuple(map(str, path))))) is None:
+            location = self._member_location(as_mapping(self.raw_obj["components"])["schemas"], str(name))
+            schemas = self._iter_schema_format_schemas(name, value, path, location=location)
+            self._read_components[key] = schemas
+        return schemas
+
+    @override
+    def _parse_pointer_definition(
+        self, raw: dict[str, YamlValue], tokens: Sequence[str], target: YamlValue, name: str, path: list[str]
+    ) -> None:
+        """Parse the value a JSON pointer names; the schema of a component wrapper is named as its reference is."""
+        component = self._wrapped_components.get(self.model_resolver.join_path(tuple(path)))
+        name = name if component is None else component.rpartition("/")[2]
+        super()._parse_pointer_definition(raw, tokens, target, name, path)
+
+    @override
+    def _read_schema_key(self, key: str) -> str:
+        """Return the key of the schema a component Multi Format Schema Object is read as, where ``key`` names one.
+
+        It is the schema the wrapper holds, which ``key`` can name too, or the root of the one it is converted to.
+        Protocol Buffers has no root, so a reference to its wrapper stays one to the wrapper, as does one to a wrapper
+        no format reads or whose schema cannot be converted; one to a document that cannot be read fails where it is
+        followed. The document of an Avro schema of an input read later is read with that input, whose module its
+        models are in.
+        """
+        match _split_reference(key)[1].split("/"):
+            case ["", "components", "schemas", _, *held] if held in ([], ["schema"]):
+                component = key.removesuffix("/schema") if held else key
+            case _:
+                return key
+        try:
+            resolved = self._resolve_asyncapi_ref(component)
+            if (wrapped := _wrapped_schema(resolved.value)) is None:
+                return key
+            if wrapped[0] in SCHEMA_OBJECT_KINDS:
+                self._wrapped_components[read := f"{component}/schema"] = component
+                return read
+            if held or wrapped[0] not in _CONVERTED_ROOT_KINDS:
+                return key
+            with self._asyncapi_context(resolved.context):
+                schemas = self._component_schemas(resolved.path[-1], resolved.value, resolved.path)
+        except Error:
+            return key
+        self._wrapped_components[root := self.model_resolver.join_path(tuple(schemas[0].path))] = component
+        if schemas[0].parse_as_file and self.model_resolver.is_after_load(component):
+            self.model_resolver.after_load_files.add((self.base_path / document_part(root)).resolve().as_posix())
+        return root
 
     @override
     def _index_document(self, raw: dict[str, Any], path_parts: list[str]) -> dict[str, Any]:
@@ -479,35 +554,6 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         )
         return schemas
 
-    def _component_reference_target(
-        self, value: YamlValue, seen_paths: frozenset[tuple[str, ...]] = frozenset()
-    ) -> AsyncAPIResolvedRef | None:
-        """Return the component schema a Reference Object names, through references to references, else None.
-
-        A Reference Object holds ``$ref`` alone: a ``$ref`` beside other keywords is a schema, read as one. A reference
-        that ``--external-ref-mapping`` maps names a class, not a document, and is not read. A target outside
-        ``components.schemas`` (a message's own ``payload``) is a position the walk parses under the name of its
-        holder, which a reference to it keeps.
-        """
-        if not isinstance(value, dict) or len(value) > 1 or not isinstance(ref := value.get("$ref"), str):
-            return None
-        if self._resolve_external_ref_mapping(self._ref_path(ref)) is not None:
-            return None
-        resolved = self._read_ref_object(value, set(seen_paths))
-        if resolved is None or resolved.path[-3:-1] != ["#/components", "schemas"]:
-            return None
-        with self._asyncapi_context(resolved.context):
-            return self._component_reference_target(resolved.value, seen_paths | {tuple(resolved.path)}) or resolved
-
-    def _held_schema_reference(
-        self, reference: dict[str, YamlValue], location: SchemaLocation | None
-    ) -> dict[str, YamlValue]:
-        """Return a Reference Object to a component Multi Format Schema Object as one to the schema it holds.
-
-        It is located at ``location``, where the reference is, and resolves where the reference does.
-        """
-        return _schema_documents.mount_converted_schema(self, {"$ref": f"{reference['$ref']}/schema"}, location)
-
     def _converted_avro_schema(
         self, name: str, raw_schema: YamlValue, path: list[str], location: SchemaLocation | None
     ) -> tuple[dict[str, YamlValue], AsyncAPIContext]:
@@ -543,26 +589,9 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         """Return the schemas of a payload, header, parameter or binding value located at ``location``.
 
         A schema in another format is converted to JSON Schema, which is mounted at the value's location. A key on
-        ``path`` that is no string, such as a YAML key ``1``, is an error. A Reference Object whose component references
-        end at a component Multi Format Schema Object that holds JSON Schema is read as the schemas of the component it
-        names, parsed where that component is, then as itself under its own name and path, naming the schema the
-        wrapper holds (``_held_schema_reference``). A schema converted from another format is mounted in a document of
-        its own that no reference names, so a reference to its wrapper is read as a schema.
+        ``path`` that is no string, such as a YAML key ``1``, is an error.
         """
         string_keys(path, "name", lambda _: _named_path(location, list(map(str, path))))
-        if (
-            isinstance(raw_schema, dict)
-            and (wrapper := self._component_reference_target(raw_schema)) is not None
-            and (hop := self._read_ref_object(raw_schema, set())) is not None
-            and (wrapped := held_schema(wrapper.value, inherited_schema_format)) is not None
-            and schema_format_kind(wrapped[1] if isinstance(wrapped[1], str) else None) in SCHEMA_OBJECT_KINDS
-        ):
-            read_as = raw_schema if hop.path != wrapper.path else self._held_schema_reference(raw_schema, location)
-            with self._asyncapi_context(hop.context):
-                schemas = self._iter_schema_format_schemas(
-                    hop.path[-1], hop.value, hop.path, inherited_schema_format, location=self._raw_location(hop.value)
-                )
-            return [*schemas, self._schema(name, read_as, path, location=location)]
         schema_format = inherited_schema_format
         if (held := held_schema(raw_schema, schema_format)) is not None:
             _check_multi_format_schema_object(raw_schema, path)
@@ -620,22 +649,14 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
 
     def _resolve_ref_object(
         self,
-        value: Any,
-        seen_paths: set[tuple[str, ...]],
-    ) -> AsyncAPIResolvedRef | None:
-        return self._read_ref_object(value, seen_paths)
-
-    def _read_ref_object(
-        self,
         value: object,
         seen_paths: set[tuple[str, ...]],
     ) -> AsyncAPIResolvedRef | None:
         """Return what a Reference Object names, None for any other value or a reference to one already met."""
         if not isinstance(value, dict) or not isinstance(ref := value.get("$ref"), str):
             return None
-        resolved = self._resolve_asyncapi_ref(
-            _schema_refs.derived_ref(self, ref, self._raw_location(value), "$ref", ref)
-        )
+        derived = _schema_refs.derived_ref(self, ref, self._raw_location(value), "$ref", ref)
+        resolved = self._resolve_asyncapi_ref(self._ref_path(derived))
         return None if tuple(resolved.path) in seen_paths else resolved
 
     def _recurse_into_ref(
@@ -689,12 +710,11 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         location = self._member_location(holder, key)
         return self._iter_schema_format_schemas(name, holder[key], [*path, key], schema_format, location=location)
 
-    def _resolve_asyncapi_ref(self, ref: str) -> AsyncAPIResolvedRef:
-        """Resolve an AsyncAPI Reference Object to raw data and a parser path.
+    def _resolve_asyncapi_ref(self, resolved_ref: str) -> AsyncAPIResolvedRef:
+        """Return the raw data, parser path and document context of what a reference key names.
 
         The pointer is read by row ``legacy-drop-empty-tokens``.
         """
-        resolved_ref = self._ref_path(ref)
         file_part, fragment = _split_reference(resolved_ref)
         if file_part:
             context = AsyncAPIContext(
@@ -786,29 +806,27 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         """Return the headers of a message or trait as they merge, where they are, else as written.
 
         Read through references, a Multi Format Schema Object merges as the JSON Schema the reader of headers named
-        ``name`` reads it as: one that holds a schema object as that schema (``_held_schema_object``), one that holds
+        ``name`` reads it as: one that holds a schema object as that schema (``_wrapped_schema``), one that holds
         Avro as the schema it converts it to, in the same document of its own (``_converted_avro_schema``). One in
         Protocol Buffers or XML Schema, which the reader converts to a schema of each message or element, cannot be
         merged. Any other value merges as written, and ``_merge_patch`` reads its references.
         """
         with self._asyncapi_context(layer.context):
             read = self._dereferenced(layer.value, layer.path)
-        if (held := _held_schema_object(read.value)) is not read.value:
-            return held
-        if (wrapped := held_schema(read.value)) is None or not isinstance(schema_format := wrapped[1], str):
-            return layer.value
-        match schema_format_kind(schema_format):
-            case "avro":
+        match _wrapped_schema(read.value):
+            case None:
+                return layer.value
+            case kind, schema if kind in SCHEMA_OBJECT_KINDS:
+                return schema
+            case "avro", schema:
                 with self._asyncapi_context(read.context):
                     location = self._member_location(as_mapping(read.value), "schema")
-                    return self._converted_avro_schema(name, wrapped[0], [*read.path, "schema"], location)[0]
-            case "protobuf" | "xmlschema":
-                msg = (
-                    f"AsyncAPI headers in schemaFormat {stable_repr(schema_format)} at {_path_to_string(read.path)} "
-                    "cannot be merged with the other headers of the message"
-                )
-                raise Error(msg)
-        return layer.value
+                    return self._converted_avro_schema(name, schema, [*read.path, "schema"], location)[0]
+        msg = (
+            f"AsyncAPI headers in schemaFormat {stable_repr(as_mapping(read.value)['schemaFormat'])} at "
+            f"{_path_to_string(read.path)} cannot be merged with the other headers of the message"
+        )
+        raise Error(msg)
 
     def _merged_headers_schemas(
         self, name: str, merged: YamlValue, message: dict[str, Any], path: list[str]
@@ -1010,11 +1028,8 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
             schema
             for schema_name, raw_schema in _iter_mapping_items(component_schemas)
             if isinstance(raw_schema, (dict, bool))
-            for schema in self._iter_schema_format_schemas(
-                schema_name,
-                raw_schema,
-                [*path_parts, "#/components", "schemas", schema_name],
-                location=self._member_location(component_schemas, str(schema_name)),
+            for schema in self._component_schemas(
+                schema_name, raw_schema, [*path_parts, "#/components", "schemas", schema_name]
             )
         ]
         component_maps: tuple[tuple[str, Callable[..., list[AsyncAPISchema]], str], ...] = (
@@ -1043,10 +1058,14 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         self,
         context_sources: dict[tuple[str, ...], AsyncAPIContext],
     ) -> None:
-        """Parse the targets each AsyncAPI context reserves (``_parse_reserved_rounds``), from its document."""
+        """Parse the targets each AsyncAPI context reserves (``_parse_reserved_rounds``), from its document.
+
+        Then the components of loaded documents that wait for the last reference (``_parse_loaded_components``).
+        """
         self._parse_reserved_rounds(
             lambda: ((list(root), self._asyncapi_context(context)) for root, context in context_sources.items())
         )
+        self._parse_loaded_components()
 
     def parse_raw(self) -> None:
         """Parse AsyncAPI component schemas and message payload/header schemas."""

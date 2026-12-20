@@ -1,0 +1,159 @@
+asyncapi: 3.0.0
+info:
+  title: References to Multi Format Schema Objects of the document
+  version: 1.0.0
+channels:
+  notes:
+    address: notes
+    messages:
+      envelope:
+        payload:
+          type: object
+          properties:
+            trace:
+              $ref: '#/components/schemas/Trace'
+            traces:
+              type: array
+              items:
+                $ref: '#/components/schemas/Trace'
+            event:
+              $ref: '#/components/schemas/Event'
+            reading:
+              $ref: '#/components/schemas/Reading'
+            order:
+              $ref: '#/components/schemas/Order'
+            ping:
+              $ref: '#/components/schemas/Ping'
+            change:
+              $ref: '#/components/schemas/Change'
+      named:
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Trace'
+            - type: object
+              properties:
+                name:
+                  type: string
+      reading:
+        payload:
+          $ref: '#/components/schemas/Reading'
+operations:
+  receiveNotes:
+    action: receive
+    channel:
+      $ref: '#/channels/notes'
+components:
+  schemas:
+    Trace:
+      schemaFormat: application/schema+json;version=draft-07
+      schema:
+        type: object
+        properties:
+          span:
+            $ref: '#/components/schemas/Span'
+          parent:
+            $ref: '#/components/schemas/Trace'
+        required:
+          - span
+    Span:
+      schemaFormat: application/schema+json;version=draft-07
+      schema:
+        type: object
+        properties:
+          spanId:
+            type: string
+        required:
+          - spanId
+    Event:
+      schemaFormat: application/vnd.oai.openapi;version=3.0.0
+      schema:
+        oneOf:
+          - $ref: '#/components/schemas/Created'
+          - $ref: '#/components/schemas/Deleted'
+        discriminator:
+          propertyName: kind
+          mapping:
+            created: '#/components/schemas/Created'
+            deleted: '#/components/schemas/Deleted'
+    Created:
+      schemaFormat: application/vnd.oai.openapi;version=3.0.0
+      schema:
+        type: object
+        properties:
+          kind:
+            type: string
+          reading:
+            $ref: '#/components/schemas/Reading'
+        required:
+          - kind
+    Deleted:
+      schemaFormat: application/vnd.oai.openapi;version=3.0.0
+      schema:
+        type: object
+        properties:
+          kind:
+            type: string
+          reason:
+            type: string
+        required:
+          - kind
+    Change:
+      schemaFormat: application/vnd.oai.openapi;version=3.0.0
+      schema:
+        oneOf:
+          - $ref: '#/components/schemas/Added'
+          - $ref: '#/components/schemas/Removed'
+        discriminator:
+          propertyName: action
+    Added:
+      schema:
+        type: object
+        properties:
+          action:
+            type: string
+        required:
+          - action
+    Removed:
+      schema:
+        type: object
+        properties:
+          action:
+            type: string
+          by:
+            type: string
+        required:
+          - action
+    Reading:
+      schemaFormat: application/vnd.apache.avro;version=1.9.0
+      schema:
+        type: record
+        name: Reading
+        fields:
+          - name: value
+            type: double
+          - name: unit
+            type:
+              type: enum
+              name: Unit
+              symbols:
+                - CELSIUS
+                - KELVIN
+    Order:
+      schemaFormat: application/xml;version=1.1
+      schema: |
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xs:element name="order">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="id" type="xs:int"/>
+              </xs:sequence>
+            </xs:complexType>
+          </xs:element>
+        </xs:schema>
+    Ping:
+      schemaFormat: application/vnd.google.protobuf;version=3
+      schema: |
+        syntax = "proto3";
+        message PingMessage {
+          string id = 1;
+        }
