@@ -93,13 +93,36 @@ from tests.main.conftest import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
     from contextlib import AbstractContextManager
 
     from pytest_mock import MockerFixture
 
 EXTERNAL_REF_MAPPING_DATA_PATH = OPEN_API_DATA_PATH / "external_ref_mapping"
 COLLAPSE_NAME_STRATEGY_DATA_PATH = OPEN_API_DATA_PATH / "collapse_root_models_name_strategy"
+
+
+def _run_openapi(
+    output_path: Path,
+    schema: str | Path,
+    extra_args: Sequence[str] | None = None,
+    *,
+    force_exec_validation: bool = False,
+    skip_code_validation: bool = False,
+    expected_exit: Exit = Exit.OK,
+    importable_module_name: str | None = None,
+) -> None:
+    __tracebackhide__ = True
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / schema if isinstance(schema, str) else schema,
+        output_path=output_path,
+        input_file_type="openapi",
+        extra_args=extra_args,
+        force_exec_validation=force_exec_validation,
+        skip_code_validation=skip_code_validation,
+        expected_exit=expected_exit,
+        importable_module_name=importable_module_name,
+    )
 
 
 @pytest.mark.benchmark
@@ -112,11 +135,10 @@ def test_main(output_file: Path) -> None:
 
 
 def test_main_openapi_array_type_union_constraints(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "array_type_union_constraints.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "array_type_union_constraints.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--target-python-version",
@@ -142,11 +164,10 @@ def test_main_openapi_array_type_union_constraints(output_file: Path) -> None:
 
 
 def test_main_openapi_fixed_length_array_tuples_disabled(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "fixed_length_array_tuples.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "fixed_length_array_tuples.yaml",
+        ["--output-model-type", "pydantic_v2.BaseModel"],
         force_exec_validation=True,
     )
 
@@ -163,11 +184,10 @@ list. An empty fixed-length array becomes `tuple[()]`.""",
     golden_output="openapi/main_openapi/fixed_length_array_tuples.py",
 )
 def test_main_openapi_fixed_length_array_tuples(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "fixed_length_array_tuples.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "fixed_length_array_tuples.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--use-tuple-for-fixed-length-arrays",
@@ -188,22 +208,12 @@ at build time or runtime.""",
     golden_output="openapi/main_openapi/include_info_version.py",
 )
 def test_main_openapi_include_info_version(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-include-info-version"],
-    )
+    _run_openapi(output_file, "api.yaml", ["--openapi-include-info-version"])
 
 
 def test_main_openapi_include_info_version_modular(output_file: Path) -> None:
     output_dir = output_file.parent / "output"
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "modular.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--openapi-include-info-version"],
-    )
+    _run_openapi(output_dir, "modular.yaml", ["--openapi-include-info-version"])
 
 
 @pytest.mark.cli_doc(
@@ -231,11 +241,10 @@ def test_enable_generated_header_marker(output_file: Path) -> None:
 
 
 def test_main_openapi_discriminator_enum(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_enum.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "discriminator_enum.yaml",
+        ["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
@@ -253,11 +262,10 @@ def test_main_openapi_discriminator_enum_use_enum_values(output_file: Path) -> N
 
     The `--use-enum-values-in-discriminator` flag configures the code generation behavior.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_enum.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_enum.yaml",
+        [
             "--target-python-version",
             "3.10",
             "--output-model-type",
@@ -296,11 +304,10 @@ def test_main_openapi_discriminator_plain_enum_use_enum_values(
     and keeps the member a Python caller passes. A ``(str, Enum)`` member equals its value and stays
     ``Literal[PetType.cat]``.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{input_name}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / f"{input_name}.yaml",
+        [
             *("--output-model-type", output_model_type, "--use-enum-values-in-discriminator", *extra_args),
             *("--formatters", "builtin", "--disable-timestamp"),
         ],
@@ -328,11 +335,10 @@ def test_main_openapi_discriminator_float_enum_use_enum_values(output_file: Path
     msgspec decodes no enum of float values, so the msgspec output keeps ``VersionEnum``, ``Version`` and the union
     ``Request`` that msgspec refuses; the generator warns about them, and the test turns the warnings off.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_enum_float_values.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*extra_args, "--use-enum-values-in-discriminator", "--disable-timestamp", "--disable-warnings"],
+    _run_openapi(
+        output_file,
+        "discriminator_enum_float_values.yaml",
+        [*extra_args, "--use-enum-values-in-discriminator", "--disable-timestamp", "--disable-warnings"],
         force_exec_validation=True,
     )
 
@@ -378,11 +384,10 @@ def test_main_openapi_discriminator_enum_use_enum_values_across_modules(
 
 def test_main_openapi_discriminator_enum_use_enum_values_sanitized(output_file: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "discriminator_enum_sanitized.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "discriminator_enum_sanitized.yaml",
+            [
                 "--target-python-version",
                 "3.10",
                 "--output-model-type",
@@ -393,11 +398,10 @@ def test_main_openapi_discriminator_enum_use_enum_values_sanitized(output_file: 
 
 
 def test_main_openapi_discriminator_enum_duplicate(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_enum_duplicate.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "discriminator_enum_duplicate.yaml",
+        ["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
@@ -420,30 +424,22 @@ def test_main_openapi_discriminator_duplicate_value(option: str | None, output_f
     ]
     if option:
         extra_args.append(option)
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_duplicate_value.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=extra_args,
-        force_exec_validation=True,
-    )
+    _run_openapi(output_file, "discriminator_duplicate_value.yaml", extra_args, force_exec_validation=True)
 
 
 def test_main_openapi_discriminator_integer_mapping(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_integer_mapping.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "discriminator_integer_mapping.yaml",
+        ["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
 def test_main_openapi_discriminator_integer_mapping_use_enum(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_integer_mapping.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_integer_mapping.yaml",
+        [
             "--target-python-version",
             "3.10",
             "--output-model-type",
@@ -460,11 +456,10 @@ def test_main_openapi_discriminator_float_mapping(output_file: Path) -> None:
     plain one, as for float ``const`` tags. Up to 0.88.0 the variants were tagged ``Literal['1.5']``, which rejected
     ``{"kind": 1.5}`` and accepted the string the schema rejects (#5091).
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_float_mapping.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "discriminator_float_mapping.yaml",
+        ["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.BaseModel"],
     )
     for kind, expected_repr in (
         (1.5, "Base(root=Foo(kind=<Kind.number_1_5: 1.5>))"),
@@ -491,11 +486,10 @@ def test_main_openapi_discriminator_mapping_declared_in_other_document(output_fi
     by its file name, ``Literal['cat.yaml#']``: a payload tagged ``c`` decoded as ``Cat`` and none decoded as
     ``CatModel`` (#6159).
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_mapping_other_document" / "a" / "openapi.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--allow-remote-refs", "--disable-timestamp", "--formatters", "builtin"],
+    _run_openapi(
+        output_file,
+        "discriminator_mapping_other_document/a/openapi.yaml",
+        ["--allow-remote-refs", "--disable-timestamp", "--formatters", "builtin"],
         force_exec_validation=True,
     )
     for tag, extra, model in (("c", "x", "CatModel"), ("d", "y", "Dog"), ("e", "a_only", "Cat")):
@@ -520,11 +514,10 @@ def test_main_openapi_discriminator_mapping_declared_in_other_document_directory
     schemas: up to 0.88.0 they were read from the moved paths, so no mapping path named a variant and each was tagged
     by its moved path, ``Literal['_internal.Cat_1']``, and the union rejected every payload (#6178).
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_mapping_other_document" / "a",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--allow-remote-refs", "--disable-timestamp", "--formatters", "builtin"],
+    _run_openapi(
+        output_dir,
+        "discriminator_mapping_other_document/a",
+        ["--allow-remote-refs", "--disable-timestamp", "--formatters", "builtin"],
     )
     for tag, extra, model in (("c", "x", "Cat_1"), ("d", "y", "Dog"), ("e", "a_only", "Cat")):
         assert_generated_model_json_validation(
@@ -541,20 +534,18 @@ def test_main_openapi_discriminator_mapping_declared_in_other_document_directory
 
 
 def test_main_openapi_discriminator_integer_no_mapping(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_integer_no_mapping.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "discriminator_integer_no_mapping.yaml",
+        ["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
 def test_main_openapi_discriminator_integer_no_mapping_literal(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_integer_no_mapping.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_integer_no_mapping.yaml",
+        [
             "--target-python-version",
             "3.10",
             "--output-model-type",
@@ -566,21 +557,19 @@ def test_main_openapi_discriminator_integer_no_mapping_literal(output_file: Path
 
 
 def test_main_openapi_discriminator_enum_single_value(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_enum_single_value.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "discriminator_enum_single_value.yaml",
+        ["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.BaseModel"],
         force_exec_validation=True,
     )
 
 
 def test_main_openapi_discriminator_enum_single_value_use_enum(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_enum_single_value.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_enum_single_value.yaml",
+        [
             "--target-python-version",
             "3.10",
             "--output-model-type",
@@ -592,20 +581,18 @@ def test_main_openapi_discriminator_enum_single_value_use_enum(output_file: Path
 
 
 def test_main_openapi_discriminator_enum_single_value_anyof(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_enum_single_value_anyof.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "discriminator_enum_single_value_anyof.yaml",
+        ["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
 def test_main_openapi_discriminator_enum_single_value_anyof_use_enum(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_enum_single_value_anyof.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_enum_single_value_anyof.yaml",
+        [
             "--target-python-version",
             "3.10",
             "--output-model-type",
@@ -638,11 +625,10 @@ def test_main_openapi_discriminator_enum_single_value_anyof_enum_field_as_litera
     ``Literal['FunctionToolCall']``: the union rejected ``{"type": "function"}`` and accepted ``"FunctionToolCall"``,
     which the schema rejects (#6044).
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_enum_single_value_anyof.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_enum_single_value_anyof.yaml",
+        [
             "--output-model-type",
             output_model_type,
             "--enum-field-as-literal",
@@ -673,11 +659,10 @@ def test_main_openapi_discriminator_enum_single_value_anyof_enum_field_as_litera
     ],
 )
 def test_main_openapi_discriminator_enum_use_values_force_optional(input_file: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / input_file,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / input_file,
+        [
             "--formatters",
             "builtin",
             "--target-python-version",
@@ -693,31 +678,28 @@ def test_main_openapi_discriminator_enum_use_values_force_optional(input_file: s
 
 @pytest.mark.parametrize("extra_args", [[], ["--use-msgspec-tagged-unions"]], ids=["default", "tagged-unions"])
 def test_main_openapi_discriminator_msgspec_inferred_property(output_file: Path, extra_args: list[str]) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_msgspec_inferred_property.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "msgspec.Struct", "--disable-timestamp", *extra_args],
+    _run_openapi(
+        output_file,
+        "discriminator_msgspec_inferred_property.yaml",
+        ["--output-model-type", "msgspec.Struct", "--disable-timestamp", *extra_args],
         force_exec_validation=True,
     )
 
 
 def test_main_openapi_discriminator_msgspec_integer_mapping(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_msgspec_integer_mapping.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "msgspec.Struct", "--use-msgspec-tagged-unions", "--disable-timestamp"],
+    _run_openapi(
+        output_file,
+        "discriminator_msgspec_integer_mapping.yaml",
+        ["--output-model-type", "msgspec.Struct", "--use-msgspec-tagged-unions", "--disable-timestamp"],
         force_exec_validation=True,
     )
 
 
 def test_main_openapi_discriminator_enum_single_value_msgspec(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_enum_single_value_msgspec.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_enum_single_value_msgspec.yaml",
+        [
             "--target-python-version",
             "3.10",
             "--output-model-type",
@@ -764,11 +746,10 @@ def test_main_openapi_use_msgspec_tagged_unions(output_file: Path) -> None:
     The `--use-msgspec-tagged-unions` flag tags every variant of a discriminated union with the property name
     and value of the document instead of keeping `Literal` discriminator fields, so that msgspec can decode it.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_field_aliases" / "direct.json",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_field_aliases/direct.json",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--use-msgspec-tagged-unions",
@@ -797,11 +778,10 @@ def test_main_openapi_discriminator_msgspec_default(input_file: str, output_file
     """
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / input_file,
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            OPEN_API_DATA_PATH / input_file,
+            [
                 "--output-model-type",
                 "msgspec.Struct",
                 "--target-python-version",
@@ -848,11 +828,10 @@ def test_main_openapi_discriminator_variant_tag_warnings(
     """
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / f"{input_name}.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            OPEN_API_DATA_PATH / f"{input_name}.yaml",
+            [
                 *extra_args,
                 "--output-model-type",
                 output_model_type,
@@ -922,11 +901,10 @@ def test_main_openapi_discriminator_reuse_variant_mapping(output_file: Path, nam
 
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / f"{name}.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            OPEN_API_DATA_PATH / f"{name}.yaml",
+            [
                 "--reuse-model",
                 *extra_args,
                 "--disable-timestamp",
@@ -971,11 +949,10 @@ def test_main_openapi_discriminator_reuse_tree_mappings(output_dir: Path, name: 
     The wrappers render alike and reference unions that render alike, so tree-scope reuse compares the tags the
     discriminators of the unions they reference give each variant as well, whatever schemas their mappings name.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{name}.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        OPEN_API_DATA_PATH / f"{name}.yaml",
+        [
             "--reuse-model",
             "--reuse-scope",
             "tree",
@@ -1012,11 +989,10 @@ def test_main_openapi_discriminator_reuse_variant_module_base_fields(output_dir:
     import msgspec
 
     name = "discriminator_reuse_variant_module_base_fields"
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{name}.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        OPEN_API_DATA_PATH / f"{name}.yaml",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--reuse-model",
@@ -1060,11 +1036,10 @@ def test_main_openapi_discriminator_same_name_documents(output_file: Path) -> No
     name = "discriminator_same_name_documents"
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / name / "main.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=["--disable-timestamp", "--formatters", "builtin", "--target-python-version", "3.10"],
+        _run_openapi(
+            output_file,
+            OPEN_API_DATA_PATH / name / "main.yaml",
+            ["--disable-timestamp", "--formatters", "builtin", "--target-python-version", "3.10"],
             force_exec_validation=True,
         )
     assert_output(
@@ -1087,11 +1062,10 @@ def test_main_openapi_discriminator_same_name_documents(output_file: Path) -> No
 def test_main_openapi_msgspec_union_tag_clashes(output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "msgspec_union_tag_clashes.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "msgspec_union_tag_clashes.yaml",
+            [
                 "--output-model-type",
                 "msgspec.Struct",
                 "--use-msgspec-tagged-unions",
@@ -1141,11 +1115,10 @@ def test_main_openapi_use_msgspec_nullable_enum_alias(output_file: Path) -> None
     The `--use-msgspec-nullable-enum-alias` flag drops the `None` member that msgspec cannot decode and writes the
     schema name as an alias of the Enum or `None`.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "msgspec_nullable_enum_31.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "msgspec_nullable_enum_31.yaml",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--use-msgspec-nullable-enum-alias",
@@ -1201,11 +1174,10 @@ def test_main_openapi_msgspec_nullable_enum(
     """
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / input_file,
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            OPEN_API_DATA_PATH / input_file,
+            [
                 "--output-model-type",
                 "msgspec.Struct",
                 "--target-python-version",
@@ -1213,8 +1185,8 @@ def test_main_openapi_msgspec_nullable_enum(
                 "--disable-timestamp",
                 *extra_args,
             ],
-            skip_code_validation=not imports,
             force_exec_validation=imports,
+            skip_code_validation=not imports,
         )
     assert_output(
         "".join(
@@ -1235,11 +1207,10 @@ def test_main_openapi_msgspec_enum_unions(stem: str, output_file: Path) -> None:
     """
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "msgspec_enum_unions.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "msgspec_enum_unions.yaml",
+            [
                 *("--output-model-type", "msgspec.Struct", "--formatters", "builtin"),
                 *("--target-python-version", "3.10", "--disable-timestamp"),
                 *(["--collapse-root-models"] if stem == "collapse_root_models" else []),
@@ -1303,11 +1274,10 @@ def test_main_openapi_msgspec_enum_unions_subclass_values() -> None:
 
 @pytest.mark.parametrize("extra_args", [[], ["--use-msgspec-nullable-enum-alias"]], ids=["default", "alias"])
 def test_main_openapi_nullable_enum_alias_ignored_by_pydantic(extra_args: list[str], output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "msgspec_nullable_enum_31.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "msgspec_nullable_enum_31.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--target-python-version",
@@ -1336,11 +1306,10 @@ def test_main_openapi_enum_const_positions(output_model: str, extra_args: list[s
     """
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "enum_const_positions.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "enum_const_positions.yaml",
+            [
                 "--output-model-type",
                 output_model,
                 "--read-const-beside-enum",
@@ -1368,11 +1337,10 @@ def test_main_openapi_single_value_enum_as_const_nullable_beside_const(output_mo
     """
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "enum_const_nullable.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "enum_const_nullable.yaml",
+            [
                 "--output-model-type",
                 output_model,
                 "--use-single-value-enum-as-const",
@@ -1393,11 +1361,10 @@ def test_main_openapi_single_value_enum_as_const_nullable_beside_const(output_mo
 def test_main_openapi_enum_const_unsatisfiable(output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "enum_const_unsatisfiable.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "enum_const_unsatisfiable.yaml",
+            [
                 "--output-model-type",
                 "pydantic_v2.BaseModel",
                 "--read-const-beside-enum",
@@ -1418,11 +1385,10 @@ def test_main_openapi_enum_const_unsatisfiable(output_file: Path) -> None:
 @pytest.mark.parametrize("output_model", ["pydantic_v2.BaseModel", "msgspec.Struct"])
 @pytest.mark.parametrize("name", ["enum_const_positions", "enum_const_nullable", "enum_const_unsatisfiable"])
 def test_main_openapi_enum_const_without_option(output_model: str, name: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{name}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", output_model, "--openapi-scopes", "schemas", "paths", "--strict-nullable"],
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / f"{name}.yaml",
+        ["--output-model-type", output_model, "--openapi-scopes", "schemas", "paths", "--strict-nullable"],
         force_exec_validation=True,
     )
 
@@ -1430,11 +1396,10 @@ def test_main_openapi_enum_const_without_option(output_model: str, name: str, ou
 @pytest.mark.parametrize("output_model", ["pydantic_v2.BaseModel", "msgspec.Struct"])
 @pytest.mark.parametrize("name", ["enum_const_positions", "enum_const_nullable"])
 def test_main_openapi_enum_const_single_value_without_option(output_model: str, name: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{name}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / f"{name}.yaml",
+        [
             "--output-model-type",
             output_model,
             "--use-single-value-enum-as-const",
@@ -1449,11 +1414,10 @@ def test_main_openapi_enum_const_single_value_without_option(output_model: str, 
 
 @pytest.mark.parametrize("order", ["base_later", "base_earlier"])
 def test_main_openapi_msgspec_tagged_unions_declaration_order(order: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"discriminator_msgspec_tagged_unions_{order}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / f"discriminator_msgspec_tagged_unions_{order}.yaml",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--use-msgspec-tagged-unions",
@@ -1467,11 +1431,10 @@ def test_main_openapi_msgspec_tagged_unions_declaration_order(order: str, output
 
 @pytest.mark.parametrize("name", ["msgspec_tagged_unions_modules", "msgspec_tagged_unions_modules_variants_first"])
 def test_main_openapi_msgspec_tagged_unions_modules(name: str, output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"discriminator_{name}.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        OPEN_API_DATA_PATH / f"discriminator_{name}.yaml",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--use-msgspec-tagged-unions",
@@ -1500,11 +1463,10 @@ def test_main_openapi_msgspec_untagged_unions_modules(name: str, output_dir: Pat
     """
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / f"discriminator_{name}.yaml",
-            output_path=output_dir,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_dir,
+            OPEN_API_DATA_PATH / f"discriminator_{name}.yaml",
+            [
                 "--output-model-type",
                 "msgspec.Struct",
                 "--target-python-version",
@@ -1522,11 +1484,10 @@ def test_main_openapi_msgspec_untagged_unions_modules(name: str, output_dir: Pat
 
 
 def test_main_openapi_msgspec_tagged_base_subclass_modules(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_msgspec_tagged_base_subclass_modules.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "discriminator_msgspec_tagged_base_subclass_modules.yaml",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--target-python-version",
@@ -1547,11 +1508,10 @@ def test_main_openapi_msgspec_tagged_base_redefined_field(output_dir: Path) -> N
     name = "discriminator_msgspec_tagged_base_redefined_field"
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / f"{name}.yaml",
-            output_path=output_dir,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_dir,
+            OPEN_API_DATA_PATH / f"{name}.yaml",
+            [
                 "--output-model-type",
                 "msgspec.Struct",
                 "--target-python-version",
@@ -1585,11 +1545,10 @@ def test_main_openapi_msgspec_tagged_base_redefined_field(output_dir: Path) -> N
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 def test_main_openapi_msgspec_tagged_unions_inherited(output_file: Path, entrypoint: str) -> None:
     if entrypoint == "cli":
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "discriminator_msgspec_tagged_unions_inherited.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "discriminator_msgspec_tagged_unions_inherited.yaml",
+            [
                 "--output-model-type",
                 "msgspec.Struct",
                 "--use-msgspec-tagged-unions",
@@ -1622,11 +1581,10 @@ def test_main_openapi_msgspec_tagged_unions_inherited(output_file: Path, entrypo
 
 
 def test_main_openapi_msgspec_tagged_unions_diamond(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_msgspec_tagged_unions_diamond.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_msgspec_tagged_unions_diamond.yaml",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--use-msgspec-tagged-unions",
@@ -1639,11 +1597,10 @@ def test_main_openapi_msgspec_tagged_unions_diamond(output_file: Path) -> None:
 
 
 def test_main_openapi_discriminator_mapping_msgspec_tags(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_mapping_msgspec_tags.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_mapping_msgspec_tags.yaml",
+        [
             "--target-python-version",
             "3.10",
             "--output-model-type",
@@ -1674,11 +1631,10 @@ def test_main_openapi_discriminator_mapping_msgspec_untagged(output_file: Path) 
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 def test_main_openapi_discriminator_inherited_msgspec_untagged(output_file: Path, entrypoint: str) -> None:
     if entrypoint == "cli":
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "discriminator_allof.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "discriminator_allof.yaml",
+            [
                 "--output-model-type",
                 "msgspec.Struct",
                 "--use-msgspec-tagged-unions",
@@ -1720,11 +1676,10 @@ def test_main_openapi_discriminator_with_properties(output_file: Path) -> None:
     ],
 )
 def test_main_openapi_discriminator_pattern(option: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_pattern.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_pattern.yaml",
+        [
             "--target-python-version",
             "3.10",
             "--output-model-type",
@@ -1745,11 +1700,10 @@ def test_main_openapi_discriminator_pattern_mismatch(output_file: Path) -> None:
     without patterns, and a warning names each tag the schema accepts no variant with (#6238).
     """
     with pytest.warns(UserWarning, match="of its tag field rejects") as records:
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "discriminator_pattern_mismatch.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "discriminator_pattern_mismatch.yaml",
+            [
                 "--target-python-version",
                 "3.10",
                 "--output-model-type",
@@ -1778,11 +1732,10 @@ def test_main_openapi_discriminator_pattern_mismatch_field_constraints(
     A tag outside its pattern is warned about, and the union still selects the variant by the tag (#6238).
     """
     with pytest.warns(UserWarning, match="of its tag field rejects") as records:
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "discriminator_pattern_mismatch.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "discriminator_pattern_mismatch.yaml",
+            [
                 "--output-model-type",
                 output_model_type,
                 "--formatters",
@@ -1815,11 +1768,10 @@ def test_main_openapi_discriminator_pattern_mismatch_field_constraints(
 
 def test_main_openapi_discriminator_pattern_nested_choices(output_file: Path) -> None:
     name = "discriminator_pattern_nested_choices"
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{name}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / f"{name}.yaml",
+        [
             "--target-python-version",
             "3.10",
             "--output-model-type",
@@ -1844,11 +1796,10 @@ def test_main_openapi_discriminator_pattern_nested_choices(output_file: Path) ->
 
 
 def test_main_openapi_discriminator_allof(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_allof.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_allof.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--snake-case-field",
@@ -1865,11 +1816,10 @@ def test_main_openapi_discriminator_allof_no_subtypes(output_file: Path) -> None
     This tests the edge case where a schema has a discriminator but nothing
     inherits from it using allOf.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_allof_no_subtypes.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_allof_no_subtypes.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
         ],
@@ -1883,11 +1833,10 @@ def test_main_openapi_discriminator_short_mapping_names(output_file: Path) -> No
     of full refs like "#/components/schemas/FooItem". This tests that short
     names are normalized correctly.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_short_mapping_names.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_short_mapping_names.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
         ],
@@ -1895,12 +1844,8 @@ def test_main_openapi_discriminator_short_mapping_names(output_file: Path) -> No
 
 
 def test_main_openapi_discriminator_oneof_short_mapping(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_oneof_short_mapping.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--disable-timestamp"],
-        force_exec_validation=True,
+    _run_openapi(
+        output_file, "discriminator_oneof_short_mapping.yaml", ["--disable-timestamp"], force_exec_validation=True
     )
     assert_generated_model_json_validation(
         output_file,
@@ -1914,11 +1859,10 @@ def test_main_openapi_discriminator_oneof_short_mapping(output_file: Path) -> No
 
 @pytest.mark.parametrize("union_mode", ["left_to_right", "smart"])
 def test_main_openapi_discriminator_union_mode(union_mode: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_union_mode.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_union_mode.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--union-mode",
@@ -1958,11 +1902,10 @@ def test_main_openapi_discriminator_state_isolated_per_document(output_dir: Path
 
 
 def test_main_openapi_path_parameter_operation_override(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "path_parameter_override.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "paths", "parameters", "--disable-timestamp"],
+    _run_openapi(
+        output_file,
+        "path_parameter_override.yaml",
+        ["--openapi-scopes", "paths", "parameters", "--disable-timestamp"],
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
@@ -1976,11 +1919,10 @@ def test_main_openapi_path_parameter_operation_override(output_file: Path) -> No
 
 
 def test_main_openapi_discriminator_external_mapping(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_external_mapping" / "openapi.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_external_mapping/openapi.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--disable-timestamp",
@@ -1989,11 +1931,10 @@ def test_main_openapi_discriminator_external_mapping(output_file: Path) -> None:
 
 
 def test_main_openapi_discriminator_partial_mapping(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_partial_mapping.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_partial_mapping.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
         ],
@@ -2006,11 +1947,10 @@ def test_main_openapi_discriminator_no_mapping(output_file: Path) -> None:
     This tests the case where a discriminator has only propertyName but no mapping.
     The subtypes are discovered via allOf inheritance.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_no_mapping.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_no_mapping.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
         ],
@@ -2023,11 +1963,10 @@ def test_main_openapi_discriminator_no_mapping_no_subtypes(output_file: Path) ->
     This tests the edge case where a discriminator has no mapping and no schemas
     inherit from it using allOf.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_no_mapping_no_subtypes.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_no_mapping_no_subtypes.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
         ],
@@ -2039,11 +1978,10 @@ def test_main_openapi_allof_array_ref_items_intersected(output_file: Path) -> No
 
     Up to 0.108.0 ``ShortTags`` was a model without fields, which rejects every list.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_array_ref_items_intersected.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"],
+    _run_openapi(
+        output_file,
+        "allof_array_ref_items_intersected.yaml",
+        ["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"],
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
@@ -2062,11 +2000,10 @@ def test_main_openapi_allof_with_oneof_ref(output_file: Path) -> None:
     This tests the case where allOf combines a $ref to a schema with oneOf/discriminator
     and additional properties. Regression test for issue #1763.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_with_oneof_ref.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_with_oneof_ref.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
         ],
@@ -2079,11 +2016,10 @@ def test_main_openapi_allof_with_anyof_ref(output_file: Path) -> None:
     This tests the case where allOf combines a $ref to a schema with anyOf
     and additional properties.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_with_anyof_ref.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_with_anyof_ref.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
         ],
@@ -2109,12 +2045,7 @@ def test_main_openapi_allof_with_anyof_ref_inferred_tags(extra_args: list[str], 
 
     It cannot decode the untagged union ``Item`` of ``TextItem`` and ``NumberItem`` either.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_with_anyof_ref.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=extra_args,
-    )
+    _run_openapi(output_file, "allof_with_anyof_ref.yaml", extra_args)
 
 
 @pytest.mark.cli_doc(
@@ -2324,11 +2255,10 @@ def test_main_modular_allof_inheritance_mro_conflict_under_generic_base_class(
 
 
 def test_main_modular_allof_inheritance_import_override(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_inheritance_modular_mro_conflict.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--disable-timestamp", "--import-overrides", '{"D": "external.models"}'],
+    _run_openapi(
+        output_dir,
+        "allof_inheritance_modular_mro_conflict.yaml",
+        ["--disable-timestamp", "--import-overrides", '{"D": "external.models"}'],
         skip_code_validation=True,
     )
 
@@ -2343,11 +2273,8 @@ def test_main_modular_no_file(tmp_path: Path) -> None:
 
 
 def test_main_modular_treat_dot_as_module_keeps_subpackage_initializer(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "modular.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--treat-dot-as-module", "--disable-timestamp", "--formatters", "builtin"],
+    _run_openapi(
+        output_dir, "modular.yaml", ["--treat-dot-as-module", "--disable-timestamp", "--formatters", "builtin"]
     )
     sys.path.insert(0, str(output_dir.parent))
     try:
@@ -2718,11 +2645,10 @@ def test_main_usable_discriminator_invalid_dotted_models_reuse(output_dir: Path,
 
     The alias takes no name that an additional import binds or a class decorator names.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "usable_discriminator_invalid_dotted_models.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "usable_discriminator_invalid_dotted_models.yaml",
+        [
             "--reuse-model",
             *extra_args,
             "--target-python-version",
@@ -2758,11 +2684,10 @@ def test_main_literal_fields_keep_model_named_literal(output_dir: Path, extra_ar
     The fields bind typing.Literal under an alias before the models that imports shadow are renamed, so no import
     binds the name Literal any more and the model keeps it, as up to 0.90.0.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "literal_fields_beside_dotted_literal_model.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "literal_fields_beside_dotted_literal_model.yaml",
+        [
             "--reuse-model",
             *extra_args,
             "--target-python-version",
@@ -2850,11 +2775,10 @@ def test_held_root_ids_late_openapi(output_dir: Path) -> None:
     under --no-allow-remote-refs. Up to 0.111.0 the run failed on the refused read, as `zbase.json` was parsed after
     `api.yaml`.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "held_root_ids_late",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "held_root_ids_late",
+        [
             "--no-allow-remote-refs",
             "--output-model-type",
             "pydantic_v2.BaseModel",
@@ -2878,11 +2802,10 @@ def test_held_root_id_served_late_openapi(mock_httpx_get: HttpxGetMockFactory, o
         '{"type": "object", "properties": {"producer": {"type": "string"}, "published": {"type": "integer"}}}}}'
     )
     httpx_get_mock = mock_httpx_get(MockHttpxResponse(url, published))
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "held_root_ids_late",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "held_root_ids_late",
+        [
             "--allow-remote-refs",
             "--output-model-type",
             "pydantic_v2.BaseModel",
@@ -2907,11 +2830,10 @@ def test_held_component_id_of_another_document_late(mock_httpx_get: HttpxGetMock
         '"properties": {"name": {"type": "string"}, "published": {"type": "integer"}}}'
     )
     httpx_get_mock = mock_httpx_get(MockHttpxResponse(url, published))
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "held_component_id_late",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "held_component_id_late",
+        [
             "--allow-remote-refs",
             "--output-model-type",
             "pydantic_v2.BaseModel",
@@ -2949,43 +2871,31 @@ def test_main_strict_dotted_module_names(output_file: Path) -> None:
     The `--strict-dotted-module-names` flag applies only to automatic module inference.
     """
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "invalid_dotted_schema_name.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=["--strict-dotted-module-names"],
+        _run_openapi(
+            output_file,
+            "invalid_dotted_schema_name.yaml",
+            ["--strict-dotted-module-names"],
             importable_module_name="generated_strict_dotted_name",
         )
 
 
 def test_main_strict_dotted_module_names_explicit_module(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "invalid_dotted_schema_name.yaml",
-            output_path=output_dir,
-            input_file_type="openapi",
-            extra_args=["--strict-dotted-module-names", "--treat-dot-as-module"],
+        _run_openapi(
+            output_dir, "invalid_dotted_schema_name.yaml", ["--strict-dotted-module-names", "--treat-dot-as-module"]
         )
 
 
 def test_main_strict_dotted_module_names_explicit_no_module(output_file: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "invalid_dotted_schema_name.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=["--strict-dotted-module-names", "--no-treat-dot-as-module"],
+        _run_openapi(
+            output_file, "invalid_dotted_schema_name.yaml", ["--strict-dotted-module-names", "--no-treat-dot-as-module"]
         )
 
 
 def test_main_strict_dotted_module_names_keeps_valid_modules(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "modular.yaml",
-            output_path=output_dir,
-            input_file_type="openapi",
-            extra_args=["--strict-dotted-module-names"],
-        )
+        _run_openapi(output_dir, "modular.yaml", ["--strict-dotted-module-names"])
 
 
 def test_main_no_strict_dotted_module_names_overrides_pyproject(output_dir: Path, tmp_path: Path) -> None:
@@ -3578,25 +3488,13 @@ def test_validation(mocker: MockerFixture, output_file: Path) -> None:
 
 
 def test_validation_refused_with_no_allow_remote_refs(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        expected_exit=Exit.ERROR,
-        extra_args=["--validation", "--no-allow-remote-refs"],
-    )
+    _run_openapi(output_file, "api.yaml", ["--validation", "--no-allow-remote-refs"], expected_exit=Exit.ERROR)
     assert_output(capsys.readouterr().err)
 
 
 def test_validation_failed(mocker: MockerFixture, output_file: Path) -> None:
     mock_prance = mocker.patch("prance.BaseParser", side_effect=Exception("error"))
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "invalid.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        expected_exit=Exit.ERROR,
-        extra_args=["--validation"],
-    )
+    _run_openapi(output_file, "invalid.yaml", ["--validation"], expected_exit=Exit.ERROR)
     mock_prance.assert_called_once()
 
 
@@ -3689,11 +3587,10 @@ def test_main_openapi_unique_items_as_set_nullable_alias_items(tmp_path: Path, o
         }),
         encoding="utf-8",
     )
-    run_main_and_assert(
-        input_path=input_file,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--use-type-alias", "--use-unique-items-as-set", "--disable-timestamp", "--formatters", "builtin"],
+    _run_openapi(
+        output_file,
+        input_file,
+        ["--use-type-alias", "--use-unique-items-as-set", "--disable-timestamp", "--formatters", "builtin"],
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
@@ -3787,11 +3684,10 @@ def test_main_with_aliases(output_model: str, output_file: Path) -> None:
 
 
 def test_main_multiple_aliases_parameters_pydantic_v2(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "multiple_aliases_parameters.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "multiple_aliases_parameters.yaml",
+        [
             "--aliases",
             str(DATA_PATH / "aliases" / "multiple_aliases_parameters.json"),
             "--openapi-scopes",
@@ -3806,11 +3702,10 @@ def test_main_multiple_aliases_parameters_pydantic_v2(output_file: Path) -> None
 
 
 def test_main_openapi_serialization_aliases_parameters_pydantic_v2(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "serialization_aliases_parameters.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "serialization_aliases_parameters.yaml",
+        [
             "--serialization-aliases",
             str(DATA_PATH / "aliases" / "serialization_aliases_parameters.json"),
             "--openapi-scopes",
@@ -3823,11 +3718,10 @@ def test_main_openapi_serialization_aliases_parameters_pydantic_v2(output_file: 
 
 
 def test_main_openapi_parameter_content(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "parameter_content.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "parameter_content.yaml",
+        [
             "--openapi-scopes",
             "paths",
             "parameters",
@@ -3911,11 +3805,10 @@ def test_main_with_strip_default_none(output_file: Path) -> None:
 
 
 def test_main_openapi_pydantic_v2_strip_default_none_field_metadata(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "strip_default_none_pydantic_v2.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--strip-default-none", "--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "strip_default_none_pydantic_v2.yaml",
+        ["--strip-default-none", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
@@ -3938,11 +3831,10 @@ def test_main_openapi_strip_default_none_semantic_default(
     target_python_version: str,
     output_file: Path,
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "strip_default_none_semantic.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "strip_default_none_semantic.yaml",
+        [
             "--strip-default-none",
             "--output-model-type",
             output_model_type,
@@ -3959,11 +3851,10 @@ def test_main_openapi_strip_default_none_nullable_reference(output_model_type: s
     ``Field()`` decides from the type's None as written before render preparation, which leaves out the None the
     nullable model gives: ``n_1`` and ``n2`` write ``Field()`` without it, while ``n`` keeps ``= None``.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "strip_default_none_nullable_reference.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "strip_default_none_nullable_reference.yaml",
+        [
             "--output-model-type",
             output_model_type,
             "--strict-nullable",
@@ -4058,11 +3949,10 @@ def test_main_openapi_strip_default_none_constructor_order(
     --order-constructor-fields-by written-defaults puts its optional fields after the required ones, and without it a
     stripped field keeps its schema place unless a required field would follow it.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "strip_default_none_constructor_order.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "strip_default_none_constructor_order.yaml",
+        [
             "--output-model-type",
             output_model_type,
             "--strip-default-none",
@@ -4090,11 +3980,10 @@ def test_main_openapi_strip_default_none_inherited_field_call(input_name: str, o
     ``Field(kw_only=True)``, takes its place in the constructor, so the redeclaring field is required as in 0.86.0
     instead of inheriting the call; only a stripped ``None`` written as ``= None`` is inherited.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / input_name,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / input_name,
+        [
             "--output-model-type",
             "pydantic_v2.dataclass",
             "--strip-default-none",
@@ -4150,11 +4039,10 @@ def test_main_openapi_type_overrides_constructor_order(
     default stays keyword-only.
     """
     with pytest.warns(UserWarning, match=warning) if warning else contextlib.nullcontext():
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "type_overrides_constructor_order.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "type_overrides_constructor_order.yaml",
+            [
                 "--output-model-type",
                 "pydantic_v2.dataclass",
                 "--target-python-version",
@@ -4184,11 +4072,10 @@ def test_main_openapi_type_overrides_constructor_order_modules(extra_args: list[
     field a ``Field()`` argument makes the subclass's required field keyword-only, so the package imports; an override
     that removes the inherited default leaves the subclass's fields positional.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_overrides_constructor_order_modules.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "type_overrides_constructor_order_modules.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.dataclass",
             "--target-python-version",
@@ -4211,11 +4098,10 @@ def test_main_openapi_type_overrides_constructor_order_modules_default(extra_arg
     The ordering then counts the ``None`` default that ``--strip-default-none`` may keep as no default, so the
     subclass's fields stay positional, as with ``--order-constructor-fields-by final-names``.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_overrides_constructor_order_modules.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "type_overrides_constructor_order_modules.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.dataclass",
             "--target-python-version",
@@ -4244,11 +4130,10 @@ def test_main_openapi_type_overrides_constructor_order_deep_base(
     ``Base`` is replaced by another class, yet the fields it generated still decide the order of ``Child``, whose
     required field stays keyword-only after the default of ``Base`` as it is in ``Mid``.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_overrides_constructor_order_deep_base.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "type_overrides_constructor_order_deep_base.yaml",
+        [
             "--output-model-type",
             output_model_type.value,
             "--target-python-version",
@@ -4595,21 +4480,13 @@ def test_main_openapi_aware_datetime(output_model: str, date_type: str, output_f
     with date-time format. Options include 'AwareDatetime' for timezone-aware datetimes
     or 'datetime' for standard Python datetime objects.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "datetime.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-datetime-class", date_type, "--output-model-type", output_model],
+    _run_openapi(
+        output_file, "datetime.yaml", ["--output-datetime-class", date_type, "--output-model-type", output_model]
     )
 
 
 def test_main_openapi_datetime(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "datetime.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    _run_openapi(output_file, "datetime.yaml", ["--output-model-type", "pydantic_v2.BaseModel"])
 
 
 @pytest.mark.parametrize(
@@ -4638,11 +4515,10 @@ def test_main_openapi_date_class(date_class: str, output_file: Path) -> None:
     with date format. Options include 'PastDate' for past dates only
     or 'FutureDate' for future dates only. This is a Pydantic v2 only feature.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "date_class.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-date-class", date_class, "--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "date_class.yaml",
+        ["--output-date-class", date_class, "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
@@ -4688,11 +4564,8 @@ def test_main_openapi_enum_models_as_literal_one(min_version: str, output_file: 
     The `--enum-field-as-literal one` flag converts enums with a single member
     to Literal type annotations while keeping multi-member enums as Enum classes.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "enum_models.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--enum-field-as-literal", "one", "--target-python-version", min_version],
+    _run_openapi(
+        output_file, "enum_models.yaml", ["--enum-field-as-literal", "one", "--target-python-version", min_version]
     )
 
 
@@ -4719,11 +4592,10 @@ def test_main_openapi_single_value_enum_as_const(
     are read as entries, while server variables, link parameters and a header kept under an extension key of a
     referenced document stay as written.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / input_path,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / input_path,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--formatters",
@@ -4815,11 +4687,10 @@ def test_main_openapi_single_value_enum_as_const_null_branch(
     under an extension key, which the option reads as written, while a property, path or parameter named like a
     keyword or an extension is read.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / input_path,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", output_model, "--formatters", "builtin", *extra_args],
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / input_path,
+        ["--output-model-type", output_model, "--formatters", "builtin", *extra_args],
     )
 
 
@@ -4849,11 +4720,10 @@ def test_main_openapi_single_value_enum_as_const_nullable(
     beside a null branch. Beside such a oneOf/anyOf branch, the branches the option reads as const are typed as
     written instead of merging, while an enum of null with nullable true is read as const and merges.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "single_value_enum_as_const" / f"{input_name}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", output_model, "--formatters", "builtin", *extra_args, *option_args],
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / "single_value_enum_as_const" / f"{input_name}.yaml",
+        ["--output-model-type", output_model, "--formatters", "builtin", *extra_args, *option_args],
     )
 
 
@@ -4900,11 +4770,10 @@ def test_main_openapi_single_value_enum_as_const_mixed_types(
     One Enum of str and int values cannot be decoded by msgspec, so each branch is typed as its const, while branches
     of one JSON type still merge. Without the option, const branches of different JSON types still merge.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / input_path,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", output_model, "--formatters", "builtin", *extra_args],
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / input_path,
+        ["--output-model-type", output_model, "--formatters", "builtin", *extra_args],
     )
 
 
@@ -4922,11 +4791,10 @@ def test_main_openapi_use_one_literal_as_default(min_version: str, output_file: 
 
     The `--use-one-literal-as-default` flag configures the code generation behavior.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "enum_models.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "enum_models.yaml",
+        [
             "--enum-field-as-literal",
             "one",
             "--target-python-version",
@@ -4937,41 +4805,32 @@ def test_main_openapi_use_one_literal_as_default(min_version: str, output_file: 
 
 
 def test_main_openapi_use_one_literal_as_default_keeps_nullable(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "one_literal_as_default_nullable.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--enum-field-as-literal", "one", "--use-one-literal-as-default", "--strict-nullable"],
+    _run_openapi(
+        output_file,
+        "one_literal_as_default_nullable.yaml",
+        ["--enum-field-as-literal", "one", "--use-one-literal-as-default", "--strict-nullable"],
     )
 
 
 @needs("black-before-24")
 def test_main_openapi_enum_models_as_literal_all(min_version: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "enum_models.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--enum-field-as-literal", "all", "--target-python-version", min_version],
+    _run_openapi(
+        output_file, "enum_models.yaml", ["--enum-field-as-literal", "all", "--target-python-version", min_version]
     )
 
 
 @needs("black-before-24")
 def test_main_openapi_enum_models_as_literal(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "enum_models.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--enum-field-as-literal", "all", "--target-python-version", f"3.{MIN_VERSION}"],
+    _run_openapi(
+        output_file,
+        "enum_models.yaml",
+        ["--enum-field-as-literal", "all", "--target-python-version", f"3.{MIN_VERSION}"],
     )
 
 
 @pytest.mark.benchmark
 def test_main_openapi_all_of_required(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "allof_required.yaml")
 
 
 @pytest.mark.parametrize(
@@ -4988,11 +4847,10 @@ def test_main_openapi_all_of_required(output_file: Path) -> None:
     ],
 )
 def test_main_openapi_allof_scalar_roots(output_file: Path, output_model_type: str) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_scalar_roots.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_scalar_roots.yaml",
+        [
             "--output-model-type",
             output_model_type,
             "--openapi-scopes",
@@ -5018,11 +4876,10 @@ def test_main_openapi_allof_scalar_roots(output_file: Path, output_model_type: s
     ],
 )
 def test_main_openapi_allof_scalar_roots_without_option(output_file: Path, output_model_type: str) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_scalar_roots.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_scalar_roots.yaml",
+        [
             "--output-model-type",
             output_model_type,
             "--openapi-scopes",
@@ -5037,20 +4894,15 @@ def test_main_openapi_allof_scalar_roots_without_option(output_file: Path, outpu
 
 @pytest.mark.benchmark
 def test_main_openapi_nullable(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "nullable.yaml")
 
 
 @EXPERIMENTAL_MISSING_IMPORT_WARNING
 def test_main_openapi_use_missing_sentinel_nullable_keyword(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "missing_sentinel_nullable.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--use-missing-sentinel"],
+    _run_openapi(
+        output_file,
+        "missing_sentinel_nullable.yaml",
+        ["--output-model-type", "pydantic_v2.BaseModel", "--use-missing-sentinel"],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -5086,12 +4938,7 @@ def test_main_openapi_nullable_strict_nullable(output_file: Path) -> None:
     This is particularly useful when combined with `--use-default` to generate models
     where optional fields have defaults but cannot accept `None` values.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--strict-nullable"],
-    )
+    _run_openapi(output_file, "nullable.yaml", ["--strict-nullable"])
 
 
 @pytest.mark.parametrize(
@@ -5132,11 +4979,10 @@ def test_main_openapi_nullable_strict_nullable(output_file: Path) -> None:
     ],
 )
 def test_main_openapi_nullable_map_value_types(output_file: Path, extra_args: list[str]) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_types.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "nullable_map_value_types.yaml",
+        [
             *extra_args,
             "--openapi-scopes",
             "schemas",
@@ -5159,11 +5005,10 @@ def test_main_openapi_nullable_map_value_types(output_file: Path, extra_args: li
     ],
 )
 def test_main_openapi_nullable_map_value_types_parameters_scope(output_file: Path, input_file: str) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / input_file,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / input_file,
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--openapi-scopes",
@@ -5189,11 +5034,10 @@ def test_main_openapi_nullable_map_value_types_parameters_scope(output_file: Pat
     ],
 )
 def test_main_openapi_nullable_map_value_names(output_dir: Path, output_model_type: str) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_names.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "nullable_map_value_names.yaml",
+        [
             "--output-model-type",
             output_model_type,
             "--use-typed-nullable-map-values",
@@ -5206,11 +5050,10 @@ def test_main_openapi_nullable_map_value_names(output_dir: Path, output_model_ty
 
 
 def test_main_openapi_nullable_map_value_layout_collapse_root_models(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_layout.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "nullable_map_value_layout.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--collapse-root-models",
@@ -5224,11 +5067,10 @@ def test_main_openapi_nullable_map_value_layout_collapse_root_models(output_file
 
 
 def test_main_openapi_nullable_map_value_layout_modules(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_layout.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "nullable_map_value_layout.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--use-typed-nullable-map-values",
@@ -5253,11 +5095,10 @@ def test_main_openapi_nullable_reuse_tree(output_dir: Path, output_model_type: s
     ``a.Person.place`` names the ``a.Place`` that rejects null, removed for the nullable ``b.Place`` of the shared
     module, so it rejects null; ``b.Person.place`` keeps its None.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_reuse_tree.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "nullable_reuse_tree.yaml",
+        [
             "--output-model-type",
             output_model_type,
             "--strict-nullable",
@@ -5298,11 +5139,10 @@ def test_main_openapi_nullable_reuse_collapse(output_file: Path, output_model_ty
     keeps the None of the nullable ``Shop`` merged into ``Office``. ``WorkVisit`` stays apart from ``HomeVisit``, as
     its ``address`` rejects null.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_reuse_collapse.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "nullable_reuse_collapse.yaml",
+        [
             "--output-model-type",
             output_model_type,
             "--strict-nullable",
@@ -5327,11 +5167,10 @@ def test_main_openapi_nullable_reuse_collapse(output_file: Path, output_model_ty
     ],
 )
 def test_main_openapi_nullable_map_value_reuse_model(output_file: Path, reuse_args: list[str]) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_reuse.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "nullable_map_value_reuse.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             *reuse_args,
@@ -5352,11 +5191,10 @@ def test_main_openapi_nullable_map_value_reuse_model(output_file: Path, reuse_ar
     ],
 )
 def test_main_openapi_nullable_map_value_reuse_across_modules(output_dir: Path, reuse_args: list[str]) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_reuse_modules.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "nullable_map_value_reuse_modules.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--collapse-root-models",
@@ -5371,11 +5209,10 @@ def test_main_openapi_nullable_map_value_reuse_across_modules(output_dir: Path, 
 
 
 def test_main_openapi_nullable_map_value_import_cycle(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_cycle.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "nullable_map_value_cycle.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--use-typed-nullable-map-values",
@@ -5390,11 +5227,10 @@ def test_main_openapi_nullable_map_value_import_cycle(output_dir: Path) -> None:
 def test_main_openapi_nullable_map_value_import_cycle_warnings(output_dir: Path) -> None:
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "nullable_map_value_cycle.yaml",
-            output_path=output_dir,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_dir,
+            "nullable_map_value_cycle.yaml",
+            [
                 "--output-model-type",
                 DataModelType.PydanticV2Dataclass.value,
                 "--field-constraints",
@@ -5432,11 +5268,10 @@ def test_main_openapi_nullable_map_value_stdout(capsys: pytest.CaptureFixture[st
 
 
 def test_main_openapi_nullable_map_value_recursive_collapse_root_models(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_recursive.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "nullable_map_value_recursive.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--collapse-root-models",
@@ -5450,11 +5285,10 @@ def test_main_openapi_nullable_map_value_recursive_collapse_root_models(output_f
 
 
 def test_main_openapi_nullable_map_value_module_names(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_module_names.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "nullable_map_value_module_names.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--use-typed-nullable-map-values",
@@ -5467,11 +5301,10 @@ def test_main_openapi_nullable_map_value_module_names(output_dir: Path) -> None:
 
 
 def test_main_openapi_nullable_map_value_read_write_models(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_read_write.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "nullable_map_value_read_write.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--read-only-write-only-model-type",
@@ -5493,11 +5326,10 @@ def test_main_openapi_nullable_map_value_read_write_models(output_file: Path) ->
     ],
 )
 def test_main_openapi_nullable_map_value_model_name_map(output_file: Path, model_name_map: str) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_model_name_map.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "nullable_map_value_model_name_map.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--model-name-map",
@@ -5734,11 +5566,10 @@ def test_main_openapi_model_name_map_key_of_numbered_name(
 
 @pytest.mark.parametrize("class_name", ["Tags", "Tags1"])
 def test_main_openapi_nullable_map_value_class_keyed_options(output_file: Path, class_name: str) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_class_keys.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "nullable_map_value_class_keys.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--base-class-map",
@@ -5760,11 +5591,10 @@ def test_main_openapi_nullable_map_value_class_keyed_options(output_file: Path, 
 
 
 def test_main_openapi_nullable_map_value_dotted_field_keys(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_dotted_field_keys.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "nullable_map_value_dotted_field_keys.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--aliases",
@@ -5783,11 +5613,10 @@ def test_main_openapi_nullable_map_value_dotted_field_keys(output_file: Path) ->
 
 
 def test_main_openapi_nullable_map_value_primary_first(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_primary_first" / "main.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "nullable_map_value_primary_first/main.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--naming-strategy",
@@ -5802,11 +5631,10 @@ def test_main_openapi_nullable_map_value_primary_first(output_file: Path) -> Non
 
 
 def test_main_openapi_nullable_map_value_all_of_duplicate(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_all_of_duplicate.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "nullable_map_value_all_of_duplicate.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--use-typed-nullable-map-values",
@@ -5848,11 +5676,10 @@ def test_main_openapi_use_typed_nullable_map_values(output_file: Path) -> None:
 
     The `--use-typed-nullable-map-values` flag types the map values as their schema says, with models for objects.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_types.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "nullable_map_value_types.yaml",
+        [
             "--use-typed-nullable-map-values",
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
@@ -5924,11 +5751,10 @@ def test_main_openapi_nullable_map_values_untyped(output_file: Path, input_file:
 
     Where 0.83.0 failed on models that parameters reference, only the models the output uses are loaded.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / input_file,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*extra_args, "--disable-timestamp", "--formatters", "builtin"],
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / input_file,
+        [*extra_args, "--disable-timestamp", "--formatters", "builtin"],
         force_exec_validation=True,
     )
 
@@ -5961,11 +5787,8 @@ def test_main_openapi_nullable_map_values_untyped_modules(
 
     An import cycle's internal module re-exports only the models it still defines, which 0.83.0 did not.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / input_file,
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[*extra_args, "--disable-timestamp", "--formatters", "builtin"],
+    _run_openapi(
+        output_dir, OPEN_API_DATA_PATH / input_file, [*extra_args, "--disable-timestamp", "--formatters", "builtin"]
     )
 
 
@@ -5982,11 +5805,10 @@ def test_main_openapi_nullable_map_values_untyped_parameter_layout(output_dir: P
     With --use-typed-nullable-map-values the typed values would add Value beside the parameters, so the output falls
     back to the untyped parse, which loads only what the untyped parameter models use.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_map_value_parameter_layout.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "nullable_map_value_parameter_layout.yaml",
+        [
             "--openapi-scopes",
             "paths",
             "parameters",
@@ -6018,11 +5840,10 @@ def test_main_openapi_nullable_map_values_untyped_parameter_layout(output_dir: P
 def test_main_openapi_nullable_map_value_import_cycle_reuse_model(
     output_dir: Path, input_file: str, output_model_type: str
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / input_file,
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        OPEN_API_DATA_PATH / input_file,
+        [
             "--output-model-type",
             output_model_type,
             "--reuse-model",
@@ -6053,11 +5874,10 @@ def test_main_openapi_nullable_map_value_import_cycle_reuse_model(
 def test_main_openapi_nullable_map_value_typed_reuse_and_collapse(
     output_file: Path, input_file: str, extra_args: list[str]
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / input_file,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / input_file,
+        [
             *extra_args,
             "--use-typed-nullable-map-values",
             "--disable-timestamp",
@@ -6069,12 +5889,7 @@ def test_main_openapi_nullable_map_value_typed_reuse_and_collapse(
 
 
 def test_main_openapi_ref_nullable_strict_nullable(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "ref_nullable.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--strict-nullable", "--use-union-operator"],
-    )
+    _run_openapi(output_file, "ref_nullable.yaml", ["--strict-nullable", "--use-union-operator"])
 
 
 @pytest.mark.parametrize(
@@ -6088,11 +5903,10 @@ def test_main_openapi_ref_nullable_strict_nullable(output_file: Path) -> None:
     ],
 )
 def test_main_openapi_msgspec_ref_nullable_strict_nullable(output_file: Path, extra_args: list[str]) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "ref_nullable.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "ref_nullable.yaml",
+        [
             "--output-model-type",
             DataModelType.MsgspecStruct.value,
             "--strict-nullable",
@@ -6130,11 +5944,10 @@ def test_main_openapi_pattern(output_model: str, output_file: Path) -> None:
     ],
 )
 def test_main_openapi_pattern_with_lookaround_pydantic_v2(args: list[str], output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "pattern_lookaround.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.BaseModel", *args],
+    _run_openapi(
+        output_file,
+        "pattern_lookaround.yaml",
+        ["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.BaseModel", *args],
     )
 
 
@@ -6146,21 +5959,19 @@ def test_main_openapi_pattern_with_lookaround_pydantic_v2(args: list[str], outpu
     ],
 )
 def test_main_openapi_pattern_with_lookaround_pydantic_v2_dataclass(args: list[str], output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "pattern_lookaround.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.dataclass", *args],
+    _run_openapi(
+        output_file,
+        "pattern_lookaround.yaml",
+        ["--target-python-version", "3.10", "--output-model-type", "pydantic_v2.dataclass", *args],
         force_exec_validation=True,
     )
 
 
 def test_main_openapi_pattern_with_backreference_pydantic_v2(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "pattern_backreference.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "pattern_backreference.yaml",
+        ["--output-model-type", "pydantic_v2.BaseModel"],
         force_exec_validation=True,
     )
     for model_name, valid, invalid, path in (
@@ -6323,78 +6134,41 @@ def test_main_openapi_body_and_parameters(output_file: Path) -> None:
 
     The `--openapi-scopes` flag configures the code generation behavior.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "body_and_parameters.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "paths", "schemas"],
-    )
+    _run_openapi(output_file, "body_and_parameters.yaml", ["--openapi-scopes", "paths", "schemas"])
 
 
 def test_main_openapi_body_and_parameters_remote_ref(mock_httpx_get: HttpxGetMockFactory, output_file: Path) -> None:
     input_path = OPEN_API_DATA_PATH / "body_and_parameters_remote_ref.yaml"
     httpx_get_mock = mock_httpx_get(MockHttpxResponse("https://schema.example", input_path))
 
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "paths", "schemas", "--allow-remote-refs"],
-    )
+    _run_openapi(output_file, input_path, ["--openapi-scopes", "paths", "schemas", "--allow-remote-refs"])
     assert_httpx_get_kwargs(httpx_get_mock, expected_url="https://schema.example")
 
 
 def test_main_openapi_body_and_parameters_only_paths(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "body_and_parameters.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "paths"],
-    )
+    _run_openapi(output_file, "body_and_parameters.yaml", ["--openapi-scopes", "paths"])
 
 
 def test_main_openapi_body_and_parameters_only_schemas(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "body_and_parameters.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "schemas"],
-    )
+    _run_openapi(output_file, "body_and_parameters.yaml", ["--openapi-scopes", "schemas"])
 
 
 def test_main_openapi_content_in_parameters(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "content_in_parameters.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "content_in_parameters.yaml")
 
 
 def test_main_openapi_oas_response_reference(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "oas_response_reference.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "paths", "schemas"],
-    )
+    _run_openapi(output_file, "oas_response_reference.yaml", ["--openapi-scopes", "paths", "schemas"])
 
 
 def test_main_openapi_json_pointer(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "json_pointer.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "json_pointer.yaml")
 
 
 def test_main_openapi_json_pointer_through_scalar(output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as warning_records:
         warnings.simplefilter("always", DanglingRefWarning)
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "json_pointer_through_scalar.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-        )
+        _run_openapi(output_file, "json_pointer_through_scalar.yaml")
 
     assert_warnings_contain(warning_records, "#/x-ext/k/j", "#/x-ext/items/0/j")
 
@@ -6406,11 +6180,10 @@ def test_main_openapi_pointer_into_document_with_integer_top_level_key(output_fi
     The root of a document that a pointer enters is read by its string keys, so the integer key beside the member is
     no schema error; up to 0.88.0 the root was validated as a schema and the generation stopped with a validation error.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "pointer_into_integer_keyed_document" / "openapi.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "pointer_into_integer_keyed_document/openapi.yaml",
+        [
             *scopes,
             "--output-model-type",
             "pydantic_v2.BaseModel",
@@ -6473,11 +6246,7 @@ def test_main_use_annotated_with_field_constraints(min_version: str, output_file
 
 
 def test_main_nested_enum(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nested_enum.json",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "nested_enum.json")
 
 
 def test_openapi_special_yaml_keywords(mocker: MockerFixture, output_file: Path) -> None:
@@ -6492,12 +6261,7 @@ def test_openapi_special_yaml_keywords(mocker: MockerFixture, output_file: Path)
 
 
 def test_main_openapi_nullable_use_union_operator(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--use-union-operator", "--strict-nullable"],
-    )
+    _run_openapi(output_file, "nullable.yaml", ["--use-union-operator", "--strict-nullable"])
 
 
 def test_external_relative_ref(tmp_path: Path) -> None:
@@ -6509,21 +6273,11 @@ def test_external_relative_ref(tmp_path: Path) -> None:
 
 
 def test_paths_external_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "paths_external_ref" / "openapi.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "paths"],
-    )
+    _run_openapi(output_file, "paths_external_ref/openapi.yaml", ["--openapi-scopes", "paths"])
 
 
 def test_paths_ref_with_external_schema(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "paths_ref_with_external_schema" / "openapi.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "schemas", "paths"],
-    )
+    _run_openapi(output_file, "paths_ref_with_external_schema/openapi.yaml", ["--openapi-scopes", "schemas", "paths"])
 
 
 @pytest.mark.benchmark
@@ -6588,37 +6342,19 @@ check. Without the option, every value stays and the keywords are written beside
     golden_output="main/openapi/main_openapi/max_items_enum.py",
 )
 def test_main_openapi_max_items_enum(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "max_items_enum.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--filter-literal-values"],
-    )
+    _run_openapi(output_file, "max_items_enum.yaml", ["--filter-literal-values"])
 
 
 def test_main_openapi_max_items_enum_without_option(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "max_items_enum.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "max_items_enum.yaml")
 
 
 def test_main_openapi_const(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "const.json",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    _run_openapi(output_file, "const.json", ["--output-model-type", "pydantic_v2.BaseModel"])
 
 
 def test_main_openapi_const_optional_values(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "const_optional_values_31.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "const_optional_values_31.yaml")
 
 
 @pytest.mark.parametrize(
@@ -6655,28 +6391,18 @@ def test_main_openapi_const_field(output_model: str, output_file: Path) -> None:
     directly instead of creating separate wrapper types. This shows how different output
     model types (Pydantic v2, dataclass, TypedDict, msgspec) handle const fields.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "const.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", output_model, "--collapse-root-models"],
-    )
+    _run_openapi(output_file, "const.yaml", ["--output-model-type", output_model, "--collapse-root-models"])
 
 
 def test_main_openapi_const_field_without_collapse(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "const.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "const.yaml")
 
 
 def test_main_openapi_const_field_type_override(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "const.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "const.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--collapse-root-models",
@@ -6687,71 +6413,35 @@ def test_main_openapi_const_field_type_override(output_file: Path) -> None:
 
 
 def test_main_openapi_complex_reference(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "complex_reference.json",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "complex_reference.json")
 
 
 def test_main_openapi_reference_to_object_properties(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "reference_to_object_properties.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "reference_to_object_properties.yaml")
 
 
 def test_main_openapi_reference_to_object_properties_collapse_root_models(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "reference_to_object_properties.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--collapse-root-models"],
-    )
+    _run_openapi(output_file, "reference_to_object_properties.yaml", ["--collapse-root-models"])
 
 
 def test_main_openapi_override_required_all_of_field(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "override_required_all_of.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--collapse-root-models"],
-    )
+    _run_openapi(output_file, "override_required_all_of.yaml", ["--collapse-root-models"])
 
 
 def test_main_openapi_allof_with_required_inherited_fields(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_with_required_inherited_fields.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "allof_with_required_inherited_fields.yaml")
 
 
 def test_main_openapi_allof_with_required_inherited_fields_force_optional(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_with_required_inherited_fields.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--force-optional"],
-    )
+    _run_openapi(output_file, "allof_with_required_inherited_fields.yaml", ["--force-optional"])
 
 
 def test_main_openapi_allof_with_required_inherited_nested_object(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_with_required_inherited_nested_object.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "allof_with_required_inherited_nested_object.yaml")
 
 
 def test_main_openapi_allof_with_required_inherited_complex_allof(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_with_required_inherited_complex_allof.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        force_exec_validation=True,
-    )
+    _run_openapi(output_file, "allof_with_required_inherited_complex_allof.yaml", force_exec_validation=True)
     assert_generated_model_json_invalid(
         output_file,
         module_name="allof_required_inherited_complex_mapping",
@@ -6762,11 +6452,7 @@ def test_main_openapi_allof_with_required_inherited_complex_allof(output_file: P
 
 
 def test_main_openapi_allof_with_required_inherited_comprehensive(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_with_required_inherited_comprehensive.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "allof_with_required_inherited_comprehensive.yaml")
 
 
 @pytest.mark.parametrize(
@@ -6795,11 +6481,10 @@ def test_main_openapi_allof_required_inherited_model_references(
     output_model_type: str,
     expected_name: str,
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required_inherited_model_references.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_required_inherited_model_references.yaml",
+        [
             *BACKEND_GOLDEN_TARGET_ARGS,
             "--formatters",
             "builtin",
@@ -6999,11 +6684,10 @@ def test_main_openapi_allof_required_inherited_dataclass_metadata(
     runs = output_model_type != DataModelType.PydanticV2Dataclass.value or installed_pydantic_runs_target(
         "2" if "--target-pydantic-version" in additional_args else None
     )
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required_inherited_dataclass_metadata.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_required_inherited_dataclass_metadata.yaml",
+        [
             *BACKEND_GOLDEN_TARGET_ARGS,
             "--formatters",
             "builtin",
@@ -7229,11 +6913,10 @@ def test_main_openapi_allof_required_inherited_dataclass_metadata(
 
 
 def test_main_openapi_allof_required_inherited_metadata_literal(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required_inherited_metadata_literal.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_required_inherited_metadata_literal.yaml",
+        [
             *BACKEND_GOLDEN_TARGET_ARGS,
             "--formatters",
             "builtin",
@@ -7260,11 +6943,10 @@ def test_main_openapi_allof_required_inherited_metadata_literal(output_file: Pat
 
 
 def test_main_openapi_dataclass_optional_metadata_defaults(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "dataclass_optional_metadata_defaults.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "dataclass_optional_metadata_defaults.yaml",
+        [
             *BACKEND_GOLDEN_TARGET_ARGS,
             "--formatters",
             "builtin",
@@ -7294,11 +6976,10 @@ def test_main_openapi_dataclass_optional_metadata_defaults(output_file: Path) ->
 
 
 def test_main_openapi_allof_required_inherited_model_references_force_optional(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required_inherited_model_references.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_required_inherited_model_references.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
@@ -7340,11 +7021,10 @@ def test_main_openapi_allof_required_inherited_options(
     output_file: Path,
     allof_merge_mode: str | None,
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required_inherited_options.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_required_inherited_options.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
@@ -7506,11 +7186,10 @@ def test_main_openapi_allof_required_inherited_options(
 def test_main_openapi_allof_required_inherited_options_without_option(
     output_file: Path, allof_merge_mode: str | None
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required_inherited_options.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_required_inherited_options.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
@@ -7532,11 +7211,10 @@ def test_main_openapi_allof_required_inherited_options_without_option(
 
 
 def test_main_openapi_allof_required_inherited_collision_msgspec(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required_inherited_collision.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_required_inherited_collision.yaml",
+        [
             "--output-model-type",
             DataModelType.MsgspecStruct.value,
             "--target-python-version",
@@ -7552,11 +7230,10 @@ def test_main_openapi_allof_required_inherited_collision_msgspec(output_file: Pa
 
 
 def test_main_openapi_allof_required_inherited_collisions_msgspec(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required_inherited_collisions.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_required_inherited_collisions.yaml",
+        [
             *("--output-model-type", DataModelType.MsgspecStruct.value, "--target-python-version", "3.11"),
             *("--disable-timestamp", "--formatters", "builtin"),
         ],
@@ -7582,11 +7259,10 @@ def test_main_openapi_allof_required_inherited_rw_c3(
     output_file: Path,
     read_write_mode: str,
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required_inherited_rw_c3.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_required_inherited_rw_c3.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
@@ -7700,11 +7376,10 @@ def test_main_openapi_allof_required_inherited_rw_c3_dedupe_variants(output_file
     With --dedupe-request-response-variants the schema graph decides which models split. Required names that the
     base does not declare count as fields without read/write flags, and --force-optional makes every field optional.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required_inherited_rw_c3.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_required_inherited_rw_c3.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
@@ -7754,11 +7429,10 @@ def test_main_openapi_allof_required_inherited_nested_inline(
     read_write_mode: str,
     force_optional: bool,
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required_inherited_nested_inline.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_required_inherited_nested_inline.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
@@ -7798,11 +7472,10 @@ def test_main_openapi_allof_required_inherited_nested_inline(
 
 
 def test_main_openapi_allof_required_inherited_rw_cycle(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required_inherited_rw_cycle.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_required_inherited_rw_cycle.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
@@ -7851,11 +7524,10 @@ def test_main_openapi_allof_required_inherited_external(
     output_file: Path,
     read_write_mode: str | None,
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required_inherited_external" / "openapi.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_required_inherited_external/openapi.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
@@ -7925,11 +7597,10 @@ def test_main_openapi_allof_required_inherited_external(
 
 
 def test_main_openapi_allof_boolean_member(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_boolean_member" / "openapi.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_boolean_member/openapi.yaml",
+        [
             "--openapi-scopes",
             "schemas",
             "paths",
@@ -8137,11 +7808,10 @@ def test_main_openapi_allof_no_merge_external_relative_nested_ref(
     field_constraints: bool,
     use_annotated: bool,
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_no_merge_external_relative" / "openapi.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_no_merge_external_relative/openapi.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
@@ -8188,11 +7858,10 @@ def test_main_openapi_allof_no_merge_recursive_constraints(
     field_constraints: bool,
     use_annotated: bool,
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_no_merge_recursive_constraints.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_no_merge_recursive_constraints.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
@@ -8308,11 +7977,10 @@ def test_main_openapi_allof_partial_unconstrained_schemas(
     field_constraints: bool,
     use_annotated: bool,
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_partial_unconstrained_schemas.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_partial_unconstrained_schemas.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
@@ -8486,11 +8154,10 @@ def test_main_openapi_allof_partial_unconstrained_schemas_without_option(
 
     The keyword of the last part wins, so the inherited constraints of a property stay out of its override.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_partial_unconstrained_schemas.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_partial_unconstrained_schemas.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
@@ -8529,11 +8196,10 @@ def test_main_openapi_allof_no_merge_constraint_type_shape(
     """
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "allof_no_merge_constraint_type_shape.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "allof_no_merge_constraint_type_shape.yaml",
+            [
                 "--output-model-type",
                 DataModelType.PydanticV2BaseModel.value,
                 "--target-python-version",
@@ -8768,11 +8434,10 @@ def test_main_openapi_allof_no_merge_backend_types(
     output_model_type: str,
     expected_name: str,
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_no_merge_backend_types.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_no_merge_backend_types.yaml",
+        [
             *BACKEND_GOLDEN_TARGET_ARGS,
             "--output-model-type",
             output_model_type,
@@ -8810,11 +8475,10 @@ def test_main_openapi_allof_no_merge_backend_types(
 def test_main_openapi_allof_inherited_constraint_composition_isolation(
     output_file: Path,
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_inherited_constraint_composition_isolation.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_inherited_constraint_composition_isolation.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
@@ -8842,11 +8506,10 @@ def test_main_openapi_allof_required_inherited_model_references_read_write(
     output_file: Path,
     read_write_mode: str,
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required_inherited_model_references.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_required_inherited_model_references.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
@@ -8976,11 +8639,10 @@ def test_main_openapi_allof_required_inherited_model_references_read_write_reuse
     output_file: Path,
     read_write_mode: str,
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required_inherited_model_references.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_required_inherited_model_references.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
@@ -9056,11 +8718,10 @@ def test_main_openapi_allof_required_inherited_model_reference_transforms(
     read_write_mode: str | None,
     expected_name: str,
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_required_inherited_model_references.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_required_inherited_model_references.yaml",
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
@@ -9113,67 +8774,38 @@ def test_main_openapi_allof_required_inherited_model_reference_transforms(
 
 
 def test_main_openapi_allof_partial_override_inherited_types(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_partial_override_inherited_types.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "allof_partial_override_inherited_types.yaml")
 
 
 def test_main_openapi_allof_partial_override_array_items(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_partial_override_array_items.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "allof_partial_override_array_items.yaml")
 
 
 def test_main_openapi_allof_partial_override_array_items_no_parent(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_partial_override_array_items_no_parent.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "allof_partial_override_array_items_no_parent.yaml")
 
 
 def test_main_openapi_allof_partial_override_non_array_field(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_partial_override_non_array_field.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "allof_partial_override_non_array_field.yaml")
 
 
 def test_main_openapi_allof_partial_override_nested_array_items(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_partial_override_nested_array_items.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "allof_partial_override_nested_array_items.yaml")
 
 
 def test_main_openapi_allof_partial_override_deeply_nested_array(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_partial_override_deeply_nested_array.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "allof_partial_override_deeply_nested_array.yaml")
 
 
 def test_main_openapi_allof_partial_override_simple_list_any(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_partial_override_simple_list_any.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "allof_partial_override_simple_list_any.yaml")
 
 
 def test_main_openapi_allof_partial_override_unique_items(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_partial_override_unique_items.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--use-unique-items-as-set", "--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "allof_partial_override_unique_items.yaml",
+        ["--use-unique-items-as-set", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
@@ -9197,12 +8829,7 @@ def test_main_openapi_allof_merge_mode_all(output_file: Path) -> None:
     examples) are merged from parent properties. This ensures child schemas inherit
     all metadata from parents.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_materialize_defaults.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--allof-merge-mode", "all"],
-    )
+    _run_openapi(output_file, "allof_materialize_defaults.yaml", ["--allof-merge-mode", "all"])
 
 
 @pytest.mark.cli_doc(
@@ -9224,53 +8851,27 @@ def test_main_openapi_allof_merge_mode_none(output_file: Path) -> None:
     when you want child schemas to define all their own constraints without inheriting
     from parents.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_merge_mode_none.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--allof-merge-mode", "none"],
-    )
+    _run_openapi(output_file, "allof_merge_mode_none.yaml", ["--allof-merge-mode", "none"])
 
 
 def test_main_openapi_allof_property_bool_schema(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_property_bool_schema.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "allof_property_bool_schema.yaml")
 
 
 def test_main_openapi_allof_parent_no_properties(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_parent_no_properties.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "allof_parent_no_properties.yaml")
 
 
 def test_main_openapi_allof_parent_bool_property(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_parent_bool_property.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "allof_parent_bool_property.yaml")
 
 
 def test_main_openapi_allof_multiple_parents_same_property(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_multiple_parents_same_property.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "allof_multiple_parents_same_property.yaml")
 
 
 def test_main_openapi_allof_with_required_inherited_edge_cases(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_with_required_inherited_edge_cases.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        force_exec_validation=True,
-    )
+    _run_openapi(output_file, "allof_with_required_inherited_edge_cases.yaml", force_exec_validation=True)
     assert_generated_model_json_invalid(
         output_file,
         module_name="allof_required_inherited_additional_properties",
@@ -9283,22 +8884,13 @@ def test_main_openapi_allof_with_required_inherited_edge_cases(output_file: Path
 def test_main_openapi_allof_with_required_inherited_coverage(output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "allof_with_required_inherited_coverage.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-        )
+        _run_openapi(output_file, "allof_with_required_inherited_coverage.yaml")
         # Verify the warning was raised for $ref combined with constraints
         assert_warnings_contain(w, "allOf combines $ref")
 
 
 def test_main_use_default_kwarg(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--use-default-kwarg"],
-    )
+    _run_openapi(output_file, "nullable.yaml", ["--use-default-kwarg"])
 
 
 @pytest.mark.parametrize(
@@ -9332,11 +8924,10 @@ def test_main_openapi_structured_field_render_plan(
     so generation warns about it.
     """
     with pytest.warns(UserWarning, match=r"^The default of RenderPlan\.empty_nested_convert \(\{\} lacks 'value'"):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "field_render_plan.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "field_render_plan.yaml",
+            [
                 "--output-model-type",
                 output_model_type,
                 "--use-default-kwarg",
@@ -9358,11 +8949,7 @@ def test_main_openapi_structured_field_render_plan(
     ],
 )
 def test_main_openapi_discriminator(input_: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / input_,
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, OPEN_API_DATA_PATH / input_)
 
 
 @pytest.mark.parametrize(
@@ -9392,11 +8979,10 @@ def test_main_openapi_discriminator_constructor_order(
 ) -> None:
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "discriminator.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "discriminator.yaml",
+            [
                 "--output-model-type",
                 output_model_type,
                 "--disable-timestamp",
@@ -9415,11 +9001,10 @@ def test_main_openapi_discriminator_constructor_order(
 
 
 def test_main_openapi_discriminator_import_override_removes_original(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.dataclass",
             "--import-overrides",
@@ -9459,21 +9044,19 @@ def test_main_openapi_discriminator_in_array(
 
 @freeze_time("2023-07-27")
 def test_main_openapi_discriminator_in_array_underscore(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_in_array_underscore.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--collapse-root-models"],
+    _run_openapi(
+        output_file,
+        "discriminator_in_array_underscore.yaml",
+        ["--output-model-type", "pydantic_v2.BaseModel", "--collapse-root-models"],
     )
 
 
 @freeze_time("2023-07-27")
 def test_main_openapi_discriminator_in_array_snake_case(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_in_array_snake_case.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_in_array_snake_case.yaml",
+        [
             "--target-python-version",
             "3.12",
             "--output-model-type",
@@ -9494,11 +9077,8 @@ def test_main_openapi_discriminator_in_array_snake_case(output_file: Path) -> No
     ],
 )
 def test_main_openapi_default_object(output_model: str, tmp_path: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "default_object.yaml",
-        output_path=tmp_path,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", output_model, "--target-python-version", "3.10"],
+    _run_openapi(
+        tmp_path, "default_object.yaml", ["--output-model-type", output_model, "--target-python-version", "3.10"]
     )
 
 
@@ -9519,11 +9099,10 @@ def test_main_openapi_union_default_object(output_model: str, output_file: Path)
         if output_model == "msgspec.Struct"
         else contextlib.nullcontext()
     ):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "union_default_object.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "union_default_object.yaml",
+            [
                 "--output-model-type",
                 output_model,
                 "--target-python-version",
@@ -9542,11 +9121,10 @@ def test_main_openapi_union_default_object(output_model: str, output_file: Path)
     ],
 )
 def test_main_openapi_empty_dict_default(output_model: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "empty_dict_default.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "empty_dict_default.yaml",
+        [
             "--output-model-type",
             output_model,
             "--target-python-version",
@@ -9558,11 +9136,10 @@ def test_main_openapi_empty_dict_default(output_model: str, output_file: Path) -
 
 
 def test_main_openapi_empty_list_default(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "empty_list_default.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "empty_list_default.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--target-python-version",
@@ -9597,11 +9174,7 @@ def test_main_openapi_reference_same_hierarchy_directory(tmp_path: Path) -> None
         chdir(OPEN_API_DATA_PATH / "reference_same_hierarchy_directory"),
         pytest.warns(FutureWarning, match=r"outside the input base path"),
     ):
-        run_main_and_assert(
-            input_path=Path("./public/entities.yaml"),
-            output_path=output_file,
-            input_file_type="openapi",
-        )
+        _run_openapi(output_file, Path("./public/entities.yaml"))
 
 
 def test_main_multiple_required_any_of(output_file: Path) -> None:
@@ -9660,11 +9233,10 @@ def test_main_openapi_parameter_field_policy(
     expected_name: str,
     output_file: Path,
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "parameter_field_policy.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "parameter_field_policy.yaml",
+        [
             *BACKEND_GOLDEN_TARGET_ARGS,
             "--output-model-type",
             output_model_type,
@@ -9805,20 +9377,18 @@ def test_main_typed_dict_nullable_strict_nullable(output_file: Path) -> None:
 
 @pytest.mark.benchmark
 def test_main_openapi_nullable_31(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_31.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--strip-default-none", "--use-union-operator"],
+    _run_openapi(
+        output_file,
+        "nullable_31.yaml",
+        ["--output-model-type", "pydantic_v2.BaseModel", "--strip-default-none", "--use-union-operator"],
     )
 
 
 def test_main_openapi_nullable_required_annotated(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_required_annotated.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "nullable_required_annotated.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--strict-nullable",
@@ -10018,11 +9588,10 @@ def test_main_openapi_serialize_as_any_module_qualified(output_dir: Path, extra_
     ``d: c.Base`` and ``root: list[c.Base]`` are not wrapped, as the reference is written through its module (#5595),
     and a ``Child`` serializes as a ``Base``; with it both are, as is the collapsed root under ``--use-exact-imports``.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "serialize_as_any_module_qualified.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "serialize_as_any_module_qualified.yaml",
+        [
             *("--output-model-type", "pydantic_v2.BaseModel", "--use-serialize-as-any"),
             *extra_args,
             *("--formatters", "builtin", "--disable-timestamp"),
@@ -10052,11 +9621,10 @@ def test_main_openapi_serialize_as_any_module_import_alias_pydantic_v2(output_di
 
 
 def test_main_openapi_all_of_with_relative_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "all_of_with_relative_ref" / "openapi.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "all_of_with_relative_ref/openapi.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--keep-model-order",
@@ -10070,11 +9638,10 @@ def test_main_openapi_all_of_with_relative_ref(output_file: Path) -> None:
 
 
 def test_main_openapi_keep_model_order_same_short_name_in_another_module(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "keep_model_order_same_short_name.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--keep-model-order", "--disable-future-imports", "--disable-timestamp"],
+    _run_openapi(
+        output_dir,
+        "keep_model_order_same_short_name.yaml",
+        ["--keep-model-order", "--disable-future-imports", "--disable-timestamp"],
     )
 
 
@@ -10157,11 +9724,8 @@ def test_main_openapi_discriminator_one_literal_as_default(output_model: str, ou
     fields when only one literal value is valid, reducing boilerplate in model
     instantiation.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_enum.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", output_model, "--use-one-literal-as-default"],
+    _run_openapi(
+        output_file, "discriminator_enum.yaml", ["--output-model-type", output_model, "--use-one-literal-as-default"]
     )
 
 
@@ -10186,11 +9750,10 @@ def test_main_openapi_discriminator_one_literal_as_default(output_model: str, ou
 def test_main_openapi_discriminator_optional_pydantic_v2(
     output_model: str, optional_args: tuple[str, ...], output_file: Path
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_force_optional.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_force_optional.yaml",
+        [
             "--formatters",
             "builtin",
             "--target-python-version",
@@ -10258,11 +9821,10 @@ def test_main_openapi_discriminator_optional_literal(
     its ``None`` default unless the ``MISSING`` sentinel would replace it, and a nested tag that is not a ``Literal``
     keeps its type where the output writes no ``discriminator`` argument (``dataclasses.dataclass``).
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{input_name}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / f"{input_name}.yaml",
+        [
             "--formatters",
             "builtin",
             "--target-python-version",
@@ -10299,11 +9861,10 @@ def test_main_openapi_discriminator_missing_sentinel(
     ``Annotated[Cat | Dog, Field(discriminator='kind')] | MISSING``, and its alias and description stay in its own
     ``Field()``; Pydantic 2.14 validates both forms alike.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_missing_sentinel.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_missing_sentinel.yaml",
+        [
             "--formatters",
             "builtin",
             "--target-python-version",
@@ -10343,11 +9904,10 @@ def test_main_openapi_discriminator_enum_tag_variants(
     model 0.86.0 wrote, and the union is written without ``discriminator=``. The verdicts of each payload are the
     generated models', and the schema's decides whether the payload is valid.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{input_name}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / f"{input_name}.yaml",
+        [
             "--target-python-version",
             "3.10",
             "--formatters",
@@ -10408,11 +9968,10 @@ def test_main_openapi_discriminator_lone_variant_tags(
     generated models', and the schema's decides whether the payload is valid.
     """
     input_name = "discriminator_lone_variant_tags"
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{input_name}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / f"{input_name}.yaml",
+        [
             "--target-python-version",
             "3.10",
             "--formatters",
@@ -10477,11 +10036,10 @@ def test_main_openapi_discriminator_inline_variants(
     models', and the schema's decides whether the payload is valid.
     """
     input_name = "discriminator_inline_variants"
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{input_name}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / f"{input_name}.yaml",
+        [
             "--target-python-version",
             "3.10",
             "--formatters",
@@ -10631,11 +10189,10 @@ def test_main_openapi_discriminator_nested_variant_defaults(
     unions that ``--collapse-root-models`` inlines into the items of a list. The verdicts of each payload are the
     generated models', and the schema's decides whether the payload is valid.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{input_name}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / f"{input_name}.yaml",
+        [
             "--target-python-version",
             "3.10",
             "--formatters",
@@ -10673,11 +10230,10 @@ def test_main_openapi_discriminator_nested_variant_defaults(
 
 
 def test_main_openapi_discriminator_one_literal_as_default_dataclass_py310(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_enum.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_enum.yaml",
+        [
             "--output-model-type",
             "dataclasses.dataclass",
             "--use-one-literal-as-default",
@@ -10688,11 +10244,10 @@ def test_main_openapi_discriminator_one_literal_as_default_dataclass_py310(outpu
 
 
 def test_main_openapi_dataclass_inheritance_parent_default(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "dataclass_inheritance_field_ordering.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "dataclass_inheritance_field_ordering.yaml",
+        [
             "--output-model-type",
             "dataclasses.dataclass",
             "--target-python-version",
@@ -10707,11 +10262,10 @@ def test_main_openapi_dataclass_inheritance_parent_default_annotated(output_file
     Constructor ordering counts that ``field()`` as no assignment (row ``legacy-stdlib-annotated``), as if it went
     into ``Annotated``, which the dataclass template never writes.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "dataclass_inheritance_field_ordering.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "dataclass_inheritance_field_ordering.yaml",
+        [
             "--output-model-type",
             "dataclasses.dataclass",
             "--target-python-version",
@@ -10722,11 +10276,10 @@ def test_main_openapi_dataclass_inheritance_parent_default_annotated(output_file
 
 
 def test_main_openapi_pydantic_dataclass_inheritance_parent_default(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "dataclass_inheritance_field_ordering.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "dataclass_inheritance_field_ordering.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.dataclass",
             "--target-python-version",
@@ -10737,11 +10290,10 @@ def test_main_openapi_pydantic_dataclass_inheritance_parent_default(output_file:
 
 
 def test_main_openapi_keyword_only_dataclass(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "inheritance.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "inheritance.yaml",
+        [
             "--output-model-type",
             "dataclasses.dataclass",
             "--keyword-only",
@@ -10771,20 +10323,18 @@ def test_main_openapi_dataclass_with_naive_datetime(capsys: pytest.CaptureFixtur
 
 
 def test_main_openapi_keyword_only_msgspec(min_version: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "inheritance.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "msgspec.Struct", "--keyword-only", "--target-python-version", min_version],
+    _run_openapi(
+        output_file,
+        "inheritance.yaml",
+        ["--output-model-type", "msgspec.Struct", "--keyword-only", "--target-python-version", min_version],
     )
 
 
 def test_main_openapi_keyword_only_msgspec_with_extra_data(min_version: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "inheritance.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "inheritance.yaml",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--keyword-only",
@@ -10817,11 +10367,10 @@ def test_main_generate_openapi_keyword_only_msgspec_with_extra_data(tmp_path: Pa
 
 
 def test_main_openapi_msgspec_use_union_operator(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "nullable.yaml",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--use-union-operator",
@@ -10834,11 +10383,10 @@ def test_main_openapi_msgspec_use_union_operator(output_file: Path) -> None:
 def test_main_openapi_msgspec_anyof(min_version: str, output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "anyof.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "anyof.yaml",
+            [
                 "--output-model-type",
                 "msgspec.Struct",
                 "--target-python-version",
@@ -10855,11 +10403,10 @@ def test_main_openapi_msgspec_anyof(min_version: str, output_file: Path) -> None
 
 
 def test_main_openapi_msgspec_oneof_with_null(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "msgspec_oneof_with_null.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "msgspec_oneof_with_null.yaml",
+        [
             "--output-model-type",
             "msgspec.Struct",
         ],
@@ -10867,11 +10414,10 @@ def test_main_openapi_msgspec_oneof_with_null(output_file: Path) -> None:
 
 
 def test_main_openapi_msgspec_oneof_with_null_union_operator(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "msgspec_oneof_with_null.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "msgspec_oneof_with_null.yaml",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--use-union-operator",
@@ -10880,11 +10426,10 @@ def test_main_openapi_msgspec_oneof_with_null_union_operator(output_file: Path) 
 
 
 def test_main_openapi_msgspec_no_use_union_operator(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "nullable.yaml",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--no-use-union-operator",
@@ -10895,11 +10440,10 @@ def test_main_openapi_msgspec_no_use_union_operator(output_file: Path) -> None:
 
 
 def test_main_openapi_msgspec_oneof_with_null_no_use_union_operator(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "msgspec_oneof_with_null.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "msgspec_oneof_with_null.yaml",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--no-use-union-operator",
@@ -10910,11 +10454,10 @@ def test_main_openapi_msgspec_oneof_with_null_no_use_union_operator(output_file:
 
 
 def test_main_openapi_msgspec_inline_const(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "msgspec_inline_const.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "msgspec_inline_const.yaml",
+        [
             "--output-model-type",
             "msgspec.Struct",
         ],
@@ -10922,20 +10465,12 @@ def test_main_openapi_msgspec_inline_const(output_file: Path) -> None:
 
 
 def test_main_openapi_referenced_default(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "referenced_default.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    _run_openapi(output_file, "referenced_default.yaml", ["--output-model-type", "pydantic_v2.BaseModel"])
 
 
 def test_main_openapi_referenced_default_use_annotated(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "referenced_default.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--use-annotated"],
+    _run_openapi(
+        output_file, "referenced_default.yaml", ["--output-model-type", "pydantic_v2.BaseModel", "--use-annotated"]
     )
 
 
@@ -10947,11 +10482,10 @@ def test_main_openapi_referenced_default_use_annotated(output_file: Path) -> Non
     ],
 )
 def test_main_openapi_annotated_model_defaults(output_file: Path, extra_args: tuple[str, ...]) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "annotated_model_defaults.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "annotated_model_defaults.yaml",
+        [
             *("--output-model-type", "pydantic_v2.BaseModel", "--use-annotated", "--target-python-version", "3.10"),
             *("--disable-timestamp", *extra_args),
         ],
@@ -10986,11 +10520,10 @@ def test_main_openapi_annotated_model_defaults(output_file: Path, extra_args: tu
     ],
 )
 def test_main_openapi_annotated_model_container_defaults(output_file: Path, extra_args: tuple[str, ...]) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "annotated_model_container_defaults.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "annotated_model_container_defaults.yaml",
+        [
             *("--output-model-type", "pydantic_v2.BaseModel", "--use-annotated", "--target-python-version", "3.10"),
             *("--disable-timestamp", *extra_args),
         ],
@@ -11012,11 +10545,10 @@ def test_main_openapi_annotated_model_container_defaults(output_file: Path, extr
 
 
 def test_main_openapi_annotated_model_default_literals(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "annotated_model_default_literals.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "annotated_model_default_literals.yaml",
+        [
             *("--output-model-type", "pydantic_v2.BaseModel", "--use-annotated", "--target-python-version", "3.10"),
             *("--disable-timestamp", "--enum-field-as-literal", "all"),
         ],
@@ -11030,12 +10562,7 @@ def test_main_openapi_annotated_model_default_literals(output_file: Path) -> Non
 
 
 def test_main_openapi_root_model_default_primitive(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "root_model_default_primitive.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    _run_openapi(output_file, "root_model_default_primitive.yaml", ["--output-model-type", "pydantic_v2.BaseModel"])
 
 
 @pytest.mark.cli_doc(
@@ -11121,11 +10648,10 @@ def test_main_openapi_use_tag_as_union_variant_name_parent_prefix(output_file: P
     The branch keeps its key name; a branch its title names or `--model-name-map` renames, and the branches the option
     leaves numbered, keep prefixing the models in them with their own names.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "use_tag_as_union_variant_name_parent_prefix.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "use_tag_as_union_variant_name_parent_prefix.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--formatters",
@@ -11145,12 +10671,7 @@ def test_main_openapi_use_tag_as_union_variant_name_parent_prefix(output_file: P
 
 
 def test_main_openapi_shadowed_imports(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "shadowed_imports.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    _run_openapi(output_file, "shadowed_imports.yaml", ["--output-model-type", "pydantic_v2.BaseModel"])
 
 
 @pytest.mark.parametrize(
@@ -11209,11 +10730,10 @@ def test_main_openapi_field_name_collision_with_alias_constraints(
 
     A root model of the module writes the alias of an import a property hides, in its root field and its base class.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / input_file,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", output_model_type, "--disable-timestamp", *extra_args],
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / input_file,
+        ["--output-model-type", output_model_type, "--disable-timestamp", *extra_args],
         force_exec_validation=True,
     )
 
@@ -11227,65 +10747,43 @@ def test_main_openapi_builtin_property_beside_root_models(output_file: Path, out
 
     Only the fields of the model whose property hides ``list`` write the alias, as up to 0.90.0.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "builtin_property_beside_root_model.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", output_model_type, "--disable-timestamp", "--formatters", "builtin"],
+    _run_openapi(
+        output_file,
+        "builtin_property_beside_root_model.yaml",
+        ["--output-model-type", output_model_type, "--disable-timestamp", "--formatters", "builtin"],
         force_exec_validation=True,
     )
 
 
 def test_main_openapi_shadowed_imports_base_and_fields(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "shadowed_imports_base_and_fields.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    _run_openapi(output_file, "shadowed_imports_base_and_fields.yaml", ["--output-model-type", "pydantic_v2.BaseModel"])
 
 
 def test_main_openapi_shadowed_imports_base_and_fields_custom_base(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "shadowed_imports_base_and_fields.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--base-class", "mymodule.node.Node"],
+    _run_openapi(
+        output_file,
+        "shadowed_imports_base_and_fields.yaml",
+        ["--output-model-type", "pydantic_v2.BaseModel", "--base-class", "mymodule.node.Node"],
     )
 
 
 def test_main_openapi_extra_fields_forbid(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "additional_properties.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--extra-fields", "forbid"],
-    )
+    _run_openapi(output_file, "additional_properties.yaml", ["--extra-fields", "forbid"])
 
 
 def test_main_openapi_same_name_objects(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "same_name_objects.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "same_name_objects.yaml")
 
 
 def test_main_openapi_type_alias(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_alias.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--use-type-alias"],
-    )
+    _run_openapi(output_file, "type_alias.yaml", ["--use-type-alias"])
 
 
 def test_main_openapi_enum_literal_type_alias_property_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "enum_literal_type_alias_property_ref.json",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "enum_literal_type_alias_property_ref.json",
+        [
             "--target-python-version",
             "3.11",
             "--output-model-type",
@@ -11300,11 +10798,10 @@ def test_main_openapi_enum_literal_type_alias_property_ref(output_file: Path) ->
 
 
 def test_main_openapi_type_alias_py312(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_alias.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "type_alias.yaml",
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.12",
@@ -11315,11 +10812,10 @@ def test_main_openapi_type_alias_py312(output_file: Path) -> None:
 
 
 def test_main_openapi_type_alias_mutual_recursive_py311(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_alias_mutual_recursive.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "type_alias_mutual_recursive.yaml",
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.11",
@@ -11335,11 +10831,10 @@ def test_main_openapi_type_alias_mutual_recursive_typealiastype_py311(output_fil
     msgspec decodes no type alias on a recursion that no Struct breaks, which the generation warns about.
     """
     with pytest.warns(UserWarning, match=r"msgspec cannot decode the type aliases NodeA, NodeB, or a type that uses"):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "type_alias_mutual_recursive.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "type_alias_mutual_recursive.yaml",
+            [
                 "--use-type-alias",
                 "--target-python-version",
                 "3.11",
@@ -11350,11 +10845,10 @@ def test_main_openapi_type_alias_mutual_recursive_typealiastype_py311(output_fil
 
 
 def test_main_openapi_type_alias_recursive_py311(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_alias_recursive.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "type_alias_recursive.yaml",
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.11",
@@ -11370,11 +10864,10 @@ def test_main_openapi_type_alias_recursive_py312(output_file: Path) -> None:
 
     NOTE: applied to python 3.12--14
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_alias_recursive.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "type_alias_recursive.yaml",
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.12",
@@ -11387,12 +10880,7 @@ def test_main_openapi_type_alias_recursive_py312(output_file: Path) -> None:
 
 
 def test_main_openapi_type_alias_recursive(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_alias_recursive.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--use-type-alias"],
-    )
+    _run_openapi(output_file, "type_alias_recursive.yaml", ["--use-type-alias"])
 
 
 def test_main_openapi_type_alias_recursive_pydantic_v2(output_file: Path) -> None:
@@ -11402,11 +10890,10 @@ def test_main_openapi_type_alias_recursive_pydantic_v2(output_file: Path) -> Non
     Forward references in the generic parameter must be quoted to avoid
     NameError at class definition time.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_alias_recursive.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "type_alias_recursive.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
         ],
@@ -11414,11 +10901,10 @@ def test_main_openapi_type_alias_recursive_pydantic_v2(output_file: Path) -> Non
 
 
 def test_main_openapi_type_alias_cross_module_collision_a(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_alias_cross_module_collision" / "a.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "type_alias_cross_module_collision/a.yaml",
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.10",
@@ -11427,11 +10913,10 @@ def test_main_openapi_type_alias_cross_module_collision_a(output_file: Path) -> 
 
 
 def test_main_openapi_type_alias_cross_module_collision_b(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_alias_cross_module_collision" / "b.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "type_alias_cross_module_collision/b.yaml",
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.10",
@@ -11440,11 +10925,10 @@ def test_main_openapi_type_alias_cross_module_collision_b(output_file: Path) -> 
 
 
 def test_main_openapi_type_alias_forward_ref_multiple(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_alias_forward_ref_multiple.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "type_alias_forward_ref_multiple.yaml",
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.10",
@@ -11453,20 +10937,14 @@ def test_main_openapi_type_alias_forward_ref_multiple(output_file: Path) -> None
 
 
 def test_main_openapi_byte_format(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "byte_format.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    _run_openapi(output_file, "byte_format.yaml", ["--output-model-type", "pydantic_v2.BaseModel"])
 
 
 def test_main_openapi_type_mappings_byte_to_binary(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_mappings_byte_to_binary.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "type_mappings_byte_to_binary.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--type-mappings",
@@ -11476,29 +10954,18 @@ def test_main_openapi_type_mappings_byte_to_binary(output_file: Path) -> None:
 
 
 def test_main_openapi_unquoted_null(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "unquoted_null.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    _run_openapi(output_file, "unquoted_null.yaml", ["--output-model-type", "pydantic_v2.BaseModel"])
 
 
 def test_main_openapi_webhooks(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "webhooks.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "schemas", "webhooks"],
-    )
+    _run_openapi(output_file, "webhooks.yaml", ["--openapi-scopes", "schemas", "webhooks"])
 
 
 def test_main_openapi_item_schema(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "item_schema.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "item_schema.yaml",
+        [
             "--disable-timestamp",
             "--openapi-scopes",
             "schemas",
@@ -11517,20 +10984,14 @@ def test_main_openapi_item_schema(output_file: Path) -> None:
     ],
 )
 def test_main_openapi_item_schema_beside_null_schema(scopes: list[str], output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "item_schema_null_schema.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--disable-timestamp", "--openapi-scopes", *scopes],
-    )
+    _run_openapi(output_file, "item_schema_null_schema.yaml", ["--disable-timestamp", "--openapi-scopes", *scopes])
 
 
 def test_main_openapi_item_schema_requires_32(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "item_schema_31.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "item_schema_31.yaml",
+        [
             "--disable-timestamp",
             "--openapi-scopes",
             "schemas",
@@ -11542,11 +11003,10 @@ def test_main_openapi_item_schema_requires_32(output_file: Path) -> None:
 
 
 def test_main_openapi_querystring_parameter_requires_32(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "querystring_parameter_31.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "querystring_parameter_31.yaml",
+        [
             "--disable-timestamp",
             "--openapi-scopes",
             "schemas",
@@ -11557,12 +11017,7 @@ def test_main_openapi_querystring_parameter_requires_32(output_file: Path) -> No
 
 
 def test_main_openapi_non_operations_and_security(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "non_operations_and_security.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "schemas", "paths", "webhooks"],
-    )
+    _run_openapi(output_file, "non_operations_and_security.yaml", ["--openapi-scopes", "schemas", "paths", "webhooks"])
 
 
 def test_generate_openapi_keeps_referenced_path_item_original_unchanged(output_file: Path) -> None:
@@ -11581,11 +11036,8 @@ def test_generate_openapi_keeps_referenced_path_item_original_unchanged(output_f
 
 
 def test_main_openapi_webhooks_with_parameters(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "webhooks_with_parameters.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "schemas", "webhooks", "parameters"],
+    _run_openapi(
+        output_file, "webhooks_with_parameters.yaml", ["--openapi-scopes", "schemas", "webhooks", "parameters"]
     )
 
 
@@ -11657,11 +11109,10 @@ def test_main_openapi_read_dynamic_anchors_in_document_order(
     it the document decides, so it is `First` in either order. The duplicated name warns either way.
     """
     with pytest.warns(SchemaResourceRefWarning, match=r"^The anchor 'T' is declared by more than one schema in "):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "dynamic_ref_anchor_parse_order.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "dynamic_ref_anchor_parse_order.yaml",
+            [
                 *("--output-model-type", "pydantic_v2.BaseModel"),
                 *extra_args,
                 *("--formatters", "builtin", "--disable-timestamp"),
@@ -11696,11 +11147,10 @@ def test_main_openapi_dynamic_ref_to_anchor_and_dynamic_anchor(
     the `$ref`; without it both name `Second`, as in 0.89.0.
     """
     with pytest.warns(SchemaResourceRefWarning, match=r"^The anchor 'T' is declared by more than one schema in "):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "dynamic_ref_anchor_and_dynamic_anchor.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "dynamic_ref_anchor_and_dynamic_anchor.yaml",
+            [
                 *("--output-model-type", "pydantic_v2.BaseModel"),
                 *extra_args,
                 *("--formatters", "builtin", "--disable-timestamp"),
@@ -11724,11 +11174,10 @@ def test_main_openapi_dynamic_anchor_of_held_document_in_document_order(output_f
     document-order option the unbound `$dynamicRef` of `Holder` names the declaration written first, the `schema`.
     """
     with pytest.warns(SchemaResourceRefWarning, match=r"^The anchor 'T' is declared by more than one schema in "):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "dynamic_anchor_held_document" / "api.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "dynamic_anchor_held_document/api.yaml",
+            [
                 *("--output-model-type", "pydantic_v2.BaseModel", "--read-dynamic-anchors-in-document-order"),
                 *("--openapi-scopes", "schemas", "paths", "parameters"),
                 *("--formatters", "builtin", "--disable-timestamp"),
@@ -11754,11 +11203,10 @@ def test_main_openapi_dynamic_anchor_declared_once(output_file: Path, extra_args
     Only `First` declares `$dynamicAnchor: T`, and nothing binds `T` in the dynamic scope of `Holder`, so under the
     option the document as loaded names `First`, the anchor the parse meets without the option, too.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "dynamic_ref_anchor_declared_once.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "dynamic_ref_anchor_declared_once.yaml",
+        [
             *("--output-model-type", "pydantic_v2.BaseModel"),
             *extra_args,
             *("--formatters", "builtin", "--disable-timestamp"),
@@ -11775,12 +11223,7 @@ def test_main_openapi_dynamic_anchor_declared_once(output_file: Path, extra_args
 
 
 def test_main_openapi_all_of_request_body(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "all_of_request_body.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "schemas", "paths"],
-    )
+    _run_openapi(output_file, "all_of_request_body.yaml", ["--openapi-scopes", "schemas", "paths"])
 
 
 class _NoOneOfMembersParser(OpenAPIParser):
@@ -11806,12 +11249,7 @@ def test_main_openapi_responses_object_extensions_are_no_responses(scope: str, o
     OpenAPI lets a Responses Object be extended with specification extensions. Up to 0.88.0 both walks read
     `x-note: internal` as a response and refused the document.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "responses_extensions.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "schemas", scope],
-    )
+    _run_openapi(output_file, "responses_extensions.yaml", ["--openapi-scopes", "schemas", scope])
 
 
 @pytest.mark.parametrize("scope", ["paths", "api"])
@@ -11821,12 +11259,7 @@ def test_main_openapi_responses_object_extension_holding_an_object_is_a_response
     The paths scope and the api scope have generated the models of its content since their releases, so they still do,
     while `x-note: internal` beside it is skipped.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "responses_object_extension.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "schemas", scope],
-    )
+    _run_openapi(output_file, "responses_object_extension.yaml", ["--openapi-scopes", "schemas", scope])
 
 
 def test_main_openapi_paths_header_override_is_case_insensitive() -> None:
@@ -11854,20 +11287,16 @@ def test_main_openapi_paths_header_override_is_case_insensitive() -> None:
 
 
 def test_webhooks_ref_with_external_schema(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "webhooks_ref_with_external_schema" / "openapi.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "schemas", "webhooks"],
+    _run_openapi(
+        output_file, "webhooks_ref_with_external_schema/openapi.yaml", ["--openapi-scopes", "schemas", "webhooks"]
     )
 
 
 def test_main_openapi_external_ref_with_transitive_local_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "external_ref_with_transitive_local_ref" / "openapi.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "external_ref_with_transitive_local_ref/openapi.yaml",
+        ["--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
@@ -11933,11 +11362,10 @@ with a local `$ref`.
     golden_output="main/openapi/external_ref_mapping.py",
 )
 def test_main_openapi_external_ref_mapping_basic(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=EXTERNAL_REF_MAPPING_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        EXTERNAL_REF_MAPPING_DATA_PATH / "api.yaml",
+        [
             "--external-ref-mapping",
             "common.yaml=mypackage.shared.models",
         ],
@@ -11945,11 +11373,10 @@ def test_main_openapi_external_ref_mapping_basic(output_file: Path) -> None:
 
 
 def test_main_openapi_external_ref_mapping_nested_relative_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=EXTERNAL_REF_MAPPING_DATA_PATH / "api_nested.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        EXTERNAL_REF_MAPPING_DATA_PATH / "api_nested.yaml",
+        [
             "--external-ref-mapping",
             "common.yaml=mypackage.shared.models",
         ],
@@ -12122,12 +11549,7 @@ def test_main_openapi_namespace_subns_ref(output_dir: Path) -> None:
 
 
 def test_main_openapi_read_only_write_only_default(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    _run_openapi(output_file, "read_only_write_only.yaml", ["--output-model-type", "pydantic_v2.BaseModel"])
 
 
 @pytest.mark.cli_doc(
@@ -12150,11 +11572,10 @@ def test_main_openapi_read_only_write_only_request_response(output_file: Path) -
     variants for each schema that contains readOnly or writeOnly fields, allowing proper type
     validation for API requests and responses without a shared base model.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12164,11 +11585,10 @@ def test_main_openapi_read_only_write_only_request_response(output_file: Path) -
 
 
 def test_main_openapi_read_only_write_only_all(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12178,11 +11598,10 @@ def test_main_openapi_read_only_write_only_all(output_file: Path) -> None:
 
 
 def test_main_openapi_read_only_write_only_allof(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_allof.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_allof.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12192,11 +11611,10 @@ def test_main_openapi_read_only_write_only_allof(output_file: Path) -> None:
 
 
 def test_main_openapi_read_only_write_only_allof_request_response(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_allof.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_allof.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12218,11 +11636,10 @@ def test_main_openapi_read_only_write_only_allof_member_declarations(output_file
         if model_type == "all"
         else contextlib.nullcontext()
     ):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "allof_member_declarations_rw.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "allof_member_declarations_rw.yaml",
+            [
                 "--read-only-write-only-model-type",
                 model_type,
                 "--disable-timestamp",
@@ -12248,11 +11665,10 @@ def test_main_openapi_read_only_write_only_extra_items_patterns(
     The request/response walk of ``Account`` reads the values of ``Passwords`` as the TypedDict extra items type with
     its warnings ignored before ``Passwords`` is parsed; the parse still reports them.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_extra_items_patterns.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_extra_items_patterns.yaml",
+        [
             "--output-model-type",
             "typing.TypedDict",
             "--intersect-allof-keywords",
@@ -12270,11 +11686,10 @@ def test_main_openapi_read_only_write_only_extra_items_patterns(
 
 
 def test_main_openapi_read_only_write_only_collision(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_collision.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_collision.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12284,11 +11699,10 @@ def test_main_openapi_read_only_write_only_collision(output_file: Path) -> None:
 
 
 def test_main_openapi_read_only_write_only_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_ref.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_ref.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12341,11 +11755,10 @@ def test_main_openapi_keep_content_parameter_refs(output_file: Path, extra_args:
     and `Page1Response` too. With it `page` names `Page` (`PageRequest` under request-response) and `count` names
     `Count`, as `other`, whose own schema is the `$ref`, does, and no copy is written.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "content_parameter_refs.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "content_parameter_refs.yaml",
+        [
             *("--output-model-type", "pydantic_v2.BaseModel", "--openapi-scopes", "schemas", "paths", "parameters"),
             *extra_args,
             *("--formatters", "builtin", "--disable-timestamp"),
@@ -12360,11 +11773,10 @@ def test_main_openapi_boolean_parameter_schemas(output_file: Path) -> None:
     Query, path, path-item, webhook and referenced parameters take the type; a header parameter and the response
     headers, which get no field, validate too.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "boolean_parameter_schemas.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "boolean_parameter_schemas.yaml",
+        [
             *("--output-model-type", "pydantic_v2.BaseModel"),
             *("--openapi-scopes", "schemas", "paths", "parameters", "webhooks", "--include-path-parameters"),
             *("--formatters", "builtin", "--disable-timestamp"),
@@ -12391,11 +11803,10 @@ def test_main_openapi_read_only_write_only_parameters(output_file: Path, extra_a
     into variants takes its Request variant, also through a ``$ref`` to a component parameter and through ``content``
     (#6213); before, the parameter model named the model the split leaves out and generation stopped.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_parameters.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_parameters.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12438,11 +11849,10 @@ def test_main_openapi_read_only_write_only_external_directory(
     those of the same schemas in one document do: under request-response ``api.yaml`` gives the output of
     ``single/api.yaml``.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_external_directory" / input_name,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / "read_only_write_only_external_directory" / input_name,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--openapi-scopes",
@@ -12505,11 +11915,10 @@ def test_main_openapi_read_only_write_only_allof_property_ref_runtime(output_fil
 
 
 def test_main_openapi_read_only_write_only_double_collision(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_double_collision.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_double_collision.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12519,11 +11928,10 @@ def test_main_openapi_read_only_write_only_double_collision(output_file: Path) -
 
 
 def test_main_openapi_read_only_write_only_nested_allof(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_nested_allof.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_nested_allof.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12533,11 +11941,10 @@ def test_main_openapi_read_only_write_only_nested_allof(output_file: Path) -> No
 
 
 def test_main_openapi_read_only_write_only_union(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_union.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_union.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12553,11 +11960,10 @@ def test_main_openapi_read_only_write_only_url_ref(mock_httpx_get: HttpxGetMockF
         )
     )
 
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_url_ref.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_url_ref.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12578,11 +11984,10 @@ def test_main_openapi_read_only_write_only_allof_url_ref(
         )
     )
 
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_allof_url_ref.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_allof_url_ref.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12594,11 +11999,10 @@ def test_main_openapi_read_only_write_only_allof_url_ref(
 
 
 def test_main_openapi_read_only_write_only_allof_order(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_allof_order.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_allof_order.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12608,11 +12012,10 @@ def test_main_openapi_read_only_write_only_allof_order(output_file: Path) -> Non
 
 
 def test_main_openapi_read_only_write_only_nested_allof_order(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_nested_allof_order.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_nested_allof_order.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12622,11 +12025,10 @@ def test_main_openapi_read_only_write_only_nested_allof_order(output_file: Path)
 
 
 def test_main_openapi_read_only_write_only_allof_required_only(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_allof_required_only.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_allof_required_only.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12647,11 +12049,10 @@ def test_main_openapi_read_only_write_only_allof_required_only(output_file: Path
 
 
 def test_main_openapi_read_only_write_only_mixed(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_mixed.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_mixed.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12661,11 +12062,10 @@ def test_main_openapi_read_only_write_only_mixed(output_file: Path) -> None:
 
 
 def test_main_openapi_read_only_write_only_anyof(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_anyof.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_anyof.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12675,11 +12075,10 @@ def test_main_openapi_read_only_write_only_anyof(output_file: Path) -> None:
 
 
 def test_main_openapi_read_only_write_only_duplicate_allof_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_duplicate_allof_ref.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_duplicate_allof_ref.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12689,11 +12088,10 @@ def test_main_openapi_read_only_write_only_duplicate_allof_ref(output_file: Path
 
 
 def test_main_openapi_read_only_write_only_ref_with_desc(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_ref_with_desc.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_ref_with_desc.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12703,11 +12101,10 @@ def test_main_openapi_read_only_write_only_ref_with_desc(output_file: Path) -> N
 
 
 def test_main_openapi_read_only_write_only_shared_base_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_shared_base_ref.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_shared_base_ref.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12717,11 +12114,10 @@ def test_main_openapi_read_only_write_only_shared_base_ref(output_file: Path) ->
 
 
 def test_main_openapi_read_only_write_only_empty_base(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_empty_base.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_empty_base.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12746,11 +12142,10 @@ def test_main_openapi_read_only_write_only_ref_request_response(output_file: Pat
 
     Every split schema generates both variants, including empty one-sided and recursive models.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_ref_request_response.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_ref_request_response.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -12798,11 +12193,10 @@ def test_main_openapi_read_only_write_only_variant_graph(
 ) -> None:
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "read_only_write_only_variant_graph.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "read_only_write_only_variant_graph.yaml",
+            [
                 "--dedupe-request-response-variants",
                 *BACKEND_GOLDEN_TARGET_ARGS,
                 "--formatters",
@@ -13042,11 +12436,10 @@ def test_main_openapi_read_only_write_only_variant_graph_default(output_file: Pa
     """
     with warnings.catch_warnings(record=True):
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "read_only_write_only_variant_graph.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "read_only_write_only_variant_graph.yaml",
+            [
                 *BACKEND_GOLDEN_TARGET_ARGS,
                 "--formatters",
                 "builtin",
@@ -13069,11 +12462,10 @@ def test_main_openapi_read_only_write_only_variant_graph_default(output_file: Pa
 def test_main_openapi_read_only_write_only_variant_graph_schema_validators(
     output_file: Path,
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_variant_graph.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_variant_graph.yaml",
+        [
             *BACKEND_GOLDEN_TARGET_ARGS,
             "--formatters",
             "builtin",
@@ -13146,19 +12538,14 @@ def test_main_openapi_read_only_write_only_variant_graph_schema_validators(
 
 
 def test_main_openapi_dot_notation_inheritance(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "dot_notation_inheritance.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_dir, "dot_notation_inheritance.yaml")
 
 
 def test_main_openapi_all_exports_scope_package_cycle(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "dot_notation_inheritance.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--all-exports-scope", "recursive", "--disable-timestamp", "--formatters", "builtin"],
+    _run_openapi(
+        output_dir,
+        "dot_notation_inheritance.yaml",
+        ["--all-exports-scope", "recursive", "--disable-timestamp", "--formatters", "builtin"],
         force_exec_validation=True,
     )
 
@@ -13180,11 +12567,10 @@ def test_main_openapi_all_exports_scope_package_cycle_output_model_types(
     ``sub`` only uses ``RootModel`` of the root package, but with ``--all-exports-scope recursive`` the root
     ``__init__`` module imports ``sub`` before it defines ``RootModel``, so importing either failed.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "circular_imports_acyclic.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "circular_imports_acyclic.yaml",
+        [
             "--output-model-type",
             output_model_type,
             "--all-exports-scope",
@@ -13259,11 +12645,10 @@ def test_main_openapi_collapse_root_models_ref_cycle_alias(output_file: Path, fo
     runs; the import of the dropped root had no module and was a syntax error that only isort dropped.
     """
     input_path = OPEN_API_DATA_PATH / "collapse_root_models_ref_cycle_alias.yaml"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        input_path,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--collapse-root-models",
@@ -13299,11 +12684,10 @@ def test_main_openapi_collapse_root_models_parent_wrapper_referenced_twice(
     """
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=COLLAPSE_NAME_STRATEGY_DATA_PATH / "two_holders.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            COLLAPSE_NAME_STRATEGY_DATA_PATH / "two_holders.yaml",
+            [
                 "--output-model-type",
                 output_model_type,
                 "--collapse-root-models",
@@ -13664,11 +13048,10 @@ def test_main_openapi_collapse_shared_parent_wrappers(
     """
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=COLLAPSE_NAME_STRATEGY_DATA_PATH / input_name,
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            COLLAPSE_NAME_STRATEGY_DATA_PATH / input_name,
+            [
                 "--output-model-type",
                 output_model_type,
                 "--collapse-root-models",
@@ -13783,11 +13166,10 @@ def test_main_openapi_reuse_model_cross_module_users(
     The hints of the users evaluate in their own modules: ``Rank``, an alias of ``Item: TypeAlias = dict[str, "Node"]``
     in ``_internal``, is written as its value there (#7660).
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / input_file,
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        OPEN_API_DATA_PATH / input_file,
+        [
             "--output-model-type",
             output_model_type,
             "--reuse-model",
@@ -13978,11 +13360,10 @@ def test_main_openapi_cross_module_evaluated_alias(
     ``--use-plain-alias-for-recursive-models`` the alias that ``a.Event`` names back is the plain ``EventRef:
     TypeAlias = Event``, written after the class, which the holders of ``b`` and ``c`` build (#7673).
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{input_name}.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        OPEN_API_DATA_PATH / f"{input_name}.yaml",
+        [
             "--output-model-type",
             output_model_type,
             "--target-python-version",
@@ -14033,11 +13414,10 @@ def test_main_openapi_cross_module_evaluated_alias(
     ],
 )
 def test_main_openapi_reuse_scope_tree_imports(input_file: str, output_model_type: str, output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / input_file,
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        OPEN_API_DATA_PATH / input_file,
+        [
             "--output-model-type",
             output_model_type,
             "--reuse-model",
@@ -14090,11 +13470,10 @@ def test_main_openapi_reuse_scope_tree_shared_class_names(
     second. The first is now ``Item_1``, and every model accepts and rejects the payloads as its schema does.
     """
     input_path = OPEN_API_DATA_PATH / "reuse_scope_tree_shared_class_names.yaml"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        input_path,
+        [
             "--output-model-type",
             output_model_type,
             "--reuse-model",
@@ -14126,11 +13505,10 @@ def test_main_openapi_reuse_scope_tree_shared_class_names(
 
 
 def test_main_openapi_generic_base_class_package_cycle(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "generic_base_class_package_cycle.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "generic_base_class_package_cycle.yaml",
+        [
             "--use-generic-base-class",
             "--extra-fields",
             "forbid",
@@ -14172,11 +13550,7 @@ def test_main_openapi_reuse_model_collapsed_alias_enum(output_dir: Path) -> None
 
 def test_main_openapi_dot_notation_deep_inheritance(output_dir: Path) -> None:
     """Test dot notation with deep inheritance from ancestor packages (issue #2039)."""
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "dot_notation_deep_inheritance.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_dir, "dot_notation_deep_inheritance.yaml")
 
 
 def test_main_openapi_dot_notation_root_package_inheritance(output_dir: Path) -> None:
@@ -14232,11 +13606,10 @@ def test_main_openapi_exact_imports_ancestor_package(output_dir: Path) -> None:
 
 def test_main_openapi_strict_types_field_constraints_pydantic_v2(output_file: Path) -> None:
     """Test strict types with field constraints for pydantic v2 (issue #1884)."""
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "strict_types_field_constraints.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "strict_types_field_constraints.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--field-constraints",
@@ -14250,11 +13623,10 @@ def test_main_openapi_strict_types_field_constraints_pydantic_v2(output_file: Pa
 
 def test_main_openapi_strict_types_field_constraints_msgspec(output_file: Path) -> None:
     """Test strict types with field constraints for msgspec (issue #1884)."""
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "strict_types_field_constraints.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "strict_types_field_constraints.yaml",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--field-constraints",
@@ -14268,29 +13640,17 @@ def test_main_openapi_strict_types_field_constraints_msgspec(output_file: Path) 
 
 def test_main_openapi_circular_imports_stripe_like(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "circular_imports_stripe_like.yaml",
-            output_path=output_dir,
-            input_file_type="openapi",
-        )
+        _run_openapi(output_dir, "circular_imports_stripe_like.yaml")
 
 
 def test_main_openapi_circular_imports_acyclic(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "circular_imports_acyclic.yaml",
-            output_path=output_dir,
-            input_file_type="openapi",
-        )
+        _run_openapi(output_dir, "circular_imports_acyclic.yaml")
 
 
 def test_main_openapi_circular_imports_class_conflict(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "circular_imports_class_conflict.yaml",
-            output_path=output_dir,
-            input_file_type="openapi",
-        )
+        _run_openapi(output_dir, "circular_imports_class_conflict.yaml")
 
 
 def test_main_openapi_circular_imports_class_conflict_suffix_taken(output_dir: Path) -> None:
@@ -14340,38 +13700,22 @@ def test_main_openapi_circular_imports_pattern_properties_ref(output_dir: Path) 
 
 def test_main_openapi_circular_imports_with_inheritance(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "circular_imports_with_inheritance.yaml",
-            output_path=output_dir,
-            input_file_type="openapi",
-        )
+        _run_openapi(output_dir, "circular_imports_with_inheritance.yaml")
 
 
 def test_main_openapi_circular_imports_small_cycle(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "circular_imports_small_cycle.yaml",
-            output_path=output_dir,
-            input_file_type="openapi",
-        )
+        _run_openapi(output_dir, "circular_imports_small_cycle.yaml")
 
 
 def test_main_openapi_circular_imports_different_prefixes(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "circular_imports_different_prefixes.yaml",
-            output_path=output_dir,
-            input_file_type="openapi",
-        )
+        _run_openapi(output_dir, "circular_imports_different_prefixes.yaml")
 
 
 def test_main_openapi_circular_imports_mixed_prefixes(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "circular_imports_mixed_prefixes.yaml",
-            output_path=output_dir,
-            input_file_type="openapi",
-        )
+        _run_openapi(output_dir, "circular_imports_mixed_prefixes.yaml")
 
 
 def test_warning_empty_schemas_with_paths(tmp_path: Path) -> None:
@@ -14494,30 +13838,16 @@ def test_main_nested_package_enum_default(output_dir: Path) -> None:
 
 
 def test_main_openapi_x_enum_names(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "x_enum_names.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "x_enum_names.yaml")
 
 
 def test_main_openapi_x_enum_descriptions_null(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "x_enum_descriptions_null.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--use-field-description"],
-    )
+    _run_openapi(output_file, "x_enum_descriptions_null.yaml", ["--use-field-description"])
 
 
 def test_main_enum_builtin_conflict(output_file: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "enum_builtin_conflict.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=["--use-subclass-enum"],
-        )
+        _run_openapi(output_file, "enum_builtin_conflict.yaml", ["--use-subclass-enum"])
 
 
 @pytest.mark.parametrize(
@@ -14529,11 +13859,8 @@ def test_main_enum_builtin_conflict(output_file: Path) -> None:
 )
 def test_main_builtin_type_field_names(output_file: Path, extra_args: list[str]) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "builtin_type_field_names.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=["--output-model-type", "pydantic_v2.BaseModel", *extra_args],
+        _run_openapi(
+            output_file, "builtin_type_field_names.yaml", ["--output-model-type", "pydantic_v2.BaseModel", *extra_args]
         )
 
 
@@ -14546,20 +13873,13 @@ def test_main_builtin_type_field_names(output_file: Path, extra_args: list[str])
     ],
 )
 def test_main_unique_items_default_set(output_model: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "unique_items_default_set.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", output_model, "--use-unique-items-as-set"],
+    _run_openapi(
+        output_file, "unique_items_default_set.yaml", ["--output-model-type", output_model, "--use-unique-items-as-set"]
     )
 
 
 def test_main_openapi_null_only_enum(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "null_only_enum.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "null_only_enum.yaml")
 
 
 @pytest.mark.cli_doc(
@@ -14582,67 +13902,46 @@ def test_main_openapi_use_status_code_in_response_name(output_file: Path) -> Non
     like ResourceGetResponse, ResourceGetResponse1, ResourceGetResponse2, it generates
     clear names like ResourceGetResponse200, ResourceGetResponse400, ResourceGetResponseDefault.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "use_status_code_in_response_name.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--use-status-code-in-response-name", "--openapi-scopes", "schemas", "paths"],
+    _run_openapi(
+        output_file,
+        "use_status_code_in_response_name.yaml",
+        ["--use-status-code-in-response-name", "--openapi-scopes", "schemas", "paths"],
     )
 
 
 @freeze_time(TIMESTAMP)
 def test_main_openapi_request_bodies_scope(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "request_bodies_scope.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "requestbodies", "--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "request_bodies_scope.yaml",
+        ["--openapi-scopes", "requestbodies", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
 @freeze_time(TIMESTAMP)
 def test_main_openapi_request_bodies_scope_with_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "request_bodies_scope_with_ref.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "requestbodies", "--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "request_bodies_scope_with_ref.yaml",
+        ["--openapi-scopes", "requestbodies", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
 def test_main_openapi_x_property_names(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "x_property_names.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    _run_openapi(output_file, "x_property_names.yaml", ["--output-model-type", "pydantic_v2.BaseModel"])
 
 
 def test_main_openapi_x_property_names_non_dict(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "x_property_names_non_dict.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    _run_openapi(output_file, "x_property_names_non_dict.yaml", ["--output-model-type", "pydantic_v2.BaseModel"])
 
 
 def test_main_openapi_x_property_names_false(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "x_property_names_false.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    _run_openapi(output_file, "x_property_names_false.yaml", ["--output-model-type", "pydantic_v2.BaseModel"])
 
 
 def test_main_openapi_query_parameter_without_name(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "parameter_without_name.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "paths", "parameters", "--disable-timestamp"],
+    _run_openapi(
+        output_file, "parameter_without_name.yaml", ["--openapi-scopes", "paths", "parameters", "--disable-timestamp"]
     )
 
 
@@ -14651,11 +13950,10 @@ def test_query_parameters_with_model_config(output_file: Path) -> None:
 
     Regression test for https://github.com/koxudaxi/datamodel-code-generator/issues/2491
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "query_parameters_with_config.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "query_parameters_with_config.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--openapi-scopes",
@@ -14671,11 +13969,10 @@ def test_query_parameters_with_model_config(output_file: Path) -> None:
 
 
 def test_main_openapi_use_default_with_default_values_parameters(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "default_values_parameters.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "default_values_parameters.yaml",
+        [
             "--use-default",
             "--default-values",
             str(DEFAULT_VALUES_DATA_PATH / "openapi_params_defaults.json"),
@@ -14704,30 +14001,27 @@ def test_main_openapi_include_paths(output_file: Path) -> None:
     and `api` scopes. A pattern is matched with `*` and `?`, with or without its leading slash, and letter case counts
     on every OS.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "body_and_parameters.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "paths", "schemas", "--openapi-include-paths", "/pets*"],
+    _run_openapi(
+        output_file,
+        "body_and_parameters.yaml",
+        ["--openapi-scopes", "paths", "schemas", "--openapi-include-paths", "/pets*"],
     )
 
 
 def test_main_openapi_include_paths_without_leading_slash(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "body_and_parameters.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "paths", "schemas", "--openapi-include-paths", "pets*"],
+    _run_openapi(
+        output_file,
+        "body_and_parameters.yaml",
+        ["--openapi-scopes", "paths", "schemas", "--openapi-include-paths", "pets*"],
     )
 
 
 @pytest.mark.parametrize("pattern", [pytest.param("/PETS*", id="upper-case"), pytest.param("/pets\\*", id="backslash")])
 def test_main_openapi_include_paths_match_case_and_slash_on_every_os(output_file: Path, pattern: str) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "body_and_parameters.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "paths", "schemas", "--openapi-include-paths", pattern, "--disable-timestamp"],
+    _run_openapi(
+        output_file,
+        "body_and_parameters.yaml",
+        ["--openapi-scopes", "paths", "schemas", "--openapi-include-paths", pattern, "--disable-timestamp"],
     )
 
 
@@ -14778,11 +14072,10 @@ def test_main_openapi_include_schemas(output_file: Path) -> None:
     payloads, without generating every component schema. The schemas of a document another file references are all
     generated, as with `--openapi-include-paths`.
     """
-    run_main_and_assert(
-        input_path=INCLUDE_SCHEMAS_INPUT,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        INCLUDE_SCHEMAS_INPUT,
+        [
             "--openapi-scopes",
             "schemas",
             "paths",
@@ -14839,11 +14132,10 @@ def test_main_openapi_include_schemas_selects(output_file: Path, args: list[str]
     Under the default scopes only those schemas are generated; beside the paths or api scope the operations' schemas
     too. Letter case counts on every OS, and a discriminator parent brings the subtype its ``mapping`` names.
     """
-    run_main_and_assert(
-        input_path=INCLUDE_SCHEMAS_INPUT,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*args, "--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp"],
+    _run_openapi(
+        output_file,
+        INCLUDE_SCHEMAS_INPUT,
+        [*args, "--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp"],
         force_exec_validation=True,
     )
 
@@ -14875,21 +14167,19 @@ def test_main_openapi_include_schemas_selects_discriminator_mapping(output_file:
     name (``Hamster``) is not selected. A schema reached through a property, an operation or the api scope gets the
     union of its ``allOf`` subtypes, as without the option.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "include_schemas" / "discriminator.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*args, "--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp"],
+    _run_openapi(
+        output_file,
+        "include_schemas/discriminator.yaml",
+        [*args, "--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp"],
         force_exec_validation=True,
     )
 
 
 def test_main_openapi_include_schemas_selects_with_an_external_document(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "include_schemas" / "external.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-include-schemas", "Wanted", "--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "include_schemas/external.yaml",
+        ["--openapi-include-schemas", "Wanted", "--output-model-type", "pydantic_v2.BaseModel"],
         force_exec_validation=True,
     )
 
@@ -14924,11 +14214,10 @@ def test_main_openapi_paths_keys_that_are_not_path_items(output_file: Path, scop
     key is walked as a path item under any scope or ``--openapi-include-paths`` pattern. An ``x-`` key that holds an
     object is still read as a path by the paths scope, not by the API scope.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "paths_non_path_keys.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*scope_args, "--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp"],
+    _run_openapi(
+        output_file,
+        "paths_non_path_keys.yaml",
+        [*scope_args, "--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp"],
         force_exec_validation=True,
     )
 
@@ -14941,21 +14230,19 @@ def test_main_openapi_paths_keys_that_are_not_path_items(output_file: Path, scop
     ],
 )
 def test_main_openapi_paths_parameters_by_local_reference(output_file: Path, scope_args: list[str]) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "paths_parameters_local_ref.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*scope_args, "--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp"],
+    _run_openapi(
+        output_file,
+        "paths_parameters_local_ref.yaml",
+        [*scope_args, "--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp"],
         force_exec_validation=True,
     )
 
 
 def test_main_openapi_paths_parameters_object_is_a_path_item(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "paths_parameters_path_item.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "paths", "parameters", "--disable-timestamp"],
+    _run_openapi(
+        output_file,
+        "paths_parameters_path_item.yaml",
+        ["--openapi-scopes", "paths", "parameters", "--disable-timestamp"],
         force_exec_validation=True,
     )
 
@@ -14985,21 +14272,15 @@ def test_main_openapi_include_option_warning_without_its_scope(scope: str, other
 
 
 def test_main_openapi_deprecated_field(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "deprecated_field.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    _run_openapi(output_file, "deprecated_field.yaml", ["--output-model-type", "pydantic_v2.BaseModel"])
 
 
 @pytest.mark.parametrize("target_pydantic_version", TARGET_PYDANTIC_VERSION_CASES)
 def test_main_openapi_deprecated_field_pydantic26(output_file: Path, target_pydantic_version: str | None) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "deprecated_field.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "deprecated_field.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--target-python-version",
@@ -15012,28 +14293,18 @@ def test_main_openapi_deprecated_field_pydantic26(output_file: Path, target_pyda
 
 
 def test_main_openapi_recursive_ref_discriminator(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "recursive_ref_discriminator.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "recursive_ref_discriminator.yaml")
 
 
 def test_main_openapi_recursive_ref_discriminator_pydantic_v2(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "recursive_ref_discriminator.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    _run_openapi(output_file, "recursive_ref_discriminator.yaml", ["--output-model-type", "pydantic_v2.BaseModel"])
 
 
 def test_main_openapi_recursive_ref_discriminator_request_response(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "recursive_ref_discriminator.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "recursive_ref_discriminator.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -15081,11 +14352,10 @@ def test_main_openapi_read_only_write_only_nullable_enum_reference(output_file: 
     Without --dedupe-request-response-variants the temporary parse behind the 0.86.0 facts emits a second copy of the
     enum (``T2``), which the variants reference, as in 0.86.0; both copies accept the same values.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_nullable_enum_reference.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_nullable_enum_reference.yaml",
+        [
             *dedupe_args,
             "--disable-timestamp",
             "--formatters",
@@ -15115,11 +14385,10 @@ def test_main_openapi_read_only_write_only_all_reentrant_additional_properties_d
     variants of the inline ``child``; their ``additionalProperties`` reach ``Node`` again while its parse is in
     progress. That inner request has no facts, so ``ChildRequest`` keeps ``Node`` as its extra-item type, as in 0.86.0.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_reentrant_additional_properties.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_reentrant_additional_properties.yaml",
+        [
             "--disable-timestamp",
             "--formatters",
             "builtin",
@@ -15171,11 +14440,10 @@ def test_main_openapi_read_only_write_only_allof_parent_inline_models(output_fil
     Up to 0.86.0, and without --dedupe-request-response-variants, the child's flattening builds a second, unreferenced
     copy of the parent's inline models and the parent's own models take the next numbers.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "read_only_write_only_allof_parent_inline_models.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "read_only_write_only_allof_parent_inline_models.yaml",
+        [
             *extra_args,
             "--disable-timestamp",
             "--formatters",
@@ -15199,20 +14467,14 @@ def test_main_openapi_read_only_write_only_allof_parent_inline_models(output_fil
 
 
 def test_main_openapi_dynamic_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "dynamic_ref.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    _run_openapi(output_file, "dynamic_ref.yaml", ["--output-model-type", "pydantic_v2.BaseModel"])
 
 
 def test_main_openapi_dynamic_ref_request_response(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "dynamic_ref.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "dynamic_ref.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -15230,12 +14492,7 @@ def test_main_openapi_dynamic_ref_request_response(output_file: Path) -> None:
 
 
 def test_main_openapi_dynamic_ref_external_generic(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "dynamic_ref_external_generic" / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    _run_openapi(output_file, "dynamic_ref_external_generic/api.yaml", ["--output-model-type", "pydantic_v2.BaseModel"])
     assert_generated_model_json_validation(
         output_file,
         module_name="openapi_dynamic_ref_external_generic",
@@ -15247,11 +14504,8 @@ def test_main_openapi_dynamic_ref_external_generic(output_file: Path) -> None:
 
 
 def test_main_openapi_dynamic_ref_component_anchors(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "dynamic_ref_component_anchors" / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file, "dynamic_ref_component_anchors/api.yaml", ["--output-model-type", "pydantic_v2.BaseModel"]
     )
     assert_generated_model_json_validation(
         output_file,
@@ -15269,11 +14523,10 @@ def test_main_openapi_component_embedded_ids(output_file: Path) -> None:
     References that the document resolves keep their targets, and warn where JSON Schema resolves them elsewhere.
     """
     with pytest.warns(SchemaResourceRefWarning) as warning_records:
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "component_embedded_ids" / "api.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=["--openapi-scopes", "schemas", "paths", "--output-model-type", "pydantic_v2.BaseModel"],
+        _run_openapi(
+            output_file,
+            "component_embedded_ids/api.yaml",
+            ["--openapi-scopes", "schemas", "paths", "--output-model-type", "pydantic_v2.BaseModel"],
         )
     assert_warnings_contain(
         warning_records,
@@ -15305,11 +14558,10 @@ def test_main_openapi_component_embedded_ids_inferred_input_type(output_file: Pa
 
 
 def test_main_openapi_component_embedded_remote_ids(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "component_embedded_ids" / "remote.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--no-allow-remote-refs", "--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "component_embedded_ids/remote.yaml",
+        ["--no-allow-remote-refs", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
@@ -15346,11 +14598,10 @@ def test_main_openapi_component_embedded_id_absolute_ref(
         if case == "not-found"
         else contextlib.nullcontext(),
     ):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "component_embedded_ids" / "remote.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", *extra_args],
+        _run_openapi(
+            output_file,
+            "component_embedded_ids/remote.yaml",
+            ["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", *extra_args],
         )
     assert_httpx_get_kwargs(httpx_get_mock, call_count=0 if status is None else 1)
 
@@ -15399,11 +14650,10 @@ def test_main_openapi_component_embedded_id_own_url_ref(
 
 
 def test_main_openapi_component_embedded_urn_id(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "component_embedded_urn_id.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin"],
+    _run_openapi(
+        output_file,
+        "component_embedded_urn_id.yaml",
+        ["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin"],
     )
 
 
@@ -15424,11 +14674,10 @@ def test_main_openapi_operation_schema_resources(option: str, model_type: str, o
     document and becomes an `Any` model, and under --read-refs-in-their-resources it names the schema's own `$defs`.
     """
     with pytest.warns(DanglingRefWarning) if option == "default" else contextlib.nullcontext():
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "operation_schema_resources.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "operation_schema_resources.yaml",
+            [
                 "--openapi-scopes",
                 "schemas",
                 "paths",
@@ -15453,11 +14702,10 @@ def test_main_openapi_anchor_of_component_by_document_url(document: str, option:
     search finds neither and writes an `Any` model, and under --read-refs-in-their-resources each names its schema.
     """
     with pytest.warns(DanglingRefWarning) if option == "default" else contextlib.nullcontext():
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / document,
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            OPEN_API_DATA_PATH / document,
+            [
                 "--output-model-type",
                 "pydantic_v2.BaseModel",
                 "--formatters",
@@ -15468,11 +14716,10 @@ def test_main_openapi_anchor_of_component_by_document_url(document: str, option:
 
 
 def test_main_openapi_anchor_refs(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "anchor_refs.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "schemas", "paths", "--output-model-type", "pydantic_v2.BaseModel"],
+    _run_openapi(
+        output_file,
+        "anchor_refs.yaml",
+        ["--openapi-scopes", "schemas", "paths", "--output-model-type", "pydantic_v2.BaseModel"],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -15491,11 +14738,10 @@ def test_main_openapi_anchor_refs_in_referenced_object_documents(output_file: Pa
     schemas the object holds declare its anchors, one below an `$id` included; up to 0.88.0 generation failed with
     "Unresolved $id reference" (#6036).
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "anchor_object_documents" / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "anchor_object_documents/api.yaml",
+        [
             "--openapi-scopes",
             "schemas",
             "paths",
@@ -15524,11 +14770,10 @@ def test_main_openapi_anchor_refs_in_path_item_document(output_file: Path) -> No
     a list (it stopped the run with a TypeError). The Reference Object beside it holds no schema, so the `$id` and
     `$anchor` of its ignored `schema` name no resource and the reference reads the anchor of the parameter above it.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "anchor_object_documents" / "held_by_path_item" / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "anchor_object_documents/held_by_path_item/api.yaml",
+        [
             "--openapi-scopes",
             "schemas",
             "paths",
@@ -15556,11 +14801,10 @@ def test_main_openapi_anchor_refs_in_path_item_document_that_holds_itself(output
     A YAML alias makes the object reach itself through the callback, so the walk of the schemas it holds descends into
     each object once on its path; it ran to the recursion limit and stopped the run.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "anchor_object_documents" / "held_by_cyclic_path_item" / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "anchor_object_documents/held_by_cyclic_path_item/api.yaml",
+        [
             "--openapi-scopes",
             "schemas",
             "paths",
@@ -15588,11 +14832,10 @@ def test_main_openapi_reference_object_siblings(output_file: Path) -> None:
     OpenAPI ignores the other members of a Reference Object, also when they set a `schema`, a `name` or `content`;
     up to 0.88.0 such a parameter was dropped or renamed and such a body or response was read from its own `content`.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "reference_object_siblings" / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "reference_object_siblings/api.yaml",
+        [
             "--openapi-scopes",
             "schemas",
             "paths",
@@ -15624,11 +14867,10 @@ def test_main_openapi_reference_object_siblings(output_file: Path) -> None:
 
 def test_main_openapi_json_pointer_boolean_key(output_file: Path) -> None:
     with pytest.warns(DanglingRefWarning, match=r"Unresolved local \$ref"):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "json_pointer_boolean_key.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "json_pointer_boolean_key.yaml",
+            [
                 "--output-model-type",
                 "pydantic_v2.BaseModel",
                 "--formatters",
@@ -15644,11 +14886,10 @@ def test_main_openapi_json_pointer_integer_keys(output_file: Path) -> None:
     A token names the integer key it spells when the map has no such string key, with and without an escaped `/` in
     the pointer; up to 0.88.0 both references resolved to `Any` with an unresolved `$ref` warning.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "json_pointer_integer_keys.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"],
+    _run_openapi(
+        output_file,
+        "json_pointer_integer_keys.yaml",
+        ["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -15718,12 +14959,7 @@ def test_main_openapi_anchor_refs_in_object_document_loaded_by_pointer(
     were not indexed and generation failed with "Unresolved $id reference" (#6070). The run parses again with the
     role known when the document loads, as where the reference loads the document.
     """
-    run_main_and_assert(
-        input_path=_HELD_AFTER_POINTER / input_name,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=_HELD_AFTER_POINTER_ARGS,
-    )
+    _run_openapi(output_file, _HELD_AFTER_POINTER / input_name, _HELD_AFTER_POINTER_ARGS)
     assert_generated_model_json_validation(
         output_file,
         module_name=f"openapi_anchor_refs_loaded_by_pointer_{input_name.removesuffix('.yaml')}",
@@ -15764,12 +15000,7 @@ def test_main_openapi_object_documents_loaded_by_pointer_parse_again(
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=_HELD_AFTER_POINTER / input_name,
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[*_HELD_AFTER_POINTER_ARGS, *extra_args],
-        )
+        _run_openapi(output_file, _HELD_AFTER_POINTER / input_name, [*_HELD_AFTER_POINTER_ARGS, *extra_args])
     assert_output(
         "".join(
             f"{record.category.__name__}: {record.message}\n"
@@ -15809,11 +15040,10 @@ def test_main_openapi_read_escaped_ref_pointers(output_file: Path, extra_args: l
     declared. Without the option each reference gets a copy named after the escaped text (`Line20Item`, `Tax1rate`,
     `Field5025`); with it each names the component's model, named after the decoded name.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "escaped_ref_pointers.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "escaped_ref_pointers.yaml",
+        [
             *("--output-model-type", "pydantic_v2.BaseModel"),
             *extra_args,
             *("--formatters", "builtin", "--disable-timestamp"),
@@ -15875,11 +15105,10 @@ def test_main_openapi_allof_array_ref_no_duplicate_model(output_file: Path) -> N
     (with $ref items), the child's $ref should completely override the parent,
     preventing duplicate model generation like 'Datum' class.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_array_ref_override.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_array_ref_override.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--use-standard-collections",
@@ -15898,11 +15127,10 @@ def test_main_openapi_allof_array_ref_no_duplicate_model(output_file: Path) -> N
 
 
 def test_ref_merge_parameters(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "ref_merge_parameters.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "ref_merge_parameters.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--use-frozen-field",
@@ -15921,11 +15149,10 @@ def test_main_reuse_model_with_type_alias(output_file: Path) -> None:
 
     Regression test for https://github.com/koxudaxi/datamodel-code-generator/issues/3059
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "reuse_model_with_type_alias.json",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "reuse_model_with_type_alias.json",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--target-python-version",
@@ -15945,11 +15172,7 @@ def test_main_openapi_discriminated_oneof_allof_cycle(output_file: Path) -> None
     [Pull Request](https://github.com/koxudaxi/datamodel-code-generator/pull/3078) for
     more details.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "openapi_discriminated_oneof_allof_cycle.json",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "openapi_discriminated_oneof_allof_cycle.json")
 
 
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
@@ -16028,13 +15251,7 @@ def test_discriminator_final_field_aliases(
             args.append(f"--{key.replace('_', '-')}")
             if value is not True:
                 args.append(str(fixture_dir / "serialization_aliases.json") if isinstance(value, dict) else str(value))
-        run_main_and_assert(
-            input_path=fixture_dir / f"{source}.json",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=args,
-            force_exec_validation=True,
-        )
+        _run_openapi(output_file, fixture_dir / f"{source}.json", args, force_exec_validation=True)
     else:
         aliases = json.loads(aliases_path.read_text())
         run_generate_file_and_assert(
@@ -16158,11 +15375,10 @@ def test_discriminator_field_aliases_msgspec(output_file: Path, entrypoint: str,
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
         if entrypoint == "cli":
-            run_main_and_assert(
-                input_path=fixture_dir / "direct.json",
-                output_path=output_file,
-                input_file_type="openapi",
-                extra_args=[
+            _run_openapi(
+                output_file,
+                fixture_dir / "direct.json",
+                [
                     "--aliases",
                     str(aliases_path),
                     "--disable-timestamp",
@@ -16200,13 +15416,7 @@ def test_external_discriminator_base(output_file: Path, entrypoint: str, case: s
             args.append("--allow-remote-refs")
         if case == "url":
             args.extend(["--http-local-ref-path", str(fixture_dir / "mirror")])
-        run_main_and_assert(
-            input_path=fixture_dir / f"{case}.json",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=args,
-            force_exec_validation=True,
-        )
+        _run_openapi(output_file, fixture_dir / f"{case}.json", args, force_exec_validation=True)
     else:
         options = {"http_local_ref_path": fixture_dir / "mirror"} if case == "url" else {}
         if case in {"bare", "empty"}:
@@ -16302,12 +15512,7 @@ def test_external_discriminator_multiple_inputs(
 def test_external_discriminator_parent_load_order(output_file: Path, entrypoint: str, case: str) -> None:
     source = OPEN_API_DATA_PATH / "external_discriminator_base" / f"{case}.json"
     if entrypoint == "cli":
-        run_main_and_assert(
-            input_path=source,
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=["--disable-timestamp"],
-        )
+        _run_openapi(output_file, source, ["--disable-timestamp"])
     else:
         run_generate_file_and_assert(
             input_path=source,
@@ -16341,11 +15546,10 @@ def test_external_discriminator_parent_load_order(output_file: Path, entrypoint:
 
 
 def test_external_discriminator_base_distributed(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "external_discriminator_base" / "distributed.json",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--disable-timestamp", "--distribute-allof-over-unions"],
+    _run_openapi(
+        output_file,
+        "external_discriminator_base/distributed.json",
+        ["--disable-timestamp", "--distribute-allof-over-unions"],
         force_exec_validation=True,
     )
 
@@ -16358,11 +15562,10 @@ def test_numeric_union_preserves_nullable_warning(output_file: Path, entrypoint:
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always", DeprecationWarning)
         if entrypoint == "cli":
-            run_main_and_assert(
-                input_path=source,
-                output_path=output_file,
-                input_file_type="openapi",
-                extra_args=[
+            _run_openapi(
+                output_file,
+                source,
+                [
                     "--disable-timestamp",
                     "--field-constraints",
                     "--schema-version-mode",
@@ -16407,11 +15610,10 @@ def test_numeric_union_preserves_nullable_warning(output_file: Path, entrypoint:
 def test_main_openapi_api_scope_parameter_type_aliases(
     output_file: Path, extra_args: list[str], *, use_type_alias: bool
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api_scope_parameter_type_aliases.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "api_scope_parameter_type_aliases.yaml",
+        [
             "--openapi-scopes",
             "api",
             "--disable-timestamp",
@@ -16471,11 +15673,10 @@ def test_main_openapi_api_scope_parameter_type_aliases_modules(output_dir: Path,
     ],
 )
 def test_main_openapi_api_scope_path_names(output_file: Path, extra_args: list[str]) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api_scope_path_names.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "api_scope_path_names.yaml",
+        [
             "--openapi-scopes",
             "schemas",
             "api",
@@ -16492,11 +15693,10 @@ def test_main_openapi_api_scope_path_names(output_file: Path, extra_args: list[s
 
 @pytest.mark.parametrize("schema_version", ["3.0", "3.1"])
 def test_main_openapi_api_scope_ref_siblings(output_file: Path, schema_version: str) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api_scope_ref_siblings.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "api_scope_ref_siblings.yaml",
+        [
             "--openapi-scopes",
             "schemas",
             "api",
@@ -16513,11 +15713,10 @@ def test_main_openapi_api_scope_ref_siblings(output_file: Path, schema_version: 
 
 
 def test_main_openapi_api_scope_external_boolean_schema(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api_scope_external_boolean_schema" / "openapi.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "api_scope_external_boolean_schema/openapi.yaml",
+        [
             "--openapi-scopes",
             "schemas",
             "api",
@@ -16532,11 +15731,10 @@ def test_main_openapi_api_scope_external_boolean_schema(output_file: Path) -> No
 
 
 def test_main_openapi_self_spelled_external_reference(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "self_spelled_external_ref" / "openapi.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "self_spelled_external_ref/openapi.yaml",
+        [
             "--openapi-scopes",
             "schemas",
             "paths",
@@ -16704,11 +15902,10 @@ def test_main_openapi_ignored_content_type_header_refs(output_file: Path) -> Non
     Up to 0.86.0 the header was resolved before it was ignored, so a reference that names a missing file or only
     itself failed generation for a header the output never uses.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "ignored_content_type_header_refs.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "schemas", "api", "--formatters", "builtin"],
+    _run_openapi(
+        output_file,
+        "ignored_content_type_header_refs.yaml",
+        ["--openapi-scopes", "schemas", "api", "--formatters", "builtin"],
         force_exec_validation=True,
     )
 
@@ -16731,11 +15928,10 @@ def test_main_openapi_typed_dict_extra_items_final_name(
     variant suffix taken, a name collision, a dotted name) was named wrongly or not at all. A base class keeps no
     ``extra_items``.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "typed_dict_extra_items_final_name" / input_name,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "typing.TypedDict", "--formatters", "builtin", *extra_args],
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / "typed_dict_extra_items_final_name" / input_name,
+        ["--output-model-type", "typing.TypedDict", "--formatters", "builtin", *extra_args],
         force_exec_validation=True,
     )
 
@@ -16750,11 +15946,10 @@ def test_main_openapi_typed_dict_extra_items_modules(output_dir: Path) -> None:
     the namespace of the class's module.
     """
     input_path = OPEN_API_DATA_PATH / "typed_dict_extra_items_final_name" / "modules.yaml"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "typing.TypedDict", "--formatters", "builtin", "--disable-timestamp"],
+    _run_openapi(
+        output_dir,
+        input_path,
+        ["--output-model-type", "typing.TypedDict", "--formatters", "builtin", "--disable-timestamp"],
         force_exec_validation=True,
     )
     document = yaml.safe_load(input_path.read_text(encoding="utf-8"))
@@ -16819,11 +16014,10 @@ def test_main_openapi_typed_dict_functional_forward_references(
     alias or ``type`` statement defined later. A model defined before stays a name, and a class-form TypedDict stays
     unquoted under deferred annotations.
     """
-    run_main_and_assert(
-        input_path=TYPED_DICT_FUNCTIONAL_FORWARD_REFERENCES_PATH / f"{input_name}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "typing.TypedDict", "--formatters", "builtin", *extra_args],
+    _run_openapi(
+        output_file,
+        TYPED_DICT_FUNCTIONAL_FORWARD_REFERENCES_PATH / f"{input_name}.yaml",
+        ["--output-model-type", "typing.TypedDict", "--formatters", "builtin", *extra_args],
         force_exec_validation=True,
     )
 
@@ -16843,11 +16037,10 @@ def test_main_openapi_typed_dict_functional_forward_references_payloads(
     output_file: Path, input_name: str, extra_args: list[str]
 ) -> None:
     input_path = TYPED_DICT_FUNCTIONAL_FORWARD_REFERENCES_PATH / f"{input_name}.yaml"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "typing.TypedDict", "--formatters", "builtin", *extra_args],
+    _run_openapi(
+        output_file,
+        input_path,
+        ["--output-model-type", "typing.TypedDict", "--formatters", "builtin", *extra_args],
         skip_code_validation=True,
     )
     document = yaml.safe_load(input_path.read_text(encoding="utf-8"))
@@ -16901,11 +16094,10 @@ def test_main_openapi_read_nullable_beside_type_list(output_file: Path, extra_ar
     Without --read-nullable-beside-type-list the root model ``U1`` of ``type: [object, string]`` with ``nullable: true``
     is ``U | str | MISSING`` under --use-missing-sentinel, as in 0.86.0; with it ``U | str | None | MISSING``.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "schema_intersection" / "null_multiple_types_oas30.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "schema_intersection/null_multiple_types_oas30.yaml",
+        [
             *extra_args,
             "--use-missing-sentinel",
             "--output-model-type",
@@ -16930,11 +16122,10 @@ def test_main_openapi_reference_to_component_without_model(output_model: str, ou
     as such a ``$ref`` is at a field, through such components in turn; a component nothing references still gets no
     model, and one in another document keeps its model.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "ref_siblings_recursive_target" / "schema.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", output_model, "--disable-timestamp", "--formatters", "builtin"],
+    _run_openapi(
+        output_file,
+        "ref_siblings_recursive_target/schema.yaml",
+        ["--output-model-type", output_model, "--disable-timestamp", "--formatters", "builtin"],
         force_exec_validation=True,
     )
     if output_model == DataModelType.PydanticV2BaseModel.value:
@@ -16964,11 +16155,10 @@ def test_main_openapi_reference_to_component_without_model_mapped(output_model: 
     maps to a package; a reference to it is typed by the import, as such a ``$ref`` is at a field, also as a dict key
     (``propertyNames``) and in TypedDict ``extra_items``.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "ref_siblings_recursive_target" / "mapped.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "ref_siblings_recursive_target/mapped.yaml",
+        [
             "--output-model-type",
             output_model,
             "--external-ref-mapping",
@@ -17008,11 +16198,10 @@ def test_main_openapi_ref_components_as_definitions(output_file: Path, extra_arg
     Without --openapi-as-definitions ref-components ``Tree``, ``Grove`` and ``Forest`` get no model, as in 0.86.0, and
     references to them are typed by ``Node``; with it each gets the root model its ``$defs`` entry would get.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "ref_siblings_recursive_target" / "schema.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "ref_siblings_recursive_target/schema.yaml",
+        [
             *extra_args,
             "--output-model-type",
             "pydantic_v2.BaseModel",
@@ -17039,11 +16228,10 @@ def test_main_openapi_collapse_root_models_package_init(output_dir: Path) -> Non
     models of the top-level module ``third``; up to 0.88.0 it wrote ``from . import third``, which does not import
     (#5465).
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "collapse_root_models_package_init.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--collapse-root-models", "--disable-timestamp", "--formatters", "builtin"],
+    _run_openapi(
+        output_dir,
+        "collapse_root_models_package_init.yaml",
+        ["--collapse-root-models", "--disable-timestamp", "--formatters", "builtin"],
     )
 
 
@@ -17053,11 +16241,10 @@ def test_main_openapi_generic_base_class_other_packages(output_dir: Path) -> Non
     The base class is written to ``c/d.py``; up to 0.88.0 ``a/b.py`` and ``top.py`` wrote ``from .d import
     BaseModel``, which does not import (#5594).
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "generic_base_class_other_packages.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_dir,
+        "generic_base_class_other_packages.yaml",
+        [
             "--use-generic-base-class",
             "--extra-fields",
             "forbid",
@@ -17077,11 +16264,10 @@ def test_main_openapi_discriminator_typed_mapping_keys(output_file: Path) -> Non
     floats, which no ``Literal`` holds, so that union is a plain one. ``ByIntegerAgain`` and ``ByBooleanAgain`` read
     the keys as the ``Literal`` values the first unions wrote, so they agree with them on every tag.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_typed_mapping_keys.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp", "--formatters", "builtin"],
+    _run_openapi(
+        output_file,
+        "discriminator_typed_mapping_keys.yaml",
+        ["--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp", "--formatters", "builtin"],
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
@@ -17119,11 +16305,10 @@ def test_main_openapi_discriminator_typed_mapping_keys_msgspec(output_file: Path
     with pytest.warns(
         UserWarning, match=r"msgspec cannot decode the union By(Boolean|BooleanAgain|Fraction):"
     ) as records:
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "discriminator_typed_mapping_keys.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "discriminator_typed_mapping_keys.yaml",
+            [
                 "--output-model-type",
                 "msgspec.Struct",
                 "--use-msgspec-tagged-unions",
@@ -17189,11 +16374,10 @@ def test_main_openapi_merge_shared_variant_tags(
     with pytest.warns(
         UserWarning, match=r"is a variant of discriminated unions that map 'kind' to different tags"
     ) as records:
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "discriminator_merged_variant_tags.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "discriminator_merged_variant_tags.yaml",
+            [
                 "--output-model-type",
                 output_model_type,
                 *extra_args,
@@ -17247,11 +16431,10 @@ def test_main_openapi_merge_shared_variant_tags_nested(output_file: Path, output
     ``Bird``: both read every tag of a nested variant, which stay distinct, so they stay discriminated as without the
     option.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_merged_nested_variant_tags.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "discriminator_merged_nested_variant_tags.yaml",
+        [
             "--output-model-type",
             output_model_type,
             "--merge-shared-variant-tags",
@@ -17314,11 +16497,10 @@ def test_main_openapi_merge_shared_variant_tags_nested_clash(
     with pytest.warns(
         UserWarning, match=r"is a variant of discriminated unions that map 'kind' to different tags"
     ) as records:
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "discriminator_merged_variant_tags_nested_clash.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            "discriminator_merged_variant_tags_nested_clash.yaml",
+            [
                 *("--output-model-type", output_model_type, "--merge-shared-variant-tags"),
                 *extra_args,
                 *("--disable-timestamp", "--formatters", "builtin"),
@@ -17390,11 +16572,10 @@ def test_main_openapi_merge_shared_variant_tags_limits(output_file: Path, name: 
     """
     with warnings.catch_warnings(record=True) as records:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / f"{name}.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            OPEN_API_DATA_PATH / f"{name}.yaml",
+            [
                 *("--output-model-type", "pydantic_v2.BaseModel", "--merge-shared-variant-tags"),
                 *extra_args,
                 *("--disable-timestamp", "--formatters", "builtin"),
@@ -17457,11 +16638,10 @@ def test_main_openapi_skip_path_extension_keys(
     Without the option its operation gets ``FieldInternalGetParametersQuery`` and ``FieldInternalGetResponse``, as in
     0.89.0; ``/pets`` gets its models either way, and ``x-owner``, which holds no object, none.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "paths_extension_keys.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "paths_extension_keys.yaml",
+        [
             "--output-model-type",
             output_model_type,
             "--openapi-scopes",
@@ -17535,11 +16715,10 @@ def test_main_openapi_use_enum_field_as_literal_in_operations(
     Without the option ``APostRequest`` and ``APostResponse`` stay Enum classes under ``--enum-field-as-literal all``,
     as in 0.90.0; ``APostResponse1``, whose ``x-enum-field-as-literal`` is false, stays one either way.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "operation_enums_as_literal.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "operation_enums_as_literal.yaml",
+        [
             *("--output-model-type", output_model_type, "--openapi-scopes", "schemas", "paths"),
             *extra_args,
             *("--disable-timestamp", "--formatters", "builtin"),
@@ -17612,11 +16791,10 @@ def test_main_openapi_dedupe_numbered_request_response_variants(
     is the numbered copy (``Holder`` comes first), and only the variants that render the same merge: ``OtherRequest``
     names ``PageRequest``, while ``Page2Response``, whose ``cursor`` is an integer, stays.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{input_name}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        OPEN_API_DATA_PATH / f"{input_name}.yaml",
+        [
             *("--output-model-type", output_model_type, "--read-only-write-only-model-type", mode),
             *extra_args,
             *("--disable-timestamp", "--formatters", "builtin"),
@@ -17655,11 +16833,10 @@ def test_main_openapi_keep_first_character_of_path_keys(
     ``pets`` gives ``EtsGetParametersQuery`` and ``EtsGetResponse`` without the option and ``PetsGetParametersQuery``
     and ``PetsGetResponse`` with it; ``/stores`` gives ``StoresGetResponse`` either way.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "paths_key_without_leading_slash.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "paths_key_without_leading_slash.yaml",
+        [
             "--output-model-type",
             output_model_type,
             "--openapi-scopes",
@@ -17719,11 +16896,10 @@ def test_main_openapi_singularize_last_word_of_item_names(
     ``actions_caches`` and ``payment_status`` give ``ActionsCach`` and ``PaymentStatu`` without the option and
     ``ActionsCache`` and ``PaymentStatusItem`` with it; ``shipping_addresses`` gives ``ShippingAddress`` either way.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "singularize_last_word_of_item_names.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "singularize_last_word_of_item_names.yaml",
+        [
             "--output-model-type",
             output_model_type,
             *extra_args,
@@ -17785,11 +16961,10 @@ def test_main_openapi_keep_singular_words_in_item_names(output_file: Path, extra
     ``--no-`` form they give ``Addres``, ``HomeAddres``, ``EquipmentItem`` and ``Acces``. ``users`` gives ``User``
     either way.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "keep_singular_words_in_item_names.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "keep_singular_words_in_item_names.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             *extra_args,
@@ -17811,11 +16986,10 @@ def test_main_openapi_read_schema_version_per_document(output_file: Path, extra_
     OpenAPI 3.1 reads the keywords beside a ``$ref`` as JSON Schema 2020-12 does; without the option the schema
     validators read the document as draft 7, so ``Holder(tags=['a', 'a'])`` is accepted.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "ref_sibling_unique_items_oas31.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*extra_args, "--generate-schema-validators", "--disable-timestamp", "--formatters", "builtin"],
+    _run_openapi(
+        output_file,
+        "ref_sibling_unique_items_oas31.yaml",
+        [*extra_args, "--generate-schema-validators", "--disable-timestamp", "--formatters", "builtin"],
         force_exec_validation=True,
     )
     if extra_args:
@@ -17846,11 +17020,10 @@ def test_main_openapi_read_schema_version_per_document_external_item_schema(
     document that holds it, so ``/pets`` gets a list of ``PetsGetResponseItem``, also in the api scope. Without it the
     3.1 document's version reads it, which has no ``itemSchema``, and the response has no model.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "item_schema_external_32" / "root.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*extra_args, "--disable-timestamp", "--formatters", "builtin"],
+    _run_openapi(
+        output_file,
+        "item_schema_external_32/root.yaml",
+        [*extra_args, "--disable-timestamp", "--formatters", "builtin"],
         force_exec_validation=True,
     )
     if "--read-schema-version-per-document" in extra_args:
@@ -17892,11 +17065,10 @@ def test_main_openapi_ignore_ref_siblings_by_schema_version(output_file: Path, e
     The siblings of a Reference Object are ignored in OpenAPI 3.0; without the option ``format: binary`` types
     ``data`` as ``bytes`` and ``maxLength`` constrains ``note``.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "ref_siblings_ignored_oas30.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*extra_args, "--disable-timestamp", "--formatters", "builtin"],
+    _run_openapi(
+        output_file,
+        "ref_siblings_ignored_oas30.yaml",
+        [*extra_args, "--disable-timestamp", "--formatters", "builtin"],
         force_exec_validation=True,
     )
     if extra_args:
@@ -17946,11 +17118,10 @@ def test_main_openapi_allof_member_parts_request_response(output_file: Path, ext
     3.1 and a member naming a ``$ref`` alias names its target, so ``MResponse`` gets the read-only ``extra`` and
     ``MRequest`` the write-only ``secret`` of the aliased ``Real``, with and without the deduplicated walk.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_member_parts_request_response.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_member_parts_request_response.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -18030,11 +17201,10 @@ def test_main_openapi_naming_strategy_definitions_first(
     model of the extra properties of the inline ``package`` takes its title, ``PackageExtra``, and keeps it. An alias
     keyed by ``Package`` names the field of the component, whose request and response variants alone are written.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "definitions_first.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "definitions_first.yaml",
+        [
             "--output-model-type",
             output_model_type,
             *extra_args,
@@ -18115,11 +17285,10 @@ def test_main_openapi_naming_strategy_enclosing_model(
     and ``IssueOpenedIssue``, ``StreamEvent1`` and ``StreamEvent2``, ``PetCat`` and ``PetDog``. ``Order`` >
     ``other`` > ``item`` gives ``OrderOtherItem`` with or without ``--parent-scoped-naming``.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "enclosing_model.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "enclosing_model.yaml",
+        [
             "--output-model-type",
             output_model_type,
             *extra_args,
@@ -18252,11 +17421,10 @@ def test_main_openapi_name_allof_union_members_after_branches(
     ``--model-name-map`` gives takes no suffix, so the names made of it keep it whole: ``ExternalModelOpenedModel``,
     as under ``--naming-strategy enclosing-model``.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_union_members.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "allof_union_members.yaml",
+        [
             "--output-model-type",
             output_model_type,
             *extra_args,
@@ -18341,11 +17509,10 @@ def test_main_openapi_name_allof_union_members_after_branches_nested(
         pytest.warns(UserWarning, match="--distribute-allof-over-object-branches gives it one variant per model"),
         contextlib.nullcontext() if extra_args else pytest.warns(NamingHintWarning),
     ):
-        run_main_and_assert(
-            input_path=input_file,
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            input_file,
+            [
                 "--name-allof-union-members-after-branches",
                 "--distribute-allof-over-unions",
                 *extra_args,
@@ -18432,11 +17599,10 @@ def test_main_openapi_binary_request_body_pattern_warning(
     refused = pattern == "^.{1,2097152}" and target_pydantic_version != "2.14"
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=input_file,
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        _run_openapi(
+            output_file,
+            input_file,
+            [
                 "--output-model-type",
                 "pydantic_v2.BaseModel",
                 "--openapi-scopes",
@@ -18485,12 +17651,7 @@ components:
         encoding="utf-8",
     )
 
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--disable-timestamp", "--formatters", "builtin"],
-    )
+    _run_openapi(output_file, input_path, ["--disable-timestamp", "--formatters", "builtin"])
 
 
 def test_main_openapi_path_level_parameters_that_are_not_objects(
@@ -18673,23 +17834,13 @@ def test_x_python_type_object_component(extra_args: list[str], output_file: Path
     them. A ``nullable`` one admits None in every null mode, and a component that keeps keys
     (``additionalProperties: true``, ``--extra-fields allow``) stays an empty model.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "x_python_type_object_root.json",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "schemas", "paths", *extra_args],
-    )
+    _run_openapi(output_file, "x_python_type_object_root.json", ["--openapi-scopes", "schemas", "paths", *extra_args])
 
 
 @pytest.mark.allow_direct_assert("the generated model's values are the payload facts under test")
 def test_x_python_type_object_component_holds_its_value(output_file: Path) -> None:
     """Hold an instance of the class, or None where the schema is nullable, in a fieldless object root (#7581)."""
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "x_python_type_object_root.json",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "schemas", "paths"],
-    )
+    _run_openapi(output_file, "x_python_type_object_root.json", ["--openapi-scopes", "schemas", "paths"])
     logger = logging.getLogger("x_python_type_object_component")
     with _generated_model(output_file, "_generated_x_python_type_object_component", "Basket") as basket:
         parsed = basket.model_validate({"thing": logger, "nullable": None, "requiredNullable": logger})
@@ -18716,11 +17867,10 @@ def test_x_python_type_names_definition(output_model: str, output_file: Path) ->
     NameError at import, and the component keyed ``supplier`` is written as its class ``Supplier`` in
     ``dict[str, supplier] | None``, so pydantic and msgspec resolve it at first use.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "x_python_type_names_definition.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", output_model, "--formatters", "builtin", "--disable-timestamp"],
+    _run_openapi(
+        output_file,
+        "x_python_type_names_definition.yaml",
+        ["--output-model-type", output_model, "--formatters", "builtin", "--disable-timestamp"],
         force_exec_validation=True,
     )
     payload = {"stock": {"p": {"code": "c"}}, "suppliers": {"s": {"name": "n"}}}
@@ -18750,11 +17900,10 @@ def test_x_python_type_names_definition_paths_scope(output_model: str, output_fi
     ``dict[str, Product]`` names ``Product`` only when its class without fields becomes a root, after them. Both are
     written, before the types that name them.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "x_python_type_names_definition.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "x_python_type_names_definition.yaml",
+        [
             "--openapi-scopes",
             "paths",
             "--output-model-type",
@@ -18784,11 +17933,7 @@ def test_x_python_type_object_class_holders_modular(output_dir: Path) -> None:
     merged copy, typed ``Logger``, and so does an array item, which a type alias ``Item`` holds; ``description``
     keeps the reference. The holder allows arbitrary types, ``core`` and ``api.Other`` are written as before.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "x_python_type_object_class_holders_modular.json",
-        output_path=output_dir,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_dir, "x_python_type_object_class_holders_modular.json")
     logger = logging.getLogger("x_python_type_object_class_holders_modular")
     payload = {"b": logger, "described": logger, "inline": logger, "items": [logger]}
     with _generated_package_module(output_dir, "api") as api_module:
@@ -18814,12 +17959,7 @@ def test_x_python_import_class_holders(output_model_type: str, output_file: Path
     types, so the module imports and holds a logger. A typing class (``typing.Any``) and a standard class the generator
     writes itself (``datetime``) need no key.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "x_python_import_class_holders.json",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", output_model_type],
-    )
+    _run_openapi(output_file, "x_python_import_class_holders.json", ["--output-model-type", output_model_type])
     logger = logging.getLogger("x_python_import_class_holders")
     marker = inspect.Parameter.empty()
     payload = {
@@ -18854,11 +17994,10 @@ def test_type_overrides_class_holders(output_model_type: str, output_file: Path)
     names and ``Sinks`` a list of it, written as an annotation: each class is named by text, so its model allows
     arbitrary types and holds a logger. ``Plain``, overridden by ``typing.Any``, needs no key.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_overrides_class_holders.json",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "type_overrides_class_holders.json",
+        [
             "--output-model-type",
             output_model_type,
             "--type-overrides",
@@ -18885,11 +18024,10 @@ def test_type_overrides_model_class_holders(output_model_type: str, output_file:
     allOf, an allOf with a description, a field of an inline model and a map key make their model allow arbitrary
     types, as a field override does (#8251), so the module imports and holds the classes.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_overrides_model_class_holders.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "type_overrides_model_class_holders.yaml",
+        [
             "--output-model-type",
             output_model_type,
             "--type-overrides",
@@ -18962,12 +18100,7 @@ def test_x_python_type_object_component_discriminator_variant(extra_args: list[s
     The union tags each variant with the property of the discriminator, so ``Cat`` and ``Bird`` stay the classes main
     writes.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "x_python_type_object_root_discriminator.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=extra_args,
-    )
+    _run_openapi(output_file, "x_python_type_object_root_discriminator.yaml", extra_args)
 
 
 @pytest.mark.parametrize(
@@ -18990,22 +18123,13 @@ def test_x_python_type_object_component_allof(extra_args: list[str], output_file
     nullable base under ``--strict-nullable`` as an allOf of a ``$ref`` to a nullable value does
     (``NullableBaseWrapped(RootModel[NullableBase | None])``).
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "x_python_type_object_root_allof.json",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=extra_args,
-    )
+    _run_openapi(output_file, "x_python_type_object_root_allof.json", extra_args)
 
 
 @pytest.mark.allow_direct_assert("the generated model's values are the payload facts under test")
 def test_x_python_type_object_component_allof_holds_its_value(output_file: Path) -> None:
     """Hold an instance of the class in the allOf roots of the components (#7618)."""
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "x_python_type_object_root_allof.json",
-        output_path=output_file,
-        input_file_type="openapi",
-    )
+    _run_openapi(output_file, "x_python_type_object_root_allof.json")
     logger = logging.getLogger("x_python_type_object_component_allof")
     handler = logging.Handler()
     payload = {"inline": logger, "wrapped": logger, "nullable": logger, "handler": handler}
@@ -19028,12 +18152,7 @@ def test_x_python_type_object_component_allof_discriminator_variant(extra_args: 
 
     ``CatLogger`` wraps ``LoggerBase`` and the union tags it, so both stay the classes main writes.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "x_python_type_object_root_allof_discriminator.json",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=extra_args,
-    )
+    _run_openapi(output_file, "x_python_type_object_root_allof_discriminator.json", extra_args)
 
 
 @pytest.mark.parametrize(
@@ -19052,11 +18171,10 @@ def test_main_openapi_bool_before_float_nullable_nested(options: tuple[str, ...]
     nullable bool member leaves a None where it was when nothing else in the union admits null. A ``$ref`` to a root
     model of a nullable union is no bool member and stays.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "bool_before_float_nullable_nested.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "bool_before_float_nullable_nested.yaml",
+        [
             "--order-bool-before-float-union-members",
             *options,
             "--target-python-version",
@@ -19071,11 +18189,10 @@ def test_main_openapi_bool_before_float_nullable_nested(options: tuple[str, ...]
 
 def test_main_openapi_nested_object_default_runtime_imports(output_file: Path) -> None:
     """Import the module of an object default two objects deep with a date-time at the bottom (#8084)."""
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nested_object_default_runtime_imports.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    _run_openapi(
+        output_file,
+        "nested_object_default_runtime_imports.yaml",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--strict-types",
