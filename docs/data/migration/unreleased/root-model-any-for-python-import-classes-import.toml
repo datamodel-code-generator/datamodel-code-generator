@@ -34,4 +34,17 @@ input = [
     "tests/data/jsonschema/custom_type_path_roots/python_import.json",
 ]
 backends = ["pydantic_v2.BaseModel"]
-options = "*"
+options = [
+    ["--preset", "standard-py312-20261128"],
+    ["--preset", "practical-py312-20261128"],
+    ["--preset", "standard-py312-20261206"],
+    ["--preset", "practical-py312-20261206"],
+    ["--preset", "standard-py312-20261208"],
+    ["--preset", "practical-py312-20261208"],
+    ["--preset", "standard-py312-20261216"],
+    ["--preset", "practical-py312-20261216"],
+    ["--preset", "standard-py310-20261217"],
+    ["--preset", "practical-py310-20261217"],
+    ["--preset", "standard-py314-20261217"],
+    ["--preset", "practical-py314-20261217"],
+]
