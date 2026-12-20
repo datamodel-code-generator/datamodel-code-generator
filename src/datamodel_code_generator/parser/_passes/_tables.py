@@ -644,7 +644,6 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                     self,
                     run,
                     use_deferred_annotations=run.config.use_deferred_annotations,
-                    bases_in_other_modules=self.untrusted_input,
                 ),
                 when=lambda self, _: modules.renames_hiding_fields(self),
             ),
