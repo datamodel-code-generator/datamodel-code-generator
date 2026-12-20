@@ -52,8 +52,6 @@ def test_load_toml_parses_file(tmp_path: Path) -> None:
 
 @pytest.mark.allow_direct_assert
 def test_safe_loader_warns_for_uppercase_yaml_bool() -> None:
-    import yaml
-
     with pytest.warns(DeprecationWarning, match=r"YAML bool 'TRUE' is deprecated"):
         result = yaml.load("enabled: TRUE\n", Loader=get_safe_loader())
 

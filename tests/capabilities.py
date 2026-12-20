@@ -74,8 +74,8 @@ CAPABILITIES: dict[str, tuple[tuple[str, ...], str]] = {
         "black before 24.2.0 stops at a pyproject.toml without a [tool.black] table",
     ),
     "external-black-py313": (
-        ("formatter==builtin|black>=24.8",),
-        "external black before 24.8.0 has no Python 3.13 target version",
+        ("formatter==builtin|black>=24.4.1",),
+        "external black before 24.4.1 has no Python 3.13 target version",
     ),
     "external-black-py314": (
         ("formatter==builtin|black>=25.9",),

@@ -25,7 +25,6 @@ from typing import TYPE_CHECKING, Any, ClassVar, NamedTuple, cast
 import black
 import pytest
 from inline_snapshot import snapshot
-from packaging import version
 from pydantic import ValidationError
 
 import datamodel_code_generator
@@ -122,8 +121,6 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
     from tests.main.conftest import InputFileTypeLiteral
-
-BLACK_VERSION = version.parse(black.__version__)
 
 
 class _GenerateParseAbort(BaseException):
