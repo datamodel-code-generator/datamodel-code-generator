@@ -305,8 +305,8 @@ Referenced documents go through the same steps when `resolve_ref` loads them: do
 L1 asks for them, and the graph never loads one by itself. Every reference whose target is static carries an edge: a rewrite of a reference to name its target (canonicalized, lenient or normalized) keeps it
 (`keep_resolved_ref`); an object a reference names is read as a schema once (`SchemaGraphBuilder.read_as_schema`), so a
 `$ref` the walk read as data or names there (a nested definitions container) gets one too; schemas converted from
-another format are mounted with edges to the locations their targets are mounted at (an AsyncAPI payload converted from
-Protocol Buffers or XML Schema under the internal container of a root the graph owns for its document,
+another format are mounted with edges to the locations their targets are mounted at (an AsyncAPI schema converted from
+Avro, Protocol Buffers or XML Schema under the internal container of a root the graph owns for its document,
 `SchemaGraphBuilder.mount_root` and `mount_in`, so the loaded document is never written); and a reference the parser derives
 gets the edge of the reference it stands for (`_derived_ref`: discriminator mappings and subtypes,
 `x-python-type` names, a merged `$recursiveRef` with a fixed target, an `itemSchema` projection, an AsyncAPI Reference
@@ -315,8 +315,7 @@ Object). Only the references of the dynamic-scope rule (`parser/_schema_refs.py:
 parsed) stay plain strings: they resolve against the dynamic scope of the model being parsed, not their own document.
 Every L1 site takes the key of a reference from its edge (`_ref_key`, `_ref_path`): the edge's spelling
 resolved once, at its first consumption, in the document that holds it (`_home_context`: its location, root `$id`
-and, for an OpenAPI input document or under the `api` scope, its `$self`; a schema the parser keeps in a document of its
-own, an Avro schema of an AsyncAPI document, names that document as its edges' `home`) through the external mapping, the embedded
+and, for an OpenAPI input document or under the `api` scope, its `$self`) through the external mapping, the embedded
 resource, the normalized spelling and `ModelResolver.resolve_ref`; a new model is named after that spelling
 (`ModelResolver._add_ref_at`). A plain string has no edge and resolves in the context its caller set. A schema copied
 into another (a merged `$ref` target, an inherited property) keeps its references as written: a site that asks whether

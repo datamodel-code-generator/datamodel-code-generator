@@ -1,0 +1,16 @@
+asyncapi: 3.0.0
+info:
+  title: The only reference into a shared file names a converted component
+  version: 1.0.0
+channels:
+  readings:
+    address: readings
+    messages:
+      reading:
+        payload:
+          $ref: './shared/lone.yaml#/components/schemas/Reading'
+operations:
+  receiveReadings:
+    action: receive
+    channel:
+      $ref: '#/channels/readings'

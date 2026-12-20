@@ -1,0 +1,26 @@
+asyncapi: 3.0.0
+info:
+  title: The variants of a discriminator
+  version: 1.0.0
+channels: {}
+components:
+  schemas:
+    Cat:
+      type: object
+      properties:
+        kind:
+          type: string
+        lives:
+          type: integer
+      required:
+        - kind
+    Dog:
+      schema:
+        type: object
+        properties:
+          kind:
+            type: string
+          tricks:
+            type: integer
+        required:
+          - kind

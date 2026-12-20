@@ -1,0 +1,36 @@
+asyncapi: 3.0.0
+info:
+  title: Converted payloads of channels whose names differ only in an escaped character
+  version: 1.0.0
+channels:
+  orders/1:
+    messages:
+      event:
+        payload:
+          schemaFormat: application/vnd.apache.avro+json;version=1.9.0
+          schema:
+            type: record
+            name: Created
+            fields:
+              - name: id
+                type: string
+  orders-11:
+    messages:
+      event:
+        payload:
+          schemaFormat: application/vnd.apache.avro+json;version=1.9.0
+          schema:
+            type: record
+            name: Deleted
+            fields:
+              - name: reason
+                type: string
+operations:
+  receiveCreated:
+    action: receive
+    channel:
+      $ref: '#/channels/orders~11'
+  receiveDeleted:
+    action: receive
+    channel:
+      $ref: '#/channels/orders-11'

@@ -142,10 +142,10 @@ class _CanonicalKeysResolver(ModelResolver):
         )
 
     @override
-    def _add_ref_at(self, path: str, ref: str) -> Reference:
+    def _add_ref_at(self, path: str, ref: str, original_name: str | None = None) -> Reference:
         """Return the Reference at the canonical ``path``, named after ``ref`` or, by ``_names_from_key``, the key."""
         canonical = canonical_ref(path, form=self._key_form)
-        return super()._add_ref_at(canonical, canonical if self._names_from_key else ref)
+        return super()._add_ref_at(canonical, canonical if self._names_from_key else ref, original_name)
 
 
 class _WrittenPathKeysResolver(_CanonicalKeysResolver):

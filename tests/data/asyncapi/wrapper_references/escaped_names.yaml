@@ -1,0 +1,35 @@
+asyncapi: 3.0.0
+info:
+  title: References to components whose keys a pointer escapes
+  version: 1.0.0
+channels:
+  notes:
+    address: notes
+    messages:
+      note:
+        payload:
+          type: object
+          properties:
+            tilde:
+              $ref: './shared/escaped.yaml#/components/schemas/Tilde~0Note'
+            slash:
+              $ref: './shared/escaped.yaml#/components/schemas/Slash~1Note'
+            space:
+              $ref: './shared/escaped.yaml#/components/schemas/Space%20Note'
+            avro:
+              $ref: './shared/escaped.yaml#/components/schemas/Avro~0Note'
+            local:
+              $ref: '#/components/schemas/Local~1Note'
+operations:
+  receiveNotes:
+    action: receive
+    channel:
+      $ref: '#/channels/notes'
+components:
+  schemas:
+    Local/Note:
+      schema:
+        type: object
+        properties:
+          text:
+            type: string

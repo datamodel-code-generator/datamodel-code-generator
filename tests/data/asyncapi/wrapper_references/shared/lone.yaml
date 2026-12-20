@@ -1,0 +1,33 @@
+asyncapi: 3.0.0
+info:
+  title: A converted component beside others
+  version: 1.0.0
+channels: {}
+components:
+  schemas:
+    Reading:
+      schemaFormat: application/vnd.apache.avro;version=1.9.0
+      schema:
+        type: record
+        name: Reading
+        fields:
+          - name: value
+            type: double
+          - name: unit
+            type:
+              type: enum
+              name: Unit
+              symbols:
+                - CELSIUS
+                - KELVIN
+    Station:
+      schema:
+        type: object
+        properties:
+          name:
+            type: string
+    Operator:
+      type: object
+      properties:
+        name:
+          type: string

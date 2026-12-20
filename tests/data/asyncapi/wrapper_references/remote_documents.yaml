@@ -1,0 +1,21 @@
+asyncapi: 3.0.0
+info:
+  title: References to converted components of documents at a URL
+  version: 1.0.0
+channels:
+  readings:
+    address: readings
+    messages:
+      reading:
+        payload:
+          type: object
+          properties:
+            site:
+              $ref: 'https://example.com/schemas/site.yaml#/components/schemas/Site'
+            reading:
+              $ref: 'https://example.com/schemas/readings.yaml#/components/schemas/Reading'
+operations:
+  receiveReadings:
+    action: receive
+    channel:
+      $ref: '#/channels/readings'

@@ -1,0 +1,53 @@
+asyncapi: 3.0.0
+info:
+  title: A document at a URL with a mapping entry that names a third one
+  version: 1.0.0
+channels: {}
+components:
+  schemas:
+    Site:
+      type: object
+      properties:
+        latest:
+          $ref: './readings.yaml#/components/schemas/Reading'
+        order:
+          $ref: 'readings.yaml#/components/schemas/Order'
+        near:
+          $ref: '#/components/schemas/Near'
+        pet:
+          oneOf:
+            - $ref: '#/components/schemas/Cat'
+            - $ref: '#/components/schemas/Dog'
+          discriminator:
+            propertyName: kind
+            mapping:
+              cat: '#/components/schemas/Cat'
+              dog: '#/components/schemas/Dog'
+              bird: 'birds.yaml#/components/schemas/Bird'
+    Near:
+      schemaFormat: application/vnd.apache.avro;version=1.9.0
+      schema:
+        type: record
+        name: Near
+        fields:
+          - name: metres
+            type: int
+    Cat:
+      type: object
+      properties:
+        kind:
+          type: string
+        lives:
+          type: integer
+      required:
+        - kind
+    Dog:
+      schema:
+        type: object
+        properties:
+          kind:
+            type: string
+          tricks:
+            type: integer
+        required:
+          - kind

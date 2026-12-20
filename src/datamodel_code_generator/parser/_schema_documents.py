@@ -1254,11 +1254,9 @@ def index_document(parser: SchemaDocumentsHost, raw: dict[str, Any], path_parts:
     """Return a loaded document as a tree whose JSON objects the schema graph locates (L0).
 
     The document is named as reference paths name it. A copy of the root keeps the document as written that
-    ``_document_as_written`` returns for the loaded one. A mounted converted schema keeps its locations.
+    ``_document_as_written`` returns for the loaded one.
     """
-    if (graph := parser._schema_graph) is None or graph.is_mounted(raw):
-        return raw
-    indexed = graph.index_document(
+    indexed = parser._graph.index_document(
         raw,
         document_root(parser, path_parts),
         DocumentId(schema_resource_document(parser, path_parts)),
@@ -1288,13 +1286,11 @@ def mount_converted_schema(
     converted: dict[str, Any],
     location: SchemaLocation | None,
     container: str = "",
-    home: str | None = None,
 ) -> dict[str, Any]:
     """Locate a JSON Schema converted from a value of a document at the location of that value (L0).
 
     Its references are local: below ``container``, the pointer the parser keeps the schema at in the document, or
-    to its own root. Their edges name the locations their targets are mounted at, and resolve in ``home``, the
-    document the parser keeps the schema in when that is not the document of the value.
+    to its own root. Their edges name the locations their targets are mounted at.
     """
     if location is None or (graph := parser._schema_graph) is None:
         return converted  # pragma: no cover - the values a parser converts are in documents it has indexed
@@ -1304,7 +1300,7 @@ def mount_converted_schema(
 
     document = located_document(parser, location)
     graph.record(document).converted.add(location)
-    return graph.mount(converted, location, document, parser._ref_reading("object"), ConvertedRefs(mounted_ref, home))
+    return graph.mount(converted, location, document, parser._ref_reading("object"), ConvertedRefs(mounted_ref, None))
 
 
 def add_id_callback(parser: SchemaDocumentsHost, obj: JsonSchemaObject, path: list[str]) -> None:

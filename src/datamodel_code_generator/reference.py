@@ -2045,8 +2045,10 @@ class ModelResolver:  # noqa: PLR0904
         """Add a reference and return the Reference object."""
         return self._add_ref_at(self.resolve_ref(ref) if not resolved else ref, ref)
 
-    def _add_ref_at(self, path: str, ref: str) -> Reference:
-        """Return the Reference at a resolved ``path``, added and named after ``ref``, its spelling, if it is new.
+    def _add_ref_at(self, path: str, ref: str, original_name: str | None = None) -> Reference:
+        """Return the Reference at a resolved ``path``, added if it is new.
+
+        It is named ``original_name``, or after ``ref``, its spelling.
 
         A reference ``_assigned_names`` names takes the name and duplicate name they give it. Row
         ``legacy-ref-drops-duplicate-name``: a name generated here keeps no duplicate name, so under
@@ -2057,7 +2059,7 @@ class ModelResolver:  # noqa: PLR0904
         """
         if reference := self.references.get(path):
             return reference
-        original_name = self.ref_original_name(ref, path) or self.ref_original_name(path, path)
+        original_name = original_name or self.ref_original_name(ref, path) or self.ref_original_name(path, path)
         # For PrimaryFirst strategy, use unique=True for external references
         # so that definitions in the main input file get priority for clean names
         use_unique = self.naming_strategy == NamingStrategy.PrimaryFirst and self._is_external_path(path)

@@ -1,0 +1,33 @@
+asyncapi: 3.0.0
+info:
+  title: Component keys that a pointer escapes
+  version: 1.0.0
+channels: {}
+components:
+  schemas:
+    Tilde~Note:
+      schema:
+        type: object
+        properties:
+          text:
+            type: string
+    Slash/Note:
+      schema:
+        type: object
+        properties:
+          pages:
+            type: integer
+    Space Note:
+      schema:
+        type: object
+        properties:
+          lines:
+            type: integer
+    Avro~Note:
+      schemaFormat: application/vnd.apache.avro;version=1.9.0
+      schema:
+        type: record
+        name: AvroNote
+        fields:
+          - name: id
+            type: string
