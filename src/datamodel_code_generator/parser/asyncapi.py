@@ -463,8 +463,7 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         )
         self._graph.mount_in(context.raw_obj, INTERNAL_SCHEMA_CONTAINER, converted_schema_key, converted_schema)
         root_path = [*context.root_parts, f"#/{INTERNAL_SCHEMA_CONTAINER}", converted_schema_key]
-        root = self._schema(name, converted_schema, root_path, context, location=location)
-        schemas = [root] if include_root_schema else []
+        schemas = [self._schema(name, converted_schema, root_path, context)] if include_root_schema else []
         schemas.extend(
             self._schema(
                 schema_name,
@@ -582,8 +581,7 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
                 return [self._schema(name, raw_schema, path, location=location)]
             case "avro":
                 converted_schema, context = self._converted_avro_schema(name, raw_schema, path, location)
-                path = context.root_parts
-                return [self._schema(name, converted_schema, path, context, parse_as_file=True, location=location)]
+                return [self._schema(name, converted_schema, context.root_parts, context, parse_as_file=True)]
             case "protobuf":
                 from datamodel_code_generator.parser.protobuf import _convert_protobuf_schema_data  # noqa: PLC0415
 
@@ -1080,8 +1078,9 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         """Parse one schema a document holds, in the document context it is read in, the first time its path is met."""
         if parsed_roots_recording():
             role = "avro" if schema.parse_as_file else "declared"
-            converted = schema.location is not None and self._graph.is_converted(schema.location)
-            record_parsed_root(role, schema.location, schema.path, schema.raw_schema if converted else None)
+            location = schema.location or self._raw_location(schema.raw_schema)
+            converted = location is not None and self._graph.is_converted(location)
+            record_parsed_root(role, location, schema.path, schema.raw_schema if converted else None)
         with self._asyncapi_context(schema.context):
             if schema.parse_as_file:
                 self._parse_file(schema.raw_schema, schema.name, schema.path)

@@ -330,8 +330,9 @@ def _recorded_nodes(
 ) -> Iterator[tuple[str, tuple[str, ...], tuple[str, ...], YamlValue]]:
     """Yield the role, tokens, model key and node of each schema of the document the parser recorded.
 
-    A schema of another document is left out, and so is the parse of one that the AsyncAPI walk declares. The schema a
-    component's Multi Format Schema Object holds is that component.
+    A schema of another document is left out, and so is the parse of one that the AsyncAPI walk declares. The schema the
+    walk declares inside a component, as its Multi Format Schema Object holds it, is that component; a reference to a
+    `schema` member of any other component names a schema of its own.
     """
     main = next(location.document for role, location, *_ in parsed if role == "document")
     declared = {location for role, location, *_ in parsed if role in _DECLARED_ROLES}
@@ -340,7 +341,7 @@ def _recorded_nodes(
             continue
         tokens = location.tokens
         node = descend(cast("Any", document), tokens, "canonical") if converted is None else converted
-        if tokens[:2] == _COMPONENT_SCHEMAS and tokens[3:] == ("schema",):
+        if location in declared and tokens[:2] == _COMPONENT_SCHEMAS and tokens[3:] == ("schema",):
             tokens = tokens[:3]
         yield role, tokens, key, _ConvertedDocument(as_mapping(node)) if role == "avro" else node
 

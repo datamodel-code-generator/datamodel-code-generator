@@ -127,6 +127,7 @@ openapi-enums-outside-components	main/main_recommend_options/recommend_options_f
 openapi-enums-outside-components-api	main/main_recommend_options/recommend_options_for_schemas[openapi-enums-outside-components-api].stdout.txt
 openapi-property-of-shared-schema	main/main_recommend_options/recommend_options_for_schemas[openapi-property-of-shared-schema].stdout.txt
 openapi-schema-key-component	main/main_recommend_options/recommend_options_for_schemas[openapi-schema-key-component].stdout.txt
+openapi-schema-key-reference	main/main_recommend_options/recommend_options_for_schemas[openapi-schema-key-reference].stdout.txt
 openapi-scopes	main/main_recommend_options/recommend_options_for_schemas[openapi-scopes].stdout.txt
 parameters-content-api	main/main_recommend_options/recommend_options_for_schemas[parameters-content-api].stdout.txt
 parameters-content-item-schema-paths	main/main_recommend_options/recommend_options_for_schemas[parameters-content-item-schema-paths].stdout.txt

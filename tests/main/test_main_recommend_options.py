@@ -309,6 +309,7 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
             "enums_outside_components.yaml", ["--openapi-scopes", "api"], id="openapi-enums-outside-components-api"
         ),
         pytest.param("schema_key_component.yaml", [], id="openapi-schema-key-component"),
+        pytest.param("schema_key_reference.yaml", [], id="openapi-schema-key-reference"),
         pytest.param(
             "parameters_ignored_headers.yaml", ["--openapi-scopes", "api"], id="parameters-ignored-headers-api"
         ),

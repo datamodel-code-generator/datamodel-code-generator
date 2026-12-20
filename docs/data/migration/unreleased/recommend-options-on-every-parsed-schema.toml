@@ -19,6 +19,7 @@ covers = [
     "main/main_recommend_options/recommend_options_for_schemas[openapi-enums-outside-components-api].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[openapi-enums-outside-components].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[openapi-property-of-shared-schema].stdout.txt",
+    "main/main_recommend_options/recommend_options_for_schemas[openapi-schema-key-reference].stdout.txt",
     "main/main_recommend_options/recommend_options_for_schemas[schema-outside-components].stdout.txt",
     "main/main_recommend_options/recommend_options_reports_keys_that_are_no_strings_as_not_measured[asyncapi-channel].stdout.txt",
 ]
