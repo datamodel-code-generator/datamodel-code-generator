@@ -1,8 +1,0 @@
-[[change]]
-id = "gate-cell-rows-name-records"
-category = "harness"
-title = "Gate cell rows name the change records that cover them"
-summary = "The JSON rows of the behaviour diff gate gain a records field with the ids of the change records that cover the cell; the package writes the same output."
-covers = [
-    "behaviour_diff_script/cells_of_pinned_versions_in_the_report.txt",
-]
