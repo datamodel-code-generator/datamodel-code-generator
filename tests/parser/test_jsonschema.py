@@ -848,7 +848,7 @@ def test_parse_deferred_json_pointer_rejects_invalid_array_index(ref: str, match
         parser.parse_json_pointer({"items": [{}]}, ref, [])
 
 
-@pytest.mark.skipif(
+@pytest.mark.skipif(  # ruff: ignore[banned-api]
     sys.get_int_max_str_digits() == 0,
     reason="the int string-conversion length limit is switched off",
 )
@@ -1501,7 +1501,7 @@ def test_json_schema_ref_url_from_local_http_path_symlink_escape(tmp_path: Path)
     try:
         local_schema.symlink_to(outside_schema)
     except OSError as exc:  # pragma: no cover
-        pytest.skip(f"symlink creation is not supported: {exc}")
+        pytest.skip(f"symlink creation is not supported: {exc}")  # ruff: ignore[banned-api]
 
     parser = JsonSchemaParser("", allow_remote_refs=False, http_local_ref_path=schema_store)
 

@@ -746,25 +746,22 @@ def test_heki_reports_private_access_of_the_concern_modules(tmp_path: Path) -> N
 def test_host_contracts_cover_the_files_where_slf001_is_off() -> None:
     """The concern modules of the host contracts (``host-concerns``) are exactly the files where ruff's SLF001 is off.
 
-    ruff's ``banned-api`` holds ``sys._getframe`` in the same files, which a negated per-file ignore names.
+    ruff's ``banned-api`` stays enabled on all files so ``sys._getframe`` is banned there too.
     """
-    ignores = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["ruff"]["lint"][
-        "per-file-ignores"
-    ]
+    lint = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["ruff"]["lint"]
+    ignores = lint["per-file-ignores"]
     globs = [glob for glob, rules in ignores.items() if glob.startswith("src/") and "private-member-access" in rules]
-    (banned,) = [glob for glob, rules in ignores.items() if "banned-api" in rules]
-    head, alternatives, tail = re.fullmatch(r"!(.*)\{(.*)\}(.*)", banned).groups()
-    banned_globs = [f"{head}{alternative}{tail}" for alternative in alternatives.split(",")]
+    assert "banned-api" not in lint.get("ignore", [])
+    assert not [glob for glob, rules in ignores.items() if "banned-api" in rules]
     host = tomllib.loads((HAND_WRITTEN / "host_private.toml").read_text(encoding="utf-8"))
     concerns = host["groups"]["host-concerns"]
 
-    def scopes(relative: str) -> tuple[bool, bool, bool]:
+    def scopes(relative: str) -> tuple[bool, bool]:
         inside = relative.startswith(f"{PACKAGE}/")
         module = relative.removeprefix("src/").removesuffix(".py").removesuffix("/__init__").replace("/", ".")
         return (
             any(fnmatchcase(relative, glob) for glob in globs),
             inside and any(fnmatchcase(module, pattern) for pattern in concerns),
-            any(fnmatchcase(relative, glob) for glob in banned_globs),
         )
 
     named = {
@@ -785,7 +782,7 @@ def test_host_contracts_cover_the_files_where_slf001_is_off() -> None:
         if len(set(scopes(relative := path.relative_to(ROOT).as_posix()))) > 1
     ]
 
-    inside, outside = (True, True, True), (False, False, False)
+    inside, outside = (True, True), (False, False)
     assert (named, scopes("tests/parser/_x.py"), differing) == (
         {
             "parser/_new/x.py": inside,

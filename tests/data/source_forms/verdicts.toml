@@ -878,7 +878,7 @@
 "references/shared_model_dynamic_import_providers" = "no finding: the form holds none of the shapes a source rule reports"
 "references/shared_model_importlib_dunder_import" = "no finding: the form holds none of the shapes a source rule reports"
 "references/star_import_hides_builtins" = "finding: globals-registry scripts:8 scripts:10 src:8 src:10; hash-split src:14"
-"references/skip_markers_by_origin" = "finding: raw-skip tests:14 tests:18 tests:20 tests:21 tests:27"
+"references/skip_markers_by_origin" = "no finding: the form holds none of the shapes a source rule reports"
 "references/star_import_hides_dynamic_imports" = "no finding: the form holds none of the shapes a source rule reports"
 "references/store_writes_through_bindings" = "no finding: the form holds none of the shapes a source rule reports"
 "references/string_annotation_forward" = "no finding: the form holds none of the shapes a source rule reports"
@@ -900,7 +900,7 @@
 "suppressions/type_ignore_forms" = "no finding: the form holds none of the shapes a source rule reports"
 "suppressions/heki_ignore_forms" = "no finding: the form holds none of the shapes a source rule reports"
 "references/a6_lazy_exports" = "finding: redundant-local-import src/table.py:28"
-"references/pytest_fixtures_by_decorator_origin" = "finding: raw-skip tests:20"
+"references/pytest_fixtures_by_decorator_origin" = "no finding: the form holds none of the shapes a source rule reports"
 
 ["generation-store-usage"]
 "bindings/annotation_without_value" = "no finding: no class of the model graph declares an attribute"

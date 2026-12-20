@@ -26,7 +26,7 @@ ENABLED = "DATAMODEL_CODE_GENERATOR_FASTAPI_TYPING_E2E"
 
 def _require_enabled() -> None:
     if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+        pytest.skip(f"{ENABLED} enables type checking generated packages")  # ruff: ignore[banned-api]
 
 
 @pytest.mark.parametrize(

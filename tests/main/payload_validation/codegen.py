@@ -357,13 +357,13 @@ def _skip_stated_msgspec_limit(
 ) -> None:
     """Skip a case whose generation warns about what its msgspec models cannot decode or check."""
     if (limit := generated_model_cache.get("limits", {}).get(_cache_key(case, backend))) is not None:
-        pytest.skip(f"{case.id} [{backend.value}]: generation states a msgspec limit: {limit}")
+        pytest.skip(f"{case.id} [{backend.value}]: generation states a msgspec limit: {limit}")  # ruff: ignore[banned-api]
 
 
 def _skip_below_stated_floor(case: SchemaCase, generated_model_cache: dict[str, Any], backend: PayloadBackend) -> None:
     """Skip a case whose generation states that its models need a newer Pydantic than the installed one."""
     if (floor := runtime_below_stated_floor(case, generated_model_cache, backend)) is not None:
-        pytest.skip(f"{case.id} [{backend.value}]: the generated models need pydantic>={floor}")
+        pytest.skip(f"{case.id} [{backend.value}]: the generated models need pydantic>={floor}")  # ruff: ignore[banned-api]
 
 
 def load_generated_payload_runtime(

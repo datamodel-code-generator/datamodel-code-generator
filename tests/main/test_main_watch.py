@@ -1067,7 +1067,7 @@ def test_watch_cli_regenerates_file_output_on_change(tmp_path: Path) -> None:
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
-@pytest.mark.skipif(
+@pytest.mark.skipif(  # ruff: ignore[banned-api]
     os.name == "nt" or os.geteuid() == 0,
     reason="removing every permission denies reading only to an unprivileged POSIX user",
 )
@@ -2930,7 +2930,7 @@ def test_target_watch_registers_the_remote_lock_like_the_model_run(
     assert_output("\n".join(report) + "\n")
 
 
-@pytest.mark.skipif(find_spec("grpc_tools") is None, reason="requires the protobuf extra")
+@pytest.mark.skipif(find_spec("grpc_tools") is None, reason="requires the protobuf extra")  # ruff: ignore[banned-api]
 def test_regular_generation_does_not_load_watch_dependency_collector(tmp_path: Path) -> None:
     formatter_directory = tmp_path / "formatter"
     schema_directory = tmp_path / "schemas"
@@ -3581,7 +3581,7 @@ def test_watch_cli_regenerates_on_xmlschema_include_change(tmp_path: Path) -> No
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
-@pytest.mark.skipif(find_spec("grpc_tools") is None, reason="requires the protobuf extra")
+@pytest.mark.skipif(find_spec("grpc_tools") is None, reason="requires the protobuf extra")  # ruff: ignore[banned-api]
 def test_watch_cli_regenerates_on_protobuf_import_change(tmp_path: Path) -> None:
     schema_dir = tmp_path / "schemas"
     shutil.copytree(WATCH_DATA_PATH / "protobuf_import", schema_dir)
@@ -3610,7 +3610,7 @@ def test_watch_cli_regenerates_on_protobuf_import_change(tmp_path: Path) -> None
         _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
-@pytest.mark.skipif(find_spec("grpc_tools") is None, reason="requires the protobuf extra")
+@pytest.mark.skipif(find_spec("grpc_tools") is None, reason="requires the protobuf extra")  # ruff: ignore[banned-api]
 def test_watch_cli_recovers_when_an_existing_protobuf_import_adds_a_missing_nested_import(tmp_path: Path) -> None:
     schema_dir = tmp_path / "schemas"
     shutil.copytree(WATCH_DATA_PATH / "protobuf_import", schema_dir)

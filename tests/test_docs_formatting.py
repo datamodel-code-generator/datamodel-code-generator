@@ -17,7 +17,7 @@ DATA = Path(__file__).parent / "data"
 MODEL_PATH = "docs_formatting/model.py"
 
 
-@pytest.mark.skipif(Version(version("ruff")) < Version("0.16.6"), reason="Requires Ruff Markdown formatting")
+@pytest.mark.skipif(Version(version("ruff")) < Version("0.16.6"), reason="Requires Ruff Markdown formatting")  # ruff: ignore[banned-api]
 @pytest.mark.parametrize("kind", ["fixture", "golden", "stdout_file", "stdout", "extra", "readme", "quick_start"])
 def test_documentation_formatting_preserves_generated_examples(kind: str, monkeypatch: pytest.MonkeyPatch) -> None:
     """Real Ruff formats surrounding prose examples while keeping generated fixtures verbatim.

@@ -16,7 +16,7 @@ from tests.conftest import assert_output
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "generate_changelog.sh"
 
 
-@pytest.mark.skipif(shutil.which("jq") is None, reason="generate_changelog.sh requires jq")
+@pytest.mark.skipif(shutil.which("jq") is None, reason="generate_changelog.sh requires jq")  # ruff: ignore[banned-api]
 @needs("posix")
 @pytest.mark.parametrize("repo", [None, "datamodel-code-generator/datamodel-code-generator", "another/project"])
 def test_prepend_release_entry_replaces_existing_tag(tmp_path: Path, repo: str | None) -> None:

@@ -58,7 +58,6 @@ output-name	source_rules/rule_reports_its_site_and_not_the_near_miss[output-name
 portable-names	source_rules/rule_reports_its_site_and_not_the_near_miss[portable-names].txt
 posix-only-call	source_rules/rule_reports_its_site_and_not_the_near_miss[posix-only-call].txt
 private-reexport	source_rules/rule_reports_its_site_and_not_the_near_miss[private-reexport].txt
-raw-skip	source_rules/rule_reports_its_site_and_not_the_near_miss[raw-skip].txt
 redundant-local-import	source_rules/rule_reports_its_site_and_not_the_near_miss[redundant-local-import].txt
 restating-docstring	source_rules/rule_reports_its_site_and_not_the_near_miss[restating-docstring].txt
 unused-private-global	source_rules/rule_reports_its_site_and_not_the_near_miss[unused-private-global].txt

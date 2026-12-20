@@ -256,9 +256,6 @@ lint.per-file-ignores."!src/datamodel_code_generator/_runtime/**" = [
   # generated packages with its comments, so it keeps the rule.
   "too-many-arguments",
 ]
-lint.per-file-ignores."!src/datamodel_code_generator/{model/_field_imports,parser/_*}.py" = [
-  "banned-api", # The ban holds sys._getframe where private-member-access is off; elsewhere that rule reports it.
-]
 lint.per-file-ignores."scripts/*.py" = [
   "D1",                         # scripts are no public API: a docstring is written where it says more than the names
   "implicit-namespace-package", # no implicit namespace
@@ -364,10 +361,18 @@ lint.per-file-ignores."tests/**/*.py" = [
   "too-many-public-methods",            # too many public methods in test classes is fine
   "too-many-statements",                # can have longer test methods
 ]
+lint.flake8-tidy-imports.banned-api."pytest.importorskip".msg = "use needs() from tests.capabilities instead"
+lint.flake8-tidy-imports.banned-api."pytest.mark.skip".msg = "use needs() from tests.capabilities instead"
+lint.flake8-tidy-imports.banned-api."pytest.mark.skipif".msg = "use needs() from tests.capabilities instead"
+lint.flake8-tidy-imports.banned-api."pytest.skip".msg = "use needs() from tests.capabilities instead"
 lint.flake8-tidy-imports.banned-api."sys._getframe".msg = """\
   sys._getframe is private to CPython. heki's host contracts cannot name another module's members yet, so this ban \
   keeps new uses out of the modules they check.\
   """
+lint.flake8-tidy-imports.banned-api."unittest.skip".msg = "use needs() from tests.capabilities instead"
+lint.flake8-tidy-imports.banned-api."unittest.skipIf".msg = "use needs() from tests.capabilities instead"
+lint.flake8-tidy-imports.banned-api."unittest.SkipTest".msg = "use needs() from tests.capabilities instead"
+lint.flake8-tidy-imports.banned-api."unittest.skipUnless".msg = "use needs() from tests.capabilities instead"
 lint.isort = { known-first-party = [
   "datamodel_code_generator",
   "tests",

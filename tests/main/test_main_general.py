@@ -8404,7 +8404,7 @@ def test_all_exports_includes_generate_config() -> None:
             family,
             target,
             formatters,
-            marks=pytest.mark.skipif(
+            marks=pytest.mark.skipif(  # ruff: ignore[banned-api]
                 formatters == ["black", "isort"]
                 and not datamodel_code_generator.format.is_supported_in_black(PythonVersion(f"3.{target[1:]}")),
                 reason="Installed Black does not support this target",

@@ -14,7 +14,6 @@ exit: 0
   "source-rule:redundant-local-import": {},
   "source-rule:clone-bodies": {},
   "source-rule:flaky-test-workarounds": {},
-  "source-rule:raw-skip": {},
   "source-rule:dead-capability": {},
   "source-rule:never-run": {},
   "source-rule:posix-only-call": {},

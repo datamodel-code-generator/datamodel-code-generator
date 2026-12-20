@@ -29,7 +29,7 @@ from .payload_validation.json_schema_suite import (
 def json_schema_suite_root() -> Path:
     """Return the configured JSON-Schema-Test-Suite checkout path."""
     if not (raw_path := os.environ.get("JSON_SCHEMA_TEST_SUITE_PATH")):
-        pytest.skip("JSON_SCHEMA_TEST_SUITE_PATH is required for JSON-Schema-Test-Suite conformance")
+        pytest.skip("JSON_SCHEMA_TEST_SUITE_PATH is required for JSON-Schema-Test-Suite conformance")  # ruff: ignore[banned-api]
     suite_root = Path(raw_path)
     if not suite_root.is_dir():  # pragma: no cover
         pytest.fail(f"JSON-Schema-Test-Suite checkout does not exist: {suite_root}")
