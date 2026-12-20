@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "sales.Order": {
+      "type": "object",
+      "properties": {
+        "invoice": {
+          "$ref": "#/$defs/sales.Invoice"
+        }
+      }
+    },
+    "sales.Invoice": {
+      "type": "object",
+      "properties": {
+        "order": {
+          "$ref": "#/$defs/sales.Order"
+        },
+        "customer": {
+          "$ref": "#/x-customer"
+        }
+      }
+    }
+  },
+  "x-customer": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string"
+      }
+    }
+  }
+}

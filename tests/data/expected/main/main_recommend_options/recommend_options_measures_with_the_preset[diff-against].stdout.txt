@@ -45,6 +45,12 @@ Trial  3 candidates generated in memory without formatting; nothing written
   unconstrained: fields that dcg warns it generates without some of their constraints
   renamed: classes a candidate renames between --diff-against and the input
 
+Changes from the current configuration (current -> recommended)
+  5 of 11 classes matched by schema location renamed (0 only renumbered), 0 removed, 0 added, e.g.
+    User2 -> UserUpdatedPublishMessage1PayloadUser   at (root) > channels > user/updated > publish > message > oneOf 0 > payload > user
+    User3 -> UserUpdatedPublishMessage2PayloadUser   at (root) > channels > user/updated > publish > message > oneOf 1 > payload > user
+    User1 -> UserDeletedUser   at components/schemas/UserDeleted > user
+
 Notes
   - The rules were calibrated on the 20261017 presets.
   - --diff-against events_inline_trait_headers.yaml: The counts that read a generation come from one

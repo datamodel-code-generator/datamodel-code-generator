@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "sales.Order": {
+      "type": "object",
+      "properties": {
+        "shipment": {
+          "$ref": "#/x-shared/Shipment"
+        }
+      }
+    },
+    "stock.Product": {
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-shared": {
+    "Shipment": {
+      "type": "object",
+      "properties": {
+        "parcel": {
+          "$ref": "#/x-shared/Parcel"
+        }
+      }
+    },
+    "Parcel": {
+      "type": "object",
+      "properties": {
+        "order": {
+          "$ref": "#/$defs/sales.Order"
+        }
+      }
+    }
+  }
+}

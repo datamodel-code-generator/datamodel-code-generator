@@ -1,0 +1,12 @@
+asyncapi: 2.6.0
+info: {title: Orders, version: 1.1.0}
+channels:
+  orders: {publish: {message: {$ref: '#/components/messages/Order'}}}
+  refunds: {publish: {message: {$ref: '#/components/messages/Refund'}}}
+components:
+  messages:
+    Order:
+      headers: {type: object, properties: {traceId: {type: string}, tenant: {type: string}}}
+      payload: {type: object, properties: {status: {type: string, enum: [open, paid]}}}
+    Refund:
+      payload: {type: object, properties: {status: {type: string, enum: [asked, done]}}}

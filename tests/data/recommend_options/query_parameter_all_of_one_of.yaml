@@ -1,0 +1,28 @@
+openapi: 3.1.0
+info: {title: Orders, version: 1.0.0}
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      parameters:
+        - name: filter
+          in: query
+          style: deepObject
+          schema:
+            allOf:
+              - {$ref: '#/components/schemas/query.Filter'}
+              - oneOf:
+                  - {type: object, properties: {limit: {type: integer}}}
+                  - {type: object, properties: {page: {type: integer}}}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Order'}
+components:
+  schemas:
+    Order: {type: object, properties: {line: {$ref: '#/components/schemas/shop.Line'}}}
+    Status: {type: string, enum: [open, closed]}
+    query.Filter: {type: object, properties: {status: {$ref: '#/components/schemas/Status'}}}
+    shop.Line: {type: object, properties: {sku: {type: string}}}

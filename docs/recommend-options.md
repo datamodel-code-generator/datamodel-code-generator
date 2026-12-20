@@ -307,13 +307,17 @@ datamodel-codegen --input openapi.yaml --input-file-type openapi --recommend-opt
   once however many operations name it.
   For AsyncAPI, it measures the schemas generation parses: the component schemas, the payloads and headers of messages,
   and those of traits, bindings, channel parameters and replies, including multi-format schema objects.
-  For both, a schema outside `components/schemas` that a `$ref` names, such as `#/x-status`, counts as a component unless
-  the report already counts it as a body or a parameter, and a cycle of dotted namespaces through it counts too. A
-  schema that a YAML anchor puts in two places counts for each, as each gets a class.
-- For OpenAPI and AsyncAPI, the counts come from a generation of your configuration in memory. For JSON Schema, only the
-  count of definitions that hold a `const` and no type does. Where the generation fails and you set no `--preset`, these
-  counts come from one with the latest `standard` preset, and the notes say so with the error. Where that fails too, or
-  you set a preset, the notes list the counts that are not measured, and the rules that read them do not apply.
+  For JSON Schema, it measures the entries of `$defs` and `definitions` and the root.
+  For all three, a schema outside these that a `$ref` names by a pointer into the same document, such as `#/x-status`,
+  counts as a component unless the report already counts it as a body, a parameter, or an inline object or enum, and a
+  cycle of dotted namespaces through it counts too. A schema that a YAML anchor puts in two places counts for each, as
+  each gets a class. Query parameters get no class of their own without the `parameters` scope, so only a class written
+  for the schema of one, such as an inline object or an `allOf` of two models, closes a cycle.
+- For OpenAPI and AsyncAPI, the counts come from a generation of your configuration in memory. For JSON Schema, the count
+  of definitions that hold a `const` and no type does, and so do the schemas outside the definitions. Where the
+  generation fails and you set no `--preset`, these counts come from one with the latest `standard` preset, and the notes
+  say so with the error. Where that fails too, or you set a preset, the notes list the counts that are not measured, and
+  the rules that read them do not apply; the other counts of a JSON Schema are then those of its definitions and root.
 - Generation reads the `definitions` of a Swagger 2.0 document with `--input-file-type jsonschema`, so that is how it
   is analysed. With `--input-file-type openapi`, generation finds no models in it; the report says so and prints no
   command or `pyproject.toml` block.
@@ -366,7 +370,8 @@ never written; the reports call this matching by schema location. The locations 
 the JSON Pointer that `--emit-model-metadata` writes as `source_ref`: the named schema or operation, then each inline
 step after `>` (a property reads as its name, a union branch `oneOf 0`, an array item `item`).
 
-A candidate whose generation fails is listed as rejected with a one-line reason and never selected. If every
+A candidate whose generation fails is listed as rejected with a one-line reason and never selected. Where only the
+`--diff-against` document stops the current configuration, the report still shows the changes from it. If every
 candidate fails, the options are the rules' recommendation alone. The candidates share the parsed input and fetch each
 remote document once; they print nothing, and the notes say which input type the trial read when it was not given.
 With `--generate-server` or `--generate-client`, the trial compares the models only.

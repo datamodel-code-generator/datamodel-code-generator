@@ -679,7 +679,7 @@ def _select(
     selected = trial.selected
     migration = (
         location_changes(current.records, selected.records)
-        if selected is not None and selected is not current and current.error is None
+        if selected is not None and selected is not current and (current.error is None or current.records)
         else None
     )
     recommendation.trial = replace(trial, ranking=rank(trial.outcomes), current=current, migration=migration)

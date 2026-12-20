@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Catalog",
+  "type": "object",
+  "properties": {
+    "orders": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sales.Order"
+      }
+    }
+  },
+  "$defs": {
+    "sales.Order": {
+      "type": "object",
+      "properties": {
+        "catalog": {
+          "$ref": "#"
+        }
+      }
+    },
+    "stock.Product": {
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

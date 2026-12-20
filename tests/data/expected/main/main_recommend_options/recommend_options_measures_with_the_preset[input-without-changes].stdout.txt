@@ -1,0 +1,62 @@
+Option recommendations (experimental; full mode; rules 2026-12-17)
+
+Schema  AsyncAPI 2.6.0
+  components                       0, 2 operations
+  inline objects / enums           0 / 2, nesting depth 0
+  shared property names            1 (status x2)
+  inline names = component names   0
+  repeated inline objects / enums  0 of 0 shapes / 0 of 0 value sets
+  titled components                0: 0 shared titles (none), 0 equal another key, 0 equal their own key
+  inline titles                    0 objects, most repeated 0 (none)
+  unions                           0 oneOf/anyOf, 0 with a discriminator, 0 inline variants
+  union branch tags                0 tagged, 0 single required key, 0 tagged only through allOf $ref, 0 copy their parent
+  component keys                   none; 0 dotted in 0 namespaces
+  constraint keywords              uniqueItems 0, patternProperties 0 (0 beyond a typed map), multipleOf 0, OpenAPI 3.0 nullable 0, boolean exclusive bounds 0
+  formats                          0 (none), decimal 0; int32/int64 0, ranges not enforced
+  integer/number/boolean schemas   0
+
+Start from  --preset standard-py314-20261217
+
+Add (1 option)
+  --naming-strategy enclosing-model   [naming.qualify-shared-inline-names]
+      Inline schemas under different parents share property names (names: 1, e.g. status x2; inline
+      names equal to a component name: 0). Numbered names (Status, Status1) depend on parse order
+      and shift when the schema grows; enclosing-model names each inline model after the model it is
+      built for, once, and leaves definitions their own names.
+      measured: GitHub REST API description: numbered names 663 -> 53; locations renamed between two
+      versions 17% -> 0.0%
+      measured: Petstore: Status and Status1 became OrderStatus and PetStatus
+      measured: Stripe API description: the expandable ID string of charge no longer displaces the
+      charge component (ChargeModel)
+      measured: SchemaStore workflow and tsconfig schemas: full-path doubled or lengthened names and
+      lost
+      trial: preset -> recommended: classes 5 -> 5, problem names 1 -> 0; 2 of 5 classes matched by
+      schema location renamed (0 only renumbered), 0 removed, 0 added, e.g.
+        Status -> OrderPayloadStatus   at components/messages/Order > payload > status
+        Status1 -> RefundPayloadStatus   at components/messages/Refund > payload > status
+
+Trial  3 candidates generated in memory without formatting; nothing written
+  candidate    classes   problems  numbered  long  doubled  displaced  median  unconstrained  renamed
+  current      rejected: Multiple AsyncAPI message traits define headers for events_message_headers_previous.yaml/#/components/messages/Order/traits
+  preset             5  1 (20.0%)         1     0        0          0      12              0        0
+  recommended        5   0 (0.0%)         0     0        0          0      13              0        0   selected
+  current: the configuration as set, without the preset; never selected
+  unconstrained: fields that dcg warns it generates without some of their constraints
+  renamed: classes a candidate renames between --diff-against and the input
+
+Notes
+  - The counts that read a generation come from one with --preset standard-py314-20261217, as one of
+    the configuration failed (Multiple AsyncAPI message traits define headers for
+    events_message_headers_previous.yaml/#/components/messages/Order/traits).
+  - The rules were calibrated on the 20261017 presets.
+
+Command
+  datamodel-codegen --input events_message_headers_previous.yaml --naming-strategy enclosing-model --output models.py --preset standard-py314-20261217 --target-python-version 3.14
+
+pyproject.toml
+  [tool.datamodel-codegen]
+  input = "events_message_headers_previous.yaml"
+  naming-strategy = "enclosing-model"
+  output = "models.py"
+  preset = "standard-py314-20261217"
+  target-python-version = "3.14"

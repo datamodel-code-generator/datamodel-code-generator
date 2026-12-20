@@ -1,0 +1,41 @@
+Option recommendations (experimental; quick mode; rules 2026-12-17)
+
+Schema  JSON Schema (https://json-schema.org/draft/2020-12/schema)
+  components                       2, 0 operations
+  inline objects / enums           1 / 0, nesting depth 1
+  shared property names            0 (none)
+  inline names = component names   0
+  repeated inline objects / enums  0 of 0 shapes / 0 of 0 value sets
+  titled components                0: 0 shared titles (none), 0 equal another key, 0 equal their own key
+  inline titles                    0 objects, most repeated 0 (none)
+  unions                           0 oneOf/anyOf, 0 with a discriminator, 0 inline variants
+  union branch tags                0 tagged, 0 single required key, 0 tagged only through allOf $ref, 0 copy their parent
+  component keys                   dotted (2 of 2); 2 dotted in 2 namespaces
+  constraint keywords              uniqueItems 0, patternProperties 0 (0 beyond a typed map), multipleOf 0, OpenAPI 3.0 nullable 0, boolean exclusive bounds 0
+  formats                          0 (none), decimal 0; int32/int64 0, ranges not enforced
+  integer/number/boolean schemas   0
+  root schema                      object model 0, title words 0
+
+Start from  --preset standard-py314-20261217
+
+Add (1 option)
+  --no-treat-dot-as-module   [dotted-keys.flat-when-namespaces-cycle]
+      Dotted keys (2, in 2 namespaces) reference each other in cycles (namespace groups: 1). As
+      modules, cycle members move to _internal.py, where same-named classes of different namespaces
+      get _1 suffixes; flat names avoid that.
+      measured: Stripe API description: Card_1 and Customer_1 disappear, problem names 158 -> 153
+      measured: Kubernetes apps/v1: no cycles, so modules stay (median name length 16 as modules, 32
+      flat)
+
+Notes
+  - The rules were calibrated on the 20261017 presets.
+
+Command
+  datamodel-codegen --input cycle_definition_property.json --preset standard-py314-20261217 --target-python-version 3.14 --no-treat-dot-as-module
+
+pyproject.toml
+  [tool.datamodel-codegen]
+  input = "cycle_definition_property.json"
+  preset = "standard-py314-20261217"
+  target-python-version = "3.14"
+  treat-dot-as-module = false

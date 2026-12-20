@@ -475,6 +475,27 @@ def test_recommend_options_for_schemas(
         pytest.param("shared_variant_tags_outside_components.yaml", [], id="variant"),
         pytest.param("anchors_outside_components.yaml", [], id="anchors"),
         pytest.param("anchor_parameters.yaml", ["--openapi-scopes", "api"], id="anchor-parameters-api"),
+        pytest.param("cycle_outside_definitions.json", [], id="json-schema-cycle"),
+        pytest.param("cycle_outside_definitions_two_hops.json", [], id="json-schema-cycle-two-hops"),
+        pytest.param("cycle_definition_property.json", [], id="json-schema-cycle-definition-property"),
+        pytest.param("cycle_inside_definition_namespace.json", [], id="json-schema-cycle-inside-namespace"),
+        pytest.param("cycle_root.json", [], id="json-schema-cycle-root"),
+        pytest.param("cycle_components_in_json_schema.json", [], id="json-schema-cycle-components"),
+        pytest.param("root_property_targets.json", [], id="json-schema-root-properties"),
+        pytest.param("anchor_outside_definitions.yaml", [], id="json-schema-anchor"),
+        pytest.param("query_parameter_filter.yaml", ["--openapi-scopes", "schemas", "paths"], id="parameter"),
+        pytest.param(
+            "query_parameter_filter.yaml",
+            ["--openapi-scopes", "schemas", "paths", "parameters"],
+            id="parameter-parameters",
+        ),
+        pytest.param(
+            "query_parameter_inline_object.yaml", ["--openapi-scopes", "schemas", "paths"], id="parameter-object"
+        ),
+        pytest.param("query_parameter_all_of.yaml", ["--openapi-scopes", "schemas", "paths"], id="parameter-all-of"),
+        pytest.param(
+            "query_parameter_all_of_one_of.yaml", ["--openapi-scopes", "schemas", "paths"], id="parameter-all-of-one-of"
+        ),
     ],
 )
 def test_recommend_options_follows_references_outside_components(
@@ -489,6 +510,12 @@ def test_recommend_options_follows_references_outside_components(
     A variant outside the components that two unions tag differently counts like a component. A schema that a YAML
     anchor puts in two places counts for each, as each gets a class: two extensions, a component and an extension, a
     property and an extension, and the parameters of two operations.
+
+    Of a JSON Schema, the same holds for a schema outside the definitions, the root included (#8312). A property of the
+    root that a definition refers to is counted once: an inline object or enum as that, any other as a component.
+    Generation writes no class for the query parameters without the ``parameters`` scope, so a parameter that is a
+    reference closes no cycle there (#8313); one that is an inline object, or an allOf of two models, gets a class whose
+    references do.
     """
     _recommend(
         tmp_path,
@@ -513,6 +540,18 @@ def test_recommend_options_follows_references_outside_components(
             id="diff-against",
         ),
         pytest.param([DATA_PATH / "openapi" / "ref_sibling_cycle_description.yaml"], [], ("quick",), id="openapi"),
+        pytest.param(
+            [INPUT_PATH / "events_message_headers.yaml", INPUT_PATH / "events_message_headers_previous.yaml"],
+            ["--diff-against", "events_message_headers_previous.yaml", "--output", "models.py"],
+            ("full",),
+            id="diff-against-changes",
+        ),
+        pytest.param(
+            [INPUT_PATH / "events_message_headers_previous.yaml", INPUT_PATH / "events_message_headers.yaml"],
+            ["--diff-against", "events_message_headers.yaml", "--output", "models.py"],
+            ("full",),
+            id="input-without-changes",
+        ),
     ],
 )
 def test_recommend_options_measures_with_the_preset(
@@ -521,7 +560,9 @@ def test_recommend_options_measures_with_the_preset(
     """Measure a schema the configuration cannot generate on a generation with the preset, and say so (#8308).
 
     The counts and the options that follow from them are those of that generation, also in the default mode, which
-    needs the size of the input, and for a --diff-against document.
+    needs the size of the input, and for a --diff-against document. Where only that document stops the current
+    configuration, it stays rejected and the report ends with the changes from its names of the input (#8318); where the
+    input does, there are no names and no such section.
     """
     _recommend(
         tmp_path,
