@@ -14,12 +14,10 @@ from argparse import Namespace
 from pathlib import Path
 from typing import TYPE_CHECKING, BinaryIO, cast
 
-import black
 import jsonschema
 import pydantic
 import pytest
 import tomllib
-from packaging import version
 
 from datamodel_code_generator import MIN_VERSION, Error, Formatter, InputFileType, chdir, generate, inferred_message
 from datamodel_code_generator import __main__ as main_module
@@ -57,7 +55,6 @@ from tests.capabilities import needs
 from tests.main.conftest import (
     DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
-    LEGACY_BLACK_SKIP,
     OPEN_API_DATA_PATH,
     TIMESTAMP,
     _assert_captured_output,
@@ -1330,10 +1327,6 @@ disable-warnings = true
         run_main_with_args(["--generate-cli-command"], capsys=capsys, derived_stdout=True)
 
 
-@pytest.mark.skipif(
-    version.parse(black.__version__) < version.parse("23.0.0"),
-    reason="black 22.x doesn't support Python 3.11 target version",
-)
 @freeze_time("2019-07-26")
 def test_pyproject_with_profile(output_file: Path, tmp_path: Path) -> None:
     pyproject_toml = """
@@ -1389,8 +1382,6 @@ target-python-version = "3.10"
         assert_error_message(capsys, "Profile 'nonexistent' not found in pyproject.toml")
 
 
-# Black 24.2.0 (its changelog, "Configuration") looks for the project root past a pyproject.toml without [tool.black].
-BLACK_SEARCHES_PAST_PYPROJECT_WITHOUT_BLACK_TABLE = version.parse(black.__version__) >= version.parse("24.2.0")
 BLACK_ARGS = ["--input", "schema.json", "--ignore-pyproject", "--formatters", "black"]
 
 
@@ -1399,15 +1390,7 @@ BLACK_ARGS = ["--input", "schema.json", "--ignore-pyproject", "--formatters", "b
     [
         pytest.param(["--input", "schema.json"], ".", id="project-configuration"),
         pytest.param(BLACK_ARGS, ".", id="black"),
-        pytest.param(
-            BLACK_ARGS,
-            "sub/inner",
-            id="black-ancestor",
-            marks=pytest.mark.skipif(
-                not BLACK_SEARCHES_PAST_PYPROJECT_WITHOUT_BLACK_TABLE,
-                reason="Installed black stops at a pyproject.toml without [tool.black]",
-            ),
-        ),
+        pytest.param(BLACK_ARGS, "sub/inner", id="black-ancestor", marks=needs("black-24.2")),
         pytest.param(["--all-jobs"], ".", id="jobs"),
     ],
 )
@@ -3165,7 +3148,6 @@ def test_pyproject_jobs_publish_more_files_than_the_open_file_limit(tmp_path: Pa
 
     The hard limit is lowered too, so that the command line cannot raise the soft one.
     """
-    pytest.importorskip("resource")
     schemas = tmp_path / "schemas"
     schemas.mkdir()
     for index in range(160):
@@ -3206,7 +3188,8 @@ output = "models"
 @pytest.fixture
 def lowered_open_file_limit() -> Iterator[int]:
     """Lower the soft limit on open files of the test process below the hard limit, and put the limits back after."""
-    resource = pytest.importorskip("resource")
+    import resource
+
     saved = resource.getrlimit(resource.RLIMIT_NOFILE)
     hard = saved[1]
     lowered = 4096 if hard == resource.RLIM_INFINITY else min(hard - 1, 4096)
@@ -3825,10 +3808,6 @@ def test_help_shows_new_options() -> None:
     assert_output(arg_parser.format_help())
 
 
-@pytest.mark.skipif(
-    version.parse(black.__version__) < version.parse("23.0.0"),
-    reason="black 22.x doesn't support Python 3.11 target version",
-)
 def test_pyproject_profile_inherits_base_settings(output_file: Path, tmp_path: Path) -> None:
     pyproject_toml = """
 [tool.datamodel-codegen]
@@ -3860,10 +3839,6 @@ target-python-version = "3.11"
         )
 
 
-@pytest.mark.skipif(
-    version.parse(black.__version__) < version.parse("23.0.0"),
-    reason="black 22.x doesn't support Python 3.11 target version",
-)
 @freeze_time("2019-07-26")
 def test_cli_args_override_profile_and_base(output_file: Path, tmp_path: Path) -> None:
     pyproject_toml = """
@@ -3981,7 +3956,6 @@ precise decimal arithmetic when validating values against the constraint.""",
     cli_args=["--use-decimal-for-multiple-of"],
     golden_output="main_kr/use_decimal_for_multiple_of.py",
 )
-@LEGACY_BLACK_SKIP
 @freeze_time("2019-07-26")
 def test_use_decimal_for_multiple_of(output_file: Path) -> None:
     """Generate Decimal types for fields with multipleOf constraint.

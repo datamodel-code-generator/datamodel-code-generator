@@ -124,7 +124,6 @@ if TYPE_CHECKING:
     from tests.main.conftest import InputFileTypeLiteral
 
 BLACK_VERSION = version.parse(black.__version__)
-BLACK_LT_233 = version.parse("23.3.0") > BLACK_VERSION
 
 
 class _GenerateParseAbort(BaseException):
@@ -1225,7 +1224,6 @@ new projects. The preset name pins generated Python syntax and backports.""",
     related_options=["--target-python-version"],
     primary=True,
 )
-@pytest.mark.skipif(BLACK_LT_233, reason="Installed black doesn't support Python 3.12 target version")
 @freeze_time(TIMESTAMP)
 def test_standard_preset_pydantic_v2(output_file: Path) -> None:
     run_main_and_assert(
@@ -1236,7 +1234,6 @@ def test_standard_preset_pydantic_v2(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(BLACK_LT_233, reason="Installed black doesn't support Python 3.12 target version")
 @freeze_time(TIMESTAMP)
 def test_generate_standard_preset_public_api_kwargs(output_file: Path) -> None:
     run_generate_file_and_assert(
@@ -1247,7 +1244,6 @@ def test_generate_standard_preset_public_api_kwargs(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(BLACK_LT_233, reason="Installed black doesn't support Python 3.12 target version")
 @freeze_time(TIMESTAMP)
 def test_generate_standard_preset_public_api_config(output_file: Path) -> None:
     config = GenerateConfig(
@@ -1396,7 +1392,6 @@ def test_standard_preset_pyproject_uses_final_output_model_type(output_file: Pat
 
 
 @freeze_time(TIMESTAMP)
-@pytest.mark.skipif(BLACK_LT_233, reason="Installed black doesn't support Python 3.12 target version")
 def test_standard_preset_msgspec_struct(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
@@ -1412,7 +1407,6 @@ def test_standard_preset_msgspec_struct(output_file: Path) -> None:
 
 
 @freeze_time(TIMESTAMP)
-@pytest.mark.skipif(BLACK_LT_233, reason="Installed black doesn't support Python 3.12 target version")
 def test_standard_preset_typed_dict(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
@@ -5705,10 +5699,6 @@ def test_use_specialized_enum_requires_python_311(
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support StrEnum formatting",
-)
 def test_use_specialized_enum_with_python_311_ok(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "string_enum.json",
@@ -8067,7 +8057,6 @@ def test_generate_extra_template_data_comment_object_is_safe() -> None:
 
 
 @needs("type-statements")
-@pytest.mark.skipif(version.parse(black.__version__) < version.parse("23.3.0"), reason="black too old")
 def test_generate_extra_template_data_comment_is_safe_for_type_statement() -> None:
     _generate_with_extra_template_comment(
         _EXTRA_TEMPLATE_COMMENT_ROOT_SCHEMA,

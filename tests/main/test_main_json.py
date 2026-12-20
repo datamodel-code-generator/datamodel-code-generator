@@ -4,9 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import black
 import pytest
-from packaging import version
 
 from datamodel_code_generator import chdir
 from datamodel_code_generator.__main__ import Exit
@@ -161,10 +159,6 @@ def test_main_http_json(mock_httpx_get: HttpxGetMockFactory, output_file: Path) 
     assert_httpx_get_kwargs(httpx_get_mock, expected_url="https://example.com/pet.json")
 
 
-@pytest.mark.skipif(
-    version.parse(black.__version__) < version.parse("23.3.0"),
-    reason="Require Black version 23.3.0 or later ",
-)
 def test_main_typed_dict_space_and_special_characters(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_DATA_PATH / "space_and_special_characters.json",

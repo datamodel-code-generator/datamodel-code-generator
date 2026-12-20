@@ -20,7 +20,6 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     _generated_model,
     assert_generated_model_json_invalid,
-    installed_pydantic_runs_target,
     run_main_and_assert,
     target_pydantic_args,
 )
@@ -34,28 +33,13 @@ MODEL_NAME = "Holder"
 STRING_PATTERN_TARGET = "2"
 """The target that predates compiled patterns (Pydantic 2.8) and keeps string patterns in type aliases."""
 ALIAS_PATTERN_TARGETS = (
-    pytest.param(
-        None,
-        id="target-unset",
-        marks=pytest.mark.skipif(
-            not installed_pydantic_runs_target("2.10"),
-            reason="Compiled alias patterns need Pydantic 2.8, and referenced aliases keep their names from 2.10",
-        ),
-    ),
+    pytest.param(None, id="target-unset"),
     pytest.param(STRING_PATTERN_TARGET, id="target-2"),
-    pytest.param(
-        "2.12",
-        id="target-2.12",
-        marks=pytest.mark.skipif(not installed_pydantic_runs_target("2.12"), reason="The target needs Pydantic 2.12"),
-    ),
+    pytest.param("2.12", id="target-2.12"),
 )
 """Each target with the oldest Pydantic that runs the alias patterns it writes."""
 TYPE_ALIAS = ["--use-type-alias"]
 DATACLASS = ["--output-model-type", "pydantic_v2.dataclass"]
-ALIAS_OF_ALIAS_RUNTIME = pytest.mark.skipif(
-    not installed_pydantic_runs_target("2.10"),
-    reason="Pydantic before 2.10 cannot fill a TypeAliasType that only names another one",
-)
 
 
 def _validation_results(namespace: dict[str, Any], fixture: str, target_pydantic_version: str | None) -> str:
@@ -93,13 +77,9 @@ def _validation_results(namespace: dict[str, Any], fixture: str, target_pydantic
             [*TYPE_ALIAS, "--target-python-version", "3.12"],
             marks=[
                 needs("type-statements"),
-                pytest.mark.skipif(
-                    not installed_pydantic_runs_target("2.10"),
-                    reason="Pydantic builds models that use type statements from 2.10",
-                ),
             ],
         ),
-        pytest.param("model", "reuse_model", [*TYPE_ALIAS, "--reuse-model"], marks=ALIAS_OF_ALIAS_RUNTIME),
+        pytest.param("model", "reuse_model", [*TYPE_ALIAS, "--reuse-model"]),
         ("model", "dataclass", [*TYPE_ALIAS, *DATACLASS]),
         ("collapse", "collapse", [*TYPE_ALIAS, "--collapse-root-models", "--field-constraints"]),
         ("nested", "nested", TYPE_ALIAS),
@@ -146,7 +126,6 @@ def test_type_alias_lookaround(
     assert_output(results, name="runtime")
 
 
-@ALIAS_OF_ALIAS_RUNTIME
 @pytest.mark.parametrize("target_pydantic_version", ALIAS_PATTERN_TARGETS)
 def test_type_alias_lookaround_reuse_scope_tree(output_dir: Path, target_pydantic_version: str | None) -> None:
     with warnings.catch_warnings(record=True) as recorded:

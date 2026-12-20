@@ -69,6 +69,22 @@ CAPABILITIES: dict[str, tuple[tuple[str, ...], str]] = {
         ("black<22.6",),
         "black before 22.6.0 has no Python 3.11 target version (TargetVersion.PY311), so it cannot format for 3.11",
     ),
+    "black-24.2": (
+        ("black>=24.2",),
+        "black before 24.2.0 stops at a pyproject.toml without a [tool.black] table",
+    ),
+    "external-black-py313": (
+        ("formatter==builtin|black>=24.8",),
+        "external black before 24.8.0 has no Python 3.13 target version",
+    ),
+    "external-black-py314": (
+        ("formatter==builtin|black>=25.9",),
+        "external black before 25.9.0 has no Python 3.14 target version",
+    ),
+    "pydantic-2.11": (
+        ("pydantic>=2.11",),
+        "Pydantic before 2.11.0 runs target 2, which does not validate compiled Pattern bounds",
+    ),
     "isort-before-6": (("isort<6",), "isort before 6 is below the version datamodel-code-generator will require"),
     "integer-literal-takes-int-only": (
         ("pydantic<2.10",),

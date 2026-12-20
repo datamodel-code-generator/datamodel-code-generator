@@ -23,7 +23,6 @@ from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
-import black
 import hypothesis
 import pytest
 from packaging import version
@@ -40,7 +39,7 @@ from datamodel_code_generator import (
 )
 from datamodel_code_generator.__main__ import Exit, main
 from datamodel_code_generator.arguments import arg_parser
-from datamodel_code_generator.format import Formatter, PythonVersion, PythonVersionMin, is_supported_in_black
+from datamodel_code_generator.format import Formatter, PythonVersionMin
 from tests.conftest import (
     _CURRENT_ITEMS,
     _compare_derived,
@@ -158,28 +157,6 @@ def _uses_external_test_default_formatter() -> bool:
     return not _uses_builtin_test_default_formatter()
 
 
-MSGSPEC_LEGACY_BLACK_SKIP = pytest.mark.skipif(
-    _uses_external_test_default_formatter()
-    and sys.version_info[:2] == (3, 12)
-    and version.parse(black.__version__) < version.parse("24.0.0"),
-    reason="msgspec.Struct formatting differs with python3.12 + black < 24",
-)
-
-LEGACY_BLACK_SKIP = pytest.mark.skipif(
-    _uses_external_test_default_formatter() and version.parse(black.__version__) < version.parse("24.0.0"),
-    reason="Type annotation formatting differs with black < 24",
-)
-
-BLACK_PY313_SKIP = pytest.mark.skipif(
-    _uses_external_test_default_formatter() and not is_supported_in_black(PythonVersion.PY_313),
-    reason=f"Installed black ({black.__version__}) doesn't support Python 3.13",
-)
-
-BLACK_PY314_SKIP = pytest.mark.skipif(
-    _uses_external_test_default_formatter() and not is_supported_in_black(PythonVersion.PY_314),
-    reason=f"Installed black ({black.__version__}) doesn't support Python 3.14",
-)
-
 BACKEND_GOLDEN_TARGET_ARGS = ("--target-python-version", "3.10")
 BACKEND_GOLDEN_CASES = (
     pytest.param(DataModelType.PydanticV2BaseModel.value, "pydantic_v2_BaseModel", id="pydantic-v2"),
@@ -189,7 +166,6 @@ BACKEND_GOLDEN_CASES = (
         DataModelType.MsgspecStruct.value,
         "msgspec_Struct",
         id="msgspec",
-        marks=MSGSPEC_LEGACY_BLACK_SKIP,
     ),
 )
 
