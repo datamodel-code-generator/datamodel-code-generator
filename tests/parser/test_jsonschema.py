@@ -318,7 +318,7 @@ def test_builtin_formatter_falls_back_for_custom_class_name_generator(monkeypatc
         lambda *_args, **_kwargs: pytest.fail("custom class-name hook reached generated formatter fast path"),
     )
     output = parser.parse()
-    assert_output(output, suffix=".py")
+    assert_output(output)
 
 
 def test_builtin_formatter_falls_back_for_custom_resolve_reference_action(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -348,7 +348,7 @@ def test_builtin_formatter_falls_back_for_custom_resolve_reference_action(monkey
         lambda *_args, **_kwargs: pytest.fail("custom resolve hook reached generated formatter fast path"),
     )
     output = parser.parse()
-    assert_output(output, suffix=".py")
+    assert_output(output)
 
 
 @pytest.fixture(autouse=True)
@@ -1828,7 +1828,7 @@ def test_parse_nested_array(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
         data_model_field_type=DataModelFieldBase,
     )
     parser.parse()
-    assert_output(dump_templates(list(parser.results)), suffix=".py")
+    assert_output(dump_templates(list(parser.results)))
 
 
 @pytest.mark.parametrize(

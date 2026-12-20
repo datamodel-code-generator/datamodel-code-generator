@@ -89,15 +89,15 @@ def make_config(
 
 
 def _dynamic_model_dumps(
-    schema: dict[str, Any],
-    validations: dict[str, dict[str, Any]],
+    schema: dict[str, object],
+    validations: dict[str, dict[str, object]],
     *,
     config: GenerateConfig | None = None,
     include_model_names: bool = False,
-) -> dict[str, Any]:
+) -> dict[str, object]:
     """Generate dynamic models, validate data, and return the validated dumps."""
     models = generate_dynamic_models(schema, config=config)
-    actual: dict[str, Any] = {}
+    actual: dict[str, object] = {}
     for model_name, data in validations.items():
         model = models[model_name]
         model_dump = model.model_validate(data).model_dump(mode="json")

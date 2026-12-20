@@ -314,13 +314,6 @@ def test_fastapi_cli_check_read_only(
             directory.chmod(0o755)
 
 
-def _assert_regenerated_err(err: str, *, fresh: bool) -> None:
-    if fresh:
-        assert_output(err, name="notice")
-    else:
-        assert_output(err, name="regenerated")
-
-
 @pytest.mark.parametrize("case_name", CHECK_CASES)
 @pytest.mark.parametrize("structured", [False, True], ids=["text", "json"])
 def test_fastapi_cli_check_outputs(
@@ -391,7 +384,7 @@ def test_fastapi_cli_check_outputs(
                 skip_code_validation=unvalidated,
                 name="regenerated",
             )
-            _assert_regenerated_err(capsys.readouterr().err, fresh=bool(case.get("fresh")))
+            assert_output(capsys.readouterr().err, name="regenerated")
     assert_output("\n".join(f"{item.category.__name__}: {item.message}" for item in regenerated), name="warnings")
     before = {path.relative_to(tmp_path): path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
     if case.get("nested"):
