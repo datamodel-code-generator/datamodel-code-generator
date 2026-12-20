@@ -9,9 +9,7 @@ from ipaddress import ip_address
 from pathlib import Path
 from typing import Any
 
-import pydantic
 import pytest
-from packaging import version
 
 from datamodel_code_generator import DataModelType, OpenAPIScope, OpenAPIVersion, PythonVersionMin
 from datamodel_code_generator.format import Formatter
@@ -857,10 +855,6 @@ def test_parse_all_parameters_duplicate_names_exception() -> None:
     assert "Parameter name 'duplicate_param' is used more than once." in str(exc_info.value)
 
 
-@pytest.mark.skipif(
-    version.parse(pydantic.VERSION) < version.parse("2.9.0"),
-    reason="Require Pydantic version 2.0.0 or later ",
-)
 def test_openapi_parser_array_called_fields_with_one_of_items() -> None:
     parser = OpenAPIParser(
         data_model_field_type=DataModelField,

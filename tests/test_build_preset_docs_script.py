@@ -9,10 +9,8 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import black
 import pytest
 import tomllib
-from packaging import version
 
 from datamodel_code_generator._format_types import PythonVersion
 from datamodel_code_generator.enums import DataModelType, DefaultValueType, ExtraFields, InputFileType
@@ -37,7 +35,6 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "build_preset_docs.py"
-BLACK_LT_233 = version.parse("23.3.0") > version.parse(black.__version__)
 RELEASED_DATES = frozenset(
     tomllib.loads((ROOT / "docs/data/migration/derived.toml").read_text(encoding="utf-8"))["presets"]
 )
@@ -61,7 +58,6 @@ def _released_presets_json(text: str) -> str:
     return json.dumps(presets, indent=2, ensure_ascii=False) + "\n"
 
 
-@pytest.mark.skipif(BLACK_LT_233, reason="Installed black doesn't support the Python 3.12 quick-start target")
 def test_build_preset_docs_check_is_up_to_date() -> None:
     subprocess.run([sys.executable, str(SCRIPT), "--check"], check=True)
 

@@ -19,14 +19,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast, get_type_hints
 from urllib.parse import urlparse
 
-import black
 import msgspec
 import pydantic
 import pytest
 import yaml
 from jsonschema import Draft202012Validator
 from jsonschema import ValidationError as SchemaValidationError
-from packaging import version
 
 from datamodel_code_generator import (
     MIN_VERSION,
@@ -71,14 +69,10 @@ from tests.main.conftest import (
     ALIASES_DATA_PATH,
     BACKEND_GOLDEN_CASES,
     BACKEND_GOLDEN_TARGET_ARGS,
-    BLACK_PY313_SKIP,
-    BLACK_PY314_SKIP,
     DATA_PATH,
     DEFAULT_VALUES_DATA_PATH,
     EXPERIMENTAL_MISSING_IMPORT_WARNING,
     JSON_SCHEMA_DATA_PATH,
-    LEGACY_BLACK_SKIP,
-    MSGSPEC_LEGACY_BLACK_SKIP,
     OPEN_API_DATA_PATH,
     TARGET_PYDANTIC_VERSION_CASES,
     TIMESTAMP,
@@ -2155,7 +2149,7 @@ def test_target_python_version(output_file: Path) -> None:
     )
 
 
-@BLACK_PY313_SKIP
+@needs("external-black-py313")
 def test_target_python_version_313_has_future_annotations(output_file: Path) -> None:
     with freeze_time(TIMESTAMP):
         run_main_and_assert(
@@ -2166,7 +2160,7 @@ def test_target_python_version_313_has_future_annotations(output_file: Path) -> 
         )
 
 
-@BLACK_PY314_SKIP
+@needs("external-black-py314")
 def test_target_python_version_314_no_future_annotations(output_file: Path) -> None:
     with freeze_time(TIMESTAMP):
         run_main_and_assert(
@@ -3755,7 +3749,6 @@ def test_main_without_field_constraints(output_file: Path) -> None:
     [
         pytest.param(
             "msgspec.Struct",
-            marks=LEGACY_BLACK_SKIP,
         ),
     ],
 )
@@ -4491,10 +4484,6 @@ def test_main_subclass_enum(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support the old style",
-)
 def test_main_specialized_enum(output_file: Path) -> None:
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "subclass_enum.json",
@@ -4504,10 +4493,6 @@ def test_main_specialized_enum(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support the old style",
-)
 @pytest.mark.cli_doc(
     options=["--no-use-specialized-enum"],
     option_description="""Disable specialized Enum classes for Python 3.11+ code generation.
@@ -6120,7 +6105,6 @@ def test_main_openapi_msgspec_ref_nullable_strict_nullable(output_file: Path, ex
     )
 
 
-@LEGACY_BLACK_SKIP
 @pytest.mark.parametrize(
     "output_model",
     [
@@ -6542,7 +6526,6 @@ def test_paths_ref_with_external_schema(output_file: Path) -> None:
     )
 
 
-@LEGACY_BLACK_SKIP
 @pytest.mark.benchmark
 @pytest.mark.cli_doc(
     options=["--collapse-root-models"],
@@ -9297,7 +9280,6 @@ def test_main_openapi_allof_with_required_inherited_edge_cases(output_file: Path
     )
 
 
-@LEGACY_BLACK_SKIP
 def test_main_openapi_allof_with_required_inherited_coverage(output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
@@ -9485,7 +9467,6 @@ def test_main_openapi_discriminator_in_array_underscore(output_file: Path) -> No
     )
 
 
-@LEGACY_BLACK_SKIP
 @freeze_time("2023-07-27")
 def test_main_openapi_discriminator_in_array_snake_case(output_file: Path) -> None:
     run_main_and_assert(
@@ -9786,10 +9767,6 @@ def test_main_typed_dict_py(min_version: str, output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    version.parse(black.__version__) < version.parse("23.3.0"),
-    reason="Require Black version 23.3.0 or later ",
-)
 def test_main_modular_typed_dict(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
         run_main_and_assert(
@@ -9799,10 +9776,6 @@ def test_main_modular_typed_dict(output_dir: Path) -> None:
         )
 
 
-@pytest.mark.skipif(
-    version.parse(black.__version__) < version.parse("23.3.0"),
-    reason="Require Black version 23.3.0 or later ",
-)
 def test_main_typed_dict_nullable(output_file: Path) -> None:
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "nullable.yaml",
@@ -9812,11 +9785,6 @@ def test_main_typed_dict_nullable(output_file: Path) -> None:
     )
 
 
-@LEGACY_BLACK_SKIP
-@pytest.mark.skipif(
-    version.parse(black.__version__) < version.parse("23.3.0"),
-    reason="Require Black version 23.3.0 or later ",
-)
 def test_main_msgspec_nullable(output_file: Path) -> None:
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "nullable.yaml",
@@ -9826,10 +9794,6 @@ def test_main_msgspec_nullable(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    version.parse(black.__version__) < version.parse("23.3.0"),
-    reason="Require Black version 23.3.0 or later ",
-)
 def test_main_typed_dict_nullable_strict_nullable(output_file: Path) -> None:
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "nullable.yaml",
@@ -10114,7 +10078,6 @@ def test_main_openapi_keep_model_order_same_short_name_in_another_module(output_
     )
 
 
-@LEGACY_BLACK_SKIP
 def test_main_openapi_msgspec_struct(min_version: str, output_file: Path) -> None:
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api.yaml",
@@ -10124,7 +10087,6 @@ def test_main_openapi_msgspec_struct(min_version: str, output_file: Path) -> Non
     )
 
 
-@LEGACY_BLACK_SKIP
 def test_main_openapi_msgspec_struct_snake_case(min_version: str, output_file: Path) -> None:
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api_ordered_required_fields.yaml",
@@ -10140,7 +10102,6 @@ def test_main_openapi_msgspec_struct_snake_case(min_version: str, output_file: P
     )
 
 
-@MSGSPEC_LEGACY_BLACK_SKIP
 def test_main_openapi_msgspec_use_annotated_with_field_constraints(output_file: Path) -> None:
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api_constrained.yaml",
@@ -10855,7 +10816,6 @@ def test_main_generate_openapi_keyword_only_msgspec_with_extra_data(tmp_path: Pa
     assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
 
 
-@MSGSPEC_LEGACY_BLACK_SKIP
 def test_main_openapi_msgspec_use_union_operator(output_file: Path) -> None:
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "nullable.yaml",
@@ -10871,7 +10831,6 @@ def test_main_openapi_msgspec_use_union_operator(output_file: Path) -> None:
     )
 
 
-@MSGSPEC_LEGACY_BLACK_SKIP
 def test_main_openapi_msgspec_anyof(min_version: str, output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
@@ -10895,7 +10854,6 @@ def test_main_openapi_msgspec_anyof(min_version: str, output_file: Path) -> None
     )
 
 
-@LEGACY_BLACK_SKIP
 def test_main_openapi_msgspec_oneof_with_null(output_file: Path) -> None:
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "msgspec_oneof_with_null.yaml",
@@ -10908,7 +10866,6 @@ def test_main_openapi_msgspec_oneof_with_null(output_file: Path) -> None:
     )
 
 
-@LEGACY_BLACK_SKIP
 def test_main_openapi_msgspec_oneof_with_null_union_operator(output_file: Path) -> None:
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "msgspec_oneof_with_null.yaml",
@@ -10922,7 +10879,6 @@ def test_main_openapi_msgspec_oneof_with_null_union_operator(output_file: Path) 
     )
 
 
-@MSGSPEC_LEGACY_BLACK_SKIP
 def test_main_openapi_msgspec_no_use_union_operator(output_file: Path) -> None:
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "nullable.yaml",
@@ -10938,7 +10894,6 @@ def test_main_openapi_msgspec_no_use_union_operator(output_file: Path) -> None:
     )
 
 
-@MSGSPEC_LEGACY_BLACK_SKIP
 def test_main_openapi_msgspec_oneof_with_null_no_use_union_operator(output_file: Path) -> None:
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "msgspec_oneof_with_null.yaml",
@@ -11325,10 +11280,6 @@ def test_main_openapi_type_alias(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    version.parse(black.__version__) < version.parse("23.3.0"),
-    reason="Installed black doesn't support the target python version",
-)
 def test_main_openapi_enum_literal_type_alias_property_ref(output_file: Path) -> None:
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "enum_literal_type_alias_property_ref.json",
@@ -11348,10 +11299,6 @@ def test_main_openapi_enum_literal_type_alias_property_ref(output_file: Path) ->
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_openapi_type_alias_py312(output_file: Path) -> None:
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "type_alias.yaml",
@@ -11367,10 +11314,6 @@ def test_main_openapi_type_alias_py312(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the target python version",
-)
 def test_main_openapi_type_alias_mutual_recursive_py311(output_file: Path) -> None:
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "type_alias_mutual_recursive.yaml",
@@ -11386,10 +11329,6 @@ def test_main_openapi_type_alias_mutual_recursive_py311(output_file: Path) -> No
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the target python version",
-)
 def test_main_openapi_type_alias_mutual_recursive_typealiastype_py311(output_file: Path) -> None:
     """Test mutual recursive type aliases render with quoted forward refs for TypeAliasType on Python 3.11.
 
@@ -11410,10 +11349,6 @@ def test_main_openapi_type_alias_mutual_recursive_typealiastype_py311(output_fil
         )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the target python version",
-)
 def test_main_openapi_type_alias_recursive_py311(output_file: Path) -> None:
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "type_alias_recursive.yaml",
@@ -11429,10 +11364,6 @@ def test_main_openapi_type_alias_recursive_py311(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_openapi_type_alias_recursive_py312(output_file: Path) -> None:
     """
     Test that handling of type aliases work as expected for recursive types.
@@ -15984,7 +15915,7 @@ def test_ref_merge_parameters(output_file: Path) -> None:
     )
 
 
-@BLACK_PY314_SKIP
+@needs("external-black-py314")
 def test_main_reuse_model_with_type_alias(output_file: Path) -> None:
     """Test --reuse-model with --use-type-alias doesn't crash on empty fields.
 

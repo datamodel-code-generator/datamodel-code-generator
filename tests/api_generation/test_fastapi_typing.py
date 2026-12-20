@@ -24,6 +24,11 @@ if TYPE_CHECKING:
 ENABLED = "DATAMODEL_CODE_GENERATOR_FASTAPI_TYPING_E2E"
 
 
+def _require_enabled() -> None:
+    if not os.environ.get(ENABLED):
+        pytest.skip(f"{ENABLED} enables type checking generated packages")
+
+
 @pytest.mark.parametrize(
     "backend",
     [
@@ -32,36 +37,30 @@ ENABLED = "DATAMODEL_CODE_GENERATOR_FASTAPI_TYPING_E2E"
     ],
 )
 def test_fastapi_typing_applications(backend: DataModelType, tmp_path: Path) -> None:
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_enabled()
     assert_output(fastapi_typing_report(tmp_path, backend))
 
 
 def test_fastapi_typing_missing(tmp_path: Path) -> None:
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_enabled()
     assert_output(fastapi_missing_report(tmp_path))
 
 
 def test_fastapi_typing_bodies(tmp_path: Path) -> None:
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_enabled()
     assert_output(fastapi_bodies_report(tmp_path))
 
 
 def test_fastapi_typing_extras(tmp_path: Path) -> None:
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_enabled()
     assert_output(fastapi_extras_report(tmp_path))
 
 
 def test_fastapi_typing_parameters(tmp_path: Path) -> None:
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_enabled()
     assert_output(fastapi_parameters_report(tmp_path))
 
 
 def test_fastapi_typing_updates(tmp_path: Path) -> None:
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_enabled()
     assert_output(fastapi_update_report(tmp_path))

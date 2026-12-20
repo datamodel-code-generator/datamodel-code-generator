@@ -9,7 +9,6 @@ import warnings
 from contextlib import nullcontext
 from typing import TYPE_CHECKING
 
-import black
 import msgspec
 import pytest
 from graphql import build_schema, graphql_sync
@@ -21,7 +20,6 @@ from tests.main.conftest import (
     DATA_PATH,
     DEFAULT_VALUES_DATA_PATH,
     GRAPHQL_DATA_PATH,
-    LEGACY_BLACK_SKIP,
     _generated_model,
     assert_generated_model_json_validation,
     run_main_and_assert,
@@ -67,7 +65,6 @@ def test_main_graphql_simple_star_wars(output_model: str, output_file: Path) -> 
     )
 
 
-@LEGACY_BLACK_SKIP
 def test_main_graphql_different_types_of_fields(output_file: Path) -> None:
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "different-types-of-fields.graphql",
@@ -171,10 +168,6 @@ def test_main_use_default_kwarg(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support Python 3.12 target version",
-)
 def test_main_graphql_empty_list_default(output_file: Path) -> None:
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "empty_list_default.graphql",
@@ -315,7 +308,6 @@ def test_main_graphql_multiple_aliases_pydantic_v2(output_file: Path) -> None:
     )
 
 
-@LEGACY_BLACK_SKIP
 def test_main_graphql_serialization_aliases_pydantic_v2(output_file: Path) -> None:
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "multiple-aliases.graphql",
@@ -359,10 +351,6 @@ def test_main_graphql_enum_member_descriptions(output_file: Path, description_op
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support the old style",
-)
 def test_main_graphql_specialized_enums(output_file: Path) -> None:
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "enums.graphql",
@@ -461,10 +449,6 @@ def test_main_graphql_enums_ignore_enum_constraints(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support the old style",
-)
 @pytest.mark.cli_doc(
     options=["--no-use-specialized-enum"],
     option_description="""Disable specialized Enum classes for Python 3.11+ code generation.
@@ -620,10 +604,6 @@ def test_main_graphql_typename_property_custom_template(output_file: Path) -> No
         ["--target-python-version", "3.10", "--output-model-type", "dataclasses.dataclass"],
         pytest.param(
             ["--target-python-version", "3.12", "--output-model-type", "pydantic_v2.BaseModel"],
-            marks=pytest.mark.skipif(
-                int(black.__version__.split(".")[0]) < 23,
-                reason="Installed black doesn't support the new 'type' statement",
-            ),
         ),
     ],
 )
@@ -851,10 +831,6 @@ def test_main_graphql_type_alias(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_graphql_type_alias_py312(output_file: Path) -> None:
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "type_alias.graphql",
@@ -984,7 +960,6 @@ def test_main_graphql_class_name_prefix(output_file: Path) -> None:
     )
 
 
-@LEGACY_BLACK_SKIP
 def test_main_graphql_union_class_name_prefix(output_file: Path) -> None:
     """Test that union type members get class name prefix applied.
 
@@ -1017,7 +992,6 @@ def test_main_graphql_union_snake_case_field(output_file: Path) -> None:
     )
 
 
-@LEGACY_BLACK_SKIP
 def test_main_graphql_interface_mro(output_file: Path) -> None:
     """Test that interface inheritance is ordered correctly for Python MRO.
 

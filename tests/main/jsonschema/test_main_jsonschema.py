@@ -107,16 +107,12 @@ from tests.main.conftest import (
     ALIASES_DATA_PATH,
     BACKEND_GOLDEN_CASES,
     BACKEND_GOLDEN_TARGET_ARGS,
-    BLACK_PY313_SKIP,
-    BLACK_PY314_SKIP,
     DATA_PATH,
     DEFAULT_VALUES_DATA_PATH,
     EXPERIMENTAL_MISSING_IMPORT_WARNING,
     GRAPHQL_DATA_PATH,
     JSON_DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
-    LEGACY_BLACK_SKIP,
-    MSGSPEC_LEGACY_BLACK_SKIP,
     OPEN_API_DATA_PATH,
     TARGET_PYDANTIC_VERSION_CASES,
     TIMESTAMP,
@@ -6456,7 +6452,7 @@ def test_main_msgspec_reserved_field_name(output_file: Path) -> None:
     )
 
 
-@BLACK_PY314_SKIP
+@needs("external-black-py314")
 def test_main_msgspec_python_314_without_forward_reference(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "msgspec_reserved_field_name.json",
@@ -6476,7 +6472,7 @@ def test_main_msgspec_python_314_without_forward_reference(output_file: Path) ->
     )
 
 
-@BLACK_PY314_SKIP
+@needs("external-black-py314")
 @pytest.mark.parametrize(
     ("disable_future_imports", "expected_file"),
     [
@@ -6724,10 +6720,7 @@ def test_main_all_of_hierarchy_inline_allof(output_file: Path) -> None:
         )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] >= "24",
-    reason="Installed black doesn't support the old style",
-)
+@needs("black-before-24")
 def test_main_combined_array(output_file: Path) -> None:
     with chdir(JSON_SCHEMA_DATA_PATH):
         run_main_and_assert(
@@ -6737,7 +6730,6 @@ def test_main_combined_array(output_file: Path) -> None:
         )
 
 
-@LEGACY_BLACK_SKIP
 @pytest.mark.cli_doc(
     options=["--disable-timestamp"],
     option_description="""Disable timestamp in generated file header for reproducible output.
@@ -7867,10 +7859,7 @@ objects (see the type mappings page).""",
     cli_args=["--strict-types", "str", "bytes", "int", "float", "bool"],
     golden_output="main/jsonschema/main_jsonschema/main_strict_types_all.py",
 )
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] >= "24",
-    reason="Installed black doesn't support the old style",
-)
+@needs("black-before-24")
 def test_main_strict_types_all(output_file: Path) -> None:
     """Enable strict type validation for str, bytes, int, float, bool, datetime, date and time.
 
@@ -7919,7 +7908,6 @@ def test_main_strict_types_all_with_field_constraints(output_file: Path) -> None
     )
 
 
-@LEGACY_BLACK_SKIP
 def test_main_strict_types_with_constraints(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "strict_types_matrix.json",
@@ -7966,7 +7954,6 @@ def test_main_strict_types_keep_constraints(output_file: Path, extra_args: list[
     assert_output("\n".join(rejected) + "\n", name="rejected")
 
 
-@LEGACY_BLACK_SKIP
 def test_main_strict_types_time(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "strict_types_time.json",
@@ -8485,7 +8472,6 @@ def test_main_strict_types_default_left_to_pydantic(
     assert_output(f"refused: {errors}\ngiven: {given!r}\n", name="loaded")
 
 
-@LEGACY_BLACK_SKIP
 @pytest.mark.parametrize(
     ("extra_args"),
     [
@@ -8506,7 +8492,6 @@ def test_main_string_time_number_constraints(output_file: Path, extra_args: list
     )
 
 
-@LEGACY_BLACK_SKIP
 @pytest.mark.parametrize(
     ("extra_args"),
     [
@@ -8536,7 +8521,6 @@ _OTHER_TYPE_CONSTRAINT_CASES: list[tuple[str, list[str]]] = [
 ]
 
 
-@LEGACY_BLACK_SKIP
 @pytest.mark.parametrize(
     ("source", "extra_args"),
     [
@@ -9310,9 +9294,7 @@ def test_main_unique_items_as_set_unhashable_items(output_model: str, tmp_path: 
             ["--output-model-type", "typing.TypedDict"],
             "{'pets': [{'id': 1}], 'names': {'a'}, 'shapes': {'x'}, 'maybe_pets': {None}}",
             id="typed-dict",
-            marks=pytest.mark.skipif(
-                sys.version_info < (3, 12), reason="Pydantic validates typing.TypedDict from Python 3.12 on"
-            ),
+            marks=needs("typed-dict-validation"),
         ),
         pytest.param(["--output-model-type", "msgspec.Struct"], None, id="msgspec"),
         pytest.param(
@@ -11986,7 +11968,6 @@ def test_main_literal_constraints_big_integer(output_file: Path) -> None:
     assert_output("\n".join(results) + "\n", name="values", varies_with=("json-enum-skips-enum-call",))
 
 
-@LEGACY_BLACK_SKIP
 @pytest.mark.parametrize(
     ("extra_args"),
     [
@@ -12023,7 +12004,6 @@ def test_main_selective_constraint_kwargs_pydantic_v2(output_file: Path) -> None
     )
 
 
-@LEGACY_BLACK_SKIP
 def test_main_hostname_strict_field_constraints(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "strict_types_matrix.json",
@@ -12326,10 +12306,6 @@ def test_main_jsonschema_allof_any_of_enum_branch_object_keywords(output_model: 
         )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support the old style",
-)
 @pytest.mark.cli_doc(
     options=["--use-specialized-enum"],
     option_description="""Generate StrEnum/IntEnum for string/integer enums (Python 3.11+).
@@ -12361,10 +12337,6 @@ def test_main_jsonschema_specialized_enums(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support the old style",
-)
 @pytest.mark.cli_doc(
     options=["--no-use-specialized-enum"],
     option_description="""Disable specialized enum generation (StrEnum/IntEnum).
@@ -12951,7 +12923,7 @@ def test_main_jsonschema_enum_const_collapsed_root_modules(output_dir: Path) -> 
             name,
             extra_args,
             id=f"{case_id}-{output_model}",
-            marks=BLACK_PY314_SKIP if case_id == "forward-positions" else (),
+            marks=needs("external-black-py314") if case_id == "forward-positions" else (),
         )
         for case_id, name, extra_args in (
             ("positions", "enum_const_positions", []),
@@ -14574,7 +14546,6 @@ def test_jsonschema_pattern_properties_array_type_union(output_file: Path) -> No
         pytest.param(
             DataModelType.MsgspecStruct.value,
             id="msgspec",
-            marks=MSGSPEC_LEGACY_BLACK_SKIP,
         ),
     ],
 )
@@ -14694,7 +14665,6 @@ def test_jsonschema_pattern_properties_use_annotated(output_file: Path) -> None:
     )
 
 
-@LEGACY_BLACK_SKIP
 def test_jsonschema_titles(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "titles.json",
@@ -14703,7 +14673,6 @@ def test_jsonschema_titles(output_file: Path) -> None:
     )
 
 
-@LEGACY_BLACK_SKIP
 @pytest.mark.cli_doc(
     options=["--use-title-as-name"],
     option_description="""Use schema title as the generated class name.
@@ -14772,7 +14741,6 @@ def test_jsonschema_infer_union_variant_names_default_names(output_file: Path) -
     )
 
 
-@LEGACY_BLACK_SKIP
 def test_jsonschema_infer_union_variant_names_edges(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "infer_union_variant_names_edges.json",
@@ -14864,7 +14832,6 @@ def test_jsonschema_use_tag_as_union_variant_name_off(output_file: Path, extra_a
     )
 
 
-@LEGACY_BLACK_SKIP
 @pytest.mark.parametrize(
     ("input_file", "option"),
     [
@@ -14895,7 +14862,6 @@ def test_jsonschema_use_tag_as_union_variant_name_edges(output_file: Path, input
     )
 
 
-@LEGACY_BLACK_SKIP
 def test_jsonschema_without_titles_use_title_as_name(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "without_titles.json",
@@ -14914,7 +14880,7 @@ def test_jsonschema_title_with_dots(output_file: Path) -> None:
     )
 
 
-@BLACK_PY313_SKIP
+@needs("external-black-py313")
 def test_jsonschema_use_title_as_name_inline_types(output_file: Path) -> None:
     """Test use-title-as-name creates type aliases for inline types.
 
@@ -14940,7 +14906,7 @@ def test_jsonschema_use_title_as_name_inline_types(output_file: Path) -> None:
     )
 
 
-@BLACK_PY313_SKIP
+@needs("external-black-py313")
 def test_jsonschema_use_title_as_name_inline_types_pydantic(output_file: Path) -> None:
     """Test use-title-as-name with Pydantic v2 creates named types for inline types.
 
@@ -14964,7 +14930,7 @@ def test_jsonschema_use_title_as_name_inline_types_pydantic(output_file: Path) -
     )
 
 
-@BLACK_PY313_SKIP
+@needs("external-black-py313")
 def test_jsonschema_use_title_as_name_nested_titles(output_file: Path) -> None:
     """Test use-title-as-name creates type aliases for nested elements with titles.
 
@@ -15044,7 +15010,7 @@ def test_main_subscript_annotation_at_line_length(
     )
 
 
-@BLACK_PY313_SKIP
+@needs("external-black-py313")
 def test_jsonschema_use_title_as_name_nested_titles_pydantic(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "use_title_as_name_nested_titles.json",
@@ -15943,10 +15909,6 @@ _ADDITIONAL_PROPERTIES_CONSTRAINTS_VALID_JSON = (
 )
 
 
-@pytest.mark.skipif(
-    _uses_external_test_default_formatter() and not is_supported_in_black(PythonVersion.PY_311),
-    reason="Installed black doesn't support Python version 3.11",
-)
 @pytest.mark.parametrize(
     ("output_model_type"),
     [
@@ -16183,10 +16145,6 @@ def test_main_jsonschema_additional_properties_value_constraints_annotated(
             return
 
 
-@pytest.mark.skipif(
-    _uses_external_test_default_formatter() and not is_supported_in_black(PythonVersion.PY_312),
-    reason="Installed black doesn't support Python version 3.12",
-)
 def test_main_jsonschema_additional_properties_value_constraints_annotated_py312(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "additional_properties_value_constraints_annotated.json",
@@ -16204,10 +16162,6 @@ def test_main_jsonschema_additional_properties_value_constraints_annotated_py312
     )
 
 
-@pytest.mark.skipif(
-    _uses_external_test_default_formatter() and not is_supported_in_black(PythonVersion.PY_311),
-    reason="Installed black doesn't support Python version 3.11",
-)
 def test_main_jsonschema_additional_properties_value_constraints_schema_validators(output_file: Path) -> None:
     runs = installed_pydantic_runs_target(None)
     run_main_and_assert(
@@ -16517,9 +16471,7 @@ beside a `$ref`, so the member does not close the model and the payload validate
         "pydantic_v2.dataclass",
         pytest.param(
             "typing.TypedDict",
-            marks=pytest.mark.skipif(
-                sys.version_info < (3, 12), reason="pydantic reads a typing.TypedDict on Python 3.12 or later"
-            ),
+            marks=needs("typed-dict-validation"),
         ),
     ],
 )
@@ -17229,7 +17181,6 @@ def test_main_disable_warnings(capsys: pytest.CaptureFixture[str], output_file: 
     )
 
 
-@LEGACY_BLACK_SKIP
 def test_main_jsonschema_pattern_properties_by_reference(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "pattern_properties_by_reference.json",
@@ -17782,7 +17733,7 @@ def test_main_jsonschema_legacy_pydantic_extra_custom_template(
     )
 
 
-@BLACK_PY314_SKIP
+@needs("external-black-py314")
 def test_main_jsonschema_additional_properties_schema_with_properties_target_python_314(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "additional_properties_schema_with_properties.json",
@@ -18136,7 +18087,7 @@ def test_main_jsonschema_additional_properties_self_ref(output_file: Path) -> No
     )
 
 
-@BLACK_PY314_SKIP
+@needs("external-black-py314")
 def test_main_jsonschema_additional_properties_self_ref_target_python_314(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "additional_properties_self_ref.json",
@@ -18161,7 +18112,7 @@ def test_main_jsonschema_additional_properties_self_ref_target_python_314(output
     )
 
 
-@BLACK_PY313_SKIP
+@needs("external-black-py313")
 def test_main_jsonschema_additional_properties_scalar_no_future_imports_target_python_313(
     output_file: Path,
 ) -> None:
@@ -18836,10 +18787,6 @@ def test_main_deprecated_model_keeps_target_syntax_opaque_across_runtimes() -> N
     )
 
 
-@pytest.mark.skipif(
-    not is_supported_in_black(PythonVersion.PY_312),
-    reason="Black does not support Python 3.12",
-)
 def test_main_dataclass_field_py312(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "user.json",
@@ -19015,10 +18962,6 @@ def test_main_const_optional_primitive(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    version.parse(black.__version__) < version.parse("23.3.0"),
-    reason="Require Black version 23.3.0 or later ",
-)
 def test_main_typed_dict_special_field_name_with_inheritance_model(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "special_field_name_with_inheritance_model.json",
@@ -19028,10 +18971,6 @@ def test_main_typed_dict_special_field_name_with_inheritance_model(output_file: 
     )
 
 
-@pytest.mark.skipif(
-    version.parse(black.__version__) < version.parse("23.3.0"),
-    reason="Require Black version 23.3.0 or later ",
-)
 def test_main_typed_dict_not_required_nullable(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "not_required_nullable.json",
@@ -19050,10 +18989,6 @@ def test_main_typed_dict_const(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] < "24",
-    reason="Installed black doesn't support the new style",
-)
 def test_main_typed_dict_additional_properties(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "string_dict.json",
@@ -19063,10 +18998,6 @@ def test_main_typed_dict_additional_properties(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support Python version 3.11",
-)
 def test_main_typed_dict_enum_field_as_literal_none(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "enum_literal_typed_dict.json",
@@ -19083,10 +19014,6 @@ def test_main_typed_dict_enum_field_as_literal_none(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support Python version 3.11",
-)
 def test_main_typed_dict_enum_field_as_literal_one(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "enum_literal_typed_dict.json",
@@ -19103,10 +19030,6 @@ def test_main_typed_dict_enum_field_as_literal_one(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support Python version 3.11",
-)
 def test_main_typed_dict_enum_field_as_literal_all(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "enum_literal_typed_dict.json",
@@ -19123,10 +19046,6 @@ def test_main_typed_dict_enum_field_as_literal_all(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support Python version 3.11",
-)
 def test_main_typed_dict_nullable_enum_literal(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "nullable_enum_literal_typed_dict.json",
@@ -19151,10 +19070,6 @@ parameters based on `additionalProperties` constraints in the schema.""",
     cli_args=["--output-model-type", "typing.TypedDict", "--use-closed-typed-dict"],
     golden_output="jsonschema/main_jsonschema/main_typed_dict_closed.py",
 )
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support Python version 3.10",
-)
 def test_main_typed_dict_closed(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "typed_dict_closed.json",
@@ -19169,10 +19084,6 @@ def test_main_typed_dict_closed(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support Python version 3.10",
-)
 def test_main_typed_dict_extra_items(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "typed_dict_extra_items.json",
@@ -19187,10 +19098,6 @@ def test_main_typed_dict_extra_items(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support Python version 3.10",
-)
 def test_main_typed_dict_extra_items_imports(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "typed_dict_extra_items_datetime.json",
@@ -19257,10 +19164,6 @@ def test_main_additional_properties_output_context(
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support Python version 3.10",
-)
 def test_main_typed_dict_allof_extra_items(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "typed_dict_allof_extra_items.json",
@@ -19275,10 +19178,6 @@ def test_main_typed_dict_allof_extra_items(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support Python version 3.10",
-)
 def test_main_typed_dict_allof_constraint_extra_items(output_file: Path) -> None:
     with pytest.warns(UserWarning, match=r"allOf combines \$ref with 1 constraint"):
         run_main_and_assert(
@@ -19337,10 +19236,6 @@ def test_main_typed_dict_extra_items_names_model_declared_before(tmp_path: Path,
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support Python version 3.10",
-)
 def test_main_typed_dict_nested_allof_extra_items(output_file: Path) -> None:
     _run_jsonschema_dict(
         {
@@ -19378,10 +19273,6 @@ def test_main_typed_dict_nested_allof_extra_items(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support Python version 3.10",
-)
 def test_main_typed_dict_false_allof_extra_items(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "typed_dict_false_allof_extra_items.json",
@@ -19441,10 +19332,6 @@ def test_main_typed_dict_with_non_datetime_class_raises_error(capsys: pytest.Cap
     )
 
 
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support Python version 3.10",
-)
 def test_main_typed_dict_mixed_closed_no_duplicate_imports(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "typed_dict_mixed_closed.json",
@@ -19554,10 +19441,6 @@ Use this option for compatibility with type checkers that don't yet support PEP 
     input_schema="jsonschema/typed_dict_closed.json",
     cli_args=["--output-model-type", "typing.TypedDict", "--no-use-closed-typed-dict"],
     golden_output="jsonschema/main_jsonschema/main_typed_dict_no_closed.py",
-)
-@pytest.mark.skipif(
-    black.__version__.split(".")[0] == "22",
-    reason="Installed black doesn't support Python version 3.10",
 )
 def test_main_typed_dict_no_closed(output_file: Path) -> None:
     run_main_and_assert(
@@ -19798,10 +19681,6 @@ def test_main_dataclass_const(output_file: Path) -> None:
         "msgspec.Struct",
     ],
 )
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 24,
-    reason="Installed black doesn't support the new style",
-)
 def test_main_jsonschema_discriminator_literals(output_model: str, min_version: str, output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "discriminator_literals.json",
@@ -19819,10 +19698,6 @@ def test_main_jsonschema_discriminator_literals(output_model: str, min_version: 
     ],
 )
 @freeze_time("2019-07-26")
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 24,
-    reason="Installed black doesn't support the new style",
-)
 def test_main_jsonschema_prefix_items(output_model: str, min_version: str, output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "prefix_items.json",
@@ -19833,10 +19708,6 @@ def test_main_jsonschema_prefix_items(output_model: str, min_version: str, outpu
 
 
 @freeze_time("2019-07-26")
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 24,
-    reason="Installed black doesn't support the new style",
-)
 def test_main_jsonschema_prefix_items_no_tuple(min_version: str, output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "prefix_items_no_tuple.json",
@@ -20114,10 +19985,6 @@ def test_main_jsonschema_prefix_items_unsatisfiable_length(
 
 
 @freeze_time("2019-07-26")
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 24,
-    reason="Installed black doesn't support the new style",
-)
 @pytest.mark.cli_doc(
     options=["--use-tuple-for-fixed-items"],
     option_description="""Generate tuple types for arrays with items array syntax.
@@ -20181,10 +20048,6 @@ def test_main_jsonschema_items_array_tuple_allof_single_part_intersection(output
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 24,
-    reason="Installed black doesn't support the new style",
-)
 def test_main_jsonschema_discriminator_literals_with_no_mapping(min_version: str, output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "discriminator_no_mapping.json",
@@ -20200,7 +20063,6 @@ def test_main_jsonschema_discriminator_literals_with_no_mapping(min_version: str
         "pydantic_v2.BaseModel",
         pytest.param(
             "msgspec.Struct",
-            marks=MSGSPEC_LEGACY_BLACK_SKIP,
         ),
     ],
 )
@@ -20219,7 +20081,6 @@ def test_main_jsonschema_external_discriminator(output_model: str, min_version: 
     [
         pytest.param(
             "msgspec.Struct",
-            marks=MSGSPEC_LEGACY_BLACK_SKIP,
         ),
     ],
 )
@@ -20468,10 +20329,6 @@ def test_main_jsonschema_time_delta(output_model: str, min_version: str, output_
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 24,
-    reason="Installed black doesn't support the new style",
-)
 def test_main_jsonschema_keyword_only_msgspec(min_version: str, output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "discriminator_literals.json",
@@ -20487,10 +20344,6 @@ def test_main_jsonschema_keyword_only_msgspec(min_version: str, output_file: Pat
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 24,
-    reason="Installed black doesn't support the new style",
-)
 def test_main_jsonschema_keyword_only_msgspec_with_extra_data(min_version: str, output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "discriminator_literals.json",
@@ -20508,10 +20361,6 @@ def test_main_jsonschema_keyword_only_msgspec_with_extra_data(min_version: str, 
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 24,
-    reason="Installed black doesn't support the new style",
-)
 def test_main_jsonschema_openapi_keyword_only_msgspec_with_extra_data(tmp_path: Path) -> None:
     extra_data = json.loads((JSON_SCHEMA_DATA_PATH / "extra_data_msgspec.json").read_text())
     output_file: Path = tmp_path / "output.py"
@@ -20529,7 +20378,6 @@ def test_main_jsonschema_openapi_keyword_only_msgspec_with_extra_data(tmp_path: 
     )
 
 
-@MSGSPEC_LEGACY_BLACK_SKIP
 def test_main_msgspec_discriminator_with_type_string(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "discriminator_with_type_string.json",
@@ -20713,7 +20561,6 @@ def test_main_jsonschema_value_base_enum_null(output_file: Path, extra_args: lis
     )
 
 
-@MSGSPEC_LEGACY_BLACK_SKIP
 def test_main_msgspec_discriminator_with_meta(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "discriminator_with_meta_msgspec.json",
@@ -20728,7 +20575,6 @@ def test_main_msgspec_discriminator_with_meta(output_file: Path) -> None:
     )
 
 
-@MSGSPEC_LEGACY_BLACK_SKIP
 def test_main_msgspec_discriminator_without_annotated(output_file: Path) -> None:
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "discriminator_with_type_string.json",
@@ -20740,7 +20586,6 @@ def test_main_msgspec_discriminator_without_annotated(output_file: Path) -> None
     )
 
 
-@MSGSPEC_LEGACY_BLACK_SKIP
 def test_main_msgspec_null_field(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "msgspec_null_field.json",
@@ -20766,7 +20611,6 @@ def test_main_msgspec_null_field(output_file: Path) -> None:
             pytest.fail(f"Expected omitted null to stay UNSET, got {missing_null.optional_null!r}")
 
 
-@MSGSPEC_LEGACY_BLACK_SKIP
 def test_main_msgspec_boolean_enum_literal(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "msgspec_boolean_enum_literal.json",
@@ -20788,7 +20632,6 @@ def test_main_msgspec_boolean_enum_literal(output_file: Path) -> None:
     )
 
 
-@MSGSPEC_LEGACY_BLACK_SKIP
 def test_main_msgspec_non_dict_base_class_kwargs(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
@@ -20810,7 +20653,6 @@ def test_main_msgspec_non_dict_base_class_kwargs(output_file: Path) -> None:
     )
 
 
-@MSGSPEC_LEGACY_BLACK_SKIP
 def test_main_msgspec_falsy_defaults(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "msgspec_falsy_defaults.json",
@@ -21597,10 +21439,6 @@ def test_main_jsonschema_type_alias(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_py312(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_alias.json",
@@ -21616,10 +21454,6 @@ def test_main_jsonschema_type_alias_py312(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 @pytest.mark.parametrize(
     ("input_file", "output_model_type", "target_python_version", "options"),
     [
@@ -21934,10 +21768,6 @@ def test_main_jsonschema_type_alias_type_non_pydantic(
         )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_type_typeddict_py312(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_alias.json",
@@ -22033,10 +21863,6 @@ def test_main_jsonschema_type_alias_with_field_description(output_file: Path) ->
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_with_field_description_py312(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_alias.json",
@@ -22053,10 +21879,6 @@ def test_main_jsonschema_type_alias_with_field_description_py312(output_file: Pa
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_enum_literal_type_alias_default(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "enum_literal_type_alias_default.json",
@@ -22075,10 +21897,6 @@ def test_main_jsonschema_enum_literal_type_alias_default(output_file: Path) -> N
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_union_default_object_ref(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_alias_union_default_object_ref.json",
@@ -22094,10 +21912,6 @@ def test_main_jsonschema_type_alias_union_default_object_ref(output_file: Path) 
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_model_default_object_ref(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_alias_model_default_object_ref.json",
@@ -22113,10 +21927,6 @@ def test_main_jsonschema_type_alias_model_default_object_ref(output_file: Path) 
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_chain_model_default_object_ref(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_alias_chain_model_default_object_ref.json",
@@ -22150,10 +21960,6 @@ def test_main_jsonschema_type_alias_reused_default(output_file: Path) -> None:
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_list_model_default_object_ref(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_alias_list_model_default_object_ref.json",
@@ -22169,10 +21975,6 @@ def test_main_jsonschema_type_alias_list_model_default_object_ref(output_file: P
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_nullable_model_default_object_ref(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_alias_nullable_model_default_object_ref.json",
@@ -22188,10 +21990,6 @@ def test_main_jsonschema_type_alias_nullable_model_default_object_ref(output_fil
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_nullable_list_model_default_object_ref(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_alias_nullable_list_model_default_object_ref.json",
@@ -22207,10 +22005,6 @@ def test_main_jsonschema_type_alias_nullable_list_model_default_object_ref(outpu
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_recursive_default_list(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_alias_recursive_default_list.json",
@@ -22244,10 +22038,6 @@ def test_main_jsonschema_type_alias_recursive_default_list_pydantic_v2_dataclass
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_inline_union_default_object(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_alias_inline_union_default_object.json",
@@ -22263,10 +22053,6 @@ def test_main_jsonschema_type_alias_inline_union_default_object(output_file: Pat
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_union_default_object_ref_any_of_relevant_flags(
     output_file: Path,
 ) -> None:
@@ -22287,10 +22073,6 @@ def test_main_jsonschema_type_alias_union_default_object_ref_any_of_relevant_fla
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_chain_union_default_object_ref_relevant_flags(
     output_file: Path,
 ) -> None:
@@ -22311,10 +22093,6 @@ def test_main_jsonschema_type_alias_chain_union_default_object_ref_relevant_flag
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_union_default_object_ref_one_of_relevant_flags(
     output_file: Path,
 ) -> None:
@@ -22335,10 +22113,6 @@ def test_main_jsonschema_type_alias_union_default_object_ref_one_of_relevant_fla
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_inline_union_default_object_one_of_relevant_flags(
     output_file: Path,
 ) -> None:
@@ -22359,10 +22133,6 @@ def test_main_jsonschema_type_alias_inline_union_default_object_one_of_relevant_
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_inline_union_default_object_import_collision_relevant_flags(
     output_file: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -22389,10 +22159,6 @@ def test_main_jsonschema_type_alias_inline_union_default_object_import_collision
     validate_generated_code(output_file.read_text(encoding="utf-8"), str(output_file), do_exec=True)
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_inline_union_default_object_type_override_relevant_flags(
     output_file: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -22419,10 +22185,6 @@ def test_main_jsonschema_type_alias_inline_union_default_object_type_override_re
     validate_generated_code(output_file.read_text(encoding="utf-8"), str(output_file), do_exec=True)
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_inline_union_default_object_silent_wrong_branch_relevant_flags(
     output_file: Path,
 ) -> None:
@@ -22443,10 +22205,6 @@ def test_main_jsonschema_type_alias_inline_union_default_object_silent_wrong_bra
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_inline_list_union_default_object_relevant_flags(
     output_file: Path,
 ) -> None:
@@ -22467,10 +22225,6 @@ def test_main_jsonschema_type_alias_inline_list_union_default_object_relevant_fl
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_list_union_default_object_ref_relevant_flags(
     output_file: Path,
 ) -> None:
@@ -22491,10 +22245,6 @@ def test_main_jsonschema_type_alias_list_union_default_object_ref_relevant_flags
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_inline_dict_union_default_object_relevant_flags(
     output_file: Path,
 ) -> None:
@@ -22515,10 +22265,6 @@ def test_main_jsonschema_type_alias_inline_dict_union_default_object_relevant_fl
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_dict_union_default_object_ref_relevant_flags(
     output_file: Path,
 ) -> None:
@@ -22539,10 +22285,6 @@ def test_main_jsonschema_type_alias_dict_union_default_object_ref_relevant_flags
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_union_default_object_ref_dict_alias_branch_relevant_flags(
     output_file: Path,
 ) -> None:
@@ -22563,10 +22305,6 @@ def test_main_jsonschema_type_alias_union_default_object_ref_dict_alias_branch_r
     )
 
 
-@pytest.mark.skipif(
-    int(black.__version__.split(".")[0]) < 23,
-    reason="Installed black doesn't support the new 'type' statement",
-)
 def test_main_jsonschema_type_alias_union_default_object_ref_mixed_scalar_relevant_flags(
     output_file: Path,
 ) -> None:
@@ -24176,7 +23914,6 @@ def test_main_msgspec_nested_unions(output_file: Path) -> None:
     )
 
 
-@MSGSPEC_LEGACY_BLACK_SKIP
 def test_main_jsonschema_type_alias_with_circular_ref_to_class_msgspec(min_version: str, output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
@@ -24261,9 +23998,7 @@ def test_main_jsonschema_collapse_root_models_rule_categories(output_file: Path,
         "dataclasses.dataclass",
         pytest.param(
             "typing.TypedDict",
-            marks=pytest.mark.skipif(
-                sys.version_info < (3, 12), reason="Pydantic validates typing.TypedDict from Python 3.12 on"
-            ),
+            marks=needs("typed-dict-validation"),
         ),
         "msgspec.Struct",
     ],
@@ -24332,9 +24067,7 @@ def test_main_jsonschema_collapse_root_models_any_union(output_file: Path, outpu
         "dataclasses.dataclass",
         pytest.param(
             "typing.TypedDict",
-            marks=pytest.mark.skipif(
-                sys.version_info < (3, 12), reason="Pydantic validates typing.TypedDict from Python 3.12 on"
-            ),
+            marks=needs("typed-dict-validation"),
         ),
         "msgspec.Struct",
     ],
@@ -25584,7 +25317,6 @@ TypedDict and dataclass preserve the name, while Pydantic renames with alias."""
     },
 )
 @pytest.mark.benchmark
-@LEGACY_BLACK_SKIP
 def test_main_jsonschema_reserved_field_name(output_model: str, output_file: Path) -> None:
     """Test reserved field name handling across model types (Issue #1833).
 
@@ -25608,7 +25340,6 @@ def test_main_jsonschema_reserved_field_name(output_model: str, output_file: Pat
 
 
 @pytest.mark.benchmark
-@LEGACY_BLACK_SKIP
 def test_main_bundled_schema_with_id_local_file(output_file: Path) -> None:
     """Test bundled schema with $id using local file input (Issue #1798)."""
     run_main_and_assert(
@@ -25623,7 +25354,6 @@ def test_main_bundled_schema_with_id_local_file(output_file: Path) -> None:
 
 
 @pytest.mark.benchmark
-@LEGACY_BLACK_SKIP
 def test_main_bundled_schema_with_id_url(mock_httpx_get: HttpxGetMockFactory, output_file: Path) -> None:
     schema_path = JSON_SCHEMA_DATA_PATH / "bundled_schema_with_id.json"
     httpx_get_mock = mock_httpx_get(
@@ -25673,7 +25403,6 @@ The `--use-frozen-field` flag generates frozen field definitions:
     },
 )
 @pytest.mark.benchmark
-@LEGACY_BLACK_SKIP
 def test_main_use_frozen_field(output_model: str, output_file: Path) -> None:
     """Generate frozen (immutable) field definitions for readOnly properties.
 
@@ -25690,7 +25419,6 @@ def test_main_use_frozen_field(output_model: str, output_file: Path) -> None:
 
 
 @pytest.mark.benchmark
-@LEGACY_BLACK_SKIP
 def test_main_use_frozen_field_no_readonly(output_file: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "user.json",  # Has no readOnly fields
@@ -25703,7 +25431,7 @@ def test_main_use_frozen_field_no_readonly(output_file: Path) -> None:
 @pytest.mark.parametrize(
     ("target_python_version"),
     [
-        pytest.param("3.13", marks=BLACK_PY313_SKIP),
+        pytest.param("3.13", marks=needs("external-black-py313")),
         ("3.11"),
         ("3.10"),
     ],
@@ -25723,7 +25451,6 @@ The `--use-frozen-field` flag generates ReadOnly type hints for TypedDict:
     },
 )
 @pytest.mark.benchmark
-@LEGACY_BLACK_SKIP
 def test_main_use_frozen_field_typed_dict(target_python_version: str, output_file: Path) -> None:
     """Generate ReadOnly type hints for readOnly properties in TypedDict.
 
@@ -25788,7 +25515,6 @@ not executed to determine whether a factory is usable.""",
     },
 )
 @pytest.mark.benchmark
-@LEGACY_BLACK_SKIP
 def test_main_use_default_factory_for_optional_nested_models(output_model: str, output_file: Path) -> None:
     """Generate default_factory for optional nested model fields.
 
@@ -26016,7 +25742,6 @@ def test_main_nested_model_cycle_factories_strip_default_none(output_model: str,
     ],
 )
 @pytest.mark.benchmark
-@LEGACY_BLACK_SKIP
 def test_main_use_default_factory_for_optional_nested_models_with_dict(output_model: str, output_file: Path) -> None:
     """Test --use-default-factory-for-optional-nested-models with dict union skips dict types.
 
@@ -26308,11 +26033,6 @@ def test_main_lookaround_anyof_nullable_pydantic_v2_dataclass_json_validation(ou
     )
 
 
-_TARGET_2_12_RUNTIME = pytest.mark.skipif(
-    not installed_pydantic_runs_target("2.12"), reason="The target needs Pydantic 2.12"
-)
-
-
 @pytest.mark.parametrize(
     ("output_model_type", "target_pydantic_version", "attribute_path"),
     [
@@ -26327,7 +26047,6 @@ _TARGET_2_12_RUNTIME = pytest.mark.skipif(
             "2.12",
             ("value", "root"),
             id="base-model-target-2.12",
-            marks=_TARGET_2_12_RUNTIME,
         ),
         pytest.param(
             "pydantic_v2.dataclass",
@@ -26340,7 +26059,6 @@ _TARGET_2_12_RUNTIME = pytest.mark.skipif(
             "2.12",
             ("value",),
             id="dataclass-target-2.12",
-            marks=_TARGET_2_12_RUNTIME,
         ),
     ],
 )
@@ -26385,7 +26103,6 @@ def test_main_lookaround_anyof_nullable_target_pydantic_version(
     )
 
 
-@LEGACY_BLACK_SKIP
 @pytest.mark.benchmark
 def test_main_lookaround_mixed_constraints_pydantic_v2(output_file: Path) -> None:
     run_main_and_assert(
@@ -26892,14 +26609,14 @@ _IMPORTS_FROM_PARSING_PYTHON = pytest.mark.imports_from_newer_python(
             "rust_unsupported_end_of_string",
             "3.13",
             (3, 14),
-            marks=(BLACK_PY313_SKIP, _IMPORTS_FROM_PARSING_PYTHON),
+            marks=(needs("external-black-py313"), _IMPORTS_FROM_PARSING_PYTHON),
             id="end-of-string-3.13",
         ),
         pytest.param(
             "rust_unsupported_end_of_string",
             "3.14",
             (3, 14),
-            marks=BLACK_PY314_SKIP,
+            marks=needs("external-black-py314"),
             id="end-of-string-3.14",
         ),
     ],
@@ -27138,7 +26855,7 @@ def test_main_builtin_field_names_container_types_no_use_standard_collections(ou
     ("target_python_version"),
     [
         ("3.10"),
-        pytest.param("3.13", marks=BLACK_PY313_SKIP),
+        pytest.param("3.13", marks=needs("external-black-py313")),
     ],
 )
 def test_main_builtin_field_names_target_python_version(output_file: Path, target_python_version: str) -> None:
@@ -28517,7 +28234,7 @@ def test_generate_refreshes_custom_template_directory_symlink(tmp_path: Path) ->
     )
 
 
-@pytest.mark.skipif(os.name == "nt", reason="directory symlink creation requires elevated privileges")
+@needs("symlinks")
 def test_generate_refreshes_retargeted_custom_template_directory_symlink(tmp_path: Path) -> None:
     custom_template_dir = tmp_path / "templates"
     custom_template_dir.mkdir()
@@ -36778,7 +36495,7 @@ def test_custom_template_dependencies_recover_after_failure(
     "external_directory",
     [
         False,
-        pytest.param(True, marks=pytest.mark.skipif(os.name == "nt", reason="symlink creation requires privileges")),
+        pytest.param(True, marks=needs("symlinks")),
     ],
 )
 def test_custom_template_dependencies_bound_and_refresh_overflow(tmp_path: Path, *, external_directory: bool) -> None:
@@ -36834,7 +36551,7 @@ def test_custom_template_dependencies_bound_and_refresh_overflow(tmp_path: Path,
         pytest.param(
             "AdaptedModel",
             True,
-            marks=pytest.mark.skipif(os.name == "nt", reason="symlink creation requires privileges"),
+            marks=needs("symlinks"),
         ),
         ("DefaultDirectoryModel", False),
         ("AbsoluteTemplateModel", False),
@@ -36941,7 +36658,7 @@ def test_custom_template_dependencies_bound_external_directories(tmp_path: Path,
 
 
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
-@pytest.mark.skipif(os.name == "nt", reason="symlink creation requires privileges")
+@needs("symlinks")
 def test_custom_template_dependencies_defer_external_signatures(tmp_path: Path, entrypoint: str) -> None:
     custom_root = (tmp_path / "templates").resolve()
     custom_root.mkdir()
@@ -41159,10 +40876,7 @@ def test_root_alias_constraints(
     [
         pytest.param(
             mode,
-            marks=pytest.mark.skipif(
-                os.name == "nt" and mode.endswith("_alias"),
-                reason="directory symlink creation requires elevated privileges",
-            ),
+            marks=(needs("symlinks"),) if mode.endswith("_alias") else (),
         )
         for mode in (
             "custom",
@@ -43173,7 +42887,7 @@ def test_main_jsonschema_discriminator_mapping_reentered_directory_single_file(o
         )
 
 
-@pytest.mark.skipif(os.name == "nt", reason="directory symlink creation requires elevated privileges")
+@needs("symlinks")
 @pytest.mark.parametrize(
     ("extra_args", "decodes_structs"),
     [

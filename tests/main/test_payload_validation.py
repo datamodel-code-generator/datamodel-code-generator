@@ -22,6 +22,7 @@ from pydantic import AfterValidator, TypeAdapter, ValidationError
 
 from datamodel_code_generator.format import PythonVersion
 from scripts.check_ratchets import NO_SEED_LINE
+from tests.capabilities import needs
 from tests.conftest import assert_inputs_not_mutated, assert_output
 from tests.main.conftest import (
     DATA_PATH,
@@ -1765,10 +1766,7 @@ def test_payload_runtime_pydantic_version_witnesses(
     validate_with_source_schema(case, adapter.dump_python(validated, mode="json"))
 
 
-@pytest.mark.skipif(
-    PYDANTIC_RUNTIME_VERSION < PYDANTIC_V2_COMPILED_PATTERN_RUNTIME_MIN,
-    reason="Pydantic before 2.11.0 runs target 2, which keeps string patterns that a bare alias cannot validate",
-)
+@needs("pydantic-2.11")
 def test_payload_runtime_dataclass_lookaround_alias(tmp_path: Path) -> None:
     case = SCHEMA_CASE_BY_ID["jsonschema/root_alias_constraints/lookaround.json"]
     runtime = generate_payload_runtime(
