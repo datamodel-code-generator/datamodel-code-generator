@@ -10,6 +10,11 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/crm.Account'}
+        '404':
+          description: no account
+          content:
+            application/json:
+              schema: {type: string, enum: [missing, closed]}
 components:
   schemas:
     crm.Account:

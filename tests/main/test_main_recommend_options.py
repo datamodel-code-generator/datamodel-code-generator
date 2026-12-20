@@ -485,10 +485,10 @@ def test_recommend_options_follows_references_outside_components(
     A cycle of dotted namespaces through a schema outside ``components/schemas``, or through a property of a component,
     moves classes to ``_internal.py`` as one between components does, so ``--no-treat-dot-as-module`` is recommended;
     one inside a single namespace moves none. A body is in the root module, as a schema outside the components is, but
-    one that is only a reference gets no class and closes no cycle. A variant outside the components that two unions tag
-    differently counts like a component. A schema that a YAML anchor puts in two places counts for each, as each gets a
-    class: two extensions, a component and an extension, a property and an extension, and the parameters of two
-    operations.
+    one that is only a reference gets no class and closes no cycle, and one that is an enum counts as an inline enum.
+    A variant outside the components that two unions tag differently counts like a component. A schema that a YAML
+    anchor puts in two places counts for each, as each gets a class: two extensions, a component and an extension, a
+    property and an extension, and the parameters of two operations.
     """
     _recommend(
         tmp_path,
