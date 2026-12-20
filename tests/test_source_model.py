@@ -23,7 +23,6 @@ from coverage.python import PythonParser
 
 from scripts import _behaviour_classify as behaviour_classify
 from scripts import _decision_home_reads as home_reads
-from scripts import _import_cycles as import_cycles
 from scripts import _newest_preset_runs as newest_preset_runs
 from scripts import _package_classes as package_classes
 from scripts import _package_layers as package_layers
@@ -792,23 +791,6 @@ def _where_disagreements(form: Path) -> list[Finding]:
     return found
 
 
-def _import_cycle(form: Path) -> list[Finding]:
-    """Return the import cycles of a package form by measure; a one-module form has no import between modules.
-
-    The site of a cycle is its modules, named inside the form and joined by ``+``.
-    """
-    if not form.is_dir():
-        return []
-    found = import_cycles.tree_cycles(source_model.SourceTree(form.parent, [form.name]))
-    return [
-        Finding(
-            measure, "+".join(name.removeprefix(f"{form.name}.") for name in cycle), f"{measure}: {', '.join(cycle)}"
-        )
-        for measure, cycles in found.items()
-        for cycle in cycles
-    ]
-
-
 def _template_assignment_lines(form: Path) -> list[Finding]:
     return [
         Finding(
@@ -1298,7 +1280,6 @@ RULES: dict[str, RuleRun] = {
     "where-agrees-with-the-model": RuleRun(
         "scripts.where", frozenset({"bindings", "references", "imports", "extents"}), _where_disagreements
     ),
-    "import-cycle": RuleRun("scripts._import_cycles", frozenset({"imports", "references"}), _import_cycle),
     "template-assignments": RuleRun(
         "tests.checks.template_assignments", frozenset({"bindings", "references"}), _template_assignment_lines
     ),

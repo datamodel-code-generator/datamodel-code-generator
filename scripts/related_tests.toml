@@ -183,7 +183,10 @@ prs = [6368]
 incident = "a new module under tests/data/python failed the test-layout check only on hosted CI"
 paths = ["tests/*"]
 exclude = ["tests/data/expected/*"]
-tests = ["tests/test_assert_helper_usage.py"]
+tests = [
+  "tests/test_assert_helper_usage.py",
+  "tests/test_build_heki_contracts_script.py::test_repository_heki_guards_report_no_findings",
+]
 
 [[rule]]
 id = "behaviour-diff-helpers"
@@ -233,7 +236,6 @@ paths = [
   "scripts/_behaviour_classify.py",
   "scripts/_change_units.py",
   "scripts/_decision_home_reads.py",
-  "scripts/_import_cycles.py",
   "scripts/_package_classes.py",
   "scripts/_package_layers.py",
   "scripts/_source_model.py",
@@ -465,7 +467,10 @@ id = "where-reads-scripts"
 prs = [7221]
 incident = "a new module under scripts/ changed what `python -m scripts.where` prints; the stored answers failed only on hosted CI"
 paths = ["scripts/*.py", "scripts/related_tests.toml"]
-tests = ["tests/test_where_script.py"]
+tests = [
+  "tests/test_where_script.py",
+  "tests/test_build_heki_contracts_script.py::test_repository_heki_guards_report_no_findings",
+]
 
 [[rule]]
 id = "src-heki-baseline"
@@ -477,7 +482,13 @@ tests = ["tests/test_build_heki_contracts_script.py::test_the_package_has_no_hek
 id = "heki-pin"
 prs = [7515]
 incident = "the move to heki 0.4.0 passed the local quick check and failed seven tests that run heki on seeded packages in CI: a pin rewrites scripts/heki.toml, and no row selected those tests"
-paths = ["scripts/heki.toml", "scripts/heki_contracts/*"]
+paths = [
+  "scripts/heki.toml",
+  "scripts/heki_contracts/*",
+  "scripts/heki_cycles.toml",
+  "scripts/heki_tests.toml",
+  "scripts/heki_third_party.toml",
+]
 tests = ["tests/test_build_heki_contracts_script.py"]
 
 [[rule]]

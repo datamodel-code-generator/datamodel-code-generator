@@ -1,0 +1,7 @@
+[lint]
+select = ["IMP101"]
+heuristic = true
+fail = ["IMP101"]
+
+[imports]
+cycle-edges = ["body", "lazy", "function", "type-checking"]

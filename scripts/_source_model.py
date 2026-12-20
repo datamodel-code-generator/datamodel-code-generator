@@ -82,7 +82,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NoReturn
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Container, Generator, Iterable, Iterator
+    from collections.abc import Callable, Generator, Iterable, Iterator
 
 VERIFY_ENV = "DATAMODEL_CODE_GENERATOR_CHECK_SOURCE_MODEL"
 """Set to ``1`` to compare every model with the compiler (``tests/test_source_model.py`` sets it)."""
@@ -2751,20 +2751,13 @@ def _path_parts(path: Path) -> tuple[str, ...]:
 class SourceTree:
     """The modules of packages under a root, read on first use, for the questions that cross modules."""
 
-    def __init__(
-        self, root: Path, packages: Iterable[str], *, verify: bool | None = None, files: Container[str] | None = None
-    ) -> None:
-        """Index the ``.py`` files of each package directory under ``root`` by dotted module name.
-
-        ``files`` limits the tree to the files whose path relative to ``root`` (``/``-separated) it holds.
-        """
+    def __init__(self, root: Path, packages: Iterable[str], *, verify: bool | None = None) -> None:
+        """Index the ``.py`` files of each package directory under ``root`` by dotted module name."""
         self.root = root
         self.verify = verify
         self.paths: dict[str, Path] = {}
         for package in packages:
             for path in sorted((root / package).rglob("*.py"), key=_path_parts):
-                if files is not None and path.relative_to(root).as_posix() not in files:
-                    continue
                 parts = path.relative_to(root).with_suffix("").parts
                 self.paths[".".join(parts[:-1] if parts[-1] == "__init__" else parts)] = path
         self._modules: dict[str, SourceModule] = {}

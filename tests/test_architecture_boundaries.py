@@ -1,15 +1,13 @@
-"""Tests for the architecture layers of the package and the import cycles of ``scripts/``."""
+"""Tests for the architecture layers of the package."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from scripts._import_cycles import import_cycles
 from scripts._package_layers import classify_source_path
 from tests.conftest import assert_output
 
 ROOT = Path(__file__).parents[1]
-FIXTURE_ROOT = Path(__file__).parent / "data" / "architecture_boundaries"
 
 
 def test_architecture_boundary_source_classification() -> None:
@@ -49,18 +47,3 @@ def test_architecture_boundary_source_classification() -> None:
     )
 
     assert_output(classification)
-
-
-def test_import_cycles_count_the_imports_that_close_them() -> None:
-    """Each kind of import back raises the import-cycle keys it can close; the fixture's package says why.
-
-    Imports that run when their module is imported close ``module-level`` cycles; function-local and
-    ``TYPE_CHECKING`` imports close ``lazy`` ones only.
-    """
-    lines = []
-    for fixture in sorted((FIXTURE_ROOT / "import_cycles").iterdir()):
-        lines.append(f"== {fixture.name}")
-        for key, found in import_cycles(fixture).items():
-            lines += [f"{key}: {', '.join(f'{path}:{line}' for path, line in cycle)}" for cycle in found]
-        lines.append("")
-    assert_output("\n".join(lines))

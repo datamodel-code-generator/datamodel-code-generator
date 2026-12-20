@@ -1,0 +1,19 @@
+[[change]]
+id = "refactor-wave2c-heki-034-checks"
+category = "harness"
+title = "Move script cycle, third-party private, and patch.dict checks to heki"
+summary = "Moves three repository static checks to heki 0.34.0 and updates only check-harness stored outputs; generated package output is unchanged."
+covers = [
+    "architecture_boundaries/import_cycles_count_the_imports_that_close_them.txt",
+    "check_ratchets_script/check_ratchets_against_base[import-cycles-ignored-files].txt",
+    "check_ratchets_script/check_ratchets_against_base[import-cycles].txt",
+    "check_ratchets_script/check_ratchets_against_base[other-kinds].txt",
+    "checks_are_run/every_check_runs_on_the_tree.txt",
+    "source_model/every_rule_states_its_verdicts[import-cycle].txt",
+    "source_rules/counts_are_printed_as_ratchet_keys.txt",
+    "source_rules/rule_reports_its_site_and_not_the_near_miss[third-party-private-import].txt",
+    "where_script/where_grammar[line-in-a-comprehension].txt",
+    "where_script/where_grammar[line-in-a-script].txt",
+    "where_script/where_grammar[path-with-no-rows].txt",
+    "where_script/where_grammar[users-through-a-reexport].txt",
+]

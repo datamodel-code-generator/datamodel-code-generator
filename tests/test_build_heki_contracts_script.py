@@ -65,6 +65,9 @@ pytestmark = pytest.mark.xdist_group("where-repo")
 """`scripts/where.py` parses the package and the scripts once per process (`Repo`)."""
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = ROOT / "scripts" / "heki.toml"
+CYCLES_CONFIG = ROOT / "scripts" / "heki_cycles.toml"
+THIRD_PARTY_CONFIG = ROOT / "scripts" / "heki_third_party.toml"
+TESTS_CONFIG = ROOT / "scripts" / "heki_tests.toml"
 MAIN = CONTRACTS.read_text(encoding="utf-8")
 """heki's configuration, written by hand: the settings, the defaults table of each kind and the files it includes."""
 HAND_WRITTEN = CONTRACTS.parent / "heki_contracts"
@@ -121,10 +124,10 @@ def _toml_value(value: object) -> str:
     return json.dumps(value)
 
 
-def _heki(*args: str, cwd: Path, config: Path = CONTRACTS) -> subprocess.CompletedProcess[str]:
+def _heki(*args: str, cwd: Path, config: Path = CONTRACTS, target: str = "src") -> subprocess.CompletedProcess[str]:
     """Run heki of the environment (the heki dependency group installs it), with the contracts of the repository."""
     heki = shutil.which("heki", path=sysconfig.get_path("scripts")) or "heki"
-    command = [heki, "check", "--config", str(config), *args, "src"]
+    command = [heki, "check", "--config", str(config), *args, target]
     return subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=False)
 
 
@@ -158,6 +161,102 @@ def test_the_package_has_no_heki_finding_beyond_the_baseline(tmp_path: Path) -> 
         "baseline entries the code no longer reaches: run heki check --config scripts/heki.toml --baseline "
         "scripts/heki_baseline.toml --update-baseline src\n" + result.stderr
     )
+
+
+@needs("heki")
+@pytest.mark.parametrize(
+    ("config", "target"),
+    [
+        pytest.param(CYCLES_CONFIG, "scripts", id="scripts-cycles"),
+        pytest.param(THIRD_PARTY_CONFIG, ".", id="third-party-private"),
+        pytest.param(TESTS_CONFIG, ".", id="tests-patch-dict"),
+    ],
+)
+@pytest.mark.allow_direct_assert("the guard of the contracts must fail the test, not be stored as an expected output")
+def test_repository_heki_guards_report_no_findings(config: Path, target: str) -> None:
+    result = _heki("--output-format", "full", cwd=ROOT, config=config, target=target)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@needs("heki")
+@pytest.mark.allow_direct_assert("the findings heki gives on a seeded package are its verdict, not a stored output")
+def test_heki_cycles_detects_module_and_function_cycles(tmp_path: Path) -> None:
+    scripts_dir = tmp_path / "scripts"
+    scripts_dir.mkdir()
+    (scripts_dir / "__init__.py").write_text("", encoding="utf-8")
+    (scripts_dir / "a.py").write_text("from scripts import b\nVALUE = b.VALUE\n", encoding="utf-8")
+    (scripts_dir / "b.py").write_text("VALUE = 1\n", encoding="utf-8")
+    assert _heki(cwd=tmp_path, config=CYCLES_CONFIG, target="scripts").returncode == 0
+
+    (scripts_dir / "b.py").write_text("from scripts import a\nVALUE = 1\n", encoding="utf-8")
+    module_cycle = _heki(cwd=tmp_path, config=CYCLES_CONFIG, target="scripts")
+    assert module_cycle.returncode != 0
+    assert "IMP101" in module_cycle.stdout
+
+    (scripts_dir / "b.py").write_text(
+        "def load():\n    from scripts import a\n    return a\nVALUE = 1\n", encoding="utf-8"
+    )
+    function_cycle = _heki(cwd=tmp_path, config=CYCLES_CONFIG, target="scripts")
+    assert function_cycle.returncode != 0
+    assert "IMP101" in function_cycle.stdout
+
+    (scripts_dir / "b.py").write_text(
+        "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from scripts import a\nVALUE = 1\n",
+        encoding="utf-8",
+    )
+    typing_cycle = _heki(cwd=tmp_path, config=CYCLES_CONFIG, target="scripts")
+    assert typing_cycle.returncode != 0
+    assert "IMP101" in typing_cycle.stdout
+
+
+@needs("heki")
+@pytest.mark.allow_direct_assert("the findings heki gives on a seeded package are its verdict, not a stored output")
+def test_heki_third_party_detects_private_imports(tmp_path: Path) -> None:
+    tests_dir = tmp_path / "tests"
+    tests_dir.mkdir()
+    (tests_dir / "__init__.py").write_text("", encoding="utf-8")
+    (tests_dir / "test_ok.py").write_text(
+        "import _collections_abc\nimport _typeshed\nfrom model._gen import X\n"
+        "from hypothesis_jsonschema._from_schema import from_schema\n",
+        encoding="utf-8",
+    )
+    assert _heki(cwd=tmp_path, config=THIRD_PARTY_CONFIG, target=".").returncode == 0
+
+    (tests_dir / "test_bad.py").write_text(
+        "import importlib\nfrom typing import TYPE_CHECKING\nimport dependency._cache\n"
+        "from dependency._internal.store import Store\nfrom _dependency_core import value\n"
+        "importlib.import_module('dependency._lazy')\nif TYPE_CHECKING:\n    from third._tc import T\n",
+        encoding="utf-8",
+    )
+    result = _heki(cwd=tmp_path, config=THIRD_PARTY_CONFIG, target=".")
+    assert result.returncode != 0
+    assert result.stdout.count("IMP201") == 5
+
+
+@needs("heki")
+@pytest.mark.allow_direct_assert("the findings heki gives on a seeded package are its verdict, not a stored output")
+def test_heki_tests_detects_patch_dict_calls(tmp_path: Path) -> None:
+    (tmp_path / "src").mkdir()
+    tests_dir = tmp_path / "tests"
+    tests_dir.mkdir()
+    (tests_dir / "__init__.py").write_text("", encoding="utf-8")
+    (tests_dir / "test_ok.py").write_text(
+        "import sys\ndef test_ok(monkeypatch):\n    monkeypatch.setitem(sys.modules, 'x', None)\n",
+        encoding="utf-8",
+    )
+    assert _heki(cwd=tmp_path, config=TESTS_CONFIG, target=".").returncode == 0
+
+    (tests_dir / "test_bad.py").write_text(
+        "import sys\nimport unittest.mock\nfrom unittest.mock import patch as patcher\n"
+        "from pytest_mock import MockerFixture\n"
+        "def test_a():\n    with patcher.dict(sys.modules, {'a': None}): pass\n"
+        "def test_b():\n    with unittest.mock.patch.dict('sys.modules', {'b': None}): pass\n"
+        "def test_c(mocker: MockerFixture):\n    mocker.patch.dict(sys.modules, {'c': None})\n",
+        encoding="utf-8",
+    )
+    result = _heki(cwd=tmp_path, config=TESTS_CONFIG, target=".")
+    assert result.returncode != 0
+    assert result.stdout.count("MUT204") == 3
 
 
 RUN = ("MUT201", "Model.fields", "fields")
