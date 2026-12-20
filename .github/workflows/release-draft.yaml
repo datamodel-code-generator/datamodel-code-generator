@@ -229,10 +229,12 @@ jobs:
             printf '\n## Behaviour Diff\n\n'
             if [ -n "$run_id" ] && gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name behaviour-diff-pr --dir "$report_dir" \
               && [ -f "$report_dir/behaviour-diff-pr.jsonl" ]; then
-              printf 'Cells of the behaviour diff gate (PR tier, default options) whose output is not identical to the last release.\n'
-              printf 'accepted and violation cells change default-output behaviour; crash-fix, no-behaviour and opt-in cells do not.\n\n'
+              printf 'Cells of the behaviour diff gate (PR tier, default options) whose output is not identical to the last release, those no record covers first.\n'
+              printf 'accepted and violation cells change default-output behaviour; crash-fix, no-behaviour and opt-in cells do not.\n'
+              printf 'records names the change records that cover a cell, of this PR or of one merged since the last release.\n\n'
               printf '```text\n'
-              jq -c -n 'limit(300; inputs | select(.class != "same") | {input, type, options, class, notes: .notes[:4]})' \
+              jq -c -n '[inputs | select(.class | IN("same", "both-fail") | not) | {input, type, options, class, records: (.records // []), notes: .notes[:4]}]
+                | sort_by(.records != []) | limit(300; .[])' \
                 "$report_dir/behaviour-diff-pr.jsonl" | cut -c 1-600
               printf '```\n'
             else
@@ -280,7 +282,7 @@ jobs:
             - Read-boundary marker: ${{ steps.pr-diff.outputs.marker_path }}
 
             The analysis context lists the change records this PR adds, edits or deletes under Declared Changes, and ends with the behaviour diff gate's classification of this PR's default-output changes.
-            Use the behaviour diff as evidence for Code Generation Changes and Default Behavior Changes: accepted and violation cells change behaviour, the other classes do not.
+            Use the behaviour diff as evidence for Code Generation Changes and Default Behavior Changes: accepted and violation cells change behaviour, the other classes do not. The cells compare with the last release, so a cell whose records are not under Declared Changes shows a change an earlier PR made and declared. Such a cell is evidence of a change of this PR only together with a source change in the prepared diff that reaches its output.
             A breaking change is declared when a record under Declared Changes describes it: its title, summary, kind and the stored outputs it covers name that change. Records of the categories harness, internal and docs-text declare that the package behaves the same; a breaking change they cover is undeclared. Report a declared change only when its record leaves out part of it, and say which part.
 
             Ground rules:
