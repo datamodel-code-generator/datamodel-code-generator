@@ -1,0 +1,18 @@
+openapi: 3.1.0
+info: {title: Cycle inside one namespace, version: 1.0.0}
+paths: {}
+components:
+  schemas:
+    crm.Account:
+      type: object
+      properties:
+        contact: {$ref: '#/x-shared/crm.Contact'}
+    billing.Invoice:
+      type: object
+      properties:
+        number: {type: integer}
+x-shared:
+  crm.Contact:
+    type: object
+    properties:
+      account: {$ref: '#/components/schemas/crm.Account'}

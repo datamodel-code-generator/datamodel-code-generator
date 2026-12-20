@@ -461,6 +461,43 @@ def test_recommend_options_for_schemas(
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))
 
 
+@pytest.mark.parametrize(
+    ("source", "args"),
+    [
+        pytest.param("cycle_outside_components.yaml", [], id="cycle"),
+        pytest.param("cycle_outside_components_two_hops.yaml", [], id="cycle-two-hops"),
+        pytest.param("cycle_component_property.yaml", [], id="cycle-component-property"),
+        pytest.param("cycle_inside_namespace.yaml", [], id="cycle-inside-namespace"),
+        pytest.param("cycle_array_body.yaml", ["--openapi-scopes", "schemas", "paths"], id="cycle-body"),
+        pytest.param(
+            "reference_body_outside_components.yaml", ["--openapi-scopes", "schemas", "paths"], id="reference-body"
+        ),
+        pytest.param("shared_variant_tags_outside_components.yaml", [], id="variant"),
+        pytest.param("anchors_outside_components.yaml", [], id="anchors"),
+        pytest.param("anchor_parameters.yaml", ["--openapi-scopes", "api"], id="anchor-parameters-api"),
+    ],
+)
+def test_recommend_options_follows_references_outside_components(
+    source: str, args: list[str], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Follow a reference to any schema generation parses, and count each of its places (#8310).
+
+    A cycle of dotted namespaces through a schema outside ``components/schemas``, or through a property of a component,
+    moves classes to ``_internal.py`` as one between components does, so ``--no-treat-dot-as-module`` is recommended;
+    one inside a single namespace moves none. A body is in the root module, as a schema outside the components is, but
+    one that is only a reference gets no class and closes no cycle. A variant outside the components that two unions tag
+    differently counts like a component. A schema that a YAML anchor puts in two places counts for each, as each gets a
+    class: two extensions, a component and an extension, a property and an extension, and the parameters of two
+    operations.
+    """
+    _recommend(
+        tmp_path,
+        capsys,
+        ["--input", source, *args, "--target-python-version", "3.14"],
+        inputs=_inputs(INPUT_PATH / source),
+    )
+
+
 def test_recommend_options_reads_consts_at_roots(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Suggest --read-const-at-roots for the definitions that hold a const and no type (#7714).
 

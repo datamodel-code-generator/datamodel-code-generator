@@ -1,0 +1,19 @@
+openapi: 3.1.0
+info: {title: Parameters that share an anchor, version: 1.0.0}
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      parameters:
+      - name: sort
+        in: query
+        schema: &sort {type: string, enum: [asc, desc]}
+      responses: {'200': {description: ok}}
+  /invoices:
+    get:
+      operationId: listInvoices
+      parameters:
+      - name: sort
+        in: query
+        schema: *sort
+      responses: {'200': {description: ok}}

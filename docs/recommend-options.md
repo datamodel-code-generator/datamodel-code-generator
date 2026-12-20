@@ -308,7 +308,8 @@ datamodel-codegen --input openapi.yaml --input-file-type openapi --recommend-opt
   For AsyncAPI, it measures the schemas generation parses: the component schemas, the payloads and headers of messages,
   and those of traits, bindings, channel parameters and replies, including multi-format schema objects.
   For both, a schema outside `components/schemas` that a `$ref` names, such as `#/x-status`, counts as a component unless
-  the report already counts it as a body or a parameter.
+  the report already counts it as a body or a parameter, and a cycle of dotted namespaces through it counts too. A
+  schema that a YAML anchor puts in two places counts for each, as each gets a class.
 - Generation reads the `definitions` of a Swagger 2.0 document with `--input-file-type jsonschema`, so that is how it
   is analysed. With `--input-file-type openapi`, generation finds no models in it; the report says so and prints no
   command or `pyproject.toml` block.

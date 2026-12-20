@@ -1,0 +1,26 @@
+openapi: 3.1.0
+info: {title: Cycle through a body, version: 1.0.0}
+paths:
+  /accounts:
+    get:
+      operationId: getAccounts
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/crm.Account'}}
+components:
+  schemas:
+    crm.Account:
+      type: object
+      properties:
+        owner: {$ref: '#/x-owner'}
+    billing.Invoice:
+      type: object
+      properties:
+        number: {type: integer}
+x-owner:
+  type: object
+  properties:
+    name: {type: string}

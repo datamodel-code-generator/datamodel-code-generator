@@ -1,0 +1,22 @@
+[[change]]
+id = "recommend-options-measures-what-generation-writes"
+category = "experimental"
+title = "--recommend-options follows references outside components/schemas"
+summary = "For OpenAPI and AsyncAPI, --recommend-options follows a reference to any schema generation parses, not only to one in components/schemas: a cycle of dotted namespaces through such a schema, or through a property of a component, counts and recommends --no-treat-dot-as-module, and a variant outside the components that two discriminated unions tag differently counts like a component. A schema that a YAML anchor puts in two places counts for each, as generation writes a class for each. Generated code does not change."
+refs = ["#1"]
+decision = ["#1"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.recommend-options"] }
+covers = [
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[anchor-parameters-api].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[anchors].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[cycle-body].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[cycle-component-property].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[cycle-inside-namespace].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[cycle-two-hops].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[cycle].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[reference-body].stdout.txt",
+    "main/main_recommend_options/recommend_options_follows_references_outside_components[variant].stdout.txt",
+]

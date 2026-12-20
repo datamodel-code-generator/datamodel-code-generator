@@ -1,0 +1,27 @@
+openapi: 3.1.0
+info: {title: Variant outside the components, version: 1.0.0}
+paths: {}
+components:
+  schemas:
+    Payment:
+      oneOf: [{$ref: '#/x-card'}, {$ref: '#/components/schemas/Transfer'}]
+      discriminator:
+        propertyName: kind
+        mapping: {card: '#/x-card', transfer: '#/components/schemas/Transfer'}
+    Refund:
+      oneOf: [{$ref: '#/x-card'}, {$ref: '#/components/schemas/Transfer'}]
+      discriminator:
+        propertyName: kind
+        mapping: {card-refund: '#/x-card', transfer: '#/components/schemas/Transfer'}
+    Transfer:
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string}
+        iban: {type: string}
+x-card:
+  type: object
+  required: [kind]
+  properties:
+    kind: {type: string}
+    last4: {type: string}
