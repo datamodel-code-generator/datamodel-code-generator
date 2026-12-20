@@ -295,7 +295,7 @@ datamodel-codegen --input openapi.yaml --input-file-type openapi --recommend-opt
 
 ## What it measures
 
-- It reads the input once and measures the schema signals without generating models: how the schemas are named and
+- It reads the input once and measures the schema signals, writing no models: how the schemas are named and
   nested, and which constraint keywords and formats they use. Keywords beside a `$ref` count where the document's
   version applies them (JSON Schema 2019-09 and later, OpenAPI 3.1 and later, AsyncAPI 3).
 - For OpenAPI, it measures what your `--openapi-scopes` generate. With the `schemas` or `api` scope that is every
@@ -308,7 +308,12 @@ datamodel-codegen --input openapi.yaml --input-file-type openapi --recommend-opt
   For AsyncAPI, it measures the schemas generation parses: the component schemas, the payloads and headers of messages,
   and those of traits, bindings, channel parameters and replies, including multi-format schema objects.
   For both, a schema outside `components/schemas` that a `$ref` names, such as `#/x-status`, counts as a component unless
-  the report already counts it as a body or a parameter.
+  the report already counts it as a body or a parameter, and a cycle of dotted namespaces through it counts too. A
+  schema that a YAML anchor puts in two places counts for each, as each gets a class.
+- For OpenAPI and AsyncAPI, the counts come from a generation of your configuration in memory. For JSON Schema, only the
+  count of definitions that hold a `const` and no type does. Where the generation fails and you set no `--preset`, these
+  counts come from one with the latest `standard` preset, and the notes say so with the error. Where that fails too, or
+  you set a preset, the notes list the counts that are not measured, and the rules that read them do not apply.
 - Generation reads the `definitions` of a Swagger 2.0 document with `--input-file-type jsonschema`, so that is how it
   is analysed. With `--input-file-type openapi`, generation finds no models in it; the report says so and prints no
   command or `pyproject.toml` block.

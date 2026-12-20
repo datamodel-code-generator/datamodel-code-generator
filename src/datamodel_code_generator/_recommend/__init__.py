@@ -38,6 +38,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence
     from collections.abc import Set as AbstractSet
 
+    from datamodel_code_generator._parsed_roots import ParsedRoot
     from datamodel_code_generator._recommend._metrics import NameChanges, NameMetrics
     from datamodel_code_generator._recommend._signals import Signals
     from datamodel_code_generator._recommend._trial import CandidateOutcome, TrialCandidate, TrialInput
@@ -243,24 +244,35 @@ def _measure(
 ) -> Signals:
     """Return the signals of a schema document with the parser's record of a generation of the configuration.
 
-    The record gives the roots whose type their const decides and, of OpenAPI, the schemas the signals measure;
-    where the generation fails, the signals that read it are not measured. The generation reads ``input_``, which
-    holds the document, and shares the remote documents of ``analysed``.
+    The record gives the roots whose type their const decides and, of OpenAPI and AsyncAPI, the schemas the signals
+    measure. Where the generation fails and no preset is configured, the record is that of the generation with the
+    first preset the report may start from; the rules that choose between the families read the signals. Where that
+    fails too, the signals that read a record are not measured. The generations read ``input_``, which holds the
+    document, and share the remote documents of ``analysed``.
     """
     from datamodel_code_generator._recommend import _signals, _trial  # noqa: PLC0415
 
     config = request.config
+
+    def generated(updates: Mapping[str, object]) -> list[ParsedRoot] | str:
+        run_config = request.generation_config({"input_file_type": InputFileType(kind), **updates})
+        return _trial.parsed_roots(input_, run_config, remote_text_cache=analysed.remote_text_cache)
+
     with nesting_limit():
-        return _signals.measure_signals(
+        parsed = generated({})
+        error, preset = parsed if isinstance(parsed, str) else "", ""
+        if error and config.preset is None:
+            first = latest_preset_name(load_rules().data.families[0], _project_target(request)[0])
+            updates = _resolve_preset(first, config, request.explicit_fields).updates()
+            if not isinstance(with_preset := generated(updates), str):
+                parsed, preset = with_preset, first
+        signals = _signals.measure_signals(
             document,
             kind,
             openapi_scopes=frozenset(scope.value for scope in _openapi_scopes_or_default(config.openapi_scopes)),
-            parsed=_trial.parsed_roots(
-                input_,
-                request.generation_config({"input_file_type": InputFileType(kind)}),
-                remote_text_cache=analysed.remote_text_cache,
-            ),
+            parsed=parsed,
         )
+    return replace(signals, error=error, preset=preset)
 
 
 @dataclass(frozen=True, slots=True)
@@ -387,14 +399,15 @@ def _disagreements(decisions: Sequence[Decision], request: RecommendRequest) -> 
     ]
 
 
-def _mode(request: RecommendRequest, analysed: _Input, previous: str | None) -> tuple[RecommendMode, str | None]:
-    """Return the mode to run and, when the default leaves candidates uncompared, the note that says why.
+def _mode(request: RecommendRequest, analysed: _Input, previous: str | None) -> tuple[RecommendMode, list[str]]:
+    """Return the mode to run and the notes on the default: how it was estimated and why it compares no candidates.
 
     Without a mode, candidates are compared while the input, with ``previous`` (the text of --diff-against), is
     estimated at no more models than the rule data's ``full_trial_max_models``: each candidate generates every input.
     """
+    notes: list[str] = []
     if request.mode is not None:
-        return request.mode, None
+        return request.mode, notes
     limit = load_rules().data.full_trial_max_models
     if analysed.signals is None or analysed.kind is None or "estimated_models" not in analysed.signals.counts:
         reason = "the size of this input cannot be estimated"
@@ -404,17 +417,27 @@ def _mode(request: RecommendRequest, analysed: _Input, previous: str | None) -> 
             what = _diff_against_label(request.config)
             document = _document(previous, analysed.kind, what)
             measured = _measure(request, analysed.kind, document, Path(request.config.diff_against), analysed)
-            if measured.not_measured:
-                msg = f"Generation of {what} failed: {measured.not_measured}"
+            if measured.error and not measured.preset:
+                msg = f"Generation of {what} failed: {measured.error}"
                 raise Error(msg)
+            if measured.error:
+                notes.append(f"{what}: {_preset_note(measured)}")
             estimates.append(measured.counts["estimated_models"])
         if sum(estimates) <= limit:
-            return "full", None
+            return "full", notes
         inputs = for_count(len(estimates), "the schema is", "the input and --diff-against are")
         reason = f"{inputs} estimated at {sum(estimates)} models, more than the {limit} compared by default"
-    return "quick", (
+    notes.append(
         f"Candidates were not compared: {reason}. Run --recommend-options full to generate each candidate "
         "configuration in memory and compare their class names."
+    )
+    return "quick", notes
+
+
+def _preset_note(signals: Signals) -> str:
+    return (
+        f"The counts that read a generation come from one with --preset {signals.preset}, as one of the configuration "
+        f"failed ({signals.error})."
     )
 
 
@@ -721,10 +744,10 @@ def _requires_python_minor(specifier: str) -> int | None:
     return bounds[0] if len(bounds) == 1 else None
 
 
-def _project_target(request: RecommendRequest) -> tuple[PythonVersion, str] | None:
-    """Return the target Python version of the project's ``requires-python`` and the note naming its source.
+def _project_target(request: RecommendRequest) -> tuple[PythonVersion, str]:
+    """Return the target Python version and, where it is the project's ``requires-python``, the note naming its source.
 
-    Only when no option, pyproject.toml key or preset sets the target. The lower bound is clamped to the supported
+    It is only when no option, pyproject.toml key or preset sets the target. The lower bound is clamped to the supported
     targets and raised to the lowest one a server or client target supports.
     """
     config = request.config
@@ -734,11 +757,11 @@ def _project_target(request: RecommendRequest) -> tuple[PythonVersion, str] | No
         or (path := request.project_file) is None
         or not path.is_file()
     ):
-        return None
+        return config.target_python_version, ""
     project = _load_config_toml(path).get("project")
     specifier = project.get("requires-python") if isinstance(project, Mapping) else None
     if not isinstance(specifier, str) or (minor := _requires_python_minor(specifier)) is None:
-        return None
+        return config.target_python_version, ""
     supported = [version for version in PythonVersion if version.version_key <= (3, minor)]
     target = max((*supported[-1:], config.target_python_version), key=_version_key)
     note = f"Target Python {target.value} comes from requires-python {json.dumps(specifier)} in {path.name}"
@@ -779,7 +802,7 @@ def recommend_options(request: RecommendRequest) -> Recommendation:
         if config.diff_against is None
         else _read_file(Path(config.diff_against), config.encoding, _diff_against_label(config))
     )
-    mode, mode_note = _mode(request, analysed, previous)
+    mode, mode_notes = _mode(request, analysed, previous)
     project_target = _project_target(request)
     recommendation = Recommendation(
         rules_revision=rules.data.rules_revision,
@@ -789,7 +812,7 @@ def recommend_options(request: RecommendRequest) -> Recommendation:
         input_file_type=analysed.file_type,
         signals=signals,
         output_model_type=output_model_type,
-        target_python_version=(config.target_python_version if project_target is None else project_target[0]).value,
+        target_python_version=project_target[0].value,
         preset="",
         family="",
         preset_configured=config.preset is not None,
@@ -810,7 +833,7 @@ def recommend_options(request: RecommendRequest) -> Recommendation:
     ]
     command_values, notes = _shareable_values(request.cli_values)
     recommendation.notes.extend(notes)
-    if project_target is not None:
+    if project_target[1]:
         recommendation.notes.append(project_target[1])
     elif "target_python_version" not in request.explicit_fields and config.preset is None:
         assumed = "the default" if request.target is None else f"the lowest {request.target} supports"
@@ -818,23 +841,24 @@ def recommend_options(request: RecommendRequest) -> Recommendation:
             f"Target Python is not set: the recommendation assumes {recommendation.target_python_version}, {assumed}. "
             "Set --target-python-version to start from the preset of the Python version the project runs."
         )
-    if signals is not None and signals.not_measured:
+    if signals is not None and signals.error:
         recommendation.notes.append(
-            f"Not measured, as a generation of the configuration failed ({signals.not_measured}): "
+            _preset_note(signals)
+            if signals.preset
+            else f"Not measured, as a generation of the configuration failed ({signals.error}): "
             f"{', '.join(sorted(SIGNAL_NAMES - signals.counts.keys()))}. The rules that read them do not apply."
         )
     if signals is None:
         recommendation.notes.append(_unanalysed_note(analysed))
     elif rules.data.calibrated_presets not in plan.preset:
         recommendation.notes.append(f"The rules were calibrated on the {rules.data.calibrated_presets} presets.")
-    if mode_note is not None:
-        recommendation.notes.append(mode_note)
+    recommendation.notes.extend(mode_notes)
     if mode == "full":
         _compare(request, recommendation, analysed, plan.updates)
     if analysed.swagger:
         recommendation.runnable = False
     else:
-        _set_command(request, recommendation, command_values, project_target=project_target is not None)
+        _set_command(request, recommendation, command_values, project_target=bool(project_target[1]))
     return recommendation
 
 

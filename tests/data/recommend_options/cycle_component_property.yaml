@@ -1,0 +1,16 @@
+openapi: 3.1.0
+info: {title: Cycle through a property of a component, version: 1.0.0}
+paths: {}
+components:
+  schemas:
+    crm.Account:
+      type: object
+      properties:
+        address: {$ref: '#/components/schemas/billing.Invoice/properties/address'}
+    billing.Invoice:
+      type: object
+      properties:
+        address:
+          type: object
+          properties:
+            account: {$ref: '#/components/schemas/crm.Account'}

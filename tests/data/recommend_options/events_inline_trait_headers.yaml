@@ -1,0 +1,13 @@
+asyncapi: 2.6.0
+info: {title: Orders, version: 1.0.0}
+channels:
+  orders: {publish: {message: {$ref: '#/components/messages/Order'}}}
+components:
+  messages:
+    Order:
+      traits:
+      - headers: {type: object, properties: {traceId: {type: string, format: uuid}}}
+      - headers: {type: object, properties: {tenant: {type: string, enum: [a, b]}}}
+      payload:
+        type: object
+        properties: {email: {type: string, format: email}, total: {type: number}}

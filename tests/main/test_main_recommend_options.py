@@ -461,6 +461,77 @@ def test_recommend_options_for_schemas(
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))
 
 
+@pytest.mark.parametrize(
+    ("source", "args"),
+    [
+        pytest.param("cycle_outside_components.yaml", [], id="cycle"),
+        pytest.param("cycle_outside_components_two_hops.yaml", [], id="cycle-two-hops"),
+        pytest.param("cycle_component_property.yaml", [], id="cycle-component-property"),
+        pytest.param("cycle_inside_namespace.yaml", [], id="cycle-inside-namespace"),
+        pytest.param("cycle_array_body.yaml", ["--openapi-scopes", "schemas", "paths"], id="cycle-body"),
+        pytest.param(
+            "reference_body_outside_components.yaml", ["--openapi-scopes", "schemas", "paths"], id="reference-body"
+        ),
+        pytest.param("shared_variant_tags_outside_components.yaml", [], id="variant"),
+        pytest.param("anchors_outside_components.yaml", [], id="anchors"),
+        pytest.param("anchor_parameters.yaml", ["--openapi-scopes", "api"], id="anchor-parameters-api"),
+    ],
+)
+def test_recommend_options_follows_references_outside_components(
+    source: str, args: list[str], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Follow a reference to any schema generation parses, and count each of its places (#8310).
+
+    A cycle of dotted namespaces through a schema outside ``components/schemas``, or through a property of a component,
+    moves classes to ``_internal.py`` as one between components does, so ``--no-treat-dot-as-module`` is recommended;
+    one inside a single namespace moves none. A body is in the root module, as a schema outside the components is, but
+    one that is only a reference gets no class and closes no cycle, and one that is an enum counts as an inline enum.
+    A variant outside the components that two unions tag differently counts like a component. A schema that a YAML
+    anchor puts in two places counts for each, as each gets a class: two extensions, a component and an extension, a
+    property and an extension, and the parameters of two operations.
+    """
+    _recommend(
+        tmp_path,
+        capsys,
+        ["--input", source, *args, "--target-python-version", "3.14"],
+        inputs=_inputs(INPUT_PATH / source),
+    )
+
+
+@pytest.mark.parametrize(
+    ("inputs", "args", "mode"),
+    [
+        pytest.param([INPUT_PATH / "events_inline_trait_headers.yaml"], [], ("quick",), id="asyncapi"),
+        pytest.param(
+            [INPUT_PATH / "events_inline_trait_headers.yaml"], ["--output-format", "json"], ("quick",), id="json"
+        ),
+        pytest.param([INPUT_PATH / "events_inline_trait_headers.yaml"], [], (), id="default-mode"),
+        pytest.param(
+            [INPUT_PATH / "events.yaml", INPUT_PATH / "events_inline_trait_headers.yaml"],
+            ["--diff-against", "events_inline_trait_headers.yaml", "--output", "models.py"],
+            (),
+            id="diff-against",
+        ),
+        pytest.param([DATA_PATH / "openapi" / "ref_sibling_cycle_description.yaml"], [], ("quick",), id="openapi"),
+    ],
+)
+def test_recommend_options_measures_with_the_preset(
+    inputs: list[Path], args: list[str], mode: tuple[str, ...], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Measure a schema the configuration cannot generate on a generation with the preset, and say so (#8308).
+
+    The counts and the options that follow from them are those of that generation, also in the default mode, which
+    needs the size of the input, and for a --diff-against document.
+    """
+    _recommend(
+        tmp_path,
+        capsys,
+        ["--input", inputs[0].name, "--target-python-version", "3.14", *args],
+        inputs=_inputs(*inputs),
+        mode=mode,
+    )
+
+
 def test_recommend_options_reads_consts_at_roots(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Suggest --read-const-at-roots for the definitions that hold a const and no type (#7714).
 

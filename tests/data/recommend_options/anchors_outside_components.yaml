@@ -1,0 +1,28 @@
+openapi: 3.1.0
+info: {title: Anchors outside the components, version: 1.0.0}
+paths: {}
+components:
+  schemas:
+    Money: &money
+      type: object
+      properties:
+        amount: {type: string}
+    Order:
+      type: object
+      properties:
+        price: {$ref: '#/components/schemas/Money'}
+        discount: {$ref: '#/x-discount'}
+        sender: {$ref: '#/x-sender'}
+        receiver: {$ref: '#/x-receiver'}
+        courier: &courier
+          type: object
+          properties:
+            phone: {type: string}
+        fallback: {$ref: '#/x-fallback'}
+x-discount: *money
+x-sender: &party
+  type: object
+  properties:
+    name: {type: string}
+x-receiver: *party
+x-fallback: *courier

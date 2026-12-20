@@ -1,0 +1,22 @@
+openapi: 3.1.0
+info: {title: Cycle through two extension schemas, version: 1.0.0}
+paths: {}
+components:
+  schemas:
+    crm.Account:
+      type: object
+      properties:
+        order: {$ref: '#/x-shared/sales.Order'}
+    billing.Invoice:
+      type: object
+      properties:
+        number: {type: integer}
+x-shared:
+  sales.Order:
+    type: object
+    properties:
+      parcel: {$ref: '#/x-shared/shipping.Parcel'}
+  shipping.Parcel:
+    type: object
+    properties:
+      receiver: {$ref: '#/components/schemas/crm.Account'}

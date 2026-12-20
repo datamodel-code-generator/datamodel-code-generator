@@ -1,0 +1,17 @@
+openapi: 3.1.0
+info: {title: Cycle through an extension, version: 1.0.0}
+paths: {}
+components:
+  schemas:
+    crm.Account:
+      type: object
+      properties:
+        owner: {$ref: '#/x-owner'}
+    billing.Invoice:
+      type: object
+      properties:
+        number: {type: integer}
+x-owner:
+  type: object
+  properties:
+    account: {$ref: '#/components/schemas/crm.Account'}
