@@ -54,7 +54,7 @@ from datamodel_code_generator.python_literal import stable_repr
 from datamodel_code_generator.util import BaseModel
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Generator, Iterator, Sequence
+    from collections.abc import Callable, Generator, Iterator, Mapping, Sequence
     from pathlib import Path
     from urllib.parse import ParseResult
 
@@ -1046,10 +1046,7 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         specification: dict[str, Any],
         path_parts: list[str],
     ) -> list[AsyncAPISchema]:
-        """Return the schemas of a document: its component schemas, then those of each of its maps, in that order.
-
-        Those of the traits and bindings of AsyncAPI 2 operations are last, so every other schema is named before them.
-        """
+        """Return the schemas of a document: its component schemas, then those of each of its maps, in that order."""
         components = as_mapping(specification.get("components", {}))
         component_schemas = components.get("schemas")
         schemas = [
@@ -1080,10 +1077,18 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
             schemas.extend(_map_schemas(components.get(key), walker, "", path, suffix=suffix))
         for key, walker in (("channels", self._iter_channel_schemas), ("operations", self._iter_operation_schemas)):
             schemas.extend(_map_schemas(specification.get(key), walker, "", [*path_parts, f"#/{key}"]))
-        operations = self._iter_channel_operation_schemas
-        schemas += _map_schemas(components.get("channels"), operations, "", [*path_parts, "#/components", "channels"])
-        schemas += _map_schemas(specification.get("channels"), operations, "", [*path_parts, "#/channels"])
         return schemas
+
+    def _iter_channels_operation_schemas(
+        self, specification: Mapping[str, object], path_parts: list[str]
+    ) -> list[AsyncAPISchema]:
+        """Return the schemas of the traits and bindings of the AsyncAPI 2 operations of a document."""
+        components = as_mapping(specification.get("components", {}))
+        walker = self._iter_channel_operation_schemas
+        return [
+            *_map_schemas(components.get("channels"), walker, "", [*path_parts, "#/components", "channels"]),
+            *_map_schemas(specification.get("channels"), walker, "", [*path_parts, "#/channels"]),
+        ]
 
     def _resolve_asyncapi_unparsed_json_pointer(
         self,
@@ -1099,9 +1104,14 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         self._parse_loaded_components()
 
     def parse_raw(self) -> None:
-        """Parse AsyncAPI component schemas and message payload/header schemas."""
+        """Parse AsyncAPI component schemas and message payload/header schemas.
+
+        The schemas of the traits and bindings of AsyncAPI 2 operations come after those of every document, so every
+        other schema is named before them; one a reference names by then is left to it.
+        """
         parsed_paths: set[tuple[str, ...]] = set()
         context_sources: dict[tuple[str, ...], AsyncAPIContext] = {}
+        operation_schemas: list[tuple[Path, list[AsyncAPISchema]]] = []
         with self._parsing_session(lambda: self._resolve_asyncapi_unparsed_json_pointer(context_sources)):
             self._prepare_input_documents()
             for path, raw in self._input_documents.items():
@@ -1118,13 +1128,31 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
                 record_parsed_root("document", _schema_documents.document_root(self, path_parts), path_parts)
                 context_sources[tuple(path_parts)] = self._current_asyncapi_context()
                 self._collect_discriminator_schemas()
-                for schema in self._iter_asyncapi_schemas(specification, path_parts):
-                    context_sources[tuple(schema.context.root_parts)] = schema.context
-                    path_key = tuple(schema.path)
-                    if path_key in parsed_paths:
-                        continue
-                    parsed_paths.add(path_key)
-                    self._parse_asyncapi_schema(schema)
+                channel_schemas = self._iter_channels_operation_schemas(specification, path_parts)
+                operation_schemas.append((source.path, channel_schemas))
+                self._parse_asyncapi_schemas(
+                    self._iter_asyncapi_schemas(specification, path_parts), parsed_paths, context_sources
+                )
+            for source_path, schemas in operation_schemas:
+                if self.current_source_path is not None:
+                    self.current_source_path = source_path
+                unnamed = [schema for schema in schemas if self.model_resolver.get(schema.path) is None]
+                self._parse_asyncapi_schemas(unnamed, parsed_paths, context_sources)
+
+    def _parse_asyncapi_schemas(
+        self,
+        schemas: list[AsyncAPISchema],
+        parsed_paths: set[tuple[str, ...]],
+        context_sources: dict[tuple[str, ...], AsyncAPIContext],
+    ) -> None:
+        """Parse schemas, each path once, and keep the context of each root they are read in."""
+        for schema in schemas:
+            context_sources[tuple(schema.context.root_parts)] = schema.context
+            path_key = tuple(schema.path)
+            if path_key in parsed_paths:
+                continue
+            parsed_paths.add(path_key)
+            self._parse_asyncapi_schema(schema)
 
     def _parse_asyncapi_schema(self, schema: AsyncAPISchema) -> None:
         """Parse one schema a document holds, in the document context it is read in, the first time its path is met."""

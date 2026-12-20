@@ -16,24 +16,24 @@ covers = [
     "api_generation/client_generation/client_render[asyncapi-unloaded-references-v2].txt",
     "main/asyncapi/main_asyncapi/v2_operation_bindings_and_traits[no_message].py",
     "main/asyncapi/main_asyncapi/v2_operation_bindings_and_traits[orders].py",
+    "main/asyncapi/main_asyncapi/v2_operation_bindings_and_traits[payload_references].py",
     "main/asyncapi/main_asyncapi/v2_operation_bindings_and_traits[publish_and_subscribe].py",
     "main/asyncapi/main_asyncapi/v2_operation_bindings_and_traits[references].py",
     "main/asyncapi/main_asyncapi/v2_operation_bindings_and_traits[taken_names].py",
+    "main/asyncapi/main_asyncapi/v2_operation_bindings_of_two_documents/",
     "main/asyncapi/main_asyncapi/v2_operation_bindings_that_are_no_schema.py",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_no_message.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_orders.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_payload_references.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_publish_and_subscribe.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_references.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_string_group_id.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_taken_names.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_two_documents_orders.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_two_documents_refunds.yaml].txt",
 ]
 
 [[change.cells]]
 input = ["tests/data/asyncapi/operation_bindings_v2", "tests/data/asyncapi/operation_bindings_v2/**"]
-backends = "*"
-options = "*"
-
-[[change.cells]]
-input = ["tests/data/generation_platform/client/asyncapi-events-v2.yaml"]
 backends = "*"
 options = "*"

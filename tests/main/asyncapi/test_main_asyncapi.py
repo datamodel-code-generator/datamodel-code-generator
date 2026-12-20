@@ -312,20 +312,35 @@ def test_main_asyncapi_stable_surface(output_file: Path) -> None:
 
 @pytest.mark.parametrize(
     "input_name",
-    ["orders", "references", "no_message", "publish_and_subscribe", "taken_names"],
+    ["orders", "references", "no_message", "payload_references", "publish_and_subscribe", "taken_names"],
 )
 def test_main_asyncapi_v2_operation_bindings_and_traits(output_file: Path, input_name: str) -> None:
     """Generate the schemas in the bindings and traits of AsyncAPI 2 `publish` and `subscribe` operations (#8295).
 
     They are named as those of an AsyncAPI 3 operation are, after every other class: a component two channels refer to
     is one class, an operation needs no message, and a name that a channel parameter or a payload's nested class has
-    stays with it (`taken_names`).
+    stays with it (`taken_names`), as does the name of a binding's schema that a payload refers to
+    (`payload_references`).
     """
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "operation_bindings_v2" / f"{input_name}.yaml",
         output_path=output_file,
         input_file_type="asyncapi",
         extra_args=PY310_TARGET_ARGS,
+    )
+
+
+def test_main_asyncapi_v2_operation_bindings_of_two_documents(output_dir: Path) -> None:
+    """Keep the class names of two AsyncAPI 2 documents whose operation bindings would take them (#8295).
+
+    The payload of the second document refers to a binding of the first, whose other binding has the name of a component
+    of the second.
+    """
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "operation_bindings_v2" / "two_documents",
+        output_path=output_dir,
+        input_file_type="asyncapi",
+        extra_args=[*PY310_TARGET_ARGS, "--disable-timestamp"],
     )
 
 
