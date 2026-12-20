@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from dataclasses import replace
 from functools import partial, reduce
 from typing import TYPE_CHECKING, Any, ClassVar, Final, cast
+from warnings import warn
 
 from pydantic import Field, StrictStr, ValidationError
 from typing_extensions import Unpack, override
@@ -1020,12 +1021,35 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         )
         return schemas
 
+    def _iter_readable_operation_schemas(
+        self, operation: object, name: str, path: list[str], seen_paths: set[tuple[str, ...]] | None
+    ) -> list[AsyncAPISchema]:
+        """Return the schemas of an operation, or none, with a warning, where one is no schema or cannot be found."""
+        try:
+            return self._iter_operation_schemas(operation, name, path, seen_paths)
+        except Error as error:
+            warn(f"The traits and bindings of an AsyncAPI operation are left out: {error}", stacklevel=2)
+            return []
+
+    def _iter_channel_operation_schemas(
+        self, channel: object, name: str, path: list[str], seen_paths: set[tuple[str, ...]] | None = None
+    ) -> list[AsyncAPISchema]:
+        """Return the schemas of the traits and bindings of the AsyncAPI 2 operations of a channel."""
+        if (schemas := self._follow(channel, name, seen_paths, self._iter_channel_operation_schemas)) is not None:
+            return schemas
+        members = as_mapping(channel)
+        operations = {key: members[key] for key in OPERATION_NAMES if key in members}
+        return _map_schemas(operations, self._iter_readable_operation_schemas, name, path, seen_paths)
+
     def _iter_asyncapi_schemas(
         self,
         specification: dict[str, Any],
         path_parts: list[str],
     ) -> list[AsyncAPISchema]:
-        """Return the schemas of a document: its component schemas, then those of each of its maps, in that order."""
+        """Return the schemas of a document: its component schemas, then those of each of its maps, in that order.
+
+        Those of the traits and bindings of AsyncAPI 2 operations are last, so every other schema is named before them.
+        """
         components = as_mapping(specification.get("components", {}))
         component_schemas = components.get("schemas")
         schemas = [
@@ -1056,6 +1080,9 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
             schemas.extend(_map_schemas(components.get(key), walker, "", path, suffix=suffix))
         for key, walker in (("channels", self._iter_channel_schemas), ("operations", self._iter_operation_schemas)):
             schemas.extend(_map_schemas(specification.get(key), walker, "", [*path_parts, f"#/{key}"]))
+        operations = self._iter_channel_operation_schemas
+        schemas += _map_schemas(components.get("channels"), operations, "", [*path_parts, "#/components", "channels"])
+        schemas += _map_schemas(specification.get("channels"), operations, "", [*path_parts, "#/channels"])
         return schemas
 
     def _resolve_asyncapi_unparsed_json_pointer(

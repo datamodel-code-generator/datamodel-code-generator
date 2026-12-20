@@ -19,6 +19,13 @@ channels:
       message:
         payload:
           type: string
+  /archived:
+    subscribe:
+      traits:
+        - $ref: 'asyncapi-absent.yaml#/components/operationTraits/archived'
+      message:
+        payload:
+          type: string
   /looped:
     subscribe:
       message:

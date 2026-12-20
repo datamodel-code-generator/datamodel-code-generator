@@ -289,7 +289,8 @@ AsyncAPI documents are supported with `--input-file-type asyncapi`. The parser g
 | Channel `messages` | ✅ Supported | AsyncAPI 3.x channel messages |
 | Operation `messages` / `reply.messages` | ✅ Supported | Includes reusable `components.operations` |
 | Message trait `headers` | ✅ Supported | Used when the target message does not define `headers` |
-| Protocol bindings | ⚠️ Tolerated | Binding configuration is transport metadata and is not emitted as models |
+| Schemas in protocol bindings | ✅ Supported | `headers`, `query`, `key`, `groupId` and `clientId` of channel, operation and message bindings, and of the bindings of traits |
+| Other protocol binding fields | ⚠️ Tolerated | Transport metadata that is not emitted as models |
 
 ### Embedded Schema Formats
 

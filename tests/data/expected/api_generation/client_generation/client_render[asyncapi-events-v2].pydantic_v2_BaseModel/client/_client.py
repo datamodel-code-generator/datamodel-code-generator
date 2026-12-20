@@ -22,10 +22,15 @@ from .responses import RawResponse
 
 if TYPE_CHECKING:
     from ._runtime.protocols.options import HelperOptions
-    from .protocols._helpers import ProtocolHelpers, StatusSse, TicksMarketSse
+    from .protocols._helpers import (
+        HistorySse,
+        ProtocolHelpers,
+        StatusSse,
+        TicksMarketSse,
+    )
 
 _DEFAULTS = ClientDefaults(
-    helpers=(('ticks_market', 'sse'), ('status', 'sse')),
+    helpers=(('ticks_market', 'sse'), ('history', 'sse'), ('status', 'sse')),
 )
 
 
@@ -93,6 +98,11 @@ class ClientView:
     def ticks_market(self) -> TicksMarketSse:
         """The server-sent event channel at /ticks/{market}."""
         return self.protocols.ticks_market
+
+    @cached_property
+    def history(self) -> HistorySse:
+        """The server-sent event channel at /history."""
+        return self.protocols.history
 
     @cached_property
     def status(self) -> StatusSse:

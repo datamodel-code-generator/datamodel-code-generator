@@ -1,0 +1,12 @@
+asyncapi: 2.0.0
+info:
+  title: Order audit
+  version: 1.0.0
+channels:
+  audit:
+    subscribe:
+      bindings:
+        kafka:
+          groupId:
+            type: string
+            minLength: 3

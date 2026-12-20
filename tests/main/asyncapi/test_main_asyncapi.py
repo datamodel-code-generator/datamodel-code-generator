@@ -310,6 +310,42 @@ def test_main_asyncapi_stable_surface(output_file: Path) -> None:
     )
 
 
+@pytest.mark.parametrize(
+    "input_name",
+    ["orders", "references", "no_message", "publish_and_subscribe", "taken_names"],
+)
+def test_main_asyncapi_v2_operation_bindings_and_traits(output_file: Path, input_name: str) -> None:
+    """Generate the schemas in the bindings and traits of AsyncAPI 2 `publish` and `subscribe` operations (#8295).
+
+    They are named as those of an AsyncAPI 3 operation are, after every other class: a component two channels refer to
+    is one class, an operation needs no message, and a name that a channel parameter or a payload's nested class has
+    stays with it (`taken_names`).
+    """
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "operation_bindings_v2" / f"{input_name}.yaml",
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=PY310_TARGET_ARGS,
+    )
+
+
+def test_main_asyncapi_v2_operation_bindings_that_are_no_schema(output_file: Path) -> None:
+    """Leave out the bindings of an AsyncAPI 2 operation whose Kafka `groupId` is a string, with a warning (#8295)."""
+    with warnings.catch_warnings(record=True) as recorded:
+        warnings.simplefilter("always")
+        run_main_and_assert(
+            input_path=ASYNC_API_DATA_PATH / "operation_bindings_v2" / "string_group_id.yaml",
+            output_path=output_file,
+            input_file_type="asyncapi",
+            extra_args=PY310_TARGET_ARGS,
+        )
+    assert_warnings_contain(
+        recorded,
+        "The traits and bindings of an AsyncAPI operation are left out: AsyncAPI schemaFormat 'default AsyncAPI "
+        "schema' requires a schema object at string_group_id.yaml/#/channels/payments/subscribe/bindings/kafka/groupId",
+    )
+
+
 def test_main_asyncapi_multi_format_schema_objects(output_file: Path) -> None:
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "multi-format-schemas.yaml",

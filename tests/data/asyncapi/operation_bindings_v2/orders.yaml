@@ -1,0 +1,24 @@
+asyncapi: 2.6.0
+info:
+  title: Orders
+  version: 1.0.0
+channels:
+  orders:
+    subscribe:
+      traits:
+        - bindings:
+            kafka:
+              clientId:
+                type: string
+                format: uuid
+      bindings:
+        kafka:
+          groupId:
+            type: string
+            enum: [billing, shipping]
+      message:
+        payload:
+          type: object
+          properties:
+            id:
+              type: string

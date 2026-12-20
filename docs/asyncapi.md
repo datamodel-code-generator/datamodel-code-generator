@@ -86,17 +86,19 @@ The AsyncAPI parser extracts schemas from:
 | `channels[*].bindings` and `components.channels[*].bindings` | Binding schemas for schema-bearing binding fields such as WebSockets `query`/`headers` |
 | `operations[*].messages` and `operations[*].reply.messages` | Operation request/reply message payload/header models |
 | `components.operations[*].messages` and `reply.messages` | Reusable operation message payload/header models |
-| `operations[*].bindings` and `components.operations[*].bindings` | Binding schemas for schema-bearing binding fields such as HTTP `query` and Kafka `groupId`/`clientId` |
+| `channels[*].publish.bindings`, `subscribe.bindings`, `operations[*].bindings` and `components.operations[*].bindings` | Binding schemas for schema-bearing binding fields such as HTTP `query` and Kafka `groupId`/`clientId` |
 | `components.replies[*].messages` | Reusable reply message payload/header models |
 | `message.traits[*].headers` and `components.messageTraits[*].headers` | Header models when the message itself does not define `headers` |
 | `message.traits[*].bindings` and `components.messageTraits[*].bindings` | Binding schemas supplied by message traits |
-| `operation.traits[*].bindings` and `components.operationTraits[*].bindings` | Binding schemas supplied by operation traits |
+| `operation.traits[*].bindings` and `components.operationTraits[*].bindings` | Binding schemas supplied by operation traits, those of AsyncAPI 2 `publish` and `subscribe` operations included |
 | Local and external Reference Objects | Resolved before model generation |
 
 Protocol binding configuration is treated as transport metadata unless the AsyncAPI binding
 specification defines the field as a Schema Object or Reference Object. The parser currently
 generates models for the schema-bearing binding fields used by the official bindings, including
-`headers`, `query`, `key`, `groupId`, and `clientId`.
+`headers`, `query`, `key`, `groupId`, and `clientId`. If one of these fields in an AsyncAPI 2 `publish` or
+`subscribe` operation is not a schema, such as `groupId: my-group`, the bindings and traits of that operation
+are left out with a warning.
 
 ## Schema Formats
 
@@ -238,7 +240,7 @@ with Client() as client, client.market.connect(pair="XBT-USD") as session:
   servers in a document with `ws` and `sse` servers is a WebSocket channel. Its `open(...)` returns the event stream of
   an [SSE helper](python-client-helpers.md), as `with client.prices.open(symbol="XBT") as stream:` or `async with
   await` on `AsyncClient`: it sends a GET of the channel's address, with the parameters of its address, the
-  properties of the `query` and `headers` of the HTTP bindings of the channel and of its AsyncAPI 3 operations as
+  properties of the `query` and `headers` of the HTTP bindings of the channel and of its operations as
   query and header parameters (an `Accept` or `Content-Type` header is not sent), and its security, and yields each
   event, whose data the payload's model decodes from JSON, until the stream ends; it does not reconnect. Several
   messages are told apart by their tag, or decoded as one union by Pydantic models, as a WebSocket's received
@@ -246,8 +248,8 @@ with Client() as client, client.market.connect(pair="XBT-USD") as session:
   client receives every message of the channel, whatever its operations' `action` and
   `--client-asyncapi-perspective` say. A channel with a message that is neither `text/event-stream` nor JSON, or
   that its HTTP binding opens with another method than GET, is left out with a warning, as is one whose HTTP bindings
-  declare a query or header parameter differently, and one whose `query` or `headers` has no model, as an AsyncAPI 2
-  operation's own HTTP binding (one a trait under `components/operationTraits` gives has one).
+  declare a query or header parameter differently, and one whose `query` or `headers` has no model, as where the
+  bindings of an AsyncAPI 2 operation are left out because one of their fields is not a schema.
 - [`--client-asyncapi-perspective`](cli-reference/target-generation-options.md#client-asyncapi-perspective) says which
   side the document describes on a WebSocket channel: `server` (the default), whose sends the client receives, or
   `client`. It does not apply to a server-sent event channel, whose messages the client always receives.
