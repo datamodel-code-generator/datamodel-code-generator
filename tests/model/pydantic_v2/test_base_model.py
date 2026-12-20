@@ -647,8 +647,8 @@ def test_parser_simple_field_matches_public_constructor_for_schema_states(
     fast_parser = JsonSchemaParser(data_model_field_type=DataModelField, **parser_kwargs)
     public_parser = JsonSchemaParser(data_model_field_type=PublicDataModelField, **parser_kwargs)
 
-    assert_output(fast_parser.parse(), name="model", suffix=".snapshot")
-    assert_output(public_parser.parse(), name="model", suffix=".snapshot")
+    assert_output(fast_parser.parse(), name="model", suffix=".py")
+    assert_output(public_parser.parse(), name="model", suffix=".py")
 
     fast_fields = {field.name: field for model in fast_parser.results for field in model.fields}
     public_fields = {field.name: field for model in public_parser.results for field in model.fields}

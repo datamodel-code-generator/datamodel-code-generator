@@ -123,18 +123,13 @@ def _input_model_args(
     return args
 
 
-def run_input_model_and_assert(
+def _run_input_model(
     *,
     input_model: str,
     output_path: Path,
     extra_args: Sequence[str] | None = None,
-    name: str | None = None,
-    varies_with: tuple[str, ...] = (),
-) -> None:
-    """Run main with --input-model and assert results.
-
-    ``name`` names the stored output of a second run, and ``varies_with`` the capabilities whose facts decide it.
-    """
+) -> str:
+    """Run main with --input-model and return the generated file text."""
     __tracebackhide__ = True
     with freeze_time(TIMESTAMP):
         run_main_with_args(
@@ -143,7 +138,25 @@ def run_input_model_and_assert(
             use_builtin_default_formatter=False,
             isolate_model_template_cache=True,
         )
-    assert_output(output_path.read_text(encoding="utf-8"), name=name, varies_with=varies_with)
+    return output_path.read_text(encoding="utf-8")
+
+
+def run_input_model_and_assert(
+    *,
+    input_model: str,
+    output_path: Path,
+    extra_args: Sequence[str] | None = None,
+    varies_with: tuple[str, ...] = (),
+) -> None:
+    """Run main with --input-model and assert results.
+
+    ``varies_with`` names the capabilities whose facts decide the stored output.
+    """
+    __tracebackhide__ = True
+    assert_output(
+        _run_input_model(input_model=input_model, output_path=output_path, extra_args=extra_args),
+        varies_with=varies_with,
+    )
 
 
 def run_input_model_error_and_assert(
@@ -456,9 +469,8 @@ def test_input_model_restores_cwd_package_modules(
     for directory_name, marker in (("first", "first"), ("second", "second")):
         directory = tmp_path / directory_name
         monkeypatch.chdir(directory)
-        run_input_model_and_assert(
-            input_model=f"{package_name}.model:User",
-            output_path=directory / "output.py",
+        assert_output(
+            _run_input_model(input_model=f"{package_name}.model:User", output_path=directory / "output.py"),
             name="model",
         )
         assert (directory / "loaded.txt").read_text(encoding="utf-8") == marker
@@ -1376,10 +1388,12 @@ def test_input_model_typed_root_python_types_option(
             if option and "msgspec.Struct" in extra_args
             else nullcontext()
         ):
-            run_input_model_and_assert(
-                input_model=f"typed_roots:{root}",
-                output_path=tmp_path / f"{name}.py",
-                extra_args=[*extra_args, *option, "--disable-timestamp", "--formatters", "builtin"],
+            assert_output(
+                _run_input_model(
+                    input_model=f"typed_roots:{root}",
+                    output_path=tmp_path / f"{name}.py",
+                    extra_args=[*extra_args, *option, "--disable-timestamp", "--formatters", "builtin"],
+                ),
                 name=name,
             )
 
@@ -3608,7 +3622,15 @@ def test_validation_property_owner_scope(tmp_path: Path, roots: str, entrypoint:
     assert_output(json.dumps(dict(source_module.owner_calls), indent=2), name="counts")
     with _generated_model(output, f"owner_scope_{roots}", names[0]) as generated:
         module = sys.modules[generated.__module__]
-        for name in names:
+        for name, role in (
+            ("Plain", "plain_runtime"),
+            ("Duplicate", "duplicate_runtime"),
+            ("Container", "container_runtime"),
+            ("NestedDuplicate", "nestedduplicate_runtime"),
+            ("InlineDuplicate", "inlineduplicate_runtime"),
+        ):
+            if name not in names:
+                continue
             payload = {"first": 1, "second": 2, "third": 3} if name == "Plain" else {"wire": [1, 1, 2]}
             if name in {"Container", "NestedDuplicate", "InlineDuplicate"}:
                 payload = {"item": payload}
@@ -3616,7 +3638,7 @@ def test_validation_property_owner_scope(tmp_path: Path, roots: str, entrypoint:
                 instance = model.model_validate(payload)
                 assert_output(
                     json.dumps(instance.model_dump(mode="json", by_alias=True), separators=(",", ":")),
-                    name=f"{name.lower()}_runtime",
+                    name=role,
                 )
 
 

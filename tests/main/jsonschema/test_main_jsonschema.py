@@ -30646,7 +30646,6 @@ def test_main_jsonschema_unique_items_schema_validators(output_file: Path) -> No
             ))
             + "\n",
             name="unique_items_python_values",
-            suffix=".snapshot",
         )
         for values in (
             [Decimal(1), Decimal(1)],
@@ -36571,9 +36570,10 @@ def test_custom_template_dependencies_support_parser_extensions(
         (custom_root / "BaseModel.jinja2").symlink_to(custom_directory / "BaseModel.jinja2")
     output = tmp_path / "output.py"
     model_types = get_data_model_types(DataModelType.PydanticV2BaseModel, PythonVersion.PY_310)
-    stages = ("first", "first", "second") if model_name == "AdaptedModel" else ("first",)
     with _generated_model(template_data / "plugin.py", "template_dependency_plugin", model_name) as model_type:
-        for field in stages:
+        for stage, field in ((0, "first"), (1, "first"), (2, "second")):
+            if model_name != "AdaptedModel" and stage > 0:
+                break
             shutil.copyfile(
                 template_data / ("standalone.jinja2" if field == "first" else "adapted_second.jinja2"),
                 custom_directory / "adapted.jinja2",
@@ -36672,7 +36672,7 @@ def test_custom_template_dependencies_defer_external_signatures(tmp_path: Path, 
     output = tmp_path / "output.py"
     snapshots = []
     source = tmp_path / "custom_template_refresh.json"
-    for stage, role in enumerate(("refresh", "refresh", "refresh", "refresh", "overflow_added")):
+    for stage, role in ((0, "refresh"), (1, "refresh"), (2, "refresh"), (3, "refresh"), (4, "overflow_added")):
         if stage == 4:
             shutil.copyfile(template_data / "overflow_added.jinja2", custom_directory / "unused-129.jinja2")
         shutil.copyfile(

@@ -68,10 +68,10 @@ if TYPE_CHECKING:
 HTTP_E2E_DATA_PATH = Path(__file__).parent / "data"
 
 
-def assert_http_e2e_file(path: Path, *, name: str, suffix: str, transform: Callable[[str], str] | None = None) -> None:
-    """Compare a file a test published with the output stored for the test item under a role."""
+def _http_e2e_text(path: Path, transform: Callable[[str], str] | None = None) -> str:
+    """Read a file a test published, applying ``transform`` when given."""
     text = path.read_text(encoding="utf-8")
-    assert_output(transform(text) if transform else text, name=name, suffix=suffix)
+    return transform(text) if transform else text
 
 
 @pytest.fixture(autouse=True)
@@ -540,8 +540,8 @@ def test_cli_header_names_the_url_without_credentials_or_query(
         "--formatters",
         "builtin",
     ])
-    assert_http_e2e_file(tmp_path / "output.py", name="output", suffix=".py", transform=normalize)
-    assert_http_e2e_file(tmp_path / "metadata.json", name="metadata", suffix=".txt", transform=normalize)
+    assert_output(_http_e2e_text(tmp_path / "output.py", normalize), name="output", suffix=".py")
+    assert_output(_http_e2e_text(tmp_path / "metadata.json", normalize), name="metadata")
 
 
 def test_cli_warning_names_a_remote_location_without_credentials_or_query(
@@ -923,7 +923,7 @@ def test_cli_locks_local_http_reference_mirrors(
     ]
 
     run_main_with_args([*common_args, "--update-lock"])
-    assert_http_e2e_file(output_path, name="output", suffix=".py")
+    assert_output(_http_e2e_text(output_path), name="output", suffix=".py")
     lock_content = lockfile.read_text(encoding="utf-8")
     assert '"url": "https://registry.example"' in lock_content
 
@@ -1271,11 +1271,10 @@ locked = true
     try:
         with chdir(tmp_path):
             run_main_with_args(["--url", schema_url, "--output", str(output_path), "--profile", "update"])
-            assert_http_e2e_file(
-                output_path,
+            assert_output(
+                _http_e2e_text(output_path, lambda output: output.replace(schema_url, "http://localhost/schema.json")),
                 name="output",
                 suffix=".py",
-                transform=lambda output: output.replace(schema_url, "http://localhost/schema.json"),
             )
             original_lock = lockfile.read_text(encoding="utf-8")
             _SchemaHandler.routes["/pet.json"] = (
@@ -1517,17 +1516,14 @@ def test_generate_publishes_output_metadata_and_remote_lock_as_one_journal(
         update_lock=True,
     )
     generate(urlparse(schema_url), config=config)
-    assert_http_e2e_file(
-        output_path,
+    assert_output(
+        _http_e2e_text(output_path, lambda output: output.replace(schema_url, "http://localhost/schema.json")),
         name="output",
         suffix=".py",
-        transform=lambda output: output.replace(schema_url, "http://localhost/schema.json"),
     )
-    assert_http_e2e_file(
-        metadata_path,
+    assert_output(
+        _http_e2e_text(metadata_path, lambda output: output.replace(local_http_server, "http://localhost")),
         name="metadata",
-        suffix=".txt",
-        transform=lambda output: output.replace(local_http_server, "http://localhost"),
     )
     original_lock = lockfile.read_text(encoding="utf-8")
     original_response = _SchemaHandler.routes["/pet.json"]
@@ -1540,17 +1536,14 @@ def test_generate_publishes_output_metadata_and_remote_lock_as_one_journal(
         mocker.patch("datamodel_code_generator._publication._replace_source", side_effect=OSError("full"))
         with pytest.raises(OSError, match="full"):
             generate(urlparse(schema_url), config=config)
-        assert_http_e2e_file(
-            output_path,
+        assert_output(
+            _http_e2e_text(output_path, lambda output: output.replace(schema_url, "http://localhost/schema.json")),
             name="output",
             suffix=".py",
-            transform=lambda output: output.replace(schema_url, "http://localhost/schema.json"),
         )
-        assert_http_e2e_file(
-            metadata_path,
+        assert_output(
+            _http_e2e_text(metadata_path, lambda output: output.replace(local_http_server, "http://localhost")),
             name="metadata",
-            suffix=".txt",
-            transform=lambda output: output.replace(local_http_server, "http://localhost"),
         )
         assert lockfile.read_text(encoding="utf-8") == original_lock
     finally:
@@ -1605,17 +1598,14 @@ def test_generate_rolls_back_output_and_metadata_when_late_lock_publication_and_
         mocker.patch.object(RemoteReferenceLock, "discard_stage", side_effect=OSError(cleanup_error))
         with pytest.raises(OSError, match=replacement_error):
             generate(urlparse(schema_url), config=config)
-        assert_http_e2e_file(
-            output_path,
+        assert_output(
+            _http_e2e_text(output_path, lambda output: output.replace(schema_url, "http://localhost/schema.json")),
             name="output",
             suffix=".py",
-            transform=lambda output: output.replace(schema_url, "http://localhost/schema.json"),
         )
-        assert_http_e2e_file(
-            metadata_path,
+        assert_output(
+            _http_e2e_text(metadata_path, lambda output: output.replace(local_http_server, "http://localhost")),
             name="metadata",
-            suffix=".txt",
-            transform=lambda output: output.replace(local_http_server, "http://localhost"),
         )
         assert lockfile.read_text(encoding="utf-8") == original_lock
     finally:
@@ -1648,11 +1638,9 @@ def test_generate_publishes_metadata_and_lock_while_returning_stdout(
         f"{generated.replace(schema_url, 'http://localhost/schema.json')}\n",
         suffix=".py",
     )
-    assert_http_e2e_file(
-        metadata_path,
+    assert_output(
+        _http_e2e_text(metadata_path, lambda output: output.replace(local_http_server, "http://localhost")),
         name="metadata",
-        suffix=".txt",
-        transform=lambda output: output.replace(local_http_server, "http://localhost"),
     )
     assert lockfile.is_file()
 
@@ -1738,17 +1726,16 @@ def test_generate_publishes_relative_nested_artifacts_and_lock_together(
         ),
     )
 
-    assert_http_e2e_file(
-        tmp_path / output_path,
+    assert_output(
+        _http_e2e_text(
+            tmp_path / output_path, lambda output: output.replace(schema_url, "http://localhost/schema.json")
+        ),
         name="output",
         suffix=".py",
-        transform=lambda output: output.replace(schema_url, "http://localhost/schema.json"),
     )
-    assert_http_e2e_file(
-        tmp_path / metadata_path,
+    assert_output(
+        _http_e2e_text(tmp_path / metadata_path, lambda output: output.replace(local_http_server, "http://localhost")),
         name="metadata",
-        suffix=".txt",
-        transform=lambda output: output.replace(local_http_server, "http://localhost"),
     )
     assert (tmp_path / lockfile).is_file()
 
@@ -1897,23 +1884,26 @@ def test_generate_publishes_multimodule_directory_with_remote_lock(
     try:
         generate(urlparse(schema_url), config=config)
         assert output_path.is_dir()
-        assert_http_e2e_file(
-            output_path / "__init__.py",
+        assert_output(
+            _http_e2e_text(
+                output_path / "__init__.py", lambda output: output.replace(schema_url, "http://localhost/root.json")
+            ),
             name="init",
             suffix=".py",
-            transform=lambda output: output.replace(schema_url, "http://localhost/root.json"),
         )
-        assert_http_e2e_file(
-            output_path / "child.py",
+        assert_output(
+            _http_e2e_text(
+                output_path / "child.py", lambda output: output.replace(schema_url, "http://localhost/root.json")
+            ),
             name="child",
             suffix=".py",
-            transform=lambda output: output.replace(schema_url, "http://localhost/root.json"),
         )
-        assert_http_e2e_file(
-            output_path / "root.py",
+        assert_output(
+            _http_e2e_text(
+                output_path / "root.py", lambda output: output.replace(schema_url, "http://localhost/root.json")
+            ),
             name="root",
             suffix=".py",
-            transform=lambda output: output.replace(schema_url, "http://localhost/root.json"),
         )
         assert lockfile.is_file()
     finally:
@@ -1945,7 +1935,7 @@ def test_generate_atomic_remote_update_omits_absent_generated_artifacts(
     )
 
     _assert_file_does_not_exist(output_path)
-    assert_http_e2e_file(lockfile, name="lock", suffix=".txt")
+    assert_output(_http_e2e_text(lockfile), name="lock")
 
 
 def test_generate_atomic_remote_update_releases_output_resources_after_lock_staging_failure(
@@ -2034,17 +2024,14 @@ def test_generate_rejects_a_changed_public_output_anchor_before_publication(
     try:
         with pytest.raises(OSError, match="destination anchor changed"):
             generate(urlparse(schema_url), config=config)
-        assert_http_e2e_file(
-            output_path,
+        assert_output(
+            _http_e2e_text(output_path, lambda output: output.replace(schema_url, "http://localhost/schema.json")),
             name="output",
             suffix=".py",
-            transform=lambda output: output.replace(schema_url, "http://localhost/schema.json"),
         )
-        assert_http_e2e_file(
-            metadata_path,
+        assert_output(
+            _http_e2e_text(metadata_path, lambda output: output.replace(local_http_server, "http://localhost")),
             name="metadata",
-            suffix=".txt",
-            transform=lambda output: output.replace(local_http_server, "http://localhost"),
         )
         assert lockfile.read_text(encoding="utf-8") == original_lock
     finally:
@@ -2104,11 +2091,10 @@ def test_cli_preserves_existing_lock_when_atomic_update_fails(
     ]
     run_main_with_args(common_args)
     original_lock = lockfile.read_text(encoding="utf-8")
-    assert_http_e2e_file(
-        output_path,
+    assert_output(
+        _http_e2e_text(output_path, lambda output: output.replace(schema_url, "http://localhost/schema.json")),
         name="output",
         suffix=".py",
-        transform=lambda output: output.replace(schema_url, "http://localhost/schema.json"),
     )
     original_response = _SchemaHandler.routes["/pet.json"]
     _SchemaHandler.routes["/pet.json"] = (
@@ -2125,11 +2111,10 @@ def test_cli_preserves_existing_lock_when_atomic_update_fails(
             expected_stderr_contains="could not publish batch output",
         )
         assert lockfile.read_text(encoding="utf-8") == original_lock
-        assert_http_e2e_file(
-            output_path,
+        assert_output(
+            _http_e2e_text(output_path, lambda output: output.replace(schema_url, "http://localhost/schema.json")),
             name="output",
             suffix=".py",
-            transform=lambda output: output.replace(schema_url, "http://localhost/schema.json"),
         )
     finally:
         _SchemaHandler.routes["/pet.json"] = original_response
@@ -2260,7 +2245,7 @@ lockfile = "{lockfile.as_posix()}"
 
     assert_output(check_output.read_text(encoding="utf-8"), name="person", suffix=".py")
     assert_output(write_output.read_text(encoding="utf-8"), name="person", suffix=".py")
-    assert_http_e2e_file(lockfile, name="lock", suffix=".txt")
+    assert_output(_http_e2e_text(lockfile), name="lock")
 
 
 @pytest.mark.allow_direct_assert
@@ -2303,7 +2288,7 @@ lockfile = "{lockfile.as_posix()}"
     assert "could not clean batch output staging: simulated lock cleanup failure" in captured.err
     assert "could not publish batch output" not in captured.err
     assert_output(output_path.read_text(encoding="utf-8"), suffix=".py")
-    assert_http_e2e_file(lockfile, name="lock", suffix=".txt")
+    assert_output(_http_e2e_text(lockfile), name="lock")
 
 
 @pytest.mark.allow_direct_assert
@@ -2379,7 +2364,7 @@ def test_cli_remote_lock_transaction_reports_cleanup_failure_after_publication(
     )
 
     assert_output(output_path.read_text(encoding="utf-8"), suffix=".py")
-    assert_http_e2e_file(lockfile, name="lock", suffix=".txt")
+    assert_output(_http_e2e_text(lockfile), name="lock")
 
 
 @pytest.mark.allow_direct_assert
@@ -2420,7 +2405,7 @@ def test_cli_remote_lock_transaction_reports_anchor_cleanup_after_publication(
     assert "could not clean up command transaction: simulated lock cleanup failure" in captured.err
     assert "could not publish batch output" not in captured.err
     assert_output(output_path.read_text(encoding="utf-8"), suffix=".py")
-    assert_http_e2e_file(lockfile, name="lock", suffix=".txt")
+    assert_output(_http_e2e_text(lockfile), name="lock")
 
 
 @pytest.mark.allow_direct_assert
@@ -2540,14 +2525,14 @@ output = "{(tmp_path / "second.py").as_posix()}"
     try:
         with chdir(tmp_path):
             run_main_with_args(["--all-jobs", "--formatters", "builtin"])
-            assert_http_e2e_file(tmp_path / "first.py", name="first", suffix=".py")
-            assert_http_e2e_file(tmp_path / "second.py", name="second", suffix=".py")
-            assert_http_e2e_file(lockfile, name="lock", suffix=".txt", transform=normalize_lockfile)
+            assert_output(_http_e2e_text(tmp_path / "first.py"), name="first", suffix=".py")
+            assert_output(_http_e2e_text(tmp_path / "second.py"), name="second", suffix=".py")
+            assert_output(_http_e2e_text(lockfile, normalize_lockfile), name="lock")
             second_input.write_text("{", encoding="utf-8")
             run_main_with_args(["--all-jobs", "--formatters", "builtin"], expected_exit=Exit.ERROR)
-            assert_http_e2e_file(tmp_path / "first.py", name="first", suffix=".py")
-            assert_http_e2e_file(tmp_path / "second.py", name="second", suffix=".py")
-            assert_http_e2e_file(lockfile, name="lock", suffix=".txt", transform=normalize_lockfile)
+            assert_output(_http_e2e_text(tmp_path / "first.py"), name="first", suffix=".py")
+            assert_output(_http_e2e_text(tmp_path / "second.py"), name="second", suffix=".py")
+            assert_output(_http_e2e_text(lockfile, normalize_lockfile), name="lock")
             second_input.write_text(second_input_content, encoding="utf-8")
             _SchemaHandler.routes["/second.json"] = (
                 200,
@@ -2562,7 +2547,7 @@ output = "{(tmp_path / "second.py").as_posix()}"
             )
             first_input.write_text('{"type":"object"}', encoding="utf-8")
             run_main_with_args(["--all-jobs", "--formatters", "builtin"])
-            assert_http_e2e_file(lockfile, name="pruned_lock", suffix=".txt", transform=normalize_lockfile)
+            assert_output(_http_e2e_text(lockfile, normalize_lockfile), name="pruned_lock")
             run_main_with_args(["--all-jobs", "--locked", "--formatters", "builtin"])
     finally:
         del _SchemaHandler.routes["/first.json"]
@@ -2651,7 +2636,7 @@ lockfile = "{active_lock.as_posix()}"
     assert_output(first_output.read_text(encoding="utf-8"), name="person", suffix=".py")
     assert_output(second_output.read_text(encoding="utf-8"), name="person", suffix=".py")
     assert_output(active_output.read_text(encoding="utf-8"), name="person", suffix=".py")
-    assert_http_e2e_file(active_lock, name="lock", suffix=".txt")
+    assert_output(_http_e2e_text(active_lock), name="lock")
 
 
 @needs("symlinks")
@@ -2791,7 +2776,7 @@ def test_cli_diff_locks_old_and_new_remote_closures_without_committing_on_differ
     try:
         run_main_with_args([*common_args, "--update-lock"])
         assert not virtual_output.exists()
-        assert_http_e2e_file(lockfile, name="lock", suffix=".txt", transform=normalize_lockfile)
+        assert_output(_http_e2e_text(lockfile, normalize_lockfile), name="lock")
 
         _SchemaHandler.routes["/new/shared.json"] = (
             200,
@@ -2802,14 +2787,14 @@ def test_cli_diff_locks_old_and_new_remote_closures_without_committing_on_differ
         assert_output(
             capsys.readouterr().out.replace(" \n", "\n"),
         )
-        assert_http_e2e_file(lockfile, name="lock", suffix=".txt", transform=normalize_lockfile)
+        assert_output(_http_e2e_text(lockfile, normalize_lockfile), name="lock")
         run_main_with_args(
             [*common_args, "--locked"],
             expected_exit=Exit.ERROR,
             capsys=capsys,
             expected_stderr_contains="content does not match lock",
         )
-        assert_http_e2e_file(lockfile, name="lock", suffix=".txt", transform=normalize_lockfile)
+        assert_output(_http_e2e_text(lockfile, normalize_lockfile), name="lock")
     finally:
         del _SchemaHandler.routes["/old/shared.json"]
         del _SchemaHandler.routes["/new/shared.json"]
@@ -2936,7 +2921,7 @@ def test_cli_rolls_back_stdout_metadata_and_lock_when_publication_fails(
         return content.replace(local_http_server, "http://localhost")
 
     run_main_with_args(common_args)
-    assert_http_e2e_file(metadata_path, name="metadata", suffix=".txt", transform=normalize_metadata)
+    assert_output(_http_e2e_text(metadata_path, normalize_metadata), name="metadata")
     original_lock = lockfile.read_text(encoding="utf-8")
     original_response = _SchemaHandler.routes["/pet.json"]
     _SchemaHandler.routes["/pet.json"] = (
@@ -2953,7 +2938,7 @@ def test_cli_rolls_back_stdout_metadata_and_lock_when_publication_fails(
             expected_stderr_contains="could not publish batch output",
         )
         assert lockfile.read_text(encoding="utf-8") == original_lock
-        assert_http_e2e_file(metadata_path, name="metadata", suffix=".txt", transform=normalize_metadata)
+        assert_output(_http_e2e_text(metadata_path, normalize_metadata), name="metadata")
     finally:
         _SchemaHandler.routes["/pet.json"] = original_response
 

@@ -250,18 +250,29 @@ def test_constrained_map_roots_as_classes(
     outcomes = ""
     for name, option_args in (("default", []), ("option", [KEEP_CONSTRAINED_MAP_ROOTS_AS_CLASSES])):
         output_path = tmp_path / f"{name}.py"
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=output_path,
-            input_file_type="openapi" if openapi_input else "jsonschema",
-            extra_args=[
-                *("--output-model-type", "pydantic_v2.BaseModel"),
-                *extra_args,
-                *option_args,
-                *("--formatters", "builtin", "--disable-timestamp"),
-            ],
-            name=name if changes else "model",
-        )
+        extra = [
+            *("--output-model-type", "pydantic_v2.BaseModel"),
+            *extra_args,
+            *option_args,
+            *("--formatters", "builtin", "--disable-timestamp"),
+        ]
+        input_file_type = "openapi" if openapi_input else "jsonschema"
+        if changes:
+            run_main_and_assert(
+                input_path=input_path,
+                output_path=output_path,
+                input_file_type=input_file_type,
+                extra_args=extra,
+                name=name,
+            )
+        else:
+            run_main_and_assert(
+                input_path=input_path,
+                output_path=output_path,
+                input_file_type=input_file_type,
+                extra_args=extra,
+                name="model",
+            )
         if payloads:
             outcomes += _outcomes(output_path, input_name, name)
     if payloads:
