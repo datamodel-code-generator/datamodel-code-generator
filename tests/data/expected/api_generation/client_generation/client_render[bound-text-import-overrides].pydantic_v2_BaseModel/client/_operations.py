@@ -15,6 +15,7 @@ from ._runtime.client.operations import (
     ServerPlan,
     model_branch,
 )
+from ._runtime.model_codecs.media import FieldPlan
 from ._runtime.model_codecs.parameters import ParameterPlan
 from .types.default import GetCountsResponse
 
@@ -42,7 +43,15 @@ OPERATION_0: Final[OperationPlan[GetCountsResponse]] = OperationPlan(
             codec=model_bindings.codec_1,
         ),
         ParameterSpec(
-            plan=ParameterPlan(location='query', name='d', style='form', explode=True),
+            plan=ParameterPlan(
+                location='query',
+                name='d',
+                style='form',
+                explode=True,
+                shape='object',
+                additional=FieldPlan('', 'string'),
+                reserved_names=('a', 'c'),
+            ),
             codec=model_bindings.codec_2,
             converts=True,
         ),

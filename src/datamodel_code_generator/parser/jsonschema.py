@@ -113,6 +113,7 @@ from datamodel_code_generator._container_kinds import (
     MAPPINGS,
     SEQUENCES,
     ContainerSlot,
+    is_mapping_class,
 )
 from datamodel_code_generator._debug import snooper_to_methods
 from datamodel_code_generator._document_reader import ArrayIndexOutOfRangeError as ArrayIndexOutOfRangeError
@@ -600,11 +601,6 @@ _PYTHON_TYPE_FLAGS: dict[str, str] = {
 }
 """The container flag each class an x-python-type names gives its data type, but a list's and a dict's (the callers'
 default)."""
-
-
-def _is_mapping_class(name: str) -> bool:
-    """Return whether a class an x-python-type names is a mapping container (``dict``, ``Mapping``, ...)."""
-    return (given := GIVEN_CONTAINERS.get(name)) is not None and given.slot in MAPPINGS.slots
 
 
 _RootTypeRow = Literal[
@@ -3144,7 +3140,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """
         if (python_type := self._get_x_python_type(obj)) is None:
             return None
-        if (fitting := self._fitting_python_class(obj, python_type)) is None or _is_mapping_class(fitting):
+        if (fitting := self._fitting_python_class(obj, python_type)) is None or is_mapping_class(fitting):
             return python_type
         return None
 
@@ -9465,7 +9461,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         return (
             isinstance(held, _HeldType)
             and (fitting := self._fitting_python_class(held.named_by, held.python_type)) is not None
-            and _is_mapping_class(fitting)
+            and is_mapping_class(fitting)
         )
 
     def _settle_python_type_roots(self) -> None:

@@ -1,0 +1,28 @@
+# mapping-annotations pydantic_v2.BaseModel, pydantic_v2.dataclass, dataclasses.dataclass, typing.TypedDict, msgspec.Struct
+  > GET https://example.com/dict?a=1&b=2
+    [host: example.com, accept-encoding: gzip, deflate] b''
+  dict = None
+  > GET https://example.com/dict-or-none?a=1&b=2
+    [host: example.com, accept-encoding: gzip, deflate] b''
+  dict_or_none = None
+  > GET https://example.com/dict-of-any?a=1&b=2
+    [host: example.com, accept-encoding: gzip, deflate] b''
+  dict_of_any = None
+  > GET https://example.com/bare-dict?a=1&b=2
+    [host: example.com, accept-encoding: gzip, deflate] b''
+  bare_dict = None
+  > GET https://example.com/deep?labels%5Ba%5D=1&labels%5Bb%5D=2
+    [host: example.com, accept-encoding: gzip, deflate] b''
+  deep = None
+  > GET https://example.com/component?a=1&b=2
+    [host: example.com, accept-encoding: gzip, deflate] b''
+  component = None
+  > POST https://example.com/form
+    [host: example.com, accept-encoding: gzip, deflate, content-type: application/x-www-form-urlencoded, content-length: 7] b'a=1&b=2'
+  form = None
+  > GET https://example.com/joined-cookie?page=2
+    [host: example.com, accept-encoding: gzip, deflate] b''
+  joined_cookie = None
+  > POST https://example.com/form-property
+    [host: example.com, accept-encoding: gzip, deflate, content-type: application/x-www-form-urlencoded, content-length: 6] b'name=x'
+  form_property = None

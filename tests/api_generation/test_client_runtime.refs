@@ -92,6 +92,8 @@ item-streams	api_generation/client_runtime/client_runtime[item-streams].txt
 json-decode-errors-ndjson	api_generation/client_runtime/client_runtime[json-decode-errors-ndjson].txt
 json-decode-errors-sse	api_generation/client_runtime/client_runtime[json-decode-errors-sse].txt
 keywords	api_generation/client_runtime/client_runtime[keywords].txt
+mapping-annotation-of-lists	api_generation/client_runtime/client_runtime[mapping-annotation-of-lists].txt
+mapping-annotations	api_generation/client_runtime/client_runtime[mapping-annotations].txt
 media	api_generation/client_runtime/client_runtime[media].txt
 missing-sentinel	api_generation/client_runtime/client_runtime[missing-sentinel].txt
 mock-transport	api_generation/client_runtime/client_runtime[mock-transport].txt
