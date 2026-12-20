@@ -1,0 +1,15 @@
+[[change]]
+id = "pull-request-runs-scripts-tests-once"
+category = "harness"
+title = "Pull requests run the tests of scripts on Python 3.14 only"
+summary = "The stored CI matrix moves four coverage shards from Python 3.15 to 3.14, the shard selection refuses an excluded path that names no test, and the other Python versions keep the tests that 3.14 skips; the package writes the same output."
+covers = [
+    "ci_coverage_script/coverage_artifact_cli[entrypoint-complete].txt",
+    "ci_coverage_script/coverage_artifact_cli[entrypoint-report-missing-input].txt",
+    "ci_coverage_script/coverage_artifact_cli[entrypoint-report-stale-data].txt",
+    "ci_coverage_script/coverage_artifact_cli[subprocess-complete].txt",
+    "ci_coverage_script/coverage_artifact_cli[subprocess-report-missing-input].txt",
+    "ci_coverage_script/coverage_artifact_cli[subprocess-report-stale-data].txt",
+    "ci_workflow/workflow_matrix_and_coverage_contract.txt",
+    "os_selection_script/check_reports_each_stale_entry.txt",
+]

@@ -32,11 +32,11 @@
     ".coverage.py314-parallel-shard13-ubuntu-24.04",
     ".coverage.py314-parallel-shard17-ubuntu-24.04",
     ".coverage.py314-parallel-shard20-ubuntu-24.04",
+    ".coverage.py314-parallel-shard24-ubuntu-24.04",
     ".coverage.py314-parallel-shard6-ubuntu-24.04",
     ".coverage.py315-parallel-shard1-ubuntu-24.04",
     ".coverage.py315-parallel-shard13-ubuntu-24.04",
-    ".coverage.py315-parallel-shard17-ubuntu-24.04",
-    ".coverage.py315-parallel-shard20-ubuntu-24.04",
+    ".coverage.py315-parallel-shard2-ubuntu-24.04",
     ".coverage.py315-parallel-shard6-ubuntu-24.04",
     ".coverage.pydantic212-ubuntu-24.04"
   ],

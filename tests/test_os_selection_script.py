@@ -34,8 +34,10 @@ def test_selection_names_only_existing_tests() -> None:
 @pytest.mark.allow_direct_assert("the list grows with each test of scripts/: its members are checked, not stored")
 def test_ubuntu_only_prints_the_tests_of_scripts() -> None:
     modules = _run_script("ubuntu-only").stdout.splitlines()
+    scripts = os_selection.Selection.load(os_selection.SELECTION, ROOT).script_modules()
     assert modules == sorted(modules)
-    assert {"tests/main/test_payload_validation.py", "tests/test_os_selection_script.py"} <= set(modules)
+    assert "tests/test_os_selection_script.py" in scripts
+    assert set(modules) - scripts == {"tests/main/test_payload_validation.py"}
     assert all((ROOT / module).is_file() for module in modules)
 
 
@@ -55,7 +57,8 @@ def test_check_reports_each_stale_entry(tmp_path: Path) -> None:
         tmp_path,
         "tests/os_selection.toml",
         """
-        ubuntu-only = ["tests/test_*_script.py", "tests/test_gone_*.py"]
+        scripts = ["tests/test_*_script.py", "tests/test_gone_*_script.py"]
+        ubuntu-only = ["tests/test_gone_*.py"]
 
         [select]
         modules = ["tests/test_a.py", "tests/old/**/test_*.py"]

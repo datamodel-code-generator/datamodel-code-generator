@@ -1,0 +1,1 @@
+error: --exclude names no collected test: 'tests/test_gone.py'

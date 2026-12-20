@@ -158,6 +158,33 @@ def _is_excluded(item: str, excluded: tuple[str, ...]) -> bool:
     return any(item == path or item.startswith((f"{path}::", f"{path}/")) for path in excluded)
 
 
+def _excluded_paths(given: Iterable[str]) -> tuple[str, ...]:
+    """Split each ``--exclude`` value on whitespace, line endings of either kind included.
+
+    ``!tests/x.py::test_y`` keeps a test of a module the other paths leave out. A value without a path, a path that
+    leaves out no test or an unknown test to keep fails: the caller's list was lost or misread.
+    """
+    values = [value.split() for value in given]
+    paths = tuple(dict.fromkeys(path for value in values for path in value))
+    items = _collect_test_items()
+    kept = {f"!{test}" for path in paths if path[0] == "!" for test in _kept_module_tests(path, paths)}
+    if unknown := [
+        path for path in paths if path not in kept and not any(_is_excluded(item, (path,)) for item in items)
+    ]:
+        msg = f"--exclude names no collected test: {', '.join(map(repr, unknown))}"
+        raise SystemExit(msg)
+    if not all(values):
+        msg = "--exclude holds no path"
+        raise SystemExit(msg)
+    return paths
+
+
+def _kept_module_tests(kept: str, paths: tuple[str, ...]) -> list[str]:
+    """Return the tests of the module that holds a test to keep, none where ``paths`` do not leave the module out."""
+    module = kept[1:].partition("::")[0]
+    return _collect_split_nodeids(Path(module)) if module in paths else []
+
+
 def _measured_items(item: str) -> list[str]:
     return _collect_split_nodeids(Path(item)) if item in CASE_GROUPED_FILES else [item]
 
@@ -180,7 +207,8 @@ def _build_recipe_items(
             {"tests": count} if (count := sum(counts.get(part, 0) for part in measured)) else {}
         )
 
-    return [recipe_item(item) for item in _collect_test_items() if not _is_excluded(item, excluded)]
+    items = [item for item in _collect_test_items() if not _is_excluded(item, excluded)]
+    return [recipe_item(item) for item in (*items, *(path[1:] for path in excluded if path[0] == "!"))]
 
 
 def test_item(nodeid: str) -> str:
@@ -431,7 +459,13 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--weights", type=Path, default=WEIGHTS_PATH)
     parser.add_argument("--recipe", type=Path)
     parser.add_argument("--write-recipe", type=Path)
-    parser.add_argument("--exclude", action="append", default=[], metavar="PATH")
+    parser.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="PATHS",
+        help="test paths to leave out and !tests of them to keep, split on whitespace",
+    )
     parser.add_argument(
         "--junit",
         type=Path,
@@ -455,7 +489,7 @@ def main(argv: list[str] | None = None) -> None:
         document = _read_weights(args.weights)
         items = _build_recipe_items(
             _profile_weights(document, args.profile),
-            tuple(args.exclude),
+            _excluded_paths(args.exclude),
             _item_test_counts(document["profiles"][args.profile]),
         )
     if args.write_recipe:

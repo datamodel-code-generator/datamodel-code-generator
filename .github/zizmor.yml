@@ -13,4 +13,4 @@ rules:
     ignore:
       - generated-docs-sync.yaml:144
       - release-benchmarks.yaml:271
-      - shard-weights.yaml:148
+      - shard-weights.yaml:149

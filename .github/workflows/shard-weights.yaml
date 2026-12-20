@@ -88,7 +88,8 @@ jobs:
               "${args[@]}" --run-id "$RUN_IDS" --sha "$SHA"
           }
           record 3.11 py311-parallel@ubuntu-24.04
-          record 3.12 py312-nocov-parallel@ubuntu-24.04
+          # The formatter jobs, which every pull request runs, spend their time unlike py312-nocov-parallel on main.
+          record 3.12 py312-blacklatest-nocov-parallel@ubuntu-24.04
           record 3.13 py313-nocov-parallel@ubuntu-24.04
           record 3.14 py314-parallel@ubuntu-24.04
           record 3.15 py315-parallel@ubuntu-24.04
