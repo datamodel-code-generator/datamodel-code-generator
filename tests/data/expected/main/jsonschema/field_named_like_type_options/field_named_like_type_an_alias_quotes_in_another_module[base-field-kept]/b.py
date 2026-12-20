@@ -11,12 +11,13 @@ from pydantic.dataclasses import dataclass
 
 from .a import Base
 
-EventRef: TypeAlias = Annotated["Event", Field(..., description='The event.')]
-
 
 @dataclass
 class Event:
     parent: EventRef | None = None
+
+
+EventRef: TypeAlias = Annotated[Event, Field(..., description='The event.')]
 
 
 @dataclass

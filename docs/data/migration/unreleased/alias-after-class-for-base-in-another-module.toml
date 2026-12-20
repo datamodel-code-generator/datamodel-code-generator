@@ -1,0 +1,13 @@
+[[change]]
+id = "alias-after-class-for-base-in-another-module"
+category = "default-fix"
+title = "A quoted alias is written after its class when a base in another module hides the name"
+summary = "Pydantic dataclass output for --target-pydantic-version 2, where a class of one module has a base of another module with a required, described field named like a model, and reads that model through an alias such as EventRef: TypeAlias = Annotated[\"Event\", Field(...)]. Pydantic 2.8 and 2.10 resolved the quoted name to the field of the base and did not import the module. The alias is now written after the class it names, as it already was for a base in the same module and with --untrusted-input. Class names, field names, annotations and parsed values are the same; only the line of the alias moves."
+refs = ["#8311", "#8012"]
+decision = ["#8311"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+covers = [
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[base-field-kept]/",
+]

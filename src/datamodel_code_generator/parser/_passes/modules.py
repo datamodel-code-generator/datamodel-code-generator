@@ -2593,15 +2593,15 @@ class _AliasStringReads:
     alias, where a field bound to that name is found first. The value walker of the aliases (``_alias_quoted_names``,
     row ``first-argument``) reads the names through the aliases of the module; a string of another module's alias is
     resolved in the module of the class, which the hint decides (``backend_config._hint_alias_values``). A name read
-    that way that the class holds from a base is the base's field's (``base_reads``), a base of another module where
-    ``bases_in_other_modules`` says so. The names a class holds from its bases are those the releases the target is
-    tested on bind (``DataModel._inherited_attribute_bindings``): the inherited defaults that only Pydantic 2.0 sets
+    that way that the class holds from a base is the base's field's (``base_reads``), in whichever module the base is.
+    The names a class holds from its bases are those the releases the target is tested on bind
+    (``DataModel._inherited_attribute_bindings``): the inherited defaults that only Pydantic 2.0 sets
     (``pydantic.dataclass_body_namespace``), below the tested floor of target ``2``, do not count.
     """
 
     __slots__ = ("_reads", "base_reads", "positions")
 
-    def __init__(self, models: list[DataModel], site: str, *, bases_in_other_modules: bool) -> None:
+    def __init__(self, models: list[DataModel], site: str) -> None:
         """Index the module's ``models``, which ``site`` names in a violation."""
         self._reads: dict[int, tuple[tuple[str, Reference, int], ...]] = {}
         self.positions = (
@@ -2621,17 +2621,9 @@ class _AliasStringReads:
             owners: dict[str, tuple[DataModel, DataModelFieldBase]] | None = None
             for field in model.fields:
                 for name, named, alias in self.of(model, field):
-                    if (
-                        name not in bound
-                        or (
-                            owner := (
-                                owners := owners or _effective_field_owners(model, linearize_data_models([model])[1:])
-                            ).get(name)
-                        )
-                        is None
+                    if name in bound and name in (
+                        owners := owners or _effective_field_owners(model, linearize_data_models([model])[1:])
                     ):
-                        continue
-                    if bases_in_other_modules or self.positions.get(owner[0].reference) is not None:
                         self.base_reads.append((named, alias))
 
     def of(self, model: DataModel, field: DataModelFieldBase) -> tuple[tuple[str, Reference, int], ...]:
@@ -2985,7 +2977,6 @@ def write_aliases_read_by_class_namespaces_after_their_classes(
     run: ModulesRun,
     *,
     use_deferred_annotations: bool,
-    bases_in_other_modules: bool,
 ) -> None:
     """Write each plain alias whose quoted name a class's namespace binds right after the class the name gives.
 
@@ -2996,12 +2987,11 @@ def write_aliases_read_by_class_namespaces_after_their_classes(
     ``_alias_moves`` orders them, in every model list of the run. It runs once every module is processed, after the
     last pass that writes the module order and the aliases (``write_plain_aliases_for_recursive_models``), so the
     names it reads quoted are those ``update_type_aliases`` quotes (``_quoted_by_order``); the bindings are those of
-    the class's module and of its bases, which a module processed after it may hold. The field of a base of another
-    module counts only with ``bases_in_other_modules``.
+    the class's module and of its bases, which a module processed after it may hold.
     """
     follows: dict[int, DataModel] = {}
     for ctx in run.contexts:
-        reads = _AliasStringReads(ctx.models, "hidden named types", bases_in_other_modules=bases_in_other_modules)
+        reads = _AliasStringReads(ctx.models, "hidden named types")
         if (positions := reads.positions) is None:
             continue
         targets: dict[int, int] = {}

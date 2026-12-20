@@ -287,14 +287,12 @@ def test_field_named_like_type_an_alias_quotes_in_another_module(
 
     ``b.Log`` inherits the field ``Event`` from ``a.Base`` and reads ``EventRef: TypeAlias = Annotated["Event", ...]``.
     Only Pydantic 2.0 resolves that string in the namespace of ``Log`` and finds the field of the base there; target
-    ``2`` is tested on Pydantic 2.8.2 and later, where it resolves to the class, so with or without the option that
-    reads the input alone every name and the alias stay as 0.111.0 wrote them. Valid data keeps its values.
+    ``2`` is tested on Pydantic 2.8.2 and later, where it resolves to the class, so every name and the alias stay as
+    0.111.0 wrote them. Valid data keeps its values.
 
     Where the field of ``a.Base`` is required and has a description (``base-field-kept`` and
     ``base-field-untrusted-input``), Pydantic keeps its ``FieldInfo`` as the attribute of the base, which a class below
-    it finds first on every release. The input of another module is read only with ``--untrusted-input``, which then
-    moves the alias after ``Event``; without it the output stays as 0.111.0 wrote it, which Pydantic 2.8.2 and 2.10 do
-    not build.
+    it finds first, and Pydantic 2.8.2 and 2.10 do not build the module. The alias then moves after ``Event``.
     """
     run_main_and_assert(
         input_path=input_path,
