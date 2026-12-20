@@ -11,3 +11,4 @@ name = "sys-modules-is-not-restored-as-a-whole"
 targets = ["unittest.mock.patch.dict", "pytest_mock.MockerFixture._Patcher.dict"]
 forbidden-callers = ["tests.*"]
 attribution = "lexical"
+fail = true

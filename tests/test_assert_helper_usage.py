@@ -455,14 +455,6 @@ class _ModuleAnalyzer:
             if item.kind != "dynamic":
                 self.imports.setdefault(item.node, []).append(item)
         self.alias_imports = {item.alias: item for item in model.imports if item.alias is not None}
-        self.reserved_aliases = {
-            item.bound: tuple(item.target.split("."))
-            for item in model.imports
-            if item.bound is not None
-            and isinstance(item.target, str)
-            and not item.level
-            and (item.kind == "from" or (item.kind == "import" and item.alias is not None and item.alias.asname))
-        }
         self.bare_targets = {annotation.target for annotation in model.annotations if annotation.value is None}
         self.headers = {
             id(part): scope
@@ -760,22 +752,10 @@ class _ModuleAnalyzer:
             return self.imported_from_outside(call.args[0], scope, instances=True, seen=seen)
         return instances and self.imported_from_outside(call.func, scope, seen=seen)
 
-    def reserved(self, node: ast.AST) -> tuple[str, ...]:
-        """Return the canonical chain, reading a head name no binding gives an alias through the module's imports.
-
-        The registry rule reserves imported aliases across every scope, including where a parameter, a local
-        rebinding or another function's import shadows them.
-        """
-        chain = self.canonical(node)
-        head = self.head(node)
-        if head is not None and self.name_alias(self.model.resolve(head)) is None and chain[0] in self.reserved_aliases:
-            return (*self.reserved_aliases[chain[0]], *chain[1:])
-        return chain
-
     def is_sys_modules(self, node: ast.AST) -> bool:
         if isinstance(node, ast.Constant):
             return node.value == "sys.modules"
-        return self.reserved(node) == SYS_MODULES
+        return self.canonical(node) == SYS_MODULES
 
     def replaces_internal_module_entry(self, function: tuple[str, ...], call: ast.Call, target: ast.expr) -> bool:
         """Whether a patch of sys.modules sets or removes a package or generated runtime module."""
@@ -1042,11 +1022,6 @@ def _platform_outputs(tests_root: Path) -> list[Path]:
     return sorted(path for path in stored if path.suffix in PLATFORM_OUTPUT_SUFFIXES and path.is_file())
 
 
-def _is_test_file(path: Path, tests_root: Path) -> bool:
-    relative_path = path.relative_to(tests_root)
-    return path.suffix == ".py" and relative_path.parts[:1] != ("data",) and _is_test_name(relative_path.name)
-
-
 def _is_test_name(file_name: str) -> bool:
     return file_name.startswith("test_") or file_name.endswith("_test.py")
 
@@ -1075,10 +1050,6 @@ def _iter_python_files(tests_root: Path) -> list[Path]:
             continue
         paths.extend(Path(directory, name) for name in files if name.endswith(".py"))
     return sorted(paths)
-
-
-def _iter_test_files(tests_root: Path) -> Iterable[Path]:
-    return (path for path in _iter_python_files(tests_root) if _is_test_file(path, tests_root))
 
 
 def _normalize_exempt_file(raw_path: str) -> Path:
