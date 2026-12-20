@@ -1351,6 +1351,26 @@ class Model(Struct):
         },
         None,
     ),
+    "msgspec_address_in_upper_case": (
+        "msgspec.Struct",
+        {
+            "model.py": """from msgspec import Struct
+
+
+class Codec:
+    def __repr__(self) -> str:
+        return "<Codec at 0x000001EAD7E73950>"
+
+
+CODEC = Codec()
+
+
+class Model(Struct):
+    codec: CODEC
+"""
+        },
+        None,
+    ),
     "pydantic_function_in_the_config_and_set_default": (
         "pydantic_v2.BaseModel",
         {
