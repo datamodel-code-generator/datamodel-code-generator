@@ -7,10 +7,12 @@
 scripts = [
   "tests/test_*_script.py",
   "tests/test_architecture_boundaries.py",
+  "tests/test_assert_helper_usage.py",
   "tests/test_change_records.py",
   "tests/test_checks_are_run.py",
   "tests/test_ci_workflow.py",
   "tests/test_decision_homes.py",
+  "tests/test_legacy_rows.py",
   "tests/test_pre_commit_hooks.py",
   "tests/test_release_draft_workflow.py",
   "tests/test_source_model.py",
