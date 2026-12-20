@@ -1,0 +1,29 @@
+# pagination-null-body pydantic_v2.BaseModel
+  > POST https://api.example.com/lookups
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 4] b'null'
+  call with a null body = Page(data=[Item(id='1'), Item(id='2')], has_more=True)
+  > POST https://api.example.com/lookups
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 4] b'null'
+  > POST https://api.example.com/lookups
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 12] b'{"offset":2}'
+  items of a null body ['1', '2', '3']
+  > POST https://api.example.com/lookups
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 4] b'null'
+  first page of a null body = [1,2] continuation=2 status=200 attempts=1
+  > POST https://api.example.com/lookups
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 12] b'{"offset":2}'
+  next page of a null body = [3] continuation=None status=200 attempts=1
+  > POST https://api.example.com/lookups
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 4] b'null'
+  async call with a null body = Page(data=[Item(id='1'), Item(id='2')], has_more=True)
+  > POST https://api.example.com/lookups
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 4] b'null'
+  > POST https://api.example.com/lookups
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 12] b'{"offset":2}'
+  async items of a null body ['1', '2', '3']
+  > POST https://api.example.com/lookups
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 4] b'null'
+  async first page of a null body = [1,2] continuation=2 status=200 attempts=1
+  > POST https://api.example.com/lookups
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 12] b'{"offset":2}'
+  async next page of a null body = [3] continuation=None status=200 attempts=1

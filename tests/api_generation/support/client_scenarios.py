@@ -81,6 +81,7 @@ from tests.api_generation.scenarios.client_pagination_count_values import (
 )
 from tests.api_generation.scenarios.client_pagination_counts import pagination_counts
 from tests.api_generation.scenarios.client_pagination_links import pagination_links
+from tests.api_generation.scenarios.client_pagination_null_body import pagination_null_body
 from tests.api_generation.scenarios.client_pagination_resume import pagination_resume
 from tests.api_generation.scenarios.client_pagination_sessions import pagination_auth, pagination_sessions
 from tests.api_generation.scenarios.client_pagination_targets import (
@@ -1010,6 +1011,7 @@ SCENARIOS: Final[dict[str, tuple[str, tuple[str, ...], Callable[[ModuleType, lis
     "pagination-exact-totals": ("pagination-counts", ("pydantic_v2.BaseModel",), pagination_exact_totals),
     "pagination-counts": ("pagination-counts", ("pydantic_v2.BaseModel",), pagination_counts),
     "pagination-links": ("pagination-links", ("pydantic_v2.BaseModel",), pagination_links),
+    "pagination-null-body": ("pagination-null-body", ("pydantic_v2.BaseModel",), pagination_null_body),
     "pagination-resume": ("pagination-resume", BACKENDS, pagination_resume),
     "polling": ("polling", ("pydantic_v2.BaseModel",), polling),
     "uploads": ("uploads", ("pydantic_v2.BaseModel",), uploads),

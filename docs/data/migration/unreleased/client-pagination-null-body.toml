@@ -1,0 +1,13 @@
+[[change]]
+id = "client-pagination-null-body"
+category = "experimental"
+title = "Count pagination helpers accept a null body the operation takes"
+summary = "A generated client's offset or page-number helper whose position is written to a JSON request body now sends the first request of a required body that takes null with body=None, as the operation's own call does, instead of failing with a DecodeError before anything is sent; later pages write the position into an object."
+refs = ["#1"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+covers = [
+    "api_generation/client_runtime/client_runtime[pagination-null-body].txt",
+]

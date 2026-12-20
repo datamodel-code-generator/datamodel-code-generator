@@ -4730,6 +4730,12 @@
       ]
     ]
   },
+  "pagination-null-body": {
+    "input": "pagination-null-body.yaml",
+    "references": ["protocols/pagination-null-body.json"],
+    "config": {"protocols": "protocols/pagination-null-body.json"},
+    "modules": false
+  },
   "protocols-pagination-count-checks": {
     "input": "pagination-counts.yaml",
     "references": [

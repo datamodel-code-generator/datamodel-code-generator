@@ -1,0 +1,39 @@
+openapi: 3.1.0
+info: {title: Pagination of a nullable body, version: "1"}
+servers: [{url: "https://api.example.com"}]
+paths:
+  /lookups:
+    post:
+      operationId: lookup
+      tags: [lookups]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Lookup"}
+      responses:
+        "200":
+          description: One page of matching items.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Page"}
+components:
+  schemas:
+    Lookup:
+      type: [object, "null"]
+      properties:
+        offset: {type: integer}
+        query: {type: string}
+    Item:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string}
+    Page:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: {$ref: "#/components/schemas/Item"}
+        has_more: {type: boolean}
