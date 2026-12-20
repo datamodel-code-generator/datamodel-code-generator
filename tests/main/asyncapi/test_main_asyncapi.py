@@ -611,6 +611,16 @@ def test_main_asyncapi_converted_schemas_with_escaped_ref_pointers(
         )
 
 
+def test_main_asyncapi_similar_channel_names(output_file: Path) -> None:
+    """Write the converted payload of every channel, also where two names differ only in an escaped character."""
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "wrapper_references" / "similar_channel_names.yaml",
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=PY310_TARGET_ARGS,
+    )
+
+
 def test_main_asyncapi_non_finite_embedded_schemas(output_file: Path) -> None:
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "non_finite_embedded_schemas.yaml",

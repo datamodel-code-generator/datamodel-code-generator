@@ -146,6 +146,8 @@ dotted_names.yaml	main/asyncapi/main_asyncapi/schema_references_to_multi_format_
 inputs	main/asyncapi/main_asyncapi/schema_references_to_multi_format_schema_objects_in_modules[inputs]/
 [test_main_asyncapi_schema_version]
 	main/asyncapi/main_asyncapi/schema_version.py	= main/asyncapi/main_asyncapi/3_json.py
+[test_main_asyncapi_similar_channel_names]
+	main/asyncapi/main_asyncapi/similar_channel_names.py
 [test_main_asyncapi_single_value_enum_as_const]
 enum-v2	main/asyncapi/main_asyncapi/single_value_enum_as_const[enum-v2].py
 enum-v3	main/asyncapi/main_asyncapi/single_value_enum_as_const[enum-v3].py

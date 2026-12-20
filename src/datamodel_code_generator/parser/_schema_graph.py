@@ -755,6 +755,9 @@ class SchemaGraphBuilder:
             read = self._schema_reads[id(raw)] = raw if edged is raw else self.mount(edged, location)
         return read
 
+    def is_mounted(self, value: object) -> bool:
+        return id(value) in self._mounted
+
     def index_document(
         self,
         raw: Any,
@@ -861,7 +864,7 @@ class SchemaGraphBuilder:
 
     def _mounts_into(self, root: object) -> bool:
         """Return whether a root is one the graph owns: a mounted schema, or the root of a document (``mount_root``)."""
-        return id(root) in self._mounted or id(root) in self._mount_roots
+        return self.is_mounted(root) or id(root) in self._mount_roots
 
     def mount_in(self, root: dict[str, Any], container: str, key: str, converted: dict[str, Any]) -> None:
         """Mount a converted schema at ``key`` of ``container`` under a root from ``mount_root``.

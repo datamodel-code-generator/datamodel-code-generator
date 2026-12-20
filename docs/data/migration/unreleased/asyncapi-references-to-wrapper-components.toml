@@ -27,6 +27,7 @@ covers = [
     "main/asyncapi/main_asyncapi/schema_references_to_multi_format_schema_objects[same_document].py",
     "main/asyncapi/main_asyncapi/schema_references_to_multi_format_schema_objects_in_modules[dotted_names.yaml]/",
     "main/asyncapi/main_asyncapi/schema_references_to_multi_format_schema_objects_in_modules[inputs]/",
+    "main/asyncapi/main_asyncapi/similar_channel_names.py",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_wrapper_references_dotted_names.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_wrapper_references_escaped_names.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_wrapper_references_held_schema_pointer.yaml].txt",
@@ -43,6 +44,7 @@ covers = [
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_wrapper_references_shared_lone.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_wrapper_references_shared_pets.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_wrapper_references_shared_schemas.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_wrapper_references_similar_channel_names.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_wrapper_references_unused_mapping.yaml].txt",
 ]
 

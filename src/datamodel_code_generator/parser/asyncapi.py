@@ -239,8 +239,8 @@ def _message_list_schemas(
 
 
 def _escape_context_path_part(part: str) -> str:
-    """Return a path part as a piece of a key that a JSON pointer names without escaping it."""
-    return escape_token(part.removeprefix("#/")).replace("~", "-")
+    """Return a path part as a piece of a key that a JSON pointer names without escaping it, distinct for each part."""
+    return escape_token(part.removeprefix("#/")).replace("-", "--").replace("~", "-")
 
 
 def _check_multi_format_schema_object(raw_schema: YamlValue, path: list[str]) -> None:
