@@ -1,10 +1,9 @@
 [[change]]
 id = "target-pydantic-2-alias-warning-harness"
 category = "harness"
-title = "Add regression test for target-2 type alias dropped-constraint warning"
-summary = "Generated model output for target_pydantic_2_kept_alias_constraint_emits_no_dropped_warning is unchanged; only the spurious dropped-constraint warning is removed."
+title = "Add regression test for target-2 omitted-constraint warning"
+summary = "Generated model output for target_pydantic_2_omitted_unique_items_still_warns exercises a target-2 union alias whose uniqueItems constraint is omitted and still warns."
 refs = ["#8070"]
 covers = [
-    "main/jsonschema/target_pydantic_2_alias_warning/target_pydantic_2_kept_alias_constraint_emits_no_dropped_warning.py",
     "main/jsonschema/target_pydantic_2_alias_warning/target_pydantic_2_omitted_unique_items_still_warns.py",
 ]

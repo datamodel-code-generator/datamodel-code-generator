@@ -1,0 +1,3 @@
+Pydantic does not take min_length on AwareDatetime; LongStamp is generated without this constraint.
+Pydantic does not take max_length on AwareDatetime; ShortStamp is generated without this constraint.
+The generated models need pydantic>=2.10, newer than the target Pydantic version 2: a TypeAliasType alias of a model or alias needs 2.10 (SinceItem, Start, MaybeStampModel and 1 more).
