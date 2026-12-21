@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.main.conftest import DATA_PATH, JSON_SCHEMA_DATA_PATH, OPEN_API_DATA_PATH, run_main_and_assert
+from tests.main.conftest import DATA_PATH, JSON_SCHEMA_DATA_PATH, OPEN_API_DATA_PATH, run_main_and_assert, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -84,11 +84,11 @@ def test_subclass_takes_the_inherited_type_in_every_definition_and_module_order(
     Each naming yields one output for every definition order. The TypedDict without the option yields two where
     Child's module is processed before Mid's: it declares the keys of Mid itself where Child is listed before Mid.
     """
-    run_main_and_assert(
-        input_path=_write_schema(tmp_path, naming, tuple(role.title() for role in order.split("-"))),
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[*MODEL_ARGS[model], "--formatters", "builtin"],
+    run_main_case(
+        output_dir,
+        _write_schema(tmp_path, naming, tuple(role.title() for role in order.split("-"))),
+        "openapi",
+        [*MODEL_ARGS[model], "--formatters", "builtin"],
     )
 
 
@@ -109,11 +109,11 @@ def test_subclass_takes_the_inherited_type_under_class_scoped_type_overrides(
     With Base's module processed before Child's, Child takes the type a ``Base.x`` override gives; after it, the type
     Base declares, as Mid's own override does not reach Child.
     """
-    run_main_and_assert(
-        input_path=_write_schema(tmp_path, naming, ROLES),
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[*MODEL_ARGS["pydantic"], "--type-overrides", json.dumps(override), "--formatters", "builtin"],
+    run_main_case(
+        output_dir,
+        _write_schema(tmp_path, naming, ROLES),
+        "openapi",
+        [*MODEL_ARGS["pydantic"], "--type-overrides", json.dumps(override), "--formatters", "builtin"],
     )
 
 
@@ -157,12 +157,7 @@ model types type such a key either way.""",
 def test_subclass_listed_before_its_parent_takes_the_inherited_type(
     output_dir: Path, model_args: tuple[str, ...]
 ) -> None:
-    run_main_and_assert(
-        input_path=DATA / "child_first" / "schema.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[*model_args, "--formatters", "builtin"],
-    )
+    run_main_case(output_dir, DATA / "child_first" / "schema.yaml", "openapi", [*model_args, "--formatters", "builtin"])
 
 
 @pytest.mark.parametrize("option_args", [pytest.param((), id="off"), pytest.param((KEEP_BASES,), id="on")])
@@ -181,11 +176,11 @@ def test_typed_dict_that_keeps_its_bases_types_the_key_with_the_option(
     A base that the output imports in place of a generated model, or a custom TypedDict template, keeps Child's bases,
     so nothing declares the keys of Mid again; with the option Child takes x through Mid's bases.
     """
-    run_main_and_assert(
-        input_path=DATA / "child_first" / "schema.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[*MODEL_ARGS["typeddict"], *kept_by, *option_args, "--formatters", "builtin"],
+    run_main_case(
+        output_dir,
+        DATA / "child_first" / "schema.yaml",
+        "openapi",
+        [*MODEL_ARGS["typeddict"], *kept_by, *option_args, "--formatters", "builtin"],
     )
 
 
@@ -214,11 +209,11 @@ def test_subclass_listed_before_its_parent_validates_the_inherited_type(output_d
 def test_subclass_listed_before_its_parent_under_field_options(
     output_dir: Path, option_args: tuple[str, ...], model: str
 ) -> None:
-    run_main_and_assert(
-        input_path=DATA / "child_first" / "schema.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[*MODEL_ARGS[model], *option_args, "--formatters", "builtin"],
+    run_main_case(
+        output_dir,
+        DATA / "child_first" / "schema.yaml",
+        "openapi",
+        [*MODEL_ARGS[model], *option_args, "--formatters", "builtin"],
     )
 
 
@@ -240,12 +235,7 @@ def test_subclasses_listed_before_parents_whose_bases_give_the_property(
     declares x with its bounds, so BoundChild takes its type already. msgspec warns that it cannot decode TagHolder.pet.
     """
     with pytest.warns(UserWarning, match=UNTAGGED_UNION) if model_args == MSGSPEC_ARGS else nullcontext():
-        run_main_and_assert(
-            input_path=DATA / "shapes.yaml",
-            output_path=output_dir,
-            input_file_type="openapi",
-            extra_args=[*model_args, "--formatters", "builtin"],
-        )
+        run_main_case(output_dir, DATA / "shapes.yaml", "openapi", [*model_args, "--formatters", "builtin"])
 
 
 @pytest.mark.parametrize(
@@ -266,11 +256,11 @@ def test_subclass_type_override_keeps_the_inherited_metadata(output_dir: Path, m
         pytest.warns(UserWarning, match=UNTAGGED_UNION) if msgspec else nullcontext(),
         pytest.warns(UserWarning, match=UNTAKEN_DECIMAL_BOUND) if msgspec else nullcontext(),
     ):
-        run_main_and_assert(
-            input_path=DATA / "shapes.yaml",
-            output_path=output_dir,
-            input_file_type="openapi",
-            extra_args=[
+        run_main_case(
+            output_dir,
+            DATA / "shapes.yaml",
+            "openapi",
+            [
                 *model_args,
                 "--type-overrides",
                 '{"MetaChild.x": "decimal.Decimal"}',
@@ -286,12 +276,7 @@ def test_grandchild_in_a_module_between_its_parent_and_grandparent(output_dir: P
 
     With the option the TypedDict reads through as the other output model types do, and GrandChild keeps Child.
     """
-    run_main_and_assert(
-        input_path=DATA / "grandchild.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[*MODEL_ARGS[model], "--formatters", "builtin"],
-    )
+    run_main_case(output_dir, DATA / "grandchild.yaml", "openapi", [*MODEL_ARGS[model], "--formatters", "builtin"])
 
 
 @pytest.mark.parametrize(
@@ -307,18 +292,13 @@ def test_grandchild_in_a_module_between_its_parent_and_grandparent(output_dir: P
 def test_equal_subclasses_reuse_one_model(
     output_dir: Path, model_args: tuple[str, ...], reuse_args: tuple[str, ...]
 ) -> None:
-    run_main_and_assert(
-        input_path=DATA / "reuse.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[*model_args, *reuse_args, "--formatters", "builtin"],
-    )
+    run_main_case(output_dir, DATA / "reuse.yaml", "openapi", [*model_args, *reuse_args, "--formatters", "builtin"])
 
 
 def test_json_schema_subclass_listed_before_its_parent(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "inherited_placeholder_module_order.json",
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=[*MODEL_ARGS["pydantic"], "--formatters", "builtin"],
+    run_main_case(
+        output_dir,
+        JSON_SCHEMA_DATA_PATH / "inherited_placeholder_module_order.json",
+        "jsonschema",
+        [*MODEL_ARGS["pydantic"], "--formatters", "builtin"],
     )

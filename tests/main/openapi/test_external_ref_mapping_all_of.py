@@ -30,6 +30,7 @@ from tests.main.conftest import (
     _generated_package_module,
     _model_json_validator,
     run_main_and_assert,
+    run_main_case,
     run_main_with_args,
 )
 
@@ -135,11 +136,11 @@ def test_external_ref_mapping_all_of_base(
     that renders like a mapped one is no duplicate of it (``Pod``).
     """
     package = f"mapped_{output_model_type.replace('.', '_').lower()}"
-    run_main_and_assert(
-        input_path=INPUT_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        INPUT_PATH / "api.yaml",
+        "openapi",
+        [
             "--output-model-type",
             output_model_type,
             "--external-ref-mapping",
@@ -172,11 +173,11 @@ def test_external_ref_mapping_all_of_base_options(options: tuple[str, ...], outp
     model a type override replaces still passes the import to the models that inherit it; the mapped document loads
     under the remote reference policy as any referenced document does.
     """
-    run_main_and_assert(
-        input_path=INPUT_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--external-ref-mapping", "shared.yaml=mapped.models", *COMMON_ARGS, *options],
+    run_main_case(
+        output_file,
+        INPUT_PATH / "api.yaml",
+        "openapi",
+        ["--external-ref-mapping", "shared.yaml=mapped.models", *COMMON_ARGS, *options],
     )
 
 
@@ -189,11 +190,11 @@ def test_external_ref_mapping_all_of_base_modules(
     merged, and the import cycle of two other modules merges them without it, where a local schema named like it
     gives way to the import.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "external_ref_mapping_all_of_modules",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "external_ref_mapping_all_of_modules",
+        "openapi",
+        [
             "--external-ref-mapping",
             "../external_ref_mapping_all_of/shared.yaml=mapped_modules.models",
             "--allow-remote-refs",
@@ -237,11 +238,11 @@ def test_external_ref_mapping_all_of_grandchild_modules(
     field that names the mapped schema.
     """
     package = f"mapped_{input_name.removesuffix('.yaml')}_{output_model_type.replace('.', '_').lower()}"
-    run_main_and_assert(
-        input_path=GRANDCHILD_PATH / input_name,
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        GRANDCHILD_PATH / input_name,
+        "openapi",
+        [
             "--output-model-type",
             output_model_type,
             "--external-ref-mapping",
@@ -266,11 +267,11 @@ def test_external_ref_mapping_all_of_unmapped_extra_items(
     The mapped document in a subdirectory names its own schemas by references the mapping does not map, so its
     inline model ``Bag`` is written as a generated base gives it, and its ``extra_items`` names the mapped class.
     """
-    run_main_and_assert(
-        input_path=GRANDCHILD_PATH / "extra_items.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRANDCHILD_PATH / "extra_items.yaml",
+        "openapi",
+        [
             "--output-model-type",
             "typing.TypedDict",
             "--use-closed-typed-dict",
@@ -289,11 +290,8 @@ def test_external_ref_mapping_all_of_unmapped_extra_items(
 
 
 def test_external_ref_mapping_all_of_base_in_input_directory(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=INPUT_PATH,
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--external-ref-mapping", "shared.yaml=mapped.models", *COMMON_ARGS],
+    run_main_case(
+        output_dir, INPUT_PATH, "openapi", ["--external-ref-mapping", "shared.yaml=mapped.models", *COMMON_ARGS]
     )
 
 
@@ -304,11 +302,11 @@ def test_external_ref_mapping_all_of_union_branch(output_file: Path) -> None:
     mapping types by its import (``Soil``) admits none and its document is not read, as without the option, so
     ``absent.yaml`` need not exist; the null branch of ``Ground`` and the untyped ``Plot`` give ``Field`` its None.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "external_ref_mapping_all_of_union" / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "external_ref_mapping_all_of_union" / "api.yaml",
+        "openapi",
+        [
             "--external-ref-mapping",
             "absent.yaml=mapped.models",
             "--intersect-combined-schema-keywords",
@@ -327,11 +325,11 @@ def test_external_ref_mapping_all_of_missing_document(output_model_type: str, ou
     while a field that names the schema (``Holder.twig``) never read the document.
     """
     with pytest.warns(DanglingRefWarning, match=r"shared\.yaml' that --external-ref-mapping maps does not exist"):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "external_ref_mapping_all_of_missing.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        run_main_case(
+            output_file,
+            OPEN_API_DATA_PATH / "external_ref_mapping_all_of_missing.yaml",
+            "openapi",
+            [
                 "--output-model-type",
                 output_model_type,
                 "--external-ref-mapping",
@@ -355,11 +353,8 @@ def test_external_ref_mapping_all_of_missing_document_file_uri(tmp_path: Path, o
         encoding="utf-8",
     )
     with pytest.warns(DanglingRefWarning, match=r"shared\.yaml' that --external-ref-mapping maps does not exist"):
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=["--external-ref-mapping", f"{missing_uri}=mapped.models", *COMMON_ARGS],
+        run_main_case(
+            output_file, input_path, "openapi", ["--external-ref-mapping", f"{missing_uri}=mapped.models", *COMMON_ARGS]
         )
 
 
@@ -381,11 +376,11 @@ def test_python_import_all_of_alias_base(output_file: Path) -> None:
     but an alias with ``x-python-import`` is typed by the class it imports wherever it is referenced, so ``Branch``
     inherits that class, not ``Stem``.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "python_import_all_of" / "alias.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--intersect-combined-schema-keywords", *COMMON_ARGS],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "python_import_all_of" / "alias.yaml",
+        "openapi",
+        ["--intersect-combined-schema-keywords", *COMMON_ARGS],
     )
 
 
@@ -400,11 +395,11 @@ def test_python_import_all_of_base(
     their own as keyword-only. A component whose schema is no object, ``Bud`` with nothing beside x-python-import, is
     still the class it declares.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "python_import_all_of" / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", output_model_type, *COMMON_ARGS],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "python_import_all_of" / "api.yaml",
+        "openapi",
+        ["--output-model-type", output_model_type, *COMMON_ARGS],
     )
     _generate_mapped_package(tmp_path, "python_import_bases", output_model_type)
     monkeypatch.syspath_prepend(str(tmp_path))
@@ -431,12 +426,7 @@ def test_python_import_all_of_grandchild_modules(
     As with a mapped schema, ``zzz`` is processed before the module of ``Branch`` and ``aaa`` after it, and only the
     modules whose fields name the imported classes import them.
     """
-    run_main_and_assert(
-        input_path=GRANDCHILD_PATH / "python_import.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[*COMMON_ARGS],
-    )
+    run_main_case(output_dir, GRANDCHILD_PATH / "python_import.yaml", "openapi", [*COMMON_ARGS])
     _generate_mapped_package(
         tmp_path, "python_import_grandchild", "pydantic_v2.BaseModel", GRANDCHILD_PATH / "shared.yaml"
     )
@@ -465,21 +455,21 @@ def test_external_ref_mapping_all_of_value_keywords(document: str, output_file: 
         (input_path := tmp_path / "input" / "order.json").parent.mkdir()
         input_path.write_text((VALUE_KEYWORDS_PATH / "order.json").read_text(encoding="utf-8"), encoding="utf-8")
     with pytest.warns(DanglingRefWarning) if document == "missing" else contextlib.nullcontext():
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--external-ref-mapping", "shared.json=mycompany.shared", *COMMON_ARGS],
+        run_main_case(
+            output_file,
+            input_path,
+            "jsonschema",
+            ["--external-ref-mapping", "shared.json=mycompany.shared", *COMMON_ARGS],
         )
 
 
 def test_external_ref_mapping_all_of_value_keywords_modules(output_dir: Path) -> None:
     """Import the mapped class only in the module whose field the allOf of the mapped schema types (#6772)."""
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "external_ref_mapping_all_of_keywords_modules",
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        JSON_SCHEMA_DATA_PATH / "external_ref_mapping_all_of_keywords_modules",
+        "jsonschema",
+        [
             "--external-ref-mapping",
             "../external_ref_mapping_all_of_keywords/shared.json=mycompany.shared",
             "--allow-remote-refs",
@@ -489,11 +479,11 @@ def test_external_ref_mapping_all_of_value_keywords_modules(output_dir: Path) ->
 
 
 def test_external_ref_mapping_all_of_value_keywords_union(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=VALUE_KEYWORDS_PATH / "union.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--external-ref-mapping", "shared.json=mycompany.shared", *COMMON_ARGS],
+    run_main_case(
+        output_file,
+        VALUE_KEYWORDS_PATH / "union.json",
+        "jsonschema",
+        ["--external-ref-mapping", "shared.json=mycompany.shared", *COMMON_ARGS],
     )
 
 
@@ -502,11 +492,11 @@ def test_external_ref_mapping_all_of_value_keywords_openapi(output_file: Path) -
 
     The request body of the allOf of a mapped object is a model that inherits the class, as a component is.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "external_ref_mapping_all_of_keywords" / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "external_ref_mapping_all_of_keywords" / "api.yaml",
+        "openapi",
+        [
             "--external-ref-mapping",
             "shared.yaml=mycompany.shared",
             "--openapi-scopes",
@@ -525,11 +515,8 @@ def test_python_import_all_of_value_keywords(output_file: Path) -> None:
     array item and the additional properties as a field naming the definition is; the definition an allOf base names
     (``Counts``) is still the base of ``Tally``, and an unused definition (``Unused``) imports nothing.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "python_import_all_of_keywords.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*COMMON_ARGS],
+    run_main_case(
+        output_file, JSON_SCHEMA_DATA_PATH / "python_import_all_of_keywords.json", "jsonschema", [*COMMON_ARGS]
     )
 
 
@@ -562,11 +549,11 @@ def test_python_import_all_of_value_keywords_pointer_targets(output_file: Path, 
     definition of the input does. The model of each stays written where it has a root type, and the empty one leaves.
     Without it the allOf is typed by that model, as in 0.96.0.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "python_import_all_of_keywords_pointer_targets" / "order.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*COMMON_ARGS, *(("--use-x-python-import-for-every-ref",) if option_set == "on" else ())],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "python_import_all_of_keywords_pointer_targets" / "order.json",
+        "jsonschema",
+        [*COMMON_ARGS, *(("--use-x-python-import-for-every-ref",) if option_set == "on" else ())],
         force_exec_validation=True,
     )
 
@@ -592,11 +579,11 @@ def test_python_import_all_of_value_keywords_request_response(options: tuple[str
     and the model of ``Toy`` keeps its variants. Up to 0.96.0 generation failed with "A Parser can not resolve
     classes" (#6799).
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "python_import_all_of_request_response" / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "python_import_all_of_request_response" / "api.yaml",
+        "openapi",
+        [
             "--read-only-write-only-model-type",
             "request-response",
             *options,
@@ -615,11 +602,11 @@ def test_python_import_all_of_definition_request_response(output_file: Path) -> 
     ``Order`` comes before the definition ``Pet``, so its allOf names the variants of ``Pet``, as a plain field does
     (#6799).
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "python_import_all_of_definition_request_response.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--read-only-write-only-model-type", "request-response", *COMMON_ARGS],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "python_import_all_of_definition_request_response.json",
+        "jsonschema",
+        ["--read-only-write-only-model-type", "request-response", *COMMON_ARGS],
     )
 
 
@@ -651,11 +638,11 @@ def test_python_import_back_reference_request_response(
     A ``$ref`` of ``common.yaml`` or ``other.json`` to the definition ``Pet`` with x-python-import parses it into a
     model before the definitions of the input are read, so the allOf of ``Pet`` and a description names its variants.
     """
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=input_file_type,
-        extra_args=["--read-only-write-only-model-type", "request-response", *options, *COMMON_ARGS],
+    run_main_case(
+        output_file,
+        input_path,
+        input_file_type,
+        ["--read-only-write-only-model-type", "request-response", *options, *COMMON_ARGS],
     )
 
 
@@ -673,11 +660,11 @@ def test_python_import_definition_first_request_response(options: tuple[str, ...
     import types the allOf of ``Pet`` and a description in ``Kennel``, which does not split (#6799).
     """
     # pets is a module the input's x-python-import names; this test does not ship it.
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "python_import_definition_first_request_response.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--read-only-write-only-model-type", "request-response", *options, *COMMON_ARGS],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "python_import_definition_first_request_response.yaml",
+        "openapi",
+        ["--read-only-write-only-model-type", "request-response", *options, *COMMON_ARGS],
     )
 
 
@@ -695,11 +682,11 @@ def test_python_import_input_document_root_request_response(options: tuple[str, 
     its variants, as up to 0.96.0, while the plain ``$ref`` is typed by the import.
     """
     # pets is a module the input's x-python-import names; this test does not ship it.
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "python_import_input_root_request_response",
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=["--read-only-write-only-model-type", "request-response", *options, *COMMON_ARGS],
+    run_main_case(
+        output_dir,
+        JSON_SCHEMA_DATA_PATH / "python_import_input_root_request_response",
+        "jsonschema",
+        ["--read-only-write-only-model-type", "request-response", *options, *COMMON_ARGS],
     )
 
 
@@ -720,7 +707,7 @@ def test_python_import_recursive_input_root_request_response(
     args = ["--input-file-type", "jsonschema", "--read-only-write-only-model-type", "request-response", *COMMON_ARGS]
     match entrypoint:
         case "file":
-            run_main_and_assert(input_path=input_path, output_path=output_file, extra_args=args)
+            run_main_case(output_file, input_path, None, args)
         case "stdin":
             run_main_and_assert(
                 stdin_path=input_path, monkeypatch=monkeypatch, output_path=output_file, extra_args=args
@@ -753,11 +740,11 @@ def test_python_import_all_of_parse_order_request_response(options: tuple[str, .
     paths scope alone the components are parsed where a ``$ref`` names them, so ``Dog`` keeps its model. Up to 0.96.0
     each failed with "A Parser can not resolve classes" (#6799).
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "python_import_order_request_response" / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--read-only-write-only-model-type", "request-response", *options, *COMMON_ARGS],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "python_import_order_request_response" / "api.yaml",
+        "openapi",
+        ["--read-only-write-only-model-type", "request-response", *options, *COMMON_ARGS],
     )
 
 
@@ -797,11 +784,11 @@ def test_python_import_nested_request_response(input_name: str, options: tuple[s
     ``required`` name ``Patient`` lacks is a model of its own, which splits ``Room``. Up to 0.96.0 generation failed
     with "A Parser can not resolve classes" (#6800).
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / input_name,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / input_name,
+        "openapi",
+        [
             "--read-only-write-only-model-type",
             "request-response",
             *options,
@@ -827,11 +814,11 @@ def test_python_import_nested_input_root_request_response(options: tuple[str, ..
     the variants of the root's model, which keeps its model, as up to 0.96.0. Up to 0.96.0 generation failed with "A
     Parser can not resolve classes" (#6800).
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "python_import_nested_input_root_request_response",
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=["--read-only-write-only-model-type", "request-response", *options, *COMMON_ARGS],
+    run_main_case(
+        output_dir,
+        JSON_SCHEMA_DATA_PATH / "python_import_nested_input_root_request_response",
+        "jsonschema",
+        ["--read-only-write-only-model-type", "request-response", *options, *COMMON_ARGS],
     )
 
 
@@ -856,9 +843,9 @@ def test_python_import_inherited_request_response(options: tuple[str, ...], outp
     not resolve classes" (#6800).
     """
     # pets is a module the input's x-python-import names; this test does not ship it.
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "python_import_inherited_request_response.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--read-only-write-only-model-type", "request-response", *options, *COMMON_ARGS],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "python_import_inherited_request_response.yaml",
+        "openapi",
+        ["--read-only-write-only-model-type", "request-response", *options, *COMMON_ARGS],
     )

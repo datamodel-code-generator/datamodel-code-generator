@@ -11,7 +11,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from tests.main.conftest import OPEN_API_DATA_PATH, assert_generated_model_json_validation, run_main_and_assert
+from tests.main.conftest import (
+    OPEN_API_DATA_PATH,
+    assert_generated_model_json_validation,
+    run_main_and_assert,
+    run_main_case,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -25,12 +30,7 @@ def test_list_items_name_the_tag_field_their_variants_have(output_file: Path) ->
 
     The property ``Kind`` is named like the Enum that types it, so its field is ``Kind_1`` in ``Cat`` and ``Dog``.
     """
-    run_main_and_assert(
-        input_path=DATA_PATH / "tag_named_like_enum.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*OPTIONS, "--disable-warnings"],
-    )
+    run_main_case(output_file, DATA_PATH / "tag_named_like_enum.yaml", "openapi", [*OPTIONS, "--disable-warnings"])
     assert_generated_model_json_validation(
         output_file,
         module_name="discriminator_inlined_list_items_named_like_enum",
@@ -48,12 +48,7 @@ def test_list_items_of_a_union_its_site_writes_without_discriminator(output_file
     ``LegacyOrder`` tags ``Card`` with ``card`` first, which ``Method`` maps to ``CardV2``: the two share a tag, so
     ``Method`` is a plain union and ``CardV2.kind`` stays a string.
     """
-    run_main_and_assert(
-        input_path=DATA_PATH / "remapped_variant.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*OPTIONS, "--disable-warnings"],
-    )
+    run_main_case(output_file, DATA_PATH / "remapped_variant.yaml", "openapi", [*OPTIONS, "--disable-warnings"])
     assert_generated_model_json_validation(
         output_file,
         module_name="discriminator_inlined_list_items_remapped_variant",
@@ -71,11 +66,8 @@ def test_list_items_keep_a_discriminator_their_variants_carry(output_file: Path)
     ``CardV2`` inherits ``Base.kind``, which ``Ledger`` tagged ``base``, so Pydantic builds the list: the module
     imported before and keeps its bytes.
     """
-    run_main_and_assert(
-        input_path=DATA_PATH / "remapped_variant_with_tagged_base.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*OPTIONS, "--disable-warnings"],
+    run_main_case(
+        output_file, DATA_PATH / "remapped_variant_with_tagged_base.yaml", "openapi", [*OPTIONS, "--disable-warnings"]
     )
     assert_generated_model_json_validation(
         output_file,

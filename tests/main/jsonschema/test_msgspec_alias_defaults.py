@@ -21,7 +21,7 @@ from tests.main.conftest import (
     OPEN_API_DATA_PATH,
     _generated_model,
     run_generate_file_and_assert,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -53,11 +53,11 @@ def test_msgspec_alias_structured_defaults(
         else nullcontext()
     ):
         if entrypoint == "cli":
-            run_main_and_assert(
-                input_path=input_path,
-                output_path=output_file,
-                input_file_type="jsonschema",
-                extra_args=[
+            run_main_case(
+                output_file,
+                input_path,
+                "jsonschema",
+                [
                     "--output-model-type",
                     "msgspec.Struct",
                     "--use-type-alias",
@@ -150,11 +150,11 @@ def test_msgspec_graphql_scalar_alias_defaults(entrypoint: str, use_alias_type: 
     input_path = GRAPHQL_DATA_PATH / "msgspec_scalar_alias_defaults.graphql"
     with pytest.warns(UserWarning, match=_BACKPORT_ALIAS_WARNING) if use_alias_type else nullcontext():
         if entrypoint == "cli":
-            run_main_and_assert(
-                input_path=input_path,
-                output_path=output_file,
-                input_file_type="graphql",
-                extra_args=[
+            run_main_case(
+                output_file,
+                input_path,
+                "graphql",
+                [
                     "--output-model-type",
                     "msgspec.Struct",
                     "--target-python-version",
@@ -195,11 +195,11 @@ def test_msgspec_union_member_defaults(output_file: Path) -> None:
     as the list of a field does, with its item type admitting None where an item is None. Valid documents decode and
     invalid ones are rejected.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "msgspec_union_member_defaults.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "msgspec_union_member_defaults.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--use-msgspec-tagged-unions",
@@ -244,11 +244,11 @@ def test_msgspec_nullable_alias_item_union_default(output_file: Path) -> None:
     The alias of OpenAPI 3.0 ``nullable`` writes ``PodSpec | None``, so it takes the None item of the default, and
     ``Model()`` holds a Struct for the object item.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "msgspec_nullable_alias_item_default.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "msgspec_nullable_alias_item_default.yaml",
+        "openapi",
+        ["--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"],
     )
     with _generated_model(output_file, "msgspec_nullable_alias_item_default_model", "Model") as model:
         default = model()
@@ -268,11 +268,11 @@ def test_msgspec_array_like_struct_union_defaults(output_file: Path) -> None:
     (template_data := output_file.parent / "array_like.json").write_text(
         json.dumps({"Row": {"base_class_kwargs": {"array_like": True}}}), encoding="utf-8"
     )
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "msgspec_array_like_union_defaults.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "msgspec_array_like_union_defaults.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--extra-template-data",
@@ -306,11 +306,11 @@ def test_msgspec_array_like_struct_object_defaults(output_file: Path) -> None:
     (template_data := output_file.parent / "array_like.json").write_text(
         json.dumps({"Row": {"base_class_kwargs": {"array_like": True}}}), encoding="utf-8"
     )
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "msgspec_array_like_object_defaults.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "msgspec_array_like_object_defaults.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--extra-template-data",
@@ -343,11 +343,11 @@ def test_msgspec_array_like_tuple_defaults(output_file: Path) -> None:
     )
     input_path = JSON_SCHEMA_DATA_PATH / "msgspec_array_like_tuple_defaults.json"
     with pytest.warns(UserWarning, match=r"msgspec cannot decode the union Model\.rowOrLabels"):
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            input_path,
+            "jsonschema",
+            [
                 "--output-model-type",
                 "msgspec.Struct",
                 "--extra-template-data",
@@ -378,11 +378,11 @@ def test_msgspec_array_member_union_defaults(output_file: Path) -> None:
     with pytest.warns(
         UserWarning, match=r"msgspec cannot decode the union Model\.\w+: it holds the array-like members"
     ):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "msgspec_union_array_member_defaults.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "msgspec_union_array_member_defaults.json",
+            "jsonschema",
+            ["--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"],
         )
     with _generated_model(output_file, "msgspec_union_array_member_defaults_model", "Model") as model:
         default = model()
@@ -407,11 +407,11 @@ def test_msgspec_container_struct_defaults(extra_args: list[str], output_file: P
     only its encoded default decodes to a value of its own. A Struct the field's hint quotes, as the field ``PodSpec``
     hides the class without future imports, is named directly. Valid documents decode and invalid ones are rejected.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "msgspec_container_struct_defaults.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "msgspec_container_struct_defaults.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--formatters",
@@ -442,11 +442,11 @@ def test_msgspec_struct_beside_map_defaults(output_file: Path) -> None:
     stay the values they are written as, as does the default of a tuple of a map and a Struct.
     """
     with pytest.warns(UserWarning, match=r"msgspec cannot decode the (union|type alias)"):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "msgspec_struct_beside_map_defaults.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "msgspec_struct_beside_map_defaults.json",
+            "jsonschema",
+            ["--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"],
         )
     with _generated_model(output_file, "msgspec_struct_beside_map_defaults_model", "Model") as model:
         default = model()
@@ -463,11 +463,11 @@ def test_msgspec_untagged_structs_list_defaults(output_file: Path) -> None:
     alias of it converts.
     """
     with pytest.warns(UserWarning, match=r"msgspec cannot decode the union"):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "msgspec_untagged_structs_list_defaults.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "msgspec_untagged_structs_list_defaults.json",
+            "jsonschema",
+            ["--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"],
         )
     with _generated_model(output_file, "msgspec_untagged_structs_list_defaults_model", "Model") as model:
         default = model()
@@ -484,11 +484,11 @@ def test_msgspec_tagged_alias_beside_struct_list_defaults(collapse: list[str], o
     union. A union whose flattened Structs are all tagged converts.
     """
     with pytest.warns(UserWarning, match=r"msgspec cannot decode the union"):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "msgspec_tagged_alias_beside_struct_list_defaults.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "msgspec_tagged_alias_beside_struct_list_defaults.json",
+            "jsonschema",
+            [
                 "--output-model-type",
                 "msgspec.Struct",
                 *collapse,
@@ -528,11 +528,11 @@ def test_msgspec_typing_extensions_alias_warning(target: PythonVersion, output_f
         if target == PythonVersion.PY_310
         else nullcontext()
     ):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "msgspec_backport_alias.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "msgspec_backport_alias.json",
+            "jsonschema",
+            [
                 "--output-model-type",
                 "msgspec.Struct",
                 "--use-type-alias-type",

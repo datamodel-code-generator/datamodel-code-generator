@@ -25,7 +25,7 @@ from tests.main.conftest import (
     _generated_model,
     _model_json_validator,
     assert_generated_model_json_validation,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -137,12 +137,7 @@ def test_use_enum_values_in_discriminator_without_member(output_model_type: str,
     the value ``1`` (#6390), which ``P2``'s ``Literal[1]`` holds too, so that union is a plain one as well. The module
     imports and each model accepts the documents of its schema and rejects the others.
     """
-    run_main_and_assert(
-        input_path=INPUT_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", output_model_type, *OPTIONS],
-    )
+    run_main_case(output_file, INPUT_PATH, "jsonschema", ["--output-model-type", output_model_type, *OPTIONS])
     assert_output(_verdicts(output_file, output_model_type), name="payloads")
 
 
@@ -154,11 +149,8 @@ def test_use_enum_values_in_discriminator_const_outside_enum(output_model_type: 
     member of the base Enum. A msgspec variant cannot be tagged on a field its base declares, so it stays untagged and
     keeps the field as the ``Literal`` of its ``const``.
     """
-    run_main_and_assert(
-        input_path=CONST_OUTSIDE_ENUM_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", output_model_type, *OPTIONS],
+    run_main_case(
+        output_file, CONST_OUTSIDE_ENUM_PATH, "jsonschema", ["--output-model-type", output_model_type, *OPTIONS]
     )
 
 
@@ -169,11 +161,11 @@ def test_mapping_key_naming_an_integer_member_without_options(output_file: Path)
     ``"1"`` while ``P1`` was written ``Literal[1]``, and Pydantic refused the model at its first use: ``Value 1 for
     discriminator 'k' mapped to multiple choices`` (#5091).
     """
-    run_main_and_assert(
-        input_path=INPUT_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        INPUT_PATH,
+        "jsonschema",
+        ["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"],
     )
     assert_generated_model_json_validation(
         output_file,

@@ -18,6 +18,7 @@ from tests.main.conftest import (
     _model_json_validator,
     assert_generated_model_json_validation,
     run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -99,11 +100,11 @@ def test_open_enum_base_classes(output_file: Path, output_model_type: str, optio
     closed enum stays closed; a module whose enums are all open imports no stdlib enum class it does not write. An
     open enum whose class has no entry is written as ``Literal[...]`` joined with its type.
     """
-    run_main_and_assert(
-        input_path=OPEN_ENUMS,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_ENUMS,
+        "openapi",
+        [
             *COMMON,
             "--output-model-type",
             output_model_type,
@@ -168,11 +169,11 @@ def test_open_enum_literals(output_file: Path, output_model_type: str, option_se
     opens the keys of its dict, and a default stays the raw value; the discriminator tags of the variants stay closed.
     Without the option the markers are not read.
     """
-    run_main_and_assert(
-        input_path=OPEN_ENUMS,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_ENUMS,
+        "openapi",
+        [
             *COMMON,
             "--output-model-type",
             output_model_type,
@@ -221,11 +222,11 @@ def test_open_enum_literals_beside_enum_options(output_file: Path, extra_args: t
     raw value also under ``--set-default-enum-member``, a strict type joins as the type the schema maps to, and with a
     map an enum whose class has an entry is a class on it while the others are Literals.
     """
-    run_main_and_assert(
-        input_path=OPEN_ENUMS,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*COMMON, "--output-model-type", "pydantic_v2.BaseModel", "--open-enums", "extensible", *extra_args],
+    run_main_case(
+        output_file,
+        OPEN_ENUMS,
+        "openapi",
+        [*COMMON, "--output-model-type", "pydantic_v2.BaseModel", "--open-enums", "extensible", *extra_args],
     )
 
 
@@ -288,11 +289,11 @@ def test_open_enum_base_classes_beside_enum_options(output_file: Path, extra_arg
     base_map = (
         json.dumps({"IntEnum": f"{BASE}.OpenIntEnum", "Enum": f"{BASE}.OpenEnum"}) if "3.10" in extra_args else BASE_MAP
     )
-    run_main_and_assert(
-        input_path=OPEN_ENUMS,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_ENUMS,
+        "openapi",
+        [
             *COMMON,
             "--output-model-type",
             "pydantic_v2.BaseModel",
@@ -308,11 +309,11 @@ def test_open_enum_base_classes_beside_enum_options(output_file: Path, extra_arg
 def test_open_enum_base_classes_from_file(output_file: Path, tmp_path: Path) -> None:
     base_map = tmp_path / "open_enum_bases.json"
     base_map.write_text(BASE_OPTION_SETS["extensible"][-1], encoding="utf-8")
-    run_main_and_assert(
-        input_path=OPEN_ENUMS,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*COMMON, "--open-enums", "extensible", "--open-enum-base-class-map", str(base_map)],
+    run_main_case(
+        output_file,
+        OPEN_ENUMS,
+        "openapi",
+        [*COMMON, "--open-enums", "extensible", "--open-enum-base-class-map", str(base_map)],
     )
 
 
@@ -338,11 +339,11 @@ def test_open_enum_base_classes_in_modules(tmp_path: Path) -> None:
         }),
         encoding="utf-8",
     )
-    run_main_and_assert(
-        input_path=schemas,
-        output_path=tmp_path / "models",
-        input_file_type="jsonschema",
-        extra_args=[*COMMON, "--open-enums", "extensible", "--open-enum-base-class-map", BASE_MAP],
+    run_main_case(
+        tmp_path / "models",
+        schemas,
+        "jsonschema",
+        [*COMMON, "--open-enums", "extensible", "--open-enum-base-class-map", BASE_MAP],
     )
 
 
@@ -368,12 +369,7 @@ def test_open_enum_literals_without_type(output_file: Path, tmp_path: Path) -> N
         }),
         encoding="utf-8",
     )
-    run_main_and_assert(
-        input_path=schema,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*COMMON, "--open-enums", "all"],
-    )
+    run_main_case(output_file, schema, "jsonschema", [*COMMON, "--open-enums", "all"])
 
 
 @pytest.mark.parametrize(
@@ -390,11 +386,8 @@ def test_open_graphql_enums(output_file: Path, extra_args: tuple[str, ...]) -> N
     Without a base for its class, or where ``--enum-field-as-literal all`` writes a Literal, an open enum is
     ``Literal[...] | str``.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "open_enums.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[*COMMON, "--open-enums", "all", *extra_args],
+    run_main_case(
+        output_file, GRAPHQL_DATA_PATH / "open_enums.graphql", "graphql", [*COMMON, "--open-enums", "all", *extra_args]
     )
 
 
@@ -517,11 +510,11 @@ def test_open_enums_responses(output_file: Path, option_set: str) -> None:
     writes the type of the additional properties of ``Settings`` as its ``extra_items``, so ``Level`` opens; under
     ``--openapi-include-paths`` only the operations of the paths it selects are read, so ``/tags`` sends no ``Tag``.
     """
-    run_main_and_assert(
-        input_path=RESPONSE_SIDES,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*COMMON, "--open-enums", "responses", *RESPONSES_OPTION_SETS[option_set]],
+    run_main_case(
+        output_file,
+        RESPONSE_SIDES,
+        "openapi",
+        [*COMMON, "--open-enums", "responses", *RESPONSES_OPTION_SETS[option_set]],
     )
 
 
@@ -531,11 +524,11 @@ def test_open_enums_responses_operations_in_another_document(output_file: Path) 
     The path item of ``shared.yaml`` sends ``Status``, which a response of ``api.yaml`` receives, so it stays closed;
     the callback of ``shared.yaml`` is called by the API, so ``Note``, its request body, is a response and opens.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "open_enums_responses_unknown" / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "open_enums_responses_unknown" / "api.yaml",
+        "openapi",
+        [*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
@@ -546,11 +539,11 @@ def test_open_enums_responses_split_specification(output_file: Path) -> None:
     ``Sort`` is sent by a parameter of ``parameters.yaml`` and ``Region`` by the parameters of every path, so both stay
     closed although ``OrderPage``, a response, holds them.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "open_enums_responses_split" / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "open_enums_responses_split" / "api.yaml",
+        "openapi",
+        [*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
@@ -562,11 +555,11 @@ def test_open_enums_responses_query_operations(output_file: Path) -> None:
     the API sends ``Notice`` to the client, which sends it back in the callback the callback declares, so it stays
     closed.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "open_enums_responses_query.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "open_enums_responses_query.yaml",
+        "openapi",
+        [*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
@@ -591,11 +584,11 @@ def test_open_enums_responses_unreadable_path_item(output_file: Path) -> None:
     with pytest.warns(
         DanglingRefWarning, match=r"cannot read the pathItem 'archive\.yaml#/components/pathItems/Archive'"
     ):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "open_enums_responses_unreadable" / "path_items.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+        run_main_case(
+            output_file,
+            OPEN_API_DATA_PATH / "open_enums_responses_unreadable" / "path_items.yaml",
+            "openapi",
+            [*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
         )
 
 
@@ -614,11 +607,11 @@ def test_open_enums_responses_unreadable_references(output_file: Path) -> None:
         pytest.warns(DanglingRefWarning, match=r"Unresolved local \$ref '#/components/schemas/Owner'"),
         pytest.warns(DanglingRefWarning, match=r"cannot read the schema .*~1pets~1archived.*archive\.yaml"),
     ):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "open_enums_responses_unreadable" / "api.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        run_main_case(
+            output_file,
+            OPEN_API_DATA_PATH / "open_enums_responses_unreadable" / "api.yaml",
+            "openapi",
+            [
                 *("--formatters", "builtin"),
                 "--open-enums",
                 "responses",
@@ -637,11 +630,11 @@ def test_open_enums_responses_reads_no_ignored_header_example_or_link(output_fil
     warns and ``State``, which only a response holds, opens; ``Charset``, held only by the ignored ``content-type``
     response header, is neither side and stays closed.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "open_enums_responses_unread_objects.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "open_enums_responses_unread_objects.yaml",
+        "openapi",
+        [*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
@@ -656,20 +649,20 @@ def test_open_enums_responses_request_schema_with_unresolved_anchor(output_file:
         pytest.warns(DanglingRefWarning, match=r"cannot read the schema .*Unresolved \$id reference '#count'"),
         pytest.warns(DanglingRefWarning, match=r"cannot read the schema .*~1orders~1imports.*archive\.yaml"),
     ):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "open_enums_responses_unresolved_anchor.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+        run_main_case(
+            output_file,
+            OPEN_API_DATA_PATH / "open_enums_responses_unresolved_anchor.yaml",
+            "openapi",
+            [*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
         )
 
 
 def test_open_enums_responses_path_item_that_holds_itself(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "anchor_object_documents" / "held_by_cyclic_path_item" / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "anchor_object_documents" / "held_by_cyclic_path_item" / "api.yaml",
+        "openapi",
+        [
             *COMMON,
             "--open-enums",
             "responses",
@@ -695,11 +688,11 @@ def test_open_enums_responses_sites(output_file: Path, extension_keys: tuple[str
     parameters of ``GET /reports``, the second behind a ``$ref``, so ``Format`` and ``Charset``, which its response
     also holds, open; the ``X-Unit`` header is sent, so ``Unit`` stays closed.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "open_enums_responses_sites.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "open_enums_responses_sites.yaml",
+        "openapi",
+        [
             *COMMON,
             "--open-enums",
             "responses",
@@ -736,11 +729,11 @@ def test_open_enums_responses_directory(output_dir: Path) -> None:
     ``Level`` of ``b.yaml`` and a request body of ``b.yaml`` reaches ``Status``: ``Level`` opens and ``Status`` stays
     closed.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "open_enums_responses_directory",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "open_enums_responses_directory",
+        "openapi",
+        [
             *COMMON,
             "--open-enums",
             "responses",
@@ -757,9 +750,9 @@ def test_open_enums_responses_directory_without_read_refs_in_their_resources(out
     Every input is read before the first is parsed, so the directory generates as under
     --read-refs-in-their-resources: ``Level`` opens and ``Status`` stays closed.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "open_enums_responses_directory",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "open_enums_responses_directory",
+        "openapi",
+        [*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
     )

@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_and_assert
+from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -26,47 +26,42 @@ def test_deferred_override_of_a_parent_defined_later(output_file: Path, option_s
     The list the child restates keeps the inherited item type, the nullable list stays nullable, and the defaults that
     ``--default-values`` gives the restated name and list are resolved in the scope of the child.
     """
-    run_main_and_assert(
-        input_path=DEFERRED_PATH / "child_before_parent.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", *CHILD_BEFORE_PARENT_OPTION_SETS[option_set]],
+    run_main_case(
+        output_file,
+        DEFERRED_PATH / "child_before_parent.json",
+        "jsonschema",
+        ["--formatters", "builtin", *CHILD_BEFORE_PARENT_OPTION_SETS[option_set]],
     )
 
 
 def test_request_response_variant_keeps_a_constrained_override(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=DEFERRED_PATH / "request_response_override.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--read-only-write-only-model-type", "request-response"],
+    run_main_case(
+        output_file,
+        DEFERRED_PATH / "request_response_override.json",
+        "jsonschema",
+        ["--formatters", "builtin", "--read-only-write-only-model-type", "request-response"],
     )
 
 
 def test_list_restated_over_an_inherited_list_const(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=DEFERRED_PATH / "list_const_restated.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin"],
-    )
+    run_main_case(output_file, DEFERRED_PATH / "list_const_restated.json", "jsonschema", ["--formatters", "builtin"])
 
 
 def test_default_values_beside_a_required_name_no_schema_declares(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=DEFERRED_PATH / "required_name_without_schema.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--default-values", '{"Pet.tag": "dog"}'],
+    run_main_case(
+        output_file,
+        DEFERRED_PATH / "required_name_without_schema.json",
+        "jsonschema",
+        ["--formatters", "builtin", "--default-values", '{"Pet.tag": "dog"}'],
     )
 
 
 def test_required_only_name_keeps_the_serialization_alias_of_the_child(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=DEFERRED_PATH / "required_only_alias.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        DEFERRED_PATH / "required_only_alias.json",
+        "jsonschema",
+        [
             "--formatters",
             "builtin",
             "--serialization-aliases",

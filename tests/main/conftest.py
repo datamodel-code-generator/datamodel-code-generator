@@ -1256,6 +1256,31 @@ def run_main_and_assert(  # noqa: PLR0912
         )
 
 
+def run_main_case(
+    output_path: Path,
+    input_path: Path,
+    input_file_type: InputFileTypeLiteral | None = None,
+    extra_args: Sequence[str] | None = None,
+    *,
+    force_exec_validation: bool = False,
+    skip_code_validation: bool = False,
+    expected_exit: Exit = Exit.OK,
+    importable_module_name: str | None = None,
+) -> None:
+    """Run main() on one input/output pair with the standard derived-output assertions."""
+    __tracebackhide__ = True
+    run_main_and_assert(
+        input_path=input_path,
+        output_path=output_path,
+        input_file_type=input_file_type,
+        extra_args=extra_args,
+        force_exec_validation=force_exec_validation,
+        skip_code_validation=skip_code_validation,
+        expected_exit=expected_exit,
+        importable_module_name=importable_module_name,
+    )
+
+
 def _get_argument_value(arguments: Sequence[str] | None, argument_name: str) -> str | None:
     if arguments is None:
         return None

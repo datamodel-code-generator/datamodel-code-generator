@@ -16,7 +16,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     _generated_model,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -71,11 +71,11 @@ def test_incomplete_model_defaults(output_file: Path, output_model_type: str, op
     """
     with warnings.catch_warnings(record=True) as caught:
         warnings.filterwarnings("always", WARNING, UserWarning)
-        run_main_and_assert(
-            input_path=INPUT,
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[
+        run_main_case(
+            output_file,
+            INPUT,
+            "openapi",
+            [
                 *("--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"),
                 *OPTION_SETS[option_set],
             ],
@@ -120,11 +120,11 @@ def test_incomplete_model_defaults_strip_default_none(
     argument``). Under ``--strict-nullable`` it is the optional ``spec: Spec | None`` of a property without a default
     (#6551), not ``spec: Spec``.
     """
-    run_main_and_assert(
-        input_path=STRIP_DEFAULT_NONE_INPUT,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        STRIP_DEFAULT_NONE_INPUT,
+        "openapi",
+        [
             *("--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"),
             *("--omit-incomplete-model-defaults", "--strip-default-none", *nullability),
         ],
@@ -142,11 +142,11 @@ def test_incomplete_model_defaults_strict_nullable_inherited(output_file: Path) 
     object``, which drops the base's null, and is written ``PodSpec | None = None``, as without the default; it was
     ``PodSpec = None``.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "incomplete_model_defaults_inherited.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "incomplete_model_defaults_inherited.json",
+        "jsonschema",
+        [
             *("--formatters", "builtin", "--disable-timestamp", "--allof-merge-mode", "all"),
             *("--omit-incomplete-model-defaults", "--strict-nullable"),
         ],

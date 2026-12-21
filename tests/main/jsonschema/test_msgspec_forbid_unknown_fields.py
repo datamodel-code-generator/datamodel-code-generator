@@ -11,7 +11,7 @@ from jsonschema import Draft202012Validator
 from jsonschema import ValidationError as SchemaValidationError
 
 from tests.conftest import assert_output
-from tests.main.conftest import DATA_PATH, JSON_SCHEMA_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import DATA_PATH, JSON_SCHEMA_DATA_PATH, _generated_model, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -55,11 +55,11 @@ def test_msgspec_forbid_unknown_fields(output_file: Path, option_set: str) -> No
     as with extra='forbid' of Pydantic output, so the valid payload is rejected for its extra keys (#6389), and none
     without it, as in 0.90.0. Every valid payload decodes under every other option set.
     """
-    run_main_and_assert(
-        input_path=INPUT,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        INPUT,
+        "jsonschema",
+        [
             *("--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"),
             *OPTION_SETS[option_set],
         ],
@@ -87,11 +87,11 @@ def test_msgspec_forbid_unknown_fields_flattened_bases(output_file: Path) -> Non
     msgspec takes no two bases with fields of their own, so ``Both`` is written with their fields and takes the option
     of ``Closed`` as ``Closed`` writes it, a bool, and rejects an unknown field as the schema does.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "msgspec_forbid_unknown_fields_flattened_bases.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "msgspec_forbid_unknown_fields_flattened_bases.json",
+        "jsonschema",
+        [
             *("--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"),
             "--use-msgspec-forbid-unknown-fields",
         ],
@@ -113,11 +113,11 @@ def test_msgspec_forbid_unknown_fields_flattened_bases_shared_option(output_file
     (template_data := output_file.parent / "omit_defaults.json").write_text(
         json.dumps({"#all#": {"base_class_kwargs": {"omit_defaults": True}}}), encoding="utf-8"
     )
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "msgspec_forbid_unknown_fields_flattened_bases.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "msgspec_forbid_unknown_fields_flattened_bases.json",
+        "jsonschema",
+        [
             *("--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"),
             *("--use-msgspec-forbid-unknown-fields", "--extra-template-data", str(template_data)),
         ],

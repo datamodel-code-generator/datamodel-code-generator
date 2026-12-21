@@ -13,15 +13,15 @@ from datamodel_code_generator.__main__ import Exit
 from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 from datamodel_code_generator.reference import ModelResolver
 from tests.conftest import assert_output, assert_warnings_contain
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_and_assert
+from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_case
 
 
 def test_main_jsonschema_external_anchor_with_legacy_shorthand(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "external_anchor" / "root.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--target-python-version", "3.10"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "external_anchor" / "root.json",
+        "jsonschema",
+        ["--disable-timestamp", "--target-python-version", "3.10"],
         force_exec_validation=True,
     )
 
@@ -36,11 +36,11 @@ def test_main_jsonschema_external_anchor_in_subdirectory(output_kind: str, outpu
     for ``sub/sub/defs.json``.
     """
     input_path = JSON_SCHEMA_DATA_PATH / "external_anchor_subdirectory"
-    run_main_and_assert(
-        input_path=input_path / "root.json" if output_kind == "file" else input_path,
-        output_path=output_file if output_kind == "file" else output_dir,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--formatters", "builtin"],
+    run_main_case(
+        output_file if output_kind == "file" else output_dir,
+        input_path / "root.json" if output_kind == "file" else input_path,
+        "jsonschema",
+        ["--disable-timestamp", "--formatters", "builtin"],
         force_exec_validation=True,
     )
 
@@ -52,11 +52,11 @@ def test_main_jsonschema_external_anchor_in_schema_keyword_locations(output_file
     one schema or a list, and in `default` and `examples`, which hold instance data: that one names nothing.
     """
     with pytest.warns(DanglingRefWarning) as warning_records:
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "external_anchor" / "keyword_locations_root.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--disable-timestamp", "--formatters", "builtin"],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "external_anchor" / "keyword_locations_root.json",
+            "jsonschema",
+            ["--disable-timestamp", "--formatters", "builtin"],
             force_exec_validation=True,
         )
     assert_warnings_contain(
@@ -72,11 +72,11 @@ def test_main_jsonschema_external_anchor_released_search(output_file: Path) -> N
     names the ancestor, and an anchor in a namespace of definitions (`$defs/v1/Pet`) names nothing, as in 0.98.0.
     """
     with pytest.warns((SchemaResourceRefWarning, DanglingRefWarning)) as warning_records:
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "external_anchor_released_search" / "root.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--disable-timestamp", "--formatters", "builtin"],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "external_anchor_released_search" / "root.json",
+            "jsonschema",
+            ["--disable-timestamp", "--formatters", "builtin"],
             force_exec_validation=True,
         )
     assert_warnings_contain(
@@ -95,11 +95,11 @@ def test_main_jsonschema_external_anchor_in_passed_namespace(output_file: Path) 
     it, under its `contentSchema`, `not` or `if`, or under a known keyword of a version namespace (`v1`) is named as in
     0.98.0; a name a later passed-over schema and an earlier definition both declare names the later one.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "external_anchor_passed_namespace" / "root.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--formatters", "builtin"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "external_anchor_passed_namespace" / "root.json",
+        "jsonschema",
+        ["--disable-timestamp", "--formatters", "builtin"],
         force_exec_validation=True,
     )
 
@@ -114,11 +114,11 @@ def test_main_jsonschema_external_anchor_declarations(option: str, output_file: 
     (#7158).
     """
     with pytest.warns(DanglingRefWarning) if option == "default" else nullcontext():
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "external_anchor_declarations" / "root.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "external_anchor_declarations" / "root.json",
+            "jsonschema",
+            [
                 "--disable-timestamp",
                 "--formatters",
                 "builtin",
@@ -136,11 +136,11 @@ def test_main_jsonschema_external_anchor_released_search_read_in_resources(outpu
     the version namespace (`$defs/v1/Pet`) names its schema.
     """
     with pytest.warns(SchemaResourceRefWarning) as warning_records:
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "external_anchor_released_search" / "root.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--disable-timestamp", "--formatters", "builtin", "--read-refs-in-their-resources"],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "external_anchor_released_search" / "root.json",
+            "jsonschema",
+            ["--disable-timestamp", "--formatters", "builtin", "--read-refs-in-their-resources"],
             force_exec_validation=True,
         )
     assert_warnings_contain(
@@ -157,22 +157,22 @@ def test_main_jsonschema_external_anchor_in_passed_namespace_read_in_resources(o
     of `Box`, the `not` of `Outer/Inner` and the `dependentSchemas` of the version namespace `v1` name their schemas.
     """
     with pytest.warns(SchemaResourceRefWarning) as warning_records:
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "external_anchor_passed_namespace" / "root.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--disable-timestamp", "--formatters", "builtin", "--read-refs-in-their-resources"],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "external_anchor_passed_namespace" / "root.json",
+            "jsonschema",
+            ["--disable-timestamp", "--formatters", "builtin", "--read-refs-in-their-resources"],
             force_exec_validation=True,
         )
     assert_warnings_contain(warning_records, "The anchor 'twice' is declared by more than one schema in anchors.json")
 
 
 def test_main_jsonschema_external_id_resolved_to_local_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "local_id_ref.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--target-python-version", "3.10"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "local_id_ref.json",
+        "jsonschema",
+        ["--disable-timestamp", "--target-python-version", "3.10"],
         force_exec_validation=True,
     )
 
@@ -180,20 +180,20 @@ def test_main_jsonschema_external_id_resolved_to_local_ref(output_file: Path) ->
 def test_main_jsonschema_malformed_external_ref_is_wrapped(
     capsys: pytest.CaptureFixture[str], output_file: Path
 ) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "external_ref_errors" / "malformed.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "external_ref_errors" / "malformed.json",
+        "jsonschema",
         expected_exit=Exit.ERROR,
     )
     assert_output(capsys.readouterr().err)
 
 
 def test_main_jsonschema_malformed_anchor_ref_is_wrapped(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "external_ref_errors" / "malformed_anchor.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "external_ref_errors" / "malformed_anchor.json",
+        "jsonschema",
         expected_exit=Exit.ERROR,
     )
     assert_output(capsys.readouterr().err)

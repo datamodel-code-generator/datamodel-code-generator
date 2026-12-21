@@ -12,7 +12,11 @@ import pytest
 
 from datamodel_code_generator.__main__ import main
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, assert_generated_model_json_validation, run_main_and_assert
+from tests.main.conftest import (
+    JSON_SCHEMA_DATA_PATH,
+    assert_generated_model_json_validation,
+    run_main_case,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -39,11 +43,11 @@ def test_literal_widened_values(
     const that Pydantic or msgspec fixes by its bounds under --use-bounds-for-float-const is no such value
     (``test_float_const_bounds``).
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "literal_widened_values.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--output-model-type", output_model_type, *OPTION_SETS[option_set]],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "literal_widened_values.json",
+        "jsonschema",
+        ["--formatters", "builtin", "--output-model-type", output_model_type, *OPTION_SETS[option_set]],
     )
     assert_output(
         "".join(
@@ -102,11 +106,11 @@ def test_float_const_bounds(
     msgspec tags a Struct only by a str or an int, so ``variant``, whose members differ by float consts, stays a plain
     union that msgspec refuses, with the warning.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "float_const_bounds.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "float_const_bounds.json",
+        "jsonschema",
+        [
             "--formatters",
             "builtin",
             "--output-model-type",
@@ -147,11 +151,11 @@ def test_float_const_bounds_keep_the_float_type_of_decimal_multiple_of(
     The bounds with that multipleOf would make the type a decimal and the valid value 0.3 a ``Decimal``; the option
     never changes the type of a field or a parsed value, so the const stays ``float`` with the warning.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "float_const_decimal_multiple_of.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "float_const_decimal_multiple_of.json",
+        "jsonschema",
+        [
             "--formatters",
             "builtin",
             "--use-decimal-for-multiple-of",
@@ -218,11 +222,11 @@ def test_float_const_bounds_keep_the_constructor_of_pydantic_dataclass_fields(
     ]
     off_file = tmp_path / "off.py"
     main([*args, "--output", str(off_file)])
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / f"{input_name}.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*args[4:], "--use-bounds-for-float-const"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / f"{input_name}.json",
+        "jsonschema",
+        [*args[4:], "--use-bounds-for-float-const"],
     )
     assert_output(
         "".join(

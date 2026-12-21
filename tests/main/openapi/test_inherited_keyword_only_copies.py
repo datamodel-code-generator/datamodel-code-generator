@@ -23,7 +23,7 @@ from tests.main.conftest import (
     OPEN_API_DATA_PATH,
     _generated_model,
     _generated_package_module,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -99,22 +99,22 @@ def test_inherited_keyword_only_copies(
     ``Branch(Twig, Local)`` puts ``Twig.id`` after ``Local.x``; ``Leaf`` inherits the copy and makes its own ``z``
     keyword-only; ``Fork`` and ``Pair`` copy the fields their own bases set up, ``Pair`` two of them.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_bases_required_after_default.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--formatters", "builtin", "--output-model-type", output_model_type, *OPTION_SETS[option_set]],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "allof_bases_required_after_default.yaml",
+        "openapi",
+        ["--formatters", "builtin", "--output-model-type", output_model_type, *OPTION_SETS[option_set]],
     )
     _record("allof_bases_required_after_default.yaml", _module_models(output_file), _user_warnings(recwarn))
 
 
 @pytest.mark.parametrize("output_model_type", ["msgspec.Struct", "pydantic_v2.BaseModel", "typing.TypedDict"])
 def test_inherited_keyword_only_copies_other_backends(output_file: Path, output_model_type: str) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_bases_required_after_default.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--formatters", "builtin", "--output-model-type", output_model_type],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "allof_bases_required_after_default.yaml",
+        "openapi",
+        ["--formatters", "builtin", "--output-model-type", output_model_type],
     )
 
 
@@ -133,11 +133,11 @@ def test_inherited_keyword_only_copies_overridden_base(
         encoding="utf-8",
     )
     monkeypatch.syspath_prepend(str(output_file.parent))
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_bases_required_after_default.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "allof_bases_required_after_default.yaml",
+        "openapi",
+        [
             "--formatters",
             "builtin",
             "--output-model-type",
@@ -159,11 +159,11 @@ def test_inherited_keyword_only_copies_modules(
     Module ``b`` is processed before ``a2``, whose ``Mid`` copies ``code`` from ``a``; ``b.Leaf`` and ``b.Tail``
     read ``Mid`` with that copy, and ``b.Tail`` copies ``extra``, typed by ``a.Code``. Module ``a`` stays as it was.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_bases_required_after_default_modules.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--formatters", "builtin", "--output-model-type", output_model_type, *OPTION_SETS[option_set]],
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "allof_bases_required_after_default_modules.yaml",
+        "openapi",
+        ["--formatters", "builtin", "--output-model-type", output_model_type, *OPTION_SETS[option_set]],
     )
     _record("allof_bases_required_after_default_modules.yaml", _package_models(output_dir), _user_warnings(recwarn))
 
@@ -174,11 +174,11 @@ def test_base_forward_reference_assignment(output_file: Path, recwarn: pytest.Wa
     For Pydantic before 2.11 the required ``Base.ref``, which names the later ``Later``, is written as
     ``= Field(...)``, a dataclass default, so ``Child`` makes its own required ``z`` keyword-only.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_base_forward_reference_assignment.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "allof_base_forward_reference_assignment.yaml",
+        "openapi",
+        [
             "--formatters",
             "builtin",
             "--output-model-type",
@@ -190,11 +190,11 @@ def test_base_forward_reference_assignment(output_file: Path, recwarn: pytest.Wa
 
 
 def test_base_forward_reference_assignment_modules(output_dir: Path, recwarn: pytest.WarningsRecorder) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_base_forward_reference_assignment_modules.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "allof_base_forward_reference_assignment_modules.yaml",
+        "openapi",
+        [
             "--formatters",
             "builtin",
             "--output-model-type",

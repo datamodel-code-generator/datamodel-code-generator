@@ -10,28 +10,28 @@ import pytest
 
 from datamodel_code_generator.__main__ import Exit
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_and_assert
+from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 
 def test_main_jsonschema_allof_type_list(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "allof_type_list.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--target-python-version", "3.10"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "allof_type_list.json",
+        "jsonschema",
+        ["--disable-timestamp", "--target-python-version", "3.10"],
         force_exec_validation=True,
     )
 
 
 def test_main_jsonschema_required_only_type_list_with_schema_validator(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "schema_validators_required_type_list.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "schema_validators_required_type_list.json",
+        "jsonschema",
+        [
             "--disable-timestamp",
             "--target-python-version",
             "3.10",
@@ -45,11 +45,11 @@ def test_main_jsonschema_required_only_type_list_with_schema_validator(output_fi
 
 
 def test_main_jsonschema_required_only_object_type_list_with_schema_validator(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "schema_validators_required_object_type_list.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "schema_validators_required_object_type_list.json",
+        "jsonschema",
+        [
             "--disable-timestamp",
             "--target-python-version",
             "3.10",
@@ -63,11 +63,11 @@ def test_main_jsonschema_required_only_object_type_list_with_schema_validator(ou
 
 
 def test_main_jsonschema_enum_names_allow_null_entries(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "enum_names_null.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--target-python-version", "3.10"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "enum_names_null.json",
+        "jsonschema",
+        ["--disable-timestamp", "--target-python-version", "3.10"],
         force_exec_validation=True,
     )
 
@@ -90,11 +90,11 @@ def test_main_jsonschema_enum_names_beside_null(
     """
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "enum_names_beside_null.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "enum_names_beside_null.json",
+            "jsonschema",
+            [
                 "--disable-timestamp",
                 "--target-python-version",
                 "3.10",
@@ -115,11 +115,11 @@ def test_main_jsonschema_enum_names_beside_null(
 
 
 def test_main_jsonschema_draft4_exclusive_bounds_without_bound(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "draft4_exclusive_without_bound.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--target-python-version", "3.10"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "draft4_exclusive_without_bound.json",
+        "jsonschema",
+        ["--disable-timestamp", "--target-python-version", "3.10"],
         force_exec_validation=True,
     )
 
@@ -150,11 +150,11 @@ def test_main_jsonschema_root_id_of_another_type(case: str, tmp_path: Path, caps
     (tmp_path / "schema.json").write_text(json.dumps(schema), encoding="utf-8")
     if referenced is not None:
         (tmp_path / "other.json").write_text(json.dumps(referenced), encoding="utf-8")
-    run_main_and_assert(
-        input_path=tmp_path / "schema.json",
-        output_path=tmp_path / "model.py",
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        tmp_path / "model.py",
+        tmp_path / "schema.json",
+        "jsonschema",
+        ["--formatters", "builtin", "--disable-timestamp"],
         expected_exit=Exit.ERROR,
     )
     lines = capsys.readouterr().err.splitlines(keepends=True)
@@ -168,12 +168,7 @@ def test_main_jsonschema_root_id_object_generates_as_before(output_file: Path, t
     """
     schema = tmp_path / "schema.json"
     schema.write_text(json.dumps({"id": {"type": "string"}, **OBJECT_SCHEMA}), encoding="utf-8")
-    run_main_and_assert(
-        input_path=schema,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--disable-timestamp"],
-    )
+    run_main_case(output_file, schema, "jsonschema", ["--formatters", "builtin", "--disable-timestamp"])
 
 
 DRAFT_07 = "http://json-schema.org/draft-07/schema#"
@@ -217,11 +212,8 @@ def test_main_jsonschema_defs_member_that_is_not_a_schema_is_skipped(
     (tmp_path / "schema.json").write_text(json.dumps(schema), encoding="utf-8")
     if referenced is not None:
         (tmp_path / "other.json").write_text(json.dumps(referenced), encoding="utf-8")
-    run_main_and_assert(
-        input_path=tmp_path / "schema.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file, tmp_path / "schema.json", "jsonschema", ["--formatters", "builtin", "--disable-timestamp"]
     )
     messages = dict.fromkeys(str(warning.message) for warning in recwarn if warning.category is UserWarning)
     assert_output("".join(f"{message}\n" for message in messages))
@@ -237,11 +229,11 @@ def test_main_jsonschema_defs_member_that_is_not_a_schema_is_refused(
     document reads it as one. Both are refused with the message they got before (#6880).
     """
     (tmp_path / "schema.json").write_text(json.dumps(DEFS_MEMBERS_REFUSED[case]), encoding="utf-8")
-    run_main_and_assert(
-        input_path=tmp_path / "schema.json",
-        output_path=tmp_path / "model.py",
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        tmp_path / "model.py",
+        tmp_path / "schema.json",
+        "jsonschema",
+        ["--formatters", "builtin", "--disable-timestamp"],
         expected_exit=Exit.ERROR,
     )
     lines = capsys.readouterr().err.splitlines(keepends=True)

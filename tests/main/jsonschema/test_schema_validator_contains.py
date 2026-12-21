@@ -12,7 +12,7 @@ import pytest
 from jsonschema.validators import validator_for
 
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import JSON_SCHEMA_DATA_PATH, _generated_model, run_main_case
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -138,11 +138,11 @@ def test_schema_validator_contains(output_file: Path, option: tuple[str, ...]) -
     keyword the matcher does not read, a pattern Python rejects, or an enum ``--ignore-enum-constraints`` drops gets
     no count, so it accepts what the schema rejects but never rejects what the schema accepts.
     """
-    run_main_and_assert(
-        input_path=INPUT_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        INPUT_PATH,
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--formatters",
@@ -210,11 +210,11 @@ def test_schema_validator_contains_rule_scope(
     one that reads property names gets no count under ``--allow-population-by-field-name``, where an item may be keyed
     by field names; nor does one whose ``$ref`` stands in a subschema with its own ``$id``, which names that resource.
     """
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        input_path,
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--formatters",
@@ -239,11 +239,11 @@ def test_schema_validator_contains_objects(output_file: Path, option: tuple[str,
     a keyword the matcher does not read anywhere inside, or a nested enum ``--ignore-enum-constraints`` drops, gets no
     count.
     """
-    run_main_and_assert(
-        input_path=OBJECTS_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OBJECTS_PATH,
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--formatters",
@@ -262,11 +262,11 @@ def test_schema_validator_contains_instances(output_file: Path) -> None:
     An item that is no JSON value, such as a model instance, may match: it counts toward ``maxContains`` only where
     it certainly matches and toward ``minContains`` wherever it may, so the instances pass where their dicts do.
     """
-    run_main_and_assert(
-        input_path=INSTANCES_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        INSTANCES_PATH,
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--formatters",

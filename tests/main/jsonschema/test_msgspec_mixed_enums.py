@@ -16,7 +16,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     _generated_model,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -40,11 +40,11 @@ def test_msgspec_mixed_enums(output_file: Path, recwarn: pytest.WarningsRecorder
     msgspec decodes an Enum only when its values are all str or all int, so the Struct holding such an enum refuses
     every payload; Literal values, which that option writes, decode, and a float value is written as float.
     """
-    run_main_and_assert(
-        input_path=INPUT_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--output-model-type", "msgspec.Struct", *OPTION_SETS[option_set]],
+    run_main_case(
+        output_file,
+        INPUT_PATH,
+        "jsonschema",
+        ["--formatters", "builtin", "--output-model-type", "msgspec.Struct", *OPTION_SETS[option_set]],
     )
     assert_output(
         "".join(
@@ -86,11 +86,11 @@ def test_msgspec_mixed_enums_beside_literal_option(
     ``type`` list holding ``array`` keep an Enum class under the option, as the ``Letters`` of the union does, so their
     warnings say only that msgspec cannot decode them. ``Free`` is written as a Literal under the option.
     """
-    run_main_and_assert(
-        input_path=BESIDE_LITERAL_OPTION_INPUT,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        BESIDE_LITERAL_OPTION_INPUT,
+        "jsonschema",
+        [
             "--formatters",
             "builtin",
             "--output-model-type",
@@ -126,11 +126,11 @@ def test_msgspec_mixed_operation_enum(output_file: Path, recwarn: pytest.Warning
 
     An operation whose response schema is an enum gets an Enum class whatever --enum-field-as-literal says.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "msgspec_mixed_operation_enum.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "msgspec_mixed_operation_enum.yaml",
+        "openapi",
+        [
             "--formatters",
             "builtin",
             "--output-model-type",
@@ -174,11 +174,11 @@ def test_msgspec_refused_member_kinds(output_file: Path, recwarn: pytest.Warning
     msgspec refuses.
     """
     fixture, options = MEMBER_KINDS_OPTION_SETS[option_set]
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / f"{fixture}.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--output-model-type", "msgspec.Struct", *options],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / f"{fixture}.json",
+        "jsonschema",
+        ["--formatters", "builtin", "--output-model-type", "msgspec.Struct", *options],
     )
     warnings = dict.fromkeys(str(warning.message) for warning in recwarn if warning.category is UserWarning)
     with _generated_model(output_file, f"{fixture}_model", "Model") as model:
@@ -213,11 +213,11 @@ def test_msgspec_int_literal_beside_float(output_file: Path, recwarn: pytest.War
     ``float`` alone decodes it. The output is the one written without the warning; a str ``Literal``, ``int`` and
     ``float`` alone are not warned about, nor is a union that also holds ``int``, which takes every integer.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "msgspec_int_literal_beside_float.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--output-model-type", "msgspec.Struct"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "msgspec_int_literal_beside_float.json",
+        "jsonschema",
+        ["--formatters", "builtin", "--output-model-type", "msgspec.Struct"],
     )
     warnings = dict.fromkeys(str(warning.message) for warning in recwarn if warning.category is UserWarning)
     assert_output("".join(f"{message}\n" for message in warnings), name="warnings")

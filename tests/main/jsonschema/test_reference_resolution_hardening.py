@@ -10,18 +10,18 @@ from datamodel_code_generator import Error, InputFileType
 from datamodel_code_generator.__main__ import Exit
 from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 from tests.conftest import assert_output, validate_generated_code
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_generate_file_and_assert, run_main_and_assert
+from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_generate_file_and_assert, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 
 def test_main_jsonschema_nested_external_definitions_collapse_root_models(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "nested_external_defs" / "root.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--target-python-version", "3.10", "--collapse-root-models"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "nested_external_defs" / "root.json",
+        "jsonschema",
+        ["--disable-timestamp", "--target-python-version", "3.10", "--collapse-root-models"],
         force_exec_validation=True,
     )
 
@@ -30,10 +30,10 @@ def test_main_jsonschema_directory_external_ref_is_wrapped(
     capsys: pytest.CaptureFixture[str],
     output_file: Path,
 ) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "external_ref_errors" / "directory.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "external_ref_errors" / "directory.json",
+        "jsonschema",
         expected_exit=Exit.ERROR,
     )
     assert_output(capsys.readouterr().err)
@@ -43,10 +43,10 @@ def test_main_jsonschema_missing_external_ref_is_wrapped(
     capsys: pytest.CaptureFixture[str],
     output_file: Path,
 ) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "external_ref_errors" / "not_found.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "external_ref_errors" / "not_found.json",
+        "jsonschema",
         expected_exit=Exit.ERROR,
     )
     missing_ref = JSON_SCHEMA_DATA_PATH / "external_ref_errors" / "missing.json"

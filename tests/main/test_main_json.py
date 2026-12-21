@@ -16,6 +16,7 @@ from tests.conftest import (
 from tests.main.conftest import (
     JSON_DATA_PATH,
     run_main_and_assert,
+    run_main_case,
     run_main_url_and_assert,
 )
 
@@ -56,19 +57,11 @@ def test_main_json(output_file: Path) -> None:
     For example, if you have a JSON Schema written in YAML format, use `--input-file-type jsonschema`,
     not `--input-file-type yaml`. The `yaml` type treats the file as raw data and infers a schema from it.
     """
-    run_main_and_assert(
-        input_path=JSON_DATA_PATH / "pet.json",
-        output_path=output_file,
-        input_file_type="json",
-    )
+    run_main_case(output_file, JSON_DATA_PATH / "pet.json", "json")
 
 
 def test_space_and_special_characters_json(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_DATA_PATH / "space_and_special_characters.json",
-        output_path=output_file,
-        input_file_type="json",
-    )
+    run_main_case(output_file, JSON_DATA_PATH / "space_and_special_characters.json", "json")
 
 
 def test_main_json_failed(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -83,28 +76,19 @@ def test_main_json_failed(output_file: Path, capsys: pytest.CaptureFixture[str])
 
 
 def test_main_json_array_include_null(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_DATA_PATH / "array_include_null.json",
-        output_path=output_file,
-        input_file_type="json",
-    )
+    run_main_case(output_file, JSON_DATA_PATH / "array_include_null.json", "json")
 
 
 def test_main_json_reuse_model(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_DATA_PATH / "duplicate_models.json",
-        output_path=output_file,
-        input_file_type="json",
-        extra_args=["--reuse-model"],
-    )
+    run_main_case(output_file, JSON_DATA_PATH / "duplicate_models.json", "json", ["--reuse-model"])
 
 
 def test_main_json_reuse_model_pydantic2(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_DATA_PATH / "duplicate_models.json",
-        output_path=output_file,
-        input_file_type="json",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--reuse-model"],
+    run_main_case(
+        output_file,
+        JSON_DATA_PATH / "duplicate_models.json",
+        "json",
+        ["--output-model-type", "pydantic_v2.BaseModel", "--reuse-model"],
     )
 
 
@@ -127,22 +111,14 @@ def test_main_json_collapse_reuse_model(output_file: Path) -> None:
     eliminates redundant empty subclasses (e.g., `class Foo(Bar): pass`)
     by replacing all references to duplicate models with the canonical model.
     """
-    run_main_and_assert(
-        input_path=JSON_DATA_PATH / "duplicate_models.json",
-        output_path=output_file,
-        input_file_type="json",
-        extra_args=["--reuse-model", "--collapse-reuse-models"],
+    run_main_case(
+        output_file, JSON_DATA_PATH / "duplicate_models.json", "json", ["--reuse-model", "--collapse-reuse-models"]
     )
 
 
 def test_simple_json_snake_case_field(output_file: Path) -> None:
     with chdir(JSON_DATA_PATH):
-        run_main_and_assert(
-            input_path=JSON_DATA_PATH / "simple.json",
-            output_path=output_file,
-            input_file_type="json",
-            extra_args=["--snake-case-field"],
-        )
+        run_main_case(output_file, JSON_DATA_PATH / "simple.json", "json", ["--snake-case-field"])
 
 
 def test_main_http_json(mock_httpx_get: HttpxGetMockFactory, output_file: Path) -> None:
@@ -160,18 +136,13 @@ def test_main_http_json(mock_httpx_get: HttpxGetMockFactory, output_file: Path) 
 
 
 def test_main_typed_dict_space_and_special_characters(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_DATA_PATH / "space_and_special_characters.json",
-        output_path=output_file,
-        input_file_type="json",
-        extra_args=["--output-model-type", "typing.TypedDict", "--target-python-version", "3.11"],
+    run_main_case(
+        output_file,
+        JSON_DATA_PATH / "space_and_special_characters.json",
+        "json",
+        ["--output-model-type", "typing.TypedDict", "--target-python-version", "3.11"],
     )
 
 
 def test_main_json_snake_case_field(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_DATA_PATH / "snake_case.json",
-        output_path=output_file,
-        input_file_type="json",
-        extra_args=["--snake-case-field"],
-    )
+    run_main_case(output_file, JSON_DATA_PATH / "snake_case.json", "json", ["--snake-case-field"])

@@ -17,7 +17,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     _generated_model,
     _model_json_validator,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -118,12 +118,7 @@ def test_field_constraint_sites(output_file: Path, name: str, extra_args: list[s
     property and at the items of an array, as 0.88.0 wrote it (#6189).
     """
     input_path = SITES / f"{name}.json"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", *extra_args],
-    )
+    run_main_case(output_file, input_path, "jsonschema", ["--formatters", "builtin", *extra_args])
     payloads = json.loads((PAYLOADS / f"{name}.json").read_text(encoding="utf-8"))
     validator = Draft202012Validator(json.loads(input_path.read_text(encoding="utf-8")))
     for payload in payloads["valid"]:
@@ -145,12 +140,7 @@ def test_root_model_of_a_reference_takes_no_item_counts(output_file: Path) -> No
     ``min_length`` on a field whose type is a model raises ``Unable to apply constraint`` when the model validates any
     array, and 0.88.0 wrote none at a root.
     """
-    run_main_and_assert(
-        input_path=SITES / "array_counts_root_reference.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin"],
-    )
+    run_main_case(output_file, SITES / "array_counts_root_reference.json", "jsonschema", ["--formatters", "builtin"])
     with _generated_model(output_file, "field_constraint_sites_array_counts_root_reference", "Model") as model:
         _model_json_validator(model)(json.dumps(["a", "b"]))
 
@@ -172,12 +162,7 @@ def test_item_site_keyword_its_type_does_not_take(output_file: Path, extra_args:
     """
     input_path = SITES / "item_site_keywords.json"
     with pytest.warns(UserWarning, match=r"Pydantic does not take max_length on \w+; StampModel is generated without"):
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--formatters", "builtin", *extra_args],
-        )
+        run_main_case(output_file, input_path, "jsonschema", ["--formatters", "builtin", *extra_args])
     payloads = json.loads((PAYLOADS / "item_site_keywords.json").read_text(encoding="utf-8"))
     with _generated_model(output_file, "field_constraint_sites_item_site_keywords", "Model") as model:
         validate_json = _model_json_validator(model)
@@ -231,12 +216,7 @@ def test_item_site_keyword_at_target_2_keeps_the_released_form(
     with ExitStack() as stack:
         for warning in warnings:
             stack.enter_context(pytest.warns(UserWarning, match=warning))
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--formatters", "builtin", *extra_args],
-        )
+        run_main_case(output_file, input_path, "jsonschema", ["--formatters", "builtin", *extra_args])
     required = json.loads(input_path.read_text(encoding="utf-8"))["required"]
     with _generated_model(output_file, f"field_constraint_sites_target_2_{name}", "Model") as model:
         _model_json_validator(model)(json.dumps({key: [] for key in required}))
@@ -313,11 +293,11 @@ def test_site_keyword_beside_a_url_property_keeps_its_output(output_file: Path) 
     ``--keep-string-keywords-beside-formats`` writes the keyword (``test_site_keyword_beside_a_url_alias_is_kept``).
     """
     with pytest.warns(UserWarning, match="Pydantic does not take max_length on Link; Model.link is generated without"):
-        run_main_and_assert(
-            input_path=SITES / "url_property_site.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--formatters", "builtin", "--field-constraints", "--use-type-alias"],
+        run_main_case(
+            output_file,
+            SITES / "url_property_site.json",
+            "jsonschema",
+            ["--formatters", "builtin", "--field-constraints", "--use-type-alias"],
         )
     payloads = json.loads((PAYLOADS / "url_property_site.json").read_text(encoding="utf-8"))
     with _generated_model(output_file, "field_constraint_sites_url_property_site", "Model") as model:
@@ -332,12 +312,7 @@ def _assert_payloads_hold(output_file: Path, name: str, extra_args: list[str], w
     with ExitStack() as stack:
         for warning in warnings:
             stack.enter_context(pytest.warns(UserWarning, match=warning))
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--formatters", "builtin", *extra_args],
-        )
+        run_main_case(output_file, input_path, "jsonschema", ["--formatters", "builtin", *extra_args])
     payloads = json.loads((PAYLOADS / f"{name}.json").read_text(encoding="utf-8"))
     validator = Draft202012Validator(
         json.loads(input_path.read_text(encoding="utf-8")), format_checker=Draft202012Validator.FORMAT_CHECKER
@@ -363,11 +338,11 @@ def test_msgspec_keeps_its_output_beside_a_union(output_file: Path) -> None:
     a member cannot take (#6022) has nothing to leave out; the payloads decode as the schema says.
     """
     with pytest.warns(UserWarning, match="msgspec.Meta does not take"):
-        run_main_and_assert(
-            input_path=SITES / "union_root_keywords.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--formatters", "builtin", "--output-model-type", "msgspec.Struct", "--field-constraints"],
+        run_main_case(
+            output_file,
+            SITES / "union_root_keywords.json",
+            "jsonschema",
+            ["--formatters", "builtin", "--output-model-type", "msgspec.Struct", "--field-constraints"],
         )
     payloads = json.loads((PAYLOADS / "union_root_keywords.json").read_text(encoding="utf-8"))
     with _generated_model(output_file, "field_constraint_sites_msgspec_union_root_keywords", "Model") as model:

@@ -28,6 +28,7 @@ from tests.main.conftest import (
     _generated_model,
     _model_json_validator,
     run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -152,11 +153,11 @@ def test_infer_union_discriminators_root_union(output_file: Path, option_set: st
     Each branch of ``Notification`` requires ``channel`` with its own ``const``. Valid documents parse to the same
     branch and values with and without the option; invalid ones are rejected by both.
     """
-    run_main_and_assert(
-        input_path=ROOT_INPUT_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", *COMMON_ARGS, *OPTION_SETS[option_set]],
+    run_main_case(
+        output_file,
+        ROOT_INPUT_PATH,
+        "jsonschema",
+        ["--output-model-type", "pydantic_v2.BaseModel", *COMMON_ARGS, *OPTION_SETS[option_set]],
     )
     assert_output(
         _payload_verdicts(output_file, ROOT_INPUT_PATH, "Notification", NOTIFICATION_PAYLOADS, "pydantic_v2.BaseModel"),
@@ -179,11 +180,11 @@ def test_infer_union_discriminators(output_file: Path, output_model_type: str, o
     msgspec still cannot decode ``Drawing`` and the unions that keep their output, nor ``Shape`` and ``Event`` without
     the option.
     """
-    run_main_and_assert(
-        input_path=INPUT_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", output_model_type, *COMMON_ARGS, *OPTION_SETS[option_set]],
+    run_main_case(
+        output_file,
+        INPUT_PATH,
+        "jsonschema",
+        ["--output-model-type", output_model_type, *COMMON_ARGS, *OPTION_SETS[option_set]],
     )
     if output_model_type != "msgspec.Struct":
         assert_output(
@@ -217,11 +218,11 @@ def test_infer_union_discriminators_with_options(
     --use-tag-as-union-variant-name do not change. Under --use-one-literal-as-default the tag fields have defaults, and
     a document without the tag, which the schema rejects, is rejected too.
     """
-    run_main_and_assert(
-        input_path=INPUT_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        INPUT_PATH,
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             *COMMON_ARGS,
@@ -249,11 +250,11 @@ def test_infer_union_discriminators_one_value_enums(
     discriminator types them, and the one-member Enum classes stay; with it they are ``Literal`` already. Under
     --snake-case-field the discriminator names the field ``layer_kind``, whose alias stays ``layerKind``.
     """
-    run_main_and_assert(
-        input_path=DRAFT7_INPUT_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        DRAFT7_INPUT_PATH,
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             *COMMON_ARGS,
@@ -265,11 +266,11 @@ def test_infer_union_discriminators_one_value_enums(
 
 @pytest.mark.parametrize("option_set", OPTION_SETS)
 def test_infer_union_discriminators_msgspec_tagged_unions(output_file: Path, option_set: str) -> None:
-    run_main_and_assert(
-        input_path=DRAFT7_INPUT_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        DRAFT7_INPUT_PATH,
+        "jsonschema",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--use-msgspec-tagged-unions",
@@ -281,11 +282,11 @@ def test_infer_union_discriminators_msgspec_tagged_unions(output_file: Path, opt
 
 @pytest.mark.parametrize("option_set", OPTION_SETS)
 def test_infer_union_discriminators_request_response(output_file: Path, option_set: str) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "tagged_union_read_only.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "tagged_union_read_only.yaml",
+        "openapi",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--read-only-write-only-model-type",
@@ -298,11 +299,11 @@ def test_infer_union_discriminators_request_response(output_file: Path, option_s
 
 @pytest.mark.parametrize("option_set", OPTION_SETS)
 def test_infer_union_discriminators_asyncapi(output_file: Path, option_set: str) -> None:
-    run_main_and_assert(
-        input_path=ASYNC_API_DATA_PATH / "tagged_payload_union.yaml",
-        output_path=output_file,
-        input_file_type="asyncapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", *COMMON_ARGS, *OPTION_SETS[option_set]],
+    run_main_case(
+        output_file,
+        ASYNC_API_DATA_PATH / "tagged_payload_union.yaml",
+        "asyncapi",
+        ["--output-model-type", "pydantic_v2.BaseModel", *COMMON_ARGS, *OPTION_SETS[option_set]],
     )
 
 
@@ -319,11 +320,11 @@ def test_infer_union_discriminators_all_of_parts(output_file: Path, output_model
     msgspec decodes none of these unions: the cat and dog branches of ``Animal`` take ``petType`` from the base ``Pet``,
     which msgspec cannot tag, and ``Conflict`` and ``Forbidden`` each keep a branch without a tag.
     """
-    run_main_and_assert(
-        input_path=ALL_OF_PARTS_INPUT_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", output_model_type, *COMMON_ARGS, *OPTION_SETS[option_set]],
+    run_main_case(
+        output_file,
+        ALL_OF_PARTS_INPUT_PATH,
+        "jsonschema",
+        ["--output-model-type", output_model_type, *COMMON_ARGS, *OPTION_SETS[option_set]],
     )
 
 

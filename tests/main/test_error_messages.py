@@ -53,6 +53,7 @@ from tests.main.conftest import (
     assert_generated_model_json_validation,
     run_generate_file_and_assert,
     run_main_and_assert,
+    run_main_case,
     run_main_with_args,
 )
 from tests.test_http import _SchemaHandler, local_http_server  # ruff: ignore[unused-import] - Register the existing fixture.
@@ -382,12 +383,7 @@ def test_pyproject_http_pairs_may_be_written_as_arrays(tmp_path: Path, monkeypat
         '{"title": "Pet", "type": "object", "properties": {"name": {"type": "string"}}}\n', encoding="utf-8"
     )
 
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=tmp_path / "o.py",
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--formatters", "builtin"],
-    )
+    run_main_case(tmp_path / "o.py", input_path, "jsonschema", ["--disable-timestamp", "--formatters", "builtin"])
 
 
 @pytest.mark.allow_direct_assert("states the facts of the public Config class, which writes no output")
@@ -1841,11 +1837,11 @@ def test_request_response_legacy_error_names_dedupe_option(
 def test_request_response_dedupe_generates_legacy_stops(
     input_path: Path, input_file_type: InputFileTypeLiteral, output_file: Path
 ) -> None:
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=input_file_type,
-        extra_args=[
+    run_main_case(
+        output_file,
+        input_path,
+        input_file_type,
+        [
             "--read-only-write-only-model-type",
             "request-response",
             "--dedupe-request-response-variants",
@@ -1865,11 +1861,11 @@ def test_request_response_dynamic_ref_to_its_resource_anchor(output_file: Path) 
     --dedupe-request-response-variants too, so the run gives the models the option gives; up to 0.89.0 the walk
     stopped with "Unresolved $id reference" (#5556).
     """
-    run_main_and_assert(
-        input_path=MALFORMED_DATA_PATH / "request_response_dynamic_ref_in_id_defs.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        MALFORMED_DATA_PATH / "request_response_dynamic_ref_in_id_defs.json",
+        "jsonschema",
+        [
             "--read-only-write-only-model-type",
             "request-response",
             "--output-model-type",
@@ -2057,11 +2053,11 @@ def test_schema_version_warnings_name_location(
     """
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=MALFORMED_DATA_PATH / fixture_name,
-            output_path=output_file,
-            input_file_type=input_file_type,
-            extra_args=[
+        run_main_case(
+            output_file,
+            MALFORMED_DATA_PATH / fixture_name,
+            input_file_type,
+            [
                 "--schema-version-mode",
                 "strict",
                 "--disable-timestamp",
@@ -2084,11 +2080,11 @@ def test_schema_version_lenient_mode_names_no_nested_location(
     """Lenient mode warns about no version-specific feature of a subschema (#4980)."""
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=MALFORMED_DATA_PATH / fixture_name,
-            output_path=output_file,
-            input_file_type=input_file_type,
-            extra_args=["--disable-timestamp", "--formatters", "builtin", *extra_args],
+        run_main_case(
+            output_file,
+            MALFORMED_DATA_PATH / fixture_name,
+            input_file_type,
+            ["--disable-timestamp", "--formatters", "builtin", *extra_args],
         )
     assert_warnings_do_not_contain(recorded, "Schema path:")
 
@@ -3014,12 +3010,7 @@ def test_remote_resource_ref_warning_omits_credentials_and_query(
             r"compatibility, but JSON Schema resolves it to the schema with that \$id at '#/components/schemas/Pet'\. "
         ),
     ):
-        run_main_and_assert(
-            input_path=api,
-            output_path=tmp_path / "model.py",
-            input_file_type="openapi",
-            extra_args=["--allow-remote-refs", "--allow-private-network"],
-        )
+        run_main_case(tmp_path / "model.py", api, "openapi", ["--allow-remote-refs", "--allow-private-network"])
 
 
 @pytest.mark.parametrize("strict_refs", [False, True], ids=("warning", "strict"))
@@ -3059,11 +3050,8 @@ def test_remote_dangling_ref_omits_credentials_and_query(
                     rf"^Unresolved local \$ref '#/definitions/Missing' in {re.escape(local_http_server)}/remote\.json: "
                 ),
             ):
-                run_main_and_assert(
-                    input_path=root,
-                    input_file_type="jsonschema",
-                    extra_args=["--allow-remote-refs", "--allow-private-network"],
-                    output_path=tmp_path / "model.py",
+                run_main_case(
+                    tmp_path / "model.py", root, "jsonschema", ["--allow-remote-refs", "--allow-private-network"]
                 )
     finally:
         del _SchemaHandler.routes["/remote.json"]
@@ -3138,11 +3126,11 @@ def test_parser_internal_missing_file_keeps_traceback(
 @pytest.mark.allow_direct_assert("checks the latin-1 module starts with the encodable header")
 def test_cli_latin1_custom_header_writes_module(output_file: Path) -> None:
     header = "# Cafe"
-    run_main_and_assert(
-        input_path=DATA_PATH / "jsonschema" / "person.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--encoding", "latin-1", "--custom-file-header", header],
+    run_main_case(
+        output_file,
+        DATA_PATH / "jsonschema" / "person.json",
+        "jsonschema",
+        ["--encoding", "latin-1", "--custom-file-header", header],
     )
     written = output_file.read_text(encoding="latin-1")
     assert written.startswith(f"{header}\n")

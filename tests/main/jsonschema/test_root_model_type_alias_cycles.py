@@ -10,7 +10,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     assert_generated_model_json_validation,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -22,11 +22,11 @@ def test_main_jsonschema_root_model_type_alias_constrained_cycle(
     output_file: Path,
     target_python_version: str,
 ) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "root_model_type_alias_constrained_cycle.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "root_model_type_alias_constrained_cycle.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--use-root-model-type-alias",
@@ -65,11 +65,11 @@ def test_main_jsonschema_root_model_type_alias_constrained_cycle(
 
 
 def test_main_jsonschema_root_model_type_alias_alias_cycle(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "root_model_type_alias_alias_cycle.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "root_model_type_alias_alias_cycle.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--use-root-model-type-alias",
@@ -95,11 +95,11 @@ def test_main_openapi_alias_cycle_used_from_another_module_keeps_its_name(output
     ``foo.A`` is ``list["B"]``, ``B`` is ``list["C"]`` and ``C`` is ``list[A]``: writing ``A``'s value in ``bar`` would
     name an alias of the cycle again, whose quoted name ``bar`` cannot resolve either, so ``bar`` keeps ``foo.A``.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "root_model_type_alias_constrained_cycle_modular.json",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "root_model_type_alias_constrained_cycle_modular.json",
+        "openapi",
+        [
             "--output-model-type",
             "dataclasses.dataclass",
             "--disable-timestamp",
@@ -110,11 +110,11 @@ def test_main_openapi_alias_cycle_used_from_another_module_keeps_its_name(output
 
 
 def test_main_openapi_root_model_type_alias_constrained_cycle_modular(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "root_model_type_alias_constrained_cycle_modular.json",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "root_model_type_alias_constrained_cycle_modular.json",
+        "openapi",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--use-root-model-type-alias",

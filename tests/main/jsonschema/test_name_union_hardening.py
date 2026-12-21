@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 from datamodel_code_generator.__main__ import Exit
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_and_assert
+from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -15,32 +15,32 @@ if TYPE_CHECKING:
 
 
 def test_main_jsonschema_optional_literal_with_brackets(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "optional_literal_brackets.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--target-python-version", "3.10", "--no-use-union-operator"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "optional_literal_brackets.json",
+        "jsonschema",
+        ["--disable-timestamp", "--target-python-version", "3.10", "--no-use-union-operator"],
         force_exec_validation=True,
     )
 
 
 def test_main_jsonschema_invalid_special_field_prefix(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "invalid_special_field_prefix.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "invalid_special_field_prefix.json",
+        "jsonschema",
+        ["--special-field-name-prefix", "1"],
         expected_exit=Exit.ERROR,
-        extra_args=["--special-field-name-prefix", "1"],
     )
     assert_output(capsys.readouterr().err)
 
 
 def test_main_jsonschema_empty_original_field_delimiter(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "empty_original_field_delimiter.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "empty_original_field_delimiter.json",
+        "jsonschema",
+        [
             "--disable-timestamp",
             "--target-python-version",
             "3.10",

@@ -18,7 +18,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     _generated_model,
     _generated_package_module,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -56,11 +56,11 @@ def test_typed_dict_narrowed_keys(output_file: Path, options: list[str]) -> None
     bases takes the configured base class; where ``--base-class-map`` gives ``Base`` one the others do not take, they
     keep their bases. The models accept the documents of the schema and reject the others.
     """
-    run_main_and_assert(
-        input_path=INPUT_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--output-model-type", "typing.TypedDict", *options],
+    run_main_case(
+        output_file,
+        INPUT_PATH,
+        "jsonschema",
+        ["--formatters", "builtin", "--output-model-type", "typing.TypedDict", *options],
     )
     validator = Draft202012Validator(json.loads(INPUT_PATH.read_text()))
     lines: list[str] = []
@@ -81,11 +81,8 @@ def test_typed_dict_narrowed_keys_of_one_python_name(output_file: Path) -> None:
     required as its own schema says. The model accepts the documents of the schema and rejects the others.
     """
     input_path = JSON_SCHEMA_DATA_PATH / "typed_dict_narrowed_keys_python_names.json"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--output-model-type", "typing.TypedDict"],
+    run_main_case(
+        output_file, input_path, "jsonschema", ["--formatters", "builtin", "--output-model-type", "typing.TypedDict"]
     )
     validator = Draft202012Validator(json.loads(input_path.read_text()))
     documents = [
@@ -110,11 +107,11 @@ def test_typed_dict_narrowed_keys_modules(output_dir: Path) -> None:
     ``Child`` narrows ``a`` of ``Base``, so it writes ``detail`` and ``other`` itself and imports ``Detail`` from the
     module of ``Base`` and ``Other`` from its own module, but no longer ``Base``; ``GrandChild`` keeps ``Child``.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "typed_dict_narrowed_keys_modules",
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--output-model-type", "typing.TypedDict"],
+    run_main_case(
+        output_dir,
+        JSON_SCHEMA_DATA_PATH / "typed_dict_narrowed_keys_modules",
+        "jsonschema",
+        ["--formatters", "builtin", "--output-model-type", "typing.TypedDict"],
     )
     with _generated_package_module(output_dir, "grand_child") as module:
         get_type_hints(module.GrandChild)
@@ -142,11 +139,11 @@ def test_typed_dict_overridden_inherited_keys(output_file: Path, options: list[s
     accept the documents of the schema with the keys typed and reject an ``x`` that is no UUID
     where the override reaches it.
     """
-    run_main_and_assert(
-        input_path=OVERRIDDEN_INPUT_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--output-model-type", "typing.TypedDict", *options],
+    run_main_case(
+        output_file,
+        OVERRIDDEN_INPUT_PATH,
+        "jsonschema",
+        ["--formatters", "builtin", "--output-model-type", "typing.TypedDict", *options],
     )
     validator = Draft202012Validator(json.loads(OVERRIDDEN_INPUT_PATH.read_text()))
     uuid = "6f1c5e0a-3b2d-4c8e-9a7f-1d2e3f4a5b6c"
@@ -186,11 +183,11 @@ def test_typed_dict_overridden_inherited_keys_modules(output_dir: Path) -> None:
     ``Child`` narrows ``a`` of ``Base``, so it writes the required ``detail`` of ``Base`` itself, typed by the override
     of ``Detail`` as ``Base`` types it; ``GrandChild`` keeps ``Child``.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "typed_dict_narrowed_keys_modules",
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        JSON_SCHEMA_DATA_PATH / "typed_dict_narrowed_keys_modules",
+        "jsonschema",
+        [
             "--formatters",
             "builtin",
             "--output-model-type",
@@ -219,11 +216,8 @@ def test_functional_typed_dict_inherited_keys_modules(output_dir: Path, tmp_path
     (input_path := tmp_path / "functional_inherited_keys").mkdir()
     (input_path / "base.json").write_text(json.dumps(base), encoding="utf-8")
     (input_path / "child.json").write_text(json.dumps(child), encoding="utf-8")
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--output-model-type", "typing.TypedDict"],
+    run_main_case(
+        output_dir, input_path, "jsonschema", ["--formatters", "builtin", "--output-model-type", "typing.TypedDict"]
     )
     validator = Draft202012Validator(
         child, registry=Registry().with_resource("base.json", DRAFT202012.create_resource(base))

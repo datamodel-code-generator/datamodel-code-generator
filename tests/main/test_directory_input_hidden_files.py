@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.main.conftest import InputFileTypeLiteral, run_main_and_assert
+from tests.main.conftest import InputFileTypeLiteral, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -41,12 +41,7 @@ def test_directory_input_skips_hidden_binary_files(
     hidden = input_dir / place
     hidden.parent.mkdir(parents=True, exist_ok=True)
     hidden.write_bytes(FINDER_METADATA)
-    run_main_and_assert(
-        input_path=input_dir,
-        output_path=tmp_path / "models",
-        input_file_type=input_file_type,
-        extra_args=COMMON_ARGS,
-    )
+    run_main_case(tmp_path / "models", input_dir, input_file_type, COMMON_ARGS)
 
 
 @pytest.mark.parametrize("input_file_type", ["jsonschema", None])
@@ -56,24 +51,14 @@ def test_directory_input_skips_hidden_binary_files_beside_the_output(
     input_dir = tmp_path / "schemas"
     _write_schemas(input_dir)
     (input_dir / ".DS_Store").write_bytes(FINDER_METADATA)
-    run_main_and_assert(
-        input_path=input_dir,
-        output_path=input_dir / "models",
-        input_file_type=input_file_type,
-        extra_args=COMMON_ARGS,
-    )
+    run_main_case(input_dir / "models", input_dir, input_file_type, COMMON_ARGS)
 
 
 def test_directory_input_keeps_hidden_text_files(tmp_path: Path) -> None:
     input_dir = tmp_path / "schemas"
     _write_schemas(input_dir)
     (input_dir / ".draft.json").write_text(json.dumps({"title": "Draft", "type": "object"}), encoding="utf-8")
-    run_main_and_assert(
-        input_path=input_dir,
-        output_path=tmp_path / "models",
-        input_file_type="jsonschema",
-        extra_args=COMMON_ARGS,
-    )
+    run_main_case(tmp_path / "models", input_dir, "jsonschema", COMMON_ARGS)
 
 
 def test_directory_input_keeps_hidden_files_that_are_text_in_the_encoding(tmp_path: Path) -> None:
@@ -83,9 +68,4 @@ def test_directory_input_keeps_hidden_files_that_are_text_in_the_encoding(tmp_pa
     (input_dir / ".schemas" / "draft.json").write_text(
         json.dumps({"title": "Draft", "type": "object"}), encoding="utf-16"
     )
-    run_main_and_assert(
-        input_path=input_dir,
-        output_path=tmp_path / "models",
-        input_file_type="jsonschema",
-        extra_args=(*COMMON_ARGS, "--encoding", "utf-16"),
-    )
+    run_main_case(tmp_path / "models", input_dir, "jsonschema", (*COMMON_ARGS, "--encoding", "utf-16"))

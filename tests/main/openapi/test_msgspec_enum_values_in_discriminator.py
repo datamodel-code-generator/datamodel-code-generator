@@ -17,7 +17,7 @@ import yaml
 from jsonschema import Draft202012Validator
 
 from tests.conftest import assert_output
-from tests.main.conftest import OPEN_API_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import OPEN_API_DATA_PATH, _generated_model, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -43,11 +43,11 @@ def test_msgspec_enum_values_in_discriminator(output_file: Path) -> None:
     when its ``version`` selects it in ``Request``: the variant decodes the documents its schema accepts then, and
     rejects the others, the value of the other variant and a value outside the Enum.
     """
-    run_main_and_assert(
-        input_path=INPUT_PATH,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        INPUT_PATH,
+        "openapi",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--use-enum-values-in-discriminator",
@@ -81,11 +81,11 @@ def test_msgspec_enum_values_in_discriminator_keeps_members_of_other_kinds(outpu
 
     The Enums of floats stay as they were written: msgspec decodes no Enum of floats, so no form of their tags decodes.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_float_mapping.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "discriminator_float_mapping.yaml",
+        "openapi",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--use-enum-values-in-discriminator",
@@ -103,11 +103,11 @@ def test_msgspec_enum_values_in_discriminator_enum_of_another_module(output_dir:
     msgspec cannot decode the union ``Request`` of ``V1`` and ``V2``: their base ``Base`` keeps ``version`` as a field,
     so the variants stay untagged.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "msgspec_enum_values_in_discriminator_modules",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "msgspec_enum_values_in_discriminator_modules",
+        "openapi",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--use-enum-values-in-discriminator",

@@ -23,6 +23,7 @@ from tests.main.conftest import (
     _generated_model,
     assert_generated_model_json_validation,
     run_main_and_assert,
+    run_main_case,
     run_main_with_args,
     target_pydantic_args,
 )
@@ -57,28 +58,21 @@ def test_main_graphql_simple_star_wars(output_model: str, output_file: Path) -> 
     This example demonstrates using `--output-model-type` with GraphQL schemas
     to generate either Pydantic models or dataclasses.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "simple-star-wars.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--output-model-type", output_model],
+    run_main_case(
+        output_file, GRAPHQL_DATA_PATH / "simple-star-wars.graphql", "graphql", ["--output-model-type", output_model]
     )
 
 
 def test_main_graphql_different_types_of_fields(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "different-types-of-fields.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "different-types-of-fields.graphql", "graphql")
 
 
 def test_main_graphql_msgspec_field_type_collision_list(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "same_named_list.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "same_named_list.graphql",
+        "graphql",
+        [
             "--output-model-type",
             "msgspec.Struct",
             "--target-python-version",
@@ -103,11 +97,11 @@ def test_main_graphql_msgspec_unions(output_file: Path) -> None:
     """Report a GraphQL union of several msgspec Structs, which msgspec cannot decode untagged."""
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=GRAPHQL_DATA_PATH / "msgspec_unions.graphql",
-            output_path=output_file,
-            input_file_type="graphql",
-            extra_args=[
+        run_main_case(
+            output_file,
+            GRAPHQL_DATA_PATH / "msgspec_unions.graphql",
+            "graphql",
+            [
                 "--output-model-type",
                 "msgspec.Struct",
                 "--target-python-version",
@@ -125,11 +119,11 @@ def test_main_graphql_msgspec_unions(output_file: Path) -> None:
 
 
 def test_main_graphql_root_type_references(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "root_type_references.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--disable-timestamp"],
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "root_type_references.graphql",
+        "graphql",
+        ["--disable-timestamp"],
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
@@ -160,20 +154,15 @@ def test_main_use_default_kwarg(output_file: Path) -> None:
     as a keyword argument instead of a positional argument for fields that have
     default values.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "annotated.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--use-default-kwarg"],
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "annotated.graphql", "graphql", ["--use-default-kwarg"])
 
 
 def test_main_graphql_empty_list_default(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "empty_list_default.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "empty_list_default.graphql",
+        "graphql",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--target-python-version",
@@ -183,11 +172,7 @@ def test_main_graphql_empty_list_default(output_file: Path) -> None:
 
 
 def test_main_graphql_field_enum_default(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "field-default-enum.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "field-default-enum.graphql", "graphql")
 
 
 @pytest.mark.parametrize(
@@ -227,20 +212,20 @@ def test_main_graphql_collapse_root_models_keeps_list_item_enums(
 
 
 def test_main_graphql_custom_scalar_types(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "custom-scalar-types.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--extra-template-data", str(GRAPHQL_DATA_PATH / "custom-scalar-types.json")],
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "custom-scalar-types.graphql",
+        "graphql",
+        ["--extra-template-data", str(GRAPHQL_DATA_PATH / "custom-scalar-types.json")],
     )
 
 
 def test_main_graphql_builtin_scalar_template_data_is_non_executing(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "builtin-template-data.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "builtin-template-data.graphql",
+        "graphql",
+        [
             "--disable-timestamp",
             "--extra-template-data",
             str(GRAPHQL_DATA_PATH / "builtin-template-data.json"),
@@ -256,11 +241,11 @@ def test_main_graphql_builtin_scalar_template_data_is_non_executing(output_file:
 
 
 def test_main_graphql_custom_scalar_template_data_remains_raw(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "builtin-template-data.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "builtin-template-data.graphql",
+        "graphql",
+        [
             "--disable-timestamp",
             "--extra-template-data",
             str(GRAPHQL_DATA_PATH / "builtin-template-data.json"),
@@ -286,20 +271,20 @@ def test_main_graphql_field_aliases(output_file: Path) -> None:
     The `--aliases` option allows you to rename fields using an inline JSON object or JSON mapping file.
     Supports hierarchical formats for scoped or global aliasing.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "field-aliases.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--aliases", str(GRAPHQL_DATA_PATH / "field-aliases.json")],
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "field-aliases.graphql",
+        "graphql",
+        ["--aliases", str(GRAPHQL_DATA_PATH / "field-aliases.json")],
     )
 
 
 def test_main_graphql_multiple_aliases_pydantic_v2(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "multiple-aliases.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "multiple-aliases.graphql",
+        "graphql",
+        [
             "--aliases",
             str(GRAPHQL_DATA_PATH / "multiple-aliases.json"),
             "--output-model-type",
@@ -309,11 +294,11 @@ def test_main_graphql_multiple_aliases_pydantic_v2(output_file: Path) -> None:
 
 
 def test_main_graphql_serialization_aliases_pydantic_v2(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "multiple-aliases.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "multiple-aliases.graphql",
+        "graphql",
+        [
             "--aliases",
             str(GRAPHQL_DATA_PATH / "multiple-aliases.json"),
             "--serialization-aliases",
@@ -325,39 +310,22 @@ def test_main_graphql_serialization_aliases_pydantic_v2(output_file: Path) -> No
 
 
 def test_main_graphql_casing(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "casing.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "casing.graphql", "graphql")
 
 
 def test_main_graphql_enums(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "enums.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "enums.graphql", "graphql")
 
 
 @pytest.mark.parametrize("description_option", ["--use-field-description", "--use-inline-field-description"])
 def test_main_graphql_enum_member_descriptions(output_file: Path, description_option: str) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "enums.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[description_option],
-        force_exec_validation=True,
+    run_main_case(
+        output_file, GRAPHQL_DATA_PATH / "enums.graphql", "graphql", [description_option], force_exec_validation=True
     )
 
 
 def test_main_graphql_specialized_enums(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "enums.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--target-python-version", "3.11"],
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "enums.graphql", "graphql", ["--target-python-version", "3.11"])
 
 
 @pytest.mark.cli_doc(
@@ -379,12 +347,7 @@ def test_main_graphql_enums_as_literals_all(output_file: Path) -> None:
     type annotations. This is useful when you want string literal types instead
     of Enum classes for all enumerations.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "enums.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--enum-field-as-literal", "all"],
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "enums.graphql", "graphql", ["--enum-field-as-literal", "all"])
 
 
 @pytest.mark.cli_doc(
@@ -403,20 +366,12 @@ def test_main_graphql_enums_as_literals_one(output_file: Path) -> None:
     The `--enum-field-as-literal one` flag only converts enums with a single
     member to Literal types, keeping multi-member enums as Enum classes.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "enums.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--enum-field-as-literal", "one"],
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "enums.graphql", "graphql", ["--enum-field-as-literal", "one"])
 
 
 def test_main_graphql_enums_to_typed_dict(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "enums.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--output-model-type", "typing.TypedDict"],
+    run_main_case(
+        output_file, GRAPHQL_DATA_PATH / "enums.graphql", "graphql", ["--output-model-type", "typing.TypedDict"]
     )
 
 
@@ -441,12 +396,7 @@ def test_main_graphql_enums_ignore_enum_constraints(output_file: Path) -> None:
     when you need flexibility in the values a field can accept beyond the
     defined enum members.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "enums.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--ignore-enum-constraints"],
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "enums.graphql", "graphql", ["--ignore-enum-constraints"])
 
 
 @pytest.mark.cli_doc(
@@ -468,11 +418,11 @@ def test_main_graphql_specialized_enums_disabled(output_file: Path) -> None:
     specialized Enum classes (StrEnum, IntEnum) when generating code for
     Python 3.11+, falling back to standard Enum classes instead.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "enums.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--target-python-version", "3.11", "--no-use-specialized-enum"],
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "enums.graphql",
+        "graphql",
+        ["--target-python-version", "3.11", "--no-use-specialized-enum"],
     )
 
 
@@ -494,12 +444,7 @@ def test_main_graphql_enums_subclass(output_file: Path) -> None:
     appropriate field type (int, float, bytes, str) when an enum has a specific
     type, providing better type safety and IDE support.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "enums.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--use-subclass-enum"],
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "enums.graphql", "graphql", ["--use-subclass-enum"])
 
 
 def test_main_graphql_enums_subclass_specialized(output_file: Path) -> None:
@@ -508,11 +453,11 @@ def test_main_graphql_enums_subclass_specialized(output_file: Path) -> None:
     A StrEnum subclasses str already, so it takes no extra str base: up to 0.86.0 the output was
     ``class Color(str, StrEnum)``, which fails at import (no consistent method resolution order).
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "enums.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--target-python-version", "3.11", "--use-subclass-enum"],
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "enums.graphql",
+        "graphql",
+        ["--target-python-version", "3.11", "--use-subclass-enum"],
         force_exec_validation=True,
     )
 
@@ -523,21 +468,17 @@ def test_main_graphql_enums_dated_preset(output_file: Path) -> None:
     The preset's own target is passed too, so that the output (``type`` statements) is compiled and imported only on
     Python 3.14 and compared everywhere.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "enums.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--preset", "standard-py314-20261017", "--target-python-version", "3.14"],
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "enums.graphql",
+        "graphql",
+        ["--preset", "standard-py314-20261017", "--target-python-version", "3.14"],
         force_exec_validation=True,
     )
 
 
 def test_main_graphql_union(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "union.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "union.graphql", "graphql")
 
 
 @pytest.mark.parametrize(
@@ -560,11 +501,11 @@ def test_main_graphql_typename_property(output_model_type: DataModelType, output
         if output_model_type == DataModelType.MsgspecStruct
         else nullcontext()
     ):
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type="graphql",
-            extra_args=["--output-model-type", output_model_type.value, "--target-python-version", "3.11"],
+        run_main_case(
+            output_file,
+            input_path,
+            "graphql",
+            ["--output-model-type", output_model_type.value, "--target-python-version", "3.11"],
         )
     query = "{ search { __typename ... on TextMatch { property } ... on Repository { name } } node { __typename id } }"
     with _generated_model(output_file, "graphql_typename_property", "TextMatch") as text_match:
@@ -584,11 +525,11 @@ def test_main_graphql_typename_property(output_model_type: DataModelType, output
 
 
 def test_main_graphql_typename_property_custom_template(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "union.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "union.graphql",
+        "graphql",
+        [
             "--output-model-type",
             "dataclasses.dataclass",
             "--custom-template-dir",
@@ -611,11 +552,11 @@ def test_main_graphql_union_description_comment_is_safe(
     output_file: Path,
     extra_args: list[str],
 ) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "union-description-cr.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=extra_args,
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "union-description-cr.graphql",
+        "graphql",
+        extra_args,
         force_exec_validation=True,
     )
 
@@ -640,11 +581,11 @@ def test_main_graphql_additional_imports(output_file: Path) -> None:
     is useful when using custom types defined in external modules (e.g.,
     "datetime.datetime,datetime.date,mymodule.myclass.MyCustomPythonClass").
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "additional-imports.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "additional-imports.graphql",
+        "graphql",
+        [
             "--extra-template-data",
             str(GRAPHQL_DATA_PATH / "additional-imports-types.json"),
             "--additional-imports",
@@ -659,11 +600,11 @@ def test_main_graphql_scalar_type_name_follows_target(output_file: Path, target_
 
     U+1E4D0 is a letter from Unicode 15 on: Python 3.12 binds the name, and Python 3.11 gets it as a string.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "additional-imports.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "additional-imports.graphql",
+        "graphql",
+        [
             "--extra-template-data",
             json.dumps({"MyCustomClass": {"py_type": "mypkg.\U0001e4d0T"}}),
             "--additional-imports",
@@ -679,11 +620,11 @@ def test_main_graphql_scalar_type_name_follows_target(output_file: Path, target_
 
 
 def test_main_graphql_additional_imports_in_extra_template_data(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "additional-imports.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "additional-imports.graphql",
+        "graphql",
+        [
             "--extra-template-data",
             str(GRAPHQL_DATA_PATH / "additional-imports-in-extra-template-data.json"),
         ],
@@ -691,11 +632,11 @@ def test_main_graphql_additional_imports_in_extra_template_data(output_file: Pat
 
 
 def test_main_graphql_additional_imports_in_extra_template_data_inline_json(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "additional-imports.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "additional-imports.graphql",
+        "graphql",
+        [
             "--extra-template-data",
             (GRAPHQL_DATA_PATH / "additional-imports-in-extra-template-data.json").read_text(encoding="utf-8"),
         ],
@@ -703,11 +644,11 @@ def test_main_graphql_additional_imports_in_extra_template_data_inline_json(outp
 
 
 def test_main_graphql_additional_imports_in_extra_template_data_list_format(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "additional-imports.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "additional-imports.graphql",
+        "graphql",
+        [
             "--extra-template-data",
             str(GRAPHQL_DATA_PATH / "additional-imports-list-format.json"),
         ],
@@ -715,11 +656,11 @@ def test_main_graphql_additional_imports_in_extra_template_data_list_format(outp
 
 
 def test_main_graphql_additional_imports_merged(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "additional-imports.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "additional-imports.graphql",
+        "graphql",
+        [
             "--extra-template-data",
             str(GRAPHQL_DATA_PATH / "additional-imports-partial.json"),
             "--additional-imports",
@@ -750,30 +691,22 @@ def test_main_graphql_custom_formatters(output_file: Path) -> None:
     adding custom comments, modifying code structure, or applying project-specific
     formatting rules beyond what black/isort provide.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "custom-scalar-types.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--custom-formatters", "tests.data.python.custom_formatters.add_comment"],
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "custom-scalar-types.graphql",
+        "graphql",
+        ["--custom-formatters", "tests.data.python.custom_formatters.add_comment"],
     )
 
 
 def test_main_graphql_use_standard_collections(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "use-standard-collections.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--use-standard-collections"],
+    run_main_case(
+        output_file, GRAPHQL_DATA_PATH / "use-standard-collections.graphql", "graphql", ["--use-standard-collections"]
     )
 
 
 def test_main_graphql_use_union_operator(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "use-union-operator.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--use-union-operator"],
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "use-union-operator.graphql", "graphql", ["--use-union-operator"])
 
 
 @pytest.mark.cli_doc(
@@ -794,12 +727,7 @@ def test_main_graphql_extra_fields_allow(output_file: Path) -> None:
     ignore extra fields. With `--extra-fields allow`, models will accept and
     store fields not defined in the schema. Options: allow, ignore, forbid.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "simple-star-wars.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--extra-fields", "allow"],
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "simple-star-wars.graphql", "graphql", ["--extra-fields", "allow"])
 
 
 @pytest.mark.cli_doc(
@@ -823,20 +751,15 @@ def test_main_graphql_type_alias(output_file: Path) -> None:
     generates TypeAliasType, and for Python 3.12+, it uses the 'type' statement
     syntax. This feature is experimental.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "type_alias.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--use-type-alias"],
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "type_alias.graphql", "graphql", ["--use-type-alias"])
 
 
 def test_main_graphql_type_alias_py312(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "type_alias.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "type_alias.graphql",
+        "graphql",
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.12",
@@ -872,11 +795,11 @@ def test_main_graphql_dataclass_arguments(output_file: Path) -> None:
     This overrides individual flags like --frozen-dataclasses and provides fine-grained
     control over dataclass generation.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "simple-star-wars.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "simple-star-wars.graphql",
+        "graphql",
+        [
             "--output-model-type",
             "dataclasses.dataclass",
             "--dataclass-arguments",
@@ -890,11 +813,11 @@ def test_main_graphql_dataclass_arguments_with_pydantic(output_file: Path) -> No
 
     This verifies that dataclass_arguments is properly ignored for non-dataclass models.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "simple-star-wars.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "simple-star-wars.graphql",
+        "graphql",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--dataclass-arguments",
@@ -933,11 +856,11 @@ def test_main_graphql_dataclass_frozen_keyword_only(output_file: Path) -> None:
     dataclasses with keyword-only arguments, improving code clarity and preventing
     positional argument errors.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "simple-star-wars.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "simple-star-wars.graphql",
+        "graphql",
+        [
             "--output-model-type",
             "dataclasses.dataclass",
             "--frozen-dataclasses",
@@ -949,11 +872,11 @@ def test_main_graphql_dataclass_frozen_keyword_only(output_file: Path) -> None:
 
 
 def test_main_graphql_class_name_prefix(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "simple-star-wars.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "simple-star-wars.graphql",
+        "graphql",
+        [
             "--class-name-prefix",
             "Foo",
         ],
@@ -968,11 +891,11 @@ def test_main_graphql_union_class_name_prefix(output_file: Path) -> None:
 
     This test verifies fix for issue #2939.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "union.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "union.graphql",
+        "graphql",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--class-name-prefix",
@@ -984,11 +907,11 @@ def test_main_graphql_union_class_name_prefix(output_file: Path) -> None:
 
 
 def test_main_graphql_union_snake_case_field(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "union.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--snake-case-field", "--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "union.graphql",
+        "graphql",
+        ["--snake-case-field", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
@@ -1002,11 +925,11 @@ def test_main_graphql_interface_mro(output_file: Path) -> None:
 
     This test verifies fix for issue #2938.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "interface_mro.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "interface_mro.graphql",
+        "graphql",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--use-annotated",
@@ -1016,19 +939,15 @@ def test_main_graphql_interface_mro(output_file: Path) -> None:
 
 
 def test_main_graphql_split_graphql_schemas(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "split",
-        output_path=output_file,
-        input_file_type="graphql",
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "split", "graphql")
 
 
 def test_main_graphql_use_default_with_default_values(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "default_values_required.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "default_values_required.graphql",
+        "graphql",
+        [
             "--use-default",
             "--default-values",
             str(DEFAULT_VALUES_DATA_PATH / "graphql_user_defaults.json"),
@@ -1037,11 +956,11 @@ def test_main_graphql_use_default_with_default_values(output_file: Path) -> None
 
 
 def test_main_graphql_use_default_with_default_values_inline_json(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "default_values_required.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "default_values_required.graphql",
+        "graphql",
+        [
             "--use-default",
             "--default-values",
             (DEFAULT_VALUES_DATA_PATH / "graphql_user_defaults.json").read_text(encoding="utf-8"),
@@ -1062,21 +981,16 @@ don't expect this field in input data.""",
     golden_output="graphql/no_typename.py",
 )
 def test_main_graphql_no_typename(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "no-typename.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--graphql-no-typename"],
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "no-typename.graphql", "graphql", ["--graphql-no-typename"])
 
 
 @pytest.mark.parametrize("target_pydantic_version", [None, "2"], ids=["target-unset", "target-2"])
 def test_main_graphql_alias_generator_union_members(output_file: Path, target_pydantic_version: str | None) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "alias_generator_empty_union.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "alias_generator_empty_union.graphql",
+        "graphql",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--alias-generator",
@@ -1099,11 +1013,11 @@ def test_main_graphql_strip_default_none_constructor_order(output_model_type: st
 
     A Pydantic dataclass keeps ``= None`` on a nullable field, and msgspec.Struct keeps every default.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "strip_default_none_constructor_order.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "strip_default_none_constructor_order.graphql",
+        "graphql",
+        [
             "--output-model-type",
             output_model_type,
             "--strip-default-none",
@@ -1144,11 +1058,11 @@ def test_main_graphql_naming_strategy_definitions_first(output_file: Path) -> No
 
     GraphQL names its types by their affixed names alone (row ``legacy-graphql-affix-only``), so no plan renames one.
     """
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "simple-star-wars.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "simple-star-wars.graphql",
+        "graphql",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--naming-strategy",

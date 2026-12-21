@@ -20,6 +20,7 @@ from tests.main.conftest import (
     XML_SCHEMA_DATA_PATH,
     InputFileTypeLiteral,
     run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -87,21 +88,16 @@ def test_untrusted_input(output_file: Path, option_set: str, case: str) -> None:
     input; the `x-python-type` that the XML Schema converter writes for `xs:decimal` is not schema text.
     """
     input_path, input_file_type = KEPT[case]
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=input_file_type,
-        extra_args=[*COMMON_ARGS, *OPTION_SETS[option_set]],
-    )
+    run_main_case(output_file, input_path, input_file_type, [*COMMON_ARGS, *OPTION_SETS[option_set]])
 
 
 @pytest.mark.parametrize("option_set", OPTION_SETS)
 def test_untrusted_input_directory(output_dir: Path, option_set: str) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "external_files_in_directory",
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=[*COMMON_ARGS, *OPTION_SETS[option_set]],
+    run_main_case(
+        output_dir,
+        JSON_SCHEMA_DATA_PATH / "external_files_in_directory",
+        "jsonschema",
+        [*COMMON_ARGS, *OPTION_SETS[option_set]],
     )
 
 
@@ -143,27 +139,21 @@ def test_untrusted_input_refuses(
     """
     httpx_get_mock = mock_httpx_get()
     input_path, input_file_type = REFUSED[case]
-    run_main_and_assert(
-        input_path=input_path, output_path=output_file, input_file_type=input_file_type, extra_args=COMMON_ARGS
-    )
+    run_main_case(output_file, input_path, input_file_type, COMMON_ARGS)
     capsys.readouterr()
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=input_file_type,
-        extra_args=[*COMMON_ARGS, "--untrusted-input"],
-        expected_exit=Exit.ERROR,
+    run_main_case(
+        output_file, input_path, input_file_type, [*COMMON_ARGS, "--untrusted-input"], expected_exit=Exit.ERROR
     )
     assert_output(capsys.readouterr().err, name="refused")
     assert_httpx_get_kwargs(httpx_get_mock, called=False)
 
 
 def test_untrusted_input_refuses_validation(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*COMMON_ARGS, "--untrusted-input", "--validation"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        "openapi",
+        [*COMMON_ARGS, "--untrusted-input", "--validation"],
         expected_exit=Exit.ERROR,
     )
     assert_output(capsys.readouterr().err)
@@ -506,11 +496,11 @@ def test_untrusted_input_size_limits(tmp_path: Path, capsys: pytest.CaptureFixtu
             json.dumps(_nested_extension_schema(size)) if limit == "depth" else _shared_lists_yaml(size),
             encoding="utf-8",
         )
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=tmp_path / f"{name}.py",
-            input_file_type="jsonschema",
-            extra_args=[*COMMON_ARGS, "--untrusted-input"],
+        run_main_case(
+            tmp_path / f"{name}.py",
+            input_path,
+            "jsonschema",
+            [*COMMON_ARGS, "--untrusted-input"],
             expected_exit=Exit.OK if name == "at_limit" else Exit.ERROR,
         )
     assert_output(capsys.readouterr().err, name="refused")
