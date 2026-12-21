@@ -16,7 +16,7 @@ from datamodel_code_generator._api_types import APIGenerationError, Diagnostic, 
 from datamodel_code_generator._client.caching import plan_caches
 from datamodel_code_generator._client.channels import channel_protocols, directed
 from datamodel_code_generator._client.codec_plan import plan_client_codecs
-from datamodel_code_generator._client.config import OPTION_PREFIX, ClientGenerationConfig, _is_sequence
+from datamodel_code_generator._client.config import OPTION_PREFIX, ClientGenerationConfig
 from datamodel_code_generator._client.fields import plan_fields
 from datamodel_code_generator._client.model_facts import ModelFacts
 from datamodel_code_generator._client.pagination import _Pages, plan_pagination
@@ -54,6 +54,7 @@ from datamodel_code_generator._graph import reach
 from datamodel_code_generator._openapi_features import feature_label
 from datamodel_code_generator._openapi_wire_plan import BatchTables, operation_uses, plan_wire
 from datamodel_code_generator._python_syntax import subscript_text
+from datamodel_code_generator._runtime.client.errors import is_sequence
 from datamodel_code_generator._target_contract import (
     GeneratedEnumMember,
     GeneratedSymbolType,
@@ -707,7 +708,7 @@ def _is_mapping(value: object) -> TypeIs[Mapping[object, object]]:
 
 
 def _projection(value: object) -> JSONValue:
-    if _is_sequence(value):
+    if is_sequence(value):
         return [_projection(item) for item in value]
     if _is_mapping(value):
         return {str(key): _projection(item) for key, item in value.items()}
