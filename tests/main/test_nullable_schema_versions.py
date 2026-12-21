@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import warnings
 from typing import TYPE_CHECKING
 
 import pytest
@@ -11,7 +10,7 @@ from jsonschema.validators import validator_for
 
 from datamodel_code_generator import InputFileType
 from datamodel_code_generator.enums import JsonSchemaVersion, VersionMode
-from tests.conftest import assert_warnings_contain, assert_warnings_do_not_contain
+from tests.conftest import assert_warnings_contain, assert_warnings_do_not_contain, capture_warnings
 from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     NO_TS_BUILTIN_ARGS,
@@ -38,8 +37,7 @@ def test_null_type_array_definitions_across_jsonschema_versions(
         else f"https://json-schema.org/draft/{schema_version.value}/schema"
     )
     validator_for({"$schema": schema_uri}).check_schema(schema)
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         run_main_and_assert(
             input_path=input_path,
             output_path=output_file,
@@ -71,8 +69,7 @@ def test_null_type_array_definitions_across_jsonschema_versions(
 
 
 def test_null_type_array_openapi_30_keeps_strict_warning(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         run_main_and_assert(
             input_path=OPEN_API_DATA_PATH / "null_type_array_definition.json",
             output_path=output_file,

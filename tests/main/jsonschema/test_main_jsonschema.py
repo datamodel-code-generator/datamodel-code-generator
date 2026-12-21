@@ -98,6 +98,7 @@ from tests.conftest import (
     assert_output,
     assert_warnings_contain,
     assert_warnings_do_not_contain,
+    capture_warnings,
     freeze_time,
     validate_generated_code,
 )
@@ -5306,8 +5307,7 @@ def test_main_read_escaped_ref_pointers_split_name(
     each names a member of `$defs` the document lacks, so each warns as a dangling reference that says how to write the
     key, and only `#/$defs/a~1b~1c` names the definition.
     """
-    with warnings.catch_warnings(record=True) as warning_records:
-        warnings.simplefilter("always", DanglingRefWarning)
+    with capture_warnings(DanglingRefWarning) as warning_records:
         _run_jsonschema(output_file, "escaped_ref_pointer_split_name.json", *extra_args, *_NO_TS_BUILTIN)
     assert_warnings_contain(warning_records, *warned)
     assert_warnings_do_not_contain(warning_records, *not_warned)
@@ -5327,8 +5327,7 @@ def test_main_read_escaped_ref_pointers_name_map_spellings(output_file: Path) ->
     reported as matching no model, and the first in the map renames it. A key that names a class, `NoteText`, matches
     by the name as without the option.
     """
-    with warnings.catch_warnings(record=True) as warning_records:
-        warnings.simplefilter("always")
+    with capture_warnings() as warning_records:
         _run_jsonschema(
             output_file,
             "escaped_ref_pointers.json",
@@ -5379,8 +5378,7 @@ def test_json_pointer_decoding_preserves_ordinary_references(output_file: Path) 
 
 @pytest.mark.parametrize("extra_args", [[], ["--read-escaped-ref-pointers"]], ids=["released", "read-escaped"])
 def test_main_json_pointer_through_scalar(output_file: Path, extra_args: list[str]) -> None:
-    with warnings.catch_warnings(record=True) as warning_records:
-        warnings.simplefilter("always", DanglingRefWarning)
+    with capture_warnings(DanglingRefWarning) as warning_records:
         _run_jsonschema(output_file, "json_pointer_through_scalar.json", *(extra_args or ()))
     assert_warnings_do_not_contain(warning_records, "'~1'")
     assert_warnings_contain(warning_records, "#/x-ext/k/j", "#/x-ext/items/0/j", "#/x-ext/none/j", "#/x-ext/text/0")
@@ -5388,8 +5386,7 @@ def test_main_json_pointer_through_scalar(output_file: Path, extra_args: list[st
 
 @pytest.mark.parametrize("extra_args", [[], ["--read-escaped-ref-pointers"]], ids=["released", "read-escaped"])
 def test_main_json_pointer_empty_token(output_file: Path, extra_args: list[str]) -> None:
-    with warnings.catch_warnings(record=True) as warning_records:
-        warnings.simplefilter("always", DanglingRefWarning)
+    with capture_warnings(DanglingRefWarning) as warning_records:
         _run_jsonschema(output_file, "json_pointer_empty_token.json", *(extra_args or ()))
 
     assert_warnings_contain(warning_records, "#/definitions//k", "#/definitions//m")
@@ -6751,8 +6748,7 @@ def test_main_generate_pydantic_v2_dataclass_required_assignment_warning(
     so the output targets Python 3.11, whose import the harness skips on Python 3.10. The 2.14 target writes the
     required fields first and warns about nothing.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_jsonschema(
             output_file,
             "pydantic_v2_dataclass_required_assignment_inherited.json",
@@ -7866,8 +7862,7 @@ def test_main_x_python_type_literal_enum_members(output_file: Path, extra_args: 
     for an enum member that ``x-python-import`` symbols name, and the runtime check is left to the other outputs.
     """
     name = "x_python_type_literal_enum_members"
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / f"{name}.json",
@@ -9585,8 +9580,7 @@ def test_main_type_overrides_literal_annotations(output_model: str, extra_args: 
     A ``typing.TypedDict`` is not validated: Pydantic builds one only from ``typing_extensions`` before Python 3.12.
     """
     name = "type_overrides_literals"
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / f"{name}.json",
@@ -9653,8 +9647,7 @@ def test_main_type_overrides_literal_members(output_model: str, extra_args: list
     A ``typing.TypedDict`` is not validated: Pydantic builds one only from ``typing_extensions`` before Python 3.12.
     """
     name = "type_overrides_literal_members"
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / f"{name}.json",
@@ -10128,8 +10121,7 @@ def test_main_number_constraints_on_declared_numbers(output_file: Path, extra_ar
         if "--target-pydantic-version" in extra_args
         else None
     )
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / f"{name}.json",
@@ -10195,8 +10187,7 @@ def test_main_string_constraints_on_emitted_types(output_file: Path, extra_args:
     takes a left-out keyword back without a warning, and an override to ``UUID`` keeps it out with one.
     """
     name = "string_constraints_on_emitted_types"
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / f"{name}.json",
@@ -10410,8 +10401,7 @@ def test_main_encoded_str_for_constrained_base64(output_file: Path, extra_args: 
     so. ``--use-strict-str-for-base64`` alone changes nothing.
     """
     name = "encoded_str_for_constrained_base64"
-    with warnings.catch_warnings(record=True) as records:
-        warnings.simplefilter("always")
+    with capture_warnings() as records:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / f"{name}.json",
@@ -10634,8 +10624,7 @@ def test_main_redundant_constraints(output_file: Path, extra_args: list[str]) ->
     stays inline. A const that meets no constraint keeps its value with the unsatisfiable warning.
     """
     name = "redundant_constraints"
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / f"{name}.json",
@@ -10716,8 +10705,7 @@ def test_main_literal_constraints(output_file: Path, extra_args: list[str]) -> N
     the msgspec case checks no payloads.
     """
     name = "literal_constraints"
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / f"{name}.json",
@@ -10765,8 +10753,7 @@ def test_main_nullable_enum_literal_length(output_file: Path, extra_args: list[s
 
     A union takes what its members other than ``None`` take, so the root writes ``min_length`` and warns about nothing.
     """
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_jsonschema(
             output_file,
             "nullable_enum_literal_length.json",
@@ -10829,8 +10816,7 @@ def test_main_literal_constraints_without_option(output_file: Path, name: str, e
     enum, and no unsatisfiable warning is made for them.
     """
     suffix = "yaml" if name == "literal_constraints_undecided" else "json"
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / f"{name}.{suffix}",
@@ -11233,8 +11219,7 @@ def test_main_jsonschema_enum_value_base_kinds(output_model: str, extra_args: li
     keeps the 0.86.0 IntEnum or ``(T, Enum)`` where it could not decode the plain Enum, until msgspec Enums are decided
     as a whole; msgspec output warns about the plain Enums of mixed values it cannot decode.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         _run_jsonschema(
             output_file,
             "enum_value_base_kinds.json",
@@ -11264,8 +11249,7 @@ def test_main_jsonschema_enum_value_base_kinds_without_option(
     (``'a'`` in an IntEnum, ``format: byte`` strings in a ``(bytes, Enum)``), gives a plain Enum; msgspec output warns
     about the plain Enums of mixed values it cannot decode.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         _run_jsonschema(
             output_file,
             "enum_value_base_kinds.json",
@@ -11353,8 +11337,7 @@ def test_main_jsonschema_enum_const_positions(output_model: str, extra_args: lis
     Under --use-single-value-enum-as-const every enum that admits its const is read as that const, without an enum
     class.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         _run_jsonschema(
             output_file,
             "enum_const_positions.json",
@@ -11518,8 +11501,7 @@ def test_main_jsonschema_enum_const_type_list(output_model: str, extra_args: lis
 
     Under --use-single-value-enum-as-const the branch is the const without an enum class.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         _run_jsonschema(
             output_file,
             "enum_const_type_list.json",
@@ -11543,8 +11525,7 @@ def test_main_jsonschema_read_as_const_marker_in_document(output_file: Path) -> 
 
     The enum beside a const and the const branches of mixed types are typed, and warned about, as without the marker.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         _run_jsonschema(
             output_file,
             "read_as_const_marker_in_document.json",
@@ -11562,8 +11543,7 @@ def test_main_jsonschema_read_as_const_marker_in_document(output_file: Path) -> 
 
 
 def test_main_jsonschema_enum_const_discriminator_tag(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         _run_jsonschema(
             output_file,
             "enum_const_discriminator_tag.json",
@@ -11610,8 +11590,7 @@ def test_main_jsonschema_enum_const_non_literal(output_model: str, extra_args: l
     its plain ``Enum`` value by the enum and warns. A definition keeps its values as written; under
     --use-single-value-enum-as-const, which reads such an enum as written, it keeps only the admitted values.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         _run_jsonschema(
             output_file,
             "enum_const_non_literal.json",
@@ -11632,8 +11611,7 @@ def test_main_jsonschema_enum_const_non_literal(output_model: str, extra_args: l
 
 @pytest.mark.parametrize("output_model", ["pydantic_v2.BaseModel", "msgspec.Struct"])
 def test_main_jsonschema_enum_const_unsatisfiable(output_model: str, output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         _run_jsonschema(
             output_file,
             "enum_const_unsatisfiable.json",
@@ -11684,8 +11662,7 @@ def test_main_jsonschema_enum_const_collapsed_root_models(
     Since the const narrowing after 0.86.0 the root model's values were narrowed in place of the holder's, which then
     lost them (``dict[, int]``).
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         _run_jsonschema(
             output_file,
             "enum_const_collapsed_root_models.json",
@@ -11775,8 +11752,7 @@ def test_main_jsonschema_enum_const_without_option(
     Every enum class keeps its values and every value that names it is typed by the enum, with no warning about the
     const; msgspec output warns only about an enum whose values msgspec cannot decode.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / f"{name}.json",
@@ -12637,8 +12613,7 @@ def test_main_jsonschema_model_name_map_from_file(output_file: Path, tmp_path: P
 
 
 def test_main_jsonschema_model_name_map_warns_on_unmatched_keys(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_jsonschema(
             output_file,
             "model_name_map.json",
@@ -12691,8 +12666,7 @@ def test_main_jsonschema_type_overrides_warns_on_unmatched_keys(
     parses again (a class-name key of ``--model-name-map``) reports the keys once, by the names of the parse it keeps,
     and a dotted schema name (``stats.Rank``, the class ``Rank`` of module ``stats``) gives its class name.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_jsonschema(
             output_dir if modules else output_file,
             JSON_SCHEMA_DATA_PATH
@@ -12736,8 +12710,7 @@ def test_main_jsonschema_model_name_map_key_of_name_a_path_key_value_takes(
     Without the map ``B``'s nested model and the map value are ``Tags`` and ``Labels``, the names they are numbered
     off when ``#/$defs/A`` takes them; the key of that name renames them, and the numbered name keeps naming them.
     """
-    with warnings.catch_warnings(record=True) as warning_records:
-        warnings.simplefilter("always")
+    with capture_warnings() as warning_records:
         _run_jsonschema(
             output_file,
             "model_name_map_value_takes_name.json",
@@ -15626,8 +15599,7 @@ def test_main_jsonschema_legacy_pydantic_extra_custom_template(
         copied_template.parent.mkdir()
         copy_files = [(template_dir / "pydantic_v2/BaseModel.jinja2", copied_template)]
         template_dir = tmp_path
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded_warnings:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / input_name,
@@ -16180,8 +16152,7 @@ def test_main_jsonschema_property_names_root_model_keys(extra_args: list[str], o
     the same way. Enum keys, frozen RootModels (``--enable-faux-immutability``) and RootModels that are union members
     of a key keep their class. Up to 0.86.0 every non-empty map of such a key failed with ``TypeError``.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         _run_jsonschema(
             output_file, "property_names_root_model_keys.json", *(extra_args or ()), force_exec_validation=True
         )
@@ -17429,8 +17400,7 @@ def test_main_jsonschema_prefix_items_unique_items(output_model: str, extra_args
     Under ``--use-unique-items-as-set`` the closed array becomes a set of ``list[int] | str``, and a set cannot hold a
     list, so a payload with its list item raises ``TypeError``.
     """
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_jsonschema(
             output_file,
             "prefix_items_unique_items.json",
@@ -17465,8 +17435,7 @@ def test_main_jsonschema_prefix_items_unique_items_sequence(output_model: str, o
     set, so its tuples lose no position and no warning names them; up to 0.88.0 it said the positions of the tuple
     would be lost.
     """
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_jsonschema(
             output_file,
             "prefix_items_unique_items_sequence.json",
@@ -17997,8 +17966,7 @@ def test_main_msgspec_nullable_enum(output_file: Path, extra_args: list[str]) ->
 
     Without the option each Enum with a None member that msgspec cannot decode is reported.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_jsonschema(
             output_file,
             "msgspec_nullable_enum.json",
@@ -19603,8 +19571,7 @@ def test_main_jsonschema_type_mappings_byte_to_binary(output_file: Path, extra_a
     checks them on the text only from then on, warns.
     """
     name = "type_mappings_byte_to_binary"
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / f"{name}.json",
@@ -19686,8 +19653,7 @@ def test_main_jsonschema_type_mappings_byte_to_binary_pattern(
         }),
         encoding="utf-8",
     )
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_jsonschema(
             output_file,
             input_file,
@@ -20768,8 +20734,7 @@ def test_main_jsonschema_multiple_types_with_object(output_file: Path) -> None:
 
 def test_main_msgspec_nested_unions(output_file: Path) -> None:
     """Report a union of untagged msgspec Structs once, where msgspec refuses it: an alias it names reports it."""
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_jsonschema(
             output_file,
             "msgspec_nested_unions.json",
@@ -20787,8 +20752,7 @@ def test_main_msgspec_nested_unions(output_file: Path) -> None:
 
 
 def test_main_jsonschema_type_alias_with_circular_ref_to_class_msgspec(min_version: str, output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_jsonschema(
             output_file,
             "type_alias_with_circular_ref_to_class.json",
@@ -21266,8 +21230,7 @@ def test_main_jsonschema_nullable_root_reuse_keeps_class_base(output_file: Path)
 
 
 def test_main_jsonschema_collapse_root_models_dict_key_self_reference_retries_once(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as warning_records:
-        warnings.simplefilter("always", DanglingRefWarning)
+    with capture_warnings(DanglingRefWarning) as warning_records:
         _run_jsonschema(
             output_file,
             "collapse_root_models_dict_key_self_reference.json",
@@ -21284,8 +21247,7 @@ def test_main_jsonschema_collapse_root_models_dict_key_self_reference_retries_on
 
 def test_main_jsonschema_collapse_root_models_parse_warning_emitted_once(output_file: Path) -> None:
     warning_message = "Boolean schemas are not supported in Draft 4"
-    with warnings.catch_warnings(record=True) as warning_records:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as warning_records:
         _run_jsonschema(
             output_file,
             "collapse_root_models_parse_warning.json",
@@ -22560,8 +22522,7 @@ def test_main_lookaround_anyof_nullable_target_pydantic_version(
     ``RootModel`` written for ``BaseModel`` carries its own config, so it is the same for every target.
     Each parameter runs on the Pydantic releases that can import its output.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_jsonschema(
             output_file,
             "lookaround_anyof_nullable.json",
@@ -22838,8 +22799,7 @@ def test_main_rust_unsupported_pattern_bytes(
     """
     compiles_bytes_patterns = installed_pydantic_runs_target(TargetPydanticVersion.V2_14.value)
     runs = compiles_bytes_patterns == (target_pydantic_version == TargetPydanticVersion.V2_14.value)
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / schema,
@@ -22931,8 +22891,7 @@ def test_main_rust_unsupported_syntax(target_pydantic_version: str, output_file:
     Escaped characters and character class members never trigger it, and neither does syntax newer
     pydantic-core releases accept. The target Pydantic version does not change the decision.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_jsonschema(
             output_file,
             "rust_unsupported_syntax.json",
@@ -24331,8 +24290,7 @@ def test_generate_refreshes_legacy_pydantic_template_detection_between_calls(tmp
     compatibility_warning_fragment = "Legacy custom template"
     for template_source, expects_legacy_warning in template_sources:
         shutil.copyfile(template_source, custom_template_path)
-        with warnings.catch_warnings(record=True) as recorded_warnings:
-            warnings.simplefilter("always", UserWarning)
+        with capture_warnings(UserWarning) as recorded_warnings:
             run_generate_file_and_assert(
                 input_path=JSON_SCHEMA_DATA_PATH / "additional_properties_schema_with_properties.json",
                 output_path=output_path,
@@ -25914,8 +25872,7 @@ def test_main_constraints_on_target_builtin_names(
     skipped.
     """
     name = "constraints_on_target_builtin_names"
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / f"{name}.json",
@@ -29076,8 +29033,7 @@ def test_main_jsonschema_dynamic_ref_external_mapping(output_file: Path) -> None
 
 
 def test_main_jsonschema_dynamic_ref_allof_base_class(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as warning_records:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as warning_records:
         _run_jsonschema(output_file, "dynamic_ref_allof_base_class/holder.json", *_PYDANTIC_V2)
     assert_warnings_contain(
         warning_records, "allOf base class 'generic.json' cannot follow the $dynamicAnchor bindings"
@@ -29096,8 +29052,7 @@ def test_main_jsonschema_dynamic_ref_allof_base_class_request_response(
     With --dedupe-request-response-variants the schema graph decides; without it the facts of a temporary parse
     decide, as in 0.86.0, and both give the same models here.
     """
-    with warnings.catch_warnings(record=True) as warning_records:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as warning_records:
         _run_jsonschema(
             output_file,
             "dynamic_ref_allof_base_class/holder.json",
@@ -30509,8 +30464,7 @@ def test_main_read_only_write_only_array_positions(
 
 
 def test_main_jsonschema_dynamic_ref_allof_inherited_fields(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as warning_records:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as warning_records:
         _run_jsonschema(
             output_file,
             "dynamic_ref_allof_base_class/holder.json",
@@ -30918,8 +30872,7 @@ def test_main_jsonschema_non_finite_enum_members(output_model: str, output_file:
 
     msgspec output warns that it cannot decode the enums of float values.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         _run_jsonschema(
             output_file,
             "non_finite_enum_members.yaml",
@@ -31031,8 +30984,7 @@ def test_main_payload_runtime_compatibility(output_file: Path) -> None:
 
 
 def test_main_msgspec_payload_runtime_compatibility(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_jsonschema(
             output_file,
             "msgspec_payload_runtime_compatibility.json",
@@ -31434,8 +31386,7 @@ def test_main_msgspec_decimal_constraints(output_file: Path) -> None:
 )
 def test_main_msgspec_meta_unsupported_types(output_file: Path, extra_args: list[str]) -> None:
     name = "msgspec_meta_unsupported_types"
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / f"{name}.json",
@@ -31466,8 +31417,7 @@ def test_main_msgspec_meta_unsupported_types(output_file: Path, extra_args: list
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 def test_main_msgspec_float_multiple_of(output_file: Path, entrypoint: str) -> None:
     name = "msgspec_float_multiple_of"
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         if entrypoint == "cli":
             _run_jsonschema(
                 output_file,
@@ -31515,8 +31465,7 @@ def test_main_msgspec_union_member_constraints(output_file: Path, stem: str) -> 
     so the union keeps its members. Collapsing a root model moves its warning to the field that inlines it.
     """
     name = "msgspec_union_member_constraints"
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / f"{name}.json",
@@ -32203,8 +32152,7 @@ def test_msgspec_unused_enum_generation(output_file: Path, entrypoint: str) -> N
     import msgspec
 
     input_path = JSON_SCHEMA_DATA_PATH / "msgspec_enum_diagnostics/unused.json"
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         if entrypoint == "cli":
             _run_jsonschema(
                 output_file,
@@ -33161,26 +33109,27 @@ def test_explicit_alias_names_external_namespace_precedence(
     for entrypoint in ("api", "cli"):
         if entrypoint == "cli":
             _run_jsonschema(output_file, input_path, *(args or ()), name="model")
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            with _generated_model(output_file, "namespace_output", "Root") as root_model:
-                value = root_model.model_validate(
-                    json.loads(
-                        (JSON_SCHEMA_DATA_PATH.parent / "payloads" / "explicit_alias_namespace_input.json").read_text()
-                    )
+        with (
+            capture_warnings() as caught,
+            _generated_model(output_file, "namespace_output", "Root") as root_model,
+        ):
+            value = root_model.model_validate(
+                json.loads(
+                    (JSON_SCHEMA_DATA_PATH.parent / "payloads" / "explicit_alias_namespace_input.json").read_text()
                 )
-                child = type(value.child)
-                result = json.dumps(
-                    {
-                        "bases": [base.__name__ for base in child.__bases__],
-                        "namespaces": child.model_config["protected_namespaces"],
-                        "fields": list(child.model_fields),
-                        "attribute": value.child.model_validate,
-                        "dump": value.model_dump(by_alias=True),
-                        "warnings": [str(w.message) for w in caught],
-                    },
-                    indent=2,
-                )
+            )
+            child = type(value.child)
+            result = json.dumps(
+                {
+                    "bases": [base.__name__ for base in child.__bases__],
+                    "namespaces": child.model_config["protected_namespaces"],
+                    "fields": list(child.model_fields),
+                    "attribute": value.child.model_validate,
+                    "dump": value.model_dump(by_alias=True),
+                    "warnings": [str(w.message) for w in caught],
+                },
+                indent=2,
+            )
         assert_output(
             f"{result}\n",
             name="runtime",
@@ -35144,9 +35093,8 @@ def test_nested_schema_resources(tmp_path: Path, case: str, entrypoint: str, for
             input_value = urlparse(url)
         with (
             assert_inputs_not_mutated({"schema": schema}),
-            warnings.catch_warnings(record=True) as recorded_warnings,
+            capture_warnings(UserWarning) as recorded_warnings,
         ):
-            warnings.simplefilter("always", UserWarning)
             if entrypoint.endswith("cli"):
                 run_main_with_args([
                     *(["--url", url] if entrypoint == "url-cli" else ["--input", str(source)]),
@@ -35219,8 +35167,7 @@ def test_schema_resource_identifier_versions(
     output_file: Path, entrypoint: str, strict_refs: bool, case: dict[str, str]
 ) -> None:
     source = JSON_SCHEMA_DATA_PATH / "nested_resources" / case["source"] / "root.json"
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded_warnings:
         if entrypoint == "cli":
             _run_jsonschema(
                 output_file,
@@ -35520,8 +35467,7 @@ def test_optional_nested_factory_constructor_requirements(
     if "custom_template_dir" in options:
         options["custom_template_dir"] = NESTED_FACTORY_DATA / options["custom_template_dir"]
         args[-1] = str(options["custom_template_dir"])
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         if entrypoint == "cli":
             _run_jsonschema(
                 output_file,
@@ -36125,8 +36071,7 @@ def test_numeric_allof_types(
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
     source = JSON_SCHEMA_DATA_PATH / "numeric_allof_types" / f"{case}.json"
     schema = json.loads(source.read_text())
-    with warnings.catch_warnings(record=True) as captured:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as captured:
         if entrypoint == "cli":
             args = ["--disable-timestamp", "--allof-merge-mode", merge_mode.value, "--intersect-allof-keywords"]
             if field_constraints:
@@ -36181,8 +36126,7 @@ def test_numeric_allof_types_without_option(
 
     The output is that of 0.86.0, and no warning says that no value satisfies every part.
     """
-    with warnings.catch_warnings(record=True) as captured:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as captured:
         _run_jsonschema(
             output_file,
             JSON_SCHEMA_DATA_PATH / "numeric_allof_types" / f"{case}.json",
@@ -38271,8 +38215,7 @@ def test_main_jsonschema_ignore_ref_siblings_by_schema_version_identifier_and_im
     ``x-python-import`` beside the ``$ref`` of ``Address`` types ``address`` as ``IPv4Address``; with it both are read
     as their targets, the three-character string ``Name``.
     """
-    with warnings.catch_warnings(record=True) as records:
-        warnings.simplefilter("always", DanglingRefWarning)
+    with capture_warnings(DanglingRefWarning) as records:
         _run_jsonschema(
             output_file,
             "ref_siblings_ignored_identifier_draft07.json",
@@ -38371,8 +38314,7 @@ def test_naming_strategy_definitions_first_beside_a_resolver_that_names_models()
     class NamingParser(JsonSchemaParser):
         _model_resolver_factory = staticmethod(NamingResolver)
 
-    with warnings.catch_warnings(record=True) as records:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as records:
         output = NamingParser(
             JSON_SCHEMA_DATA_PATH / "duplicate_name_suffix_every_collision.json",
             naming_strategy=NamingStrategy.DefinitionsFirst,

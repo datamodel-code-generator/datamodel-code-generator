@@ -24,7 +24,7 @@ from datamodel_code_generator.arguments import arg_parser
 from datamodel_code_generator.config import GenerateConfig
 from datamodel_code_generator.experimental import EXPERIMENTAL_FEATURES
 from datamodel_code_generator.preset import get_preset_infos
-from tests.conftest import MockHttpxResponse, assert_httpx_get_kwargs, assert_output, stored_expected
+from tests.conftest import MockHttpxResponse, assert_httpx_get_kwargs, assert_output, capture_warnings, stored_expected
 from tests.main.conftest import (
     DATA_PATH,
     EXPECTED_MAIN_PATH,
@@ -1572,8 +1572,7 @@ def test_naming_hint(
         shutil.copy(INPUT_PATH / name, tmp_path / name)
     if pyproject:
         (tmp_path / "pyproject.toml").write_text(f"[tool.datamodel-codegen]\n{pyproject}\n", encoding="utf-8")
-    with chdir(tmp_path), warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", NamingHintWarning)
+    with chdir(tmp_path), capture_warnings(NamingHintWarning) as recorded:
         run_main_with_args(
             ["--input", input_name, "--input-file-type", "openapi", "--output", "models.py", *options],
             expected_exit=expected_exit,
@@ -1600,8 +1599,7 @@ def test_naming_hint_batch_jobs(selection: list[str], tmp_path: Path) -> None:
         'jobs.shop = {input = "naming_hint.yaml", output = "shop.py"}\n',
         encoding="utf-8",
     )
-    with chdir(tmp_path), warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", NamingHintWarning)
+    with chdir(tmp_path), capture_warnings(NamingHintWarning) as recorded:
         run_main_with_args(selection)
     assert_output(_naming_hints(recorded))
 
@@ -1630,8 +1628,7 @@ def test_naming_hint_as_error(arguments: list[str], output: str, tmp_path: Path)
 
 
 def test_naming_hint_not_shown_by_generate(tmp_path: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", NamingHintWarning)
+    with capture_warnings(NamingHintWarning) as recorded:
         generate(
             INPUT_PATH / "naming_hint.yaml",
             config=GenerateConfig(input_file_type="openapi", output=tmp_path / "models.py", formatters=["builtin"]),

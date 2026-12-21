@@ -6,7 +6,6 @@ import os
 import re
 import shutil
 import sys
-import warnings
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -16,7 +15,7 @@ import pytest
 from datamodel_code_generator import generate
 from datamodel_code_generator.__main__ import Exit, main
 from datamodel_code_generator.format import Formatter
-from tests.conftest import _format_diff, _normalize_line_endings, assert_warnings_contain
+from tests.conftest import _format_diff, _normalize_line_endings, assert_warnings_contain, capture_warnings
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Sequence
@@ -250,8 +249,7 @@ def _assert_builtin_generate_formatter_parity(
     if expected_warnings is None:
         generate(input_=input_, **builtin_options)
     else:
-        with warnings.catch_warnings(record=True) as warning_records:
-            warnings.simplefilter("always")
+        with capture_warnings() as warning_records:
             generate(input_=input_, **builtin_options)
         assert_warnings_contain(warning_records, *expected_warnings)
     _assert_same_generated_python(output_path, builtin_output_path)

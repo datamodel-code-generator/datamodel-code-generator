@@ -5,7 +5,6 @@ from __future__ import annotations
 import inspect
 import json
 import typing
-import warnings
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Final, TypeAlias
@@ -15,6 +14,7 @@ from fastapi.testclient import TestClient
 
 from tests.api_generation.support.fastapi_server import _generate, _import
 from tests.api_generation.support.generated_packages import forget_generated
+from tests.conftest import capture_warnings
 
 if TYPE_CHECKING:
     import pytest
@@ -167,8 +167,7 @@ def prefixes(packages: dict[str, Any]) -> list[str]:
     outer = APIRouter(prefix="/outer")
     outer.include_router(_connected(items.build_router, prefix="/inner"))
     app.include_router(outer, prefix="/api")
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
+    with capture_warnings() as caught:
         document = app.openapi()
     lines = [f"warning {warning.message}" for warning in caught]
     lines.extend(_summary(document))
@@ -304,8 +303,7 @@ def fastapi_openapi_report(case_name: str, root: Path, monkeypatch: pytest.Monke
     imported: dict[str, Any] = {}
     try:
         for name in names:
-            with warnings.catch_warnings(record=True) as recorded:
-                warnings.simplefilter("always", UserWarning)
+            with capture_warnings(UserWarning) as recorded:
                 _generate(PACKAGES[name], "pydantic_v2.BaseModel", root, f"docs_{name}")
             lines.extend(f"{item.category.__name__}: {item.message}" for item in recorded)
             imported[name] = _import(f"docs_{name}")[0]

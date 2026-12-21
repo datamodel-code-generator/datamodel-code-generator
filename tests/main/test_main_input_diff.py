@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import warnings
 from typing import TYPE_CHECKING
 
 import jsonschema
@@ -16,7 +15,7 @@ from datamodel_code_generator.__main__ import (
     _compare_generated_outputs,
     _write_comparison_output,
 )
-from tests.conftest import assert_directory_content, assert_output, stored_expected
+from tests.conftest import assert_directory_content, assert_output, capture_warnings, stored_expected
 from tests.main.conftest import DATA_PATH, InputFileTypeLiteral, run_main_and_assert, run_main_with_args
 
 if TYPE_CHECKING:
@@ -201,8 +200,7 @@ def test_diff_against_reports_changed_single_file_without_writing_virtual_output
 def test_diff_against_reports_type_overrides_keys_that_match_nothing_of_the_current_input(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_and_assert(
             input_path=OPENAPI_INPUT_DIFF_PATH / "model_name_map_new.yaml",
             output_path=output_file,
@@ -227,8 +225,7 @@ def test_diff_against_reports_type_overrides_keys_that_match_nothing_of_the_curr
 def test_diff_against_reports_model_name_map_keys_that_match_no_model_of_the_current_input(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_and_assert(
             input_path=OPENAPI_INPUT_DIFF_PATH / "model_name_map_new.yaml",
             output_path=output_file,

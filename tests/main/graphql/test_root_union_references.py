@@ -4,14 +4,13 @@ from __future__ import annotations
 
 import json
 import sys
-import warnings
 from typing import TYPE_CHECKING, get_type_hints
 
 import pytest
 from graphql import build_schema, graphql_sync, validate_schema
 
 from datamodel_code_generator import DataModelType, InputFileType, PythonVersion
-from tests.conftest import assert_output
+from tests.conftest import assert_output, capture_warnings
 from tests.main.conftest import (
     DATA_PATH,
     GRAPHQL_DATA_PATH,
@@ -31,8 +30,7 @@ def test_graphql_root_union_references(
     case: str, entrypoint: str, output_model_type: DataModelType, output_file: Path
 ) -> None:
     input_path = GRAPHQL_DATA_PATH / f"root_union_{case}.graphql"
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         if entrypoint == "cli":
             run_main_and_assert(
                 input_path=input_path,

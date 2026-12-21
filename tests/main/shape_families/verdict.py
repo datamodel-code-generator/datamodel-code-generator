@@ -39,7 +39,6 @@ import hashlib
 import itertools
 import json
 import sys
-import warnings
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -49,6 +48,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from datamodel_code_generator.format import PythonVersion
 from datamodel_code_generator.preset import latest_preset_name
+from tests.conftest import capture_warnings
 from tests.main.conftest import _generated_model, run_main_with_args
 from tests.main.payload_validation import PayloadBackend, PayloadRuntime, SchemaCase, source_schema_validator
 from tests.main.payload_validation.neighbours import model_verdict, value_neighbours
@@ -375,8 +375,7 @@ def _generate(
         *CONTRACTS[contract],
         *extra,
     ]
-    with warnings.catch_warnings(record=True):
-        warnings.simplefilter("always")
+    with capture_warnings():
         run_main_with_args(args)
     return output
 
@@ -407,8 +406,7 @@ def _loaded(output: Path, names: Sequence[str], backend: str) -> Generator[list[
     module_name = "shape_families_" + hashlib.sha256(str(output).encode()).hexdigest()[:16]
     with contextlib.ExitStack() as stack:
         try:
-            with warnings.catch_warnings(record=True):
-                warnings.simplefilter("always")
+            with capture_warnings():
                 stack.enter_context(_generated_model(output, module_name, names[0]))
                 runtimes = [_runtime(getattr(sys.modules[module_name], name), backend) for name in names]
         except Exception as error:
@@ -430,15 +428,13 @@ def _strict_verdict(runtime: PayloadRuntime, payload: object) -> str:
 
 def lax_verdicts(runtime: PayloadRuntime, known: Truth) -> tuple[str, ...]:
     """Return the model's verdict on each payload of a pool, in the default (lax) mode."""
-    with warnings.catch_warnings(record=True):
-        warnings.simplefilter("always")
+    with capture_warnings():
         return tuple(model_verdict(runtime, payload) for payload in known.payloads)
 
 
 def strict_verdicts(runtime: PayloadRuntime, known: Truth) -> tuple[str, ...]:
     """Return the model's verdict on each payload of a pool, in strict mode over its JSON text."""
-    with warnings.catch_warnings(record=True):
-        warnings.simplefilter("always")
+    with capture_warnings():
         return tuple(_strict_verdict(runtime, payload) for payload in known.payloads)
 
 
@@ -450,8 +446,7 @@ def _witnesses(
     A payload holding null is judged for ``accepts-invalid`` only where ``judges_null`` says so (the null table).
     """
     witnesses: dict[str, list[object]] = {}
-    with warnings.catch_warnings(record=True):
-        warnings.simplefilter("always")
+    with capture_warnings():
         for payload, valid, verdict in zip(known.payloads, known.valid, verdicts, strict=True):
             if verdict.startswith("raises"):
                 witnesses.setdefault(MODEL_RAISES, []).append(payload)

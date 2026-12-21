@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import warnings
 from pathlib import Path
 
 import pytest
@@ -22,7 +21,7 @@ from datamodel_code_generator.deprecations import (
     render_release_note_deprecations,
     warn_deprecated,
 )
-from tests.conftest import assert_output, assert_warnings_do_not_contain
+from tests.conftest import assert_output, assert_warnings_do_not_contain, capture_warnings
 
 
 def test_deprecation_registry_has_stable_required_metadata() -> None:
@@ -112,8 +111,7 @@ def test_scheduled_deprecation_release_note_and_warning(monkeypatch: pytest.Monk
     )
     monkeypatch.setitem(DEPRECATIONS, scheduled.id, scheduled)
 
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         warn_deprecated(scheduled.id)
 
     assert_warnings_do_not_contain(recorded_warnings, scheduled.message)
@@ -137,8 +135,7 @@ def _emit_deprecation_warning() -> None:
 
 
 def test_warn_deprecated_points_to_caller() -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _emit_deprecation_warning()
 
     assert len(recorded_warnings) == 1
@@ -146,8 +143,7 @@ def test_warn_deprecated_points_to_caller() -> None:
 
 
 def test_warn_deprecated_takes_an_explicit_stacklevel() -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         warn_deprecated("cli.parent-scoped-naming", stacklevel=1)
 
     assert len(recorded_warnings) == 1

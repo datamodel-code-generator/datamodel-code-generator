@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import random
-import warnings
 from math import isnan
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -15,7 +14,7 @@ from yaml.constructor import BaseConstructor
 
 from datamodel_code_generator._source import load_yaml
 from datamodel_code_generator.util import _fast_construct_document, get_pure_safe_loader, get_safe_loader
-from tests.conftest import assert_output
+from tests.conftest import assert_output, capture_warnings
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -86,8 +85,7 @@ def _error_message(exc: Exception) -> str:
 
 def _construct(text: str, loader_class: type, *, standard: bool) -> tuple[Any, str | None, list[tuple[str, str]]]:
     loader = loader_class(text)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
+    with capture_warnings() as caught:
         try:
             node = loader.get_single_node()
             if node is None:
@@ -298,8 +296,7 @@ def test_fast_constructor_preserves_custom_map_seq_constructors(  # noqa: PLR091
     fast_data = fast[0]
 
     callback_log.clear()
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
+    with capture_warnings() as caught:
         public_data = yaml.load(text, Loader=CustomMapSeqFastSafeLoader)
     public = (public_data, None, [(str(item.message), item.category.__name__) for item in caught])
     public_callbacks = ",".join(callback_log)
@@ -359,8 +356,7 @@ def test_fast_constructor_preserves_custom_map_seq_constructors(  # noqa: PLR091
     fast_error_callbacks = ",".join(callback_log)
 
     callback_log.clear()
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
+    with capture_warnings() as caught:
         try:
             public_error_data, public_error_message = yaml.load(error_text, Loader=CustomMapSeqFastSafeLoader), None
         except Exception as exc:  # noqa: BLE001

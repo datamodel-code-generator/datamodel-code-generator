@@ -9,7 +9,6 @@ import inspect
 import json
 import re
 import shutil
-import warnings
 from collections import defaultdict
 from contextlib import contextmanager
 from datetime import datetime, time
@@ -23,6 +22,7 @@ from datamodel_code_generator import Error, SchemaParseError, generate
 from tests.api_generation.support.client_generation import generate_client, generator_warnings, model_config
 from tests.api_generation.support.fastapi_generation import server_options
 from tests.api_generation.support.generated_packages import generated_root, import_generated, import_generated_codecs
+from tests.conftest import capture_warnings
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -477,8 +477,7 @@ class _NativeServerCases:
             else:
                 value = adapter.validate_python(value)
         self.results[case["name"]] = value
-        with warnings.catch_warnings(record=True) as observed:
-            warnings.simplefilter("always", UserWarning)
+        with capture_warnings(UserWarning) as observed:
             encoded = adapter.dump_json(value, by_alias=True, exclude_unset=True).decode()
         encoded = json.dumps(_unordered_json(value, json.loads(encoded)), separators=(",", ":"), ensure_ascii=False)
         fields_set = getattr(value, "model_fields_set", None)
@@ -511,8 +510,7 @@ def builtin_codec_report(source: Path, cases: Path, root: Path, *, server: bool 
         refused = generate_package(source, fixture, root / "refused", backend, refusal_config, server=server)
         lines.extend(f"refused {line}" for line in refused or ["nothing"])
     accepted = root / "accepted"
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as caught:
         diagnostics = generate_package(source, fixture, accepted, backend, fixture.get("config", {}), server=server)
     lines.extend(generator_warnings(caught))
     if diagnostics:
@@ -541,8 +539,7 @@ def backend_comparison_report(source: Path, cases: Path, root: Path) -> str:
     for backend in fixture["backends"]:
         package = f"{fixture['package']}_{backend.replace('.', '_').lower()}"
         directory = root / package
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always", UserWarning)
+        with capture_warnings(UserWarning) as caught:
             diagnostics = generate_package(source, {**fixture, "package": package}, directory, backend, {})
         lines.extend(f"{backend} {line}" for line in generator_warnings(caught))
         if diagnostics:
@@ -627,8 +624,7 @@ def builtin_codec_startup_report(source: Path, cases: Path, root: Path, *, serve
     fixture = json.loads(cases.read_text(encoding="utf-8"))
     package, backend = fixture["package"], fixture["backend"]
     generated = root / "generated"
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as caught:
         diagnostics = generate_package(source, fixture, generated, backend, fixture.get("config", {}), server=server)
     warned = generator_warnings(caught)
     if diagnostics:

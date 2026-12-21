@@ -14,7 +14,7 @@ import yaml
 
 from datamodel_code_generator.__main__ import Exit
 from datamodel_code_generator.util import get_safe_loader, get_yaml_backend, get_yaml_parse_errors
-from tests.conftest import assert_output
+from tests.conftest import assert_output, capture_warnings
 from tests.main.conftest import (
     OPEN_API_DATA_PATH,
     PYDANTIC_V2_ARGS,
@@ -141,8 +141,7 @@ def test_main_yaml_deprecated_bool_auto_warns_at_inference_and_parse(
     the formatter parity check is left out.
     """
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(output_file, YAML_DATA_PATH / "deprecated_bool.yaml")
     assert_output(
         "".join(
@@ -357,8 +356,7 @@ def test_main_yaml_1_1_numbers_still_refused(output_file: Path, capsys: pytest.C
     not, so the run ends with the error of its first reading, which names the pattern read as 0.0, and shows no
     warning of the read-again, such as the one of the format `guidish` that the first reading never reached.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             output_file,
             YAML_1_1_NUMBERS_PATH / "still_refused.yaml",
@@ -387,8 +385,7 @@ def test_main_yaml_1_1_numbers_document_roles(output_file: Path, monkeypatch: py
     generation is recorded, so the second one of the formatter parity check is left out.
     """
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             output_file,
             OPEN_API_DATA_PATH / "anchor_object_documents" / "held_after_pointer" / "yaml_numbers_api.yaml",

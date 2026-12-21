@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import warnings
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -19,7 +18,7 @@ from datamodel_code_generator import (
 from datamodel_code_generator.format import Formatter
 from datamodel_code_generator.model.pydantic_v2 import UnionMode
 from tests.checks.requirements import config_keys_without_requirement, constructs_out_of_step
-from tests.conftest import assert_output
+from tests.conftest import assert_output, capture_warnings
 from tests.main.conftest import OPEN_API_DATA_PATH, XML_SCHEMA_DATA_PATH, run_main_with_args
 
 if TYPE_CHECKING:
@@ -222,8 +221,7 @@ CASES = [
 
 def _floor_warnings(input_: Path | dict[str, Any], **options: Any) -> str:
     """Generate the models and return every warning that states the Pydantic release they need, one per line."""
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         generate(input_, disable_timestamp=True, formatters=[Formatter.BUILTIN], **options)
     return "".join(
         f"{record.message}\n" for record in recorded if str(record.message).startswith("The generated models need")
@@ -258,8 +256,7 @@ def test_pydantic_floor_command_line(
     schema = tmp_path / "schema.json"
     schema.write_text('{"type": "object", "properties": {"name": {"type": "string", "pattern": "^(?!x)[a-z]+$"}}}')
     common = ["--target-pydantic-version", "2", "--disable-timestamp", "--formatters", "builtin"]
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         if command == "check":
             args = ["--input", str(schema), "--output", str(output_file), "--input-file-type", "jsonschema", *common]
             run_main_with_args(args, capsys=capsys)

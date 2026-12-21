@@ -44,7 +44,6 @@ import os
 import re
 import subprocess
 import sys
-import warnings
 from dataclasses import dataclass
 from functools import partial
 from itertools import starmap
@@ -57,6 +56,7 @@ import pytest
 from datamodel_code_generator import DataModelType
 from datamodel_code_generator.parser.jsonschema import JsonSchemaObject
 from tests.checks.areas import Area, read_modes
+from tests.conftest import capture_warnings
 from tests.main.conftest import EXPERIMENTAL_MISSING_IMPORT_WARNING
 from tests.main.payload_validation import (
     SCHEMA_CASES,
@@ -505,8 +505,7 @@ def dump(runtime: PayloadRuntime, value: object) -> object:
 def round_trip_kind(runtime: PayloadRuntime, payload: object) -> str | None:
     """Return how the dump of an accepted payload's value fails the round trip, or None when it validates equal."""
     value = runtime.validate_python(payload)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
+    with capture_warnings() as caught:
         dumped = dump(runtime, value)
     verdict = model_verdict(runtime, dumped)
     equal = verdict == "accepts" and runtime.validate_python(dumped) == value

@@ -17,7 +17,6 @@ from __future__ import annotations
 import difflib
 import json
 import shutil
-import warnings
 from collections import defaultdict
 from contextlib import contextmanager
 from itertools import product
@@ -36,6 +35,7 @@ from tests.api_generation.support.client_generation import (
     model_config,
     render_client,
 )
+from tests.conftest import capture_warnings
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterator
@@ -165,8 +165,7 @@ def _renders(
             backend: str = backend,
             model: dict = model,
         ) -> tuple[list[str], Modules]:
-            with warnings.catch_warnings(record=True) as caught:
-                warnings.simplefilter("always")
+            with capture_warnings() as caught:
                 try:
                     diagnostics, modules = render_client(
                         source,
@@ -183,8 +182,7 @@ def _renders(
             return [*generator_warnings(caught), *(f"diagnostic {item}" for item in diagnostics)], modules
 
         def ordinary(name: str, *, backend: str = backend, model: dict = model) -> Path:
-            with warnings.catch_warnings(record=True) as caught:
-                warnings.simplefilter("always")
+            with capture_warnings() as caught:
                 generate(source, config=model_config(root / name / models, backend, model))
             generator_warnings(caught)
             return root / name

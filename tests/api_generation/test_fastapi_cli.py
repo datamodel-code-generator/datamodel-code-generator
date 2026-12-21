@@ -31,6 +31,7 @@ from scripts.build_docs_examples import read_with_newest_preset
 from tests.conftest import (
     assert_directory_content,
     assert_output,
+    capture_warnings,
     freeze_time,
 )
 from tests.data.python.custom_formatters.shift_frozen_time import CodeFormatter
@@ -351,8 +352,7 @@ def test_fastapi_cli_check_outputs(
         (path := tmp_path / name).write_text(path.read_text(encoding=encoding), encoding=encoding, newline=newline)
     for name in case.get("binary", ()):
         (tmp_path / name).write_bytes((CLI / "non-text.dat").read_bytes())
-    with warnings.catch_warnings(record=True) as regenerated:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as regenerated:
         if case.get("regenerate"):
             run_main_case(
                 output,
@@ -428,8 +428,7 @@ def test_fastapi_cli_generation_json(
     for name, text in case.get("write", {}).items():
         (path := tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding=encoding)
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         run_main_case(
             model,
             source,
@@ -449,8 +448,7 @@ def test_fastapi_cli_generation_json(
         if published in case.get("published", ()):
             assert_output((tmp_path / published).read_text(encoding="utf-8"), name=role)
     stale = case.get("stale")
-    with warnings.catch_warnings(record=True) as checked:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as checked:
         run_main_case(
             model,
             source,
@@ -1057,8 +1055,7 @@ def test_fastapi_cli_model_option_warning(
 def test_fastapi_cli_disable_warnings(options: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path)
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", FutureWarning)
+    with capture_warnings(FutureWarning) as recorded:
         run_main_with_args(
             [
                 *("--input", "pets.yaml", "--input-file-type", "openapi", "--output", "models.py"),
@@ -1310,8 +1307,7 @@ def test_fastapi_cli_input_diff_model_name_map_warnings(
     monkeypatch.chdir(tmp_path)
     _copy(tmp_path)
     shutil.copy2(CLI / "pets-baseline.yaml", tmp_path / "pets-baseline.yaml")
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             Path("models.py"),
             Path("pets.yaml"),
@@ -1549,8 +1545,7 @@ def test_fastapi_cli_naming_hint(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     shutil.copy2(DATA / "recommend_options" / "naming_hint.yaml", tmp_path / "naming_hint.yaml")
     lines = []
     for run, options in (("generate", []), ("check", ["--check"])):
-        with warnings.catch_warnings(record=True) as recorded:
-            warnings.simplefilter("always", NamingHintWarning)
+        with capture_warnings(NamingHintWarning) as recorded:
             run_main_with_args(["--input", "naming_hint.yaml", *DOC_OPTIONS, *options])
         lines.append(f"# {run} run")
         lines.extend(
@@ -1605,8 +1600,7 @@ def test_fastapi_cli_shadowed_modules(
         ("unchanged", [], Exit.OK),
         ("check", ["--check"], check),
     ):
-        with warnings.catch_warnings(record=True) as recorded:
-            warnings.simplefilter("always", UserWarning)
+        with capture_warnings(UserWarning) as recorded:
             run_main_with_args([*arguments, *options], expected_exit=expected_exit)
         lines.append(f"# {run} run")
         lines.extend(
@@ -1637,8 +1631,7 @@ def test_fastapi_cli_jobs_json(
     with (tmp_path / "server" / "services.py").open("a", encoding="utf-8") as services:
         services.write("# edited\n")
     (tmp_path / "server" / "README.md").unlink()
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         run_main_with_args(["--all-jobs", "--check", "--output-format", "json"], expected_exit=Exit.DIFF)
         checked = capsys.readouterr()
         lines.append(f"check warnings {len(recorded)}; stderr {checked.err!r}")

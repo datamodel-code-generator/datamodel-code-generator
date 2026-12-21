@@ -15,7 +15,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from datamodel_code_generator import DataModelType
 from tests.capabilities import needs
-from tests.conftest import assert_output
+from tests.conftest import assert_output, capture_warnings
 from tests.main.conftest import (
     DATA_PATH,
     EXPERIMENTAL_MISSING_IMPORT_WARNING,
@@ -319,8 +319,7 @@ def _assert_shape_output(
     output_file: Path, stem: str, backend: DataModelType, options: tuple[str, ...], option_args: tuple[str, ...]
 ) -> None:
     input_path = OUTPUT_DOCUMENTS[stem]
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         run_main_and_assert(
             input_path=input_path,
             output_path=output_file,

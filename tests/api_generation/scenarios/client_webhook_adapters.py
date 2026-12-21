@@ -15,7 +15,6 @@ import hmac
 import importlib
 import subprocess
 import sys
-import warnings
 from base64 import b64decode
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone, tzinfo
@@ -32,6 +31,7 @@ from tests.api_generation.scenarios.client_webhooks import (
     shown,
 )
 from tests.api_generation.support.client_runtime import describe, record
+from tests.conftest import capture_warnings
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -493,8 +493,7 @@ def _fenced(hooks: Adapters, label: str, vector: Vector, verifier: Any) -> None:
     results = []
     for asynchronous in (False, True):
         arguments = {"verifier": verifier, "now": vector.now}
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
+        with capture_warnings() as caught:
             if asynchronous:
                 result = outcome(
                     lambda arguments=arguments: asyncio.run(

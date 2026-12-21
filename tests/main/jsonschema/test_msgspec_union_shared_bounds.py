@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import warnings
 from typing import TYPE_CHECKING, Any
 
 import msgspec
@@ -12,7 +11,7 @@ from jsonschema import Draft202012Validator
 from jsonschema import ValidationError as SchemaValidationError
 
 from tests.capabilities import needs
-from tests.conftest import assert_output
+from tests.conftest import assert_output, capture_warnings
 from tests.main.conftest import (
     BUILTIN_NO_TS_ARGS,
     DATA_PATH,
@@ -109,8 +108,7 @@ def _generate_and_decode(
 
     Each payload is checked against the schema first: the valid ones must pass, the invalid ones must fail.
     """
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         run_main_and_assert(
             input_path=input_path,
             output_path=output_file,

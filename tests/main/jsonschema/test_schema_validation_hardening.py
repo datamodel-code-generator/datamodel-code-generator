@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import json
-import warnings
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from datamodel_code_generator.__main__ import Exit
-from tests.conftest import assert_output
+from tests.conftest import assert_output, capture_warnings
 from tests.main.conftest import BUILTIN_NO_TS_ARGS, JSON_SCHEMA_DATA_PATH, PYDANTIC_V2_ARGS, run_main_case
 
 if TYPE_CHECKING:
@@ -86,8 +85,7 @@ def test_main_jsonschema_enum_names_beside_null(
 
     A list that gives null an entry shifts the entries of the values after null, which is reported.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "enum_names_beside_null.json",

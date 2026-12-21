@@ -16,6 +16,7 @@ from datamodel_code_generator.parser.schema_version import (
     detect_openapi_version,
 )
 from datamodel_code_generator.parser.xmlschema import detect_xmlschema_version
+from tests.conftest import capture_warnings
 
 JSON_SCHEMA_DATA_PATH = Path(__file__).parent.parent / "data" / "jsonschema"
 XML_SCHEMA_DATA_PATH = Path(__file__).parent.parent / "data" / "xmlschema"
@@ -704,7 +705,6 @@ def test_openapi_schema_paths_unchanged() -> None:
 
 
 def test_nullable_keyword_openapi_31_strict_warning() -> None:
-    import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaObject
     from datamodel_code_generator.parser.openapi import OpenAPIParser
@@ -717,8 +717,7 @@ def test_nullable_keyword_openapi_31_strict_warning() -> None:
     )
     obj = JsonSchemaObject(type="string", nullable=True)
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         parser.get_data_type(obj)
         assert len(w) == 1
         assert issubclass(w[0].category, DeprecationWarning)
@@ -726,7 +725,6 @@ def test_nullable_keyword_openapi_31_strict_warning() -> None:
 
 
 def test_nullable_keyword_openapi_30_no_warning() -> None:
-    import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaObject
     from datamodel_code_generator.parser.openapi import OpenAPIParser
@@ -739,15 +737,13 @@ def test_nullable_keyword_openapi_30_no_warning() -> None:
     )
     obj = JsonSchemaObject(type="string", nullable=True)
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         parser.get_data_type(obj)
         deprecation_warnings = [x for x in w if issubclass(x.category, DeprecationWarning)]
         assert len(deprecation_warnings) == 0
 
 
 def test_nullable_keyword_openapi_31_lenient_no_warning() -> None:
-    import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaObject
     from datamodel_code_generator.parser.openapi import OpenAPIParser
@@ -760,15 +756,13 @@ def test_nullable_keyword_openapi_31_lenient_no_warning() -> None:
     )
     obj = JsonSchemaObject(type="string", nullable=True)
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         parser.get_data_type(obj)
         deprecation_warnings = [x for x in w if issubclass(x.category, DeprecationWarning)]
         assert len(deprecation_warnings) == 0
 
 
 def test_exclusive_as_number_strict_warning_draft4() -> None:
-    import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
@@ -779,8 +773,7 @@ def test_exclusive_as_number_strict_warning_draft4() -> None:
     )
     raw_schema = {"type": "number", "exclusiveMinimum": 5}
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         parser._check_version_specific_features(raw_schema, ["test"])
         user_warnings = [x for x in w if issubclass(x.category, UserWarning)]
         assert len(user_warnings) == 1
@@ -788,7 +781,6 @@ def test_exclusive_as_number_strict_warning_draft4() -> None:
 
 
 def test_exclusive_as_bool_strict_warning_draft7() -> None:
-    import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
@@ -799,8 +791,7 @@ def test_exclusive_as_bool_strict_warning_draft7() -> None:
     )
     raw_schema = {"type": "number", "minimum": 5, "exclusiveMinimum": True}
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         parser._check_version_specific_features(raw_schema, ["test"])
         user_warnings = [x for x in w if issubclass(x.category, UserWarning)]
         assert len(user_warnings) == 1
@@ -808,7 +799,6 @@ def test_exclusive_as_bool_strict_warning_draft7() -> None:
 
 
 def test_prefix_items_strict_warning_draft7() -> None:
-    import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaObject, JsonSchemaParser
 
@@ -822,8 +812,7 @@ def test_prefix_items_strict_warning_draft7() -> None:
         prefixItems=[JsonSchemaObject(type="string"), JsonSchemaObject(type="number")],
     )
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         parser._check_array_version_features(obj, ["test"])
         user_warnings = [x for x in w if issubclass(x.category, UserWarning)]
         assert len(user_warnings) == 1
@@ -831,7 +820,6 @@ def test_prefix_items_strict_warning_draft7() -> None:
 
 
 def test_items_array_strict_warning_2020_12() -> None:
-    import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaObject, JsonSchemaParser
 
@@ -845,8 +833,7 @@ def test_items_array_strict_warning_2020_12() -> None:
         items=[JsonSchemaObject(type="string"), JsonSchemaObject(type="number")],
     )
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         parser._check_array_version_features(obj, ["test"])
         user_warnings = [x for x in w if issubclass(x.category, UserWarning)]
         assert len(user_warnings) == 1
@@ -854,7 +841,6 @@ def test_items_array_strict_warning_2020_12() -> None:
 
 
 def test_boolean_schema_strict_warning_draft4() -> None:
-    import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
@@ -864,8 +850,7 @@ def test_boolean_schema_strict_warning_draft4() -> None:
         schema_version_mode=VersionMode.Strict,
     )
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         parser._check_version_specific_features(True, ["test"])
         user_warnings = [x for x in w if issubclass(x.category, UserWarning)]
         assert len(user_warnings) == 1
@@ -873,7 +858,6 @@ def test_boolean_schema_strict_warning_draft4() -> None:
 
 
 def test_boolean_schema_no_warning_draft7() -> None:
-    import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
@@ -883,15 +867,13 @@ def test_boolean_schema_no_warning_draft7() -> None:
         schema_version_mode=VersionMode.Strict,
     )
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         parser._check_version_specific_features(True, ["test"])
         user_warnings = [x for x in w if issubclass(x.category, UserWarning)]
         assert len(user_warnings) == 0
 
 
 def test_read_only_strict_warning_draft6() -> None:
-    import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
@@ -902,8 +884,7 @@ def test_read_only_strict_warning_draft6() -> None:
     )
     raw_schema = {"type": "string", "readOnly": True}
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         parser._check_version_specific_features(raw_schema, ["test"])
         user_warnings = [x for x in w if issubclass(x.category, UserWarning)]
         assert len(user_warnings) == 1
@@ -911,7 +892,6 @@ def test_read_only_strict_warning_draft6() -> None:
 
 
 def test_write_only_strict_warning_draft4() -> None:
-    import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
@@ -922,8 +902,7 @@ def test_write_only_strict_warning_draft4() -> None:
     )
     raw_schema = {"type": "string", "writeOnly": True}
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         parser._check_version_specific_features(raw_schema, ["test"])
         user_warnings = [x for x in w if issubclass(x.category, UserWarning)]
         assert len(user_warnings) == 1
@@ -931,7 +910,6 @@ def test_write_only_strict_warning_draft4() -> None:
 
 
 def test_read_only_no_warning_draft7() -> None:
-    import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
@@ -942,15 +920,13 @@ def test_read_only_no_warning_draft7() -> None:
     )
     raw_schema = {"type": "string", "readOnly": True}
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         parser._check_version_specific_features(raw_schema, ["test"])
         user_warnings = [x for x in w if issubclass(x.category, UserWarning)]
         assert len(user_warnings) == 0
 
 
 def test_write_only_no_warning_openapi_30() -> None:
-    import warnings
 
     from datamodel_code_generator.parser.openapi import OpenAPIParser
 
@@ -961,15 +937,13 @@ def test_write_only_no_warning_openapi_30() -> None:
     )
     raw_schema = {"type": "string", "writeOnly": True}
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         parser._check_version_specific_features(raw_schema, ["test"])
         user_warnings = [x for x in w if issubclass(x.category, UserWarning)]
         assert len(user_warnings) == 0
 
 
 def test_version_checks_lenient_no_warnings() -> None:
-    import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 
@@ -980,8 +954,7 @@ def test_version_checks_lenient_no_warnings() -> None:
     )
     raw_schema = {"type": ["string", "null"], "exclusiveMinimum": 5}
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         parser._check_version_specific_features(raw_schema, ["test"])
         parser._check_version_specific_features(True, ["test"])
         user_warnings = [x for x in w if issubclass(x.category, UserWarning)]
@@ -1240,7 +1213,6 @@ def test_graphql_schema_version_not_supported() -> None:
 def test_e2e_exclusive_maximum_as_bool_strict_warning_draft7() -> None:
     import json
     import tempfile
-    import warnings
 
     from datamodel_code_generator import generate
 
@@ -1261,8 +1233,7 @@ def test_e2e_exclusive_maximum_as_bool_strict_warning_draft7() -> None:
         json.dump(schema, f)
         f.flush()
 
-        with warnings.catch_warnings(record=True) as w:
-            warnings.simplefilter("always")
+        with capture_warnings() as w:
             result = generate(
                 Path(f.name),
                 input_file_type=datamodel_code_generator.InputFileType.JsonSchema,
@@ -1277,7 +1248,6 @@ def test_e2e_exclusive_maximum_as_bool_strict_warning_draft7() -> None:
 def test_e2e_exclusive_maximum_as_number_strict_warning_draft4() -> None:
     import json
     import tempfile
-    import warnings
 
     from datamodel_code_generator import generate
 
@@ -1297,8 +1267,7 @@ def test_e2e_exclusive_maximum_as_number_strict_warning_draft4() -> None:
         json.dump(schema, f)
         f.flush()
 
-        with warnings.catch_warnings(record=True) as w:
-            warnings.simplefilter("always")
+        with capture_warnings() as w:
             result = generate(
                 Path(f.name),
                 input_file_type=datamodel_code_generator.InputFileType.JsonSchema,

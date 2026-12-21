@@ -6,7 +6,6 @@ import json
 import os
 import socket
 import threading
-import warnings
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ipaddress import IPv4Address, IPv6Address, ip_address
 from operator import itemgetter
@@ -50,6 +49,7 @@ from tests.conftest import (
     assert_output,
     assert_warnings_contain,
     assert_warnings_do_not_contain,
+    capture_warnings,
     stored_expected,
 )
 from tests.main.conftest import (
@@ -574,8 +574,7 @@ def test_cli_warning_names_a_remote_location_without_credentials_or_query(
         encoding="utf-8",
     )
     try:
-        with warnings.catch_warnings(record=True) as warning_records:
-            warnings.simplefilter("always")
+        with capture_warnings() as warning_records:
             run_main_with_args([
                 "--input",
                 str(root),

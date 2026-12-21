@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import json
-import warnings
 from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.conftest import assert_output
+from tests.conftest import assert_output, capture_warnings
 from tests.main.conftest import JSON_SCHEMA_DATA_PATH, _generated_model, run_main_and_assert
 
 if TYPE_CHECKING:
@@ -61,8 +60,7 @@ def test_root_model_type_alias_defaults(output_file: Path, extra_args: tuple[str
     defaults = {name: value["default"] for name, value in json.loads(SCHEMA.read_text())["properties"].items()}
     with _generated_model(output_file, "root_model_type_alias_defaults", "Settings") as settings:
         empty, given = settings(), settings.model_validate(defaults)
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
+        with capture_warnings() as caught:
             dump = empty.model_dump_json()
     assert_output(
         f"{dump}\n"

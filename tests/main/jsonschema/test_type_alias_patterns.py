@@ -5,7 +5,6 @@ from __future__ import annotations
 import inspect
 import json
 import sys
-import warnings
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -14,7 +13,7 @@ from jsonschema import ValidationError as SchemaValidationError
 from pydantic import ConfigDict, TypeAdapter, ValidationError
 
 from tests.capabilities import needs
-from tests.conftest import assert_output
+from tests.conftest import assert_output, capture_warnings
 from tests.main.conftest import (
     DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
@@ -104,8 +103,7 @@ def test_type_alias_lookaround(
     as a dataclass whose first base does not carry the config, or as a ``RootModel``, which then names no
     alias in its generic. Each target validates the same payloads.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             output_file,
             LOOKAROUND_SCHEMAS / f"{fixture}.json",
@@ -128,8 +126,7 @@ def test_type_alias_lookaround(
 
 @pytest.mark.parametrize("target_pydantic_version", ALIAS_PATTERN_TARGETS)
 def test_type_alias_lookaround_reuse_scope_tree(output_dir: Path, target_pydantic_version: str | None) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             output_dir,
             LOOKAROUND_SCHEMAS / "tree",

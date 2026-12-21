@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import warnings
 from typing import TYPE_CHECKING
 
 import pytest
@@ -11,7 +10,7 @@ from pydantic import ValidationError
 
 from datamodel_code_generator import Error, GenerateConfig, generate, generate_dynamic_models, generate_dynamic_module
 from datamodel_code_generator.__main__ import Exit
-from tests.conftest import assert_httpx_get_kwargs, assert_output
+from tests.conftest import assert_httpx_get_kwargs, assert_output, capture_warnings
 from tests.main.conftest import (
     ASYNC_API_DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
@@ -620,8 +619,7 @@ def test_untrusted_input_decides_schema_patterns_with_pydantic_core(case: str) -
     enum keeps its pattern.
     """
     schema, options, expected = UNTRUSTED_PATTERN_DECISIONS[case]
-    with warnings.catch_warnings(record=True) as records:
-        warnings.simplefilter("always")
+    with capture_warnings() as records:
         generated = generate(
             schema,
             input_file_type="jsonschema",
