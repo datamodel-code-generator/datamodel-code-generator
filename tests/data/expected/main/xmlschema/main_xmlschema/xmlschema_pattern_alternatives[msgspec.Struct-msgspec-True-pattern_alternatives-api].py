@@ -49,7 +49,7 @@ Reversed: TypeAlias = Annotated[
 
 
 SingleBase: TypeAlias = Annotated[
-    str, Meta(pattern='[A-Z]{2}|[0-9]{3}', title='SingleBase')
+    str, Meta(pattern='\\A(?:[A-Z]{2}|[0-9]{3})$', title='SingleBase')
 ]
 
 

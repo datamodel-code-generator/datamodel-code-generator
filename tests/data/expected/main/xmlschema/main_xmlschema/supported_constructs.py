@@ -22,8 +22,10 @@ class BooleanFacet(Enum):
     boolean_True = True
 
 
-class IncludedCode(RootModel[constr(pattern=r'[A-Z]+', min_length=3, max_length=3)]):
-    root: constr(pattern=r'[A-Z]+', min_length=3, max_length=3) = Field(
+class IncludedCode(
+    RootModel[constr(pattern=r'\A(?:[A-Z]+)$', min_length=3, max_length=3)]
+):
+    root: constr(pattern=r'\A(?:[A-Z]+)$', min_length=3, max_length=3) = Field(
         ..., description='Included code docs', title='IncludedCode'
     )
 

@@ -44,7 +44,7 @@ class TextWithLanguage(BaseModel):
 
 
 class ScopedTypes(BaseModel):
-    anonymousSimple: constr(pattern=r'[a-z]{2}')
+    anonymousSimple: constr(pattern=r'\A(?:[a-z]{2})$')
     anonymousComplex: AnonymousComplex
     text: TextWithLanguage
     ids: IdList | None = None

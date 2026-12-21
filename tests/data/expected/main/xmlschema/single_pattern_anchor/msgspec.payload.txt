@@ -1,0 +1,24 @@
+[
+  {
+    "code": "ABC",
+    "same_code": "XYZ",
+    "alt": "AB",
+    "empty_only": "",
+    "price": "$123",
+    "dollar_only": "$",
+    "caret_prefix": "^abc",
+    "non_digits": "abc",
+    "slash_dollar": "\\$"
+  },
+  {
+    "code": "ABC",
+    "same_code": "XYZ",
+    "alt": "123",
+    "empty_only": "",
+    "price": "$123",
+    "dollar_only": "$",
+    "caret_prefix": "^abc",
+    "non_digits": "abc",
+    "slash_dollar": "\\$"
+  }
+]

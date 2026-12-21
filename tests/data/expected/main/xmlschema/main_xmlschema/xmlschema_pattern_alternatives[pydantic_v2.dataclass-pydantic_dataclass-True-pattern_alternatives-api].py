@@ -84,7 +84,7 @@ Reversed = TypeAliasType(
 
 SingleBase = TypeAliasType(
     "SingleBase",
-    Annotated[str, Field(..., pattern='[A-Z]{2}|[0-9]{3}', title='SingleBase')],
+    Annotated[str, Field(..., pattern='\\A(?:[A-Z]{2}|[0-9]{3})$', title='SingleBase')],
 )
 
 

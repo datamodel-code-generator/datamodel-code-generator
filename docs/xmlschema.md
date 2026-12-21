@@ -75,8 +75,15 @@ model definitions:
 The XML Schema input type is for generating Python model definitions. It does not
 implement XML parsing, XML serialization, or runtime XML validation.
 
-Generated Pydantic v2 `pattern` constraints that combine distinct facets in the same
-restriction, or inherited and derived facets, require **Pydantic 2.8 or later in
+Generated Pydantic v2 `pattern` constraints for a single `xs:pattern` facet are
+anchored at both ends (`\A(?:...)$`) with unescaped XSD literal `^` and `$` outside
+character classes escaped (`\^`, `\$`) so they match the whole value while staying on
+Pydantic's default Rust regex engine (compatible with `--untrusted-input` and
+`--target-pydantic-version 2`) and `msgspec.Meta`. Under Pydantic's default Rust
+`regex` engine, `\A(?:...)$` rejects a trailing `\n`; under Python's `re` engine
+(`msgspec.Meta` or models where another field selects `regex_engine="python-re"`), `$`
+matches before a trailing `\n`. Constraints that combine distinct
+facets in the same restriction, or inherited and derived facets, require **Pydantic 2.8 or later in
 the environment that runs the generated code**, for every `--target-pydantic-version`
 including `2`. These constraints use compiled
 Python regular expressions to preserve full-value matching and inherited restrictions,

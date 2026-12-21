@@ -76,7 +76,7 @@ class Reversed(RootModel[str]):
 
 
 class SingleBase(RootModel[str]):
-    root: str = Field(..., pattern='[A-Z]{2}|[0-9]{3}', title='SingleBase')
+    root: str = Field(..., pattern='\\A(?:[A-Z]{2}|[0-9]{3})$', title='SingleBase')
 
 
 class SingleDerived(RootModel[str]):

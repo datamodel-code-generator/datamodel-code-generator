@@ -22,8 +22,8 @@ class EmptyRestriction(RootModel[str]):
     root: str = Field(..., title='EmptyRestriction')
 
 
-class SelfRestricted(RootModel[constr(pattern=r'[A-Z]+')]):
-    root: constr(pattern=r'[A-Z]+') = Field(..., title='SelfRestricted')
+class SelfRestricted(RootModel[constr(pattern=r'\A(?:[A-Z]+)$')]):
+    root: constr(pattern=r'\A(?:[A-Z]+)$') = Field(..., title='SelfRestricted')
 
 
 class NotAPythonType(RootModel[str]):

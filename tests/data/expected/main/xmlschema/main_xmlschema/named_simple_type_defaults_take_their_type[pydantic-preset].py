@@ -96,16 +96,19 @@ class Stop(BaseModel):
     nested_bound: Annotated[
         NestedBound1
         | Literal['unbounded']
-        | Annotated[str, StringConstraints(pattern=r'[A-Z]+')],
+        | Annotated[str, StringConstraints(pattern=r'\A(?:[A-Z]+)$')],
         Field(alias='nestedBound', title='NestedBound', validate_default=True),
     ] = cast(
-        "NestedBound1 | Literal['unbounded'] | Annotated[str, StringConstraints(pattern=r'[A-Z]+')]",
+        "NestedBound1 | Literal['unbounded'] | Annotated[str, StringConstraints(pattern=r'\\A(?:[A-Z]+)$')]",
         7,
     )
     letters: Annotated[
-        LettersOrInt1 | Annotated[str, StringConstraints(pattern=r'[A-Z]+')],
+        LettersOrInt1 | Annotated[str, StringConstraints(pattern=r'\A(?:[A-Z]+)$')],
         Field(title='LettersOrInt', validate_default=True),
-    ] = cast("LettersOrInt1 | Annotated[str, StringConstraints(pattern=r'[A-Z]+')]", 7)
+    ] = cast(
+        "LettersOrInt1 | Annotated[str, StringConstraints(pattern=r'\\A(?:[A-Z]+)$')]",
+        7,
+    )
     small: Annotated[Small | str, Field(title='SmallOrText', validate_default=True)] = (
         '20'
     )
