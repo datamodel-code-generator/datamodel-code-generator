@@ -70,7 +70,7 @@ _UNKNOWN_FORMAT_AND_UNCONJOINABLE_TARGET = {
     [
         pytest.param(
             _UNCONJOINABLE_TARGET_AND_CONFLICTING_SITE,
-            ["--preset", "standard-py314-20261217"],
+            ["--preset", "standard-py314-20261217", "--formatters", "builtin"],
             id="preset_conflict_and_unconjoinable_target_pattern",
         ),
         pytest.param(

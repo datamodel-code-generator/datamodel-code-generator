@@ -736,8 +736,7 @@ def reference_site_value(
     refs = site.bare_refs
     satisfiable = parser._satisfiable_all_of_value_parts(site) is not None
     written = parser._temporary_constraint_values(obj, parser.get_ref_data_type(refs[0])) if layered else {}
-    if (target := site.target_value()) is None:
-        return None
+    target = site.first_target_value()
     intersection = site.intersect("reference-site", parts)
     target_dump = target.model_dump(exclude_unset=True, by_alias=True)
     decoded = checks_decoded_text(parser, target, _added_constraints(intersection, target_dump))
@@ -790,9 +789,9 @@ def reference_site_constraints(parser: AllOfValuesHost, site: ValueSite) -> dict
     if (parts := site.admitted_parts("reference-constraints")) is None:
         return {}
     intersection = site.intersect("reference-constraints", parts)
-    if intersection.enum or "const" in intersection.extras or (target_value := site.target_value()) is None:
+    if intersection.enum or "const" in intersection.extras:
         return {}
-    return _added_constraints(intersection, target_value.model_dump(exclude_unset=True, by_alias=True))
+    return _added_constraints(intersection, site.first_target_value().model_dump(exclude_unset=True, by_alias=True))
 
 
 def reference_root(obj: JsonSchemaObject, ref: str) -> JsonSchemaObject:
@@ -852,7 +851,7 @@ def all_of_reference_value_schema(parser: AllOfValuesHost, site: ValueSite) -> J
         or (parts := site.parts) is None
     ):
         return None
-    if (target := site.target_value()) is None or layers_on_reference(parser, target, constraints):
+    if layers_on_reference(parser, target := site.first_target_value(), constraints):
         return None
     intersection = site.intersect("reference-value", parts)
     if len(refs) == 1 and _same_enforced_keywords(
@@ -1625,7 +1624,7 @@ class ValueSite:
     def __init__(self, parser: AllOfValuesHost, obj: JsonSchemaObject) -> None:
         self.parser = parser
         self.obj = obj
-        self._targets: dict[tuple[str, bool], JsonSchemaObject | None] = {}
+        self._targets: dict[tuple[str, bool], JsonSchemaObject] = {}
 
     @cached_property
     def refs(self) -> tuple[str, ...]:
@@ -1659,18 +1658,18 @@ class ValueSite:
     def unsatisfiable(self) -> tuple[str, ...]:
         return unsatisfiable_value_keywords(self.parser, self.parts or ())
 
-    def target_value(self, ref: str | None = None, *, item_schemas: bool = False) -> JsonSchemaObject | None:
-        """Return the intersected value schema of ``ref`` (default: first ``$ref`` member), cached on this site."""
-        resolved = self.refs[0] if ref is None else ref
-        key = (resolved, item_schemas)
-        if key not in self._targets:
-            parts = self.target_parts if resolved == self.refs[0] else reference_value_parts(self.parser, resolved)
-            self._targets[key] = (
-                None
-                if parts is None
-                else intersect_typed_value_parts(self.parser, parts, None, item_schemas=item_schemas)
-            )
-        return self._targets[key]
+    def first_target_value(self, *, item_schemas: bool = False) -> JsonSchemaObject:
+        """Return the intersected value schema of ``self.refs[0]`` once ``self.target_parts`` is known non-None."""
+        key = (self.refs[0], item_schemas)
+        if (target := self._targets.get(key)) is None:
+            target = intersect_typed_value_parts(self.parser, self.target_parts or [], None, item_schemas=item_schemas)
+            self._targets[key] = target
+        return target
+
+    def target_value(self, ref: str) -> JsonSchemaObject | None:
+        """Return the intersected value schema of ``ref``."""
+        parts = self.target_parts if ref == self.refs[0] else reference_value_parts(self.parser, ref)
+        return None if parts is None else intersect_typed_value_parts(self.parser, parts, None)
 
     def admitted_parts(self, name: _SitePolicyName) -> list[JsonSchemaObject] | None:
         """Return ``self.parts`` when this site passes ``_SITE_POLICIES[name]``, else None."""
@@ -1785,11 +1784,11 @@ def _value_or_reference(
     ):
         enforced = parser._enforced_value_keywords(intersection)
         target = (
-            site.target_value(item_schemas=item_schemas)
+            site.first_target_value(item_schemas=item_schemas)
             if site is not None
             else intersect_typed_value_parts(parser, target_parts, None, item_schemas=item_schemas)
         )
-        if target is not None and _same_enforced_keywords(enforced, parser._enforced_value_keywords(target)):
+        if _same_enforced_keywords(enforced, parser._enforced_value_keywords(target)):
             return {"$ref": refs[0]}
     return intersection.model_dump(exclude_unset=True, by_alias=True)
 
