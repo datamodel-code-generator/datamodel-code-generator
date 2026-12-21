@@ -1,0 +1,38 @@
+default
+Plain: import fails with PydanticSchemaGenerationError
+Items: import fails with PydanticSchemaGenerationError
+Mapping: import fails with PydanticSchemaGenerationError
+Either: import fails with PydanticSchemaGenerationError
+Nullable: import fails with PydanticSchemaGenerationError
+Markers: import fails with PydanticSchemaGenerationError
+Batches: import fails with PydanticSchemaGenerationError
+Holder: import fails with PydanticSchemaGenerationError
+option
+Plain
+queue: valid QUEUE
+object: is_instance_of
+Items
+queues: valid [QUEUE]
+texts: is_instance_of
+Mapping
+queues: valid {'k': QUEUE}
+texts: is_instance_of
+Either
+queue: valid QUEUE
+number: valid 3
+digits: valid 3
+text: int_parsing, is_instance_of
+Nullable
+queue: valid QUEUE
+null: valid None
+object: is_instance_of
+Markers
+none: valid []
+texts: is_instance_of
+Batches
+queues: valid [[QUEUE]]
+texts: is_instance_of
+Holder
+queues: valid {'items': [QUEUE], 'either': QUEUE}
+text: is_instance_of
+missing: valid {'items': None, 'either': None}

@@ -2714,23 +2714,33 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         The type is the class it imports, or the type expression in its place; each call builds a type of its own.
         The class is named by text, as by an ``x-python-type``: unless the input-model loader wrote the import for a
         class Pydantic built (``BuiltPythonImport``) or it is a class the generator knows
-        (``_type_overrides.knows_imported_class``), the type records ``names_unknown_class``.
+        (``_type_overrides.knows_imported_class``), the type records ``names_unknown_class``. With
+        ``--use-root-model-any-for-custom-type-path`` such a class also counts as proved to need
+        ``arbitrary_types_allowed`` (``needs_arbitrary_types``), as a ``customTypePath`` class does (``_custom_type``).
         """
         if not isinstance(x_python_import, dict) or not (full_path := self._get_x_python_import_path(x_python_import)):
             return None
         built = isinstance(x_python_import, BuiltPythonImport)
+        proves = self.config.use_root_model_any_for_custom_type_path
         if runtime_symbol := self._get_x_python_import_expression(x_python_import, resolved_ref):
-            return partial(_type_overrides.python_type_data_type, self, runtime_symbol, reads_classes=not built)
+            return partial(
+                _type_overrides.python_type_data_type,
+                self,
+                runtime_symbol,
+                reads_classes=not built,
+                unknown_reading="proven" if proves else "assumed",
+            )
 
         def imported_type() -> DataType:
             import_ = self._get_x_python_import(full_path)
             self._import_ledger.append(self.imports, import_, _X_PYTHON_IMPORT)
+            unknown = not built and not _type_overrides.knows_imported_class(self, import_.from_, import_.import_)
             return self.data_type(
                 type=import_.import_,
                 import_=import_,
                 alias=import_.alias,
-                names_unknown_class=not built
-                and not _type_overrides.knows_imported_class(self, import_.from_, import_.import_),
+                needs_arbitrary_types=unknown and proves,
+                names_unknown_class=unknown,
             )
 
         return imported_type

@@ -81,5 +81,5 @@ Root model creation, collapse, and alias behavior.
 | [`--keep-shared-members-on-collapsed-root-models`](../model-customization.md#keep-shared-members-on-collapsed-root-models) | Keep each member of a root type that collapse inlined at several sites at every ... |
 | [`--remove-unused-models-beside-type-overrides`](../model-customization.md#remove-unused-models-beside-type-overrides) | Remove the unused models from a module that a model-level `--type-overrides` key... |
 | [`--skip-root-model`](../model-customization.md#skip-root-model) | Skip generation of root model when schema contains nested definitions. |
-| [`--use-root-model-any-for-custom-type-path`](../model-customization.md#use-root-model-any-for-custom-type-path) | Write a customTypePath root as RootModel\[Any\] with the class on root. |
+| [`--use-root-model-any-for-custom-type-path`](../model-customization.md#use-root-model-any-for-custom-type-path) | Write a customTypePath or x-python-import root as RootModel\[Any\] with the class ... |
 | [`--use-root-model-sequence-interface`](../model-customization.md#use-root-model-sequence-interface) | Make non-null sequence-like Pydantic v2 RootModel classes implement collections.... |

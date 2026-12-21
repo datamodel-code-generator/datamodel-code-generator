@@ -1,0 +1,50 @@
+[[change]]
+id = "root-model-any-for-python-import-classes-import"
+category = "crash-fix"
+title = "A root model of an x-python-import class imports with --use-root-model-any-for-custom-type-path"
+summary = "With --use-root-model-any-for-custom-type-path, which the dated presets since 20261128 set, a Pydantic v2 RootModel whose root holds a class an x-python-import names that Pydantic does not build, such as logging.Logger or a plain class of the user's package, was written as RootModel[<class>] and failed at import. It is now RootModel[Any] with arbitrary_types_allowed=True and the class on root, as a root of a customTypePath class is, so the module imports and the root accepts an instance of the class. Under --use-root-model-type-alias a map root stays an alias unless --keep-constrained-map-roots-as-classes is set too. Class names and field names are the same."
+refs = ["#8327", "#8252"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-annotated].default.py",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-annotated].option.py",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-annotated].outcomes.txt",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-dataclass].default.py",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-dataclass].option.py",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-dataclass].outcomes.txt",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-default].default.py",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-default].option.py",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-default].outcomes.txt",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-every-ref].default.py",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-every-ref].option.py",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-every-ref].outcomes.txt",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-map-roots-as-classes].default.py",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-map-roots-as-classes].option.py",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-map-roots-as-classes].outcomes.txt",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-root-alias].default.py",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-root-alias].option.py",
+    "main/jsonschema/pydantic_accepted_forms/custom_type_path_roots_import_under_an_option[python_import-root-alias].outcomes.txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/custom_type_path_roots",
+    "tests/data/jsonschema/custom_type_path_roots/python_import.json",
+]
+backends = ["pydantic_v2.BaseModel"]
+options = [
+    ["--preset", "standard-py312-20261128"],
+    ["--preset", "practical-py312-20261128"],
+    ["--preset", "standard-py312-20261206"],
+    ["--preset", "practical-py312-20261206"],
+    ["--preset", "standard-py312-20261208"],
+    ["--preset", "practical-py312-20261208"],
+    ["--preset", "standard-py312-20261216"],
+    ["--preset", "practical-py312-20261216"],
+    ["--preset", "standard-py310-20261217"],
+    ["--preset", "practical-py310-20261217"],
+    ["--preset", "standard-py314-20261217"],
+    ["--preset", "practical-py314-20261217"],
+]

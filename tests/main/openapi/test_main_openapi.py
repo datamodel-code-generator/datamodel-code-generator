@@ -18803,6 +18803,20 @@ def test_x_python_type_object_class_holders_modular(output_dir: Path) -> None:
             api_module.Holder.model_validate({"b": {}})
 
 
+def test_collapsed_roots_that_stay_written_keep_their_imports(output_dir: Path) -> None:
+    """Import a module whose collapsed roots stay written, as a class of the document subclasses an imported class.
+
+    Under ``--use-root-model-any-for-custom-type-path`` the roots of ``core`` name ``Any`` and ``ConfigDict``, which
+    no other model of the module names.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "collapsed_roots_of_classes_named_by_text.yaml",
+        output_path=output_dir,
+        input_file_type="openapi",
+        extra_args=["--collapse-root-models", "--use-root-model-any-for-custom-type-path", "--disable-timestamp"],
+    )
+
+
 @pytest.mark.allow_direct_assert("the generated modules' classes and values are the payload facts under test")
 @pytest.mark.parametrize("output_model_type", ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"])
 def test_x_python_import_class_holders(output_model_type: str, output_file: Path) -> None:

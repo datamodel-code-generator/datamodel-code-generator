@@ -95122,7 +95122,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -95915,7 +95915,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -96708,7 +96708,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -97501,7 +97501,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -98294,7 +98294,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -99087,7 +99087,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -99873,7 +99873,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -100702,7 +100702,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -101531,7 +101531,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -102360,7 +102360,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -103189,7 +103189,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -104018,7 +104018,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -104840,7 +104840,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -105661,7 +105661,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -106482,7 +106482,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -107303,7 +107303,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -108124,7 +108124,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -108945,7 +108945,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -109759,7 +109759,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -110616,7 +110616,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -111473,7 +111473,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -112330,7 +112330,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -113187,7 +113187,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -114044,7 +114044,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -114894,7 +114894,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -115722,7 +115722,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -116550,7 +116550,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -117378,7 +117378,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -118206,7 +118206,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -119034,7 +119034,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -119855,7 +119855,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -120719,7 +120719,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -121583,7 +121583,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -122447,7 +122447,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -123311,7 +123311,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -124175,7 +124175,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -125032,7 +125032,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -125867,7 +125867,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -126702,7 +126702,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -127537,7 +127537,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -128372,7 +128372,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -129207,7 +129207,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -130035,7 +130035,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -130906,7 +130906,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -131777,7 +131777,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -132648,7 +132648,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -133519,7 +133519,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -134390,7 +134390,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -135254,7 +135254,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -136103,7 +136103,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -136952,7 +136952,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -137801,7 +137801,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -138650,7 +138650,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -139499,7 +139499,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -140341,7 +140341,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -141226,7 +141226,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -142111,7 +142111,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -142996,7 +142996,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -143881,7 +143881,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],
@@ -144766,7 +144766,7 @@
         "title": "Inherited dataclass config"
       },
       {
-        "description": "A Pydantic v2 RootModel whose root holds a customTypePath class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
+        "description": "A Pydantic v2 RootModel whose root holds a customTypePath or x-python-import class is written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, so it imports for any class.",
         "options": [
           "--use-root-model-any-for-custom-type-path"
         ],

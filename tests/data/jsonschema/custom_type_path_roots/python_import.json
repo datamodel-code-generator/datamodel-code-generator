@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Jobs": {
+      "type": "object",
+      "x-python-import": {"module": "queue", "name": "Queue"}
+    },
+    "EmptyMarker": {
+      "x-python-import": {"module": "inspect", "name": "empty", "qualname": "Parameter.empty"}
+    },
+    "Plain": {"$ref": "#/$defs/Jobs"},
+    "Items": {"type": "array", "items": {"$ref": "#/$defs/Jobs"}},
+    "Mapping": {"type": "object", "additionalProperties": {"$ref": "#/$defs/Jobs"}},
+    "Either": {"anyOf": [{"$ref": "#/$defs/Jobs"}, {"type": "integer"}]},
+    "Nullable": {"anyOf": [{"$ref": "#/$defs/Jobs"}, {"type": "null"}]},
+    "AllOfOne": {"allOf": [{"$ref": "#/$defs/Jobs"}], "description": "One allOf member."},
+    "Markers": {"type": "array", "items": {"$ref": "#/$defs/EmptyMarker"}},
+    "Batches": {"type": "array", "items": {"$ref": "#/$defs/Items"}},
+    "Holder": {
+      "type": "object",
+      "properties": {
+        "items": {"$ref": "#/$defs/Items"},
+        "either": {"$ref": "#/$defs/Either"}
+      }
+    }
+  }
+}

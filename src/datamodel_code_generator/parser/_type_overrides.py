@@ -370,16 +370,22 @@ def bind_python_type(parser: TypeOverridesHost, expression: PythonTypeExpr) -> B
 
 
 def python_type_data_type(
-    parser: TypeOverridesHost, expression: PythonTypeExpr, *, is_optional: bool = False, reads_classes: bool = False
+    parser: TypeOverridesHost,
+    expression: PythonTypeExpr,
+    *,
+    is_optional: bool = False,
+    reads_classes: bool = False,
+    unknown_reading: PythonTypeReading = "assumed",
 ) -> DataType:
     """Return the type a Python type expression spells: its bound names and imports, written as the bound expression.
 
     ``x-python-type``, an ``x-python-import`` that names a runtime symbol and a ``--type-overrides`` annotation each
     become a type this way (``bound_python_type_data_type``). With ``reads_classes`` the expression names its classes
-    by text, so a class the generator does not know (``names_unknown_class``) is assumed to need arbitrary types.
+    by text, so a class the generator does not know (``names_unknown_class``) is assumed to need arbitrary types, or
+    counts as proved to with the ``unknown_reading`` ``proven``.
     """
     bound_type = bind_python_type(parser, expression)
-    reading = ("assumed" if names_unknown_class(parser, bound_type) else "known") if reads_classes else None
+    reading = (unknown_reading if names_unknown_class(parser, bound_type) else "known") if reads_classes else None
     return bound_python_type_data_type(parser, bound_type, is_optional=is_optional, reading=reading)
 
 

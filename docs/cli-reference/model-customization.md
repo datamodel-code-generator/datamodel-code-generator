@@ -84,7 +84,7 @@
 | [`--use-msgspec-nullable-enum-alias`](#use-msgspec-nullable-enum-alias) | Write a msgspec.Struct enum that lists null as an Enum and a... |
 | [`--use-msgspec-tagged-unions`](#use-msgspec-tagged-unions) | Write a msgspec.Struct discriminated union as tagged structs... |
 | [`--use-one-literal-as-default`](#use-one-literal-as-default) | Use single literal value as default when enum has only one o... |
-| [`--use-root-model-any-for-custom-type-path`](#use-root-model-any-for-custom-type-path) | Write a customTypePath root as RootModel[Any] with the class... |
+| [`--use-root-model-any-for-custom-type-path`](#use-root-model-any-for-custom-type-path) | Write a customTypePath or x-python-import root as RootModel[... |
 | [`--use-root-model-sequence-interface`](#use-root-model-sequence-interface) | Make non-null sequence-like Pydantic v2 RootModel classes im... |
 | [`--use-serialize-as-any`](#use-serialize-as-any) | Wrap fields with subtypes in Pydantic's SerializeAsAny. |
 | [`--use-serialize-as-any-for-every-subclass`](#use-serialize-as-any-for-every-subclass) | Wrap a field in SerializeAsAny when any subclass of its mode... |
@@ -15114,17 +15114,18 @@ The `--use-one-literal-as-default` flag configures the code generation behavior.
 
 ## `--use-root-model-any-for-custom-type-path` {#use-root-model-any-for-custom-type-path}
 
-Write a customTypePath root as RootModel[Any] with the class on root.
+Write a customTypePath or x-python-import root as RootModel[Any] with the class on root.
 
-A `pydantic_v2.BaseModel` root model whose root holds a class named by `customTypePath` is written as
-`RootModel[<class>]`, as 0.104.0 writes it. Pydantic builds the type in the brackets with the default config, before
+A `pydantic_v2.BaseModel` root model whose root holds a class named by `customTypePath` or `x-python-import` is written
+as `RootModel[<class>]`, as 0.104.0 writes it. Pydantic builds the type in the brackets with the default config, before
 the model's own config applies, so a module whose class Pydantic cannot build, such as `queue.Queue` or a plain class
 of the project, fails at import with `PydanticSchemaGenerationError`. With this option such a root is written as
 `RootModel[Any]` with `arbitrary_types_allowed=True` and the class on `root`, the form a root of an `--input-model`
 class takes, so the module imports and the root accepts an instance of the class. A class Pydantic builds anyway,
-such as `datetime.date`, takes the same form and parses the same values. A model that builds the class itself writes
-`arbitrary_types_allowed=True` with or without the option: through a type alias of the class
-(`--use-type-alias`), as a pydantic dataclass, whose roots are type aliases, or through a root that
+such as `datetime.date`, takes the same form and parses the same values; a class an `x-python-import` names that the
+generator writes itself, such as `datetime.datetime`, `decimal.Decimal` or `uuid.UUID`, keeps its root. A model that
+builds the class itself writes `arbitrary_types_allowed=True` with or without the option: through a type alias of the
+class (`--use-type-alias`), as a pydantic dataclass, whose roots are type aliases, or through a root that
 `--collapse-root-models` inlines. A model that names a root model gets no key.
 
 **Related:** [`--collapse-root-models`](#collapse-root-models), [`--input-model`](base-options.md#input-model), [`--use-root-model-type-alias`](typing-customization.md#use-root-model-type-alias)
