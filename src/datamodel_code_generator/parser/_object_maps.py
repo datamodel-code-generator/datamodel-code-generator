@@ -7,7 +7,7 @@ to these functions (``parser/jsonschema.py``), and these functions call them thr
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Literal, NamedTuple, cast
+from typing import TYPE_CHECKING, Any, Final, Literal, NamedTuple, cast
 
 from typing_extensions import Protocol
 
@@ -17,7 +17,7 @@ from datamodel_code_generator.model.base import _with_field_origin
 from datamodel_code_generator.parser import _all_of_values, _lightweight_types
 from datamodel_code_generator.parser._all_of_values import AllOfValuesHost
 from datamodel_code_generator.parser._naming import Composed, composed_name
-from datamodel_code_generator.parser._schema_object import JsonSchemaObject
+from datamodel_code_generator.parser._schema_object import _ANNOTATION_KEYWORDS, JsonSchemaObject
 from datamodel_code_generator.parser._schema_reading import _object_map_other_types, _with_ref_siblings
 from datamodel_code_generator.parser.base import get_special_path
 from datamodel_code_generator.reference import unique_items_of
@@ -35,7 +35,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.types import DataType
 
 
-_ALL_OF_METADATA_FIELDS = ("nullable", "description", "default", "example", "examples", "readOnly", "writeOnly")
+_ALL_OF_METADATA_FIELDS: Final = frozenset({"nullable"}) | (_ANNOTATION_KEYWORDS - {"$comment", "deprecated", "title"})
 
 
 class ObjectMapsHost(AllOfValuesHost, Protocol):
@@ -258,67 +258,8 @@ def get_typed_additional_properties_field(
     return None if field is None else _with_field_origin(field, "additional", location)
 
 
-def flatten_additional_properties_all_of(
-    parser: ObjectMapsHost, obj: JsonSchemaObject
-) -> list[JsonSchemaObject] | None:
-    """Resolve and flatten an additionalProperties allOf schema.
-
-    None where a member is not one primitive value, such as a reference to a schema with a cycle, which the merge
-    leaves a reference.
-    """
-    schemas: list[JsonSchemaObject] = []
-    pending = [obj]
-    while pending:
-        schema = pending.pop()
-        if schema.ref:
-            if parser._load_ref_schema_object(schema.ref).is_boolean_schema_false:
-                return None
-            schema = parser._merge_ref_with_schema(schema)
-            if schema.ref:
-                return None
-        if schema.title:
-            schema = parser._schema_object(schema.model_dump(exclude={"title"}, exclude_unset=True, by_alias=True))
-        if schema.allOf:
-            own_schema = _all_of_values.without_allof_keywords(parser, schema)
-            if _all_of_values.schema_has_own_value_keywords(parser, own_schema):
-                pending.append(own_schema)
-            for item in reversed(schema.allOf):
-                match item:
-                    case False:
-                        return None
-                    case True:
-                        continue
-                    case _:
-                        pending.append(item)
-            continue
-        if (
-            _all_of_values.schema_requires_model_type(parser, schema)
-            or any((schema.anyOf, schema.oneOf, schema.enum))
-            or "const" in schema.extras
-            or isinstance(schema.type, list)
-        ):
-            return None
-        schemas.append(schema)
-    return schemas
-
-
 def _merge_additional_properties_all_of(parser: ObjectMapsHost, obj: JsonSchemaObject) -> JsonSchemaObject | None:
-    if not (schemas := flatten_additional_properties_all_of(parser, obj)):
-        return None
-
-    schema_types = {schema.type for schema in schemas if schema.type}
-    if not schema_types or not schema_types <= {"integer", "number", "string"}:
-        return None
-    if len(schema_types) > 1 and schema_types != {"integer", "number"}:
-        return None
-    merged_schema = _lightweight_types.merge_primitive_schemas_for_allof(parser, schemas)
-    if merged_schema is None:  # pragma: no cover - not proven unreachable: members the merge refuses
-        return None  # pragma: no cover - not proven unreachable: members the merge refuses
-
-    metadata = {field: getattr(obj, field) for field in _ALL_OF_METADATA_FIELDS if field in obj.model_fields_set}
-    if obj.extras:
-        metadata["extras"] = obj.extras
-    return merged_schema.model_copy(update=metadata) if metadata else merged_schema
+    return _all_of_values.merge_primitive_all_of_schema(parser, obj, metadata_fields=_ALL_OF_METADATA_FIELDS)
 
 
 def parse_additional_properties_map(
