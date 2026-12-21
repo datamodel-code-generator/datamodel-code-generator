@@ -2639,7 +2639,10 @@ def test_main_jsonschema_same_name_reference_models(
 
 def test_main_jsonschema_same_name_reference_literals(output_file: Path) -> None:
     _run_jsonschema(
-        output_file, "same_name_reference_literals/probe.json", "--output-model-type", "pydantic_v2.BaseModel"
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "same_name_reference_literals" / "probe.json",
+        "--output-model-type",
+        "pydantic_v2.BaseModel",
     )
     assert_generated_model_json_validation(
         output_file,
@@ -2654,7 +2657,10 @@ def test_main_jsonschema_same_name_reference_literals(output_file: Path) -> None
 
 def test_main_jsonschema_same_name_reference_fields(output_file: Path) -> None:
     _run_jsonschema(
-        output_file, "same_name_reference_fields/probe.json", "--output-model-type", "pydantic_v2.BaseModel"
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "same_name_reference_fields" / "probe.json",
+        "--output-model-type",
+        "pydantic_v2.BaseModel",
     )
     assert_generated_model_json_validation(
         output_file,
@@ -5573,7 +5579,7 @@ def test_main_read_escaped_ref_pointers_hash(output_file: Path) -> None:
     """
     _run_jsonschema(
         output_file,
-        "escaped_ref_pointer_hash/root.json",
+        JSON_SCHEMA_DATA_PATH / "escaped_ref_pointer_hash" / "root.json",
         *("--output-model-type", "pydantic_v2.BaseModel"),
         "--read-escaped-ref-pointers",
         *("--formatters", "builtin", "--disable-timestamp"),
@@ -22590,7 +22596,12 @@ def test_main_jsonschema_ref_with_additional_keywords(output_dir: Path) -> None:
 
 
 def test_main_jsonschema_merged_ref_targets(output_file: Path) -> None:
-    _run_jsonschema(output_file, "merged_ref_targets/holder.json", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_jsonschema(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "merged_ref_targets" / "holder.json",
+        "--output-model-type",
+        "pydantic_v2.BaseModel",
+    )
     assert_generated_model_json_validation(
         output_file,
         "Holder",
@@ -22893,7 +22904,12 @@ def test_main_jsonschema_merged_copy_field_names(output_file: Path) -> None:
 
 
 def test_main_jsonschema_external_root_refs(output_file: Path) -> None:
-    _run_jsonschema(output_file, "external_root_refs/holder.json", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_jsonschema(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "external_root_refs" / "holder.json",
+        "--output-model-type",
+        "pydantic_v2.BaseModel",
+    )
     assert_generated_model_json_validation(
         output_file,
         "Holder",
@@ -30311,7 +30327,7 @@ def test_main_jsonschema_dynamic_ref_shared_id(output_dir: Path) -> None:
 def test_main_jsonschema_dynamic_ref_inherited_fields(output_file: Path) -> None:
     _run_jsonschema(
         output_file,
-        "dynamic_ref_inherited_fields/child.json",
+        JSON_SCHEMA_DATA_PATH / "dynamic_ref_inherited_fields" / "child.json",
         "--output-model-type",
         "pydantic_v2.BaseModel",
         "--read-only-write-only-model-type",
@@ -30391,7 +30407,7 @@ def test_main_jsonschema_dynamic_ref_embedded_generic_specialization(output_file
 def test_main_jsonschema_dynamic_ref_nested_generic_specialization(output_file: Path) -> None:
     _run_jsonschema(
         output_file,
-        "dynamic_ref_nested_generic_specialization/int_page.json",
+        JSON_SCHEMA_DATA_PATH / "dynamic_ref_nested_generic_specialization" / "int_page.json",
         "--output-model-type",
         "pydantic_v2.BaseModel",
     )
@@ -32136,7 +32152,12 @@ def test_main_jsonschema_allof_inherited_ref_other_directory(output_dir: Path) -
 
 
 def test_main_jsonschema_dynamic_ref_documents(output_file: Path) -> None:
-    _run_jsonschema(output_file, "dynamic_ref_documents/root.json", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_jsonschema(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "dynamic_ref_documents" / "root.json",
+        "--output-model-type",
+        "pydantic_v2.BaseModel",
+    )
     assert_generated_model_json_validation(
         output_file,
         "Root",

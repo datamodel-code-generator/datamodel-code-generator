@@ -483,7 +483,7 @@ def test_main_openapi_discriminator_mapping_declared_in_other_document(output_fi
     """
     _run_openapi(
         output_file,
-        "discriminator_mapping_other_document/a/openapi.yaml",
+        OPEN_API_DATA_PATH / "discriminator_mapping_other_document" / "a" / "openapi.yaml",
         "--allow-remote-refs",
         "--disable-timestamp",
         "--formatters",
