@@ -9,7 +9,7 @@ import subprocess
 import sys
 import threading
 import time
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import import_module
@@ -32,7 +32,7 @@ from tests.main.conftest import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable, Generator, Iterator
 
     from pytest_mock import MockerFixture
 
@@ -292,7 +292,7 @@ def _wait_for_watch_cli(
     condition: Callable[[], bool],
     description: str,
     *,
-    change: Callable[[], None] | None = None,
+    change: Callable[[], object] | None = None,
     timeout: float | None = None,
 ) -> None: ...
 
@@ -305,7 +305,7 @@ def _wait_for_watch_cli(
     condition: _OutputCondition,
     description: str,
     *,
-    change: Callable[[], None],
+    change: Callable[[], object],
     timeout: float | None = None,
 ) -> None: ...
 
@@ -317,7 +317,7 @@ def _wait_for_watch_cli(
     condition: Callable[[], bool] | _OutputCondition,
     description: str,
     *,
-    change: Callable[[], None] | None = None,
+    change: Callable[[], object] | None = None,
     timeout: float | None = None,
 ) -> None:
     """Run ``change``, then wait until the condition holds, failing when the process exits first or time runs out.
@@ -514,6 +514,76 @@ def _start_batch_watch_cli_until_ready(
         _batch_watch_cli_command(extra_args), working_directory
     )
     return _wait_for_watch_cli_ready(process, stdout_lines, stderr_lines, stdout_thread, stderr_thread)
+
+
+@dataclass(frozen=True)
+class _WatchSession:
+    process: subprocess.Popen[str]
+    stdout_lines: list[str]
+    stderr_lines: list[str]
+    stdout_thread: threading.Thread
+    stderr_thread: threading.Thread
+
+    def wait_for(
+        self,
+        condition: Callable[[], bool],
+        description: str,
+        *,
+        change: Callable[[], object] | None = None,
+        timeout: float | None = None,
+    ) -> None:
+        _wait_for_watch_cli(
+            self.process, self.stdout_lines, self.stderr_lines, condition, description, change=change, timeout=timeout
+        )
+
+    def wait_output(
+        self,
+        condition: _OutputCondition,
+        description: str,
+        *,
+        change: Callable[[], object],
+        timeout: float | None = None,
+    ) -> None:
+        _wait_for_watch_cli(
+            self.process, self.stdout_lines, self.stderr_lines, condition, description, change=change, timeout=timeout
+        )
+
+    def write_and_wait(
+        self,
+        input_file: Path,
+        content: str,
+        condition: Callable[[], bool] | _OutputCondition,
+        description: str,
+    ) -> None:
+        _write_watch_cli_input_and_wait(
+            self.process, self.stdout_lines, self.stderr_lines, input_file, content, condition, description
+        )
+
+
+@contextmanager
+def _watch_cli_session(
+    input_path: Path,
+    output_path: Path,
+    extra_args: list[str] | None = None,
+    working_directory: Path = PROJECT_ROOT,
+) -> Generator[_WatchSession, None, None]:
+    session = _WatchSession(*_start_watch_cli_until_ready(input_path, output_path, extra_args, working_directory))
+    try:
+        yield session
+    finally:
+        _stop_watch_cli(session.process, session.stdout_thread, session.stderr_thread)
+
+
+@contextmanager
+def _watch_batch_session(
+    working_directory: Path,
+    extra_args: list[str] | None = None,
+) -> Generator[_WatchSession, None, None]:
+    session = _WatchSession(*_start_batch_watch_cli_until_ready(working_directory, extra_args))
+    try:
+        yield session
+    finally:
+        _stop_watch_cli(session.process, session.stdout_thread, session.stderr_thread)
 
 
 @pytest.mark.allow_direct_assert
@@ -1047,24 +1117,11 @@ def test_watch_cli_regenerates_file_output_on_change(tmp_path: Path) -> None:
     output_file = tmp_path / "output.py"
     output = _WatchedOutput(output_file)
     input_file.write_text(WATCH_SCHEMA_INITIAL, encoding="utf-8")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output_file,
-    )
-
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
-            input_file,
-            WATCH_SCHEMA_CHANGED,
-            output.contains("age: int | None = None"),
-            "file output to be regenerated",
+    with _watch_cli_session(input_file, output_file) as session:
+        session.write_and_wait(
+            input_file, WATCH_SCHEMA_CHANGED, output.contains("age: int | None = None"), "file output to be regenerated"
         )
         assert_output(output.text, suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 @pytest.mark.skipif(  # ruff: ignore[banned-api]
@@ -1081,22 +1138,14 @@ def test_watch_cli_keeps_watching_beside_an_unreadable_directory(tmp_path: Path)
     unreadable_directory.mkdir()
     unreadable_directory.chmod(0)
     try:
-        process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-            input_file, output_file, working_directory=tmp_path
-        )
-        try:
-            _write_watch_cli_input_and_wait(
-                process,
-                stdout_lines,
-                stderr_lines,
+        with _watch_cli_session(input_file, output_file, working_directory=tmp_path) as session:
+            session.write_and_wait(
                 input_file,
                 WATCH_SCHEMA_CHANGED,
                 output.contains("age: int | None = None"),
                 "file output to be regenerated",
             )
             assert_output(output.text)
-        finally:
-            _stop_watch_cli(process, stdout_thread, stderr_thread)
     finally:
         unreadable_directory.chmod(0o700)
 
@@ -1106,7 +1155,7 @@ def test_watch_cli_regenerates_server_on_change(tmp_path: Path) -> None:
     input_file = tmp_path / "pets.yaml"
     shutil.copy2(source / "pets.yaml", input_file)
     router = _WatchedOutput(tmp_path / "server" / "routers" / "pets.py")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
+    with _watch_cli_session(
         input_file,
         tmp_path / "models.py",
         [
@@ -1115,21 +1164,14 @@ def test_watch_cli_regenerates_server_on_change(tmp_path: Path) -> None:
             *("--generate-server", "fastapi", "--server-output", str(tmp_path / "server")),
             *("--server-package", "server", "--server-model-package", "models"),
         ],
-    )
-
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+    ) as session:
+        session.write_and_wait(
             input_file,
             (source / "cli" / "pets-baseline.yaml").read_text(encoding="utf-8"),
             router.contains("Page size of a listing."),
             "the server package to be regenerated",
         )
         assert_output(router.text, suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_watch_cli_announces_implied_settings_once(tmp_path: Path) -> None:
@@ -1137,7 +1179,7 @@ def test_watch_cli_announces_implied_settings_once(tmp_path: Path) -> None:
     input_file = tmp_path / "pets.yaml"
     shutil.copy2(source / "pets.yaml", input_file)
     router = _WatchedOutput(tmp_path / "server" / "routers" / "pets.py")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
+    with _watch_cli_session(
         input_file,
         tmp_path / "models.py",
         [
@@ -1145,16 +1187,12 @@ def test_watch_cli_announces_implied_settings_once(tmp_path: Path) -> None:
             *("--generate-server", "fastapi", "--server-output", str(tmp_path / "server")),
             *("--server-package", "server", "--server-model-package", "models"),
         ],
-    )
+    ) as session:
 
-    def notices(text: str) -> int:
-        return sum(text in line for line in stderr_lines)
+        def notices(text: str) -> int:
+            return sum(text in line for line in session.stderr_lines)
 
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.write_and_wait(
             input_file,
             (source / "cli" / "pets-baseline.yaml").read_text(encoding="utf-8"),
             router.contains("Page size of a listing.", also=lambda: notices("Add the runtime dependencies") == 2),
@@ -1163,8 +1201,6 @@ def test_watch_cli_announces_implied_settings_once(tmp_path: Path) -> None:
         assert_output(
             f"implied notices {notices('set the options it needs')}; next steps {notices('Next steps:')}\n",
         )
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 @pytest.mark.parametrize(
@@ -1222,21 +1258,14 @@ def test_watch_cli_regenerates_client_job_on_change(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     resource = _WatchedOutput(tmp_path / "client" / "resources" / "pets" / "_sync.py")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_batch_watch_cli_until_ready(tmp_path)
-
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+    with _watch_batch_session(tmp_path) as session:
+        session.write_and_wait(
             input_file,
             input_file.read_text(encoding="utf-8").replace("List the pets.", "List every pet."),
             resource.contains("List every pet."),
             "the client package to be regenerated",
         )
         assert_output(resource.text, suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_watch_cli_regenerates_for_consecutive_input_changes_without_restart(
@@ -1249,19 +1278,10 @@ def test_watch_cli_regenerates_for_consecutive_input_changes_without_restart(
     output = _WatchedOutput(output_file)
     input_file.write_text((file_change_data_path / "initial.json").read_text(encoding="utf-8"), encoding="utf-8")
     monkeypatch.setenv("WATCHFILES_FORCE_POLLING", "false")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output_file,
-        ["--watch-delay", "0.05"],
-    )
-
-    try:
+    with _watch_cli_session(input_file, output_file, ["--watch-delay", "0.05"]) as session:
         first_update = tmp_path / "schema-first-update.json"
         first_update.write_text((file_change_data_path / "changed.json").read_text(encoding="utf-8"), encoding="utf-8")
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.wait_output(
             output.contains("age: int | None = None"),
             "the first consecutive input change to regenerate",
             change=lambda: first_update.replace(input_file),
@@ -1270,17 +1290,12 @@ def test_watch_cli_regenerates_for_consecutive_input_changes_without_restart(
         time.sleep(0.05)
         second_update = tmp_path / "schema-second-update.json"
         second_update.write_text((file_change_data_path / "initial.json").read_text(encoding="utf-8"), encoding="utf-8")
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.wait_output(
             output.contains("name: str", excluded="age: "),
             "the second consecutive input change to regenerate without re-sending it",
             change=lambda: second_update.replace(input_file),
         )
         assert_output(output.text, name="initial", suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 @needs("symlinks")
@@ -1296,29 +1311,17 @@ def test_watch_cli_regenerates_when_a_symlinked_input_is_repointed(tmp_path: Pat
     first_input.write_text((file_change_data_path / "initial.json").read_text(encoding="utf-8"), encoding="utf-8")
     second_input.write_text((file_change_data_path / "changed.json").read_text(encoding="utf-8"), encoding="utf-8")
     input_link.symlink_to(first_input.relative_to(tmp_path))
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_link,
-        output_file,
-    )
-
-    try:
+    with _watch_cli_session(input_link, output_file) as session:
         replacement_link = tmp_path / "input-replacement.json"
         replacement_link.symlink_to(second_input.relative_to(tmp_path))
 
         def change() -> None:
             replacement_link.replace(input_link)
 
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
-            output.contains("age: int | None = None"),
-            "the repointed symlink input to regenerate",
-            change=change,
+        session.wait_output(
+            output.contains("age: int | None = None"), "the repointed symlink input to regenerate", change=change
         )
         assert_output(output.text, suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 @needs("symlinks")
@@ -1340,28 +1343,18 @@ def test_watch_cli_regenerates_when_a_symlinked_input_directory_is_repointed(tmp
         encoding="utf-8",
     )
     input_link.symlink_to(first_directory.relative_to(tmp_path), target_is_directory=True)
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_link / "schema.json",
-        output_file,
-    )
-
-    try:
+    with _watch_cli_session(input_link / "schema.json", output_file) as session:
 
         def change() -> None:
             input_link.unlink()
             input_link.symlink_to(second_directory.relative_to(tmp_path), target_is_directory=True)
 
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.wait_output(
             output.contains("age: int | None = None"),
             "the repointed symlink ancestor input to regenerate",
             change=change,
         )
         assert_output(output.text, suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 @pytest.mark.allow_direct_assert
@@ -1395,13 +1388,7 @@ def test_watch_cli_reloads_custom_formatter_module_after_edit(
         else f"{formatter_directory}{os.pathsep}{previous_python_path}",
     )
     monkeypatch.setenv("WATCHFILES_FORCE_POLLING", "false")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output.path,
-        working_directory=project_directory,
-    )
-
-    try:
+    with _watch_cli_session(input_file, output.path, working_directory=project_directory) as session:
         assert_output(output.path.read_text(encoding="utf-8"), name="initial", suffix=".py")
         time.sleep(WATCH_CLI_CHANGE_RETRY_SECONDS)
         formatter_update = formatter_directory / "reloadable-watch-update.py"
@@ -1416,17 +1403,12 @@ def test_watch_cli_reloads_custom_formatter_module_after_edit(
         def change() -> None:
             formatter_update.replace(formatter_file)
 
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.wait_output(
             output.contains('formatter_revision = "changed"'),
             "the edited custom formatter module to be reloaded",
             change=change,
         )
         assert_output(output.text, name="changed", suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 @pytest.mark.allow_direct_assert
@@ -1457,14 +1439,9 @@ def test_watch_cli_reloads_custom_formatter_package_after_refactor(
     monkeypatch.setenv("PYTHONPATH", f"{formatter_directory}{os.pathsep}{os.environ.get('PYTHONPATH', '')}")
     monkeypatch.setenv("DATAMODEL_CODEGEN_FORMATTER_EXECUTIONS", str(execution_marker))
     monkeypatch.setenv("WATCHFILES_FORCE_POLLING", "false")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output.path,
-        ["--watch-delay", "0.5"],
-        working_directory=project_directory,
-    )
-
-    try:
+    with _watch_cli_session(
+        input_file, output.path, ["--watch-delay", "0.5"], working_directory=project_directory
+    ) as session:
         assert_output(output.path.read_text(encoding="utf-8"), name="initial", suffix=".py")
         assert_output(execution_marker.read_text(encoding="utf-8"), name="initial_marker")
         time.sleep(WATCH_CLI_CHANGE_RETRY_SECONDS)
@@ -1479,10 +1456,7 @@ def test_watch_cli_reloads_custom_formatter_package_after_refactor(
         def change() -> None:
             helper_update.replace(helper_file)
 
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.wait_output(
             output.contains('formatter_revision = "changed"'),
             "the edited custom formatter helper to be reloaded",
             change=change,
@@ -1504,18 +1478,13 @@ def test_watch_cli_reloads_custom_formatter_package_after_refactor(
             package_update.replace(package_directory / "__init__.py")
             helper_file.unlink()
 
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.wait_output(
             output.contains('formatter_revision = "refactored"'),
             "the refactored custom formatter package to be reloaded",
             change=change,
         )
         assert_output(output.text, name="refactored", suffix=".py")
         assert_output(execution_marker.read_text(encoding="utf-8"), name="refactored_marker")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_watch_and_regenerate_without_input() -> None:
@@ -3505,25 +3474,16 @@ def test_watch_cli_regenerates_directory_output_on_change(tmp_path: Path, layout
     output_file = output_dir / "schema.py"
     output = _WatchedOutput(output_file)
     input_file.write_text(WATCH_SCHEMA_INITIAL, encoding="utf-8")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_dir,
-        output_dir,
-        ["--emit-model-metadata", str(input_dir / "model_map.json")] if emit_metadata else None,
-    )
-
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+    with _watch_cli_session(
+        input_dir, output_dir, ["--emit-model-metadata", str(input_dir / "model_map.json")] if emit_metadata else None
+    ) as session:
+        session.write_and_wait(
             input_file,
             WATCH_SCHEMA_CHANGED,
             output.contains("age: int | None = None"),
             "directory output to be regenerated",
         )
         assert_output(output.text, suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_watch_cli_regenerates_on_nested_reference_change(tmp_path: Path) -> None:
@@ -3533,24 +3493,14 @@ def test_watch_cli_regenerates_on_nested_reference_change(tmp_path: Path) -> Non
     referenced_file = schema_dir / "child.json"
     output_file = tmp_path / "output.py"
     output = _WatchedOutput(output_file)
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output_file,
-    )
-
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+    with _watch_cli_session(input_file, output_file) as session:
+        session.write_and_wait(
             referenced_file,
             (schema_dir / "child_changed.json").read_text(encoding="utf-8"),
             output.contains("age: int | None = None"),
             "nested reference output to be regenerated",
         )
         assert_output(output.text, suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_watch_cli_regenerates_on_xmlschema_include_change(tmp_path: Path) -> None:
@@ -3560,25 +3510,14 @@ def test_watch_cli_regenerates_on_xmlschema_include_change(tmp_path: Path) -> No
     included_file = schema_dir / "child.xsd"
     output_file = tmp_path / "output.py"
     output = _WatchedOutput(output_file)
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output_file,
-        ["--input-file-type", "xmlschema"],
-    )
-
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+    with _watch_cli_session(input_file, output_file, ["--input-file-type", "xmlschema"]) as session:
+        session.write_and_wait(
             included_file,
             (schema_dir / "child_changed.xsd").read_text(encoding="utf-8"),
             output.contains("age: conint(ge=-2147483648, le=2147483647) | None = None"),
             "included XML Schema output to be regenerated",
         )
         assert_output(output.text, suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 @pytest.mark.skipif(find_spec("grpc_tools") is None, reason="requires the protobuf extra")  # ruff: ignore[banned-api]
@@ -3589,25 +3528,14 @@ def test_watch_cli_regenerates_on_protobuf_import_change(tmp_path: Path) -> None
     imported_file = schema_dir / "child.proto"
     output_file = tmp_path / "output.py"
     output = _WatchedOutput(output_file)
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output_file,
-        ["--input-file-type", "protobuf"],
-    )
-
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+    with _watch_cli_session(input_file, output_file, ["--input-file-type", "protobuf"]) as session:
+        session.write_and_wait(
             imported_file,
             (schema_dir / "child_changed.proto").read_text(encoding="utf-8"),
             output.contains("age: int | None = 0"),
             "imported Protocol Buffers output to be regenerated",
         )
         assert_output(output.text, suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 @pytest.mark.skipif(find_spec("grpc_tools") is None, reason="requires the protobuf extra")  # ruff: ignore[banned-api]
@@ -3619,34 +3547,20 @@ def test_watch_cli_recovers_when_an_existing_protobuf_import_adds_a_missing_nest
     missing_import = schema_dir / "nested" / "grandchild.proto"
     output_file = tmp_path / "output.py"
     output = _WatchedOutput(output_file)
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output_file,
-        ["--input-file-type", "protobuf"],
-    )
-
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+    with _watch_cli_session(input_file, output_file, ["--input-file-type", "protobuf"]) as session:
+        session.write_and_wait(
             imported_file,
             (schema_dir / "child_missing_nested.proto").read_text(encoding="utf-8"),
-            lambda: _lines_contain(stderr_lines, "Invalid Protocol Buffers schema"),
+            lambda: _lines_contain(session.stderr_lines, "Invalid Protocol Buffers schema"),
             "the missing nested protobuf import to fail",
         )
         missing_import.parent.mkdir()
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.wait_output(
             output.contains("grandchild: Grandchild"),
             "the newly created nested protobuf import to recover generation",
             change=lambda: shutil.copyfile(schema_dir / "grandchild.proto", missing_import),
         )
         assert_output(output.text, suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_watch_cli_regenerates_on_custom_header_change(tmp_path: Path) -> None:
@@ -3655,24 +3569,13 @@ def test_watch_cli_regenerates_on_custom_header_change(tmp_path: Path) -> None:
     output_file = tmp_path / "output.py"
     input_file.write_text(WATCH_SCHEMA_INITIAL, encoding="utf-8")
     header_file.write_text("# first header", encoding="utf-8")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output_file,
-        ["--custom-file-header-path", str(header_file)],
-    )
-
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+    with _watch_cli_session(input_file, output_file, ["--custom-file-header-path", str(header_file)]) as session:
+        session.write_and_wait(
             header_file,
             "# updated header",
             _file_contains(output_file, "# updated header"),
             "custom header output to be regenerated",
         )
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_watch_cli_regenerates_on_top_level_custom_template_change(tmp_path: Path) -> None:
@@ -3685,24 +3588,13 @@ def test_watch_cli_regenerates_on_top_level_custom_template_change(tmp_path: Pat
     template_dir.mkdir(parents=True)
     input_file.write_text(WATCH_SCHEMA_INITIAL, encoding="utf-8")
     shutil.copyfile(WATCH_DATA_PATH / "custom_templates/initial/BaseModel.jinja2", template_file)
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output_file,
-        ["--custom-template-dir", str(template_dir)],
-    )
-
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+    with _watch_cli_session(input_file, output_file, ["--custom-template-dir", str(template_dir)]) as session:
+        session.write_and_wait(
             template_file,
             (WATCH_DATA_PATH / "custom_templates/changed/BaseModel.jinja2").read_text(encoding="utf-8"),
             _file_contains(output_file, 'template_revision = "changed"'),
             "custom template output to be regenerated",
         )
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_watch_cli_regenerates_when_external_custom_template_directory_is_created_and_recreated(
@@ -3717,27 +3609,15 @@ def test_watch_cli_regenerates_when_external_custom_template_directory_is_create
     input_dir.mkdir()
     external_dir.mkdir()
     input_file.write_text(WATCH_SCHEMA_INITIAL, encoding="utf-8")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output_file,
-        ["--custom-template-dir", str(template_dir)],
-    )
-
-    try:
+    with _watch_cli_session(input_file, output_file, ["--custom-template-dir", str(template_dir)]) as session:
         template_dir.mkdir()
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.write_and_wait(
             template_file,
             (WATCH_DATA_PATH / "custom_templates/initial/BaseModel.jinja2").read_text(encoding="utf-8"),
             _file_contains(output_file, 'template_revision = "initial"'),
             "created custom template directory output to be regenerated",
         )
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.wait_output(
             _OutputCondition(
                 (output_file,), lambda texts: bool(texts[0]) and 'template_revision = "initial"' not in texts[0]
             ),
@@ -3745,17 +3625,12 @@ def test_watch_cli_regenerates_when_external_custom_template_directory_is_create
             change=lambda: shutil.rmtree(template_dir),
         )
         template_dir.mkdir()
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.write_and_wait(
             template_file,
             (WATCH_DATA_PATH / "custom_templates/changed/BaseModel.jinja2").read_text(encoding="utf-8"),
             _file_contains(output_file, 'template_revision = "changed"'),
             "recreated custom template directory output to be regenerated",
         )
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_watch_cli_regenerates_on_alias_configuration_change(tmp_path: Path) -> None:
@@ -3764,24 +3639,13 @@ def test_watch_cli_regenerates_on_alias_configuration_change(tmp_path: Path) -> 
     output_file = tmp_path / "output.py"
     input_file.write_text(WATCH_SCHEMA_INITIAL, encoding="utf-8")
     aliases_file.write_text('{"name": "first_name"}\n', encoding="utf-8")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output_file,
-        ["--aliases", str(aliases_file)],
-    )
-
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+    with _watch_cli_session(input_file, output_file, ["--aliases", str(aliases_file)]) as session:
+        session.write_and_wait(
             aliases_file,
             '{"name": "updated_name"}\n',
             _file_contains(output_file, "updated_name: str"),
             "alias configuration output to be regenerated",
         )
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_watch_cli_recovers_when_missing_alias_configuration_is_created(tmp_path: Path) -> None:
@@ -3794,35 +3658,21 @@ def test_watch_cli_recovers_when_missing_alias_configuration_is_created(tmp_path
     project_directory.mkdir()
     input_file.write_text(WATCH_SCHEMA_INITIAL, encoding="utf-8")
     pyproject_file.write_text("[tool.datamodel-codegen]\n", encoding="utf-8")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file, output_file, working_directory=project_directory
-    )
-
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+    with _watch_cli_session(input_file, output_file, working_directory=project_directory) as session:
+        session.write_and_wait(
             pyproject_file,
             '[tool.datamodel-codegen]\naliases = "missing-aliases.json"\n',
-            lambda: _lines_contain(stderr_lines, "Unable to load alias mapping"),
+            lambda: _lines_contain(session.stderr_lines, "Unable to load alias mapping"),
             "the missing aliases replan to fail",
         )
 
         def create_aliases() -> None:
             aliases_file.write_text('{"name": "first_name"}\n', encoding="utf-8")
 
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
-            output.contains("first_name: str"),
-            "the created aliases file to recover generation",
-            change=create_aliases,
+        session.wait_output(
+            output.contains("first_name: str"), "the created aliases file to recover generation", change=create_aliases
         )
         assert_output(output.text, suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_watch_cli_recovers_when_missing_custom_formatter_is_created(
@@ -3841,35 +3691,23 @@ def test_watch_cli_recovers_when_missing_custom_formatter_is_created(
     pyproject_file.write_text("[tool.datamodel-codegen]\n", encoding="utf-8")
     monkeypatch.setenv("PYTHONPATH", f"{formatter_directory}{os.pathsep}{os.environ.get('PYTHONPATH', '')}")
     monkeypatch.setenv("WATCHFILES_FORCE_POLLING", "false")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file, output_file, working_directory=project_directory
-    )
-
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+    with _watch_cli_session(input_file, output_file, working_directory=project_directory) as session:
+        session.write_and_wait(
             pyproject_file,
             '[tool.datamodel-codegen]\ncustom-formatters = "future_formatter"\n',
-            lambda: _lines_contain(stderr_lines, "No module named 'future_formatter'"),
+            lambda: _lines_contain(session.stderr_lines, "No module named 'future_formatter'"),
             "the missing custom formatter generation to fail",
         )
 
         def create_formatter() -> None:
             shutil.copyfile(WATCH_DATA_PATH.parent / "python/custom_formatters/reloadable_watch.py", formatter_file)
 
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.wait_output(
             output.contains('formatter_revision = "initial"'),
             "the created custom formatter to recover generation",
             change=create_formatter,
         )
         assert_output(output.text, suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_watch_cli_reloads_pyproject_configuration(tmp_path: Path) -> None:
@@ -3878,24 +3716,13 @@ def test_watch_cli_reloads_pyproject_configuration(tmp_path: Path) -> None:
     pyproject_file = tmp_path / "pyproject.toml"
     input_file.write_text(WATCH_SCHEMA_INITIAL, encoding="utf-8")
     pyproject_file.write_text("[tool.datamodel-codegen]\nclass-name = 'FirstModel'\n", encoding="utf-8")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output_file,
-        working_directory=tmp_path,
-    )
-
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+    with _watch_cli_session(input_file, output_file, working_directory=tmp_path) as session:
+        session.write_and_wait(
             pyproject_file,
             "[tool.datamodel-codegen]\nclass-name = 'UpdatedModel'\n",
             _file_contains(output_file, "class UpdatedModel(BaseModel):"),
             "pyproject configuration output to be regenerated",
         )
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_watch_cli_update_lock_does_not_trigger_its_own_regeneration(
@@ -4068,40 +3895,30 @@ def test_watch_cli_locked_lock_recovery_after_external_deletion(
     run_main_with_args([*common_args, "--update-lock"])
     lock_content = lockfile.read_text(encoding="utf-8")
     assert_output(output_file.read_text(encoding="utf-8"), name="output", suffix=".py")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
+    with _watch_cli_session(
         input_file,
         output_file,
         ["--allow-remote-refs", "--allow-private-network", "--locked", "--lockfile", str(lockfile)],
         tmp_path,
-    )
-
-    try:
-        deletion_error_count = len(stderr_lines)
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
+    ) as session:
+        deletion_error_count = len(session.stderr_lines)
+        session.wait_for(
             lambda: (
-                len(stderr_lines) > deletion_error_count
-                and _lines_contain(stderr_lines[deletion_error_count:], "Remote lock file not found")
+                len(session.stderr_lines) > deletion_error_count
+                and _lines_contain(session.stderr_lines[deletion_error_count:], "Remote lock file not found")
             ),
             "the locked watch to report external lock deletion",
             change=lockfile.unlink,
         )
         assert_output(output_file.read_text(encoding="utf-8"), name="output", suffix=".py")
-        completed_before_restore = sum(line.strip() == "Done." for line in stdout_lines)
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        completed_before_restore = sum(line.strip() == "Done." for line in session.stdout_lines)
+        session.write_and_wait(
             lockfile,
             lock_content,
-            lambda: sum(line.strip() == "Done." for line in stdout_lines) > completed_before_restore,
+            lambda: sum(line.strip() == "Done." for line in session.stdout_lines) > completed_before_restore,
             "the locked watch to recover after the lock is restored",
         )
         assert_output(output_file.read_text(encoding="utf-8"), name="output", suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_watch_cli_implicit_lock_verification_recovers_after_deletion(
@@ -4136,40 +3953,27 @@ def test_watch_cli_implicit_lock_verification_recovers_after_deletion(
     monkeypatch.chdir(tmp_path)
     run_main_with_args([*common_args, "--update-lock"])
     lock_content = lockfile.read_text(encoding="utf-8")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output_file,
-        ["--allow-remote-refs", "--allow-private-network"],
-        tmp_path,
-    )
-
-    try:
-        deletion_error_count = len(stderr_lines)
+    with _watch_cli_session(
+        input_file, output_file, ["--allow-remote-refs", "--allow-private-network"], tmp_path
+    ) as session:
+        deletion_error_count = len(session.stderr_lines)
         lockfile.unlink()
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.wait_for(
             lambda: (
-                len(stderr_lines) > deletion_error_count
-                and _lines_contain(stderr_lines[deletion_error_count:], "Remote lock file not found")
+                len(session.stderr_lines) > deletion_error_count
+                and _lines_contain(session.stderr_lines[deletion_error_count:], "Remote lock file not found")
             ),
             "the implicit lock watch to fail closed after lock deletion",
         )
         assert_output(output_file.read_text(encoding="utf-8"), name="output", suffix=".py")
-        completed_before_restore = sum(line.strip() == "Done." for line in stdout_lines)
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        completed_before_restore = sum(line.strip() == "Done." for line in session.stdout_lines)
+        session.write_and_wait(
             lockfile,
             lock_content,
-            lambda: sum(line.strip() == "Done." for line in stdout_lines) > completed_before_restore,
+            lambda: sum(line.strip() == "Done." for line in session.stdout_lines) > completed_before_restore,
             "the implicit lock watch to recover after lock restoration",
         )
         assert_output(output_file.read_text(encoding="utf-8"), name="output", suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_batch_watch_implicit_lock_verification_recovers_after_deletion(
@@ -4212,38 +4016,28 @@ output = "{output_file.as_posix()}"
     run_main_with_args(["--all-jobs", "--formatters", "builtin"])
     lock_content = lockfile.read_text(encoding="utf-8")
     write_project(update_lock=False)
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_batch_watch_cli_until_ready(tmp_path)
-
-    try:
-        deletion_error_count = len(stderr_lines)
+    with _watch_batch_session(tmp_path) as session:
+        deletion_error_count = len(session.stderr_lines)
         lockfile.unlink()
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.wait_for(
             lambda: (
-                len(stderr_lines) > deletion_error_count
-                and _lines_contain(stderr_lines[deletion_error_count:], "Remote lock file not found")
+                len(session.stderr_lines) > deletion_error_count
+                and _lines_contain(session.stderr_lines[deletion_error_count:], "Remote lock file not found")
             ),
             "the implicit batch lock watch to fail closed after lock deletion",
         )
         assert_output(output_file.read_text(encoding="utf-8"), name="output", suffix=".py")
-        completed_before_restore = sum(line.strip() == "Done." for line in stdout_lines)
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        completed_before_restore = sum(line.strip() == "Done." for line in session.stdout_lines)
+        session.write_and_wait(
             lockfile,
             lock_content,
-            lambda: sum(line.strip() == "Done." for line in stdout_lines) > completed_before_restore,
+            lambda: sum(line.strip() == "Done." for line in session.stdout_lines) > completed_before_restore,
             "the implicit batch lock watch to recover after lock restoration",
         )
         assert_output(output_file.read_text(encoding="utf-8"), name="output", suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
-def test_watch_failed_lock_path_replan_retains_newly_verified_candidate(  # ruff: ignore[too-many-locals]
+def test_watch_failed_lock_path_replan_retains_newly_verified_candidate(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     watched_http_server: str,
@@ -4288,93 +4082,68 @@ input-file-type = "jsonschema"
     run_main_with_args([*common_args, "--update-lock"])
     lock_content = lockfile.read_text(encoding="utf-8")
     run_main_with_args([*common_args, "--update-lock", "--lockfile", str(alternate_lockfile)])
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output_file,
-        ["--allow-remote-refs", "--allow-private-network"],
-        tmp_path,
-    )
-
-    try:
-        replan_error_count = len(stderr_lines)
+    with _watch_cli_session(
+        input_file, output_file, ["--allow-remote-refs", "--allow-private-network"], tmp_path
+    ) as session:
+        replan_error_count = len(session.stderr_lines)
         lockfile.unlink()
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.wait_for(
             lambda: (
-                len(stderr_lines) > replan_error_count
-                and _lines_contain(stderr_lines[replan_error_count:], "Remote lock file not found")
+                len(session.stderr_lines) > replan_error_count
+                and _lines_contain(session.stderr_lines[replan_error_count:], "Remote lock file not found")
             ),
             "the original implicit lock to fail closed after deletion",
         )
-        replan_error_count = len(stderr_lines)
+        replan_error_count = len(session.stderr_lines)
         input_file.write_text(broken_input, encoding="utf-8")
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.write_and_wait(
             project_file,
             project_content(lock_path=alternate_lockfile),
-            lambda: _lines_contain(stderr_lines[replan_error_count:], "HTTP 404 error fetching"),
+            lambda: _lines_contain(session.stderr_lines[replan_error_count:], "HTTP 404 error fetching"),
             "the alternate existing lock to be verified by the failed replan",
         )
         alternate_lockfile.unlink()
-        alternate_error_count = len(stderr_lines)
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        alternate_error_count = len(session.stderr_lines)
+        session.write_and_wait(
             input_file,
             broken_input,
             lambda: (
-                len(stderr_lines) > alternate_error_count
-                and _lines_contain(stderr_lines[alternate_error_count:], "Remote lock file not found")
+                len(session.stderr_lines) > alternate_error_count
+                and _lines_contain(session.stderr_lines[alternate_error_count:], "Remote lock file not found")
             ),
             "the newly verified alternate lock to remain required after deletion",
         )
-        original_error_count = len(stderr_lines)
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        original_error_count = len(session.stderr_lines)
+        session.write_and_wait(
             project_file,
             project_content(),
             lambda: (
-                len(stderr_lines) > original_error_count
-                and _lines_contain(stderr_lines[original_error_count:], "Remote lock file not found")
+                len(session.stderr_lines) > original_error_count
+                and _lines_contain(session.stderr_lines[original_error_count:], "Remote lock file not found")
             ),
             "the earlier lock path to remain required after the failed replan",
         )
-        original_error_count = len(stderr_lines)
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        original_error_count = len(session.stderr_lines)
+        session.write_and_wait(
             input_file,
             valid_input,
             lambda: (
-                len(stderr_lines) > original_error_count
-                and _lines_contain(stderr_lines[original_error_count:], "Remote lock file not found")
+                len(session.stderr_lines) > original_error_count
+                and _lines_contain(session.stderr_lines[original_error_count:], "Remote lock file not found")
             ),
             "the restored input to remain blocked by the missing original lock",
         )
-        completed_before_restore = sum(line.strip() == "Done." for line in stdout_lines)
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        completed_before_restore = sum(line.strip() == "Done." for line in session.stdout_lines)
+        session.write_and_wait(
             lockfile,
             lock_content,
-            lambda: sum(line.strip() == "Done." for line in stdout_lines) > completed_before_restore,
+            lambda: sum(line.strip() == "Done." for line in session.stdout_lines) > completed_before_restore,
             "the restored original lock to recover the watch",
         )
         assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
-def test_batch_watch_failed_lock_path_replan_retains_prior_implicit_intent(  # ruff: ignore[too-many-locals]
+def test_batch_watch_failed_lock_path_replan_retains_prior_implicit_intent(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     watched_http_server: str,
@@ -4417,91 +4186,70 @@ output = "{output_file.as_posix()}"
     write_project(lock_path=alternate_lockfile)
     run_main_with_args(["--all-jobs", "--update-lock", "--formatters", "builtin"])
     write_project()
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_batch_watch_cli_until_ready(tmp_path)
-
-    try:
-        replan_error_count = len(stderr_lines)
+    with _watch_batch_session(tmp_path) as session:
+        replan_error_count = len(session.stderr_lines)
         lockfile.unlink()
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.wait_for(
             lambda: (
-                len(stderr_lines) > replan_error_count
-                and _lines_contain(stderr_lines[replan_error_count:], "Remote lock file not found")
+                len(session.stderr_lines) > replan_error_count
+                and _lines_contain(session.stderr_lines[replan_error_count:], "Remote lock file not found")
             ),
             "the original implicit lock to fail closed after deletion",
         )
-        replan_error_count = len(stderr_lines)
+        replan_error_count = len(session.stderr_lines)
         input_file.write_text(broken_input, encoding="utf-8")
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.write_and_wait(
             tmp_path / "pyproject.toml",
             project_content(lock_path=alternate_lockfile),
             lambda: (
-                len(stderr_lines) > replan_error_count
+                len(session.stderr_lines) > replan_error_count
                 and _lines_contain(
-                    stderr_lines[replan_error_count:], f"HTTP 404 error fetching {watched_http_server}/missing.json"
+                    session.stderr_lines[replan_error_count:],
+                    f"HTTP 404 error fetching {watched_http_server}/missing.json",
                 )
             ),
             "the changed lock-path replan to fail after planning the alternate lock",
         )
         alternate_lockfile.unlink()
-        alternate_error_count = len(stderr_lines)
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        alternate_error_count = len(session.stderr_lines)
+        session.write_and_wait(
             input_file,
             broken_input,
             lambda: (
-                len(stderr_lines) > alternate_error_count
-                and _lines_contain(stderr_lines[alternate_error_count:], "Remote lock file not found")
+                len(session.stderr_lines) > alternate_error_count
+                and _lines_contain(session.stderr_lines[alternate_error_count:], "Remote lock file not found")
             ),
             "the newly verified alternate lock to remain required after deletion",
         )
-        restore_error_count = len(stderr_lines)
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        restore_error_count = len(session.stderr_lines)
+        session.write_and_wait(
             tmp_path / "pyproject.toml",
             project_content(),
             lambda: (
-                len(stderr_lines) > restore_error_count
-                and _lines_contain(stderr_lines[restore_error_count:], "Remote lock file not found")
+                len(session.stderr_lines) > restore_error_count
+                and _lines_contain(session.stderr_lines[restore_error_count:], "Remote lock file not found")
             ),
             "the restored old lock path to remain fail-closed",
         )
-        restore_error_count = len(stderr_lines)
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        restore_error_count = len(session.stderr_lines)
+        session.write_and_wait(
             input_file,
             valid_input,
             lambda: (
-                len(stderr_lines) > restore_error_count
-                and _lines_contain(stderr_lines[restore_error_count:], "Remote lock file not found")
+                len(session.stderr_lines) > restore_error_count
+                and _lines_contain(session.stderr_lines[restore_error_count:], "Remote lock file not found")
             ),
             "the restored input to remain blocked by the missing original lock",
         )
         assert_output(output_file.read_text(encoding="utf-8"), name="output", suffix=".py")
-        completed_before_restore = sum(line.strip() == "Done." for line in stdout_lines)
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        completed_before_restore = sum(line.strip() == "Done." for line in session.stdout_lines)
+        session.write_and_wait(
             lockfile,
             lock_content,
-            lambda: sum(line.strip() == "Done." for line in stdout_lines) > completed_before_restore,
+            lambda: sum(line.strip() == "Done." for line in session.stdout_lines) > completed_before_restore,
             "the restored original implicit lock to recover the batch watch",
         )
         assert_output(output_file.read_text(encoding="utf-8"), name="output", suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_batch_watch_nested_dependency_reruns_full_batch_without_output_loop(tmp_path: Path) -> None:
@@ -4523,15 +4271,13 @@ def test_batch_watch_nested_dependency_reruns_full_batch_without_output_loop(tmp
         ]),
         encoding="utf-8",
     )
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_batch_watch_cli_until_ready(tmp_path)
-
-    try:
+    with _watch_batch_session(tmp_path) as session:
         assert_output(second_output.read_text(encoding="utf-8"), name="second", suffix=".py")
         assert_output(second_metadata.read_text(encoding="utf-8"), name="metadata", suffix=".json")
         second_output.write_text("stale\n", encoding="utf-8")
         second_metadata.write_text("stale\n", encoding="utf-8")
         time.sleep(WATCH_CLI_CHANGE_RETRY_SECONDS * 2)
-        done_count = sum(line.strip() == "Done." for line in stdout_lines)
+        done_count = sum(line.strip() == "Done." for line in session.stdout_lines)
         assert_output(f"done={done_count}\n", name="done")
         assert_output(second_output.read_text(encoding="utf-8"), name="stale", suffix=".py")
         assert_output(second_metadata.read_text(encoding="utf-8"), name="stale", suffix=".py")
@@ -4539,11 +4285,8 @@ def test_batch_watch_nested_dependency_reruns_full_batch_without_output_loop(tmp
         child_file.with_suffix(".pending").replace(child_file)
         # Do not open batch destinations until their atomic publication completes. On Windows,
         # a reader can temporarily prevent replacement and make the test race with the watch CLI.
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
-            lambda: sum(line.strip() == "Done." for line in stdout_lines) > done_count,
+        session.wait_for(
+            lambda: sum(line.strip() == "Done." for line in session.stdout_lines) > done_count,
             "the full watched batch to be republished",
         )
         assert_output(first_output.read_text(encoding="utf-8"), name="first", suffix=".py")
@@ -4552,12 +4295,10 @@ def test_batch_watch_nested_dependency_reruns_full_batch_without_output_loop(tmp
         # Polling can deliver file and parent-directory input notifications separately.
         # Check for output-driven cycles after that input notification burst settles.
         time.sleep(WATCH_CLI_CHANGE_RETRY_SECONDS * 2)
-        done_count = sum(line.strip() == "Done." for line in stdout_lines)
+        done_count = sum(line.strip() == "Done." for line in session.stdout_lines)
         time.sleep(WATCH_CLI_CHANGE_RETRY_SECONDS * 2)
-        done_count = sum(line.strip() == "Done." for line in stdout_lines) - done_count
+        done_count = sum(line.strip() == "Done." for line in session.stdout_lines) - done_count
         assert_output(f"done={done_count}\n", name="done")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_batch_watch_failed_cycle_preserves_outputs_and_recovers_from_new_dependency(tmp_path: Path) -> None:
@@ -4578,38 +4319,28 @@ def test_batch_watch_failed_cycle_preserves_outputs_and_recovers_from_new_depend
         ]),
         encoding="utf-8",
     )
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_batch_watch_cli_until_ready(tmp_path)
-
-    try:
+    with _watch_batch_session(tmp_path) as session:
         assert_output(first_output.read_text(encoding="utf-8"), name="first", suffix=".py")
         assert_output(second_output.read_text(encoding="utf-8"), name="second", suffix=".py")
         broken_root = root_file.read_text(encoding="utf-8").replace('"child.json"', '"missing.json"')
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.write_and_wait(
             root_file,
             broken_root,
-            lambda: _lines_contain(stderr_lines, "Generation failed"),
+            lambda: _lines_contain(session.stderr_lines, "Generation failed"),
             "the failed batch cycle to be reported",
         )
         assert_output(first_output.read_text(encoding="utf-8"), name="first", suffix=".py")
         assert_output(second_output.read_text(encoding="utf-8"), name="second", suffix=".py")
 
-        completed_before_recovery = sum(line.strip() == "Done." for line in stdout_lines)
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        completed_before_recovery = sum(line.strip() == "Done." for line in session.stdout_lines)
+        session.write_and_wait(
             missing_file,
             (WATCH_DATA_PATH / "nested_ref/child_changed.json").read_text(encoding="utf-8"),
-            lambda: sum(line.strip() == "Done." for line in stdout_lines) > completed_before_recovery,
+            lambda: sum(line.strip() == "Done." for line in session.stdout_lines) > completed_before_recovery,
             "the failed batch to recover from its newly created dependency",
         )
         assert_output(first_output.read_text(encoding="utf-8"), name="recovered", suffix=".py")
         assert_output(second_output.read_text(encoding="utf-8"), name="second", suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_batch_watch_all_jobs_replans_membership_from_pyproject(tmp_path: Path) -> None:
@@ -4622,15 +4353,10 @@ def test_batch_watch_all_jobs_replans_membership_from_pyproject(tmp_path: Path) 
     pyproject_file = tmp_path / "pyproject.toml"
     first_job = ("first", first_input, first_output, None)
     pyproject_file.write_text(_batch_pyproject([first_job]), encoding="utf-8")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_batch_watch_cli_until_ready(tmp_path)
-
-    try:
+    with _watch_batch_session(tmp_path) as session:
         assert_output(first_output.read_text(encoding="utf-8"), name="first", suffix=".py")
         first_output.write_text("stale\n", encoding="utf-8")
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.write_and_wait(
             pyproject_file,
             _batch_pyproject([first_job, ("second", second_input, second_output, None)]),
             _OutputCondition(
@@ -4640,8 +4366,6 @@ def test_batch_watch_all_jobs_replans_membership_from_pyproject(tmp_path: Path) 
         )
         assert_output(first_output.read_text(encoding="utf-8"), name="first", suffix=".py")
         assert_output(second_output.read_text(encoding="utf-8"), name="second", suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_watch_and_regenerate_handles_keyboard_interrupt(mocker: pytest.MockerFixture) -> None:
@@ -4700,13 +4424,7 @@ def test_watch_cli_catches_up_changes_queued_while_restarting_roots(
     monkeypatch.setenv("DATAMODEL_CODEGEN_WATCH_MARKER", str(marker_file))
     monkeypatch.setenv("DATAMODEL_CODEGEN_WATCH_RELEASE", str(release_file))
     monkeypatch.setenv("DATAMODEL_CODEGEN_WATCH_BLOCK_TIMEOUT", "5")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output.path,
-        working_directory=project_directory,
-    )
-
-    try:
+    with _watch_cli_session(input_file, output.path, working_directory=project_directory) as session:
         assert_output(output.path.read_text(encoding="utf-8"), name="initial", suffix=".py")
         time.sleep(WATCH_CLI_CHANGE_RETRY_SECONDS)
         pyproject_update = project_directory / "pyproject-update.toml"
@@ -4715,13 +4433,7 @@ def test_watch_cli_catches_up_changes_queued_while_restarting_roots(
             encoding="utf-8",
         )
         pyproject_update.replace(pyproject_file)
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
-            marker_file.is_file,
-            "the custom formatter to begin the root-changing regeneration",
-        )
+        session.wait_for(marker_file.is_file, "the custom formatter to begin the root-changing regeneration")
         input_file.write_text(
             (WATCH_DATA_PATH / "file_change/changed.json").read_text(encoding="utf-8"), encoding="utf-8"
         )
@@ -4737,20 +4449,15 @@ def test_watch_cli_catches_up_changes_queued_while_restarting_roots(
                 encoding="utf-8",
             )
             caught_up_pyproject.replace(pyproject_file)
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.wait_output(
             output.contains(
                 "age: int | None = None",
-                also=lambda: _lines_contain(stdout_lines, "Detected changes while restarting the watcher"),
+                also=lambda: _lines_contain(session.stdout_lines, "Detected changes while restarting the watcher"),
             ),
             "the queued input change to be caught up after the watcher restart",
             change=release_file.touch,
         )
         assert_output(output.text, name="changed", suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 @pytest.mark.allow_direct_assert
@@ -4799,37 +4506,25 @@ def test_watch_cli_reports_generation_error_after_change(tmp_path: Path) -> None
     input_file = tmp_path / "schema.json"
     output_file = tmp_path / "output.py"
     input_file.write_text(WATCH_SCHEMA_INITIAL, encoding="utf-8")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output_file,
-    )
+    with _watch_cli_session(input_file, output_file) as session:
 
-    def error_count() -> int:
-        return sum("Error:" in line for line in stderr_lines)
+        def error_count() -> int:
+            return sum("Error:" in line for line in session.stderr_lines)
 
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.write_and_wait(
             input_file,
             WATCH_SCHEMA_INVALID,
             lambda: error_count() > 0,
             "the invalid input's generation error to be reported",
         )
         first_error_count = error_count()
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.write_and_wait(
             input_file,
             WATCH_SCHEMA_INVALID,
             lambda: error_count() > first_error_count,
             "the invalid input to be retried and its generation error reported",
         )
         assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 @pytest.mark.parametrize("notice", ["default", "optional"])
@@ -4906,13 +4601,7 @@ def test_watch_cli_keeps_input_changes_during_generation(
     monkeypatch.setenv("DATAMODEL_CODEGEN_WATCH_MARKER", str(marker_file))
     monkeypatch.setenv("DATAMODEL_CODEGEN_WATCH_RELEASE", str(release_file))
     monkeypatch.setenv("DATAMODEL_CODEGEN_WATCH_BLOCK_TIMEOUT", "5")
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output.path,
-        working_directory=project_directory,
-    )
-
-    try:
+    with _watch_cli_session(input_file, output.path, working_directory=project_directory) as session:
         marker_file.unlink()
         release_file.unlink()
         assert_output(output.path.read_text(encoding="utf-8"), name="initial", suffix=".py")
@@ -4923,13 +4612,7 @@ def test_watch_cli_keeps_input_changes_during_generation(
             encoding="utf-8",
         )
         pyproject_update.replace(pyproject_file)
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
-            marker_file.is_file,
-            "the custom formatter to begin regeneration",
-        )
+        session.wait_for(marker_file.is_file, "the custom formatter to begin regeneration")
         input_update = project_directory / "input-update.json"
         input_update.write_text(
             (WATCH_DATA_PATH / "file_change/changed.json").read_text(encoding="utf-8"), encoding="utf-8"
@@ -4941,17 +4624,12 @@ def test_watch_cli_keeps_input_changes_during_generation(
         def change() -> None:
             release_file.touch()
 
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.wait_output(
             output.contains("age: int | None = None"),
             "the input changed during formatting to regenerate",
             change=change,
         )
         assert_output(output.text, name="changed", suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
 
 
 def test_watch_cli_tracks_new_reference_after_generation(tmp_path: Path) -> None:
@@ -4963,30 +4641,18 @@ def test_watch_cli_tracks_new_reference_after_generation(tmp_path: Path) -> None
     input_file.write_text(initial, encoding="utf-8")
     child_file.write_text(changed, encoding="utf-8")
     output = _WatchedOutput(output_file)
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
-        input_file,
-        output_file,
-    )
-    try:
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+    with _watch_cli_session(input_file, output_file) as session:
+        session.write_and_wait(
             input_file,
             (WATCH_DATA_PATH / "file_change/reference.json").read_text(encoding="utf-8"),
             output.contains("age: int | None = None"),
             "the newly referenced child to generate",
         )
         assert_output(output.text, name="changed", suffix=".py")
-        _write_watch_cli_input_and_wait(
-            process,
-            stdout_lines,
-            stderr_lines,
+        session.write_and_wait(
             child_file,
             initial,
             output.contains("name: str", excluded="age:"),
             "an edit to the newly referenced child to regenerate",
         )
         assert_output(output.text, name="initial", suffix=".py")
-    finally:
-        _stop_watch_cli(process, stdout_thread, stderr_thread)
