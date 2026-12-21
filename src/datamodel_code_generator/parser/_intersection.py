@@ -63,6 +63,7 @@ from warnings import warn
 from typing_extensions import Sentinel
 
 from datamodel_code_generator._json_schema import (
+    ANNOTATION_KEYWORDS,
     MODELED_SCHEMA_MAPS,
     SEQUENCE_SCHEMA_SHAPES,
     SINGLE_SCHEMA_SHAPES,
@@ -121,14 +122,7 @@ INTERSECTED_KEYWORDS: Final = _BOUNDS.union((
     "nullable",
 ))
 SCALAR_ITEM_KEYWORDS: Final = frozenset({
-    "title",
-    "description",
-    "examples",
-    "default",
-    "deprecated",
-    "readOnly",
-    "writeOnly",
-    "$comment",
+    *(ANNOTATION_KEYWORDS - {"example"}),
     "type",
     "enum",
     "const",
