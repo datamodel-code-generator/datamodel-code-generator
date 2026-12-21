@@ -93,6 +93,7 @@ from datamodel_code_generator._target_operations import (
     argument_names,
     binding_problem,
     claim,
+    coded_use,
     declared_by,
     declared_in,
     declared_media_type,
@@ -272,6 +273,7 @@ class MediaSpec:
     kind: MediaKind
     use: TypeUseBinding | None
     declaration: WireDeclaration
+    coded: TypeUseBinding | None = None
     fields: tuple[FieldPlan, ...] = ()
     json_parts: tuple[JsonPartSpec, ...] = ()
     file_parts: tuple[FilePartSpec, ...] = ()
@@ -1162,6 +1164,7 @@ class Planner:  # noqa: PLR0904
             media_type=media_type,
             kind=kind,
             use=use,
+            coded=coded_use(kind, use),
             declaration=declaration,
             encodings=tuple(media_encodings(use, declaration)),
             extras=kind == "json"
@@ -1210,6 +1213,7 @@ class Planner:  # noqa: PLR0904
         assert media.use is not None
         if media.kind == "form" and (facts := media.use.encoding) is not None and facts.form.problem is not None:
             media = replace(media, use=as_objects(media.use))
+            media = replace(media, coded=coded_use(media.kind, media.use))
             assert media.use is not None
         members = tuple(form_members(self.wire.kinds, media.use))
         encoded = self.encoded(media, members)
