@@ -401,7 +401,7 @@ def has_pattern_properties_validator(parser: SchemaValidatorsHost, obj: JsonSche
     )
 
 
-def has_core_schema_runtime_rules(parser: SchemaValidatorsHost, runtime_validation: SchemaRuntimeValidation) -> bool:  # noqa: ARG001
+def has_core_schema_runtime_rules(runtime_validation: SchemaRuntimeValidation) -> bool:
     return bool(
         runtime_validation.pattern_properties
         or runtime_validation.required_groups
@@ -527,9 +527,7 @@ def get_input_names_by_property(
 
 
 def required_group_input_names(
-    parser: SchemaValidatorsHost,  # noqa: ARG001
-    groups: Sequence[Sequence[str]],
-    names_by_property: dict[str, tuple[str, ...]],
+    groups: Sequence[Sequence[str]], names_by_property: dict[str, tuple[str, ...]]
 ) -> tuple[tuple[tuple[str, ...], ...], ...]:
     return tuple(tuple(_input_names(names_by_property, property_name) for property_name in group) for group in groups)
 
@@ -704,10 +702,7 @@ def schema_may_accept_container(
     )
 
 
-def unique_items_path_container_type(
-    parser: SchemaValidatorsHost,  # noqa: ARG001
-    path: UniqueItemsPath,
-) -> Literal["array", "object"]:
+def unique_items_path_container_type(path: UniqueItemsPath) -> Literal["array", "object"]:
     if not path:
         return "array"
     match path[0]:
@@ -797,7 +792,7 @@ def iter_union_path_rules(
         container_type = (
             "object"
             if isinstance(candidate, RequiredGroupsPathRule) and not relative_path
-            else unique_items_path_container_type(parser, relative_path)
+            else unique_items_path_container_type(relative_path)
         )
         for branch, rules in branch_rules:
             if not schema_item_may_accept_container(parser, branch, container_type, visited_refs):
@@ -1077,7 +1072,7 @@ def _site_group_rules(
     return RequiredGroupsPathRule(
         path=path,
         group_rules=tuple(
-            (keyword, required_group_input_names(parser, groups, names_by_property))
+            (keyword, required_group_input_names(groups, names_by_property))
             for keyword, groups in dict.fromkeys(group_rules)
         ),
         conditional_rules=tuple(conditional_rules),
@@ -1555,12 +1550,7 @@ def rule_rejects_pattern(value: object) -> bool:
     return value is False or _is_false_all_of(value)
 
 
-def plain_pattern_value_type(
-    parser: SchemaValidatorsHost | type[SchemaValidatorsHost],  # noqa: ARG001
-    schema: object,
-    *,
-    allow_minimum: bool = False,
-) -> str | None:
+def plain_pattern_value_type(schema: object, *, allow_minimum: bool = False) -> str | None:
     if not isinstance(schema, JsonSchemaObject) or schema.extras:
         return None
     if schema.model_fields_set <= {"type", "default", "title", "description"}:
@@ -1572,7 +1562,7 @@ def plain_pattern_value_type(
     return None
 
 
-def plain_pattern_object(cls: type[SchemaValidatorsHost], schema: object) -> dict[str, str] | None:
+def plain_pattern_object(schema: object) -> dict[str, str] | None:
     if not isinstance(schema, JsonSchemaObject):
         return None
     if (
@@ -1587,14 +1577,14 @@ def plain_pattern_object(cls: type[SchemaValidatorsHost], schema: object) -> dic
         return None
     properties = {}
     for name, field in schema.properties.items():
-        if (field_type := plain_pattern_value_type(cls, field, allow_minimum=True)) is None:
+        if (field_type := plain_pattern_value_type(field, allow_minimum=True)) is None:
             return None
         properties[name] = field_type
     return properties
 
 
-def declared_pattern_rejects_value(cls: type[SchemaValidatorsHost], declared: object, pattern: object) -> bool:
-    declared_type = plain_pattern_value_type(cls, declared)
+def declared_pattern_rejects_value(declared: object, pattern: object) -> bool:
+    declared_type = plain_pattern_value_type(declared)
     if declared_type is not None:
         if rule_rejects_pattern(pattern):
             return True
@@ -1602,12 +1592,12 @@ def declared_pattern_rejects_value(cls: type[SchemaValidatorsHost], declared: ob
             declared_type == "integer"
             and isinstance(pattern, JsonSchemaObject)
             and pattern.model_fields_set == {"type", "minimum"}
-            and plain_pattern_value_type(cls, pattern, allow_minimum=True) == "integer"
+            and plain_pattern_value_type(pattern, allow_minimum=True) == "integer"
         )
-    pattern_properties = plain_pattern_object(cls, pattern)
+    pattern_properties = plain_pattern_object(pattern)
     if declared is True:
         return pattern_properties is not None and bool(cast("JsonSchemaObject", pattern).required)
-    declared_properties = plain_pattern_object(cls, declared)
+    declared_properties = plain_pattern_object(declared)
     return (
         declared_properties is not None
         and pattern_properties is not None
@@ -1619,9 +1609,7 @@ def declared_pattern_rejects_value(cls: type[SchemaValidatorsHost], declared: ob
 
 
 def pattern_rejects_declared_value(
-    cls: type[SchemaValidatorsHost],
-    pattern_properties: dict[str, JsonSchemaObject | bool],
-    declared_properties: dict[str, Any],
+    pattern_properties: dict[str, JsonSchemaObject | bool], declared_properties: dict[str, Any]
 ) -> bool:
     """Return whether a pattern matches a declared key and rejects a value of its simple declared schema.
 
@@ -1629,31 +1617,23 @@ def pattern_rejects_declared_value(
     ``--untrusted-input`` a key it leaves undecided counts as matched.
     """
     return any(
-        schema_pattern_finds(pattern, name, uncompiled=False) and declared_pattern_rejects_value(cls, declared, schema)
+        schema_pattern_finds(pattern, name, uncompiled=False) and declared_pattern_rejects_value(declared, schema)
         for pattern, schema in pattern_properties.items()
         for name, declared in declared_properties.items()
     )
 
 
 def pattern_validation_loses_raw_value(
-    cls: type[SchemaValidatorsHost],
-    obj: JsonSchemaObject,
-    pattern_value_types: Sequence[tuple[str, DataType]],
-    *,
-    declared_witness: bool = False,
+    obj: JsonSchemaObject, pattern_value_types: Sequence[tuple[str, DataType]], *, declared_witness: bool = False
 ) -> Literal["declared", "models"] | None:
     """Limit changed helpers to incompatible model instances, or skipped constraints (``declared_witness``)."""
     if not obj.extras.keys() <= {"title", "description"}:
         return None
-    return pattern_validation_intersection(cls, obj, pattern_value_types, declared_witness=declared_witness)
+    return pattern_validation_intersection(obj, pattern_value_types, declared_witness=declared_witness)
 
 
 def pattern_validation_intersection(
-    cls: type[SchemaValidatorsHost],
-    obj: JsonSchemaObject,
-    pattern_value_types: Sequence[tuple[str, DataType]],
-    *,
-    declared_witness: bool = False,
+    obj: JsonSchemaObject, pattern_value_types: Sequence[tuple[str, DataType]], *, declared_witness: bool = False
 ) -> Literal["declared", "models"] | None:
     """Prove the same bounded intersection after root annotation eligibility.
 
@@ -1678,11 +1658,11 @@ def pattern_validation_intersection(
         return None
     declared_properties = obj.properties or {}
     if not set(obj.required or ()) <= declared_properties.keys() or any(
-        field is not True and plain_pattern_value_type(cls, field) is None and plain_pattern_object(cls, field) is None
+        field is not True and plain_pattern_value_type(field) is None and plain_pattern_object(field) is None
         for field in declared_properties.values()
     ):
         return None
-    if declared_witness and pattern_rejects_declared_value(cls, obj.patternProperties, declared_properties):
+    if declared_witness and pattern_rejects_declared_value(obj.patternProperties, declared_properties):
         return "declared"
     pair_size = 2
     if len(obj.patternProperties) != pair_size or len(pattern_value_types) != pair_size:
@@ -1702,7 +1682,7 @@ def pattern_validation_intersection(
             data_type.reference is None
             or (match := re.fullmatch(r"\^?([A-Za-z0-9_ -]+)\$?", pattern)) is None
             or (witness or match[1]) in declared_properties
-            or (properties := plain_pattern_object(cls, obj.patternProperties.get(pattern, False))) is None
+            or (properties := plain_pattern_object(obj.patternProperties.get(pattern, False))) is None
         ):
             continue
         previous = literal_models.setdefault(witness or match[1], [])
@@ -1717,11 +1697,7 @@ def pattern_validation_intersection(
 
 
 def pattern_validation_with_undeclared_required(
-    cls: type[SchemaValidatorsHost],
-    obj: JsonSchemaObject,
-    pattern_value_types: Sequence[tuple[str, DataType]],
-    *,
-    declared_witness: bool = False,
+    obj: JsonSchemaObject, pattern_value_types: Sequence[tuple[str, DataType]], *, declared_witness: bool = False
 ) -> Literal["models"] | None:
     pair_size = 2
     if not obj.patternProperties or len(obj.patternProperties) != pair_size:
@@ -1739,7 +1715,6 @@ def pattern_validation_with_undeclared_required(
     if (
         patterns
         and pattern_validation_loses_raw_value(
-            cls,
             obj.model_copy(update={"patternProperties": {**obj.patternProperties, **patterns}}),
             pattern_value_types,
             declared_witness=declared_witness,
@@ -1772,23 +1747,19 @@ def add_pattern_properties_validator(
     intersection = (
         None
         if helpers_kept
-        else pattern_validation_loses_raw_value(
-            type(parser), obj, pattern_value_types, declared_witness=declared_witness
-        )
+        else pattern_validation_loses_raw_value(obj, pattern_value_types, declared_witness=declared_witness)
     )
     if obj is parser._pattern_validation_document_root:
         if intersection is None and not parser.force_optional_for_required_fields:
             intersection = pattern_validation_with_undeclared_required(
-                type(parser), obj, pattern_value_types, declared_witness=declared_witness
+                obj, pattern_value_types, declared_witness=declared_witness
             )
         if (
             intersection is None
             and not obj.extras.keys() <= {"title", "description"}
             and parser._plain_pattern_root_annotations(obj, pattern_value_types)
         ):
-            intersection = pattern_validation_intersection(
-                type(parser), obj, pattern_value_types, declared_witness=declared_witness
-            )
+            intersection = pattern_validation_intersection(obj, pattern_value_types, declared_witness=declared_witness)
     if intersection == "declared" or (
         not declared_witness and not helpers_kept and pattern_checks_declared_key(parser, obj, names_by_property)
     ):
@@ -1818,7 +1789,7 @@ def add_required_groups_validator(
     """Register a required-property group runtime rule for keyword, deduplicated by what it writes (``_add_rule``)."""
     rule = RequiredGroupsRule(
         keyword=keyword,
-        groups=required_group_input_names(parser, groups, names_by_property),
+        groups=required_group_input_names(groups, names_by_property),
     )
     _add_rule(parser, parser._schema_runtime_validation(reference_path).required_groups, rule)
 
@@ -1888,7 +1859,7 @@ def add_conditional_validator(
         parser,
         obj,
         names_by_property,
-        lambda b: required_group_input_names(parser, (tuple(b.required),), names_by_property) if b.required else (),
+        lambda b: required_group_input_names((tuple(b.required),), names_by_property) if b.required else (),
     )
     if pair is not None:
         _add_rule(
@@ -1938,7 +1909,7 @@ def _conditional_group_rules(
         source,
         names_by_property,
         lambda branch: tuple(
-            (keyword, required_group_input_names(parser, groups, names_by_property))
+            (keyword, required_group_input_names(groups, names_by_property))
             for keyword, groups in (
                 *((("required", (tuple(branch.required),)),) if own_required and branch.required else ()),
                 *_branch_group_rules(parser, branch),
@@ -1982,7 +1953,7 @@ def add_schema_validators(  # noqa: PLR0917
     for include_references in (False, True):
         runtime_validation = parser.extra_template_data[reference_path].get("schema_runtime_validation")
         has_core_rules = _is_internal_schema_runtime_validation(runtime_validation) and has_core_schema_runtime_rules(
-            parser, runtime_validation
+            runtime_validation
         )
         if include_references:
             if not has_core_rules:
