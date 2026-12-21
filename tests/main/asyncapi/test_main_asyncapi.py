@@ -371,6 +371,33 @@ def test_main_asyncapi_v2_operation_bindings_that_are_no_schema(output_file: Pat
     )
 
 
+def test_main_asyncapi_v2_operation_traits_in_a_document_with_a_subtype(output_dir: Path) -> None:
+    """Keep the union of a payload when the trait document of its operation holds a subtype of its base (#8295)."""
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "operation_bindings_v2" / "subtype_in_a_trait_document",
+        output_path=output_dir,
+        input_file_type="asyncapi",
+        extra_args=[*PY310_TARGET_ARGS, "--disable-timestamp"],
+    )
+
+
+def test_main_asyncapi_v2_operation_bindings_with_a_missing_file(output_file: Path) -> None:
+    """Leave out a binding schema that refers to a missing file, with a warning, and write the rest (#8295)."""
+    with warnings.catch_warnings(record=True) as recorded:
+        warnings.simplefilter("always")
+        run_main_and_assert(
+            input_path=ASYNC_API_DATA_PATH / "operation_bindings_v2" / "missing_file_in_a_binding.yaml",
+            output_path=output_file,
+            input_file_type="asyncapi",
+            extra_args=PY310_TARGET_ARGS,
+        )
+    assert_warnings_contain(
+        recorded,
+        "A schema of the traits and bindings of an AsyncAPI operation is left out: $ref file not found: ",
+        "order-event.yaml",
+    )
+
+
 def test_main_asyncapi_multi_format_schema_objects(output_file: Path) -> None:
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "multi-format-schemas.yaml",

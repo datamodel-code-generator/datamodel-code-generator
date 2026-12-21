@@ -2,7 +2,7 @@
 id = "asyncapi-2-operation-bindings-and-traits"
 category = "experimental"
 title = "AsyncAPI 2 operations give models for the schemas in their bindings and traits"
-summary = "The schemas in the `bindings` and `traits` of an AsyncAPI 2 `publish` or `subscribe` operation, such as the Kafka `groupId` and `clientId`, get models, as those of an AsyncAPI 3 operation do: a `groupId` in the `subscribe` operation of the channel `orders` gives `OrdersSubscribeKafkaGroupId`, and a `clientId` in one of its traits `OrdersSubscribeTraitKafkaClientId`. Before, only the message of the operation was read, and a document whose operations have no message stopped with an error. The new classes come after the others, and every class generated before keeps its name and fields, with one exception: where such a binding refers to a schema with a `discriminator` and no message does, the new class reads it as a union of its subtypes, and each subtype gets the discriminator property as a `Literal` of its name, so it rejects a payload that leaves the property out or gives another value. Where such a field is no schema, such as `groupId: my-group`, or the reference it holds names a missing file, the bindings and traits of that operation are left out with a warning; a schema that is invalid inside stops the run, as one in a message does. A generated client gains the channels it left out, with a warning, because the HTTP binding of such an operation had no model or a trait of it is in another document; where such a channel and a later one give the same method name, the later one gets the number. `--recommend-options` counts the new schemas too."
+summary = "The schemas in the `bindings` and `traits` of an AsyncAPI 2 `publish` or `subscribe` operation, such as the Kafka `groupId` and `clientId`, get models, as those of an AsyncAPI 3 operation do: a `groupId` in the `subscribe` operation of the channel `orders` gives `OrdersSubscribeKafkaGroupId`, and a `clientId` in one of its traits `OrdersSubscribeTraitKafkaClientId`. Before, only the message of the operation was read, and a document whose operations have no message stopped with an error. The new classes come after the others, and every class generated before keeps its name and fields, with one exception: where such a binding refers to a schema with a `discriminator` and no message does, the new class reads it as a union of its subtypes, and each subtype gets the discriminator property as a `Literal` of its name, so it rejects a payload that leaves the property out or gives another value. Where such a field is no schema, such as `groupId: my-group`, the bindings and traits of that operation are left out with a warning, and so is a schema of them that cannot be read, such as one that refers to a missing file or a host that does not answer, or one that is invalid inside: a run that finished before still finishes. A reference to another host in them is fetched as one in a message is, with `--http-headers`. A generated client gains the channels it left out, with a warning, because the HTTP binding of such an operation had no model or a trait of it is in another document; where such a channel and a later one give the same method name, the later one gets the number. `--recommend-options` counts the new schemas too."
 refs = ["#8325"]
 decision = ["#8325"]
 kind = "experimental"
@@ -23,12 +23,17 @@ covers = [
     "main/asyncapi/main_asyncapi/v2_operation_bindings_of_subtypes_in_another_document/",
     "main/asyncapi/main_asyncapi/v2_operation_bindings_of_two_documents/",
     "main/asyncapi/main_asyncapi/v2_operation_bindings_that_are_no_schema.py",
+    "main/asyncapi/main_asyncapi/v2_operation_bindings_with_a_missing_file.py",
+    "main/asyncapi/main_asyncapi/v2_operation_traits_in_a_document_with_a_subtype/",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_missing_file_in_a_binding.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_no_message.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_orders.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_payload_references.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_publish_and_subscribe.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_references.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_string_group_id.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_subtype_in_a_trait_document_orders.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_subtype_in_a_trait_document_traits.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_subtypes_in_another_document_orders.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_subtypes_in_another_document_refunds.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_operation_bindings_v2_subtypes_in_another_document_shipping.yaml].txt",
@@ -48,6 +53,14 @@ input = [
     "tests/data/asyncapi/operation_bindings_v2/subtypes_in_another_document/**",
     "tests/data/asyncapi/operation_bindings_v2/two_documents",
     "tests/data/asyncapi/operation_bindings_v2/two_documents/**",
+]
+backends = "*"
+options = "*"
+
+[[change.cells]]
+input = [
+    "tests/data/asyncapi/operation_bindings_v2/subtype_in_a_trait_document",
+    "tests/data/asyncapi/operation_bindings_v2/subtype_in_a_trait_document/**",
 ]
 backends = "*"
 options = "*"

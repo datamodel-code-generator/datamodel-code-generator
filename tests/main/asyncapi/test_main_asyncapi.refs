@@ -184,6 +184,10 @@ taken_names	main/asyncapi/main_asyncapi/v2_operation_bindings_and_traits[taken_n
 	main/asyncapi/main_asyncapi/v2_operation_bindings_of_two_documents/
 [test_main_asyncapi_v2_operation_bindings_that_are_no_schema]
 	main/asyncapi/main_asyncapi/v2_operation_bindings_that_are_no_schema.py
+[test_main_asyncapi_v2_operation_bindings_with_a_missing_file]
+	main/asyncapi/main_asyncapi/v2_operation_bindings_with_a_missing_file.py
+[test_main_asyncapi_v2_operation_traits_in_a_document_with_a_subtype]
+	main/asyncapi/main_asyncapi/v2_operation_traits_in_a_document_with_a_subtype/
 [test_main_asyncapi_validation_flag]
 	main/asyncapi/main_asyncapi/validation_flag.py	= main/asyncapi/main_asyncapi/generate_asyncapi.py
 [test_main_asyncapi_xml_schema_format]
