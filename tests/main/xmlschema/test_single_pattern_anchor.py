@@ -13,6 +13,7 @@ from pydantic import ValidationError
 
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_NO_TS_ARGS,
     PYDANTIC_V2_ARGS,
     _generated_model,
     _model_json_validator,
@@ -170,7 +171,7 @@ def test_single_pattern_anchor_pydantic(
             output_file,
             source,
             "xmlschema",
-            [*PYDANTIC_V2_ARGS, "--disable-timestamp", *extra_args],
+            [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, *extra_args],
             force_exec_validation=True,
         )
     assert_output(
