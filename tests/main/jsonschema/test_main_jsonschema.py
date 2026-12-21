@@ -40140,7 +40140,7 @@ def test_main_jsonschema_distribute_allof_over_unions_imported_member(output_fil
     """
     _run_jsonschema(
         output_file,
-        "allof_union_through_ref_files/imported.json",
+        JSON_SCHEMA_DATA_PATH / "allof_union_through_ref_files" / "imported.json",
         [*extra_args, "--formatters", "builtin", "--disable-timestamp"],
     )
 
