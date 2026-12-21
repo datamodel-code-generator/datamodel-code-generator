@@ -15,7 +15,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     _generated_model,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -121,13 +121,7 @@ def test_read_uuid6_uuid7_uuid8_formats(
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=SCHEMA,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[*COMMON_ARGS, *extra_args],
-            force_exec_validation=True,
-        )
+        run_main_case(output_file, SCHEMA, "jsonschema", [*COMMON_ARGS, *extra_args], force_exec_validation=True)
     lines = [f"warning: {warning.message}\n" for warning in caught]
     if "pydantic_v2.BaseModel" in extra_args:
         with _generated_model(output_file, "uuid_version_formats", "Event") as model:
@@ -139,10 +133,10 @@ def test_read_uuid6_uuid7_uuid8_formats(
 def test_read_uuid6_uuid7_uuid8_formats_openapi(output_file: Path, extra_args: tuple[str, ...]) -> None:
     context = nullcontext() if extra_args else pytest.warns(UserWarning, match="format of 'uuid[678]' not understood")
     with context:
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "uuid_version_formats.json",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[*COMMON_ARGS, *BASE_MODEL, *extra_args],
+        run_main_case(
+            output_file,
+            OPEN_API_DATA_PATH / "uuid_version_formats.json",
+            "openapi",
+            [*COMMON_ARGS, *BASE_MODEL, *extra_args],
             force_exec_validation=True,
         )

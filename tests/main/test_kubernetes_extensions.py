@@ -84,8 +84,7 @@ def test_kubernetes_crd_schema(output_file: Path, output_model_type: str, option
     if output_model_type == "pydantic_v2.BaseModel" and option_set == "on":
         assert_generated_model_json_validation(
             output_file,
-            module_name="kubernetes_crd_schema",
-            model_name="Widget",
+            "Widget",
             valid_json=(
                 '{"spec": {"replicas": 1, "port": "http", "maxSurge": 1, "resources": {"limits": {"cpu": "500m", '
                 '"memory": 1024}}, "selector": {"app": "web", "tier": "front"}}}'
@@ -96,11 +95,7 @@ def test_kubernetes_crd_schema(output_file: Path, output_model_type: str, option
             expected_attribute_value="front",
         )
         assert_generated_model_json_invalid(
-            output_file,
-            module_name="kubernetes_crd_schema",
-            model_name="Widget",
-            invalid_json='{"spec": {"replicas": 1, "port": [1]}}',
-            expected_error_type="int_type",
+            output_file, "Widget", invalid_json='{"spec": {"replicas": 1, "port": [1]}}', expected_error_type="int_type"
         )
 
 

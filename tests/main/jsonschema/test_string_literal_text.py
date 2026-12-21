@@ -14,7 +14,6 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     assert_generated_model_json_invalid,
     assert_generated_model_json_validation,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -236,8 +235,7 @@ def test_regex_surrogate_engine_beside_default_engine_patterns(output_file: Path
         )
     assert_generated_model_json_validation(
         output_file,
-        module_name="regex_surrogate_beside",
-        model_name="Surrogate",
+        "Surrogate",
         valid_json=json.dumps({
             "holder": {"letters": "abc"},
             "sibling": {"anchored": "abc"},
@@ -249,8 +247,7 @@ def test_regex_surrogate_engine_beside_default_engine_patterns(output_file: Path
     )
     assert_generated_model_json_invalid(
         output_file,
-        module_name="regex_surrogate_beside_inline",
-        model_name="Surrogate",
+        "Surrogate",
         invalid_json=json.dumps({"inline": "a���b"}),
         expected_error_type="string_pattern_mismatch",
     )
@@ -290,8 +287,7 @@ def test_regex_surrogate_engine_of_schema_validator_adapters(output_file: Path) 
         Draft7Validator(schema).validate(invalid := {"code1": "a���b"})
     assert_generated_model_json_validation(
         output_file,
-        module_name="regex_surrogate_adapter",
-        model_name="Surrogate",
+        "Surrogate",
         valid_json='{"text1": "abc"}',
         invalid_json=json.dumps(invalid),
         expected_error_type="string_pattern_mismatch",
@@ -327,8 +323,7 @@ def test_regex_literal_control_characters(output_file: Path, output_type: str) -
             validator.validate({name: invalid})
         assert_generated_model_json_validation(
             output_file,
-            module_name=f"regex_literal_control_{name}",
-            model_name="Control",
+            "Control",
             valid_json=json.dumps({name: valid}),
             invalid_json=json.dumps({name: invalid}),
             expected_error_type="string_pattern_mismatch",
@@ -494,11 +489,11 @@ def test_lone_surrogate_refused_by_pydantic(
     properties, extra_args, site = REFUSED_SURROGATES[case]
     schema = {"title": "Surrogate", "type": "object", "properties": properties, "$defs": SURROGATE_DEFINITIONS}
     (input_path := output_file.parent / "surrogate_refused.json").write_text(json.dumps(schema), encoding="utf-8")
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", output_type, *extra_args],
+    run_main_case(
+        output_file,
+        input_path,
+        "jsonschema",
+        ["--output-model-type", output_type, *extra_args],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=f"Pydantic cannot build {site} holds a lone surrogate, which no Pydantic validator",
@@ -525,11 +520,11 @@ def test_lone_surrogate_configured_alias_refused_by_pydantic(
     schema = {"title": "Surrogate", "type": "object", "properties": {"name": {"type": "string"}}}
     (input_path := output_file.parent / "surrogate_alias.json").write_text(json.dumps(schema), encoding="utf-8")
     (aliases_path := output_file.parent / "surrogate_aliases.json").write_text(json.dumps(aliases), encoding="utf-8")
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[option, str(aliases_path)],
+    run_main_case(
+        output_file,
+        input_path,
+        "jsonschema",
+        [option, str(aliases_path)],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=f"Surrogate.name: {site} at surrogate_alias.json#/properties/name holds a lone",
@@ -563,8 +558,7 @@ def test_lone_surrogate_alias_replaced_by_serialization_alias(output_file: Path,
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="surrogate_replaced",
-        model_name="Surrogate",
+        "Surrogate",
         valid_json='{"k_y": "v"}',
         invalid_json='{"k_y": 1}',
         expected_error_type="string_type",
@@ -581,11 +575,11 @@ def test_lone_surrogate_renamed_field_refused_by_msgspec(output_file: Path, caps
     """
     schema = {"title": "Surrogate", "type": "object", "properties": {"k\ud800y": {"type": "string"}}}
     (input_path := output_file.parent / "surrogate_renamed.json").write_text(json.dumps(schema), encoding="utf-8")
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", "msgspec.Struct"],
+    run_main_case(
+        output_file,
+        input_path,
+        "jsonschema",
+        ["--output-model-type", "msgspec.Struct"],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=(
@@ -677,11 +671,11 @@ def test_lone_surrogate_reference(
     inferred from the JSON document, which that parser rejected too (#6372).
     """
     (input_path := output_file.parent / "surrogate_ref.json").write_text(json.dumps(schema), encoding="utf-8")
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=input_file_type,
-        extra_args=[
+    run_main_case(
+        output_file,
+        input_path,
+        input_file_type,
+        [
             "--formatters",
             "builtin",
             *(["--openapi-scopes", "schemas", "paths", "parameters"] if "openapi" in schema else []),

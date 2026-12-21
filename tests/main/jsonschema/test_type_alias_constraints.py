@@ -16,7 +16,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     _generated_model,
     assert_generated_model_json_validation,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -97,20 +97,17 @@ def test_type_alias_constraints_match_con_types(
     The RootModel output still uses ``con*`` calls, so its parameters rebuild the previous aliases.
     Both reports must equal the same expected file.
     """
-    run_main_and_assert(
-        input_path=CONSTRAINTS_SCHEMA,
-        output_path=output_file,
-        input_file_type="jsonschema",
+    run_main_case(
+        output_file,
+        CONSTRAINTS_SCHEMA,
+        "jsonschema",
+        ["--use-type-alias", "--disable-timestamp", *extra_args],
         name="alias",
-        extra_args=["--use-type-alias", "--disable-timestamp", *extra_args],
         force_exec_validation=True,
     )
     root_models = tmp_path / "root_models.py"
-    run_main_and_assert(
-        input_path=CONSTRAINTS_SCHEMA,
-        output_path=root_models,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--formatters", "isort", *extra_args],
+    run_main_case(
+        root_models, CONSTRAINTS_SCHEMA, "jsonschema", ["--disable-timestamp", "--formatters", "isort", *extra_args]
     )
     alias_module = f"type_alias_constraints_{variant}"
     with _generated_model(output_file, alias_module, "Constraints"):
@@ -128,17 +125,16 @@ def test_type_alias_constraints_match_con_types(
 
 
 def test_type_alias_constraints_with_shadowed_imports(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias_annotated" / "shadowed_imports.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--use-type-alias", "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_alias_annotated" / "shadowed_imports.json",
+        "jsonschema",
+        ["--use-type-alias", "--disable-timestamp"],
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="type_alias_constraints_shadowed_imports",
-        model_name="Holder",
+        "Holder",
         valid_json='{"Decimal": "x", "d": "0.75", "p": "ab"}',
         invalid_json='{"d": "0.3"}',
         expected_error_type="multiple_of",

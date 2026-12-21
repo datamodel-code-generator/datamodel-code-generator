@@ -169,8 +169,7 @@ def test_mapping_key_naming_an_integer_member_without_options(output_file: Path)
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="discriminator_enum_unnamed_tags_without_options",
-        model_name="Model",
+        "Model",
         valid_json=json.dumps({"plain": {"k": 1, "q": "a"}}),
         invalid_json=json.dumps({"plain": {"k": 3, "q": "a"}}),
         expected_error_type="enum",

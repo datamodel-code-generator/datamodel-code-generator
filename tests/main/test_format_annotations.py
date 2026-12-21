@@ -21,7 +21,6 @@ from tests.main.conftest import (
     PROTOBUF_DATA_PATH,
     XML_SCHEMA_DATA_PATH,
     _generated_model,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -290,20 +289,8 @@ def test_read_format_as_annotation_keeps_converted_formats(
     which the conversion writes; they are not annotations an author wrote.
     """
     without = tmp_path / "without.py"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=without,
-        input_file_type=input_file_type,
-        extra_args=COMMON_ARGS,
-        name="model",
-    )
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=input_file_type,
-        extra_args=[*COMMON_ARGS, "--read-format-as-annotation"],
-        name="model",
-    )
+    run_main_case(without, input_path, input_file_type, COMMON_ARGS, name="model")
+    run_main_case(output_file, input_path, input_file_type, [*COMMON_ARGS, "--read-format-as-annotation"], name="model")
 
 
 def test_read_format_as_annotation_dynamic_models() -> None:

@@ -40,27 +40,16 @@ def test_main_jsonschema_root_model_type_alias_constrained_cycle(
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name=f"root_model_type_alias_constrained_cycle_{target_python_version.replace('.', '_')}",
-        model_name="Model",
+        "Model",
         valid_json='{"a":[[[[[[]]]]]]}',
         invalid_json='{"a":[[[[],[],[]]]]}',
         expected_error_type="too_long",
     )
     assert_generated_model_json_validation(
-        output_file,
-        module_name=f"root_model_type_alias_constrained_cycle_empty_{target_python_version.replace('.', '_')}",
-        model_name="Model",
-        valid_json='{"a":[[]]}',
-        invalid_json='{"a":[]}',
-        expected_error_type="too_short",
+        output_file, "Model", valid_json='{"a":[[]]}', invalid_json='{"a":[]}', expected_error_type="too_short"
     )
     assert_generated_model_json_validation(
-        output_file,
-        module_name=f"root_model_type_alias_constrained_cycle_alias_{target_python_version.replace('.', '_')}",
-        model_name="B",
-        valid_json="[[[[[]]]]]",
-        invalid_json="[[[], [], []]]",
-        expected_error_type="too_long",
+        output_file, "B", valid_json="[[[[[]]]]]", invalid_json="[[[], [], []]]", expected_error_type="too_long"
     )
 
 
@@ -80,12 +69,7 @@ def test_main_jsonschema_root_model_type_alias_alias_cycle(output_file: Path) ->
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
-        output_file,
-        module_name="root_model_type_alias_alias_cycle",
-        model_name="H",
-        valid_json='{"a": [[[]]]}',
-        invalid_json='{"a": [1]}',
-        expected_error_type="list_type",
+        output_file, "H", valid_json='{"a": [[[]]]}', invalid_json='{"a": [1]}', expected_error_type="list_type"
     )
 
 

@@ -20,7 +20,6 @@ from tests.conftest import assert_output
 from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     assert_generated_model_json_validation,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -95,8 +94,7 @@ def test_use_plain_alias_for_recursive_models(output_file: Path, output: str, ta
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name=f"recursive_model_alias_two_users_{output.replace('-', '_')}_{target_python_version[2:]}",
-        model_name="B",
+        "B",
         valid_json='{"n": {"next": {"next": null}}, "d": {"next": null}}',
         invalid_json='{"n": {"next": 1}}',
         expected_error_type=OUTPUTS[output][1],
@@ -220,11 +218,11 @@ def test_named_back_alias_plain(output_file: Path, output: str, target_python_ve
 @pytest.mark.parametrize("output", OUTPUTS)
 def test_named_back_alias_after_its_class(output_file: Path, output: str) -> None:
     for input_path in (NAMED_BACK, NAMED_BACK_AFTER):
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            input_path,
+            "jsonschema",
+            [
                 *OUTPUTS[output][0],
                 "--use-plain-alias-for-recursive-models",
                 "--formatters",

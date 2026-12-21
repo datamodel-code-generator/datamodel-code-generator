@@ -415,8 +415,7 @@ def test_root_model_alias_cli_output_is_unchanged(tmp_path: Path, use_aliases: b
         payloads = json.loads((DATA_PATH / "root_model_alias_payloads.json").read_text(encoding="utf-8"))
         assert_generated_model_json_validation(
             output,
-            module_name="cli_root_model_aliases",
-            model_name="AliasModels",
+            "AliasModels",
             valid_json=json.dumps(payloads["AliasModels"]),
             invalid_json="{}",
             expected_error_type="missing",

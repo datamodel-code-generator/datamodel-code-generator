@@ -91,20 +91,14 @@ def test_allof_constraint_intersections(
     valid = {name: payload["valid"] for name, payload in payloads.items()}
     if mode == "none" or hierarchy == "always":
         assert_generated_model_json_validation(
-            output_file,
-            module_name="allof_constraint_intersections",
-            model_name="Root",
-            valid_json=json.dumps(valid),
-            invalid_json="[]",
-            expected_error_type="model_type",
+            output_file, "Root", valid_json=json.dumps(valid), invalid_json="[]", expected_error_type="model_type"
         )
     else:
         for name, payload in payloads.items():
             for invalid in payload["invalid"]:
                 assert_generated_model_json_validation(
                     output_file,
-                    module_name="allof_constraint_intersections",
-                    model_name="Root",
+                    "Root",
                     valid_json=json.dumps(valid),
                     invalid_json=json.dumps({**valid, name: invalid}),
                     expected_error_type=payload["error_type"],
@@ -148,8 +142,7 @@ def test_allof_empty_enum_intersection(
     Draft202012Validator(json.loads(input_path.read_text())).validate(payloads["valid"])
     assert_generated_model_json_validation(
         output_file,
-        module_name=f"allof_empty_enum_{fixture}_{entry_point}",
-        model_name="Root",
+        "Root",
         valid_json=json.dumps(payloads["valid"]),
         invalid_json=json.dumps(payloads["invalid"]),
         expected_error_type="model_type",
@@ -188,8 +181,7 @@ def test_allof_enum_scalar_subclasses(output_file: Path, mode: str, scalar_kind:
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="allof_enum_scalar_subclasses",
-        model_name="Root",
+        "Root",
         valid_json=json.dumps(payloads["valid"]),
         invalid_json=json.dumps(payloads["invalid"]),
         expected_error_type="enum",
@@ -252,8 +244,7 @@ def test_allof_enum_metadata(output_file: Path, fixture: str, entry_point: str) 
         for value in invalid:
             assert_generated_model_json_validation(
                 output_file,
-                module_name="allof_enum_metadata",
-                model_name="Root",
+                "Root",
                 valid_json=json.dumps(valid),
                 invalid_json=json.dumps(value),
                 expected_error_type="enum",

@@ -142,11 +142,11 @@ def test_held_root_ids_late_asyncapi(option: str, output_dir: Path) -> None:
 
 
 def test_main_asyncapi_discriminator_state_isolated_per_document(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=ASYNC_API_DATA_PATH / "discriminator_state_isolation",
-        output_path=output_dir,
-        input_file_type="asyncapi",
-        extra_args=["--disable-timestamp"],
+    run_main_case(
+        output_dir,
+        ASYNC_API_DATA_PATH / "discriminator_state_isolation",
+        "asyncapi",
+        ["--disable-timestamp"],
         runtime_validation_module="b",
         runtime_validation_model_name="Holder",
         runtime_validation_data={"pet": {"name": "Milo"}},
@@ -159,11 +159,11 @@ def test_main_asyncapi_output_model_types(
     output_model_type: str,
     expected_name: str,
 ) -> None:
-    run_main_and_assert(
-        input_path=ASYNC_API_DATA_PATH / "order-events.json",
-        output_path=output_file,
-        input_file_type="asyncapi",
-        extra_args=[*BACKEND_GOLDEN_TARGET_ARGS, "--output-model-type", output_model_type],
+    run_main_case(
+        output_file,
+        ASYNC_API_DATA_PATH / "order-events.json",
+        "asyncapi",
+        [*BACKEND_GOLDEN_TARGET_ARGS, "--output-model-type", output_model_type],
         force_exec_validation=True,
         importable_module_name=f"generated_asyncapi_{expected_name}",
         importable_module_attribute="Order",
@@ -185,8 +185,7 @@ def test_main_asyncapi_string_discriminator(version: str, model_name: str, outpu
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name=f"asyncapi_string_discriminator_{version}",
-        model_name=model_name,
+        model_name,
         valid_json=json.dumps({"pet": {"petType": "Cat", "meows": True}}),
         invalid_json=json.dumps({"pet": {"petType": "Bird"}}),
         expected_error_type="union_tag_invalid",
@@ -195,10 +194,9 @@ def test_main_asyncapi_string_discriminator(version: str, model_name: str, outpu
 
 
 def test_main_asyncapi_auto_inference(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    run_main_and_assert(
-        input_path=ASYNC_API_DATA_PATH / "user-events.yaml",
-        output_path=output_file,
-        input_file_type=None,
+    run_main_case(
+        output_file,
+        ASYNC_API_DATA_PATH / "user-events.yaml",
         capsys=capsys,
         expected_stderr=inferred_message.format("asyncapi") + "\n",
     )
@@ -277,11 +275,8 @@ def test_main_asyncapi_v2_operation_bindings_and_traits(output_file: Path, input
     stays with it (`taken_names`), as does the name of a binding's schema that a payload refers to
     (`payload_references`).
     """
-    run_main_and_assert(
-        input_path=ASYNC_API_DATA_PATH / "operation_bindings_v2" / f"{input_name}.yaml",
-        output_path=output_file,
-        input_file_type="asyncapi",
-        extra_args=PY310_TARGET_ARGS,
+    run_main_case(
+        output_file, ASYNC_API_DATA_PATH / "operation_bindings_v2" / f"{input_name}.yaml", "asyncapi", PY310_TARGET_ARGS
     )
 
 
@@ -291,21 +286,21 @@ def test_main_asyncapi_v2_operation_bindings_of_two_documents(output_dir: Path) 
     The payload of the second document refers to a binding of the first, whose other binding has the name of a component
     of the second.
     """
-    run_main_and_assert(
-        input_path=ASYNC_API_DATA_PATH / "operation_bindings_v2" / "two_documents",
-        output_path=output_dir,
-        input_file_type="asyncapi",
-        extra_args=[*PY310_TARGET_ARGS, "--disable-timestamp"],
+    run_main_case(
+        output_dir,
+        ASYNC_API_DATA_PATH / "operation_bindings_v2" / "two_documents",
+        "asyncapi",
+        [*PY310_TARGET_ARGS, "--disable-timestamp"],
     )
 
 
 def test_main_asyncapi_v2_operation_bindings_of_subtypes_in_another_document(output_dir: Path) -> None:
     """Read a discriminated base in an operation binding as its subtypes of every document (#8295)."""
-    run_main_and_assert(
-        input_path=ASYNC_API_DATA_PATH / "operation_bindings_v2" / "subtypes_in_another_document",
-        output_path=output_dir,
-        input_file_type="asyncapi",
-        extra_args=[*PY310_TARGET_ARGS, "--disable-timestamp"],
+    run_main_case(
+        output_dir,
+        ASYNC_API_DATA_PATH / "operation_bindings_v2" / "subtypes_in_another_document",
+        "asyncapi",
+        [*PY310_TARGET_ARGS, "--disable-timestamp"],
     )
 
 
@@ -313,11 +308,11 @@ def test_main_asyncapi_v2_operation_bindings_that_are_no_schema(output_file: Pat
     """Leave out the bindings of an AsyncAPI 2 operation whose Kafka `groupId` is a string, with a warning (#8295)."""
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=ASYNC_API_DATA_PATH / "operation_bindings_v2" / "string_group_id.yaml",
-            output_path=output_file,
-            input_file_type="asyncapi",
-            extra_args=PY310_TARGET_ARGS,
+        run_main_case(
+            output_file,
+            ASYNC_API_DATA_PATH / "operation_bindings_v2" / "string_group_id.yaml",
+            "asyncapi",
+            PY310_TARGET_ARGS,
         )
     assert_warnings_contain(
         recorded,
@@ -328,11 +323,11 @@ def test_main_asyncapi_v2_operation_bindings_that_are_no_schema(output_file: Pat
 
 def test_main_asyncapi_v2_operation_traits_in_a_document_with_a_subtype(output_dir: Path) -> None:
     """Keep the union of a payload when the trait document of its operation holds a subtype of its base (#8295)."""
-    run_main_and_assert(
-        input_path=ASYNC_API_DATA_PATH / "operation_bindings_v2" / "subtype_in_a_trait_document",
-        output_path=output_dir,
-        input_file_type="asyncapi",
-        extra_args=[*PY310_TARGET_ARGS, "--disable-timestamp"],
+    run_main_case(
+        output_dir,
+        ASYNC_API_DATA_PATH / "operation_bindings_v2" / "subtype_in_a_trait_document",
+        "asyncapi",
+        [*PY310_TARGET_ARGS, "--disable-timestamp"],
     )
 
 
@@ -340,11 +335,11 @@ def test_main_asyncapi_v2_operation_bindings_with_a_missing_file(output_file: Pa
     """Leave out a binding schema that refers to a missing file, with a warning, and write the rest (#8295)."""
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=ASYNC_API_DATA_PATH / "operation_bindings_v2" / "missing_file_in_a_binding.yaml",
-            output_path=output_file,
-            input_file_type="asyncapi",
-            extra_args=PY310_TARGET_ARGS,
+        run_main_case(
+            output_file,
+            ASYNC_API_DATA_PATH / "operation_bindings_v2" / "missing_file_in_a_binding.yaml",
+            "asyncapi",
+            PY310_TARGET_ARGS,
         )
     assert_warnings_contain(
         recorded,
@@ -361,8 +356,7 @@ def test_main_asyncapi_avro_named_types(output_file: Path) -> None:
     run_main_case(output_file, ASYNC_API_DATA_PATH / "avro-named-types.yaml", "asyncapi", PY310_TARGET_ARGS)
     assert_generated_model_json_validation(
         output_file,
-        module_name="asyncapi_avro_named_types",
-        model_name="OrdersOrderPayload",
+        "OrdersOrderPayload",
         valid_json='{"address": {"street": "a"}, "billing": {"street": "b"}, "color": "RED", "favorite": "GREEN"}',
         invalid_json='{"address": {"street": 1}, "billing": {"street": "b"}, "color": "RED", "favorite": "GREEN"}',
         expected_error_type="string_type",
@@ -688,10 +682,10 @@ def test_main_asyncapi_invalid_schema_format_documents(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    run_main_and_assert(
-        input_path=DATA_PATH / "asyncapi_invalid" / fixture_name,
-        output_path=output_file,
-        input_file_type="asyncapi",
+    run_main_case(
+        output_file,
+        DATA_PATH / "asyncapi_invalid" / fixture_name,
+        "asyncapi",
         expected_exit=Exit.ERROR,
         expected_stderr_contains=expected_stderr_contains,
         capsys=capsys,
@@ -703,11 +697,11 @@ def test_main_asyncapi_validation_flag(output_file: Path) -> None:
 
 
 def test_main_asyncapi_invalid_schema_version(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    run_main_and_assert(
-        input_path=ASYNC_API_DATA_PATH / "user-events.yaml",
-        output_path=output_file,
-        input_file_type="asyncapi",
-        extra_args=["--schema-version", "invalid-version"],
+    run_main_case(
+        output_file,
+        ASYNC_API_DATA_PATH / "user-events.yaml",
+        "asyncapi",
+        ["--schema-version", "invalid-version"],
         expected_exit=Exit.ERROR,
         expected_stderr_contains="Invalid AsyncAPI version: invalid-version",
         capsys=capsys,
@@ -740,8 +734,7 @@ def test_main_asyncapi_v2_converted_payload_ref_siblings(output_file: Path, extr
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="asyncapi_v2_converted_payload_ref_siblings",
-        model_name="PaintsPublishPayload",
+        "PaintsPublishPayload",
         valid_json="{}",
         invalid_json='{"color": "green"}',
         expected_error_type="enum",
@@ -776,12 +769,7 @@ def test_main_asyncapi_read_schema_version_per_document_external_ref_siblings(
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
-        output_file,
-        module_name="asyncapi_read_schema_version_per_document_external_ref_siblings",
-        model_name="Note",
-        valid_json='"abcd"',
-        invalid_json="1",
-        expected_error_type="string_type",
+        output_file, "Note", valid_json='"abcd"', invalid_json="1", expected_error_type="string_type"
     )
 
 
@@ -824,12 +812,7 @@ def test_main_asyncapi_name_converted_payloads_by_message(output_file: Path, ext
     )
     if "--name-converted-payloads-by-message" in extra_args:
         assert_generated_model_json_validation(
-            output_file,
-            module_name="asyncapi_name_converted_payloads_by_message",
-            model_name="TextPublishPayload",
-            valid_json='"a"',
-            invalid_json="1",
-            expected_error_type="string_type",
+            output_file, "TextPublishPayload", valid_json='"a"', invalid_json="1", expected_error_type="string_type"
         )
 
 
@@ -884,8 +867,7 @@ def test_main_asyncapi_merge_message_trait_headers(output_file: Path, input_name
     if input_name == "merged_trait_headers/v3.yaml" and extra_args:
         assert_generated_model_json_validation(
             output_file,
-            module_name="asyncapi_merge_message_trait_headers",
-            model_name="COwnHeadersHeaders",
+            "COwnHeadersHeaders",
             valid_json='{"id": 1, "b": true, "traceId": "123e4567-e89b-12d3-a456-426614174000"}',
             invalid_json='{"b": true}',
             expected_error_type="missing",
@@ -926,8 +908,7 @@ def test_main_asyncapi_merge_message_trait_headers_in_schema_format_wrappers(out
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="asyncapi_merge_message_trait_headers_in_schema_format_wrappers",
-        model_name="CRefWrapperHeaders",
+        "CRefWrapperHeaders",
         valid_json='{"id": 1, "traceId": "123e4567-e89b-12d3-a456-426614174000"}',
         invalid_json='{"traceId": "123e4567-e89b-12d3-a456-426614174000"}',
         expected_error_type="missing",
@@ -954,8 +935,7 @@ def test_main_asyncapi_merge_message_trait_headers_in_schema_format_wrapper_of_a
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="asyncapi_merge_message_trait_headers_in_schema_format_wrapper_of_another_document",
-        model_name="NotesNoteHeaders",
+        "NotesNoteHeaders",
         valid_json='{"id": 1, "traceId": "123e4567-e89b-12d3-a456-426614174000"}',
         invalid_json='{"traceId": "123e4567-e89b-12d3-a456-426614174000"}',
         expected_error_type="missing",
@@ -986,8 +966,7 @@ def test_main_asyncapi_schema_format_wrapper_components_of_another_document(
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name=f"asyncapi_schema_format_wrapper_components_of_another_document_{input_name[:-5]}",
-        model_name="Trace",
+        "Trace",
         valid_json='{"span": {"spanId": "a1"}}',
         invalid_json='{"span": {}}',
         expected_error_type="missing",
@@ -1014,8 +993,7 @@ def test_main_asyncapi_merge_message_trait_headers_in_avro(output_file: Path) ->
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="asyncapi_merge_message_trait_headers_in_avro",
-        model_name="OrdersOrderCreatedHeaders",
+        "OrdersOrderCreatedHeaders",
         valid_json='{"tenant": "acme", "traceId": "t1", "span": {"id": 1}, "kind": "PRODUCER"}',
         invalid_json='{"tenant": "acme", "span": {}}',
         expected_error_type="missing",
@@ -1048,8 +1026,7 @@ def test_main_asyncapi_merge_message_trait_headers_of_recursive_schemas(output_f
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name=f"asyncapi_merge_message_trait_headers_of_recursive_schemas_{input_name[:-5]}",
-        model_name="TreeNodeAddedHeaders",
+        "TreeNodeAddedHeaders",
         valid_json='{"label": "root", "children": [{"label": "leaf", "children": [{"label": "deep", "children": []}]}]}'
         if input_name == "recursive_avro.yaml"
         else '{"label": "root", "children": [{"children": [{"children": []}]}]}',
@@ -1091,11 +1068,11 @@ def test_main_asyncapi_merge_message_trait_headers_refuses_converted_layers(
     They convert to a schema per message or element, not to one schema of the headers. Headers in a format dcg does
     not read merge as written and are refused where the merged headers are read, as they were before.
     """
-    run_main_and_assert(
-        input_path=DATA_PATH / "asyncapi_invalid" / fixture_name,
-        output_path=output_file,
-        input_file_type="asyncapi",
-        extra_args=["--merge-message-trait-headers"],
+    run_main_case(
+        output_file,
+        DATA_PATH / "asyncapi_invalid" / fixture_name,
+        "asyncapi",
+        ["--merge-message-trait-headers"],
         expected_exit=Exit.ERROR,
         expected_stderr_contains=expected_stderr_contains,
         capsys=capsys,
@@ -1151,8 +1128,7 @@ def test_main_asyncapi_reference_to_multi_format_schema_object(output_file: Path
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="asyncapi_multi_format_schema_refs",
-        model_name="NotesNotePayload",
+        "NotesNotePayload",
         valid_json='{"text": "a"}',
         invalid_json='{"text": 5}',
         expected_error_type="string_type",
@@ -1213,8 +1189,7 @@ def test_main_asyncapi_schema_references_to_multi_format_schema_objects(output_f
     ):
         assert_generated_model_json_validation(
             output_file,
-            module_name=f"asyncapi_schema_references_to_multi_format_schema_objects_{input_name}",
-            model_name=model_name,
+            model_name,
             valid_json=valid_json,
             invalid_json=invalid_json,
             expected_error_type=expected_error_type,
@@ -1312,8 +1287,7 @@ def test_main_asyncapi_component_aliases_of_multi_format_schema_object(output_fi
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="asyncapi_multi_format_schema_component_aliases",
-        model_name="LegacyLabel",
+        "LegacyLabel",
         valid_json='{"name": "a"}',
         invalid_json='{"name": 5}',
         expected_error_type="string_type",

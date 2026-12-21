@@ -11,7 +11,7 @@ from tests.conftest import assert_output
 from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     _generated_model,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -99,13 +99,7 @@ def test_keep_string_keywords_beside_formats(output_file: Path, extra_args: tupl
     ``pattern``. With it each keyword limits the text of its format in a field, an array item and a union member, in
     the default, ``--field-constraints`` and ``--use-annotated`` forms, and the models reject the invalid values.
     """
-    run_main_and_assert(
-        input_path=SCHEMA,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*COMMON_ARGS, *extra_args],
-        force_exec_validation=True,
-    )
+    run_main_case(output_file, SCHEMA, "jsonschema", [*COMMON_ARGS, *extra_args], force_exec_validation=True)
     if "pydantic_v2.BaseModel" in extra_args:
         with _generated_model(output_file, "format_string_keywords", "Contact") as model:
             assert_output(_verdicts(model), name="payloads")
@@ -127,10 +121,4 @@ def test_keep_string_keywords_beside_formats_all_of(output_file: Path, extra_arg
     were left out of the ``str``. With the option the type decides: msgspec keeps them, and Pydantic, whose
     ``date`` and ``UUID`` take none, writes the format type as before.
     """
-    run_main_and_assert(
-        input_path=ALL_OF_SCHEMA,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*COMMON_ARGS, *extra_args],
-        force_exec_validation=True,
-    )
+    run_main_case(output_file, ALL_OF_SCHEMA, "jsonschema", [*COMMON_ARGS, *extra_args], force_exec_validation=True)

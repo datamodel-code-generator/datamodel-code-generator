@@ -260,8 +260,7 @@ def test_root_model_validates_a_payload_from_stored_code(
     valid_json, invalid_json, error_type = payloads
     assert_generated_model_json_validation(
         output_path,
-        module_name=f"stored_models_{case}",
-        model_name=result.root_model["class_name"] if result.root_model is not None else "",
+        result.root_model["class_name"] if result.root_model is not None else "",
         valid_json=valid_json,
         invalid_json=invalid_json,
         expected_error_type=error_type,

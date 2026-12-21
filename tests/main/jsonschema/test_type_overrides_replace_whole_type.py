@@ -13,7 +13,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     _generated_model,
     assert_generated_model_json_validation,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -87,11 +87,11 @@ def test_type_overrides_replace_whole_type(
     msgspec checks the property counts of ``sized`` and ``labels`` as the length of the dict, with or without the
     option, so it rejects the payloads whose maps the schema rejects (#6308); each verdict line follows a payload.
     """
-    run_main_and_assert(
-        input_path=INPUT_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        INPUT_PATH,
+        "jsonschema",
+        [
             *("--output-model-type", output_model_type, "--type-overrides", OVERRIDES),
             *extra_args,
             *("--formatters", "builtin", "--disable-timestamp", "--target-python-version", "3.10"),
@@ -108,8 +108,7 @@ def test_type_overrides_replace_whole_type(
     if validated:
         assert_generated_model_json_validation(
             output_file,
-            module_name=f"type_overrides_replace_whole_type_{output_model_type.replace('.', '_')}",
-            model_name="Inventory",
+            "Inventory",
             valid_json=json.dumps({"counts": {"a": 1}, "sized": {"a": 1}, "labels": {"a": "b"}, "tags": ["x"]}),
             invalid_json=json.dumps({"sized": {}}),
             expected_error_type="too_short",

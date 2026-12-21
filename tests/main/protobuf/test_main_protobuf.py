@@ -28,7 +28,6 @@ from tests.main.conftest import (
     assert_input_file_type,
     run_generate_and_assert,
     run_generate_file_and_assert,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -37,11 +36,11 @@ if TYPE_CHECKING:
 
 
 def test_main_protobuf_complex_proto3(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=PROTOBUF_DATA_PATH / "complex_proto3.proto",
-        output_path=output_file,
-        input_file_type="protobuf",
-        extra_args=["--use-field-description"],
+    run_main_case(
+        output_file,
+        PROTOBUF_DATA_PATH / "complex_proto3.proto",
+        "protobuf",
+        ["--use-field-description"],
         importable_module_name="generated_protobuf",
         importable_module_attribute="ExampleShopV1Order",
     )
@@ -59,11 +58,11 @@ def test_main_protobuf_output_model_types(
     msgspec takes no int bound beyond the 64-bit range, so its uint64 and fixed64 fields go without their upper bound
     and decode.
     """
-    run_main_and_assert(
-        input_path=PROTOBUF_DATA_PATH / "complex_proto3.proto",
-        output_path=output_file,
-        input_file_type="protobuf",
-        extra_args=[
+    run_main_case(
+        output_file,
+        PROTOBUF_DATA_PATH / "complex_proto3.proto",
+        "protobuf",
+        [
             *BACKEND_GOLDEN_TARGET_ARGS,
             "--output-model-type",
             output_model_type,
@@ -99,9 +98,9 @@ def test_main_protobuf_output_model_types(
 
 
 def test_main_protobuf_infer_input_file_type(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=PROTOBUF_DATA_PATH / "proto3_optional.proto",
-        output_path=output_file,
+    run_main_case(
+        output_file,
+        PROTOBUF_DATA_PATH / "proto3_optional.proto",
         capsys=capsys,
         expected_stderr=(
             "The input file type was determined to be: protobuf\n"
@@ -265,12 +264,12 @@ def test_infer_input_file_type_from_message_declaration() -> None:
 
 
 def test_main_protobuf_directory_output_importable(output_dir: Path) -> None:
-    run_main_and_assert(
+    run_main_case(
+        output_dir,
+        PROTOBUF_DATA_PATH,
+        "protobuf",
+        ["--module-split-mode", "single"],
         varies_with=("black-before-24",),
-        input_path=PROTOBUF_DATA_PATH,
-        output_path=output_dir,
-        input_file_type="protobuf",
-        extra_args=["--module-split-mode", "single"],
         force_exec_validation=True,
         importable_module_name="generated_protobuf",
         importable_module_file="__init__.py",
@@ -281,10 +280,10 @@ def test_main_protobuf_parse_error(capsys: pytest.CaptureFixture[str], tmp_path:
     input_path = tmp_path / "invalid.proto"
     input_path.write_text('syntax = "proto3";\nmessage Broken { string id = 1\n', encoding="utf-8")
 
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="protobuf",
+    run_main_case(
+        output_file,
+        input_path,
+        "protobuf",
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="Invalid Protocol Buffers schema: invalid.proto:3:1: Expected",
@@ -313,11 +312,11 @@ def test_protobuf_weak_import_cannot_escape_temporary_directory(
 
 
 def test_main_protobuf_invalid_schema_version(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=PROTOBUF_DATA_PATH / "proto3_optional.proto",
-        output_path=output_file,
-        input_file_type="protobuf",
-        extra_args=["--schema-version", "draft-07"],
+    run_main_case(
+        output_file,
+        PROTOBUF_DATA_PATH / "proto3_optional.proto",
+        "protobuf",
+        ["--schema-version", "draft-07"],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="Invalid Protobuf version",
@@ -342,10 +341,10 @@ def test_main_protobuf_empty_directory_error(
     empty_dir = tmp_path / "empty"
     empty_dir.mkdir()
 
-    run_main_and_assert(
-        input_path=empty_dir,
-        output_path=output_file,
-        input_file_type="protobuf",
+    run_main_case(
+        output_file,
+        empty_dir,
+        "protobuf",
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="No .proto files found in input",

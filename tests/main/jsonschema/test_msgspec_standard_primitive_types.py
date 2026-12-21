@@ -13,7 +13,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from jsonschema import ValidationError as SchemaValidationError
 
 from tests.conftest import assert_output
-from tests.main.conftest import DATA_PATH, JSON_SCHEMA_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import DATA_PATH, JSON_SCHEMA_DATA_PATH, _generated_model, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -84,12 +84,7 @@ def test_msgspec_standard_primitive_types(output_file: Path, option_set: str) ->
     with ExitStack() as expected:
         for warning in WARNINGS if option_set in WARNING_SETS else ():
             expected.enter_context(pytest.warns(UserWarning, match=warning))
-        run_main_and_assert(
-            input_path=INPUT,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[*ARGS, *OPTION_SETS[option_set]],
-        )
+        run_main_case(output_file, INPUT, "jsonschema", [*ARGS, *OPTION_SETS[option_set]])
     payloads = json.loads(PAYLOADS.read_text())
     validator = Draft202012Validator(json.loads(INPUT.read_text()), format_checker=FormatChecker())
     for payload in payloads["valid"]:

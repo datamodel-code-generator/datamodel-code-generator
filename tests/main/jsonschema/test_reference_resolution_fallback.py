@@ -15,7 +15,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     assert_generated_model_json_validation,
     run_generate_file_and_assert,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -49,11 +49,11 @@ def test_reference_cycle_preserves_raw_ref_on_resolution_failure(
             disable_timestamp=True,
         )
     else:
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--field-constraints", "--strict-refs", "--disable-timestamp"],
+        run_main_case(
+            output_file,
+            input_path,
+            "jsonschema",
+            ["--field-constraints", "--strict-refs", "--disable-timestamp"],
             force_exec_validation=True,
         )
 
@@ -64,8 +64,7 @@ def test_reference_cycle_preserves_raw_ref_on_resolution_failure(
     payloads = json.loads((DATA_PATH / "payloads" / "reference_resolution_fallback.json").read_text(encoding="utf-8"))
     assert_generated_model_json_validation(
         output_file,
-        module_name="reference_resolution_fallback",
-        model_name="SchemaNames",
+        "SchemaNames",
         valid_json=json.dumps(payloads["valid"]),
         invalid_json=json.dumps(payloads["invalid"]),
         expected_error_type="model_type",

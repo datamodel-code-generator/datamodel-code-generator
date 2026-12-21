@@ -11,7 +11,7 @@ from tests.main.conftest import (
     assert_generated_model_json_invalid,
     assert_generated_model_json_validation,
     run_generate_and_assert,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -35,27 +35,22 @@ def test_main_jsonschema_unique_items_allof_mapping(output_file: Path) -> None:
     generate(input_=schema, output=output_file, **generate_kwargs)
     assert_generated_model_json_validation(
         output_file,
-        module_name="unique_items_allof_mapping",
-        model_name="AllOfMapping",
+        "AllOfMapping",
         valid_json='{"patternValues":[1,2],"extraValues":[1,2]}',
         invalid_json='{"patternValues":[1,1]}',
         expected_error_type="value_error",
     )
     assert_generated_model_json_invalid(
-        output_file,
-        module_name="unique_items_allof_mapping",
-        model_name="AllOfMapping",
-        invalid_json='{"extraValues":[1,1]}',
-        expected_error_type="value_error",
+        output_file, "AllOfMapping", invalid_json='{"extraValues":[1,1]}', expected_error_type="value_error"
     )
 
 
 def test_main_jsonschema_unique_items_allof_mapping_type_alias(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "unique_items_allof_mapping.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "unique_items_allof_mapping.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--generate-schema-validators",
@@ -67,16 +62,11 @@ def test_main_jsonschema_unique_items_allof_mapping_type_alias(output_file: Path
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="unique_items_allof_mapping_type_alias",
-        model_name="AllOfMapping",
+        "AllOfMapping",
         valid_json='{"patternValues":[1,2],"extraValues":[1,2]}',
         invalid_json='{"patternValues":[1,1]}',
         expected_error_type="value_error",
     )
     assert_generated_model_json_invalid(
-        output_file,
-        module_name="unique_items_allof_mapping_type_alias",
-        model_name="AllOfMapping",
-        invalid_json='{"extraValues":[1,1]}',
-        expected_error_type="value_error",
+        output_file, "AllOfMapping", invalid_json='{"extraValues":[1,1]}', expected_error_type="value_error"
     )

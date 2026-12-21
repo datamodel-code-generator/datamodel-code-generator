@@ -17,7 +17,6 @@ from tests.main.conftest import (
     OPEN_API_DATA_PATH,
     PROTOBUF_DATA_PATH,
     _generated_model,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -146,27 +145,19 @@ def test_untyped_value_type_stdlib_outputs(output_file: Path, output_model_type:
 def test_untyped_value_type_keeps_msgspec_any(output_file: Path, tmp_path: Path) -> None:
     without = tmp_path / "without.py"
     args = [*COMMON_ARGS, "--output-model-type", "msgspec.Struct"]
-    run_main_and_assert(
-        input_path=EVENT_LOG, output_path=without, input_file_type="jsonschema", extra_args=args, name="model"
-    )
-    run_main_and_assert(
-        input_path=EVENT_LOG,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*args, *JSON_VALUE],
-        name="model",
-    )
+    run_main_case(without, EVENT_LOG, "jsonschema", args, name="model")
+    run_main_case(output_file, EVENT_LOG, "jsonschema", [*args, *JSON_VALUE], name="model")
 
 
 @pytest.mark.parametrize("value", ["JsonValue", "pydantic.", "my module.Value"])
 def test_untyped_value_type_refuses_other_values(
     output_file: Path, capsys: pytest.CaptureFixture[str], value: str
 ) -> None:
-    run_main_and_assert(
-        input_path=EVENT_LOG,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*COMMON_ARGS, "--untyped-value-type", value],
+    run_main_case(
+        output_file,
+        EVENT_LOG,
+        "jsonschema",
+        [*COMMON_ARGS, "--untyped-value-type", value],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="untyped_value_type must be Any, object or a dotted import path",

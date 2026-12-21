@@ -15,7 +15,7 @@ import pytest
 
 from datamodel_code_generator import inferred_message, inferred_swagger_2_message
 from datamodel_code_generator.__main__ import Exit
-from tests.main.conftest import DATA_PATH, run_main_and_assert
+from tests.main.conftest import DATA_PATH, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -39,10 +39,11 @@ MODELS_NOT_FOUND = (
 def test_input_type_notice_names_swagger_2(
     output_file: Path, capsys: pytest.CaptureFixture[str], document: str, inferred_type: str
 ) -> None:
-    run_main_and_assert(
-        input_path=INPUT_PATH / document,
-        output_path=output_file,
-        extra_args=OPTIONS,
+    run_main_case(
+        output_file,
+        INPUT_PATH / document,
+        None,
+        OPTIONS,
         capsys=capsys,
         expected_stderr=f"{inferred_message.format(inferred_type)}\n{inferred_swagger_2_message}\n",
     )
@@ -58,11 +59,11 @@ def test_input_type_notice_names_swagger_2(
 def test_models_not_found_names_swagger_2(
     output_file: Path, capsys: pytest.CaptureFixture[str], extra_args: list[str]
 ) -> None:
-    run_main_and_assert(
-        input_path=INPUT_PATH / "petstore.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*extra_args, *OPTIONS],
+    run_main_case(
+        output_file,
+        INPUT_PATH / "petstore.yaml",
+        "openapi",
+        [*extra_args, *OPTIONS],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=MODELS_NOT_FOUND,
@@ -70,13 +71,8 @@ def test_models_not_found_names_swagger_2(
 
 
 def test_definitions_are_read_as_json_schema(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    run_main_and_assert(
-        input_path=INPUT_PATH / "petstore.yaml",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=OPTIONS,
-        capsys=capsys,
-        assert_no_stderr=True,
+    run_main_case(
+        output_file, INPUT_PATH / "petstore.yaml", "jsonschema", OPTIONS, capsys=capsys, assert_no_stderr=True
     )
 
 
@@ -87,11 +83,11 @@ def test_swagger_2_document_that_generates_keeps_its_output(
 
     This one holds an OpenAPI 3 response body, which ``--openapi-scopes paths`` reads.
     """
-    run_main_and_assert(
-        input_path=INPUT_PATH / "hybrid.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--openapi-scopes", "paths", *OPTIONS],
+    run_main_case(
+        output_file,
+        INPUT_PATH / "hybrid.yaml",
+        "openapi",
+        ["--openapi-scopes", "paths", *OPTIONS],
         capsys=capsys,
         assert_no_stderr=True,
     )

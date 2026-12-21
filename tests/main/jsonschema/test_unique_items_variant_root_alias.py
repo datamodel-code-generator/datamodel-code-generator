@@ -43,8 +43,7 @@ def test_main_jsonschema_unique_items_variant_root_alias(
     generate(input_=schema, output=output_file, **generate_kwargs)
     assert_generated_model_json_validation(
         output_file,
-        module_name=f"unique_items_variant_root_alias_{use_type_alias}",
-        model_name="VariantRootItemRequest",
+        "VariantRootItemRequest",
         valid_json='{"requestValues":[1,2],"extra":[1,2]}',
         invalid_json='{"requestValues":[1,2],"extra":[1,1]}',
         expected_error_type="value_error",

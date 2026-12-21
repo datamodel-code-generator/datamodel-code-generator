@@ -20,7 +20,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     _generated_model,
     assert_generated_model_json_validation,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -84,11 +84,11 @@ def test_inherited_property_schemas_required_inherited_property(
     accepted without the option where the bound is lost (``sibling``, ``two-bases``, ``chain-msgspec``) and rejected
     with it.
     """
-    run_main_and_assert(
-        input_path=INPUT_PATH / fixture,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--intersect-combined-schema-keywords", *extra_args],
+    run_main_case(
+        output_file,
+        INPUT_PATH / fixture,
+        "jsonschema",
+        ["--formatters", "builtin", "--intersect-combined-schema-keywords", *extra_args],
     )
     if MSGSPEC[1] in extra_args:
         with _generated_model(output_file, "inherited_property_schemas", "Model") as model:
@@ -97,10 +97,5 @@ def test_inherited_property_schemas_required_inherited_property(
                 msgspec.json.decode(rejected, type=model)
     else:
         assert_generated_model_json_validation(
-            output_file,
-            module_name="inherited_property_schemas",
-            model_name="Model",
-            valid_json=accepted,
-            invalid_json=rejected,
-            expected_error_type=error,
+            output_file, "Model", valid_json=accepted, invalid_json=rejected, expected_error_type=error
         )

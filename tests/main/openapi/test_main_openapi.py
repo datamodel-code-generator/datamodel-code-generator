@@ -86,6 +86,7 @@ from tests.main.conftest import (
     run_generate_and_assert,
     run_generate_file_and_assert,
     run_main_and_assert,
+    run_main_case,
     run_main_url_and_assert,
     run_main_with_args,
     run_main_with_system_exit,
@@ -123,11 +124,7 @@ def _run_openapi(
 
 @pytest.mark.benchmark
 def test_main(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml")
 
 
 def test_main_openapi_array_type_union_constraints(output_file: Path) -> None:
@@ -224,12 +221,7 @@ def test_enable_generated_header_marker(output_file: Path) -> None:
     The `--enable-generated-header-marker` flag marks generated output for tools that
     recognize the `@generated` marker.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--enable-generated-header-marker"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml", None, ["--enable-generated-header-marker"])
 
 
 def test_main_openapi_discriminator_enum(output_file: Path) -> None:
@@ -1622,11 +1614,11 @@ def test_main_openapi_discriminator_inherited_msgspec_untagged(output_file: Path
 
 
 def test_main_openapi_discriminator_with_properties(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_with_properties.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "discriminator_with_properties.yaml",
+        None,
+        ["--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
@@ -1963,62 +1955,40 @@ def test_main_base_class(output_file: Path) -> None:
 
     The `--base-class` flag configures the code generation behavior.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--base-class", "custom_module.Base"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--base-class", "custom_module.Base"],
         copy_files=[(DATA_PATH / "pyproject.toml", output_file.parent / "pyproject.toml")],
     )
 
 
 def test_target_python_version(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--target-python-version", f"3.{MIN_VERSION}"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml", None, ["--target-python-version", f"3.{MIN_VERSION}"])
 
 
 @needs("external-black-py313")
 def test_target_python_version_313_has_future_annotations(output_file: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "api.yaml",
-            output_path=output_file,
-            input_file_type=None,
-            extra_args=["--target-python-version", "3.13"],
-        )
+        run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml", None, ["--target-python-version", "3.13"])
 
 
 @needs("external-black-py314")
 def test_target_python_version_314_no_future_annotations(output_file: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "api.yaml",
-            output_path=output_file,
-            input_file_type=None,
-            extra_args=["--target-python-version", "3.14"],
-        )
+        run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml", None, ["--target-python-version", "3.14"])
 
 
 @pytest.mark.benchmark
 def test_main_modular(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "modular.yaml",
-            output_path=output_dir,
-        )
+        run_main_case(output_dir, OPEN_API_DATA_PATH / "modular.yaml")
 
 
 def test_main_modular_reuse_model(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "modular.yaml",
-            output_path=output_dir,
-            extra_args=["--reuse-model"],
-        )
+        run_main_case(output_dir, OPEN_API_DATA_PATH / "modular.yaml", None, ["--reuse-model"])
 
 
 _ORDER_OF_CUSTOMER = {"trackingNumber": "t", "customer": {"name": "A", "lastOrder": {"id": "o"}}}
@@ -2094,11 +2064,11 @@ def test_single_module_rebuilds_forward_class(output_file: Path) -> None:
     Pydantic completes ``Customer`` on first use from the namespace of the class that uses it, so a class of the
     user's code named ``Order`` took the place of the generated ``Order``.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "circular_imports_forward_class_single_module.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp", "--keep-model-order"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "circular_imports_forward_class_single_module.json",
+        "jsonschema",
+        ["--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp", "--keep-model-order"],
     )
     spec = importlib.util.spec_from_file_location("single_module_forward_class", output_file)
     assert spec is not None
@@ -2169,12 +2139,7 @@ def test_main_modular_allof_inheritance_import_override(output_dir: Path) -> Non
 
 
 def test_main_modular_no_file(tmp_path: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "modular.yaml",
-        output_path=tmp_path / "output.py",
-        input_file_type=None,
-        expected_exit=Exit.ERROR,
-    )
+    run_main_case(tmp_path / "output.py", OPEN_API_DATA_PATH / "modular.yaml", expected_exit=Exit.ERROR)
 
 
 def test_main_modular_treat_dot_as_module_keeps_subpackage_initializer(output_dir: Path) -> None:
@@ -2193,12 +2158,7 @@ def test_main_modular_treat_dot_as_module_keeps_subpackage_initializer(output_di
 
 
 def test_main_modular_filename(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "modular.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        expected_exit=Exit.ERROR,
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "modular.yaml", expected_exit=Exit.ERROR)
 
 
 @pytest.mark.isolate_builtin_formatter_config
@@ -3066,9 +3026,9 @@ def test_main_openapi_no_file(
     monkeypatch.chdir(tmp_path)
 
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "api.yaml",
-            output_path=None,
+        run_main_case(
+            None,
+            OPEN_API_DATA_PATH / "api.yaml",
             stdout_suffix=".py",
             capsys=capsys,
             expected_stderr=inferred_message.format("openapi") + "\n",
@@ -3102,18 +3062,18 @@ def test_main_openapi_extra_template_data_config(
     """
     monkeypatch.chdir(tmp_path)
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "api.yaml",
-            output_path=None,
-            stdout_suffix=".py",
-            capsys=capsys,
-            input_file_type=None,
-            extra_args=[
+        run_main_case(
+            None,
+            OPEN_API_DATA_PATH / "api.yaml",
+            None,
+            [
                 "--extra-template-data",
                 str(OPEN_API_DATA_PATH / "extra_data.json"),
                 "--output-model-type",
                 "pydantic_v2.BaseModel",
             ],
+            stdout_suffix=".py",
+            capsys=capsys,
             expected_stderr=inferred_message.format("openapi") + "\n",
         )
 
@@ -3124,18 +3084,18 @@ def test_main_custom_template_dir_old_style(
 ) -> None:
     monkeypatch.chdir(tmp_path)
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "api.yaml",
-            output_path=None,
-            stdout_suffix=".py",
-            capsys=capsys,
-            input_file_type=None,
-            extra_args=[
+        run_main_case(
+            None,
+            OPEN_API_DATA_PATH / "api.yaml",
+            None,
+            [
                 "--custom-template-dir",
                 str(DATA_PATH / "templates" / "pydantic"),
                 "--extra-template-data",
                 str(OPEN_API_DATA_PATH / "extra_data.json"),
             ],
+            stdout_suffix=".py",
+            capsys=capsys,
             expected_stderr=inferred_message.format("openapi") + "\n",
         )
 
@@ -3165,18 +3125,18 @@ def test_main_openapi_custom_template_dir(
     """
     monkeypatch.chdir(tmp_path)
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "api.yaml",
-            output_path=None,
-            stdout_suffix=".py",
-            capsys=capsys,
-            input_file_type=None,
-            extra_args=[
+        run_main_case(
+            None,
+            OPEN_API_DATA_PATH / "api.yaml",
+            None,
+            [
                 "--custom-template-dir",
                 str(DATA_PATH / "templates"),
                 "--extra-template-data",
                 str(OPEN_API_DATA_PATH / "extra_data.json"),
             ],
+            stdout_suffix=".py",
+            capsys=capsys,
             expected_stderr=inferred_message.format("openapi") + "\n",
         )
 
@@ -3189,13 +3149,11 @@ def test_main_openapi_custom_template_dir_include_override(
     model_base._get_template_with_custom_dir.cache_clear()
     monkeypatch.chdir(tmp_path)
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "api.yaml",
-            output_path=None,
-            stdout_suffix=".py",
-            capsys=capsys,
-            input_file_type=None,
-            extra_args=[
+        run_main_case(
+            None,
+            OPEN_API_DATA_PATH / "api.yaml",
+            None,
+            [
                 "--custom-template-dir",
                 str(DATA_PATH / "templates_include_only"),
                 "--extra-template-data",
@@ -3203,6 +3161,8 @@ def test_main_openapi_custom_template_dir_include_override(
                 "--output-model-type",
                 "pydantic_v2.BaseModel",
             ],
+            stdout_suffix=".py",
+            capsys=capsys,
             expected_stderr=inferred_message.format("openapi") + "\n",
         )
 
@@ -3226,24 +3186,24 @@ def test_main_openapi_detects_created_include_only_template_directory(
     monkeypatch.chdir(tmp_path)
 
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "api.yaml",
-            output_path=None,
+        run_main_case(
+            None,
+            OPEN_API_DATA_PATH / "api.yaml",
+            None,
+            extra_args,
             stdout_suffix=".py",
             capsys=capsys,
-            input_file_type=None,
-            extra_args=extra_args,
             expected_stderr=inferred_message.format("openapi") + "\n",
         )
         custom_config.parent.mkdir(parents=True)
         shutil.copyfile(DATA_PATH / "templates_include_only/pydantic_v2/ConfigDict.jinja2", custom_config)
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "api.yaml",
-            output_path=None,
+        run_main_case(
+            None,
+            OPEN_API_DATA_PATH / "api.yaml",
+            None,
+            extra_args,
             stdout_suffix=".py",
             capsys=capsys,
-            input_file_type=None,
-            extra_args=extra_args,
             expected_stderr=inferred_message.format("openapi") + "\n",
             name="created",
         )
@@ -3257,18 +3217,18 @@ def test_main_openapi_schema_extensions(
     model_base._get_template_with_custom_dir.cache_clear()
     monkeypatch.chdir(tmp_path)
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "schema_extensions.yaml",
-            output_path=None,
-            stdout_suffix=".py",
-            capsys=capsys,
-            input_file_type=None,
-            extra_args=[
+        run_main_case(
+            None,
+            OPEN_API_DATA_PATH / "schema_extensions.yaml",
+            None,
+            [
                 "--custom-template-dir",
                 str(DATA_PATH / "templates_extensions"),
                 "--output-model-type",
                 "pydantic_v2.BaseModel",
             ],
+            stdout_suffix=".py",
+            capsys=capsys,
             expected_stderr=inferred_message.format("openapi") + "\n",
         )
 
@@ -3281,18 +3241,18 @@ def test_main_openapi_schema_extensions_enum(
     model_base._get_template_with_custom_dir.cache_clear()
     monkeypatch.chdir(tmp_path)
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "schema_extensions_enum.yaml",
-            output_path=None,
-            stdout_suffix=".py",
-            capsys=capsys,
-            input_file_type=None,
-            extra_args=[
+        run_main_case(
+            None,
+            OPEN_API_DATA_PATH / "schema_extensions_enum.yaml",
+            None,
+            [
                 "--custom-template-dir",
                 str(DATA_PATH / "templates_extensions"),
                 "--output-model-type",
                 "pydantic_v2.BaseModel",
             ],
+            stdout_suffix=".py",
+            capsys=capsys,
             expected_stderr=inferred_message.format("openapi") + "\n",
         )
 
@@ -3324,21 +3284,13 @@ def test_pyproject(tmp_path: Path) -> None:
     (tmp_path / "pyproject.toml").write_text(pyproject_toml)
 
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "api.yaml",
-            output_path=output_file,
-            input_file_type=None,
-        )
+        run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml")
 
 
 def test_pyproject_not_found(tmp_path: Path) -> None:
     output_file: Path = tmp_path / "output.py"
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "api.yaml",
-            output_path=output_file,
-            input_file_type=None,
-        )
+        run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml")
 
 
 def test_stdin(monkeypatch: pytest.MonkeyPatch, output_file: Path) -> None:
@@ -3366,12 +3318,7 @@ def test_validation(mocker: MockerFixture, output_file: Path) -> None:
     The `--validation` flag configures the code generation behavior.
     """
     mock_prance = mocker.patch("prance.BaseParser")
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--validation"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml", None, ["--validation"])
     mock_prance.assert_called_once()
 
 
@@ -3439,11 +3386,11 @@ def test_main_with_field_constraints(output_model: str, args: list[str], output_
     msgspec union holds one of each.
     """
     with pytest.warns(UserWarning, match=r"fields holding AnyUrl are written without min_length; Api\.apiUrl "):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "api_constrained.yaml",
-            output_path=output_file,
-            input_file_type=None,
-            extra_args=["--field-constraints", "--output-model-type", output_model, *args],
+        run_main_case(
+            output_file,
+            OPEN_API_DATA_PATH / "api_constrained.yaml",
+            None,
+            ["--field-constraints", "--output-model-type", output_model, *args],
         )
 
 
@@ -3515,20 +3462,12 @@ def test_main_field_constraints_model_outputs(output_file: Path) -> None:
     validation constraints (min/max length, pattern, etc.) from the schema.
     """
     with pytest.warns(UserWarning, match=r"fields holding AnyUrl are written without min_length; Api\.apiUrl "):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "api_constrained.yaml",
-            output_path=output_file,
-            input_file_type=None,
-            extra_args=["--field-constraints"],
-        )
+        run_main_case(output_file, OPEN_API_DATA_PATH / "api_constrained.yaml", None, ["--field-constraints"])
 
 
 def test_main_without_field_constraints(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api_constrained.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_file, OPEN_API_DATA_PATH / "api_constrained.yaml", None, ["--output-model-type", "pydantic_v2.BaseModel"]
     )
 
 
@@ -3559,11 +3498,11 @@ def test_main_with_aliases(output_model: str, output_file: Path) -> None:
     The `--aliases` option allows renaming fields and classes via an inline JSON object or JSON mapping file,
     providing fine-grained control over generated names independent of schema definitions.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        [
             "--aliases",
             str(OPEN_API_DATA_PATH / "aliases.json"),
             "--target-python-version",
@@ -3609,43 +3548,38 @@ def test_main_openapi_parameter_content(output_file: Path) -> None:
 
 
 def test_main_with_bad_aliases(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--aliases", str(OPEN_API_DATA_PATH / "not.json")],
         expected_exit=Exit.ERROR,
-        extra_args=["--aliases", str(OPEN_API_DATA_PATH / "not.json")],
     )
 
 
 def test_main_with_more_bad_aliases(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--aliases", str(OPEN_API_DATA_PATH / "list.json")],
         expected_exit=Exit.ERROR,
-        extra_args=["--aliases", str(OPEN_API_DATA_PATH / "list.json")],
     )
 
 
 def test_main_with_bad_extra_data(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--extra-template-data", str(OPEN_API_DATA_PATH / "not.json")],
         expected_exit=Exit.ERROR,
-        extra_args=["--extra-template-data", str(OPEN_API_DATA_PATH / "not.json")],
     )
 
 
 @pytest.mark.benchmark
 def test_main_with_snake_case_field(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--snake-case-field"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml", None, ["--snake-case-field"])
 
 
 @pytest.mark.benchmark
@@ -3675,12 +3609,7 @@ def test_main_with_strip_default_none(output_file: Path) -> None:
     not `None`, so there is no `None` default to strip. Only a field that `nullable: true` makes nullable
     under `--strict-nullable` defaults to `None`, and that default stays, as the field's type admits None.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--strip-default-none"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml", None, ["--strip-default-none"])
 
 
 def test_main_openapi_pydantic_v2_strip_default_none_field_metadata(output_file: Path) -> None:
@@ -4014,12 +3943,7 @@ def test_main_openapi_type_overrides_constructor_order_deep_base(
 
 
 def test_disable_timestamp(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--disable-timestamp"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml", None, ["--disable-timestamp"])
 
 
 @pytest.mark.cli_doc(
@@ -4036,11 +3960,11 @@ def test_enable_version_header(output_file: Path) -> None:
 
     The `--enable-version-header` flag configures the code generation behavior.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--enable-version-header"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--enable-version-header"],
         transform=lambda s: s.replace(f"#   version:   {get_version()}", "#   version:   0.0.0"),
     )
 
@@ -4067,12 +3991,8 @@ def test_enable_command_header(output_file: Path) -> None:
         # Replace the actual command line with a placeholder for consistent testing
         return re.sub(r"#   command:   datamodel-codegen .*", "#   command:   datamodel-codegen [COMMAND]", s)
 
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--enable-command-header"],
-        transform=normalize_command,
+    run_main_case(
+        output_file, OPEN_API_DATA_PATH / "api.yaml", None, ["--enable-command-header"], transform=normalize_command
     )
 
 
@@ -4092,11 +4012,11 @@ def test_enable_command_header_redacts_http_headers(
     def normalize_command(s: str) -> str:
         return re.sub(r"#   command:   datamodel-codegen .*", "#   command:   datamodel-codegen [COMMAND]", s)
 
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--enable-command-header", *header_args],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--enable-command-header", *header_args],
         transform=normalize_command,
     )
     content = output_file.read_text(encoding="utf-8")
@@ -4129,11 +4049,11 @@ def test_allow_population_by_field_name(output_file: Path) -> None:
 
     The `--allow-population-by-field-name` flag configures the code generation behavior.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--allow-population-by-field-name", "--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--allow-population-by-field-name", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
@@ -4153,11 +4073,11 @@ def test_allow_extra_fields(output_file: Path) -> None:
 
     The `--allow-extra-fields` flag configures the code generation behavior.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--allow-extra-fields", "--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--allow-extra-fields", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
@@ -4177,22 +4097,17 @@ def test_enable_faux_immutability(output_file: Path) -> None:
 
     The `--enable-faux-immutability` flag configures the code generation behavior.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--enable-faux-immutability", "--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--enable-faux-immutability", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
 @pytest.mark.benchmark
 def test_use_default(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-default"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml", None, ["--use-default"])
 
 
 @pytest.mark.cli_doc(
@@ -4210,37 +4125,19 @@ def test_force_optional(output_file: Path) -> None:
 
     The `--force-optional` flag configures the code generation behavior.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--force-optional"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml", None, ["--force-optional"])
 
 
 def test_main_with_exclusive(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "exclusive.yaml",
-        output_path=output_file,
-        input_file_type=None,
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "exclusive.yaml")
 
 
 def test_main_subclass_enum(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "subclass_enum.json",
-        output_path=output_file,
-        input_file_type=None,
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "subclass_enum.json")
 
 
 def test_main_specialized_enum(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "subclass_enum.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--target-python-version", "3.11"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "subclass_enum.json", None, ["--target-python-version", "3.11"])
 
 
 @pytest.mark.cli_doc(
@@ -4262,31 +4159,23 @@ def test_main_specialized_enums_disabled(output_file: Path) -> None:
     specialized Enum classes (StrEnum, IntEnum) when generating code for
     Python 3.11+, falling back to standard Enum classes instead.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "subclass_enum.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--target-python-version", "3.11", "--no-use-specialized-enum"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "subclass_enum.json",
+        None,
+        ["--target-python-version", "3.11", "--no-use-specialized-enum"],
     )
 
 
 def test_main_use_standard_collections(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "modular.yaml",
-            output_path=output_dir,
-            extra_args=["--use-standard-collections"],
-        )
+        run_main_case(output_dir, OPEN_API_DATA_PATH / "modular.yaml", None, ["--use-standard-collections"])
 
 
 @needs("black-before-24")
 def test_main_use_generic_container_types(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "modular.yaml",
-            output_path=output_dir,
-            extra_args=["--use-generic-container-types"],
-        )
+        run_main_case(output_dir, OPEN_API_DATA_PATH / "modular.yaml", None, ["--use-generic-container-types"])
 
 
 @needs("black-before-24")
@@ -4295,22 +4184,23 @@ def test_main_use_generic_container_types_standard_collections(
     output_dir: Path,
 ) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "modular.yaml",
-            output_path=output_dir,
-            extra_args=["--use-generic-container-types", "--use-standard-collections"],
+        run_main_case(
+            output_dir,
+            OPEN_API_DATA_PATH / "modular.yaml",
+            None,
+            ["--use-generic-container-types", "--use-standard-collections"],
         )
 
 
 def test_main_original_field_name_delimiter_without_snake_case_field(
     capsys: pytest.CaptureFixture, output_file: Path
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "modular.yaml",
-        output_path=output_file,
-        input_file_type=None,
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "modular.yaml",
+        None,
+        ["--original-field-name-delimiter", "-"],
         expected_exit=Exit.ERROR,
-        extra_args=["--original-field-name-delimiter", "-"],
         capsys=capsys,
         expected_stderr_contains="`--original-field-name-delimiter` can not be used without `--snake-case-field`.",
     )
@@ -5379,11 +5269,11 @@ def test_main_openapi_model_name_map_key_of_numbered_name(
     Where the run without the class name keys fails (a path key takes the name a class name key frees), the keys apply
     as written: each renames the first model generated under its name, as up to 0.88.0.
     """
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=input_file_type,
-        extra_args=[
+    run_main_case(
+        output_file,
+        input_path,
+        input_file_type,
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--model-name-map",
@@ -5943,11 +5833,11 @@ def test_main_disable_appending_item_suffix(output_file: Path) -> None:
     The `--disable-appending-item-suffix` flag configures the code generation behavior.
     """
     with pytest.warns(UserWarning, match=r"fields holding AnyUrl are written without min_length; Api\.apiUrl "):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "api_constrained.yaml",
-            output_path=output_file,
-            input_file_type=None,
-            extra_args=["--field-constraints", "--disable-appending-item-suffix"],
+        run_main_case(
+            output_file,
+            OPEN_API_DATA_PATH / "api_constrained.yaml",
+            None,
+            ["--field-constraints", "--disable-appending-item-suffix"],
         )
 
 
@@ -6058,11 +5948,11 @@ def test_main_use_annotated_with_field_constraints(min_version: str, output_file
     uniqueness for array schemas like `Pets`.
     """
     with pytest.warns(UserWarning, match=r"fields holding AnyUrl are written without min_length; Api\.apiUrl "):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "api_constrained.yaml",
-            output_path=output_file,
-            input_file_type=None,
-            extra_args=[
+        run_main_case(
+            output_file,
+            OPEN_API_DATA_PATH / "api_constrained.yaml",
+            None,
+            [
                 "--field-constraints",
                 "--use-annotated",
                 "--target-python-version",
@@ -6079,12 +5969,7 @@ def test_main_nested_enum(output_file: Path) -> None:
 
 def test_openapi_special_yaml_keywords(mocker: MockerFixture, output_file: Path) -> None:
     mock_prance = mocker.patch("prance.BaseParser")
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "special_yaml_keywords.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--validation"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "special_yaml_keywords.yaml", None, ["--validation"])
     mock_prance.assert_called_once()
 
 
@@ -6094,10 +5979,7 @@ def test_main_openapi_nullable_use_union_operator(output_file: Path) -> None:
 
 def test_external_relative_ref(tmp_path: Path) -> None:
     with pytest.warns(FutureWarning, match=r"outside the input base path"):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "external_relative_ref" / "model_b",
-            output_path=tmp_path,
-        )
+        run_main_case(tmp_path, OPEN_API_DATA_PATH / "external_relative_ref" / "model_b")
 
 
 def test_paths_external_ref(output_file: Path) -> None:
@@ -6127,30 +6009,20 @@ def test_main_collapse_root_models(output_file: Path) -> None:
     inlining their types directly where they are referenced, reducing the
     number of generated classes.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "not_real_string.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--collapse-root-models"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "not_real_string.json", None, ["--collapse-root-models"])
 
 
 def test_main_collapse_root_models_field_constraints(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "not_real_string.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--collapse-root-models", "--field-constraints"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "not_real_string.json",
+        None,
+        ["--collapse-root-models", "--field-constraints"],
     )
 
 
 def test_main_collapse_root_models_with_references_to_flat_types(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "flat_type.jsonschema",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--collapse-root-models"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "flat_type.jsonschema", None, ["--collapse-root-models"])
 
 
 @pytest.mark.cli_doc(
@@ -8825,20 +8697,15 @@ def test_main_openapi_empty_list_default(output_file: Path) -> None:
 
 
 def test_main_dataclass(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "dataclasses.dataclass"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml", None, ["--output-model-type", "dataclasses.dataclass"])
 
 
 def test_main_dataclass_base_class(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "dataclasses.dataclass", "--base-class", "custom_base.Base"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--output-model-type", "dataclasses.dataclass", "--base-class", "custom_base.Base"],
     )
 
 
@@ -8852,20 +8719,11 @@ def test_main_openapi_reference_same_hierarchy_directory(tmp_path: Path) -> None
 
 
 def test_main_multiple_required_any_of(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "multiple_required_any_of.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--collapse-root-models"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "multiple_required_any_of.yaml", None, ["--collapse-root-models"])
 
 
 def test_main_openapi_max_min(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "max_min_number.yaml",
-        output_path=output_file,
-        input_file_type=None,
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "max_min_number.yaml")
 
 
 @pytest.mark.cli_doc(
@@ -8882,11 +8740,11 @@ def test_main_openapi_use_operation_id_as_name(output_file: Path) -> None:
 
     The `--use-operation-id-as-name` flag configures the code generation behavior.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-operation-id-as-name", "--openapi-scopes", "paths", "schemas", "parameters"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--use-operation-id-as-name", "--openapi-scopes", "paths", "schemas", "parameters"],
     )
 
 
@@ -8988,65 +8846,61 @@ def test_main_openapi_use_operation_id_as_name_not_found_operation_id(
 
 
 def test_main_unsorted_optional_fields(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "unsorted_optional_fields.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "dataclasses.dataclass"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "unsorted_optional_fields.yaml",
+        None,
+        ["--output-model-type", "dataclasses.dataclass"],
     )
 
 
 def test_main_typed_dict(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml", None, ["--output-model-type", "typing.TypedDict"])
 
 
 def test_main_typed_dict_py(min_version: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict", "--target-python-version", min_version],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--output-model-type", "typing.TypedDict", "--target-python-version", min_version],
     )
 
 
 def test_main_modular_typed_dict(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "modular.yaml",
-            output_path=output_dir,
-            extra_args=["--output-model-type", "typing.TypedDict", "--target-python-version", "3.11"],
+        run_main_case(
+            output_dir,
+            OPEN_API_DATA_PATH / "modular.yaml",
+            None,
+            ["--output-model-type", "typing.TypedDict", "--target-python-version", "3.11"],
         )
 
 
 def test_main_typed_dict_nullable(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict", "--target-python-version", "3.11"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "nullable.yaml",
+        None,
+        ["--output-model-type", "typing.TypedDict", "--target-python-version", "3.11"],
     )
 
 
 def test_main_msgspec_nullable(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "msgspec.Struct", "--target-python-version", "3.11"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "nullable.yaml",
+        None,
+        ["--output-model-type", "msgspec.Struct", "--target-python-version", "3.11"],
     )
 
 
 def test_main_typed_dict_nullable_strict_nullable(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict", "--target-python-version", "3.11", "--strict-nullable"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "nullable.yaml",
+        None,
+        ["--output-model-type", "typing.TypedDict", "--target-python-version", "3.11", "--strict-nullable"],
     )
 
 
@@ -9092,11 +8946,11 @@ def test_main_custom_file_header_path(output_file: Path) -> None:
     custom header content (like copyright notices, linting directives, or module docstrings)
     to be inserted at the top of generated Python files.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--custom-file-header-path", str(DATA_PATH / "custom_file_header.txt")],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--custom-file-header-path", str(DATA_PATH / "custom_file_header.txt")],
     )
 
 
@@ -9104,37 +8958,37 @@ def test_main_custom_file_header_path(output_file: Path) -> None:
 def test_main_custom_file_header_duplicate_options(
     capsys: pytest.CaptureFixture, output_file: Path, custom_file_header: str
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        expected_exit=Exit.ERROR,
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        [
             "--custom-file-header-path",
             str(DATA_PATH / "custom_file_header.txt"),
             "--custom-file-header",
             custom_file_header,
         ],
+        expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="`--custom-file-header-path` can not be used with `--custom-file-header`.",
     )
 
 
 def test_main_custom_file_header_with_docstring(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--custom-file-header-path", str(DATA_PATH / "custom_file_header_with_docstring.txt")],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--custom-file-header-path", str(DATA_PATH / "custom_file_header_with_docstring.txt")],
     )
 
 
 def test_main_custom_file_header_with_import(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--custom-file-header-path", str(DATA_PATH / "custom_file_header_with_import.txt")],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--custom-file-header-path", str(DATA_PATH / "custom_file_header_with_import.txt")],
     )
 
 
@@ -9162,11 +9016,11 @@ def test_main_custom_file_header_with_docstring_and_import(output_file: Path, di
 
 
 def test_main_custom_file_header_without_future_imports(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        [
             "--custom-file-header-path",
             str(DATA_PATH / "custom_file_header.txt"),
             "--disable-future-imports",
@@ -9175,48 +9029,40 @@ def test_main_custom_file_header_without_future_imports(output_file: Path) -> No
 
 
 def test_main_custom_file_header_empty(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--custom-file-header-path", str(DATA_PATH / "custom_file_header_empty.txt")],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--custom-file-header-path", str(DATA_PATH / "custom_file_header_empty.txt")],
     )
 
 
 def test_main_custom_file_header_invalid_syntax(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--custom-file-header-path", str(DATA_PATH / "custom_file_header_invalid_syntax.txt")],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--custom-file-header-path", str(DATA_PATH / "custom_file_header_invalid_syntax.txt")],
         skip_code_validation=True,
     )
 
 
 def test_main_custom_file_header_comments_only(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--custom-file-header-path", str(DATA_PATH / "custom_file_header_comments_only.txt")],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--custom-file-header-path", str(DATA_PATH / "custom_file_header_comments_only.txt")],
     )
 
 
 def test_main_pydantic_v2(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml", None, ["--output-model-type", "pydantic_v2.BaseModel"])
 
 
 def test_main_openapi_custom_id_pydantic_v2(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "custom_id.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_file, OPEN_API_DATA_PATH / "custom_id.yaml", None, ["--output-model-type", "pydantic_v2.BaseModel"]
     )
 
 
@@ -9238,11 +9084,11 @@ def test_main_openapi_serialize_as_any_pydantic_v2(output_file: Path) -> None:
     to fields that have subtype relationships, ensuring proper serialization of
     polymorphic types and inheritance hierarchies.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "serialize_as_any.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--use-serialize-as-any"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "serialize_as_any.yaml",
+        None,
+        ["--output-model-type", "pydantic_v2.BaseModel", "--use-serialize-as-any"],
     )
 
 
@@ -9279,10 +9125,11 @@ def test_main_openapi_serialize_as_any_module_qualified(output_dir: Path, extra_
 
 
 def test_main_openapi_serialize_as_any_module_import_alias_pydantic_v2(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "serialize_as_any_module_import_alias" / "openapi.json",
-        output_path=output_dir,
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "serialize_as_any_module_import_alias" / "openapi.json",
+        None,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--openapi-scopes",
@@ -9320,20 +9167,20 @@ def test_main_openapi_keep_model_order_same_short_name_in_another_module(output_
 
 
 def test_main_openapi_msgspec_struct(min_version: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--target-python-version", min_version, "--output-model-type", "msgspec.Struct"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api.yaml",
+        None,
+        ["--target-python-version", min_version, "--output-model-type", "msgspec.Struct"],
     )
 
 
 def test_main_openapi_msgspec_struct_snake_case(min_version: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api_ordered_required_fields.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api_ordered_required_fields.yaml",
+        None,
+        [
             "--target-python-version",
             min_version,
             "--snake-case-field",
@@ -9344,11 +9191,11 @@ def test_main_openapi_msgspec_struct_snake_case(min_version: str, output_file: P
 
 
 def test_main_openapi_msgspec_use_annotated_with_field_constraints(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api_constrained.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--field-constraints", "--target-python-version", "3.10", "--output-model-type", "msgspec.Struct"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "api_constrained.yaml",
+        None,
+        ["--field-constraints", "--target-python-version", "3.10", "--output-model-type", "msgspec.Struct"],
     )
 
     import msgspec
@@ -10201,11 +10048,11 @@ def test_duplicate_models(output_file: Path) -> None:
     appears in different contexts within an OpenAPI specification.
     """
     with pytest.warns(DanglingRefWarning, match=r"Unresolved local \$ref"):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "duplicate_models2.yaml",
-            output_path=output_file,
-            input_file_type=None,
-            extra_args=[
+        run_main_case(
+            output_file,
+            OPEN_API_DATA_PATH / "duplicate_models2.yaml",
+            None,
+            [
                 "--use-operation-id-as-name",
                 "--openapi-scopes",
                 "paths",
@@ -11097,10 +10944,7 @@ def test_main_openapi_namespace_subns_ref(output_dir: Path) -> None:
     (same package) instead of "from .. import subns" (parent package).
     """
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "namespace_subns_ref.json",
-            output_path=output_dir,
-        )
+        run_main_case(output_dir, OPEN_API_DATA_PATH / "namespace_subns_ref.json")
 
 
 def test_main_openapi_read_only_write_only_default(output_file: Path) -> None:
@@ -12584,17 +12428,11 @@ def test_main_openapi_collapse_root_models_name_strategy_as_direct_reference(
         "--disable-timestamp",
     ]
     direct_output = tmp_path / "direct"
-    run_main_and_assert(
-        input_path=COLLAPSE_NAME_STRATEGY_DATA_PATH / direct_schema / "derived_split.yaml",
-        output_path=direct_output,
-        extra_args=args,
-        name="tree",
+    run_main_case(
+        direct_output, COLLAPSE_NAME_STRATEGY_DATA_PATH / direct_schema / "derived_split.yaml", None, args, name="tree"
     )
-    run_main_and_assert(
-        input_path=COLLAPSE_NAME_STRATEGY_DATA_PATH / "derived_split.yaml",
-        output_path=tmp_path / "collapsed",
-        extra_args=args,
-        name="tree",
+    run_main_case(
+        tmp_path / "collapsed", COLLAPSE_NAME_STRATEGY_DATA_PATH / "derived_split.yaml", None, args, name="tree"
     )
 
 
@@ -13172,18 +13010,15 @@ paths:
 
 
 def test_main_allof_enum_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_enum_ref.yaml",
-        output_path=output_file,
-        input_file_type=None,
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "allof_enum_ref.yaml")
 
 
 def test_main_openapi_allof_single_ref_inline(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_single_ref_inline.yaml",
-        output_path=output_file,
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "allof_single_ref_inline.yaml",
+        None,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--enum-field-as-literal",
@@ -13194,10 +13029,11 @@ def test_main_openapi_allof_single_ref_inline(output_file: Path) -> None:
 
 def test_main_openapi_module_class_name_collision_pydantic_v2(output_dir: Path) -> None:
     """Test Issue #1994: module and class name collision (e.g., A.A schema)."""
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "module_class_name_collision" / "openapi.json",
-        output_path=output_dir,
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "module_class_name_collision" / "openapi.json",
+        None,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--openapi-scopes",
@@ -13210,10 +13046,11 @@ def test_main_openapi_module_class_name_collision_pydantic_v2(output_dir: Path) 
 
 def test_main_openapi_module_class_name_collision_deep_pydantic_v2(output_dir: Path) -> None:
     """Test Issue #1994: deep module collision (e.g., A.B.B schema)."""
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "module_class_name_collision_deep" / "openapi.json",
-        output_path=output_dir,
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "module_class_name_collision_deep" / "openapi.json",
+        None,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--openapi-scopes",
@@ -13225,10 +13062,11 @@ def test_main_openapi_module_class_name_collision_deep_pydantic_v2(output_dir: P
 
 
 def test_main_openapi_module_class_name_collision_exact_imports_pydantic_v2(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "module_class_name_collision" / "openapi.json",
-        output_path=output_dir,
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "module_class_name_collision" / "openapi.json",
+        None,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--openapi-scopes",
@@ -13242,10 +13080,11 @@ def test_main_openapi_module_class_name_collision_exact_imports_pydantic_v2(outp
 
 
 def test_main_openapi_module_class_name_collision_deep_exact_imports_pydantic_v2(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "module_class_name_collision_deep" / "openapi.json",
-        output_path=output_dir,
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "module_class_name_collision_deep" / "openapi.json",
+        None,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--openapi-scopes",
@@ -13260,10 +13099,11 @@ def test_main_openapi_module_class_name_collision_deep_exact_imports_pydantic_v2
 
 def test_main_nested_package_enum_default(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "nested_package_enum_default.json",
-            output_path=output_dir,
-            extra_args=[
+        run_main_case(
+            output_dir,
+            OPEN_API_DATA_PATH / "nested_package_enum_default.json",
+            None,
+            [
                 "--output-model-type",
                 "dataclasses.dataclass",
                 "--set-default-enum-member",
@@ -13985,10 +13825,11 @@ def test_main_openapi_component_embedded_ids(output_file: Path) -> None:
 
 def test_main_openapi_component_embedded_ids_inferred_input_type(output_file: Path) -> None:
     with pytest.warns(SchemaResourceRefWarning) as warning_records:
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "component_embedded_ids" / "api.yaml",
-            output_path=output_file,
-            extra_args=["--openapi-scopes", "schemas", "paths", "--output-model-type", "pydantic_v2.BaseModel"],
+        run_main_case(
+            output_file,
+            OPEN_API_DATA_PATH / "component_embedded_ids" / "api.yaml",
+            None,
+            ["--openapi-scopes", "schemas", "paths", "--output-model-type", "pydantic_v2.BaseModel"],
         )
     assert_warnings_contain(
         warning_records,
@@ -17118,11 +16959,11 @@ def test_directory_input_type_is_detected_from_the_top_level_file(
     )
     for reverse in (False, True):
         with directory_listing(reverse=reverse):
-            run_main_and_assert(
-                input_path=specs,
-                output_path=specs if in_place else tmp_path / f"model-{reverse}",
-                input_file_type=None,
-                extra_args=["--disable-timestamp", "--formatters", "builtin"],
+            run_main_case(
+                specs if in_place else tmp_path / f"model-{reverse}",
+                specs,
+                None,
+                ["--disable-timestamp", "--formatters", "builtin"],
                 capsys=capsys,
                 expected_stderr=inferred_message.format("openapi") + "\n",
                 name="model",
@@ -17158,11 +16999,11 @@ def test_directory_input_type_of_top_level_files_does_not_depend_on_the_listing(
     )
     for reverse in (False, True):
         with directory_listing(reverse=reverse):
-            run_main_and_assert(
-                input_path=specs,
-                output_path=specs if in_place else tmp_path / f"model-{reverse}",
-                input_file_type=None,
-                extra_args=["--disable-timestamp", "--formatters", "builtin"],
+            run_main_case(
+                specs if in_place else tmp_path / f"model-{reverse}",
+                specs,
+                None,
+                ["--disable-timestamp", "--formatters", "builtin"],
                 capsys=capsys,
                 expected_stderr=inferred_message.format("jsonschema") + "\n",
                 name="model",

@@ -14,7 +14,6 @@ from typing import TYPE_CHECKING
 from tests.main.conftest import (
     OPEN_API_DATA_PATH,
     assert_generated_model_json_validation,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -33,8 +32,7 @@ def test_list_items_name_the_tag_field_their_variants_have(output_file: Path) ->
     run_main_case(output_file, DATA_PATH / "tag_named_like_enum.yaml", "openapi", [*OPTIONS, "--disable-warnings"])
     assert_generated_model_json_validation(
         output_file,
-        module_name="discriminator_inlined_list_items_named_like_enum",
-        model_name="Shelter",
+        "Shelter",
         valid_json='{"pets": [{"Kind": "cat", "lives": 9}, {"Kind": "dog", "bark": true}]}',
         invalid_json='{"pets": [{"Kind": "cow"}]}',
         expected_error_type="union_tag_invalid",
@@ -51,8 +49,7 @@ def test_list_items_of_a_union_its_site_writes_without_discriminator(output_file
     run_main_case(output_file, DATA_PATH / "remapped_variant.yaml", "openapi", [*OPTIONS, "--disable-warnings"])
     assert_generated_model_json_validation(
         output_file,
-        module_name="discriminator_inlined_list_items_remapped_variant",
-        model_name="Wallet",
+        "Wallet",
         valid_json='{"methods": [{"kind": "card", "number": "4242"}, {"kind": "card", "token": "t"}]}',
         invalid_json='{"methods": [{"number": "4242"}]}',
         expected_error_type="missing",
@@ -71,8 +68,7 @@ def test_list_items_keep_a_discriminator_their_variants_carry(output_file: Path)
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="discriminator_inlined_list_items_tagged_base",
-        model_name="Wallet",
+        "Wallet",
         valid_json='{"methods": [{"kind": "card", "number": "4242"}, {"kind": "base", "token": "t"}]}',
         invalid_json='{"methods": [{"kind": "cash"}]}',
         expected_error_type="union_tag_invalid",
@@ -86,11 +82,11 @@ def test_list_items_copied_into_another_module(output_dir: Path) -> None:
     ``pets.Pets`` is an array of the union ``pets.Pet``, which collapse inlines into it, and ``api.Shelter.all`` copies
     that array: the copy keeps the site of ``pets.Pet``, as the list ``api.Shelter.some`` names it directly.
     """
-    run_main_and_assert(
-        input_path=DATA_PATH / "tag_named_like_enum_across_modules.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[*OPTIONS, "--disable-warnings"],
+    run_main_case(
+        output_dir,
+        DATA_PATH / "tag_named_like_enum_across_modules.yaml",
+        "openapi",
+        [*OPTIONS, "--disable-warnings"],
         runtime_validation_module="api",
         runtime_validation_model_name="Shelter",
         runtime_validation_data={"all": [{"Kind": "cat", "lives": 9}], "some": [{"Kind": "dog", "bark": True}]},

@@ -22,7 +22,6 @@ from tests.main.conftest import (
     GRAPHQL_DATA_PATH,
     _generated_model,
     assert_generated_model_json_validation,
-    run_main_and_assert,
     run_main_case,
     run_main_with_args,
     target_pydantic_args,
@@ -128,8 +127,7 @@ def test_main_graphql_root_type_references(output_file: Path) -> None:
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="generated_graphql_root_type_references",
-        model_name="Payload",
+        "Payload",
         valid_json='{"queryRoot":{"anything":1},"ordinaryQuery":{"label":"ok"}}',
         invalid_json='{"ordinaryQuery":{"label":1}}',
         expected_error_type="string_type",
@@ -201,11 +199,11 @@ def test_main_graphql_field_enum_default(output_file: Path) -> None:
 def test_main_graphql_collapse_root_models_keeps_list_item_enums(
     output_file: Path, input_file: str, extra_args: list[str], expected_name: str, enum_name: str
 ) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / input_file,
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=[*extra_args, "--collapse-root-models", "--disable-timestamp", "--formatters", "builtin"],
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / input_file,
+        "graphql",
+        [*extra_args, "--collapse-root-models", "--disable-timestamp", "--formatters", "builtin"],
         importable_module_name=f"generated_graphql_collapse_{expected_name}",
         importable_module_attribute=enum_name,
     )

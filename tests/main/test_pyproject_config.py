@@ -12,7 +12,7 @@ from pydantic import ValidationError
 
 from datamodel_code_generator import Error, GenerateConfig, chdir, load_pyproject_config
 from tests.conftest import assert_inputs_not_mutated, assert_output
-from tests.main.conftest import run_generate_and_assert, run_main_and_assert
+from tests.main.conftest import run_generate_and_assert, run_main_case
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -74,11 +74,7 @@ def test_load_pyproject_config_errors(case: dict[str, Any], project: Path) -> No
 def test_cli_reads_pyproject_json_files_from_working_directory(project: Path) -> None:
     shutil.copyfile(project / "json_files.toml", project / "pyproject.toml")
     with chdir(project / "child"):
-        run_main_and_assert(
-            input_path=project / "schema.json",
-            output_path=project / "cli.py",
-            transform=str.rstrip,
-        )
+        run_main_case(project / "cli.py", project / "schema.json", transform=str.rstrip)
 
 
 @pytest.mark.parametrize("cli_flag", [True, False])
@@ -89,9 +85,9 @@ def test_cli_flag_implying_another_option_beside_project_table(
         '[tool.datamodel-codegen]\noutput-model-type = "pydantic_v2.BaseModel"\n', encoding="utf-8"
     )
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=Path(__file__).parents[1] / "data" / "jsonschema" / "one_of_required_groups_cli_flag.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--disable-timestamp", *(["--generate-schema-validators"] if cli_flag else [])],
+        run_main_case(
+            output_file,
+            Path(__file__).parents[1] / "data" / "jsonschema" / "one_of_required_groups_cli_flag.json",
+            "jsonschema",
+            ["--disable-timestamp", *(["--generate-schema-validators"] if cli_flag else [])],
         )

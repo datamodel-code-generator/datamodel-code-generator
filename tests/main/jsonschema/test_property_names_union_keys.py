@@ -49,8 +49,7 @@ def test_property_names_root_model_union_keys(extra_args: list[str], output_file
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="property_names_root_model_union_keys",
-        model_name="Model",
+        "Model",
         valid_json=json.dumps({
             "direct": {"kg": 1, "x-a": 2},
             "limits": {"lb": 1, "x-b": 2},
@@ -81,8 +80,7 @@ def test_property_names_root_model_union_key_roots(extra_args: list[str], output
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="property_names_root_model_union_key_roots",
-        model_name="Model",
+        "Model",
         valid_json='{"either": {"kg": 1, "e-a": 2, "long-key": 3}, "recursive": {"r1": 1}}',
         invalid_json='{"recursive": {"x": 1}}',
         expected_error_type="string_pattern_mismatch",

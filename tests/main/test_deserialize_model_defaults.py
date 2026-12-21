@@ -17,7 +17,6 @@ from tests.main.conftest import (
     InputFileTypeLiteral,
     _generated_model,
     _generated_package_module,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -109,11 +108,11 @@ def test_deserialize_model_default_values_leave_other_output_types(output_model_
             if output_model_type == "msgspec.Struct"
             else nullcontext()
         ):
-            run_main_and_assert(
-                input_path=JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults.json",
-                output_path=tmp_path / f"output{index}.py",
-                input_file_type="jsonschema",
-                extra_args=[
+            run_main_case(
+                tmp_path / f"output{index}.py",
+                JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults.json",
+                "jsonschema",
+                [
                     "--output-model-type",
                     output_model_type,
                     "--disable-timestamp",
@@ -148,11 +147,11 @@ def test_deserialize_model_default_values_across_modules(tmp_path: Path, extra_a
     ``trips.Trip`` names ``shared.Address`` nowhere, so its default stays as without ``model``.
     """
     output_path = tmp_path / "models"
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "model_instances_in_defaults_modules.yaml",
-        output_path=output_path,
-        input_file_type="openapi",
-        extra_args=[*COMMON_ARGS, *extra_args],
+    run_main_case(
+        output_path,
+        OPEN_API_DATA_PATH / "model_instances_in_defaults_modules.yaml",
+        "openapi",
+        [*COMMON_ARGS, *extra_args],
         name="tree",
     )
     lines: list[str] = []
@@ -232,11 +231,11 @@ def test_deserialize_model_default_values_of_models_two_levels_down(tmp_path: Pa
     ``other`` and builds the same wrapper.
     """
     output_path = tmp_path / "models"
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "model_instances_in_defaults_modules_deep.yaml",
-        output_path=output_path,
-        input_file_type="openapi",
-        extra_args=[*COMMON_ARGS, *extra_args],
+    run_main_case(
+        output_path,
+        OPEN_API_DATA_PATH / "model_instances_in_defaults_modules_deep.yaml",
+        "openapi",
+        [*COMMON_ARGS, *extra_args],
         name="tree",
     )
     lines: list[str] = []
@@ -276,11 +275,11 @@ def test_deserialize_model_default_values_import_what_the_default_names(
     class runs the default factories, so a missing import fails with a ``NameError``.
     """
     output_path = tmp_path / "models"
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{stem}.yaml",
-        output_path=output_path,
-        input_file_type="openapi",
-        extra_args=[*COMMON_ARGS, "--deserialize-default-values", "decimal", "enum", "model", *extra_args],
+    run_main_case(
+        output_path,
+        OPEN_API_DATA_PATH / f"{stem}.yaml",
+        "openapi",
+        [*COMMON_ARGS, "--deserialize-default-values", "decimal", "enum", "model", *extra_args],
         name="tree",
     )
     lines: list[str] = []
@@ -498,11 +497,11 @@ def test_defaults_building_their_own_model(
     annotation quotes them (``--disable-future-imports``).
     """
     output_path = tmp_path / "models"
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "model_defaults_building_their_own_model.yaml",
-        output_path=output_path,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_path,
+        OPEN_API_DATA_PATH / "model_defaults_building_their_own_model.yaml",
+        "openapi",
+        [
             "--output-model-type",
             output_model_type,
             "--disable-timestamp",
@@ -526,11 +525,11 @@ def test_default_of_another_kind_builds_no_model(tmp_path: Path, output_model_ty
     Pydantic refuses the object as a list (``list_type``) when a call leaves ``Node.children`` out, as it did before;
     no cycle of builds goes through a value its type refuses.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "model_default_of_another_kind.json",
-        output_path=tmp_path / "model.py",
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", output_model_type, "--disable-timestamp", "--formatters", "builtin"],
+    run_main_case(
+        tmp_path / "model.py",
+        JSON_SCHEMA_DATA_PATH / "model_default_of_another_kind.json",
+        "jsonschema",
+        ["--output-model-type", output_model_type, "--disable-timestamp", "--formatters", "builtin"],
         name="model",
     )
 
@@ -548,11 +547,11 @@ def _field_source(text: str) -> str:
 def test_deserialize_model_default_values_with_snake_case_field(tmp_path: Path) -> None:
     for index, extra_args in enumerate(([], ["--deserialize-default-values", "model"])):
         output_file = tmp_path / f"output{index}.py"
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_cycles.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[*COMMON_ARGS, "--snake-case-field", *extra_args],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_cycles.json",
+            "jsonschema",
+            [*COMMON_ARGS, "--snake-case-field", *extra_args],
             transform=_field_source,
             name="children_by_py_name",
         )

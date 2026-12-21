@@ -34,7 +34,6 @@ from tests.main.conftest import (
     assert_generated_model_json_validation,
     get_current_version_args,
     run_generate_file_and_assert,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -89,12 +88,12 @@ def test_convert_avro_schema_data_isolates_raw_lists() -> None:
 
 @_SKIP_BLACK
 def test_main_avro_constructs(output_file: Path) -> None:
-    run_main_and_assert(
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "constructs.avsc",
+        "avro",
+        get_current_version_args("--use-field-description"),
         varies_with=("native-deferred-annotations",),
-        input_path=AVRO_DATA_PATH / "constructs.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=get_current_version_args("--use-field-description"),
         force_exec_validation=True,
     )
 
@@ -599,11 +598,11 @@ def test_avro_container_override_logical_defaults(output_file: Path, output_mode
     ids=operator.itemgetter("name"),
 )
 def test_avro_overridden_logical_defaults(output_file: Path, capsys: pytest.CaptureFixture[str], case: dict) -> None:
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / f"{case['fixture']}.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / f"{case['fixture']}.avsc",
+        "avro",
+        [
             "--target-python-version",
             "3.10",
             "--disable-timestamp",
@@ -653,11 +652,11 @@ def test_avro_builtin_name_override_keeps_physical_default(
 
     A bare name takes it as a ``builtins.*`` path does; a union with another type keeps the logical default.
     """
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / f"{fixture}.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / f"{fixture}.avsc",
+        "avro",
+        [
             "--target-python-version",
             "3.10",
             "--disable-timestamp",
@@ -765,12 +764,12 @@ def test_main_avro_unrepresentable_temporal_default(
     Also where an override names another class: the record's class keeps the logical type, which cannot hold the
     default.
     """
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / f"invalid_temporal_default_{fixture}.avsc",
-        output_path=output_file,
-        input_file_type="avro",
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / f"invalid_temporal_default_{fixture}.avsc",
+        "avro",
+        type_options,
         expected_exit=Exit.ERROR,
-        extra_args=type_options,
         capsys=capsys,
         expected_stderr_contains=message,
     )
@@ -801,11 +800,11 @@ def test_main_avro_unrepresentable_temporal_default_of_the_root_class(
     The record has no class of its own that keeps the logical type, so the default the logical type cannot hold is
     not reported.
     """
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / f"invalid_temporal_default_{fixture}.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / f"invalid_temporal_default_{fixture}.avsc",
+        "avro",
+        [
             "--class-name",
             "Renamed",
             "--aliases",
@@ -1009,12 +1008,12 @@ def test_main_avro_decimal_defaults_unused_by_typed_dict(output_file: Path) -> N
 def test_main_avro_unrepresentable_default_in_untyped_mapping(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "mapping_override_unrepresentable_default.avsc",
-        output_path=output_file,
-        input_file_type="avro",
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "mapping_override_unrepresentable_default.avsc",
+        "avro",
+        ["--type-overrides", json.dumps({"Holder.any_amount": "Any"})],
         expected_exit=Exit.ERROR,
-        extra_args=["--type-overrides", json.dumps({"Holder.any_amount": "Any"})],
         capsys=capsys,
         expected_stderr_contains="Avro decimal default exceeds precision 2: 258",
     )
@@ -1041,13 +1040,8 @@ def test_main_avro_unrepresentable_decimal_default(
         with pytest.raises(Error, match=message):
             generate(input_path, input_file_type=InputFileType.Avro, output=output_file)
         return
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="avro",
-        expected_exit=Exit.ERROR,
-        capsys=capsys,
-        expected_stderr_contains=message,
+    run_main_case(
+        output_file, input_path, "avro", expected_exit=Exit.ERROR, capsys=capsys, expected_stderr_contains=message
     )
 
 
@@ -1173,10 +1167,10 @@ def test_main_avro_duration_defaults_unused_by_typed_dict(output_file: Path) -> 
 def test_main_avro_unrepresentable_duration_default(
     output_file: Path, capsys: pytest.CaptureFixture[str], fixture: str, message: str
 ) -> None:
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / f"invalid_duration_default_{fixture}.avsc",
-        output_path=output_file,
-        input_file_type="avro",
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / f"invalid_duration_default_{fixture}.avsc",
+        "avro",
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=message,
@@ -1189,11 +1183,11 @@ def test_main_avro_output_model_types(
     output_model_type: str,
     expected_name: str,
 ) -> None:
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "constructs.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "constructs.avsc",
+        "avro",
+        [
             *BACKEND_GOLDEN_TARGET_ARGS,
             "--output-model-type",
             output_model_type,
@@ -1213,23 +1207,24 @@ def test_main_avro_output_model_types(
 
 @_SKIP_BLACK
 def test_main_avro_infer_input_file_type(output_file: Path) -> None:
-    run_main_and_assert(
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "constructs.avsc",
+        None,
+        get_current_version_args("--use-field-description"),
         varies_with=("native-deferred-annotations",),
-        input_path=AVRO_DATA_PATH / "constructs.avsc",
-        output_path=output_file,
-        extra_args=get_current_version_args("--use-field-description"),
         force_exec_validation=True,
     )
 
 
 @_SKIP_BLACK
 def test_main_avro_namespace_collisions(output_file: Path) -> None:
-    run_main_and_assert(
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "namespace_collisions.avsc",
+        "avro",
+        get_current_version_args(),
         varies_with=("native-deferred-annotations",),
-        input_path=AVRO_DATA_PATH / "namespace_collisions.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=get_current_version_args(),
         force_exec_validation=True,
     )
 
@@ -1263,8 +1258,7 @@ def test_avro_namespace_reference_precedence(output_file: Path, entrypoint: str)
         )
     assert_generated_model_json_validation(
         output_file,
-        module_name=f"generated_namespace_references_{entrypoint}",
-        model_name="Container",
+        "Container",
         valid_json=(AVRO_DATA_PATH / "namespace_reference_precedence.valid.json").read_text(encoding="utf-8"),
         invalid_json=(AVRO_DATA_PATH / "namespace_reference_precedence.invalid.json").read_text(encoding="utf-8"),
         expected_error_type="missing",
@@ -1285,35 +1279,35 @@ def test_avro_namespace_reference_precedence(output_file: Path, entrypoint: str)
 
 @_SKIP_BLACK
 def test_main_avro_official_spec_long_list(output_file: Path) -> None:
-    run_main_and_assert(
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "official_long_list.avsc",
+        "avro",
+        get_current_version_args(),
         varies_with=("native-deferred-annotations",),
-        input_path=AVRO_DATA_PATH / "official_long_list.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=get_current_version_args(),
         force_exec_validation=True,
     )
 
 
 @_SKIP_BLACK
 def test_main_avro_single_value_enum_as_const_keeps_converted_enums(output_file: Path) -> None:
-    run_main_and_assert(
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "spec_matrix.avsc",
+        "avro",
+        get_current_version_args("--use-field-description", "--use-single-value-enum-as-const"),
         varies_with=("native-deferred-annotations",),
-        input_path=AVRO_DATA_PATH / "spec_matrix.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=get_current_version_args("--use-field-description", "--use-single-value-enum-as-const"),
     )
 
 
 @_SKIP_BLACK
 def test_main_avro_spec_matrix(output_file: Path) -> None:
-    run_main_and_assert(
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "spec_matrix.avsc",
+        "avro",
+        get_current_version_args("--use-field-description"),
         varies_with=("native-deferred-annotations",),
-        input_path=AVRO_DATA_PATH / "spec_matrix.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=get_current_version_args("--use-field-description"),
         force_exec_validation=True,
     )
     required_values = {
@@ -1370,12 +1364,12 @@ def test_main_avro_spec_matrix(output_file: Path) -> None:
 )
 @_SKIP_BLACK
 def test_main_avro_schema_declaration_forms(output_file: Path, fixture_name: str, explicit_type: bool) -> None:
-    run_main_and_assert(
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / fixture_name,
+        "avro" if explicit_type else None,
+        get_current_version_args(),
         varies_with=("native-deferred-annotations",),
-        input_path=AVRO_DATA_PATH / fixture_name,
-        output_path=output_file,
-        input_file_type="avro" if explicit_type else None,
-        extra_args=get_current_version_args(),
         force_exec_validation=True,
     )
 
@@ -1386,22 +1380,22 @@ OFFICIAL_SCHEMA_PASS_FIXTURES = tuple(sorted((AVRO_DATA_PATH / "official_schema_
 @pytest.mark.parametrize("fixture_path", OFFICIAL_SCHEMA_PASS_FIXTURES, ids=lambda path: path.stem)
 @_SKIP_BLACK
 def test_main_avro_official_c_schema_pass_corpus(output_file: Path, fixture_path: Path) -> None:
-    run_main_and_assert(
+    run_main_case(
+        output_file,
+        fixture_path,
+        "avro",
+        get_current_version_args(),
         varies_with=("native-deferred-annotations",),
-        input_path=fixture_path,
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=get_current_version_args(),
         force_exec_validation=True,
     )
 
 
 def test_main_avro_schema_version_not_supported(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "constructs.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=["--schema-version", "1.12"],
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "constructs.avsc",
+        "avro",
+        ["--schema-version", "1.12"],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="Avro schemas do not carry a version marker",
@@ -1467,12 +1461,12 @@ def test_main_avro_invalid_schema_errors(
     expected_stderr_contains: str,
     type_overrides: dict[str, str],
 ) -> None:
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / fixture_name,
-        output_path=output_file,
-        input_file_type="avro",
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / fixture_name,
+        "avro",
+        ["--type-overrides", json.dumps(type_overrides)],
         expected_exit=Exit.ERROR,
-        extra_args=["--type-overrides", json.dumps(type_overrides)],
         capsys=capsys,
         expected_stderr_contains=expected_stderr_contains,
     )
@@ -1496,9 +1490,9 @@ def test_main_avro_auto_detection_rejects_non_avro_shapes(
 ) -> None:
     input_path = tmp_path / "input.json"
     input_path.write_text(file_text, encoding="utf-8")
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
+    run_main_case(
+        output_file,
+        input_path,
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=expected_stderr_contains,
@@ -1524,9 +1518,9 @@ def test_main_avro_auto_detection_routes_invalid_avro_shapes_to_avro_errors(
 ) -> None:
     input_path = tmp_path / "input.avsc"
     input_path.write_text(file_text, encoding="utf-8")
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
+    run_main_case(
+        output_file,
+        input_path,
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=expected_stderr_contains,
@@ -1552,11 +1546,8 @@ def test_main_avro_auto_detection_leaves_json_schema_shapes_as_json_schema(
 ) -> None:
     input_path = tmp_path / "input.json"
     input_path.write_text(file_text, encoding="utf-8")
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        capsys=capsys,
-        expected_stderr_contains="The input file type was determined to be:",
+    run_main_case(
+        output_file, input_path, capsys=capsys, expected_stderr_contains="The input file type was determined to be:"
     )
 
 
@@ -1585,8 +1576,7 @@ def test_main_avro_named_type_field_defaults(output_file: Path, extra_args: list
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="avro_named_type_field_defaults",
-        model_name="Hand",
+        "Hand",
         valid_json="{}",
         invalid_json='{"suit": "SPADES"}',
         expected_error_type="enum",
@@ -1639,8 +1629,7 @@ def test_main_avro_root_record_type_overrides_write_one_class(
         return
     assert_generated_model_json_validation(
         output_file,
-        module_name=f"avro_root_record_type_overrides_{output_model_type.name}_{model_name}",
-        model_name=model_name,
+        model_name,
         valid_json='{"day": 3, "count": 1.5, "next": {"day": 4}, "legs": [{"stop": {"day": 5, "count": 2.5}}]}',
         invalid_json='{"day": 3, "next": {"day": "1970-01-05"}}',
         expected_error_type="int_parsing",
@@ -1701,8 +1690,7 @@ def test_main_avro_root_record_default_names_root_class(
         return
     assert_generated_model_json_validation(
         output_file,
-        module_name=f"avro_root_record_default_names_root_class_{output_model_type.name}_{model_name}",
-        model_name=model_name,
+        model_name,
         valid_json='{"day": 3}',
         invalid_json='{"day": "1970-01-04"}',
         expected_error_type="int_parsing",
@@ -1724,11 +1712,11 @@ def test_main_avro_model_override_of_the_only_record_finds_no_models(
         json.dumps({"type": "record", "name": "Stop", "fields": [{"name": "n", "type": "int"}]}), encoding="utf-8"
     )
 
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=["--type-overrides", json.dumps({"Stop": "builtins.dict"}), "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        input_path,
+        "avro",
+        ["--type-overrides", json.dumps({"Stop": "builtins.dict"}), "--disable-timestamp"],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="Models not found in the input data",

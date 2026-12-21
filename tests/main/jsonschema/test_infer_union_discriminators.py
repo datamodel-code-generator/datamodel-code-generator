@@ -27,7 +27,6 @@ from tests.main.conftest import (
     OPEN_API_DATA_PATH,
     _generated_model,
     _model_json_validator,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -332,11 +331,11 @@ def test_infer_union_discriminators_all_of_parts(output_file: Path, output_model
 def test_infer_union_discriminators_inheritance_cycle(
     output_file: Path, option_set: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "allof_inheritance_errors" / "cycle_union_branch.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", *COMMON_ARGS, *OPTION_SETS[option_set]],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "allof_inheritance_errors" / "cycle_union_branch.json",
+        "jsonschema",
+        ["--output-model-type", "pydantic_v2.BaseModel", *COMMON_ARGS, *OPTION_SETS[option_set]],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr=(

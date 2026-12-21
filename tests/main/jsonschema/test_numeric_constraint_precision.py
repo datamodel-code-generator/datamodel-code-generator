@@ -96,8 +96,7 @@ def test_numeric_constraint_precision(
     for name, payload in payloads.items():
         assert_generated_model_json_validation(
             output_file,
-            module_name="numeric_constraint_precision",
-            model_name="NumericConstraints",
+            "NumericConstraints",
             valid_json=json.dumps(valid_payload),
             invalid_json=json.dumps({**valid_payload, name: payload["invalid"]}),
             expected_error_type=payload["error_type"],

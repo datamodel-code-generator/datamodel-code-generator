@@ -20,7 +20,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     assert_generated_model_json_validation,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -102,11 +102,8 @@ def test_union_mode_kept_as_field_extra(
     request: pytest.FixtureRequest,
 ) -> None:
     """Write a kept ``union_mode`` that names a Pydantic mode as ``--union-mode`` writes it (#7744)."""
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=input_file_type,
-        extra_args=[*extra_args, "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file, input_path, input_file_type, [*extra_args, "--formatters", "builtin", "--disable-timestamp"]
     )
     assert_generated_model_json_validation(
         output_file,
@@ -125,17 +122,16 @@ def test_union_mode_kept_as_field_extra_not_a_mode(output_file: Path, tmp_path: 
     The output equals the one that keeps no ``union_mode``.
     """
     for kept, output_path in ((["--field-extra-keys", "union_mode"], output_file), ([], tmp_path / "unkept.py")):
-        run_main_and_assert(
-            input_path=DATA_PATH / "not_a_mode.json",
-            output_path=output_path,
-            input_file_type="jsonschema",
-            extra_args=[*kept, "--formatters", "builtin", "--disable-timestamp"],
+        run_main_case(
+            output_path,
+            DATA_PATH / "not_a_mode.json",
+            "jsonschema",
+            [*kept, "--formatters", "builtin", "--disable-timestamp"],
             name="model",
         )
     assert_generated_model_json_validation(
         output_file,
-        module_name="union_mode_field_extra_not_a_mode",
-        model_name="Pet",
+        "Pet",
         valid_json='{"weight": true, "name": "a", "animal": {"kind": "cat"}}',
         invalid_json='{"animal": {"kind": "cow"}}',
         expected_error_type="union_tag_invalid",
@@ -148,11 +144,11 @@ def test_union_mode_kept_as_field_extra_beside_union_mode_option(
     union_mode: str, output_file: Path, tmp_path: Path
 ) -> None:
     for kept, output_path in ((["--field-extra-keys", "union_mode"], output_file), ([], tmp_path / "unkept.py")):
-        run_main_and_assert(
-            input_path=DATA_PATH / "fields.json",
-            output_path=output_path,
-            input_file_type="jsonschema",
-            extra_args=[*kept, "--union-mode", union_mode, "--formatters", "builtin", "--disable-timestamp"],
+        run_main_case(
+            output_path,
+            DATA_PATH / "fields.json",
+            "jsonschema",
+            [*kept, "--union-mode", union_mode, "--formatters", "builtin", "--disable-timestamp"],
             name="model",
         )
 
@@ -182,11 +178,11 @@ def test_union_mode_kept_as_field_extra_through_ref(
     extra_args: list[str], expected_repr: str, output_file: Path, request: pytest.FixtureRequest
 ) -> None:
     """Write a ``union_mode`` kept on a union model where the property that refers to it takes the union (#7744)."""
-    run_main_and_assert(
-        input_path=DATA_PATH / "through_ref.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--field-extra-keys", "union_mode", *extra_args, "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        DATA_PATH / "through_ref.json",
+        "jsonschema",
+        ["--field-extra-keys", "union_mode", *extra_args, "--formatters", "builtin", "--disable-timestamp"],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -210,26 +206,25 @@ def test_union_mode_kept_as_field_extra_keeps_member_order(
     keyword and reorder every union, as without it.
     """
     order = ["--order-bool-before-float-union-members", "--output-model-type", output_model_type]
-    run_main_and_assert(
-        input_path=DATA_PATH / "fields.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--field-extra-keys", "union_mode", *order, "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        DATA_PATH / "fields.json",
+        "jsonschema",
+        ["--field-extra-keys", "union_mode", *order, "--formatters", "builtin", "--disable-timestamp"],
         name="model",
     )
     if output_model_type == "dataclasses.dataclass":
-        run_main_and_assert(
-            input_path=DATA_PATH / "fields.json",
-            output_path=tmp_path / "unkept.py",
-            input_file_type="jsonschema",
-            extra_args=[*order, "--formatters", "builtin", "--disable-timestamp"],
+        run_main_case(
+            tmp_path / "unkept.py",
+            DATA_PATH / "fields.json",
+            "jsonschema",
+            [*order, "--formatters", "builtin", "--disable-timestamp"],
             name="model",
         )
         return
     assert_generated_model_json_validation(
         output_file,
-        module_name="union_mode_field_extra_keeps_member_order",
-        model_name="Reading",
+        "Reading",
         valid_json='{"count": 2, "firstMatch": 1, "bestMatch": true}',
         invalid_json='{"count": "x"}',
         expected_error_type="int_parsing",
@@ -243,11 +238,11 @@ def test_union_mode_kept_as_field_extra_orders_unions_inside_containers(output_f
     The mode governs only the field's own union, so ``list[float | bool]`` and ``dict[str, float | bool]`` are written
     with the bool member first, as without the keyword.
     """
-    run_main_and_assert(
-        input_path=DATA_PATH / "containers.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        DATA_PATH / "containers.json",
+        "jsonschema",
+        [
             "--field-extra-keys",
             "union_mode",
             "--order-bool-before-float-union-members",

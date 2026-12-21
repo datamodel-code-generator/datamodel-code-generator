@@ -132,8 +132,7 @@ def test_float_const_bounds(
     if output_model_type == "pydantic_v2.BaseModel" and option_set != "off":
         assert_generated_model_json_validation(
             output_file,
-            module_name="float_const_bounds",
-            model_name="Model",
+            "Model",
             valid_json='{"exact": 1.5, "typed": 2.5, "bounded": 3.5, "ratio": 0.5, "variant": {"k": 2.5}}',
             invalid_json='{"exact": 99.0, "variant": {"k": 2.5}}',
             expected_error_type="less_than_equal",
@@ -176,8 +175,7 @@ def test_float_const_bounds_keep_the_float_type_of_decimal_multiple_of(
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="float_const_decimal_multiple_of",
-        model_name="Model",
+        "Model",
         valid_json='{"c": 0.3}',
         invalid_json='{"c": "x"}',
         expected_error_type="float_parsing",
