@@ -71,6 +71,8 @@ RERUN_MODULES = frozenset({"flaky", "pytest_rerunfailures", "rerunfailures"})
 TEST_DATA = "tests/data/"
 CAPABILITY_HOME = "tests/capabilities.py"
 STORED_OUTPUT_HELPERS = frozenset({
+    "_run_jsonschema",
+    "_run_openapi",
     "assert_directory_content",
     "assert_exact_directory_content",
     "assert_generated_modules_output",

@@ -21,7 +21,7 @@ from collections.abc import Callable, Collection, Generator, Iterator, Mapping, 
 from contextlib import AbstractContextManager, contextmanager, nullcontext, redirect_stdout, suppress
 from functools import cache
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, TypedDict
 
 import hypothesis
 import pytest
@@ -75,6 +75,32 @@ InputFileTypeLiteral = Literal[
     "graphql",
 ]
 CopyFilesMapping = Sequence[tuple[Path, Path]]
+
+
+class RunMainOptions(TypedDict, total=False):
+    """Optional keyword arguments forwarded to ``run_main_and_assert``."""
+
+    expected_exit: Exit
+    file_should_not_exist: Path | Sequence[Path] | None
+    output_should_not_exist: bool
+    transform: Callable[[str], str] | None
+    capsys: pytest.CaptureFixture[str] | None
+    expected_stderr: str | None
+    expected_stderr_contains: str | None
+    assert_no_stderr: bool
+    derived_stdout: bool
+    stdout_suffix: str
+    name: str | None
+    varies_with: tuple[str, ...]
+    copy_files: CopyFilesMapping | None
+    skip_code_validation: bool
+    force_exec_validation: bool
+    importable_module_name: str | None
+    importable_module_file: str | Path | None
+    importable_module_attribute: str | None
+    runtime_validation_module: str | None
+    runtime_validation_model_name: str | None
+    runtime_validation_data: Mapping[str, object] | None
 
 
 def _pin_hypothesis_without_local_constants() -> None:
@@ -1590,9 +1616,9 @@ def _assert_model_json_invalid(validate: Callable[[Any], Any], invalid_data: Any
 
 def assert_generated_model_json_validation(
     output_path: Path,
-    *,
-    module_name: str,
     model_name: str,
+    *,
+    module_name: str = "_generated_test_model",
     valid_json: str,
     invalid_json: str,
     expected_error_type: str,
@@ -1652,9 +1678,9 @@ def assert_generated_model_json_validation(
 
 def assert_generated_model_json_invalid(
     output_path: Path,
-    *,
-    module_name: str,
     model_name: str,
+    *,
+    module_name: str = "_generated_test_model",
     invalid_json: str,
     expected_error_type: str,
 ) -> None:
