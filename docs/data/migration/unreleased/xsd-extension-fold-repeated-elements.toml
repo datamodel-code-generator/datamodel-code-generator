@@ -54,6 +54,7 @@ covers = [
 
 [[change.cells]]
 input = [
+    "tests/data/xmlschema/extension_repeated_elements",
     "tests/data/xmlschema/extension_repeated_elements/after_restriction.xsd",
     "tests/data/xmlschema/extension_repeated_elements/base_attribute_collision.xsd",
     "tests/data/xmlschema/extension_repeated_elements/base_choice.xsd",
