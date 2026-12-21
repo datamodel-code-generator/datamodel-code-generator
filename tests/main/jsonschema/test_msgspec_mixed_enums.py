@@ -12,6 +12,7 @@ from jsonschema import ValidationError as SchemaValidationError
 
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_ARGS,
     DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
@@ -44,7 +45,7 @@ def test_msgspec_mixed_enums(output_file: Path, recwarn: pytest.WarningsRecorder
         output_file,
         INPUT_PATH,
         "jsonschema",
-        ["--formatters", "builtin", "--output-model-type", "msgspec.Struct", *OPTION_SETS[option_set]],
+        [*BUILTIN_ARGS, "--output-model-type", "msgspec.Struct", *OPTION_SETS[option_set]],
     )
     assert_output(
         "".join(
@@ -90,13 +91,7 @@ def test_msgspec_mixed_enums_beside_literal_option(
         output_file,
         BESIDE_LITERAL_OPTION_INPUT,
         "jsonschema",
-        [
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            "msgspec.Struct",
-            *BESIDE_LITERAL_OPTION_SETS[option_set],
-        ],
+        [*BUILTIN_ARGS, "--output-model-type", "msgspec.Struct", *BESIDE_LITERAL_OPTION_SETS[option_set]],
     )
     assert_output(
         "".join(
@@ -130,15 +125,7 @@ def test_msgspec_mixed_operation_enum(output_file: Path, recwarn: pytest.Warning
         output_file,
         OPEN_API_DATA_PATH / "msgspec_mixed_operation_enum.yaml",
         "openapi",
-        [
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            "msgspec.Struct",
-            "--openapi-scopes",
-            "schemas",
-            "paths",
-        ],
+        [*BUILTIN_ARGS, "--output-model-type", "msgspec.Struct", "--openapi-scopes", "schemas", "paths"],
     )
     assert_output(
         "".join(
@@ -178,7 +165,7 @@ def test_msgspec_refused_member_kinds(output_file: Path, recwarn: pytest.Warning
         output_file,
         JSON_SCHEMA_DATA_PATH / f"{fixture}.json",
         "jsonschema",
-        ["--formatters", "builtin", "--output-model-type", "msgspec.Struct", *options],
+        [*BUILTIN_ARGS, "--output-model-type", "msgspec.Struct", *options],
     )
     warnings = dict.fromkeys(str(warning.message) for warning in recwarn if warning.category is UserWarning)
     with _generated_model(output_file, f"{fixture}_model", "Model") as model:
@@ -217,7 +204,7 @@ def test_msgspec_int_literal_beside_float(output_file: Path, recwarn: pytest.War
         output_file,
         JSON_SCHEMA_DATA_PATH / "msgspec_int_literal_beside_float.json",
         "jsonschema",
-        ["--formatters", "builtin", "--output-model-type", "msgspec.Struct"],
+        [*BUILTIN_ARGS, "--output-model-type", "msgspec.Struct"],
     )
     warnings = dict.fromkeys(str(warning.message) for warning in recwarn if warning.category is UserWarning)
     assert_output("".join(f"{message}\n" for message in warnings), name="warnings")

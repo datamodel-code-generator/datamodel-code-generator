@@ -18,6 +18,7 @@ import msgspec
 import pytest
 
 from tests.main.conftest import (
+    BUILTIN_ARGS,
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     _generated_model,
@@ -96,7 +97,7 @@ def test_allof_parents_as_models_ref_sibling_parents(
         output_file,
         JSON_SCHEMA_PATH / "ref_sibling_parents.json",
         "jsonschema",
-        ["--formatters", "builtin", *extra_args],
+        [*BUILTIN_ARGS, *extra_args],
     )
     assert_generated_model_json_validation(
         output_file, "Model", valid_json=accepted, invalid_json=rejected, expected_error_type=error
@@ -129,9 +130,7 @@ def test_allof_parents_as_models_ref_sibling_outputs(
     2020-12 one does; where ``--ignore-ref-siblings-by-schema-version`` drops them, the parent is an alias of ``Base``
     and the option reads it as its model reads it, so nothing moves.
     """
-    run_main_case(
-        output_file, JSON_SCHEMA_PATH / fixture, "jsonschema", ["--formatters", "builtin", *extra_args, *option]
-    )
+    run_main_case(output_file, JSON_SCHEMA_PATH / fixture, "jsonschema", [*BUILTIN_ARGS, *extra_args, *option])
     if not decode:
         return
     with _generated_model(output_file, "allof_parents_as_models", "Model") as model:
@@ -153,7 +152,7 @@ def test_allof_parents_as_models_ref_sibling_other_document(output_file: Path, o
         output_file,
         JSON_SCHEMA_PATH / "other_document" / "model.json",
         "jsonschema",
-        ["--formatters", "builtin", *option],
+        [*BUILTIN_ARGS, *option],
     )
 
 
@@ -175,9 +174,7 @@ def test_allof_parents_as_models_required_names(
     option each writes ``name`` again as required, as if it listed it in ``required``, and rejects a payload without
     it.
     """
-    run_main_case(
-        output_file, OPEN_API_PATH / "required_names.yaml", "openapi", ["--formatters", "builtin", *extra_args]
-    )
+    run_main_case(output_file, OPEN_API_PATH / "required_names.yaml", "openapi", [*BUILTIN_ARGS, *extra_args])
     assert_generated_model_json_validation(
         output_file, "NewPet", valid_json=accepted, invalid_json=rejected, expected_error_type=error
     )
@@ -206,7 +203,7 @@ def test_allof_parents_as_models_required_names_outputs(
         output_file,
         OPEN_API_PATH / "required_names.yaml",
         "openapi",
-        ["--formatters", "builtin", "--output-model-type", output_model_type, *option],
+        [*BUILTIN_ARGS, "--output-model-type", output_model_type, *option],
     )
     if output_model_type == "msgspec.Struct":
         with (
@@ -240,9 +237,7 @@ def test_allof_parents_as_models_alias_parent(
     ``Short``, an allOf of an alias of a string and ``maxLength``, is a root model of ``Any`` without the option and
     of the bounded string with it, as the alias member names the string.
     """
-    run_main_case(
-        output_file, JSON_SCHEMA_PATH / "alias_parent.json", "jsonschema", ["--formatters", "builtin", *extra_args]
-    )
+    run_main_case(output_file, JSON_SCHEMA_PATH / "alias_parent.json", "jsonschema", [*BUILTIN_ARGS, *extra_args])
     assert_generated_model_json_validation(
         output_file, "Model", valid_json=accepted, invalid_json=rejected, expected_error_type=error
     )
@@ -268,7 +263,7 @@ def test_allof_parents_as_models_diamond_variant(
         output_file,
         OPEN_API_DATA_PATH / "discriminator_nested_variant_diamond" / "optional_tag_from_the_first_base.yaml",
         "openapi",
-        ["--formatters", "builtin", *extra_args],
+        [*BUILTIN_ARGS, *extra_args],
     )
     assert_generated_model_json_validation(
         output_file, "Holder", valid_json=accepted, invalid_json=rejected, expected_error_type=error

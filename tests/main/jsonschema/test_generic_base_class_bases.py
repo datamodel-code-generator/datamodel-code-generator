@@ -13,6 +13,7 @@ import pytest
 
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_NO_TS_ARGS,
     DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
@@ -126,7 +127,7 @@ def test_generic_base_class_bases(
         [
             *("--output-model-type", output_model_type, "--use-generic-base-class", "--extra-fields", "forbid"),
             *(("--use-msgspec-forbid-unknown-fields",) if output_model_type == "msgspec.Struct" else ()),
-            *("--formatters", "builtin", "--disable-timestamp"),
+            *BUILTIN_NO_TS_ARGS,
             *shape,
             *option_set,
         ],
@@ -190,8 +191,12 @@ def test_generic_base_class_bases_in_modules(output_dir: Path, option_set: tuple
         OPEN_API_DATA_PATH / "generic_base_class_bases_modules.yaml",
         "openapi",
         [
-            *("--use-generic-base-class", "--extra-fields", "forbid", "--formatters", "builtin", "--disable-timestamp"),
-            *("--base-class", "mypkg.base.BaseModel"),
+            "--use-generic-base-class",
+            "--extra-fields",
+            "forbid",
+            *BUILTIN_NO_TS_ARGS,
+            "--base-class",
+            "mypkg.base.BaseModel",
             *(
                 "--base-class-map",
                 json.dumps({"models.Pet": "mypkg.base.PetBase", "things.Thing": ["mypkg.base.ThingBase"]}),
@@ -288,10 +293,7 @@ def test_generic_base_class_beside_its_library_base(
         output_file,
         LIBRARY_BASE_INPUTS / f"{input_name}.json",
         "jsonschema",
-        [
-            *("--use-generic-base-class", "--formatters", "builtin", "--disable-timestamp"),
-            *options,
-        ],
+        ["--use-generic-base-class", *BUILTIN_NO_TS_ARGS, *options],
     )
     with _configured_classes(tmp_path, monkeypatch, options[1]):
         verdict = _import_verdict(output_file)
@@ -309,11 +311,7 @@ def test_generic_base_class_beside_its_library_base_in_modules(output_dir: Path)
         output_dir,
         LIBRARY_BASE_INPUTS / "modules",
         "jsonschema",
-        [
-            *("--use-generic-base-class", "--formatters", "builtin", "--disable-timestamp"),
-            *PYDANTIC,
-            *FORBID,
-        ],
+        ["--use-generic-base-class", *BUILTIN_NO_TS_ARGS, *PYDANTIC, *FORBID],
     )
     with _generated_package_module(output_dir, "sub.other") as module:
         verdict = _inheritance(module)
@@ -331,7 +329,8 @@ def test_generic_base_class_path_in_custom_template(output_file: Path) -> None:
         JSON_SCHEMA_DATA_PATH / "schema_id.json",
         "jsonschema",
         [
-            *("--use-generic-base-class", "--formatters", "builtin", "--disable-timestamp"),
+            "--use-generic-base-class",
+            *BUILTIN_NO_TS_ARGS,
             *("--custom-template-dir", str(DATA_PATH / "templates_schema_id")),
             *PYDANTIC,
             *FORBID,
@@ -427,10 +426,7 @@ def test_generic_base_class_alias_beside_other_imports(
         output_file,
         LIBRARY_BASE_INPUTS / f"{input_name}.json",
         "jsonschema",
-        [
-            *("--use-generic-base-class", "--formatters", "builtin", "--disable-timestamp"),
-            *options,
-        ],
+        ["--use-generic-base-class", *BUILTIN_NO_TS_ARGS, *options],
     )
     with _configured_classes(tmp_path, monkeypatch, options[1]):
         verdict = _import_verdict(output_file)

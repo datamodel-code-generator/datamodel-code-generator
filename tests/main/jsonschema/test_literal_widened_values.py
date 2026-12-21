@@ -13,6 +13,7 @@ import pytest
 from datamodel_code_generator.__main__ import main
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_ARGS,
     JSON_SCHEMA_DATA_PATH,
     assert_generated_model_json_validation,
     run_main_case,
@@ -47,7 +48,7 @@ def test_literal_widened_values(
         output_file,
         JSON_SCHEMA_DATA_PATH / "literal_widened_values.json",
         "jsonschema",
-        ["--formatters", "builtin", "--output-model-type", output_model_type, *OPTION_SETS[option_set]],
+        [*BUILTIN_ARGS, "--output-model-type", output_model_type, *OPTION_SETS[option_set]],
     )
     assert_output(
         "".join(
@@ -110,13 +111,7 @@ def test_float_const_bounds(
         output_file,
         JSON_SCHEMA_DATA_PATH / "float_const_bounds.json",
         "jsonschema",
-        [
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            output_model_type,
-            *FLOAT_CONST_OPTION_SETS[option_set],
-        ],
+        [*BUILTIN_ARGS, "--output-model-type", output_model_type, *FLOAT_CONST_OPTION_SETS[option_set]],
     )
     assert_output(
         "".join(
@@ -154,13 +149,7 @@ def test_float_const_bounds_keep_the_float_type_of_decimal_multiple_of(
         output_file,
         JSON_SCHEMA_DATA_PATH / "float_const_decimal_multiple_of.json",
         "jsonschema",
-        [
-            "--formatters",
-            "builtin",
-            "--use-decimal-for-multiple-of",
-            "--use-bounds-for-float-const",
-            *option_set,
-        ],
+        [*BUILTIN_ARGS, "--use-decimal-for-multiple-of", "--use-bounds-for-float-const", *option_set],
     )
     assert_output(
         "".join(

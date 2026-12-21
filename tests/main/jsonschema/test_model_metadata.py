@@ -29,6 +29,7 @@ from tests.main.conftest import (
     GRAPHQL_DATA_PATH,
     JSON_DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
     OPEN_API_DATA_PATH,
     _generated_model,
     run_generate_file_and_assert,
@@ -193,14 +194,7 @@ def test_schema_location_metadata(
         output_file,
         input_path,
         input_file_type,
-        [
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-            *options,
-            "--emit-model-metadata",
-            str(metadata_path),
-        ],
+        [*NO_TS_BUILTIN_ARGS, *options, "--emit-model-metadata", str(metadata_path)],
     )
     assert_output(metadata_path.read_text(encoding="utf-8"), name="metadata")
 
@@ -219,15 +213,7 @@ def test_reuse_model_subclass_metadata(tmp_path: Path, output_dir: Path, input_p
         output_dir,
         input_path,
         "jsonschema",
-        [
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-            "--reuse-model",
-            *options,
-            "--emit-model-metadata",
-            str(metadata_path),
-        ],
+        [*NO_TS_BUILTIN_ARGS, "--reuse-model", *options, "--emit-model-metadata", str(metadata_path)],
     )
     assert_output(metadata_path.read_text(encoding="utf-8"), name="metadata")
 

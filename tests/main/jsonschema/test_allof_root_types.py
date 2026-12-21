@@ -11,6 +11,7 @@ from datamodel_code_generator import Formatter, InputFileType
 from tests.main.conftest import (
     DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
     XML_SCHEMA_DATA_PATH,
     assert_generated_model_json_invalid,
     assert_generated_model_json_validation,
@@ -66,12 +67,7 @@ def test_allof_root_types(output_file: Path, fixture: str, field_constraints: bo
             output_file,
             input_path,
             "jsonschema",
-            [
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
-                *(["--field-constraints"] if field_constraints else []),
-            ],
+            [*NO_TS_BUILTIN_ARGS, *(["--field-constraints"] if field_constraints else [])],
             force_exec_validation=True,
         )
 
@@ -110,7 +106,7 @@ def test_xmlschema_allof_root_type(output_file: Path, entry_point: str) -> None:
             output_file,
             input_path,
             "xmlschema",
-            ["--field-constraints", "--disable-timestamp", "--formatters", "builtin"],
+            ["--field-constraints", *NO_TS_BUILTIN_ARGS],
             force_exec_validation=True,
         )
     payload = json.loads((DATA_PATH / "payloads" / "allof_root_types.json").read_text(encoding="utf-8"))["string_ref"]

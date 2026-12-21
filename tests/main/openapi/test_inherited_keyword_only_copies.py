@@ -19,6 +19,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_ARGS,
     DATA_PATH,
     OPEN_API_DATA_PATH,
     _generated_model,
@@ -103,7 +104,7 @@ def test_inherited_keyword_only_copies(
         output_file,
         OPEN_API_DATA_PATH / "allof_bases_required_after_default.yaml",
         "openapi",
-        ["--formatters", "builtin", "--output-model-type", output_model_type, *OPTION_SETS[option_set]],
+        [*BUILTIN_ARGS, "--output-model-type", output_model_type, *OPTION_SETS[option_set]],
     )
     _record("allof_bases_required_after_default.yaml", _module_models(output_file), _user_warnings(recwarn))
 
@@ -114,7 +115,7 @@ def test_inherited_keyword_only_copies_other_backends(output_file: Path, output_
         output_file,
         OPEN_API_DATA_PATH / "allof_bases_required_after_default.yaml",
         "openapi",
-        ["--formatters", "builtin", "--output-model-type", output_model_type],
+        [*BUILTIN_ARGS, "--output-model-type", output_model_type],
     )
 
 
@@ -138,8 +139,7 @@ def test_inherited_keyword_only_copies_overridden_base(
         OPEN_API_DATA_PATH / "allof_bases_required_after_default.yaml",
         "openapi",
         [
-            "--formatters",
-            "builtin",
+            *BUILTIN_ARGS,
             "--output-model-type",
             "dataclasses.dataclass",
             "--type-overrides",
@@ -163,7 +163,7 @@ def test_inherited_keyword_only_copies_modules(
         output_dir,
         OPEN_API_DATA_PATH / "allof_bases_required_after_default_modules.yaml",
         "openapi",
-        ["--formatters", "builtin", "--output-model-type", output_model_type, *OPTION_SETS[option_set]],
+        [*BUILTIN_ARGS, "--output-model-type", output_model_type, *OPTION_SETS[option_set]],
     )
     _record("allof_bases_required_after_default_modules.yaml", _package_models(output_dir), _user_warnings(recwarn))
 
@@ -178,13 +178,7 @@ def test_base_forward_reference_assignment(output_file: Path, recwarn: pytest.Wa
         output_file,
         OPEN_API_DATA_PATH / "allof_base_forward_reference_assignment.yaml",
         "openapi",
-        [
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            "pydantic_v2.dataclass",
-            *FORWARD_REFERENCE_OPTIONS,
-        ],
+        [*BUILTIN_ARGS, "--output-model-type", "pydantic_v2.dataclass", *FORWARD_REFERENCE_OPTIONS],
     )
     _record("allof_base_forward_reference_assignment.yaml", _module_models(output_file), _user_warnings(recwarn))
 
@@ -194,13 +188,7 @@ def test_base_forward_reference_assignment_modules(output_dir: Path, recwarn: py
         output_dir,
         OPEN_API_DATA_PATH / "allof_base_forward_reference_assignment_modules.yaml",
         "openapi",
-        [
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            "pydantic_v2.dataclass",
-            *FORWARD_REFERENCE_OPTIONS,
-        ],
+        [*BUILTIN_ARGS, "--output-model-type", "pydantic_v2.dataclass", *FORWARD_REFERENCE_OPTIONS],
     )
     _record(
         "allof_base_forward_reference_assignment_modules.yaml", _package_models(output_dir), _user_warnings(recwarn)

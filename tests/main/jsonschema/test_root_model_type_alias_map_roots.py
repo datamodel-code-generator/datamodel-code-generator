@@ -11,9 +11,11 @@ from pydantic import RootModel, TypeAdapter, ValidationError
 from tests.capabilities import holds
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_NO_TS_ARGS,
     DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
+    PYDANTIC_V2_ARGS,
     _generated_model,
     run_main_case,
 )
@@ -443,11 +445,7 @@ def test_root_model_classes_as_bases(tmp_path: Path, input_name: str, extra_args
         output_path,
         input_path,
         input_file_type,
-        [
-            *("--output-model-type", "pydantic_v2.BaseModel"),
-            *extra_args,
-            *("--formatters", "builtin", "--disable-timestamp"),
-        ],
+        [*PYDANTIC_V2_ARGS, *extra_args, *BUILTIN_NO_TS_ARGS],
         name="model",
     )
     with _generated_model(output_path, f"root_model_class_bases_{input_name}", "Model") as model:
@@ -666,12 +664,7 @@ def test_keep_root_model_bases_of_fieldless_children(
             output_path,
             input_path,
             input_file_type,
-            [
-                *("--output-model-type", output_model_type),
-                *extra_args,
-                *option_args,
-                *("--formatters", "builtin", "--disable-timestamp"),
-            ],
+            [*("--output-model-type", output_model_type), *extra_args, *option_args, *BUILTIN_NO_TS_ARGS],
             name=name,
         )
         if not decodes:

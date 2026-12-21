@@ -12,6 +12,7 @@ import pytest
 
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_NO_TS_ARGS,
     DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
@@ -146,10 +147,7 @@ def test_incomplete_model_defaults_strict_nullable_inherited(output_file: Path) 
         output_file,
         JSON_SCHEMA_DATA_PATH / "incomplete_model_defaults_inherited.json",
         "jsonschema",
-        [
-            *("--formatters", "builtin", "--disable-timestamp", "--allof-merge-mode", "all"),
-            *("--omit-incomplete-model-defaults", "--strict-nullable"),
-        ],
+        [*BUILTIN_NO_TS_ARGS, "--allof-merge-mode", "all", "--omit-incomplete-model-defaults", "--strict-nullable"],
     )
 
 

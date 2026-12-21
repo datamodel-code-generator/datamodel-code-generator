@@ -8,8 +8,10 @@ import pytest
 
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_ARGS,
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
+    PYDANTIC_V2_ARGS,
     assert_generated_model_json_invalid,
     assert_generated_model_json_validation,
     run_main_case,
@@ -79,7 +81,7 @@ def test_kubernetes_crd_schema(output_file: Path, output_model_type: str, option
         output_file,
         CRD_SCHEMA,
         "jsonschema",
-        ["--formatters", "builtin", "--output-model-type", output_model_type, *OPTION_SETS[option_set]],
+        [*BUILTIN_ARGS, "--output-model-type", output_model_type, *OPTION_SETS[option_set]],
     )
     if output_model_type == "pydantic_v2.BaseModel" and option_set == "on":
         assert_generated_model_json_validation(
@@ -123,14 +125,7 @@ def test_kubernetes_crd_schema_beside_other_options(output_file: Path, extra_arg
         output_file,
         CRD_SCHEMA,
         "jsonschema",
-        [
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--read-kubernetes-extensions",
-            *extra_args,
-        ],
+        [*BUILTIN_ARGS, *PYDANTIC_V2_ARGS, "--read-kubernetes-extensions", *extra_args],
     )
 
 
@@ -149,13 +144,7 @@ def test_kubernetes_group_version_document(output_dir: Path, recwarn: pytest.War
         output_dir,
         OPEN_API_DATA_PATH / "kubernetes_group_version.yaml",
         "openapi",
-        [
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            *OPTION_SETS[option_set],
-        ],
+        [*BUILTIN_ARGS, *PYDANTIC_V2_ARGS, *OPTION_SETS[option_set]],
     )
     assert_output(_recorded_warnings(recwarn), name="warnings")
 
@@ -173,13 +162,7 @@ def test_kubernetes_extensions_directory(output_dir: Path, recwarn: pytest.Warni
         output_dir,
         JSON_SCHEMA_DATA_PATH / "kubernetes_extensions",
         "jsonschema",
-        [
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            *OPTION_SETS[option_set],
-        ],
+        [*BUILTIN_ARGS, *PYDANTIC_V2_ARGS, *OPTION_SETS[option_set]],
     )
     assert_output(_recorded_warnings(recwarn), name="warnings")
 
@@ -189,13 +172,7 @@ def test_kubernetes_extensions_referenced_document(output_file: Path) -> None:
         output_file,
         JSON_SCHEMA_DATA_PATH / "kubernetes_extensions" / "gadget.yaml",
         "jsonschema",
-        [
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--read-kubernetes-extensions",
-        ],
+        [*BUILTIN_ARGS, *PYDANTIC_V2_ARGS, "--read-kubernetes-extensions"],
     )
 
 
@@ -209,12 +186,5 @@ def test_kubernetes_extensions_beside_format_as_annotation(output_file: Path) ->
         output_file,
         JSON_SCHEMA_DATA_PATH / "kubernetes_extensions" / "gadget.yaml",
         "jsonschema",
-        [
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--read-kubernetes-extensions",
-            "--read-format-as-annotation",
-        ],
+        [*BUILTIN_ARGS, *PYDANTIC_V2_ARGS, "--read-kubernetes-extensions", "--read-format-as-annotation"],
     )

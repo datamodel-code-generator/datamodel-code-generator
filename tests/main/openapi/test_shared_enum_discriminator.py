@@ -22,6 +22,7 @@ from pydantic import ValidationError
 from tests.conftest import assert_output
 from tests.main.conftest import (
     OPEN_API_DATA_PATH,
+    PYDANTIC_V2_ARGS,
     _generated_model,
     _model_json_validator,
     run_main_case,
@@ -98,9 +99,7 @@ def test_shared_enum_of_two_mapped_unions(output_file: Path) -> None:
     values ``Literal['cat']`` and ``Literal['dog']`` over them, which decode the documents of the schema. Their Enum has
     two members, so the tag a variant holds comes from the mappings either way.
     """
-    run_main_case(
-        output_file, DATA_PATH / "repeated.yaml", "openapi", ["--output-model-type", "pydantic_v2.BaseModel", *OPTIONS]
-    )
+    run_main_case(output_file, DATA_PATH / "repeated.yaml", "openapi", [*PYDANTIC_V2_ARGS, *OPTIONS])
 
 
 @pytest.mark.parametrize("order", ["mapped_first", "unmapped_first"])
@@ -110,6 +109,4 @@ def test_mapped_and_unmapped_union_in_either_order(order: str, output_file: Path
     The schema names that tag the variants in ``Unmapped`` name no member of ``Kind``, so both variants would take every
     member and that union stays a plain union. The members that ``Mapped`` writes do not make them their own tags.
     """
-    run_main_case(
-        output_file, DATA_PATH / f"{order}.yaml", "openapi", ["--output-model-type", "pydantic_v2.BaseModel", *OPTIONS]
-    )
+    run_main_case(output_file, DATA_PATH / f"{order}.yaml", "openapi", [*PYDANTIC_V2_ARGS, *OPTIONS])

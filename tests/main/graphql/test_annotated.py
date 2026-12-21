@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.main.conftest import GRAPHQL_DATA_PATH, run_main_case
+from tests.main.conftest import GRAPHQL_DATA_PATH, PYDANTIC_V2_ARGS, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -40,7 +40,7 @@ def test_annotated(output_file: Path) -> None:
         output_file,
         GRAPHQL_DATA_PATH / "annotated.graphql",
         "graphql",
-        ["--output-model-type", "pydantic_v2.BaseModel", "--use-annotated"],
+        [*PYDANTIC_V2_ARGS, "--use-annotated"],
     )
 
 
@@ -49,12 +49,7 @@ def test_annotated_use_standard_collections(output_file: Path) -> None:
         output_file,
         GRAPHQL_DATA_PATH / "annotated.graphql",
         "graphql",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-annotated",
-            "--use-standard-collections",
-        ],
+        [*PYDANTIC_V2_ARGS, "--use-annotated", "--use-standard-collections"],
     )
 
 
@@ -63,13 +58,7 @@ def test_annotated_use_standard_collections_use_union_operator(output_file: Path
         output_file,
         GRAPHQL_DATA_PATH / "annotated.graphql",
         "graphql",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-annotated",
-            "--use-standard-collections",
-            "--use-union-operator",
-        ],
+        [*PYDANTIC_V2_ARGS, "--use-annotated", "--use-standard-collections", "--use-union-operator"],
     )
 
 
@@ -96,12 +85,7 @@ def test_annotated_use_union_operator(output_file: Path) -> None:
         output_file,
         GRAPHQL_DATA_PATH / "annotated.graphql",
         "graphql",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-annotated",
-            "--use-union-operator",
-        ],
+        [*PYDANTIC_V2_ARGS, "--use-annotated", "--use-union-operator"],
     )
 
 
@@ -110,11 +94,5 @@ def test_annotated_field_aliases(output_file: Path) -> None:
         output_file,
         GRAPHQL_DATA_PATH / "field-aliases.graphql",
         "graphql",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-annotated",
-            "--aliases",
-            str(GRAPHQL_DATA_PATH / "field-aliases.json"),
-        ],
+        [*PYDANTIC_V2_ARGS, "--use-annotated", "--aliases", str(GRAPHQL_DATA_PATH / "field-aliases.json")],
     )

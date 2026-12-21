@@ -14,7 +14,14 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.conftest import assert_output
-from tests.main.conftest import OPEN_API_DATA_PATH, _generated_model, _model_json_validator, run_main_and_assert
+from tests.main.conftest import (
+    BUILTIN_ARGS,
+    OPEN_API_DATA_PATH,
+    PYDANTIC_V2_ARGS,
+    _generated_model,
+    _model_json_validator,
+    run_main_and_assert,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -34,15 +41,7 @@ def test_appended_tag_field_keeps_wire_name(alias_generator: str, extra_args: li
         input_path=OPEN_API_DATA_PATH / "discriminator_alias_generator.yaml",
         output_path=output_file,
         input_file_type="openapi",
-        extra_args=[
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--alias-generator",
-            alias_generator,
-            "--formatters",
-            "builtin",
-            *extra_args,
-        ],
+        extra_args=[*PYDANTIC_V2_ARGS, "--alias-generator", alias_generator, *BUILTIN_ARGS, *extra_args],
     )
     lines: list[str] = []
     with _generated_model(output_file, "discriminator_alias_generator", "Pet") as pet:

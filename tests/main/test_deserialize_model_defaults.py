@@ -13,7 +13,9 @@ from tests.conftest import assert_output
 from tests.main.conftest import (
     DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
     OPEN_API_DATA_PATH,
+    PYDANTIC_V2_ARGS,
     InputFileTypeLiteral,
     _generated_model,
     _generated_package_module,
@@ -112,14 +114,7 @@ def test_deserialize_model_default_values_leave_other_output_types(output_model_
                 tmp_path / f"output{index}.py",
                 JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults.json",
                 "jsonschema",
-                [
-                    "--output-model-type",
-                    output_model_type,
-                    "--disable-timestamp",
-                    "--formatters",
-                    "builtin",
-                    *extra_args,
-                ],
+                ["--output-model-type", output_model_type, *NO_TS_BUILTIN_ARGS, *extra_args],
                 name="model",
             )
 
@@ -501,14 +496,7 @@ def test_defaults_building_their_own_model(
         output_path,
         OPEN_API_DATA_PATH / "model_defaults_building_their_own_model.yaml",
         "openapi",
-        [
-            "--output-model-type",
-            output_model_type,
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-            *extra_args,
-        ],
+        ["--output-model-type", output_model_type, *NO_TS_BUILTIN_ARGS, *extra_args],
         name="tree",
     )
     lines: list[str] = []
@@ -529,7 +517,7 @@ def test_default_of_another_kind_builds_no_model(tmp_path: Path, output_model_ty
         tmp_path / "model.py",
         JSON_SCHEMA_DATA_PATH / "model_default_of_another_kind.json",
         "jsonschema",
-        ["--output-model-type", output_model_type, "--disable-timestamp", "--formatters", "builtin"],
+        ["--output-model-type", output_model_type, *NO_TS_BUILTIN_ARGS],
         name="model",
     )
 
@@ -613,11 +601,8 @@ def test_deserialize_model_default_values_of_pydantic_values_of_another_kind(out
         JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_wrong_kind.json",
         "jsonschema",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *PYDANTIC_V2_ARGS,
+            *NO_TS_BUILTIN_ARGS,
             "--strict-types",
             "date",
             "--deserialize-default-values",

@@ -17,9 +17,13 @@ from datamodel_code_generator import DataModelType
 from datamodel_code_generator.__main__ import Exit
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_ARGS,
+    BUILTIN_NO_TS_ARGS,
     DATA_PATH,
     DEFAULT_VALUES_DATA_PATH,
     GRAPHQL_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
+    PYDANTIC_V2_ARGS,
     _generated_model,
     assert_generated_model_json_validation,
     run_main_case,
@@ -77,9 +81,7 @@ def test_main_graphql_msgspec_field_type_collision_list(output_file: Path) -> No
             "--target-python-version",
             "3.10",
             "--disable-future-imports",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
         ],
         skip_code_validation=True,
     )
@@ -100,15 +102,7 @@ def test_main_graphql_msgspec_unions(output_file: Path) -> None:
             output_file,
             GRAPHQL_DATA_PATH / "msgspec_unions.graphql",
             "graphql",
-            [
-                "--output-model-type",
-                "msgspec.Struct",
-                "--target-python-version",
-                "3.10",
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
-            ],
+            ["--output-model-type", "msgspec.Struct", "--target-python-version", "3.10", *NO_TS_BUILTIN_ARGS],
             force_exec_validation=True,
         )
     assert_output(
@@ -160,12 +154,7 @@ def test_main_graphql_empty_list_default(output_file: Path) -> None:
         output_file,
         GRAPHQL_DATA_PATH / "empty_list_default.graphql",
         "graphql",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--target-python-version",
-            "3.12",
-        ],
+        [*PYDANTIC_V2_ARGS, "--target-python-version", "3.12"],
     )
 
 
@@ -203,7 +192,7 @@ def test_main_graphql_collapse_root_models_keeps_list_item_enums(
         output_file,
         GRAPHQL_DATA_PATH / input_file,
         "graphql",
-        [*extra_args, "--collapse-root-models", "--disable-timestamp", "--formatters", "builtin"],
+        [*extra_args, "--collapse-root-models", *NO_TS_BUILTIN_ARGS],
         importable_module_name=f"generated_graphql_collapse_{expected_name}",
         importable_module_attribute=enum_name,
     )
@@ -282,12 +271,7 @@ def test_main_graphql_multiple_aliases_pydantic_v2(output_file: Path) -> None:
         output_file,
         GRAPHQL_DATA_PATH / "multiple-aliases.graphql",
         "graphql",
-        [
-            "--aliases",
-            str(GRAPHQL_DATA_PATH / "multiple-aliases.json"),
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-        ],
+        ["--aliases", str(GRAPHQL_DATA_PATH / "multiple-aliases.json"), *PYDANTIC_V2_ARGS],
     )
 
 
@@ -301,8 +285,7 @@ def test_main_graphql_serialization_aliases_pydantic_v2(output_file: Path) -> No
             str(GRAPHQL_DATA_PATH / "multiple-aliases.json"),
             "--serialization-aliases",
             str(GRAPHQL_DATA_PATH / "serialization-aliases.json"),
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
         ],
     )
 
@@ -609,9 +592,7 @@ def test_main_graphql_scalar_type_name_follows_target(output_file: Path, target_
             "mypkg",
             "--target-python-version",
             target_python_version,
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            *BUILTIN_NO_TS_ARGS,
         ],
         skip_code_validation=True,
     )
@@ -757,13 +738,7 @@ def test_main_graphql_type_alias_py312(output_file: Path) -> None:
         output_file,
         GRAPHQL_DATA_PATH / "type_alias.graphql",
         "graphql",
-        [
-            "--use-type-alias",
-            "--target-python-version",
-            "3.12",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-        ],
+        ["--use-type-alias", "--target-python-version", "3.12", *PYDANTIC_V2_ARGS],
     )
 
 
@@ -815,12 +790,7 @@ def test_main_graphql_dataclass_arguments_with_pydantic(output_file: Path) -> No
         output_file,
         GRAPHQL_DATA_PATH / "simple-star-wars.graphql",
         "graphql",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--dataclass-arguments",
-            '{"slots": true, "order": true}',
-        ],
+        [*PYDANTIC_V2_ARGS, "--dataclass-arguments", '{"slots": true, "order": true}'],
     )
 
 
@@ -893,14 +863,7 @@ def test_main_graphql_union_class_name_prefix(output_file: Path) -> None:
         output_file,
         GRAPHQL_DATA_PATH / "union.graphql",
         "graphql",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--class-name-prefix",
-            "Foo",
-            "--use-annotated",
-            "--snake-case-field",
-        ],
+        [*PYDANTIC_V2_ARGS, "--class-name-prefix", "Foo", "--use-annotated", "--snake-case-field"],
     )
 
 
@@ -909,7 +872,7 @@ def test_main_graphql_union_snake_case_field(output_file: Path) -> None:
         output_file,
         GRAPHQL_DATA_PATH / "union.graphql",
         "graphql",
-        ["--snake-case-field", "--output-model-type", "pydantic_v2.BaseModel"],
+        ["--snake-case-field", *PYDANTIC_V2_ARGS],
     )
 
 
@@ -927,12 +890,7 @@ def test_main_graphql_interface_mro(output_file: Path) -> None:
         output_file,
         GRAPHQL_DATA_PATH / "interface_mro.graphql",
         "graphql",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-annotated",
-            "--snake-case-field",
-        ],
+        [*PYDANTIC_V2_ARGS, "--use-annotated", "--snake-case-field"],
     )
 
 
@@ -989,8 +947,7 @@ def test_main_graphql_alias_generator_union_members(output_file: Path, target_py
         GRAPHQL_DATA_PATH / "alias_generator_empty_union.graphql",
         "graphql",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
             "--alias-generator",
             "to_camel",
             "--graphql-no-typename",
@@ -1021,8 +978,7 @@ def test_main_graphql_strip_default_none_constructor_order(output_model_type: st
             "--strip-default-none",
             "--target-python-version",
             "3.10",
-            "--formatters",
-            "builtin",
+            *BUILTIN_ARGS,
         ],
         force_exec_validation=True,
     )
@@ -1060,13 +1016,5 @@ def test_main_graphql_naming_strategy_definitions_first(output_file: Path) -> No
         output_file,
         GRAPHQL_DATA_PATH / "simple-star-wars.graphql",
         "graphql",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--naming-strategy",
-            "definitions-first",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-        ],
+        [*PYDANTIC_V2_ARGS, "--naming-strategy", "definitions-first", *NO_TS_BUILTIN_ARGS],
     )

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, get_type_hints
 
 import pytest
 
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import BUILTIN_ARGS, JSON_SCHEMA_DATA_PATH, _generated_model, run_main_and_assert
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -28,8 +28,7 @@ def test_union_members_equal_in_python(output_file: Path, output_type: str) -> N
         output_path=output_file,
         input_file_type="jsonschema",
         extra_args=[
-            "--formatters",
-            "builtin",
+            *BUILTIN_ARGS,
             "--enum-field-as-literal",
             "all",
             "--no-use-union-operator",

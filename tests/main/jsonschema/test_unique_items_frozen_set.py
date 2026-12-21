@@ -4,7 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, assert_generated_model_json_validation, run_main_and_assert
+from tests.main.conftest import (
+    JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
+    PYDANTIC_V2_ARGS,
+    assert_generated_model_json_validation,
+    run_main_and_assert,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -20,14 +26,7 @@ def test_main_jsonschema_unique_items_frozen_set(output_file: Path) -> None:
         input_path=JSON_SCHEMA_DATA_PATH / "unique_items_frozen_set.json",
         output_path=output_file,
         input_file_type="jsonschema",
-        extra_args=[
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--generate-schema-validators",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-        ],
+        extra_args=[*PYDANTIC_V2_ARGS, "--generate-schema-validators", *NO_TS_BUILTIN_ARGS],
     )
     for duplicated_json in ('{"groups": [[1, 2], [1, 2]]}', '{"ids": [1, 1]}', '{"groups": [[1, 1]]}'):
         assert_generated_model_json_validation(

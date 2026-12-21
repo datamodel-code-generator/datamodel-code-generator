@@ -14,6 +14,8 @@ from tests.conftest import assert_output
 from tests.main.conftest import (
     DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
+    PYDANTIC_V2_ARGS,
     _generated_model,
     assert_generated_model_json_validation,
     run_main_case,
@@ -32,15 +34,12 @@ def test_annotated_scalar_type_list_member(output_file: Path) -> None:
         UNION_MEMBERS / "scalar_type_list.yaml",
         "jsonschema",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
             "--use-annotated",
             "--use-union-operator",
             "--target-python-version",
             "3.13",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
         ],
     )
     assert_generated_model_json_validation(
@@ -84,14 +83,7 @@ def test_annotated_union_member_kinds(output_file: Path, output_model_type: str,
         output_file,
         input_path,
         "jsonschema",
-        [
-            "--output-model-type",
-            output_model_type,
-            *options,
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-        ],
+        ["--output-model-type", output_model_type, *options, *NO_TS_BUILTIN_ARGS],
     )
     validator = Draft202012Validator(json.loads(input_path.read_text()))
     valid = KINDS_PAYLOADS["valid"]
@@ -121,9 +113,7 @@ def test_annotated_union_member_bytes(tmp_path: Path, output_file: Path) -> None
         })
     )
     with pytest.warns(UserWarning, match="format of 'binary' not understood for 'integer'"):
-        run_main_case(
-            output_file, input_path, "jsonschema", ["--use-annotated", "--disable-timestamp", "--formatters", "builtin"]
-        )
+        run_main_case(output_file, input_path, "jsonschema", ["--use-annotated", *NO_TS_BUILTIN_ARGS])
     assert_generated_model_json_validation(
         output_file,
         "Model",

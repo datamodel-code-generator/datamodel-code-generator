@@ -12,6 +12,7 @@ from pydantic import ValidationError
 
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_NO_TS_ARGS,
     DATA_PATH,
     GRAPHQL_DATA_PATH,
     _generated_model,
@@ -73,9 +74,7 @@ def test_graphql_type_overrides_literal(
             json.dumps(_OVERRIDES[variant]),
             "--target-python-version",
             "3.11",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            *BUILTIN_NO_TS_ARGS,
         ],
         force_exec_validation=True,
     )

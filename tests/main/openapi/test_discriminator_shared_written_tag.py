@@ -16,6 +16,7 @@ import pytest
 
 from tests.main.conftest import (
     OPEN_API_DATA_PATH,
+    PYDANTIC_V2_ARGS,
     assert_generated_model_json_validation,
     run_main_case,
 )
@@ -38,7 +39,7 @@ def test_tag_property_named_like_its_enum(output_file: Path) -> None:
         output_file,
         DATA_PATH / "tag_named_like_enum.yaml",
         "openapi",
-        ["--output-model-type", "pydantic_v2.BaseModel", "--use-enum-values-in-discriminator", *OPTIONS],
+        [*PYDANTIC_V2_ARGS, "--use-enum-values-in-discriminator", *OPTIONS],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -61,13 +62,7 @@ def test_tag_property_named_like_its_enum_in_collapsed_list_items(output_file: P
         output_file,
         DATA_PATH / "tag_named_like_enum_list_items.yaml",
         "openapi",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-enum-values-in-discriminator",
-            "--collapse-root-models",
-            *OPTIONS,
-        ],
+        [*PYDANTIC_V2_ARGS, "--use-enum-values-in-discriminator", "--collapse-root-models", *OPTIONS],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -125,7 +120,7 @@ def test_nested_variant_inherits_the_tag_of_a_listed_parent_in_collapsed_list_it
         output_dir,
         DATA_PATH / "nested_variant_inherits_tag_list_items.yaml",
         "openapi",
-        ["--output-model-type", "pydantic_v2.BaseModel", "--collapse-root-models", *OPTIONS],
+        [*PYDANTIC_V2_ARGS, "--collapse-root-models", *OPTIONS],
         runtime_validation_module="api",
         runtime_validation_model_name="Shelter",
         runtime_validation_data={"guests": [{"kind": "pets.Cat", "meow": "m"}]},

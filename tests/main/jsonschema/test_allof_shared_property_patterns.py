@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.main.conftest import (
+    BUILTIN_ARGS,
     JSON_SCHEMA_DATA_PATH,
     assert_generated_model_json_invalid,
     assert_generated_model_json_validation,
@@ -28,12 +29,7 @@ def test_allof_shared_property_patterns(output_file: Path, *, intersect: bool) -
         input_path=JSON_SCHEMA_DATA_PATH / "allof_shared_property_patterns.json",
         output_path=output_file,
         input_file_type="jsonschema",
-        extra_args=[
-            "--formatters",
-            "builtin",
-            "--field-constraints",
-            *(["--intersect-allof-keywords"] if intersect else []),
-        ],
+        extra_args=[*BUILTIN_ARGS, "--field-constraints", *(["--intersect-allof-keywords"] if intersect else [])],
     )
     module_name = f"allof_shared_property_patterns_{'intersect' if intersect else 'without_option'}"
     if intersect:

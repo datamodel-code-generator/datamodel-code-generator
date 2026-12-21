@@ -14,6 +14,7 @@ from datamodel_code_generator.enums import JsonSchemaVersion, VersionMode
 from tests.conftest import assert_warnings_contain, assert_warnings_do_not_contain
 from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
     OPEN_API_DATA_PATH,
     run_generate_file_and_assert,
     run_main_and_assert,
@@ -51,9 +52,7 @@ def test_null_type_array_definitions_across_jsonschema_versions(
                 "strict",
                 "--target-python-version",
                 "3.10",
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
             ],
             force_exec_validation=True,
         )
@@ -78,15 +77,7 @@ def test_null_type_array_openapi_30_keeps_strict_warning(output_file: Path) -> N
             input_path=OPEN_API_DATA_PATH / "null_type_array_definition.json",
             output_path=output_file,
             input_file_type="openapi",
-            extra_args=[
-                "--schema-version-mode",
-                "strict",
-                "--target-python-version",
-                "3.10",
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
-            ],
+            extra_args=["--schema-version-mode", "strict", "--target-python-version", "3.10", *NO_TS_BUILTIN_ARGS],
             force_exec_validation=True,
         )
     assert_warnings_contain(recorded, "null in type array")

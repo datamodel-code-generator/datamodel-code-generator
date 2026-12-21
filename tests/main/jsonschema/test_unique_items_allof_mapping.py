@@ -8,6 +8,8 @@ from typing import TYPE_CHECKING
 from datamodel_code_generator import DataModelType, Formatter, InputFileType, generate
 from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
+    PYDANTIC_V2_ARGS,
     assert_generated_model_json_invalid,
     assert_generated_model_json_validation,
     run_generate_and_assert,
@@ -50,15 +52,7 @@ def test_main_jsonschema_unique_items_allof_mapping_type_alias(output_file: Path
         output_file,
         JSON_SCHEMA_DATA_PATH / "unique_items_allof_mapping.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--generate-schema-validators",
-            "--use-type-alias",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-        ],
+        [*PYDANTIC_V2_ARGS, "--generate-schema-validators", "--use-type-alias", *NO_TS_BUILTIN_ARGS],
     )
     assert_generated_model_json_validation(
         output_file,

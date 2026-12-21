@@ -19,6 +19,7 @@ import pytest
 
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_ARGS,
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     _generated_model,
@@ -119,9 +120,7 @@ def test_required_names_in_union_variants(
     in ``BesideFirst``, and ``id`` and ``owner`` optional; with it each variant writes them required, typed and bounded
     as its branch declares them, whatever the order of the definitions.
     """
-    run_main_case(
-        output_file, JSON_SCHEMA_PATH / "required_names.json", "jsonschema", ["--formatters", "builtin", *extra_args]
-    )
+    run_main_case(output_file, JSON_SCHEMA_PATH / "required_names.json", "jsonschema", [*BUILTIN_ARGS, *extra_args])
     assert_generated_model_json_validation(
         output_file, "Model", valid_json=accepted, invalid_json=rejected, expected_error_type=error
     )
@@ -151,7 +150,7 @@ def test_required_names_in_union_variant_outputs(output_file: Path, output_model
             output_file,
             JSON_SCHEMA_PATH / "required_names.json",
             "jsonschema",
-            ["--formatters", "builtin", "--output-model-type", output_model_type, OPTION],
+            [*BUILTIN_ARGS, "--output-model-type", output_model_type, OPTION],
         )
     if output_model_type != "msgspec.Struct":
         return
@@ -216,7 +215,7 @@ def test_union_branch_of_union(
             output_file,
             JSON_SCHEMA_PATH / "union_branches.json",
             "jsonschema",
-            ["--formatters", "builtin", *extra_args],
+            [*BUILTIN_ARGS, *extra_args],
         )
     assert_generated_model_json_validation(
         output_file, "Model", valid_json=accepted, invalid_json=rejected, expected_error_type=error
@@ -265,7 +264,7 @@ def test_union_branch_of_union_sources(
         if option
         else pytest.warns(UserWarning, match="--distribute-allof-over-object-branches gives it")
     ):
-        run_main_case(output_file, input_path, input_file_type, ["--formatters", "builtin", *option])
+        run_main_case(output_file, input_path, input_file_type, [*BUILTIN_ARGS, *option])
     if not option:
         return
     assert_generated_model_json_validation(
@@ -309,7 +308,7 @@ def test_union_shape_warnings(
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        run_main_case(output_file, input_path, input_file_type, ["--formatters", "builtin", *extra_args])
+        run_main_case(output_file, input_path, input_file_type, [*BUILTIN_ARGS, *extra_args])
     assert_output(
         "".join(sorted({f"{item.message}\n" for item in caught if "--distribute-allof-over-" in str(item.message)})),
         name="warnings",

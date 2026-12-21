@@ -10,7 +10,7 @@ from datamodel_code_generator.__main__ import Exit
 from tests.data.python.custom_formatters.advance_time_before_second_generation import (
     CodeFormatter,
 )
-from tests.main.conftest import DATA_PATH, run_main_and_assert
+from tests.main.conftest import BUILTIN_ARGS, DATA_PATH, run_main_and_assert
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -32,8 +32,7 @@ def test_diff_against_identical_inputs_share_the_default_timestamp_across_genera
             str(DATA_PATH / "jsonschema" / "input_diff" / "same_new.json"),
             "--custom-formatters",
             "tests.data.python.custom_formatters.advance_time_before_second_generation",
-            "--formatters",
-            "builtin",
+            *BUILTIN_ARGS,
         ],
         expected_exit=Exit.OK,
         output_should_not_exist=True,

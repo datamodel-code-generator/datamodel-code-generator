@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.main.conftest import (
+    BUILTIN_NO_TS_ARGS,
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     assert_generated_model_json_validation,
@@ -102,9 +103,7 @@ def test_union_mode_kept_as_field_extra(
     request: pytest.FixtureRequest,
 ) -> None:
     """Write a kept ``union_mode`` that names a Pydantic mode as ``--union-mode`` writes it (#7744)."""
-    run_main_case(
-        output_file, input_path, input_file_type, [*extra_args, "--formatters", "builtin", "--disable-timestamp"]
-    )
+    run_main_case(output_file, input_path, input_file_type, [*extra_args, *BUILTIN_NO_TS_ARGS])
     assert_generated_model_json_validation(
         output_file,
         module_name=f"union_mode_field_extra_{request.node.callspec.id.replace('-', '_')}",
@@ -126,7 +125,7 @@ def test_union_mode_kept_as_field_extra_not_a_mode(output_file: Path, tmp_path: 
             output_path,
             DATA_PATH / "not_a_mode.json",
             "jsonschema",
-            [*kept, "--formatters", "builtin", "--disable-timestamp"],
+            [*kept, *BUILTIN_NO_TS_ARGS],
             name="model",
         )
     assert_generated_model_json_validation(
@@ -148,7 +147,7 @@ def test_union_mode_kept_as_field_extra_beside_union_mode_option(
             output_path,
             DATA_PATH / "fields.json",
             "jsonschema",
-            [*kept, "--union-mode", union_mode, "--formatters", "builtin", "--disable-timestamp"],
+            [*kept, "--union-mode", union_mode, *BUILTIN_NO_TS_ARGS],
             name="model",
         )
 
@@ -182,7 +181,7 @@ def test_union_mode_kept_as_field_extra_through_ref(
         output_file,
         DATA_PATH / "through_ref.json",
         "jsonschema",
-        ["--field-extra-keys", "union_mode", *extra_args, "--formatters", "builtin", "--disable-timestamp"],
+        ["--field-extra-keys", "union_mode", *extra_args, *BUILTIN_NO_TS_ARGS],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -210,7 +209,7 @@ def test_union_mode_kept_as_field_extra_keeps_member_order(
         output_file,
         DATA_PATH / "fields.json",
         "jsonschema",
-        ["--field-extra-keys", "union_mode", *order, "--formatters", "builtin", "--disable-timestamp"],
+        ["--field-extra-keys", "union_mode", *order, *BUILTIN_NO_TS_ARGS],
         name="model",
     )
     if output_model_type == "dataclasses.dataclass":
@@ -218,7 +217,7 @@ def test_union_mode_kept_as_field_extra_keeps_member_order(
             tmp_path / "unkept.py",
             DATA_PATH / "fields.json",
             "jsonschema",
-            [*order, "--formatters", "builtin", "--disable-timestamp"],
+            [*order, *BUILTIN_NO_TS_ARGS],
             name="model",
         )
         return
@@ -242,13 +241,6 @@ def test_union_mode_kept_as_field_extra_orders_unions_inside_containers(output_f
         output_file,
         DATA_PATH / "containers.json",
         "jsonschema",
-        [
-            "--field-extra-keys",
-            "union_mode",
-            "--order-bool-before-float-union-members",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-        ],
+        ["--field-extra-keys", "union_mode", "--order-bool-before-float-union-members", *BUILTIN_NO_TS_ARGS],
         name="model",
     )

@@ -15,7 +15,13 @@ from referencing import Registry, Resource
 from referencing.jsonschema import specification_with
 
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, _generated_model, run_main_case
+from tests.main.conftest import (
+    BUILTIN_NO_TS_ARGS,
+    JSON_SCHEMA_DATA_PATH,
+    PYDANTIC_V2_ARGS,
+    _generated_model,
+    run_main_case,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -73,14 +79,7 @@ def test_schema_validator_conditional_bounds(output_file: Path, option: tuple[st
         output_file,
         INPUT_PATH,
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            *option,
-        ],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, *option],
     )
     validator = Draft202012Validator(json.loads(INPUT_PATH.read_text(encoding="utf-8")))
     with _generated_model(output_file, INPUT_PATH.stem, "Bounds") as model:
@@ -164,15 +163,7 @@ def test_schema_validator_conditional_bounds_rule_scope(
         output_file,
         input_path,
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--generate-schema-validators",
-            *option,
-        ],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, "--generate-schema-validators", *option],
     )
     schema = json.loads(input_path.read_text(encoding="utf-8"))
     validator_class = validator_for(schema)
@@ -235,14 +226,7 @@ def test_schema_validator_enum_members(output_file: Path) -> None:
         output_file,
         ENUM_MEMBERS_PATH,
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--generate-schema-validators",
-        ],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, "--generate-schema-validators"],
     )
     validator = Draft202012Validator(json.loads(ENUM_MEMBERS_PATH.read_text(encoding="utf-8")))
     with _generated_model(output_file, ENUM_MEMBERS_PATH.stem, "Probe") as model:

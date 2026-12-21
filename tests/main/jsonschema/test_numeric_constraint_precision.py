@@ -17,6 +17,7 @@ from tests.conftest import assert_output
 from tests.main.conftest import (
     JSON_DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
     _generated_model,
     _model_json_validator,
     assert_generated_model_json_validation,
@@ -80,9 +81,7 @@ def test_numeric_constraint_precision(
             input_path,
             "jsonschema",
             [
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
                 *(["--field-constraints"] if field_constraints else []),
                 *(["--strict-types", "int"] if strict else []),
             ],
@@ -142,9 +141,7 @@ def test_numeric_constraint_serialization(fixture: str, serialization: str, cons
     ],
 )
 def test_number_bounds_beyond_float_range(output_file: Path, extra_args: tuple[str, ...]) -> None:
-    run_main_case(
-        output_file, BEYOND_FLOAT_RANGE, "jsonschema", ["--disable-timestamp", "--formatters", "builtin", *extra_args]
-    )
+    run_main_case(output_file, BEYOND_FLOAT_RANGE, "jsonschema", [*NO_TS_BUILTIN_ARGS, *extra_args])
     payloads = json.loads(BEYOND_FLOAT_RANGE_PAYLOADS.read_text(encoding="utf-8"))
     documents = [
         *payloads["valid"],
@@ -184,7 +181,7 @@ def test_non_finite_multiple_of_left_out_accepts_non_multiples(
         output_file,
         NON_FINITE_MULTIPLE_OF,
         "jsonschema",
-        ["--disable-timestamp", "--formatters", "builtin", *extra_args],
+        [*NO_TS_BUILTIN_ARGS, *extra_args],
     )
     assert_output(
         "".join(
@@ -226,7 +223,7 @@ def test_integer_constraints_past_float_precision_stay_exact(output_file: Path, 
         output_file,
         EXACT_INTEGER_CONSTRAINTS,
         "jsonschema",
-        ["--disable-timestamp", "--formatters", "builtin", "--filter-literal-values", *extra_args],
+        [*NO_TS_BUILTIN_ARGS, "--filter-literal-values", *extra_args],
     )
     payloads = json.loads(EXACT_INTEGER_CONSTRAINTS_PAYLOADS.read_text(encoding="utf-8"))
     documents = [

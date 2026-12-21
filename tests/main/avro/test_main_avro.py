@@ -29,7 +29,10 @@ from tests.main.conftest import (
     AVRO_DATA_PATH,
     BACKEND_GOLDEN_CASES,
     BACKEND_GOLDEN_TARGET_ARGS,
+    BUILTIN_NO_TS_ARGS,
     CURRENT_PYTHON_VERSION,
+    NO_TS_BUILTIN_ARGS,
+    PYDANTIC_V2_ARGS,
     _generated_model,
     assert_generated_model_json_validation,
     get_current_version_args,
@@ -103,13 +106,7 @@ def test_main_avro_fixed_reference_default(output_file: Path) -> None:
         output_file,
         AVRO_DATA_PATH / "fixed_reference_default.avsc",
         "avro",
-        [
-            "--target-python-version",
-            "3.10",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-        ],
+        ["--target-python-version", "3.10", *NO_TS_BUILTIN_ARGS],
         force_exec_validation=True,
     )
 
@@ -164,9 +161,7 @@ def test_main_avro_record_default_from_another_namespace(
                 "--output-model-type",
                 output_model_type.value,
                 *(["--type-overrides", json.dumps(type_overrides)] if type_overrides else []),
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
             ],
             force_exec_validation=True,
         )
@@ -244,9 +239,7 @@ def test_main_avro_union_default_reads_first_matching_branch(
                 "--output-model-type",
                 output_model_type.value,
                 *(["--type-overrides", json.dumps(type_overrides)] if type_overrides else []),
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
             ],
             force_exec_validation=True,
         )
@@ -291,9 +284,7 @@ def test_avro_container_bytes_defaults(
                     "3.10",
                     "--output-model-type",
                     output_model_type.value,
-                    "--disable-timestamp",
-                    "--formatters",
-                    "builtin",
+                    *NO_TS_BUILTIN_ARGS,
                 ],
                 force_exec_validation=True,
             )
@@ -436,9 +427,7 @@ def test_avro_mapped_logical_defaults(output_file: Path, output_model_type: Data
         [
             "--target-python-version",
             "3.10",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
             "--output-model-type",
             output_model_type.value,
             "--collapse-root-models",
@@ -494,9 +483,7 @@ def test_avro_remapped_logical_defaults(
         [
             "--target-python-version",
             "3.10",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
             "--output-model-type",
             output_model_type.value,
             "--type-mappings",
@@ -535,9 +522,7 @@ def test_avro_strict_remapped_logical_defaults(
         [
             "--target-python-version",
             "3.10",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
             "--output-model-type",
             output_model_type.value,
             "--type-mappings",
@@ -578,9 +563,7 @@ def test_avro_container_override_logical_defaults(output_file: Path, output_mode
         [
             "--target-python-version",
             "3.10",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
             "--output-model-type",
             output_model_type.value,
             "--type-overrides",
@@ -605,9 +588,7 @@ def test_avro_overridden_logical_defaults(output_file: Path, capsys: pytest.Capt
         [
             "--target-python-version",
             "3.10",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--type-overrides",
@@ -659,9 +640,7 @@ def test_avro_builtin_name_override_keeps_physical_default(
         [
             "--target-python-version",
             "3.10",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--type-overrides",
@@ -705,7 +684,7 @@ def test_main_avro_temporal_default_controls(output_file: Path) -> None:
         output_file,
         AVRO_DATA_PATH / "temporal_default_controls.avsc",
         "avro",
-        ["--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
+        ["--target-python-version", "3.10", *NO_TS_BUILTIN_ARGS],
         force_exec_validation=True,
     )
 
@@ -720,9 +699,7 @@ def test_main_avro_temporal_defaults_unused_by_typed_dict(output_file: Path) -> 
             DataModelType.TypingTypedDict.value,
             "--target-python-version",
             "3.10",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
         ],
         force_exec_validation=True,
     )
@@ -913,14 +890,11 @@ def test_main_avro_fixed_type_overrides_keep_physical_defaults(output_file: Path
         AVRO_DATA_PATH / "fixed_type_overrides_defaults.avsc",
         "avro",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
             "--type-overrides",
             json.dumps({"Money": "builtins.bytes", "Dur": "builtins.bytes"}),
             *collapse_args,
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
         ],
         force_exec_validation=True,
     )
@@ -977,14 +951,7 @@ def test_main_avro_decimal_default_controls(
             output_file,
             AVRO_DATA_PATH / f"{fixture}.avsc",
             "avro",
-            [
-                "--target-python-version",
-                "3.10",
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
-                *extra_args,
-            ],
+            ["--target-python-version", "3.10", *NO_TS_BUILTIN_ARGS, *extra_args],
             force_exec_validation=True,
         )
 
@@ -1131,7 +1098,7 @@ def test_main_avro_duration_default_controls(output_file: Path) -> None:
         output_file,
         AVRO_DATA_PATH / "duration_default_controls.avsc",
         "avro",
-        ["--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
+        ["--target-python-version", "3.10", *NO_TS_BUILTIN_ARGS],
         force_exec_validation=True,
     )
 
@@ -1237,13 +1204,7 @@ def test_avro_namespace_reference_precedence(output_file: Path, entrypoint: str)
             output_file,
             input_path,
             "avro",
-            [
-                "--target-python-version",
-                "3.10",
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
-            ],
+            ["--target-python-version", "3.10", *NO_TS_BUILTIN_ARGS],
             force_exec_validation=True,
         )
     else:
@@ -1571,7 +1532,7 @@ def test_main_avro_named_type_field_defaults(output_file: Path, extra_args: list
         output_file,
         AVRO_DATA_PATH / "named_type_field_defaults.avsc",
         "avro",
-        [*extra_args, "--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
+        [*extra_args, "--target-python-version", "3.10", *NO_TS_BUILTIN_ARGS],
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
@@ -1619,9 +1580,7 @@ def test_main_avro_root_record_type_overrides_write_one_class(
             json.dumps({f"{model_name}.day": "builtins.int", f"{model_name}.count": "builtins.float"}),
             "--target-python-version",
             "3.10",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
         ],
         force_exec_validation=True,
     )
@@ -1680,9 +1639,7 @@ def test_main_avro_root_record_default_names_root_class(
             json.dumps({f"{model_name}.day": "builtins.int"}),
             "--target-python-version",
             "3.10",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
         ],
         force_exec_validation=True,
     )
@@ -1752,9 +1709,7 @@ def test_main_avro_model_override_of_the_only_record_skips_its_module_in_a_direc
             json.dumps({"Money": "decimal.Decimal"}),
             "--target-python-version",
             "3.10",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
         ],
     )
 
@@ -1825,7 +1780,7 @@ def test_main_avro_record_default_with_a_key_the_record_does_not_declare(tmp_pat
         output_file,
         input_path,
         "avro",
-        ["--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
+        ["--target-python-version", "3.10", *NO_TS_BUILTIN_ARGS],
     )
 
 
@@ -1835,12 +1790,6 @@ def test_main_avro_nested_record_default_runtime_imports(output_file: Path) -> N
         output_file,
         AVRO_DATA_PATH / "nested_record_default_runtime_imports.avsc",
         "avro",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-        ],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )

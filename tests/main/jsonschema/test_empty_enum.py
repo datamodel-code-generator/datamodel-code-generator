@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, OPEN_API_DATA_PATH, run_main_case
+from tests.main.conftest import BUILTIN_NO_TS_ARGS, JSON_SCHEMA_DATA_PATH, OPEN_API_DATA_PATH, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -40,9 +40,7 @@ def test_empty_enum_warning(output_file: Path, recwarn: pytest.WarningsRecorder,
     ``$ref`` (``--ignore-ref-siblings-by-schema-version`` with draft 7).
     """
     input_path, input_file_type, options = CASES[case]
-    run_main_case(
-        output_file, input_path, input_file_type, ["--formatters", "builtin", "--disable-timestamp", *options]
-    )
+    run_main_case(output_file, input_path, input_file_type, [*BUILTIN_NO_TS_ARGS, *options])
     warnings = dict.fromkeys(
         str(warning.message)
         for warning in recwarn

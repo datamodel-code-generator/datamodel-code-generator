@@ -27,7 +27,15 @@ from datamodel_code_generator.__main__ import Exit
 from datamodel_code_generator.config import GenerateConfig
 from datamodel_code_generator.dynamic import generate_dynamic_models, generate_dynamic_module
 from tests.conftest import assert_output
-from tests.main.conftest import DATA_PATH, JSON_SCHEMA_DATA_PATH, run_main_case, run_main_with_args
+from tests.main.conftest import (
+    BUILTIN_ARGS,
+    DATA_PATH,
+    JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
+    PYDANTIC_V2_ARGS,
+    run_main_case,
+    run_main_with_args,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -146,14 +154,7 @@ def test_cli_use_annotated_deprecation_reuse_scope_warning_and_collapse_refusal(
             output_file,
             PERSON,
             "jsonschema",
-            [
-                "--output-model-type",
-                "pydantic_v2.BaseModel",
-                "--reuse-scope",
-                "tree",
-                "--collapse-root-models-name-strategy",
-                "child",
-            ],
+            [*PYDANTIC_V2_ARGS, "--reuse-scope", "tree", "--collapse-root-models-name-strategy", "child"],
             expected_exit=Exit.ERROR,
             output_should_not_exist=True,
         )
@@ -170,8 +171,7 @@ def test_cli_run_option_refusal_before_generate_sentinel_refusal(
             PERSON,
             "jsonschema",
             [
-                "--output-model-type",
-                "pydantic_v2.BaseModel",
+                *PYDANTIC_V2_ARGS,
                 "--use-annotated",
                 "--use-missing-sentinel",
                 "--target-pydantic-version",
@@ -262,7 +262,7 @@ collapse-root-models-name-strategy = "child"
         encoding="utf-8",
     )
     with chdir(tmp_path):
-        exit_code = run_main_with_args(["--all-jobs", "--formatters", "builtin"], expected_exit=Exit.ERROR)
+        exit_code = run_main_with_args(["--all-jobs", *BUILTIN_ARGS], expected_exit=Exit.ERROR)
     assert_output(_seen(capsys, exit_code) + _written(tmp_path))
 
 
@@ -387,7 +387,7 @@ target-python-version = "3.10"
         encoding="utf-8",
     )
     with chdir(tmp_path):
-        exit_code = run_main_with_args(["--all-jobs", "--formatters", "builtin", *arguments], expected_exit=Exit.ERROR)
+        exit_code = run_main_with_args(["--all-jobs", *BUILTIN_ARGS, *arguments], expected_exit=Exit.ERROR)
     assert_output(_seen(capsys, exit_code) + _written(tmp_path))
 
 
@@ -409,7 +409,7 @@ target-python-version = "3.10"
         encoding="utf-8",
     )
     with chdir(tmp_path):
-        exit_code = run_main_with_args(["--all-jobs", "--formatters", "builtin"], expected_exit=Exit.ERROR)
+        exit_code = run_main_with_args(["--all-jobs", *BUILTIN_ARGS], expected_exit=Exit.ERROR)
     assert_output(_seen(capsys, exit_code) + _written(tmp_path))
 
 
@@ -491,11 +491,8 @@ def test_cli_target_use_annotated_deprecation_before_implied_settings_notice(
                 "models.py",
                 "--input-file-type",
                 "openapi",
-                "--output-model-type",
-                "pydantic_v2.BaseModel",
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *PYDANTIC_V2_ARGS,
+                *NO_TS_BUILTIN_ARGS,
                 "--server-package",
                 "server",
                 "--server-model-package",

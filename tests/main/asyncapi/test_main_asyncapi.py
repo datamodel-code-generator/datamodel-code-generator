@@ -19,7 +19,10 @@ from tests.main.conftest import (
     ASYNC_API_DATA_PATH,
     BACKEND_GOLDEN_CASES,
     BACKEND_GOLDEN_TARGET_ARGS,
+    BUILTIN_ARGS,
     DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
+    PYDANTIC_V2_ARGS,
     _generated_model,
     assert_generated_model_json_validation,
     run_generate_file_and_assert,
@@ -98,7 +101,7 @@ def test_main_asyncapi_single_value_enum_as_const(
         output_file,
         ASYNC_API_DATA_PATH / directory / f"{version}.yaml",
         "asyncapi",
-        ["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", *extra_args],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_ARGS, *extra_args],
     )
 
 
@@ -108,7 +111,7 @@ def test_main_asyncapi_single_value_enum_as_const_keeps_xml_schema(extra_args: l
         output_file,
         ASYNC_API_DATA_PATH / "single_value_enum_as_const" / "xml_schema.yaml",
         "asyncapi",
-        ["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", *extra_args],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_ARGS, *extra_args],
     )
 
 
@@ -131,11 +134,8 @@ def test_held_root_ids_late_asyncapi(option: str, output_dir: Path) -> None:
         "asyncapi",
         [
             "--no-allow-remote-refs",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *PYDANTIC_V2_ARGS,
+            *NO_TS_BUILTIN_ARGS,
             *(["--read-refs-in-their-resources"] if option == "option" else []),
         ],
     )
@@ -412,7 +412,7 @@ def test_main_asyncapi_avro_temporal_defaults(
             monkeypatch=monkeypatch,
             output_path=output_file,
             input_file_type=input_file_type,
-            extra_args=[*PY310_TARGET_ARGS, "--output-model-type", output_model_type.value, "--formatters", "builtin"],
+            extra_args=[*PY310_TARGET_ARGS, "--output-model-type", output_model_type.value, *BUILTIN_ARGS],
             force_exec_validation=True,
             name="model",
         )
@@ -437,7 +437,7 @@ def test_main_asyncapi_avro_date_default_with_type_override_on_the_record_name(
                 monkeypatch=monkeypatch,
                 output_path=output_file,
                 input_file_type="asyncapi",
-                extra_args=[*PY310_TARGET_ARGS, "--formatters", "builtin", *extra_args],
+                extra_args=[*PY310_TARGET_ARGS, *BUILTIN_ARGS, *extra_args],
                 force_exec_validation=True,
                 name="model",
             )
@@ -473,8 +473,7 @@ def test_main_asyncapi_avro_date_default_takes_the_overridden_type(
             *PY310_TARGET_ARGS,
             "--output-model-type",
             output_model_type.value,
-            "--formatters",
-            "builtin",
+            *BUILTIN_ARGS,
             "--type-overrides",
             json.dumps({"CmPayloadPayload.d": override}),
         ],
@@ -507,8 +506,7 @@ def test_main_asyncapi_avro_date_default_in_a_strict_mapped_type(
             *PY310_TARGET_ARGS,
             "--output-model-type",
             output_model_type.value,
-            "--formatters",
-            "builtin",
+            *BUILTIN_ARGS,
             "--type-mappings",
             "date=integer",
             "--strict-types",
@@ -537,7 +535,7 @@ def test_main_asyncapi_avro_temporal_defaults_with_type_mappings(
             monkeypatch=monkeypatch,
             output_path=output_file,
             input_file_type=input_file_type,
-            extra_args=[*PY310_TARGET_ARGS, "--type-mappings", "date=integer", "--formatters", "builtin"],
+            extra_args=[*PY310_TARGET_ARGS, "--type-mappings", "date=integer", *BUILTIN_ARGS],
             force_exec_validation=True,
             name="model",
         )
@@ -548,7 +546,7 @@ def test_main_asyncapi_xml_schema_temporal_defaults(output_file: Path) -> None:
         output_file,
         ASYNC_API_DATA_PATH / "xml-schema-temporal-defaults.yaml",
         "asyncapi",
-        [*PY310_TARGET_ARGS, "--formatters", "builtin"],
+        [*PY310_TARGET_ARGS, *BUILTIN_ARGS],
         force_exec_validation=True,
     )
     with _generated_model(output_file, "asyncapi_xml_schema_temporal_defaults", "TripsTripPayload") as model:
@@ -562,7 +560,7 @@ def test_main_asyncapi_xml_schema_temporal_defaults_as_text(output_file: Path) -
         output_file,
         ASYNC_API_DATA_PATH / "xml-schema-temporal-defaults.yaml",
         "asyncapi",
-        [*PY310_TARGET_ARGS, "--formatters", "builtin", "--output-model-type", "dataclasses.dataclass"],
+        [*PY310_TARGET_ARGS, *BUILTIN_ARGS, "--output-model-type", "dataclasses.dataclass"],
         force_exec_validation=True,
     )
     with _generated_model(output_file, "asyncapi_xml_schema_temporal_defaults_as_text", "TripsTripPayload") as model:
@@ -576,7 +574,7 @@ def test_main_asyncapi_xml_schema_union_member_default(output_file: Path) -> Non
         output_file,
         ASYNC_API_DATA_PATH / "xml-schema-union-member-default.yaml",
         "asyncapi",
-        [*PY310_TARGET_ARGS, "--formatters", "builtin", "--field-constraints"],
+        [*PY310_TARGET_ARGS, *BUILTIN_ARGS, "--field-constraints"],
         force_exec_validation=True,
     )
 
@@ -862,7 +860,7 @@ def test_main_asyncapi_merge_message_trait_headers(output_file: Path, input_name
         output_file,
         ASYNC_API_DATA_PATH / input_name,
         "asyncapi",
-        [*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel", *extra_args],
+        [*PY310_TARGET_ARGS, *PYDANTIC_V2_ARGS, *extra_args],
     )
     if input_name == "merged_trait_headers/v3.yaml" and extra_args:
         assert_generated_model_json_validation(
@@ -880,12 +878,7 @@ def test_main_asyncapi_merge_message_trait_headers_of_two_inline_traits(output_f
         output_file,
         DATA_PATH / "asyncapi_invalid" / "multiple-trait-headers.yaml",
         "asyncapi",
-        [
-            *PY310_TARGET_ARGS,
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--merge-message-trait-headers",
-        ],
+        [*PY310_TARGET_ARGS, *PYDANTIC_V2_ARGS, "--merge-message-trait-headers"],
     )
 
 
@@ -899,12 +892,7 @@ def test_main_asyncapi_merge_message_trait_headers_in_schema_format_wrappers(out
         output_file,
         ASYNC_API_DATA_PATH / "merged_trait_headers" / "wrapped.yaml",
         "asyncapi",
-        [
-            *PY310_TARGET_ARGS,
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--merge-message-trait-headers",
-        ],
+        [*PY310_TARGET_ARGS, *PYDANTIC_V2_ARGS, "--merge-message-trait-headers"],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -926,12 +914,7 @@ def test_main_asyncapi_merge_message_trait_headers_in_schema_format_wrapper_of_a
         output_file,
         ASYNC_API_DATA_PATH / "merged_trait_headers" / "external" / "api.yaml",
         "asyncapi",
-        [
-            *PY310_TARGET_ARGS,
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--merge-message-trait-headers",
-        ],
+        [*PY310_TARGET_ARGS, *PYDANTIC_V2_ARGS, "--merge-message-trait-headers"],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -962,7 +945,7 @@ def test_main_asyncapi_schema_format_wrapper_components_of_another_document(
         output_file,
         ASYNC_API_DATA_PATH / "merged_trait_headers" / "shared_wrapper" / input_name,
         "asyncapi",
-        [*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel", *extra_args],
+        [*PY310_TARGET_ARGS, *PYDANTIC_V2_ARGS, *extra_args],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -984,12 +967,7 @@ def test_main_asyncapi_merge_message_trait_headers_in_avro(output_file: Path) ->
         output_file,
         ASYNC_API_DATA_PATH / "merged_trait_headers" / "avro.yaml",
         "asyncapi",
-        [
-            *PY310_TARGET_ARGS,
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--merge-message-trait-headers",
-        ],
+        [*PY310_TARGET_ARGS, *PYDANTIC_V2_ARGS, "--merge-message-trait-headers"],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -1017,12 +995,7 @@ def test_main_asyncapi_merge_message_trait_headers_of_recursive_schemas(output_f
         output_file,
         ASYNC_API_DATA_PATH / "merged_trait_headers" / input_name,
         "asyncapi",
-        [
-            *PY310_TARGET_ARGS,
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--merge-message-trait-headers",
-        ],
+        [*PY310_TARGET_ARGS, *PYDANTIC_V2_ARGS, "--merge-message-trait-headers"],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -1091,13 +1064,7 @@ def test_main_asyncapi_merge_message_trait_headers_of_one_mapped_reference(outpu
         output_file,
         ASYNC_API_DATA_PATH / "merged_trait_headers" / "mapped_single_layer.yaml",
         "asyncapi",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--merge-message-trait-headers",
-            "--external-ref-mapping",
-            "missing.yaml=pkg",
-        ],
+        [*PYDANTIC_V2_ARGS, "--merge-message-trait-headers", "--external-ref-mapping", "missing.yaml=pkg"],
     )
 
 
@@ -1124,7 +1091,7 @@ def test_main_asyncapi_reference_to_multi_format_schema_object(output_file: Path
         output_file,
         ASYNC_API_DATA_PATH / "multi-format-schema-refs.yaml",
         "asyncapi",
-        [*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel"],
+        [*PY310_TARGET_ARGS, *PYDANTIC_V2_ARGS],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -1141,7 +1108,7 @@ def test_main_asyncapi_reference_to_multi_format_schema_object_of_another_docume
         output_file,
         ASYNC_API_DATA_PATH / "multi-format-schema-ref-external.yaml",
         "asyncapi",
-        [*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel"],
+        [*PY310_TARGET_ARGS, *PYDANTIC_V2_ARGS],
     )
 
 
@@ -1159,7 +1126,7 @@ def test_main_asyncapi_schema_references_to_multi_format_schema_objects(output_f
         output_file,
         ASYNC_API_DATA_PATH / "wrapper_references" / f"{input_name}.yaml",
         "asyncapi",
-        [*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel"],
+        [*PY310_TARGET_ARGS, *PYDANTIC_V2_ARGS],
     )
     for model_name, valid_json, invalid_json, expected_error_type, expected_repr in (
         (
@@ -1210,7 +1177,7 @@ def test_main_asyncapi_schema_references_to_multi_format_schema_objects_in_modul
         output_dir,
         ASYNC_API_DATA_PATH / "wrapper_references" / input_name,
         "asyncapi",
-        [*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel"],
+        [*PY310_TARGET_ARGS, *PYDANTIC_V2_ARGS],
     )
 
 
@@ -1220,7 +1187,7 @@ def test_main_asyncapi_schema_references_into_multi_format_schema_objects(output
         output_file,
         ASYNC_API_DATA_PATH / "wrapper_references" / "held_schema_pointer.yaml",
         "asyncapi",
-        [*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel"],
+        [*PY310_TARGET_ARGS, *PYDANTIC_V2_ARGS],
     )
 
 
@@ -1235,7 +1202,7 @@ def test_main_asyncapi_reference_reads_only_the_documents_it_names(output_file: 
         output_file,
         ASYNC_API_DATA_PATH / "wrapper_references" / f"{input_name}.yaml",
         "asyncapi",
-        [*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel"],
+        [*PY310_TARGET_ARGS, *PYDANTIC_V2_ARGS],
     )
 
 
@@ -1246,7 +1213,7 @@ def test_main_asyncapi_references_to_wrapper_components_with_escaped_names(outpu
             path,
             ASYNC_API_DATA_PATH / "wrapper_references" / "escaped_names.yaml",
             "asyncapi",
-            [*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel", *option],
+            [*PY310_TARGET_ARGS, *PYDANTIC_V2_ARGS, *option],
         )
 
 
@@ -1265,7 +1232,7 @@ def test_main_asyncapi_references_to_wrapper_components_at_a_url(
         output_file,
         ASYNC_API_DATA_PATH / "wrapper_references" / "remote_documents.yaml",
         "asyncapi",
-        [*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel", "--allow-remote-refs"],
+        [*PY310_TARGET_ARGS, *PYDANTIC_V2_ARGS, "--allow-remote-refs"],
     )
     assert_httpx_get_kwargs(httpx_get_mock, call_count=2, expected_urls=urls)
 
@@ -1283,7 +1250,7 @@ def test_main_asyncapi_component_aliases_of_multi_format_schema_object(output_fi
         output_file,
         ASYNC_API_DATA_PATH / "multi-format-schema-component-aliases.yaml",
         "asyncapi",
-        [*PY310_TARGET_ARGS, "--output-model-type", "pydantic_v2.BaseModel"],
+        [*PY310_TARGET_ARGS, *PYDANTIC_V2_ARGS],
     )
     assert_generated_model_json_validation(
         output_file,

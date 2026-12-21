@@ -14,6 +14,7 @@ from jsonschema import ValidationError as SchemaValidationError
 from tests.capabilities import needs
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_NO_TS_ARGS,
     DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
@@ -94,7 +95,7 @@ def test_msgspec_alias_chain_meta_modular(output_dir: Path) -> None:
         input_path=OPEN_API_DATA_PATH / "msgspec_alias_chain_meta_modular.yaml",
         output_path=output_dir,
         input_file_type="openapi",
-        extra_args=["--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"],
+        extra_args=["--output-model-type", "msgspec.Struct", *BUILTIN_NO_TS_ARGS],
     )
     with _generated_package_module(output_dir, "b") as module:
         msgspec.json.decode(json.dumps({"items": [{"name": "x"}]}), type=module.Other)
@@ -114,10 +115,7 @@ def _generate_and_decode(
             input_path=input_path,
             output_path=output_file,
             input_file_type="jsonschema",
-            extra_args=[
-                *("--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"),
-                *option_set,
-            ],
+            extra_args=["--output-model-type", "msgspec.Struct", *BUILTIN_NO_TS_ARGS, *option_set],
         )
     payloads = json.loads(payloads_path.read_text(encoding="utf-8"))
     validator = Draft202012Validator(json.loads(input_path.read_text(encoding="utf-8")))

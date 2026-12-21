@@ -10,7 +10,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from tests.main.conftest import OPEN_API_DATA_PATH, assert_generated_model_json_validation, run_main_and_assert
+from tests.main.conftest import (
+    BUILTIN_ARGS,
+    OPEN_API_DATA_PATH,
+    PYDANTIC_V2_ARGS,
+    assert_generated_model_json_validation,
+    run_main_and_assert,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -22,15 +28,7 @@ def test_union_mode_beside_a_field_constraint(output_file: Path) -> None:
         input_path=OPEN_API_DATA_PATH / "union_mode_constrained_union.yaml",
         output_path=output_file,
         input_file_type="openapi",
-        extra_args=[
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--union-mode",
-            "left_to_right",
-            "--collapse-root-models",
-            "--formatters",
-            "builtin",
-        ],
+        extra_args=[*PYDANTIC_V2_ARGS, "--union-mode", "left_to_right", "--collapse-root-models", *BUILTIN_ARGS],
     )
     assert_generated_model_json_validation(
         output_file,
