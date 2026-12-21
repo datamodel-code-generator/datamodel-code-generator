@@ -106,6 +106,12 @@ EXTERNAL_REF_MAPPING_DATA_PATH = OPEN_API_DATA_PATH / "external_ref_mapping"
 COLLAPSE_NAME_STRATEGY_DATA_PATH = OPEN_API_DATA_PATH / "collapse_root_models_name_strategy"
 
 
+_PYDANTIC_V2 = ("--output-model-type", "pydantic_v2.BaseModel")
+_NO_TS_BUILTIN = ("--disable-timestamp", "--formatters", "builtin")
+_BUILTIN_NO_TS = ("--formatters", "builtin", "--disable-timestamp")
+_BUILTIN = ("--formatters", "builtin")
+
+
 def _run_openapi(
     output_path: Path | None,
     schema: str | Path,
@@ -131,8 +137,7 @@ def test_main_openapi_array_type_union_constraints(output_file: Path) -> None:
     _run_openapi(
         output_file,
         "array_type_union_constraints.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--target-python-version",
         "3.10",
         "--use-standard-collections",
@@ -154,13 +159,7 @@ def test_main_openapi_array_type_union_constraints(output_file: Path) -> None:
 
 
 def test_main_openapi_fixed_length_array_tuples_disabled(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "fixed_length_array_tuples.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        force_exec_validation=True,
-    )
+    _run_openapi(output_file, "fixed_length_array_tuples.yaml", *_PYDANTIC_V2, force_exec_validation=True)
 
 
 @pytest.mark.cli_doc(
@@ -178,8 +177,7 @@ def test_main_openapi_fixed_length_array_tuples(output_file: Path) -> None:
     _run_openapi(
         output_file,
         "fixed_length_array_tuples.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--use-tuple-for-fixed-length-arrays",
         force_exec_validation=True,
     )
@@ -225,14 +223,7 @@ def test_enable_generated_header_marker(output_file: Path) -> None:
 
 
 def test_main_openapi_discriminator_enum(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "discriminator_enum.yaml",
-        "--target-python-version",
-        "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-    )
+    _run_openapi(output_file, "discriminator_enum.yaml", "--target-python-version", "3.10", *_PYDANTIC_V2)
 
 
 @pytest.mark.cli_doc(
@@ -254,8 +245,7 @@ def test_main_openapi_discriminator_enum_use_enum_values(output_file: Path) -> N
         "discriminator_enum.yaml",
         "--target-python-version",
         "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--use-enum-values-in-discriminator",
     )
 
@@ -293,7 +283,7 @@ def test_main_openapi_discriminator_plain_enum_use_enum_values(
         output_file,
         OPEN_API_DATA_PATH / f"{input_name}.yaml",
         *("--output-model-type", output_model_type, "--use-enum-values-in-discriminator", *extra_args),
-        *("--formatters", "builtin", "--disable-timestamp"),
+        *_BUILTIN_NO_TS,
     )
     with _generated_model(
         output_file, f"{input_name}_{output_model_type.replace('.', '_')}_{len(extra_args)}", "Holder"
@@ -351,8 +341,7 @@ def test_main_openapi_discriminator_enum_use_enum_values_across_modules(
         "discriminator_enum_modules.yaml",
         "--target-python-version",
         "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--use-enum-values-in-discriminator",
         "--use-subclass-enum",
         "--type-overrides",
@@ -372,21 +361,13 @@ def test_main_openapi_discriminator_enum_use_enum_values_sanitized(output_file: 
             "discriminator_enum_sanitized.yaml",
             "--target-python-version",
             "3.10",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *_PYDANTIC_V2,
             "--use-enum-values-in-discriminator",
         )
 
 
 def test_main_openapi_discriminator_enum_duplicate(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "discriminator_enum_duplicate.yaml",
-        "--target-python-version",
-        "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-    )
+    _run_openapi(output_file, "discriminator_enum_duplicate.yaml", "--target-python-version", "3.10", *_PYDANTIC_V2)
 
 
 @pytest.mark.parametrize(
@@ -412,14 +393,7 @@ def test_main_openapi_discriminator_duplicate_value(option: str | None, output_f
 
 
 def test_main_openapi_discriminator_integer_mapping(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "discriminator_integer_mapping.yaml",
-        "--target-python-version",
-        "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-    )
+    _run_openapi(output_file, "discriminator_integer_mapping.yaml", "--target-python-version", "3.10", *_PYDANTIC_V2)
 
 
 def test_main_openapi_discriminator_integer_mapping_use_enum(output_file: Path) -> None:
@@ -428,8 +402,7 @@ def test_main_openapi_discriminator_integer_mapping_use_enum(output_file: Path) 
         "discriminator_integer_mapping.yaml",
         "--target-python-version",
         "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--use-enum-values-in-discriminator",
     )
 
@@ -441,14 +414,7 @@ def test_main_openapi_discriminator_float_mapping(output_file: Path) -> None:
     plain one, as for float ``const`` tags. Up to 0.88.0 the variants were tagged ``Literal['1.5']``, which rejected
     ``{"kind": 1.5}`` and accepted the string the schema rejects (#5091).
     """
-    _run_openapi(
-        output_file,
-        "discriminator_float_mapping.yaml",
-        "--target-python-version",
-        "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-    )
+    _run_openapi(output_file, "discriminator_float_mapping.yaml", "--target-python-version", "3.10", *_PYDANTIC_V2)
     for kind, expected_repr in (
         (1.5, "Base(root=Foo(kind=<Kind.number_1_5: 1.5>))"),
         (3.5, "Base(root=Bar(kind=<Kind1.number_3_5: 3.5>))"),
@@ -477,9 +443,7 @@ def test_main_openapi_discriminator_mapping_declared_in_other_document(output_fi
         output_file,
         OPEN_API_DATA_PATH / "discriminator_mapping_other_document" / "a" / "openapi.yaml",
         "--allow-remote-refs",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
     for tag, extra, model in (("c", "x", "CatModel"), ("d", "y", "Dog"), ("e", "a_only", "Cat")):
@@ -503,14 +467,7 @@ def test_main_openapi_discriminator_mapping_declared_in_other_document_directory
     schemas: up to 0.88.0 they were read from the moved paths, so no mapping path named a variant and each was tagged
     by its moved path, ``Literal['_internal.Cat_1']``, and the union rejected every payload (#6178).
     """
-    _run_openapi(
-        output_dir,
-        "discriminator_mapping_other_document/a",
-        "--allow-remote-refs",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
-    )
+    _run_openapi(output_dir, "discriminator_mapping_other_document/a", "--allow-remote-refs", *_NO_TS_BUILTIN)
     for tag, extra, model in (("c", "x", "Cat_1"), ("d", "y", "Dog"), ("e", "a_only", "Cat")):
         assert_generated_model_json_validation(
             output_dir / "_internal.py",
@@ -525,14 +482,7 @@ def test_main_openapi_discriminator_mapping_declared_in_other_document_directory
 
 
 def test_main_openapi_discriminator_integer_no_mapping(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "discriminator_integer_no_mapping.yaml",
-        "--target-python-version",
-        "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-    )
+    _run_openapi(output_file, "discriminator_integer_no_mapping.yaml", "--target-python-version", "3.10", *_PYDANTIC_V2)
 
 
 def test_main_openapi_discriminator_integer_no_mapping_literal(output_file: Path) -> None:
@@ -541,8 +491,7 @@ def test_main_openapi_discriminator_integer_no_mapping_literal(output_file: Path
         "discriminator_integer_no_mapping.yaml",
         "--target-python-version",
         "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--enum-field-as-literal",
         "one",
     )
@@ -554,8 +503,7 @@ def test_main_openapi_discriminator_enum_single_value(output_file: Path) -> None
         "discriminator_enum_single_value.yaml",
         "--target-python-version",
         "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         force_exec_validation=True,
     )
 
@@ -566,8 +514,7 @@ def test_main_openapi_discriminator_enum_single_value_use_enum(output_file: Path
         "discriminator_enum_single_value.yaml",
         "--target-python-version",
         "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--use-enum-values-in-discriminator",
         force_exec_validation=True,
     )
@@ -575,12 +522,7 @@ def test_main_openapi_discriminator_enum_single_value_use_enum(output_file: Path
 
 def test_main_openapi_discriminator_enum_single_value_anyof(output_file: Path) -> None:
     _run_openapi(
-        output_file,
-        "discriminator_enum_single_value_anyof.yaml",
-        "--target-python-version",
-        "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        output_file, "discriminator_enum_single_value_anyof.yaml", "--target-python-version", "3.10", *_PYDANTIC_V2
     )
 
 
@@ -590,8 +532,7 @@ def test_main_openapi_discriminator_enum_single_value_anyof_use_enum(output_file
         "discriminator_enum_single_value_anyof.yaml",
         "--target-python-version",
         "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--use-enum-values-in-discriminator",
     )
 
@@ -626,9 +567,7 @@ def test_main_openapi_discriminator_enum_single_value_anyof_enum_field_as_litera
         output_model_type,
         "--enum-field-as-literal",
         "all",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
     )
     assert_generated_model_json_validation(
         output_file,
@@ -653,12 +592,10 @@ def test_main_openapi_discriminator_enum_use_values_force_optional(input_file: s
     _run_openapi(
         output_file,
         OPEN_API_DATA_PATH / input_file,
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--target-python-version",
         "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--force-optional",
         "--use-enum-values-in-discriminator",
         force_exec_validation=True,
@@ -823,9 +760,7 @@ def test_main_openapi_discriminator_variant_tag_warnings(
             *extra_args,
             "--output-model-type",
             output_model_type,
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *_NO_TS_BUILTIN,
             force_exec_validation=True,
         )
     assert_output(
@@ -893,9 +828,7 @@ def test_main_openapi_discriminator_reuse_variant_mapping(output_file: Path, nam
             OPEN_API_DATA_PATH / f"{name}.yaml",
             "--reuse-model",
             *extra_args,
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *_NO_TS_BUILTIN,
             "--target-python-version",
             "3.10",
             force_exec_validation=True,
@@ -940,9 +873,7 @@ def test_main_openapi_discriminator_reuse_tree_mappings(output_dir: Path, name: 
         "--reuse-model",
         "--reuse-scope",
         "tree",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         "--target-python-version",
         "3.10",
         force_exec_validation=True,
@@ -979,9 +910,7 @@ def test_main_openapi_discriminator_reuse_variant_module_base_fields(output_dir:
         "msgspec.Struct",
         "--reuse-model",
         *extra_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         "--target-python-version",
         "3.10",
         force_exec_validation=True,
@@ -1020,9 +949,7 @@ def test_main_openapi_discriminator_same_name_documents(output_file: Path) -> No
         _run_openapi(
             output_file,
             OPEN_API_DATA_PATH / name / "main.yaml",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *_NO_TS_BUILTIN,
             "--target-python-version",
             "3.10",
             force_exec_validation=True,
@@ -1057,9 +984,7 @@ def test_main_openapi_msgspec_union_tag_clashes(output_file: Path) -> None:
             str(OPEN_API_DATA_PATH / "msgspec_union_tag_clashes_extra_data.json"),
             "--target-python-version",
             "3.10",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *_NO_TS_BUILTIN,
             force_exec_validation=True,
         )
     assert_output(
@@ -1189,8 +1114,12 @@ def test_main_openapi_msgspec_enum_unions(stem: str, output_file: Path) -> None:
         _run_openapi(
             output_file,
             "msgspec_enum_unions.yaml",
-            *("--output-model-type", "msgspec.Struct", "--formatters", "builtin"),
-            *("--target-python-version", "3.10", "--disable-timestamp"),
+            "--output-model-type",
+            "msgspec.Struct",
+            *_BUILTIN,
+            "--target-python-version",
+            "3.10",
+            "--disable-timestamp",
             *(["--collapse-root-models"] if stem == "collapse_root_models" else []),
             force_exec_validation=True,
         )
@@ -1335,8 +1264,7 @@ def test_main_openapi_enum_const_unsatisfiable(output_file: Path) -> None:
         _run_openapi(
             output_file,
             "enum_const_unsatisfiable.yaml",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *_PYDANTIC_V2,
             "--read-const-beside-enum",
             "--openapi-scopes",
             "paths",
@@ -1635,10 +1563,8 @@ def test_main_openapi_discriminator_pattern(option: str, output_file: Path) -> N
         "discriminator_pattern.yaml",
         "--target-python-version",
         "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--formatters",
-        "builtin",
+        *_PYDANTIC_V2,
+        *_BUILTIN,
         option,
         force_exec_validation=True,
     )
@@ -1657,10 +1583,8 @@ def test_main_openapi_discriminator_pattern_mismatch(output_file: Path) -> None:
             "discriminator_pattern_mismatch.yaml",
             "--target-python-version",
             "3.10",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
+            *_PYDANTIC_V2,
+            *_BUILTIN,
             "--use-annotated",
             force_exec_validation=True,
         )
@@ -1687,8 +1611,7 @@ def test_main_openapi_discriminator_pattern_mismatch_field_constraints(
             "discriminator_pattern_mismatch.yaml",
             "--output-model-type",
             output_model_type,
-            "--formatters",
-            "builtin",
+            *_BUILTIN,
             "--field-constraints",
             "--disable-timestamp",
             force_exec_validation=True,
@@ -1720,10 +1643,8 @@ def test_main_openapi_discriminator_pattern_nested_choices(output_file: Path) ->
         OPEN_API_DATA_PATH / f"{name}.yaml",
         "--target-python-version",
         "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--formatters",
-        "builtin",
+        *_PYDANTIC_V2,
+        *_BUILTIN,
         "--use-annotated",
         force_exec_validation=True,
     )
@@ -1744,8 +1665,7 @@ def test_main_openapi_discriminator_allof(output_file: Path) -> None:
     _run_openapi(
         output_file,
         "discriminator_allof.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--snake-case-field",
         "--use-annotated",
         "--use-union-operator",
@@ -1759,7 +1679,7 @@ def test_main_openapi_discriminator_allof_no_subtypes(output_file: Path) -> None
     This tests the edge case where a schema has a discriminator but nothing
     inherits from it using allOf.
     """
-    _run_openapi(output_file, "discriminator_allof_no_subtypes.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "discriminator_allof_no_subtypes.yaml", *_PYDANTIC_V2)
 
 
 def test_main_openapi_discriminator_short_mapping_names(output_file: Path) -> None:
@@ -1769,7 +1689,7 @@ def test_main_openapi_discriminator_short_mapping_names(output_file: Path) -> No
     of full refs like "#/components/schemas/FooItem". This tests that short
     names are normalized correctly.
     """
-    _run_openapi(output_file, "discriminator_short_mapping_names.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "discriminator_short_mapping_names.yaml", *_PYDANTIC_V2)
 
 
 def test_main_openapi_discriminator_oneof_short_mapping(output_file: Path) -> None:
@@ -1790,8 +1710,7 @@ def test_main_openapi_discriminator_union_mode(union_mode: str, output_file: Pat
     _run_openapi(
         output_file,
         "discriminator_union_mode.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--union-mode",
         union_mode,
         "--disable-timestamp",
@@ -1844,17 +1763,11 @@ def test_main_openapi_path_parameter_operation_override(output_file: Path) -> No
 
 
 def test_main_openapi_discriminator_external_mapping(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "discriminator_external_mapping/openapi.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--disable-timestamp",
-    )
+    _run_openapi(output_file, "discriminator_external_mapping/openapi.yaml", *_PYDANTIC_V2, "--disable-timestamp")
 
 
 def test_main_openapi_discriminator_partial_mapping(output_file: Path) -> None:
-    _run_openapi(output_file, "discriminator_partial_mapping.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "discriminator_partial_mapping.yaml", *_PYDANTIC_V2)
 
 
 def test_main_openapi_discriminator_no_mapping(output_file: Path) -> None:
@@ -1863,7 +1776,7 @@ def test_main_openapi_discriminator_no_mapping(output_file: Path) -> None:
     This tests the case where a discriminator has only propertyName but no mapping.
     The subtypes are discovered via allOf inheritance.
     """
-    _run_openapi(output_file, "discriminator_no_mapping.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "discriminator_no_mapping.yaml", *_PYDANTIC_V2)
 
 
 def test_main_openapi_discriminator_no_mapping_no_subtypes(output_file: Path) -> None:
@@ -1872,9 +1785,7 @@ def test_main_openapi_discriminator_no_mapping_no_subtypes(output_file: Path) ->
     This tests the edge case where a discriminator has no mapping and no schemas
     inherit from it using allOf.
     """
-    _run_openapi(
-        output_file, "discriminator_no_mapping_no_subtypes.yaml", "--output-model-type", "pydantic_v2.BaseModel"
-    )
+    _run_openapi(output_file, "discriminator_no_mapping_no_subtypes.yaml", *_PYDANTIC_V2)
 
 
 def test_main_openapi_allof_array_ref_items_intersected(output_file: Path) -> None:
@@ -1885,11 +1796,8 @@ def test_main_openapi_allof_array_ref_items_intersected(output_file: Path) -> No
     _run_openapi(
         output_file,
         "allof_array_ref_items_intersected.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        *_PYDANTIC_V2,
+        *_BUILTIN_NO_TS,
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
@@ -1907,7 +1815,7 @@ def test_main_openapi_allof_with_oneof_ref(output_file: Path) -> None:
     This tests the case where allOf combines a $ref to a schema with oneOf/discriminator
     and additional properties. Regression test for issue #1763.
     """
-    _run_openapi(output_file, "allof_with_oneof_ref.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "allof_with_oneof_ref.yaml", *_PYDANTIC_V2)
 
 
 def test_main_openapi_allof_with_anyof_ref(output_file: Path) -> None:
@@ -1916,7 +1824,7 @@ def test_main_openapi_allof_with_anyof_ref(output_file: Path) -> None:
     This tests the case where allOf combines a $ref to a schema with anyOf
     and additional properties.
     """
-    _run_openapi(output_file, "allof_with_anyof_ref.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "allof_with_anyof_ref.yaml", *_PYDANTIC_V2)
 
 
 @pytest.mark.parametrize(
@@ -2037,8 +1945,7 @@ def test_internal_cycle_rebuilds_forward_class(
     _run_openapi(
         output_dir,
         OPEN_API_DATA_PATH / input_name,
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--disable-timestamp",
         *args,
         force_exec_validation=True,
@@ -2143,7 +2050,7 @@ def test_main_modular_no_file(tmp_path: Path) -> None:
 
 
 def test_main_modular_treat_dot_as_module_keeps_subpackage_initializer(output_dir: Path) -> None:
-    _run_openapi(output_dir, "modular.yaml", "--treat-dot-as-module", "--disable-timestamp", "--formatters", "builtin")
+    _run_openapi(output_dir, "modular.yaml", "--treat-dot-as-module", *_NO_TS_BUILTIN)
     sys.path.insert(0, str(output_dir.parent))
     try:
         module = importlib.import_module(f"{output_dir.name}.foo")
@@ -2507,9 +2414,7 @@ def test_main_usable_discriminator_invalid_dotted_models_reuse(output_dir: Path,
         *extra_args,
         "--target-python-version",
         "3.14",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
     with _generated_package_module(output_dir, "Bar.field_1") as module:
@@ -2544,9 +2449,7 @@ def test_main_literal_fields_keep_model_named_literal(output_dir: Path, extra_ar
         *extra_args,
         "--target-python-version",
         "3.14",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -2578,9 +2481,7 @@ def test_main_unrelated_invalid_dotted_model_stdout(capsys: pytest.CaptureFixtur
         "--target-python-version",
         "3.14",
         "--disable-future-imports",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         stdout_suffix=".py",
         capsys=capsys,
         assert_no_stderr=True,
@@ -2611,9 +2512,7 @@ def test_main_invalid_dotted_schema_name_json_stdout(capsys: pytest.CaptureFixtu
         "invalid_dotted_schema_name.yaml",
         "--output-format",
         "json",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         capsys=capsys,
         assert_no_stderr=True,
     )
@@ -2626,16 +2525,7 @@ def test_held_root_ids_late_openapi(output_dir: Path) -> None:
     under --no-allow-remote-refs. Up to 0.111.0 the run failed on the refused read, as `zbase.json` was parsed after
     `api.yaml`.
     """
-    _run_openapi(
-        output_dir,
-        "held_root_ids_late",
-        "--no-allow-remote-refs",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
-    )
+    _run_openapi(output_dir, "held_root_ids_late", "--no-allow-remote-refs", *_PYDANTIC_V2, *_NO_TS_BUILTIN)
 
 
 def test_held_root_id_served_late_openapi(mock_httpx_get: HttpxGetMockFactory, output_dir: Path) -> None:
@@ -2651,16 +2541,7 @@ def test_held_root_id_served_late_openapi(mock_httpx_get: HttpxGetMockFactory, o
         '{"type": "object", "properties": {"producer": {"type": "string"}, "published": {"type": "integer"}}}}}'
     )
     httpx_get_mock = mock_httpx_get(MockHttpxResponse(url, published))
-    _run_openapi(
-        output_dir,
-        "held_root_ids_late",
-        "--allow-remote-refs",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
-    )
+    _run_openapi(output_dir, "held_root_ids_late", "--allow-remote-refs", *_PYDANTIC_V2, *_NO_TS_BUILTIN)
     assert_httpx_get_kwargs(httpx_get_mock, called=True)
 
 
@@ -2677,16 +2558,7 @@ def test_held_component_id_of_another_document_late(mock_httpx_get: HttpxGetMock
         '"properties": {"name": {"type": "string"}, "published": {"type": "integer"}}}'
     )
     httpx_get_mock = mock_httpx_get(MockHttpxResponse(url, published))
-    _run_openapi(
-        output_dir,
-        "held_component_id_late",
-        "--allow-remote-refs",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
-    )
+    _run_openapi(output_dir, "held_component_id_late", "--allow-remote-refs", *_PYDANTIC_V2, *_NO_TS_BUILTIN)
     assert_httpx_get_kwargs(httpx_get_mock, called=False)
 
 
@@ -2777,9 +2649,7 @@ def test_main_no_strict_dotted_module_names_stdout(capsys: pytest.CaptureFixture
         None,
         "invalid_dotted_schema_name.yaml",
         "--no-strict-dotted-module-names",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         stdout_suffix=".py",
         capsys=capsys,
         assert_no_stderr=True,
@@ -2794,9 +2664,7 @@ def test_main_no_strict_dotted_module_names_from_pyproject_stdout(
         _run_openapi(
             None,
             "invalid_dotted_schema_name.yaml",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *_NO_TS_BUILTIN,
             stdout_suffix=".py",
             capsys=capsys,
             assert_no_stderr=True,
@@ -2815,9 +2683,7 @@ def test_main_treat_dot_as_module_preserves_modular_stdout(capsys: pytest.Captur
         None,
         "invalid_dotted_schema_name.yaml",
         "--treat-dot-as-module",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         stdout_suffix=".py",
         capsys=capsys,
         assert_no_stderr=True,
@@ -2830,9 +2696,7 @@ def test_main_schema_validators_preserve_invalid_dotted_modules(capsys: pytest.C
         None,
         "invalid_dotted_schema_name.yaml",
         "--generate-schema-validators",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         stdout_suffix=".py",
         capsys=capsys,
         assert_no_stderr=True,
@@ -2848,9 +2712,7 @@ def test_main_generic_base_preserves_invalid_dotted_modules(capsys: pytest.Captu
         "--allow-extra-fields",
         "--base-class",
         "builtins.object",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         stdout_suffix=".py",
         capsys=capsys,
         assert_no_stderr=True,
@@ -2868,9 +2730,7 @@ def test_main_invalid_dotted_fingerprint_failure_preserves_legacy(
     _run_openapi(
         None,
         "invalid_dotted_schema_name.yaml",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         stdout_suffix=".py",
         capsys=capsys,
         assert_no_stderr=True,
@@ -2935,9 +2795,7 @@ def test_main_invalid_dotted_unsafe_retry_preserves_legacy(
     _run_openapi(
         None,
         "invalid_dotted_schema_name.yaml",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         stdout_suffix=".py",
         capsys=capsys,
         assert_no_stderr=True,
@@ -3427,9 +3285,7 @@ def test_main_openapi_unique_items_as_set_nullable_alias_items(tmp_path: Path, o
         input_file,
         "--use-type-alias",
         "--use-unique-items-as-set",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
@@ -3524,8 +3380,7 @@ def test_main_multiple_aliases_parameters_pydantic_v2(output_file: Path) -> None
         "schemas",
         "parameters",
         "--use-operation-id-as-name",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
     )
 
 
@@ -3538,8 +3393,7 @@ def test_main_openapi_serialization_aliases_parameters_pydantic_v2(output_file: 
         "--openapi-scopes",
         "paths",
         "parameters",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
     )
 
 
@@ -3613,13 +3467,7 @@ def test_main_with_strip_default_none(output_file: Path) -> None:
 
 
 def test_main_openapi_pydantic_v2_strip_default_none_field_metadata(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "strip_default_none_pydantic_v2.yaml",
-        "--strip-default-none",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-    )
+    _run_openapi(output_file, "strip_default_none_pydantic_v2.yaml", "--strip-default-none", *_PYDANTIC_V2)
 
 
 @pytest.mark.parametrize(
@@ -3668,8 +3516,7 @@ def test_main_openapi_strip_default_none_nullable_reference(output_model_type: s
         "--strip-default-none",
         "--target-python-version",
         "3.10",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
     )
 
 
@@ -3763,8 +3610,7 @@ def test_main_openapi_strip_default_none_constructor_order(
         "--strip-default-none",
         "--target-python-version",
         "3.10",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         *extra_args,
         force_exec_validation=True,
     )
@@ -3792,8 +3638,7 @@ def test_main_openapi_strip_default_none_inherited_field_call(input_name: str, o
         "--strip-default-none",
         "--target-python-version",
         "3.10",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -3848,8 +3693,7 @@ def test_main_openapi_type_overrides_constructor_order(
             "pydantic_v2.dataclass",
             "--target-python-version",
             "3.10",
-            "--formatters",
-            "builtin",
+            *_BUILTIN,
             *extra_args,
             force_exec_validation=True,
         )
@@ -3879,9 +3723,7 @@ def test_main_openapi_type_overrides_constructor_order_modules(extra_args: list[
         "pydantic_v2.dataclass",
         "--target-python-version",
         "3.10",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        *_BUILTIN_NO_TS,
         "--order-constructor-fields-by",
         "final-names",
         *extra_args,
@@ -3903,9 +3745,7 @@ def test_main_openapi_type_overrides_constructor_order_modules_default(extra_arg
         "pydantic_v2.dataclass",
         "--target-python-version",
         "3.10",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        *_BUILTIN_NO_TS,
         *extra_args,
         force_exec_validation=True,
     )
@@ -3933,9 +3773,7 @@ def test_main_openapi_type_overrides_constructor_order_deep_base(
         output_model_type.value,
         "--target-python-version",
         "3.10",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        *_BUILTIN_NO_TS,
         "--type-overrides",
         '{"Base": "decimal.Decimal"}',
         force_exec_validation=True,
@@ -4241,7 +4079,7 @@ def test_main_openapi_aware_datetime(output_model: str, date_type: str, output_f
 
 
 def test_main_openapi_datetime(output_file: Path) -> None:
-    _run_openapi(output_file, "datetime.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "datetime.yaml", *_PYDANTIC_V2)
 
 
 @pytest.mark.parametrize(
@@ -4270,14 +4108,7 @@ def test_main_openapi_date_class(date_class: str, output_file: Path) -> None:
     with date format. Options include 'PastDate' for past dates only
     or 'FutureDate' for future dates only. This is a Pydantic v2 only feature.
     """
-    _run_openapi(
-        output_file,
-        "date_class.yaml",
-        "--output-date-class",
-        date_class,
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-    )
+    _run_openapi(output_file, "date_class.yaml", "--output-date-class", date_class, *_PYDANTIC_V2)
 
 
 @pytest.mark.parametrize(
@@ -4350,15 +4181,7 @@ def test_main_openapi_single_value_enum_as_const(
     referenced document stay as written.
     """
     _run_openapi(
-        output_file,
-        OPEN_API_DATA_PATH / input_path,
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--formatters",
-        "builtin",
-        "--openapi-scopes",
-        *scopes,
-        *extra_args,
+        output_file, OPEN_API_DATA_PATH / input_path, *_PYDANTIC_V2, *_BUILTIN, "--openapi-scopes", *scopes, *extra_args
     )
 
 
@@ -4443,13 +4266,7 @@ def test_main_openapi_single_value_enum_as_const_null_branch(
     keyword or an extension is read.
     """
     _run_openapi(
-        output_file,
-        OPEN_API_DATA_PATH / input_path,
-        "--output-model-type",
-        output_model,
-        "--formatters",
-        "builtin",
-        *extra_args,
+        output_file, OPEN_API_DATA_PATH / input_path, "--output-model-type", output_model, *_BUILTIN, *extra_args
     )
 
 
@@ -4484,8 +4301,7 @@ def test_main_openapi_single_value_enum_as_const_nullable(
         OPEN_API_DATA_PATH / "single_value_enum_as_const" / f"{input_name}.yaml",
         "--output-model-type",
         output_model,
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         *extra_args,
         *option_args,
     )
@@ -4535,13 +4351,7 @@ def test_main_openapi_single_value_enum_as_const_mixed_types(
     of one JSON type still merge. Without the option, const branches of different JSON types still merge.
     """
     _run_openapi(
-        output_file,
-        OPEN_API_DATA_PATH / input_path,
-        "--output-model-type",
-        output_model,
-        "--formatters",
-        "builtin",
-        *extra_args,
+        output_file, OPEN_API_DATA_PATH / input_path, "--output-model-type", output_model, *_BUILTIN, *extra_args
     )
 
 
@@ -4622,9 +4432,7 @@ def test_main_openapi_allof_scalar_roots(output_file: Path, output_model_type: s
         "--openapi-scopes",
         "schemas",
         "api",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         "--intersect-allof-keywords",
         force_exec_validation=True,
     )
@@ -4649,9 +4457,7 @@ def test_main_openapi_allof_scalar_roots_without_option(output_file: Path, outpu
         "--openapi-scopes",
         "schemas",
         "api",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
     )
 
 
@@ -4662,13 +4468,7 @@ def test_main_openapi_nullable(output_file: Path) -> None:
 
 @EXPERIMENTAL_MISSING_IMPORT_WARNING
 def test_main_openapi_use_missing_sentinel_nullable_keyword(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "missing_sentinel_nullable.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--use-missing-sentinel",
-    )
+    _run_openapi(output_file, "missing_sentinel_nullable.yaml", *_PYDANTIC_V2, "--use-missing-sentinel")
     assert_generated_model_json_validation(
         output_file,
         "MissingSentinelNullable",
@@ -4751,9 +4551,7 @@ def test_main_openapi_nullable_map_value_types(output_file: Path, extra_args: li
         "schemas",
         "api",
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -4776,9 +4574,7 @@ def test_main_openapi_nullable_map_value_types_parameters_scope(output_file: Pat
         "paths",
         "parameters",
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -4800,9 +4596,7 @@ def test_main_openapi_nullable_map_value_names(output_dir: Path, output_model_ty
         "--output-model-type",
         output_model_type,
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -4815,9 +4609,7 @@ def test_main_openapi_nullable_map_value_layout_collapse_root_models(output_file
         DataModelType.PydanticV2BaseModel.value,
         "--collapse-root-models",
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -4829,9 +4621,7 @@ def test_main_openapi_nullable_map_value_layout_modules(output_dir: Path) -> Non
         "--output-model-type",
         DataModelType.PydanticV2BaseModel.value,
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -4862,8 +4652,7 @@ def test_main_openapi_nullable_reuse_tree(output_dir: Path, output_model_type: s
         "--disable-timestamp",
         "--target-python-version",
         "3.10",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -4900,8 +4689,7 @@ def test_main_openapi_nullable_reuse_collapse(output_file: Path, output_model_ty
         *extra_args,
         "--target-python-version",
         "3.10",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -4924,9 +4712,7 @@ def test_main_openapi_nullable_map_value_reuse_model(output_file: Path, reuse_ar
         DataModelType.PydanticV2BaseModel.value,
         *reuse_args,
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -4947,9 +4733,7 @@ def test_main_openapi_nullable_map_value_reuse_across_modules(output_dir: Path, 
         "--collapse-root-models",
         *reuse_args,
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -4961,9 +4745,7 @@ def test_main_openapi_nullable_map_value_import_cycle(output_dir: Path) -> None:
         "--output-model-type",
         DataModelType.PydanticV2BaseModel.value,
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -4978,9 +4760,7 @@ def test_main_openapi_nullable_map_value_import_cycle_warnings(output_dir: Path)
             DataModelType.PydanticV2Dataclass.value,
             "--field-constraints",
             "--use-typed-nullable-map-values",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *_NO_TS_BUILTIN,
         )
     assert_output(
         "".join(
@@ -4998,9 +4778,7 @@ def test_main_openapi_nullable_map_value_stdout(capsys: pytest.CaptureFixture[st
         "--output-model-type",
         DataModelType.PydanticV2BaseModel.value,
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         stdout_suffix=".py",
         capsys=capsys,
     )
@@ -5014,9 +4792,7 @@ def test_main_openapi_nullable_map_value_recursive_collapse_root_models(output_f
         DataModelType.PydanticV2BaseModel.value,
         "--collapse-root-models",
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -5028,9 +4804,7 @@ def test_main_openapi_nullable_map_value_module_names(output_dir: Path) -> None:
         "--output-model-type",
         DataModelType.PydanticV2BaseModel.value,
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -5044,9 +4818,7 @@ def test_main_openapi_nullable_map_value_read_write_models(output_file: Path) ->
         "--read-only-write-only-model-type",
         "request-response",
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -5067,9 +4839,7 @@ def test_main_openapi_nullable_map_value_model_name_map(output_file: Path, model
         "--model-name-map",
         model_name_map,
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -5308,9 +5078,7 @@ def test_main_openapi_nullable_map_value_class_keyed_options(output_file: Path, 
         "--extra-template-data",
         str(OPEN_API_DATA_PATH / "nullable_map_value_class_keys" / f"{class_name}_extra_data.json"),
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
     )
 
 
@@ -5327,9 +5095,7 @@ def test_main_openapi_nullable_map_value_dotted_field_keys(output_file: Path) ->
         "--default-values",
         json.dumps({"Tags1.a.b": "x"}),
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -5343,9 +5109,7 @@ def test_main_openapi_nullable_map_value_primary_first(output_file: Path) -> Non
         "--naming-strategy",
         "primary-first",
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -5357,9 +5121,7 @@ def test_main_openapi_nullable_map_value_all_of_duplicate(output_file: Path) -> 
         "--output-model-type",
         DataModelType.PydanticV2BaseModel.value,
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -5400,9 +5162,7 @@ def test_main_openapi_use_typed_nullable_map_values(output_file: Path) -> None:
         "--use-typed-nullable-map-values",
         "--output-model-type",
         DataModelType.PydanticV2BaseModel.value,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -5467,15 +5227,7 @@ def test_main_openapi_nullable_map_values_untyped(output_file: Path, input_file:
 
     Where 0.83.0 failed on models that parameters reference, only the models the output uses are loaded.
     """
-    _run_openapi(
-        output_file,
-        OPEN_API_DATA_PATH / input_file,
-        *extra_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
-        force_exec_validation=True,
-    )
+    _run_openapi(output_file, OPEN_API_DATA_PATH / input_file, *extra_args, *_NO_TS_BUILTIN, force_exec_validation=True)
 
 
 @pytest.mark.parametrize(
@@ -5506,9 +5258,7 @@ def test_main_openapi_nullable_map_values_untyped_modules(
 
     An import cycle's internal module re-exports only the models it still defines, which 0.83.0 did not.
     """
-    _run_openapi(
-        output_dir, OPEN_API_DATA_PATH / input_file, *extra_args, "--disable-timestamp", "--formatters", "builtin"
-    )
+    _run_openapi(output_dir, OPEN_API_DATA_PATH / input_file, *extra_args, *_NO_TS_BUILTIN)
 
 
 @pytest.mark.parametrize(
@@ -5533,9 +5283,7 @@ def test_main_openapi_nullable_map_values_untyped_parameter_layout(output_dir: P
         "--output-model-type",
         DataModelType.PydanticV2BaseModel.value,
         *typed_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
     )
 
 
@@ -5564,9 +5312,7 @@ def test_main_openapi_nullable_map_value_import_cycle_reuse_model(
         output_model_type,
         "--reuse-model",
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -5594,9 +5340,7 @@ def test_main_openapi_nullable_map_value_typed_reuse_and_collapse(
         OPEN_API_DATA_PATH / input_file,
         *extra_args,
         "--use-typed-nullable-map-values",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -5623,9 +5367,7 @@ def test_main_openapi_msgspec_ref_nullable_strict_nullable(output_file: Path, ex
         DataModelType.MsgspecStruct.value,
         "--strict-nullable",
         *extra_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -5657,15 +5399,7 @@ def test_main_openapi_pattern(output_model: str, output_file: Path) -> None:
     ],
 )
 def test_main_openapi_pattern_with_lookaround_pydantic_v2(args: list[str], output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "pattern_lookaround.yaml",
-        "--target-python-version",
-        "3.10",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        *args,
-    )
+    _run_openapi(output_file, "pattern_lookaround.yaml", "--target-python-version", "3.10", *_PYDANTIC_V2, *args)
 
 
 @pytest.mark.parametrize(
@@ -5689,13 +5423,7 @@ def test_main_openapi_pattern_with_lookaround_pydantic_v2_dataclass(args: list[s
 
 
 def test_main_openapi_pattern_with_backreference_pydantic_v2(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "pattern_backreference.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        force_exec_validation=True,
-    )
+    _run_openapi(output_file, "pattern_backreference.yaml", *_PYDANTIC_V2, force_exec_validation=True)
     for model_name, valid, invalid, path in (
         ("Doubled", "aa", "ab", ("root",)),
         ("Info", {"pair": "aa"}, {"pair": "ab"}, ("pair",)),
@@ -5902,14 +5630,7 @@ def test_main_openapi_pointer_into_document_with_integer_top_level_key(output_fi
     no schema error; up to 0.88.0 the root was validated as a schema and the generation stopped with a validation error.
     """
     _run_openapi(
-        output_file,
-        "pointer_into_integer_keyed_document/openapi.yaml",
-        *scopes,
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        output_file, "pointer_into_integer_keyed_document/openapi.yaml", *scopes, *_PYDANTIC_V2, *_BUILTIN_NO_TS
     )
     assert_generated_model_json_validation(
         output_file,
@@ -6050,7 +5771,7 @@ def test_main_openapi_max_items_enum_without_option(output_file: Path) -> None:
 
 
 def test_main_openapi_const(output_file: Path) -> None:
-    _run_openapi(output_file, "const.json", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "const.json", *_PYDANTIC_V2)
 
 
 def test_main_openapi_const_optional_values(output_file: Path) -> None:
@@ -6102,8 +5823,7 @@ def test_main_openapi_const_field_type_override(output_file: Path) -> None:
     _run_openapi(
         output_file,
         "const.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--collapse-root-models",
         "--type-overrides",
         '{"Api.version": "my_app.types.Version"}',
@@ -6182,8 +5902,7 @@ def test_main_openapi_allof_required_inherited_model_references(
         output_file,
         "allof_required_inherited_model_references.yaml",
         *BACKEND_GOLDEN_TARGET_ARGS,
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--output-model-type",
         output_model_type,
         "--snake-case-field",
@@ -6372,8 +6091,7 @@ def test_main_openapi_allof_required_inherited_dataclass_metadata(
         output_file,
         "allof_required_inherited_dataclass_metadata.yaml",
         *BACKEND_GOLDEN_TARGET_ARGS,
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--output-model-type",
         output_model_type,
         "--field-extra-keys",
@@ -6597,8 +6315,7 @@ def test_main_openapi_allof_required_inherited_metadata_literal(output_file: Pat
         output_file,
         "allof_required_inherited_metadata_literal.yaml",
         *BACKEND_GOLDEN_TARGET_ARGS,
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--output-model-type",
         DataModelType.DataclassesDataclass.value,
         "--field-extra-keys",
@@ -6624,8 +6341,7 @@ def test_main_openapi_dataclass_optional_metadata_defaults(output_file: Path) ->
         output_file,
         "dataclass_optional_metadata_defaults.yaml",
         *BACKEND_GOLDEN_TARGET_ARGS,
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--output-model-type",
         DataModelType.DataclassesDataclass.value,
         "--field-extra-keys",
@@ -6657,8 +6373,7 @@ def test_main_openapi_allof_required_inherited_model_references_force_optional(o
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--snake-case-field",
         "--use-default",
         "--force-optional",
@@ -6698,8 +6413,7 @@ def test_main_openapi_allof_required_inherited_options(
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--use-default",
         "--allof-class-hierarchy",
         "always",
@@ -6847,8 +6561,7 @@ def test_main_openapi_allof_required_inherited_options_without_option(
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--use-default",
         "--allof-class-hierarchy",
         "always",
@@ -6872,9 +6585,7 @@ def test_main_openapi_allof_required_inherited_collision_msgspec(output_file: Pa
         "3.11",
         "--allof-class-hierarchy",
         "always",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -6884,7 +6595,7 @@ def test_main_openapi_allof_required_inherited_collisions_msgspec(output_file: P
         output_file,
         "allof_required_inherited_collisions.yaml",
         *("--output-model-type", DataModelType.MsgspecStruct.value, "--target-python-version", "3.11"),
-        *("--disable-timestamp", "--formatters", "builtin"),
+        *_NO_TS_BUILTIN,
     )
     with _generated_model(output_file, "allof_required_inherited_collisions", "CollisionDerived") as derived:
         decoded = msgspec.json.decode(b'{"x-y":"s","a-b":"t","x_y":1,"a_b":2}', type=derived)
@@ -6914,8 +6625,7 @@ def test_main_openapi_allof_required_inherited_rw_c3(
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--allof-class-hierarchy",
         "always",
         "--read-only-write-only-model-type",
@@ -7021,8 +6731,7 @@ def test_main_openapi_allof_required_inherited_rw_c3_dedupe_variants(output_file
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--allof-class-hierarchy",
         "always",
         "--read-only-write-only-model-type",
@@ -7072,8 +6781,7 @@ def test_main_openapi_allof_required_inherited_nested_inline(
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--allof-class-hierarchy",
         "always",
         "--allof-merge-mode",
@@ -7110,8 +6818,7 @@ def test_main_openapi_allof_required_inherited_rw_cycle(output_file: Path) -> No
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--allof-class-hierarchy",
         "always",
         "--read-only-write-only-model-type",
@@ -7155,8 +6862,7 @@ def test_main_openapi_allof_required_inherited_external(
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         *([] if read_write_mode is None else ["--read-only-write-only-model-type", read_write_mode]),
         force_exec_validation=True,
     )
@@ -7222,9 +6928,7 @@ def test_main_openapi_allof_boolean_member(output_file: Path) -> None:
         "paths",
         "--output-model-type",
         DataModelType.PydanticV2BaseModel.value,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
@@ -7251,8 +6955,7 @@ def test_main_openapi_allof_boolean_false_member_errors(output_file: Path, capsy
     _run_openapi(
         output_file,
         "allof_boolean_false_member.yaml",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="allOf contains a boolean false schema that makes the schema unsatisfiable",
@@ -7275,8 +6978,7 @@ def test_main_openapi_false_all_of_values(output_file: Path, name: str) -> None:
         "schemas",
         "paths",
         "parameters",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--custom-file-header",
         "# generated by datamodel-codegen",
     )
@@ -7322,8 +7024,7 @@ def test_main_openapi_false_all_of_keywords(output_file: Path, name: str) -> Non
         "schemas",
         "paths",
         "parameters",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--custom-file-header",
         "# generated by datamodel-codegen",
     )
@@ -7381,8 +7082,7 @@ def test_main_openapi_allof_no_merge_boolean_false_schema_errors(
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--allof-merge-mode",
         "none",
         *(["--field-constraints"] if field_constraints else []),
@@ -7415,8 +7115,7 @@ def test_main_openapi_allof_no_merge_external_relative_nested_ref(
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--allof-merge-mode",
         "none",
         *(["--field-constraints"] if field_constraints else []),
@@ -7463,8 +7162,7 @@ def test_main_openapi_allof_no_merge_recursive_constraints(
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--allof-merge-mode",
         "none",
         *(["--field-constraints"] if field_constraints else []),
@@ -7580,8 +7278,7 @@ def test_main_openapi_allof_partial_unconstrained_schemas(
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--allof-merge-mode",
         merge_mode,
         "--strict-nullable",
@@ -7755,8 +7452,7 @@ def test_main_openapi_allof_partial_unconstrained_schemas_without_option(
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--allof-merge-mode",
         merge_mode,
         "--strict-nullable",
@@ -7795,8 +7491,7 @@ def test_main_openapi_allof_no_merge_constraint_type_shape(
             DataModelType.PydanticV2BaseModel.value,
             "--target-python-version",
             "3.10",
-            "--formatters",
-            "builtin",
+            *_BUILTIN,
             "--allof-merge-mode",
             "none",
             "--use-tuple-for-fixed-items",
@@ -8062,8 +7757,7 @@ def test_main_openapi_allof_inherited_constraint_composition_isolation(
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--allof-class-hierarchy",
         "always",
         force_exec_validation=True,
@@ -8091,8 +7785,7 @@ def test_main_openapi_allof_required_inherited_model_references_read_write(
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--snake-case-field",
         "--use-default",
         "--default-values",
@@ -8213,8 +7906,7 @@ def test_main_openapi_allof_required_inherited_model_references_read_write_reuse
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--snake-case-field",
         "--use-default",
         "--default-values",
@@ -8288,8 +7980,7 @@ def test_main_openapi_allof_required_inherited_model_reference_transforms(
         DataModelType.PydanticV2BaseModel.value,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--snake-case-field",
         "--use-default",
         "--default-values",
@@ -8363,13 +8054,7 @@ def test_main_openapi_allof_partial_override_simple_list_any(output_file: Path) 
 
 
 def test_main_openapi_allof_partial_override_unique_items(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "allof_partial_override_unique_items.yaml",
-        "--use-unique-items-as-set",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-    )
+    _run_openapi(output_file, "allof_partial_override_unique_items.yaml", "--use-unique-items-as-set", *_PYDANTIC_V2)
 
 
 @pytest.mark.cli_doc(
@@ -8541,9 +8226,7 @@ def test_main_openapi_discriminator_constructor_order(
             "discriminator.yaml",
             "--output-model-type",
             output_model_type,
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *_NO_TS_BUILTIN,
             *extra_args,
             force_exec_validation=True,
         )
@@ -8596,13 +8279,7 @@ def test_main_openapi_discriminator_in_array(
 
 @freeze_time("2023-07-27")
 def test_main_openapi_discriminator_in_array_underscore(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "discriminator_in_array_underscore.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--collapse-root-models",
-    )
+    _run_openapi(output_file, "discriminator_in_array_underscore.yaml", *_PYDANTIC_V2, "--collapse-root-models")
 
 
 @freeze_time("2023-07-27")
@@ -8612,8 +8289,7 @@ def test_main_openapi_discriminator_in_array_snake_case(output_file: Path) -> No
         "discriminator_in_array_snake_case.yaml",
         "--target-python-version",
         "3.12",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--use-annotated",
         "--snake-case-field",
         "--collapse-root-models",
@@ -8687,8 +8363,7 @@ def test_main_openapi_empty_list_default(output_file: Path) -> None:
     _run_openapi(
         output_file,
         "empty_list_default.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--target-python-version",
         "3.10",
         "--openapi-scopes",
@@ -8906,22 +8581,14 @@ def test_main_typed_dict_nullable_strict_nullable(output_file: Path) -> None:
 
 @pytest.mark.benchmark
 def test_main_openapi_nullable_31(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "nullable_31.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--strip-default-none",
-        "--use-union-operator",
-    )
+    _run_openapi(output_file, "nullable_31.yaml", *_PYDANTIC_V2, "--strip-default-none", "--use-union-operator")
 
 
 def test_main_openapi_nullable_required_annotated(output_file: Path) -> None:
     _run_openapi(
         output_file,
         "nullable_required_annotated.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--strict-nullable",
         "--use-annotated",
         "--snake-case-field",
@@ -9113,9 +8780,10 @@ def test_main_openapi_serialize_as_any_module_qualified(output_dir: Path, extra_
     _run_openapi(
         output_dir,
         "serialize_as_any_module_qualified.yaml",
-        *("--output-model-type", "pydantic_v2.BaseModel", "--use-serialize-as-any"),
+        *_PYDANTIC_V2,
+        "--use-serialize-as-any",
         *extra_args,
-        *("--formatters", "builtin", "--disable-timestamp"),
+        *_BUILTIN_NO_TS,
         force_exec_validation=True,
     )
     with _generated_package_module(output_dir, "a") as module:
@@ -9145,8 +8813,7 @@ def test_main_openapi_all_of_with_relative_ref(output_file: Path) -> None:
     _run_openapi(
         output_file,
         "all_of_with_relative_ref/openapi.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--keep-model-order",
         "--collapse-root-models",
         "--field-constraints",
@@ -9274,8 +8941,7 @@ def test_main_openapi_discriminator_optional_pydantic_v2(
     _run_openapi(
         output_file,
         "discriminator_force_optional.yaml",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--target-python-version",
         "3.10",
         "--output-model-type",
@@ -9343,8 +9009,7 @@ def test_main_openapi_discriminator_optional_literal(
     _run_openapi(
         output_file,
         OPEN_API_DATA_PATH / f"{input_name}.yaml",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--target-python-version",
         "3.10",
         "--output-model-type",
@@ -9381,8 +9046,7 @@ def test_main_openapi_discriminator_missing_sentinel(
     _run_openapi(
         output_file,
         "discriminator_missing_sentinel.yaml",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--target-python-version",
         "3.10",
         "--output-model-type",
@@ -9424,8 +9088,7 @@ def test_main_openapi_discriminator_enum_tag_variants(
         OPEN_API_DATA_PATH / f"{input_name}.yaml",
         "--target-python-version",
         "3.10",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--output-model-type",
         output_model,
         *extra_args,
@@ -9486,8 +9149,7 @@ def test_main_openapi_discriminator_lone_variant_tags(
         OPEN_API_DATA_PATH / f"{input_name}.yaml",
         "--target-python-version",
         "3.10",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--output-model-type",
         output_model,
         *extra_args,
@@ -9552,8 +9214,7 @@ def test_main_openapi_discriminator_inline_variants(
         OPEN_API_DATA_PATH / f"{input_name}.yaml",
         "--target-python-version",
         "3.10",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--output-model-type",
         output_model,
         *extra_args,
@@ -9703,8 +9364,7 @@ def test_main_openapi_discriminator_nested_variant_defaults(
         OPEN_API_DATA_PATH / f"{input_name}.yaml",
         "--target-python-version",
         "3.10",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--output-model-type",
         output_model,
         *extra_args,
@@ -9928,13 +9588,11 @@ def test_main_openapi_msgspec_inline_const(output_file: Path) -> None:
 
 
 def test_main_openapi_referenced_default(output_file: Path) -> None:
-    _run_openapi(output_file, "referenced_default.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "referenced_default.yaml", *_PYDANTIC_V2)
 
 
 def test_main_openapi_referenced_default_use_annotated(output_file: Path) -> None:
-    _run_openapi(
-        output_file, "referenced_default.yaml", "--output-model-type", "pydantic_v2.BaseModel", "--use-annotated"
-    )
+    _run_openapi(output_file, "referenced_default.yaml", *_PYDANTIC_V2, "--use-annotated")
 
 
 @pytest.mark.parametrize(
@@ -9948,7 +9606,10 @@ def test_main_openapi_annotated_model_defaults(output_file: Path, extra_args: tu
     _run_openapi(
         output_file,
         "annotated_model_defaults.yaml",
-        *("--output-model-type", "pydantic_v2.BaseModel", "--use-annotated", "--target-python-version", "3.10"),
+        *_PYDANTIC_V2,
+        "--use-annotated",
+        "--target-python-version",
+        "3.10",
         *("--disable-timestamp", *extra_args),
     )
     with _generated_model(output_file, "annotated_model_defaults", "Settings") as settings:
@@ -9984,7 +9645,10 @@ def test_main_openapi_annotated_model_container_defaults(output_file: Path, extr
     _run_openapi(
         output_file,
         "annotated_model_container_defaults.yaml",
-        *("--output-model-type", "pydantic_v2.BaseModel", "--use-annotated", "--target-python-version", "3.10"),
+        *_PYDANTIC_V2,
+        "--use-annotated",
+        "--target-python-version",
+        "3.10",
         *("--disable-timestamp", *extra_args),
     )
     with _generated_model(output_file, "annotated_model_container_defaults", "Shelter") as shelter:
@@ -10007,8 +9671,13 @@ def test_main_openapi_annotated_model_default_literals(output_file: Path) -> Non
     _run_openapi(
         output_file,
         "annotated_model_default_literals.yaml",
-        *("--output-model-type", "pydantic_v2.BaseModel", "--use-annotated", "--target-python-version", "3.10"),
-        *("--disable-timestamp", "--enum-field-as-literal", "all"),
+        *_PYDANTIC_V2,
+        "--use-annotated",
+        "--target-python-version",
+        "3.10",
+        "--disable-timestamp",
+        "--enum-field-as-literal",
+        "all",
     )
     with _generated_model(output_file, "annotated_model_default_literals", "Film") as film:
         first = film()
@@ -10019,7 +9688,7 @@ def test_main_openapi_annotated_model_default_literals(output_file: Path) -> Non
 
 
 def test_main_openapi_root_model_default_primitive(output_file: Path) -> None:
-    _run_openapi(output_file, "root_model_default_primitive.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "root_model_default_primitive.yaml", *_PYDANTIC_V2)
 
 
 @pytest.mark.cli_doc(
@@ -10106,14 +9775,7 @@ def test_main_openapi_use_tag_as_union_variant_name_parent_prefix(output_file: P
     leaves numbered, keep prefixing the models in them with their own names.
     """
     _run_openapi(
-        output_file,
-        "use_tag_as_union_variant_name_parent_prefix.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
-        *extra_args,
+        output_file, "use_tag_as_union_variant_name_parent_prefix.yaml", *_PYDANTIC_V2, *_BUILTIN_NO_TS, *extra_args
     )
     assert_generated_model_json_validation(
         output_file,
@@ -10125,7 +9787,7 @@ def test_main_openapi_use_tag_as_union_variant_name_parent_prefix(output_file: P
 
 
 def test_main_openapi_shadowed_imports(output_file: Path) -> None:
-    _run_openapi(output_file, "shadowed_imports.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "shadowed_imports.yaml", *_PYDANTIC_V2)
 
 
 @pytest.mark.parametrize(
@@ -10209,25 +9871,18 @@ def test_main_openapi_builtin_property_beside_root_models(output_file: Path, out
         "builtin_property_beside_root_model.yaml",
         "--output-model-type",
         output_model_type,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
 
 def test_main_openapi_shadowed_imports_base_and_fields(output_file: Path) -> None:
-    _run_openapi(output_file, "shadowed_imports_base_and_fields.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "shadowed_imports_base_and_fields.yaml", *_PYDANTIC_V2)
 
 
 def test_main_openapi_shadowed_imports_base_and_fields_custom_base(output_file: Path) -> None:
     _run_openapi(
-        output_file,
-        "shadowed_imports_base_and_fields.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--base-class",
-        "mymodule.node.Node",
+        output_file, "shadowed_imports_base_and_fields.yaml", *_PYDANTIC_V2, "--base-class", "mymodule.node.Node"
     )
 
 
@@ -10249,8 +9904,7 @@ def test_main_openapi_enum_literal_type_alias_property_ref(output_file: Path) ->
         "enum_literal_type_alias_property_ref.json",
         "--target-python-version",
         "3.11",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--use-annotated",
         "--use-union-operator",
         "--enum-field-as-literal",
@@ -10260,15 +9914,7 @@ def test_main_openapi_enum_literal_type_alias_property_ref(output_file: Path) ->
 
 
 def test_main_openapi_type_alias_py312(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "type_alias.yaml",
-        "--use-type-alias",
-        "--target-python-version",
-        "3.12",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-    )
+    _run_openapi(output_file, "type_alias.yaml", "--use-type-alias", "--target-python-version", "3.12", *_PYDANTIC_V2)
 
 
 def test_main_openapi_type_alias_mutual_recursive_py311(output_file: Path) -> None:
@@ -10278,8 +9924,7 @@ def test_main_openapi_type_alias_mutual_recursive_py311(output_file: Path) -> No
         "--use-type-alias",
         "--target-python-version",
         "3.11",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
     )
 
 
@@ -10302,13 +9947,7 @@ def test_main_openapi_type_alias_mutual_recursive_typealiastype_py311(output_fil
 
 def test_main_openapi_type_alias_recursive_py311(output_file: Path) -> None:
     _run_openapi(
-        output_file,
-        "type_alias_recursive.yaml",
-        "--use-type-alias",
-        "--target-python-version",
-        "3.11",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        output_file, "type_alias_recursive.yaml", "--use-type-alias", "--target-python-version", "3.11", *_PYDANTIC_V2
     )
 
 
@@ -10326,8 +9965,7 @@ def test_main_openapi_type_alias_recursive_py312(output_file: Path) -> None:
         "3.12",
         "--use-standard-collections",
         "--use-union-operator",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
     )
 
 
@@ -10342,7 +9980,7 @@ def test_main_openapi_type_alias_recursive_pydantic_v2(output_file: Path) -> Non
     Forward references in the generic parameter must be quoted to avoid
     NameError at class definition time.
     """
-    _run_openapi(output_file, "type_alias_recursive.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "type_alias_recursive.yaml", *_PYDANTIC_V2)
 
 
 def test_main_openapi_type_alias_cross_module_collision_a(output_file: Path) -> None:
@@ -10364,22 +10002,17 @@ def test_main_openapi_type_alias_forward_ref_multiple(output_file: Path) -> None
 
 
 def test_main_openapi_byte_format(output_file: Path) -> None:
-    _run_openapi(output_file, "byte_format.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "byte_format.yaml", *_PYDANTIC_V2)
 
 
 def test_main_openapi_type_mappings_byte_to_binary(output_file: Path) -> None:
     _run_openapi(
-        output_file,
-        "type_mappings_byte_to_binary.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--type-mappings",
-        "string+byte=binary",
+        output_file, "type_mappings_byte_to_binary.yaml", *_PYDANTIC_V2, "--type-mappings", "string+byte=binary"
     )
 
 
 def test_main_openapi_unquoted_null(output_file: Path) -> None:
-    _run_openapi(output_file, "unquoted_null.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "unquoted_null.yaml", *_PYDANTIC_V2)
 
 
 def test_main_openapi_webhooks(output_file: Path) -> None:
@@ -10526,13 +10159,7 @@ def test_main_openapi_read_dynamic_anchors_in_document_order(
     it the document decides, so it is `First` in either order. The duplicated name warns either way.
     """
     with pytest.warns(SchemaResourceRefWarning, match=r"^The anchor 'T' is declared by more than one schema in "):
-        _run_openapi(
-            output_file,
-            "dynamic_ref_anchor_parse_order.yaml",
-            *("--output-model-type", "pydantic_v2.BaseModel"),
-            *extra_args,
-            *("--formatters", "builtin", "--disable-timestamp"),
-        )
+        _run_openapi(output_file, "dynamic_ref_anchor_parse_order.yaml", *_PYDANTIC_V2, *extra_args, *_BUILTIN_NO_TS)
     assert_generated_model_json_validation(
         output_file,
         "Holder",
@@ -10562,11 +10189,7 @@ def test_main_openapi_dynamic_ref_to_anchor_and_dynamic_anchor(
     """
     with pytest.warns(SchemaResourceRefWarning, match=r"^The anchor 'T' is declared by more than one schema in "):
         _run_openapi(
-            output_file,
-            "dynamic_ref_anchor_and_dynamic_anchor.yaml",
-            *("--output-model-type", "pydantic_v2.BaseModel"),
-            *extra_args,
-            *("--formatters", "builtin", "--disable-timestamp"),
+            output_file, "dynamic_ref_anchor_and_dynamic_anchor.yaml", *_PYDANTIC_V2, *extra_args, *_BUILTIN_NO_TS
         )
     assert_generated_model_json_validation(
         output_file,
@@ -10588,9 +10211,13 @@ def test_main_openapi_dynamic_anchor_of_held_document_in_document_order(output_f
         _run_openapi(
             output_file,
             "dynamic_anchor_held_document/api.yaml",
-            *("--output-model-type", "pydantic_v2.BaseModel", "--read-dynamic-anchors-in-document-order"),
-            *("--openapi-scopes", "schemas", "paths", "parameters"),
-            *("--formatters", "builtin", "--disable-timestamp"),
+            *_PYDANTIC_V2,
+            "--read-dynamic-anchors-in-document-order",
+            "--openapi-scopes",
+            "schemas",
+            "paths",
+            "parameters",
+            *_BUILTIN_NO_TS,
         )
     assert_generated_model_json_validation(
         output_file,
@@ -10611,13 +10238,7 @@ def test_main_openapi_dynamic_anchor_declared_once(output_file: Path, extra_args
     Only `First` declares `$dynamicAnchor: T`, and nothing binds `T` in the dynamic scope of `Holder`, so under the
     option the document as loaded names `First`, the anchor the parse meets without the option, too.
     """
-    _run_openapi(
-        output_file,
-        "dynamic_ref_anchor_declared_once.yaml",
-        *("--output-model-type", "pydantic_v2.BaseModel"),
-        *extra_args,
-        *("--formatters", "builtin", "--disable-timestamp"),
-    )
+    _run_openapi(output_file, "dynamic_ref_anchor_declared_once.yaml", *_PYDANTIC_V2, *extra_args, *_BUILTIN_NO_TS)
     assert_generated_model_json_validation(
         output_file,
         "Holder",
@@ -10698,12 +10319,7 @@ def test_webhooks_ref_with_external_schema(output_file: Path) -> None:
 
 
 def test_main_openapi_external_ref_with_transitive_local_ref(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "external_ref_with_transitive_local_ref/openapi.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-    )
+    _run_openapi(output_file, "external_ref_with_transitive_local_ref/openapi.yaml", *_PYDANTIC_V2)
 
 
 def _assert_external_ref_mapping_cli_parse_error(
@@ -10948,7 +10564,7 @@ def test_main_openapi_namespace_subns_ref(output_dir: Path) -> None:
 
 
 def test_main_openapi_read_only_write_only_default(output_file: Path) -> None:
-    _run_openapi(output_file, "read_only_write_only.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "read_only_write_only.yaml", *_PYDANTIC_V2)
 
 
 @pytest.mark.cli_doc(
@@ -10972,34 +10588,17 @@ def test_main_openapi_read_only_write_only_request_response(output_file: Path) -
     validation for API requests and responses without a shared base model.
     """
     _run_openapi(
-        output_file,
-        "read_only_write_only.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--read-only-write-only-model-type",
-        "request-response",
+        output_file, "read_only_write_only.yaml", *_PYDANTIC_V2, "--read-only-write-only-model-type", "request-response"
     )
 
 
 def test_main_openapi_read_only_write_only_all(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "read_only_write_only.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--read-only-write-only-model-type",
-        "all",
-    )
+    _run_openapi(output_file, "read_only_write_only.yaml", *_PYDANTIC_V2, "--read-only-write-only-model-type", "all")
 
 
 def test_main_openapi_read_only_write_only_allof(output_file: Path) -> None:
     _run_openapi(
-        output_file,
-        "read_only_write_only_allof.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--read-only-write-only-model-type",
-        "all",
+        output_file, "read_only_write_only_allof.yaml", *_PYDANTIC_V2, "--read-only-write-only-model-type", "all"
     )
 
 
@@ -11007,8 +10606,7 @@ def test_main_openapi_read_only_write_only_allof_request_response(output_file: P
     _run_openapi(
         output_file,
         "read_only_write_only_allof.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "request-response",
     )
@@ -11032,9 +10630,7 @@ def test_main_openapi_read_only_write_only_allof_member_declarations(output_file
             "allof_member_declarations_rw.yaml",
             "--read-only-write-only-model-type",
             model_type,
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *_NO_TS_BUILTIN,
         )
     for invalid_json, error_type in (('{"mid": ""}', "string_too_short"), ('{"mid": "abcd"}', "string_too_long")):
         assert_generated_model_json_invalid(
@@ -11058,9 +10654,7 @@ def test_main_openapi_read_only_write_only_extra_items_patterns(
         "--intersect-allof-keywords",
         "--read-only-write-only-model-type",
         "request-response",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
     )
     assert_output(
         "".join(f"{warning.message}\n" for warning in recwarn if issubclass(warning.category, UserWarning)),
@@ -11070,23 +10664,13 @@ def test_main_openapi_read_only_write_only_extra_items_patterns(
 
 def test_main_openapi_read_only_write_only_collision(output_file: Path) -> None:
     _run_openapi(
-        output_file,
-        "read_only_write_only_collision.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--read-only-write-only-model-type",
-        "all",
+        output_file, "read_only_write_only_collision.yaml", *_PYDANTIC_V2, "--read-only-write-only-model-type", "all"
     )
 
 
 def test_main_openapi_read_only_write_only_ref(output_file: Path) -> None:
     _run_openapi(
-        output_file,
-        "read_only_write_only_ref.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--read-only-write-only-model-type",
-        "all",
+        output_file, "read_only_write_only_ref.yaml", *_PYDANTIC_V2, "--read-only-write-only-model-type", "all"
     )
 
 
@@ -11137,9 +10721,13 @@ def test_main_openapi_keep_content_parameter_refs(output_file: Path, extra_args:
     _run_openapi(
         output_file,
         "content_parameter_refs.yaml",
-        *("--output-model-type", "pydantic_v2.BaseModel", "--openapi-scopes", "schemas", "paths", "parameters"),
+        *_PYDANTIC_V2,
+        "--openapi-scopes",
+        "schemas",
+        "paths",
+        "parameters",
         *extra_args,
-        *("--formatters", "builtin", "--disable-timestamp"),
+        *_BUILTIN_NO_TS,
         force_exec_validation=True,
     )
 
@@ -11153,9 +10741,14 @@ def test_main_openapi_boolean_parameter_schemas(output_file: Path) -> None:
     _run_openapi(
         output_file,
         "boolean_parameter_schemas.yaml",
-        *("--output-model-type", "pydantic_v2.BaseModel"),
-        *("--openapi-scopes", "schemas", "paths", "parameters", "webhooks", "--include-path-parameters"),
-        *("--formatters", "builtin", "--disable-timestamp"),
+        *_PYDANTIC_V2,
+        "--openapi-scopes",
+        "schemas",
+        "paths",
+        "parameters",
+        "webhooks",
+        "--include-path-parameters",
+        *_BUILTIN_NO_TS,
         force_exec_validation=True,
     )
 
@@ -11181,13 +10774,10 @@ def test_main_openapi_read_only_write_only_parameters(output_file: Path, extra_a
     _run_openapi(
         output_file,
         "read_only_write_only_parameters.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "request-response",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        *_BUILTIN_NO_TS,
         *extra_args,
         force_exec_validation=True,
     )
@@ -11224,8 +10814,7 @@ def test_main_openapi_read_only_write_only_external_directory(
     _run_openapi(
         output_file,
         OPEN_API_DATA_PATH / "read_only_write_only_external_directory" / input_name,
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--openapi-scopes",
         "schemas",
         "paths",
@@ -11233,8 +10822,7 @@ def test_main_openapi_read_only_write_only_external_directory(
         read_write_mode,
         "--target-python-version",
         "3.10",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -11287,8 +10875,7 @@ def test_main_openapi_read_only_write_only_double_collision(output_file: Path) -
     _run_openapi(
         output_file,
         "read_only_write_only_double_collision.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "all",
     )
@@ -11296,23 +10883,13 @@ def test_main_openapi_read_only_write_only_double_collision(output_file: Path) -
 
 def test_main_openapi_read_only_write_only_nested_allof(output_file: Path) -> None:
     _run_openapi(
-        output_file,
-        "read_only_write_only_nested_allof.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--read-only-write-only-model-type",
-        "all",
+        output_file, "read_only_write_only_nested_allof.yaml", *_PYDANTIC_V2, "--read-only-write-only-model-type", "all"
     )
 
 
 def test_main_openapi_read_only_write_only_union(output_file: Path) -> None:
     _run_openapi(
-        output_file,
-        "read_only_write_only_union.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--read-only-write-only-model-type",
-        "all",
+        output_file, "read_only_write_only_union.yaml", *_PYDANTIC_V2, "--read-only-write-only-model-type", "all"
     )
 
 
@@ -11326,8 +10903,7 @@ def test_main_openapi_read_only_write_only_url_ref(mock_httpx_get: HttpxGetMockF
     _run_openapi(
         output_file,
         "read_only_write_only_url_ref.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "all",
         "--allow-remote-refs",
@@ -11348,8 +10924,7 @@ def test_main_openapi_read_only_write_only_allof_url_ref(
     _run_openapi(
         output_file,
         "read_only_write_only_allof_url_ref.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "all",
         "--allow-remote-refs",
@@ -11359,12 +10934,7 @@ def test_main_openapi_read_only_write_only_allof_url_ref(
 
 def test_main_openapi_read_only_write_only_allof_order(output_file: Path) -> None:
     _run_openapi(
-        output_file,
-        "read_only_write_only_allof_order.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--read-only-write-only-model-type",
-        "all",
+        output_file, "read_only_write_only_allof_order.yaml", *_PYDANTIC_V2, "--read-only-write-only-model-type", "all"
     )
 
 
@@ -11372,8 +10942,7 @@ def test_main_openapi_read_only_write_only_nested_allof_order(output_file: Path)
     _run_openapi(
         output_file,
         "read_only_write_only_nested_allof_order.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "all",
     )
@@ -11383,8 +10952,7 @@ def test_main_openapi_read_only_write_only_allof_required_only(output_file: Path
     _run_openapi(
         output_file,
         "read_only_write_only_allof_required_only.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "all",
         force_exec_validation=True,
@@ -11404,8 +10972,7 @@ def test_main_openapi_read_only_write_only_mixed(output_file: Path) -> None:
     _run_openapi(
         output_file,
         "read_only_write_only_mixed.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "request-response",
     )
@@ -11413,12 +10980,7 @@ def test_main_openapi_read_only_write_only_mixed(output_file: Path) -> None:
 
 def test_main_openapi_read_only_write_only_anyof(output_file: Path) -> None:
     _run_openapi(
-        output_file,
-        "read_only_write_only_anyof.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--read-only-write-only-model-type",
-        "all",
+        output_file, "read_only_write_only_anyof.yaml", *_PYDANTIC_V2, "--read-only-write-only-model-type", "all"
     )
 
 
@@ -11426,8 +10988,7 @@ def test_main_openapi_read_only_write_only_duplicate_allof_ref(output_file: Path
     _run_openapi(
         output_file,
         "read_only_write_only_duplicate_allof_ref.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "all",
     )
@@ -11437,8 +10998,7 @@ def test_main_openapi_read_only_write_only_ref_with_desc(output_file: Path) -> N
     _run_openapi(
         output_file,
         "read_only_write_only_ref_with_desc.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "all",
     )
@@ -11448,8 +11008,7 @@ def test_main_openapi_read_only_write_only_shared_base_ref(output_file: Path) ->
     _run_openapi(
         output_file,
         "read_only_write_only_shared_base_ref.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "all",
     )
@@ -11459,8 +11018,7 @@ def test_main_openapi_read_only_write_only_empty_base(output_file: Path) -> None
     _run_openapi(
         output_file,
         "read_only_write_only_empty_base.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "all",
         force_exec_validation=True,
@@ -11484,8 +11042,7 @@ def test_main_openapi_read_only_write_only_ref_request_response(output_file: Pat
     _run_openapi(
         output_file,
         "read_only_write_only_ref_request_response.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "request-response",
         force_exec_validation=True,
@@ -11533,8 +11090,7 @@ def test_main_openapi_read_only_write_only_variant_graph(
             "read_only_write_only_variant_graph.yaml",
             "--dedupe-request-response-variants",
             *BACKEND_GOLDEN_TARGET_ARGS,
-            "--formatters",
-            "builtin",
+            *_BUILTIN,
             "--output-model-type",
             output_model_type,
             "--read-only-write-only-model-type",
@@ -11772,8 +11328,7 @@ def test_main_openapi_read_only_write_only_variant_graph_default(output_file: Pa
             output_file,
             "read_only_write_only_variant_graph.yaml",
             *BACKEND_GOLDEN_TARGET_ARGS,
-            "--formatters",
-            "builtin",
+            *_BUILTIN,
             "--output-model-type",
             output_model_type,
             "--read-only-write-only-model-type",
@@ -11796,8 +11351,7 @@ def test_main_openapi_read_only_write_only_variant_graph_schema_validators(
         output_file,
         "read_only_write_only_variant_graph.yaml",
         *BACKEND_GOLDEN_TARGET_ARGS,
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         "--output-model-type",
         DataModelType.PydanticV2BaseModel.value,
         "--generate-schema-validators",
@@ -11872,9 +11426,7 @@ def test_main_openapi_all_exports_scope_package_cycle(output_dir: Path) -> None:
         "dot_notation_inheritance.yaml",
         "--all-exports-scope",
         "recursive",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -11903,9 +11455,7 @@ def test_main_openapi_all_exports_scope_package_cycle_output_model_types(
         output_model_type,
         "--all-exports-scope",
         "recursive",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -11924,8 +11474,7 @@ def test_main_openapi_dot_notation_collapse_reuse_models(extra_args: list[str], 
     _run_openapi(
         output_dir,
         "dot_notation_collapse_reuse_models.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--reuse-model",
         "--collapse-reuse-models",
         "--disable-timestamp",
@@ -11940,8 +11489,7 @@ def test_main_openapi_collapse_root_models_module_named_field(output_dir: Path) 
     _run_openapi(
         output_dir,
         "collapse_root_models_module_named_field.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--collapse-root-models",
         "--disable-timestamp",
         runtime_validation_module="core.v1",
@@ -11969,8 +11517,7 @@ def test_main_openapi_collapse_root_models_ref_cycle_alias(output_file: Path, fo
     _run_openapi(
         output_file,
         input_path,
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--collapse-root-models",
         "--disable-timestamp",
         "--formatters",
@@ -12115,8 +11662,7 @@ def test_main_openapi_collapse_root_models_name_strategy_modular(
     _run_openapi(
         output_dir,
         COLLAPSE_NAME_STRATEGY_DATA_PATH / input_name,
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--collapse-root-models",
         "--collapse-root-models-name-strategy",
         strategy,
@@ -12217,8 +11763,7 @@ def test_main_openapi_collapse_shared_parent_wrappers_modular(
         _run_openapi(
             output_dir,
             COLLAPSE_NAME_STRATEGY_DATA_PATH / input_name,
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *_PYDANTIC_V2,
             "--collapse-root-models",
             "--collapse-root-models-name-strategy",
             strategy,
@@ -12391,8 +11936,7 @@ def test_main_openapi_collapse_root_models_child_reused_inner_in_tree_scope(outp
     _run_openapi(
         output_dir,
         COLLAPSE_NAME_STRATEGY_DATA_PATH / "reused_inner_in_cycle.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--collapse-root-models",
         "--collapse-root-models-name-strategy",
         "child",
@@ -12472,9 +12016,7 @@ def test_main_openapi_reuse_model_cross_module_users(
         *reuse_args,
         "--target-python-version",
         "3.10",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
     users = (("z", "Holder"), ("", "Top")) if input_file == "reuse_model_cross_module_users.yaml" else ()
@@ -12663,9 +12205,7 @@ def test_main_openapi_cross_module_evaluated_alias(
         "--target-python-version",
         "3.10",
         *extra_args,
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        *_BUILTIN_NO_TS,
         force_exec_validation=True,
     )
     lines = []
@@ -12715,9 +12255,7 @@ def test_main_openapi_reuse_scope_tree_imports(input_file: str, output_model_typ
         "--reuse-model",
         "--reuse-scope",
         "tree",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -12770,9 +12308,7 @@ def test_main_openapi_reuse_scope_tree_shared_class_names(
         "--reuse-scope",
         "tree",
         *extra_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
     components = yaml.safe_load(input_path.read_text())["components"]
@@ -12800,9 +12336,7 @@ def test_main_openapi_generic_base_class_package_cycle(output_dir: Path) -> None
         "--use-generic-base-class",
         "--extra-fields",
         "forbid",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -12816,15 +12350,12 @@ def test_main_openapi_reuse_model_collapsed_alias_enum(output_dir: Path) -> None
     _run_openapi(
         output_dir,
         "reuse_model_collapsed_alias_enum.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--reuse-model",
         "--collapse-root-models",
         "--collapse-root-models-name-strategy",
         "parent",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
         runtime_validation_module="z",
         runtime_validation_model_name="Holder",
@@ -12864,8 +12395,7 @@ def test_main_openapi_exact_imports_ancestor_package(output_dir: Path) -> None:
     _run_openapi(
         output_dir,
         "exact_imports_ancestor_package.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--target-python-version",
         "3.10",
         "--use-exact-imports",
@@ -12889,8 +12419,7 @@ def test_main_openapi_strict_types_field_constraints_pydantic_v2(output_file: Pa
     _run_openapi(
         output_file,
         "strict_types_field_constraints.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--field-constraints",
         "--strict-types",
         "int",
@@ -12958,11 +12487,8 @@ def test_main_openapi_circular_imports_pattern_properties_ref(output_dir: Path) 
         output_dir,
         "circular_imports_pattern_properties_ref.yaml",
         "--generate-schema-validators",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_PYDANTIC_V2,
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
         runtime_validation_module="a",
         runtime_validation_model_name="Services",
@@ -13133,9 +12659,7 @@ def test_main_enum_builtin_conflict(output_file: Path) -> None:
 )
 def test_main_builtin_type_field_names(output_file: Path, extra_args: list[str]) -> None:
     with freeze_time(TIMESTAMP):
-        _run_openapi(
-            output_file, "builtin_type_field_names.yaml", "--output-model-type", "pydantic_v2.BaseModel", *extra_args
-        )
+        _run_openapi(output_file, "builtin_type_field_names.yaml", *_PYDANTIC_V2, *extra_args)
 
 
 @pytest.mark.parametrize(
@@ -13188,38 +12712,24 @@ def test_main_openapi_use_status_code_in_response_name(output_file: Path) -> Non
 
 @freeze_time(TIMESTAMP)
 def test_main_openapi_request_bodies_scope(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "request_bodies_scope.yaml",
-        "--openapi-scopes",
-        "requestbodies",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-    )
+    _run_openapi(output_file, "request_bodies_scope.yaml", "--openapi-scopes", "requestbodies", *_PYDANTIC_V2)
 
 
 @freeze_time(TIMESTAMP)
 def test_main_openapi_request_bodies_scope_with_ref(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "request_bodies_scope_with_ref.yaml",
-        "--openapi-scopes",
-        "requestbodies",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-    )
+    _run_openapi(output_file, "request_bodies_scope_with_ref.yaml", "--openapi-scopes", "requestbodies", *_PYDANTIC_V2)
 
 
 def test_main_openapi_x_property_names(output_file: Path) -> None:
-    _run_openapi(output_file, "x_property_names.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "x_property_names.yaml", *_PYDANTIC_V2)
 
 
 def test_main_openapi_x_property_names_non_dict(output_file: Path) -> None:
-    _run_openapi(output_file, "x_property_names_non_dict.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "x_property_names_non_dict.yaml", *_PYDANTIC_V2)
 
 
 def test_main_openapi_x_property_names_false(output_file: Path) -> None:
-    _run_openapi(output_file, "x_property_names_false.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "x_property_names_false.yaml", *_PYDANTIC_V2)
 
 
 def test_main_openapi_query_parameter_without_name(output_file: Path) -> None:
@@ -13236,8 +12746,7 @@ def test_query_parameters_with_model_config(output_file: Path) -> None:
     _run_openapi(
         output_file,
         "query_parameters_with_config.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--openapi-scopes",
         "schemas",
         "paths",
@@ -13422,13 +12931,7 @@ def test_main_openapi_include_schemas_selects(output_file: Path, args: list[str]
     too. Letter case counts on every OS, and a discriminator parent brings the subtype its ``mapping`` names.
     """
     _run_openapi(
-        output_file,
-        INCLUDE_SCHEMAS_INPUT,
-        *args,
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--disable-timestamp",
-        force_exec_validation=True,
+        output_file, INCLUDE_SCHEMAS_INPUT, *args, *_PYDANTIC_V2, "--disable-timestamp", force_exec_validation=True
     )
 
 
@@ -13463,8 +12966,7 @@ def test_main_openapi_include_schemas_selects_discriminator_mapping(output_file:
         output_file,
         "include_schemas/discriminator.yaml",
         *args,
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--disable-timestamp",
         force_exec_validation=True,
     )
@@ -13476,8 +12978,7 @@ def test_main_openapi_include_schemas_selects_with_an_external_document(output_f
         "include_schemas/external.yaml",
         "--openapi-include-schemas",
         "Wanted",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         force_exec_validation=True,
     )
 
@@ -13516,8 +13017,7 @@ def test_main_openapi_paths_keys_that_are_not_path_items(output_file: Path, scop
         output_file,
         "paths_non_path_keys.yaml",
         *scope_args,
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--disable-timestamp",
         force_exec_validation=True,
     )
@@ -13535,8 +13035,7 @@ def test_main_openapi_paths_parameters_by_local_reference(output_file: Path, sco
         output_file,
         "paths_parameters_local_ref.yaml",
         *scope_args,
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--disable-timestamp",
         force_exec_validation=True,
     )
@@ -13579,7 +13078,7 @@ def test_main_openapi_include_option_warning_without_its_scope(scope: str, other
 
 
 def test_main_openapi_deprecated_field(output_file: Path) -> None:
-    _run_openapi(output_file, "deprecated_field.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "deprecated_field.yaml", *_PYDANTIC_V2)
 
 
 @pytest.mark.parametrize("target_pydantic_version", TARGET_PYDANTIC_VERSION_CASES)
@@ -13587,8 +13086,7 @@ def test_main_openapi_deprecated_field_pydantic26(output_file: Path, target_pyda
     _run_openapi(
         output_file,
         "deprecated_field.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--target-python-version",
         "3.10",
         *target_pydantic_args(target_pydantic_version),
@@ -13602,15 +13100,14 @@ def test_main_openapi_recursive_ref_discriminator(output_file: Path) -> None:
 
 
 def test_main_openapi_recursive_ref_discriminator_pydantic_v2(output_file: Path) -> None:
-    _run_openapi(output_file, "recursive_ref_discriminator.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "recursive_ref_discriminator.yaml", *_PYDANTIC_V2)
 
 
 def test_main_openapi_recursive_ref_discriminator_request_response(output_file: Path) -> None:
     _run_openapi(
         output_file,
         "recursive_ref_discriminator.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "request-response",
         "--dedupe-request-response-variants",
@@ -13628,8 +13125,7 @@ def test_main_openapi_recursive_ref_discriminator_request_response_default(
     _run_openapi(
         output_file,
         "recursive_ref_discriminator.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "request-response",
         expected_exit=Exit.ERROR,
@@ -13656,11 +13152,8 @@ def test_main_openapi_read_only_write_only_nullable_enum_reference(output_file: 
         output_file,
         "read_only_write_only_nullable_enum_reference.yaml",
         *dedupe_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_NO_TS_BUILTIN,
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "request-response",
         force_exec_validation=True,
@@ -13685,11 +13178,8 @@ def test_main_openapi_read_only_write_only_all_reentrant_additional_properties_d
     _run_openapi(
         output_file,
         "read_only_write_only_reentrant_additional_properties.yaml",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_NO_TS_BUILTIN,
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "all",
         force_exec_validation=True,
@@ -13739,11 +13229,8 @@ def test_main_openapi_read_only_write_only_allof_parent_inline_models(output_fil
         output_file,
         "read_only_write_only_allof_parent_inline_models.yaml",
         *extra_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_NO_TS_BUILTIN,
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "request-response",
         force_exec_validation=True,
@@ -13759,17 +13246,12 @@ def test_main_openapi_read_only_write_only_allof_parent_inline_models(output_fil
 
 
 def test_main_openapi_dynamic_ref(output_file: Path) -> None:
-    _run_openapi(output_file, "dynamic_ref.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "dynamic_ref.yaml", *_PYDANTIC_V2)
 
 
 def test_main_openapi_dynamic_ref_request_response(output_file: Path) -> None:
     _run_openapi(
-        output_file,
-        "dynamic_ref.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--read-only-write-only-model-type",
-        "request-response",
+        output_file, "dynamic_ref.yaml", *_PYDANTIC_V2, "--read-only-write-only-model-type", "request-response"
     )
     assert_generated_model_json_validation(
         output_file,
@@ -13781,14 +13263,14 @@ def test_main_openapi_dynamic_ref_request_response(output_file: Path) -> None:
 
 
 def test_main_openapi_dynamic_ref_external_generic(output_file: Path) -> None:
-    _run_openapi(output_file, "dynamic_ref_external_generic/api.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "dynamic_ref_external_generic/api.yaml", *_PYDANTIC_V2)
     assert_generated_model_json_validation(
         output_file, "StrList", valid_json='["one"]', invalid_json="[1]", expected_error_type="string_type"
     )
 
 
 def test_main_openapi_dynamic_ref_component_anchors(output_file: Path) -> None:
-    _run_openapi(output_file, "dynamic_ref_component_anchors/api.yaml", "--output-model-type", "pydantic_v2.BaseModel")
+    _run_openapi(output_file, "dynamic_ref_component_anchors/api.yaml", *_PYDANTIC_V2)
     assert_generated_model_json_validation(
         output_file, "IntList", valid_json="[1, 2]", invalid_json='["one"]', expected_error_type="int_parsing"
     )
@@ -13801,13 +13283,7 @@ def test_main_openapi_component_embedded_ids(output_file: Path) -> None:
     """
     with pytest.warns(SchemaResourceRefWarning) as warning_records:
         _run_openapi(
-            output_file,
-            "component_embedded_ids/api.yaml",
-            "--openapi-scopes",
-            "schemas",
-            "paths",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            output_file, "component_embedded_ids/api.yaml", "--openapi-scopes", "schemas", "paths", *_PYDANTIC_V2
         )
     assert_warnings_contain(
         warning_records,
@@ -13839,13 +13315,7 @@ def test_main_openapi_component_embedded_ids_inferred_input_type(output_file: Pa
 
 
 def test_main_openapi_component_embedded_remote_ids(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "component_embedded_ids/remote.yaml",
-        "--no-allow-remote-refs",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-    )
+    _run_openapi(output_file, "component_embedded_ids/remote.yaml", "--no-allow-remote-refs", *_PYDANTIC_V2)
 
 
 @pytest.mark.parametrize(
@@ -13881,15 +13351,7 @@ def test_main_openapi_component_embedded_id_absolute_ref(
         if case == "not-found"
         else contextlib.nullcontext(),
     ):
-        _run_openapi(
-            output_file,
-            "component_embedded_ids/remote.yaml",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            *extra_args,
-        )
+        _run_openapi(output_file, "component_embedded_ids/remote.yaml", *_PYDANTIC_V2, *_BUILTIN, *extra_args)
     assert_httpx_get_kwargs(httpx_get_mock, call_count=0 if status is None else 1)
 
 
@@ -13937,14 +13399,7 @@ def test_main_openapi_component_embedded_id_own_url_ref(
 
 
 def test_main_openapi_component_embedded_urn_id(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "component_embedded_urn_id.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--formatters",
-        "builtin",
-    )
+    _run_openapi(output_file, "component_embedded_urn_id.yaml", *_PYDANTIC_V2, *_BUILTIN)
 
 
 @pytest.mark.parametrize(
@@ -13974,8 +13429,7 @@ def test_main_openapi_operation_schema_resources(option: str, model_type: str, o
             "webhooks",
             "--output-model-type",
             model_type,
-            "--formatters",
-            "builtin",
+            *_BUILTIN,
             *(["--read-refs-in-their-resources"] if option == "option" else []),
         )
 
@@ -13993,24 +13447,14 @@ def test_main_openapi_anchor_of_component_by_document_url(document: str, option:
         _run_openapi(
             output_file,
             OPEN_API_DATA_PATH / document,
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
+            *_PYDANTIC_V2,
+            *_BUILTIN,
             *(["--read-refs-in-their-resources"] if option == "option" else []),
         )
 
 
 def test_main_openapi_anchor_refs(output_file: Path) -> None:
-    _run_openapi(
-        output_file,
-        "anchor_refs.yaml",
-        "--openapi-scopes",
-        "schemas",
-        "paths",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-    )
+    _run_openapi(output_file, "anchor_refs.yaml", "--openapi-scopes", "schemas", "paths", *_PYDANTIC_V2)
     assert_generated_model_json_validation(
         output_file,
         "Other",
@@ -14034,11 +13478,8 @@ def test_main_openapi_anchor_refs_in_referenced_object_documents(output_file: Pa
         "schemas",
         "paths",
         "parameters",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        *_PYDANTIC_V2,
+        *_BUILTIN_NO_TS,
     )
     assert_generated_model_json_validation(
         output_file,
@@ -14063,11 +13504,8 @@ def test_main_openapi_anchor_refs_in_path_item_document(output_file: Path) -> No
         "schemas",
         "paths",
         "parameters",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        *_PYDANTIC_V2,
+        *_BUILTIN_NO_TS,
     )
     assert_generated_model_json_validation(
         output_file,
@@ -14091,11 +13529,8 @@ def test_main_openapi_anchor_refs_in_path_item_document_that_holds_itself(output
         "schemas",
         "paths",
         "parameters",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        *_PYDANTIC_V2,
+        *_BUILTIN_NO_TS,
     )
     assert_generated_model_json_validation(
         output_file,
@@ -14119,11 +13554,8 @@ def test_main_openapi_reference_object_siblings(output_file: Path) -> None:
         "schemas",
         "paths",
         "parameters",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        *_PYDANTIC_V2,
+        *_BUILTIN_NO_TS,
     )
     assert_generated_model_json_validation(
         output_file,
@@ -14143,15 +13575,7 @@ def test_main_openapi_reference_object_siblings(output_file: Path) -> None:
 
 def test_main_openapi_json_pointer_boolean_key(output_file: Path) -> None:
     with pytest.warns(DanglingRefWarning, match=r"Unresolved local \$ref"):
-        _run_openapi(
-            output_file,
-            "json_pointer_boolean_key.yaml",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-        )
+        _run_openapi(output_file, "json_pointer_boolean_key.yaml", *_PYDANTIC_V2, *_BUILTIN_NO_TS)
 
 
 def test_main_openapi_json_pointer_integer_keys(output_file: Path) -> None:
@@ -14160,15 +13584,7 @@ def test_main_openapi_json_pointer_integer_keys(output_file: Path) -> None:
     A token names the integer key it spells when the map has no such string key, with and without an escaped `/` in
     the pointer; up to 0.88.0 both references resolved to `Any` with an unresolved `$ref` warning.
     """
-    _run_openapi(
-        output_file,
-        "json_pointer_integer_keys.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
-    )
+    _run_openapi(output_file, "json_pointer_integer_keys.yaml", *_PYDANTIC_V2, *_BUILTIN_NO_TS)
     assert_generated_model_json_validation(
         output_file,
         "Created",
@@ -14310,13 +13726,7 @@ def test_main_openapi_read_escaped_ref_pointers(output_file: Path, extra_args: l
     declared. Without the option each reference gets a copy named after the escaped text (`Line20Item`, `Tax1rate`,
     `Field5025`); with it each names the component's model, named after the decoded name.
     """
-    _run_openapi(
-        output_file,
-        "escaped_ref_pointers.yaml",
-        *("--output-model-type", "pydantic_v2.BaseModel"),
-        *extra_args,
-        *("--formatters", "builtin", "--disable-timestamp"),
-    )
+    _run_openapi(output_file, "escaped_ref_pointers.yaml", *_PYDANTIC_V2, *extra_args, *_BUILTIN_NO_TS)
     assert_generated_model_json_validation(
         output_file,
         "Order",
@@ -14352,11 +13762,14 @@ def test_main_openapi_api_scope_name_map_spellings(
         _run_openapi(
             output_file,
             "escaped_ref_pointers.yaml",
-            *("--output-model-type", "pydantic_v2.BaseModel", "--openapi-scopes", "schemas", "api"),
+            *_PYDANTIC_V2,
+            "--openapi-scopes",
+            "schemas",
+            "api",
             *extra_args,
             "--model-name-map",
             '{"#/components/schemas/Line Item": "LineEntry", "#/components/schemas/tax~1rate": "Rate"}',
-            *("--formatters", "builtin", "--disable-timestamp"),
+            *_BUILTIN_NO_TS,
         )
     assert_warnings_contain(warning_records, *warned)
     assert_warnings_do_not_contain(warning_records, *not_warned)
@@ -14372,8 +13785,7 @@ def test_main_openapi_allof_array_ref_no_duplicate_model(output_file: Path) -> N
     _run_openapi(
         output_file,
         "allof_array_ref_override.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--use-standard-collections",
         "--use-union-operator",
         "--use-schema-description",
@@ -14391,8 +13803,7 @@ def test_ref_merge_parameters(output_file: Path) -> None:
     _run_openapi(
         output_file,
         "ref_merge_parameters.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--use-frozen-field",
         "--use-annotated",
         "--openapi-scopes",
@@ -14411,8 +13822,7 @@ def test_main_reuse_model_with_type_alias(output_file: Path) -> None:
     _run_openapi(
         output_file,
         "reuse_model_with_type_alias.json",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--target-python-version",
         "3.14",
         "--reuse-model",
@@ -14821,8 +14231,7 @@ def test_numeric_union_preserves_nullable_warning(output_file: Path, entrypoint:
                 "--field-constraints",
                 "--schema-version-mode",
                 "strict",
-                "--formatters",
-                "builtin",
+                *_BUILTIN,
             )
         else:
             run_generate_file_and_assert(
@@ -14865,9 +14274,7 @@ def test_main_openapi_api_scope_parameter_type_aliases(
         "api_scope_parameter_type_aliases.yaml",
         "--openapi-scopes",
         "api",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         *(extra_args if "--target-python-version" in extra_args else [*extra_args, "--target-python-version", "3.10"]),
         *(["--use-type-alias"] if use_type_alias else []),
         force_exec_validation=True,
@@ -14890,11 +14297,8 @@ def test_main_openapi_api_scope_parameter_type_aliases_modules(output_dir: Path,
         "api_scope_parameter_type_aliases_mixed.yaml",
         "--openapi-scopes",
         "api",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_NO_TS_BUILTIN,
+        *_PYDANTIC_V2,
         "--target-python-version",
         "3.10",
         *extra_args,
@@ -14920,11 +14324,8 @@ def test_main_openapi_api_scope_path_names(output_file: Path, extra_args: list[s
         "--openapi-scopes",
         "schemas",
         "api",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_PYDANTIC_V2,
+        *_NO_TS_BUILTIN,
         *extra_args,
         force_exec_validation=True,
     )
@@ -14940,11 +14341,8 @@ def test_main_openapi_api_scope_ref_siblings(output_file: Path, schema_version: 
         "api",
         "--schema-version",
         schema_version,
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_PYDANTIC_V2,
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -14956,11 +14354,8 @@ def test_main_openapi_api_scope_external_boolean_schema(output_file: Path) -> No
         "--openapi-scopes",
         "schemas",
         "api",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_PYDANTIC_V2,
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -14973,11 +14368,8 @@ def test_main_openapi_self_spelled_external_reference(output_file: Path) -> None
         "schemas",
         "paths",
         "parameters",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_PYDANTIC_V2,
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
@@ -15135,8 +14527,7 @@ def test_main_openapi_ignored_content_type_header_refs(output_file: Path) -> Non
         "--openapi-scopes",
         "schemas",
         "api",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -15164,8 +14555,7 @@ def test_main_openapi_typed_dict_extra_items_final_name(
         OPEN_API_DATA_PATH / "typed_dict_extra_items_final_name" / input_name,
         "--output-model-type",
         "typing.TypedDict",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         *extra_args,
         force_exec_validation=True,
     )
@@ -15182,14 +14572,7 @@ def test_main_openapi_typed_dict_extra_items_modules(output_dir: Path) -> None:
     """
     input_path = OPEN_API_DATA_PATH / "typed_dict_extra_items_final_name" / "modules.yaml"
     _run_openapi(
-        output_dir,
-        input_path,
-        "--output-model-type",
-        "typing.TypedDict",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
-        force_exec_validation=True,
+        output_dir, input_path, "--output-model-type", "typing.TypedDict", *_BUILTIN_NO_TS, force_exec_validation=True
     )
     document = yaml.safe_load(input_path.read_text(encoding="utf-8"))
     payloads = json.loads((DATA_PATH / "payloads" / "typed_dict_extra_items_modules.json").read_text())
@@ -15258,8 +14641,7 @@ def test_main_openapi_typed_dict_functional_forward_references(
         TYPED_DICT_FUNCTIONAL_FORWARD_REFERENCES_PATH / f"{input_name}.yaml",
         "--output-model-type",
         "typing.TypedDict",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         *extra_args,
         force_exec_validation=True,
     )
@@ -15285,8 +14667,7 @@ def test_main_openapi_typed_dict_functional_forward_references_payloads(
         input_path,
         "--output-model-type",
         "typing.TypedDict",
-        "--formatters",
-        "builtin",
+        *_BUILTIN,
         *extra_args,
         skip_code_validation=True,
     )
@@ -15346,11 +14727,8 @@ def test_main_openapi_read_nullable_beside_type_list(output_file: Path, extra_ar
         "schema_intersection/null_multiple_types_oas30.yaml",
         *extra_args,
         "--use-missing-sentinel",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        *_PYDANTIC_V2,
+        *_BUILTIN_NO_TS,
         force_exec_validation=True,
     )
 
@@ -15372,9 +14750,7 @@ def test_main_openapi_reference_to_component_without_model(output_model: str, ou
         "ref_siblings_recursive_target/schema.yaml",
         "--output-model-type",
         output_model,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
     if output_model == DataModelType.PydanticV2BaseModel.value:
@@ -15410,9 +14786,7 @@ def test_main_openapi_reference_to_component_without_model_mapped(output_model: 
         output_model,
         "--external-ref-mapping",
         "shrubs.yaml=shared.models",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
     )
 
 
@@ -15448,11 +14822,8 @@ def test_main_openapi_ref_components_as_definitions(output_file: Path, extra_arg
         output_file,
         "ref_siblings_recursive_target/schema.yaml",
         *extra_args,
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        *_PYDANTIC_V2,
+        *_BUILTIN_NO_TS,
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
@@ -15472,14 +14843,7 @@ def test_main_openapi_collapse_root_models_package_init(output_dir: Path) -> Non
     models of the top-level module ``third``; up to 0.88.0 it wrote ``from . import third``, which does not import
     (#5465).
     """
-    _run_openapi(
-        output_dir,
-        "collapse_root_models_package_init.yaml",
-        "--collapse-root-models",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
-    )
+    _run_openapi(output_dir, "collapse_root_models_package_init.yaml", "--collapse-root-models", *_NO_TS_BUILTIN)
 
 
 def test_main_openapi_generic_base_class_other_packages(output_dir: Path) -> None:
@@ -15494,9 +14858,7 @@ def test_main_openapi_generic_base_class_other_packages(output_dir: Path) -> Non
         "--use-generic-base-class",
         "--extra-fields",
         "forbid",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
     )
 
 
@@ -15510,14 +14872,7 @@ def test_main_openapi_discriminator_typed_mapping_keys(output_file: Path) -> Non
     the keys as the ``Literal`` values the first unions wrote, so they agree with them on every tag.
     """
     _run_openapi(
-        output_file,
-        "discriminator_typed_mapping_keys.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
-        force_exec_validation=True,
+        output_file, "discriminator_typed_mapping_keys.yaml", *_PYDANTIC_V2, *_NO_TS_BUILTIN, force_exec_validation=True
     )
     assert_generated_model_json_validation(
         output_file,
@@ -15559,9 +14914,7 @@ def test_main_openapi_discriminator_typed_mapping_keys_msgspec(output_file: Path
             "--output-model-type",
             "msgspec.Struct",
             "--use-msgspec-tagged-unions",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *_NO_TS_BUILTIN,
             force_exec_validation=True,
         )
     assert_output(
@@ -15626,9 +14979,7 @@ def test_main_openapi_merge_shared_variant_tags(
             "--output-model-type",
             output_model_type,
             *extra_args,
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *_NO_TS_BUILTIN,
             force_exec_validation=True,
         )
     assert_output(
@@ -15674,9 +15025,7 @@ def test_main_openapi_merge_shared_variant_tags_nested(output_file: Path, output
         "--output-model-type",
         output_model_type,
         "--merge-shared-variant-tags",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
@@ -15736,7 +15085,7 @@ def test_main_openapi_merge_shared_variant_tags_nested_clash(
             "discriminator_merged_variant_tags_nested_clash.yaml",
             *("--output-model-type", output_model_type, "--merge-shared-variant-tags"),
             *extra_args,
-            *("--disable-timestamp", "--formatters", "builtin"),
+            *_NO_TS_BUILTIN,
             force_exec_validation=True,
         )
     assert_output(
@@ -15807,9 +15156,10 @@ def test_main_openapi_merge_shared_variant_tags_limits(output_file: Path, name: 
         _run_openapi(
             output_file,
             OPEN_API_DATA_PATH / f"{name}.yaml",
-            *("--output-model-type", "pydantic_v2.BaseModel", "--merge-shared-variant-tags"),
+            *_PYDANTIC_V2,
+            "--merge-shared-variant-tags",
             *extra_args,
-            *("--disable-timestamp", "--formatters", "builtin"),
+            *_NO_TS_BUILTIN,
             force_exec_validation=True,
         )
     assert_output(
@@ -15878,9 +15228,7 @@ def test_main_openapi_skip_path_extension_keys(
         "paths",
         "parameters",
         *extra_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -15948,7 +15296,7 @@ def test_main_openapi_use_enum_field_as_literal_in_operations(
         "operation_enums_as_literal.yaml",
         *("--output-model-type", output_model_type, "--openapi-scopes", "schemas", "paths"),
         *extra_args,
-        *("--disable-timestamp", "--formatters", "builtin"),
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -16022,7 +15370,7 @@ def test_main_openapi_dedupe_numbered_request_response_variants(
         OPEN_API_DATA_PATH / f"{input_name}.yaml",
         *("--output-model-type", output_model_type, "--read-only-write-only-model-type", mode),
         *extra_args,
-        *("--disable-timestamp", "--formatters", "builtin"),
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -16067,9 +15415,7 @@ def test_main_openapi_keep_first_character_of_path_keys(
         "paths",
         "parameters",
         *extra_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
     if output_model_type == "pydantic_v2.BaseModel" and extra_args:
@@ -16123,9 +15469,7 @@ def test_main_openapi_singularize_last_word_of_item_names(
         "--output-model-type",
         output_model_type,
         *extra_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
     if output_model_type == "pydantic_v2.BaseModel" and extra_args == ["--singularize-last-word-of-item-names"]:
@@ -16182,12 +15526,9 @@ def test_main_openapi_keep_singular_words_in_item_names(output_file: Path, extra
     _run_openapi(
         output_file,
         "keep_singular_words_in_item_names.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         *extra_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
 
@@ -16207,9 +15548,7 @@ def test_main_openapi_read_schema_version_per_document(output_file: Path, extra_
         "ref_sibling_unique_items_oas31.yaml",
         *extra_args,
         "--generate-schema-validators",
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
     if extra_args:
@@ -16240,13 +15579,7 @@ def test_main_openapi_read_schema_version_per_document_external_item_schema(
     3.1 document's version reads it, which has no ``itemSchema``, and the response has no model.
     """
     _run_openapi(
-        output_file,
-        "item_schema_external_32/root.yaml",
-        *extra_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
-        force_exec_validation=True,
+        output_file, "item_schema_external_32/root.yaml", *extra_args, *_NO_TS_BUILTIN, force_exec_validation=True
     )
     if "--read-schema-version-per-document" in extra_args:
         assert_generated_model_json_validation(
@@ -16287,13 +15620,7 @@ def test_main_openapi_ignore_ref_siblings_by_schema_version(output_file: Path, e
     ``data`` as ``bytes`` and ``maxLength`` constrains ``note``.
     """
     _run_openapi(
-        output_file,
-        "ref_siblings_ignored_oas30.yaml",
-        *extra_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
-        force_exec_validation=True,
+        output_file, "ref_siblings_ignored_oas30.yaml", *extra_args, *_NO_TS_BUILTIN, force_exec_validation=True
     )
     if extra_args:
         assert_generated_model_json_validation(
@@ -16338,14 +15665,11 @@ def test_main_openapi_allof_member_parts_request_response(output_file: Path, ext
     _run_openapi(
         output_file,
         "allof_member_parts_request_response.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--read-only-write-only-model-type",
         "request-response",
         *extra_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
     )
 
 
@@ -16422,9 +15746,7 @@ def test_main_openapi_naming_strategy_definitions_first(
         "--output-model-type",
         output_model_type,
         *extra_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
     if extra_args == ["--naming-strategy", "definitions-first"] and output_model_type == "pydantic_v2.BaseModel":
@@ -16503,9 +15825,7 @@ def test_main_openapi_naming_strategy_enclosing_model(
         "--output-model-type",
         output_model_type,
         *extra_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
     if extra_args == ["--naming-strategy", "enclosing-model"] and output_model_type == "pydantic_v2.BaseModel":
@@ -16636,9 +15956,7 @@ def test_main_openapi_name_allof_union_members_after_branches(
         "--output-model-type",
         output_model_type,
         *extra_args,
-        "--disable-timestamp",
-        "--formatters",
-        "builtin",
+        *_NO_TS_BUILTIN,
         force_exec_validation=True,
     )
     if extra_args == ["--name-allof-union-members-after-branches", "--infer-union-variant-names"] and (
@@ -16721,9 +16039,7 @@ def test_main_openapi_name_allof_union_members_after_branches_nested(
             "--name-allof-union-members-after-branches",
             "--distribute-allof-over-unions",
             *extra_args,
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *_NO_TS_BUILTIN,
             force_exec_validation=True,
         )
 
@@ -16806,14 +16122,12 @@ def test_main_openapi_binary_request_body_pattern_warning(
         _run_openapi(
             output_file,
             input_file,
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *_PYDANTIC_V2,
             "--openapi-scopes",
             "schemas",
             "api",
             "--use-annotated",
-            "--formatters",
-            "builtin",
+            *_BUILTIN,
             *target_pydantic_args(target_pydantic_version),
             force_exec_validation=True,
             skip_code_validation=refused or not installed_pydantic_runs_target(target_pydantic_version),
@@ -16853,7 +16167,7 @@ components:
         encoding="utf-8",
     )
 
-    _run_openapi(output_file, input_path, "--disable-timestamp", "--formatters", "builtin")
+    _run_openapi(output_file, input_path, *_NO_TS_BUILTIN)
 
 
 def test_main_openapi_path_level_parameters_that_are_not_objects(
@@ -16925,9 +16239,7 @@ def test_directory_input_same_named_files_order(
         )
     for reverse in (False, True):
         with directory_listing(reverse=reverse):
-            _run_openapi(
-                tmp_path / f"model-{reverse}", specs, "--disable-timestamp", "--formatters", "builtin", name="model"
-            )
+            _run_openapi(tmp_path / f"model-{reverse}", specs, *_NO_TS_BUILTIN, name="model")
 
 
 @pytest.mark.parametrize("in_place", [pytest.param(False, id="separate-output"), pytest.param(True, id="in-place")])
@@ -17073,9 +16385,7 @@ def test_x_python_type_names_definition(output_model: str, output_file: Path) ->
         "x_python_type_names_definition.yaml",
         "--output-model-type",
         output_model,
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        *_BUILTIN_NO_TS,
         force_exec_validation=True,
     )
     payload = {"stock": {"p": {"code": "c"}}, "suppliers": {"s": {"name": "n"}}}
@@ -17112,9 +16422,7 @@ def test_x_python_type_names_definition_paths_scope(output_model: str, output_fi
         "paths",
         "--output-model-type",
         output_model,
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        *_BUILTIN_NO_TS,
         force_exec_validation=True,
     )
     for model_name, payload in (
@@ -17392,9 +16700,7 @@ def test_main_openapi_bool_before_float_nullable_nested(options: tuple[str, ...]
         *options,
         "--target-python-version",
         "3.11",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        *_BUILTIN_NO_TS,
         force_exec_validation=True,
     )
 
@@ -17404,12 +16710,9 @@ def test_main_openapi_nested_object_default_runtime_imports(output_file: Path) -
     _run_openapi(
         output_file,
         "nested_object_default_runtime_imports.yaml",
-        "--output-model-type",
-        "pydantic_v2.BaseModel",
+        *_PYDANTIC_V2,
         "--strict-types",
         "datetime",
-        "--formatters",
-        "builtin",
-        "--disable-timestamp",
+        *_BUILTIN_NO_TS,
         force_exec_validation=True,
     )
