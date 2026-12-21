@@ -1151,7 +1151,7 @@ def test_main_openapi_msgspec_enum_unions_subclass_values() -> None:
     }
     with capture_warnings() as recorded:
         run_generate_and_assert(
-            input_={
+            {
                 "openapi": "3.1.0",
                 "info": {"title": "levels", "version": "1"},
                 "components": {"schemas": schemas},
@@ -1437,9 +1437,9 @@ def test_main_openapi_msgspec_tagged_unions_inherited(output_file: Path, entrypo
         )
     else:
         run_generate_file_and_assert(
-            input_path=OPEN_API_DATA_PATH / "discriminator_msgspec_tagged_unions_inherited.yaml",
-            output_path=output_file,
-            input_file_type=InputFileType.OpenAPI,
+            OPEN_API_DATA_PATH / "discriminator_msgspec_tagged_unions_inherited.yaml",
+            output_file,
+            InputFileType.OpenAPI,
             expected_warnings=[
                 "'petType' of Owner cannot be represented as msgspec tags: a base or derived struct of Cat keeps",
                 "'species' of Zoo cannot be represented as msgspec tags: a base or derived struct of Horse, Zebra",
@@ -1485,9 +1485,9 @@ def test_main_openapi_discriminator_mapping_msgspec_tags(output_file: Path) -> N
 
 def test_main_openapi_discriminator_mapping_msgspec_untagged(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=OPEN_API_DATA_PATH / "discriminator_mapping_msgspec_untagged.yaml",
-        output_path=output_file,
-        input_file_type=InputFileType.OpenAPI,
+        OPEN_API_DATA_PATH / "discriminator_mapping_msgspec_untagged.yaml",
+        output_file,
+        InputFileType.OpenAPI,
         expected_warnings=[
             "Discriminator 'petType' of Animal cannot be represented as msgspec tags: Cat cannot take exactly one tag",
             "Discriminator 'shapeType' of Owner cannot be represented as msgspec tags: Circle cannot take exactly one",
@@ -1516,9 +1516,9 @@ def test_main_openapi_discriminator_inherited_msgspec_untagged(output_file: Path
         )
     else:
         run_generate_file_and_assert(
-            input_path=OPEN_API_DATA_PATH / "discriminator_allof.yaml",
-            output_path=output_file,
-            input_file_type=InputFileType.OpenAPI,
+            OPEN_API_DATA_PATH / "discriminator_allof.yaml",
+            output_file,
+            InputFileType.OpenAPI,
             expected_warnings=[
                 "'petType' of PetContainer cannot be represented as msgspec tags: a base or derived struct of Cat, Dog,"
             ],
@@ -2806,9 +2806,9 @@ def test_generate_invalid_dotted_schema_name_default_modules() -> None:
 def test_generate_strict_dotted_module_names(output_file: Path) -> None:
     with freeze_time(TIMESTAMP):
         run_generate_file_and_assert(
-            input_path=OPEN_API_DATA_PATH / "invalid_dotted_schema_name.yaml",
-            output_path=output_file,
-            input_file_type=InputFileType.OpenAPI,
+            OPEN_API_DATA_PATH / "invalid_dotted_schema_name.yaml",
+            output_file,
+            InputFileType.OpenAPI,
             strict_dotted_module_names=True,
         )
 
@@ -10057,9 +10057,9 @@ def test_generate_openapi_keeps_referenced_path_item_original_unchanged(output_f
     cached_path_item = load_data_from_path(path_item_path.resolve(), "utf-8")
 
     run_generate_file_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=InputFileType.OpenAPI,
+        input_path,
+        output_file,
+        InputFileType.OpenAPI,
         disable_timestamp=True,
         openapi_scopes=[OpenAPIScope.Schemas, OpenAPIScope.Paths],
         unchanged_inputs={"cached path-item.yml": cached_path_item},
@@ -12438,9 +12438,9 @@ def test_main_openapi_circular_imports_class_conflict_suffix_taken(output_dir: P
     Regression test for https://github.com/koxudaxi/datamodel-code-generator/issues/4967
     """
     run_generate_file_and_assert(
-        input_path=OPEN_API_DATA_PATH / "circular_imports_class_conflict_suffix_taken.yaml",
-        output_path=output_dir,
-        input_file_type=InputFileType.OpenAPI,
+        OPEN_API_DATA_PATH / "circular_imports_class_conflict_suffix_taken.yaml",
+        output_dir,
+        InputFileType.OpenAPI,
         output_model_type=DataModelType.PydanticV2BaseModel,
         custom_class_name_generator=lambda name: name,
         disable_timestamp=True,
@@ -13892,9 +13892,9 @@ def test_discriminator_final_field_aliases(
     else:
         aliases = json.loads(aliases_path.read_text())
         run_generate_file_and_assert(
-            input_path=fixture_dir / f"{source}.json",
-            output_path=output_file,
-            input_file_type=InputFileType.OpenAPI,
+            fixture_dir / f"{source}.json",
+            output_file,
+            InputFileType.OpenAPI,
             aliases=aliases,
             disable_timestamp=True,
             unchanged_inputs={"aliases": aliases},
@@ -14022,9 +14022,9 @@ def test_discriminator_field_aliases_msgspec(output_file: Path, entrypoint: str,
             )
         else:
             run_generate_file_and_assert(
-                input_path=fixture_dir / "direct.json",
-                output_path=output_file,
-                input_file_type=InputFileType.OpenAPI,
+                fixture_dir / "direct.json",
+                output_file,
+                InputFileType.OpenAPI,
                 aliases=json.loads(aliases_path.read_text()),
                 disable_timestamp=True,
                 output_model_type=DataModelType.MsgspecStruct,
@@ -14054,11 +14054,7 @@ def test_external_discriminator_base(output_file: Path, entrypoint: str, case: s
         if case in {"bare", "empty"}:
             options["allow_remote_refs"] = True
         run_generate_file_and_assert(
-            input_path=fixture_dir / f"{case}.json",
-            output_path=output_file,
-            input_file_type=InputFileType.OpenAPI,
-            disable_timestamp=True,
-            **options,
+            fixture_dir / f"{case}.json", output_file, InputFileType.OpenAPI, disable_timestamp=True, **options
         )
     for tag, inherited_detail, mapped_detail in [("cat", "meow", "purr"), ("dog", "bark", "woof")]:
         inherited = {"kind": tag, inherited_detail: "yes"}
@@ -14146,12 +14142,7 @@ def test_external_discriminator_parent_load_order(output_file: Path, entrypoint:
     if entrypoint == "cli":
         _run_openapi(output_file, source, "--disable-timestamp")
     else:
-        run_generate_file_and_assert(
-            input_path=source,
-            output_path=output_file,
-            input_file_type=InputFileType.OpenAPI,
-            disable_timestamp=True,
-        )
+        run_generate_file_and_assert(source, output_file, InputFileType.OpenAPI, disable_timestamp=True)
     payloads = json.loads((DATA_PATH / "payloads/external_discriminator_pending.json").read_text())
     for model_file in (DATA_PATH / "python/discriminator_pending/native.py", output_file):
         for tag in ("cat", "dog"):
@@ -14203,9 +14194,9 @@ def test_numeric_union_preserves_nullable_warning(output_file: Path, entrypoint:
             )
         else:
             run_generate_file_and_assert(
-                input_path=source,
-                output_path=output_file,
-                input_file_type=InputFileType.OpenAPI,
+                source,
+                output_file,
+                InputFileType.OpenAPI,
                 disable_timestamp=True,
                 field_constraints=True,
                 schema_version_mode=VersionMode.Strict,
@@ -14361,9 +14352,9 @@ def test_main_openapi_self_of_json_schema_document_is_not_an_identity(
 
 def test_main_openapi_api_scope_path_names_custom_class_name_generator(tmp_path: Path) -> None:
     run_generate_file_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api_scope_path_names.yaml",
-        output_path=tmp_path / "models.py",
-        input_file_type=InputFileType.OpenAPI,
+        OPEN_API_DATA_PATH / "api_scope_path_names.yaml",
+        tmp_path / "models.py",
+        InputFileType.OpenAPI,
         openapi_scopes=[OpenAPIScope.Schemas, OpenAPIScope.Api],
         output_model_type=DataModelType.PydanticV2BaseModel,
         disable_timestamp=True,

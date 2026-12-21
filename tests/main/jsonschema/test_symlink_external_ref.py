@@ -16,9 +16,6 @@ def test_generate_jsonschema_external_ref_through_symlink_base_path(output_file:
     symlink_path = tmp_path / "schema"
     symlink_path.symlink_to(JSON_SCHEMA_DATA_PATH / "symlink_external_ref", target_is_directory=True)
     run_generate_file_and_assert(
-        input_path=symlink_path / "root.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
-        disable_timestamp=True,
+        symlink_path / "root.json", output_file, InputFileType.JsonSchema, disable_timestamp=True
     )
     validate_generated_code(output_file.read_text(encoding="utf-8"), str(output_file), do_exec=True)

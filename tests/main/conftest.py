@@ -906,10 +906,10 @@ def run_watch_and_assert(config: Any, *, expected_exit: Exit = Exit.OK) -> None:
 
 
 def run_generate_file_and_assert(
-    *,
     input_path: Path,
     output_path: Path,
     input_file_type: InputFileType | None = None,
+    *,
     transform: Callable[[str], str] | None = None,
     expected_warnings: Sequence[str] | None = None,
     unchanged_inputs: Mapping[str, object] | None = None,
@@ -965,8 +965,8 @@ def run_generate_file_and_assert(
 
 
 def run_generate_and_assert(
-    *,
     input_: Any,
+    *,
     expected_error: type[Exception] | None = None,
     expected_error_match: str | None = None,
     assert_input_unchanged: bool = False,

@@ -65,16 +65,9 @@ def test_numeric_constraint_precision(
             "formatters": [Formatter.BUILTIN],
         }
         run_generate_and_assert(
-            input_=json.loads(input_path.read_text(encoding="utf-8")),
-            assert_input_unchanged=True,
-            **options,
+            json.loads(input_path.read_text(encoding="utf-8")), assert_input_unchanged=True, **options
         )
-        run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            name="file",
-            **options,
-        )
+        run_generate_file_and_assert(input_path, output_file, name="file", **options)
     else:
         run_main_case(
             output_file,
@@ -122,7 +115,7 @@ def test_numeric_constraint_serialization(fixture: str, serialization: str, cons
             serialized = json.loads(parsed.model_dump_json(exclude_unset=True, by_alias=True))
         schema["properties"][name] = serialized if constraint_model == "schema" else {**value, **serialized}
     run_generate_and_assert(
-        input_=schema,
+        schema,
         assert_input_unchanged=True,
         input_file_type=InputFileType.JsonSchema,
         field_constraints=True,

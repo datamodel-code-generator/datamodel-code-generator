@@ -65,11 +65,7 @@ def test_convert_xml_schema_data_preserves_yaml_safe_non_finite_defaults() -> No
 
 def test_main_xmlschema_with_parsed_source_cache(output_file: Path) -> None:
     _clear_xml_schema_data_cache()
-    run_generate_file_and_assert(
-        input_path=XML_SCHEMA_DATA_PATH / "purchase_order.xsd",
-        output_path=output_file,
-        input_file_type=InputFileType.XMLSchema,
-    )
+    run_generate_file_and_assert(XML_SCHEMA_DATA_PATH / "purchase_order.xsd", output_file, InputFileType.XMLSchema)
 
 
 @pytest.mark.parametrize(
@@ -237,11 +233,7 @@ def test_main_xmlschema_boolean_whitespace_defaults(output_file: Path) -> None:
 
 
 def test_generate_xmlschema_nillable_boolean_api(output_file: Path) -> None:
-    run_generate_file_and_assert(
-        input_path=XML_SCHEMA_DATA_PATH / "nillable_boolean.xsd",
-        output_path=output_file,
-        input_file_type=InputFileType.XMLSchema,
-    )
+    run_generate_file_and_assert(XML_SCHEMA_DATA_PATH / "nillable_boolean.xsd", output_file, InputFileType.XMLSchema)
 
 
 def test_main_xmlschema_nillable_boolean(output_file: Path) -> None:
@@ -272,9 +264,7 @@ def test_main_xmlschema_boolean_attribute_spellings(output_file: Path, name: str
     if entrypoint == "cli":
         run_main_case(output_file, source, "xmlschema")
     else:
-        run_generate_file_and_assert(
-            input_path=source, output_path=output_file, input_file_type=InputFileType.XMLSchema
-        )
+        run_generate_file_and_assert(source, output_file, InputFileType.XMLSchema)
     if name == "boolean_attribute_spellings":
         etree.XMLSchema(etree.parse(str(source)))
 
@@ -922,9 +912,9 @@ def test_xmlschema_pattern_alternatives(
         run_main_case(output_file, input_path, "xmlschema", extra_args)
     else:
         run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type=InputFileType.XMLSchema,
+            input_path,
+            output_file,
+            InputFileType.XMLSchema,
             output_model_type=DataModelType(backend),
             target_python_version=PythonVersion.PY_310,
             field_constraints=field_constraints,
@@ -1144,12 +1134,7 @@ def test_xsd_property_reuse(name: str, entrypoint: str, output_file: Path) -> No
     if entrypoint == "cli":
         run_main_case(output_file, source, "xmlschema", ["--disable-timestamp"])
     else:
-        run_generate_file_and_assert(
-            input_path=source,
-            output_path=output_file,
-            input_file_type=InputFileType.XMLSchema,
-            disable_timestamp=True,
-        )
+        run_generate_file_and_assert(source, output_file, InputFileType.XMLSchema, disable_timestamp=True)
 
     if name != "unused":
         return
@@ -1177,11 +1162,7 @@ def test_xsd_ordinary_fields_runtime(backend: DataModelType, entrypoint: str, ou
         run_main_case(output_file, source, "xmlschema", ["--disable-timestamp", "--output-model-type", backend.value])
     else:
         run_generate_file_and_assert(
-            input_path=source,
-            output_path=output_file,
-            input_file_type=InputFileType.XMLSchema,
-            output_model_type=backend,
-            disable_timestamp=True,
+            source, output_file, InputFileType.XMLSchema, output_model_type=backend, disable_timestamp=True
         )
     payloads = DATA_PATH / "payloads/xsd_field_name_collisions"
     valid_json = (payloads / "ordinary.json").read_text(encoding="utf-8")
@@ -1247,9 +1228,9 @@ def test_xmlschema_composed_content(output_file: Path, entrypoint: str, schema_g
         )
     else:
         run_generate_file_and_assert(
-            input_path=source,
-            output_path=output_file,
-            input_file_type=InputFileType.XMLSchema,
+            source,
+            output_file,
+            InputFileType.XMLSchema,
             output_model_type=DataModelType.PydanticV2BaseModel,
             field_constraints=True,
             use_field_description=True,

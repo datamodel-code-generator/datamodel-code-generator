@@ -33,11 +33,7 @@ def test_main_jsonschema_unique_items_generic_container_mapping(output_file: Pat
         "disable_timestamp": True,
         "formatters": [Formatter.BUILTIN],
     }
-    run_generate_and_assert(
-        input_=schema,
-        output=output_file,
-        **generate_kwargs,
-    )
+    run_generate_and_assert(schema, output=output_file, **generate_kwargs)
     assert_generated_model_json_validation(
         output_file,
         "ContainerMapping",

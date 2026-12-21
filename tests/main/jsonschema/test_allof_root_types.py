@@ -52,16 +52,11 @@ def test_allof_root_types(output_file: Path, fixture: str, field_constraints: bo
     }
     if entry_point == "api":
         run_generate_and_assert(
-            input_=input_path if fixture == "string_external" else json.loads(input_path.read_text(encoding="utf-8")),
+            input_path if fixture == "string_external" else json.loads(input_path.read_text(encoding="utf-8")),
             assert_input_unchanged=True,
             **options,
         )
-        run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            name="file",
-            **options,
-        )
+        run_generate_file_and_assert(input_path, output_file, name="file", **options)
     else:
         run_main_case(
             output_file,
@@ -94,9 +89,9 @@ def test_xmlschema_allof_root_type(output_file: Path, entry_point: str) -> None:
     input_path = XML_SCHEMA_DATA_PATH / "allof_root_type.xsd"
     if entry_point == "api":
         run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type=InputFileType.XMLSchema,
+            input_path,
+            output_file,
+            InputFileType.XMLSchema,
             field_constraints=True,
             disable_timestamp=True,
             formatters=[Formatter.BUILTIN],

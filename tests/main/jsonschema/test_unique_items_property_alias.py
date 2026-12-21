@@ -23,10 +23,7 @@ def test_main_jsonschema_unique_items_property_alias(output_file: Path) -> None:
         "disable_timestamp": True,
         "formatters": [Formatter.BUILTIN],
     }
-    run_generate_and_assert(
-        input_=schema,
-        **generate_kwargs,
-    )
+    run_generate_and_assert(schema, **generate_kwargs)
     generate(input_=schema, output=output_file, **generate_kwargs)
     assert_generated_model_json_validation(
         output_file,
@@ -39,11 +36,7 @@ def test_main_jsonschema_unique_items_property_alias(output_file: Path) -> None:
         **generate_kwargs,
         "use_serialization_alias": True,
     }
-    run_generate_and_assert(
-        input_=schema,
-        name="serialization",
-        **serialization_kwargs,
-    )
+    run_generate_and_assert(schema, name="serialization", **serialization_kwargs)
     generate(input_=schema, output=output_file, **serialization_kwargs)
     assert_generated_model_json_validation(
         output_file,
@@ -56,11 +49,7 @@ def test_main_jsonschema_unique_items_property_alias(output_file: Path) -> None:
         **generate_kwargs,
         "allow_population_by_field_name": True,
     }
-    run_generate_and_assert(
-        input_=schema,
-        name="population",
-        **population_kwargs,
-    )
+    run_generate_and_assert(schema, name="population", **population_kwargs)
     generate(input_=schema, output=output_file, **population_kwargs)
     assert_generated_model_json_validation(
         output_file,
@@ -74,11 +63,7 @@ def test_main_jsonschema_unique_items_property_alias(output_file: Path) -> None:
         "alias_generator": AliasGenerator.ToCamel,
         "use_serialization_alias": True,
     }
-    run_generate_and_assert(
-        input_=schema,
-        name="alias_generator",
-        **serialization_generator_kwargs,
-    )
+    run_generate_and_assert(schema, name="alias_generator", **serialization_generator_kwargs)
     generate(input_=schema, output=output_file, **serialization_generator_kwargs)
     assert_generated_model_json_validation(
         output_file,

@@ -67,9 +67,9 @@ def test_allof_ref_siblings(
         )
     else:
         run_generate_file_and_assert(
-            input_path=schema_path,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            schema_path,
+            output_file,
+            InputFileType.JsonSchema,
             output_model_type=DataModelType.PydanticV2BaseModel,
             disable_timestamp=True,
             allof_merge_mode=merge_mode,
@@ -187,9 +187,9 @@ def test_allof_literal_custom_template(output_file: Path, entrypoint: str) -> No
         )
     else:
         run_generate_file_and_assert(
-            input_path=schema_path,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            schema_path,
+            output_file,
+            InputFileType.JsonSchema,
             disable_timestamp=True,
             generate_schema_validators=True,
             custom_template_dir=template_dir,
@@ -245,11 +245,7 @@ def test_allof_literal_validated_model_items(output_file: Path, entrypoint: str)
         run_main_case(output_file, schema_path, None, ["--generate-schema-validators", "--disable-timestamp"])
     else:
         run_generate_file_and_assert(
-            input_path=schema_path,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
-            disable_timestamp=True,
-            generate_schema_validators=True,
+            schema_path, output_file, InputFileType.JsonSchema, disable_timestamp=True, generate_schema_validators=True
         )
     schema = json.loads(schema_path.read_text())
     validator = validator_for(schema)(schema)
@@ -314,9 +310,9 @@ def test_allof_literal_options_without_validators(output_file: Path, entrypoint:
         )
     else:
         run_generate_file_and_assert(
-            input_path=schema_path,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            schema_path,
+            output_file,
+            InputFileType.JsonSchema,
             disable_timestamp=True,
             **{option: "all" if option == "enum_field_as_literal" else True},
         )
@@ -342,9 +338,9 @@ def test_allof_ref_siblings_root_config(output_file: Path, entrypoint: str, outp
         )
     else:
         run_generate_file_and_assert(
-            input_path=schema_path,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            schema_path,
+            output_file,
+            InputFileType.JsonSchema,
             disable_timestamp=True,
             output_model_type=output_model_type,
             generate_schema_validators=validators,

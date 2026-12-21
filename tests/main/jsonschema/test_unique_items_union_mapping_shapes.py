@@ -32,10 +32,7 @@ def test_main_jsonschema_unique_items_union_mapping_shapes(output_file: Path) ->
         "disable_timestamp": True,
         "formatters": [Formatter.BUILTIN],
     }
-    run_generate_and_assert(
-        input_=schema,
-        **generate_kwargs,
-    )
+    run_generate_and_assert(schema, **generate_kwargs)
     generate(input_=schema, output=output_file, **generate_kwargs)
     assert_generated_model_json_validation(
         output_file,
@@ -80,10 +77,7 @@ def test_main_jsonschema_unique_items_union_mapping_root() -> None:
         "disable_timestamp": True,
         "formatters": [Formatter.BUILTIN],
     }
-    run_generate_and_assert(
-        input_=schema,
-        **generate_kwargs,
-    )
+    run_generate_and_assert(schema, **generate_kwargs)
 
 
 def test_main_jsonschema_unique_items_union_ref_mapping(output_file: Path) -> None:
@@ -96,10 +90,7 @@ def test_main_jsonschema_unique_items_union_ref_mapping(output_file: Path) -> No
         "disable_timestamp": True,
         "formatters": [Formatter.BUILTIN],
     }
-    run_generate_and_assert(
-        input_=schema,
-        **generate_kwargs,
-    )
+    run_generate_and_assert(schema, **generate_kwargs)
     generate(input_=schema, output=output_file, **generate_kwargs)
     assert_generated_model_json_validation(
         output_file,
@@ -126,10 +117,7 @@ def test_main_jsonschema_unique_items_union_ref_mapping_root(output_file: Path) 
         "disable_timestamp": True,
         "formatters": [Formatter.BUILTIN],
     }
-    run_generate_and_assert(
-        input_=schema,
-        **generate_kwargs,
-    )
+    run_generate_and_assert(schema, **generate_kwargs)
     generate(input_=schema, output=output_file, **generate_kwargs)
     assert_generated_model_json_validation(
         output_file,
@@ -190,10 +178,7 @@ def test_main_jsonschema_unique_items_union_const_root(output_file: Path) -> Non
         "disable_timestamp": True,
         "formatters": [Formatter.BUILTIN],
     }
-    run_generate_and_assert(
-        input_=schema,
-        **generate_kwargs,
-    )
+    run_generate_and_assert(schema, **generate_kwargs)
     generate(input_=schema, output=output_file, **generate_kwargs)
     assert_generated_model_json_validation(
         output_file,
@@ -216,10 +201,7 @@ def test_main_jsonschema_unique_items_union_enum_root(output_file: Path) -> None
         "disable_timestamp": True,
         "formatters": [Formatter.BUILTIN],
     }
-    run_generate_and_assert(
-        input_=schema,
-        **generate_kwargs,
-    )
+    run_generate_and_assert(schema, **generate_kwargs)
     generate(input_=schema, output=output_file, **generate_kwargs)
     assert_generated_model_json_validation(
         output_file,
@@ -264,7 +246,7 @@ def test_main_jsonschema_unique_items_union_ref_sibling_dialects(
         "formatters": [Formatter.BUILTIN],
     }
     schema = json.loads((JSON_SCHEMA_DATA_PATH / filename).read_text())
-    run_generate_and_assert(input_=schema, input_filename=filename, **generate_kwargs)
+    run_generate_and_assert(schema, input_filename=filename, **generate_kwargs)
     generate(input_=schema, output=output_file, input_filename=filename, **generate_kwargs)
     assert_generated_model_json_validation(
         output_file,

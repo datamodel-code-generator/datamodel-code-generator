@@ -31,10 +31,7 @@ def test_load_yaml_dict_from_path_keeps_relative_cwd_cache_entries_distinct(
     schema_from_a = load_yaml_dict_from_path(Path("schema.yaml"), "utf-8")
     repeated_schema_from_a = load_yaml_dict_from_path(Path("schema.yaml"), "utf-8")
     run_generate_and_assert(
-        input_=schema_from_a,
-        input_file_type=InputFileType.JsonSchema,
-        disable_timestamp=True,
-        name="from_a",
+        schema_from_a, input_file_type=InputFileType.JsonSchema, disable_timestamp=True, name="from_a"
     )
 
     schema_from_b_path = schema_root / "b" / "schema.yaml"
@@ -48,10 +45,7 @@ def test_load_yaml_dict_from_path_keeps_relative_cwd_cache_entries_distinct(
     with dependencies.generation():
         symlinked_schema_from_b = load_yaml_dict_from_path(Path(symlink_path.name), "utf-8")
     run_generate_and_assert(
-        input_=schema_from_b,
-        input_file_type=InputFileType.JsonSchema,
-        disable_timestamp=True,
-        name="from_b",
+        schema_from_b, input_file_type=InputFileType.JsonSchema, disable_timestamp=True, name="from_b"
     )
 
     assert_output(

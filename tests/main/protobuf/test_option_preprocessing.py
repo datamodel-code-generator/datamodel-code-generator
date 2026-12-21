@@ -86,20 +86,10 @@ def test_protobuf_option_generation(
                 else None,
             )
         case "path":
-            run_generate_file_and_assert(
-                input_path=input_path,
-                output_path=output_file,
-                input_file_type=input_type,
-                **options,
-            )
+            run_generate_file_and_assert(input_path, output_file, input_type, **options)
         case _:
             monkeypatch.chdir(SOURCE_PATH)
-            run_generate_and_assert(
-                input_=input_path.read_text(),
-                input_file_type=input_type,
-                name="api",
-                **options,
-            )
+            run_generate_and_assert(input_path.read_text(), input_file_type=input_type, name="api", **options)
             return
     payload = UNSET_PAYLOADS[schema] if backend == DataModelType.TypingTypedDict else {}
     with _generated_model(output_file, "protobuf_options", "Payload") as model:

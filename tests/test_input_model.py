@@ -2096,7 +2096,7 @@ def test_input_model_reused_imports_after_json_round_trip(schema_form: str, tmp_
         DataModelType.PydanticV2BaseModel,
     )
     run_generate_and_assert(
-        input_=json.loads(json.dumps(schema)) if schema_form == "json-round-trip" else schema,
+        json.loads(json.dumps(schema)) if schema_form == "json-round-trip" else schema,
         config=GenerateConfig(
             input_file_type=InputFileType.JsonSchema,
             input_filename="<stdin>",
@@ -2947,7 +2947,7 @@ def test_input_model_union_branch_provenance(model_name: str, entrypoint: str, f
         run_input_model_and_assert(output, source, "--disable-timestamp", "--formatters", *formatters, *extra_args)
     else:
         run_generate_and_assert(
-            input_=load_model_schema([source], InputFileType.JsonSchema),
+            load_model_schema([source], InputFileType.JsonSchema),
             config=GenerateConfig(
                 base_class=base_class or "",
                 input_file_type=InputFileType.JsonSchema,
@@ -2990,7 +2990,7 @@ def test_input_model_union_caller_extensions(model_name: str, entrypoint: str, f
         run_input_model_and_assert(output, source, "--disable-timestamp", "--formatters", *formatters)
     else:
         run_generate_and_assert(
-            input_=load_model_schema([source], InputFileType.JsonSchema),
+            load_model_schema([source], InputFileType.JsonSchema),
             config=GenerateConfig(
                 input_file_type=InputFileType.JsonSchema,
                 input_filename="<stdin>",
@@ -3054,7 +3054,7 @@ def test_input_model_inherited_overrides(model_name: str, entrypoint: str, tmp_p
         )
         with assert_inputs_not_mutated(schema):
             run_generate_and_assert(
-                input_=schema,
+                schema,
                 config=GenerateConfig(
                     input_file_type=InputFileType.JsonSchema,
                     input_filename=schema_path.name if schema_path else "<stdin>",
@@ -3162,7 +3162,7 @@ def test_input_model_definition_collisions(
             formatters=[Formatter(value) for value in formatters],
         )
         schema = load_model_schema(paths, InputFileType.JsonSchema, InputModelRefStrategy(strategy))
-        run_generate_and_assert(input_=schema, config=config)
+        run_generate_and_assert(schema, config=config)
     if entrypoint == "cli":
         assert_output(output.read_text())
     payloads = collision_case["payloads"]
@@ -3223,8 +3223,7 @@ def test_input_model_equal_schema_identity(
             formatters=[Formatter(value) for value in formatters],
         )
         run_generate_and_assert(
-            input_=load_model_schema(paths, InputFileType.JsonSchema, InputModelRefStrategy(strategy)),
-            config=config,
+            load_model_schema(paths, InputFileType.JsonSchema, InputModelRefStrategy(strategy)), config=config
         )
     if entrypoint == "cli":
         assert_output(output.read_text())
@@ -3291,7 +3290,7 @@ def test_input_model_wire_types(tmp_path: Path, entrypoint: str, formatter: str,
             formatters=[Formatter(value) for value in formatters],
         )
         schema = load_model_schema(paths, InputFileType.JsonSchema)
-        run_generate_and_assert(input_=schema, config=config)
+        run_generate_and_assert(schema, config=config)
     if entrypoint == "cli":
         assert_output(output.read_text())
     with _generated_model(output, "wire_types_output", case) as model:
@@ -3353,7 +3352,7 @@ def test_input_model_validation_property_winners(tmp_path: Path, case: str, entr
             assert_output(json.dumps(schema["examples"]), name="examples")
         assert_output(json.dumps(schema, indent=2), name="schema")
         run_generate_and_assert(
-            input_=schema,
+            schema,
             config=GenerateConfig(
                 input_file_type=InputFileType.JsonSchema,
                 output=output,
@@ -3449,7 +3448,7 @@ def test_validation_property_owner_scope(tmp_path: Path, roots: str, entrypoint:
             )
         else:
             run_generate_and_assert(
-                input_=load_model_schema(paths, InputFileType.JsonSchema),
+                load_model_schema(paths, InputFileType.JsonSchema),
                 config=GenerateConfig(
                     input_file_type=InputFileType.JsonSchema,
                     output=output,
@@ -3523,7 +3522,7 @@ def test_input_model_nested_reuse(tmp_path: Path, entrypoint: str, formatter: st
         schema = load_model_schema(
             paths, InputFileType.JsonSchema, InputModelRefStrategy(strategy), DataModelType.PydanticV2BaseModel
         )
-        run_generate_and_assert(input_=schema, config=config)
+        run_generate_and_assert(schema, config=config)
     if entrypoint == "cli":
         assert_output(output.read_text())
     with _generated_model(output, "nested_reuse_output", paths[0].split(":")[1]):
@@ -3585,7 +3584,7 @@ def test_input_model_nested_reuse_type_binding(tmp_path: Path, entrypoint: str, 
         ])
     else:
         run_generate_and_assert(
-            input_=fixture,
+            fixture,
             config=GenerateConfig(
                 input_file_type=InputFileType.JsonSchema,
                 output=output,
@@ -3668,7 +3667,7 @@ def test_input_model_dynamic_nested_exports(
         )
         if case == "Deleted":
             assert schema["x-caller-root"] == "kept"
-        run_generate_and_assert(input_=schema, config=config)
+        run_generate_and_assert(schema, config=config)
     assert nested_dynamic_exports.calls == []
     if entrypoint == "cli":
         assert_output(output.read_text())
@@ -3753,7 +3752,7 @@ def test_python_generic_reuse(  # noqa: PLR0912, PLR0914
             )
         )
         run_generate_and_assert(
-            input_=schema,
+            schema,
             config=GenerateConfig(
                 input_file_type=InputFileType.JsonSchema,
                 output_model_type=DataModelType(output_model),
@@ -3865,7 +3864,7 @@ def test_python_native_field_invalid_path(case: str, tmp_path: Path) -> None:
     record = json.loads((DATA_PATH / "payloads/generic_native_fields" / (case + ".json")).read_text())
     with pytest.raises((TypeError, ValueError), match=record["message"]):
         run_generate_and_assert(
-            input_=record["schema"],
+            record["schema"],
             config=GenerateConfig(input_file_type=InputFileType.JsonSchema, output=tmp_path / "output.py"),
         )
 
@@ -3910,7 +3909,7 @@ def test_nested_family_python_types(tmp_path: Path, entrypoint: str, formatter: 
             paths, InputFileType.JsonSchema, InputModelRefStrategy(strategy), DataModelType.PydanticV2BaseModel
         )
         run_generate_and_assert(
-            input_=schema,
+            schema,
             config=GenerateConfig(
                 input_file_type=InputFileType.JsonSchema,
                 output=output,
@@ -3997,7 +3996,7 @@ def test_python_root_model_inputs(
             output_model_type=DataModelType.PydanticV2BaseModel,
         )
         run_generate_and_assert(
-            input_=schema,
+            schema,
             input_file_type=InputFileType.JsonSchema,
             output_model_type=DataModelType.PydanticV2BaseModel,
             target_python_version=PythonVersion.PY_310,

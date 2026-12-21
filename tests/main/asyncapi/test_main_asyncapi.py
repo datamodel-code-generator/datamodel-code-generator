@@ -208,11 +208,7 @@ def test_main_asyncapi_auto_inference(output_file: Path, capsys: pytest.CaptureF
 
 
 def test_generate_asyncapi(output_file: Path) -> None:
-    run_generate_file_and_assert(
-        input_path=ASYNC_API_DATA_PATH / "user-events.yaml",
-        output_path=output_file,
-        input_file_type=InputFileType.AsyncAPI,
-    )
+    run_generate_file_and_assert(ASYNC_API_DATA_PATH / "user-events.yaml", output_file, InputFileType.AsyncAPI)
 
 
 def test_main_asyncapi_schema_version(output_file: Path) -> None:

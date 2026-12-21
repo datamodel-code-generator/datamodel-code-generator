@@ -1235,10 +1235,7 @@ def test_standard_preset_pydantic_v2(output_file: Path) -> None:
 @freeze_time(TIMESTAMP)
 def test_generate_standard_preset_public_api_kwargs(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
-        preset="standard-py312-20260619",
+        JSON_SCHEMA_DATA_PATH / "person.json", output_file, InputFileType.JsonSchema, preset="standard-py312-20260619"
     )
 
 
@@ -1280,9 +1277,9 @@ def test_run_generate_from_config_json_mapping_file_like(output_file: Path) -> N
 @freeze_time(TIMESTAMP)
 def test_generate_standard_preset_public_api_explicit_options(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        output_file,
+        InputFileType.JsonSchema,
         preset="standard-py310-20260619",
         target_python_version=PythonVersion.PY_310,
         use_standard_collections=True,
@@ -2186,9 +2183,9 @@ def test_mcp_tools_hoisted_definition_references_cli(output_file: Path) -> None:
 
 def test_mcp_tools_hoisted_definition_references_api(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=DATA_PATH / "mcp_tools" / "nested_definition_references.json",
-        output_path=output_file,
-        input_file_type=InputFileType.MCPTools,
+        DATA_PATH / "mcp_tools" / "nested_definition_references.json",
+        output_file,
+        InputFileType.MCPTools,
         strict_refs=True,
         disable_timestamp=True,
     )
@@ -2208,11 +2205,7 @@ def test_mcp_tools_hoisted_keyword_references(entrypoint: str, output_file: Path
         run_main_case(output_file, input_path, "mcp-tools", ["--strict-refs", "--disable-timestamp"])
     else:
         run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type=InputFileType.MCPTools,
-            strict_refs=True,
-            disable_timestamp=True,
+            input_path, output_file, InputFileType.MCPTools, strict_refs=True, disable_timestamp=True
         )
     assert_generated_model_json_validation(
         output_file,
@@ -2230,11 +2223,7 @@ def test_mcp_tools_dynamic_definition_references(entrypoint: str, output_file: P
         run_main_case(output_file, input_path, "mcp-tools", ["--strict-refs", "--disable-timestamp"])
     else:
         run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type=InputFileType.MCPTools,
-            strict_refs=True,
-            disable_timestamp=True,
+            input_path, output_file, InputFileType.MCPTools, strict_refs=True, disable_timestamp=True
         )
     assert_generated_model_json_validation(
         output_file,
@@ -2268,11 +2257,7 @@ def test_mcp_tools_referenced_false_definitions(input_name: str, entrypoint: str
         )
     else:
         run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type=InputFileType.MCPTools,
-            disable_timestamp=True,
-            formatters=[Formatter.BUILTIN],
+            input_path, output_file, InputFileType.MCPTools, disable_timestamp=True, formatters=[Formatter.BUILTIN]
         )
     payload = json.loads((DATA_PATH / "mcp_tools/boolean_definition_payloads.json").read_text())[input_name]
     assert_generated_model_json_validation(
@@ -2340,9 +2325,9 @@ def test_mcp_tools_schema_value_references_cli(output_file: Path, input_name: st
 @pytest.mark.parametrize("input_name", ["schema_value_references", "schema_value_references_compact"])
 def test_mcp_tools_schema_value_references_api(output_file: Path, input_name: str) -> None:
     run_generate_file_and_assert(
-        input_path=DATA_PATH / "mcp_tools" / f"{input_name}.json",
-        output_path=output_file,
-        input_file_type=InputFileType.MCPTools,
+        DATA_PATH / "mcp_tools" / f"{input_name}.json",
+        output_file,
+        InputFileType.MCPTools,
         strict_refs=True,
         disable_timestamp=True,
         **({"formatters": [Formatter.BUILTIN]} if input_name == "schema_value_references" else {}),
@@ -2458,9 +2443,9 @@ def test_frozen_dataclasses(
     target_python_version: PythonVersion,
 ) -> None:
     run_generate_file_and_assert(
-        input_path=DATA_PATH / "jsonschema" / "simple_frozen_test.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        DATA_PATH / "jsonschema" / "simple_frozen_test.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.DataclassesDataclass,
         frozen_dataclasses=True,
         keyword_only=keyword_only,
@@ -2508,9 +2493,9 @@ def test_frozen_dataclasses_command_line(output_file: Path, extra_args: list[str
 @freeze_time(TIMESTAMP)
 def test_class_decorators(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=DATA_PATH / "jsonschema" / "simple_frozen_test.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        DATA_PATH / "jsonschema" / "simple_frozen_test.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.DataclassesDataclass,
         class_decorators=["@dataclass_json"],
         additional_imports=["dataclasses_json.dataclass_json"],
@@ -2814,7 +2799,7 @@ def test_header_replaces_lone_surrogate_of_file_name(tmp_path: Path, *, enable_c
     hold, so writing the output failed; the command header holds the name too.
     """
     run_generate_and_assert(
-        input_='{"type": "object", "properties": {"a": {"type": "string"}}}',
+        '{"type": "object", "properties": {"a": {"type": "string"}}}',
         input_filename="bad\udcff.json",
         input_file_type=InputFileType.JsonSchema,
         output=tmp_path / "output.py",
@@ -3057,9 +3042,9 @@ def test_import_overrides(output_file: Path) -> None:
 @freeze_time(TIMESTAMP)
 def test_generate_import_overrides(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "datetime.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "datetime.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.TypingTypedDict,
         target_python_version=PythonVersion.PY_310,
         import_overrides={
@@ -3870,9 +3855,9 @@ def test_generate_reads_additional_imports_of_extra_template_data(
     """
     extra_template_data = defaultdict(dict, json.loads(json.dumps(template_data)))
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=backend,
         disable_timestamp=True,
         extra_template_data=extra_template_data,
@@ -3880,9 +3865,9 @@ def test_generate_reads_additional_imports_of_extra_template_data(
         name="model",
     )
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=backend,
         disable_timestamp=True,
         additional_imports=["typing.final"],
@@ -3894,9 +3879,9 @@ def test_generate_reads_additional_imports_of_extra_template_data(
 def test_generate_ignores_extra_template_data_imports_that_name_none(output_file: Path) -> None:
     for template_data in ({"Person": {"additional_imports": [" ", 1]}}, None):
         run_generate_file_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            JSON_SCHEMA_DATA_PATH / "person.json",
+            output_file,
+            InputFileType.JsonSchema,
             disable_timestamp=True,
             extra_template_data=template_data,
             name="model",
@@ -6291,10 +6276,7 @@ def test_use_type_checking_imports_for_multi_module_pydantic_ruff() -> None:
 def test_generate_returns_string_when_output_none() -> None:
     json_schema = '{"type": "object", "properties": {"name": {"type": "string"}}}'
     run_generate_and_assert(
-        input_=json_schema,
-        input_file_type=InputFileType.JsonSchema,
-        input_filename="test.json",
-        disable_timestamp=True,
+        json_schema, input_file_type=InputFileType.JsonSchema, input_filename="test.json", disable_timestamp=True
     )
 
 
@@ -6302,9 +6284,9 @@ def test_generate_accepts_path_input(output_file: Path) -> None:
     with chdir(output_file.parent):
         relative_root = output_file.parent.relative_to(output_file.parent)
         run_generate_file_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-            output_path=output_file.relative_to(output_file.parent),
-            input_file_type=InputFileType.JsonSchema,
+            JSON_SCHEMA_DATA_PATH / "person.json",
+            output_file.relative_to(output_file.parent),
+            InputFileType.JsonSchema,
             disable_timestamp=True,
             settings_path=relative_root,
             http_local_ref_path=relative_root,
@@ -6314,9 +6296,9 @@ def test_generate_accepts_path_input(output_file: Path) -> None:
 @pytest.mark.parametrize("custom_formatters", [None, []], ids=["custom-unset", "custom-empty"])
 def test_generate_with_empty_formatters(output_file: Path, custom_formatters: list[str] | None) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        output_file,
+        InputFileType.JsonSchema,
         disable_timestamp=True,
         formatters=[],
         custom_formatters=custom_formatters,
@@ -6561,20 +6543,16 @@ def test_generate_resolves_relative_custom_template_dir_from_caller_cwd(
         "custom_template_dir": relative_template_dir,
     }
     with freeze_time(TIMESTAMP):
-        run_generate_and_assert(
-            input_=JSON_SCHEMA_DATA_PATH / "pet_simple.json",
-            name="api",
-            **generate_options,
-        )
+        run_generate_and_assert(JSON_SCHEMA_DATA_PATH / "pet_simple.json", name="api", **generate_options)
         run_generate_file_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "pet_simple.json",
-            output_path=tmp_path / "relative" / "model.py",
+            JSON_SCHEMA_DATA_PATH / "pet_simple.json",
+            tmp_path / "relative" / "model.py",
             name="model",
             **generate_options,
         )
         run_generate_file_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "pet_simple.json",
-            output_path=tmp_path / "absolute" / "model.py",
+            JSON_SCHEMA_DATA_PATH / "pet_simple.json",
+            tmp_path / "absolute" / "model.py",
             name="model",
             **{
                 **generate_options,
@@ -6598,9 +6576,9 @@ def test_generate_resolves_relative_custom_template_dir_from_caller_cwd(
 
 def test_generate_with_custom_formatter_and_empty_formatters(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        output_file,
+        InputFileType.JsonSchema,
         disable_timestamp=True,
         formatters=[],
         custom_formatters=["tests.data.python.custom_formatters.add_comment"],
@@ -6681,7 +6659,7 @@ def test_parser_instance_formatter_builder_with_empty_formatters() -> None:
 
 def test_generate_keeps_existing_path_string_input() -> None:
     run_generate_and_assert(
-        input_=str(JSON_SCHEMA_DATA_PATH / "person.json"),
+        str(JSON_SCHEMA_DATA_PATH / "person.json"),
         input_file_type=InputFileType.Yaml,
         input_filename="inline.yaml",
         disable_timestamp=True,
@@ -6690,10 +6668,7 @@ def test_generate_keeps_existing_path_string_input() -> None:
 
 def test_generate_keeps_non_path_string_input() -> None:
     run_generate_and_assert(
-        input_="name: Alice",
-        input_file_type=InputFileType.Yaml,
-        input_filename="inline.yaml",
-        disable_timestamp=True,
+        "name: Alice", input_file_type=InputFileType.Yaml, input_filename="inline.yaml", disable_timestamp=True
     )
 
 
@@ -6752,7 +6727,7 @@ def test_generate_does_not_warn_for_non_existing_path_string_on_failure(tmp_path
 def test_generate_returns_string_with_pydantic_v2() -> None:
     json_schema = '{"type": "object", "properties": {"value": {"type": "number"}}}'
     run_generate_and_assert(
-        input_=json_schema,
+        json_schema,
         input_file_type=InputFileType.JsonSchema,
         input_filename="schema.json",
         output_model_type=DataModelType.PydanticV2BaseModel,
@@ -6763,7 +6738,7 @@ def test_generate_returns_string_with_pydantic_v2() -> None:
 def test_generate_returns_string_with_dataclass() -> None:
     json_schema = '{"type": "object", "properties": {"value": {"type": "string"}}}'
     run_generate_and_assert(
-        input_=json_schema,
+        json_schema,
         input_file_type=InputFileType.JsonSchema,
         input_filename="data.json",
         output_model_type=DataModelType.DataclassesDataclass,
@@ -6774,7 +6749,7 @@ def test_generate_returns_string_with_dataclass() -> None:
 def test_generate_uses_multiline_docstring_by_default() -> None:
     json_schema = '{"title": "Person", "description": "Person model", "type": "object", "properties": {}}'
     run_generate_and_assert(
-        input_=json_schema,
+        json_schema,
         input_file_type=InputFileType.JsonSchema,
         input_filename="schema.json",
         use_schema_description=True,
@@ -6785,7 +6760,7 @@ def test_generate_uses_multiline_docstring_by_default() -> None:
 def test_generate_uses_single_line_docstring_when_enabled() -> None:
     json_schema = '{"title": "Person", "description": "Person model", "type": "object", "properties": {}}'
     run_generate_and_assert(
-        input_=json_schema,
+        json_schema,
         input_file_type=InputFileType.JsonSchema,
         input_filename="schema.json",
         use_schema_description=True,
@@ -6920,13 +6895,10 @@ def test_generate_path_lists_keep_caller_or_common_base(monkeypatch: pytest.Monk
         assert_generated_modules_output(modules, name="api")
 
     run_generate_and_assert(
-        input_=Path("file_b.json"),
-        input_file_type=InputFileType.Auto,
-        formatters=formatters,
-        name="model",
+        Path("file_b.json"), input_file_type=InputFileType.Auto, formatters=formatters, name="model"
     )
     run_generate_and_assert(
-        input_=(source_dir / "file_b.json").read_text(encoding="utf-8"),
+        (source_dir / "file_b.json").read_text(encoding="utf-8"),
         input_file_type=InputFileType.Auto,
         input_filename="file_b.json",
         formatters=formatters,
@@ -7015,9 +6987,9 @@ def test_generate_multimodule_builtin_directory_matches_fixture(output_dir: Path
 
 def test_generate_builtin_string_normalization_matches_fixture(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        output_file,
+        InputFileType.JsonSchema,
         formatters=[Formatter.BUILTIN],
         use_double_quotes=True,
         disable_timestamp=True,
@@ -7050,7 +7022,7 @@ def test_generate_returns_string_with_custom_file_header() -> None:
     json_schema = '{"type": "object", "properties": {"name": {"type": "string"}}}'
     custom_header = "# Custom header\n# More comments"
     run_generate_and_assert(
-        input_=json_schema,
+        json_schema,
         input_file_type=InputFileType.JsonSchema,
         custom_file_header=custom_header,
         enable_version_header=True,
@@ -7096,7 +7068,7 @@ def test_main_custom_file_header_prepend(output_file: Path) -> None:
 
 def test_generate_returns_string_with_custom_file_header_prepend() -> None:
     run_generate_and_assert(
-        input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
         custom_file_header="# SPDX-License-Identifier: MIT",
         custom_file_header_mode=CustomFileHeaderMode.Prepend,
@@ -7109,7 +7081,7 @@ def test_generate_returns_string_with_custom_file_header_prepend() -> None:
 )
 def test_generate_custom_file_header_line_breaks_end_as_file_lines(mode: CustomFileHeaderMode) -> None:
     run_generate_and_assert(
-        input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
         custom_file_header="# a\r# b\r\n# c\r\n",
         custom_file_header_mode=mode,
@@ -7135,7 +7107,7 @@ def test_generate_returns_modules_with_custom_file_header_prepend() -> None:
 
 def test_generate_custom_file_header_prepend_after_formatter_comment() -> None:
     run_generate_and_assert(
-        input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
         formatters=[],
         custom_formatters=["tests.data.python.custom_formatters.add_comment"],
@@ -7147,7 +7119,7 @@ def test_generate_custom_file_header_prepend_after_formatter_comment() -> None:
 
 def test_generate_custom_file_header_prepend_after_formatter_docstring() -> None:
     run_generate_and_assert(
-        input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
         formatters=[],
         custom_formatters=["tests.data.python.custom_formatters.add_docstring"],
@@ -7159,7 +7131,7 @@ def test_generate_custom_file_header_prepend_after_formatter_docstring() -> None
 
 def test_generate_custom_file_header_prepend_after_formatter_parenthesized_docstring() -> None:
     run_generate_and_assert(
-        input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
         formatters=[],
         custom_formatters=["tests.data.python.custom_formatters.add_parenthesized_docstring"],
@@ -7198,7 +7170,7 @@ def test_generate_custom_comment_header_keeps_formatter_docstring_first(
     mode: CustomFileHeaderMode, formatter: str
 ) -> None:
     run_generate_and_assert(
-        input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
         formatters=[],
         custom_formatters=[f"tests.data.python.custom_formatters.{formatter}"],
@@ -7331,16 +7303,12 @@ def test_custom_file_header_prepend_preserves_future_import_text(output_file: Pa
 def test_generate_returns_string_with_custom_file_header_and_code() -> None:
     json_schema = '{"type": "object", "properties": {"id": {"type": "integer"}}}'
     custom_header = '"""Module docstring."""\n\nimport sys'
-    run_generate_and_assert(
-        input_=json_schema,
-        input_file_type=InputFileType.JsonSchema,
-        custom_file_header=custom_header,
-    )
+    run_generate_and_assert(json_schema, input_file_type=InputFileType.JsonSchema, custom_file_header=custom_header)
 
 
 def test_generate_custom_file_header_preserves_runtime_target_tokenizer_boundary() -> None:
     run_generate_and_assert(
-        input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
         custom_file_header_path=DATA_PATH / "custom_file_header_with_newer_target_syntax.txt",
         target_python_version=PythonVersion.PY_312,
@@ -7350,7 +7318,7 @@ def test_generate_custom_file_header_preserves_runtime_target_tokenizer_boundary
 
 def test_generate_custom_file_header_does_not_treat_fstring_as_docstring() -> None:
     run_generate_and_assert(
-        input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
         custom_file_header_path=DATA_PATH / "custom_file_header_with_fstring.txt",
         target_python_version=PythonVersion.PY_312,
@@ -7360,7 +7328,7 @@ def test_generate_custom_file_header_does_not_treat_fstring_as_docstring() -> No
 
 def test_generate_custom_file_header_does_not_treat_postfix_call_as_docstring() -> None:
     run_generate_and_assert(
-        input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
         custom_file_header_path=DATA_PATH / "custom_file_header_with_postfix_call.txt",
         formatters=[],
@@ -7369,7 +7337,7 @@ def test_generate_custom_file_header_does_not_treat_postfix_call_as_docstring() 
 
 def test_generate_custom_file_header_with_form_feed() -> None:
     run_generate_and_assert(
-        input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
         custom_file_header_path=DATA_PATH / "custom_file_header_with_form_feed.txt",
         formatters=[],
@@ -7378,7 +7346,7 @@ def test_generate_custom_file_header_with_form_feed() -> None:
 
 def test_generate_custom_file_header_comments_only_fast_path() -> None:
     run_generate_and_assert(
-        input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
         custom_file_header_path=DATA_PATH / "custom_file_header_fast_path.txt",
         formatters=[],
@@ -7387,7 +7355,7 @@ def test_generate_custom_file_header_comments_only_fast_path() -> None:
 
 def test_generate_custom_file_header_with_parenthesized_docstring() -> None:
     run_generate_and_assert(
-        input_=JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
         input_file_type=InputFileType.JsonSchema,
         custom_file_header_path=DATA_PATH / "custom_file_header_with_parenthesized_docstring.txt",
         target_python_version=PythonVersion.PY_312,
@@ -7399,7 +7367,7 @@ def test_generate_returns_string_with_custom_file_header_no_future() -> None:
     json_schema = '{"type": "object", "properties": {"id": {"type": "integer"}}}'
     custom_header = "# Custom header for legacy code"
     run_generate_and_assert(
-        input_=json_schema,
+        json_schema,
         input_file_type=InputFileType.JsonSchema,
         custom_file_header=custom_header,
         disable_future_imports=True,
@@ -7410,10 +7378,7 @@ def test_generate_with_dict_jsonschema() -> None:
     from tests.data.dict_input import jsonschema_dict
 
     run_generate_and_assert(
-        input_=jsonschema_dict,
-        input_file_type=InputFileType.JsonSchema,
-        disable_timestamp=True,
-        assert_input_unchanged=True,
+        jsonschema_dict, input_file_type=InputFileType.JsonSchema, disable_timestamp=True, assert_input_unchanged=True
     )
 
 
@@ -7432,10 +7397,7 @@ def test_generate_with_dict_jsonschema_boolean_exclusive_bounds_keeps_input_unch
     }
 
     run_generate_and_assert(
-        input_=schema,
-        input_file_type=InputFileType.JsonSchema,
-        disable_timestamp=True,
-        assert_input_unchanged=True,
+        schema, input_file_type=InputFileType.JsonSchema, disable_timestamp=True, assert_input_unchanged=True
     )
 
 
@@ -7443,10 +7405,7 @@ def test_generate_with_dict_openapi() -> None:
     from tests.data.dict_input import openapi_dict
 
     run_generate_and_assert(
-        input_=openapi_dict,
-        input_file_type=InputFileType.OpenAPI,
-        disable_timestamp=True,
-        assert_input_unchanged=True,
+        openapi_dict, input_file_type=InputFileType.OpenAPI, disable_timestamp=True, assert_input_unchanged=True
     )
 
 
@@ -7477,10 +7436,7 @@ def test_generate_with_dict_openapi_validation_warns() -> None:
 
     with capture_warnings() as w:
         run_generate_and_assert(
-            input_=openapi_dict,
-            input_file_type=InputFileType.OpenAPI,
-            validation=True,
-            disable_timestamp=True,
+            openapi_dict, input_file_type=InputFileType.OpenAPI, validation=True, disable_timestamp=True
         )
         assert_warnings_contain(w, "deprecated", "dict input")
 
@@ -7815,7 +7771,7 @@ def test_generate_config_with_union_mode() -> None:
         disable_timestamp=True,
     )
     run_generate_and_assert(
-        input_='{"type": "object", "properties": {"value": {"anyOf": [{"type": "string"}, {"type": "integer"}]}}}',
+        '{"type": "object", "properties": {"value": {"anyOf": [{"type": "string"}, {"type": "integer"}]}}}',
         config=config,
     )
 
@@ -8118,10 +8074,7 @@ def test_import_generate_config_from_top_level() -> None:
 
 def test_generate_with_imported_config_from_top_level() -> None:
     config = datamodel_code_generator.GenerateConfig(class_name="TestModel", disable_timestamp=True)
-    run_generate_and_assert(
-        input_='{"type": "object"}',
-        config=config,
-    )
+    run_generate_and_assert('{"type": "object"}', config=config)
 
 
 @pytest.mark.allow_direct_assert
