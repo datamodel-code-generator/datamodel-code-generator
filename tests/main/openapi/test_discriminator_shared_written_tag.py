@@ -17,7 +17,6 @@ import pytest
 from tests.main.conftest import (
     OPEN_API_DATA_PATH,
     assert_generated_model_json_validation,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -43,8 +42,7 @@ def test_tag_property_named_like_its_enum(output_file: Path) -> None:
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="discriminator_shared_written_tag_named_like_enum",
-        model_name="Holder",
+        "Holder",
         valid_json='{"item": {"Kind": "c", "one": 1}}',
         invalid_json='{"item": {"Kind": "q"}}',
         expected_error_type="literal_error",
@@ -73,8 +71,7 @@ def test_tag_property_named_like_its_enum_in_collapsed_list_items(output_file: P
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="discriminator_shared_written_tag_list_items",
-        model_name="Holder",
+        "Holder",
         valid_json='{"items": [{"Kind": "c", "one": 1}, {"Kind": "z", "two": 2}]}',
         invalid_json='{"items": [{"Kind": "q"}]}',
         expected_error_type="literal_error",
@@ -108,8 +105,7 @@ def test_nested_variant_inherits_the_tag_of_a_listed_parent(
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name=f"discriminator_shared_written_tag_nested_{output_model_type.replace('.', '_')}",
-        model_name="Shelter",
+        "Shelter",
         valid_json='{"guest": {"kind": "Cat", "meow": "m"}}',
         invalid_json='{"guest": {"kind": "Dog"}}',
         expected_error_type="literal_error",
@@ -125,11 +121,11 @@ def test_nested_variant_inherits_the_tag_of_a_listed_parent_in_collapsed_list_it
     discriminator its own check gives it, and the root model ``Guest`` is not written. The union inside the list is
     asked like the union of a field: it is a plain one, and the package imports and decodes a document of the schema.
     """
-    run_main_and_assert(
-        input_path=DATA_PATH / "nested_variant_inherits_tag_list_items.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--collapse-root-models", *OPTIONS],
+    run_main_case(
+        output_dir,
+        DATA_PATH / "nested_variant_inherits_tag_list_items.yaml",
+        "openapi",
+        ["--output-model-type", "pydantic_v2.BaseModel", "--collapse-root-models", *OPTIONS],
         runtime_validation_module="api",
         runtime_validation_model_name="Shelter",
         runtime_validation_data={"guests": [{"kind": "pets.Cat", "meow": "m"}]},

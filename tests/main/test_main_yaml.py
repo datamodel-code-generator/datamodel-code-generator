@@ -19,7 +19,6 @@ from tests.main.conftest import (
     OPEN_API_DATA_PATH,
     YAML_DATA_PATH,
     assert_generated_model_json_validation,
-    run_main_and_assert,
     run_main_case,
     run_main_with_args,
 )
@@ -101,9 +100,9 @@ def test_main_yaml_sample_data_auto_detection(
     """Infer YAML sample data that is no JSON document as yaml, as `--input-file-type yaml` reads it (#6310)."""
     input_path = tmp_path / "data.yaml"
     input_path.write_text(document)
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
+    run_main_case(
+        output_file,
+        input_path,
         capsys=capsys,
         expected_stderr_contains="The input file type was determined to be: yaml",
     )
@@ -114,10 +113,10 @@ def test_main_yaml_root_list(output_file: Path) -> None:
 
 
 def test_main_yaml_unsupported_set_tag(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    run_main_and_assert(
-        input_path=YAML_DATA_PATH / "unsupported_set_tag.yaml",
-        output_path=output_file,
-        input_file_type="yaml",
+    run_main_case(
+        output_file,
+        YAML_DATA_PATH / "unsupported_set_tag.yaml",
+        "yaml",
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="Invalid file format",
@@ -185,12 +184,7 @@ def test_main_yaml_integer_beyond_int64(output_file: Path) -> None:
         ("9223372036854776000", "9223372036854776001", "less_than_equal"),
     ):
         assert_generated_model_json_validation(
-            output_file,
-            module_name="integer_bounds_beyond_int64",
-            model_name="Seed",
-            valid_json=valid,
-            invalid_json=invalid,
-            expected_error_type=error_type,
+            output_file, "Seed", valid_json=valid, invalid_json=invalid, expected_error_type=error_type
         )
 
 
@@ -210,10 +204,10 @@ def test_main_yaml_ryaml_error_when_pyyaml_cannot_read(
 ) -> None:
     input_path = tmp_path / "document.yaml"
     input_path.write_text(document)
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
+    run_main_case(
+        output_file,
+        input_path,
+        "jsonschema",
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="document.yaml: InvalidYamlError: ryaml cannot read this document",
@@ -282,10 +276,10 @@ def test_main_yaml_error_reads_alike(
     """A document that neither reader reads fails alike with and without libyaml (#6592)."""
     input_path = tmp_path / "document.yaml"
     input_path.write_text(document)
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
+    run_main_case(
+        output_file,
+        input_path,
+        "jsonschema",
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=f"document.yaml: {error}",
@@ -335,8 +329,7 @@ def test_main_yaml_1_1_numbers(output_file: Path, document: str, reading: str) -
         ratio = {"numbers": "969", "text": '"16:9"'}[reading]
         assert_generated_model_json_validation(
             output_file,
-            module_name=f"yaml_1_1_numbers_{reading}",
-            model_name="Audience",
+            "Audience",
             valid_json=f'{{"group": "young", "10:30": "00:00:00.00", "ratio": {ratio}}}',
             invalid_json='{"group": "young", "ratio": ' + ratio + "}",
             expected_error_type="missing",
@@ -365,10 +358,10 @@ def test_main_yaml_1_1_numbers_still_refused(output_file: Path, capsys: pytest.C
     """
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=YAML_1_1_NUMBERS_PATH / "still_refused.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
+        run_main_case(
+            output_file,
+            YAML_1_1_NUMBERS_PATH / "still_refused.yaml",
+            "openapi",
             expected_exit=Exit.ERROR,
             capsys=capsys,
             expected_stderr_contains="pattern\n  Input should be a valid string [type=string_type, input_value=0.0",
@@ -417,8 +410,7 @@ def test_main_yaml_1_1_numbers_document_roles(output_file: Path, monkeypatch: py
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="yaml_1_1_numbers_document_roles",
-        model_name="NotesGetParametersQuery",
+        "NotesGetParametersQuery",
         valid_json='{"page": {"since": "00:00:00.00", "size": 1, "limit": 2}}',
         invalid_json='{"page": {"since": "16:9"}}',
         expected_error_type="string_pattern_mismatch",

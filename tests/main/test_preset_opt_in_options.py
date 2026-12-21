@@ -30,7 +30,7 @@ from tests.main.conftest import (
     DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
-    run_main_and_assert,
+    run_main_case,
 )
 
 CASES_PATH = Path(__file__).parent / "preset_opt_in_cases"
@@ -1006,20 +1006,20 @@ def test_preset_sets_opt_in_option(
     for output_path, run_args in runs:
         with _warns(WARNINGS_WITH_OPTION, input_path):
             if is_dir:
-                run_main_and_assert(
-                    input_path=resolved_input,
-                    output_path=output_path,
-                    input_file_type=input_file_type,
-                    extra_args=run_args,
+                run_main_case(
+                    output_path,
+                    resolved_input,
+                    input_file_type,
+                    run_args,
                     skip_code_validation=skip_validation,
                     name="tree",
                 )
             else:
-                run_main_and_assert(
-                    input_path=resolved_input,
-                    output_path=output_path,
-                    input_file_type=input_file_type,
-                    extra_args=run_args,
+                run_main_case(
+                    output_path,
+                    resolved_input,
+                    input_file_type,
+                    run_args,
                     skip_code_validation=skip_validation,
                     name="model",
                 )
@@ -1189,11 +1189,11 @@ def test_preset_option_turned_off(
     common = ["--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp", *extra_args]
     off_output = tmp_path / "off.py"
     with chdir(project), _warns(WARNINGS_WITHOUT_OPTION, input_path):
-        run_main_and_assert(
-            input_path=_input_file(input_path, extra_args),
-            output_path=off_output,
-            input_file_type=input_file_type,
-            extra_args=[*preset_args, *common],
+        run_main_case(
+            off_output,
+            _input_file(input_path, extra_args),
+            input_file_type,
+            [*preset_args, *common],
             skip_code_validation=sys.version_info < (3, 12),
             name="model",
         )
@@ -1208,11 +1208,11 @@ def test_preset_option_turned_off(
         *_argv(tuple(item for item in sorted(DERIVED_OPTIONS) if item != option)),
     ]
     with _warns(WARNINGS_WITHOUT_OPTION, input_path):
-        run_main_and_assert(
-            input_path=_input_file(input_path, extra_args),
-            output_path=tmp_path / "options.py",
-            input_file_type=input_file_type,
-            extra_args=["--preset", "standard-py312-20261017", *common, *options],
+        run_main_case(
+            tmp_path / "options.py",
+            _input_file(input_path, extra_args),
+            input_file_type,
+            ["--preset", "standard-py312-20261017", *common, *options],
             skip_code_validation=sys.version_info < (3, 12),
             name="model",
         )
@@ -1257,17 +1257,5 @@ def test_option_list_in_pyproject(
     common = ["--output-model-type", "msgspec.Struct", "--strip-default-none"]
     pyproject_output = tmp_path / "pyproject.py"
     with chdir(project):
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=pyproject_output,
-            input_file_type="openapi",
-            extra_args=[*common, *pyproject_args],
-            name="model",
-        )
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=tmp_path / "options.py",
-        input_file_type="openapi",
-        extra_args=[*common, *options_args],
-        name="model",
-    )
+        run_main_case(pyproject_output, input_path, "openapi", [*common, *pyproject_args], name="model")
+    run_main_case(tmp_path / "options.py", input_path, "openapi", [*common, *options_args], name="model")

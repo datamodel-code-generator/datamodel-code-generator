@@ -25,7 +25,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     _generated_model,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -83,11 +83,8 @@ def test_type_statement_forward_references(output_file: Path, output_model_type:
     ``type Later`` as a string under ``from __future__ import annotations`` too, and as a name on Python 3.14, as does
     msgspec, whose forward class references are strings without future imports.
     """
-    run_main_and_assert(
-        input_path=INPUT,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--formatters", "builtin", "--output-model-type", output_model_type, *options],
+    run_main_case(
+        output_file, INPUT, "openapi", ["--formatters", "builtin", "--output-model-type", output_model_type, *options]
     )
     components = yaml.safe_load(INPUT.read_text())["components"]
     names = ("Holder", "Bag") if output_model_type == "pydantic_v2.BaseModel" else ("Holder",)
@@ -112,11 +109,11 @@ def test_type_statement_forward_references_aliases(output_file: Path, options: t
     ``from __future__ import annotations`` and on Python 3.14.
     """
     input_path = JSON_SCHEMA_DATA_PATH / "array_type_union_self_ref.json"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--output-model-type", "pydantic_v2.BaseModel", *options],
+    run_main_case(
+        output_file,
+        input_path,
+        "jsonschema",
+        ["--formatters", "builtin", "--output-model-type", "pydantic_v2.BaseModel", *options],
     )
     name = "ArrayTypeUnionSelfRef"
     validator = Draft7Validator(json.loads(input_path.read_text()))

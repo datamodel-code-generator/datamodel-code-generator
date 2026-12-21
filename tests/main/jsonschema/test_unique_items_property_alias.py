@@ -30,8 +30,7 @@ def test_main_jsonschema_unique_items_property_alias(output_file: Path) -> None:
     generate(input_=schema, output=output_file, **generate_kwargs)
     assert_generated_model_json_validation(
         output_file,
-        module_name="unique_items_property_alias",
-        model_name="UniqueItemsPropertyAlias",
+        "UniqueItemsPropertyAlias",
         valid_json='{"my_list":[1,1]}',
         invalid_json='{"my-list":[1,1]}',
         expected_error_type="value_error",
@@ -48,8 +47,7 @@ def test_main_jsonschema_unique_items_property_alias(output_file: Path) -> None:
     generate(input_=schema, output=output_file, **serialization_kwargs)
     assert_generated_model_json_validation(
         output_file,
-        module_name="unique_items_property_alias_serialization",
-        model_name="UniqueItemsPropertyAlias",
+        "UniqueItemsPropertyAlias",
         valid_json='{"my-list":[1,1]}',
         invalid_json='{"my_list":[1,1]}',
         expected_error_type="value_error",
@@ -66,8 +64,7 @@ def test_main_jsonschema_unique_items_property_alias(output_file: Path) -> None:
     generate(input_=schema, output=output_file, **population_kwargs)
     assert_generated_model_json_validation(
         output_file,
-        module_name="unique_items_property_alias_population",
-        model_name="UniqueItemsPropertyAlias",
+        "UniqueItemsPropertyAlias",
         valid_json='{"my-list":[1,2],"my_list":[1,1]}',
         invalid_json='{"my-list":[1,1]}',
         expected_error_type="value_error",
@@ -85,8 +82,7 @@ def test_main_jsonschema_unique_items_property_alias(output_file: Path) -> None:
     generate(input_=schema, output=output_file, **serialization_generator_kwargs)
     assert_generated_model_json_validation(
         output_file,
-        module_name="unique_items_property_alias_serialization_alias_generator",
-        model_name="UniqueItemsPropertyAlias",
+        "UniqueItemsPropertyAlias",
         valid_json='{"myList":[1,2],"my_list":[1,1]}',
         invalid_json='{"myList":[1,1]}',
         expected_error_type="value_error",

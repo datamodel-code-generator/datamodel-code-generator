@@ -21,7 +21,7 @@ from collections.abc import Callable, Collection, Generator, Iterator, Mapping, 
 from contextlib import AbstractContextManager, contextmanager, nullcontext, redirect_stdout, suppress
 from functools import cache
 from pathlib import Path
-from typing import Any, Literal, TypedDict
+from typing import Any, Literal, TypedDict, Unpack
 
 import hypothesis
 import pytest
@@ -1283,15 +1283,11 @@ def run_main_and_assert(  # noqa: PLR0912
 
 
 def run_main_case(
-    output_path: Path,
+    output_path: Path | None,
     input_path: Path,
     input_file_type: InputFileTypeLiteral | None = None,
     extra_args: Sequence[str] | None = None,
-    *,
-    force_exec_validation: bool = False,
-    skip_code_validation: bool = False,
-    expected_exit: Exit = Exit.OK,
-    importable_module_name: str | None = None,
+    **options: Unpack[RunMainOptions],
 ) -> None:
     """Run main() on one input/output pair with the standard derived-output assertions."""
     __tracebackhide__ = True
@@ -1300,10 +1296,7 @@ def run_main_case(
         output_path=output_path,
         input_file_type=input_file_type,
         extra_args=extra_args,
-        force_exec_validation=force_exec_validation,
-        skip_code_validation=skip_code_validation,
-        expected_exit=expected_exit,
-        importable_module_name=importable_module_name,
+        **options,
     )
 
 

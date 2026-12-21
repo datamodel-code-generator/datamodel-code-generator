@@ -24,7 +24,6 @@ from tests.main.conftest import (
     OPEN_API_DATA_PATH,
     _generated_model,
     assert_generated_model_json_validation,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -52,8 +51,7 @@ def test_ref_alias_cycle_no_class_uses(output_file: Path, extra_args: list[str])
     run_main_case(output_file, OPEN_API_DATA_PATH / "ref_alias_cycle_unused.yaml", "openapi", extra_args)
     assert_generated_model_json_validation(
         output_file,
-        module_name=f"ref_alias_cycle_unused_{extra_args[1].replace('.', '_')}",
-        model_name="Holder",
+        "Holder",
         valid_json='{"first": "a", "second": "b", "label": "c", "size": {"value": 1}, "count": 2}',
         invalid_json='{"size": {"value": "x"}}',
         expected_error_type="int_parsing",
@@ -91,8 +89,7 @@ def test_ref_alias_cycle_base_model(output_file: Path) -> None:
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="ref_alias_cycle_base_model",
-        model_name="Holder",
+        "Holder",
         valid_json='{"a": null}',
         invalid_json="[]",
         expected_error_type="model_type",
@@ -144,12 +141,7 @@ def test_ref_alias_cycle_any(
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
-        output_file,
-        module_name=f"{input_name.partition('.')[0]}_{output_model_type.replace('.', '_')}",
-        model_name="Holder",
-        valid_json=valid_json,
-        invalid_json="[]",
-        expected_error_type=expected_error_type,
+        output_file, "Holder", valid_json=valid_json, invalid_json="[]", expected_error_type=expected_error_type
     )
 
 
@@ -218,8 +210,7 @@ def test_ref_sibling_cycle_maps_collapse_root_models_validation(output_file: Pat
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="ref_sibling_cycle_maps_collapse_root_models",
-        model_name="Holder",
+        "Holder",
         valid_json='{"scores": {}, "tags": {}, "count": 1}',
         invalid_json='{"tags": {"x": 1}}',
         expected_error_type="none_required",
@@ -234,11 +225,11 @@ def test_ref_sibling_cycle_description_error(output_file: Path, capsys: pytest.C
     ``B`` took the users of ``A``, a ``$ref`` to ``B`` beside ``minProperties``, so its root names ``B``: the chain
     runs through ``A``, which no model stands for.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "ref_sibling_cycle_description.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "ref_sibling_cycle_description.yaml",
+        "openapi",
+        ["--output-model-type", "pydantic_v2.BaseModel"],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="Holder uses a $ref chain that loops back without reaching a schema, which Pydantic "
@@ -284,12 +275,7 @@ def test_ref_sibling_cycle_any(output_file: Path, input_name: str, valid_json: s
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
-        output_file,
-        module_name=f"{input_name.partition('.')[0]}_{output_model_type.replace('.', '_')}",
-        model_name="Holder",
-        valid_json=valid_json,
-        invalid_json='{"count": "x"}',
-        expected_error_type="int_parsing",
+        output_file, "Holder", valid_json=valid_json, invalid_json='{"count": "x"}', expected_error_type="int_parsing"
     )
 
 

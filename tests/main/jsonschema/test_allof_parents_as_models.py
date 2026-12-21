@@ -99,12 +99,7 @@ def test_allof_parents_as_models_ref_sibling_parents(
         ["--formatters", "builtin", *extra_args],
     )
     assert_generated_model_json_validation(
-        output_file,
-        module_name="allof_parents_as_models",
-        model_name="Model",
-        valid_json=accepted,
-        invalid_json=rejected,
-        expected_error_type=error,
+        output_file, "Model", valid_json=accepted, invalid_json=rejected, expected_error_type=error
     )
 
 
@@ -184,12 +179,7 @@ def test_allof_parents_as_models_required_names(
         output_file, OPEN_API_PATH / "required_names.yaml", "openapi", ["--formatters", "builtin", *extra_args]
     )
     assert_generated_model_json_validation(
-        output_file,
-        module_name="allof_parents_as_models",
-        model_name="NewPet",
-        valid_json=accepted,
-        invalid_json=rejected,
-        expected_error_type=error,
+        output_file, "NewPet", valid_json=accepted, invalid_json=rejected, expected_error_type=error
     )
 
 
@@ -254,12 +244,7 @@ def test_allof_parents_as_models_alias_parent(
         output_file, JSON_SCHEMA_PATH / "alias_parent.json", "jsonschema", ["--formatters", "builtin", *extra_args]
     )
     assert_generated_model_json_validation(
-        output_file,
-        module_name="allof_parents_as_models",
-        model_name="Model",
-        valid_json=accepted,
-        invalid_json=rejected,
-        expected_error_type=error,
+        output_file, "Model", valid_json=accepted, invalid_json=rejected, expected_error_type=error
     )
 
 
@@ -286,10 +271,5 @@ def test_allof_parents_as_models_diamond_variant(
         ["--formatters", "builtin", *extra_args],
     )
     assert_generated_model_json_validation(
-        output_file,
-        module_name="allof_parents_as_models",
-        model_name="Holder",
-        valid_json=accepted,
-        invalid_json=rejected,
-        expected_error_type=error,
+        output_file, "Holder", valid_json=accepted, invalid_json=rejected, expected_error_type=error
     )

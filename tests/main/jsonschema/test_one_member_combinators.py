@@ -10,7 +10,7 @@ import pytest
 from jsonschema.validators import validator_for
 
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import JSON_SCHEMA_DATA_PATH, _generated_model, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -77,12 +77,7 @@ def test_one_member_combinators(output_file: Path, arg_set: str, option_set: str
     with no class of its own; ``subsetEnum`` narrows it.
     Without the option every site is written as in 0.108.0.
     """
-    run_main_and_assert(
-        input_path=INPUT,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*COMMON_ARGS, *ARG_SETS[arg_set], *OPTION_SETS[option_set]],
-    )
+    run_main_case(output_file, INPUT, "jsonschema", [*COMMON_ARGS, *ARG_SETS[arg_set], *OPTION_SETS[option_set]])
     documents = [{field: value} for field, values in PAYLOADS.items() for value in values]
     assert_output(_verdicts(output_file, INPUT, documents), name="payloads")
 
@@ -94,11 +89,11 @@ def test_one_member_pattern_properties_with_schema_validators(output_file: Path)
     validator model ``direct`` is: a value of the wrong type for its pattern is rejected and a key no pattern names is
     accepted, as the schema says. Earlier releases wrote a union of maps for them.
     """
-    run_main_and_assert(
-        input_path=PATTERN_INPUT,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*COMMON_ARGS, "--generate-schema-validators", "--intersect-merged-allof-members"],
+    run_main_case(
+        output_file,
+        PATTERN_INPUT,
+        "jsonschema",
+        [*COMMON_ARGS, "--generate-schema-validators", "--intersect-merged-allof-members"],
         name="model",
     )
     documents = [{field: value} for field in ("direct", "wrapped", "split") for value in PATTERN_PAYLOADS]

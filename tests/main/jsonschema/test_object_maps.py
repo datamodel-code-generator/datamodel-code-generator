@@ -29,7 +29,6 @@ from tests.main.conftest import (
     _generated_package_module,
     assert_generated_model_json_invalid,
     assert_generated_model_json_validation,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -488,11 +487,11 @@ def test_object_maps_false_all_of_values(
     name an inexact map are those of false.
     """
     input_path = OBJECT_MAPS / f"{name}.json"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        input_path,
+        "jsonschema",
+        [
             "--formatters",
             "builtin",
             "--output-model-type",
@@ -552,11 +551,11 @@ def test_object_maps_false_all_of_unevaluated_properties(output_file: Path, name
     whose root class accepts no key.
     """
     input_path = OBJECT_MAPS / f"{name}.json"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        input_path,
+        "jsonschema",
+        [
             "--formatters",
             "builtin",
             "--output-model-type",
@@ -601,11 +600,11 @@ def test_object_maps_false_all_of_keywords(
     none.
     """
     input_path = OBJECT_MAPS / f"{prefix}{kind}.json"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        input_path,
+        "jsonschema",
+        [
             "--formatters",
             "builtin",
             "--output-model-type",
@@ -1201,11 +1200,11 @@ def test_paths_bodies_as_definitions(output_file: Path, output_model_type: str, 
 
 @pytest.mark.parametrize("name", PATHS_BODIES[:3])
 def test_paths_bodies_inline_hint(output_file: Path, capsys: pytest.CaptureFixture[str], name: str) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{name}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--formatters", "builtin", "--openapi-scopes", "paths"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / f"{name}.yaml",
+        "openapi",
+        ["--formatters", "builtin", "--openapi-scopes", "paths"],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=(
@@ -1263,8 +1262,7 @@ def test_object_keywords_by_type(output_file: Path, option_set: str) -> None:
     if not option_set.endswith("on"):
         assert_generated_model_json_invalid(
             output_file,
-            module_name="object_keywords_by_type",
-            model_name="Manifest",
+            "Manifest",
             invalid_json='{"default_icon": "icons/star.png"}',
             expected_error_type="dict_type" if option_set == "off" else "model_type",
         )
@@ -1277,12 +1275,7 @@ def test_object_keywords_by_type(output_file: Path, option_set: str) -> None:
         ('{"theme": "dark", "sidebar_theme": {"light": "a"}}', '{"sidebar_theme": 4}', "string_type"),
     ):
         assert_generated_model_json_validation(
-            output_file,
-            module_name="object_keywords_by_type",
-            model_name="Manifest",
-            valid_json=valid_json,
-            invalid_json=invalid_json,
-            expected_error_type=error_type,
+            output_file, "Manifest", valid_json=valid_json, invalid_json=invalid_json, expected_error_type=error_type
         )
 
 
@@ -1313,11 +1306,7 @@ def test_object_keywords_by_type_referenced_branch_beside_value_keywords(
     )
     if name == "distribute-off":
         assert_generated_model_json_invalid(
-            output_file,
-            module_name="referenced_string_branch",
-            model_name="Labels",
-            invalid_json='{"label": "hello"}',
-            expected_error_type="dict_type",
+            output_file, "Labels", invalid_json='{"label": "hello"}', expected_error_type="dict_type"
         )
         return
     for valid_json, invalid_json, error_type in (
@@ -1325,12 +1314,7 @@ def test_object_keywords_by_type_referenced_branch_beside_value_keywords(
         ('{"label": {"x-a": 1}}', '{"label": {"x-a": "b"}}', "string_type"),
     ):
         assert_generated_model_json_validation(
-            output_file,
-            module_name="referenced_string_branch",
-            model_name="Labels",
-            valid_json=valid_json,
-            invalid_json=invalid_json,
-            expected_error_type=error_type,
+            output_file, "Labels", valid_json=valid_json, invalid_json=invalid_json, expected_error_type=error_type
         )
 
 
@@ -1356,11 +1340,7 @@ def test_object_keywords_by_type_const_enum_branches(output_file: Path, option_s
     )
     if option_set == "off":
         assert_generated_model_json_invalid(
-            output_file,
-            module_name="const_enum_branches",
-            model_name="Account",
-            invalid_json='{"owner": "none"}',
-            expected_error_type="model_type",
+            output_file, "Account", invalid_json='{"owner": "none"}', expected_error_type="model_type"
         )
         return
     for valid_json, invalid_json in (
@@ -1370,8 +1350,7 @@ def test_object_keywords_by_type_const_enum_branches(output_file: Path, option_s
     ):
         assert_generated_model_json_validation(
             output_file,
-            module_name="const_enum_branches",
-            model_name="Account",
+            "Account",
             valid_json=valid_json,
             invalid_json=invalid_json,
             expected_error_type="literal_error",

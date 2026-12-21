@@ -15,7 +15,6 @@ from tests.conftest import (
 )
 from tests.main.conftest import (
     JSON_DATA_PATH,
-    run_main_and_assert,
     run_main_case,
     run_main_url_and_assert,
 )
@@ -65,10 +64,10 @@ def test_space_and_special_characters_json(output_file: Path) -> None:
 
 
 def test_main_json_failed(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    run_main_and_assert(
-        input_path=JSON_DATA_PATH / "broken.json",
-        output_path=output_file,
-        input_file_type="json",
+    run_main_case(
+        output_file,
+        JSON_DATA_PATH / "broken.json",
+        "json",
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="Invalid file format",

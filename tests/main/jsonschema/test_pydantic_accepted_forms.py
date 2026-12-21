@@ -21,7 +21,6 @@ from tests.main.conftest import (
     _generated_model,
     _generated_package_module,
     _model_json_validator,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -1041,11 +1040,11 @@ def test_dataclass_config_keeps_the_items_of_its_first_base(
     for name, option_args in (("default", []), ("option", [KEEP_INHERITED_DATACLASS_CONFIG])):
         package = tmp_path / f"{name}_models"
         recwarn.clear()
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=package if input_file_type == "openapi" else package / "model.py",
-            input_file_type=input_file_type,
-            extra_args=[
+        run_main_case(
+            package if input_file_type == "openapi" else package / "model.py",
+            input_path,
+            input_file_type,
+            [
                 "--output-model-type",
                 "pydantic_v2.dataclass",
                 *extra_args,
@@ -1793,11 +1792,11 @@ def test_generated_bases_merge_their_config_under_an_option(
     for name, option_args in (("default", []), ("option", [MERGE_CONFIG_OF_GENERATED_BASES])):
         output_path = tmp_path / f"{name}.py"
         recwarn.clear()
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / f"{input_name}.json",
-            output_path=output_path,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_path,
+            JSON_SCHEMA_DATA_PATH / f"{input_name}.json",
+            "jsonschema",
+            [
                 "--output-model-type",
                 output_model_type,
                 *extra_args,
@@ -1838,11 +1837,11 @@ def test_generated_bases_of_other_outputs_ignore_the_merge_option(
 ) -> None:
     """Write the same output with and without ``--merge-config-of-generated-bases`` outside Pydantic (#7589)."""
     for option_args in ([], [MERGE_CONFIG_OF_GENERATED_BASES]):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "all_of_open_and_closed_bases.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "all_of_open_and_closed_bases.json",
+            "jsonschema",
+            [
                 "--output-model-type",
                 output_model_type,
                 *extra_args,
@@ -1891,11 +1890,11 @@ def test_generated_bases_of_other_modules_merge_their_config(
     for name, option_args in (("default", []), ("option", [MERGE_CONFIG_OF_GENERATED_BASES])):
         package = tmp_path / f"{name}_models"
         recwarn.clear()
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "merge_config_of_generated_bases_modules.yaml",
-            output_path=package,
-            input_file_type="openapi",
-            extra_args=[
+        run_main_case(
+            package,
+            OPEN_API_DATA_PATH / "merge_config_of_generated_bases_modules.yaml",
+            "openapi",
+            [
                 "--output-model-type",
                 output_model_type,
                 *option_args,
@@ -2112,11 +2111,11 @@ def test_custom_type_path_roots_import_under_an_option(tmp_path: Path, input_nam
     outcomes = ""
     for name, option_args in (("default", []), ("option", [USE_ROOT_MODEL_ANY_FOR_CUSTOM_TYPE_PATH])):
         output_path = tmp_path / f"{name}.py"
-        run_main_and_assert(
-            input_path=CUSTOM_TYPE_PATH_ROOTS_PATH / f"{input_name}.json",
-            output_path=output_path,
-            input_file_type="jsonschema",
-            extra_args=[*extra_args, *option_args, "--formatters", "builtin", "--disable-timestamp"],
+        run_main_case(
+            output_path,
+            CUSTOM_TYPE_PATH_ROOTS_PATH / f"{input_name}.json",
+            "jsonschema",
+            [*extra_args, *option_args, "--formatters", "builtin", "--disable-timestamp"],
             name=name,
         )
         outcomes += f"{name}\n"

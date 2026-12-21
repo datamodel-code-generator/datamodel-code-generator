@@ -16,7 +16,7 @@ import pytest
 
 from tests.api_generation.support.backends import backend_arguments
 from tests.conftest import assert_output
-from tests.main.conftest import run_main_and_assert
+from tests.main.conftest import run_main_case
 
 DATA = Path(__file__).parents[1] / "data"
 SOURCE = DATA / "generation_platform" / "client"
@@ -92,13 +92,7 @@ def test_client_install(
             }),
         ))
     monkeypatch.chdir(tmp_path)
-    run_main_and_assert(
-        input_path=source,
-        output_path=Path("publication_client_models.py"),
-        input_file_type="openapi",
-        extra_args=arguments,
-        capsys=capsys,
-    )
+    run_main_case(Path("publication_client_models.py"), source, "openapi", arguments, capsys=capsys)
     notice = capsys.readouterr().err
     assert_output(notice, name="notice")
     command = shlex.split(notice.splitlines()[1])

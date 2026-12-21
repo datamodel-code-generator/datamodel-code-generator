@@ -32,7 +32,6 @@ from tests.main.conftest import (
     OPEN_API_DATA_PATH,
     _generated_model,
     run_generate_file_and_assert,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -244,11 +243,11 @@ def test_emit_model_metadata_expands_the_home_directory(
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
     monkeypatch.chdir(caller)
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=caller / "person.py",
-        input_file_type="jsonschema",
-        extra_args=["--emit-model-metadata=~/metadata.json", "--disable-timestamp", *(["--update-lock"] * update_lock)],
+    run_main_case(
+        caller / "person.py",
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        "jsonschema",
+        ["--emit-model-metadata=~/metadata.json", "--disable-timestamp", *(["--update-lock"] * update_lock)],
         file_should_not_exist=caller / "~",
         skip_code_validation=True,
     )

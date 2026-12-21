@@ -19,7 +19,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     assert_generated_model_json_validation,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -80,16 +80,15 @@ def test_single_allof_refs_read_in_their_documents(
     Without the option ``Status`` is a copy of the enum, with it ``RootModel[Code]``; both accept ``a`` and reject
     ``c``.
     """
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=input_file_type,
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", *extra_args],
+    run_main_case(
+        output_file,
+        input_path,
+        input_file_type,
+        ["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", *extra_args],
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="single_allof_refs",
-        model_name=model_name,
+        model_name,
         valid_json=f'{{"{field}": "a"}}',
         invalid_json=f'{{"{field}": "c"}}',
         expected_error_type="enum",
@@ -97,11 +96,11 @@ def test_single_allof_refs_read_in_their_documents(
 
 
 def test_single_allof_refs_false_in_the_input_document(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_PATH / "false_code.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_PATH / "false_code.json",
+        "jsonschema",
+        ["--output-model-type", "pydantic_v2.BaseModel"],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="allOf contains a boolean false schema that makes the schema unsatisfiable",

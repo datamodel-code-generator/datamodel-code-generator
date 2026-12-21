@@ -19,7 +19,6 @@ from tests.main.conftest import (
     PROTOBUF_DATA_PATH,
     XML_SCHEMA_DATA_PATH,
     InputFileTypeLiteral,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -106,11 +105,11 @@ def test_untrusted_input_xml_schema_directory(tmp_path: Path, option_set: str) -
     schemas = XML_SCHEMA_DATA_PATH / "simple_content_inheritance"
     input_dir = tmp_path / "schemas"
     input_dir.mkdir()
-    run_main_and_assert(
-        input_path=input_dir,
-        output_path=tmp_path / "models",
-        input_file_type="xmlschema",
-        extra_args=[*COMMON_ARGS, *OPTION_SETS[option_set]],
+    run_main_case(
+        tmp_path / "models",
+        input_dir,
+        "xmlschema",
+        [*COMMON_ARGS, *OPTION_SETS[option_set]],
         copy_files=[(schemas / name, input_dir / name) for name in ("imported.xsd", "imported_base.xsd")],
     )
 

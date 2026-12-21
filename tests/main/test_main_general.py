@@ -1318,16 +1318,16 @@ def test_standard_preset_uses_literal_for_single_value_enum(output_file: Path) -
 
 @freeze_time(TIMESTAMP)
 def test_standard_preset_no_snake_case_cli_override(output_file: Path) -> None:
-    run_main_and_assert(
-        varies_with=("black-before-24",),
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        "jsonschema",
+        [
             "--preset",
             "standard-py310-20260619",
             "--no-snake-case-field",
         ],
+        varies_with=("black-before-24",),
     )
 
 
@@ -1363,11 +1363,11 @@ def test_standard_preset_allows_original_field_name_delimiter_after_merge(output
 @freeze_time(TIMESTAMP)
 def test_standard_preset_cli_overrides_pyproject_option(output_file: Path, tmp_path: Path) -> None:
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--preset", "standard-py310-20260619"],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "person.json",
+            "jsonschema",
+            ["--preset", "standard-py310-20260619"],
             copy_files=[
                 (DATA_PATH / "config" / "pyproject_standard_preset_cli_override.toml", tmp_path / "pyproject.toml")
             ],
@@ -1377,11 +1377,11 @@ def test_standard_preset_cli_overrides_pyproject_option(output_file: Path, tmp_p
 @freeze_time(TIMESTAMP)
 def test_standard_preset_pyproject_uses_final_output_model_type(output_file: Path, tmp_path: Path) -> None:
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--output-model-type", "dataclasses.dataclass"],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "person.json",
+            "jsonschema",
+            ["--output-model-type", "dataclasses.dataclass"],
             copy_files=[(DATA_PATH / "config" / "pyproject_standard_preset.toml", tmp_path / "pyproject.toml")],
         )
 
@@ -1511,11 +1511,11 @@ def test_standard_preset_requires_matching_target_python_version(
     output_file: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--preset", "standard-py312-20260619", "--target-python-version", "3.10"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        "jsonschema",
+        ["--preset", "standard-py312-20260619", "--target-python-version", "3.10"],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=(
@@ -1531,10 +1531,10 @@ def test_standard_preset_reports_unknown_pyproject_preset(
     tmp_path: Path,
 ) -> None:
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "person.json",
+            "jsonschema",
             expected_exit=Exit.ERROR,
             capsys=capsys,
             expected_stderr_contains=(
@@ -1558,8 +1558,7 @@ def test_generated_pydantic_v2_model_accepts_runtime_value(output_file: Path) ->
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="generated_person",
-        model_name="Person",
+        "Person",
         valid_json='{"name": "Alice", "age": 30}',
         invalid_json='{"name": "Alice", "age": -1}',
         expected_error_type="greater_than_equal",
@@ -1620,9 +1619,9 @@ def test_no_args_has_default(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_cli_pyproject_ignores_generate_only_options(output_file: Path, tmp_path: Path) -> None:
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "force_optional_required.json",
-            output_path=output_file,
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "force_optional_required.json",
             copy_files=[(DATA_PATH / "config" / "pyproject_generate_only_options.toml", tmp_path / "pyproject.toml")],
         )
 
@@ -2176,8 +2175,7 @@ def test_mcp_tools_hoisted_definition_references_cli(output_file: Path) -> None:
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="mcp_nested_definition_references_cli",
-        model_name="DemoToolInput",
+        "DemoToolInput",
         valid_json='{"outer":{"inner":"ok"},"escaped":1,"node":{}}',
         invalid_json='{"outer":{"inner":1},"escaped":1,"node":{}}',
         expected_error_type="string_type",
@@ -2194,8 +2192,7 @@ def test_mcp_tools_hoisted_definition_references_api(output_file: Path) -> None:
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="mcp_nested_definition_references_api",
-        model_name="DemoToolInput",
+        "DemoToolInput",
         valid_json='{"outer":{"inner":"ok"},"escaped":1,"node":{}}',
         invalid_json='{"outer":{"inner":1},"escaped":1,"node":{}}',
         expected_error_type="string_type",
@@ -2217,8 +2214,7 @@ def test_mcp_tools_hoisted_keyword_references(entrypoint: str, output_file: Path
         )
     assert_generated_model_json_validation(
         output_file,
-        module_name=f"mcp_hoisted_keyword_references_{entrypoint}",
-        model_name="NestedInput",
+        "NestedInput",
         valid_json='{"outer":{"default":"ok","const":"ok","enum":"ok","examples":"ok"}}',
         invalid_json='{"outer":{"default":1}}',
         expected_error_type="string_type",
@@ -2240,8 +2236,7 @@ def test_mcp_tools_dynamic_definition_references(entrypoint: str, output_file: P
         )
     assert_generated_model_json_validation(
         output_file,
-        module_name=f"mcp_dynamic_definition_references_{entrypoint}",
-        model_name="DynamicInput",
+        "DynamicInput",
         valid_json=(DATA_PATH / "mcp_tools" / "dynamic_valid.json").read_text(),
         invalid_json=(DATA_PATH / "mcp_tools" / "dynamic_invalid.json").read_text(),
         expected_error_type="string_type",
@@ -2280,8 +2275,7 @@ def test_mcp_tools_referenced_false_definitions(input_name: str, entrypoint: str
     payload = json.loads((DATA_PATH / "mcp_tools/boolean_definition_payloads.json").read_text())[input_name]
     assert_generated_model_json_validation(
         output_file,
-        module_name=f"mcp_{input_name}_{entrypoint}",
-        model_name=payload["model"],
+        payload["model"],
         valid_json=json.dumps(payload["valid"]),
         invalid_json=json.dumps(payload["invalid"]),
         expected_error_type=payload["error"],
@@ -2330,8 +2324,7 @@ def test_mcp_tools_schema_value_references_cli(output_file: Path, input_name: st
     ):
         assert_generated_model_json_validation(
             output_file,
-            module_name=f"mcp_schema_value_references_cli_{model_name}",
-            model_name=model_name,
+            model_name,
             valid_json="{}",
             invalid_json=json.dumps({field_name: ["not-an-object"] if field_name == "sequence" else "not-an-object"}),
             expected_error_type="dict_type",
@@ -2361,8 +2354,7 @@ def test_mcp_tools_schema_value_references_api(output_file: Path, input_name: st
     ):
         assert_generated_model_json_validation(
             output_file,
-            module_name=f"mcp_schema_value_references_api_{model_name}",
-            model_name=model_name,
+            model_name,
             valid_json="{}",
             invalid_json=json.dumps({field_name: ["not-an-object"] if field_name == "sequence" else "not-an-object"}),
             expected_error_type="dict_type",
@@ -2439,10 +2431,10 @@ def test_mcp_tools_invalid(
     input_path = DATA_PATH / "mcp_tools" / input_file
     if input_file == "no_tools.json":
         (input_path := output_file.parent / input_file).write_text("{}\n", encoding="utf-8")
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="mcp-tools",
+    run_main_case(
+        output_file,
+        input_path,
+        "mcp-tools",
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=expected_stderr_contains,
@@ -2648,11 +2640,11 @@ def test_class_decorators_comma_inside_arguments(output_file: Path, class_decora
 def test_class_decorators_rejects_open_text(
     output_file: Path, capsys: pytest.CaptureFixture[str], class_decorators: str
 ) -> None:
-    run_main_and_assert(
-        input_path=DATA_PATH / "jsonschema" / "simple_frozen_test.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", "dataclasses.dataclass", "--class-decorators", class_decorators],
+    run_main_case(
+        output_file,
+        DATA_PATH / "jsonschema" / "simple_frozen_test.json",
+        "jsonschema",
+        ["--output-model-type", "dataclasses.dataclass", "--class-decorators", class_decorators],
         expected_exit=Exit.ERROR,
         output_should_not_exist=True,
     )
@@ -3985,11 +3977,11 @@ def test_load_pyproject_config_rejects_invalid_additional_imports_of_extra_templ
 
 def test_main_rejects_additional_import_injection(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
     invalid_import_path = (DATA_PATH / "config" / "additional_imports_invalid.txt").read_text(encoding="utf-8").strip()
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--additional-imports", invalid_import_path],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        "jsonschema",
+        ["--additional-imports", invalid_import_path],
         expected_exit=Exit.ERROR,
         output_should_not_exist=True,
     )
@@ -3999,11 +3991,11 @@ def test_main_rejects_additional_import_injection(output_file: Path, capsys: pyt
 def test_main_rejects_additional_import_injection_in_extra_template_data(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        "jsonschema",
+        [
             "--extra-template-data",
             str(DATA_PATH / "config" / "additional_imports_injection_extra_template_data.json"),
         ],
@@ -4119,11 +4111,11 @@ def test_main_refuses_named_path_with_non_identifier_part(
     module after its dots (#6224): ``.Base`` wrote ``import Base``, and a decorator or an additional import cannot be
     relative.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[option, value],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        "jsonschema",
+        [option, value],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=message,
@@ -4191,11 +4183,11 @@ def test_main_named_paths_keep_what_follows_a_path(output_file: Path) -> None:
     are written as given, and a comment or whitespace around a dot is no part of it; a type override that spells an
     annotation names no class to import, and an empty base class names none.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        "jsonschema",
+        [
             "--class-decorators",
             (
                 "@(mypkg.deco),mypkg.deco(letter_case=LetterCase.CAMEL),@registry[0].register,"
@@ -4285,11 +4277,11 @@ def test_type_overrides_model_level_collapse_root_models(output_file: Path, outp
 
 
 def test_type_overrides_model_level_dotted_schema_name(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "type_overrides_dotted_schema_name.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "type_overrides_dotted_schema_name.yaml",
+        "openapi",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--type-overrides",
@@ -4491,8 +4483,7 @@ def test_class_keyed_options_name_renamed_class_payload(output_file: Path, monke
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="generated_class_keyed_options_renamed_class",
-        model_name="Model",
+        "Model",
         valid_json='{"Pet": {"name": "1.5"}}',
         invalid_json='{"Pet": {"name": "x"}}',
         expected_error_type="decimal_parsing",
@@ -4616,11 +4607,11 @@ def test_type_overrides_model_level_base_class(
         monkeypatch.delitem(sys.modules, module_name, raising=False)
 
     try:
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "type_overrides_base_class.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "type_overrides_base_class.json",
+            "jsonschema",
+            [
                 "--output-model-type",
                 "pydantic_v2.BaseModel",
                 "--formatters",
@@ -4645,15 +4636,15 @@ def test_type_overrides_model_level_base_class_refuses_annotation(
     Up to 0.88.0 the annotation was written as the base, such as ``class Child(Literal[1.5]):``, and the module failed
     to import.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_overrides_base_class.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_overrides_base_class.json",
+        "jsonschema",
+        ["--type-overrides", json.dumps({"Base": value}), "--formatters", "builtin"],
         expected_exit=Exit.ERROR,
         file_should_not_exist=output_file,
         capsys=capsys,
         expected_stderr_contains=f"--type-overrides 'Base': {value!r} is no class, so it cannot replace Base as a base",
-        extra_args=["--type-overrides", json.dumps({"Base": value}), "--formatters", "builtin"],
     )
 
 
@@ -4683,17 +4674,11 @@ def test_type_overrides_model_level_base_class_refuses_any_before_python_311(
 
     Up to 0.88.0 ``class Child(Any):`` was written, and the module failed to import before Python 3.11.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_overrides_base_class.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        expected_exit=Exit.ERROR,
-        file_should_not_exist=output_file,
-        capsys=capsys,
-        expected_stderr_contains=(
-            f"--type-overrides 'Base': {value!r} is no class before Python 3.11, so it cannot replace Base as a base"
-        ),
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_overrides_base_class.json",
+        "jsonschema",
+        [
             "--type-overrides",
             json.dumps({"Base": value}),
             "--target-python-version",
@@ -4701,6 +4686,12 @@ def test_type_overrides_model_level_base_class_refuses_any_before_python_311(
             "--formatters",
             "builtin",
         ],
+        expected_exit=Exit.ERROR,
+        file_should_not_exist=output_file,
+        capsys=capsys,
+        expected_stderr_contains=(
+            f"--type-overrides 'Base': {value!r} is no class before Python 3.11, so it cannot replace Base as a base"
+        ),
     )
 
 
@@ -4827,15 +4818,11 @@ def test_type_overrides_reject_types_unavailable_for_target(
     type_overrides: dict[str, str],
     expected_error: str,
 ) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / fixture_name,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        expected_exit=Exit.ERROR,
-        output_should_not_exist=True,
-        capsys=capsys,
-        expected_stderr_contains=expected_error,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / fixture_name,
+        "jsonschema",
+        [
             "--target-python-version",
             target_python_version,
             "--formatters",
@@ -4843,6 +4830,10 @@ def test_type_overrides_reject_types_unavailable_for_target(
             "--type-overrides",
             json.dumps(type_overrides),
         ],
+        expected_exit=Exit.ERROR,
+        output_should_not_exist=True,
+        capsys=capsys,
+        expected_stderr_contains=expected_error,
     )
 
 
@@ -4903,20 +4894,9 @@ def test_check_file_matches(output_file: Path) -> None:
     and generated code stay in sync. Works with both single files and directory outputs.
     """
     input_path = DATA_PATH / "jsonschema" / "person.json"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp"],
-        name="model",
-    )
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--check"],
-        expected_exit=Exit.OK,
-        name="model",
+    run_main_case(output_file, input_path, "jsonschema", ["--disable-timestamp"], name="model")
+    run_main_case(
+        output_file, input_path, "jsonschema", ["--disable-timestamp", "--check"], expected_exit=Exit.OK, name="model"
     )
 
 
@@ -4944,20 +4924,9 @@ def test_check_file_differs(output_file: Path) -> None:
 def test_check_suffixless_file_matches(tmp_path: Path) -> None:
     input_path = DATA_PATH / "jsonschema" / "person.json"
     output_path = tmp_path / "model"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_path,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp"],
-        name="model",
-    )
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_path,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--check"],
-        expected_exit=Exit.OK,
-        name="model",
+    run_main_case(output_path, input_path, "jsonschema", ["--disable-timestamp"], name="model")
+    run_main_case(
+        output_path, input_path, "jsonschema", ["--disable-timestamp", "--check"], expected_exit=Exit.OK, name="model"
     )
 
 
@@ -5010,11 +4979,11 @@ def test_output_format_json_writes_suffixless_file(
 
 
 def test_check_with_stdout_output(capsys: pytest.CaptureFixture[str]) -> None:
-    run_main_and_assert(
-        input_path=DATA_PATH / "jsonschema" / "person.json",
-        output_path=None,
-        input_file_type="jsonschema",
-        extra_args=["--check"],
+    run_main_case(
+        None,
+        DATA_PATH / "jsonschema" / "person.json",
+        "jsonschema",
+        ["--check"],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="--check cannot be used with stdout",
@@ -5029,41 +4998,19 @@ def test_check_with_nonexistent_input(tmp_path: Path) -> None:
 
 def test_check_normalizes_line_endings(output_file: Path) -> None:
     input_path = DATA_PATH / "jsonschema" / "person.json"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp"],
-        name="model",
-    )
+    run_main_case(output_file, input_path, "jsonschema", ["--disable-timestamp"], name="model")
     content = output_file.read_text(encoding="utf-8")
     output_file.write_bytes(content.replace("\n", "\r\n").encode("utf-8"))
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--check"],
-        expected_exit=Exit.OK,
-        name="model",
+    run_main_case(
+        output_file, input_path, "jsonschema", ["--disable-timestamp", "--check"], expected_exit=Exit.OK, name="model"
     )
 
 
 def test_check_directory_matches(output_dir: Path) -> None:
     input_path = OPEN_API_DATA_PATH / "modular.yaml"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--disable-timestamp"],
-        name="tree",
-    )
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--disable-timestamp", "--check"],
-        expected_exit=Exit.OK,
-        name="tree",
+    run_main_case(output_dir, input_path, "openapi", ["--disable-timestamp"], name="tree")
+    run_main_case(
+        output_dir, input_path, "openapi", ["--disable-timestamp", "--check"], expected_exit=Exit.OK, name="tree"
     )
 
 
@@ -5102,34 +5049,23 @@ def test_check_directory_does_not_exist(tmp_path: Path) -> None:
 
 def test_check_directory_ignores_pycache(output_dir: Path) -> None:
     input_path = OPEN_API_DATA_PATH / "modular.yaml"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--disable-timestamp"],
-        name="tree",
-    )
+    run_main_case(output_dir, input_path, "openapi", ["--disable-timestamp"], name="tree")
     pycache_dir = output_dir / "__pycache__"
     pycache_dir.mkdir()
     (pycache_dir / "module.cpython-313.pyc").write_bytes(b"fake bytecode")
     (pycache_dir / "extra.py").write_text("# should be ignored\n", encoding="utf-8")
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--disable-timestamp", "--check"],
-        expected_exit=Exit.OK,
-        name="tree",
+    run_main_case(
+        output_dir, input_path, "openapi", ["--disable-timestamp", "--check"], expected_exit=Exit.OK, name="tree"
     )
 
 
 def test_check_file_undecodable(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
     output_file.write_bytes(b"\xff\n")
-    run_main_and_assert(
-        input_path=DATA_PATH / "jsonschema" / "person.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--check"],
+    run_main_case(
+        output_file,
+        DATA_PATH / "jsonschema" / "person.json",
+        "jsonschema",
+        ["--disable-timestamp", "--check"],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr=(
@@ -5145,11 +5081,11 @@ def test_check_file_without_byte_order_mark(
     input_path = tmp_path / "person.json"
     input_path.write_text((DATA_PATH / "jsonschema" / "person.json").read_text(encoding="utf-8"), encoding="utf-16")
     output_file.write_bytes("# Different content\n".encode("utf-16-le"))
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--encoding", "utf-16", "--check"],
+    run_main_case(
+        output_file,
+        input_path,
+        "jsonschema",
+        ["--disable-timestamp", "--encoding", "utf-16", "--check"],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=f"Unable to decode output {output_file.as_posix()} using encoding 'utf-16': ",
@@ -5161,11 +5097,11 @@ def test_check_directory_file_undecodable(output_dir: Path, capsys: pytest.Captu
     run_main_case(output_dir, input_path, "openapi", ["--disable-timestamp"])
     undecodable_file = output_dir / "foo" / "bar.py"
     undecodable_file.write_bytes(b"\xff\n")
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--disable-timestamp", "--check"],
+    run_main_case(
+        output_dir,
+        input_path,
+        "openapi",
+        ["--disable-timestamp", "--check"],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr=(
@@ -5179,11 +5115,11 @@ def test_check_with_invalid_class_name(tmp_path: Path, capsys: pytest.CaptureFix
     invalid_schema = tmp_path / "invalid.json"
     invalid_schema.write_text('{"title": "123InvalidName", "type": "object"}', encoding="utf-8")
     output_path = tmp_path / "output.py"
-    run_main_and_assert(
-        input_path=invalid_schema,
-        output_path=output_path,
-        input_file_type="jsonschema",
-        extra_args=["--check"],
+    run_main_case(
+        output_path,
+        invalid_schema,
+        "jsonschema",
+        ["--check"],
         expected_exit=Exit.ERROR,
         expected_stderr_contains="You have to set `--class-name` option",
         capsys=capsys,
@@ -5194,10 +5130,11 @@ def test_check_with_invalid_file_format(tmp_path: Path, capsys: pytest.CaptureFi
     invalid_file = tmp_path / "invalid.txt"
     invalid_file.write_text("This is not a valid schema format!!!", encoding="utf-8")
     output_path = tmp_path / "output.py"
-    run_main_and_assert(
-        input_path=invalid_file,
-        output_path=output_path,
-        extra_args=["--check"],
+    run_main_case(
+        output_path,
+        invalid_file,
+        None,
+        ["--check"],
         expected_exit=Exit.ERROR,
         expected_stderr_contains="Invalid file format",
         capsys=capsys,
@@ -5297,11 +5234,11 @@ def test_all_exports_scope_recursive_collision_avoided_by_renaming(output_dir: P
 def test_all_exports_collision_strategy_requires_recursive(
     output_dir: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "modular.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "modular.yaml",
+        "openapi",
+        [
             "--all-exports-scope",
             "children",
             "--all-exports-collision-strategy",
@@ -5367,11 +5304,11 @@ def test_all_exports_export_displaced_by_a_prefixed_name_takes_the_next_free_nam
 
     The name keeps the export it referred to; the export it displaced takes the next free name.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{schema}.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / f"{schema}.yaml",
+        "openapi",
+        [
             "--disable-timestamp",
             "--all-exports-scope",
             "recursive",
@@ -5392,11 +5329,11 @@ def test_all_exports_export_displaced_by_a_prefixed_name_takes_the_next_free_nam
 def test_all_exports_recursive_prefix_collision_with_local_model(
     output_dir: Path, strategy: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "all_exports_prefix_collision.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "all_exports_prefix_collision.yaml",
+        "openapi",
+        [
             "--all-exports-scope",
             "recursive",
             "--all-exports-collision-strategy",
@@ -5452,11 +5389,11 @@ def test_custom_file_header_path_prepend_jsonschema_multi_file(output_dir: Path,
 def test_all_exports_recursive_local_model_collision_error(
     output_dir: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "all_exports_local_collision.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "all_exports_local_collision.yaml",
+        "openapi",
+        [
             "--all-exports-scope",
             "recursive",
         ],
@@ -5472,11 +5409,11 @@ def test_all_exports_recursive_local_model_collision_error(
 
 
 def test_all_exports_recursive_multiple_collisions_error(output_dir: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "all_exports_multiple_collisions.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "all_exports_multiple_collisions.yaml",
+        "openapi",
+        [
             "--all-exports-scope",
             "recursive",
         ],
@@ -5563,19 +5500,13 @@ def test_check_respects_pyproject_toml_settings(tmp_path: Path) -> None:
     )
 
     output_file = tmp_path / "output.py"
-    run_main_and_assert(
-        input_path=input_json,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--use-annotated"],
-        name="model",
-    )
+    run_main_case(output_file, input_json, "jsonschema", ["--disable-timestamp", "--use-annotated"], name="model")
 
-    run_main_and_assert(
-        input_path=input_json,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--use-annotated", "--check"],
+    run_main_case(
+        output_file,
+        input_json,
+        "jsonschema",
+        ["--disable-timestamp", "--use-annotated", "--check"],
         expected_exit=Exit.OK,
         name="model",
     )
@@ -5591,11 +5522,11 @@ def test_use_specialized_enum_requires_python_311(
         encoding="utf-8",
     )
 
-    run_main_and_assert(
-        input_path=input_json,
-        output_path=tmp_path / "output.py",
-        input_file_type="jsonschema",
-        extra_args=["--use-specialized-enum"],
+    run_main_case(
+        tmp_path / "output.py",
+        input_json,
+        "jsonschema",
+        ["--use-specialized-enum"],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="--use-specialized-enum requires --target-python-version 3.11 or later",
@@ -5628,10 +5559,10 @@ def test_use_specialized_enum_pyproject_requires_python_311(
     )
 
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=input_json,
-            output_path=tmp_path / "output.py",
-            input_file_type="jsonschema",
+        run_main_case(
+            tmp_path / "output.py",
+            input_json,
+            "jsonschema",
             expected_exit=Exit.ERROR,
             capsys=capsys,
             expected_stderr_contains="--use-specialized-enum requires --target-python-version 3.11 or later",
@@ -6021,15 +5952,15 @@ def test_black_without_target_support_names_black_requirement(
         f"Installed black version: {black.__version__}"
     )
     if entrypoint == "cli":
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "simple_string.json",
+            "jsonschema",
+            ["--formatters", "black", "--target-python-version", "3.15"],
             expected_exit=Exit.ERROR,
             output_should_not_exist=True,
             capsys=capsys,
             expected_stderr=f"{message}\n",
-            extra_args=["--formatters", "black", "--target-python-version", "3.15"],
         )
         return
     with pytest.raises(Error, match=f"^{re.escape(message)}$"):
@@ -6112,10 +6043,10 @@ def test_missing_genson_names_its_extra(
         "Please run `pip install 'datamodel-code-generator[genson]'` to generate from JSON, YAML, CSV or dict data."
     )
     if entrypoint == "cli":
-        run_main_and_assert(
-            input_path=JSON_DATA_PATH / "pet.json",
-            output_path=output_file,
-            input_file_type="json",
+        run_main_case(
+            output_file,
+            JSON_DATA_PATH / "pet.json",
+            "json",
             expected_exit=Exit.ERROR,
             output_should_not_exist=True,
             capsys=capsys,
@@ -6151,11 +6082,11 @@ def test_missing_jinja2_names_its_extra(
     missing_packages("jinja2")
     message = "Please run `pip install 'datamodel-code-generator[jinja2]'` to render custom templates."
     if entrypoint == "cli":
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--custom-template-dir", str(templates)],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "simple_string.json",
+            "jsonschema",
+            ["--custom-template-dir", str(templates)],
             expected_exit=Exit.ERROR,
             output_should_not_exist=True,
             capsys=capsys,
@@ -6192,11 +6123,11 @@ def test_missing_jinja2_names_its_extra_for_client_templates(
     (templates / "readme.jinja2").write_text("Ping client\n", encoding="utf-8")
     missing_packages("jinja2")
     message = "Please run `pip install 'datamodel-code-generator[jinja2]'` to render custom templates."
-    run_main_and_assert(
-        input_path=Path("api.yaml"),
-        output_path=Path("models.py"),
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        Path("models.py"),
+        Path("api.yaml"),
+        "openapi",
+        [
             *("--openapi-scopes", "schemas", "api", "--formatters", "builtin"),
             *("--generate-client", "httpx2", "--client-package", "client", "--client-model-package", "models"),
             *("--client-output", "client", "--custom-template-dir", "templates", "--disable-timestamp"),
@@ -6244,11 +6175,11 @@ def test_ruff_formats_directory_written_in_another_encoding(
     (source := tmp_path / "modular.yaml").write_bytes(
         (OPEN_API_DATA_PATH / "modular.yaml").read_text(encoding="utf-8").encode(encoding)
     )
-    run_main_and_assert(
-        input_path=source,
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        source,
+        "openapi",
+        [
             *("--encoding", encoding, "--custom-file-header", "# Café"),
             *("--formatters", *formatters, "--disable-timestamp"),
         ],
@@ -6289,11 +6220,11 @@ def test_ruff_formats_file_written_in_another_encoding(
 
 
 def test_type_checking_imports_default_to_runtime_imports_for_modular_pydantic_ruff(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "modular.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "modular.yaml",
+        "openapi",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--formatters",
@@ -6339,11 +6270,11 @@ def test_no_use_type_checking_imports(output_dir: Path) -> None:
     `--use-type-checking-imports` opts back into the old TYPE_CHECKING-only behavior, which can
     require manual `model_rebuild()` calls for cross-module runtime references.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "modular.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "modular.yaml",
+        "openapi",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--formatters",
@@ -6705,16 +6636,16 @@ def test_generate_resolves_relative_custom_template_dir_from_caller_cwd(
                 "custom_template_dir": project_root / relative_template_dir,
             },
         )
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "pet_simple.json",
-            output_path=tmp_path / "cli.py",
-            input_file_type="jsonschema",
-            name="model",
-            force_exec_validation=True,
-            extra_args=[
+        run_main_case(
+            tmp_path / "cli.py",
+            JSON_SCHEMA_DATA_PATH / "pet_simple.json",
+            "jsonschema",
+            [
                 "--custom-template-dir",
                 str(relative_template_dir),
             ],
+            name="model",
+            force_exec_validation=True,
         )
     for output_path in (tmp_path / "relative" / "model.py", tmp_path / "absolute" / "model.py"):
         validate_generated_code(output_path.read_text(encoding="utf-8"), str(output_path), do_exec=True)
@@ -7077,12 +7008,7 @@ def test_generate_path_lists_keep_caller_or_common_base(monkeypatch: pytest.Monk
         )
     assert_directory_content(api_output, name="files")
 
-    run_main_and_assert(
-        input_path=source_dir,
-        output_path=tmp_path / "cli",
-        input_file_type="jsonschema",
-        name="cli",
-    )
+    run_main_case(tmp_path / "cli", source_dir, "jsonschema", name="cli")
 
 
 @pytest.mark.parametrize("use_cache", [False, True])
@@ -7209,11 +7135,11 @@ timestamp, version, and command metadata. The default `replace` mode preserves e
     related_options=["--custom-file-header", "--custom-file-header-path", "--enable-version-header"],
 )
 def test_main_custom_file_header_prepend(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        "jsonschema",
+        [
             "--custom-file-header",
             "# Copyright {year}",
             "--custom-file-header-mode",
@@ -7452,11 +7378,11 @@ def test_future_import_insertion_point_handles_runtime_tokenizer_syntax_error(
 
 
 def test_custom_file_header_prepend_preserves_future_import_text(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "custom_file_header_schema_description_future.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "custom_file_header_schema_description_future.json",
+        "jsonschema",
+        [
             "--custom-file-header",
             "# SPDX-License-Identifier: MIT",
             "--custom-file-header-mode",
@@ -7883,11 +7809,11 @@ def test_main_pydantic_v2_config_warns_for_keys_it_leaves_out(output_file: Path,
 
 
 def test_main_rejects_reserved_builtin_template_data(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--extra-template-data",
@@ -7903,11 +7829,11 @@ def test_main_rejects_reserved_builtin_template_data(capsys: pytest.CaptureFixtu
 def test_main_partial_custom_template_dir_keeps_builtin_template_data_safe(
     capsys: pytest.CaptureFixture[str], output_file: Path
 ) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--custom-template-dir",
@@ -8126,11 +8052,11 @@ def test_graphql_parser_with_config_object() -> None:
 
 
 def test_default_values_invalid_json(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--default-values", str(DEFAULT_VALUES_DATA_PATH / "invalid_json.json")],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        "jsonschema",
+        ["--default-values", str(DEFAULT_VALUES_DATA_PATH / "invalid_json.json")],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="Unable to load default values mapping",
@@ -8149,11 +8075,11 @@ def test_default_values_invalid_json(output_file: Path, capsys: pytest.CaptureFi
 def test_aliases_unparsable_json(
     aliases: str, message: str, output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--aliases", aliases],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        "jsonschema",
+        ["--aliases", aliases],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=message,
@@ -8176,11 +8102,11 @@ def test_json_config_depth_limit_applies_to_a_file_object() -> None:
 
 
 def test_default_values_non_dict(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--default-values", str(DEFAULT_VALUES_DATA_PATH / "non_dict.json")],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        "jsonschema",
+        ["--default-values", str(DEFAULT_VALUES_DATA_PATH / "non_dict.json")],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="Unable to load default values mapping: must be a JSON object",
@@ -8188,11 +8114,11 @@ def test_default_values_non_dict(output_file: Path, capsys: pytest.CaptureFixtur
 
 
 def test_custom_formatters_kwargs_invalid(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        "jsonschema",
+        [
             "--custom-formatters-kwargs",
             str(DEFAULT_VALUES_DATA_PATH / "invalid_formatters_kwargs.json"),
         ],
@@ -8233,11 +8159,11 @@ def test_option_warning_as_error_fails_the_run(
     """A warning turned into an error while the options are processed fails the run with exit 2 (#5212)."""
     with warnings.catch_warnings():
         warnings.simplefilter("error", DeprecationWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=extra_args,
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "simple_string.json",
+            "jsonschema",
+            extra_args,
             expected_exit=Exit.ERROR,
             capsys=capsys,
             expected_stderr_contains=expected_stderr_contains,
@@ -8673,8 +8599,7 @@ def test_type_overrides_spell_the_module_import_alias(
     if payload is not None:
         assert_generated_model_json_validation(
             output_file,
-            module_name="import_alias_late_types",
-            model_name="Item",
+            "Item",
             valid_json=payload.valid_json,
             invalid_json=payload.invalid_json,
             expected_error_type=payload.error_type,
@@ -8699,11 +8624,11 @@ def test_type_overrides_spell_the_module_import_alias_in_a_package(output_dir: P
     Module ``a`` dropped the aliased import, which no type of it named, and wrote ``when: date | None``, which failed at
     import; ``b.Plain`` keeps its own ``date``, and ``__init__.py`` keeps its exports.
     """
-    run_main_and_assert(
-        input_path=_IMPORT_ALIAS_PATH / "modules.json",
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        _IMPORT_ALIAS_PATH / "modules.json",
+        "jsonschema",
+        [
             *("--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"),
             *args,
         ],
@@ -8802,11 +8727,11 @@ def test_collapse_root_models_spell_the_module_import_alias(
     bare and spells ``asyncio.sslproto...`` with it, where it spelled the qualifier ``asyncio_aliased`` of the other
     module's import and left it unbound. ``SSLProtocolState`` exists from Python 3.11 on, so those outputs target 3.11.
     """
-    run_main_and_assert(
-        input_path=_IMPORT_ALIAS_PATH / input_name,
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        _IMPORT_ALIAS_PATH / input_name,
+        "jsonschema",
+        [
             *("--output-model-type", "pydantic_v2.BaseModel", "--collapse-root-models"),
             *("--formatters", "builtin", "--disable-timestamp", "--target-python-version", python),
         ],

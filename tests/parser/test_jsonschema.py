@@ -128,8 +128,7 @@ def test_parser_template_data_reuse(output_file: Path, entrypoint: str, *, custo
             output_file.write_text(cast("str", generated), encoding="utf-8")
     assert_generated_model_json_validation(
         output_file,
-        module_name="parser_template_data_reuse",
-        model_name="Person",
+        "Person",
         valid_json=json.dumps(case["valid"]),
         invalid_json=json.dumps(case["invalid"]),
         expected_error_type="extra_forbidden",
@@ -155,8 +154,7 @@ def test_parser_template_data_root_cycle(output_file: Path) -> None:
     output_file.write_text(generated, encoding="utf-8")
     assert_generated_model_json_validation(
         output_file,
-        module_name="parser_template_data_cycle",
-        model_name="Person",
+        "Person",
         valid_json=json.dumps(case["valid"]),
         invalid_json=json.dumps(case["invalid"]),
         expected_error_type="extra_forbidden",
@@ -210,8 +208,7 @@ def test_schema_validator_root_alias_uses_output_model_capability(
             output_file.write_text(generated, encoding="utf-8")
             assert_generated_model_json_validation(
                 output_file,
-                module_name="direct_parser_runtime_validation_root_alias",
-                model_name="UniqueItemsConstDraft6",
+                "UniqueItemsConstDraft6",
                 valid_json="[1,2]",
                 invalid_json="[1,1]",
                 expected_error_type="value_error",
@@ -248,8 +245,7 @@ def test_schema_validator_retains_unique_items_for_collapsed_referenced_root_mod
 
     assert_generated_model_json_validation(
         output_file,
-        module_name="collapsed_unique_items",
-        model_name="Payload",
+        "Payload",
         valid_json='{"unique-values":[1,2]}',
         invalid_json='{"unique-values":[1,1]}',
         expected_error_type="value_error",

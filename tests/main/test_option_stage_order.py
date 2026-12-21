@@ -27,7 +27,7 @@ from datamodel_code_generator.__main__ import Exit
 from datamodel_code_generator.config import GenerateConfig
 from datamodel_code_generator.dynamic import generate_dynamic_models, generate_dynamic_module
 from tests.conftest import assert_output
-from tests.main.conftest import DATA_PATH, JSON_SCHEMA_DATA_PATH, run_main_and_assert, run_main_with_args
+from tests.main.conftest import DATA_PATH, JSON_SCHEMA_DATA_PATH, run_main_case, run_main_with_args
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -64,11 +64,11 @@ def test_cli_preset_error_before_delimiter_error(
     tmp_path: Path, output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=PERSON,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            PERSON,
+            "jsonschema",
+            [
                 "--preset",
                 "standard-py312-20260619",
                 "--target-python-version",
@@ -95,11 +95,11 @@ def test_cli_config_validation_before_preset_error(
 ) -> None:
     (tmp_path / "header.txt").write_text("# header\n", encoding="utf-8")
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=PERSON,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            PERSON,
+            "jsonschema",
+            [
                 "--preset",
                 "standard-py312-20260619",
                 "--target-python-version",
@@ -119,11 +119,11 @@ def test_cli_pyproject_read_error_before_validator_error(
     (tmp_path / "pyproject.toml").write_text("[tool.datamodel-codegen]\ndisable-timestamp = true\n", encoding="utf-8")
     (tmp_path / "header.txt").write_text("# header\n", encoding="utf-8")
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=PERSON,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            PERSON,
+            "jsonschema",
+            [
                 "--profile",
                 "missing",
                 "--custom-file-header",
@@ -142,11 +142,11 @@ def test_cli_use_annotated_deprecation_reuse_scope_warning_and_collapse_refusal(
     tmp_path: Path, output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=PERSON,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            PERSON,
+            "jsonschema",
+            [
                 "--output-model-type",
                 "pydantic_v2.BaseModel",
                 "--reuse-scope",
@@ -165,11 +165,11 @@ def test_cli_run_option_refusal_before_generate_sentinel_refusal(
     tmp_path: Path, output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=PERSON,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            PERSON,
+            "jsonschema",
+            [
                 "--output-model-type",
                 "pydantic_v2.BaseModel",
                 "--use-annotated",
@@ -809,12 +809,11 @@ def test_read_implied_options_from_merged_values(*, option: bool, tmp_path: Path
     """
     (tmp_path / "pyproject.toml").write_text(ANNOTATED_TABLE, encoding="utf-8")
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=INTEGER_MAXIMUM,
-            output_path=tmp_path / "model.py",
-            input_file_type="jsonschema",
-            extra_args=[*PYDANTIC, "--disable-timestamp", *BUILTIN, "--no-use-annotated"]
-            + ([MERGED_VALUES] if option else []),
+        run_main_case(
+            tmp_path / "model.py",
+            INTEGER_MAXIMUM,
+            "jsonschema",
+            [*PYDANTIC, "--disable-timestamp", *BUILTIN, "--no-use-annotated"] + ([MERGED_VALUES] if option else []),
         )
 
 

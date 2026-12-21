@@ -17,7 +17,6 @@ from tests.main.conftest import (
     _generated_model,
     _model_json_validator,
     assert_generated_model_json_validation,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -115,8 +114,7 @@ def test_open_enum_base_classes(output_file: Path, output_model_type: str, optio
     if output_model_type == "pydantic_v2.BaseModel" and option_set != "str-only":
         assert_generated_model_json_validation(
             output_file,
-            module_name=f"open_enum_base_classes_{option_set}",
-            model_name="Job",
+            "Job",
             valid_json=VALID_JOB,
             invalid_json='{"status": "queued", "region": "asia"}',
             expected_error_type="enum",
@@ -184,8 +182,7 @@ def test_open_enum_literals(output_file: Path, output_model_type: str, option_se
     if output_model_type == "pydantic_v2.BaseModel" and option_set != "off":
         assert_generated_model_json_validation(
             output_file,
-            module_name=f"open_enum_literals_{option_set}",
-            model_name="Job",
+            "Job",
             valid_json=VALID_LITERAL_JOB,
             invalid_json='{"status": 5}',
             expected_error_type="literal_error",
@@ -242,19 +239,19 @@ def test_open_enums_turned_off_in_preset(output_file: Path, tmp_path: Path, sour
         )
         preset_args = []
     with chdir(project):
-        run_main_and_assert(
-            input_path=OPEN_ENUMS,
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[*preset_args, "--disable-timestamp"],
+        run_main_case(
+            output_file,
+            OPEN_ENUMS,
+            "openapi",
+            [*preset_args, "--disable-timestamp"],
             skip_code_validation=sys.version_info < (3, 12),
             name="model",
         )
-    run_main_and_assert(
-        input_path=OPEN_ENUMS,
-        output_path=tmp_path / "previous.py",
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        tmp_path / "previous.py",
+        OPEN_ENUMS,
+        "openapi",
+        [
             "--preset",
             "standard-py312-20261112",
             "--use-x-python-import-for-every-ref",
@@ -416,11 +413,11 @@ def test_open_graphql_enums(output_file: Path, extra_args: tuple[str, ...]) -> N
 def test_open_enum_base_class_map_refused(
     output_file: Path, capsys: pytest.CaptureFixture[str], extra_args: tuple[str, ...], stderr: str
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_ENUMS,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--formatters", "builtin", *extra_args],
+    run_main_case(
+        output_file,
+        OPEN_ENUMS,
+        "openapi",
+        ["--formatters", "builtin", *extra_args],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr=stderr,
@@ -446,11 +443,11 @@ def test_open_enum_base_class_map_refused(
 def test_open_enum_base_class_map_rejects_entries(
     output_file: Path, capsys: pytest.CaptureFixture[str], base_map: dict[str, str], message: str
 ) -> None:
-    run_main_and_assert(
-        input_path=OPEN_ENUMS,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_ENUMS,
+        "openapi",
+        [
             "--formatters",
             "builtin",
             "--open-enums",
@@ -707,13 +704,13 @@ def test_open_enums_responses_sites(output_file: Path, extension_keys: tuple[str
 def test_open_enums_responses_refused_for_jsonschema(
     output_file: Path, capsys: pytest.CaptureFixture[str], input_file_type: Literal["jsonschema", "graphql"]
 ) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "simple-star-wars.graphql"
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "simple-star-wars.graphql"
         if input_file_type == "graphql"
         else OPEN_API_DATA_PATH.parent / "jsonschema" / "person.json",
-        output_path=output_file,
-        input_file_type=input_file_type,
-        extra_args=["--formatters", "builtin", "--open-enums", "responses"],
+        input_file_type,
+        ["--formatters", "builtin", "--open-enums", "responses"],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=f"--open-enums responses reads the operations of an OpenAPI document; "

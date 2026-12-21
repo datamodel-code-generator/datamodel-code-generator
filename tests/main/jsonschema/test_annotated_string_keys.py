@@ -16,7 +16,7 @@ from tests.main.conftest import (
     assert_generated_model_json_validation,
     installed_pydantic_runs_target,
     run_generate_file_and_assert,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -65,13 +65,8 @@ def test_annotated_string_keys(
                         continue
                     case _:
                         args.append(str(value))
-            run_main_and_assert(
-                input_path=source,
-                output_path=output_file,
-                input_file_type="jsonschema",
-                extra_args=args,
-                force_exec_validation=True,
-                skip_code_validation=not runs,
+            run_main_case(
+                output_file, source, "jsonschema", args, force_exec_validation=True, skip_code_validation=not runs
             )
         case _:
             run_generate_file_and_assert(
@@ -89,8 +84,7 @@ def test_annotated_string_keys(
     for invalid in payloads["invalid"]:
         assert_generated_model_json_validation(
             output_file,
-            module_name="annotated_string_keys",
-            model_name="SomeSpec",
+            "SomeSpec",
             valid_json=json.dumps(invalid.get("valid", payloads["valid"])),
             invalid_json=json.dumps(invalid["value"]),
             expected_error_type=invalid.get(f"{backend}_error", invalid["error"]),
@@ -107,8 +101,7 @@ def test_annotated_alias_formatting(output_file: Path, formatters: list[Formatte
     for invalid in payloads["invalid"]:
         assert_generated_model_json_validation(
             output_file,
-            module_name="annotated_alias_formatting",
-            model_name="SomeSpec",
+            "SomeSpec",
             valid_json=json.dumps(payloads["valid"]),
             invalid_json=json.dumps(invalid["value"]),
             expected_error_type=invalid["error"],

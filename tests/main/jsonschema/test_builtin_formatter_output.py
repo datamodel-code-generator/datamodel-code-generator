@@ -108,8 +108,7 @@ def test_use_double_quotes_writes_f_strings_alike_on_every_python(output_file: P
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="builtin_f_string_quotes",
-        model_name="CustomBaseClassName",
+        "CustomBaseClassName",
         valid_json='{"item_1":7}',
         invalid_json='{"bad":7}',
         expected_error_type="value_error",
@@ -143,8 +142,7 @@ def test_empty_literal_defaults_are_not_split(output_file: Path, line_length: in
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="builtin_empty_literal_defaults",
-        model_name="EmptyLiteralDefaults",
+        "EmptyLiteralDefaults",
         valid_json="{}",
         invalid_json='{"mapping":1}',
         expected_error_type="dict_type",
@@ -169,8 +167,7 @@ def test_dataclass_field_call_moves_to_parentheses_when_its_head_overflows(outpu
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="builtin_field_call_head",
-        model_name="CallHead",
+        "CallHead",
         valid_json="{}",
         invalid_json='{"aCollectionFieldNameThatKeepsGoingAndGoingxxxxxxxxxxxxxxxxxx":1}',
         expected_error_type="list_type",
@@ -196,8 +193,7 @@ def test_union_annotation_over_the_line_length_is_split_at_its_brackets(output_f
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="builtin_union_annotation_split",
-        model_name="UnionSplit",
+        "UnionSplit",
         valid_json='{"values":{"a1":"x"}}',
         invalid_json='{"values":{"c":1}}',
         expected_error_type="string_pattern_mismatch",
@@ -222,8 +218,7 @@ def test_empty_tuple_annotation_over_the_line_length_is_split_at_its_brackets(ou
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="builtin_empty_tuple_annotation_split",
-        model_name="EmptyTupleSplit",
+        "EmptyTupleSplit",
         valid_json='{"anEmptyTupleFieldWhoseAnnotationRunsOverTheLineLengthxxxxxxxxxxxxxxxxxxxxxx":[]}',
         invalid_json='{"anEmptyTupleFieldWhoseAnnotationRunsOverTheLineLengthxxxxxxxxxxxxxxxxxxxxxx":[1]}',
         expected_error_type="too_long",

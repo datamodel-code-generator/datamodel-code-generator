@@ -17,7 +17,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from tests.capabilities import needs
 from tests.conftest import assert_output
-from tests.main.conftest import DATA_PATH, OPEN_API_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import DATA_PATH, OPEN_API_DATA_PATH, _generated_model, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -115,11 +115,8 @@ def test_extracted_branch_default_without_option(output_file: Path, output_model
 def _record_extracted_branch_default(
     output_file: Path, output_model_type: str, options: tuple[str, ...], *, root_model: bool
 ) -> None:
-    run_main_and_assert(
-        input_path=INPUT,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--formatters", "builtin", "--output-model-type", output_model_type, *options],
+    run_main_case(
+        output_file, INPUT, "openapi", ["--formatters", "builtin", "--output-model-type", output_model_type, *options]
     )
     payloads = json.loads(PAYLOADS.read_text())
     validator = Draft202012Validator(yaml.safe_load(INPUT.read_text())["components"]["schemas"]["Model"])

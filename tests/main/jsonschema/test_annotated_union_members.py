@@ -45,8 +45,7 @@ def test_annotated_scalar_type_list_member(output_file: Path) -> None:
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="annotated_union_members_scalar_type_list",
-        model_name="Example",
+        "Example",
         valid_json='{"code": "200"}',
         invalid_json='{"code": "invalid"}',
         expected_error_type="int_parsing",
@@ -127,8 +126,7 @@ def test_annotated_union_member_bytes(tmp_path: Path, output_file: Path) -> None
         )
     assert_generated_model_json_validation(
         output_file,
-        module_name="annotated_union_member_bytes",
-        model_name="Model",
+        "Model",
         valid_json='{"raw": "abc"}',
         invalid_json='{"raw": "abcdefghi"}',
         expected_error_type="bytes_too_long",

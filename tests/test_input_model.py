@@ -54,7 +54,7 @@ from tests.main.conftest import (
     _model_json_validator,
     _uses_external_test_default_formatter,
     run_generate_and_assert,
-    run_main_and_assert,
+    run_main_case,
     run_main_with_args,
 )
 
@@ -3191,12 +3191,7 @@ def test_input_model_inherited_overrides(model_name: str, entrypoint: str, tmp_p
     ]
     if entrypoint == "cli":
         if schema_path:
-            run_main_and_assert(
-                input_path=schema_path,
-                input_file_type="jsonschema",
-                output_path=output,
-                extra_args=extra_args,
-            )
+            run_main_case(output, schema_path, "jsonschema", extra_args)
         else:
             run_input_model_and_assert(
                 input_model=source,
@@ -3249,11 +3244,11 @@ def test_input_model_inherited_overrides(model_name: str, entrypoint: str, tmp_p
 
 
 def test_input_model_caller_override_extension_without_option(tmp_path: Path) -> None:
-    run_main_and_assert(
-        input_path=Path(__file__).parent / "data" / "jsonschema" / "input_model_caller_override_extension.json",
-        input_file_type="jsonschema",
-        output_path=tmp_path / "output.py",
-        extra_args=[
+    run_main_case(
+        tmp_path / "output.py",
+        Path(__file__).parent / "data" / "jsonschema" / "input_model_caller_override_extension.json",
+        "jsonschema",
+        [
             "--disable-timestamp",
             "--strict-nullable",
             "--generate-schema-validators",
@@ -3883,11 +3878,11 @@ def test_python_generic_reuse(  # noqa: PLR0912, PLR0914
             *formatters,
         ]
         if preserved:
-            run_main_and_assert(
-                input_path=DATA_PATH / "jsonschema/generic_reuse_type.json",
-                input_file_type="jsonschema",
-                output_path=output,
-                extra_args=extra_args,
+            run_main_case(
+                output,
+                DATA_PATH / "jsonschema/generic_reuse_type.json",
+                "jsonschema",
+                extra_args,
                 varies_with=varies_with,
             )
         else:

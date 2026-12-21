@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_and_assert
+from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -36,11 +36,8 @@ def test_inherited_property_overrides(
     as unions, maps, tuples and boolean schemas; the overrides narrow them, add constraints of other types, widen or
     close them with ``true`` and ``false``, and wrap their keywords in one-member compositions.
     """
-    run_main_and_assert(
-        input_path=OVERRIDES_PATH / fixture,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", *OPTION_SETS[option_set]],
+    run_main_case(
+        output_file, OVERRIDES_PATH / fixture, "jsonschema", ["--formatters", "builtin", *OPTION_SETS[option_set]]
     )
     warnings = dict.fromkeys(str(warning.message) for warning in recwarn if warning.category is UserWarning)
     assert_output("".join(f"{message}\n" for message in warnings), name="warnings")
@@ -54,9 +51,9 @@ LITERAL_OPTION_SETS = {
 
 @pytest.mark.parametrize("option_set", LITERAL_OPTION_SETS)
 def test_inherited_property_overrides_binary_values(output_file: Path, option_set: str) -> None:
-    run_main_and_assert(
-        input_path=OVERRIDES_PATH / "binary_values.yaml",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", *LITERAL_OPTION_SETS[option_set]],
+    run_main_case(
+        output_file,
+        OVERRIDES_PATH / "binary_values.yaml",
+        "jsonschema",
+        ["--formatters", "builtin", *LITERAL_OPTION_SETS[option_set]],
     )

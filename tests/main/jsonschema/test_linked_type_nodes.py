@@ -13,7 +13,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     _generated_model,
     assert_generated_model_json_validation,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -30,11 +30,11 @@ def test_main_schema_validator_rule_names_reused_map_value(output_file: Path, ex
     users that the models of a module own to the model it keeps, left the rule naming the removed model: the module
     failed to import with a NameError.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "schema_validator_rule_reused_map_value.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "schema_validator_rule_reused_map_value.json",
+        "jsonschema",
+        [
             *("--output-model-type", "pydantic_v2.BaseModel", "--generate-schema-validators"),
             *("--use-typed-nullable-map-values", "--reuse-model", *extra_args),
             *("--formatters", "builtin", "--disable-timestamp", "--target-python-version", "3.11"),
@@ -43,8 +43,7 @@ def test_main_schema_validator_rule_names_reused_map_value(output_file: Path, ex
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="schema_validator_rule_reused_map_value",
-        model_name="Holder",
+        "Holder",
         valid_json=json.dumps({"x-a": {"k": {"id": 1}}}),
         invalid_json=json.dumps({"x-a": {"k": {"id": "no"}}}),
         expected_error_type="int_parsing",
@@ -60,11 +59,11 @@ def test_main_msgspec_dict_key_of_unconstrained_union_member(output_file: Path, 
     NameError.
     """
     with pytest.warns(UserWarning, match=r"Holder\.f is generated without these constraints"):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "msgspec_collapsed_dict_key_in_spread_union.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "msgspec_collapsed_dict_key_in_spread_union.json",
+            "jsonschema",
+            [
                 *("--output-model-type", "msgspec.Struct", "--formatters", "builtin"),
                 *("--disable-timestamp", "--target-python-version", "3.11"),
                 *(["--collapse-root-models"] if collapse else []),

@@ -15,7 +15,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     _generated_model,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -258,21 +258,9 @@ def test_constrained_map_roots_as_classes(
         ]
         input_file_type = "openapi" if openapi_input else "jsonschema"
         if changes:
-            run_main_and_assert(
-                input_path=input_path,
-                output_path=output_path,
-                input_file_type=input_file_type,
-                extra_args=extra,
-                name=name,
-            )
+            run_main_case(output_path, input_path, input_file_type, extra, name=name)
         else:
-            run_main_and_assert(
-                input_path=input_path,
-                output_path=output_path,
-                input_file_type=input_file_type,
-                extra_args=extra,
-                name="model",
-            )
+            run_main_case(output_path, input_path, input_file_type, extra, name="model")
         if payloads:
             outcomes += _outcomes(output_path, input_name, name)
     if payloads:
@@ -451,11 +439,11 @@ def test_root_model_classes_as_bases(tmp_path: Path, input_name: str, extra_args
     """
     output_path = tmp_path / "model.py"
     input_path, input_file_type = _root_model_class_bases_input(input_name)
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_path,
-        input_file_type=input_file_type,
-        extra_args=[
+    run_main_case(
+        output_path,
+        input_path,
+        input_file_type,
+        [
             *("--output-model-type", "pydantic_v2.BaseModel"),
             *extra_args,
             *("--formatters", "builtin", "--disable-timestamp"),
@@ -674,11 +662,11 @@ def test_keep_root_model_bases_of_fieldless_children(
     outcomes = ""
     for name, option_args in (("default", []), ("option", [KEEP_ROOT_MODEL_BASES_OF_FIELDLESS_CHILDREN])):
         output_path = tmp_path / f"{name}.py"
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=output_path,
-            input_file_type=input_file_type,
-            extra_args=[
+        run_main_case(
+            output_path,
+            input_path,
+            input_file_type,
+            [
                 *("--output-model-type", output_model_type),
                 *extra_args,
                 *option_args,

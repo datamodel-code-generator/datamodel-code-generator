@@ -16,7 +16,7 @@ import pytest
 
 from datamodel_code_generator import DanglingRefWarning
 from tests.conftest import assert_output
-from tests.main.conftest import OPEN_API_DATA_PATH, _generated_model, run_main_and_assert, run_main_case
+from tests.main.conftest import OPEN_API_DATA_PATH, _generated_model, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -90,13 +90,7 @@ def test_mapped_variants_leave_other_unions_alone(output_file: Path) -> None:
     no mapping.
     """
     for option_set in OPTION_SETS.values():
-        run_main_and_assert(
-            input_path=DATA_PATH / "controls.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[*COMMON_ARGS, *option_set],
-            name="model",
-        )
+        run_main_case(output_file, DATA_PATH / "controls.yaml", "openapi", [*COMMON_ARGS, *option_set], name="model")
 
 
 @pytest.mark.parametrize("option_set", OPTION_SETS)

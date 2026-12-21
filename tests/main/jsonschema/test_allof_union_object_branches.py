@@ -123,12 +123,7 @@ def test_required_names_in_union_variants(
         output_file, JSON_SCHEMA_PATH / "required_names.json", "jsonschema", ["--formatters", "builtin", *extra_args]
     )
     assert_generated_model_json_validation(
-        output_file,
-        module_name="allof_union_object_branches",
-        model_name="Model",
-        valid_json=accepted,
-        invalid_json=rejected,
-        expected_error_type=error,
+        output_file, "Model", valid_json=accepted, invalid_json=rejected, expected_error_type=error
     )
 
 
@@ -224,12 +219,7 @@ def test_union_branch_of_union(
             ["--formatters", "builtin", *extra_args],
         )
     assert_generated_model_json_validation(
-        output_file,
-        module_name="allof_union_object_branches",
-        model_name="Model",
-        valid_json=accepted,
-        invalid_json=rejected,
-        expected_error_type=error,
+        output_file, "Model", valid_json=accepted, invalid_json=rejected, expected_error_type=error
     )
 
 
@@ -279,12 +269,7 @@ def test_union_branch_of_union_sources(
     if not option:
         return
     assert_generated_model_json_validation(
-        output_file,
-        module_name="allof_union_object_branches",
-        model_name=model_name,
-        valid_json=accepted,
-        invalid_json=rejected,
-        expected_error_type="missing",
+        output_file, model_name, valid_json=accepted, invalid_json=rejected, expected_error_type="missing"
     )
 
 

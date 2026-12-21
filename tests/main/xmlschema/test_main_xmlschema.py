@@ -37,7 +37,6 @@ from tests.main.conftest import (
     assert_generated_model_json_validation,
     assert_path_cache_evicts_lru_entries,
     run_generate_file_and_assert,
-    run_main_and_assert,
     run_main_case,
 )
 
@@ -123,10 +122,10 @@ def test_load_xml_schema_data_from_path_evicts_lru_entries(tmp_path: Path, monke
 def test_main_xmlschema_purchase_order_from_normalized_external_path(tmp_path: Path, output_file: Path) -> None:
     redirect_dir = tmp_path / "redirect"
     redirect_dir.mkdir()
-    run_main_and_assert(
-        input_path=redirect_dir / ".." / "purchase_order.xsd",
-        output_path=output_file,
-        input_file_type="xmlschema",
+    run_main_case(
+        output_file,
+        redirect_dir / ".." / "purchase_order.xsd",
+        "xmlschema",
         copy_files=[
             (XML_SCHEMA_DATA_PATH / "purchase_order.xsd", tmp_path / "purchase_order.xsd"),
             (XML_SCHEMA_DATA_PATH / "common.xsd", tmp_path / "common.xsd"),
@@ -140,11 +139,11 @@ def test_main_xmlschema_directory_input_ignores_its_own_output(tmp_path: Path) -
     for name in ("purchase_order.xsd", "common.xsd"):
         (input_path / name).write_bytes((XML_SCHEMA_DATA_PATH / name).read_bytes())
     for _ in range(2):
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=input_path / "generated",
-            input_file_type="xmlschema",
-            extra_args=["--disable-timestamp", "--formatters", "builtin"],
+        run_main_case(
+            input_path / "generated",
+            input_path,
+            "xmlschema",
+            ["--disable-timestamp", "--formatters", "builtin"],
             name="tree",
         )
 
@@ -200,10 +199,10 @@ def test_main_xmlschema_custom_template_non_finite_raw_list(output_file: Path) -
 
 
 def test_main_xmlschema_non_finite_enum(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=XML_SCHEMA_DATA_PATH / "non_finite_enum.xsd",
-        output_path=output_file,
-        input_file_type="xmlschema",
+    run_main_case(
+        output_file,
+        XML_SCHEMA_DATA_PATH / "non_finite_enum.xsd",
+        "xmlschema",
         force_exec_validation=True,
         importable_module_name="generated_xml_non_finite_enum",
         importable_module_attribute="NonFinite",
@@ -211,11 +210,11 @@ def test_main_xmlschema_non_finite_enum(output_file: Path) -> None:
 
 
 def test_main_xmlschema_non_finite_inline_enum_default(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=XML_SCHEMA_DATA_PATH / "non_finite_inline_enum_default.xsd",
-        output_path=output_file,
-        input_file_type="xmlschema",
-        extra_args=["--set-default-enum-member"],
+    run_main_case(
+        output_file,
+        XML_SCHEMA_DATA_PATH / "non_finite_inline_enum_default.xsd",
+        "xmlschema",
+        ["--set-default-enum-member"],
         force_exec_validation=True,
         importable_module_name="generated_xml_non_finite_inline_enum_default",
         importable_module_attribute="Model",
@@ -246,8 +245,7 @@ def test_main_xmlschema_nillable_boolean(output_file: Path) -> None:
     run_main_case(output_file, XML_SCHEMA_DATA_PATH / "nillable_boolean.xsd", "xmlschema", force_exec_validation=True)
     assert_generated_model_json_validation(
         output_file,
-        module_name="generated_xmlschema_nillable_boolean",
-        model_name="Root",
+        "Root",
         valid_json='{"nillableTrue":null,"nillableOne":null,"nillableFalse":"false","nillableZero":"zero","unspecified":"value"}',
         invalid_json='{"nillableTrue":null,"nillableOne":null,"nillableFalse":"false","nillableZero":null,"unspecified":"value"}',
         expected_error_type="string_type",
@@ -283,11 +281,11 @@ def test_main_xmlschema_temporal_defaults(output_file: Path) -> None:
 
 
 def test_main_xmlschema_temporal_default_import_alias(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=XML_SCHEMA_DATA_PATH / "temporal_default_import_alias.xsd",
-        output_path=output_file,
-        input_file_type="xmlschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        XML_SCHEMA_DATA_PATH / "temporal_default_import_alias.xsd",
+        "xmlschema",
+        [
             "--generate-schema-validators",
             "--output-model-type",
             "pydantic_v2.BaseModel",
@@ -312,8 +310,7 @@ def test_main_xmlschema_temporal_default_moves_to_parentheses_when_its_head_over
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="generated_xml_temporal_default_long_names",
-        model_name="Root",
+        "Root",
         valid_json="{}",
         invalid_json='{"aVeryLongEventTimestampFieldName":"x"}',
         expected_error_type="datetime_from_date_parsing",
@@ -531,11 +528,11 @@ def test_main_xmlschema_output_model_types(
 ) -> None:
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
-        run_main_and_assert(
-            input_path=XML_SCHEMA_DATA_PATH / "advanced_constructs.xsd",
-            output_path=output_file,
-            input_file_type="xmlschema",
-            extra_args=[*BACKEND_GOLDEN_TARGET_ARGS, "--output-model-type", output_model_type],
+        run_main_case(
+            output_file,
+            XML_SCHEMA_DATA_PATH / "advanced_constructs.xsd",
+            "xmlschema",
+            [*BACKEND_GOLDEN_TARGET_ARGS, "--output-model-type", output_model_type],
             force_exec_validation=True,
             importable_module_name=f"generated_xmlschema_{expected_name}",
             importable_module_attribute="Zoo",
@@ -826,10 +823,10 @@ def test_main_xmlschema_blocks_relative_schema_location_outside_base_path(
         encoding="utf-8",
     )
 
-    run_main_and_assert(
-        input_path=input_file,
-        output_path=output_file,
-        input_file_type="xmlschema",
+    run_main_case(
+        output_file,
+        input_file,
+        "xmlschema",
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="Blocked unsafe XML Schema schemaLocation",
@@ -865,10 +862,10 @@ def test_main_xmlschema_blocks_absolute_schema_location_outside_base_path(
         encoding="utf-8",
     )
 
-    run_main_and_assert(
-        input_path=input_file,
-        output_path=output_file,
-        input_file_type="xmlschema",
+    run_main_case(
+        output_file,
+        input_file,
+        "xmlschema",
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="Blocked unsafe XML Schema schemaLocation",
@@ -877,10 +874,10 @@ def test_main_xmlschema_blocks_absolute_schema_location_outside_base_path(
 
 
 def test_main_xmlschema_parse_error(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=XML_SCHEMA_DATA_PATH / "invalid_xml.xml",
-        output_path=output_file,
-        input_file_type="xmlschema",
+    run_main_case(
+        output_file,
+        XML_SCHEMA_DATA_PATH / "invalid_xml.xml",
+        "xmlschema",
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="Invalid XML Schema document",
@@ -889,10 +886,10 @@ def test_main_xmlschema_parse_error(capsys: pytest.CaptureFixture[str], output_f
 
 
 def test_main_xmlschema_wrong_root_error(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=XML_SCHEMA_DATA_PATH / "invalid_root.xml",
-        output_path=output_file,
-        input_file_type="xmlschema",
+    run_main_case(
+        output_file,
+        XML_SCHEMA_DATA_PATH / "invalid_root.xml",
+        "xmlschema",
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="XML Schema root element must be xs:schema",
@@ -901,9 +898,9 @@ def test_main_xmlschema_wrong_root_error(capsys: pytest.CaptureFixture[str], out
 
 
 def test_main_xmlschema_auto_broken_xml_error(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=XML_SCHEMA_DATA_PATH / "invalid_xml.xml",
-        output_path=output_file,
+    run_main_case(
+        output_file,
+        XML_SCHEMA_DATA_PATH / "invalid_xml.xml",
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="Can't infer input file type",
@@ -912,9 +909,9 @@ def test_main_xmlschema_auto_broken_xml_error(capsys: pytest.CaptureFixture[str]
 
 
 def test_main_xmlschema_auto_wrong_root_error(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=XML_SCHEMA_DATA_PATH / "invalid_root.xml",
-        output_path=output_file,
+    run_main_case(
+        output_file,
+        XML_SCHEMA_DATA_PATH / "invalid_root.xml",
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains="Can't infer input file type",
@@ -979,8 +976,7 @@ def test_xmlschema_pattern_alternatives(
     if backend != "msgspec.Struct":
         assert_generated_model_json_validation(
             output_file,
-            module_name=f"generated_{fixture}_{suffix}_{entrypoint}_alias",
-            model_name="Token",
+            "Token",
             valid_json=json.dumps(cases["alias"]["valid"]),
             invalid_json=json.dumps(cases["alias"]["invalid"]),
             expected_error_type="string_pattern_mismatch",
@@ -1028,8 +1024,7 @@ def test_xmlschema_compiled_pattern_alias_without_regex_engine(output_file: Path
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="generated_pattern_alternatives_simple_type_alias",
-        model_name="Root",
+        "Root",
         valid_json=json.dumps({"value": "ABC"}),
         invalid_json=json.dumps({"value": "ABC\n"}),
         expected_error_type="string_pattern_mismatch",
@@ -1191,8 +1186,7 @@ def test_xsd_property_reuse(name: str, entrypoint: str, output_file: Path) -> No
     payloads = DATA_PATH / "payloads/xsd_field_name_collisions"
     assert_generated_model_json_validation(
         output_file,
-        module_name=f"unused_xsd_property_{entrypoint}",
-        model_name="Root",
+        "Root",
         valid_json=(payloads / "ordinary.json").read_text(),
         invalid_json=(payloads / "ordinary_invalid.json").read_text(),
         expected_error_type="int_parsing",
@@ -1560,8 +1554,7 @@ def test_main_xmlschema_named_type_element_defaults(output_file: Path, extra_arg
     )
     assert_generated_model_json_validation(
         output_file,
-        module_name="xmlschema_named_type_element_defaults",
-        model_name="Paint",
+        "Paint",
         valid_json="{}",
         invalid_json='{"color": "green"}',
         expected_error_type="enum",

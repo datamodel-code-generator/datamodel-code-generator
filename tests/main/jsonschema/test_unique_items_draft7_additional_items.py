@@ -34,8 +34,7 @@ def test_main_jsonschema_unique_items_draft7_additional_items(output_file: Path)
     generate(input_=schema, output=output_file, **generate_kwargs)
     assert_generated_model_json_validation(
         output_file,
-        module_name="unique_items_draft7_additional_items",
-        model_name="Draft7UniqueItemsTail",
+        "Draft7UniqueItemsTail",
         valid_json='["head",1,[2,3],[4,5]]',
         invalid_json='["head",1,[2,2],[4,5]]',
         expected_error_type="value_error",
@@ -43,9 +42,5 @@ def test_main_jsonschema_unique_items_draft7_additional_items(output_file: Path)
         expected_attribute_value=["head", 1, [2, 3], [4, 5]],
     )
     assert_generated_model_json_invalid(
-        output_file,
-        module_name="unique_items_draft7_additional_items",
-        model_name="Draft7UniqueItemsTail",
-        invalid_json='["head",1,[2,3],[4,4]]',
-        expected_error_type="value_error",
+        output_file, "Draft7UniqueItemsTail", invalid_json='["head",1,[2,3],[4,4]]', expected_error_type="value_error"
     )

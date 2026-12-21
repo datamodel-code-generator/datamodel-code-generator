@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from datamodel_code_generator.__main__ import Exit
-from tests.main.conftest import XML_SCHEMA_DATA_PATH, run_main_and_assert
+from tests.main.conftest import XML_SCHEMA_DATA_PATH, run_main_and_assert, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -28,12 +28,7 @@ if TYPE_CHECKING:
 def test_detected_schema_matches_explicit(filename: str, output_file: Path) -> None:
     """Resolve includes, imports, redefinitions and overrides beside the detected file (#7890)."""
     for input_type in ("xmlschema", "auto"):
-        run_main_and_assert(
-            input_path=XML_SCHEMA_DATA_PATH / filename,
-            input_file_type=input_type,
-            output_path=output_file,
-            name="model",
-        )
+        run_main_case(output_file, XML_SCHEMA_DATA_PATH / filename, input_type, name="model")
 
 
 @pytest.mark.parametrize("untrusted", [False, True])
@@ -49,11 +44,11 @@ def test_detected_schema_blocks_outside_input(
         encoding="utf-8",
     )
     (project / location).write_text('<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"/>', encoding="utf-8")
-    run_main_and_assert(
-        input_path=root,
-        input_file_type="auto",
-        output_path=output_file,
-        extra_args=["--untrusted-input"] if untrusted else [],
+    run_main_case(
+        output_file,
+        root,
+        "auto",
+        ["--untrusted-input"] if untrusted else [],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=(
@@ -84,8 +79,8 @@ def test_detected_schema_keeps_accepted_location(sibling: bool, tmp_path: Path, 
         (project / "common.xsd").write_text(common, encoding="utf-8")
     (nested / "common.xsd").write_text(common.replace("[A-Z]{2}", "[a-z]{3}"), encoding="utf-8")
     document.write_text(order, encoding="utf-8")
-    run_main_and_assert(input_path=document, input_file_type="xmlschema", output_path=output_file, name="model")
+    run_main_case(output_file, document, "xmlschema", name="model")
     document.write_text(
         order.replace('schemaLocation="common.xsd"', 'schemaLocation="schemas/common.xsd"'), encoding="utf-8"
     )
-    run_main_and_assert(input_path=document, input_file_type="auto", output_path=output_file, name="model")
+    run_main_case(output_file, document, "auto", name="model")

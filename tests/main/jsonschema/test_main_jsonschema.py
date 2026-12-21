@@ -129,6 +129,7 @@ from tests.main.conftest import (
     run_generate_and_assert,
     run_generate_file_and_assert,
     run_main_and_assert,
+    run_main_case,
     run_main_url_and_assert,
     run_main_with_args,
     run_main_with_system_exit,
@@ -311,10 +312,9 @@ def _run_jsonschema_dict(
 
 @pytest.mark.benchmark
 def test_main_inheritance_forward_ref(output_file: Path, tmp_path: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "inheritance_forward_ref.json",
-        output_path=output_file,
-        input_file_type=None,
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "inheritance_forward_ref.json",
         copy_files=[(DATA_PATH / "pyproject.toml", tmp_path / "pyproject.toml")],
     )
 
@@ -513,22 +513,22 @@ def test_main_inheritance_forward_ref_keep_model_order(output_file: Path, tmp_pa
     strict unconditional alphabetical order either — inheritance and other
     runtime ordering requirements can force a non-alphabetical arrangement.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "inheritance_forward_ref.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--keep-model-order"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "inheritance_forward_ref.json",
+        None,
+        ["--keep-model-order"],
         copy_files=[(DATA_PATH / "pyproject.toml", tmp_path / "pyproject.toml")],
     )
 
 
 @pytest.mark.benchmark
 def test_main_type_alias_forward_ref_keep_model_order(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias_forward_ref.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_alias_forward_ref.json",
+        None,
+        [
             "--keep-model-order",
             "--output-model-type",
             "typing.TypedDict",
@@ -543,11 +543,11 @@ def test_main_type_alias_forward_ref_keep_model_order(output_file: Path) -> None
 
 @pytest.mark.benchmark
 def test_main_type_alias_cycle_keep_model_order(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias_cycle.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_alias_cycle.json",
+        None,
+        [
             "--keep-model-order",
             "--output-model-type",
             "typing.TypedDict",
@@ -581,11 +581,11 @@ def test_main_keep_model_order_field_references(output_file: Path) -> None:
     you need compatibility with tools or environments that don't support
     postponed evaluation of annotations (PEP 563).
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "keep_model_order_field_references.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "keep_model_order_field_references.json",
+        None,
+        [
             "--keep-model-order",
             "--disable-future-imports",
             "--target-python-version",
@@ -663,11 +663,11 @@ def test_main_pydantic_v2_model_rebuild_inheritance(output_file: Path) -> None:
 
     The `--target-python-version` flag configures the code generation behavior.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pydantic_v2_model_rebuild_inheritance.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "pydantic_v2_model_rebuild_inheritance.json",
+        None,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--keep-model-order",
@@ -704,23 +704,14 @@ def test_main_simple_pydantic_v2_fields_with_custom_template(output_file: Path) 
 
 @pytest.mark.benchmark
 def test_main_autodetect(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type="auto",
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "person.json", "auto")
 
 
 def test_main_autodetect_failed(tmp_path: Path) -> None:
     input_file: Path = tmp_path / "input.yaml"
     output_file: Path = tmp_path / "output.py"
     input_file.write_text(":", encoding="utf-8")
-    run_main_and_assert(
-        input_path=input_file,
-        output_path=output_file,
-        input_file_type="auto",
-        expected_exit=Exit.ERROR,
-    )
+    run_main_case(output_file, input_file, "auto", expected_exit=Exit.ERROR)
 
 
 def test_main_jsonschema(output_file: Path) -> None:
@@ -871,11 +862,11 @@ def test_use_default_pydantic_v2_with_json_schema_const(output_file: Path) -> No
     nullability. For example, a required string field with a default is generated
     as `str = 'value'`, not `str | None = 'value'`, unless the schema allows null.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "use_default_with_const.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--use-default"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "use_default_with_const.json",
+        None,
+        ["--output-model-type", "pydantic_v2.BaseModel", "--use-default"],
     )
 
 
@@ -1113,12 +1104,7 @@ def test_main_jsonschema_use_missing_sentinel_requires_pydantic_v2_12(
 )
 def test_main_complicated_enum_default_member(output_model: str, option: str | None, output_file: Path) -> None:
     extra_args = [a for a in [option, "--output-model-type", output_model] if a]
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "complicated_enum.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=extra_args,
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "complicated_enum.json", None, extra_args)
 
 
 @pytest.mark.cli_doc(
@@ -1477,10 +1463,11 @@ def test_main_jsonschema_anchor_declared_twice_in_document_order(output_file: Pa
     the warning names the input.
     """
     with pytest.warns(SchemaResourceRefWarning) as warning_records:
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "anchor_declared_twice.json",
-            output_path=output_file,
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "anchor_declared_twice.json",
+            None,
+            [
                 "--output-model-type",
                 "pydantic_v2.BaseModel",
                 "--read-dynamic-anchors-in-document-order",
@@ -14010,10 +13997,8 @@ def test_main_jsonschema_boolean_property(
 
 def test_main_jsonschema_modular_default_enum_member(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "modular_default_enum_member",
-            output_path=output_dir,
-            extra_args=["--set-default-enum-member"],
+        run_main_case(
+            output_dir, JSON_SCHEMA_DATA_PATH / "modular_default_enum_member", None, ["--set-default-enum-member"]
         )
 
 
@@ -14045,11 +14030,7 @@ def test_main_use_union_operator(output_dir: Path) -> None:
     ],
 )
 def test_treat_dot_as_module(extra_args: list[str] | None, output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "treat_dot_as_module",
-        output_path=output_dir,
-        extra_args=extra_args,
-    )
+    run_main_case(output_dir, JSON_SCHEMA_DATA_PATH / "treat_dot_as_module", None, extra_args)
 
 
 @pytest.mark.cli_doc(
@@ -14066,11 +14047,7 @@ def test_treat_dot_as_module_single_file(output_dir: Path) -> None:
 
     The `--treat-dot-as-module` flag configures the code generation behavior.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "treat_dot_as_module_single",
-        output_path=output_dir,
-        extra_args=["--treat-dot-as-module"],
-    )
+    run_main_case(output_dir, JSON_SCHEMA_DATA_PATH / "treat_dot_as_module_single", None, ["--treat-dot-as-module"])
 
 
 @pytest.mark.cli_doc(
@@ -14088,11 +14065,7 @@ def test_no_treat_dot_as_module_single_file(output_dir: Path) -> None:
 
     The `--no-treat-dot-as-module` flag prevents splitting dotted schema names.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "treat_dot_as_module_single",
-        output_path=output_dir,
-        extra_args=["--no-treat-dot-as-module"],
-    )
+    run_main_case(output_dir, JSON_SCHEMA_DATA_PATH / "treat_dot_as_module_single", None, ["--no-treat-dot-as-module"])
 
 
 @pytest.mark.parametrize(
@@ -14104,11 +14077,7 @@ def test_no_treat_dot_as_module_single_file(output_dir: Path) -> None:
     ],
 )
 def test_treat_dot_as_module_version_style(extra_args: list[str] | None, output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "no_treat_dot_single",
-        output_path=output_dir,
-        extra_args=extra_args,
-    )
+    run_main_case(output_dir, JSON_SCHEMA_DATA_PATH / "no_treat_dot_single", None, extra_args)
 
 
 @pytest.mark.parametrize(
@@ -14120,11 +14089,7 @@ def test_treat_dot_as_module_version_style(extra_args: list[str] | None, output_
     ],
 )
 def test_treat_dot_as_module_complex_refs(extra_args: list[str] | None, output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "treat_dot_complex",
-        output_path=output_dir,
-        extra_args=extra_args,
-    )
+    run_main_case(output_dir, JSON_SCHEMA_DATA_PATH / "treat_dot_complex", None, extra_args)
 
 
 def test_main_jsonschema_duplicate_name(output_dir: Path) -> None:
@@ -17126,11 +17091,11 @@ def test_main_nullable_any_of(output_file: Path) -> None:
 
 
 def test_main_nullable_any_of_use_union_operator(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "nullable_any_of.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--field-constraints", "--use-union-operator"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "nullable_any_of.json",
+        None,
+        ["--field-constraints", "--use-union-operator"],
     )
 
 
@@ -17213,47 +17178,47 @@ def test_main_const_optional_primitive(output_file: Path) -> None:
 
 
 def test_main_typed_dict_special_field_name_with_inheritance_model(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "special_field_name_with_inheritance_model.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict", "--target-python-version", "3.11"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "special_field_name_with_inheritance_model.json",
+        None,
+        ["--output-model-type", "typing.TypedDict", "--target-python-version", "3.11"],
     )
 
 
 def test_main_typed_dict_not_required_nullable(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "not_required_nullable.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict", "--target-python-version", "3.11"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "not_required_nullable.json",
+        None,
+        ["--output-model-type", "typing.TypedDict", "--target-python-version", "3.11"],
     )
 
 
 def test_main_typed_dict_const(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "const.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict", "--target-python-version", "3.10"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "const.json",
+        None,
+        ["--output-model-type", "typing.TypedDict", "--target-python-version", "3.10"],
     )
 
 
 def test_main_typed_dict_additional_properties(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "string_dict.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict", "--target-python-version", "3.11"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "string_dict.json",
+        None,
+        ["--output-model-type", "typing.TypedDict", "--target-python-version", "3.11"],
     )
 
 
 def test_main_typed_dict_enum_field_as_literal_none(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "enum_literal_typed_dict.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "enum_literal_typed_dict.json",
+        None,
+        [
             "--output-model-type",
             "typing.TypedDict",
             "--enum-field-as-literal",
@@ -17265,11 +17230,11 @@ def test_main_typed_dict_enum_field_as_literal_none(output_file: Path) -> None:
 
 
 def test_main_typed_dict_enum_field_as_literal_one(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "enum_literal_typed_dict.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "enum_literal_typed_dict.json",
+        None,
+        [
             "--output-model-type",
             "typing.TypedDict",
             "--enum-field-as-literal",
@@ -17281,11 +17246,11 @@ def test_main_typed_dict_enum_field_as_literal_one(output_file: Path) -> None:
 
 
 def test_main_typed_dict_enum_field_as_literal_all(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "enum_literal_typed_dict.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "enum_literal_typed_dict.json",
+        None,
+        [
             "--output-model-type",
             "typing.TypedDict",
             "--enum-field-as-literal",
@@ -17297,11 +17262,11 @@ def test_main_typed_dict_enum_field_as_literal_all(output_file: Path) -> None:
 
 
 def test_main_typed_dict_nullable_enum_literal(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "nullable_enum_literal_typed_dict.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "nullable_enum_literal_typed_dict.json",
+        None,
+        [
             "--output-model-type",
             "typing.TypedDict",
             "--target-python-version",
@@ -17321,11 +17286,11 @@ parameters based on `additionalProperties` constraints in the schema.""",
     golden_output="jsonschema/main_jsonschema/main_typed_dict_closed.py",
 )
 def test_main_typed_dict_closed(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "typed_dict_closed.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "typed_dict_closed.json",
+        None,
+        [
             "--output-model-type",
             "typing.TypedDict",
             "--target-python-version",
@@ -17335,11 +17300,11 @@ def test_main_typed_dict_closed(output_file: Path) -> None:
 
 
 def test_main_typed_dict_extra_items(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "typed_dict_extra_items.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "typed_dict_extra_items.json",
+        None,
+        [
             "--output-model-type",
             "typing.TypedDict",
             "--target-python-version",
@@ -17349,11 +17314,11 @@ def test_main_typed_dict_extra_items(output_file: Path) -> None:
 
 
 def test_main_typed_dict_extra_items_imports(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "typed_dict_extra_items_datetime.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "typed_dict_extra_items_datetime.json",
+        None,
+        [
             "--output-model-type",
             "typing.TypedDict",
             "--target-python-version",
@@ -17373,11 +17338,11 @@ def test_main_typed_dict_extra_items_imports(output_file: Path) -> None:
     ],
 )
 def test_main_typed_dict_closed_native_for_target_315(output_file: Path, input_name: str) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / input_name,
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / input_name,
+        None,
+        [
             "--output-model-type",
             DataModelType.TypingTypedDict.value,
             "--target-python-version",
@@ -17412,11 +17377,11 @@ def test_main_additional_properties_output_context(
 
 
 def test_main_typed_dict_allof_extra_items(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "typed_dict_allof_extra_items.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "typed_dict_allof_extra_items.json",
+        None,
+        [
             "--output-model-type",
             "typing.TypedDict",
             "--target-python-version",
@@ -17427,11 +17392,11 @@ def test_main_typed_dict_allof_extra_items(output_file: Path) -> None:
 
 def test_main_typed_dict_allof_constraint_extra_items(output_file: Path) -> None:
     with pytest.warns(UserWarning, match=r"allOf combines \$ref with 1 constraint"):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "typed_dict_allof_constraint_extra_items.json",
-            output_path=output_file,
-            input_file_type=None,
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "typed_dict_allof_constraint_extra_items.json",
+            None,
+            [
                 "--output-model-type",
                 "typing.TypedDict",
                 "--target-python-version",
@@ -17517,11 +17482,11 @@ def test_main_typed_dict_nested_allof_extra_items(output_file: Path) -> None:
 
 
 def test_main_typed_dict_false_allof_extra_items(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "typed_dict_false_allof_extra_items.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "typed_dict_false_allof_extra_items.json",
+        None,
+        [
             "--output-model-type",
             "typing.TypedDict",
             "--target-python-version",
@@ -17531,11 +17496,11 @@ def test_main_typed_dict_false_allof_extra_items(output_file: Path) -> None:
 
 
 def test_main_typed_dict_datetime_default_uses_str(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "datetime.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "datetime.json",
+        None,
+        [
             "--output-model-type",
             "typing.TypedDict",
         ],
@@ -17543,11 +17508,11 @@ def test_main_typed_dict_datetime_default_uses_str(output_file: Path) -> None:
 
 
 def test_main_typed_dict_with_datetime_class_uses_datetime(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "datetime.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "datetime.json",
+        None,
+        [
             "--output-model-type",
             "typing.TypedDict",
             "--output-datetime-class",
@@ -17573,11 +17538,11 @@ def test_main_typed_dict_with_non_datetime_class_raises_error(capsys: pytest.Cap
 
 
 def test_main_typed_dict_mixed_closed_no_duplicate_imports(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "typed_dict_mixed_closed.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "typed_dict_mixed_closed.json",
+        None,
+        [
             "--output-model-type",
             "typing.TypedDict",
             "--target-python-version",
@@ -17672,11 +17637,11 @@ Use this option for compatibility with type checkers that don't yet support PEP 
     golden_output="jsonschema/main_jsonschema/main_typed_dict_no_closed.py",
 )
 def test_main_typed_dict_no_closed(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "typed_dict_closed.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "typed_dict_closed.json",
+        None,
+        [
             "--output-model-type",
             "typing.TypedDict",
             "--target-python-version",
@@ -17746,11 +17711,11 @@ def test_main_enum_field_as_literal_map(output_file: Path) -> None:
     The `--enum-field-as-literal-map` option allows per-field control over whether
     to generate Literal types or Enum classes. Overrides `--enum-field-as-literal`.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "enum_field_as_literal_map.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "enum_field_as_literal_map.json",
+        None,
+        [
             "--enum-field-as-literal-map",
             '{"status": "literal"}',
         ],
@@ -17760,21 +17725,21 @@ def test_main_enum_field_as_literal_map(output_file: Path) -> None:
 def test_main_enum_field_as_literal_map_from_file(output_file: Path, tmp_path: Path) -> None:
     mapping_path = tmp_path / "enum_field_as_literal_map.json"
     mapping_path.write_text(json.dumps({"status": "literal"}), encoding="utf-8")
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "enum_field_as_literal_map.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--enum-field-as-literal-map", str(mapping_path)],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "enum_field_as_literal_map.json",
+        None,
+        ["--enum-field-as-literal-map", str(mapping_path)],
     )
 
 
 def test_main_enum_field_as_literal_map_long_json(output_file: Path) -> None:
     long_inline_mapping = '{"status": "literal",' + ",".join(f'"unused_field_{i}": "enum"' for i in range(100)) + "}"
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "enum_field_as_literal_map.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "enum_field_as_literal_map.json",
+        None,
+        [
             "--enum-field-as-literal-map",
             long_inline_mapping,
         ],
@@ -17782,11 +17747,11 @@ def test_main_enum_field_as_literal_map_long_json(output_file: Path) -> None:
 
 
 def test_main_enum_field_as_literal_map_override_global(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "enum_field_as_literal_map.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "enum_field_as_literal_map.json",
+        None,
+        [
             "--enum-field-as-literal",
             "all",
             "--enum-field-as-literal-map",
@@ -17852,11 +17817,11 @@ def test_main_enum_field_as_literal_map_inline_requires_json_object(
     "ignore:JSON configuration values that do not match the documented schema are deprecated:FutureWarning"
 )
 def test_main_enum_field_as_literal_map_legacy_value_remains_compatible(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "enum_field_as_literal_map.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "enum_field_as_literal_map.json",
+        None,
+        [
             "--enum-field-as-literal-map",
             '{"status": "legacy"}',
             "--disable-timestamp",
@@ -17867,35 +17832,31 @@ def test_main_enum_field_as_literal_map_legacy_value_remains_compatible(output_f
 def test_main_enum_field_as_literal_map_legacy_value_rejects_invalid_type(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "enum_field_as_literal_map.json",
-        output_path=output_file,
-        input_file_type=None,
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "enum_field_as_literal_map.json",
+        None,
+        [
+            "--enum-field-as-literal-map",
+            '{"status": 1}',
+        ],
         expected_exit=Exit.ERROR,
         file_should_not_exist=output_file,
         capsys=capsys,
         expected_stderr_contains="Invalid --enum-field-as-literal-map",
-        extra_args=[
-            "--enum-field-as-literal-map",
-            '{"status": 1}',
-        ],
     )
 
 
 def test_main_x_enum_field_as_literal(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_enum_field_as_literal.json",
-        output_path=output_file,
-        input_file_type=None,
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "x_enum_field_as_literal.json")
 
 
 def test_main_dataclass_const(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "const.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "dataclasses.dataclass", "--target-python-version", "3.10"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "const.json",
+        None,
+        ["--output-model-type", "dataclasses.dataclass", "--target-python-version", "3.10"],
     )
 
 
@@ -17907,11 +17868,11 @@ def test_main_dataclass_const(output_file: Path) -> None:
     ],
 )
 def test_main_jsonschema_discriminator_literals(output_model: str, min_version: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "discriminator_literals.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", output_model, "--target-python-version", min_version],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "discriminator_literals.json",
+        None,
+        ["--output-model-type", output_model, "--target-python-version", min_version],
     )
 
 
@@ -17924,21 +17885,21 @@ def test_main_jsonschema_discriminator_literals(output_model: str, min_version: 
 )
 @freeze_time("2019-07-26")
 def test_main_jsonschema_prefix_items(output_model: str, min_version: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "prefix_items.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", output_model, "--target-python-version", min_version],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "prefix_items.json",
+        None,
+        ["--output-model-type", output_model, "--target-python-version", min_version],
     )
 
 
 @freeze_time("2019-07-26")
 def test_main_jsonschema_prefix_items_no_tuple(min_version: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "prefix_items_no_tuple.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--target-python-version", min_version],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "prefix_items_no_tuple.json",
+        None,
+        ["--output-model-type", "pydantic_v2.BaseModel", "--target-python-version", min_version],
     )
 
 
@@ -18232,11 +18193,11 @@ def test_main_jsonschema_items_array_tuple(min_version: str, output_file: Path) 
     When `--use-tuple-for-fixed-items` is enabled and an array has `items` as an array
     with `minItems == maxItems == len(items)`, generate a tuple type instead of a list.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "items_array_tuple.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "items_array_tuple.json",
+        None,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--target-python-version",
@@ -18248,43 +18209,43 @@ def test_main_jsonschema_items_array_tuple(min_version: str, output_file: Path) 
 
 @freeze_time("2019-07-26")
 def test_main_jsonschema_recursive_fixed_length_array_keeps_tuple_shape(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "recursive_fixed_length_array.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-tuple-for-fixed-length-arrays"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "recursive_fixed_length_array.json",
+        None,
+        ["--use-tuple-for-fixed-length-arrays"],
         force_exec_validation=True,
     )
 
 
 @freeze_time("2019-07-26")
 def test_main_jsonschema_items_array_tuple_allof_keeps_legacy_list(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "items_array_tuple_allof.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-tuple-for-fixed-items"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "items_array_tuple_allof.json",
+        None,
+        ["--use-tuple-for-fixed-items"],
         force_exec_validation=True,
     )
 
 
 @freeze_time("2019-07-26")
 def test_main_jsonschema_items_array_tuple_allof_single_part_intersection(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "items_array_tuple_allof.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-tuple-for-fixed-items", "--intersect-allof-keywords"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "items_array_tuple_allof.json",
+        None,
+        ["--use-tuple-for-fixed-items", "--intersect-allof-keywords"],
         force_exec_validation=True,
     )
 
 
 def test_main_jsonschema_discriminator_literals_with_no_mapping(min_version: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "discriminator_no_mapping.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--target-python-version", min_version],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "discriminator_no_mapping.json",
+        None,
+        ["--output-model-type", "pydantic_v2.BaseModel", "--target-python-version", min_version],
     )
 
 
@@ -18299,11 +18260,11 @@ def test_main_jsonschema_discriminator_literals_with_no_mapping(min_version: str
 )
 def test_main_jsonschema_external_discriminator(output_model: str, min_version: str, output_file: Path) -> None:
     with pytest.warns(FutureWarning, match=r"outside the input base path"):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "discriminator_with_external_reference" / "inner_folder" / "schema.json",
-            output_path=output_file,
-            input_file_type=None,
-            extra_args=["--output-model-type", output_model, "--target-python-version", min_version],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "discriminator_with_external_reference" / "inner_folder" / "schema.json",
+            None,
+            ["--output-model-type", output_model, "--target-python-version", min_version],
         )
 
 
@@ -18316,10 +18277,11 @@ def test_main_jsonschema_external_discriminator(output_model: str, min_version: 
     ],
 )
 def test_main_jsonschema_external_discriminator_folder(output_model: str, min_version: str, output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "discriminator_with_external_reference",
-        output_path=output_dir,
-        extra_args=[
+    run_main_case(
+        output_dir,
+        JSON_SCHEMA_DATA_PATH / "discriminator_with_external_reference",
+        None,
+        [
             "--output-model-type",
             output_model,
             "--target-python-version",
@@ -18350,21 +18312,18 @@ def test_main_duplicate_field_constraints_msgspec(min_version: str, output_dir: 
 
 
 def test_main_dataclass_field_defs(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "user_defs.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "dataclasses.dataclass"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "user_defs.json",
+        None,
+        ["--output-model-type", "dataclasses.dataclass"],
         transform=lambda s: s.replace("filename:  user_defs.json", "filename:  user.json"),
     )
 
 
 def test_main_dataclass_default(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "user_default.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "dataclasses.dataclass"],
+    run_main_case(
+        output_file, JSON_SCHEMA_DATA_PATH / "user_default.json", None, ["--output-model-type", "dataclasses.dataclass"]
     )
 
 
@@ -18377,12 +18336,7 @@ def test_main_array_field_constraints(output_file: Path) -> None:
 
 
 def test_all_of_use_default(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "all_of_default.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-default"],
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "all_of_default.json", None, ["--use-default"])
 
 
 def test_allof_required_use_default(output_file: Path) -> None:
@@ -18479,10 +18433,11 @@ def test_main_jsonschema_with_custom_formatters(output_file: Path, tmp_path: Pat
 
 
 def test_main_imports_correct(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "imports_correct",
-        output_path=output_dir,
-        extra_args=[
+    run_main_case(
+        output_dir,
+        JSON_SCHEMA_DATA_PATH / "imports_correct",
+        None,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
         ],
@@ -18497,11 +18452,11 @@ def test_main_imports_correct(output_dir: Path) -> None:
     ],
 )
 def test_main_jsonschema_duration(output_model: str, min_version: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "duration.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", output_model, "--target-python-version", min_version],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "duration.json",
+        None,
+        ["--output-model-type", output_model, "--target-python-version", min_version],
     )
 
 
@@ -18513,11 +18468,11 @@ def test_main_jsonschema_duration(output_model: str, min_version: str, output_fi
     ],
 )
 def test_main_jsonschema_time_delta(output_model: str, min_version: str, output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "time_delta.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", output_model, "--target-python-version", min_version],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "time_delta.json",
+        None,
+        ["--output-model-type", output_model, "--target-python-version", min_version],
     )
 
 
@@ -18833,10 +18788,11 @@ def test_main_msgspec_falsy_defaults(output_file: Path) -> None:
 
 
 def test_main_invalid_import_name(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "invalid_import_name",
-        output_path=output_dir,
-        extra_args=[
+    run_main_case(
+        output_dir,
+        JSON_SCHEMA_DATA_PATH / "invalid_import_name",
+        None,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
         ],
@@ -18844,10 +18800,7 @@ def test_main_invalid_import_name(output_dir: Path) -> None:
 
 
 def test_main_alias_import_alias(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "alias_import_alias",
-        output_path=output_dir,
-    )
+    run_main_case(output_dir, JSON_SCHEMA_DATA_PATH / "alias_import_alias")
 
 
 def test_main_jsonschema_field_has_same_name(output_file: Path) -> None:
@@ -19042,13 +18995,7 @@ def test_main_ref_fragment_opened_by_an_encoded_slash(
     input_file = tmp_path / "schema.json"
     input_file.write_text(json.dumps(schema), encoding="utf-8")
     (tmp_path / "other.json").write_text(json.dumps({"definitions": {"Bar": {"type": "boolean"}}}), encoding="utf-8")
-    run_main_and_assert(
-        input_path=input_file,
-        output_path=output_file,
-        input_file_type=input_file_type,
-        extra_args=["--formatters", "builtin"],
-        force_exec_validation=True,
-    )
+    run_main_case(output_file, input_file, input_file_type, ["--formatters", "builtin"], force_exec_validation=True)
     assert_generated_model_json_validation(
         output_file,
         "Model",
@@ -19483,20 +19430,15 @@ def test_main_jsonschema_type_alias(output_file: Path) -> None:
 
     The `--use-type-alias` flag configures the code generation behavior.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-type-alias"],
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "type_alias.json", None, ["--use-type-alias"])
 
 
 def test_main_jsonschema_type_alias_py312(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_alias.json",
+        None,
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.12",
@@ -19791,11 +19733,11 @@ def test_main_jsonschema_type_alias_type_non_pydantic(
         if output_model == "msgspec.Struct"
         else nullcontext()
     ):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "type_alias.json",
-            output_path=output_file,
-            input_file_type=None,
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "type_alias.json",
+            None,
+            [
                 "--use-type-alias-type",
                 "--target-python-version",
                 "3.10",
@@ -19806,11 +19748,11 @@ def test_main_jsonschema_type_alias_type_non_pydantic(
 
 
 def test_main_jsonschema_type_alias_type_typeddict_py312(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_alias.json",
+        None,
+        [
             "--use-type-alias-type",
             "--target-python-version",
             "3.12",
@@ -19831,11 +19773,11 @@ def test_main_jsonschema_type_alias_type_executes_forward_references(
     output_file: Path,
     input_name: str,
 ) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / input_name,
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / input_name,
+        None,
+        [
             "--use-type-alias-type",
             "--target-python-version",
             "3.10",
@@ -19889,20 +19831,17 @@ def test_main_jsonschema_type_alias_with_field_description(output_file: Path) ->
     schema fields and includes them as docstrings or Field descriptions in the
     generated models, preserving documentation from the original schema.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-type-alias", "--use-field-description"],
+    run_main_case(
+        output_file, JSON_SCHEMA_DATA_PATH / "type_alias.json", None, ["--use-type-alias", "--use-field-description"]
     )
 
 
 def test_main_jsonschema_type_alias_with_field_description_py312(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_alias.json",
+        None,
+        [
             "--use-type-alias",
             "--use-field-description",
             "--target-python-version",
@@ -19914,11 +19853,11 @@ def test_main_jsonschema_type_alias_with_field_description_py312(output_file: Pa
 
 
 def test_main_jsonschema_enum_literal_type_alias_default(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "enum_literal_type_alias_default.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "enum_literal_type_alias_default.json",
+        None,
+        [
             "--use-type-alias",
             "--use-annotated",
             "--enum-field-as-literal",
@@ -19932,11 +19871,11 @@ def test_main_jsonschema_enum_literal_type_alias_default(output_file: Path) -> N
 
 
 def test_main_jsonschema_type_alias_union_default_object_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias_union_default_object_ref.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_alias_union_default_object_ref.json",
+        None,
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.12",
@@ -19947,11 +19886,11 @@ def test_main_jsonschema_type_alias_union_default_object_ref(output_file: Path) 
 
 
 def test_main_jsonschema_type_alias_model_default_object_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias_model_default_object_ref.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_alias_model_default_object_ref.json",
+        None,
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.12",
@@ -19962,11 +19901,11 @@ def test_main_jsonschema_type_alias_model_default_object_ref(output_file: Path) 
 
 
 def test_main_jsonschema_type_alias_chain_model_default_object_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias_chain_model_default_object_ref.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_alias_chain_model_default_object_ref.json",
+        None,
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.12",
@@ -19977,11 +19916,11 @@ def test_main_jsonschema_type_alias_chain_model_default_object_ref(output_file: 
 
 
 def test_main_jsonschema_type_alias_reused_default(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias_reused_default.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_alias_reused_default.json",
+        None,
+        [
             "--formatters",
             "builtin",
             "--reuse-model",
@@ -19995,11 +19934,11 @@ def test_main_jsonschema_type_alias_reused_default(output_file: Path) -> None:
 
 
 def test_main_jsonschema_type_alias_list_model_default_object_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias_list_model_default_object_ref.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_alias_list_model_default_object_ref.json",
+        None,
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.12",
@@ -20010,11 +19949,11 @@ def test_main_jsonschema_type_alias_list_model_default_object_ref(output_file: P
 
 
 def test_main_jsonschema_type_alias_nullable_model_default_object_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias_nullable_model_default_object_ref.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_alias_nullable_model_default_object_ref.json",
+        None,
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.12",
@@ -20025,11 +19964,11 @@ def test_main_jsonschema_type_alias_nullable_model_default_object_ref(output_fil
 
 
 def test_main_jsonschema_type_alias_nullable_list_model_default_object_ref(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias_nullable_list_model_default_object_ref.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_alias_nullable_list_model_default_object_ref.json",
+        None,
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.12",
@@ -20040,11 +19979,11 @@ def test_main_jsonschema_type_alias_nullable_list_model_default_object_ref(outpu
 
 
 def test_main_jsonschema_type_alias_recursive_default_list(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias_recursive_default_list.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_alias_recursive_default_list.json",
+        None,
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.12",
@@ -20055,11 +19994,11 @@ def test_main_jsonschema_type_alias_recursive_default_list(output_file: Path) ->
 
 
 def test_main_jsonschema_type_alias_recursive_default_list_pydantic_v2_dataclass(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias_recursive_default_list.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_alias_recursive_default_list.json",
+        None,
+        [
             "--use-type-alias",
             "--use-annotated",
             "--field-constraints",
@@ -20073,11 +20012,11 @@ def test_main_jsonschema_type_alias_recursive_default_list_pydantic_v2_dataclass
 
 
 def test_main_jsonschema_type_alias_inline_union_default_object(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "type_alias_inline_union_default_object.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "type_alias_inline_union_default_object.json",
+        None,
+        [
             "--use-type-alias",
             "--target-python-version",
             "3.12",
@@ -21650,12 +21589,7 @@ _BASE_MODEL = ("--output-model-type", "pydantic_v2.BaseModel")
 def test_main_jsonschema_discriminator_multiple_aliases_pydantic_v2(
     output_file: Path, input_path: Path, extra_args: list[str]
 ) -> None:
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="openapi" if input_path.suffix == ".yaml" else "jsonschema",
-        extra_args=extra_args,
-    )
+    run_main_case(output_file, input_path, "openapi" if input_path.suffix == ".yaml" else "jsonschema", extra_args)
 
 
 def test_main_jsonschema_discriminator_no_literal_multiple_aliases_pydantic_v2(output_file: Path) -> None:
@@ -25378,18 +25312,18 @@ def test_main_jsonschema_schema_id(
     model_base._get_template_with_custom_dir.cache_clear()
     monkeypatch.chdir(tmp_path)
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "schema_id.json",
-            output_path=None,
-            stdout_suffix=".py",
-            capsys=capsys,
-            input_file_type=None,
-            extra_args=[
+        run_main_case(
+            None,
+            JSON_SCHEMA_DATA_PATH / "schema_id.json",
+            None,
+            [
                 "--custom-template-dir",
                 str(DATA_PATH / "templates_schema_id"),
                 "--output-model-type",
                 "pydantic_v2.BaseModel",
             ],
+            stdout_suffix=".py",
+            capsys=capsys,
         )
 
 
@@ -25899,38 +25833,38 @@ def test_x_python_type_rejects_cyclic_imports(
 
 
 def test_x_python_type_callable(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_callable.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_callable.json",
+        None,
+        ["--output-model-type", "typing.TypedDict"],
     )
 
 
 def test_x_python_type_callable_anyof(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_callable_anyof.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_callable_anyof.json",
+        None,
+        ["--output-model-type", "typing.TypedDict"],
     )
 
 
 def test_x_python_type_compatible_set(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_compatible_set.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_compatible_set.json",
+        None,
+        ["--output-model-type", "typing.TypedDict"],
     )
 
 
 def test_x_python_type_builtin_dict_collision(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_builtin_dict_collision.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_builtin_dict_collision.json",
+        None,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--field-constraints",
@@ -25940,20 +25874,20 @@ def test_x_python_type_builtin_dict_collision(output_file: Path) -> None:
 
 
 def test_x_python_type_fqpath(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_fqpath.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_fqpath.json",
+        None,
+        ["--output-model-type", "typing.TypedDict"],
     )
 
 
 def test_x_python_type_no_schema_type(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_no_schema_type.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_no_schema_type.json",
+        None,
+        ["--output-model-type", "typing.TypedDict"],
     )
 
 
@@ -26006,22 +25940,13 @@ def test_x_python_type_object_root(extra_args: list[str], output_file: Path) -> 
     ``--extra-fields allow``, ``--allow-extra-fields``) or a configured base other than the default (``--base-class``,
     ``--base-class-map``) is written as before, and a reference to a changed definition stays a reference.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_object_root.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=extra_args,
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "x_python_type_object_root.json", None, extra_args)
 
 
 @pytest.mark.allow_direct_assert("the generated model's values are the payload facts under test")
 def test_x_python_type_object_root_holds_its_value(output_file: Path) -> None:
     """Hold an instance of the class in the root of a fieldless object, which an empty model dropped (#7581)."""
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_object_root.json",
-        output_path=output_file,
-        input_file_type=None,
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "x_python_type_object_root.json")
     logger = logging.getLogger("x_python_type_object_root")
     with _generated_model(output_file, "_generated_x_python_type_object_root", "Holder") as holder:
         parsed = holder.model_validate({"plain": logger, "alias": logger, "plainList": [logger]})
@@ -26050,11 +25975,11 @@ def test_x_python_type_object_root_template_data(
     """
     extra_template_data = tmp_path / "extra-template-data.json"
     extra_template_data.write_text(json.dumps(template_data), encoding="utf-8")
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_object_root.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--extra-template-data", str(extra_template_data)],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_object_root.json",
+        None,
+        ["--extra-template-data", str(extra_template_data)],
     )
 
 
@@ -26111,12 +26036,7 @@ def test_x_python_type_object_root_mapping(schema: str, extra_args: list[str], o
     ``TypedDict``, an ``Optional[...]`` text the schema's type takes, an object with typed values, an object without an
     x-python-type and an inline field.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / schema,
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=extra_args,
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / schema, None, extra_args)
 
 
 _MAPPING_ROOT_PAYLOAD = {
@@ -26137,11 +26057,7 @@ def test_x_python_type_object_root_mapping_holds_its_values(output_file: Path) -
     The roots refuse a value their mapping refuses, and the classes that forbid undeclared keys, over their own mapping
     or over a ``$ref`` base that holds one, still refuse them.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_object_root_mapping.json",
-        output_path=output_file,
-        input_file_type=None,
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "x_python_type_object_root_mapping.json")
     with _generated_model(output_file, "_generated_x_python_type_object_root_mapping", "Holder") as holder:
         assert holder.model_validate(_MAPPING_ROOT_PAYLOAD).model_dump(exclude_none=True) == _MAPPING_ROOT_PAYLOAD
         for invalid in (
@@ -26157,11 +26073,11 @@ def test_x_python_type_object_root_mapping_holds_its_values(output_file: Path) -
 @pytest.mark.allow_direct_assert("the generated struct's values are the payload facts under test")
 def test_x_python_type_object_root_mapping_holds_its_values_msgspec(output_file: Path) -> None:
     """Decode the values of a fieldless object whose x-python-type is a mapping class into msgspec structs (#7667)."""
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_object_root_mapping.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "msgspec.Struct"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_object_root_mapping.json",
+        None,
+        ["--output-model-type", "msgspec.Struct"],
     )
     with _generated_model(output_file, "_generated_x_python_type_object_root_mapping_msgspec", "Holder") as holder:
         assert msgspec.to_builtins(msgspec.convert(_MAPPING_ROOT_PAYLOAD, holder)) == _MAPPING_ROOT_PAYLOAD
@@ -26397,12 +26313,7 @@ def test_x_python_type_object_root_shapes(schema: str, extra_args: list[str], ou
     of a class in another file is a root of that class's root, and a class an allOf builds (``AllOfInline``) a root of
     its class (#7618). Two equal classes are both roots, and ``--reuse-model`` makes the second a reuse of the first.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / schema,
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=extra_args,
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / schema, None, extra_args)
 
 
 @pytest.mark.allow_direct_assert("the generated modules' classes and values are the payload facts under test")
@@ -26412,11 +26323,7 @@ def test_x_python_type_object_root_directory(output_dir: Path) -> None:
     ``a.json`` holds ``Lone`` (a root of ``logging.Handler``) and ``Plain`` (the base of ``Child``, so a class);
     ``z.json`` is parsed after it and refers to both. Only ``Lone`` changes from main's output: it stays in ``a.py``.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_object_root_directory",
-        output_path=output_dir,
-        input_file_type=None,
-    )
+    run_main_case(output_dir, JSON_SCHEMA_DATA_PATH / "x_python_type_object_root_directory")
     handler = logging.Handler()
     with _generated_package_module(output_dir, "a") as a_module, _generated_package_module(output_dir, "z") as z_module:
         assert not hasattr(z_module, "Lone")
@@ -26587,12 +26494,7 @@ def test_x_python_type_object_class_holders_import(
     nullable property typed ``["object", "null"]`` whose x-python-type names the class or a list of it with ``| None``
     is such a holder too (#8270).
     """
-    run_main_and_assert(
-        input_path=_CLASS_HOLDERS / schema,
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=extra_args,
-    )
+    run_main_case(output_file, _CLASS_HOLDERS / schema, None, extra_args)
     value = held()
     with _generated_model(output_file, "_generated_x_python_type_object_class_holders", "Holder") as holder:
         adapter = TypeAdapter(holder)
@@ -26668,12 +26570,7 @@ def test_x_python_type_object_class_holders_written(
     ``Many`` fails at import.
     The modules of the Pydantic outputs that import accept a valid payload and reject an invalid one.
     """
-    run_main_and_assert(
-        input_path=_CLASS_HOLDERS / schema,
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=extra_args,
-    )
+    run_main_case(output_file, _CLASS_HOLDERS / schema, None, extra_args)
     if payloads is not None:
         valid, invalid = payloads
         with _generated_model(output_file, "_generated_x_python_type_object_class_holders_written", "Holder") as holder:
@@ -26719,12 +26616,7 @@ def test_x_python_type_object_root_allof(extra_args: list[str], output_file: Pat
     object member that adds nothing) were empty classes. Each is a root now: of the class, or of its base as an allOf
     of a ``$ref`` to a value is written (``LoggerWrapped(RootModel[LoggerBase])``).
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_object_root_allof.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=extra_args,
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "x_python_type_object_root_allof.json", None, extra_args)
 
 
 @pytest.mark.parametrize(
@@ -26743,22 +26635,13 @@ def test_x_python_type_object_root_allof_kept(extra_args: list[str], output_file
     beside the reference, and a wrapper of an ordinary model are written as before. A wrapper of an object whose type is
     a mapping (``DictValue``) is a root of that mapping (#7667).
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_object_root_allof_kept.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=extra_args,
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "x_python_type_object_root_allof_kept.json", None, extra_args)
 
 
 @pytest.mark.allow_direct_assert("the generated model's values are the payload facts under test")
 def test_x_python_type_object_root_allof_holds_its_value(output_file: Path) -> None:
     """Hold an instance of the class in an allOf root and its wrappers, which empty classes dropped (#7618)."""
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_object_root_allof.json",
-        output_path=output_file,
-        input_file_type=None,
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "x_python_type_object_root_allof.json")
     logger = logging.getLogger("x_python_type_object_root_allof")
     handler = logging.Handler()
     payload = {
@@ -26782,38 +26665,38 @@ def test_x_python_type_object_root_allof_holds_its_value(output_file: Path) -> N
 
 
 def test_x_python_type_custom_fqpath(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_custom_fqpath.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_custom_fqpath.json",
+        None,
+        ["--output-model-type", "typing.TypedDict"],
     )
 
 
 def test_x_python_type_nested_imports(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_nested_imports.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_nested_imports.json",
+        None,
+        ["--output-model-type", "typing.TypedDict"],
     )
 
 
 def test_x_python_type_qualified_spans(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_qualified_spans.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_qualified_spans.json",
+        None,
+        ["--output-model-type", "typing.TypedDict"],
     )
 
 
 def test_x_python_type_structured_binding(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_structured_binding.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_structured_binding.json",
+        None,
+        ["--output-model-type", "typing.TypedDict"],
     )
 
 
@@ -26862,11 +26745,11 @@ def test_x_python_type_binding_collisions(
     extra_args = ["--output-model-type", output_model_type.value, "--disable-timestamp"]
     if disable_future_imports:
         extra_args.append("--disable-future-imports")
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_binding_collisions.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=extra_args,
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_binding_collisions.json",
+        None,
+        extra_args,
         force_exec_validation=True,
     )
     with _generated_model(output_file, f"x_python_type_collision_{output_model_type.name}", "CollisionModel") as model:
@@ -26880,11 +26763,11 @@ def test_x_python_type_binding_collisions(
 
 @pytest.mark.allow_direct_assert
 def test_x_python_type_backend_import_collision(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_backend_import_collision.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_backend_import_collision.json",
+        None,
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--disable-timestamp",
@@ -26902,11 +26785,11 @@ def test_x_python_type_backend_import_collision(output_file: Path) -> None:
 def test_x_python_type_existing_alias_propagates_to_all_consumers(output_file: Path) -> None:
     from datetime import datetime
 
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_existing_alias.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_existing_alias.json",
+        None,
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--additional-imports",
@@ -26925,11 +26808,11 @@ def test_x_python_type_existing_alias_propagates_to_all_consumers(output_file: P
 def test_ordinary_alias_keeps_global_additional_import(output_file: Path) -> None:
     from datetime import datetime
 
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "ordinary_existing_alias.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "ordinary_existing_alias.json",
+        None,
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--additional-imports",
@@ -26943,11 +26826,11 @@ def test_ordinary_alias_keeps_global_additional_import(output_file: Path) -> Non
 
 
 def test_x_python_type_late_import_collision(output_dir: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_late_import_collision.json",
-        output_path=output_dir,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_dir,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_late_import_collision.json",
+        None,
+        [
             "--output-model-type",
             DataModelType.PydanticV2BaseModel.value,
             "--module-split-mode",
@@ -26961,11 +26844,11 @@ def test_x_python_type_late_import_collision(output_dir: Path) -> None:
 
 
 def test_x_python_type_target_newer_symbols(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_target_newer_symbols.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_target_newer_symbols.json",
+        None,
+        [
             "--output-model-type",
             DataModelType.TypingTypedDict.value,
             "--target-python-version",
@@ -27132,11 +27015,11 @@ def test_schema_import_paths_unavailable_types_moved_by_import_overrides(output_
 
 
 def test_x_python_type_builtin_and_enum_helpers_for_target_311(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_builtin_target.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_builtin_target.json",
+        None,
+        [
             "--output-model-type",
             DataModelType.TypingTypedDict.value,
             "--target-python-version",
@@ -27150,11 +27033,11 @@ def test_x_python_type_builtin_and_enum_helpers_for_target_311(output_file: Path
 
 
 def test_x_python_type_builtins_for_target_315(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_builtin_target_315.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_builtin_target_315.json",
+        None,
+        [
             "--output-model-type",
             DataModelType.TypingTypedDict.value,
             "--target-python-version",
@@ -27230,11 +27113,11 @@ def test_x_python_type_target_backports(
     output_file: Path,
     target_python_version: str,
 ) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_target_backports.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_target_backports.json",
+        None,
+        [
             "--output-model-type",
             DataModelType.TypingTypedDict.value,
             "--target-python-version",
@@ -27252,29 +27135,25 @@ def test_x_python_type_nested_unknown_type(output_file: Path) -> None:
 
     ``MyCustomType`` is defined nowhere, so the output does not build.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_nested_unknown_type.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_nested_unknown_type.json",
+        None,
+        ["--output-model-type", "typing.TypedDict"],
     )
 
 
 def test_x_python_type_dynamic_resolve(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_dynamic_resolve.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--output-model-type", "typing.TypedDict"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "x_python_type_dynamic_resolve.json",
+        None,
+        ["--output-model-type", "typing.TypedDict"],
     )
 
 
 def test_x_python_type_union_anyof(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_union_anyof.json",
-        output_path=output_file,
-        input_file_type=None,
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "x_python_type_union_anyof.json")
 
 
 @pytest.mark.cli_doc(
@@ -29343,19 +29222,19 @@ def test_jsonschema_classvar_field_str_custom_template(
     model_base._get_template_with_custom_dir.cache_clear()
     monkeypatch.chdir(tmp_path)
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "has_classvar_extra.json",
-            output_path=None,
-            stdout_suffix=".py",
-            capsys=capsys,
-            input_file_type=None,
-            extra_args=[
+        run_main_case(
+            None,
+            JSON_SCHEMA_DATA_PATH / "has_classvar_extra.json",
+            None,
+            [
                 "--custom-template-dir",
                 str(DATA_PATH / "templates_class_var_field"),
                 "--output-model-type",
                 "pydantic_v2.BaseModel",
                 "--field-include-all-keys",
             ],
+            stdout_suffix=".py",
+            capsys=capsys,
         )
 
 
@@ -33757,11 +33636,11 @@ def test_msgspec_inheritance_reject_conflicting_layouts(
     output_file: Path, capsys: pytest.CaptureFixture[str], entrypoint: str, case: dict
 ) -> None:
     if entrypoint == "cli":
-        run_main_and_assert(
-            input_path=MSGSPEC_INHERITANCE_DATA / case["schema"],
-            output_path=output_file,
-            input_file_type=case["format"],
-            extra_args=["--output-model-type", "msgspec.Struct", *case["cli"]],
+        run_main_case(
+            output_file,
+            MSGSPEC_INHERITANCE_DATA / case["schema"],
+            case["format"],
+            ["--output-model-type", "msgspec.Struct", *case["cli"]],
             expected_exit=Exit.ERROR,
             output_should_not_exist=True,
         )
@@ -33795,11 +33674,11 @@ def test_msgspec_inheritance_preserve_compatible_layouts(output_file: Path, entr
 
     with pytest.warns(UserWarning, match=case["warns"]) if "warns" in case else nullcontext():
         if entrypoint == "cli":
-            run_main_and_assert(
-                input_path=MSGSPEC_INHERITANCE_DATA / case["schema"],
-                output_path=output_file,
-                input_file_type=case["format"],
-                extra_args=[
+            run_main_case(
+                output_file,
+                MSGSPEC_INHERITANCE_DATA / case["schema"],
+                case["format"],
+                [
                     "--output-model-type",
                     "msgspec.Struct",
                     "--target-python-version",
@@ -33854,11 +33733,11 @@ def test_msgspec_inheritance_preserve_other_backends(
 ) -> None:
     case = next(case for case in MSGSPEC_INHERITANCE_CASES if case["name"] == f"{input_format}_independent")
     if entrypoint == "cli":
-        run_main_and_assert(
-            input_path=MSGSPEC_INHERITANCE_DATA / case["schema"],
-            output_path=output_file,
-            input_file_type=input_format,
-            extra_args=[
+        run_main_case(
+            output_file,
+            MSGSPEC_INHERITANCE_DATA / case["schema"],
+            input_format,
+            [
                 "--output-model-type",
                 backend.value,
                 "--target-python-version",
@@ -34515,11 +34394,11 @@ def test_explicit_alias_names_graphql(case: str, output_file: Path, capsys: pyte
             disable_timestamp=True,
             name="model",
         )
-        run_main_and_assert(
-            input_path=GRAPHQL_DATA_PATH / "explicit_alias_names.graphql",
-            output_path=output_file,
-            input_file_type="graphql",
-            extra_args=[
+        run_main_case(
+            output_file,
+            GRAPHQL_DATA_PATH / "explicit_alias_names.graphql",
+            "graphql",
+            [
                 "--aliases",
                 json.dumps(aliases),
                 "--disable-timestamp",
@@ -34542,11 +34421,11 @@ def test_explicit_alias_names_graphql(case: str, output_file: Path, capsys: pyte
         output=output_file,
         aliases=aliases,
     )
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "explicit_alias_names.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--aliases", json.dumps(aliases)],
+    run_main_case(
+        output_file,
+        GRAPHQL_DATA_PATH / "explicit_alias_names.graphql",
+        "graphql",
+        ["--aliases", json.dumps(aliases)],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=message,

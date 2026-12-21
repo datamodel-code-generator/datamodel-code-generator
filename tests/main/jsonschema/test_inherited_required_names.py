@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_and_assert
+from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -33,9 +33,6 @@ def test_inherited_required_name_takes_the_type_of_a_distant_parent(output_file:
     The child is written before its parent, so the name is found through the ``$ref`` siblings, the alias chain or the
     conditional properties of the ancestors, not through a generated class.
     """
-    run_main_and_assert(
-        input_path=REQUIRED_NAMES_PATH / fixture,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", *CASES[fixture]],
+    run_main_case(
+        output_file, REQUIRED_NAMES_PATH / fixture, "jsonschema", ["--formatters", "builtin", *CASES[fixture]]
     )
