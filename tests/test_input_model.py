@@ -144,7 +144,6 @@ def _run_input_model(
 _PYDANTIC_V2 = ("--output-model-type", "pydantic_v2.BaseModel")
 _NO_TS_BUILTIN = ("--disable-timestamp", "--formatters", "builtin")
 _BUILTIN_NO_TS = ("--formatters", "builtin", "--disable-timestamp")
-_BUILTIN = ("--formatters", "builtin")
 
 
 def run_input_model_and_assert(
