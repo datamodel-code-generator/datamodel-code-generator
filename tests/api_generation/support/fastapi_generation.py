@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import warnings
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypeAlias
 
@@ -11,7 +12,6 @@ from datamodel_code_generator import DataModelType, Error, _runtime, generate
 from datamodel_code_generator.enums import OpenAPIScope
 from datamodel_code_generator.format import Formatter
 from tests.api_generation.support.backends import backend_settings
-from tests.conftest import capture_warnings
 
 if TYPE_CHECKING:
     from contextlib import AbstractContextManager
@@ -133,7 +133,8 @@ def fastapi_render(
     documented: Modules = {}
     for backend in case.get("backends", ["pydantic_v2.BaseModel"]):
         lines.append(f"render {backend}")
-        with capture_warnings(UserWarning) as recorded:
+        with warnings.catch_warnings(record=True) as recorded:
+            warnings.simplefilter("always", UserWarning)
             lines.extend(
                 _render(
                     case,
@@ -174,7 +175,8 @@ def fastapi_api_report(root: Path) -> str:
     readme = root / PACKAGE / "README.md"
     original = readme.read_bytes()
     readme.write_text("# edited\n", encoding="utf-8")
-    with capture_warnings(UserWarning) as recorded:
+    with warnings.catch_warnings(record=True) as recorded:
+        warnings.simplefilter("always", UserWarning)
         result = generate(source, output=root / "models.py", **options)
     lines.append(
         f"generate returned {result}; readme restored {readme.read_bytes() == original}; warnings {len(recorded)}"

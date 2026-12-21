@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import sys
+import warnings
 from typing import TYPE_CHECKING, Any, Final
 
 import httpx2
@@ -23,7 +24,6 @@ from tests.api_generation.support.fixture_server import (
     stop_servers,
 )
 from tests.api_generation.support.generated_packages import forget_generated, import_generated
-from tests.conftest import capture_warnings
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable, Iterator
@@ -363,7 +363,8 @@ def generated(case_name: str, backend: str, root: Path, scenario: Callable[[Modu
     case = json.loads((SOURCE / "cases.json").read_text(encoding="utf-8"))[case_name]
     package = f"{case_name.replace('-', '_')}_{backend.replace('.', '_').lower()}"
     root.mkdir(parents=True, exist_ok=True)
-    with capture_warnings(UserWarning) as caught:
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", UserWarning)
         _generate(case, backend, root, package)
     sys.path.insert(0, str(root))
     lines = [

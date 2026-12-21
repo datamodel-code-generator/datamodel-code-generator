@@ -18,6 +18,7 @@ import re
 import shutil
 import socket
 import threading
+import warnings
 from contextlib import nullcontext
 from dataclasses import dataclass, field
 from datetime import date
@@ -38,7 +39,6 @@ from tests.api_generation.support.backends import backend_settings
 from tests.api_generation.support.client_generation import generator_warnings
 from tests.api_generation.support.client_runtime import agreeing_backends, describe
 from tests.api_generation.support.generated_packages import generated_root, import_generated
-from tests.conftest import capture_warnings
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -209,7 +209,8 @@ def _generate(scenario: ModuleType, root: Path, package: str) -> str:
     }
     warned: list[str] = []
     for suffix, backend in _clients(scenario):
-        with capture_warnings(UserWarning) as caught:
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", UserWarning)
             generate(
                 source,
                 **{

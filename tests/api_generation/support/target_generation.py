@@ -6,12 +6,12 @@ import io
 import json
 import re
 import shutil
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from datamodel_code_generator.__main__ import Exit
-from tests.conftest import capture_warnings
 from tests.main.conftest import run_main_with_args
 
 if TYPE_CHECKING:
@@ -231,7 +231,8 @@ def target_render_report(
     scenario = _Scenario(case, root, monkeypatch, capsys, server, [f"# {case_name}"])
     for step in case["steps"]:
         ((name, value),) = step.items()
-        with capture_warnings(UserWarning) as recorded:
+        with warnings.catch_warnings(record=True) as recorded:
+            warnings.simplefilter("always", UserWarning)
             getattr(scenario, name)(value)
         scenario.lines.extend(f"  {item.category.__name__}: {item.message}" for item in recorded)
     return "\n".join(scenario.lines) + "\n"

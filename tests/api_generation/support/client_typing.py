@@ -8,6 +8,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import warnings
 from typing import TYPE_CHECKING
 
 from datamodel_code_generator import DataModelType, GenerateConfig, LeftoverFilesWarning, OpenAPIScope, generate
@@ -16,7 +17,6 @@ from tests.api_generation.support.backends import backend_settings
 from tests.api_generation.support.client_generation import SOURCE, client_options, copy_references, generator_warnings
 from tests.api_generation.support.client_publication import PACKAGE
 from tests.api_generation.support.strict_typing import checked, marked_lines, negative
-from tests.conftest import capture_warnings
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -43,7 +43,8 @@ def client_typing_report(
     copy_references(case, root)
     model = dict(case.get("model", {}))
     modular = model.pop("output", None) is not None
-    with capture_warnings(UserWarning) as caught:
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", UserWarning)
         generate(
             shutil.copy2(SOURCE / case["input"], root / "api.yaml"),
             config=GenerateConfig(
@@ -97,7 +98,8 @@ def client_regenerated_typing_report(root: Path) -> str:
     _generate_pets(source / "v1.yaml", root)
     shutil.copyfile(source / "extensions.py", root / "extensions.py")
     lines = checked(root, ["pets", "extensions.py"], "v1 pets and extensions.py")
-    with capture_warnings(LeftoverFilesWarning) as recorded:
+    with warnings.catch_warnings(record=True) as recorded:
+        warnings.simplefilter("always", LeftoverFilesWarning)
         _generate_pets(source / "v2.yaml", root)
     lines.extend(f"{item.category.__name__}: {item.message}" for item in recorded)
     lines.extend(checked(root, ["extensions.py"], "v2 extensions.py"))

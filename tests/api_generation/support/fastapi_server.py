@@ -7,6 +7,7 @@ import inspect
 import json
 import shutil
 import sys
+import warnings
 from functools import partial
 from itertools import starmap
 from pathlib import Path
@@ -22,7 +23,6 @@ from tests.api_generation.support.backends import backend_settings
 from tests.api_generation.support.client_generation import formatter_refusal
 from tests.api_generation.support.fastapi_generation import SOURCE, fixture_path, server_options
 from tests.api_generation.support.generated_packages import forget_generated, import_generated
-from tests.conftest import capture_warnings
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -238,7 +238,8 @@ def fastapi_server_report(
         if (previous := case.get("previous")) is not None:
             _generate({**case, "input": previous}, backend, directory, package)
         try:
-            with capture_warnings(LeftoverFilesWarning) as recorded:
+            with warnings.catch_warnings(record=True) as recorded:
+                warnings.simplefilter("always", LeftoverFilesWarning)
                 _generate(case, backend, directory, package)
         except RuntimeError as error:
             lines.append(f"  {formatter_refusal(error)}")

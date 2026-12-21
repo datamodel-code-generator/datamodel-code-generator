@@ -21,7 +21,6 @@ from datamodel_code_generator.enums import OpenAPIScope
 from datamodel_code_generator.format import Formatter
 from tests.api_generation.support.backends import backend_settings
 from tests.api_generation.support.generated_packages import generated_root, import_generated
-from tests.conftest import capture_warnings
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -256,7 +255,8 @@ def _render(
         model = {**model, "custom_template_dir": root / "builtin-sources"}
     before = _files(root)
     refusal: list[str] | None = None
-    with capture_warnings(UserWarning) as caught:
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", UserWarning)
         try:
             _run(case, backend, root, model)
         except Error as error:
@@ -481,7 +481,8 @@ def client_api_report(root: Path) -> str:
             lines.append(f"generate returned {result}; files {files}")
         original = (owned := root / PACKAGE / "_client.py").read_bytes()
         owned.write_text("# edited\n", encoding="utf-8")
-        with capture_warnings(UserWarning) as recorded:
+        with warnings.catch_warnings(record=True) as recorded:
+            warnings.simplefilter("always", UserWarning)
             result = generate(source, output=root / "models.py", **options)
     restored = owned.read_bytes() == original
     lines.append(f"generate returned {result}; edited file restored {restored}; warnings {len(recorded)}")
@@ -557,7 +558,8 @@ def client_input_report(case_name: str, root: Path) -> str:
             copy_references(case, attempt)
             options = {**case.get("model", {}), **client_options(case.get("config", {}), attempt, PACKAGE, "models")}
             lines.append(f"{name} {backend}")
-            with capture_warnings(UserWarning) as caught:
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always", UserWarning)
                 try:
                     with chdir(attempt):
                         generate(
@@ -660,7 +662,8 @@ def client_metadata_cycle_diagnostic_report(backend: str, root: Path, *, externa
 def _regenerate(source: Path, root: Path) -> list[str]:
     """Generate one regeneration fixture, reporting warnings and the files it leaves."""
     shutil.copy2(source, root / "api.yaml")
-    with capture_warnings(UserWarning) as recorded:
+    with warnings.catch_warnings(record=True) as recorded:
+        warnings.simplefilter("always", UserWarning)
         generate_client(root / "api.yaml", root, "pets", "pydantic_v2.BaseModel")
     paths = sorted((path.relative_to(root) for path in root.rglob("*") if path.is_file()), key=Path.as_posix)
     return [
