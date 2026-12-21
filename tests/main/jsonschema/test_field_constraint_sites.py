@@ -173,17 +173,10 @@ def test_item_site_keyword_its_type_does_not_take(output_file: Path, extra_args:
 
 
 AT_TARGET_2 = ["--use-type-alias", "--target-pydantic-version", "2"]
-STAMP_ALIAS = (
-    r"Pydantic does not take max_length on \w+; StampModel is generated without",
-    r"need pydantic>=2\.10, .* \(StampModel, CodeModel\)",
-)
+STAMP_ALIAS = (r"need pydantic>=2\.10, .* \(StampModel, CodeModel\)",)
 ALIASES_OF_ALIASES = (
     "Pydantic does not take min_length on AwareDatetime; LongStamp is generated without",
     "Pydantic does not take max_length on AwareDatetime; ShortStamp is generated without",
-    "Pydantic does not take min_length on LongStamp; SinceItem is generated without",
-    "Pydantic does not take pattern on ShortStamp; Start is generated without",
-    "Pydantic does not take max_length on MaybeStamp; MaybeStampModel is generated without",
-    "Pydantic does not take max_length on MaybeLink; MaybeLinkModel is generated without",
     r"need pydantic>=2\.10, .* \(SinceItem, Start, MaybeStampModel and 1 more\)",
 )
 

@@ -1,0 +1,13 @@
+[[change]]
+id = "target-pydantic-2-alias-warning"
+category = "notice"
+kind = "warning"
+action = "none"
+source = "release-note"
+title = "Do not emit a false dropped-constraint warning on target-2 type aliases"
+summary = "When --target-pydantic-version 2 keeps parsed constraints on a TypeAliasBase body for compatibility, constrain_fields_by_their_reference_sites now checks field.written_constraints instead of own so it does not emit a false 'Pydantic does not take ...; generated without' warning while keeping warnings for constraints that are omitted."
+refs = ["#8070"]
+covers = [
+    "main/jsonschema/target_pydantic_2_alias_warning/target_pydantic_2_kept_alias_constraint_emits_no_dropped_warning.warnings.txt",
+    "main/jsonschema/target_pydantic_2_alias_warning/target_pydantic_2_omitted_unique_items_still_warns.warnings.txt",
+]
