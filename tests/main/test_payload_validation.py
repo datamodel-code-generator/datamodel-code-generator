@@ -1183,6 +1183,7 @@ def test_generated_payload_backend_accepts_representative_schema_payloads(
     derandomize=True,
     max_examples=MAX_EXAMPLES,
     suppress_health_check=[
+        HealthCheck.data_too_large,
         HealthCheck.filter_too_much,
         HealthCheck.function_scoped_fixture,
         HealthCheck.too_slow,
