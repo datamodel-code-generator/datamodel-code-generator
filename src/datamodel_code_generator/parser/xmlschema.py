@@ -85,6 +85,8 @@ _XMLSCHEMA_LITERAL_REEXPORTS: tuple[tuple[str, object], ...] = (
 JsonSchema = dict[str, Any]
 QNameKey = tuple[str | None, str]
 DefinitionKey = tuple[str, str | None, str]
+_ExtensionStep = tuple[ET.Element, tuple[ET.Element, ...]]
+_ElementNameKey = tuple[str, QNameKey]
 PYTHON_NAME_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _XML_SCHEMA_DATA_CACHE_MAX_SIZE = 128
 _XMLSchemaDataCacheKey = tuple[
@@ -593,6 +595,7 @@ class _XMLSchemaConverter:
         self._definitions: dict[str, JsonSchema] = {}
         self._definition_names: dict[DefinitionKey, str] = {}
         self._simple_type_keys: dict[str, DefinitionKey] = {}
+        self._extension_node_cache: dict[int, tuple[_ExtensionStep, frozenset[_ElementNameKey], ET.Element | None]] = {}
         self.loaded_source_paths: set[Path] = set()
 
     def convert(self, source: Source, *, placeholder_title: bool = True) -> dict[str, YamlValue]:
@@ -1232,23 +1235,93 @@ class _XMLSchemaConverter:
         owner: ET.Element,
         *,
         mixed_owners: tuple[ET.Element, ...] | None = None,
+        base_steps: Sequence[_ExtensionStep] = (),
     ) -> JsonSchema:
+        steps = (*base_steps, (owner, mixed_owners or (owner,)))
         properties: JsonSchema = {}
         schema: JsonSchema = {"type": "object", "properties": properties}
-        self._apply_open_content(owner, schema)
         declarations: dict[str, list[_ElementDeclaration]] = {}
-        self._apply_model_group(owner, schema, declarations)
+        element_step: dict[str, int] = {}
+        attribute_schema: JsonSchema = {"properties": {}}
+        attribute_step: dict[str, int] = {}
+        for index, (step_owner, _) in enumerate(steps):
+            self._apply_open_content(step_owner, schema)
+            before_counts = {name: len(items) for name, items in declarations.items()}
+            self._apply_model_group(step_owner, schema, declarations)
+            element_step.update((n, index) for n, items in declarations.items() if len(items) > before_counts.get(n, 0))
+            before_attrs = dict(attribute_schema["properties"])
+            inherited_required = frozenset(attribute_schema.get("required", ())) if index else None
+            self._apply_attributes(step_owner, attribute_schema, inherited_required=inherited_required)
+            attribute_step.update(
+                (n, index) for n, p in attribute_schema["properties"].items() if before_attrs.get(n) is not p
+            )
         for name, name_declarations in declarations.items():
             properties[name] = _fold_declarations(name_declarations)
             if any(declaration.required for declaration in name_declarations):
                 schema.setdefault("required", []).append(name)
-        self._apply_attributes(owner, schema)
-        if mixed_owners:
-            mixed_owner, *additional_owners = mixed_owners
+        allowed_attrs = {n for n in attribute_schema["properties"] if attribute_step[n] >= element_step.get(n, -1)}
+        properties.update((n, p) for n, p in attribute_schema["properties"].items() if n in allowed_attrs)
+        if attribute_schema.get("additionalProperties"):
+            schema["additionalProperties"] = True
+        if attr_required := [n for n in attribute_schema.get("required", ()) if n in allowed_attrs]:
+            schema["required"] = list(dict.fromkeys((*schema.get("required", ()), *attr_required)))
+        for _, step_mixed_owners in steps:
+            mixed_owner, *additional_owners = step_mixed_owners
             self._apply_mixed_content(mixed_owner, schema, *additional_owners)
-        else:
-            self._apply_mixed_content(owner, schema)
         return schema
+
+    def _extension_base_steps(
+        self, extension: ET.Element, owner: ET.Element, base: str, extension_names: frozenset[_ElementNameKey]
+    ) -> list[_ExtensionStep]:
+        """Collect base `(owner, mixed_owners)` steps across extensions when any base redeclares ``extension_names``."""
+        base_key = self._resolve_key(base, self.simple_types, self.complex_types, element=extension)
+        current = self.complex_types.get(base_key)
+        if current is owner:
+            current = self._redefined_bases.get(("complexType", base_key))
+        steps: list[_ExtensionStep] = []
+        seen = {id(owner)}
+        overlaps = False
+        while current is not None and id(current) not in seen:
+            seen.add(id(current))
+            if (node := self._extension_node_cache.get(id(current))) is None:
+                cc = _first_xsd_child(current, "complexContent")
+                child = _first_xsd_child(cc, "extension", "restriction") if cc is not None else None
+                step_owner = child if child is not None else current
+                mixed = (cc, current) if cc is not None and child is not None else (current,)
+                next_type: ET.Element | None = None
+                if child is not None and _local_name(child.tag) == "extension" and (next_base := child.get("base")):
+                    next_key = self._resolve_key(next_base, self.simple_types, self.complex_types, element=child)
+                    resolved = self.complex_types.get(next_key)
+                    next_type = (
+                        self._redefined_bases.get(("complexType", next_key)) if resolved is current else resolved
+                    )
+                node = ((step_owner, mixed), self._declared_element_names(step_owner), next_type)
+                self._extension_node_cache[id(current)] = node
+            step, step_names, current = node
+            steps.append(step)
+            overlaps = overlaps or not extension_names.isdisjoint(step_names)
+        return list(reversed(steps)) if overlaps else []
+
+    def _declared_element_names(self, owner: ET.Element, *, particle: bool = False) -> frozenset[_ElementNameKey]:
+        """Collect `(local_name, expanded_name)` of element declarations reachable from ``owner``."""
+        names: set[_ElementNameKey] = set()
+        for child in owner:
+            if not _occurs(child).may_occur:
+                continue
+            if _is_xsd_element(child, "sequence", "all", "choice") or (
+                _is_xsd_element(child, "group") and not child.get("ref")
+            ):
+                names.update(self._declared_element_names(child, particle=True))
+            elif _is_xsd_element(child, "group") and (ref := child.get("ref")):
+                with self._redefinable("group", self.groups, ref, child) as target:
+                    if target is not None:
+                        names.update(self._declared_element_names(target))
+            elif particle and _is_xsd_element(child, "element"):
+                if ref := child.get("ref"):
+                    names.add((_local_name(ref), self._resolve_key(ref, self.elements, element=child)))
+                elif name := child.get("name"):
+                    names.add((name, self._local_element_keys[id(child)]))
+        return frozenset(names)
 
     def _convert_complex_type(self, complex_type: ET.Element) -> JsonSchema:
         if (complex_content := _first_xsd_child(complex_type, "complexContent")) is not None:
@@ -1266,8 +1339,12 @@ class _XMLSchemaConverter:
         if child is None:
             return self._new_object_schema(owner)
 
-        schema = self._new_object_schema(child, mixed_owners=(complex_content, owner))
         if _local_name(child.tag) == "extension" and (base := child.get("base")):
+            if (extension_names := self._declared_element_names(child)) and (
+                base_steps := self._extension_base_steps(child, owner, base, extension_names)
+            ):
+                return self._new_object_schema(child, mixed_owners=(complex_content, owner), base_steps=base_steps)
+            schema = self._new_object_schema(child, mixed_owners=(complex_content, owner))
             owner_key = self._key_for_declaration(self.complex_types, owner)
             base_key = self._resolve_key(base, self.simple_types, self.complex_types, element=child)
             if owner_key is not None and base_key == owner_key:
@@ -1276,7 +1353,7 @@ class _XMLSchemaConverter:
                     return {"allOf": [self._convert_complex_type(base_complex_type), schema]}
                 return schema
             return {"allOf": [self._schema_for_qname(base, child), schema]}
-        return schema
+        return self._new_object_schema(child, mixed_owners=(complex_content, owner))
 
     def _apply_open_content(self, owner: ET.Element, schema: JsonSchema) -> None:
         open_content = _first_xsd_child(owner, "openContent")

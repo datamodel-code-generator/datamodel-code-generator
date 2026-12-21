@@ -1,0 +1,82 @@
+[[change]]
+id = "xsd-extension-fold-repeated-elements"
+category = "experimental"
+kind = "experimental"
+action = "review"
+title = "An XML Schema extension that redeclares a base element folds its base declarations into one list field"
+summary = "Across XML Schema and AsyncAPI inputs with embedded XSD schemas, when an XML Schema `xs:extension` declares an element with the same XML expanded name as an element declared in its base `xs:extension` chain (stopping at `xs:restriction` and honoring `xs:redefine`), the derived class previously inherited from the base class and kept one single-value field, rejecting valid documents that carry both values. The derived class now folds the base chain's elements, attributes, open content, and mixed content into one flat class and folds redeclared elements into one list field with combined occurrence bounds, as repeated declarations in one content model already do (`item: list[str] = Field(..., max_length=2, min_length=2)`). Extensions that do not redeclare any element from their base chain keep subclass inheritance unchanged."
+affects = { experimental = ["input-format.xmlschema", "input-format.asyncapi"], input_file_types = ["xmlschema", "asyncapi"] }
+before = "class Root(Base):\n    other: str\n    item: str"
+after = "class Root(BaseModel):\n    item: list[str] = Field(..., max_length=2, min_length=2)\n    other: str"
+keep = { note = "Nothing restores the old subclass field: it held only one of the values a valid document carries." }
+refs = ["#7912"]
+decision = ["#7912"]
+source = "release-note"
+covers = [
+    "main/xmlschema/extension_repeated_elements/edge_cases.py",
+    "main/xmlschema/extension_repeated_elements/msgspec[base_choice].payload.txt",
+    "main/xmlschema/extension_repeated_elements/msgspec[base_choice].py",
+    "main/xmlschema/extension_repeated_elements/msgspec[multi_level].payload.txt",
+    "main/xmlschema/extension_repeated_elements/msgspec[multi_level].py",
+    "main/xmlschema/extension_repeated_elements/msgspec[non_overlapping].payload.txt",
+    "main/xmlschema/extension_repeated_elements/msgspec[non_overlapping].py",
+    "main/xmlschema/extension_repeated_elements/msgspec[sequence].payload.txt",
+    "main/xmlschema/extension_repeated_elements/msgspec[sequence].py",
+    "main/xmlschema/extension_repeated_elements/pydantic[after_restriction].payload.txt",
+    "main/xmlschema/extension_repeated_elements/pydantic[after_restriction].py",
+    "main/xmlschema/extension_repeated_elements/pydantic[base_attribute_collision].payload.txt",
+    "main/xmlschema/extension_repeated_elements/pydantic[base_attribute_collision].py",
+    "main/xmlschema/extension_repeated_elements/pydantic[base_choice].payload.txt",
+    "main/xmlschema/extension_repeated_elements/pydantic[base_choice].py",
+    "main/xmlschema/extension_repeated_elements/pydantic[base_unbounded].payload.txt",
+    "main/xmlschema/extension_repeated_elements/pydantic[base_unbounded].py",
+    "main/xmlschema/extension_repeated_elements/pydantic[both_optional].payload.txt",
+    "main/xmlschema/extension_repeated_elements/pydantic[both_optional].py",
+    "main/xmlschema/extension_repeated_elements/pydantic[different_namespace].payload.txt",
+    "main/xmlschema/extension_repeated_elements/pydantic[different_namespace].py",
+    "main/xmlschema/extension_repeated_elements/pydantic[different_types].payload.txt",
+    "main/xmlschema/extension_repeated_elements/pydantic[different_types].py",
+    "main/xmlschema/extension_repeated_elements/pydantic[group_and_ref].payload.txt",
+    "main/xmlschema/extension_repeated_elements/pydantic[group_and_ref].py",
+    "main/xmlschema/extension_repeated_elements/pydantic[multi_level].payload.txt",
+    "main/xmlschema/extension_repeated_elements/pydantic[multi_level].py",
+    "main/xmlschema/extension_repeated_elements/pydantic[non_overlapping].payload.txt",
+    "main/xmlschema/extension_repeated_elements/pydantic[non_overlapping].py",
+    "main/xmlschema/extension_repeated_elements/pydantic[open_content].payload.txt",
+    "main/xmlschema/extension_repeated_elements/pydantic[open_content].py",
+    "main/xmlschema/extension_repeated_elements/pydantic[prohibited_attribute].payload.txt",
+    "main/xmlschema/extension_repeated_elements/pydantic[prohibited_attribute].py",
+    "main/xmlschema/extension_repeated_elements/pydantic[redefine].payload.txt",
+    "main/xmlschema/extension_repeated_elements/pydantic[redefine].py",
+    "main/xmlschema/extension_repeated_elements/pydantic[sequence].payload.txt",
+    "main/xmlschema/extension_repeated_elements/pydantic[sequence].py",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/xmlschema/extension_repeated_elements",
+    "tests/data/xmlschema/extension_repeated_elements/after_restriction.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/base_attribute_collision.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/base_choice.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/base_unbounded.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/both_optional.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/different_namespace.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/different_types.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/edge_cases.xsd",
+]
+backends = "*"
+options = "*"
+
+[[change.cells]]
+input = [
+    "tests/data/xmlschema/extension_repeated_elements/group_and_ref.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/multi_level.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/non_overlapping.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/open_content.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/prohibited_attribute.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/redefine.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/redefine_base.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/sequence.xsd",
+]
+backends = "*"
+options = "*"

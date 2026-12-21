@@ -1,0 +1,21 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="Base">
+    <xs:openContent>
+      <xs:any processContents="lax"/>
+    </xs:openContent>
+    <xs:sequence>
+      <xs:element name="item" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="Root">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:extension base="Base">
+          <xs:sequence>
+            <xs:element name="item" type="xs:string"/>
+          </xs:sequence>
+        </xs:extension>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
