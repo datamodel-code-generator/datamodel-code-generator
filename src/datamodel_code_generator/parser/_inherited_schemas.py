@@ -109,9 +109,7 @@ if TYPE_CHECKING:
 
 _INHERITED_TYPE_SHAPE_FIELDS = frozenset({
     *_MODELED_POSITIONS,
-    "$dynamicRef",
-    "$recursiveRef",
-    "$ref",
+    *_REF_KEYWORDS,
     "customBasePath",
     "customTypePath",
     "discriminator",
@@ -132,7 +130,7 @@ InheritedParentRow: TypeAlias = Literal["class-bases", "legacy-document-order"]
 """The property declarations of a model, None for one it merges, and the names it requires (``model_declarations``)."""
 _CHECK_KEYWORDS: Final = NUMBER_KEYWORDS | STRING_KEYWORDS | ITEM_COUNT_KEYWORDS
 """The keywords that narrow the values of the type a schema is written as, never that type: bounds and pattern."""
-_DOCUMENTATION_KEYWORDS: Final = frozenset({"$comment", "deprecated", "description", "example", "examples", "title"})
+_DOCUMENTATION_KEYWORDS: Final = _ANNOTATION_KEYWORDS - {"default", "readOnly", "writeOnly"}
 """The annotations of a schema that give no value and do not split request and response models."""
 _MODEL_BUILDING_KEYWORDS: Final = frozenset({*SCHEMA_POSITIONS, *_REF_KEYWORDS, "enum"})
 """The keywords a declaration may build a model of its own with: its subschemas, references and ``enum``."""
@@ -805,6 +803,35 @@ def is_inherited_type_narrowing(
     return not parent_types or child_types <= admitted_types(parent_types)
 
 
+_MISSING_NESTED_PARENT: Final = object()
+
+
+def _unconstrained_override_shape(
+    parser: InheritedSchemasHost, child: JsonSchemaObject
+) -> tuple[dict[str, object], tuple[str, ...] | None]:
+    shape = remove_unconstrained_compositions(parser, get_inherited_override_shape(parser, child))
+    child_type = shape.pop("type", None)
+    return shape, (declared_types(child_type) if child_type is not None else None)
+
+
+def _paired_nested_entries(
+    child: object,
+    parent: object,
+    *,
+    parent_tail: object = None,
+    missing_parent: object = None,
+) -> list[tuple[object, object]] | None:
+    match child, parent:
+        case list() as child_items, list() as parent_items:
+            return [
+                (item, parent_items[index] if index < len(parent_items) else parent_tail)
+                for index, item in enumerate(child_items)
+            ]
+        case dict() as child_map, dict() as parent_map:
+            return [(value, parent_map.get(key, missing_parent)) for key, value in child_map.items()]
+    return None
+
+
 def is_partial_inherited_property(
     parser: InheritedSchemasHost,
     child: JsonSchemaObject,
@@ -812,15 +839,11 @@ def is_partial_inherited_property(
     context: tuple[str, frozenset[_TargetNode]] = ("", frozenset()),
 ) -> bool:
     parent_ref, _ = context
-    child_dict = remove_unconstrained_compositions(parser, get_inherited_override_shape(parser, child))
-    if not child_dict:
-        return True
-
-    if (child_type := child_dict.pop("type", None)) is not None:
-        child_types = frozenset(declared_types(child_type))
-        parent_types = get_inherited_schema_types(parser, parent, parent_ref)
-        if not is_inherited_type_narrowing(parser, child_types, parent_types):
-            return False
+    child_dict, child_declared_types = _unconstrained_override_shape(parser, child)
+    if child_declared_types is not None and not is_inherited_type_narrowing(
+        parser, frozenset(child_declared_types), get_inherited_schema_types(parser, parent, parent_ref)
+    ):
+        return False
 
     for field_name, nested_child in child_dict.items():
         if field_name not in INHERITED_SCHEMA_KEYWORDS:
@@ -859,50 +882,29 @@ def is_partial_inherited_nested_value(
         return True
     if not schema_map and isinstance(child, dict) and is_unconstrained_inherited_schema(parser, child):
         return True
-    result = False
-    match child, parent:
-        case dict() as child_schema, JsonSchemaObject() as parent_schema:
-            child_obj = parser._schema_object(child_schema)
-            effective_parent = parent_schema
-            effective_ref = parent_ref
-            next_active = active
-            if parent_schema.ref:
-                effective_parent, effective_ref, next_active = resolve_inherited_parent_property(
-                    parser,
-                    parent_schema,
-                    parent_ref,
-                    active - {inherited_node(parser, _schema_refs.ref_path(parser, parent_schema.ref))},
-                )
-            result = is_partial_inherited_property(
+    if isinstance(child, dict) and isinstance(parent, JsonSchemaObject):
+        child_obj = parser._schema_object(child)
+        effective_parent, effective_ref, next_active = (
+            resolve_inherited_parent_property(
                 parser,
-                child_obj,
-                effective_parent,
-                (effective_ref, next_active),
+                parent,
+                parent_ref,
+                active - {inherited_node(parser, _schema_refs.ref_path(parser, parent.ref))},
             )
-        case list() as child_schemas, list() as parent_schemas:
-            result = all(
-                is_partial_inherited_nested_value(
-                    parser,
-                    child_schema,
-                    parent_schemas[index] if index < len(parent_schemas) else parent_tail,
-                    context=context,
-                )
-                for index, child_schema in enumerate(child_schemas)
-            )
-        case dict() as child_schema_map, dict() as parent_schema_map:
-            result = all(
-                key in parent_schema_map
-                and is_partial_inherited_nested_value(
-                    parser,
-                    child_schema,
-                    parent_schema_map[key],
-                    context=context,
-                )
-                for key, child_schema in child_schema_map.items()
-            )
-        case _:
-            pass
-    return result
+            if parent.ref
+            else (parent, parent_ref, active)
+        )
+        return is_partial_inherited_property(parser, child_obj, effective_parent, (effective_ref, next_active))
+    if (
+        pairs := _paired_nested_entries(child, parent, parent_tail=parent_tail, missing_parent=_MISSING_NESTED_PARENT)
+    ) is None:
+        return False
+    for child_item, parent_item in pairs:
+        if parent_item is _MISSING_NESTED_PARENT or not is_partial_inherited_nested_value(
+            parser, child_item, parent_item, context=context
+        ):
+            return False
+    return True
 
 
 def has_inherited_constraints(parser: InheritedSchemasHost, schema: JsonSchemaObject) -> bool:
@@ -1002,6 +1004,20 @@ def get_nested_inherited_active(
     return active
 
 
+def _distributed_child_branch(
+    parser: InheritedSchemasHost,
+    child: dict[str, object],
+    distributed_fields: frozenset[str],
+    branch_types: frozenset[str],
+    *,
+    excludes_null: bool,
+) -> dict[str, object]:
+    branch_child = select_inherited_distributed_shape(parser, child, distributed_fields, branch_types)
+    if excludes_null and "null" in branch_types:
+        branch_child["nullable"] = False
+    return branch_child
+
+
 def merge_inherited_union_branch(
     parser: InheritedSchemasHost,
     parent: object,
@@ -1019,14 +1035,9 @@ def merge_inherited_union_branch(
     parent_types = get_inherited_schema_types(parser, parent_obj, parent_ref, active)
     if excludes_null and parent_types == {"null"}:
         return _NO_INHERITED_SCHEMA_MERGE
-    branch_child = select_inherited_distributed_shape(
-        parser,
-        child,
-        distributed_fields,
-        parent_types,
+    branch_child = _distributed_child_branch(
+        parser, child, distributed_fields, parent_types, excludes_null=excludes_null
     )
-    if excludes_null and "null" in parent_types:
-        branch_child["nullable"] = False
     return _located(
         merge_inherited_type_shape_dict(
             parser,
@@ -1044,7 +1055,7 @@ def merge_inherited_union_branch(
     )
 
 
-def merge_inherited_type_shape_dict(  # noqa: PLR0914
+def merge_inherited_type_shape_dict(
     parser: InheritedSchemasHost,
     parent: dict[str, Any],
     child: dict[str, Any],
@@ -1070,7 +1081,7 @@ def merge_inherited_type_shape_dict(  # noqa: PLR0914
     if excludes_null and isinstance(parent_type_shape, list) and (filtered_types := non_null_types(parent_type_shape)):
         parent_shape["type"] = filtered_types[0] if len(filtered_types) == 1 else filtered_types
     if (union_key := next((key for key in ("anyOf", "oneOf") if parent_shape.get(key)), None)) is not None:
-        merged_branches = [
+        parent_shape[union_key] = [
             merged_branch
             for branch in cast("list[object]", parent_shape[union_key])
             if (
@@ -1085,15 +1096,12 @@ def merge_inherited_type_shape_dict(  # noqa: PLR0914
             )
             is not _NO_INHERITED_SCHEMA_MERGE
         ]
-        parent_shape[union_key] = merged_branches
     elif distributed_fields and len(parent_types) > 1:
-        parent_distributed_fields = get_inherited_distributed_fields(parser, effective_parent) & parent_shape.keys()
-        branch_parent_shape = parent_shape
-        parent_shape = remove_inherited_distributed_shape(
-            parser,
-            parent_shape,
-            frozenset(parent_distributed_fields),
+        parent_distributed_fields = frozenset(
+            get_inherited_distributed_fields(parser, effective_parent) & parent_shape.keys()
         )
+        branch_parent_shape = parent_shape
+        parent_shape = remove_inherited_distributed_shape(parser, parent_shape, parent_distributed_fields)
         parent_shape.pop("type", None)
         parent_shape["anyOf"] = [
             _located(
@@ -1102,19 +1110,12 @@ def merge_inherited_type_shape_dict(  # noqa: PLR0914
                     {
                         "type": parent_type,
                         **select_inherited_distributed_shape(
-                            parser,
-                            branch_parent_shape,
-                            frozenset(parent_distributed_fields),
-                            frozenset((parent_type,)),
+                            parser, branch_parent_shape, parent_distributed_fields, frozenset((parent_type,))
                         ),
                     },
-                    select_inherited_distributed_shape(
-                        parser,
-                        child,
-                        distributed_fields,
-                        frozenset((parent_type,)),
-                    )
-                    | ({"nullable": False} if excludes_null and parent_type == "null" else {}),
+                    _distributed_child_branch(
+                        parser, child, distributed_fields, frozenset((parent_type,)), excludes_null=excludes_null
+                    ),
                     effective_ref,
                     next_active,
                 ),
@@ -1203,10 +1204,7 @@ def inherited_override_schema(
             return child
         child_dict = child.model_dump(exclude_unset=True, by_alias=True)
         merged_dict = merge_inherited_type_shape_dict(
-            parser,
-            parent.model_dump(exclude_unset=True, by_alias=True),
-            child_dict,
-            parent_ref,
+            parser, parent.model_dump(exclude_unset=True, by_alias=True), child_dict, parent_ref
         )
         if merged_dict == child_dict:
             return child
@@ -1243,10 +1241,10 @@ def copy_carries_override(
     other way round), or the override writes the inherited value as it is.
     """
     parent_ref, active = context
-    shape = remove_unconstrained_compositions(parser, get_inherited_override_shape(parser, child))
-    if (child_type := shape.pop("type", None)) is not None and not set(
+    shape, child_declared_types = _unconstrained_override_shape(parser, child)
+    if child_declared_types is not None and not set(
         non_null_types(get_inherited_schema_types(parser, parent, parent_ref, active))
-    ) <= admitted_types(declared_types(child_type)):
+    ) <= admitted_types(child_declared_types):
         return False
     parent_dump = parent.model_dump(exclude_unset=True, by_alias=True)
     return all(
@@ -1263,27 +1261,14 @@ def _admits_inherited_value(
     schemas and the positions of a tuple compare entry by entry of the override, and a value the inherited schema
     does not set is admitted only where the override's constrains nothing.
     """
-    match child, parent:
-        case JsonSchemaObject() as child_schema, _:
-            child_dump = child_schema.model_dump(exclude_unset=True, by_alias=True)
-            if parent is None:
-                return is_unconstrained_inherited_schema(parser, child_dump)
-            return child_dump == parent or is_partial_inherited_nested_value(
-                parser, parent, child_schema, context=context
-            )
-        case dict() as child_map, dict() as parent_map:
-            return all(
-                _admits_inherited_value(parser, value, parent_map.get(name), context)
-                for name, value in child_map.items()
-            )
-        case list() as child_items, list() as parent_items:
-            return all(
-                _admits_inherited_value(
-                    parser, value, parent_items[index] if index < len(parent_items) else None, context
-                )
-                for index, value in enumerate(child_items)
-            )
-    return child is True or child == parent
+    if isinstance(child, JsonSchemaObject):
+        child_dump = child.model_dump(exclude_unset=True, by_alias=True)
+        if parent is None:
+            return is_unconstrained_inherited_schema(parser, child_dump)
+        return child_dump == parent or is_partial_inherited_nested_value(parser, parent, child, context=context)
+    if (pairs := _paired_nested_entries(child, parent)) is None:
+        return child is True or child == parent
+    return all(_admits_inherited_value(parser, child_item, parent_item, context) for child_item, parent_item in pairs)
 
 
 def get_deferred_inherited_property_names(
@@ -1709,6 +1694,19 @@ def with_conjoined_properties(
     return schema.model_copy(update={"properties": properties})
 
 
+def iter_conjoined_inline_parts(
+    parts: Iterable[JsonSchemaObject],
+    conjunctions: Mapping[str, Sequence[JsonSchemaObject | None]],
+    *,
+    members_first: bool = False,
+) -> tuple[JsonSchemaObject, ...]:
+    """Return an owner schema untouched and each inline allOf member with ``with_conjoined_properties`` applied."""
+    owner, *members = parts
+    written: Counter[str] = Counter()
+    conjoined = tuple(with_conjoined_properties(member, conjunctions, written) for member in members)
+    return (*conjoined, owner) if members_first else (owner, *conjoined)
+
+
 def alias_target(parser: InheritedSchemasHost, ref: str) -> str:
     """Return the reference a chain of aliases from ``ref`` ends at, ``ref`` itself when it names no alias.
 
@@ -1952,17 +1950,10 @@ def _property_map(
 ) -> dict[str, tuple[JsonSchemaObject | bool, str]]:
     """Build the property map of ``get_inherited_property_map`` from the C3 order of the bases."""
     properties: dict[str, tuple[JsonSchemaObject | bool, str]] = {}
-    owner: str | None = None
-    conjunctions: Mapping[str, Sequence[JsonSchemaObject | None]] = {}
-    written: Counter[str] = Counter()
-    for source, ref, _ in _walk_c3(parser, linearized):
-        if ref != owner:
-            owner, conjunctions, written = ref, _conjunctions_at(parser, ref), Counter()
-            declared = source.properties or {}
-        else:
-            declared = with_conjoined_properties(source, conjunctions, written).properties or {}
-        for name, prop_schema in declared.items():
-            properties.setdefault(name, (prop_schema, ref))
+    for ref in linearized:
+        for source in iter_conjoined_inline_parts(_parts_at(parser, ref), _conjunctions_at(parser, ref)):
+            for name, prop_schema in (source.properties or {}).items():
+                properties.setdefault(name, (prop_schema, ref))
     return properties
 
 
@@ -2104,8 +2095,7 @@ def parse_inherited_schema_fields(
     fields: list[DataModelFieldBase] = []
     owner_path = [] if "legacy-rw-unowned-parent-fields" in parser._legacy_rw_variants else [reference.path]
 
-    _, *members = inline_all_of_parts(parser, schema)
-    written: Counter[str] = Counter()
+    parts = tuple(inline_all_of_parts(parser, schema))
     with (
         parser._inherited_ref_context(reference.path),
         context_variable(
@@ -2114,8 +2104,7 @@ def parse_inherited_schema_fields(
             parser._parses_unowned_fields or not owner_path,
         ),
     ):
-        conjunctions = property_conjunctions(parser, schema)
-        for source in (*(with_conjoined_properties(member, conjunctions, written) for member in members), schema):
+        for source in iter_conjoined_inline_parts(parts, property_conjunctions(parser, schema), members_first=True):
             if not source.properties:
                 continue
             parsed_fields = parse_fields_beside_parents(parser, source, inherited_properties, owner_path, scope)
