@@ -11,7 +11,7 @@ from jsonschema import Draft202012Validator
 from jsonschema import ValidationError as SchemaValidationError
 
 from tests.conftest import assert_output
-from tests.main.conftest import DATA_PATH, JSON_SCHEMA_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import BUILTIN_ARGS, DATA_PATH, JSON_SCHEMA_DATA_PATH, _generated_model, run_main_and_assert
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -76,7 +76,7 @@ def test_msgspec_number_limits(output_file: Path, recwarn: pytest.WarningsRecord
         input_path=input_path,
         output_path=output_file,
         input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--output-model-type", "msgspec.Struct", *OPTION_SETS[option_set]],
+        extra_args=[*BUILTIN_ARGS, "--output-model-type", "msgspec.Struct", *OPTION_SETS[option_set]],
     )
     assert_output(
         "".join(
@@ -144,14 +144,12 @@ def test_msgspec_union_bounds_superseded_extra(output_file: Path, recwarn: pytes
         output_path=output_file,
         input_file_type="jsonschema",
         extra_args=[
-            *(
-                "--formatters",
-                "builtin",
-                "--output-model-type",
-                "msgspec.Struct",
-                "--read-msgspec-union-bounds-exactly",
-            ),
-            *("--field-extra-keys-without-x-prefix", "x-ge"),
+            *BUILTIN_ARGS,
+            "--output-model-type",
+            "msgspec.Struct",
+            "--read-msgspec-union-bounds-exactly",
+            "--field-extra-keys-without-x-prefix",
+            "x-ge",
         ],
     )
     assert_output(

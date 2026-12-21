@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, OPEN_API_DATA_PATH, run_main_case
+from tests.main.conftest import BUILTIN_ARGS, JSON_SCHEMA_DATA_PATH, OPEN_API_DATA_PATH, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -61,9 +61,7 @@ def test_default_values_reach_a_true_property(output_file: Path, extra_args: lis
     A ``false`` property admits no value and keeps none, the required property keeps its default only under
     ``--use-default``, and without the option the ``true`` properties keep no default, as in 0.100.0.
     """
-    run_main_case(
-        output_file, TRUE_PROPERTIES_PATH / "settings.json", "jsonschema", ["--formatters", "builtin", *extra_args]
-    )
+    run_main_case(output_file, TRUE_PROPERTIES_PATH / "settings.json", "jsonschema", [*BUILTIN_ARGS, *extra_args])
 
 
 @pytest.mark.cli_doc(
@@ -112,9 +110,7 @@ def test_default_values_reach_a_property_a_child_restates_as_true(output_file: P
     The child of a child restates it too. ``--allof-merge-mode all`` writes the default of the child with or without
     the option, but that of the child of a child only with it, whose parent restates the property as ``true`` too.
     """
-    run_main_case(
-        output_file, TRUE_PROPERTIES_PATH / "restated.json", "jsonschema", ["--formatters", "builtin", *extra_args]
-    )
+    run_main_case(output_file, TRUE_PROPERTIES_PATH / "restated.json", "jsonschema", [*BUILTIN_ARGS, *extra_args])
 
 
 @pytest.mark.parametrize(
@@ -129,7 +125,7 @@ def test_default_values_reach_a_true_property_of_an_openapi_schema(output_file: 
         output_file,
         OPEN_API_DATA_PATH / "default_values_true_properties.yaml",
         "openapi",
-        ["--formatters", "builtin", *extra_args],
+        [*BUILTIN_ARGS, *extra_args],
     )
 
 
@@ -147,7 +143,7 @@ def test_default_values_reach_a_true_property_in_request_and_response_models(
         output_file,
         TRUE_PROPERTIES_PATH / "read_only.json",
         "jsonschema",
-        ["--formatters", "builtin", "--read-only-write-only-model-type", "request-response", *extra_args],
+        [*BUILTIN_ARGS, "--read-only-write-only-model-type", "request-response", *extra_args],
     )
 
 
@@ -166,8 +162,9 @@ def test_default_values_reach_a_property_a_child_restates_over_a_mapped_parent(
         TRUE_PROPERTIES_PATH / "mapped.json",
         "jsonschema",
         [
-            *("--formatters", "builtin"),
-            *("--external-ref-mapping", "parent_document.json=mypkg.parent"),
+            *BUILTIN_ARGS,
+            "--external-ref-mapping",
+            "parent_document.json=mypkg.parent",
             *_default_values({"Dog.name": "rex"}),
             *extra_args,
         ],

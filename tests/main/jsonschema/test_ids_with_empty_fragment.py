@@ -17,7 +17,7 @@ import pytest
 
 from datamodel_code_generator.__main__ import Exit
 from tests.conftest import MockHttpxResponse, assert_httpx_get_kwargs, assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_case
+from tests.main.conftest import BUILTIN_NO_TS_ARGS, JSON_SCHEMA_DATA_PATH, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -98,13 +98,7 @@ def test_ids_with_empty_fragment(
         output_path,
         input_path,
         "jsonschema",
-        [
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--allow-remote-refs",
-            *([OPTION] if option else []),
-        ],
+        [*BUILTIN_NO_TS_ARGS, "--allow-remote-refs", *([OPTION] if option else [])],
         expected_exit=expected_exit,
         skip_code_validation=expected_exit != Exit.OK,
     )
@@ -142,12 +136,7 @@ def test_ids_with_empty_fragment_unreadable_url(
         tmp_path / "out" / ("model.py" if input_kind == "file" else "models"),
         INPUT_PATH / "ninjs_1_0.json" if input_kind == "file" else INPUT_PATH,
         "jsonschema",
-        [
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--allow-remote-refs" if unreadable == "404" else "--no-allow-remote-refs",
-        ],
+        [*BUILTIN_NO_TS_ARGS, "--allow-remote-refs" if unreadable == "404" else "--no-allow-remote-refs"],
     )
     if unreadable != "404":
         assert_httpx_get_kwargs(httpx_get_mock, called=False)
@@ -168,6 +157,6 @@ def test_ids_without_empty_fragment(option: bool, output_file: Path, mock_httpx_
         output_file,
         INPUT_PATH / "ninjs_no_fragment.json",
         "jsonschema",
-        ["--formatters", "builtin", "--disable-timestamp", *([OPTION] if option else [])],
+        [*BUILTIN_NO_TS_ARGS, *([OPTION] if option else [])],
     )
     assert_httpx_get_kwargs(httpx_get_mock, called=False)

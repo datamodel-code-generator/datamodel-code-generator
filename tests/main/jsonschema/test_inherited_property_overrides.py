@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_case
+from tests.main.conftest import BUILTIN_ARGS, JSON_SCHEMA_DATA_PATH, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -36,9 +36,7 @@ def test_inherited_property_overrides(
     as unions, maps, tuples and boolean schemas; the overrides narrow them, add constraints of other types, widen or
     close them with ``true`` and ``false``, and wrap their keywords in one-member compositions.
     """
-    run_main_case(
-        output_file, OVERRIDES_PATH / fixture, "jsonschema", ["--formatters", "builtin", *OPTION_SETS[option_set]]
-    )
+    run_main_case(output_file, OVERRIDES_PATH / fixture, "jsonschema", [*BUILTIN_ARGS, *OPTION_SETS[option_set]])
     warnings = dict.fromkeys(str(warning.message) for warning in recwarn if warning.category is UserWarning)
     assert_output("".join(f"{message}\n" for message in warnings), name="warnings")
 
@@ -55,5 +53,5 @@ def test_inherited_property_overrides_binary_values(output_file: Path, option_se
         output_file,
         OVERRIDES_PATH / "binary_values.yaml",
         "jsonschema",
-        ["--formatters", "builtin", *LITERAL_OPTION_SETS[option_set]],
+        [*BUILTIN_ARGS, *LITERAL_OPTION_SETS[option_set]],
     )

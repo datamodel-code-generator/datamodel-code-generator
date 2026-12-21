@@ -53,9 +53,12 @@ if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
 from tests.capabilities import needs
 from tests.main.conftest import (
+    BUILTIN_ARGS,
     DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
     OPEN_API_DATA_PATH,
+    PYDANTIC_V2_ARGS,
     TIMESTAMP,
     _assert_captured_output,
     _assert_file_does_not_exist,
@@ -639,13 +642,7 @@ components:
         output_file,
         input_file,
         None,
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--capitalise-enum-members",
-            "--snake-case-field",
-        ],
+        [*PYDANTIC_V2_ARGS, "--disable-timestamp", "--capitalise-enum-members", "--snake-case-field"],
     )
 
 
@@ -677,8 +674,7 @@ components:
         input_file,
         None,
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
             "--disable-timestamp",
             "--capitalise-enum-members",
             "--snake-case-field",
@@ -693,12 +689,7 @@ def test_capitalise_enum_members_builtin_conflict(output_file: Path) -> None:
         output_file,
         JSON_SCHEMA_DATA_PATH / "enum_builtin_conflict.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--capitalise-enum-members",
-        ],
+        [*PYDANTIC_V2_ARGS, "--disable-timestamp", "--capitalise-enum-members"],
     )
 
 
@@ -708,13 +699,7 @@ def test_capitalise_enum_members_and_use_subclass_enum_builtin_conflict(output_f
         output_file,
         JSON_SCHEMA_DATA_PATH / "enum_builtin_conflict_two.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--capitalise-enum-members",
-            "--use-subclass-enum",
-        ],
+        [*PYDANTIC_V2_ARGS, "--disable-timestamp", "--capitalise-enum-members", "--use-subclass-enum"],
     )
 
 
@@ -723,12 +708,7 @@ def test_use_subclass_enum_builtin_conflict_no_capitalise(output_file: Path) -> 
         output_file,
         JSON_SCHEMA_DATA_PATH / "enum_builtin_conflict_two.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--use-subclass-enum",
-        ],
+        [*PYDANTIC_V2_ARGS, "--disable-timestamp", "--use-subclass-enum"],
     )
 
 
@@ -737,11 +717,7 @@ def test_no_subclass_enum_no_capitalise_builtin_names(output_file: Path) -> None
         output_file,
         JSON_SCHEMA_DATA_PATH / "enum_builtin_conflict_two.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-        ],
+        [*PYDANTIC_V2_ARGS, "--disable-timestamp"],
     )
 
 
@@ -1552,7 +1528,7 @@ target-python-version = "3.11"
 
 def test_pyproject_job_runs_selected_profile(jobs_project: dict[str, Path], tmp_path: Path) -> None:
     with chdir(tmp_path):
-        run_main_with_args(["--job", "strict", "--formatters", "builtin"])
+        run_main_with_args(["--job", "strict", *BUILTIN_ARGS])
 
     _assert_file_does_not_exist(jobs_project["plain"])
     assert_output(jobs_project["strict"].read_text(encoding="utf-8"), suffix=".py")
@@ -1560,7 +1536,7 @@ def test_pyproject_job_runs_selected_profile(jobs_project: dict[str, Path], tmp_
 
 def test_pyproject_jobs_run_in_toml_declaration_order(jobs_project: dict[str, Path], tmp_path: Path) -> None:
     with chdir(tmp_path):
-        run_main_with_args(["--job", "strict", "--job", "plain", "--output-format", "json", "--formatters", "builtin"])
+        run_main_with_args(["--job", "strict", "--job", "plain", "--output-format", "json", *BUILTIN_ARGS])
 
     assert_output(jobs_project["plain"].read_text(encoding="utf-8"), name="plain", suffix=".py")
     assert_output(jobs_project["strict"].read_text(encoding="utf-8"), name="strict", suffix=".py")
@@ -1568,7 +1544,7 @@ def test_pyproject_jobs_run_in_toml_declaration_order(jobs_project: dict[str, Pa
 
 def test_pyproject_all_jobs_runs_every_job(jobs_project: dict[str, Path], tmp_path: Path) -> None:
     with chdir(tmp_path):
-        run_main_with_args(["--all-jobs", "--formatters", "builtin"])
+        run_main_with_args(["--all-jobs", *BUILTIN_ARGS])
 
     assert_output(jobs_project["plain"].read_text(encoding="utf-8"), name="plain", suffix=".py")
     assert_output(jobs_project["strict"].read_text(encoding="utf-8"), name="strict", suffix=".py")
@@ -1591,17 +1567,17 @@ def test_pyproject_job_command_header_uses_batch_invocation(jobs_project: dict[s
     )
 
     with chdir(tmp_path):
-        run_main_with_args(["--job", "strict", "--formatters", "builtin"])
+        run_main_with_args(["--job", "strict", *BUILTIN_ARGS])
 
     assert_output(jobs_project["strict"].read_text(encoding="utf-8"), suffix=".py")
 
 
 def test_pyproject_jobs_check_does_not_write_output(jobs_project: dict[str, Path], tmp_path: Path) -> None:
     with chdir(tmp_path):
-        run_main_with_args(["--all-jobs", "--formatters", "builtin"])
-        run_main_with_args(["--all-jobs", "--check", "--formatters", "builtin"])
+        run_main_with_args(["--all-jobs", *BUILTIN_ARGS])
+        run_main_with_args(["--all-jobs", "--check", *BUILTIN_ARGS])
         jobs_project["strict"].write_text("stale\n", encoding="utf-8")
-        run_main_with_args(["--all-jobs", "--check", "--formatters", "builtin"], expected_exit=Exit.DIFF)
+        run_main_with_args(["--all-jobs", "--check", *BUILTIN_ARGS], expected_exit=Exit.DIFF)
 
     assert_output(jobs_project["strict"].read_text(encoding="utf-8"), suffix=".py")
 
@@ -1609,7 +1585,7 @@ def test_pyproject_jobs_check_does_not_write_output(jobs_project: dict[str, Path
 @pytest.mark.usefixtures("jobs_project")
 def test_pyproject_jobs_json_is_one_ordered_payload(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     with chdir(tmp_path):
-        run_main_with_args(["--job", "strict", "--job", "plain", "--output-format", "json", "--formatters", "builtin"])
+        run_main_with_args(["--job", "strict", "--job", "plain", "--output-format", "json", *BUILTIN_ARGS])
 
     output = capsys.readouterr().out
     payload = json.loads(output)
@@ -1645,11 +1621,9 @@ def test_pyproject_jobs_json_reports_check_results(
     jobs_project: dict[str, Path], tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     with chdir(tmp_path):
-        run_main_with_args(["--all-jobs", "--formatters", "builtin"])
+        run_main_with_args(["--all-jobs", *BUILTIN_ARGS])
         jobs_project["strict"].write_text("stale\n", encoding="utf-8")
-        run_main_with_args(
-            ["--all-jobs", "--check", "--output-format", "json", "--formatters", "builtin"], expected_exit=Exit.DIFF
-        )
+        run_main_with_args(["--all-jobs", "--check", "--output-format", "json", *BUILTIN_ARGS], expected_exit=Exit.DIFF)
 
     assert_output(_batch_json_summary(capsys.readouterr().out))
 
@@ -1828,8 +1802,7 @@ output = "{output_path.as_posix()}"
         run_main_with_args([
             "--job",
             "api",
-            "--formatters",
-            "builtin",
+            *BUILTIN_ARGS,
             "--custom-formatters",
             "tests.data.python.custom_formatters.add_license",
             "--custom-formatters-kwargs",
@@ -1911,9 +1884,11 @@ def test_custom_formatter_check_of_an_output_in_a_missing_directory(
             [
                 *("--input", str(JSON_SCHEMA_DATA_PATH / "person.json"), "--input-file-type", "jsonschema"),
                 *("--output", str(tmp_path / "generated" / "missing" / "models.py")),
-                *("--disable-timestamp", "--formatters", "builtin"),
-                *("--custom-formatters", "tests.data.python.custom_formatters.add_license"),
-                *("--custom-formatters-kwargs", '{"license_file": "license.txt"}'),
+                *NO_TS_BUILTIN_ARGS,
+                "--custom-formatters",
+                "tests.data.python.custom_formatters.add_license",
+                "--custom-formatters-kwargs",
+                '{"license_file": "license.txt"}',
                 *mode,
             ],
             expected_exit=expected_exit,
@@ -2164,7 +2139,7 @@ output = "{output_path.as_posix()}"
     )
 
     with chdir(tmp_path):
-        run_main_with_args(["--job", "api", "--formatters", "builtin"])
+        run_main_with_args(["--job", "api", *BUILTIN_ARGS])
 
     assert_output(output_path.read_text(encoding="utf-8"), suffix=".py")
 
@@ -2433,7 +2408,7 @@ emit-model-metadata = "{metadata_path.as_posix()}"
     )
 
     with chdir(tmp_path):
-        run_main_with_args(["--all-jobs", "--formatters", "builtin"])
+        run_main_with_args(["--all-jobs", *BUILTIN_ARGS])
 
     assert_output(output_path.read_text(encoding="utf-8"), suffix=".py")
     metadata_version = json.loads(metadata_path.read_text(encoding="utf-8"))["version"]
@@ -2459,7 +2434,7 @@ output = "{output_path.as_posix()}"
     )
 
     with chdir(tmp_path):
-        run_main_with_args(["--all-jobs", "--formatters", "builtin"])
+        run_main_with_args(["--all-jobs", *BUILTIN_ARGS])
 
     assert_output(extra_file.read_text(encoding="utf-8"), name="extra", suffix=".py")
     assert_output((output_path / "__init__.py").read_text(encoding="utf-8"), name="init", suffix=".py")
@@ -3238,13 +3213,13 @@ output = "{output_path.as_posix()}"
     )
 
     with chdir(tmp_path):
-        run_main_with_args(["--all-jobs", "--formatters", "builtin"])
+        run_main_with_args(["--all-jobs", *BUILTIN_ARGS])
 
     assert_output(output_path.read_text(encoding="utf-8"), suffix=".py")
     output_path.chmod(0o640)
 
     with chdir(tmp_path):
-        run_main_with_args(["--all-jobs", "--formatters", "builtin"])
+        run_main_with_args(["--all-jobs", *BUILTIN_ARGS])
 
     assert stat.S_IMODE(output_path.stat().st_mode) == 0o640
 
@@ -3355,7 +3330,7 @@ emit-model-metadata = "{metadata_output.as_posix()}"
     monkeypatch.setattr(main_module.os, "close", fail_anchor_cleanup)
 
     with chdir(tmp_path):
-        run_main_with_args(["--all-jobs", "--formatters", "builtin"], expected_exit=Exit.ERROR)
+        run_main_with_args(["--all-jobs", *BUILTIN_ARGS], expected_exit=Exit.ERROR)
 
     assert_output(
         capsys.readouterr().err,
@@ -3398,7 +3373,7 @@ output = "{output.as_posix()}"
     monkeypatch.setattr(publication_module, "staging_directory_for", staging_with_failed_cleanup)
 
     with chdir(tmp_path):
-        run_main_with_args(["--all-jobs", "--formatters", "builtin"], expected_exit=Exit.ERROR)
+        run_main_with_args(["--all-jobs", *BUILTIN_ARGS], expected_exit=Exit.ERROR)
 
     assert_output(capsys.readouterr().err)
     assert_output(output.read_text(encoding="utf-8"), name="model", suffix=".py")
@@ -3443,7 +3418,7 @@ output = "{output.as_posix()}"
     monkeypatch.setattr(main_module, "_run_jobs_text", fail_runner)
 
     with chdir(tmp_path), pytest.raises(RuntimeError, match="simulated runner failure"):
-        run_main_with_args(["--all-jobs", "--formatters", "builtin"])
+        run_main_with_args(["--all-jobs", *BUILTIN_ARGS])
 
     assert_output(capsys.readouterr().err)
     _assert_file_does_not_exist(output)
@@ -3811,11 +3786,7 @@ def test_allof_with_description_generates_class_not_alias(output_file: Path) -> 
         output_file,
         OPEN_API_DATA_PATH / "allof_with_description_only.yaml",
         None,
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-schema-description",
-        ],
+        [*PYDANTIC_V2_ARGS, "--use-schema-description"],
     )
 
 
@@ -3985,7 +3956,7 @@ def test_use_serialization_alias(output_file: Path) -> None:
         output_file,
         JSON_SCHEMA_DATA_PATH / "no_alias.json",
         "jsonschema",
-        ["--use-serialization-alias", "--output-model-type", "pydantic_v2.BaseModel"],
+        ["--use-serialization-alias", *PYDANTIC_V2_ARGS],
     )
 
 
@@ -4746,13 +4717,7 @@ def test_target_pydantic_version(output_file: Path) -> None:
         output_file,
         JSON_SCHEMA_DATA_PATH / "person.json",
         None,
-        [
-            "--target-pydantic-version",
-            "2.11",
-            "--allow-population-by-field-name",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-        ],
+        ["--target-pydantic-version", "2.11", "--allow-population-by-field-name", *PYDANTIC_V2_ARGS],
     )
 
 
@@ -5193,9 +5158,7 @@ def test_output_format_json_check_missing_output_file(tmp_path: Path, capsys: py
                 "--check",
                 "--output-format",
                 "json",
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
             ],
             expected_exit=Exit.DIFF,
         )
@@ -5546,7 +5509,7 @@ profile = "list"
     )
 
     with chdir(tmp_path):
-        run_main_with_args(["--all-jobs", "--formatters", "builtin"])
+        run_main_with_args(["--all-jobs", *BUILTIN_ARGS])
         for profile in ("", "string", "list"):
             run_main_with_args(["--profile", profile, "--output", f"profiles/{profile or 'empty'}.py"])
 

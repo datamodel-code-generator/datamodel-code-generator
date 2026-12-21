@@ -13,7 +13,10 @@ from jsonschema.validators import validator_for
 from datamodel_code_generator.model.base import TEMPLATE_DIR
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_NO_TS_ARGS,
     JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
+    PYDANTIC_V2_ARGS,
     _generated_model,
     _generated_package_module,
     run_main_case,
@@ -119,15 +122,7 @@ def test_schema_validator_required_groups(output_file: Path, option: tuple[str, 
         output_file,
         INPUT_PATH,
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--generate-schema-validators",
-            *option,
-        ],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, "--generate-schema-validators", *option],
     )
     with _generated_model(output_file, INPUT_PATH.stem, "Groups") as model:
         assert_output(_verdicts(INPUT_PATH, model, DOCUMENTS), name="payloads")
@@ -144,11 +139,8 @@ def test_schema_validator_required_groups_templates(output_file: Path, tmp_path:
         INPUT_PATH,
         "jsonschema",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            *PYDANTIC_V2_ARGS,
+            *BUILTIN_NO_TS_ARGS,
             "--generate-schema-validators",
             "--custom-template-dir",
             str(custom_dirs[template]),
@@ -213,7 +205,8 @@ def test_schema_validator_required_groups_custom_helper(
         CUSTOM_HELPER_PATH,
         "jsonschema",
         [
-            *("--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"),
+            *PYDANTIC_V2_ARGS,
+            *BUILTIN_NO_TS_ARGS,
             *("--generate-schema-validators", "--custom-template-dir", str(custom_dir)),
         ],
     )
@@ -251,10 +244,7 @@ def test_schema_validator_required_groups_modules(output_dir: Path) -> None:
         output_dir,
         input_path,
         "jsonschema",
-        [
-            *("--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"),
-            "--generate-schema-validators",
-        ],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, "--generate-schema-validators"],
     )
     with _generated_package_module(output_dir, "child") as module:
         assert_output(
@@ -278,11 +268,8 @@ def test_schema_validator_required_groups_read_only(output_file: Path) -> None:
         READ_ONLY_PATH,
         "jsonschema",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            *PYDANTIC_V2_ARGS,
+            *BUILTIN_NO_TS_ARGS,
             "--generate-schema-validators",
             "--read-only-write-only-model-type",
             "request-response",
@@ -333,10 +320,7 @@ def test_schema_validator_conditional_boolean_and_number_conditions(output_file:
         output_file,
         BOOLEAN_NUMBER_PATH,
         "jsonschema",
-        [
-            *("--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"),
-            "--generate-schema-validators",
-        ],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, "--generate-schema-validators"],
     )
     with _generated_model(output_file, BOOLEAN_NUMBER_PATH.stem, "Switch") as model:
         assert_output(
@@ -481,15 +465,7 @@ def test_schema_validator_required_groups_sites(output_file: Path, option: tuple
             output_file,
             SITES_PATH,
             "jsonschema",
-            [
-                "--output-model-type",
-                "pydantic_v2.BaseModel",
-                "--formatters",
-                "builtin",
-                "--disable-timestamp",
-                "--generate-schema-validators",
-                *option,
-            ],
+            [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, "--generate-schema-validators", *option],
         )
     with _generated_model(output_file, SITES_PATH.stem, "Sites") as model:
         assert_output(_verdicts(SITES_PATH, model, SITE_DOCUMENTS), name="payloads")
@@ -500,14 +476,7 @@ def test_schema_validator_required_groups_sites_draft_7(output_file: Path) -> No
         output_file,
         SITES_DRAFT_7_PATH,
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--generate-schema-validators",
-        ],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, "--generate-schema-validators"],
     )
     with _generated_model(output_file, SITES_DRAFT_7_PATH.stem, "Draft7Sites") as model:
         assert_output(
@@ -537,8 +506,7 @@ def test_schema_validator_required_groups_issue_7702(output_file: Path) -> None:
         ISSUE_7702_PATH,
         "jsonschema",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
             "--strict-types",
             "str",
             "bytes",
@@ -547,9 +515,7 @@ def test_schema_validator_required_groups_issue_7702(output_file: Path) -> None:
             "bool",
             "--use-title-as-name",
             "--generate-schema-validators",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
         ],
     )
     with _generated_model(output_file, ISSUE_7702_PATH.stem, "Probe") as model:
@@ -595,14 +561,7 @@ def test_schema_validator_required_groups_unbuilt_root(
         output_file,
         input_path,
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--generate-schema-validators",
-        ],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, "--generate-schema-validators"],
     )
     with _generated_model(output_file, input_path.stem, "Config") as model:
         assert_output(_verdicts(input_path, model, documents), name="payloads")
@@ -618,11 +577,8 @@ def test_schema_validator_required_groups_mapped_site(output_file: Path, option:
             MAPPED_SITE_PATH,
             "jsonschema",
             [
-                "--output-model-type",
-                "pydantic_v2.BaseModel",
-                "--formatters",
-                "builtin",
-                "--disable-timestamp",
+                *PYDANTIC_V2_ARGS,
+                *BUILTIN_NO_TS_ARGS,
                 "--strict-refs",
                 "--external-ref-mapping",
                 f"{MAPPED_SITE_PATH.parent / 'absent_shared.json'}=mycompany.shared",

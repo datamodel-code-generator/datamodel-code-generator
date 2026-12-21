@@ -30,7 +30,11 @@ from tests.conftest import assert_output
 from tests.main.conftest import (
     BACKEND_GOLDEN_CASES,
     BACKEND_GOLDEN_TARGET_ARGS,
+    BUILTIN_ARGS,
+    BUILTIN_NO_TS_ARGS,
     DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
+    PYDANTIC_V2_ARGS,
     XML_SCHEMA_DATA_PATH,
     _generated_model,
     _model_json_validator,
@@ -143,7 +147,7 @@ def test_main_xmlschema_directory_input_ignores_its_own_output(tmp_path: Path) -
             input_path / "generated",
             input_path,
             "xmlschema",
-            ["--disable-timestamp", "--formatters", "builtin"],
+            [*NO_TS_BUILTIN_ARGS],
             name="tree",
         )
 
@@ -166,7 +170,7 @@ def test_main_xmlschema_single_value_enum_as_const_keeps_converted(extra_args: l
         output_file,
         XML_SCHEMA_DATA_PATH / "single_value_enum_as_const.xsd",
         "xmlschema",
-        ["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", *extra_args],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_ARGS, *extra_args],
     )
 
 
@@ -285,11 +289,7 @@ def test_main_xmlschema_temporal_default_import_alias(output_file: Path) -> None
         output_file,
         XML_SCHEMA_DATA_PATH / "temporal_default_import_alias.xsd",
         "xmlschema",
-        [
-            "--generate-schema-validators",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-        ],
+        ["--generate-schema-validators", *PYDANTIC_V2_ARGS],
         force_exec_validation=True,
         importable_module_name="generated_xml_temporal_default_import_alias",
         importable_module_attribute="Root",
@@ -305,7 +305,7 @@ def test_main_xmlschema_temporal_default_moves_to_parentheses_when_its_head_over
         output_file,
         XML_SCHEMA_DATA_PATH / "temporal_default_long_names.xsd",
         "xmlschema",
-        ["--formatters", "builtin", "--disable-timestamp", "--target-python-version", "3.11"],
+        [*BUILTIN_NO_TS_ARGS, "--target-python-version", "3.11"],
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
@@ -354,14 +354,7 @@ def test_main_xmlschema_converted_defaults_take_the_type_of_their_field(
         output_file,
         XML_SCHEMA_DATA_PATH / "temporal_default_types.xsd",
         "xmlschema",
-        [
-            *BACKEND_GOLDEN_TARGET_ARGS,
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            output_model_type,
-            *extra_args,
-        ],
+        [*BACKEND_GOLDEN_TARGET_ARGS, *BUILTIN_ARGS, "--output-model-type", output_model_type, *extra_args],
         force_exec_validation=True,
     )
     with _generated_model(output_file, "generated_xmlschema_temporal_default_types", "Stop") as model:
@@ -409,7 +402,7 @@ def test_main_xmlschema_named_simple_type_defaults_take_their_type(
             output_file,
             XML_SCHEMA_DATA_PATH / "named_simple_type_defaults.xsd",
             "xmlschema",
-            ["--formatters", "builtin", "--output-model-type", output_model_type, *extra_args],
+            [*BUILTIN_ARGS, "--output-model-type", output_model_type, *extra_args],
             force_exec_validation=True,
         )
     assert_output(
@@ -437,13 +430,7 @@ def test_main_xmlschema_typed_dict_imports_nothing_for_the_defaults_it_drops(out
         output_file,
         XML_SCHEMA_DATA_PATH / "temporal_default_types.xsd",
         "xmlschema",
-        [
-            *BACKEND_GOLDEN_TARGET_ARGS,
-            "--formatters",
-            "builtin",
-            "--output-model-type",
-            "typing.TypedDict",
-        ],
+        [*BACKEND_GOLDEN_TARGET_ARGS, *BUILTIN_ARGS, "--output-model-type", "typing.TypedDict"],
         force_exec_validation=True,
     )
 
@@ -483,7 +470,7 @@ def test_main_xmlschema_union_member_root_keeps_the_converted_default(
         output_file,
         XML_SCHEMA_DATA_PATH / "union_member_root_default.xsd",
         "xmlschema",
-        ["--formatters", "builtin", "--output-model-type", output_model_type, *extra_args],
+        [*BUILTIN_ARGS, "--output-model-type", output_model_type, *extra_args],
         force_exec_validation=True,
     )
 
@@ -562,14 +549,7 @@ def test_main_xmlschema_type_alias_with_field_description_py312(output_file: Pat
         output_file,
         XML_SCHEMA_DATA_PATH / "type_alias_with_field_description.xsd",
         "xmlschema",
-        [
-            "--use-type-alias",
-            "--target-python-version",
-            "3.12",
-            "--use-field-description",
-            "--formatters",
-            "builtin",
-        ],
+        ["--use-type-alias", "--target-python-version", "3.12", "--use-field-description", *BUILTIN_ARGS],
     )
 
 
@@ -1004,8 +984,7 @@ def test_xmlschema_compiled_pattern_alias_without_regex_engine(output_file: Path
             XML_SCHEMA_DATA_PATH / "pattern_alternatives_simple.xsd",
             "xmlschema",
             [
-                "--output-model-type",
-                "pydantic_v2.BaseModel",
+                *PYDANTIC_V2_ARGS,
                 "--use-type-alias",
                 "--target-pydantic-version",
                 "2",
@@ -1085,8 +1064,7 @@ def test_xmlschema_compiled_patterns(output_file: Path, name: str, backend: str,
                 "--disable-timestamp",
                 "--target-python-version",
                 "3.10",
-                "--formatters",
-                "builtin",
+                *BUILTIN_ARGS,
                 *extra_args,
             ],
         )
@@ -1268,13 +1246,7 @@ def test_xmlschema_composed_content(output_file: Path, entrypoint: str, schema_g
             output_file,
             source,
             "xmlschema",
-            [
-                "--output-model-type",
-                "pydantic_v2.BaseModel",
-                "--field-constraints",
-                "--use-field-description",
-                "--disable-timestamp",
-            ],
+            [*PYDANTIC_V2_ARGS, "--field-constraints", "--use-field-description", "--disable-timestamp"],
             force_exec_validation=True,
         )
     else:
@@ -1549,7 +1521,7 @@ def test_main_xmlschema_named_type_element_defaults(output_file: Path, extra_arg
         output_file,
         XML_SCHEMA_DATA_PATH / "named_type_element_defaults.xsd",
         "xmlschema",
-        [*extra_args, "--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
+        [*extra_args, "--target-python-version", "3.10", *NO_TS_BUILTIN_ARGS],
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(

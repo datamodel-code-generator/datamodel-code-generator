@@ -13,7 +13,7 @@ from pydantic import TypeAdapter
 from pydantic import ValidationError as PydanticValidationError
 
 from tests.conftest import assert_output
-from tests.main.conftest import DATA_PATH, JSON_SCHEMA_DATA_PATH, _generated_model, run_main_case
+from tests.main.conftest import BUILTIN_ARGS, DATA_PATH, JSON_SCHEMA_DATA_PATH, _generated_model, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -47,9 +47,7 @@ def test_allof_type_list_member(output_file: Path, output_type: str) -> None:
     ``$ref`` to a nullable string stays nullable only where each member admits null. The models accept the documents of
     the schema and reject the others.
     """
-    run_main_case(
-        output_file, INPUT_PATH, "jsonschema", ["--formatters", "builtin", "--output-model-type", output_type]
-    )
+    run_main_case(output_file, INPUT_PATH, "jsonschema", [*BUILTIN_ARGS, "--output-model-type", output_type])
     validator = Draft202012Validator(json.loads(INPUT_PATH.read_text()))
     lines: list[str] = []
     with _generated_model(output_file, "allof_type_list_member_model", "Model") as model:

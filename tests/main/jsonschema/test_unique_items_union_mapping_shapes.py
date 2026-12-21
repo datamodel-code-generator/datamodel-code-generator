@@ -10,6 +10,8 @@ import pytest
 from datamodel_code_generator import DataModelType, Formatter, InputFileType, generate
 from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
+    PYDANTIC_V2_ARGS,
     assert_generated_model_json_invalid,
     assert_generated_model_json_validation,
     run_generate_and_assert,
@@ -166,15 +168,7 @@ def test_main_jsonschema_unique_items_union_ref_mapping_root_type_alias(
         output_file,
         JSON_SCHEMA_DATA_PATH / "unique_items_union_ref_mapping_root.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--generate-schema-validators",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-            *extra_args,
-        ],
+        [*PYDANTIC_V2_ARGS, "--generate-schema-validators", *NO_TS_BUILTIN_ARGS, *extra_args],
     )
     assert_generated_model_json_validation(
         output_file,

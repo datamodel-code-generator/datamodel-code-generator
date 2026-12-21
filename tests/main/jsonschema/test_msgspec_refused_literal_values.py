@@ -14,7 +14,13 @@ import pytest
 
 from datamodel_code_generator.__main__ import Exit
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import (
+    BUILTIN_ARGS,
+    BUILTIN_NO_TS_ARGS,
+    JSON_SCHEMA_DATA_PATH,
+    _generated_model,
+    run_main_and_assert,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -60,7 +66,7 @@ def test_msgspec_refused_literal_values(output_file: Path, recwarn: pytest.Warni
         input_path=JSON_SCHEMA_DATA_PATH / f"{fixture}.json",
         output_path=output_file,
         input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--output-model-type", "msgspec.Struct", *options],
+        extra_args=[*BUILTIN_ARGS, "--output-model-type", "msgspec.Struct", *options],
     )
     warnings = dict.fromkeys(
         str(warning.message)
@@ -165,14 +171,7 @@ def test_msgspec_refused_mixed_bytes_and_str_literal(
         input_path=input_path,
         output_path=output_file,
         input_file_type="jsonschema",
-        extra_args=[
-            "--output-model-type",
-            output_model_type,
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            *options,
-        ],
+        extra_args=["--output-model-type", output_model_type, *BUILTIN_NO_TS_ARGS, *options],
         expected_exit=Exit.ERROR if refused else Exit.OK,
         capsys=capsys,
         expected_stderr_contains=(

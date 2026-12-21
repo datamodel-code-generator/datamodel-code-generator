@@ -25,6 +25,7 @@ from tests.main.conftest import (
     BACKEND_GOLDEN_CASES,
     BACKEND_GOLDEN_TARGET_ARGS,
     JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
     _validate_output_files,
     run_generate_file_and_assert,
     run_main_case,
@@ -41,12 +42,7 @@ def test_serialized_decimal_defaults_warn_without_changing_output(output_file: P
             output_file,
             JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
             "jsonschema",
-            [
-                *BACKEND_GOLDEN_TARGET_ARGS,
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
-            ],
+            [*BACKEND_GOLDEN_TARGET_ARGS, *NO_TS_BUILTIN_ARGS],
             force_exec_validation=True,
         )
 
@@ -105,9 +101,7 @@ def test_deserialize_decimal_defaults(
             "jsonschema",
             [
                 *BACKEND_GOLDEN_TARGET_ARGS,
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
                 "--output-model-type",
                 output_model_type,
                 "--deserialize-default-values",
@@ -134,13 +128,7 @@ def test_serialized_decimal_defaults_disable_warnings(output_file: Path) -> None
         output_file,
         JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
         "jsonschema",
-        [
-            *BACKEND_GOLDEN_TARGET_ARGS,
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-            "--disable-warnings",
-        ],
+        [*BACKEND_GOLDEN_TARGET_ARGS, *NO_TS_BUILTIN_ARGS, "--disable-warnings"],
         force_exec_validation=True,
     )
 
@@ -154,9 +142,7 @@ def test_deserialize_decimal_defaults_respects_type_mapping(output_file: Path) -
             "jsonschema",
             [
                 *BACKEND_GOLDEN_TARGET_ARGS,
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
                 "--deserialize-default-values",
                 "decimal",
                 "--type-mappings",
@@ -181,15 +167,12 @@ def test_deserialize_decimal_defaults_respects_type_override(output_file: Path) 
             "jsonschema",
             [
                 *BACKEND_GOLDEN_TARGET_ARGS,
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
                 "--deserialize-default-values",
                 "decimal",
                 "--type-overrides",
                 (
-                    '{"Invoice.amount": "builtins.str", '
-                    '"Invoice.invalid_amount": "builtins.str", '
+                    '{"Invoice.amount": "builtins.str", "Invoice.invalid_amount": "builtins.str", '
                     '"Invoice.nullable_amount": "builtins.str"}'
                 ),
             ],
@@ -212,9 +195,7 @@ def test_deserialize_decimal_defaults_scalar_scope(output_file: Path) -> None:
             "jsonschema",
             [
                 *BACKEND_GOLDEN_TARGET_ARGS,
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
                 "--strict-types",
                 "int",
                 "float",
@@ -251,9 +232,7 @@ def test_deserialize_decimal_defaults_ignores_collapsed_root_models(
             "jsonschema",
             [
                 *BACKEND_GOLDEN_TARGET_ARGS,
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
                 "--strict-types",
                 "int",
                 "float",
@@ -280,9 +259,7 @@ def test_deserialize_decimal_defaults_type_alias(output_file: Path) -> None:
             "jsonschema",
             [
                 *BACKEND_GOLDEN_TARGET_ARGS,
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
                 "--use-type-alias",
                 "--deserialize-default-values",
                 "decimal",
@@ -306,9 +283,7 @@ def test_deserialize_decimal_defaults_condecimal_collision(output_file: Path) ->
             "jsonschema",
             [
                 *BACKEND_GOLDEN_TARGET_ARGS,
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
                 "--strict-types",
                 "int",
                 "float",
@@ -331,13 +306,7 @@ def test_condecimal_constraints_alias_decimal_without_defaults(output_file: Path
         output_file,
         JSON_SCHEMA_DATA_PATH / "condecimal_decimal_collision_no_default.json",
         "jsonschema",
-        [
-            *BACKEND_GOLDEN_TARGET_ARGS,
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-            "--use-decimal-for-multiple-of",
-        ],
+        [*BACKEND_GOLDEN_TARGET_ARGS, *NO_TS_BUILTIN_ARGS, "--use-decimal-for-multiple-of"],
         force_exec_validation=True,
     )
 
@@ -351,9 +320,7 @@ def test_deserialize_decimal_defaults_with_decimal_multiple_of(output_file: Path
             "jsonschema",
             [
                 *BACKEND_GOLDEN_TARGET_ARGS,
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
                 "--use-decimal-for-multiple-of",
                 "--deserialize-default-values",
                 "decimal",
@@ -378,9 +345,7 @@ def test_deserialize_decimal_defaults_reuses_existing_alias(alias_source: str, o
             "jsonschema",
             [
                 *BACKEND_GOLDEN_TARGET_ARGS,
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
                 "--strict-types",
                 "int",
                 "float",
@@ -463,9 +428,7 @@ def test_deserialize_decimal_defaults_respects_import_override(output_file: Path
             "jsonschema",
             [
                 *BACKEND_GOLDEN_TARGET_ARGS,
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
                 "--deserialize-default-values",
                 "decimal",
                 "--import-overrides",
@@ -488,9 +451,7 @@ def test_deserialize_decimal_defaults_respects_condecimal_import_override(output
         "jsonschema",
         [
             *BACKEND_GOLDEN_TARGET_ARGS,
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
             "--deserialize-default-values",
             "decimal",
             "--import-overrides",
@@ -507,14 +468,7 @@ def test_deserialize_decimal_defaults_bounded_warning(output_file: Path) -> None
             output_file,
             JSON_SCHEMA_DATA_PATH / "serialized_decimal_default_collision.json",
             "jsonschema",
-            [
-                *BACKEND_GOLDEN_TARGET_ARGS,
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
-                "--deserialize-default-values",
-                "decimal",
-            ],
+            [*BACKEND_GOLDEN_TARGET_ARGS, *NO_TS_BUILTIN_ARGS, "--deserialize-default-values", "decimal"],
             force_exec_validation=True,
         )
 
@@ -573,14 +527,7 @@ def test_serialized_decimal_defaults_preset(
             output_file,
             JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
             "jsonschema",
-            [
-                "--preset",
-                "standard-py310-20260826",
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
-                *deserialize_args,
-            ],
+            ["--preset", "standard-py310-20260826", *NO_TS_BUILTIN_ARGS, *deserialize_args],
             force_exec_validation=True,
         )
 

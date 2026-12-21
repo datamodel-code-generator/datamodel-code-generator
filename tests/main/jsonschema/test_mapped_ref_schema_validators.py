@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_and_assert
+from tests.main.conftest import BUILTIN_ARGS, JSON_SCHEMA_DATA_PATH, PYDANTIC_V2_ARGS, run_main_and_assert
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -21,10 +21,8 @@ def test_schema_validators_do_not_read_mapped_ref_under_any_of(output_file: Path
         output_path=output_file,
         input_file_type="jsonschema",
         extra_args=[
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
+            *PYDANTIC_V2_ARGS,
+            *BUILTIN_ARGS,
             "--strict-refs",
             "--external-ref-mapping",
             f"{MAPPED_REF_SCHEMA_VALIDATORS / 'absent_shared.json'}=mycompany.shared",

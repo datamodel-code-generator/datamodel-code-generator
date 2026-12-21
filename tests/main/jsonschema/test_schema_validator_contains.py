@@ -12,7 +12,13 @@ import pytest
 from jsonschema.validators import validator_for
 
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, _generated_model, run_main_case
+from tests.main.conftest import (
+    BUILTIN_NO_TS_ARGS,
+    JSON_SCHEMA_DATA_PATH,
+    PYDANTIC_V2_ARGS,
+    _generated_model,
+    run_main_case,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -142,14 +148,7 @@ def test_schema_validator_contains(output_file: Path, option: tuple[str, ...]) -
         output_file,
         INPUT_PATH,
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            *option,
-        ],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, *option],
     )
     with _generated_model(output_file, INPUT_PATH.stem, "Probe") as model:
         assert_output(_verdicts(INPUT_PATH, model, DOCUMENTS), name="payloads")
@@ -214,15 +213,7 @@ def test_schema_validator_contains_rule_scope(
         output_file,
         input_path,
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--generate-schema-validators",
-            *option,
-        ],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, "--generate-schema-validators", *option],
     )
     with _generated_model(output_file, input_path.stem, "Probe") as model:
         assert_output(_verdicts(input_path, model, documents))
@@ -243,14 +234,7 @@ def test_schema_validator_contains_objects(output_file: Path, option: tuple[str,
         output_file,
         OBJECTS_PATH,
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            *option,
-        ],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, *option],
     )
     with _generated_model(output_file, OBJECTS_PATH.stem, "Probe") as model:
         assert_output(_verdicts(OBJECTS_PATH, model, OBJECT_DOCUMENTS), name="payloads")
@@ -266,15 +250,7 @@ def test_schema_validator_contains_instances(output_file: Path) -> None:
         output_file,
         INSTANCES_PATH,
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--use-title-as-name",
-            "--generate-schema-validators",
-        ],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, "--use-title-as-name", "--generate-schema-validators"],
     )
     with _generated_model(output_file, INSTANCES_PATH.stem, "Probe") as model:
         target = sys.modules[model.__module__].Target

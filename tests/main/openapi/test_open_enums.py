@@ -12,8 +12,10 @@ from datamodel_code_generator import DanglingRefWarning, Error, InputFileType, O
 from datamodel_code_generator.__main__ import Exit
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_ARGS,
     GRAPHQL_DATA_PATH,
     OPEN_API_DATA_PATH,
+    PYDANTIC_V2_ARGS,
     _generated_model,
     _model_json_validator,
     assert_generated_model_json_validation,
@@ -223,7 +225,7 @@ def test_open_enum_literals_beside_enum_options(output_file: Path, extra_args: t
         output_file,
         OPEN_ENUMS,
         "openapi",
-        [*COMMON, "--output-model-type", "pydantic_v2.BaseModel", "--open-enums", "extensible", *extra_args],
+        [*COMMON, *PYDANTIC_V2_ARGS, "--open-enums", "extensible", *extra_args],
     )
 
 
@@ -290,16 +292,7 @@ def test_open_enum_base_classes_beside_enum_options(output_file: Path, extra_arg
         output_file,
         OPEN_ENUMS,
         "openapi",
-        [
-            *COMMON,
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--open-enums",
-            "extensible",
-            "--open-enum-base-class-map",
-            base_map,
-            *extra_args,
-        ],
+        [*COMMON, *PYDANTIC_V2_ARGS, "--open-enums", "extensible", "--open-enum-base-class-map", base_map, *extra_args],
     )
 
 
@@ -417,7 +410,7 @@ def test_open_enum_base_class_map_refused(
         output_file,
         OPEN_ENUMS,
         "openapi",
-        ["--formatters", "builtin", *extra_args],
+        [*BUILTIN_ARGS, *extra_args],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr=stderr,
@@ -447,14 +440,7 @@ def test_open_enum_base_class_map_rejects_entries(
         output_file,
         OPEN_ENUMS,
         "openapi",
-        [
-            "--formatters",
-            "builtin",
-            "--open-enums",
-            "all",
-            "--open-enum-base-class-map",
-            json.dumps(base_map),
-        ],
+        [*BUILTIN_ARGS, "--open-enums", "all", "--open-enum-base-class-map", json.dumps(base_map)],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=message,
@@ -525,7 +511,7 @@ def test_open_enums_responses_operations_in_another_document(output_file: Path) 
         output_file,
         OPEN_API_DATA_PATH / "open_enums_responses_unknown" / "api.yaml",
         "openapi",
-        [*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+        [*COMMON, "--open-enums", "responses", *PYDANTIC_V2_ARGS],
     )
 
 
@@ -540,7 +526,7 @@ def test_open_enums_responses_split_specification(output_file: Path) -> None:
         output_file,
         OPEN_API_DATA_PATH / "open_enums_responses_split" / "api.yaml",
         "openapi",
-        [*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+        [*COMMON, "--open-enums", "responses", *PYDANTIC_V2_ARGS],
     )
 
 
@@ -556,7 +542,7 @@ def test_open_enums_responses_query_operations(output_file: Path) -> None:
         output_file,
         OPEN_API_DATA_PATH / "open_enums_responses_query.yaml",
         "openapi",
-        [*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+        [*COMMON, "--open-enums", "responses", *PYDANTIC_V2_ARGS],
     )
 
 
@@ -585,7 +571,7 @@ def test_open_enums_responses_unreadable_path_item(output_file: Path) -> None:
             output_file,
             OPEN_API_DATA_PATH / "open_enums_responses_unreadable" / "path_items.yaml",
             "openapi",
-            [*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+            [*COMMON, "--open-enums", "responses", *PYDANTIC_V2_ARGS],
         )
 
 
@@ -609,11 +595,10 @@ def test_open_enums_responses_unreadable_references(output_file: Path) -> None:
             OPEN_API_DATA_PATH / "open_enums_responses_unreadable" / "api.yaml",
             "openapi",
             [
-                *("--formatters", "builtin"),
+                *BUILTIN_ARGS,
                 "--open-enums",
                 "responses",
-                "--output-model-type",
-                "pydantic_v2.BaseModel",
+                *PYDANTIC_V2_ARGS,
                 "--external-ref-mapping",
                 "common.yaml=mypackage.shared.models",
             ],
@@ -631,7 +616,7 @@ def test_open_enums_responses_reads_no_ignored_header_example_or_link(output_fil
         output_file,
         OPEN_API_DATA_PATH / "open_enums_responses_unread_objects.yaml",
         "openapi",
-        [*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+        [*COMMON, "--open-enums", "responses", *PYDANTIC_V2_ARGS],
     )
 
 
@@ -650,7 +635,7 @@ def test_open_enums_responses_request_schema_with_unresolved_anchor(output_file:
             output_file,
             OPEN_API_DATA_PATH / "open_enums_responses_unresolved_anchor.yaml",
             "openapi",
-            [*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+            [*COMMON, "--open-enums", "responses", *PYDANTIC_V2_ARGS],
         )
 
 
@@ -659,13 +644,7 @@ def test_open_enums_responses_path_item_that_holds_itself(output_file: Path) -> 
         output_file,
         OPEN_API_DATA_PATH / "anchor_object_documents" / "held_by_cyclic_path_item" / "api.yaml",
         "openapi",
-        [
-            *COMMON,
-            "--open-enums",
-            "responses",
-            *("--openapi-scopes", "schemas", "paths", "parameters"),
-            *("--output-model-type", "pydantic_v2.BaseModel"),
-        ],
+        [*COMMON, "--open-enums", "responses", "--openapi-scopes", "schemas", "paths", "parameters", *PYDANTIC_V2_ARGS],
     )
 
 
@@ -689,14 +668,7 @@ def test_open_enums_responses_sites(output_file: Path, extension_keys: tuple[str
         output_file,
         OPEN_API_DATA_PATH / "open_enums_responses_sites.yaml",
         "openapi",
-        [
-            *COMMON,
-            "--open-enums",
-            "responses",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            *extension_keys,
-        ],
+        [*COMMON, "--open-enums", "responses", *PYDANTIC_V2_ARGS, *extension_keys],
     )
 
 
@@ -710,7 +682,7 @@ def test_open_enums_responses_refused_for_jsonschema(
         if input_file_type == "graphql"
         else OPEN_API_DATA_PATH.parent / "jsonschema" / "person.json",
         input_file_type,
-        ["--formatters", "builtin", "--open-enums", "responses"],
+        [*BUILTIN_ARGS, "--open-enums", "responses"],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=f"--open-enums responses reads the operations of an OpenAPI document; "
@@ -730,14 +702,7 @@ def test_open_enums_responses_directory(output_dir: Path) -> None:
         output_dir,
         OPEN_API_DATA_PATH / "open_enums_responses_directory",
         "openapi",
-        [
-            *COMMON,
-            "--open-enums",
-            "responses",
-            "--read-refs-in-their-resources",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-        ],
+        [*COMMON, "--open-enums", "responses", "--read-refs-in-their-resources", *PYDANTIC_V2_ARGS],
     )
 
 
@@ -751,5 +716,5 @@ def test_open_enums_responses_directory_without_read_refs_in_their_resources(out
         output_dir,
         OPEN_API_DATA_PATH / "open_enums_responses_directory",
         "openapi",
-        [*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+        [*COMMON, "--open-enums", "responses", *PYDANTIC_V2_ARGS],
     )

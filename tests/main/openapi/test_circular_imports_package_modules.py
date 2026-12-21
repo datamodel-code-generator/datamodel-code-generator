@@ -27,6 +27,7 @@ from tests.main.conftest import (
     DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
+    PYDANTIC_V2_ARGS,
     _generated_package_module,
     run_main_case,
 )
@@ -200,7 +201,7 @@ def test_circular_imports_module_below_package(output_dir: Path, extra_args: lis
         output_dir,
         OPEN_API_DATA_PATH / f"{BELOW_PACKAGE}.yaml",
         "openapi",
-        ["--output-model-type", "pydantic_v2.BaseModel", *extra_args],
+        [*PYDANTIC_V2_ARGS, *extra_args],
     )
     assert_output(_open_api_verdicts(output_dir, BELOW_PACKAGE, BELOW_PACKAGE_MODELS), name="payloads")
 
@@ -215,7 +216,7 @@ def test_circular_imports_module_below_cycle_package(output_dir: Path) -> None:
         output_dir,
         OPEN_API_DATA_PATH / f"{BELOW_CYCLE_PACKAGE}.yaml",
         "openapi",
-        ["--output-model-type", "pydantic_v2.BaseModel"],
+        [*PYDANTIC_V2_ARGS],
     )
     assert_output(_open_api_verdicts(output_dir, BELOW_CYCLE_PACKAGE, BELOW_CYCLE_PACKAGE_MODELS), name="payloads")
 
@@ -231,7 +232,7 @@ def test_circular_imports_module_using_module_below_package(output_dir: Path) ->
         output_dir,
         OPEN_API_DATA_PATH / f"{USING_BELOW_PACKAGE}.yaml",
         "openapi",
-        ["--output-model-type", "pydantic_v2.BaseModel"],
+        [*PYDANTIC_V2_ARGS],
     )
     assert_output(_open_api_verdicts(output_dir, USING_BELOW_PACKAGE, USING_BELOW_PACKAGE_MODELS), name="payloads")
 
@@ -247,7 +248,7 @@ def test_circular_imports_module_using_ancestor_package(output_dir: Path) -> Non
         output_dir,
         OPEN_API_DATA_PATH / f"{USING_ANCESTOR_PACKAGE}.yaml",
         "openapi",
-        ["--output-model-type", "pydantic_v2.BaseModel"],
+        [*PYDANTIC_V2_ARGS],
     )
     assert_output(
         _open_api_verdicts(output_dir, USING_ANCESTOR_PACKAGE, USING_ANCESTOR_PACKAGE_MODELS), name="payloads"
@@ -265,7 +266,7 @@ def test_circular_imports_nested_cycle_below_package(output_dir: Path) -> None:
         output_dir,
         OPEN_API_DATA_PATH / f"{NESTED_CYCLE}.yaml",
         "openapi",
-        ["--output-model-type", "pydantic_v2.BaseModel"],
+        [*PYDANTIC_V2_ARGS],
     )
     assert_output(_open_api_verdicts(output_dir, NESTED_CYCLE, NESTED_CYCLE_MODELS), name="payloads")
 
@@ -284,7 +285,7 @@ def test_circular_imports_exports_scope_module_below_package(output_dir: Path, s
         output_dir,
         OPEN_API_DATA_PATH / f"{EXPORTS_SCOPE}.yaml",
         "openapi",
-        ["--output-model-type", "pydantic_v2.BaseModel", "--all-exports-scope", scope],
+        [*PYDANTIC_V2_ARGS, "--all-exports-scope", scope],
     )
     assert_output(_open_api_verdicts(output_dir, EXPORTS_SCOPE, EXPORTS_SCOPE_MODELS), name="payloads")
 
@@ -302,7 +303,7 @@ def test_circular_imports_exports_scope_child_imports_package_model(output_dir: 
         output_dir,
         OPEN_API_DATA_PATH / f"{CHILD_IMPORTS_PACKAGE}.yaml",
         "openapi",
-        ["--output-model-type", "pydantic_v2.BaseModel", "--all-exports-scope", scope],
+        [*PYDANTIC_V2_ARGS, "--all-exports-scope", scope],
     )
     assert_output(_open_api_verdicts(output_dir, CHILD_IMPORTS_PACKAGE, CHILD_IMPORTS_PACKAGE_MODELS))
 
@@ -319,7 +320,7 @@ def test_circular_imports_forwarded_class_read_outside_cycle(output_dir: Path) -
         output_dir,
         OPEN_API_DATA_PATH / f"{FORWARDED_READ_OUTSIDE_CYCLE}.yaml",
         "openapi",
-        ["--output-model-type", "pydantic_v2.BaseModel"],
+        [*PYDANTIC_V2_ARGS],
     )
     assert_output(
         _open_api_verdicts(output_dir, FORWARDED_READ_OUTSIDE_CYCLE, FORWARDED_READ_OUTSIDE_CYCLE_MODELS),
@@ -341,7 +342,7 @@ def test_circular_imports_forwarded_class_beside_unloaded_submodule(output_dir: 
         output_dir,
         OPEN_API_DATA_PATH / f"{FORWARDED_BESIDE_UNLOADED}.yaml",
         "openapi",
-        ["--output-model-type", "pydantic_v2.BaseModel", "--all-exports-scope", "children"],
+        [*PYDANTIC_V2_ARGS, "--all-exports-scope", "children"],
     )
     assert_output(
         _open_api_verdicts(output_dir, FORWARDED_BESIDE_UNLOADED, FORWARDED_BESIDE_UNLOADED_MODELS),
@@ -363,12 +364,6 @@ def test_circular_imports_exports_scope_dotted_modules(output_dir: Path) -> None
         output_dir,
         DOTTED_MODULES_PATH,
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--treat-dot-as-module",
-            "--all-exports-scope",
-            "recursive",
-        ],
+        [*PYDANTIC_V2_ARGS, "--treat-dot-as-module", "--all-exports-scope", "recursive"],
     )
     assert_output(_dotted_verdicts(output_dir), name="payloads")

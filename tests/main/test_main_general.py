@@ -95,13 +95,17 @@ from tests.conftest import (
 )
 from tests.main.conftest import (
     AVRO_DATA_PATH,
+    BUILTIN_ARGS,
+    BUILTIN_NO_TS_ARGS,
     DATA_PATH,
     DEFAULT_VALUES_DATA_PATH,
     GRAPHQL_DATA_PATH,
     JSON_DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
     OPEN_API_DATA_PATH,
     PROTOBUF_DATA_PATH,
+    PYDANTIC_V2_ARGS,
     PYTHON_DATA_PATH,
     TIMESTAMP,
     _generated_package_module,
@@ -1554,7 +1558,7 @@ def test_generated_pydantic_v2_model_accepts_runtime_value(output_file: Path) ->
         output_file,
         JSON_SCHEMA_DATA_PATH / "pydantic_v2_runtime_value.json",
         InputFileType.JsonSchema.value,
-        ["--output-model-type", "pydantic_v2.BaseModel"],
+        [*PYDANTIC_V2_ARGS],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -2261,7 +2265,7 @@ def test_mcp_tools_referenced_false_definitions(input_name: str, entrypoint: str
             output_file,
             input_path,
             "mcp-tools",
-            ["--disable-timestamp", "--formatters", "builtin"],
+            [*NO_TS_BUILTIN_ARGS],
             force_exec_validation=True,
         )
     else:
@@ -2729,12 +2733,7 @@ def test_use_attribute_docstrings_command_line(output_file: Path) -> None:
         output_file,
         DATA_PATH / "jsonschema" / "use_attribute_docstrings_test.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-field-description",
-            "--use-attribute-docstrings",
-        ],
+        [*PYDANTIC_V2_ARGS, "--use-field-description", "--use-attribute-docstrings"],
     )
 
 
@@ -3100,8 +3099,7 @@ def test_import_overrides_on_a_target_without_shared_imports(output_file: Path) 
             "3.14",
             "--import-overrides",
             '{"TypedDict": "my_project.typing_compat", "NotRequired": "my_project.typing_compat"}',
-            "--formatters",
-            "builtin",
+            *BUILTIN_ARGS,
         ],
         skip_code_validation=True,
     )
@@ -4161,9 +4159,7 @@ def test_main_relative_base_class_and_type_override_paths(output_dir: Path, outp
             '{"v0.Properties": ["...base.BaseClass", "..mixins.Hooks"]}',
             "--type-overrides",
             '{"Animal.species": " ..types.Species "}',
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
         ],
     )
 
@@ -4190,8 +4186,8 @@ def test_main_named_paths_keep_what_follows_a_path(output_file: Path) -> None:
         [
             "--class-decorators",
             (
-                "@(mypkg.deco),mypkg.deco(letter_case=LetterCase.CAMEL),@registry[0].register,"
-                "@deprecated  # comment,@mypkg . decorator"
+                "@(mypkg.deco),mypkg.deco(letter_case=LetterCase.CAMEL),"
+                "@registry[0].register,@deprecated  # comment,@mypkg . decorator"
             ),
             "--additional-imports",
             "mypkg,mypkg.LetterCase,mypkg.deprecated,mypkg.registry",
@@ -4199,8 +4195,7 @@ def test_main_named_paths_keep_what_follows_a_path(output_file: Path) -> None:
             '{"Person.firstName": "str | None"}',
             "--base-class-map",
             '{"Person": ""}',
-            "--formatters",
-            "builtin",
+            *BUILTIN_ARGS,
         ],
     )
 
@@ -4269,9 +4264,7 @@ def test_type_overrides_model_level_collapse_root_models(output_file: Path, outp
             "--type-overrides",
             '{"Code": "mypkg.Code"}',
             "--collapse-root-models",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
         ],
     )
 
@@ -4281,15 +4274,7 @@ def test_type_overrides_model_level_dotted_schema_name(output_dir: Path) -> None
         output_dir,
         OPEN_API_DATA_PATH / "type_overrides_dotted_schema_name.yaml",
         "openapi",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--type-overrides",
-            '{"Pet": "decimal.Decimal"}',
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-        ],
+        [*PYDANTIC_V2_ARGS, "--type-overrides", '{"Pet": "decimal.Decimal"}', *NO_TS_BUILTIN_ARGS],
         force_exec_validation=True,
         runtime_validation_module="b",
         runtime_validation_model_name="Owner",
@@ -4423,14 +4408,7 @@ def test_class_keyed_options_name_renamed_classes(
         output_file,
         input_path,
         input_file_type,
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            *extra_args,
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-        ],
+        [*PYDANTIC_V2_ARGS, *extra_args, *NO_TS_BUILTIN_ARGS],
     )
 
 
@@ -4441,14 +4419,11 @@ def test_class_keyed_options_name_renamed_class_in_module(output_dir: Path) -> N
         OPEN_API_DATA_PATH / "field_type_collision_dotted_module.yaml",
         "openapi",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
             "--field-type-collision-strategy",
             "rename-type",
             *_class_keyed_options("a.Pet_1"),
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
         ],
     )
 
@@ -4464,8 +4439,7 @@ def test_class_keyed_options_name_renamed_class_payload(output_file: Path, monke
         JSON_SCHEMA_DATA_PATH / "field_type_collision_class_keys.json",
         "jsonschema",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
             "--field-type-collision-strategy",
             "rename-type",
             "--base-class-map",
@@ -4476,9 +4450,7 @@ def test_class_keyed_options_name_renamed_class_payload(output_file: Path, monke
             json.dumps({"Pet_1.name": "nm"}),
             "--type-overrides",
             json.dumps({"Pet_1.nm": "decimal.Decimal"}),
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
         ],
     )
     assert_generated_model_json_validation(
@@ -4559,10 +4531,8 @@ def test_type_overrides_preserved_during_module_reuse(
         JSON_SCHEMA_DATA_PATH / "reuse_type_overrides.json",
         "jsonschema",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
+            *PYDANTIC_V2_ARGS,
+            *BUILTIN_ARGS,
             "--reuse-model",
             *collapse_args,
             "--type-overrides",
@@ -4611,14 +4581,7 @@ def test_type_overrides_model_level_base_class(
             output_file,
             JSON_SCHEMA_DATA_PATH / "type_overrides_base_class.json",
             "jsonschema",
-            [
-                "--output-model-type",
-                "pydantic_v2.BaseModel",
-                "--formatters",
-                "builtin",
-                "--type-overrides",
-                '{"Base": "my_app.models.Base"}',
-            ],
+            [*PYDANTIC_V2_ARGS, *BUILTIN_ARGS, "--type-overrides", '{"Base": "my_app.models.Base"}'],
             importable_module_name="generated_type_overrides_base_class",
             importable_module_attribute="Holder",
         )
@@ -4640,7 +4603,7 @@ def test_type_overrides_model_level_base_class_refuses_annotation(
         output_file,
         JSON_SCHEMA_DATA_PATH / "type_overrides_base_class.json",
         "jsonschema",
-        ["--type-overrides", json.dumps({"Base": value}), "--formatters", "builtin"],
+        ["--type-overrides", json.dumps({"Base": value}), *BUILTIN_ARGS],
         expected_exit=Exit.ERROR,
         file_should_not_exist=output_file,
         capsys=capsys,
@@ -4658,9 +4621,7 @@ def test_type_overrides_model_level_base_class_takes_bare_class_name(output_file
             "dataclasses.dataclass",
             "--type-overrides",
             json.dumps({"Base": "Decimal"}),
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            *BUILTIN_NO_TS_ARGS,
         ],
         force_exec_validation=True,
     )
@@ -4678,14 +4639,7 @@ def test_type_overrides_model_level_base_class_refuses_any_before_python_311(
         output_file,
         JSON_SCHEMA_DATA_PATH / "type_overrides_base_class.json",
         "jsonschema",
-        [
-            "--type-overrides",
-            json.dumps({"Base": value}),
-            "--target-python-version",
-            "3.10",
-            "--formatters",
-            "builtin",
-        ],
+        ["--type-overrides", json.dumps({"Base": value}), "--target-python-version", "3.10", *BUILTIN_ARGS],
         expected_exit=Exit.ERROR,
         file_should_not_exist=output_file,
         capsys=capsys,
@@ -4701,12 +4655,7 @@ def test_type_overrides_model_level_dict_key(output_file: Path) -> None:
         output_file,
         JSON_SCHEMA_DATA_PATH / "type_overrides_dict_key.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--type-overrides",
-            '{"Key": "my_app.keys.Key"}',
-        ],
+        [*PYDANTIC_V2_ARGS, "--type-overrides", '{"Key": "my_app.keys.Key"}'],
     )
 
 
@@ -4733,9 +4682,7 @@ def test_type_overrides_for_target(output_file: Path, target_python_version: str
                 "typing.TypedDict",
                 "--target-python-version",
                 target_python_version,
-                "--formatters",
-                "builtin",
-                "--disable-timestamp",
+                *BUILTIN_NO_TS_ARGS,
                 "--type-overrides",
                 json.dumps({
                     "Model.c": "typing.LiteralString",
@@ -4761,9 +4708,7 @@ def test_type_overrides_replace_custom_type_path_unavailable_for_target(output_f
             "typing.TypedDict",
             "--target-python-version",
             "3.10",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            *BUILTIN_NO_TS_ARGS,
             "--type-overrides",
             json.dumps({"Model.kind": "decimal.Decimal", "A": "uuid.UUID"}),
         ],
@@ -4825,8 +4770,7 @@ def test_type_overrides_reject_types_unavailable_for_target(
         [
             "--target-python-version",
             target_python_version,
-            "--formatters",
-            "builtin",
+            *BUILTIN_ARGS,
             "--type-overrides",
             json.dumps(type_overrides),
         ],
@@ -4871,7 +4815,7 @@ def test_skip_root_model_command_line(output_file: Path) -> None:
         output_file,
         DATA_PATH / "jsonschema" / "skip_root_model_test.json",
         "jsonschema",
-        ["--output-model-type", "pydantic_v2.BaseModel", "--skip-root-model"],
+        [*PYDANTIC_V2_ARGS, "--skip-root-model"],
     )
 
 
@@ -4970,7 +4914,7 @@ def test_output_format_json_writes_suffixless_file(
         output_path,
         DATA_PATH / "jsonschema" / "person.json",
         "jsonschema",
-        ["--disable-timestamp", "--formatters", "builtin", "--output-format", "json"],
+        [*NO_TS_BUILTIN_ARGS, "--output-format", "json"],
     )
     assert_output(
         capsys.readouterr().out.replace(output_path.as_posix(), "<OUTPUT_FILE>"),
@@ -5936,7 +5880,7 @@ def test_builtin_formatter_does_not_validate_black_support(output_file: Path, mo
         output_file,
         JSON_SCHEMA_DATA_PATH / "simple_string.json",
         "jsonschema",
-        ["--formatters", "builtin", "--disable-timestamp"],
+        [*BUILTIN_NO_TS_ARGS],
     )
 
 
@@ -6128,9 +6072,21 @@ def test_missing_jinja2_names_its_extra_for_client_templates(
         Path("api.yaml"),
         "openapi",
         [
-            *("--openapi-scopes", "schemas", "api", "--formatters", "builtin"),
-            *("--generate-client", "httpx2", "--client-package", "client", "--client-model-package", "models"),
-            *("--client-output", "client", "--custom-template-dir", "templates", "--disable-timestamp"),
+            "--openapi-scopes",
+            "schemas",
+            "api",
+            *BUILTIN_ARGS,
+            "--generate-client",
+            "httpx2",
+            "--client-package",
+            "client",
+            "--client-model-package",
+            "models",
+            "--client-output",
+            "client",
+            "--custom-template-dir",
+            "templates",
+            "--disable-timestamp",
         ],
         expected_exit=Exit.ERROR,
         output_should_not_exist=True,
@@ -6224,14 +6180,7 @@ def test_type_checking_imports_default_to_runtime_imports_for_modular_pydantic_r
         output_dir,
         OPEN_API_DATA_PATH / "modular.yaml",
         "openapi",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "ruff-check",
-            "ruff-format",
-            "--disable-timestamp",
-        ],
+        [*PYDANTIC_V2_ARGS, "--formatters", "ruff-check", "ruff-format", "--disable-timestamp"],
         name="tree",
     )
     assert_runtime_import_package(output_dir, name="tree")
@@ -6275,8 +6224,7 @@ def test_no_use_type_checking_imports(output_dir: Path) -> None:
         OPEN_API_DATA_PATH / "modular.yaml",
         "openapi",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
             "--formatters",
             "ruff-check",
             "ruff-format",
@@ -7087,9 +7035,7 @@ def test_generate_builtin_string_normalization_module_split(output_dir: Path) ->
         JSON_SCHEMA_DATA_PATH / "module_split_single" / "input.json",
         "jsonschema",
         [
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
             "--use-double-quotes",
             "--module-split-mode",
             "single",
@@ -7280,13 +7226,7 @@ def test_generate_custom_file_header_with_a_backslash_continued_blank_line(tmp_p
         output_file,
         input_path,
         "jsonschema",
-        [
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-            "--custom-file-header-path",
-            str(header_path),
-        ],
+        [*NO_TS_BUILTIN_ARGS, "--custom-file-header-path", str(header_path)],
     )
 
 
@@ -7691,8 +7631,7 @@ def test_main_extra_template_data_comment_is_safe(output_file: Path, tmp_path: P
             "jsonschema",
             "--output",
             str(output_file),
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
             "--extra-template-data",
             str(extra_template_data_path),
         ],
@@ -7760,9 +7699,7 @@ def test_main_builtin_template_data_is_non_executing(
         JSON_SCHEMA_DATA_PATH / "person.json",
         "jsonschema",
         [
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
             "--output-model-type",
             output_model_type,
             "--target-python-version",
@@ -7796,15 +7733,7 @@ def test_main_pydantic_v2_config_warns_for_keys_it_leaves_out(output_file: Path,
             output_file,
             input_path,
             "jsonschema",
-            [
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
-                "--output-model-type",
-                "pydantic_v2.BaseModel",
-                "--extra-template-data",
-                str(template_data_path),
-            ],
+            [*NO_TS_BUILTIN_ARGS, *PYDANTIC_V2_ARGS, "--extra-template-data", str(template_data_path)],
         )
 
 
@@ -7813,12 +7742,7 @@ def test_main_rejects_reserved_builtin_template_data(capsys: pytest.CaptureFixtu
         output_file,
         JSON_SCHEMA_DATA_PATH / "person.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--extra-template-data",
-            str(_BUILTIN_TEMPLATE_RESERVED_DATA_PATH),
-        ],
+        [*PYDANTIC_V2_ARGS, "--extra-template-data", str(_BUILTIN_TEMPLATE_RESERVED_DATA_PATH)],
         expected_exit=Exit.ERROR,
         output_should_not_exist=True,
         capsys=capsys,
@@ -7834,8 +7758,7 @@ def test_main_partial_custom_template_dir_keeps_builtin_template_data_safe(
         JSON_SCHEMA_DATA_PATH / "person.json",
         "jsonschema",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
             "--custom-template-dir",
             str(_BUILTIN_TEMPLATE_INCLUDE_ONLY_DIR),
             "--extra-template-data",
@@ -7855,8 +7778,7 @@ def test_main_custom_template_data_remains_unrestricted(output_file: Path) -> No
         "jsonschema",
         [
             "--disable-timestamp",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
             "--custom-template-dir",
             str(_BUILTIN_TEMPLATE_CUSTOM_DIR),
             "--extra-template-data",
@@ -8134,7 +8056,7 @@ def test_use_annotated_deprecation_warning_pydantic_v2(output_file: Path) -> Non
             output_file,
             JSON_SCHEMA_DATA_PATH / "simple_string.json",
             "jsonschema",
-            ["--output-model-type", "pydantic_v2.BaseModel"],
+            [*PYDANTIC_V2_ARGS],
         )
 
 
@@ -8178,7 +8100,7 @@ def test_use_annotated_no_warning_with_flag(output_file: Path) -> None:
             output_file,
             JSON_SCHEMA_DATA_PATH / "simple_string.json",
             "jsonschema",
-            ["--output-model-type", "pydantic_v2.BaseModel", "--use-annotated"],
+            [*PYDANTIC_V2_ARGS, "--use-annotated"],
         )
     assert_warnings_do_not_contain(w, "--use-annotated will be enabled")
 
@@ -8190,7 +8112,7 @@ def test_use_annotated_no_warning_with_no_flag(output_file: Path) -> None:
             output_file,
             JSON_SCHEMA_DATA_PATH / "simple_string.json",
             "jsonschema",
-            ["--output-model-type", "pydantic_v2.BaseModel", "--no-use-annotated"],
+            [*PYDANTIC_V2_ARGS, "--no-use-annotated"],
         )
     assert_warnings_do_not_contain(w, "--use-annotated will be enabled")
 
@@ -8593,7 +8515,7 @@ def test_type_overrides_spell_the_module_import_alias(
         output_file,
         _IMPORT_ALIAS_PATH / input_name,
         "jsonschema",
-        [*args, "--formatters", "builtin", "--disable-timestamp"],
+        [*args, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=imports,
     )
     if payload is not None:
@@ -8628,10 +8550,7 @@ def test_type_overrides_spell_the_module_import_alias_in_a_package(output_dir: P
         output_dir,
         _IMPORT_ALIAS_PATH / "modules.json",
         "jsonschema",
-        [
-            *("--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"),
-            *args,
-        ],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, *args],
         force_exec_validation=True,
         runtime_validation_module="a",
         runtime_validation_model_name="Item",
@@ -8732,7 +8651,8 @@ def test_collapse_root_models_spell_the_module_import_alias(
         _IMPORT_ALIAS_PATH / input_name,
         "jsonschema",
         [
-            *("--output-model-type", "pydantic_v2.BaseModel", "--collapse-root-models"),
+            *PYDANTIC_V2_ARGS,
+            "--collapse-root-models",
             *("--formatters", "builtin", "--disable-timestamp", "--target-python-version", python),
         ],
         force_exec_validation=True,

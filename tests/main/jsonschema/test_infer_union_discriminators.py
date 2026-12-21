@@ -25,6 +25,7 @@ from tests.main.conftest import (
     ASYNC_API_DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
+    PYDANTIC_V2_ARGS,
     _generated_model,
     _model_json_validator,
     run_main_case,
@@ -156,7 +157,7 @@ def test_infer_union_discriminators_root_union(output_file: Path, option_set: st
         output_file,
         ROOT_INPUT_PATH,
         "jsonschema",
-        ["--output-model-type", "pydantic_v2.BaseModel", *COMMON_ARGS, *OPTION_SETS[option_set]],
+        [*PYDANTIC_V2_ARGS, *COMMON_ARGS, *OPTION_SETS[option_set]],
     )
     assert_output(
         _payload_verdicts(output_file, ROOT_INPUT_PATH, "Notification", NOTIFICATION_PAYLOADS, "pydantic_v2.BaseModel"),
@@ -221,13 +222,7 @@ def test_infer_union_discriminators_with_options(
         output_file,
         INPUT_PATH,
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            *COMMON_ARGS,
-            *extra_args,
-            *OPTION_SETS[option_set],
-        ],
+        [*PYDANTIC_V2_ARGS, *COMMON_ARGS, *extra_args, *OPTION_SETS[option_set]],
     )
 
 
@@ -253,13 +248,7 @@ def test_infer_union_discriminators_one_value_enums(
         output_file,
         DRAFT7_INPUT_PATH,
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            *COMMON_ARGS,
-            *extra_args,
-            *OPTION_SETS[option_set],
-        ],
+        [*PYDANTIC_V2_ARGS, *COMMON_ARGS, *extra_args, *OPTION_SETS[option_set]],
     )
 
 
@@ -285,14 +274,7 @@ def test_infer_union_discriminators_request_response(output_file: Path, option_s
         output_file,
         OPEN_API_DATA_PATH / "tagged_union_read_only.yaml",
         "openapi",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--read-only-write-only-model-type",
-            "all",
-            *COMMON_ARGS,
-            *OPTION_SETS[option_set],
-        ],
+        [*PYDANTIC_V2_ARGS, "--read-only-write-only-model-type", "all", *COMMON_ARGS, *OPTION_SETS[option_set]],
     )
 
 
@@ -302,7 +284,7 @@ def test_infer_union_discriminators_asyncapi(output_file: Path, option_set: str)
         output_file,
         ASYNC_API_DATA_PATH / "tagged_payload_union.yaml",
         "asyncapi",
-        ["--output-model-type", "pydantic_v2.BaseModel", *COMMON_ARGS, *OPTION_SETS[option_set]],
+        [*PYDANTIC_V2_ARGS, *COMMON_ARGS, *OPTION_SETS[option_set]],
     )
 
 
@@ -335,7 +317,7 @@ def test_infer_union_discriminators_inheritance_cycle(
         output_file,
         JSON_SCHEMA_DATA_PATH / "allof_inheritance_errors" / "cycle_union_branch.json",
         "jsonschema",
-        ["--output-model-type", "pydantic_v2.BaseModel", *COMMON_ARGS, *OPTION_SETS[option_set]],
+        [*PYDANTIC_V2_ARGS, *COMMON_ARGS, *OPTION_SETS[option_set]],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr=(

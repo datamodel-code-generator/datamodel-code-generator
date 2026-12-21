@@ -47,8 +47,12 @@ from tests.conftest import (
     stored_expected,
 )
 from tests.main.conftest import (
+    BUILTIN_ARGS,
+    BUILTIN_NO_TS_ARGS,
     DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
     OPEN_API_DATA_PATH,
+    PYDANTIC_V2_ARGS,
     InputFileTypeLiteral,
     assert_generated_model_json_validation,
     run_generate_file_and_assert,
@@ -402,7 +406,7 @@ def test_pyproject_http_pairs_may_be_written_as_arrays(tmp_path: Path, monkeypat
         '{"title": "Pet", "type": "object", "properties": {"name": {"type": "string"}}}\n', encoding="utf-8"
     )
 
-    run_main_case(tmp_path / "o.py", input_path, "jsonschema", ["--disable-timestamp", "--formatters", "builtin"])
+    run_main_case(tmp_path / "o.py", input_path, "jsonschema", [*NO_TS_BUILTIN_ARGS])
 
 
 @pytest.mark.allow_direct_assert("states the facts of the public Config class, which writes no output")
@@ -494,9 +498,7 @@ def test_directory_input_custom_header_trailing_newlines(
             output_path=output_path,
             input_file_type="jsonschema",
             extra_args=[
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
                 "--custom-file-header",
                 header + trailing,
                 "--custom-file-header-mode",
@@ -527,7 +529,7 @@ def test_directory_input_excludes_metadata_symlink_spellings(tmp_path: Path, tar
             input_path=input_path,
             output_path=output_path,
             input_file_type="jsonschema",
-            extra_args=["--disable-timestamp", "--formatters", "builtin", "--emit-model-metadata", str(metadata)],
+            extra_args=[*NO_TS_BUILTIN_ARGS, "--emit-model-metadata", str(metadata)],
             name="tree",
         )
 
@@ -560,9 +562,7 @@ def test_directory_input_retains_type_aliases_without_future_imports(tmp_path: P
             output_path=source_path,
             input_file_type="jsonschema",
             extra_args=[
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
+                *NO_TS_BUILTIN_ARGS,
                 "--use-type-alias",
                 "--target-python-version",
                 "3.12",
@@ -706,7 +706,7 @@ def test_modular_output_below_a_file_names_the_file(tmp_path: Path, capsys: pyte
         input_path=DATA_PATH / "openapi" / "modular.yaml",
         output_path=occupied_path / "output",
         input_file_type="openapi",
-        extra_args=["--formatters", "builtin"],
+        extra_args=[*BUILTIN_ARGS],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr=f"Output path cannot be created: Not a directory: {occupied_path}\n",
@@ -781,7 +781,7 @@ def test_output_layout_mismatch_is_refused_by_every_run(
         options = ["--input", str(source), "--input-file-type", input_file_type, "--output", "out", *options]
     monkeypatch.chdir(tmp_path)
     run_main_with_args(
-        [*options, "--formatters", "builtin", "--disable-timestamp"],
+        [*options, *BUILTIN_NO_TS_ARGS],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr=f"{message}\n",
@@ -1802,11 +1802,8 @@ def test_request_response_dedupe_generates_legacy_stops(
             "--read-only-write-only-model-type",
             "request-response",
             "--dedupe-request-response-variants",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *PYDANTIC_V2_ARGS,
+            *NO_TS_BUILTIN_ARGS,
         ],
     )
 
@@ -1822,15 +1819,7 @@ def test_request_response_dynamic_ref_to_its_resource_anchor(output_file: Path) 
         output_file,
         MALFORMED_DATA_PATH / "request_response_dynamic_ref_in_id_defs.json",
         "jsonschema",
-        [
-            "--read-only-write-only-model-type",
-            "request-response",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-        ],
+        ["--read-only-write-only-model-type", "request-response", *PYDANTIC_V2_ARGS, *NO_TS_BUILTIN_ARGS],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -2002,14 +1991,7 @@ def test_schema_version_warnings_name_location(
             output_file,
             MALFORMED_DATA_PATH / fixture_name,
             input_file_type,
-            [
-                "--schema-version-mode",
-                "strict",
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
-                *extra_args,
-            ],
+            ["--schema-version-mode", "strict", *NO_TS_BUILTIN_ARGS, *extra_args],
         )
     messages = [str(record.message) for record in recorded if "Schema path:" in str(record.message)]
     assert_output("".join(f"{message}\n" for message in messages), name="warnings")
@@ -2029,7 +2011,7 @@ def test_schema_version_lenient_mode_names_no_nested_location(
             output_file,
             MALFORMED_DATA_PATH / fixture_name,
             input_file_type,
-            ["--disable-timestamp", "--formatters", "builtin", *extra_args],
+            [*NO_TS_BUILTIN_ARGS, *extra_args],
         )
     assert_warnings_do_not_contain(recorded, "Schema path:")
 
@@ -3051,7 +3033,7 @@ def test_cli_unencodable_custom_header_is_one_error_line(
         input_path=schema,
         output_path=missing,
         input_file_type="jsonschema",
-        extra_args=["--encoding", "latin-1", "--custom-file-header", UNENCODABLE_HEADER, "--formatters", "builtin"],
+        extra_args=["--encoding", "latin-1", "--custom-file-header", UNENCODABLE_HEADER, *BUILTIN_ARGS],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr=expected_stderr,
@@ -3121,7 +3103,7 @@ def test_cli_unknown_encoding_is_one_error_line(
         input_path=schema,
         output_path=missing,
         input_file_type="jsonschema",
-        extra_args=["--encoding", encoding, "--formatters", "builtin"],
+        extra_args=["--encoding", encoding, *BUILTIN_ARGS],
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr=expected_stderr,

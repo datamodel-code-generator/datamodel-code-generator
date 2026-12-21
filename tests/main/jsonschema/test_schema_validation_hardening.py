@@ -10,7 +10,7 @@ import pytest
 
 from datamodel_code_generator.__main__ import Exit
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_case
+from tests.main.conftest import BUILTIN_NO_TS_ARGS, JSON_SCHEMA_DATA_PATH, PYDANTIC_V2_ARGS, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -37,8 +37,7 @@ def test_main_jsonschema_required_only_type_list_with_schema_validator(output_fi
             "3.10",
             "--schema-validator-type",
             "pydantic-v2",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
         ],
         force_exec_validation=True,
     )
@@ -55,8 +54,7 @@ def test_main_jsonschema_required_only_object_type_list_with_schema_validator(ou
             "3.10",
             "--schema-validator-type",
             "pydantic-v2",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
         ],
         force_exec_validation=True,
     )
@@ -154,7 +152,7 @@ def test_main_jsonschema_root_id_of_another_type(case: str, tmp_path: Path, caps
         tmp_path / "model.py",
         tmp_path / "schema.json",
         "jsonschema",
-        ["--formatters", "builtin", "--disable-timestamp"],
+        [*BUILTIN_NO_TS_ARGS],
         expected_exit=Exit.ERROR,
     )
     lines = capsys.readouterr().err.splitlines(keepends=True)
@@ -168,7 +166,7 @@ def test_main_jsonschema_root_id_object_generates_as_before(output_file: Path, t
     """
     schema = tmp_path / "schema.json"
     schema.write_text(json.dumps({"id": {"type": "string"}, **OBJECT_SCHEMA}), encoding="utf-8")
-    run_main_case(output_file, schema, "jsonschema", ["--formatters", "builtin", "--disable-timestamp"])
+    run_main_case(output_file, schema, "jsonschema", [*BUILTIN_NO_TS_ARGS])
 
 
 DRAFT_07 = "http://json-schema.org/draft-07/schema#"
@@ -212,9 +210,7 @@ def test_main_jsonschema_defs_member_that_is_not_a_schema_is_skipped(
     (tmp_path / "schema.json").write_text(json.dumps(schema), encoding="utf-8")
     if referenced is not None:
         (tmp_path / "other.json").write_text(json.dumps(referenced), encoding="utf-8")
-    run_main_case(
-        output_file, tmp_path / "schema.json", "jsonschema", ["--formatters", "builtin", "--disable-timestamp"]
-    )
+    run_main_case(output_file, tmp_path / "schema.json", "jsonschema", [*BUILTIN_NO_TS_ARGS])
     messages = dict.fromkeys(str(warning.message) for warning in recwarn if warning.category is UserWarning)
     assert_output("".join(f"{message}\n" for message in messages))
 
@@ -233,7 +229,7 @@ def test_main_jsonschema_defs_member_that_is_not_a_schema_is_refused(
         tmp_path / "model.py",
         tmp_path / "schema.json",
         "jsonschema",
-        ["--formatters", "builtin", "--disable-timestamp"],
+        [*BUILTIN_NO_TS_ARGS],
         expected_exit=Exit.ERROR,
     )
     lines = capsys.readouterr().err.splitlines(keepends=True)

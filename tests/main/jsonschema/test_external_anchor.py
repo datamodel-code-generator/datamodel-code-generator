@@ -13,7 +13,7 @@ from datamodel_code_generator.__main__ import Exit
 from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 from datamodel_code_generator.reference import ModelResolver
 from tests.conftest import assert_output, assert_warnings_contain
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_case
+from tests.main.conftest import JSON_SCHEMA_DATA_PATH, NO_TS_BUILTIN_ARGS, run_main_case
 
 
 def test_main_jsonschema_external_anchor_with_legacy_shorthand(output_file: Path) -> None:
@@ -40,7 +40,7 @@ def test_main_jsonschema_external_anchor_in_subdirectory(output_kind: str, outpu
         output_file if output_kind == "file" else output_dir,
         input_path / "root.json" if output_kind == "file" else input_path,
         "jsonschema",
-        ["--disable-timestamp", "--formatters", "builtin"],
+        [*NO_TS_BUILTIN_ARGS],
         force_exec_validation=True,
     )
 
@@ -56,7 +56,7 @@ def test_main_jsonschema_external_anchor_in_schema_keyword_locations(output_file
             output_file,
             JSON_SCHEMA_DATA_PATH / "external_anchor" / "keyword_locations_root.json",
             "jsonschema",
-            ["--disable-timestamp", "--formatters", "builtin"],
+            [*NO_TS_BUILTIN_ARGS],
             force_exec_validation=True,
         )
     assert_warnings_contain(
@@ -76,7 +76,7 @@ def test_main_jsonschema_external_anchor_released_search(output_file: Path) -> N
             output_file,
             JSON_SCHEMA_DATA_PATH / "external_anchor_released_search" / "root.json",
             "jsonschema",
-            ["--disable-timestamp", "--formatters", "builtin"],
+            [*NO_TS_BUILTIN_ARGS],
             force_exec_validation=True,
         )
     assert_warnings_contain(
@@ -99,7 +99,7 @@ def test_main_jsonschema_external_anchor_in_passed_namespace(output_file: Path) 
         output_file,
         JSON_SCHEMA_DATA_PATH / "external_anchor_passed_namespace" / "root.json",
         "jsonschema",
-        ["--disable-timestamp", "--formatters", "builtin"],
+        [*NO_TS_BUILTIN_ARGS],
         force_exec_validation=True,
     )
 
@@ -118,12 +118,7 @@ def test_main_jsonschema_external_anchor_declarations(option: str, output_file: 
             output_file,
             JSON_SCHEMA_DATA_PATH / "external_anchor_declarations" / "root.json",
             "jsonschema",
-            [
-                "--disable-timestamp",
-                "--formatters",
-                "builtin",
-                *(["--read-refs-in-their-resources"] if option == "option" else []),
-            ],
+            [*NO_TS_BUILTIN_ARGS, *(["--read-refs-in-their-resources"] if option == "option" else [])],
             force_exec_validation=True,
         )
 
@@ -140,7 +135,7 @@ def test_main_jsonschema_external_anchor_released_search_read_in_resources(outpu
             output_file,
             JSON_SCHEMA_DATA_PATH / "external_anchor_released_search" / "root.json",
             "jsonschema",
-            ["--disable-timestamp", "--formatters", "builtin", "--read-refs-in-their-resources"],
+            [*NO_TS_BUILTIN_ARGS, "--read-refs-in-their-resources"],
             force_exec_validation=True,
         )
     assert_warnings_contain(
@@ -161,7 +156,7 @@ def test_main_jsonschema_external_anchor_in_passed_namespace_read_in_resources(o
             output_file,
             JSON_SCHEMA_DATA_PATH / "external_anchor_passed_namespace" / "root.json",
             "jsonschema",
-            ["--disable-timestamp", "--formatters", "builtin", "--read-refs-in-their-resources"],
+            [*NO_TS_BUILTIN_ARGS, "--read-refs-in-their-resources"],
             force_exec_validation=True,
         )
     assert_warnings_contain(warning_records, "The anchor 'twice' is declared by more than one schema in anchors.json")

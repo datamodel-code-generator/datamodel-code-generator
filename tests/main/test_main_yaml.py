@@ -17,6 +17,7 @@ from datamodel_code_generator.util import get_safe_loader, get_yaml_backend, get
 from tests.conftest import assert_output
 from tests.main.conftest import (
     OPEN_API_DATA_PATH,
+    PYDANTIC_V2_ARGS,
     YAML_DATA_PATH,
     assert_generated_model_json_validation,
     run_main_case,
@@ -224,7 +225,7 @@ def test_main_yaml_scientific_notation(output_file: Path) -> None:
         output_file,
         YAML_DATA_PATH / "scientific_notation.yaml",
         "jsonschema",
-        ["--output-model-type", "pydantic_v2.BaseModel"],
+        [*PYDANTIC_V2_ARGS],
     )
 
 
@@ -392,14 +393,7 @@ def test_main_yaml_1_1_numbers_document_roles(output_file: Path, monkeypatch: py
             output_file,
             OPEN_API_DATA_PATH / "anchor_object_documents" / "held_after_pointer" / "yaml_numbers_api.yaml",
             "openapi",
-            [
-                "--openapi-scopes",
-                "schemas",
-                "paths",
-                "parameters",
-                "--output-model-type",
-                "pydantic_v2.BaseModel",
-            ],
+            ["--openapi-scopes", "schemas", "paths", "parameters", *PYDANTIC_V2_ARGS],
         )
     assert_output(
         "".join(

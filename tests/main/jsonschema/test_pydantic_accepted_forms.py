@@ -16,8 +16,10 @@ from pydantic import PydanticSchemaGenerationError, RootModel, TypeAdapter, Vali
 from tests.capabilities import needs
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_NO_TS_ARGS,
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
+    PYDANTIC_V2_ARGS,
     _generated_model,
     _generated_package_module,
     _model_json_validator,
@@ -141,14 +143,11 @@ def test_typed_extras_stay_a_dict_with_generic_container_types(output_file: Path
         JSON_SCHEMA_DATA_PATH / "typed_extras_generic_containers.json",
         "jsonschema",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
             "--use-generic-container-types",
             "--target-python-version",
             target_python_version,
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            *BUILTIN_NO_TS_ARGS,
         ],
         force_exec_validation=True,
     )
@@ -177,13 +176,7 @@ def test_verbose_patterns_select_the_python_engine_for_syntax_rust_rejects(outpu
         output_file,
         JSON_SCHEMA_DATA_PATH / "rust_unsupported_verbose.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-        ],
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = ""
@@ -204,14 +197,7 @@ def test_verbose_comments_inside_a_counted_repetition_keep_the_rust_engine(outpu
         output_file,
         JSON_SCHEMA_DATA_PATH / "rust_unsupported_verbose_repetition.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--field-constraints",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-        ],
+        [*PYDANTIC_V2_ARGS, "--field-constraints", *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = ""
@@ -231,14 +217,7 @@ def test_counted_repetitions_with_a_minimum_above_the_maximum_select_the_python_
         output_file,
         JSON_SCHEMA_DATA_PATH / "rust_unsupported_reversed_repetition.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--field-constraints",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-        ],
+        [*PYDANTIC_V2_ARGS, "--field-constraints", *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = ""
@@ -259,14 +238,7 @@ def test_surrogate_escapes_select_the_python_engine(output_file: Path, output_mo
         output_file,
         JSON_SCHEMA_DATA_PATH / "rust_unsupported_code_points.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            output_model_type,
-            "--field-constraints",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-        ],
+        ["--output-model-type", output_model_type, "--field-constraints", *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = ""
@@ -297,7 +269,7 @@ def test_patterns_no_engine_compiles_as_written(
         output_file,
         JSON_SCHEMA_DATA_PATH / "rust_unsupported_sizes_and_dialects.json",
         "jsonschema",
-        ["--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"],
+        ["--output-model-type", output_model_type, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = "".join(
@@ -332,7 +304,7 @@ def test_size_limit_of_repetitions_together_and_of_unicode_classes(
         output_file,
         OPEN_API_DATA_PATH / f"pattern_size_{document}.yaml",
         "openapi",
-        ["--formatters", "builtin", "--disable-timestamp"],
+        [*BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = "".join(
@@ -361,7 +333,7 @@ def test_patterns_pydantic_2_10_may_refuse_for_size_warn(
         output_file,
         JSON_SCHEMA_DATA_PATH / "pattern_size_releases.json",
         "jsonschema",
-        ["--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"],
+        ["--output-model-type", output_model_type, *BUILTIN_NO_TS_ARGS],
     )
     assert_output(
         "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message)),
@@ -395,7 +367,7 @@ def test_patterns_the_python_engine_rejects_beside_one_it_needs(
         output_file,
         JSON_SCHEMA_DATA_PATH / "python_engine_beside_unicode_properties.json",
         "jsonschema",
-        [*extra_args, "--formatters", "builtin", "--disable-timestamp"],
+        [*extra_args, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
@@ -433,7 +405,7 @@ def test_unicode_property_beside_a_lookahead_is_left_out_of_constr(
         output_file,
         JSON_SCHEMA_DATA_PATH / "python_engine_beside_unicode_property.json",
         "jsonschema",
-        ["--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"],
+        ["--output-model-type", output_model_type, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
@@ -481,7 +453,7 @@ def test_inherited_lookaround_selects_the_engine_of_the_subclass_config(
         output_file,
         JSON_SCHEMA_DATA_PATH / "inherited_lookaround_dataclass_config.json",
         "jsonschema",
-        [*extra_args, "--formatters", "builtin", "--disable-timestamp"],
+        [*extra_args, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     payloads = {
@@ -541,7 +513,7 @@ def test_patterns_python_re_rejects_in_every_form_of_a_type(
         output_file,
         JSON_SCHEMA_DATA_PATH / "python_engine_beside_rejected_pattern_forms.json",
         "jsonschema",
-        [*extra_args, "--formatters", "builtin", "--disable-timestamp"],
+        [*extra_args, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
@@ -590,7 +562,7 @@ def test_named_group_beside_a_lookaround_is_left_out(
         output_file,
         JSON_SCHEMA_DATA_PATH / "python_engine_beside_named_group.json",
         "jsonschema",
-        [*extra_args, "--formatters", "builtin", "--disable-timestamp"],
+        [*extra_args, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
@@ -638,7 +610,7 @@ def test_patterns_python_re_rejects_in_a_root_union_and_in_a_base(
         output_file,
         JSON_SCHEMA_DATA_PATH / f"{document}.json",
         "jsonschema",
-        ["--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"],
+        ["--output-model-type", output_model_type, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
@@ -669,14 +641,7 @@ def test_inherited_unicode_property_is_redeclared_in_the_module_of_its_base(
         output_dir,
         OPEN_API_DATA_PATH / "inherited_lookaround_dataclass_modules.yaml",
         "openapi",
-        [
-            "--output-model-type",
-            "pydantic_v2.dataclass",
-            *extra_args,
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-        ],
+        ["--output-model-type", "pydantic_v2.dataclass", *extra_args, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
@@ -721,14 +686,7 @@ def test_inherited_alias_pattern_python_re_rejects_is_left_out_of_the_subclass(
         output_file,
         JSON_SCHEMA_DATA_PATH / "python_engine_beside_rejected_in_an_alias.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            output_model_type,
-            *extra_args,
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-        ],
+        ["--output-model-type", output_model_type, *extra_args, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
@@ -788,14 +746,7 @@ def test_inherited_unicode_property_is_redeclared_in_another_module(
         output_dir,
         OPEN_API_DATA_PATH / "python_engine_beside_rejected_in_other_modules.yaml",
         "openapi",
-        [
-            "--output-model-type",
-            "pydantic_v2.dataclass",
-            *extra_args,
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-        ],
+        ["--output-model-type", "pydantic_v2.dataclass", *extra_args, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
@@ -1044,15 +995,7 @@ def test_dataclass_config_keeps_the_items_of_its_first_base(
             package if input_file_type == "openapi" else package / "model.py",
             input_path,
             input_file_type,
-            [
-                "--output-model-type",
-                "pydantic_v2.dataclass",
-                *extra_args,
-                *option_args,
-                "--formatters",
-                "builtin",
-                "--disable-timestamp",
-            ],
+            ["--output-model-type", "pydantic_v2.dataclass", *extra_args, *option_args, *BUILTIN_NO_TS_ARGS],
             force_exec_validation=bool(payloads),
             skip_code_validation=not payloads,
             name=name,
@@ -1125,7 +1068,7 @@ def test_inherited_alias_of_another_module_names_its_models_from_the_subclass(
         output_dir,
         OPEN_API_DATA_PATH / f"{document}.yaml",
         "openapi",
-        ["--output-model-type", "pydantic_v2.dataclass", "--formatters", "builtin", "--disable-timestamp"],
+        ["--output-model-type", "pydantic_v2.dataclass", *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
@@ -1160,14 +1103,7 @@ def test_patterns_python_re_rejects_in_a_base_and_an_alias_of_another_module(
         output_dir,
         OPEN_API_DATA_PATH / "python_engine_beside_rejected_in_modules.yaml",
         "openapi",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            *extra_args,
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-        ],
+        [*PYDANTIC_V2_ARGS, *extra_args, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
@@ -1206,14 +1142,7 @@ def test_a_pattern_python_accepts_keeps_its_engine_beside_a_union(output_file: P
         output_file,
         JSON_SCHEMA_DATA_PATH / "python_engine_backreference_beside_union.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            *extra_args,
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-        ],
+        [*PYDANTIC_V2_ARGS, *extra_args, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     with _generated_model(output_file, "python_engine_backreference_beside_union", "Model") as model:
@@ -1230,7 +1159,7 @@ def _pattern_lines(
         output_file,
         input_path,
         "jsonschema",
-        [*extra_args, "--formatters", "builtin", "--disable-timestamp"],
+        [*extra_args, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     with _generated_model(output_file, name, title) as model:
@@ -1288,10 +1217,7 @@ def test_encoded_str_roots_build_their_pattern_with_the_python_engine(output_fil
         output_file,
         JSON_SCHEMA_DATA_PATH / "encoded_str_python_regex_engine.json",
         "jsonschema",
-        [
-            *("--output-model-type", "pydantic_v2.BaseModel", "--use-annotated"),
-            *("--use-encoded-str-for-constrained-base64", "--formatters", "builtin", "--disable-timestamp"),
-        ],
+        [*PYDANTIC_V2_ARGS, "--use-annotated", "--use-encoded-str-for-constrained-base64", *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = ""
@@ -1311,14 +1237,7 @@ def test_verbose_pattern_properties_select_the_python_engine_alike(output_file: 
         output_file,
         JSON_SCHEMA_DATA_PATH / "rust_unsupported_verbose_pattern_properties.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--generate-schema-validators",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-        ],
+        [*PYDANTIC_V2_ARGS, "--generate-schema-validators", *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     with _generated_model(output_file, "rust_unsupported_verbose_pattern_properties", "Model") as model:
@@ -1352,9 +1271,7 @@ def test_same_named_dataclasses_keep_their_own_config(output_dir: Path, tmp_path
             "pydantic_v2.dataclass",
             "--extra-template-data",
             str(extra_template_data),
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            *BUILTIN_NO_TS_ARGS,
         ],
         force_exec_validation=True,
     )
@@ -1380,9 +1297,7 @@ def test_dataclass_regex_engine_ignores_a_config_that_is_no_mapping(
             "pydantic_v2.dataclass",
             "--extra-template-data",
             str(extra_template_data),
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
+            *BUILTIN_NO_TS_ARGS,
         ],
         force_exec_validation=True,
     )
@@ -1612,7 +1527,7 @@ def test_dataclass_allows_the_custom_types_of_a_later_base(
         output_path,
         document,
         "openapi" if document.parent == OPEN_API_DATA_PATH else "jsonschema",
-        [*arguments, "--formatters", "builtin", "--disable-timestamp"],
+        [*arguments, *BUILTIN_NO_TS_ARGS],
         force_exec_validation=True,
     )
     outcomes = ""
@@ -1796,15 +1711,7 @@ def test_generated_bases_merge_their_config_under_an_option(
             output_path,
             JSON_SCHEMA_DATA_PATH / f"{input_name}.json",
             "jsonschema",
-            [
-                "--output-model-type",
-                output_model_type,
-                *extra_args,
-                *option_args,
-                "--formatters",
-                "builtin",
-                "--disable-timestamp",
-            ],
+            ["--output-model-type", output_model_type, *extra_args, *option_args, *BUILTIN_NO_TS_ARGS],
             force_exec_validation=True,
             name=name,
         )
@@ -1841,15 +1748,7 @@ def test_generated_bases_of_other_outputs_ignore_the_merge_option(
             output_file,
             JSON_SCHEMA_DATA_PATH / "all_of_open_and_closed_bases.json",
             "jsonschema",
-            [
-                "--output-model-type",
-                output_model_type,
-                *extra_args,
-                *option_args,
-                "--formatters",
-                "builtin",
-                "--disable-timestamp",
-            ],
+            ["--output-model-type", output_model_type, *extra_args, *option_args, *BUILTIN_NO_TS_ARGS],
             name="model",
         )
 
@@ -1894,14 +1793,7 @@ def test_generated_bases_of_other_modules_merge_their_config(
             package,
             OPEN_API_DATA_PATH / "merge_config_of_generated_bases_modules.yaml",
             "openapi",
-            [
-                "--output-model-type",
-                output_model_type,
-                *option_args,
-                "--formatters",
-                "builtin",
-                "--disable-timestamp",
-            ],
+            ["--output-model-type", output_model_type, *option_args, *BUILTIN_NO_TS_ARGS],
             force_exec_validation=True,
             name=name,
         )
@@ -2115,7 +2007,7 @@ def test_custom_type_path_roots_import_under_an_option(tmp_path: Path, input_nam
             output_path,
             CUSTOM_TYPE_PATH_ROOTS_PATH / f"{input_name}.json",
             "jsonschema",
-            [*extra_args, *option_args, "--formatters", "builtin", "--disable-timestamp"],
+            [*extra_args, *option_args, *BUILTIN_NO_TS_ARGS],
             name=name,
         )
         outcomes += f"{name}\n"

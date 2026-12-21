@@ -10,7 +10,9 @@ import pytest
 from datamodel_code_generator import DataModelType, Formatter, InputFileType
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_ARGS,
     JSON_SCHEMA_DATA_PATH,
+    PYDANTIC_V2_ARGS,
     _generated_model,
     assert_generated_model_json_validation,
     run_generate_file_and_assert,
@@ -97,10 +99,8 @@ def test_use_double_quotes_writes_f_strings_alike_on_every_python(output_file: P
         "jsonschema",
         [
             "--generate-schema-validators",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
+            *PYDANTIC_V2_ARGS,
+            *BUILTIN_ARGS,
             "--use-double-quotes",
             "--disable-timestamp",
         ],
@@ -290,8 +290,7 @@ def test_custom_template_return_annotation_is_split_at_its_brackets(output_file:
         input_path,
         "jsonschema",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
             "--custom-template-dir",
             str(output_file.parent / "templates"),
             "--formatters",
@@ -321,8 +320,7 @@ def test_wrap_string_literal_joins_implicitly_concatenated_strings(output_file: 
         input_path,
         "jsonschema",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
             "--custom-template-dir",
             str(output_file.parent / "templates"),
             "--formatters",
@@ -400,7 +398,7 @@ def test_wide_characters_count_twice_toward_the_line_length(output_file: Path, f
         output_file,
         input_path,
         "jsonschema",
-        ["--output-model-type", "pydantic_v2.BaseModel", "--formatters", *formatters, "--disable-timestamp"],
+        [*PYDANTIC_V2_ARGS, "--formatters", *formatters, "--disable-timestamp"],
     )
 
 
@@ -431,14 +429,7 @@ def test_use_double_quotes_chooses_the_quotes_black_chooses(output_file: Path, f
         output_file,
         input_path,
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-double-quotes",
-            "--formatters",
-            *formatters,
-            "--disable-timestamp",
-        ],
+        [*PYDANTIC_V2_ARGS, "--use-double-quotes", "--formatters", *formatters, "--disable-timestamp"],
     )
 
 
@@ -517,13 +508,5 @@ def test_wrap_string_literal_splits_strings_like_black(
         output_file,
         input_path,
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--wrap-string-literal",
-            *quotes,
-            "--formatters",
-            *formatters,
-            "--disable-timestamp",
-        ],
+        [*PYDANTIC_V2_ARGS, "--wrap-string-literal", *quotes, "--formatters", *formatters, "--disable-timestamp"],
     )

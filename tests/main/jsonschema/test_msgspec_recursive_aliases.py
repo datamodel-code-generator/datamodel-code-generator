@@ -10,7 +10,7 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import BUILTIN_ARGS, JSON_SCHEMA_DATA_PATH, _generated_model, run_main_and_assert
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -39,8 +39,7 @@ def test_msgspec_recursive_aliases(
         output_path=output_file,
         input_file_type="jsonschema",
         extra_args=[
-            "--formatters",
-            "builtin",
+            *BUILTIN_ARGS,
             "--output-model-type",
             "msgspec.Struct",
             "--target-python-version",

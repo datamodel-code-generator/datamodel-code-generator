@@ -10,7 +10,13 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import (
+    BUILTIN_NO_TS_ARGS,
+    JSON_SCHEMA_DATA_PATH,
+    PYDANTIC_V2_ARGS,
+    _generated_model,
+    run_main_and_assert,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -64,14 +70,7 @@ def test_schema_validator_constant_types(output_file: Path, option: tuple[str, .
         input_path=INPUT_PATH,
         output_path=output_file,
         input_file_type="jsonschema",
-        extra_args=[
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            *option,
-        ],
+        extra_args=[*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, *option],
     )
     validator = Draft202012Validator(json.loads(INPUT_PATH.read_text()))
     with _generated_model(output_file, "schema_validator_constant_types", "Constants") as model:
@@ -132,15 +131,7 @@ def test_schema_validator_constant_types_rule_scope(
         input_path=input_path,
         output_path=output_file,
         input_file_type="jsonschema",
-        extra_args=[
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            "--generate-schema-validators",
-            *option,
-        ],
+        extra_args=[*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, "--generate-schema-validators", *option],
     )
     schema = json.loads(input_path.read_text(encoding="utf-8"))
     validator = Draft202012Validator(schema)

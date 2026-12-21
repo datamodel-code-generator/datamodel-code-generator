@@ -8,7 +8,9 @@ import pytest
 
 from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
     OPEN_API_DATA_PATH,
+    PYDANTIC_V2_ARGS,
     assert_generated_model_json_validation,
     run_main_case,
 )
@@ -27,14 +29,11 @@ def test_main_jsonschema_root_model_type_alias_constrained_cycle(
         JSON_SCHEMA_DATA_PATH / "root_model_type_alias_constrained_cycle.json",
         "jsonschema",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
             "--use-root-model-type-alias",
             "--target-python-version",
             target_python_version,
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
         ],
         force_exec_validation=True,
     )
@@ -58,14 +57,7 @@ def test_main_jsonschema_root_model_type_alias_alias_cycle(output_file: Path) ->
         output_file,
         JSON_SCHEMA_DATA_PATH / "root_model_type_alias_alias_cycle.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-root-model-type-alias",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-        ],
+        [*PYDANTIC_V2_ARGS, "--use-root-model-type-alias", *NO_TS_BUILTIN_ARGS],
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
@@ -83,13 +75,7 @@ def test_main_openapi_alias_cycle_used_from_another_module_keeps_its_name(output
         output_dir,
         OPEN_API_DATA_PATH / "root_model_type_alias_constrained_cycle_modular.json",
         "openapi",
-        [
-            "--output-model-type",
-            "dataclasses.dataclass",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-        ],
+        ["--output-model-type", "dataclasses.dataclass", *NO_TS_BUILTIN_ARGS],
     )
 
 
@@ -98,13 +84,6 @@ def test_main_openapi_root_model_type_alias_constrained_cycle_modular(output_dir
         output_dir,
         OPEN_API_DATA_PATH / "root_model_type_alias_constrained_cycle_modular.json",
         "openapi",
-        [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--use-root-model-type-alias",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-        ],
+        [*PYDANTIC_V2_ARGS, "--use-root-model-type-alias", *NO_TS_BUILTIN_ARGS],
         force_exec_validation=True,
     )

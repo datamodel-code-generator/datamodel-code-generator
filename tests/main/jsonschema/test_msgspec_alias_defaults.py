@@ -15,6 +15,7 @@ from datamodel_code_generator.format import Formatter
 from tests.capabilities import needs
 from tests.conftest import assert_output
 from tests.main.conftest import (
+    BUILTIN_NO_TS_ARGS,
     DATA_PATH,
     GRAPHQL_DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
@@ -199,14 +200,7 @@ def test_msgspec_union_member_defaults(output_file: Path) -> None:
         output_file,
         JSON_SCHEMA_DATA_PATH / "msgspec_union_member_defaults.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "msgspec.Struct",
-            "--use-msgspec-tagged-unions",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-        ],
+        ["--output-model-type", "msgspec.Struct", "--use-msgspec-tagged-unions", *BUILTIN_NO_TS_ARGS],
     )
     documents = {
         "valid": {
@@ -248,7 +242,7 @@ def test_msgspec_nullable_alias_item_union_default(output_file: Path) -> None:
         output_file,
         OPEN_API_DATA_PATH / "msgspec_nullable_alias_item_default.yaml",
         "openapi",
-        ["--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"],
+        ["--output-model-type", "msgspec.Struct", *BUILTIN_NO_TS_ARGS],
     )
     with _generated_model(output_file, "msgspec_nullable_alias_item_default_model", "Model") as model:
         default = model()
@@ -272,15 +266,7 @@ def test_msgspec_array_like_struct_union_defaults(output_file: Path) -> None:
         output_file,
         JSON_SCHEMA_DATA_PATH / "msgspec_array_like_union_defaults.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "msgspec.Struct",
-            "--extra-template-data",
-            str(template_data),
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-        ],
+        ["--output-model-type", "msgspec.Struct", "--extra-template-data", str(template_data), *BUILTIN_NO_TS_ARGS],
     )
     with _generated_model(output_file, "msgspec_array_like_union_defaults_model", "Model") as model:
         default = model()
@@ -310,15 +296,7 @@ def test_msgspec_array_like_struct_object_defaults(output_file: Path) -> None:
         output_file,
         JSON_SCHEMA_DATA_PATH / "msgspec_array_like_object_defaults.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "msgspec.Struct",
-            "--extra-template-data",
-            str(template_data),
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-        ],
+        ["--output-model-type", "msgspec.Struct", "--extra-template-data", str(template_data), *BUILTIN_NO_TS_ARGS],
     )
     with _generated_model(output_file, "msgspec_array_like_object_defaults_model", "Model") as model:
         default = model()
@@ -347,15 +325,7 @@ def test_msgspec_array_like_tuple_defaults(output_file: Path) -> None:
             output_file,
             input_path,
             "jsonschema",
-            [
-                "--output-model-type",
-                "msgspec.Struct",
-                "--extra-template-data",
-                str(template_data),
-                "--formatters",
-                "builtin",
-                "--disable-timestamp",
-            ],
+            ["--output-model-type", "msgspec.Struct", "--extra-template-data", str(template_data), *BUILTIN_NO_TS_ARGS],
         )
     properties = json.loads(input_path.read_text(encoding="utf-8"))["properties"]
     written = json.dumps({name: schema["default"] for name, schema in properties.items()})
@@ -382,7 +352,7 @@ def test_msgspec_array_member_union_defaults(output_file: Path) -> None:
             output_file,
             JSON_SCHEMA_DATA_PATH / "msgspec_union_array_member_defaults.json",
             "jsonschema",
-            ["--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"],
+            ["--output-model-type", "msgspec.Struct", *BUILTIN_NO_TS_ARGS],
         )
     with _generated_model(output_file, "msgspec_union_array_member_defaults_model", "Model") as model:
         default = model()
@@ -411,14 +381,7 @@ def test_msgspec_container_struct_defaults(extra_args: list[str], output_file: P
         output_file,
         JSON_SCHEMA_DATA_PATH / "msgspec_container_struct_defaults.json",
         "jsonschema",
-        [
-            "--output-model-type",
-            "msgspec.Struct",
-            "--formatters",
-            "builtin",
-            "--disable-timestamp",
-            *extra_args,
-        ],
+        ["--output-model-type", "msgspec.Struct", *BUILTIN_NO_TS_ARGS, *extra_args],
     )
     documents = {
         "valid": {"structMap": {"k": {"name": "o"}}, "pair": [{"name": "n"}, 2], "structMapOrString": "m"},
@@ -446,7 +409,7 @@ def test_msgspec_struct_beside_map_defaults(output_file: Path) -> None:
             output_file,
             JSON_SCHEMA_DATA_PATH / "msgspec_struct_beside_map_defaults.json",
             "jsonschema",
-            ["--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"],
+            ["--output-model-type", "msgspec.Struct", *BUILTIN_NO_TS_ARGS],
         )
     with _generated_model(output_file, "msgspec_struct_beside_map_defaults_model", "Model") as model:
         default = model()
@@ -467,7 +430,7 @@ def test_msgspec_untagged_structs_list_defaults(output_file: Path) -> None:
             output_file,
             JSON_SCHEMA_DATA_PATH / "msgspec_untagged_structs_list_defaults.json",
             "jsonschema",
-            ["--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"],
+            ["--output-model-type", "msgspec.Struct", *BUILTIN_NO_TS_ARGS],
         )
     with _generated_model(output_file, "msgspec_untagged_structs_list_defaults_model", "Model") as model:
         default = model()
@@ -488,14 +451,7 @@ def test_msgspec_tagged_alias_beside_struct_list_defaults(collapse: list[str], o
             output_file,
             JSON_SCHEMA_DATA_PATH / "msgspec_tagged_alias_beside_struct_list_defaults.json",
             "jsonschema",
-            [
-                "--output-model-type",
-                "msgspec.Struct",
-                *collapse,
-                "--formatters",
-                "builtin",
-                "--disable-timestamp",
-            ],
+            ["--output-model-type", "msgspec.Struct", *collapse, *BUILTIN_NO_TS_ARGS],
         )
     with _generated_model(output_file, f"msgspec_tagged_alias_beside_struct_{len(collapse)}", "Model") as model:
         default = model()
@@ -538,9 +494,7 @@ def test_msgspec_typing_extensions_alias_warning(target: PythonVersion, output_f
                 "--use-type-alias-type",
                 "--target-python-version",
                 target.value,
-                "--formatters",
-                "builtin",
-                "--disable-timestamp",
+                *BUILTIN_NO_TS_ARGS,
             ],
         )
     if target == PythonVersion.PY_312:

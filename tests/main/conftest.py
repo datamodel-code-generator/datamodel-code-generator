@@ -75,6 +75,10 @@ InputFileTypeLiteral = Literal[
     "graphql",
 ]
 CopyFilesMapping = Sequence[tuple[Path, Path]]
+PYDANTIC_V2_ARGS = ("--output-model-type", "pydantic_v2.BaseModel")
+NO_TS_BUILTIN_ARGS = ("--disable-timestamp", "--formatters", "builtin")
+BUILTIN_NO_TS_ARGS = ("--formatters", "builtin", "--disable-timestamp")
+BUILTIN_ARGS = ("--formatters", "builtin")
 
 
 class RunMainOptions(TypedDict, total=False):

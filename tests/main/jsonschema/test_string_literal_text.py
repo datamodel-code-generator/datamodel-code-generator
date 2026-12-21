@@ -11,6 +11,7 @@ from jsonschema import ValidationError as SchemaValidationError
 
 from datamodel_code_generator.__main__ import Exit
 from tests.main.conftest import (
+    BUILTIN_ARGS,
     JSON_SCHEMA_DATA_PATH,
     assert_generated_model_json_invalid,
     assert_generated_model_json_validation,
@@ -46,7 +47,7 @@ def test_inline_field_description_text(output_file: Path, output_type: str) -> N
         output_file,
         INPUT_PATH,
         "jsonschema",
-        ["--formatters", "builtin", "--output-model-type", output_type, "--use-inline-field-description"],
+        [*BUILTIN_ARGS, "--output-model-type", output_type, "--use-inline-field-description"],
         force_exec_validation=True,
     )
 
@@ -66,7 +67,7 @@ def test_docstring_text(output_file: Path, extra_args: list[str]) -> None:
         output_file,
         INPUT_PATH,
         "jsonschema",
-        ["--formatters", "builtin", "--output-model-type", "dataclasses.dataclass", *extra_args],
+        [*BUILTIN_ARGS, "--output-model-type", "dataclasses.dataclass", *extra_args],
         force_exec_validation=True,
     )
 
@@ -81,7 +82,7 @@ def test_typed_dict_key_text(output_file: Path) -> None:
         output_file,
         JSON_SCHEMA_DATA_PATH / "typed_dict_key_text.json",
         "jsonschema",
-        ["--formatters", "builtin", "--output-model-type", "typing.TypedDict"],
+        [*BUILTIN_ARGS, "--output-model-type", "typing.TypedDict"],
         force_exec_validation=True,
     )
 
@@ -97,7 +98,7 @@ def test_regex_literal_text(output_file: Path, output_type: str) -> None:
         output_file,
         JSON_SCHEMA_DATA_PATH / "regex_literal_text.json",
         "jsonschema",
-        ["--formatters", "builtin", "--output-model-type", output_type],
+        [*BUILTIN_ARGS, "--output-model-type", output_type],
         force_exec_validation=True,
     )
 
@@ -119,7 +120,7 @@ def test_regex_literal_surrogate(output_file: Path, output_type: str) -> None:
         output_file,
         input_path,
         "jsonschema",
-        ["--formatters", "builtin", "--output-model-type", output_type],
+        [*BUILTIN_ARGS, "--output-model-type", output_type],
         force_exec_validation=True,
     )
 
@@ -155,9 +156,7 @@ def test_regex_surrogate_engine(output_file: Path, extra_args: list[str]) -> Non
         "properties": {"inline": {"type": "string", "pattern": "^a\ud800b$"}, "holder": {"$ref": "#/$defs/Holder"}},
     }
     (input_path := output_file.parent / "regex_surrogate_engine.json").write_text(json.dumps(schema), encoding="utf-8")
-    run_main_case(
-        output_file, input_path, "jsonschema", ["--formatters", "builtin", *extra_args], force_exec_validation=True
-    )
+    run_main_case(output_file, input_path, "jsonschema", [*BUILTIN_ARGS, *extra_args], force_exec_validation=True)
     validator = Draft7Validator(schema)
     replaced = "a\ufffd\ufffd\ufffdb"
     for name, invalid in {"inline": {"inline": replaced}, "holder": {"holder": {"named": replaced}}}.items():
@@ -230,9 +229,7 @@ def test_regex_surrogate_engine_beside_default_engine_patterns(output_file: Path
         pytest.warns(UserWarning, match=r"so Sibling accepts text the schema rejects: .+ r'\^abc\$'"),
         pytest.warns(UserWarning, match=r"so Base accepts text the schema rejects: .+ r'\^\\p\{L\}\+\$'"),
     ):
-        run_main_case(
-            output_file, input_path, "jsonschema", ["--formatters", "builtin", *extra_args], force_exec_validation=True
-        )
+        run_main_case(output_file, input_path, "jsonschema", [*BUILTIN_ARGS, *extra_args], force_exec_validation=True)
     assert_generated_model_json_validation(
         output_file,
         "Surrogate",
@@ -274,13 +271,7 @@ def test_regex_surrogate_engine_of_schema_validator_adapters(output_file: Path) 
         output_file,
         input_path,
         "jsonschema",
-        [
-            "--formatters",
-            "builtin",
-            "--generate-schema-validators",
-            "--use-type-alias",
-            "--field-constraints",
-        ],
+        [*BUILTIN_ARGS, "--generate-schema-validators", "--use-type-alias", "--field-constraints"],
         force_exec_validation=True,
     )
     with pytest.raises(SchemaValidationError):
@@ -313,7 +304,7 @@ def test_regex_literal_control_characters(output_file: Path, output_type: str) -
         output_file,
         input_path,
         "jsonschema",
-        ["--formatters", "builtin", "--output-model-type", output_type],
+        [*BUILTIN_ARGS, "--output-model-type", output_type],
         force_exec_validation=True,
     )
     validator = Draft7Validator(schema)
@@ -365,7 +356,7 @@ def test_lone_surrogate_docstring_text(output_file: Path, output_type: str, extr
         output_file,
         input_path,
         "jsonschema",
-        ["--formatters", "builtin", "--output-model-type", output_type, *extra_args],
+        [*BUILTIN_ARGS, "--output-model-type", output_type, *extra_args],
         force_exec_validation=True,
     )
 
@@ -390,7 +381,7 @@ def test_lone_surrogate_literal_text(output_file: Path, output_type: str) -> Non
         output_file,
         input_path,
         "jsonschema",
-        ["--formatters", "builtin", "--output-model-type", output_type],
+        [*BUILTIN_ARGS, "--output-model-type", output_type],
         force_exec_validation=True,
     )
 
@@ -414,7 +405,7 @@ def test_lone_surrogate_typed_dict_key_text(output_file: Path) -> None:
         output_file,
         input_path,
         "jsonschema",
-        ["--formatters", "builtin", "--output-model-type", "typing.TypedDict"],
+        [*BUILTIN_ARGS, "--output-model-type", "typing.TypedDict"],
         force_exec_validation=True,
     )
 
@@ -435,7 +426,7 @@ def test_lone_surrogate_comment_text(output_file: Path) -> None:
         output_file,
         input_path,
         "jsonschema",
-        ["--formatters", "builtin", "--extra-template-data", str(data_path)],
+        [*BUILTIN_ARGS, "--extra-template-data", str(data_path)],
         force_exec_validation=True,
     )
 
@@ -598,7 +589,7 @@ def test_lone_surrogate_enum_unused_by_pydantic(output_file: Path) -> None:
     """
     schema = {"title": "Surrogate", "type": "string", "enum": ["v\ud800x", "p"]}
     (input_path := output_file.parent / "surrogate_enum.json").write_text(json.dumps(schema), encoding="utf-8")
-    run_main_case(output_file, input_path, "jsonschema", ["--formatters", "builtin"], force_exec_validation=True)
+    run_main_case(output_file, input_path, "jsonschema", [*BUILTIN_ARGS], force_exec_validation=True)
 
 
 @pytest.mark.parametrize(
@@ -675,11 +666,7 @@ def test_lone_surrogate_reference(
         output_file,
         input_path,
         input_file_type,
-        [
-            "--formatters",
-            "builtin",
-            *(["--openapi-scopes", "schemas", "paths", "parameters"] if "openapi" in schema else []),
-        ],
+        [*BUILTIN_ARGS, *(["--openapi-scopes", "schemas", "paths", "parameters"] if "openapi" in schema else [])],
         capsys=capsys,
         expected_stderr_contains=None if input_file_type else "The input file type was determined to be: jsonschema",
         force_exec_validation=True,

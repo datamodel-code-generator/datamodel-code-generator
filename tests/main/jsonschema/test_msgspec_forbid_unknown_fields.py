@@ -11,7 +11,7 @@ from jsonschema import Draft202012Validator
 from jsonschema import ValidationError as SchemaValidationError
 
 from tests.conftest import assert_output
-from tests.main.conftest import DATA_PATH, JSON_SCHEMA_DATA_PATH, _generated_model, run_main_case
+from tests.main.conftest import BUILTIN_NO_TS_ARGS, DATA_PATH, JSON_SCHEMA_DATA_PATH, _generated_model, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -59,10 +59,7 @@ def test_msgspec_forbid_unknown_fields(output_file: Path, option_set: str) -> No
         output_file,
         INPUT,
         "jsonschema",
-        [
-            *("--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"),
-            *OPTION_SETS[option_set],
-        ],
+        ["--output-model-type", "msgspec.Struct", *BUILTIN_NO_TS_ARGS, *OPTION_SETS[option_set]],
     )
     payloads = json.loads(PAYLOADS.read_text())
     validator = Draft202012Validator(json.loads(INPUT.read_text()))
@@ -91,10 +88,7 @@ def test_msgspec_forbid_unknown_fields_flattened_bases(output_file: Path) -> Non
         output_file,
         JSON_SCHEMA_DATA_PATH / "msgspec_forbid_unknown_fields_flattened_bases.json",
         "jsonschema",
-        [
-            *("--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"),
-            "--use-msgspec-forbid-unknown-fields",
-        ],
+        ["--output-model-type", "msgspec.Struct", *BUILTIN_NO_TS_ARGS, "--use-msgspec-forbid-unknown-fields"],
     )
     documents = {"valid": {"both": {"a": 1, "b": "x"}}, "unknown field": {"both": {"a": 1, "c": 2}}}
     with _generated_model(output_file, "msgspec_forbid_unknown_fields_flattened_bases_model", "Model") as model:
@@ -118,7 +112,9 @@ def test_msgspec_forbid_unknown_fields_flattened_bases_shared_option(output_file
         JSON_SCHEMA_DATA_PATH / "msgspec_forbid_unknown_fields_flattened_bases.json",
         "jsonschema",
         [
-            *("--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"),
+            "--output-model-type",
+            "msgspec.Struct",
+            *BUILTIN_NO_TS_ARGS,
             *("--use-msgspec-forbid-unknown-fields", "--extra-template-data", str(template_data)),
         ],
     )

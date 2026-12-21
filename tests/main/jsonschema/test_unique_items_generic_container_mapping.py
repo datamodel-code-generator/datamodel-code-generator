@@ -10,6 +10,8 @@ import pytest
 from datamodel_code_generator import DataModelType, Formatter, InputFileType
 from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
+    PYDANTIC_V2_ARGS,
     assert_generated_model_json_validation,
     run_generate_and_assert,
     run_main_case,
@@ -51,15 +53,12 @@ def test_main_jsonschema_generic_container_mapping_module_split(output_dir: Path
         JSON_SCHEMA_DATA_PATH / "mapping_alias_module_split.json",
         "jsonschema",
         [
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
+            *PYDANTIC_V2_ARGS,
             "--generate-schema-validators",
             "--use-generic-container-types",
             "--module-split-mode",
             "single",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
+            *NO_TS_BUILTIN_ARGS,
         ],
     )
     for module_name, model_name in (("first", "First"), ("second", "Second")):

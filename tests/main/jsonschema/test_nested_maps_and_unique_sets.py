@@ -12,7 +12,12 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, assert_generated_model_json_validation, run_main_and_assert
+from tests.main.conftest import (
+    JSON_SCHEMA_DATA_PATH,
+    NO_TS_BUILTIN_ARGS,
+    assert_generated_model_json_validation,
+    run_main_and_assert,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -23,7 +28,7 @@ def test_allof_of_inner_maps_types_the_extra_items_by_the_named_model(output_fil
         input_path=JSON_SCHEMA_DATA_PATH / "object_map_values_refined_by_allof.json",
         output_path=output_file,
         input_file_type="jsonschema",
-        extra_args=["--output-model-type", "typing.TypedDict", "--disable-timestamp", "--formatters", "builtin"],
+        extra_args=["--output-model-type", "typing.TypedDict", *NO_TS_BUILTIN_ARGS],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -41,14 +46,7 @@ def test_inner_unique_item_arrays_are_sets(output_file: Path, output_model_type:
         input_path=JSON_SCHEMA_DATA_PATH / "nested_unique_item_sets.json",
         output_path=output_file,
         input_file_type="jsonschema",
-        extra_args=[
-            "--output-model-type",
-            output_model_type,
-            "--use-unique-items-as-set",
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-        ],
+        extra_args=["--output-model-type", output_model_type, "--use-unique-items-as-set", *NO_TS_BUILTIN_ARGS],
     )
     assert_generated_model_json_validation(
         output_file,
