@@ -6,7 +6,6 @@ Python data models. Supports draft-04 through draft-2020-12 schemas.
 
 from __future__ import annotations
 
-import json
 import math as math
 import re
 from collections import Counter as Counter
@@ -179,7 +178,6 @@ from datamodel_code_generator._shared_types import (
     DanglingRefWarning,
     DefaultPutDict,
     Error,
-    InvalidFileFormatError,
     SchemaParseError,
     SchemaResourceRefWarning,
 )
@@ -1562,13 +1560,16 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             raw, kind, configured=getattr(self.config, _KIND_READINGS[kind].config_field, None), inherited=inherited
         )
 
+    def _jsonschema_ref_siblings_are_parts(self) -> bool:
+        return self._read_dialect(self.raw_obj, kind="jsonschema").features.ref_sibling_keywords
+
     @cached_property
     def _ref_sibling_keywords_enabled(self) -> bool:
         """Return whether the document parsed at the first read evaluates validation beside ``$ref``.
 
         Every parser class reads that document as JSON Schema (row ``legacy-first-read-dialect``).
         """
-        return self._read_dialect(self.raw_obj, kind="jsonschema").features.ref_sibling_keywords
+        return self._jsonschema_ref_siblings_are_parts()
 
     @property
     def _ref_siblings_are_parts(self) -> bool:
@@ -1580,7 +1581,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         decide it for the 2020-12 documents after it; the per-document dialect for every read comes later as an
         opt-in.
         """
-        return self._read_dialect(self.raw_obj, kind="jsonschema").features.ref_sibling_keywords
+        return self._jsonschema_ref_siblings_are_parts()
 
     @cached_property
     def _all_of_member_reading(self) -> tuple[bool, bool, bool]:
@@ -1922,15 +1923,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """
         return _rw_split.get_rw_model_variant_graph_node(self, resolved_ref)
 
-    @cached_property
-    def _writes_extra_items_type(self) -> bool:
-        """Whether TypedDict writes the type of additional properties as extra_items, under --use-closed-typed-dict.
-
-        That type is the lightweight type of additionalProperties (``_build_lightweight_type``), which names models
-        and generates none.
-        """
-        return _rw_split.writes_extra_items_type(self)
-
     def _typed_model_children(self, site: _Site) -> Iterator[TypedChild[JsonSchemaObject]]:  # noqa: PLR0912
         """Return what the model built from a schema types: the children and keys of the definition table's sites.
 
@@ -1984,7 +1976,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                     extras = None
             if (
                 (is_key_model or not builds_map)
-                and self._writes_extra_items_type
+                and _rw_split.writes_extra_items_type(self)
                 and isinstance(extra_items := self._model_additional_properties(model_schema), JsonSchemaObject)
             ):
                 with self._inherited_ref_context(defining_ref), quiet():
@@ -3842,10 +3834,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             return False
         return not wanted <= (base_required if isinstance(base_required, frozenset) else base_required())
 
-    def _ref_required_names(self, ref: str) -> frozenset[str]:
-        """Return the names the schema ``ref`` names requires, as its model requires them as a base."""
-        return _inherited_schemas.required_names_at(self, self._ref_path(ref))
-
     def _get_inherited_required_names(self, base_classes: list[Reference]) -> frozenset[str]:
         """Collect required names across the effective inherited allOf graph."""
         return _inherited_schemas.get_inherited_required_names(self, base_classes)
@@ -4530,31 +4518,19 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                     )
                     and self._object_nullable(self._load_inherited_schema_object(base_classes[0].path))
                 )
-            if required_names := list(
-                dict.fromkeys([
-                    *required,
-                    *obj.required,
-                    *self._optional_inherited_required_names(base_classes, inherited_required_names),
-                ])
-            ):
-                field_name_to_field = {_field_source_name(field): field for field in fields}
-                for required_name in required_names:
-                    if self.force_optional_for_required_fields:
-                        continue
-                    if field := field_name_to_field.get(required_name):
-                        _field_rows.require_field(self, field)
-                        continue
-                    field = _inherited_schemas.build_missing_required_field(
-                        self,
-                        required_name,
-                        excludes={field.name for field in fields if field.name},
-                        base_classes=base_classes,
-                        scope=scope,
-                        inherited_fields=inherited_fields,
-                        deferred=required_name in deferred_required,
-                    )
-                    fields.append(field)
-                    field_name_to_field[required_name] = field
+            self._apply_required_fields(
+                list(
+                    dict.fromkeys([
+                        *required,
+                        *obj.required,
+                        *self._optional_inherited_required_names(base_classes, inherited_required_names),
+                    ])
+                ),
+                fields,
+                base_classes,
+                scope,
+                inherited=(inherited_fields, deferred_required),
+            )
             for field in fields:
                 self.data_model_type.finalize_required_inherited_field(field)
             self._apply_final_class_field_aliases(
@@ -4563,9 +4539,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 class_key("predicted", original_class_name),
                 base_classes,
             )
-            if extra_field is not None:
-                extra_field.target_python_version = self.target_python_version
-                fields.insert(0, extra_field)
+            self._prepend_extra_field(fields, extra_field)
             self._record_schema_object(reference, obj)
             if self.generate_schema_validators:
                 _schema_validators.add_schema_validators(
@@ -4577,6 +4551,11 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             )
             self._record_python_type_root_candidate(model, name, obj, path, base_classes=base_classes)
             return frame.built(self.data_type(reference=reference))
+
+    def _prepend_extra_field(self, fields: list[DataModelFieldBase], extra_field: DataModelFieldBase | None) -> None:
+        if extra_field:
+            extra_field.target_python_version = self.target_python_version
+            fields.insert(0, extra_field)
 
     def _optional_inherited_required_names(
         self, base_classes: list[Reference], inherited_required_names: frozenset[str]
@@ -4596,6 +4575,46 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             return ()
         return _inherited_schemas.optional_inherited_required_names(self, base_classes, inherited_required_names)
 
+    def _apply_required_fields(
+        self,
+        required_names: list[str],
+        fields: list[DataModelFieldBase],
+        base_classes: list[Reference],
+        scope: ClassScope,
+        *,
+        inherited: tuple[dict[str, DataModelFieldBase], frozenset[str]] | frozenset[str],
+    ) -> None:
+        """Append missing required-only fields, marking existing fields required when ``inherited`` is a tuple."""
+        if self.force_optional_for_required_fields or not required_names:
+            return
+
+        require_existing = isinstance(inherited, tuple)
+        inherited_fields, deferred_required = inherited if require_existing else (None, frozenset())
+        declared_property_names = frozenset() if require_existing else inherited
+        existing_fields: dict[str, DataModelFieldBase | None] = {
+            field_name: field for field in fields if (field_name := _field_source_name(field)) is not None
+        }
+        for required_name in required_names:
+            if require_existing:
+                if existing := existing_fields.get(required_name):
+                    _field_rows.require_field(self, existing)
+                    continue
+            elif required_name in existing_fields or required_name in declared_property_names:
+                continue
+            field = _inherited_schemas.build_missing_required_field(
+                self,
+                required_name,
+                excludes={field.name for field in fields if field.name},
+                base_classes=base_classes,
+                scope=scope,
+                inherited_fields=inherited_fields,
+                deferred=required_name in deferred_required,
+            )
+            fields.append(field)
+            existing_fields[required_name] = field
+            if not require_existing and field.name:
+                existing_fields.setdefault(field.name, None)
+
     def _append_missing_required_fields(
         self,
         *,
@@ -4606,22 +4625,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         declared_property_names: frozenset[str],
     ) -> None:
         """Preserve the source position of required-only fields in inline allOf items."""
-        if self.force_optional_for_required_fields:
-            return
-
-        existing_field_names = {field_name for field in fields if (field_name := _field_source_name(field)) is not None}
-        for required_field_name in required_names:
-            if required_field_name in existing_field_names or required_field_name in declared_property_names:
-                continue
-            field = _inherited_schemas.build_missing_required_field(
-                self,
-                required_field_name,
-                excludes={field.name for field in fields if field.name},
-                base_classes=base_classes,
-                scope=scope,
-            )
-            fields.append(field)
-            existing_field_names.update({required_field_name, field.name or required_field_name})
+        self._apply_required_fields(required_names, fields, base_classes, scope, inherited=declared_property_names)
 
     def _parse_all_of_item(  # noqa: PLR0912, PLR0917
         self,
@@ -4934,24 +4938,39 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         variants = self.parse_all_of(name, _inherited_schemas.read_within(marked, within), path)
         return [member.reference for member in (variants.data_types or [variants]) if member.reference]
 
-    def _build_all_of_ref_root_model(
-        self,
-        name: str,
-        obj: JsonSchemaObject,
-        path: list[str],
-        ref_data_type: DataType,
-    ) -> DataType:
+    def _add_recorded_model_reference(self, path: list[str], name: str, obj: JsonSchemaObject) -> Reference:
         reference = self.model_resolver.add(path, name, class_name=True, loaded=True)
         self._record_schema_object(reference, obj)
-        field = self._build_field("bare", ref_data_type, name=None, required=True)
-        self._register_root_model(
+        return reference
+
+    def _emit_root_model_type(
+        self,
+        reference: Reference,
+        field: DataModelFieldBase,
+        obj: JsonSchemaObject,
+        custom_base_class_name: str,
+        *,
+        with_default: bool = False,
+    ) -> DataType:
+        register = partial(
+            self._register_root_model,
             reference=reference,
             fields=[field],
             obj=obj,
-            custom_base_class_name=class_key("predicted", name),
-            description=obj.description if self.use_schema_description else None,
+            custom_base_class_name=custom_base_class_name,
         )
+        if with_default:
+            register(default=obj.default if obj.has_default else UNDEFINED)
+        else:
+            register(description=obj.description if self.use_schema_description else None)
         return self.data_type(reference=reference)
+
+    def _build_all_of_ref_root_model(
+        self, name: str, obj: JsonSchemaObject, path: list[str], ref_data_type: DataType
+    ) -> DataType:
+        reference = self._add_recorded_model_reference(path, name, obj)
+        field = self._build_field("bare", ref_data_type, name=None, required=True)
+        return self._emit_root_model_type(reference, field, obj, class_key("predicted", name))
 
     def _register_root_model(
         self,
@@ -5309,12 +5328,14 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 return frame.built(single_ref_result)
 
             if merged_root := self._merge_all_of_root_schema(obj, site):
-                if self.generate_schema_validators and self._root_validates_literals:
-                    return frame.built(
-                        self._parse_all_of_root_value(name, merged_root.with_schema_location(obj.schema_location), path)
-                    )
                 return frame.built(
-                    self._parse_all_of_merged_root(name, merged_root.with_schema_location(obj.schema_location), path)
+                    self._parse_all_of_located_root(
+                        name,
+                        merged_root,
+                        obj,
+                        path,
+                        value=self.generate_schema_validators and self._root_validates_literals,
+                    )
                 )
 
             nullable = self._object_nullable(obj)
@@ -5350,9 +5371,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 and (value_union := _all_of_values.all_of_value_union_site(self, obj, objects_admitted=reads_values))
                 is not None
             ):
-                return frame.built(
-                    self._parse_all_of_merged_root(name, value_union.with_schema_location(obj.schema_location), path)
-                )
+                return frame.built(self._parse_all_of_located_root(name, value_union, obj, path))
 
             fields: list[DataModelFieldBase] = []
             base_classes: list[Reference] = []
@@ -5382,9 +5401,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                     or _all_of_values.all_of_enum_site_schema(self, site)
                 )
             ):
-                return frame.built(
-                    self._parse_all_of_merged_root(name, value_root.with_schema_location(obj.schema_location), path)
-                )
+                return frame.built(self._parse_all_of_located_root(name, value_root, obj, path))
             if not union_models:
                 data_type = self._parse_object_common_part(
                     name,
@@ -5399,7 +5416,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 if not fields and len(base_classes) == 1 and data_type.reference is base_classes[0]:
                     self._record_site_constraints(site, data_type)
                 return frame.built(data_type)
-            reference = None if union_variants else self._all_of_union_root(name, obj, path)
+            reference = None if union_variants else self._add_recorded_model_reference(path, name, obj)
             values = _all_of_values.all_of_value_variants(self, obj) if reads_values and reference is not None else []
             with self._claiming(AllOfPart(0)) as claimed:
                 all_of_data_type = claimed.built(
@@ -5445,6 +5462,14 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 )
             )
 
+    def _parse_all_of_located_root(
+        self, name: str, root: JsonSchemaObject, obj: JsonSchemaObject, path: list[str], *, value: bool = False
+    ) -> DataType:
+        located = root.with_schema_location(obj.schema_location)
+        if value:
+            return self._parse_all_of_root_value(name, located, path)
+        return self._parse_all_of_merged_root(name, located, path)
+
     def _all_of_union_type(
         self, base_class_name: str, obj: JsonSchemaObject, reference: Reference | None, union: AllOfUnion
     ) -> DataType:
@@ -5467,20 +5492,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             alias=None,
             original_field_name=None,
         )
-        self._register_root_model(
-            reference=reference,
-            fields=[field],
-            obj=obj,
-            custom_base_class_name=base_class_name,
-            description=obj.description if self.use_schema_description else None,
-        )
-        return self.data_type(reference=reference)
-
-    def _all_of_union_root(self, name: str, obj: JsonSchemaObject, path: list[str]) -> Reference:
-        """Return the reference of the root model of an allOf over a union, which holds the union of its variants."""
-        reference = self.model_resolver.add(path, name, class_name=True, loaded=True)
-        self._record_schema_object(reference, obj)
-        return reference
+        return self._emit_root_model_type(reference, field, obj, base_class_name)
 
     def _all_of_union_combinations(
         self, obj: JsonSchemaObject, union_parts: list[UnionPart]
@@ -6089,13 +6101,10 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 output_names=self.model_resolver.output_names(reference.path),
             )
             has_declared_fields = bool(fields)
-            if has_declared_fields and (
-                extra_field := _object_maps.get_typed_additional_properties_field(
-                    self, reference, class_name, obj, path
+            if has_declared_fields:
+                self._prepend_extra_field(
+                    fields, _object_maps.get_typed_additional_properties_field(self, reference, class_name, obj, path)
                 )
-            ):
-                extra_field.target_python_version = self.target_python_version
-                fields.insert(0, extra_field)
             should_parse_dict_root = not has_declared_fields and (
                 isinstance(obj.additionalProperties, JsonSchemaObject)
                 or _value_keywords.should_parse_empty_object_as_dict(self, obj)
@@ -6381,9 +6390,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """
         return _object_maps.parse_property_names(self, name, property_names, additional_properties, path, parent_obj)
 
-    def _should_create_type_alias_for_title(  # noqa: PLR0911
-        self, item: JsonSchemaObject, name: str
-    ) -> bool:
+    def _should_create_type_alias_for_title(self, item: JsonSchemaObject, name: str) -> bool:
         """Check if a type alias should be created for an inline type with title.
 
         When use_title_as_name is enabled and the item has a title, certain inline types
@@ -6397,11 +6404,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             return True
         if item.anyOf or item.oneOf:
             combined_items = item.anyOf or item.oneOf
-            const_enum_data = _value_keywords.extract_const_enum_from_combined(self, combined_items, item)
-            if const_enum_data is None:
-                return True
-            synthetic_obj = _value_keywords.create_synthetic_enum_obj(self, item, *const_enum_data)
-            if self._enum_site_form(synthetic_obj, name, property_obj=item) == "literal":
+            synthetic_obj = self._synthetic_combined_const_enum(item, combined_items)
+            if synthetic_obj is None or self._enum_site_form(synthetic_obj, name, property_obj=item) == "literal":
                 return True
         if self._is_object_map_schema(item):
             return True
@@ -6422,6 +6426,13 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         )
         return bool(is_primitive)
 
+    def _synthetic_combined_const_enum(
+        self, obj: JsonSchemaObject, combined_items: list[JsonSchemaObject | bool], *, writes: bool = False
+    ) -> JsonSchemaObject | None:
+        if (data := _value_keywords.extract_const_enum_from_combined(self, combined_items, obj, writes=writes)) is None:
+            return None
+        return _value_keywords.create_synthetic_enum_obj(self, obj, *data)
+
     def _parse_combined_const_enum(
         self,
         name: str,
@@ -6438,11 +6449,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         The parent's field writes its constraints beside the values when ``writes``; a definition's Literal is the root
         model of its name (``literal_as_root``).
         """
-        const_enum_data = _value_keywords.extract_const_enum_from_combined(self, combined_items, obj, writes=writes)
-        if const_enum_data is None:
+        synthetic_obj = self._synthetic_combined_const_enum(obj, combined_items, writes=writes)
+        if synthetic_obj is None:
             return None
-
-        synthetic_obj = _value_keywords.create_synthetic_enum_obj(self, obj, *const_enum_data)
         if self._enum_site_form(synthetic_obj, name, property_obj=obj) == "literal":
             if literal_as_root:
                 return self.parse_root_type(name, synthetic_obj, enum_path)
@@ -6622,28 +6631,24 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         if (member := one_member.lone_member) is not None:
             return self.parse_item(name, member, path, singular_name=singular_name, parent=site.parent)
         all_of_path = [self.model_resolver.resolve_ref(get_special_path("allOf", path))]
+
+        def add_all_of_name() -> str:
+            return self.model_resolver.add(all_of_path, name, singular_name=singular_name, class_name=True).name
+
         if not _all_of_values.schema_requires_model_type(self, item) and not _all_of_values.allof_requires_model_type(
             self, item.allOf
         ):
-            root_model_name = self.model_resolver.add(
-                all_of_path, name, singular_name=singular_name, class_name=True
-            ).name
+            root_model_name = add_all_of_name()
             if "legacy-value-union-members-unread" not in self._legacy_intersection and (
                 value_union := _all_of_values.all_of_value_union_site(self, item, objects_admitted=True)
             ):
-                return self._parse_all_of_merged_root(
-                    root_model_name, value_union.with_schema_location(item.schema_location), all_of_path
-                )
+                return self._parse_all_of_located_root(root_model_name, value_union, item, all_of_path)
             return self.parse_root_type(root_model_name, item, all_of_path)
         if (ref := one_member.member_ref) is not None:
             reference_site = self._all_of_ref_site_form(values := _all_of_values.ValueSite(self, item), ref)
             if isinstance(reference_site, JsonSchemaObject):
                 with self.model_resolver.yielding_new_references():
-                    site_type = self._parse_all_of_merged_root(
-                        self.model_resolver.add(all_of_path, name, singular_name=singular_name, class_name=True).name,
-                        reference_site.with_schema_location(item.schema_location),
-                        all_of_path,
-                    )
+                    site_type = self._parse_all_of_located_root(add_all_of_name(), reference_site, item, all_of_path)
                 self._site_model_keys.add(model_key_of(site_type.reference))
                 return site_type
             if reference_site:
@@ -6653,14 +6658,16 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             if self.config.use_site_models_for_constrained_refs
             else nullcontext()
         ):
-            site_name = self.model_resolver.add(all_of_path, name, singular_name=singular_name, class_name=True).name
+            site_name = add_all_of_name()
         return self.parse_all_of(site_name, item, all_of_path, ignore_duplicate_model=True)
 
     def _parse_object_item(self, site: _Site) -> DataType:
-        item, name, path = site.obj, site.name, site.path
-        if not item.properties:
-            return self._parse_object_map(name, item, path, get_special_path("object", path))
-        return self._build_field_schema_validator_object(site)
+        object_path = get_special_path("object", site.path)
+        if not site.obj.properties:
+            return self._parse_object_map(site.name, site.obj, site.path, object_path)
+        return self._join_object_type_array(
+            site, self.parse_object(site.name, site.obj, object_path, singular_name=site.singular_name)
+        )
 
     def _parse_enum_item(self, site: _Site) -> DataType:
         item, name = site.obj, site.name
@@ -6772,14 +6779,23 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         (``MergedRefSiteRecursionError``), where the option would parse the chain without nesting: without it and
         unless request and response models are split, as the option then parses a site where it is first met too.
         """
-        if self.config.use_one_model_per_ref_site:
-            if reference := _schema_refs.ref_site_reference(self, site):
-                return self._join_object_type_array(site, self.data_type(reference=reference))
-            return self._parse_object_item(site)
-        if self.read_only_write_only_model_type == ReadOnlyWriteOnlyModelType.RequestResponse:
-            return self._parse_object_item(site)
+        if self.config.use_one_model_per_ref_site and (reference := _schema_refs.ref_site_reference(self, site)):
+            return self._join_object_type_array(site, self.data_type(reference=reference))
+
+        object_path = get_special_path("object", site.path)
+
+        def parse_site() -> DataType:
+            return self._join_object_type_array(
+                site, self.parse_object(site.name, site.obj, object_path, singular_name=site.singular_name)
+            )
+
+        if (
+            self.config.use_one_model_per_ref_site
+            or self.read_only_write_only_model_type == ReadOnlyWriteOnlyModelType.RequestResponse
+        ):
+            return parse_site()
         try:
-            return self._parse_object_item(site)
+            return parse_site()
         except MergedRefSiteRecursionError:
             raise
         except _RefSiteRecursionError as error:
@@ -6860,7 +6876,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         if (reference_site := _all_of_values.reference_site_schema(self, site)) is not None:
             return reference_site
         return not self._adds_required_names(
-            self._get_inline_required_names(site.obj), partial(self._ref_required_names, ref)
+            self._get_inline_required_names(site.obj),
+            lambda: _inherited_schemas.required_names_at(self, self._ref_path(ref)),
         )
 
     def _import_types_ref(self, ref: str, defining_ref: str, *, one_class: bool = False) -> bool:
@@ -7339,8 +7356,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """
         with self._model_frame() as frame:
             name = self._apply_title_as_name(name, obj)
-            reference = self.model_resolver.add(path, name, loaded=True, class_name=True)
-            self._record_schema_object(reference, obj)
+            reference = self._add_recorded_model_reference(path, name, obj)
             field = self.parse_array_fields(original_name or name, obj, [*path, name])
 
             non_array_types = self._get_array_union_non_array_types(obj)
@@ -7386,14 +7402,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 )
                 with_type_list_unique_items(field, declares=declares_type_list_unique)
 
-            self._register_root_model(
-                reference=reference,
-                fields=[field],
-                obj=obj,
-                custom_base_class_name=class_key("predicted", name),
-                description=obj.description if self.use_schema_description else None,
-            )
-            return frame.built(self.data_type(reference=reference))
+            return frame.built(self._emit_root_model_type(reference, field, obj, class_key("predicted", name)))
 
     def parse_root_type(
         self,
@@ -7609,42 +7618,31 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             constraint_obj, data_type, _ROOT_SITE, preserve=preserve_constraints, assembled=array_constraints
         )
         constraints = assembled.constraints
-        fields = [
-            self._build_field(
-                "root",
-                data_type,
-                default=default_value,
-                required=required,
-                constraints=constraints,
-                nullable=nullable,
-                extras=self.get_field_extras(obj),
-                use_annotated=effective_use_annotated,
-                original_name=None,
-                has_default=has_default_override,
-            )
-        ]
-        self._mark_assembled_constraints(fields[0], assembled, constraint_obj, data_type)
-        root_default = default_value if has_default_override else UNDEFINED
-        if data_model_root_type is not None:
-            JsonSchemaParser._register_root_model_as(
-                self,
-                selected_root_type,
-                reference=reference,
-                fields=fields,
-                obj=obj,
-                custom_base_class_name=class_key("predicted", name),
-                description=description,
-                default=root_default,
-            )
-            return self.data_type(reference=reference)
-
-        self._register_root_model(
+        field = self._build_field(
+            "root",
+            data_type,
+            default=default_value,
+            required=required,
+            constraints=constraints,
+            nullable=nullable,
+            extras=self.get_field_extras(obj),
+            use_annotated=effective_use_annotated,
+            original_name=None,
+            has_default=has_default_override,
+        )
+        self._mark_assembled_constraints(field, assembled, constraint_obj, data_type)
+        register = (
+            self._register_root_model
+            if data_model_root_type is None
+            else partial(JsonSchemaParser._register_root_model_as, self, data_model_root_type)
+        )
+        register(
             reference=reference,
-            fields=fields,
+            fields=[field],
             obj=obj,
             custom_base_class_name=class_key("predicted", name),
             description=description,
-            default=root_default,
+            default=default_value if has_default_override else UNDEFINED,
         )
         return self.data_type(reference=reference)
 
@@ -7890,32 +7888,23 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         data_types.extend(self._iter_non_object_union_types(name, obj, type_list, path))
 
         null_facts = self._null_facts(obj, "multiple-types-root")
-        reference = self.model_resolver.add(path, name, loaded=True, class_name=True)
-        self._record_schema_object(reference, obj)
+        reference = self._add_recorded_model_reference(path, name, obj)
 
         constraints = _value_keywords.get_constraint_values(self, obj) if self.field_constraints else {}
         if self._should_skip_root_field_constraints_for_multiple_types(obj):
             constraints = {}
-        self._register_root_model(
-            reference=reference,
-            fields=[
-                self._build_field(
-                    "root",
-                    build_union(self.data_type, data_types),
-                    default=obj.default,
-                    required=bool(null_facts.required),
-                    constraints=constraints,
-                    nullable=null_facts.admits_null,
-                    extras=self.get_field_extras(obj),
-                    original_name=None,
-                    has_default=obj.has_default,
-                )
-            ],
-            obj=obj,
-            custom_base_class_name=class_key("predicted", name),
-            default=obj.default if obj.has_default else UNDEFINED,
+        field = self._build_field(
+            "root",
+            build_union(self.data_type, data_types),
+            default=obj.default,
+            required=bool(null_facts.required),
+            constraints=constraints,
+            nullable=null_facts.admits_null,
+            extras=self.get_field_extras(obj),
+            original_name=None,
+            has_default=obj.has_default,
         )
-        return self.data_type(reference=reference)
+        return self._emit_root_model_type(reference, field, obj, class_key("predicted", name), with_default=True)
 
     def _enum_positions_outside_const(self, obj: JsonSchemaObject) -> set[int]:
         """Return the positions of the enum values that the const beside them excludes, when it admits one of them.
@@ -8323,25 +8312,19 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                     data_type = claimed.built(create_enum(enum_reference))
                 custom_base_class_name = class_key("reference-name", reference)
 
-            self._register_root_model(
-                reference=reference,
-                fields=[
-                    self._build_field(
-                        "root",
-                        data_type,
-                        default=obj.default,
-                        required=False,
-                        nullable=True,
-                        extras=self.get_field_extras(obj),
-                        original_name=None,
-                        has_default=obj.has_default,
-                    )
-                ],
-                obj=obj,
-                custom_base_class_name=custom_base_class_name,
-                default=obj.default if obj.has_default else UNDEFINED,
+            field = self._build_field(
+                "root",
+                data_type,
+                default=obj.default,
+                required=False,
+                nullable=True,
+                extras=self.get_field_extras(obj),
+                original_name=None,
+                has_default=obj.has_default,
             )
-            return frame.built(self.data_type(reference=reference))
+            return frame.built(
+                self._emit_root_model_type(reference, field, obj, custom_base_class_name, with_default=True)
+            )
 
     @cached_property
     def _input_files(self) -> frozenset[Path]:
@@ -8454,10 +8437,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
 
     def _load_ref_data_from_path(self, path: Path) -> dict[str, YamlValue]:
         """Load one referenced path and contextualize only its decode failures."""
-        try:
+        with _schema_documents.contextualize_format_error(self._input_file_type, path):
             return _schema_documents.read_document(self, load_data_from_path(path, self.encoding), self.raw_obj)
-        except (json.JSONDecodeError, TypeError, *get_yaml_parse_errors()) as exc:
-            raise InvalidFileFormatError(exc, self._input_file_type, source=path) from exc
 
     def _get_ref_body_from_url(self, ref: str) -> dict[str, YamlValue]:
         """Get reference body from a URL (HTTP, HTTPS, or file scheme)."""
@@ -9638,11 +9619,12 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
     @override
     def _source_from_path(self, path: Path, *, data: bytes | None = None) -> Source:
         """Load one source path and contextualize cached JSON/YAML parse failures."""
-        try:
+        with _schema_documents.contextualize_format_error(
+            self._input_file_type,
+            lambda: path.relative_to(self.base_path) if path.is_relative_to(self.base_path) else path,
+            catch_type_error=False,
+        ):
             return super()._source_from_path(path, data=data)
-        except (json.JSONDecodeError, *get_yaml_parse_errors()) as exc:
-            source_path = path.relative_to(self.base_path) if path.is_relative_to(self.base_path) else path
-            raise InvalidFileFormatError(exc, self._input_file_type, source=source_path) from exc
 
     def _load_source_dict(self, source: Source) -> dict[str, YamlValue]:
         """Load a source into a schema dictionary, reading the input as decoded where the run hands it over.

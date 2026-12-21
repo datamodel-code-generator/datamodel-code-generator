@@ -54,7 +54,7 @@ from datamodel_code_generator._json_schema import (
 from datamodel_code_generator._openapi_objects import held_schemas
 from datamodel_code_generator._paths import file_uri, file_uri_path, input_files_under
 from datamodel_code_generator._shared_types import Error, InvalidClassNameError, InvalidFileFormatError
-from datamodel_code_generator._source import _load_parser_source_data_from_path_bytes, load_data
+from datamodel_code_generator._source import _expect_dict, _load_parser_source_data_from_path_bytes, load_data
 from datamodel_code_generator._url_redaction import redact_url
 from datamodel_code_generator.enums import JsonSchemaVersion
 from datamodel_code_generator.parser._null_facts import dump_enum_as_const
@@ -655,11 +655,28 @@ def document_as_written(parser: SchemaDocumentsHost, document: dict[str, YamlVal
     return entry[1] if entry is not None and entry[0] is document else document
 
 
-def load_ref_data_from_text(parser: SchemaDocumentsHost, text: str, source: str) -> dict[str, YamlValue]:
+@contextmanager
+def contextualize_format_error(
+    input_file_type: InputFileType,
+    source: Path | str | Callable[[], Path | str],
+    *,
+    catch_type_error: bool = True,
+    catch_unicode: bool = False,
+) -> Generator[None]:
+    """Wrap JSON/YAML decode failures in ``InvalidFileFormatError`` with source context."""
     try:
+        yield
+    except Exception as exc:
+        extra = (TypeError,) * catch_type_error + (UnicodeDecodeError,) * catch_unicode
+        if not isinstance(exc, (json.JSONDecodeError, *get_yaml_parse_errors(), *extra)):
+            raise
+        resolved = source if isinstance(source, (Path, str)) else source()
+        raise InvalidFileFormatError(exc, input_file_type, source=resolved) from exc
+
+
+def load_ref_data_from_text(parser: SchemaDocumentsHost, text: str, source: str) -> dict[str, YamlValue]:
+    with contextualize_format_error(parser._input_file_type, source):
         return read_document(parser, load_data(text), parser.raw_obj)
-    except (json.JSONDecodeError, TypeError, *get_yaml_parse_errors()) as exc:
-        raise InvalidFileFormatError(exc, parser._input_file_type, source=source) from exc
 
 
 def load_ref_data_from_local_http_file(parser: SchemaDocumentsHost, path: Path, ref: str) -> dict[str, YamlValue]:
@@ -667,10 +684,8 @@ def load_ref_data_from_local_http_file(parser: SchemaDocumentsHost, path: Path, 
         return parser._load_ref_data_from_path(path)
     data = path.read_bytes()
     parser._remote_response_observer(ref, parser.http_headers, parser.http_query_parameters, data)
-    try:
+    with contextualize_format_error(parser._input_file_type, path, catch_unicode=True):
         result = _load_parser_source_data_from_path_bytes(path, data, parser.encoding)
-    except (UnicodeDecodeError, json.JSONDecodeError, TypeError, *get_yaml_parse_errors()) as exc:
-        raise InvalidFileFormatError(exc, parser._input_file_type, source=path) from exc
     if isinstance(result, dict):
         return read_document(parser, result, parser.raw_obj)
     msg = f"Expected dict, got {type(result).__name__}"
@@ -1408,26 +1423,14 @@ def iter_local_source_paths(parser: SchemaDocumentsHost, source: Path | list[Pat
 
 
 def load_source_dict(parser: SchemaDocumentsHost, source: Source) -> dict[str, YamlValue]:
-    if source.raw_data is None:
-        try:
+    source_path = partial(parser._source_path_for_diagnostics, source.path)
+    with contextualize_format_error(
+        parser._input_file_type, source_path, catch_type_error=parser._non_dict_source_is_invalid
+    ):
+        if source.raw_data is None:
             return read_document(parser, load_data(source.text))
-        except (json.JSONDecodeError, *get_yaml_parse_errors()) as exc:
-            source_path = parser._source_path_for_diagnostics(source.path)
-            raise InvalidFileFormatError(exc, parser._input_file_type, source=source_path) from exc
-        except TypeError as exc:
-            if not parser._non_dict_source_is_invalid:
-                raise
-            source_path = parser._source_path_for_diagnostics(source.path)
-            raise InvalidFileFormatError(exc, parser._input_file_type, source=source_path) from exc
-    if isinstance(source.raw_data, dict):
-        return read_document(parser, {**source.raw_data})
-
-    msg = f"Expected dict, got {type(source.raw_data).__name__}"
-    error = TypeError(msg)
-    if not parser._non_dict_source_is_invalid:
-        raise error
-    source_path = parser._source_path_for_diagnostics(source.path)
-    raise InvalidFileFormatError(error, parser._input_file_type, source=source_path) from error
+        raw_data = _expect_dict(source.raw_data)
+    return read_document(parser, {**raw_data})
 
 
 def cache_source_ref_body(parser: SchemaDocumentsHost, source: Source, raw_obj: dict[str, YamlValue]) -> None:
