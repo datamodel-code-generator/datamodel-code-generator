@@ -14,6 +14,13 @@
 	checks/checks/run_in_a_python_a_test_starts.txt
 [test_concurrent_appends_write_whole_lines]
 	checks/checks/concurrent_appends_write_whole_lines.txt
+[test_fact_finality_allows_converted_inherited_defaults]
+dataclass-jsonschema	checks/checks/fact_finality_allows_converted_inherited_defaults[dataclass-jsonschema].txt
+dataclass-xsd	checks/checks/fact_finality_allows_converted_inherited_defaults[dataclass-xsd].txt
+msgspec-jsonschema	checks/checks/fact_finality_allows_converted_inherited_defaults[msgspec-jsonschema].txt
+msgspec-xsd	checks/checks/fact_finality_allows_converted_inherited_defaults[msgspec-xsd].txt
+[test_fact_finality_ordering_handles_shared_data_type]
+	checks/checks/fact_finality_ordering_handles_shared_data_type.txt
 [test_field_lines_read_only_module_level_class_bodies]
 class-in-a-class-body	checks/checks/field_lines_read_only_module_level_class_bodies[class-in-a-class-body].txt
 class-in-a-method	checks/checks/field_lines_read_only_module_level_class_bodies[class-in-a-method].txt	= checks/checks/field_lines_read_only_module_level_class_bodies[class-in-a-class-body].txt

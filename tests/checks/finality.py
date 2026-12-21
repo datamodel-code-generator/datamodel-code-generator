@@ -85,6 +85,7 @@ from datamodel_code_generator.model import get_data_model_types
 from datamodel_code_generator.model.base import (
     DataModel,
     DataModelFieldBase,
+    _default_state,
     direct_base_models,
     linearize_data_models,
 )
@@ -497,6 +498,21 @@ _IMMUTABLE_COLLECTIONS: Final = (tuple, frozenset)
 _MODEL_TYPES: Final[dict[tuple[object, type, type], bool]] = {}
 """Whether objects are a ``DataModel``, by ABC cache token, type and ``__class__`` (``_is_data_model``)."""
 _FIELDS_ROW: Final = next(row for row in ATTRIBUTE_FACTS if (row.owner, row.attribute) == ("DataModel", "fields"))
+_DEFAULT_ROW: Final = next(
+    row for row in ATTRIBUTE_FACTS if (row.owner, row.attribute) == ("DataModelFieldBase", "default")
+)
+
+
+def _ordering_value(row: AttributeFact, value: object, nested: list[object]) -> object:
+    """Return the comparable ordering-input value of ``row`` on an object.
+
+    Late default-building passes convert non-``None`` defaults into Python expressions (including ``_BuiltModel``
+    values referencing target fields) without adding or removing a default or changing ``None`` to another value, and
+    constructor ordering reads only that state of ``DataModelFieldBase.default`` (#8201).
+    """
+    if row is _DEFAULT_ROW:
+        return _default_state(value)
+    return value if type(value) in _KEPT_TYPES else _freeze(value, nested)
 
 
 @unique
@@ -1340,18 +1356,36 @@ class _Finality:
         result: list[_OrderingField] = []
         for base in reversed(list(bases)):
             for base_field in (item for item in base.fields if item.name is not None):
-                entries: dict[int, _Entry] = {}
-                referenced: list[object] = []
-                self._entries(base_field, entries, referenced)
-                values = tuple(
-                    (id(entry.owner), row, value)
-                    for entry in entries.values()
-                    for row, value in zip(entry.rows, entry.values, strict=True)
-                    if not ORDERING_READS.isdisjoint(row.facts)
-                )
-                held = (*(entry.owner for entry in entries.values()), *referenced)
+                values, held = self._ordering_field_values(base_field)
                 result.append(_OrderingField(base_field, base, values, held))
         return tuple(result)
+
+    def _ordering_field_values(
+        self, field: DataModelFieldBase
+    ) -> tuple[tuple[tuple[int, AttributeFact, object], ...], tuple[object, ...]]:
+        """Collect the ordering-read fact values of ``field`` and its types without descending into ``default``."""
+        pending: list[object] = [field]
+        seen: set[int] = set()
+        values: list[tuple[int, AttributeFact, object]] = []
+        held: list[object] = []
+        while pending:
+            item = pending.pop()
+            if (item_id := id(item)) in seen:
+                continue
+            seen.add(item_id)
+            held.append(item)
+            rows = self._rows(type(item))
+            nested: list[object] = []
+            for row, getter in zip(rows.rows, rows.getters, strict=True):
+                if ORDERING_READS.isdisjoint(row.facts):
+                    continue
+                values.append((item_id, row, _ordering_value(row, getter(item), nested)))
+            for child in nested:
+                if isinstance(child, _DESCENDED):
+                    pending.append(child)
+                else:
+                    held.append(child)
+        return tuple(values), tuple(held)
 
     def record_ordering(
         self, model: DataModel, bases: Iterable[DataModel], stand_ins: Mapping[int, Reference | None]

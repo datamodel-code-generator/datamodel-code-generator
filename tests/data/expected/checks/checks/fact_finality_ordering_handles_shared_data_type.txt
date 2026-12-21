@@ -1,0 +1,16 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Dict, TypeAlias
+
+Model: TypeAlias = Any
+
+
+@dataclass
+class Base:
+    x: Dict[str, str]
+
+
+@dataclass
+class Child(Base):
+    y: str
