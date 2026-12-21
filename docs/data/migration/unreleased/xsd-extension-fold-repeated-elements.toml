@@ -53,6 +53,29 @@ covers = [
 ]
 
 [[change.cells]]
-input = ["tests/data/xmlschema/extension_repeated_elements/*.xsd"]
+input = [
+    "tests/data/xmlschema/extension_repeated_elements/after_restriction.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/base_attribute_collision.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/base_choice.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/base_unbounded.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/both_optional.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/different_namespace.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/different_types.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/edge_cases.xsd",
+]
+backends = "*"
+options = "*"
+
+[[change.cells]]
+input = [
+    "tests/data/xmlschema/extension_repeated_elements/group_and_ref.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/multi_level.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/non_overlapping.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/open_content.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/prohibited_attribute.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/redefine.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/redefine_base.xsd",
+    "tests/data/xmlschema/extension_repeated_elements/sequence.xsd",
+]
 backends = "*"
 options = "*"
