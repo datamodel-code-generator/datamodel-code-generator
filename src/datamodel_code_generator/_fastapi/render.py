@@ -64,7 +64,7 @@ from datamodel_code_generator._target_contract import (
 from datamodel_code_generator._target_contract import label as _label
 from datamodel_code_generator._target_module import TargetModule
 from datamodel_code_generator._target_naming import NameScope
-from datamodel_code_generator._target_operations import SERVER, coded_use, operation_docstring, tags
+from datamodel_code_generator._target_operations import SERVER, operation_docstring, tags
 from datamodel_code_generator._target_render import (
     Keyword,
     Parameter,
@@ -1231,7 +1231,7 @@ def _native(module: Module, name: str, field: NativeField, plan: ParameterPlan |
 
 
 def _checked(media: MediaSpec) -> TypeView | None:
-    return None if (use := coded_use(media.kind, media.use)) is None else use.type
+    return None if media.coded is None else media.coded.type
 
 
 def _payload(media: MediaSpec) -> TypeView | None:
