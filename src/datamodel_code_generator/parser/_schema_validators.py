@@ -1218,8 +1218,8 @@ def _contains_rule(parser: SchemaValidatorsHost, obj: JsonSchemaObject, path: Un
         contains := get_conditional_schema(parser, obj, "contains"), JsonSchemaObject
     ):
         return None
-    refs = _ContainsRefs()
-    if (matcher := _contains_matcher(parser, contains, refs, const_support=features.const_support)) is None:
+    refs = _ContainsRefs(parser, const_support=features.const_support)
+    if (matcher := _contains_matcher(refs, contains)) is None:
         return None
     return ContainsRule(
         path=path,
@@ -1234,21 +1234,19 @@ class _ContainsRefs:
     """The matchers of the ``$ref`` targets one contains matcher reads, in the order the matcher first reads them.
 
     A ``("$ref", index)`` pair of a matcher names ``matchers[index]``; ``indexes`` gives the index of a target by its
-    schema graph node, so that a target read twice, or by itself, is built once.
+    schema graph node, so that a target read twice, or by itself, is built once. ``parser`` and ``const_support``
+    (whether the draft of the ``contains`` defines ``const``) are read by every matcher of the rule.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, parser: SchemaValidatorsHost, *, const_support: bool) -> None:
+        self.parser = parser
+        self.const_support = const_support
         self.matchers: list[ContainsMatcher | bool] = []
         self.indexes: dict[_TargetNode, int] = {}
 
 
 def _contains_matcher(
-    parser: SchemaValidatorsHost,
-    schema: JsonSchemaObject,
-    refs: _ContainsRefs,
-    *,
-    const_support: bool,
-    in_resource: bool = False,
+    refs: _ContainsRefs, schema: JsonSchemaObject, *, in_resource: bool = False
 ) -> ContainsMatcher | None:
     """Return the keywords of a ``contains`` schema that the generated matcher checks exactly, as (keyword, value).
 
@@ -1263,38 +1261,30 @@ def _contains_matcher(
     in_resource = in_resource or schema.id is not None
     ref_keywords: tuple[tuple[str, object], ...] = ()
     if schema.ref:
-        if (
-            ref := _contains_ref(parser, schema.ref, refs, const_support=const_support, in_resource=in_resource)
-        ) is None:
+        if (ref := _contains_ref(refs, schema.ref, in_resource=in_resource)) is None:
             return None
-        if not _ref_siblings_read(parser, schema):
+        if not _ref_siblings_read(refs.parser, schema):
             return (ref,)
         ref_keywords = (ref,)
     if not _is_empty_property_schema(schema, allowed_keywords=_CONTAINS_MATCHER_KEYWORDS) or (
-        (value_keywords := _contains_value_keywords(parser, schema, const_support=const_support)) is None
+        (value_keywords := _contains_value_keywords(refs, schema)) is None
     ):
         return None
-    if (
-        object_keywords := _contains_object_keywords(
-            parser, schema, refs, const_support=const_support, in_resource=in_resource
-        )
-    ) is None:
+    if (object_keywords := _contains_object_keywords(refs, schema, in_resource=in_resource)) is None:
         return None
     return (*ref_keywords, *value_keywords, *object_keywords)
 
 
-def _contains_value_keywords(
-    parser: SchemaValidatorsHost, schema: JsonSchemaObject, *, const_support: bool
-) -> tuple[tuple[str, object], ...] | None:
+def _contains_value_keywords(refs: _ContainsRefs, schema: JsonSchemaObject) -> tuple[tuple[str, object], ...] | None:
     matcher: list[tuple[str, object]] = []
     if schema.type is not None:
         matcher.append(("type", declared_types(schema.type)))
     if "const" in schema.extras:
-        if not const_support:
+        if not refs.const_support:
             return None
         matcher.append(("const", schema.extras["const"]))
     if "enum" in schema.model_fields_set:
-        if parser.ignore_enum_constraints:
+        if refs.parser.ignore_enum_constraints:
             return None
         matcher.append(("enum", tuple(schema.enum)))
     if schema.pattern is not None and python_rejects(schema.pattern):
@@ -1312,12 +1302,7 @@ def _contains_value_keywords(
 
 
 def _contains_object_keywords(
-    parser: SchemaValidatorsHost,
-    schema: JsonSchemaObject,
-    refs: _ContainsRefs,
-    *,
-    const_support: bool,
-    in_resource: bool,
+    refs: _ContainsRefs, schema: JsonSchemaObject, *, in_resource: bool
 ) -> tuple[tuple[str, object], ...] | None:
     """Return the object keywords of a contains matcher's schema, None where a subschema has no exact matcher.
 
@@ -1326,9 +1311,9 @@ def _contains_object_keywords(
     per member). Under ``--allow-population-by-field-name`` an item may be keyed by field names, so a schema that reads
     property names (``required``, ``properties``) gives None.
     """
-    if (schema.required or schema.properties) and parser.config.allow_population_by_field_name:
+    if (schema.required or schema.properties) and refs.parser.config.allow_population_by_field_name:
         return None
-    read = partial(_contains_subschema_matcher, parser, refs, const_support=const_support, in_resource=in_resource)
+    read = partial(_contains_subschema_matcher, refs, in_resource=in_resource)
     properties = tuple((name, read(schema=subschema)) for name, subschema in (schema.properties or {}).items())
     additional = True if schema.additionalProperties is None else read(schema=schema.additionalProperties)
     all_of = tuple(read(schema=member) for member in schema.allOf)
@@ -1349,12 +1334,7 @@ def _contains_object_keywords(
 
 
 def _contains_subschema_matcher(
-    parser: SchemaValidatorsHost,
-    refs: _ContainsRefs,
-    *,
-    schema: JsonSchemaObject | bool,
-    const_support: bool,
-    in_resource: bool,
+    refs: _ContainsRefs, *, schema: JsonSchemaObject | bool, in_resource: bool
 ) -> ContainsMatcher | bool | None:
     """Return the matcher of a subschema of a contains matcher's schema (``_contains_matcher``) or a ``$ref`` target.
 
@@ -1366,18 +1346,17 @@ def _contains_subschema_matcher(
         return schema
     if schema.is_boolean_schema_false:
         return False
-    return _contains_matcher(parser, schema, refs, const_support=const_support, in_resource=in_resource)
+    return _contains_matcher(refs, schema, in_resource=in_resource)
 
 
-def _contains_ref(
-    parser: SchemaValidatorsHost, ref: str, refs: _ContainsRefs, *, const_support: bool, in_resource: bool
-) -> tuple[str, object] | None:
+def _contains_ref(refs: _ContainsRefs, ref: str, *, in_resource: bool) -> tuple[str, object] | None:
     """Return the ``("$ref", index)`` pair of a local ``ref``, building the matcher of its target on first sight.
 
     A reference to another document, one inside a subschema with its own ``$id`` (a ``#`` reference there names that
     resource) and one whose target has no exact matcher give None. A target read again, also by a reference inside
     itself, takes the index it was given first.
     """
+    parser = refs.parser
     if in_resource or not _schema_refs.is_local_ref(parser, ref):
         return None
     node = _schema_refs.key_node(parser, _schema_refs.ref_path(parser, ref))
@@ -1385,11 +1364,7 @@ def _contains_ref(
         index = refs.indexes[node] = len(refs.matchers)
         refs.matchers.append(())
         target = _schema_refs.load_ref_schema_object(parser, ref)
-        if (
-            target_matcher := _contains_subschema_matcher(
-                parser, refs, schema=target, const_support=const_support, in_resource=False
-            )
-        ) is None:
+        if (target_matcher := _contains_subschema_matcher(refs, schema=target, in_resource=False)) is None:
             return None
         refs.matchers[index] = target_matcher
     return ("$ref", index)
