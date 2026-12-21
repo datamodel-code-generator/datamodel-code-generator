@@ -658,11 +658,8 @@ def _prepare_python_patterns(
     """Prepare selected Python patterns using the existing runtime-expression import machinery."""
     _prepare_field_python_pattern(field, prefix, prepared)
     for data_type in field.data_type.all_data_types:
-        if data_type.kwargs and (
-            pattern := _compiled_python_pattern(data_type.kwargs.get("pattern"), data_type, prefix, prepared, field)
-        ):
-            data_type.kwargs["pattern"] = pattern
-            data_type._set_runtime_expression_imports((*data_type.runtime_expression_imports, pattern.import_))  # noqa: SLF001
+        if data_type.kwargs:
+            _compiled_python_pattern(data_type.kwargs.get("pattern"), data_type, prefix, prepared, field)
 
 
 def _copy_alias_data_type(

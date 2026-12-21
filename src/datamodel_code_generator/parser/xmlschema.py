@@ -1771,11 +1771,23 @@ class XMLSchemaParser(JsonSchemaParser):
         """Prepare XML expressions once so repeated field import collection stays constant time."""
         # Share immutable expressions within this generation without retaining schemas in a global cache.
         prepared_patterns: dict[str, PythonRuntimeExpression] = {}
+        set_type_expressions = self._graph_builder.set_type_expressions
         for model in self.results:
             for field in model.fields:
                 if (prepare_patterns := field.PREPARE_PYTHON_PATTERNS) is not None:
                     # Only combined XSD patterns use this prefix; single patterns keep their existing representation.
                     prepare_patterns(field, r"(?=\A", prepared_patterns)
+                    for data_type in field.data_type.all_data_types:
+                        if (
+                            data_type.kwargs
+                            and isinstance(pattern := data_type.kwargs.get("pattern"), str)
+                            and (compiled := prepared_patterns.get(pattern)) is not None
+                        ):
+                            set_type_expressions(
+                                data_type,
+                                kwargs={**data_type.kwargs, "pattern": compiled},
+                                runtime_expression_imports=(*data_type.runtime_expression_imports, compiled.import_),
+                            )
 
 
 __all__ = ["XMLSchemaParser", "convert_xml_schema_data", "detect_xmlschema_version", "is_xml_schema_text"]
