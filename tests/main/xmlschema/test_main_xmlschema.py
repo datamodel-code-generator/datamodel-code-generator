@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import codecs
 import json
-import warnings
 from contextlib import nullcontext
 from datetime import datetime, timezone
 from functools import partial
@@ -26,7 +25,7 @@ from datamodel_code_generator.parser.xmlschema import (
     _read_xml_text,
     convert_xml_schema_data,
 )
-from tests.conftest import assert_output
+from tests.conftest import assert_output, capture_warnings
 from tests.main.conftest import (
     BACKEND_GOLDEN_CASES,
     BACKEND_GOLDEN_TARGET_ARGS,
@@ -396,8 +395,7 @@ def test_main_xmlschema_named_simple_type_defaults_take_their_type(
     fixed value are read the same way. The text stayed as written: a date default under the presets held a ``str``, and
     the list default could not build the model without a preset. The presets drop the pattern of the date and say so.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             output_file,
             XML_SCHEMA_DATA_PATH / "named_simple_type_defaults.xsd",
@@ -513,8 +511,7 @@ def test_main_xmlschema_output_model_types(
     output_model_type: str,
     expected_name: str,
 ) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             output_file,
             XML_SCHEMA_DATA_PATH / "advanced_constructs.xsd",
@@ -977,8 +974,7 @@ def test_xmlschema_compiled_pattern_alias_without_regex_engine(output_file: Path
     engine. Combined XSD patterns are compiled for every target, ``2`` included, so they need Pydantic 2.8, from which
     they validate without a config. ``--field-constraints`` keeps the compiled pattern in ``Field()``.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             output_file,
             XML_SCHEMA_DATA_PATH / "pattern_alternatives_simple.xsd",
@@ -1286,8 +1282,7 @@ def test_main_xmlschema_attribute_ref_type_scope(output_file: Path, name: str, m
     of that name.
     """
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             output_file,
             XML_SCHEMA_DATA_PATH / "attribute_ref_scope" / f"{name}.xsd",
@@ -1484,8 +1479,7 @@ def test_main_xmlschema_warn_invalid_duration_defaults(output_file: Path) -> Non
     The type is read through restrictions of named and inline simple types; strings, lists, simple content, an
     untyped attribute and a restriction of itself are not read as durations.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             output_file,
             XML_SCHEMA_DATA_PATH / "invalid_duration_defaults.xsd",

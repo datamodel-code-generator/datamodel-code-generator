@@ -23,7 +23,7 @@ from datamodel_code_generator.config import GenerateConfig
 from datamodel_code_generator.deprecations import cli_migration_warning_scope
 from datamodel_code_generator.reference import get_last_word_singular_name, get_singular_name
 from datamodel_code_generator.util import load_toml
-from tests.conftest import assert_output
+from tests.conftest import assert_output, capture_warnings
 from tests.main.conftest import DATA_PATH, run_main_with_args
 
 if TYPE_CHECKING:
@@ -49,8 +49,7 @@ def test_migration_notices_real_generation(selection: str, entry: str, tmp_path:
     }[entry]
     if entry != "cli" or selection == "empty":
         (tmp_path / "pyproject.toml").write_text(f"[{table}]\n{source.read_text(encoding='utf-8')}", encoding="utf-8")
-    with chdir(tmp_path), warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", FutureWarning)
+    with chdir(tmp_path), capture_warnings(FutureWarning) as recorded:
         if entry == "api":
             values = {key.replace("-", "_"): value for key, value in load_toml(source).items()}
             values.pop("input")
@@ -92,8 +91,7 @@ def test_migration_notices_batch_deduplicated(selection: str, tmp_path: Path) ->
         f"[tool.datamodel-codegen.jobs.second]\n{source.replace('output.py', 'second.py')}",
         encoding="utf-8",
     )
-    with chdir(tmp_path), warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", FutureWarning)
+    with chdir(tmp_path), capture_warnings(FutureWarning) as recorded:
         run_main_with_args(["--all-jobs"], use_builtin_default_formatter=False)
     messages = [str(item.message) for item in recorded if item.category is FutureWarning]
     assert_output("\n".join(messages), name="warnings", varies_with=NOTICE_FACTS)
@@ -154,8 +152,7 @@ def test_optional_dependency_notices_real_generation(kind: str, entry: str, tmp_
         "custom-template": (DATA_PATH / "jsonschema" / "migration_notice.json", "jsonschema"),
     }[kind]
     template_dir = DATA_PATH / "templates" if kind == "custom-template" else None
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", FutureWarning)
+    with capture_warnings(FutureWarning) as recorded:
         if entry == "api":
             generate(
                 schema,
@@ -190,8 +187,7 @@ def test_optional_dependency_notices_deduplicated_in_one_cli_invocation(tmp_path
         f'[tool.datamodel-codegen.jobs.second]\n{job}output = "second.py"\n',
         encoding="utf-8",
     )
-    with chdir(tmp_path), warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", FutureWarning)
+    with chdir(tmp_path), capture_warnings(FutureWarning) as recorded:
         run_main_with_args(["--all-jobs"], use_builtin_default_formatter=False)
     assert_output(_optional_dependency_notices(recorded), name="notices")
 
@@ -222,8 +218,7 @@ def test_genson_notice_for_installed_requirements(
     (tmp_path / "latin-1.0.dist-info").mkdir()
     (tmp_path / "latin-1.0.dist-info" / "METADATA").write_bytes(b"Name: latin\nVersion: 1\nSummary: caf\xe9\n")
     monkeypatch.syspath_prepend(str(tmp_path))
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", FutureWarning)
+    with capture_warnings(FutureWarning) as recorded:
         generate({"a": 1}, config=GenerateConfig(input_file_type="dict", formatters=["builtin"]))
     assert_output(_optional_dependency_notices(recorded), name="notices")
 
@@ -243,8 +238,7 @@ def test_migration_notices_name_the_code_that_called_generate(monkeypatch: pytes
 
     def notices(*module_filters: str) -> list[warnings.WarningMessage]:
         sys.modules.pop("notice_caller", None)
-        with warnings.catch_warnings(record=True) as recorded:
-            warnings.simplefilter("always", FutureWarning)
+        with capture_warnings(FutureWarning) as recorded:
             for module in module_filters:
                 warnings.filterwarnings("ignore", category=FutureWarning, module=module)
             try:
@@ -272,8 +266,7 @@ def test_cli_notices_name_the_package(tmp_path: Path) -> None:
     """
     (schema := tmp_path / "schema.json").write_text('{"type": "object", "properties": {"a": {"type": "string"}}}')
     args = ["--input", str(schema), "--input-file-type", "jsonschema", "--output-model-type", "pydantic_v2.BaseModel"]
-    with chdir(tmp_path), warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with chdir(tmp_path), capture_warnings() as recorded:
         run_main_with_args([*args, "--output", str(tmp_path / "models.py")])
     package = Path(inspect.getfile(generate)).parent
     notice = next(item for item in recorded if "--use-annotated is recommended" in str(item.message))
@@ -361,8 +354,7 @@ def inflect_install(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Callable
 
 def _generate_item_names(input_path: Path, **options: object) -> tuple[str, list[str]]:
     """Generate ``input_path`` with ``options`` and return the models and the item name notices it warned."""
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", FutureWarning)
+    with capture_warnings(FutureWarning) as recorded:
         models = generate(
             input_path,
             config=GenerateConfig.model_validate({

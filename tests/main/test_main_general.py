@@ -90,6 +90,7 @@ from tests.conftest import (
     assert_runtime_import_package,
     assert_warnings_contain,
     assert_warnings_do_not_contain,
+    capture_warnings,
     freeze_time,
     validate_generated_code,
 )
@@ -373,8 +374,7 @@ def test_parser_run_context_preserves_subclass_lifecycle_hooks(tmp_path: Path) -
         suppress_parse_warnings=True,
     )
     parser.events.append(f"preserve:{parser.run_context.preserve_circular_root_models}")
-    with warnings.catch_warnings(record=True) as warning_records:
-        warnings.simplefilter("always")
+    with capture_warnings() as warning_records:
         generated = parser.parse()
     parser.dispose()
     parser.configure_run_context()
@@ -808,8 +808,7 @@ def test_a_deep_copied_type_keeps_the_msgspec_union_hint(monkeypatch: pytest.Mon
 
     monkeypatch.setenv(CHECK_MODEL_GRAPH_ENV, "0")
     model_types = get_data_model_types(DataModelType.MsgspecStruct, PythonVersion.PY_310)
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         CopyingParser(
             OPEN_API_DATA_PATH / "msgspec_enum_unions.yaml",
             formatters=[Formatter.BUILTIN],
@@ -1450,8 +1449,7 @@ def test_standard_preset_enums_read_as_their_const(output_model_type: str, date:
 
     The 20261017 presets keep each enum class, as in 0.86.0.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "enum_const_positions.json",
@@ -4671,8 +4669,7 @@ def test_type_overrides_for_target(output_file: Path, target_python_version: str
 
     The overrides no model uses are reported as keys that matched nothing.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "type_overrides_target.json",
@@ -6739,15 +6736,13 @@ def test_generate_does_not_warn_for_non_existing_path_string_on_failure(tmp_path
         "~this-user-should-not-exist-20260703/schema.json",
     )
     for failed_input in failed_inputs:
-        with warnings.catch_warnings(record=True) as warning_records:
-            warnings.simplefilter("always")
-            with pytest.raises(Error):
-                generate(
-                    input_=failed_input,
-                    input_file_type=InputFileType.Json,
-                    disable_timestamp=True,
-                    formatters=[],
-                )
+        with capture_warnings() as warning_records, pytest.raises(Error):
+            generate(
+                input_=failed_input,
+                input_file_type=InputFileType.Json,
+                disable_timestamp=True,
+                formatters=[],
+            )
         assert_warnings_do_not_contain(
             warning_records,
             "pass a `Path` object to read it as a file",
@@ -7477,12 +7472,10 @@ def test_generate_with_dict_xmlschema_raises_error() -> None:
 
 
 def test_generate_with_dict_openapi_validation_warns() -> None:
-    import warnings
 
     from tests.data.dict_input import openapi_dict
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         run_generate_and_assert(
             input_=openapi_dict,
             input_file_type=InputFileType.OpenAPI,
@@ -8094,8 +8087,7 @@ def test_option_warning_as_error_fails_the_run(
 
 
 def test_use_annotated_no_warning_with_flag(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "simple_string.json",
@@ -8106,8 +8098,7 @@ def test_use_annotated_no_warning_with_flag(output_file: Path) -> None:
 
 
 def test_use_annotated_no_warning_with_no_flag(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "simple_string.json",
@@ -8185,8 +8176,7 @@ def test_builtin_preset_formatter_selection(
     formatters: list[str],
     output_file: Path,
 ) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", FutureWarning)
+    with capture_warnings(FutureWarning) as recorded:
         run_main_with_args(
             [
                 "--input",
@@ -8212,8 +8202,7 @@ def test_builtin_preset_formatter_selection(
 @pytest.mark.parametrize("api", [False, True])
 def test_formatter_policy_warning(mode: str, api: bool, output_file: Path) -> None:
     preset = {"old-preset": "standard-py310-20260826", "new-preset": "standard-py310-20260909"}.get(mode)
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", FutureWarning)
+    with capture_warnings(FutureWarning) as recorded:
         if api:
             generate(
                 JSON_SCHEMA_DATA_PATH / "person.json",
@@ -8254,8 +8243,7 @@ def test_formatter_policy_warning(mode: str, api: bool, output_file: Path) -> No
 @pytest.mark.parametrize("override", [False, True])
 def test_formatter_policy_pyproject(mode: str, override: bool, output_file: Path, tmp_path: Path) -> None:
     shutil.copyfile(DATA_PATH / "config" / "formatter_policy" / f"{mode}.toml", tmp_path / "pyproject.toml")
-    with chdir(tmp_path), warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", FutureWarning)
+    with chdir(tmp_path), capture_warnings(FutureWarning) as recorded:
         run_main_with_args(
             [
                 "--input",

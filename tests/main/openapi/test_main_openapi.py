@@ -12,7 +12,6 @@ import platform
 import re
 import shutil
 import sys
-import warnings
 from collections import defaultdict
 from http import HTTPStatus
 from pathlib import Path
@@ -62,6 +61,7 @@ from tests.conftest import (
     assert_output,
     assert_warnings_contain,
     assert_warnings_do_not_contain,
+    capture_warnings,
     freeze_time,
     validate_generated_code,
 )
@@ -704,8 +704,7 @@ def test_main_openapi_discriminator_msgspec_default(input_file: str, output_file
     The warnings say what the option does with each untagged union. Of two unions that tag one struct by different
     properties the option tags the first declared, also where the run without it tags the other by a const.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_openapi(
             output_file,
             OPEN_API_DATA_PATH / input_file,
@@ -752,8 +751,7 @@ def test_main_openapi_discriminator_variant_tag_warnings(
     The reused msgspec variant ``Kitten`` would inherit the tag field of ``Cat``, which msgspec refuses beside a tag,
     so it declares the fields of ``Cat`` itself and is tagged like the other variants.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_openapi(
             output_file,
             OPEN_API_DATA_PATH / f"{input_name}.yaml",
@@ -821,8 +819,7 @@ def test_main_openapi_discriminator_reuse_variant_mapping(output_file: Path, nam
     """
     import msgspec
 
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_openapi(
             output_file,
             OPEN_API_DATA_PATH / f"{name}.yaml",
@@ -944,8 +941,7 @@ def test_main_openapi_discriminator_same_name_documents(output_file: Path) -> No
     into the holder of the same name, as released, and decodes the tags that holder maps.
     """
     name = "discriminator_same_name_documents"
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_openapi(
             output_file,
             OPEN_API_DATA_PATH / name / "main.yaml",
@@ -972,8 +968,7 @@ def test_main_openapi_discriminator_same_name_documents(output_file: Path) -> No
 
 
 def test_main_openapi_msgspec_union_tag_clashes(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_openapi(
             output_file,
             "msgspec_union_tag_clashes.yaml",
@@ -1078,8 +1073,7 @@ def test_main_openapi_msgspec_nullable_enum(
     whether or not the enums share a value, leaves out the `None` member of the other enums and keeps their other
     members.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_openapi(
             output_file,
             OPEN_API_DATA_PATH / input_file,
@@ -1109,8 +1103,7 @@ def test_main_openapi_msgspec_enum_unions(stem: str, output_file: Path) -> None:
     A union that names an alias msgspec refuses on its own is reported by that alias; Literal values beside str, an
     int Enum beside a str Enum and members of other types decode.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_openapi(
             output_file,
             "msgspec_enum_unions.yaml",
@@ -1156,8 +1149,7 @@ def test_main_openapi_msgspec_enum_unions_subclass_values() -> None:
             },
         },
     }
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_generate_and_assert(
             input_={
                 "openapi": "3.1.0",
@@ -1208,8 +1200,7 @@ def test_main_openapi_enum_const_positions(output_model: str, extra_args: list[s
     Under --use-single-value-enum-as-const each of them is the const, and a body gets no model of its own, as a body
     written as a const.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         _run_openapi(
             output_file,
             "enum_const_positions.yaml",
@@ -1237,8 +1228,7 @@ def test_main_openapi_single_value_enum_as_const_nullable_beside_const(output_mo
 
     A const does not carry nullable, so such an enum keeps its class, as a nullable one-value enum does.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         _run_openapi(
             output_file,
             "enum_const_nullable.yaml",
@@ -1259,8 +1249,7 @@ def test_main_openapi_single_value_enum_as_const_nullable_beside_const(output_mo
 
 
 def test_main_openapi_enum_const_unsatisfiable(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         _run_openapi(
             output_file,
             "enum_const_unsatisfiable.yaml",
@@ -1357,8 +1346,7 @@ def test_main_openapi_msgspec_untagged_unions_modules(name: str, output_dir: Pat
     module is generated first, also where an earlier module tags by a const a union of the same struct that the option
     leaves untagged.
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_openapi(
             output_dir,
             OPEN_API_DATA_PATH / f"discriminator_{name}.yaml",
@@ -1398,8 +1386,7 @@ def test_main_openapi_msgspec_tagged_base_redefined_field(output_dir: Path) -> N
     import msgspec
 
     name = "discriminator_msgspec_tagged_base_redefined_field"
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_openapi(
             output_dir,
             OPEN_API_DATA_PATH / f"{name}.yaml",
@@ -2076,8 +2063,7 @@ def test_main_invalid_dotted_schema_name_stdout(capsys: pytest.CaptureFixture[st
 
 @pytest.mark.isolate_builtin_formatter_config
 def test_main_invalid_dotted_schema_name_stdout_model_name_map_warnings(capsys: pytest.CaptureFixture[str]) -> None:
-    with freeze_time(TIMESTAMP), warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with freeze_time(TIMESTAMP), capture_warnings() as recorded:
         _run_openapi(
             None,
             "invalid_dotted_schema_name.yaml",
@@ -2095,8 +2081,7 @@ def test_main_invalid_dotted_schema_name_stdout_model_name_map_warnings(capsys: 
 @pytest.mark.isolate_builtin_formatter_config
 def test_main_invalid_dotted_schema_name_stdout_late_pass_warnings(capsys: pytest.CaptureFixture[str]) -> None:
     """Report the warnings of the last passes once, though stdout output parses the input again (#6926)."""
-    with freeze_time(TIMESTAMP), warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with freeze_time(TIMESTAMP), capture_warnings() as recorded:
         _run_openapi(
             None,
             "invalid_dotted_schema_name_late_warnings.yaml",
@@ -4751,8 +4736,7 @@ def test_main_openapi_nullable_map_value_import_cycle(output_dir: Path) -> None:
 
 
 def test_main_openapi_nullable_map_value_import_cycle_warnings(output_dir: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_openapi(
             output_dir,
             "nullable_map_value_cycle.yaml",
@@ -5615,8 +5599,7 @@ def test_main_openapi_json_pointer(output_file: Path) -> None:
 
 
 def test_main_openapi_json_pointer_through_scalar(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as warning_records:
-        warnings.simplefilter("always", DanglingRefWarning)
+    with capture_warnings(DanglingRefWarning) as warning_records:
         _run_openapi(output_file, "json_pointer_through_scalar.yaml")
 
     assert_warnings_contain(warning_records, "#/x-ext/k/j", "#/x-ext/items/0/j")
@@ -7482,8 +7465,7 @@ def test_main_openapi_allof_no_merge_constraint_type_shape(
 
     A UUID takes no length, so the ``minLength`` beside a reference to one is left out with a warning.
     """
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_openapi(
             output_file,
             "allof_no_merge_constraint_type_shape.yaml",
@@ -8126,8 +8108,7 @@ def test_main_openapi_allof_with_required_inherited_edge_cases(output_file: Path
 
 
 def test_main_openapi_allof_with_required_inherited_coverage(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         _run_openapi(output_file, "allof_with_required_inherited_coverage.yaml")
         # Verify the warning was raised for $ref combined with constraints
         assert_warnings_contain(w, "allOf combines $ref")
@@ -8219,8 +8200,7 @@ def test_main_openapi_discriminator_constructor_order(
     output_model_type: str,
     extra_args: list[str],
 ) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_openapi(
             output_file,
             "discriminator.yaml",
@@ -9535,8 +9515,7 @@ def test_main_openapi_msgspec_use_union_operator(output_file: Path) -> None:
 
 
 def test_main_openapi_msgspec_anyof(min_version: str, output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_openapi(
             output_file, "anyof.yaml", "--output-model-type", "msgspec.Struct", "--target-python-version", min_version
         )
@@ -11083,8 +11062,7 @@ def test_main_openapi_read_only_write_only_variant_graph(
     output_model_type: str,
     expected_name: str,
 ) -> None:
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_openapi(
             output_file,
             "read_only_write_only_variant_graph.yaml",
@@ -11322,8 +11300,7 @@ def test_main_openapi_read_only_write_only_variant_graph_default(output_file: Pa
     ``ApiInlineObjectUnionRequestModel1`` and ``ApiInlineObjectUnionModel``, which msgspec cannot decode, as no branch
     requires a tag value.
     """
-    with warnings.catch_warnings(record=True):
-        warnings.simplefilter("always")
+    with capture_warnings():
         _run_openapi(
             output_file,
             "read_only_write_only_variant_graph.yaml",
@@ -11547,8 +11524,7 @@ def test_main_openapi_collapse_root_models_parent_wrapper_referenced_twice(
     Every holder of the wrapper follows the parent decision taken at the first one, so the wrapper does not stay
     beside the renamed model as a model or alias that refers to itself.
     """
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_openapi(
             output_file,
             COLLAPSE_NAME_STRATEGY_DATA_PATH / "two_holders.yaml",
@@ -11758,8 +11734,7 @@ def test_main_openapi_collapse_shared_parent_wrappers_modular(
     module than its inner model is collapsed in every holder, and a wrapper that no rename gave a name of its own
     leaves the output, also where a duplicate holder that reuse made a subclass still names it.
     """
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_openapi(
             output_dir,
             COLLAPSE_NAME_STRATEGY_DATA_PATH / input_name,
@@ -11900,8 +11875,7 @@ def test_main_openapi_collapse_shared_parent_wrappers(
     first holder does, and the wrapper leaves the output. Without a rename every holder references the inner model
     either way, also where a model-level type override replaces a later holder.
     """
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded_warnings:
         _run_openapi(
             output_file,
             COLLAPSE_NAME_STRATEGY_DATA_PATH / input_name,
@@ -13058,12 +13032,10 @@ def test_main_openapi_paths_parameters_object_is_a_path_item(output_file: Path) 
     [pytest.param("paths", "schemas", "/pets*", id="paths"), pytest.param("schemas", "paths", "Pet", id="schemas")],
 )
 def test_main_openapi_include_option_warning_without_its_scope(scope: str, other_scope: str, pattern: str) -> None:
-    import warnings
 
     from datamodel_code_generator.__main__ import main
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
+    with capture_warnings() as w:
         main([
             "--input",
             str(OPEN_API_DATA_PATH / "body_and_parameters.yaml"),
@@ -13685,8 +13657,7 @@ def test_main_openapi_object_documents_loaded_by_pointer_parse_again(
     generation is recorded, so the second one of the formatter parity check is left out.
     """
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_openapi(output_file, _HELD_AFTER_POINTER / input_name, *_HELD_AFTER_POINTER_ARGS, *extra_args)
     assert_output(
         "".join(
@@ -13757,8 +13728,7 @@ def test_main_openapi_api_scope_name_map_spellings(
     `#/components/schemas/Line Item` matches no model, as in 0.89.0; with it the key names the component in either
     spelling and renames it.
     """
-    with warnings.catch_warnings(record=True) as warning_records:
-        warnings.simplefilter("always")
+    with capture_warnings() as warning_records:
         _run_openapi(
             output_file,
             "escaped_ref_pointers.yaml",
@@ -14037,8 +14007,7 @@ def test_discriminator_different_field_aliases(
 def test_discriminator_field_aliases_msgspec(output_file: Path, entrypoint: str, tagged_unions: bool) -> None:
     fixture_dir = OPEN_API_DATA_PATH / "discriminator_field_aliases"
     aliases_path = fixture_dir / "different_aliases.json"
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         if entrypoint == "cli":
             _run_openapi(
                 output_file,
@@ -14221,8 +14190,7 @@ def test_numeric_union_preserves_nullable_warning(output_file: Path, entrypoint:
     from datamodel_code_generator.enums import VersionMode
 
     source = OPEN_API_DATA_PATH / "type_union_nullable.json"
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", DeprecationWarning)
+    with capture_warnings(DeprecationWarning) as recorded:
         if entrypoint == "cli":
             _run_openapi(
                 output_file,
@@ -15151,8 +15119,7 @@ def test_main_openapi_merge_shared_variant_tags_limits(output_file: Path, name: 
     reuse writes ``Kitties`` with ``Cat`` for the equal ``Kitty``, which it maps to ``kitty``, so ``Cat`` takes ``cat``
     and ``kitty`` and no other tag.
     """
-    with warnings.catch_warnings(record=True) as records:
-        warnings.simplefilter("always")
+    with capture_warnings() as records:
         _run_openapi(
             output_file,
             OPEN_API_DATA_PATH / f"{name}.yaml",
@@ -16059,8 +16026,7 @@ def test_name_allof_union_members_after_branches_beside_a_resolver_that_names_mo
     class NamingParser(OpenAPIParser):
         _model_resolver_factory = staticmethod(NamingResolver)
 
-    with warnings.catch_warnings(record=True) as records:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as records:
         output = NamingParser(
             OPEN_API_DATA_PATH / "allof_union_members.yaml",
             name_allof_union_members_after_branches=True,
@@ -16117,8 +16083,7 @@ def test_main_openapi_binary_request_body_pattern_warning(
         encoding="utf-8",
     )
     refused = pattern == "^.{1,2097152}" and target_pydantic_version != "2.14"
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         _run_openapi(
             output_file,
             input_file,

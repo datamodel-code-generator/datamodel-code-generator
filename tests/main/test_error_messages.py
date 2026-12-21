@@ -44,6 +44,7 @@ from tests.conftest import (
     assert_output,
     assert_warnings_contain,
     assert_warnings_do_not_contain,
+    capture_warnings,
     stored_expected,
 )
 from tests.main.conftest import (
@@ -1985,8 +1986,7 @@ def test_schema_version_warnings_name_location(
     reads the exclusive bounds as OpenAPI 3.0 does (#4980). A boolean subschema warns where its version has no boolean
     schemas, except where Draft 4 accepts a boolean (``additionalProperties``, ``additionalItems``).
     """
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             output_file,
             MALFORMED_DATA_PATH / fixture_name,
@@ -2005,8 +2005,7 @@ def test_schema_version_lenient_mode_names_no_nested_location(
     output_file: Path,
 ) -> None:
     """Lenient mode warns about no version-specific feature of a subschema (#4980)."""
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             output_file,
             MALFORMED_DATA_PATH / fixture_name,
@@ -2223,8 +2222,7 @@ def test_pass_warnings_name_the_package_once_traced(
     monkeypatch.setattr(debug_tracing.tracer, "DISABLED", True)
 
     def warned(*filters: str) -> list[warnings.WarningMessage]:
-        with warnings.catch_warnings(record=True) as records:
-            warnings.simplefilter("always")
+        with capture_warnings() as records:
             for module in filters:
                 warnings.filterwarnings("ignore", module=module)
             generate(
@@ -2379,8 +2377,7 @@ def test_dangling_ref_warning_is_not_duplicated_by_stdout_repair() -> None:
         formatters=[Formatter.BUILTIN],
     ).model_copy(update={"repair_invalid_dotted_stdout": True})
 
-    with warnings.catch_warnings(record=True) as warning_records:
-        warnings.simplefilter("always", DanglingRefWarning)
+    with capture_warnings(DanglingRefWarning) as warning_records:
         generate(schema, config=config)
 
     dangling_warnings = [warning for warning in warning_records if warning.category is DanglingRefWarning]

@@ -50,6 +50,7 @@ from tests.conftest import (
     assert_generate_wrote_file,
     assert_inputs_not_mutated,
     assert_warnings_contain,
+    capture_warnings,
     freeze_time,
     validate_generated_code,
 )
@@ -946,8 +947,7 @@ def run_generate_file_and_assert(
                 **generate_options,
             )
         else:
-            with warnings.catch_warnings(record=True) as warning_records:
-                warnings.simplefilter("always")
+            with capture_warnings() as warning_records:
                 generate(
                     input_=input_,
                     **generate_options,

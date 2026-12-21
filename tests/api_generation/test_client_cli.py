@@ -19,7 +19,7 @@ from tests.api_generation.support.client_generation import (
     client_generate_options,
     prepare_client_case,
 )
-from tests.conftest import assert_generated_modules_output, assert_output
+from tests.conftest import assert_generated_modules_output, assert_output, capture_warnings
 from tests.main.conftest import run_main_and_assert, run_main_with_args, run_main_with_system_exit
 
 DATA = Path(__file__).parents[1] / "data"
@@ -977,8 +977,7 @@ def test_client_cli_shadowed_module(tmp_path: Path, monkeypatch: pytest.MonkeyPa
         ("unchanged", [], Exit.OK),
         ("check", ["--check"], Exit.DIFF),
     ):
-        with warnings.catch_warnings(record=True) as recorded:
-            warnings.simplefilter("always", UserWarning)
+        with capture_warnings(UserWarning) as recorded:
             run_main_with_args(["--input", "options.yaml", *DOC_OPTIONS, *options], expected_exit=expected_exit)
         lines.append(f"# {run} run")
         lines.extend(
@@ -1066,8 +1065,7 @@ def test_client_cli_leftover_files_jobs(tmp_path: Path, monkeypatch: pytest.Monk
     for name in (*names, "client/_generated_docs/README.md"):
         (path := tmp_path / name).parent.mkdir(exist_ok=True)
         path.touch()
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded:
         run_main_with_args(["--all-jobs"])
     assert_output(
         "".join(f"{item.category.__name__}: {item.message}\n" for item in recorded),

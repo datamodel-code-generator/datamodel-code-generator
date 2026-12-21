@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import warnings
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -20,6 +19,7 @@ from tests.conftest import (
     assert_output,
     assert_warnings_contain,
     assert_warnings_do_not_contain,
+    capture_warnings,
 )
 from tests.main.conftest import (
     BACKEND_GOLDEN_CASES,
@@ -36,8 +36,7 @@ if TYPE_CHECKING:
 
 
 def test_serialized_decimal_defaults_warn_without_changing_output(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded_warnings:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
@@ -93,8 +92,7 @@ def test_deserialize_decimal_defaults(
     output_model_type: str,
     output_file: Path,
 ) -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded_warnings:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
@@ -134,8 +132,7 @@ def test_serialized_decimal_defaults_disable_warnings(output_file: Path) -> None
 
 
 def test_deserialize_decimal_defaults_respects_type_mapping(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded_warnings:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
@@ -159,8 +156,7 @@ def test_deserialize_decimal_defaults_respects_type_mapping(output_file: Path) -
 
 
 def test_deserialize_decimal_defaults_respects_type_override(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded_warnings:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
@@ -187,8 +183,7 @@ def test_deserialize_decimal_defaults_respects_type_override(output_file: Path) 
 
 
 def test_deserialize_decimal_defaults_scalar_scope(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded_warnings:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "serialized_decimal_default_scope.json",
@@ -224,8 +219,7 @@ def test_deserialize_decimal_defaults_ignores_collapsed_root_models(
     deserialize_args: list[str],
     output_file: Path,
 ) -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded_warnings:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "collapse_root_models_decimal_defaults.json",
@@ -251,8 +245,7 @@ def test_deserialize_decimal_defaults_ignores_collapsed_root_models(
 
 
 def test_deserialize_decimal_defaults_type_alias(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded_warnings:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "serialized_decimal_default_alias.json",
@@ -275,8 +268,7 @@ def test_deserialize_decimal_defaults_type_alias(output_file: Path) -> None:
 
 
 def test_deserialize_decimal_defaults_condecimal_collision(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded_warnings:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "serialized_decimal_default_condecimal_collision.json",
@@ -312,8 +304,7 @@ def test_condecimal_constraints_alias_decimal_without_defaults(output_file: Path
 
 
 def test_deserialize_decimal_defaults_with_decimal_multiple_of(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded_warnings:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "serialized_decimal_default_multiple_of.json",
@@ -337,8 +328,7 @@ def test_deserialize_decimal_defaults_with_decimal_multiple_of(output_file: Path
 
 @pytest.mark.parametrize("alias_source", ["import", "type"])
 def test_deserialize_decimal_defaults_reuses_existing_alias(alias_source: str, output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded_warnings:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / f"serialized_decimal_default_alias_from_{alias_source}.json",
@@ -364,8 +354,7 @@ def test_deserialize_decimal_defaults_reuses_existing_alias(alias_source: str, o
 
 
 def test_deserialize_decimal_defaults_preserves_python_decimal_override(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded_warnings:
         run_generate_file_and_assert(
             input_path=JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
             output_path=output_file,
@@ -397,8 +386,7 @@ def test_native_decimal_default_override_resolves_field_collision(
     output_file: Path,
     deserialize_default_values: tuple[DefaultValueType, ...],
 ) -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", DefaultValueTypeWarning)
+    with capture_warnings(DefaultValueTypeWarning) as recorded_warnings:
         run_generate_file_and_assert(
             input_path=JSON_SCHEMA_DATA_PATH / "native_decimal_default_constrained.json",
             output_path=output_file,
@@ -420,8 +408,7 @@ def test_native_decimal_default_override_resolves_field_collision(
 
 
 def test_deserialize_decimal_defaults_respects_import_override(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded_warnings:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
@@ -462,8 +449,7 @@ def test_deserialize_decimal_defaults_respects_condecimal_import_override(output
 
 
 def test_deserialize_decimal_defaults_bounded_warning(output_file: Path) -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded_warnings:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "serialized_decimal_default_collision.json",
@@ -521,8 +507,7 @@ def test_serialized_decimal_defaults_preset(
     warning_fragment: str,
     output_file: Path,
 ) -> None:
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        warnings.simplefilter("always", UserWarning)
+    with capture_warnings(UserWarning) as recorded_warnings:
         run_main_case(
             output_file,
             JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",

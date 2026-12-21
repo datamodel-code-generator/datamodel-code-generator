@@ -5,7 +5,6 @@ from __future__ import annotations
 import ast
 import json
 import sys
-import warnings
 from contextlib import nullcontext
 from typing import TYPE_CHECKING
 
@@ -15,7 +14,7 @@ from graphql import build_schema, graphql_sync
 
 from datamodel_code_generator import DataModelType
 from datamodel_code_generator.__main__ import Exit
-from tests.conftest import assert_output
+from tests.conftest import assert_output, capture_warnings
 from tests.main.conftest import (
     BUILTIN_ARGS,
     BUILTIN_NO_TS_ARGS,
@@ -96,8 +95,7 @@ def test_main_graphql_msgspec_field_type_collision_list(output_file: Path) -> No
 
 def test_main_graphql_msgspec_unions(output_file: Path) -> None:
     """Report a GraphQL union of several msgspec Structs, which msgspec cannot decode untagged."""
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             output_file,
             GRAPHQL_DATA_PATH / "msgspec_unions.graphql",

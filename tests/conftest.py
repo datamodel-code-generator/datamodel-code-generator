@@ -11,6 +11,7 @@ import shlex
 import socket
 import sys
 import time
+import warnings
 from collections import Counter, deque
 from collections.abc import Callable, Generator, Mapping, Sequence
 from contextlib import contextmanager
@@ -91,7 +92,6 @@ from tests.units import (
 )
 
 if TYPE_CHECKING:
-    import warnings
     from collections.abc import Iterable
 
     from scripts.os_selection import Selection
@@ -2932,6 +2932,16 @@ def mock_httpx_get(mocker: Any) -> HttpxGetMockFactory:
         return httpx_get_mock
 
     return _mock_httpx_get
+
+
+@contextmanager
+def capture_warnings(
+    category: type[Warning] = Warning,
+) -> Generator[list[warnings.WarningMessage], None, None]:
+    """Record warnings of ``category`` with ``warnings.simplefilter("always", category)``."""
+    with warnings.catch_warnings(record=True) as recorded_warnings:
+        warnings.simplefilter("always", category)
+        yield recorded_warnings
 
 
 def assert_warnings_contain(recorded_warnings: list[warnings.WarningMessage], *expected_messages: str) -> None:

@@ -11,13 +11,12 @@ from __future__ import annotations
 
 import contextlib
 import re
-import warnings
 from typing import TYPE_CHECKING
 
 import msgspec
 import pytest
 
-from tests.conftest import assert_output
+from tests.conftest import assert_output, capture_warnings
 from tests.main.conftest import (
     BUILTIN_ARGS,
     JSON_SCHEMA_DATA_PATH,
@@ -306,8 +305,7 @@ def test_union_shape_warnings(
     does ``leaf.json`` with both options.
     """
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
+    with capture_warnings() as caught:
         run_main_case(output_file, input_path, input_file_type, [*BUILTIN_ARGS, *extra_args])
     assert_output(
         "".join(sorted({f"{item.message}\n" for item in caught if "--distribute-allof-over-" in str(item.message)})),

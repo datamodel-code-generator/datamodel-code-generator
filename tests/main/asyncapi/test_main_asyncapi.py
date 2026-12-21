@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
-import warnings
 from typing import TYPE_CHECKING
 
 import pytest
@@ -14,7 +13,13 @@ import yaml
 from datamodel_code_generator import DataModelType, InputFileType, inferred_message
 from datamodel_code_generator.__main__ import Exit
 from datamodel_code_generator.parser.asyncapi import AsyncAPIParser
-from tests.conftest import MockHttpxResponse, assert_httpx_get_kwargs, assert_output, assert_warnings_contain
+from tests.conftest import (
+    MockHttpxResponse,
+    assert_httpx_get_kwargs,
+    assert_output,
+    assert_warnings_contain,
+    capture_warnings,
+)
 from tests.main.conftest import (
     ASYNC_API_DATA_PATH,
     BACKEND_GOLDEN_CASES,
@@ -306,8 +311,7 @@ def test_main_asyncapi_v2_operation_bindings_of_subtypes_in_another_document(out
 
 def test_main_asyncapi_v2_operation_bindings_that_are_no_schema(output_file: Path) -> None:
     """Leave out the bindings of an AsyncAPI 2 operation whose Kafka `groupId` is a string, with a warning (#8295)."""
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             output_file,
             ASYNC_API_DATA_PATH / "operation_bindings_v2" / "string_group_id.yaml",
@@ -333,8 +337,7 @@ def test_main_asyncapi_v2_operation_traits_in_a_document_with_a_subtype(output_d
 
 def test_main_asyncapi_v2_operation_bindings_with_a_missing_file(output_file: Path) -> None:
     """Leave out a binding schema that refers to a missing file, with a warning, and write the rest (#8295)."""
-    with warnings.catch_warnings(record=True) as recorded:
-        warnings.simplefilter("always")
+    with capture_warnings() as recorded:
         run_main_case(
             output_file,
             ASYNC_API_DATA_PATH / "operation_bindings_v2" / "missing_file_in_a_binding.yaml",
@@ -430,8 +433,7 @@ def test_main_asyncapi_avro_date_default_with_type_override_on_the_record_name(
     """
     overrides = ["--type-overrides", json.dumps({"Root.d": "builtins.int"})]
     for extra_args in ([], overrides):
-        with warnings.catch_warnings(record=True) as recorded:
-            warnings.simplefilter("always")
+        with capture_warnings() as recorded:
             run_main_and_assert(
                 stdin_path=ASYNC_API_DATA_PATH / "avro-date-default.yaml",
                 monkeypatch=monkeypatch,

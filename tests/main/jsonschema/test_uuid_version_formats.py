@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import json
-import warnings
 from contextlib import nullcontext
 from typing import TYPE_CHECKING
 
 import pydantic
 import pytest
 
-from tests.conftest import assert_output
+from tests.conftest import assert_output, capture_warnings
 from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
@@ -119,8 +118,7 @@ def test_read_uuid6_uuid7_uuid8_formats(
     reads them as a source and a target, and --read-format-as-annotation keeps ``str``. The warnings are stored.
     """
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
+    with capture_warnings() as caught:
         run_main_case(output_file, SCHEMA, "jsonschema", [*COMMON_ARGS, *extra_args], force_exec_validation=True)
     lines = [f"warning: {warning.message}\n" for warning in caught]
     if "pydantic_v2.BaseModel" in extra_args:

@@ -15,7 +15,6 @@ import subprocess
 import sys
 import threading
 import types
-import warnings
 import weakref
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -49,6 +48,7 @@ from tests.conftest import (
     assert_generated_modules_output,
     assert_inputs_not_mutated,
     assert_output,
+    capture_warnings,
     forget_modules,
 )
 from tests.main.conftest import (
@@ -1966,8 +1966,7 @@ def test_dynamic_generation_formats_only_where_the_config_selects_formatters(
 ) -> None:
     config = GenerateConfig(use_schema_description=True, **options)
 
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
+    with capture_warnings() as caught:
         generated = (
             generate_dynamic_module(TRAILING_SPACES_SCHEMA, config=config, cache_size=0).models
             if generate_module
