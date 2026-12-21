@@ -3380,7 +3380,7 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
                 )
                 if in_annotated:
                     builder.write_field_call_in_annotated(field)
-                kept = {*counts, *table, *(() if own is None else own.set_values())}
+                kept = {*counts, *table, *field.written_constraints}
                 if dropped := {key: value for key, value in site.items() if key not in kept}:
                     mark_untaken_constraints(
                         parser,
