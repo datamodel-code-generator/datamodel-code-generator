@@ -1,0 +1,46 @@
+asyncapi: 2.6.0
+info:
+  title: Shipments
+  version: 1.0.0
+channels:
+  shipments:
+    publish:
+      bindings:
+        http:
+          type: request
+          method: GET
+          query:
+            type: object
+            properties:
+              carrier:
+                type: string
+      message:
+        payload:
+          type: object
+          properties:
+            weight:
+              type: number
+    subscribe:
+      traits:
+        - bindings:
+            kafka:
+              groupId:
+                type: string
+                enum: [warehouse]
+        - bindings:
+            kafka:
+              groupId:
+                type: string
+                enum: [returns]
+      message:
+        oneOf:
+          - payload:
+              type: object
+              properties:
+                sent:
+                  type: boolean
+          - payload:
+              type: object
+              properties:
+                returned:
+                  type: boolean

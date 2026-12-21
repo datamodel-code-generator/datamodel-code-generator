@@ -1,0 +1,29 @@
+asyncapi: 2.6.0
+info:
+  title: Payments
+  version: 1.0.0
+channels:
+  payments:
+    publish:
+      bindings:
+        kafka:
+          groupId:
+            type: string
+            enum: [ledger]
+      message:
+        payload:
+          type: object
+          properties:
+            amount:
+              type: number
+    subscribe:
+      bindings:
+        kafka:
+          groupId: ledger-group
+          clientId: ledger-client
+      message:
+        payload:
+          type: object
+          properties:
+            receipt:
+              type: string

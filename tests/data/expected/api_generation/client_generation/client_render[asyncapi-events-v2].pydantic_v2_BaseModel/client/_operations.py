@@ -38,6 +38,26 @@ OPERATION_0: Final[OperationPlan[str]] = OperationPlan(
 OPERATION_1: Final[OperationPlan[str]] = OperationPlan(
     operation_id=None,
     method='GET',
+    path='/history',
+    servers=_SERVERS_0,
+    responses=ResponseDecoder((text_branch('200', 'text/event-stream'),), ()),
+    parameters=(
+        ParameterSpec(
+            plan=ParameterPlan(
+                location='query',
+                name='since',
+                style='form',
+                explode=True,
+                required=True,
+            ),
+            codec=model_bindings.codec_1,
+        ),
+    ),
+)
+
+OPERATION_2: Final[OperationPlan[str]] = OperationPlan(
+    operation_id=None,
+    method='GET',
     path='/status',
     servers=_SERVERS_0,
     responses=ResponseDecoder((text_branch('200', 'text/event-stream'),), ()),

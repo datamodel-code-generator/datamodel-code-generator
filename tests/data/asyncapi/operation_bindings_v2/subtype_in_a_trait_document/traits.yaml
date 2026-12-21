@@ -1,0 +1,21 @@
+asyncapi: 2.6.0
+info:
+  title: Shared traits
+  version: 1.0.0
+channels: {}
+components:
+  operationTraits:
+    Kafka:
+      bindings:
+        kafka:
+          clientId:
+            type: string
+            enum: [orders-service, billing-service]
+  schemas:
+    Refunded:
+      allOf:
+        - $ref: 'orders.yaml#/components/schemas/Event'
+        - type: object
+          properties:
+            at:
+              type: string

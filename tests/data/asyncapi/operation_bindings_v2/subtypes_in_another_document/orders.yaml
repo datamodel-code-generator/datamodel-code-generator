@@ -1,0 +1,37 @@
+asyncapi: 2.6.0
+info:
+  title: Orders
+  version: 1.0.0
+channels:
+  orders:
+    subscribe:
+      bindings:
+        http:
+          type: response
+          query:
+            type: object
+            properties:
+              last:
+                $ref: '#/components/schemas/OrderEvent'
+      message:
+        payload:
+          type: object
+          properties:
+            refund:
+              $ref: refunds.yaml#/components/schemas/Refunded
+components:
+  schemas:
+    OrderEvent:
+      type: object
+      discriminator: kind
+      required: [kind]
+      properties:
+        kind:
+          type: string
+    Created:
+      allOf:
+        - $ref: '#/components/schemas/OrderEvent'
+        - type: object
+          properties:
+            total:
+              type: integer

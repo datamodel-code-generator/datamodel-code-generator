@@ -264,7 +264,8 @@ def _render(
             refusal = [f"  Error: {error}", *([f"  files {written}"] if case.get("publish") else [])]
         except RuntimeError as error:
             refusal = [f"  {formatter_refusal(error)}"]
-    lines = [f"  {line}" for line in generator_warnings(caught)]
+    # A warning names a file with the separator of the system, the report with forward slashes.
+    lines = [f"  {line}".replace("\\", "/") for line in generator_warnings(caught)]
     if refusal is not None:
         return [*lines, *refusal]
     for path in sorted(_outputs(root, before), key=Path.as_posix):

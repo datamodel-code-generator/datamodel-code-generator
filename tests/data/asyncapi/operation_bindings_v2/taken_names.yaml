@@ -1,0 +1,43 @@
+asyncapi: 2.6.0
+info:
+  title: Invoices
+  version: 1.0.0
+channels:
+  invoices:
+    subscribe:
+      bindings:
+        kafka:
+          groupId:
+            type: object
+            properties:
+              item:
+                type: object
+                properties:
+                  group:
+                    type: string
+      message:
+        payload:
+          type: object
+          properties:
+            item:
+              type: object
+              properties:
+                price:
+                  type: number
+  invoices/subscribe/kafka:
+    parameters:
+      groupId:
+        schema:
+          type: integer
+          minimum: 3
+  reminders:
+    subscribe:
+      message:
+        payload:
+          type: object
+          properties:
+            item:
+              type: object
+              properties:
+                due:
+                  type: string

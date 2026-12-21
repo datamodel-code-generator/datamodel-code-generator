@@ -30,6 +30,11 @@ class ProtocolHelpers:
         return TicksMarketSse(self._core)
 
     @cached_property
+    def history(self) -> HistorySse:
+        """The history SSE helper."""
+        return HistorySse(self._core)
+
+    @cached_property
     def status(self) -> StatusSse:
         """The status SSE helper."""
         return StatusSse(self._core)
@@ -60,6 +65,31 @@ class TicksMarketSse:
         )
 
 
+class HistorySse:
+    """The history SSE helper of channel /history."""
+
+    def __init__(self, core: ClientCore) -> None:
+        """Keep the client core the helper sends through."""
+        super().__init__()
+        self._core = core
+
+    def open(
+        self,
+        *,
+        since: str,
+        stream_options: StreamOptions | None = None,
+        options: RequestOptions | None = None,
+    ) -> EventStream[models.TickPayload]:
+        """Open the event stream of channel /history, returning once its response is a declared success."""
+        return open_events(
+            self._core,
+            _plans.STREAM_1,
+            (since,),
+            stream_options=stream_options,
+            options=options,
+        )
+
+
 class StatusSse:
     """The status SSE helper of channel /status."""
 
@@ -77,7 +107,7 @@ class StatusSse:
         """Open the event stream of channel /status, returning once its response is a declared success."""
         return open_events(
             self._core,
-            _plans.STREAM_1,
+            _plans.STREAM_2,
             (),
             stream_options=stream_options,
             options=options,

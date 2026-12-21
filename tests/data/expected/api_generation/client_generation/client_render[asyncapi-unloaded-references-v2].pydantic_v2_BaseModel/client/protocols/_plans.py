@@ -10,7 +10,7 @@ from typing import Final, Never
 import models
 
 from .._generated import model_bindings
-from .._operations import OPERATION_0
+from .._operations import OPERATION_0, OPERATION_1
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.websocket import ChannelPlan
 
@@ -21,4 +21,14 @@ SOCKET_0: Final[ChannelPlan[Never, models.QuotesSubscribePayload]] = ChannelPlan
     fingerprint='24efacd83a8ca44fd4a799b91fc5c56ad077cbbf07fea2a9da82824741f2ee36',
     send_codec='none',
     decoder=model_bindings.codec_0,
+)
+
+
+SOCKET_1: Final[ChannelPlan[Never, models.AuditedSubscribePayload]] = ChannelPlan(
+    helper_id='audited',
+    operation=OperationRef(pointer='/channels/~1audited'),
+    call=OPERATION_1,
+    fingerprint='36ffdde649011d2a00855b7284fbd7080f35c3d09cb96c32d4127981c358a1a5',
+    send_codec='none',
+    decoder=model_bindings.codec_1,
 )

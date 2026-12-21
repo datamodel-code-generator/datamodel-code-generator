@@ -1,0 +1,46 @@
+asyncapi: 2.6.0
+info:
+  title: Orders and refunds
+  version: 1.0.0
+channels:
+  orders:
+    subscribe:
+      traits:
+        - $ref: '#/components/operationTraits/consumer'
+      bindings:
+        $ref: '#/components/operationBindings/billing'
+      message:
+        payload:
+          type: object
+          properties:
+            id:
+              type: string
+  refunds:
+    $ref: '#/components/channels/refunds'
+components:
+  channels:
+    refunds:
+      subscribe:
+        traits:
+          - $ref: '#/components/operationTraits/consumer'
+        bindings:
+          $ref: '#/components/operationBindings/billing'
+        message:
+          payload:
+            type: object
+            properties:
+              reason:
+                type: string
+  operationTraits:
+    consumer:
+      bindings:
+        kafka:
+          clientId:
+            type: string
+            format: uuid
+  operationBindings:
+    billing:
+      kafka:
+        groupId:
+          type: string
+          enum: [billing, refunds]

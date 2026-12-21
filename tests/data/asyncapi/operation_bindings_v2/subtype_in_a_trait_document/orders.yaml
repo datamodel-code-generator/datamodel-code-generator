@@ -1,0 +1,31 @@
+asyncapi: 2.6.0
+info:
+  title: Orders
+  version: 1.0.0
+channels:
+  orders:
+    subscribe:
+      traits:
+        - $ref: 'traits.yaml#/components/operationTraits/Kafka'
+      message:
+        payload:
+          type: object
+          properties:
+            event:
+              $ref: '#/components/schemas/Event'
+components:
+  schemas:
+    Event:
+      type: object
+      discriminator: kind
+      required: [kind]
+      properties:
+        kind:
+          type: string
+    Created:
+      allOf:
+        - $ref: '#/components/schemas/Event'
+        - type: object
+          properties:
+            at:
+              type: string

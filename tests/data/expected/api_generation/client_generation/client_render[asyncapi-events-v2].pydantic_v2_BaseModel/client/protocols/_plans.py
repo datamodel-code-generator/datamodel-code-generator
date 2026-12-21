@@ -10,7 +10,7 @@ from typing import Final
 import models
 
 from .._generated import model_bindings
-from .._operations import OPERATION_0, OPERATION_1
+from .._operations import OPERATION_0, OPERATION_1, OPERATION_2
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.streams import EventPlan
 
@@ -19,14 +19,23 @@ STREAM_0: Final[EventPlan[models.TickPayload]] = EventPlan(
     operation=OperationRef(pointer='/channels/~1ticks~1{market}'),
     call=OPERATION_0,
     media='text/event-stream',
-    event=model_bindings.codec_1,
+    event=model_bindings.codec_2,
 )
 
 
-STREAM_1: Final[EventPlan[models.StatusSubscribePayload]] = EventPlan(
-    helper_id='status',
-    operation=OperationRef(pointer='/channels/~1status'),
+STREAM_1: Final[EventPlan[models.TickPayload]] = EventPlan(
+    helper_id='history',
+    operation=OperationRef(pointer='/channels/~1history'),
     call=OPERATION_1,
     media='text/event-stream',
-    event=model_bindings.codec_2,
+    event=model_bindings.codec_3,
+)
+
+
+STREAM_2: Final[EventPlan[models.StatusSubscribePayload]] = EventPlan(
+    helper_id='status',
+    operation=OperationRef(pointer='/channels/~1status'),
+    call=OPERATION_2,
+    media='text/event-stream',
+    event=model_bindings.codec_4,
 )

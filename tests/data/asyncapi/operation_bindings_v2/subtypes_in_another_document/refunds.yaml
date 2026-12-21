@@ -1,0 +1,14 @@
+asyncapi: 2.6.0
+info:
+  title: Refunds
+  version: 1.0.0
+channels: {}
+components:
+  schemas:
+    Refunded:
+      allOf:
+        - $ref: orders.yaml#/components/schemas/OrderEvent
+        - type: object
+          properties:
+            amount:
+              type: integer

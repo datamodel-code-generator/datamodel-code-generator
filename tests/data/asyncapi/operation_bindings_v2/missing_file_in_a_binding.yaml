@@ -1,0 +1,21 @@
+asyncapi: 2.6.0
+info:
+  title: Orders
+  version: 1.0.0
+channels:
+  orders:
+    subscribe:
+      bindings:
+        http:
+          type: response
+          query:
+            type: object
+            properties:
+              event:
+                $ref: 'schemas/order-event.yaml#/OrderEvent'
+      message:
+        payload:
+          type: object
+          properties:
+            id:
+              type: string

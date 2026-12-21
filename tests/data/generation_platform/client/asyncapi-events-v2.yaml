@@ -33,6 +33,20 @@ channels:
             required: [since]
       message:
         $ref: '#/components/messages/tick'
+  /replayed:
+    subscribe:
+      bindings:
+        http:
+          type: response
+          query:
+            type: object
+            properties:
+              until:
+                type: string
+        kafka:
+          groupId: replays
+      message:
+        $ref: '#/components/messages/tick'
   /status:
     subscribe:
       message:

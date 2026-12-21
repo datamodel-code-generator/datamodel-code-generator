@@ -1,0 +1,20 @@
+asyncapi: 2.6.0
+info:
+  title: Refunds
+  version: 1.0.0
+channels:
+  refunds:
+    subscribe:
+      message:
+        payload:
+          type: object
+          properties:
+            group:
+              $ref: 'orders.yaml#/channels/orders/subscribe/bindings/kafka/groupId'
+components:
+  schemas:
+    OrdersSubscribeKafkaClientId:
+      type: object
+      properties:
+        id:
+          type: string
