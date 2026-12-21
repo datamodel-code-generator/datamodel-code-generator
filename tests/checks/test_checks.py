@@ -13,8 +13,12 @@ from pathlib import Path
 
 import pytest
 
-from datamodel_code_generator import InputFileType, generate
+from datamodel_code_generator import DataModelType, InputFileType, generate
+from datamodel_code_generator.enums import DefaultValueType
 from datamodel_code_generator.format import Formatter
+from datamodel_code_generator.model import get_data_model_types
+from datamodel_code_generator.model.base import UNDEFINED
+from datamodel_code_generator.model.dataclass import DataModelField as DataclassField
 from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 from tests.checks.__main__ import main
 from tests.checks.areas import Area, CheckFailure, Mode
@@ -266,3 +270,179 @@ def test_a_failing_check_is_no_error_that_a_generation_catches() -> None:
             )
         lines.append(str(raised.value))
     assert_output("\n".join(lines) + "\n")
+
+
+_XSD_CONVERTED_INHERITED_DEFAULT = """\
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="BaseLeg">
+    <xs:sequence>
+      <xs:element name="day" type="xs:date" default="2022-01-09" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="TimedLeg">
+    <xs:complexContent>
+      <xs:extension base="BaseLeg">
+        <xs:sequence>
+          <xs:element name="label" type="xs:string"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+</xs:schema>
+"""
+
+_JSONSCHEMA_CONVERTED_INHERITED_DEFAULT = """\
+{
+  "$defs": {
+    "Point": {"type": "object", "properties": {"x": {"type": "integer"}}, "required": ["x"]},
+    "Base": {
+      "type": "object",
+      "properties": {
+        "origin": {"$ref": "#/$defs/Point", "default": {"x": 1}},
+        "amount": {"type": "number", "format": "decimal", "default": 1.5}
+      }
+    },
+    "Child": {
+      "allOf": [
+        {"$ref": "#/$defs/Base"},
+        {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}
+      ]
+    }
+  }
+}
+"""
+
+
+@pytest.mark.parametrize(
+    ("input_text", "input_file_type", "deserialize_default_values"),
+    [
+        pytest.param(_XSD_CONVERTED_INHERITED_DEFAULT, InputFileType.XMLSchema, (), id="xsd"),
+        pytest.param(
+            _JSONSCHEMA_CONVERTED_INHERITED_DEFAULT,
+            InputFileType.JsonSchema,
+            (DefaultValueType.Model, DefaultValueType.Decimal),
+            id="jsonschema",
+        ),
+    ],
+)
+@pytest.mark.parametrize(
+    "output_model_type",
+    [
+        pytest.param(DataModelType.DataclassesDataclass, id="dataclass"),
+        pytest.param(DataModelType.MsgspecStruct, id="msgspec"),
+    ],
+)
+def test_fact_finality_allows_converted_inherited_defaults(
+    monkeypatch: pytest.MonkeyPatch,
+    input_text: str,
+    input_file_type: InputFileType,
+    deserialize_default_values: tuple[DefaultValueType, ...],
+    output_model_type: DataModelType,
+) -> None:
+    """Late expression conversions of inherited defaults do not trip ``ordering-input`` (#8201)."""
+    monkeypatch.setenv(CHECK_FACT_FINALITY_ENV, "1")
+    result = generate(
+        input_text,
+        input_file_type=input_file_type,
+        output_model_type=output_model_type,
+        deserialize_default_values=deserialize_default_values,
+        disable_timestamp=True,
+        formatters=[Formatter.BUILTIN],
+    )
+    assert_output(str(result))
+
+
+_BASE_CHILD_DEFAULT_STATES = {
+    "none-to-undefined": (
+        """\
+{
+  "$defs": {
+    "Base": {"type": "object", "properties": {"x": {"type": "string"}}, "required": ["x"]},
+    "Child": {
+      "allOf": [
+        {"$ref": "#/$defs/Base"},
+        {"type": "object", "properties": {"y": {"type": "string"}}, "required": ["y"]}
+      ]
+    }
+  }
+}
+""",
+        UNDEFINED,
+    ),
+    "none-to-value": (
+        """\
+{
+  "$defs": {
+    "Base": {"type": "object", "properties": {"x": {"type": ["string", "null"], "default": null}}},
+    "Child": {
+      "allOf": [
+        {"$ref": "#/$defs/Base"},
+        {"type": "object", "properties": {"y": {"type": "string"}}, "required": ["y"]}
+      ]
+    }
+  }
+}
+""",
+        "changed",
+    ),
+    "value-to-none": (
+        """\
+{
+  "$defs": {
+    "Base": {"type": "object", "properties": {"x": {"type": ["string", "null"], "default": "a"}}},
+    "Child": {
+      "allOf": [
+        {"$ref": "#/$defs/Base"},
+        {"type": "object", "properties": {"y": {"type": "string"}}, "required": ["y"]}
+      ]
+    }
+  }
+}
+""",
+        None,
+    ),
+    "value-to-undefined": (
+        """\
+{
+  "$defs": {
+    "Base": {"type": "object", "properties": {"x": {"type": "string", "default": "a"}}},
+    "Child": {
+      "allOf": [
+        {"$ref": "#/$defs/Base"},
+        {"type": "object", "properties": {"y": {"type": "string"}}, "required": ["y"]}
+      ]
+    }
+  }
+}
+""",
+        UNDEFINED,
+    ),
+}
+
+
+@pytest.mark.value_checks
+@pytest.mark.parametrize("case", list(_BASE_CHILD_DEFAULT_STATES))
+def test_fact_finality_reports_default_state_change_after_ordering(monkeypatch: pytest.MonkeyPatch, case: str) -> None:
+    """Changing an inherited default's presence or ``None`` state after ordering still fails ``ordering-input``."""
+    schema, replacement = _BASE_CHILD_DEFAULT_STATES[case]
+
+    class MutatingField(DataclassField):
+        def runtime_build(self) -> None:
+            if self.parent is not None and self.parent.class_name == "Base" and self.name == "x":
+                self.default = replacement
+
+    model_types = get_data_model_types(DataModelType.DataclassesDataclass)
+    monkeypatch.setenv(CHECK_FACT_FINALITY_ENV, "1")
+    with pytest.raises(
+        CheckFailure,
+        match=rf"^{CHECK_FACT_FINALITY_ENV}: fix_constructor_field_ordering ordering-input: "
+        r"DataModelFieldBase\.default \(DEFAULTS, DEFAULT_EXPRESSION\) of Child during IMPORTS$",
+    ):
+        JsonSchemaParser(
+            schema,
+            data_model_type=model_types.data_model,
+            data_model_root_type=model_types.root_model,
+            data_model_field_type=MutatingField,
+            data_type_manager_type=model_types.data_type_manager,
+            formatters=[Formatter.BUILTIN],
+        ).parse()
