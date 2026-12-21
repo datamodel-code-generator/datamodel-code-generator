@@ -61,9 +61,9 @@ from tests.test_http import _SchemaHandler, local_http_server  # ruff: ignore[un
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, Sequence
     from types import ModuleType
-    from typing import Literal, Unpack
+    from typing import Literal
 
-    from tests.main.conftest import RunMainOptions
+    from tests.main.conftest import CopyFilesMapping
 
 
 MALFORMED_DATA_PATH = DATA_PATH / "malformed"
@@ -127,7 +127,8 @@ def _run_error_case(
     extra_args: Sequence[str] | None = None,
     *,
     output_should_not_exist: bool = True,
-    **options: Unpack[RunMainOptions],
+    copy_files: CopyFilesMapping | None = None,
+    skip_code_validation: bool = False,
 ) -> None:
     __tracebackhide__ = True
     run_main_case(
@@ -139,7 +140,8 @@ def _run_error_case(
         capsys=capsys,
         expected_stderr_contains=expected_stderr_contains,
         output_should_not_exist=output_should_not_exist,
-        **options,
+        copy_files=copy_files,
+        skip_code_validation=skip_code_validation,
     )
 
 
