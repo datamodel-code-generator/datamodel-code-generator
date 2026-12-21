@@ -141,11 +141,16 @@ def _run_input_model(
     return output_path.read_text(encoding="utf-8")
 
 
+_PYDANTIC_V2 = ("--output-model-type", "pydantic_v2.BaseModel")
+_NO_TS_BUILTIN = ("--disable-timestamp", "--formatters", "builtin")
+_BUILTIN_NO_TS = ("--formatters", "builtin", "--disable-timestamp")
+_BUILTIN = ("--formatters", "builtin")
+
+
 def run_input_model_and_assert(
-    *,
-    input_model: str,
     output_path: Path,
-    extra_args: Sequence[str] | None = None,
+    input_model: str,
+    *extra_args: str,
     varies_with: tuple[str, ...] = (),
 ) -> None:
     """Run main with --input-model and assert results.
@@ -154,22 +159,21 @@ def run_input_model_and_assert(
     """
     __tracebackhide__ = True
     assert_output(
-        _run_input_model(input_model=input_model, output_path=output_path, extra_args=extra_args),
+        _run_input_model(input_model=input_model, output_path=output_path, extra_args=extra_args or None),
         varies_with=varies_with,
     )
 
 
 def run_input_model_error_and_assert(
-    *,
     input_model: str,
-    extra_args: Sequence[str] | None = None,
     capsys: pytest.CaptureFixture[str],
     expected_stderr_contains: str,
+    *extra_args: str,
 ) -> None:
     """Run main with --input-model expecting error and assert stderr."""
     __tracebackhide__ = True
     run_main_with_args(
-        _input_model_args(input_model, extra_args=extra_args),
+        _input_model_args(input_model, extra_args=extra_args or None),
         expected_exit=Exit.ERROR,
         capsys=capsys,
         expected_stderr_contains=expected_stderr_contains,
@@ -197,25 +201,21 @@ Use the format `module:Object` or `path/to/file.py:Object` to specify the type."
     expected_stdout="",
 )
 def test_input_model_pydantic_basemodel(tmp_path: Path) -> None:
-    run_input_model_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:User",
-        output_path=tmp_path / "output.py",
-    )
+    run_input_model_and_assert(tmp_path / "output.py", "tests.data.python.input_model.pydantic_models:User")
 
 
 def test_input_model_pydantic_to_typeddict(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:User",
-        output_path=tmp_path / "output.py",
-        extra_args=["--output-model-type", "typing.TypedDict"],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.pydantic_models:User",
+        "--output-model-type",
+        "typing.TypedDict",
     )
 
 
 def test_input_model_pydantic_with_jsonschema_type(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:User",
-        output_path=tmp_path / "output.py",
-        extra_args=["--input-file-type", "jsonschema"],
+        tmp_path / "output.py", "tests.data.python.input_model.pydantic_models:User", "--input-file-type", "jsonschema"
     )
 
 
@@ -224,10 +224,13 @@ def test_input_model_pydantic_non_jsonschema_error(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     run_input_model_error_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:User",
-        extra_args=["--input-file-type", "openapi", "--output", str(tmp_path / "output.py")],
-        capsys=capsys,
-        expected_stderr_contains="--input-file-type must be 'jsonschema'",
+        "tests.data.python.input_model.pydantic_models:User",
+        capsys,
+        "--input-file-type must be 'jsonschema'",
+        "--input-file-type",
+        "openapi",
+        "--output",
+        str(tmp_path / "output.py"),
     )
 
 
@@ -236,9 +239,10 @@ def test_input_model_dict_with_jsonschema(tmp_path: Path) -> None:
 
     with assert_inputs_not_mutated({"USER_SCHEMA": USER_SCHEMA}):
         run_input_model_and_assert(
-            input_model="tests.data.python.input_model.dict_schemas:USER_SCHEMA",
-            output_path=tmp_path / "output.py",
-            extra_args=["--input-file-type", "jsonschema"],
+            tmp_path / "output.py",
+            "tests.data.python.input_model.dict_schemas:USER_SCHEMA",
+            "--input-file-type",
+            "jsonschema",
         )
 
 
@@ -247,18 +251,20 @@ def test_input_model_dict_without_type_error(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     run_input_model_error_and_assert(
-        input_model="tests.data.python.input_model.dict_schemas:USER_SCHEMA",
-        extra_args=["--output", str(tmp_path / "output.py")],
-        capsys=capsys,
-        expected_stderr_contains="--input-file-type is required",
+        "tests.data.python.input_model.dict_schemas:USER_SCHEMA",
+        capsys,
+        "--input-file-type is required",
+        "--output",
+        str(tmp_path / "output.py"),
     )
 
 
 def test_input_model_dict_openapi(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.dict_schemas:OPENAPI_SPEC",
-        output_path=tmp_path / "output.py",
-        extra_args=["--input-file-type", "openapi"],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.dict_schemas:OPENAPI_SPEC",
+        "--input-file-type",
+        "openapi",
     )
 
 
@@ -267,9 +273,11 @@ def test_input_model_dict_preserves_json_round_trip(tmp_path: Path) -> None:
 
     with assert_inputs_not_mutated({"JSON_COERCIBLE_SCHEMA": JSON_COERCIBLE_SCHEMA}):
         run_input_model_and_assert(
-            input_model="tests.data.python.input_model.dict_schemas:JSON_COERCIBLE_SCHEMA",
-            output_path=tmp_path / "output.py",
-            extra_args=["--input-file-type", "jsonschema", "--disable-timestamp"],
+            tmp_path / "output.py",
+            "tests.data.python.input_model.dict_schemas:JSON_COERCIBLE_SCHEMA",
+            "--input-file-type",
+            "jsonschema",
+            "--disable-timestamp",
         )
 
 
@@ -278,32 +286,26 @@ def test_input_model_dict_rejects_non_json_value(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     run_input_model_error_and_assert(
-        input_model="tests.data.python.input_model.dict_schemas:NON_JSON_SCHEMA",
-        extra_args=["--input-file-type", "jsonschema", "--output", str(tmp_path / "output.py")],
-        capsys=capsys,
-        expected_stderr_contains="Object of type set is not JSON serializable",
+        "tests.data.python.input_model.dict_schemas:NON_JSON_SCHEMA",
+        capsys,
+        "Object of type set is not JSON serializable",
+        "--input-file-type",
+        "jsonschema",
+        "--output",
+        str(tmp_path / "output.py"),
     )
 
 
 def test_input_model_std_dataclass(tmp_path: Path) -> None:
-    run_input_model_and_assert(
-        input_model="tests.data.python.input_model.dataclass_models:User",
-        output_path=tmp_path / "output.py",
-    )
+    run_input_model_and_assert(tmp_path / "output.py", "tests.data.python.input_model.dataclass_models:User")
 
 
 def test_input_model_pydantic_dataclass(tmp_path: Path) -> None:
-    run_input_model_and_assert(
-        input_model="tests.data.python.input_model.pydantic_dataclass_models:User",
-        output_path=tmp_path / "output.py",
-    )
+    run_input_model_and_assert(tmp_path / "output.py", "tests.data.python.input_model.pydantic_dataclass_models:User")
 
 
 def test_input_model_typeddict(tmp_path: Path) -> None:
-    run_input_model_and_assert(
-        input_model="tests.data.python.input_model.typeddict_models:User",
-        output_path=tmp_path / "output.py",
-    )
+    run_input_model_and_assert(tmp_path / "output.py", "tests.data.python.input_model.typeddict_models:User")
 
 
 def test_input_model_dataclass_non_jsonschema_error(
@@ -311,50 +313,35 @@ def test_input_model_dataclass_non_jsonschema_error(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     run_input_model_error_and_assert(
-        input_model="tests.data.python.input_model.dataclass_models:User",
-        extra_args=["--input-file-type", "openapi", "--output", str(tmp_path / "output.py")],
-        capsys=capsys,
-        expected_stderr_contains="--input-file-type must be 'jsonschema'",
+        "tests.data.python.input_model.dataclass_models:User",
+        capsys,
+        "--input-file-type must be 'jsonschema'",
+        "--input-file-type",
+        "openapi",
+        "--output",
+        str(tmp_path / "output.py"),
     )
 
 
 def test_input_model_invalid_format(capsys: pytest.CaptureFixture[str]) -> None:
-    run_input_model_error_and_assert(
-        input_model="pydantic.BaseModel",
-        capsys=capsys,
-        expected_stderr_contains="Invalid --input-model format",
-    )
+    run_input_model_error_and_assert("pydantic.BaseModel", capsys, "Invalid --input-model format")
 
 
 def test_input_model_invalid_module(capsys: pytest.CaptureFixture[str]) -> None:
-    run_input_model_error_and_assert(
-        input_model="nonexistent_module_12345:Model",
-        capsys=capsys,
-        expected_stderr_contains="Cannot find module",
-    )
+    run_input_model_error_and_assert("nonexistent_module_12345:Model", capsys, "Cannot find module")
 
 
 def test_input_model_invalid_attr(capsys: pytest.CaptureFixture[str]) -> None:
-    run_input_model_error_and_assert(
-        input_model="pydantic:NonexistentClass12345",
-        capsys=capsys,
-        expected_stderr_contains="has no attribute",
-    )
+    run_input_model_error_and_assert("pydantic:NonexistentClass12345", capsys, "has no attribute")
 
 
 def test_input_model_unsupported_type(capsys: pytest.CaptureFixture[str]) -> None:
-    run_input_model_error_and_assert(
-        input_model="pathlib:Path",
-        capsys=capsys,
-        expected_stderr_contains="is not a supported type",
-    )
+    run_input_model_error_and_assert("pathlib:Path", capsys, "is not a supported type")
 
 
 def test_input_model_unsupported_msgspec_struct(capsys: pytest.CaptureFixture[str]) -> None:
     run_input_model_error_and_assert(
-        input_model="tests.data.python.input_model.mixed_nested:NestedStruct",
-        capsys=capsys,
-        expected_stderr_contains="'NestedStruct' is not a supported type",
+        "tests.data.python.input_model.mixed_nested:NestedStruct", capsys, "'NestedStruct' is not a supported type"
     )
 
 
@@ -368,12 +355,10 @@ def test_input_model_unsupported_msgspec_struct(capsys: pytest.CaptureFixture[st
 def test_input_model_unsupported_dataclass_instance(capsys: pytest.CaptureFixture[str], extra_args: list[str]) -> None:
     """Test error when the object is an instance of a dataclass, as for an instance of a Pydantic model (#6884)."""
     run_input_model_error_and_assert(
-        input_model="tests.data.python.input_model.dataclass_models:default_user",
-        extra_args=extra_args,
-        capsys=capsys,
-        expected_stderr_contains=(
-            "'default_user' is not a supported type. Supported: dict, Pydantic v2 BaseModel, dataclass, TypedDict"
-        ),
+        "tests.data.python.input_model.dataclass_models:default_user",
+        capsys,
+        "'default_user' is not a supported type. Supported: dict, Pydantic v2 BaseModel, dataclass, TypedDict",
+        *(extra_args or ()),
     )
 
 
@@ -382,10 +367,11 @@ def test_input_model_mutual_exclusion_with_input(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     run_input_model_error_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:User",
-        extra_args=["--input", str(tmp_path / "schema.json")],
-        capsys=capsys,
-        expected_stderr_contains="--input-model cannot be used with --input or --url",
+        "tests.data.python.input_model.pydantic_models:User",
+        capsys,
+        "--input-model cannot be used with --input or --url",
+        "--input",
+        str(tmp_path / "schema.json"),
     )
 
 
@@ -393,10 +379,11 @@ def test_input_model_mutual_exclusion_with_url(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     run_input_model_error_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:User",
-        extra_args=["--url", "https://example.com/schema.json"],
-        capsys=capsys,
-        expected_stderr_contains="--input-model cannot be used with --input or --url",
+        "tests.data.python.input_model.pydantic_models:User",
+        capsys,
+        "--input-model cannot be used with --input or --url",
+        "--url",
+        "https://example.com/schema.json",
     )
 
 
@@ -405,10 +392,12 @@ def test_input_model_mutual_exclusion_with_watch(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     run_input_model_error_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:User",
-        extra_args=["--watch", "--output", str(tmp_path / "output.py")],
-        capsys=capsys,
-        expected_stderr_contains="--watch cannot be used with --input-model",
+        "tests.data.python.input_model.pydantic_models:User",
+        capsys,
+        "--watch cannot be used with --input-model",
+        "--watch",
+        "--output",
+        str(tmp_path / "output.py"),
     )
 
 
@@ -422,10 +411,7 @@ def test_input_model_restores_cwd_in_sys_path(
 
     original_sys_path = sys.path.copy()
     try:
-        run_input_model_and_assert(
-            input_model="tests.data.python.input_model.pydantic_models:User",
-            output_path=tmp_path / "output.py",
-        )
+        run_input_model_and_assert(tmp_path / "output.py", "tests.data.python.input_model.pydantic_models:User")
         assert sys.path == original_sys_path
     finally:
         sys.path[:] = original_sys_path
@@ -622,10 +608,7 @@ def test_input_model_does_not_reuse_another_loads_temporary_module(
 
 
 def test_input_model_path_format(tmp_path: Path) -> None:
-    run_input_model_and_assert(
-        input_model="tests/data/python/input_model/pydantic_models.py:User",
-        output_path=tmp_path / "output.py",
-    )
+    run_input_model_and_assert(tmp_path / "output.py", "tests/data/python/input_model/pydantic_models.py:User")
 
 
 def test_input_model_path_format_restores_sys_modules(tmp_path: Path) -> None:
@@ -637,10 +620,7 @@ def test_input_model_path_format_restores_sys_modules(tmp_path: Path) -> None:
     module_name = model_path.stem
 
     with _without_sys_module(module_name):
-        run_input_model_and_assert(
-            input_model=f"{model_path}:User",
-            output_path=tmp_path / "output.py",
-        )
+        run_input_model_and_assert(tmp_path / "output.py", f"{model_path}:User")
 
         _assert_sys_module_missing(module_name)
 
@@ -658,10 +638,7 @@ def test_input_model_path_format_restores_existing_sys_modules(
     existing_module = types.ModuleType(module_name)
     monkeypatch.setitem(sys.modules, module_name, existing_module)
 
-    run_input_model_and_assert(
-        input_model=f"{model_path}:User",
-        output_path=tmp_path / "output.py",
-    )
+    run_input_model_and_assert(tmp_path / "output.py", f"{model_path}:User")
 
     _assert_sys_module_is(module_name, existing_module)
 
@@ -720,18 +697,11 @@ def test_input_model_path_format_filename_only(
     from pathlib import Path as PathLib
 
     monkeypatch.chdir(PathLib("tests/data/python/input_model"))
-    run_input_model_and_assert(
-        input_model="pydantic_models.py:User",
-        output_path=tmp_path / "output.py",
-    )
+    run_input_model_and_assert(tmp_path / "output.py", "pydantic_models.py:User")
 
 
 def test_input_model_path_file_not_found(capsys: pytest.CaptureFixture[str]) -> None:
-    run_input_model_error_and_assert(
-        input_model="./nonexistent_file_12345.py:Model",
-        capsys=capsys,
-        expected_stderr_contains="File not found",
-    )
+    run_input_model_error_and_assert("./nonexistent_file_12345.py:Model", capsys, "File not found")
 
 
 def test_input_model_path_cannot_load(
@@ -746,11 +716,7 @@ def test_input_model_path_cannot_load(
 
     monkeypatch.setattr(importlib.util, "spec_from_file_location", lambda *_a, **_kw: None)
 
-    run_input_model_error_and_assert(
-        input_model=f"{test_file}:Model",
-        capsys=capsys,
-        expected_stderr_contains="Cannot load module",
-    )
+    run_input_model_error_and_assert(f"{test_file}:Model", capsys, "Cannot load module")
 
 
 def test_input_model_module_import_error(
@@ -773,11 +739,7 @@ def test_input_model_module_import_error(
     monkeypatch.setattr(importlib.util, "find_spec", fake_find_spec)
     monkeypatch.setattr(importlib, "import_module", fake_import_module)
 
-    run_input_model_error_and_assert(
-        input_model="some_module:Model",
-        capsys=capsys,
-        expected_stderr_contains="Cannot import module",
-    )
+    run_input_model_error_and_assert("some_module:Model", capsys, "Cannot import module")
 
 
 def test_path_module_name_keeps_same_file_module(
@@ -856,55 +818,51 @@ def test_is_input_model_base_schema_requires_dict() -> None:
 def test_input_model_preserves_python_types(tmp_path: Path, test_id: str) -> None:
     del test_id
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:ModelWithPythonTypes",
-        output_path=tmp_path / "output.py",
+        tmp_path / "output.py", "tests.data.python.input_model.pydantic_models:ModelWithPythonTypes"
     )
 
 
 @pytest.mark.parametrize("output_model_type", ["typing.TypedDict", "dataclasses.dataclass"])
 def test_input_model_x_python_type_output_formats(tmp_path: Path, output_model_type: str) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:ModelWithPythonTypes",
-        output_path=tmp_path / "output.py",
-        extra_args=["--output-model-type", output_model_type],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.pydantic_models:ModelWithPythonTypes",
+        "--output-model-type",
+        output_model_type,
     )
 
 
 def test_input_model_dataclass_with_python_types(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.dataclass_models:DataclassWithPythonTypes",
-        output_path=tmp_path / "output.py",
+        tmp_path / "output.py", "tests.data.python.input_model.dataclass_models:DataclassWithPythonTypes"
     )
 
 
 def test_input_model_recursive_model_types(tmp_path: Path) -> None:
-    run_input_model_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:RecursiveNode",
-        output_path=tmp_path / "output.py",
-    )
+    run_input_model_and_assert(tmp_path / "output.py", "tests.data.python.input_model.pydantic_models:RecursiveNode")
 
 
 def test_input_model_structured_runtime_annotations(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.structured_annotations:StructuredAnnotations",
-        output_path=tmp_path / "output.py",
-        extra_args=["--disable-timestamp"],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.structured_annotations:StructuredAnnotations",
+        "--disable-timestamp",
     )
 
 
 def test_input_model_transport_preserves_inheritance(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.structured_annotations:StructuredChild",
-        output_path=tmp_path / "output.py",
-        extra_args=["--disable-timestamp"],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.structured_annotations:StructuredChild",
+        "--disable-timestamp",
     )
 
 
 def test_input_model_transport_preserves_nested_runtime_identity(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.structured_annotations:NestedRuntimeAnnotations",
-        output_path=tmp_path / "output.py",
-        extra_args=["--formatters", "builtin", "--disable-timestamp"],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.structured_annotations:NestedRuntimeAnnotations",
+        *_BUILTIN_NO_TS,
     )
 
 
@@ -919,8 +877,7 @@ def test_input_model_transport_preserves_nested_runtime_identity(tmp_path: Path)
 def test_input_model_optional_types(tmp_path: Path, test_id: str) -> None:
     del test_id
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:ModelWithPythonTypes",
-        output_path=tmp_path / "output.py",
+        tmp_path / "output.py", "tests.data.python.input_model.pydantic_models:ModelWithPythonTypes"
     )
 
 
@@ -944,15 +901,13 @@ def test_input_model_optional_types(tmp_path: Path, test_id: str) -> None:
 def test_input_model_callable_types(tmp_path: Path, test_id: str) -> None:
     del test_id
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:ModelWithCallableTypes",
-        output_path=tmp_path / "output.py",
+        tmp_path / "output.py", "tests.data.python.input_model.pydantic_models:ModelWithCallableTypes"
     )
 
 
 def test_input_model_nested_model_with_callable(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:ModelWithNestedCallable",
-        output_path=tmp_path / "output.py",
+        tmp_path / "output.py", "tests.data.python.input_model.pydantic_models:ModelWithNestedCallable"
     )
 
 
@@ -1066,15 +1021,11 @@ def test_input_model_unserializable_fields_of_held_classes(
         (tmp_path / f"{module}.py").write_text(source, encoding="utf-8")
     first, *others = input_models
     run_input_model_and_assert(
-        input_model=first,
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            *(arg for other in others for arg in ("--input-model", other)),
-            *extra_args,
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-        ],
+        tmp_path / "output.py",
+        first,
+        *(arg for other in others for arg in ("--input-model", other)),
+        *extra_args,
+        *_NO_TS_BUILTIN,
     )
 
 
@@ -1301,11 +1252,7 @@ def test_input_model_unserializable_fields_of_typed_roots(
     """
     monkeypatch.chdir(tmp_path)
     (tmp_path / "typed_roots.py").write_text(_TYPED_ROOTS, encoding="utf-8")
-    run_input_model_and_assert(
-        input_model=f"typed_roots:{root}",
-        output_path=tmp_path / "output.py",
-        extra_args=[*extra_args, "--disable-timestamp", "--formatters", "builtin"],
-    )
+    run_input_model_and_assert(tmp_path / "output.py", f"typed_roots:{root}", *extra_args, *_NO_TS_BUILTIN)
 
 
 @pytest.mark.cli_doc(
@@ -1344,11 +1291,7 @@ def test_input_model_keep_typed_input_model_root_python_types(
     """
     monkeypatch.chdir(tmp_path)
     (tmp_path / "typed_roots.py").write_text(_TYPED_ROOTS, encoding="utf-8")
-    run_input_model_and_assert(
-        input_model="typed_roots:Settings",
-        output_path=tmp_path / "output.py",
-        extra_args=[*extra_args, "--disable-timestamp", "--formatters", "builtin"],
-    )
+    run_input_model_and_assert(tmp_path / "output.py", "typed_roots:Settings", *extra_args, *_NO_TS_BUILTIN)
 
 
 @pytest.mark.parametrize(
@@ -1408,17 +1351,12 @@ def test_input_model_typed_root_callable_defaults(tmp_path: Path, monkeypatch: p
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
     (tmp_path / "typed_roots.py").write_text(_TYPED_ROOTS, encoding="utf-8")
     with pytest.warns(PydanticJsonSchemaWarning, match=r"Default value <built-in function print> is not JSON"):
-        run_input_model_and_assert(
-            input_model="typed_roots:Defaults",
-            output_path=tmp_path / "output.py",
-            extra_args=["--disable-timestamp", "--formatters", "builtin"],
-        )
+        run_input_model_and_assert(tmp_path / "output.py", "typed_roots:Defaults", *_NO_TS_BUILTIN)
 
 
 def test_input_model_custom_class(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:ModelWithCustomClass",
-        output_path=tmp_path / "output.py",
+        tmp_path / "output.py", "tests.data.python.input_model.pydantic_models:ModelWithCustomClass"
     )
 
 
@@ -1502,11 +1440,7 @@ def test_input_model_arbitrary_class_fields(case: str, tmp_path: Path) -> None:
     """
     model, extra_args = ARBITRARY_CLASS_CASES[case]
     output = tmp_path / "output.py"
-    run_input_model_and_assert(
-        input_model=f"{ARBITRARY_CLASSES_MODULE}:{model}",
-        output_path=output,
-        extra_args=["--disable-timestamp", "--formatters", "builtin", *extra_args],
-    )
+    run_input_model_and_assert(output, f"{ARBITRARY_CLASSES_MODULE}:{model}", *_NO_TS_BUILTIN, *extra_args)
     with _generated_model(output, "_generated_arbitrary_classes", model) as generated:
         assert generated.__name__ == model
 
@@ -1551,9 +1485,7 @@ def test_input_model_unserializable_field_of_written_property(case: str, tmp_pat
     """
     model, extra_args = WRITTEN_PROPERTY_CASES[case]
     run_input_model_and_assert(
-        input_model=f"{WRITTEN_PROPERTY_MODULE}:{model}",
-        output_path=tmp_path / "output.py",
-        extra_args=["--disable-timestamp", "--formatters", "builtin", *extra_args],
+        tmp_path / "output.py", f"{WRITTEN_PROPERTY_MODULE}:{model}", *_NO_TS_BUILTIN, *extra_args
     )
 
 
@@ -1603,11 +1535,7 @@ def test_input_model_value_definition_with_ref(case: str, tmp_path: Path) -> Non
     Schema takes its class, with or without a ``ref`` (#7828).
     """
     model, extra_args = VALUE_DEFINITION_CASES[case]
-    run_input_model_and_assert(
-        input_model=f"{INPUT_MODEL_FIXTURES}.{model}",
-        output_path=tmp_path / "output.py",
-        extra_args=["--disable-timestamp", "--formatters", "builtin", *extra_args],
-    )
+    run_input_model_and_assert(tmp_path / "output.py", f"{INPUT_MODEL_FIXTURES}.{model}", *_NO_TS_BUILTIN, *extra_args)
 
 
 @pytest.mark.parametrize(
@@ -1669,11 +1597,7 @@ def test_input_model_unserializable_types_validate(
     A valid input gives the values the source model gives, the default included; an input the source rejects fails.
     """
     output = tmp_path / "output.py"
-    run_input_model_and_assert(
-        input_model=f"{source.__module__}:{source.__name__}",
-        output_path=output,
-        extra_args=["--disable-timestamp", "--formatters", "builtin"],
-    )
+    run_input_model_and_assert(output, f"{source.__module__}:{source.__name__}", *_NO_TS_BUILTIN)
     model = source.__name__
     with _generated_model(output, f"_generated_unserializable_{model.lower()}", model) as generated:
         assert generated.model_validate(valid).model_dump() == source.model_validate(valid).model_dump()
@@ -1686,11 +1610,7 @@ def test_input_model_unserializable_types_validate(
 def test_input_model_root_of_arbitrary_class_holds_its_value(model: str, tmp_path: Path) -> None:
     """Write a root of a class no schema can describe as a root that holds the class, not an empty model (#7581)."""
     output = tmp_path / "output.py"
-    run_input_model_and_assert(
-        input_model=f"{ARBITRARY_CLASSES_MODULE}:{model}",
-        output_path=output,
-        extra_args=["--disable-timestamp", "--formatters", "builtin"],
-    )
+    run_input_model_and_assert(output, f"{ARBITRARY_CLASSES_MODULE}:{model}", *_NO_TS_BUILTIN)
     thing = Thing()
     holds = model == "HoldsRootThing"
     with _generated_model(output, "_generated_root_arbitrary_class", model) as generated:
@@ -1711,9 +1631,7 @@ def test_input_model_root_of_arbitrary_class_holds_its_value(model: str, tmp_pat
 def test_input_model_arbitrary_class_fields_by_output_type(model: str, output_model_type: str, tmp_path: Path) -> None:
     output = tmp_path / "output.py"
     run_input_model_and_assert(
-        input_model=f"{ARBITRARY_CLASSES_MODULE}:{model}",
-        output_path=output,
-        extra_args=["--disable-timestamp", "--formatters", "builtin", "--output-model-type", output_model_type],
+        output, f"{ARBITRARY_CLASSES_MODULE}:{model}", *_NO_TS_BUILTIN, "--output-model-type", output_model_type
     )
     with _generated_model(output, "_generated_arbitrary_classes", model) as generated:
         assert generated.__name__ == model
@@ -1721,22 +1639,19 @@ def test_input_model_arbitrary_class_fields_by_output_type(model: str, output_mo
 
 def test_input_model_union_callable(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:ModelWithUnionCallable",
-        output_path=tmp_path / "output.py",
+        tmp_path / "output.py", "tests.data.python.input_model.pydantic_models:ModelWithUnionCallable"
     )
 
 
 def test_input_model_custom_generic_type_import(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:ModelWithCustomGeneric",
-        output_path=tmp_path / "output.py",
+        tmp_path / "output.py", "tests.data.python.input_model.pydantic_models:ModelWithCustomGeneric"
     )
 
 
 def test_input_model_default_put_dict_import(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:ModelWithDefaultPutDict",
-        output_path=tmp_path / "output.py",
+        tmp_path / "output.py", "tests.data.python.input_model.pydantic_models:ModelWithDefaultPutDict"
     )
 
 
@@ -1787,11 +1702,7 @@ def test_input_model_read_dataclass_fields_by_alias(
         "    inner: Inner\n",
         encoding="utf-8",
     )
-    run_input_model_and_assert(
-        input_model="dataclass_field_aliases:Outer",
-        output_path=tmp_path / "output.py",
-        extra_args=extra_args,
-    )
+    run_input_model_and_assert(tmp_path / "output.py", "dataclass_field_aliases:Outer", *(extra_args or ()))
 
 
 @pytest.mark.parametrize(
@@ -1817,11 +1728,7 @@ def test_input_model_dataclass_fields_of_one_alias(
         "    last: str = Field(alias='shared')\n",
         encoding="utf-8",
     )
-    run_input_model_and_assert(
-        input_model="dataclass_fields_of_one_alias:Shared",
-        output_path=tmp_path / "output.py",
-        extra_args=extra_args,
-    )
+    run_input_model_and_assert(tmp_path / "output.py", "dataclass_fields_of_one_alias:Shared", *(extra_args or ()))
 
 
 @pytest.mark.parametrize(
@@ -1858,11 +1765,7 @@ def test_input_model_abstract_containers_as_written(
         "    scores: Sequence[int]\n",
         encoding="utf-8",
     )
-    run_input_model_and_assert(
-        input_model="abstract_containers:Owner",
-        output_path=tmp_path / "output.py",
-        extra_args=["--disable-timestamp", "--formatters", "builtin", *extra_args],
-    )
+    run_input_model_and_assert(tmp_path / "output.py", "abstract_containers:Owner", *_NO_TS_BUILTIN, *extra_args)
 
 
 def test_input_model_collection_classes_beside_the_preserved_ones(
@@ -1879,11 +1782,7 @@ def test_input_model_collection_classes_beside_the_preserved_ones(
         "    queue: Deque\n",
         encoding="utf-8",
     )
-    run_input_model_and_assert(
-        input_model="collection_classes:Owner",
-        output_path=tmp_path / "output.py",
-        extra_args=["--disable-timestamp", "--formatters", "builtin"],
-    )
+    run_input_model_and_assert(tmp_path / "output.py", "collection_classes:Owner", *_NO_TS_BUILTIN)
 
 
 @pytest.mark.parametrize(
@@ -1912,11 +1811,7 @@ def test_input_model_variadic_tuple_as_written(
         "    maybe: tuple[str, ...] | None = None\n",
         encoding="utf-8",
     )
-    run_input_model_and_assert(
-        input_model="variadic_tuples:Owner",
-        output_path=tmp_path / "output.py",
-        extra_args=["--disable-timestamp", "--formatters", "builtin", *extra_args],
-    )
+    run_input_model_and_assert(tmp_path / "output.py", "variadic_tuples:Owner", *_NO_TS_BUILTIN, *extra_args)
 
 
 @pytest.mark.cli_doc(
@@ -2045,9 +1940,10 @@ def test_input_model_reuse_every_reached_input_model_type(
     )
     first, *others = input_models
     run_input_model_and_assert(
-        input_model=f"reached_types:{first}",
-        output_path=tmp_path / "output.py",
-        extra_args=[*(arg for other in others for arg in ("--input-model", f"reached_types:{other}")), *extra_args],
+        tmp_path / "output.py",
+        f"reached_types:{first}",
+        *(arg for other in others for arg in ("--input-model", f"reached_types:{other}")),
+        *extra_args,
     )
 
 
@@ -2141,16 +2037,12 @@ def test_input_model_reuse_same_named_classes(
     )
     first, *others = input_models
     run_input_model_and_assert(
-        input_model=first,
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            *(arg for other in others for arg in ("--input-model", other)),
-            "--input-model-ref-strategy",
-            strategy,
-            "--disable-timestamp",
-            "--formatters",
-            "builtin",
-        ],
+        tmp_path / "output.py",
+        first,
+        *(arg for other in others for arg in ("--input-model", other)),
+        "--input-model-ref-strategy",
+        strategy,
+        *_NO_TS_BUILTIN,
     )
 
 
@@ -2237,87 +2129,76 @@ referenced types directly.""",
 )
 def test_input_model_ref_strategy_regenerate_all_default(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.nested_models:User",
-        output_path=tmp_path / "output.py",
-        extra_args=["--output-model-type", "typing.TypedDict"],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.nested_models:User",
+        "--output-model-type",
+        "typing.TypedDict",
     )
 
 
 def test_input_model_ref_strategy_regenerate_all_explicit(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.nested_models:User",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "typing.TypedDict",
-            "--input-model-ref-strategy",
-            "regenerate-all",
-        ],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.nested_models:User",
+        "--output-model-type",
+        "typing.TypedDict",
+        "--input-model-ref-strategy",
+        "regenerate-all",
     )
 
 
 def test_input_model_ref_strategy_reuse_foreign(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.nested_models:User",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "typing.TypedDict",
-            "--input-model-ref-strategy",
-            "reuse-foreign",
-        ],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.nested_models:User",
+        "--output-model-type",
+        "typing.TypedDict",
+        "--input-model-ref-strategy",
+        "reuse-foreign",
     )
 
 
 def test_input_model_ref_strategy_reuse_foreign_no_regeneration(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.nested_models:User",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "typing.TypedDict",
-            "--input-model-ref-strategy",
-            "reuse-foreign",
-        ],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.nested_models:User",
+        "--output-model-type",
+        "typing.TypedDict",
+        "--input-model-ref-strategy",
+        "reuse-foreign",
     )
 
 
 def test_input_model_ref_strategy_reuse_all(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.nested_models:User",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "typing.TypedDict",
-            "--input-model-ref-strategy",
-            "reuse-all",
-        ],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.nested_models:User",
+        "--output-model-type",
+        "typing.TypedDict",
+        "--input-model-ref-strategy",
+        "reuse-all",
     )
 
 
 def test_input_model_path_ref_strategy_reuse_all_keeps_stem_imports(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests/data/python/input_model/nested_models.py:User",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "typing.TypedDict",
-            "--input-model-ref-strategy",
-            "reuse-all",
-        ],
+        tmp_path / "output.py",
+        "tests/data/python/input_model/nested_models.py:User",
+        "--output-model-type",
+        "typing.TypedDict",
+        "--input-model-ref-strategy",
+        "reuse-all",
     )
 
 
 def test_input_model_ref_strategy_reuse_all_no_regeneration(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.nested_models:User",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "typing.TypedDict",
-            "--input-model-ref-strategy",
-            "reuse-all",
-        ],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.nested_models:User",
+        "--output-model-type",
+        "typing.TypedDict",
+        "--input-model-ref-strategy",
+        "reuse-all",
     )
 
 
@@ -2343,159 +2224,136 @@ def test_input_model_ref_strategy_without_input_model(tmp_path: Path) -> None:
 
 def test_input_model_ref_strategy_no_nested_types(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.pydantic_models:User",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "dataclasses.dataclass",
-            "--input-model-ref-strategy",
-            "reuse-all",
-        ],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.pydantic_models:User",
+        "--output-model-type",
+        "dataclasses.dataclass",
+        "--input-model-ref-strategy",
+        "reuse-all",
     )
 
 
 def test_input_model_ref_strategy_dataclass_reuse_foreign(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.dataclass_nested:Task",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "typing.TypedDict",
-            "--input-model-ref-strategy",
-            "reuse-foreign",
-        ],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.dataclass_nested:Task",
+        "--output-model-type",
+        "typing.TypedDict",
+        "--input-model-ref-strategy",
+        "reuse-foreign",
     )
 
 
 def test_input_model_ref_strategy_typeddict_reuse_all(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.typeddict_nested:Member",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "dataclasses.dataclass",
-            "--input-model-ref-strategy",
-            "reuse-all",
-        ],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.typeddict_nested:Member",
+        "--output-model-type",
+        "dataclasses.dataclass",
+        "--input-model-ref-strategy",
+        "reuse-all",
     )
 
 
 def test_input_model_ref_strategy_typeddict_reuse_foreign(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.typeddict_nested:Member",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "dataclasses.dataclass",
-            "--input-model-ref-strategy",
-            "reuse-foreign",
-        ],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.typeddict_nested:Member",
+        "--output-model-type",
+        "dataclasses.dataclass",
+        "--input-model-ref-strategy",
+        "reuse-foreign",
     )
 
 
 def test_input_model_ref_strategy_reuse_foreign_same_family_typeddict(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.mixed_nested:ModelWithTypedDict",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "typing.TypedDict",
-            "--input-model-ref-strategy",
-            "reuse-foreign",
-        ],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.mixed_nested:ModelWithTypedDict",
+        "--output-model-type",
+        "typing.TypedDict",
+        "--input-model-ref-strategy",
+        "reuse-foreign",
     )
 
 
 def test_input_model_ref_strategy_reuse_foreign_different_family_regenerate(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.mixed_nested:ModelWithPydantic",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "typing.TypedDict",
-            "--input-model-ref-strategy",
-            "reuse-foreign",
-        ],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.mixed_nested:ModelWithPydantic",
+        "--output-model-type",
+        "typing.TypedDict",
+        "--input-model-ref-strategy",
+        "reuse-foreign",
     )
 
 
 def test_input_model_ref_strategy_reuse_foreign_same_family_dataclass(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.mixed_nested:ModelWithDataclass",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "dataclasses.dataclass",
-            "--input-model-ref-strategy",
-            "reuse-foreign",
-        ],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.mixed_nested:ModelWithDataclass",
+        "--output-model-type",
+        "dataclasses.dataclass",
+        "--input-model-ref-strategy",
+        "reuse-foreign",
     )
 
 
 def test_input_model_ref_strategy_reuse_foreign_mixed_types(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.mixed_nested:ModelWithMixed",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "typing.TypedDict",
-            "--input-model-ref-strategy",
-            "reuse-foreign",
-        ],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.mixed_nested:ModelWithMixed",
+        "--output-model-type",
+        "typing.TypedDict",
+        "--input-model-ref-strategy",
+        "reuse-foreign",
     )
 
 
 def test_input_model_ref_strategy_reuse_foreign_pydantic_output(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.mixed_nested:ModelWithPydantic",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--input-model-ref-strategy",
-            "reuse-foreign",
-        ],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.mixed_nested:ModelWithPydantic",
+        *_PYDANTIC_V2,
+        "--input-model-ref-strategy",
+        "reuse-foreign",
     )
 
 
 def test_input_model_ref_strategy_reuse_foreign_msgspec_output(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.mixed_nested:ModelWithPydantic",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "msgspec.Struct",
-            "--input-model-ref-strategy",
-            "reuse-foreign",
-        ],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.mixed_nested:ModelWithPydantic",
+        "--output-model-type",
+        "msgspec.Struct",
+        "--input-model-ref-strategy",
+        "reuse-foreign",
     )
 
 
 def test_input_model_ref_strategy_reuse_foreign_msgspec_struct_field(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.mixed_nested:ModelWithStruct",
-        output_path=tmp_path / "output.py",
-        extra_args=[
-            "--output-model-type",
-            "msgspec.Struct",
-            "--input-model-ref-strategy",
-            "reuse-foreign",
-        ],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.mixed_nested:ModelWithStruct",
+        "--output-model-type",
+        "msgspec.Struct",
+        "--input-model-ref-strategy",
+        "reuse-foreign",
     )
 
 
 def test_input_model_dataclass_field_named_model_fields(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.mixed_nested:ModelWithExportOptions",
-        output_path=tmp_path / "output.py",
+        tmp_path / "output.py", "tests.data.python.input_model.mixed_nested:ModelWithExportOptions"
     )
 
 
 def test_input_model_config_class(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="datamodel_code_generator.config:GenerateConfig",
-        output_path=tmp_path / "output.py",
-        extra_args=["--output-model-type", "typing.TypedDict"],
+        tmp_path / "output.py",
+        "datamodel_code_generator.config:GenerateConfig",
+        "--output-model-type",
+        "typing.TypedDict",
     )
 
 
@@ -2544,25 +2402,28 @@ def run_multiple_input_models_error_and_assert(
 
 def test_input_model_single_with_inheritance(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.inheritance_models:ChildA",
-        output_path=tmp_path / "output.py",
-        extra_args=["--output-model-type", "typing.TypedDict"],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.inheritance_models:ChildA",
+        "--output-model-type",
+        "typing.TypedDict",
     )
 
 
 def test_input_model_single_multi_level_inheritance(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.inheritance_models:GrandChild",
-        output_path=tmp_path / "output.py",
-        extra_args=["--output-model-type", "typing.TypedDict"],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.inheritance_models:GrandChild",
+        "--output-model-type",
+        "typing.TypedDict",
     )
 
 
 def test_input_model_single_no_inheritance(tmp_path: Path) -> None:
     run_input_model_and_assert(
-        input_model="tests.data.python.input_model.inheritance_models:NoInheritance",
-        output_path=tmp_path / "output.py",
-        extra_args=["--output-model-type", "typing.TypedDict"],
+        tmp_path / "output.py",
+        "tests.data.python.input_model.inheritance_models:NoInheritance",
+        "--output-model-type",
+        "typing.TypedDict",
     )
 
 
@@ -3084,11 +2945,7 @@ def test_input_model_union_branch_provenance(model_name: str, entrypoint: str, f
     base_class = f"{INPUT_UNION_INPUT_MODULE}.ArbitraryBase" if model_name == "MultipleUnsupported" else None
     extra_args = ["--base-class", base_class] if base_class else []
     if entrypoint == "cli":
-        run_input_model_and_assert(
-            input_model=source,
-            output_path=output,
-            extra_args=["--disable-timestamp", "--formatters", *formatters, *extra_args],
-        )
+        run_input_model_and_assert(output, source, "--disable-timestamp", "--formatters", *formatters, *extra_args)
     else:
         run_generate_and_assert(
             input_=load_model_schema([source], InputFileType.JsonSchema),
@@ -3131,11 +2988,7 @@ def test_input_model_union_caller_extensions(model_name: str, entrypoint: str, f
     output = tmp_path / "output.py"
     formatters = ["builtin"] if formatter == "builtin" else ["black", "isort"]
     if entrypoint == "cli":
-        run_input_model_and_assert(
-            input_model=source,
-            output_path=output,
-            extra_args=["--disable-timestamp", "--formatters", *formatters],
-        )
+        run_input_model_and_assert(output, source, "--disable-timestamp", "--formatters", *formatters)
     else:
         run_generate_and_assert(
             input_=load_model_schema([source], InputFileType.JsonSchema),
@@ -3193,11 +3046,7 @@ def test_input_model_inherited_overrides(model_name: str, entrypoint: str, tmp_p
         if schema_path:
             run_main_case(output, schema_path, "jsonschema", extra_args)
         else:
-            run_input_model_and_assert(
-                input_model=source,
-                output_path=output,
-                extra_args=extra_args,
-            )
+            run_input_model_and_assert(output, source, *(extra_args or ()))
     else:
         schema = (
             json.loads(schema_path.read_text())
@@ -3887,10 +3736,7 @@ def test_python_generic_reuse(  # noqa: PLR0912, PLR0914
             )
         else:
             run_input_model_and_assert(
-                input_model=paths[0],
-                output_path=output,
-                extra_args=[*_input_model_args(paths[1:]), *extra_args],
-                varies_with=varies_with,
+                output, paths[0], *_input_model_args(paths[1:]), *extra_args, varies_with=varies_with
             )
     else:
         schema = (
@@ -4133,8 +3979,7 @@ def test_python_root_model_inputs(
                 source,
                 "--input-model-ref-strategy",
                 strategy,
-                "--output-model-type",
-                "pydantic_v2.BaseModel",
+                *_PYDANTIC_V2,
                 "--target-python-version",
                 "3.10",
                 "--custom-file-header",
