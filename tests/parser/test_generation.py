@@ -11,8 +11,10 @@ from typing import TYPE_CHECKING, cast
 import pytest
 from inline_snapshot import snapshot
 
-from datamodel_code_generator.enums import TargetPydanticVersion
+from datamodel_code_generator.enums import DataModelType, TargetPydanticVersion
+from datamodel_code_generator.format import PythonVersionMin
 from datamodel_code_generator.imports import IMPORT_DECIMAL, IMPORT_LIST, IMPORT_SET
+from datamodel_code_generator.model import get_data_model_types
 from datamodel_code_generator.model.base import BaseClassDataType, DataModel, DataModelFieldBase
 from datamodel_code_generator.model.dataclass import DataClass as StandardDataClass
 from datamodel_code_generator.model.msgspec import Constraints as MsgspecConstraints
@@ -30,8 +32,11 @@ from datamodel_code_generator.parser.generation import (
     _GenerationModelList,
     set_model_base_classes,
 )
+from datamodel_code_generator.parser.xmlschema import XMLSchemaParser
+from datamodel_code_generator.python_literal import PythonRuntimeExpression
 from datamodel_code_generator.reference import Reference
 from datamodel_code_generator.types import DataType
+from tests.main.conftest import XML_SCHEMA_DATA_PATH
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -1602,3 +1607,62 @@ def test_generation_store_atomic_replacement_detaches_parented_orphan_without_sc
 
     assert nested_type.parent is parent_type
     assert nested_type.reference is None
+
+
+def test_xsd_pattern_preparation_routes_through_set_type_expressions() -> None:
+    raw_pattern = r"(?=\A)(?:[A-Z]+|[0-9]+)\Z"
+    data_type = DataType(type="constr", is_func=True, kwargs={"pattern": raw_pattern})
+    shared_kwargs = data_type.kwargs
+    assert shared_kwargs is not None
+    sibling_copy = data_type.model_copy()
+    field = DataModelField(name="token", data_type=data_type)
+    model = _base_model("Model", fields=[field])
+    store = GenerationStore()
+    store.register_model(model)
+
+    prepared: dict[str, PythonRuntimeExpression] = {}
+    prepare_patterns = field.PREPARE_PYTHON_PATTERNS
+    assert prepare_patterns is not None
+    prepare_patterns(field, r"(?=\A", prepared)
+
+    assert raw_pattern in prepared
+    assert data_type.kwargs is shared_kwargs
+    assert shared_kwargs["pattern"] == raw_pattern
+    assert sibling_copy.kwargs is shared_kwargs
+
+    compiled = prepared[raw_pattern]
+    store.builder().set_type_expressions(
+        data_type,
+        kwargs={**shared_kwargs, "pattern": compiled},
+        runtime_expression_imports=(*data_type.runtime_expression_imports, compiled.import_),
+    )
+
+    assert data_type.kwargs is not shared_kwargs
+    assert data_type.kwargs == {"pattern": compiled}
+    assert shared_kwargs["pattern"] == raw_pattern
+    assert sibling_copy.kwargs == {"pattern": raw_pattern}
+    assert compiled.import_ in data_type.runtime_expression_imports
+
+    data_model_types = get_data_model_types(DataModelType.PydanticV2BaseModel, target_python_version=PythonVersionMin)
+    parser = XMLSchemaParser(
+        (XML_SCHEMA_DATA_PATH / "pattern_alternatives_simple.xsd").resolve(),
+        data_model_type=data_model_types.data_model,
+        data_model_root_type=data_model_types.root_model,
+        data_model_field_type=data_model_types.field_model,
+        data_type_manager_type=data_model_types.data_type_manager,
+        dump_resolve_reference_action=data_model_types.dump_resolve_reference_action,
+    )
+    parser.parse_raw()
+    compiled_types = [
+        dt
+        for parsed_model in parser.results
+        for parsed_field in parsed_model.fields
+        for dt in parsed_field.data_type.all_data_types
+        if dt.kwargs and isinstance(dt.kwargs.get("pattern"), PythonRuntimeExpression)
+    ]
+    assert len(compiled_types) == 1
+    parsed_kwargs = compiled_types[0].kwargs
+    assert parsed_kwargs is not None
+    parsed_pattern = parsed_kwargs["pattern"]
+    assert isinstance(parsed_pattern, PythonRuntimeExpression)
+    assert parsed_pattern.import_ in compiled_types[0].runtime_expression_imports
