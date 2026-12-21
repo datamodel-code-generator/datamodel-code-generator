@@ -6,34 +6,36 @@ from __future__ import annotations
 from pydantic import BaseModel, Field, RootModel, constr
 
 
-class Duplicate(RootModel[constr(pattern=r'[A-Z]+')]):
-    root: constr(pattern=r'[A-Z]+') = Field(..., title='Duplicate')
+class Duplicate(RootModel[constr(pattern=r'\A(?:[A-Z]+)$')]):
+    root: constr(pattern=r'\A(?:[A-Z]+)$') = Field(..., title='Duplicate')
 
 
-class EmptySingle(RootModel[constr(pattern=r'')]):
-    root: constr(pattern=r'') = Field(..., title='EmptySingle')
+class EmptySingle(RootModel[constr(pattern=r'\A(?:)$')]):
+    root: constr(pattern=r'\A(?:)$') = Field(..., title='EmptySingle')
 
 
-class SameDerived(RootModel[constr(pattern=r'[A-Z]+', min_length=1, max_length=4)]):
-    root: constr(pattern=r'[A-Z]+', min_length=1, max_length=4) = Field(
+class SameDerived(
+    RootModel[constr(pattern=r'\A(?:[A-Z]+)$', min_length=1, max_length=4)]
+):
+    root: constr(pattern=r'\A(?:[A-Z]+)$', min_length=1, max_length=4) = Field(
         ..., title='SameDerived'
     )
 
 
-class Single(RootModel[constr(pattern=r'[A-Z]+', min_length=1, max_length=4)]):
-    root: constr(pattern=r'[A-Z]+', min_length=1, max_length=4) = Field(
+class Single(RootModel[constr(pattern=r'\A(?:[A-Z]+)$', min_length=1, max_length=4)]):
+    root: constr(pattern=r'\A(?:[A-Z]+)$', min_length=1, max_length=4) = Field(
         ..., title='Single'
     )
 
 
-class Unsupported(RootModel[constr(pattern=r'[A-Z]+')]):
-    root: constr(pattern=r'[A-Z]+') = Field(..., title='Unsupported')
+class Unsupported(RootModel[constr(pattern=r'\A(?:[A-Z]+)$')]):
+    root: constr(pattern=r'\A(?:[A-Z]+)$') = Field(..., title='Unsupported')
 
 
 class UnsupportedDerived(
-    RootModel[constr(pattern=r'[A-Z]+', min_length=1, max_length=4)]
+    RootModel[constr(pattern=r'\A(?:[A-Z]+)$', min_length=1, max_length=4)]
 ):
-    root: constr(pattern=r'[A-Z]+', min_length=1, max_length=4) = Field(
+    root: constr(pattern=r'\A(?:[A-Z]+)$', min_length=1, max_length=4) = Field(
         ..., title='UnsupportedDerived'
     )
 

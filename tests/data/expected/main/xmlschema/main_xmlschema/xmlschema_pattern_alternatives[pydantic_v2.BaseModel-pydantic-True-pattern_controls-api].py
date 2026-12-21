@@ -7,30 +7,36 @@ from pydantic import BaseModel, Field, RootModel
 
 
 class Duplicate(RootModel[str]):
-    root: str = Field(..., pattern='[A-Z]+', title='Duplicate')
+    root: str = Field(..., pattern='\\A(?:[A-Z]+)$', title='Duplicate')
 
 
 class EmptySingle(RootModel[str]):
-    root: str = Field(..., pattern='', title='EmptySingle')
+    root: str = Field(..., pattern='\\A(?:)$', title='EmptySingle')
 
 
 class SameDerived(RootModel[str]):
     root: str = Field(
-        ..., max_length=4, min_length=1, pattern='[A-Z]+', title='SameDerived'
+        ..., max_length=4, min_length=1, pattern='\\A(?:[A-Z]+)$', title='SameDerived'
     )
 
 
 class Single(RootModel[str]):
-    root: str = Field(..., max_length=4, min_length=1, pattern='[A-Z]+', title='Single')
+    root: str = Field(
+        ..., max_length=4, min_length=1, pattern='\\A(?:[A-Z]+)$', title='Single'
+    )
 
 
 class Unsupported(RootModel[str]):
-    root: str = Field(..., pattern='[A-Z]+', title='Unsupported')
+    root: str = Field(..., pattern='\\A(?:[A-Z]+)$', title='Unsupported')
 
 
 class UnsupportedDerived(RootModel[str]):
     root: str = Field(
-        ..., max_length=4, min_length=1, pattern='[A-Z]+', title='UnsupportedDerived'
+        ...,
+        max_length=4,
+        min_length=1,
+        pattern='\\A(?:[A-Z]+)$',
+        title='UnsupportedDerived',
     )
 
 

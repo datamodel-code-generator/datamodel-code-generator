@@ -9,8 +9,10 @@ from enum import Enum
 from pydantic import BaseModel, Field, RootModel, conint, constr
 
 
-class CountryCode(RootModel[constr(pattern=r'[A-Z]{2}', min_length=2, max_length=2)]):
-    root: constr(pattern=r'[A-Z]{2}', min_length=2, max_length=2) = Field(
+class CountryCode(
+    RootModel[constr(pattern=r'\A(?:[A-Z]{2})$', min_length=2, max_length=2)]
+):
+    root: constr(pattern=r'\A(?:[A-Z]{2})$', min_length=2, max_length=2) = Field(
         ..., title='CountryCode'
     )
 

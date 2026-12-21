@@ -53,8 +53,8 @@ class IsoDay(RootModel[date]):
     root: date = Field(..., title='IsoDay')
 
 
-class Letters(RootModel[constr(pattern=r'[A-Z]+')]):
-    root: constr(pattern=r'[A-Z]+') = Field(..., title='Letters')
+class Letters(RootModel[constr(pattern=r'\A(?:[A-Z]+)$')]):
+    root: constr(pattern=r'\A(?:[A-Z]+)$') = Field(..., title='Letters')
 
 
 class LettersOrInt(RootModel[Letters | conint(ge=-2147483648, le=2147483647)]):

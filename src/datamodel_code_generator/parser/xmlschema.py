@@ -366,13 +366,45 @@ def _safe_int(value: str) -> int | None:
         return None
 
 
+def _escape_xsd_anchors(value: str) -> str:
+    """Escape literal ``^`` and ``$`` outside character classes for Python and Rust regex engines."""
+    out: list[str] = []
+    escaped = False
+    in_class = False
+    for ch in value:
+        if escaped:
+            out.append(ch)
+            escaped = False
+        elif ch == "\\":
+            out.append(ch)
+            escaped = True
+        elif ch == "[":
+            in_class = True
+            out.append(ch)
+        elif ch == "]":
+            in_class = False
+            out.append(ch)
+        elif not in_class and ch in {"^", "$"}:
+            out.append(f"\\{ch}")
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
 def _is_supported_pattern(value: str) -> bool:
     if UNSUPPORTED_XSD_PATTERN.search(value):
         return False
     with contextlib.suppress(re.error):
-        re.compile(value)
+        re.compile(rf"\A(?:{value})$")
         return True
     return False
+
+
+def _unanchor_xsd_pattern(pattern: str) -> str:
+    r"""Strip one single-facet ``\A(?:...)$`` wrapper before combining patterns."""
+    if pattern.startswith(r"\A(?:") and pattern.endswith(")$"):
+        return pattern[5:-2]
+    return pattern
 
 
 def _version_decimal(version: XMLSchemaVersion) -> Decimal:
@@ -1125,14 +1157,14 @@ class _XMLSchemaConverter:
                 case "enumeration":
                     enum_values.append(self._parse_literal(value, schema))
                 case "pattern":
-                    if _is_supported_pattern(value):
+                    translated = _escape_xsd_anchors(value)
+                    if _is_supported_pattern(translated):
                         if first_pattern is None:
-                            first_pattern = value
-                        elif value != first_pattern:
+                            first_pattern = translated
+                        elif translated != first_pattern:
                             if patterns is None:
                                 patterns = {first_pattern: None}
-                            patterns[value] = None
-                        schema["pattern"] = value
+                            patterns[translated] = None
                 case "length" | "minLength" | "maxLength":
                     self._set_length(schema, value, facet_name)
                 case "totalDigits":
@@ -1145,8 +1177,12 @@ class _XMLSchemaConverter:
         if patterns is not None:
             # Match the full XSD value; the lookahead also selects Pydantic's Python regex engine.
             schema["pattern"] = rf"(?=\A)(?:{'|'.join(patterns)})\Z"
+        elif first_pattern is not None:
+            schema["pattern"] = rf"\A(?:{first_pattern})$"
         if first_pattern is not None and base_pattern is not None and base_pattern != schema["pattern"]:
-            schema["pattern"] = rf"(?=\A(?:{base_pattern})\Z)(?:{schema['pattern']})\Z"
+            schema["pattern"] = (
+                rf"(?=\A(?:{_unanchor_xsd_pattern(base_pattern)})\Z)(?:{_unanchor_xsd_pattern(schema['pattern'])})\Z"
+            )
         if enum_values:
             schema["enum"] = enum_values
         return schema

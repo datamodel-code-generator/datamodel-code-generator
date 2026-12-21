@@ -10,8 +10,10 @@ class Model(BaseModel):
     pass
 
 
-class CountryCode(RootModel[constr(pattern=r'[A-Z]{2}', min_length=2, max_length=2)]):
-    root: constr(pattern=r'[A-Z]{2}', min_length=2, max_length=2) = Field(
+class CountryCode(
+    RootModel[constr(pattern=r'\A(?:[A-Z]{2})$', min_length=2, max_length=2)]
+):
+    root: constr(pattern=r'\A(?:[A-Z]{2})$', min_length=2, max_length=2) = Field(
         ..., title='CountryCode'
     )
 

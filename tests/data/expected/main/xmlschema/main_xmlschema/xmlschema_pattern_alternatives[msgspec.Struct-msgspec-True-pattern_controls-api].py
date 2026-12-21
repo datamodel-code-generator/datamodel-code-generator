@@ -7,27 +7,32 @@ from typing import Annotated, TypeAlias
 
 from msgspec import Meta, Struct
 
-Duplicate: TypeAlias = Annotated[str, Meta(pattern='[A-Z]+', title='Duplicate')]
+Duplicate: TypeAlias = Annotated[str, Meta(pattern='\\A(?:[A-Z]+)$', title='Duplicate')]
 
 
-EmptySingle: TypeAlias = Annotated[str, Meta(pattern='', title='EmptySingle')]
+EmptySingle: TypeAlias = Annotated[str, Meta(pattern='\\A(?:)$', title='EmptySingle')]
 
 
 SameDerived: TypeAlias = Annotated[
-    str, Meta(max_length=4, min_length=1, pattern='[A-Z]+', title='SameDerived')
+    str, Meta(max_length=4, min_length=1, pattern='\\A(?:[A-Z]+)$', title='SameDerived')
 ]
 
 
 Single: TypeAlias = Annotated[
-    str, Meta(max_length=4, min_length=1, pattern='[A-Z]+', title='Single')
+    str, Meta(max_length=4, min_length=1, pattern='\\A(?:[A-Z]+)$', title='Single')
 ]
 
 
-Unsupported: TypeAlias = Annotated[str, Meta(pattern='[A-Z]+', title='Unsupported')]
+Unsupported: TypeAlias = Annotated[
+    str, Meta(pattern='\\A(?:[A-Z]+)$', title='Unsupported')
+]
 
 
 UnsupportedDerived: TypeAlias = Annotated[
-    str, Meta(max_length=4, min_length=1, pattern='[A-Z]+', title='UnsupportedDerived')
+    str,
+    Meta(
+        max_length=4, min_length=1, pattern='\\A(?:[A-Z]+)$', title='UnsupportedDerived'
+    ),
 ]
 
 

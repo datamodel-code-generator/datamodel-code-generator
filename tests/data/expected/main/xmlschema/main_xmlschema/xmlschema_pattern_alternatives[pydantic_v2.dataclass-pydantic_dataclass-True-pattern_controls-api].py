@@ -10,12 +10,12 @@ from pydantic.dataclasses import dataclass
 from typing_extensions import TypeAliasType
 
 Duplicate = TypeAliasType(
-    "Duplicate", Annotated[str, Field(..., pattern='[A-Z]+', title='Duplicate')]
+    "Duplicate", Annotated[str, Field(..., pattern='\\A(?:[A-Z]+)$', title='Duplicate')]
 )
 
 
 EmptySingle = TypeAliasType(
-    "EmptySingle", Annotated[str, Field(..., pattern='', title='EmptySingle')]
+    "EmptySingle", Annotated[str, Field(..., pattern='\\A(?:)$', title='EmptySingle')]
 )
 
 
@@ -23,7 +23,13 @@ SameDerived = TypeAliasType(
     "SameDerived",
     Annotated[
         str,
-        Field(..., max_length=4, min_length=1, pattern='[A-Z]+', title='SameDerived'),
+        Field(
+            ...,
+            max_length=4,
+            min_length=1,
+            pattern='\\A(?:[A-Z]+)$',
+            title='SameDerived',
+        ),
     ],
 )
 
@@ -31,13 +37,17 @@ SameDerived = TypeAliasType(
 Single = TypeAliasType(
     "Single",
     Annotated[
-        str, Field(..., max_length=4, min_length=1, pattern='[A-Z]+', title='Single')
+        str,
+        Field(
+            ..., max_length=4, min_length=1, pattern='\\A(?:[A-Z]+)$', title='Single'
+        ),
     ],
 )
 
 
 Unsupported = TypeAliasType(
-    "Unsupported", Annotated[str, Field(..., pattern='[A-Z]+', title='Unsupported')]
+    "Unsupported",
+    Annotated[str, Field(..., pattern='\\A(?:[A-Z]+)$', title='Unsupported')],
 )
 
 
@@ -49,7 +59,7 @@ UnsupportedDerived = TypeAliasType(
             ...,
             max_length=4,
             min_length=1,
-            pattern='[A-Z]+',
+            pattern='\\A(?:[A-Z]+)$',
             title='UnsupportedDerived',
         ),
     ],
