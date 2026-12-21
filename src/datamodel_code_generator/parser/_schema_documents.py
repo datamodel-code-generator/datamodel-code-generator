@@ -57,7 +57,7 @@ from datamodel_code_generator._shared_types import Error, InvalidClassNameError,
 from datamodel_code_generator._source import _load_parser_source_data_from_path_bytes, load_data
 from datamodel_code_generator._url_redaction import redact_url
 from datamodel_code_generator.enums import JsonSchemaVersion
-from datamodel_code_generator.parser._null_facts import dump_null_sources, resolve_null_facts
+from datamodel_code_generator.parser._null_facts import dump_enum_as_const
 from datamodel_code_generator.parser._schema_graph import (
     ConvertedRefs,
     DocumentId,
@@ -169,7 +169,7 @@ def _single_value_enum_as_const(schema: dict[str, YamlValue]) -> dict[str, YamlV
         isinstance(enum := schema.get("enum"), list)
         and len(enum) == 1
         and "const" not in schema
-        and resolve_null_facts(dump_null_sources(schema), "enum-as-const").rule != "nullable-enum-not-const"
+        and dump_enum_as_const(schema)
     ):
         schema = {
             ("const" if key == "enum" else key): enum[0] if key == "enum" else item for key, item in schema.items()

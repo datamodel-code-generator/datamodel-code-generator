@@ -66,7 +66,7 @@ NullSite: TypeAlias = Literal[
   (``parser/_all_of_values.py``: ``merge_all_of_root_schema``, ``all_of_root_value_schema``).
 * ``all-of-parts``: the intersection of the dumped parts of an ``allOf``, a ``$ref`` with siblings or an inherited
   override, whose last part is the site's own keywords (``parser/_intersection.py:intersect_keywords``, which
-  ``parser/_schema_reading.py:_dump_parts_admit_null`` answers).
+  :func:`dump_parts_admit_null` answers).
 * ``all-of-union``: one schema object among the parts of an ``allOf`` whose members give a union of variants, by its
   own keywords; the union admits null when every part does, its ``$ref`` targets, ``anyOf`` or ``oneOf`` branches and
   nested ``allOf`` members read the same way (``JsonSchemaParser._all_of_part_admits_null``).
@@ -85,7 +85,7 @@ NullSite: TypeAlias = Literal[
 * ``inherited-child``: a property that overrides an inherited one, which drops the null of the inherited type unless
   it admits null itself (``parser/_inherited_schemas.py``: ``merge_inherited_type_shape_dict``,
   ``mark_partial_inherited_fields``; the presentation row of an override reads it from the dump's own ``type`` and
-  ``nullable``, ``_dump_drops_inherited_null``).
+  ``nullable``, :func:`dump_drops_inherited_null`).
 * ``inherited-types``: the null among the JSON types an inherited schema accepts, beside the types it collects
   (``parser/_inherited_schemas.py:get_inherited_schema_types``).
 * ``enforced-value``: the null a value schema enforces, beside its types
@@ -94,8 +94,7 @@ NullSite: TypeAlias = Literal[
   without a const; the parent's and the branches' ``type`` are read as written, without the mark of
   ``legacy-nullable-as-type-list`` (row ``as-written``; ``parser/_value_keywords.py:extract_const_enum_from_combined``).
 * ``enum-as-const``: a one-value enum, or the value a const narrows an enum to, read as that const: ``enum_null`` is
-  whether that value is null (``parser/_schema_documents.py:_single_value_enum_as_const``,
-  ``JsonSchemaParser._reads_enum_as_const``).
+  whether that value is null (:func:`dump_enum_as_const`, ``JsonSchemaParser._reads_enum_as_const``).
 * ``graphql-field``: a GraphQL field, whose type's ``nullable`` is false under a non-null wrapper
   (``parser/graphql.py:GraphQLParser.parse_field``).
 """
@@ -529,6 +528,36 @@ def resolve_null_facts(  # noqa: PLR0911, PLR0912, PLR0915
     if sources.nullable is False:
         return NullFacts("inherited-declared-not-null", admits_null=False)
     return NullFacts("inherited-keeps-null")
+
+
+def dump_parts_admit_null(parts: Sequence[Mapping[str, object]], *, own_last: bool = True) -> bool:
+    """Return whether the dumped parts of an intersection admit null (site ``all-of-parts``); the last is its own.
+
+    Without ``own_last`` none of them is the site's own: each part with a ``type`` must declare null.
+    """
+    return bool(
+        resolve_null_facts(
+            dump_null_sources(parts[-1] if own_last else {}),
+            "all-of-parts",
+            parts=[dump_null_sources(part) for part in parts if "type" in part],
+        ).admits_null
+    )
+
+
+def enum_entries_skip_null(sources: NullSources | Mapping[str, object]) -> bool:
+    """Return whether the ``x-enum-*`` entries of a schema or dump leave out the null of its enum (site ``enum``)."""
+    resolved = sources if isinstance(sources, NullSources) else dump_null_sources(sources)
+    return resolve_null_facts(resolved, "enum").rule == "enum-null-as-nullable"
+
+
+def dump_enum_as_const(dump: Mapping[str, object]) -> bool:
+    """Return whether a dumped single-value enum can be read as a ``const`` (site ``enum-as-const``)."""
+    return resolve_null_facts(dump_null_sources(dump), "enum-as-const").rule != "nullable-enum-not-const"
+
+
+def dump_drops_inherited_null(dump: Mapping[str, object]) -> bool:
+    """Return whether a dumped override drops the inherited null (row ``inherited-typed-without-null``)."""
+    return resolve_null_facts(dump_null_sources(dump), "inherited-child").rule == "inherited-typed-without-null"
 
 
 def _all_of_union_part_facts(sources: NullSources) -> NullFacts:

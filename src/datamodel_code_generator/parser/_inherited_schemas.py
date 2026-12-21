@@ -58,7 +58,7 @@ from datamodel_code_generator.parser._intersection import (
     merge_inherited_keyword,
     merge_inherited_value,
 )
-from datamodel_code_generator.parser._null_facts import dump_null_sources, resolve_null_facts
+from datamodel_code_generator.parser._null_facts import dump_drops_inherited_null as _dump_drops_inherited_null
 from datamodel_code_generator.parser._passes._keys import (
     _DEFERRED_INHERITED_FIELD_KEY,
     _DEFERRED_INHERITED_TYPE_KEY,
@@ -411,11 +411,6 @@ def _nested_schema_objects(value: object) -> Iterator[JsonSchemaObject]:
                 for item in (value.values() if isinstance(value, dict) else value)
                 if isinstance(item, JsonSchemaObject)
             )
-
-
-def _dump_drops_inherited_null(dump: Mapping[str, Any]) -> bool:
-    """Return whether a dumped override drops the inherited null (row ``inherited-typed-without-null``)."""
-    return resolve_null_facts(dump_null_sources(dump), "inherited-child").rule == "inherited-typed-without-null"
 
 
 class InheritedSchemasHost(RwSplitHost, Protocol):

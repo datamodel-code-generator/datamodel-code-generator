@@ -35,7 +35,7 @@ from datamodel_code_generator.parser._intersection import (
     kept_enum_entries,
 )
 from datamodel_code_generator.parser._intersection import json_values_equal as _json_literal_values_equal
-from datamodel_code_generator.parser._null_facts import dump_null_sources, resolve_null_facts
+from datamodel_code_generator.parser._null_facts import dump_parts_admit_null, enum_entries_skip_null
 from datamodel_code_generator.parser._schema_object import _ANNOTATION_KEYWORDS, JsonSchemaObject, _type_null_sources
 from datamodel_code_generator.types import DataType, UnionIntFloat
 
@@ -91,25 +91,6 @@ def _constraint_values(obj: JsonSchemaObject, keys: Iterable[str], *, as_numbers
     }
 
 
-def _dump_parts_admit_null(parts: Sequence[Mapping[str, Any]], *, own_last: bool = True) -> bool:
-    """Return whether the dumped parts of an intersection admit null (site ``all-of-parts``); the last is its own.
-
-    Without ``own_last`` none of them is the site's own: each part with a ``type`` must declare null.
-    """
-    return bool(
-        resolve_null_facts(
-            dump_null_sources(parts[-1] if own_last else {}),
-            "all-of-parts",
-            parts=[dump_null_sources(part) for part in parts if "type" in part],
-        ).admits_null
-    )
-
-
-def _dump_enum_entries_skip_null(dump: Mapping[str, Any]) -> bool:
-    """Return whether the ``x-enum-*`` entries of a dumped schema leave out the null of its enum (site ``enum``)."""
-    return resolve_null_facts(dump_null_sources(dump), "enum").rule == "enum-null-as-nullable"
-
-
 def _intersect_dumps(
     parts: Sequence[Mapping[str, Any]],
     row: dict[str, Any],
@@ -128,8 +109,8 @@ def _intersect_dumps(
         parts,
         row,
         extras_key=JsonSchemaObject.__extra_key__,
-        parts_admit_null=_dump_parts_admit_null if own_last else partial(_dump_parts_admit_null, own_last=False),
-        enum_entries_skip_null=_dump_enum_entries_skip_null,
+        parts_admit_null=dump_parts_admit_null if own_last else partial(dump_parts_admit_null, own_last=False),
+        enum_entries_skip_null=enum_entries_skip_null,
         ref_siblings_are_parts=ref_siblings_are_parts,
         legacy_rows=legacy_rows,
         admits_value=_json_value_admitted if removes_enum_outside_type else None,
@@ -304,7 +285,7 @@ def _enum_entries_skip_null(obj: JsonSchemaObject) -> bool:
 
     The class of a string or nullable enum leaves out the null the enum lists, and its entries skip it too.
     """
-    return resolve_null_facts(_type_null_sources(obj), "enum").rule == "enum-null-as-nullable"
+    return enum_entries_skip_null(_type_null_sources(obj))
 
 
 _LIGHTWEIGHT_MAX_DEPTH: Final = 3
