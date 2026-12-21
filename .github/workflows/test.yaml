@@ -1359,7 +1359,7 @@ jobs:
             extra_tests: ""
             exclude_tests: tests/main/test_payload_validation.py
             shard: 1
-            shard_total: 6
+            shard_total: 7
           - tox_env: py314-nocov-parallel
             name: "3.14"
             profile: "windows"
@@ -1368,7 +1368,7 @@ jobs:
             extra_tests: ""
             exclude_tests: tests/main/test_payload_validation.py
             shard: 2
-            shard_total: 6
+            shard_total: 7
           - tox_env: py314-nocov-parallel
             name: "3.14"
             profile: "windows"
@@ -1377,7 +1377,7 @@ jobs:
             extra_tests: ""
             exclude_tests: tests/main/test_payload_validation.py
             shard: 3
-            shard_total: 6
+            shard_total: 7
           - tox_env: py314-nocov-parallel
             name: "3.14"
             profile: "windows"
@@ -1386,7 +1386,7 @@ jobs:
             extra_tests: ""
             exclude_tests: tests/main/test_payload_validation.py
             shard: 4
-            shard_total: 6
+            shard_total: 7
           - tox_env: py314-nocov-parallel
             name: "3.14"
             profile: "windows"
@@ -1395,7 +1395,7 @@ jobs:
             extra_tests: ""
             exclude_tests: tests/main/test_payload_validation.py
             shard: 5
-            shard_total: 6
+            shard_total: 7
           - tox_env: py314-nocov-parallel
             name: "3.14"
             profile: "windows"
@@ -1404,7 +1404,16 @@ jobs:
             extra_tests: ""
             exclude_tests: tests/main/test_payload_validation.py
             shard: 6
-            shard_total: 6
+            shard_total: 7
+          - tox_env: py314-nocov-parallel
+            name: "3.14"
+            profile: "windows"
+            os: windows-latest
+            coverage: false
+            extra_tests: ""
+            exclude_tests: tests/main/test_payload_validation.py
+            shard: 7
+            shard_total: 7
           - tox_env: py313-nocov-parallel
             name: "3.13"
             profile: "windows"
@@ -1917,7 +1926,7 @@ jobs:
             extra_tests: ""
             exclude_tests: tests/main/test_payload_validation.py
             shard: 1
-            shard_total: 9
+            shard_total: 8
           - tox_env: py315-nocov-parallel
             name: "3.15"
             profile: "windows"
@@ -1926,7 +1935,7 @@ jobs:
             extra_tests: ""
             exclude_tests: tests/main/test_payload_validation.py
             shard: 2
-            shard_total: 9
+            shard_total: 8
           - tox_env: py315-nocov-parallel
             name: "3.15"
             profile: "windows"
@@ -1935,7 +1944,7 @@ jobs:
             extra_tests: ""
             exclude_tests: tests/main/test_payload_validation.py
             shard: 3
-            shard_total: 9
+            shard_total: 8
           - tox_env: py315-nocov-parallel
             name: "3.15"
             profile: "windows"
@@ -1944,7 +1953,7 @@ jobs:
             extra_tests: ""
             exclude_tests: tests/main/test_payload_validation.py
             shard: 4
-            shard_total: 9
+            shard_total: 8
           - tox_env: py315-nocov-parallel
             name: "3.15"
             profile: "windows"
@@ -1953,7 +1962,7 @@ jobs:
             extra_tests: ""
             exclude_tests: tests/main/test_payload_validation.py
             shard: 5
-            shard_total: 9
+            shard_total: 8
           - tox_env: py315-nocov-parallel
             name: "3.15"
             profile: "windows"
@@ -1962,7 +1971,7 @@ jobs:
             extra_tests: ""
             exclude_tests: tests/main/test_payload_validation.py
             shard: 6
-            shard_total: 9
+            shard_total: 8
           - tox_env: py315-nocov-parallel
             name: "3.15"
             profile: "windows"
@@ -1971,7 +1980,7 @@ jobs:
             extra_tests: ""
             exclude_tests: tests/main/test_payload_validation.py
             shard: 7
-            shard_total: 9
+            shard_total: 8
           - tox_env: py315-nocov-parallel
             name: "3.15"
             profile: "windows"
@@ -1980,16 +1989,7 @@ jobs:
             extra_tests: ""
             exclude_tests: tests/main/test_payload_validation.py
             shard: 8
-            shard_total: 9
-          - tox_env: py315-nocov-parallel
-            name: "3.15"
-            profile: "windows"
-            os: windows-latest
-            coverage: false
-            extra_tests: ""
-            exclude_tests: tests/main/test_payload_validation.py
-            shard: 9
-            shard_total: 9
+            shard_total: 8
           - tox_env: py311-nocov-parallel
             name: "3.11"
             profile: "windows"
