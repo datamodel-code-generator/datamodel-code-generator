@@ -1,0 +1,3 @@
+Pydantic v2 with --use-annotated is recommended for correct type annotations. In a future version, --use-annotated will be enabled by default for Pydantic v2. The current default (use_annotated=False) generates constrained types like 'conint(ge=1, le=365)' which are discouraged in Pydantic v2.
+schema.json#/properties/y: no value satisfies every part of this schema (its allOf members and its own keywords), since no value meets all of their `minLength`, `maxLength`; the generated code keeps its earlier `minLength`, `maxLength`.
+schema.json#/$defs/X: no single regular expression checks `(?<a>a)` together with `(?<a>b)` (lookarounds, backreferences, repeated group names, inline flags or syntax Python reads differently); the generated code checks only `(?<a>a)`.

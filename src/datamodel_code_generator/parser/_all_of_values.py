@@ -127,18 +127,6 @@ def _keeps(parser: AllOfValuesHost, row: str) -> bool:
     return row in parser._legacy_intersection
 
 
-def _bare_ref_members(obj: JsonSchemaObject) -> list[str]:
-    """Return the references of the ``$ref`` members of an allOf, or none when one of them has sibling keywords.
-
-    A member written with sibling keywords is the site's own inline schema (decision 4), so the site is no reference
-    with more assertions.
-    """
-    members = [item for item in obj.allOf if isinstance(item, JsonSchemaObject) and item.ref]
-    if any(member.has_ref_with_schema_keywords for member in members):
-        return []
-    return [ref for member in members if (ref := member.ref)]
-
-
 def _derived_site(site: JsonSchemaObject, refs: Sequence[str]) -> JsonSchemaObject:
     """Mark a site schema built from the parts of its one ``$ref`` target without the reference, and return it.
 
@@ -580,7 +568,7 @@ def legacy_site_keywords(parser: AllOfValuesHost, site: ValueSite) -> JsonSchema
         not _keeps(parser, "legacy-all-of-site-form")
         or not collect_all_of_value_parts(parser, obj, parts)
         or parser._satisfiable_all_of_value_parts(site) is None
-        or not intersects_value_parts(parser, parts, literals=False)
+        or not intersects_value_parts(parser, parts, literals=_SITE_POLICIES["site-keywords"].literals)
     ):
         return None
     lookaheads = len({part.pattern for part in parts if part.pattern is not None}) > 1
@@ -738,52 +726,18 @@ def checks_decoded_text(parser: AllOfValuesHost, target: JsonSchemaObject, keys:
     )
 
 
-def _site_intersection(
-    parser: AllOfValuesHost, obj: JsonSchemaObject, parts: list[JsonSchemaObject]
-) -> JsonSchemaObject:
-    """Return the intersection of the value parts of an allOf site, warned about at the site, its enum narrowed.
-
-    The enum is narrowed to the const of each part without one (``_enum_narrowed_by_part_consts``).
-    """
-    return _enum_narrowed_by_part_consts(
-        intersect_typed_value_parts(parser, parts, named_location(obj.schema_location, "allOf")),
-        parts,
-        const_support=parser._features_at(obj).const_support,
-    )
-
-
 def reference_site_value(
     parser: AllOfValuesHost, site: ValueSite, *, layered: bool
 ) -> tuple[list[JsonSchemaObject], dict[str, Any]] | None:
-    """Return the parts and the value of an allOf site whose earlier form leaves out what its parts enforce.
-
-    That form is the type of the site's first ``$ref`` member; with ``layered`` it writes the site's own
-    constraints beside it, as an output with field constraints does where the site is a model. It fails when the
-    reference is a model class or the output rejects a constraint the referenced alias sets as well, unless
-    ``--collapse-root-models`` inlines the site into its holders, which merge the constraints; else it enforces the
-    target's constraints with the written ones over those of the same keyword. Where it does not fail, the site
-    keeps it (None), under ``--use-site-models-for-constrained-refs`` only where it also enforces what the
-    intersection of the parts enforces in this output (``_output_enforced_value_keywords``). None also for a site
-    with a ``$ref`` member written with siblings, whose parts are no value schemas or are not intersected here
-    (``_intersects_value_parts``), and for one whose parts have no value in common (warned about) where that form
-    does not fail. The value is the reference alone when the intersection enforces nothing beyond the referenced
-    schema, the reference with the intersection's other constraints layered on it where the output writes field
-    constraints and takes them exactly, else the intersection; the site keeps its earlier form where the intersection
-    would move a pattern that selects a regex engine of the model holding the field out of the referenced type
-    (``drops_holder_engine_reference``).
-    """
+    """Return the parts and value of an allOf site whose earlier form leaves out what its parts enforce."""
     obj = site.obj
-    if (
-        not (refs := _bare_ref_members(obj))
-        or (parts := site.parts) is None
-        or not intersects_value_parts(parser, parts)
-        or (target_parts := site.target_parts) is None
-    ):
+    if (parts := site.admitted_parts("reference-site")) is None:
         return None
+    refs = site.bare_refs
     satisfiable = parser._satisfiable_all_of_value_parts(site) is not None
     written = parser._temporary_constraint_values(obj, parser.get_ref_data_type(refs[0])) if layered else {}
-    target = intersect_typed_value_parts(parser, target_parts, None)
-    intersection = _site_intersection(parser, obj, parts)
+    target = site.first_target_value()
+    intersection = site.intersect("reference-site", parts)
     target_dump = target.model_dump(exclude_unset=True, by_alias=True)
     decoded = checks_decoded_text(parser, target, _added_constraints(intersection, target_dump))
     fails = decoded or (
@@ -828,31 +782,16 @@ def _added_constraints(intersection: JsonSchemaObject, target: Mapping[str, Any]
 
 
 def reference_site_constraints(parser: AllOfValuesHost, site: ValueSite) -> dict[str, Any]:
-    """Return the constraint keywords an allOf site adds to the schema its first ``$ref`` member names, by keyword.
-
-    They are those of the intersection of its parts (that schema, the siblings of its ``$ref``, the inline members
-    and the site's own keywords) whose value differs from that schema's own; beside a map (an object of additional
-    properties alone), the property counts, keyed as a map field writes them (``minItems``, ``maxItems``). Empty where
-    the parts are no value schemas or are not intersected here (``intersects_value_parts``), where no value meets them
-    all, where the intersection is a set of literals, whose constraints count in no output, and where the site adds
-    nothing. The site has a ``$ref`` member: each caller passes only such a site.
-    """
+    """Return the constraint keywords an allOf site adds to the schema its first ``$ref`` member names, by keyword."""
     members = [item for item in site.obj.allOf if isinstance(item, JsonSchemaObject)]
-    ref = cast("str", next(member.ref for member in members if member.ref))
-    if is_all_of_mapping_item(parser, target := parser._load_ref_schema_object(ref)):
+    if is_all_of_mapping_item(parser, target := parser._load_ref_schema_object(site.refs[0])):
         return _added_map_counts(parser, site.obj, members, target)
-    if (
-        (parts := site.parts) is None
-        or not intersects_value_parts(parser, parts)
-        or (target_parts := site.target_parts) is None
-        or parser._satisfiable_all_of_value_parts(site) is None
-    ):
+    if (parts := site.admitted_parts("reference-constraints")) is None:
         return {}
-    intersection = intersect_typed_value_parts(parser, parts, None)
+    intersection = site.intersect("reference-constraints", parts)
     if intersection.enum or "const" in intersection.extras:
         return {}
-    target_value = intersect_typed_value_parts(parser, target_parts, None)
-    return _added_constraints(intersection, target_value.model_dump(exclude_unset=True, by_alias=True))
+    return _added_constraints(intersection, site.first_target_value().model_dump(exclude_unset=True, by_alias=True))
 
 
 def reference_root(obj: JsonSchemaObject, ref: str) -> JsonSchemaObject:
@@ -894,36 +833,27 @@ def _added_map_counts(
 
 
 def all_of_reference_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaObject | None:
-    """Return the value schema of an allOf site whose earlier form writes its own constraints beside a reference.
-
-    That form is the type of the first ``$ref`` member with the site's own constraints. Under
-    ``--use-site-models-for-constrained-refs`` a site of bare ``$ref`` members keeps it where it enforces what the
-    site's parts enforce together and does not fail (``_reference_site_value``). Any other site keeps it wherever
-    the output takes the constraints beside the reference, else it takes the reference alone where the intersection
-    of its parts enforces nothing beyond it, and else that intersection. None for every other site, which keeps its
-    earlier form: a site without own constraints the referenced type takes, members that are no value schemas and
-    nested combinators. Under ``legacy-all-of-site-form`` a site leaves its earlier form only where that form
-    fails, so it keeps it under ``--collapse-root-models``, whose holders merge the constraints.
-    """
+    """Return the value schema of an allOf site whose earlier form writes its own constraints beside a reference."""
     obj = site.obj
-    members = [item for item in obj.allOf if isinstance(item, JsonSchemaObject)]
-    refs = [member.ref for member in members if member.ref]
+    refs = site.refs
     if not refs or not (constraints := parser._temporary_constraint_values(obj, parser.get_ref_data_type(refs[0]))):
         return None
-    if parser.config.use_site_models_for_constrained_refs and _bare_ref_members(obj):
+    if parser.config.use_site_models_for_constrained_refs and site.bare_refs:
         value = reference_site_value(parser, site, layered=True)
         return None if value is None else _derived_site(parser.SCHEMA_OBJECT_TYPE.model_validate(value[1]), refs)
     if (
         (parser.collapse_root_models and _keeps(parser, "legacy-all-of-site-form"))
-        or any(member.allOf or member.anyOf or member.oneOf for member in members)
-        or (target_parts := site.target_parts) is None
+        or any(
+            isinstance(member, JsonSchemaObject) and (member.allOf or member.anyOf or member.oneOf)
+            for member in obj.allOf
+        )
+        or site.target_parts is None
         or (parts := site.parts) is None
     ):
         return None
-    target = intersect_typed_value_parts(parser, target_parts, None)
-    if layers_on_reference(parser, target, constraints):
+    if layers_on_reference(parser, target := site.first_target_value(), constraints):
         return None
-    intersection = intersect_typed_value_parts(parser, parts, named_location(obj.schema_location, "allOf"))
+    intersection = site.intersect("reference-value", parts)
     if len(refs) == 1 and _same_enforced_keywords(
         parser._enforced_value_keywords(intersection), parser._enforced_value_keywords(target)
     ):
@@ -1097,21 +1027,14 @@ def handle_allof_root_model_with_constraints(  # noqa: PLR0911, PLR0912, PLR0915
 
 
 def _merged_root_intersection(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaObject | None:
-    """Return the intersection of the parts of a named allOf of a ``$ref`` and value members, None for its row.
-
-    None under row ``legacy-all-of-root-first-typed-member``, under ``--allof-merge-mode none``, which intersects no
-    constraint, and where the parts are no value schemas, are not intersected here (``intersects_value_parts``) or
-    have no value in common (warned about, ``_satisfiable_all_of_value_parts``).
-    """
+    """Return the intersection of the parts of a named allOf of a ``$ref`` and value members, None for its row."""
     if (
         _keeps(parser, "legacy-all-of-root-first-typed-member")
         or not intersects_all_of_constraints(parser.allof_merge_mode.value)
-        or (parts := site.parts) is None
-        or not intersects_value_parts(parser, parts)
-        or parser._satisfiable_all_of_value_parts(site) is None
+        or (parts := site.admitted_parts("merged-root")) is None
     ):
         return None
-    return _site_intersection(parser, site.obj, parts)
+    return site.intersect("merged-root", parts)
 
 
 def _parse_merged_value_root(parser: AllOfValuesHost, name: str, merged: JsonSchemaObject, path: list[str]) -> DataType:
@@ -1655,21 +1578,66 @@ def merge_all_of_value_schema(
     return merged
 
 
+_SitePolicyName: TypeAlias = Literal[
+    "enum-site",
+    "merged-root",
+    "reference-constraints",
+    "reference-site",
+    "reference-value",
+    "root-value",
+    "site-keywords",
+    "value-variant",
+]
+
+
+@final
+@dataclass(frozen=True, slots=True)
+class _SitePolicy:
+    """Gate and intersection flags for one allOf value-site reader (``_SITE_POLICIES``)."""
+
+    literals: bool = True
+    item_schemas: bool = False
+    ref_required: bool = False
+    require_target: bool = False
+    require_satisfiable: bool = False
+    satisfiable_first: bool = False
+    warn_at_site: bool = False
+    narrow_enum: bool = False
+
+
+_SITE_POLICIES: Final[Mapping[_SitePolicyName, _SitePolicy]] = {
+    "reference-site": _SitePolicy(ref_required=True, require_target=True, warn_at_site=True, narrow_enum=True),
+    "reference-constraints": _SitePolicy(require_target=True, require_satisfiable=True),
+    "reference-value": _SitePolicy(warn_at_site=True),
+    "merged-root": _SitePolicy(require_satisfiable=True, warn_at_site=True, narrow_enum=True),
+    "root-value": _SitePolicy(literals=False, item_schemas=True, satisfiable_first=True),
+    "enum-site": _SitePolicy(ref_required=True, warn_at_site=True, narrow_enum=True),
+    "site-keywords": _SitePolicy(literals=False),
+    "value-variant": _SitePolicy(literals=False),
+}
+
+
 @final
 class ValueSite:
-    """The value parts of the allOf site ``obj`` as one parse of the site reads them, each field at its first read.
-
-    The parse of a site builds the record and hands it to every reader of its parts (the gates of this module and
-    ``JsonSchemaParser._satisfiable_all_of_value_parts``), which read its fields in their own orders: a field is
-    computed where a reader first asks for it, with the warnings and loads of its ``$ref`` merges, and the record is
-    dropped with the call. ``parts`` are those of a site whose members each describe one value, references resolved
-    (``collect_all_of_value_parts``), else None; ``target_parts`` the parts of the schema the first ``$ref`` member
-    names (``reference_value_parts``); ``unsatisfiable`` the keywords of ``parts`` that no value meets in common.
-    """
+    """The value parts and cached target intersections of the allOf site ``obj``, read lazily across gates."""
 
     def __init__(self, parser: AllOfValuesHost, obj: JsonSchemaObject) -> None:
         self.parser = parser
         self.obj = obj
+        self._targets: dict[tuple[str, bool], JsonSchemaObject] = {}
+
+    @cached_property
+    def refs(self) -> tuple[str, ...]:
+        return tuple(item.ref for item in self.obj.allOf if isinstance(item, JsonSchemaObject) and item.ref)
+
+    @cached_property
+    def bare_refs(self) -> tuple[str, ...]:
+        if any(
+            isinstance(item, JsonSchemaObject) and item.ref and item.has_ref_with_schema_keywords
+            for item in self.obj.allOf
+        ):
+            return ()
+        return self.refs
 
     @cached_property
     def parts(self) -> list[JsonSchemaObject] | None:
@@ -1684,12 +1652,54 @@ class ValueSite:
 
     @cached_property
     def target_parts(self) -> list[JsonSchemaObject] | None:
-        members = (member for member in self.obj.allOf if isinstance(member, JsonSchemaObject) and member.ref)
-        return reference_value_parts(self.parser, cast("str", next(members).ref))
+        return reference_value_parts(self.parser, self.refs[0])
 
     @cached_property
     def unsatisfiable(self) -> tuple[str, ...]:
         return unsatisfiable_value_keywords(self.parser, self.parts or ())
+
+    def first_target_value(self, *, item_schemas: bool = False) -> JsonSchemaObject:
+        """Return the intersected value schema of ``self.refs[0]`` once ``self.target_parts`` is known non-None."""
+        key = (self.refs[0], item_schemas)
+        if (target := self._targets.get(key)) is None:
+            target = intersect_typed_value_parts(self.parser, self.target_parts or [], None, item_schemas=item_schemas)
+            self._targets[key] = target
+        return target
+
+    def target_value(self, ref: str) -> JsonSchemaObject | None:
+        """Return the intersected value schema of ``ref``."""
+        parts = self.target_parts if ref == self.refs[0] else reference_value_parts(self.parser, ref)
+        return None if parts is None else intersect_typed_value_parts(self.parser, parts, None)
+
+    def admitted_parts(self, name: _SitePolicyName) -> list[JsonSchemaObject] | None:
+        """Return ``self.parts`` when this site passes ``_SITE_POLICIES[name]``, else None."""
+        policy = _SITE_POLICIES[name]
+        item_schemas = policy.item_schemas and not self.obj.is_array
+        if policy.ref_required and not self.bare_refs:
+            return None
+        parts = self.parser._satisfiable_all_of_value_parts(self) if policy.satisfiable_first else self.parts
+        if parts is None or not intersects_value_parts(
+            self.parser, parts, literals=policy.literals, item_schemas=item_schemas
+        ):
+            return None
+        if (policy.require_target and self.target_parts is None) or (
+            policy.require_satisfiable and self.parser._satisfiable_all_of_value_parts(self) is None
+        ):
+            return None
+        return parts
+
+    def intersect(self, name: _SitePolicyName, parts: list[JsonSchemaObject]) -> JsonSchemaObject:
+        """Return the intersected schema of ``parts`` under ``_SITE_POLICIES[name]``."""
+        policy = _SITE_POLICIES[name]
+        where = named_location(self.obj.schema_location, "allOf") if policy.warn_at_site else None
+        intersection = intersect_typed_value_parts(
+            self.parser, parts, where, item_schemas=policy.item_schemas and not self.obj.is_array
+        )
+        if policy.narrow_enum:
+            return _enum_narrowed_by_part_consts(
+                intersection, parts, const_support=self.parser._features_at(self.obj).const_support
+            )
+        return intersection
 
 
 def intersects_value_parts(
@@ -1741,41 +1751,16 @@ def all_of_site_schema(
 
 
 def all_of_root_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaObject | None:
-    """Return the schema of an allOf site of values that would get a model without fields: its parts intersected.
-
-    A single ``$ref`` member stays the type when the intersection enforces nothing beyond the referenced schema.
-    The site's own annotations win, the members' fill in (``_all_of_site_schema``). None when no part has a value
-    keyword, and where the site keeps its earlier form: a part with an ``enum`` or ``const`` (an allOf of enum
-    references is decided by ``_all_of_enum_site_schema``) and the parts ``_intersects_value_parts`` leaves out. Parts
-    with ``items`` are taken where their conjunction is (``conjoined_item_schemas``) and the site writes no array
-    itself (``is_array``); an array site keeps its form beside the parts with ``items``.
-    Under ``legacy-all-of-site-form`` only where that model is the type of the site, not the member an array site
-    writes beside its own array, and the intersection names a type without objects, whose values the model would
-    all reject; the site schema is then marked as one (``FIELDLESS_SITE_KEY``) and admits null as a JSON Schema
-    null (``null_member``). Such a site keeps the model where a pattern of the intersection needs a regex engine of
-    the models that use its type (``_patterns_need_holder_engine``): that engine would apply to their other
-    patterns. Every site keeps its form where its value would move a pattern that selects a regex engine of the
-    model holding the field out of the type that holds it now (``drops_holder_engine_reference``).
-    """
-    obj, legacy, item_schemas = site.obj, _keeps(parser, "legacy-all-of-site-form"), not site.obj.is_array
-    if (
-        (obj.is_array and legacy)
-        or (parts := parser._satisfiable_all_of_value_parts(site)) is None
-        or not intersects_value_parts(parser, parts, literals=False, item_schemas=item_schemas)
-        or not (
-            _excludes_objects(
-                (intersection := intersect_typed_value_parts(parser, parts, None, item_schemas=item_schemas)).type
-            )
-            or not legacy
-        )
-    ):
+    """Return the schema of an allOf site of values that would get a model without fields: its parts intersected."""
+    obj, legacy = site.obj, _keeps(parser, "legacy-all-of-site-form")
+    if (obj.is_array and legacy) or (parts := site.admitted_parts("root-value")) is None:
         return None
-    if legacy and patterns_need_holder_engine(parser, intersection):
+    intersection = site.intersect("root-value", parts)
+    if legacy and (not _excludes_objects(intersection.type) or patterns_need_holder_engine(parser, intersection)):
         return None
-    refs = tuple(item.ref for item in obj.allOf if isinstance(item, JsonSchemaObject) and item.ref)
-    if drops_holder_engine_reference(
-        parser, refs, written := _value_or_reference(parser, intersection, refs, item_schemas=item_schemas)
-    ):
+    refs = site.refs
+    written = _value_or_reference(parser, intersection, refs, site=site, item_schemas=not obj.is_array)
+    if drops_holder_engine_reference(parser, refs, written):
         return None
     value = all_of_site_schema(parser, obj, parts, written, null_member=legacy)
     if legacy:
@@ -1784,23 +1769,27 @@ def all_of_root_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSc
 
 
 def _value_or_reference(
-    parser: AllOfValuesHost, intersection: JsonSchemaObject, refs: Sequence[str], *, item_schemas: bool = False
+    parser: AllOfValuesHost,
+    intersection: JsonSchemaObject,
+    refs: Sequence[str],
+    *,
+    site: ValueSite | None = None,
+    item_schemas: bool = False,
 ) -> dict[str, Any]:
-    """Return the value of value parts: their one ``$ref`` where ``intersection`` enforces nothing beyond its schema.
-
-    ``item_schemas`` is that of the intersection (``intersect_typed_value_parts``), for the schema of the ``$ref``.
-    """
+    """Return the value of value parts: their one ``$ref`` where ``intersection`` enforces nothing beyond its schema."""
     if (
         len(refs) == 1
-        and (target_parts := reference_value_parts(parser, refs[0])) is not None
-        and _same_enforced_keywords(
-            parser._enforced_value_keywords(intersection),
-            parser._enforced_value_keywords(
-                intersect_typed_value_parts(parser, target_parts, None, item_schemas=item_schemas)
-            ),
-        )
+        and (target_parts := site.target_parts if site is not None else reference_value_parts(parser, refs[0]))
+        is not None
     ):
-        return {"$ref": refs[0]}
+        enforced = parser._enforced_value_keywords(intersection)
+        target = (
+            site.first_target_value(item_schemas=item_schemas)
+            if site is not None
+            else intersect_typed_value_parts(parser, target_parts, None, item_schemas=item_schemas)
+        )
+        if _same_enforced_keywords(enforced, parser._enforced_value_keywords(target)):
+            return {"$ref": refs[0]}
     return intersection.model_dump(exclude_unset=True, by_alias=True)
 
 
@@ -1950,7 +1939,7 @@ def _value_variants(
     variants: list[dict[str, Any]] = []
     excludes_objects = True
     for parts, refs in conjunctions:
-        if not intersects_value_parts(parser, parts, literals=False):
+        if not intersects_value_parts(parser, parts, literals=_SITE_POLICIES["value-variant"].literals):
             if leaves_unread:
                 continue
             return None
@@ -2098,37 +2087,19 @@ def _literal_site_row(pattern: str) -> _LiteralSiteRow:
 def reference_site_schema(
     parser: AllOfValuesHost, site: ValueSite, *, layered: bool = False
 ) -> JsonSchemaObject | None:
-    """Return the schema of an allOf site whose earlier form, the type of its first ``$ref`` member, it leaves.
-
-    ``_reference_site_value`` decides; the site's own annotations win, the parts' fill (``_all_of_site_schema``).
-    """
+    """Return the schema of an allOf site whose earlier form, the type of its first ``$ref`` member, it leaves."""
     if (value := reference_site_value(parser, site, layered=layered)) is None:
         return None
-    return _derived_site(all_of_site_schema(parser, site.obj, *value), _bare_ref_members(site.obj))
+    return _derived_site(all_of_site_schema(parser, site.obj, *value), site.bare_refs)
 
 
 def all_of_enum_site_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaObject | None:
-    """Return the schema of an allOf site of enum references whose merged enum leaves out what its parts enforce.
-
-    Such a site gets a model without fields that ``extract_inherited_enum`` writes as one enum of the members of
-    every referenced enum, in the class of the first, without the members a class with a value base cannot hold.
-    That enum stays where each referenced enum lists exactly the values the parts admit together, and where the
-    parts are no value schemas or are not intersected here. Where they admit no value in common (warned about), it
-    stays where its class holds every member, else the site takes its first part. Elsewhere, under
-    ``--use-site-models-for-constrained-refs``, the site is the intersection of its parts.
-    """
+    """Return the schema of an allOf site of enum references whose merged enum leaves out what its parts enforce."""
     obj = site.obj
-    if (
-        not (refs := _bare_ref_members(obj))
-        or (parts := site.parts) is None
-        or not intersects_value_parts(parser, parts)
-    ):
+    if (parts := site.admitted_parts("enum-site")) is None:
         return None
-    targets = [
-        intersect_typed_value_parts(parser, target_parts, None)
-        for ref in refs
-        if (target_parts := reference_value_parts(parser, ref)) is not None
-    ]
+    refs = site.bare_refs
+    targets = [target for ref in refs if (target := site.target_value(ref)) is not None]
     if not (enums := [target for target in targets if target.enum]):
         return None
     if parser._satisfiable_all_of_value_parts(site) is None:
@@ -2139,7 +2110,7 @@ def all_of_enum_site_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSch
         )
     if not parser.config.use_site_models_for_constrained_refs:
         return None
-    intersection = _site_intersection(parser, obj, parts)
+    intersection = site.intersect("enum-site", parts)
     literals = intersection.enum
     if all(
         len(intersect_enum_values(target.enum, literals)) == len(target.enum)

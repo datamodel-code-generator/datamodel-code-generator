@@ -1,0 +1,15 @@
+[[change]]
+id = "all-of-value-site-warning-order"
+category = "harness"
+title = "Add warning-order regression tests for allOf value-site intersections"
+summary = "Add test coverage for exact warning emission order and target-intersection short-circuiting across allOf value-site gates."
+covers = [
+    "main/jsonschema/all_of_value_site_warnings/all_of_value_site_warning_order[intersect_conflict_and_unconjoinable_target_pattern].py",
+    "main/jsonschema/all_of_value_site_warnings/all_of_value_site_warning_order[intersect_conflict_and_unconjoinable_target_pattern].warnings.txt",
+    "main/jsonschema/all_of_value_site_warnings/all_of_value_site_warning_order[preset_conflict_and_unconjoinable_target_pattern].py",
+    "main/jsonschema/all_of_value_site_warnings/all_of_value_site_warning_order[preset_conflict_and_unconjoinable_target_pattern].warnings.txt",
+    "main/jsonschema/all_of_value_site_warnings/all_of_value_site_warning_order[unknown_format_before_unconjoinable_target_pattern].py",
+    "main/jsonschema/all_of_value_site_warnings/all_of_value_site_warning_order[unknown_format_before_unconjoinable_target_pattern].warnings.txt",
+    "main/jsonschema/all_of_value_site_warnings/all_of_value_site_warning_order[x_python_type_short_circuits_target_intersection].py",
+    "main/jsonschema/all_of_value_site_warnings/all_of_value_site_warning_order[x_python_type_short_circuits_target_intersection].warnings.txt",
+]
