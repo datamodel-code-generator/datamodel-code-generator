@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="Base">
+    <xs:sequence>
+      <xs:element name="item" type="xs:string"/>
+    </xs:sequence>
+    <xs:attribute name="kept" type="xs:string"/>
+    <xs:attribute name="dropped" type="xs:string"/>
+  </xs:complexType>
+  <xs:element name="Root">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:extension base="Base">
+          <xs:sequence>
+            <xs:element name="item" type="xs:string"/>
+          </xs:sequence>
+          <xs:attribute name="item" use="prohibited"/>
+          <xs:attribute name="dropped" use="prohibited"/>
+        </xs:extension>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

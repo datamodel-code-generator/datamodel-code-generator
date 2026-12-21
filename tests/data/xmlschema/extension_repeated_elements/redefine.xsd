@@ -1,0 +1,15 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:redefine schemaLocation="redefine_base.xsd">
+    <xs:complexType name="Base">
+      <xs:complexContent>
+        <xs:extension base="Base">
+          <xs:sequence>
+            <xs:element name="other" type="xs:string"/>
+            <xs:element name="item" type="xs:string"/>
+          </xs:sequence>
+        </xs:extension>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:redefine>
+  <xs:element name="Root" type="Base"/>
+</xs:schema>

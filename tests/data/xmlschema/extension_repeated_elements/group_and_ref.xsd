@@ -1,0 +1,22 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:ext" xmlns:tns="urn:ext" elementFormDefault="qualified">
+  <xs:element name="item" type="xs:string"/>
+  <xs:group name="Items">
+    <xs:sequence>
+      <xs:element ref="tns:item"/>
+    </xs:sequence>
+  </xs:group>
+  <xs:complexType name="Base">
+    <xs:group ref="tns:Items"/>
+  </xs:complexType>
+  <xs:element name="Root">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:extension base="tns:Base">
+          <xs:sequence>
+            <xs:element ref="tns:item"/>
+          </xs:sequence>
+        </xs:extension>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

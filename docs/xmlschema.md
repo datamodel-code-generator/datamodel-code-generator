@@ -88,9 +88,13 @@ datamodel-code-generator does not upgrade the generated code's runtime.
 
 Python properties use XML local names. An element declared more than once in a
 content model that can hold it more than once (twice in a `sequence`, in a group
-used twice, or as a `ref` beside a local declaration) is one list field that holds
-every value, with the bounds the declarations add up to, as for one declaration
-with `minOccurs` and `maxOccurs`. Its item class is named as for `maxOccurs`
+used twice, as a `ref` beside a local declaration, or redeclared in an
+`xs:extension` of a complex type that already declares the same element) is one
+list field that holds every value, with the bounds the declarations add up to,
+as for one declaration with `minOccurs` and `maxOccurs`. When an `xs:extension`
+redeclares a base element, the derived model folds the base chain's elements,
+attributes, open content, and mixed content into one flat class rather than
+subclassing the base class. Its item class is named as for `maxOccurs`
 (`AddrItem` for an anonymous type of `addr`). Declarations in different branches
 of a `choice` are alternatives: the field holds as many values as the largest
 branch, so it stays a single-value field when each branch holds one. Distinct XML
