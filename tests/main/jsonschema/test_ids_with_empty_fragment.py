@@ -106,6 +106,7 @@ def test_ids_with_empty_fragment(
             *([OPTION] if option else []),
         ],
         expected_exit=expected_exit,
+        skip_code_validation=expected_exit != Exit.OK,
     )
     if remote is None:
         assert_httpx_get_kwargs(httpx_get_mock, called=False)

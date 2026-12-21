@@ -81,6 +81,7 @@ STORED_OUTPUT_HELPERS = frozenset({
     "run_generate_and_assert",
     "run_generate_file_and_assert",
     "run_main_and_assert",
+    "run_main_case",
     "run_main_url_and_assert",
 })
 """The helpers of the test harness that store an output under the running test's derived label, by name."""
