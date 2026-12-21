@@ -1,0 +1,204 @@
+# The changes of 0.115.0, moved from docs/data/migration/unreleased/ when the release was stamped.
+
+[[change]]
+id = "alias-after-class-for-base-in-another-module"
+category = "default-fix"
+title = "A quoted alias is written after its class when a base in another module hides the name"
+summary = "Pydantic dataclass output for --target-pydantic-version 2, where a class of one module has a base of another module with a required, described field named like a model, and reads that model through an alias such as EventRef: TypeAlias = Annotated[\"Event\", Field(...)]. Pydantic 2.8 and 2.10 resolved the quoted name to the field of the base and did not import the module. The alias is now written after the class it names, as it already was for a base in the same module and with --untrusted-input. Class names, field names, annotations and parsed values are the same; only the line of the alias moves."
+refs = ["#8311", "#8012"]
+decision = ["#8311"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+
+[[change]]
+id = "asyncapi-references-to-wrapper-components"
+category = "experimental"
+title = "A reference to an AsyncAPI wrapper component names the model of the schema it holds"
+summary = "A `$ref` in an AsyncAPI schema, payload or headers to a component Multi Format Schema Object (`schemaFormat` + `schema`), of the same document or of another one, names the model of the schema the component holds. Before, a `$ref` in a schema named `class Trace(RootModel[Any])`, which accepts any value, and the fields were in a second class that nothing used: `TraceModel` in the same document, or `Trace1` in another. Now there is one `class Trace(BaseModel)`, an `allOf` member that is such a reference is a base class, and a discriminator tags the variants. A `$ref` to `.../Trace/schema` in another document names `Trace` too, where the class was `Schema` when nothing else named it. References to an Avro or XML Schema component name the converted model in the same way; a component that cannot be converted, one in a loaded file that nothing refers to, and one in Protocol Buffers still accept any value. A payload or headers that refer to such a component of another file load that file as any other reference does, so its other component schemas are written too. With `--use-title-as-name`, which the practical presets set, an Avro record named by a component key with dots, such as `order.created.v1`, takes its record name in the root module, as a titled schema does; when no other name makes a module, the output is one file and `--output` must name a file instead of a directory. With `--read-escaped-ref-pointers`, which the presets set, a field of a Protocol Buffers or XML Schema payload whose type is a message or a named type has that class; it accepted any value before, and the class could be numbered (`ProtoChild1`). An Avro payload whose class name another payload already has gets a number, as a JSON Schema payload does: `OrderLineCreatedPayload1` instead of `OrderLineCreatedPayloadModel`. The order of the classes in a module can change."
+refs = ["#8317"]
+decision = ["#8317"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["input-format.asyncapi"], input_file_types = ["asyncapi"] }
+
+[[change]]
+id = "client-body-field-required-media"
+category = "experimental"
+title = "Note the media types that require a body field in a client docstring"
+summary = "With --use-schema-description and --client-body-arguments both, the Args: section of a client method notes a body field that only some media types of the request body require with the media types, as 'required without body for application/x-www-form-urlencoded' (several joined by 'or', in the order the document declares them; 'required if any body field is given for ...' where the body is optional). A field every media type requires keeps its note, and a field no media type requires has none. Clients generated without --use-schema-description are unchanged."
+refs = ["#8307"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+
+[[change]]
+id = "client-mapping-annotations-as-objects"
+category = "experimental"
+title = "Generated clients write an object typed by a mapping x-python-type as an object"
+summary = "A generated client now writes an object schema whose x-python-type names a mapping, such as dict[str, int], Mapping[str, Any], dict or dict[str, int] | None, as an object where the same schema with additionalProperties has a form: as a query, header, path or cookie parameter, as a URL-encoded body, and as a form member whose encoding gives it a style. Before, such a call worked only without the mapping and raised an unencodable error with one, an operation with such a deepObject, spaceDelimited or pipeDelimited parameter or such a URL-encoded body was left out of the client with a warning, and the dataclass and TypedDict clients had no conversion for the type. A response header of such a type is read as an object too. Where an object has no form, a cookie parameter with explode: false or a dict[str, int] | None property of a URL-encoded body without a style, the operation stays as it was: it is sent without the mapping and raises with one. A list as a value of the mapping still raises at the call, and a multipart body that is such a mapping as a whole is still left out. Signatures, the models and generated servers are unchanged."
+refs = ["#8315", "#7928"]
+decision = ["#8315"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+
+[[change]]
+id = "client-pagination-null-body"
+category = "experimental"
+title = "Count pagination helpers accept a null body the operation takes"
+summary = "A generated client's offset or page-number helper whose position is written to a JSON request body now sends the first request of a required body that takes null with body=None, as the operation's own call does, instead of failing with a DecodeError before anything is sent; later pages write the position into an object."
+refs = ["#8307"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+
+[[change]]
+id = "recommend-options-follows-json-schema-references"
+category = "experimental"
+title = "--recommend-options follows references of JSON Schema inputs outside the definitions"
+summary = "For a JSON Schema, --recommend-options follows a JSON Pointer reference to a schema of the same document outside $defs and definitions, the root included: a cycle of dotted namespaces through it counts and recommends --no-treat-dot-as-module, and the schema counts as a component unless it already counts as an inline object or enum. For OpenAPI without the parameters scope, a query parameter that only refers to a schema closes no cycle, since generation writes no class for it. A property that a reference names counts its formats and types once. Where only the --diff-against document stops the current configuration, the full report still prints the changes from the current configuration. Generated code does not change."
+refs = ["#8320"]
+decision = ["#8320"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.recommend-options"] }
+
+[[change]]
+id = "recommend-options-measures-what-generation-writes"
+category = "experimental"
+title = "--recommend-options measures schemas the configuration cannot generate and references outside components"
+summary = "For OpenAPI and AsyncAPI, --recommend-options follows a reference to any schema generation parses, not only to one in components/schemas: a cycle of dotted namespaces through such a schema, or through a property of a component, counts and recommends --no-treat-dot-as-module, and a variant outside the components that two discriminated unions tag differently counts like a component. A schema that a YAML anchor puts in two places counts for each, as generation writes a class for each. Where the configuration cannot generate the schema or the --diff-against document and no --preset is set, the counts that read a generation are those of one with the latest standard preset, and a note says so with the error; before, they were not measured, and the --diff-against document ended the default mode with an error. Generated code does not change."
+refs = ["#8316"]
+decision = ["#8316"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.recommend-options"] }
+
+[[change]]
+id = "recommend-options-on-every-parsed-schema"
+category = "experimental"
+title = "--recommend-options counts every AsyncAPI schema and every reference target"
+summary = "--recommend-options on an AsyncAPI input reads the schemas the parser parsed, as it does for OpenAPI: those of bindings, traits, channel parameters and replies count beside the payloads and headers, and so do the types of XML Schema and Protocol Buffers payloads. Where generation fails on an AsyncAPI input, these counts are reported as not measured. For OpenAPI and AsyncAPI, a schema outside components/schemas that a $ref names counts as a component unless it already counts as a body or a parameter, and a request or response body, payload, header, binding or parameter that is an enum counts as an inline enum. Generated code does not change."
+refs = ["#8300"]
+decision = ["#8300"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.recommend-options"] }
+
+[[change]]
+id = "server-mapping-annotations-as-objects"
+category = "experimental"
+title = "Generated FastAPI servers read an object typed by a mapping x-python-type as an object"
+summary = "The server side of the same change in generated clients: a generated FastAPI server now reads an object schema whose x-python-type names a mapping, such as dict[str, int], Mapping[str, str] or dict, as it reads the same schema with additionalProperties, as a query, header, path or cookie parameter and as a URL-encoded body. A form member whose encoding gives it a style is read so too where it is typed dict[str, int] | None or by a component; one typed dict[str, int] is read as before. Before, an optional exploded query or cookie parameter or form member reached the method as None whatever the request sent and a required query parameter always answered 422, a deepObject parameter or member or such a URL-encoded body stopped the generation, and the other parameters answered 422 when sent. A value the mapping does not take, such as ?a=x for dict[str, int], now answers 422. An exploded mapping takes every name the document does not declare, so another query name, cookie or form field with such a value answers 422 too. These stay as before: a cookie parameter with explode: false, a mapping whose values are or may be lists or mappings, such as dict[str, str | list[str]], and an operation where the names of the parameters could not be told apart, such as two of these in one query or one beside a deepObject. Generated clients now read builtins.dict[str, int] as dict[str, int] too. Signatures, the models and the served OpenAPI document are unchanged."
+refs = ["#8319", "#8309"]
+decision = ["#8319"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client", "cli-option.generate-server"] }
+
+[[change]]
+id = "type-override-class-holders-config"
+category = "default-fix"
+title = "A model holding a class a type override or a string's x-python-type names writes arbitrary_types_allowed"
+summary = "A Pydantic v2 model that holds a class named by --type-overrides (a class path or an annotation) or by an x-python-type on a schema whose type does not include object, other than the builtins Pydantic builds, the typing containers and forms and the classes the generator writes itself (datetime, date, time, timedelta, Decimal, UUID, Path, the ipaddress classes, the Pydantic types), now writes arbitrary_types_allowed=True, as a holder of an object x-python-type class does, since whether Pydantic builds the class is unknown without importing it. For a class Pydantic builds (an enum, a model of the user's package) the key changes nothing: class names, field names, bases, signatures and parsed values are the same, and the module imports as before. A type override that replaces a whole model (--type-overrides '{\"Model\": \"package.Class\"}') is not changed."
+refs = ["#8258", "#8251", "#7871"]
+decision = ["#8258"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+
+[[change]]
+id = "type-override-class-holders-import"
+category = "crash-fix"
+title = "A model holding a class a type override or a string's x-python-type names allows arbitrary types"
+summary = "A Pydantic v2 model whose field is typed, by --type-overrides (a class path such as logging.Logger, or an annotation such as list[logging.Logger]) or by an x-python-type on a schema that is not typed object (type: string), by a class the generator does not know (not a builtin, typing or standard class it writes itself, such as Decimal or datetime) was written without arbitrary_types_allowed and failed at import. The model now writes model_config = ConfigDict(arbitrary_types_allowed=True), as a holder of an object x-python-type class does; a pydantic dataclass writes it in its decorator. Only modules that failed to import change; class names, field names, bases, field types and parsed values are the same."
+refs = ["#8258", "#8251", "#7871"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+
+[[change]]
+id = "type-override-class-holders-refusal-models"
+category = "decided-change"
+title = "The models written before a refusal allow arbitrary types for a class a type override names"
+summary = "The models an untrusted input writes before generation refuses it follow the model output: a model holding a class named by text writes arbitrary_types_allowed=True, which changes no parsed value."
+refs = ["#8258", "#8251"]
+decision = ["#8258"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+keep = { note = "The key changes no accepted value, dump or signature; a class Pydantic builds is read as before." }
+
+[[change]]
+id = "type-override-model-class-holders-config"
+category = "default-fix"
+title = "A model holding a class a model-level type override names writes arbitrary_types_allowed"
+summary = "A Pydantic v2 model that holds a class a model-level --type-overrides entry names (a class path such as {\"Log\": \"logging.Logger\"} or an annotation such as {\"Log\": \"list[logging.Logger]\"}) in a field, an array item, a map key or value, a union member or an allOf, other than the classes the generator knows, now writes arbitrary_types_allowed=True, as a field-level override already does, since whether Pydantic builds the class is unknown without importing it. Before, such a holder failed at import for a class Pydantic does not build. For a class Pydantic builds (an enum, a model of the user's package) the key changes nothing: class names, field names, bases, signatures and parsed values are the same, and the module imports as before. A root model or a base class replaced by the override is not changed."
+refs = ["#8272", "#8256", "#8270"]
+decision = ["#8272"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+
+[[change]]
+id = "union-import-of-differently-written-members"
+category = "crash-fix"
+title = "A union of members Python compares equal imports Union"
+summary = "With --no-use-union-operator a union whose members are written differently but hold values Python compares equal, such as Literal[1] beside Literal[True], was written as Union[...] without its import, so the annotation named an undefined Union (since 0.65.1). Its import is written now. A union whose members are all written the same, such as a mapping whose keys all render Any, no longer imports an unused Union."
+refs = ["#8103", "#8217"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+
+[[change]]
+id = "x-python-import-class-holders-client"
+category = "experimental"
+title = "Generated clients follow the models that allow arbitrary types for x-python-import classes"
+summary = "The models a generated client binds follow the model output: a model holding a class an x-python-import names writes arbitrary_types_allowed=True."
+refs = ["#8258", "#7871"]
+decision = ["#8258"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+
+[[change]]
+id = "x-python-import-class-holders-config"
+category = "default-fix"
+title = "A model holding an x-python-import class writes arbitrary_types_allowed"
+summary = "A Pydantic v2 model that holds a class an x-python-import names, other than the typing containers and forms and the classes the generator writes itself (datetime, Decimal, UUID, Path, the ipaddress classes, the Pydantic types), now writes arbitrary_types_allowed=True, as a holder of an x-python-type or customTypePath class does, since whether Pydantic builds the class is unknown without importing it. For a class Pydantic builds (a Pydantic model, an enum, a standard dataclass) the key changes nothing: class names, field names, bases, signatures and parsed values are the same, and the module imports as before. The imports --input-model writes for the classes it reuses get no key while the schema is the one load_model_schema returns; after a JSON round trip of that schema they are plain x-python-import values and get it."
+refs = ["#8258", "#7871", "#8251"]
+decision = ["#8258"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+
+[[change]]
+id = "x-python-import-class-holders-import"
+category = "crash-fix"
+title = "A model holding a class an x-python-import names allows arbitrary types"
+summary = "A Pydantic v2 model whose field, array item, map value or union member is typed by a schema whose x-python-import names a class the generator does not know (anything but the typing containers and forms and the classes it writes itself, such as Decimal or datetime: for example logging.Logger or a plain class of the user's package) was written without arbitrary_types_allowed and failed at import. The model now writes model_config = ConfigDict(arbitrary_types_allowed=True), as a holder of an x-python-type or customTypePath class does; a pydantic dataclass writes it in its decorator. A subclass inherits it from the base that holds the field. Only modules that failed to import change; class names, field names, bases, field types and parsed values are the same. A root model that holds such a class keeps RootModel[<class>] as before."
+refs = ["#8258", "#7871", "#8251"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+
+[[change]]
+id = "x-python-type-nullable-object-holders-config"
+category = "default-fix"
+title = "A model holding a class an x-python-type on a nullable object property names writes arbitrary_types_allowed"
+summary = "A Pydantic v2 model that holds a class named by an x-python-type on a property typed [\"object\", \"null\"] (such as logging.Logger | None), other than the classes the generator knows, now writes arbitrary_types_allowed=True, as the same class on a property typed object does, since whether Pydantic builds the class is unknown without importing it. Before, such a holder failed at import for a class Pydantic does not build. For a class Pydantic builds (collections.OrderedDict, a model the text names) the key changes nothing: class names, field names, bases, signatures and parsed values are the same, and the module imports as before. A root model typed [\"object\", \"null\"] keeps its typed base without the key, as before."
+refs = ["#8272", "#8270", "#8256"]
+decision = ["#8272"]
+kind = "default-output"
+action = "review"
+source = "release-note"
