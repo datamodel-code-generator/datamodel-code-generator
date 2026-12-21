@@ -212,12 +212,11 @@ class _BaseList:
 @final
 @record(eq=False)
 class _OverrideFacts:
-    """A property that overrides an inherited schema property, read once by ``get_deferred_inherited_property_names``.
+    """A property overriding an inherited schema property, read once by ``merge_properties_with_parent_constraints``.
 
     ``child`` is the property with its constraint-only compositions flattened
     (``normalize_inherited_constraint_compositions``) and ``partial`` whether it only narrows the inherited property
-    (``is_partial_inherited_property``, the inherited references resolved); ``merge_properties_with_parent_constraints``
-    reads both.
+    (``is_partial_inherited_property``, the inherited references resolved); the merge reads both.
     """
 
     child: JsonSchemaObject
@@ -1193,7 +1192,7 @@ def inherited_override_schema(
     presentation row (``parser/_intersection.py:inherited_override_row``). A child without constraints that only
     narrows the inherited property is written on the type shape too, unless ``legacy-type-narrowing-override-deferred``
     is kept, where it is the copy of the inherited field and none reaches here
-    (``get_deferred_inherited_property_names``).
+    (``merge_properties_with_parent_constraints``).
     """
     child = override.child
     if parser.allof_merge_mode == AllOfMergeMode.NoMerge:
@@ -1269,52 +1268,6 @@ def _admits_inherited_value(
     if (pairs := _paired_nested_entries(child, parent)) is None:
         return child is True or child == parent
     return all(_admits_inherited_value(parser, child_item, parent_item, context) for child_item, parent_item in pairs)
-
-
-def get_deferred_inherited_property_names(
-    parser: InheritedSchemasHost,
-    source_obj: JsonSchemaObject,
-    parent_properties: Mapping[str, tuple[JsonSchemaObject | bool, str]],
-) -> tuple[frozenset[str], dict[str, _OverrideFacts]]:
-    """Find partial properties that need canonical generated-type resolution, and the facts of each override.
-
-    A partial override without constraints is resolved as a copy of the inherited field, unless
-    ``legacy-type-narrowing-override-deferred`` is dropped and the copy does not carry it (``copy_carries_override``):
-    such an override is the intersection with the inherited property, as a constrained one is. The facts
-    (``_OverrideFacts``) are those of each schema property whose inherited property is a schema, by name.
-    """
-    deferred_names: set[str] = set()
-    overrides: dict[str, _OverrideFacts] = {}
-    for field_name, child_property in (source_obj.properties or {}).items():
-        if not (
-            (inherited_property := parent_properties.get(field_name))
-            and isinstance(parent_property := inherited_property[0], JsonSchemaObject)
-        ):
-            continue
-        match child_property:
-            case True:
-                deferred_names.add(field_name)
-            case JsonSchemaObject() as child_schema:
-                normalized_child = normalize_inherited_constraint_compositions(parser, child_schema)
-                effective_parent, effective_ref, active = resolve_inherited_parent_property(
-                    parser,
-                    parent_property,
-                    inherited_property[1],
-                )
-                overrides[field_name] = override = _OverrideFacts(
-                    normalized_child,
-                    is_partial_inherited_property(parser, normalized_child, effective_parent, (effective_ref, active)),
-                )
-                if not override.partial or has_inherited_constraints(parser, normalized_child):
-                    continue
-                if not _keeps_row(parser, "legacy-type-narrowing-override-deferred") and not (
-                    copy_carries_override(parser, normalized_child, effective_parent, (effective_ref, active))
-                ):
-                    continue
-                deferred_names.add(field_name)
-            case _:
-                continue
-    return frozenset(deferred_names), overrides
 
 
 def mark_partial_inherited_fields(
@@ -1398,75 +1351,83 @@ def merge_properties_with_parent_constraints(
     parser: InheritedSchemasHost,
     child_obj: JsonSchemaObject,
     parent_properties: Mapping[str, tuple[JsonSchemaObject | bool, str]],
-    deferred_property_names: frozenset[str],
-    overrides: Mapping[str, _OverrideFacts],
-) -> JsonSchemaObject:
-    """Merge child properties with parent property constraints for allOf inheritance.
+) -> tuple[JsonSchemaObject, frozenset[str]]:
+    """Merge child properties with parent property constraints for allOf inheritance; return it and the deferred names.
 
-    ``overrides`` holds the facts of each property whose inherited property is a schema
-    (``get_deferred_inherited_property_names``).
+    The facts of every override (``_OverrideFacts``) are read first, in property order, so the warnings of the
+    inherited references come before those of the merges. A deferred property is partial and needs canonical
+    generated-type resolution: a partial override without constraints is resolved as a copy of the inherited field,
+    unless ``legacy-type-narrowing-override-deferred`` is dropped and the copy does not carry it
+    (``copy_carries_override``): such an override is the intersection with the inherited property, as a constrained
+    one is.
     """
     if not child_obj.properties or not parent_properties:
-        return child_obj
-
+        return child_obj, frozenset()
+    deferred_names: set[str] = set()
+    overrides: dict[str, _OverrideFacts] = {}
+    for name, child in child_obj.properties.items():
+        if not ((inherited := parent_properties.get(name)) and isinstance(parent := inherited[0], JsonSchemaObject)):
+            continue
+        if not isinstance(child, JsonSchemaObject):
+            if child is True:
+                deferred_names.add(name)
+            continue
+        normalized = normalize_inherited_constraint_compositions(parser, child)
+        effective_parent, effective_ref, active = resolve_inherited_parent_property(parser, parent, inherited[1])
+        overrides[name] = override = _OverrideFacts(
+            normalized, is_partial_inherited_property(parser, normalized, effective_parent, (effective_ref, active))
+        )
+        if (
+            override.partial
+            and not has_inherited_constraints(parser, normalized)
+            and (
+                _keeps_row(parser, "legacy-type-narrowing-override-deferred")
+                or copy_carries_override(parser, normalized, effective_parent, (effective_ref, active))
+            )
+        ):
+            deferred_names.add(name)
     merged_properties: dict[str, JsonSchemaObject | bool] = {}
     merged_changed = False
-    for prop_name, child_prop in child_obj.properties.items():
-        if not isinstance(child_prop, JsonSchemaObject):
-            merged_properties[prop_name] = child_prop
+    for name, child in child_obj.properties.items():
+        if not isinstance(child, JsonSchemaObject) or (inherited := parent_properties.get(name)) is None:
+            merged_properties[name] = child
             continue
-        inherited_property = parent_properties.get(prop_name)
-        if inherited_property is None:
-            merged_properties[prop_name] = child_prop
-            continue
-
-        parent_prop, parent_ref = inherited_property
-        override = overrides.get(prop_name)
-        effective_child = (
-            override.child if override else normalize_inherited_constraint_compositions(parser, child_prop)
+        parent, parent_ref = inherited
+        effective = (
+            overrides[name].child if name in overrides else normalize_inherited_constraint_compositions(parser, child)
         )
-        if effective_child is not child_prop:
-            merged_changed = True
-        if not isinstance(parent_prop, JsonSchemaObject):
-            if isinstance(parent_prop, bool) and (
-                sanitized_child := sanitize_untyped_boolean_inherited_property(parser, effective_child)
-            ):
-                merged_properties[prop_name] = sanitized_child
-                merged_changed = True
-            else:
-                merged_properties[prop_name] = effective_child
-            continue
-        if prop_name in deferred_property_names:
-            child_dict = effective_child.model_dump(exclude_unset=True, by_alias=True)
+        if not isinstance(parent, JsonSchemaObject):
+            merged_properties[name] = (
+                isinstance(parent, bool) and sanitize_untyped_boolean_inherited_property(parser, effective)
+            ) or effective
+        elif name in deferred_names:
+            child_dict = effective.model_dump(exclude_unset=True, by_alias=True)
             normalized_dict = remove_unconstrained_compositions(parser, child_dict)
-            merged_properties[prop_name] = (
-                parser._schema_object(normalized_dict) if normalized_dict != child_dict else effective_child
+            merged_properties[name] = (
+                parser._schema_object(normalized_dict) if normalized_dict != child_dict else effective
             )
-            merged_changed = merged_changed or normalized_dict != child_dict
-            continue
-        merged_property = inherited_override_schema(
-            parser,
-            parent_prop,
-            overrides[prop_name],
-            parent_ref,
-            named_location(child_prop.schema_location, f"property {stable_repr(prop_name)}"),
-        )
-        merged_properties[prop_name] = merged_property
-        merged_changed = merged_changed or merged_property is not effective_child
-
-    if not merged_changed:
-        return child_obj
-    return child_obj.model_copy(
-        update={
-            "properties": {
-                prop_name: merged.with_schema_location(child_prop.schema_location)
-                if isinstance(merged, JsonSchemaObject)
-                and isinstance(child_prop := child_obj.properties[prop_name], JsonSchemaObject)
-                else merged
-                for prop_name, merged in merged_properties.items()
+        else:
+            merged_properties[name] = inherited_override_schema(
+                parser,
+                parent,
+                overrides[name],
+                parent_ref,
+                named_location(child.schema_location, f"property {stable_repr(name)}"),
+            )
+        merged_changed = merged_changed or merged_properties[name] is not child
+    if merged_changed:
+        child_obj = child_obj.model_copy(
+            update={
+                "properties": {
+                    name: merged.with_schema_location(child.schema_location)
+                    if isinstance(merged, JsonSchemaObject)
+                    and isinstance(child := child_obj.properties[name], JsonSchemaObject)
+                    else merged
+                    for name, merged in merged_properties.items()
+                }
             }
-        }
-    )
+        )
+    return child_obj, frozenset(deferred_names)
 
 
 def inherited_node(parser: InheritedSchemasHost, resolved_ref: str) -> _TargetNode:
@@ -2065,8 +2026,7 @@ def parse_fields_beside_parents(
     A property that only narrows its parent's is parsed without the nested types the parent's type replaces
     and marked for that late resolution.
     """
-    deferred_names, overrides = get_deferred_inherited_property_names(parser, source, parent_properties)
-    merged = merge_properties_with_parent_constraints(parser, source, parent_properties, deferred_names, overrides)
+    merged, deferred_names = merge_properties_with_parent_constraints(parser, source, parent_properties)
     fields = parser.parse_object_fields(
         get_deferred_inherited_parse_object(parser, merged, deferred_names),
         path,
