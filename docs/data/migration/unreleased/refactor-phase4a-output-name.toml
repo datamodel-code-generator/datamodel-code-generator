@@ -1,0 +1,21 @@
+[[change]]
+id = "refactor-phase4a-output-name"
+category = "harness"
+title = "Replace .snapshot test output suffixes with .py and .txt"
+summary = "Eliminates source-rule:output-name findings by renaming 14 .snapshot stored test outputs to .py/.txt with identical contents; generated package output is unchanged."
+covers = [
+    "main/jsonschema/main_jsonschema/unique_items_schema_validators.unique_items_python_values.snapshot",
+    "model/pydantic_v2/base_model/parser_simple_field_matches_public_constructor_for_schema_states[missing-sentinel].model.snapshot",
+    "model/pydantic_v2/base_model/parser_simple_field_matches_public_constructor_for_schema_states[standard-default].model.snapshot",
+    "parser/jsonschema/builtin_formatter_falls_back_for_custom_class_name_generator.snapshot",
+    "parser/jsonschema/builtin_formatter_falls_back_for_custom_resolve_reference_action.snapshot",
+    "parser/jsonschema/generated_formatter_mode_only_enabled_for_builtin.snapshot",
+    "parser/jsonschema/parse_nested_array.snapshot",
+    "parser/jsonschema/schema_runtime_validation_copy_replans_unique_items_paths.snapshot",
+    "parser/jsonschema/schema_validator_adds_all_of_missing_required_field.snapshot",
+    "parser/jsonschema/traverse_schema_objects_falls_back_for_parser_subclass_children.snapshot",
+    "parser/jsonschema/traverse_schema_objects_handles_conditional_schemas_without_child_fields.snapshot",
+    "parser/jsonschema/traverse_schema_objects_keeps_explicit_empty_child_fields_on_regular_path.snapshot",
+    "parser/jsonschema/traverse_schema_objects_preserves_builtin_callback_order.snapshot",
+    "parser/jsonschema/traverse_schema_objects_skips_builtin_leaf_children.snapshot",
+]

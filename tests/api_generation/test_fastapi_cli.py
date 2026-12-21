@@ -384,7 +384,7 @@ def test_fastapi_cli_check_outputs(
                 skip_code_validation=unvalidated,
                 name="regenerated",
             )
-            assert_output(capsys.readouterr().err, name="notice" if case.get("fresh") else "regenerated")
+            assert_output(capsys.readouterr().err, name="regenerated")
     assert_output("\n".join(f"{item.category.__name__}: {item.message}" for item in regenerated), name="warnings")
     before = {path.relative_to(tmp_path): path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
     if case.get("nested"):

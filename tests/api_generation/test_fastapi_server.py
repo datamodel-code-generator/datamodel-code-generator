@@ -270,8 +270,24 @@ def test_docs_client_howto(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caps
         CLIENT_HOWTO, tmp_path / "client-howto", docs_project_arguments("client-howto"), monkeypatch, capsys
     )
     assert_output(project.notice, name="notice")
-    for script in (*CLIENT_HOWTO_SCRIPTS, "generate"):
-        assert_output(run_python(project.root, f"{script}.py"), name=script)
+    for script, role in zip(
+        (*CLIENT_HOWTO_SCRIPTS, "generate"),
+        (
+            "calls",
+            "responses",
+            "options",
+            "retries",
+            "auth",
+            "oauth",
+            "signing",
+            "errors",
+            "agent_tools",
+            "code_mode",
+            "generate",
+        ),
+        strict=True,
+    ):
+        assert_output(run_python(project.root, f"{script}.py"), name=role)
     assert_output(run_tests(project.root, "test_client.py"), name="pytest")
 
 

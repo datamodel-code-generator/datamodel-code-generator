@@ -987,30 +987,42 @@ def test_preset_sets_opt_in_option(
         preset_output = preset_output.with_suffix(".py")
         options_output = options_output.with_suffix(".py")
     common = ["--disable-timestamp", *extra_args]
-    with _warns(WARNINGS_WITH_OPTION, input_path):
-        run_main_and_assert(
-            input_path=_input_file(input_path, extra_args),
-            output_path=preset_output,
-            input_file_type=input_file_type,
-            extra_args=["--preset", f"{family}-py312-{release}", *common],
-            skip_code_validation=sys.version_info < (3, 12),
-            name="tree" if input_path.is_dir() else "model",
-        )
-    with _warns(WARNINGS_WITH_OPTION, input_path):
-        run_main_and_assert(
-            input_path=_input_file(input_path, extra_args),
-            output_path=options_output,
-            input_file_type=input_file_type,
-            extra_args=[
+    runs = (
+        (preset_output, ["--preset", f"{family}-py312-{release}", *common]),
+        (
+            options_output,
+            [
                 "--preset",
                 f"{family}-py312-{previous}",
                 *common,
                 *options,
                 *(PRACTICAL_OPT_IN_OPTIONS.get(release, ()) if family == "practical" else ()),
             ],
-            skip_code_validation=sys.version_info < (3, 12),
-            name="tree" if input_path.is_dir() else "model",
-        )
+        ),
+    )
+    resolved_input = _input_file(input_path, extra_args)
+    skip_validation = sys.version_info < (3, 12)
+    is_dir = input_path.is_dir()
+    for output_path, run_args in runs:
+        with _warns(WARNINGS_WITH_OPTION, input_path):
+            if is_dir:
+                run_main_and_assert(
+                    input_path=resolved_input,
+                    output_path=output_path,
+                    input_file_type=input_file_type,
+                    extra_args=run_args,
+                    skip_code_validation=skip_validation,
+                    name="tree",
+                )
+            else:
+                run_main_and_assert(
+                    input_path=resolved_input,
+                    output_path=output_path,
+                    input_file_type=input_file_type,
+                    extra_args=run_args,
+                    skip_code_validation=skip_validation,
+                    name="model",
+                )
 
 
 @pytest.mark.parametrize("source", ["command-line", "pyproject"])

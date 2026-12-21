@@ -88,17 +88,16 @@ def make_config(
     )
 
 
-def assert_dynamic_models(
-    schema: dict[str, Any],
-    validations: dict[str, dict[str, Any]],
+def _dynamic_model_dumps(
+    schema: dict[str, object],
+    validations: dict[str, dict[str, object]],
     *,
-    name: str | None = None,
     config: GenerateConfig | None = None,
     include_model_names: bool = False,
-) -> None:
-    """Generate dynamic models, validate data, and assert the validated dumps."""
+) -> dict[str, object]:
+    """Generate dynamic models, validate data, and return the validated dumps."""
     models = generate_dynamic_models(schema, config=config)
-    actual: dict[str, Any] = {}
+    actual: dict[str, object] = {}
     for model_name, data in validations.items():
         model = models[model_name]
         model_dump = model.model_validate(data).model_dump(mode="json")
@@ -106,7 +105,21 @@ def assert_dynamic_models(
             actual[model_name] = {"__name__": model.__name__, "data": model_dump}
             continue
         actual[model_name] = model_dump
-    assert_output(actual, name=name, suffix=".json")
+    return actual
+
+
+def assert_dynamic_models(
+    schema: dict[str, Any],
+    validations: dict[str, dict[str, Any]],
+    *,
+    config: GenerateConfig | None = None,
+    include_model_names: bool = False,
+) -> None:
+    """Generate dynamic models, validate data, and assert the validated dumps."""
+    assert_output(
+        _dynamic_model_dumps(schema, validations, config=config, include_model_names=include_model_names),
+        suffix=".json",
+    )
 
 
 @pytest.fixture(autouse=True)
@@ -119,7 +132,7 @@ def _setup_and_clear_cache() -> None:
 def test_simple_model() -> None:
     schema = make_object_schema({"name": {"type": "string"}, "age": {"type": "integer"}}, required=["name"])
     assert_dynamic_models(schema, {"Model": {"name": "John", "age": 30}})
-    assert_dynamic_models(schema, {"Model": {"name": "Jane"}}, name="optional")
+    assert_output(_dynamic_model_dumps(schema, {"Model": {"name": "Jane"}}), name="optional", suffix=".json")
 
 
 def test_nested_models() -> None:
@@ -1020,11 +1033,14 @@ def test_multi_module_output() -> None:
         "$ref": "#/$defs/Order",
     }
     config = make_config(module_split_mode=ModuleSplitMode.Single)
-    assert_dynamic_models(
-        schema,
-        {"User": {"name": "Alice", "age": 25}, "Order": {"id": 1, "user": {"name": "Bob", "age": 30}}},
-        config=config,
+    assert_output(
+        _dynamic_model_dumps(
+            schema,
+            {"User": {"name": "Alice", "age": 25}, "Order": {"id": 1, "user": {"name": "Bob", "age": 30}}},
+            config=config,
+        ),
         name="validated",
+        suffix=".json",
     )
     assert_output(
         f"{json.dumps({'models': list(generate_dynamic_models(schema, config=config))}, indent=2)}\n",
@@ -1217,13 +1233,16 @@ def test_generated_code_matches_expected() -> None:
     assert isinstance(result, str)
     assert_output(result, name="code", suffix=".py")
 
-    assert_dynamic_models(
-        schema,
-        {
-            "Person": {"name": "John", "address": {"street": "123 Main St", "city": "NYC"}},
-            "Address": {"street": "456 Oak Ave", "city": "LA"},
-        },
+    assert_output(
+        _dynamic_model_dumps(
+            schema,
+            {
+                "Person": {"name": "John", "address": {"street": "123 Main St", "city": "NYC"}},
+                "Address": {"street": "456 Oak Ave", "city": "LA"},
+            },
+        ),
         name="validated",
+        suffix=".json",
     )
 
 
