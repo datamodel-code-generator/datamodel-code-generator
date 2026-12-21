@@ -33,6 +33,7 @@ from tests.main.conftest import (
     _generated_model,
     run_generate_file_and_assert,
     run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -55,13 +56,7 @@ def test_root_model_metadata_names(output_file: Path, entry_point: str, emit_met
             extra_args.extend(f"--{option.replace('_', '-')}" for option in options)
             if emit_metadata:
                 extra_args.extend(["--emit-model-metadata", str(metadata_path)])
-            run_main_and_assert(
-                input_path=input_path,
-                output_path=output_file,
-                input_file_type="jsonschema",
-                extra_args=extra_args,
-                force_exec_validation=True,
-            )
+            run_main_case(output_file, input_path, "jsonschema", extra_args, force_exec_validation=True)
         case _:
             run_generate_file_and_assert(
                 input_path=input_path,
@@ -132,11 +127,8 @@ def test_emit_model_metadata_names_the_input_file_document_hash(
     output_file: Path, input_path: Path, input_file_type: InputFileTypeLiteral | None
 ) -> None:
     metadata_path = output_file.with_suffix(".metadata.json")
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=input_file_type,
-        extra_args=["--disable-timestamp", "--emit-model-metadata", str(metadata_path)],
+    run_main_case(
+        output_file, input_path, input_file_type, ["--disable-timestamp", "--emit-model-metadata", str(metadata_path)]
     )
     assert_output(metadata_path.read_text(encoding="utf-8"), name="metadata")
 
@@ -198,11 +190,11 @@ def test_schema_location_metadata(
     (``Mid`` and ``Tagged`` of ``chain.json``), also where its rules then write the alias as a class.
     """
     metadata_path = output_file.with_suffix(".metadata.json")
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=input_file_type,
-        extra_args=[
+    run_main_case(
+        output_file,
+        input_path,
+        input_file_type,
+        [
             "--disable-timestamp",
             "--formatters",
             "builtin",
@@ -224,11 +216,11 @@ def test_schema_location_metadata(
 def test_reuse_model_subclass_metadata(tmp_path: Path, output_dir: Path, input_path: Path, options: list[str]) -> None:
     """List the empty subclass ``--reuse-model`` writes for a duplicate at the duplicate's location (#6581)."""
     metadata_path = tmp_path / "metadata.json"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        input_path,
+        "jsonschema",
+        [
             "--disable-timestamp",
             "--formatters",
             "builtin",

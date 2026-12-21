@@ -11,7 +11,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from tests.capabilities import needs
 from tests.conftest import assert_output
-from tests.main.conftest import OPEN_API_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import OPEN_API_DATA_PATH, _generated_model, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -119,11 +119,11 @@ def test_nullable_item_forms(output_file: Path, output_model_type: str, option: 
     The items of arrays, tuples and maps, the values of pattern maps take the null; an
     enum item keeps rejecting it. Without the option the nullable array, map and `$ref` items reject null.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_item_forms.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "nullable_item_forms.yaml",
+        "openapi",
+        [
             *("--formatters", "builtin", "--output-model-type", output_model_type, "--strict-nullable", *option),
             "--disable-timestamp",
         ],
@@ -146,11 +146,11 @@ def test_nullable_item_union_forms(output_file: Path, output_model_type: str, op
     a named and an inline nullable `allOf` of one, and an inline nullable `oneOf` item with and without a
     discriminator, reject null without the option and take it with it. A value of an unknown kind is rejected.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_item_union_forms.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "nullable_item_union_forms.yaml",
+        "openapi",
+        [
             *("--formatters", "builtin", "--output-model-type", output_model_type, "--strict-nullable", *option),
             "--disable-timestamp",
         ],
@@ -166,18 +166,18 @@ def test_nullable_item_union_forms(output_file: Path, output_model_type: str, op
     ],
 )
 def test_nullable_item_forms_with_single_dict_maps(output_file: Path, single_dict: tuple[str, ...]) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_item_forms.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--formatters", "builtin", "--strict-nullable", OPTION, *single_dict, "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "nullable_item_forms.yaml",
+        "openapi",
+        ["--formatters", "builtin", "--strict-nullable", OPTION, *single_dict, "--disable-timestamp"],
     )
 
 
 def test_nullable_item_forms_without_strict_nullable(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_item_forms.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--formatters", "builtin", OPTION, "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "nullable_item_forms.yaml",
+        "openapi",
+        ["--formatters", "builtin", OPTION, "--disable-timestamp"],
     )

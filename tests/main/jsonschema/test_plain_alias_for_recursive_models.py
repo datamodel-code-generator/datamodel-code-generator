@@ -17,7 +17,12 @@ import pytest
 
 from tests.capabilities import needs
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, assert_generated_model_json_validation, run_main_and_assert
+from tests.main.conftest import (
+    JSON_SCHEMA_DATA_PATH,
+    assert_generated_model_json_validation,
+    run_main_and_assert,
+    run_main_case,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -73,11 +78,11 @@ def test_use_plain_alias_for_recursive_models(output_file: Path, output: str, ta
     ``Solo`` carry a description. ``A`` and ``B`` both use the first two, ``A`` alone ``Solo``, and ``B`` validates the
     nodes the schema describes.
     """
-    run_main_and_assert(
-        input_path=TWO_USERS,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        TWO_USERS,
+        "jsonschema",
+        [
             *OUTPUTS[output][0],
             "--target-python-version",
             target_python_version,
@@ -101,11 +106,8 @@ def test_use_plain_alias_for_recursive_models(output_file: Path, output: str, ta
 @pytest.mark.parametrize("output", OUTPUTS)
 def test_recursive_model_alias_warns(output_file: Path, output: str, recwarn: pytest.WarningsRecorder) -> None:
     """Keep the 0.89.0 aliases without the option, and warn about each one that two classes use, not ``Solo``."""
-    run_main_and_assert(
-        input_path=TWO_USERS,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*OUTPUTS[output][0], "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file, TWO_USERS, "jsonschema", [*OUTPUTS[output][0], "--formatters", "builtin", "--disable-timestamp"]
     )
     assert_output(
         "".join(
@@ -124,11 +126,11 @@ def test_recursive_model_alias_kept(output_file: Path, extra_args: list[str], re
     that names the alias back: without the option a warning names it, and with it the alias is the plain
     ``ChainAlias: TypeAlias = Chain``, which ``Chain`` and the classes that use it build.
     """
-    run_main_and_assert(
-        input_path=KEPT,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        KEPT,
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.dataclass",
             *extra_args,
@@ -171,11 +173,11 @@ def test_named_back_alias_plain(output_file: Path, output: str, target_python_ve
     that a model names back and every alias between it and the model are written right after the model, so that each
     model builds; ``Inner2``, ``RingRef`` and the root alias ``Model`` keep their form.
     """
-    run_main_and_assert(
-        input_path=NAMED_BACK,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        NAMED_BACK,
+        "jsonschema",
+        [
             *OUTPUTS[output][0],
             "--target-python-version",
             target_python_version,
@@ -242,11 +244,8 @@ def test_named_back_alias_warns(output_file: Path, output: str, recwarn: pytest.
     alias of it, not ``Inner2`` and ``RingRef``; ``Alias2``, an alias of ``SelfNode`` through ``Alias``, takes the
     warning of an alias of a model that names itself.
     """
-    run_main_and_assert(
-        input_path=NAMED_BACK,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*OUTPUTS[output][0], "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file, NAMED_BACK, "jsonschema", [*OUTPUTS[output][0], "--formatters", "builtin", "--disable-timestamp"]
     )
     assert_output(
         "".join(

@@ -18,6 +18,7 @@ from tests.main.conftest import (
     _generated_model,
     _generated_package_module,
     run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -83,11 +84,11 @@ msgspec and TypedDict output are not changed.""",
     ],
 )
 def test_deserialize_model_default_values(output_file: Path, extra_args: list[str]) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*COMMON_ARGS, *extra_args],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults.json",
+        "jsonschema",
+        [*COMMON_ARGS, *extra_args],
         force_exec_validation=True,
     )
     with _generated_model(output_file, "model_instances_in_defaults", "Order") as order:
@@ -125,11 +126,11 @@ def test_deserialize_model_default_values_leave_other_output_types(output_model_
 
 
 def test_deserialize_model_default_values_in_fixed_length_tuples(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*COMMON_ARGS, "--use-tuple-for-fixed-length-arrays", "--deserialize-default-values", "model"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults.json",
+        "jsonschema",
+        [*COMMON_ARGS, "--use-tuple-for-fixed-length-arrays", "--deserialize-default-values", "model"],
         force_exec_validation=True,
     )
     with _generated_model(output_file, "model_instances_in_defaults", "Order") as order:
@@ -167,11 +168,11 @@ def test_deserialize_model_default_values_across_modules(tmp_path: Path, extra_a
 )
 def test_deserialize_model_default_values_of_avro_records(output_file: Path, extra_args: list[str]) -> None:
     """Build the records an Avro array or map default holds as their dataclasses with ``model`` (#7749)."""
-    run_main_and_assert(
-        input_path=DATA_PATH / "avro" / "record_defaults_in_containers.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[*COMMON_ARGS, *extra_args],
+    run_main_case(
+        output_file,
+        DATA_PATH / "avro" / "record_defaults_in_containers.avsc",
+        "avro",
+        [*COMMON_ARGS, *extra_args],
         force_exec_validation=True,
     )
     with _generated_model(output_file, "record_defaults_in_containers", "Order") as order:
@@ -186,11 +187,11 @@ def test_deserialize_model_default_values_of_avro_records(output_file: Path, ext
     ],
 )
 def test_deserialize_model_default_values_of_leaf_values(output_file: Path, extra_args: list[str]) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_leaf_values.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*COMMON_ARGS, *extra_args],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_leaf_values.json",
+        "jsonschema",
+        [*COMMON_ARGS, *extra_args],
         force_exec_validation=True,
     )
     with _generated_model(output_file, "model_instances_in_defaults_leaf_values", "Order") as order:
@@ -207,11 +208,11 @@ def test_deserialize_model_default_values_of_leaf_values(output_file: Path, extr
 )
 def test_deserialize_model_default_values_of_enum_member_in_model(output_file: Path, extra_args: list[str]) -> None:
     """Write the enum member a model default holds as the member with ``enum model``, as text with ``enum`` (#7821)."""
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_enum_member.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*COMMON_ARGS, *extra_args],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_enum_member.json",
+        "jsonschema",
+        [*COMMON_ARGS, *extra_args],
         force_exec_validation=True,
     )
     with _generated_model(output_file, "model_instances_in_defaults_enum_member", "Order") as order:
@@ -397,13 +398,7 @@ def test_deserialize_model_default_values_of_models_holding_themselves(
     nothing, with ``model`` or without.
     """
     input_path, input_file_type, root = source
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=input_file_type,
-        extra_args=[*COMMON_ARGS, *extra_args],
-        force_exec_validation=True,
-    )
+    run_main_case(output_file, input_path, input_file_type, [*COMMON_ARGS, *extra_args], force_exec_validation=True)
     with _generated_model(output_file, input_path.stem, root) as model:
         assert_output(_defaults(model()), name="defaults")
 
@@ -575,11 +570,11 @@ def test_deserialize_model_default_values_with_snake_case_field(tmp_path: Path) 
     ],
 )
 def test_deserialize_model_default_values_in_a_custom_template(output_file: Path, extra_args: list[str]) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_enum_member.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_enum_member.json",
+        "jsonschema",
+        [
             *COMMON_ARGS,
             "--custom-template-dir",
             str(DATA_PATH / "templates_dataclass_default_text"),
@@ -595,11 +590,11 @@ def test_deserialize_model_default_values_of_other_shapes(output_file: Path, ste
 
     A tuple default is a tuple, and a factory where it holds a list; a map beside another member reads its values.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / f"model_instances_in_defaults_{stem}.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / f"model_instances_in_defaults_{stem}.json",
+        "jsonschema",
+        [
             *COMMON_ARGS,
             "--use-tuple-for-fixed-length-arrays",
             "--deserialize-default-values",
@@ -614,11 +609,11 @@ def test_deserialize_model_default_values_of_other_shapes(output_file: Path, ste
 
 
 def test_deserialize_model_default_values_of_pydantic_values_of_another_kind(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_wrong_kind.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_wrong_kind.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--disable-timestamp",

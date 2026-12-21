@@ -15,6 +15,7 @@ from tests.main.conftest import (
     JSON_DATA_PATH,
     YAML_DATA_PATH,
     run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -22,11 +23,7 @@ if TYPE_CHECKING:
 
 
 def test_csv_file(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=CSV_DATA_PATH / "simple.csv",
-        output_path=output_file,
-        input_file_type="csv",
-    )
+    run_main_case(output_file, CSV_DATA_PATH / "simple.csv", "csv")
 
 
 @pytest.mark.parametrize(("output_model_type", "expected_name"), BACKEND_GOLDEN_CASES)
@@ -87,19 +84,11 @@ def test_csv_stdin(monkeypatch: pytest.MonkeyPatch, output_file: Path) -> None:
 
 
 def test_csv_file_missing_trailing_cell(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=CSV_DATA_PATH / "missing_trailing_cell.csv",
-        output_path=output_file,
-        input_file_type="csv",
-    )
+    run_main_case(output_file, CSV_DATA_PATH / "missing_trailing_cell.csv", "csv")
 
 
 def test_csv_file_extra_trailing_cell(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=CSV_DATA_PATH / "extra_trailing_cell.csv",
-        output_path=output_file,
-        input_file_type="csv",
-    )
+    run_main_case(output_file, CSV_DATA_PATH / "extra_trailing_cell.csv", "csv")
 
 
 def test_csv_file_header_only(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:

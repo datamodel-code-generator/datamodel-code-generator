@@ -18,7 +18,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     _generated_model,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -79,11 +79,8 @@ def test_msgspec_str_like_unions(output_file: Path, option_set: str) -> None:
     Python, which writes the type aliases of Python 3.12 in another form before it.
     """
     with pytest.warns(UserWarning, match="msgspec") as warned:
-        run_main_and_assert(
-            input_path=INPUT,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[*ARGS, "--target-python-version", "3.12", *OPTION_SETS[option_set]],
+        run_main_case(
+            output_file, INPUT, "jsonschema", [*ARGS, "--target-python-version", "3.12", *OPTION_SETS[option_set]]
         )
     runtime_file = output_file
     if sys.version_info < (3, 12):
@@ -132,11 +129,11 @@ def test_msgspec_str_like_union_kept_members(output_file: Path) -> None:
     their warnings.
     """
     with pytest.warns(UserWarning, match="msgspec"):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "msgspec_str_like_union_kept_members.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[*ARGS, "--target-python-version", "3.12", *OPTION_SETS["merge"]],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "msgspec_str_like_union_kept_members.json",
+            "jsonschema",
+            [*ARGS, "--target-python-version", "3.12", *OPTION_SETS["merge"]],
         )
 
 
@@ -165,11 +162,11 @@ def test_msgspec_str_like_number_members(output_file: Path, option_set: str) -> 
     merge, so it decodes every string and rejects the numbers the schema rejects.
     """
     with pytest.warns(UserWarning, match="msgspec") as warned:
-        run_main_and_assert(
-            input_path=NUMBER_INPUT,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[*ARGS, "--target-python-version", "3.11", *NUMBER_OPTION_SETS[option_set]],
+        run_main_case(
+            output_file,
+            NUMBER_INPUT,
+            "jsonschema",
+            [*ARGS, "--target-python-version", "3.11", *NUMBER_OPTION_SETS[option_set]],
         )
     schema = json.loads(NUMBER_INPUT.read_text())
     payloads = json.loads((DATA_PATH / "payloads" / "msgspec_str_like_number_members.json").read_text())
@@ -200,11 +197,11 @@ def test_msgspec_str_like_number_members_openapi(output_file: Path) -> None:
     msgspec refuses ``Model``, whose unions keep their refusal warning, as it does without the option.
     """
     with pytest.warns(UserWarning, match="msgspec"):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "msgspec_str_like_number_members.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[*ARGS, "--target-python-version", "3.11", *OPTION_SETS["merge"]],
+        run_main_case(
+            output_file,
+            OPEN_API_DATA_PATH / "msgspec_str_like_number_members.yaml",
+            "openapi",
+            [*ARGS, "--target-python-version", "3.11", *OPTION_SETS["merge"]],
         )
 
 
@@ -221,11 +218,11 @@ def test_msgspec_str_like_date_time_members(output_file: Path, option_set: str) 
     keeps its type.
     """
     with pytest.warns(UserWarning, match="msgspec") as warned:
-        run_main_and_assert(
-            input_path=DATE_TIME_INPUT,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            DATE_TIME_INPUT,
+            "jsonschema",
+            [
                 *ARGS,
                 *("--target-python-version", "3.12", "--output-datetime-class", "datetime"),
                 *OPTION_SETS[option_set],

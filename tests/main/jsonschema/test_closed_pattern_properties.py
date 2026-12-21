@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_and_assert
+from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -28,11 +28,11 @@ if TYPE_CHECKING:
 def test_closed_pattern_properties_warning(
     output_file: Path, recwarn: pytest.WarningsRecorder, extra_args: list[str]
 ) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "closed_pattern_properties.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", *extra_args],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "closed_pattern_properties.json",
+        "jsonschema",
+        ["--formatters", "builtin", *extra_args],
     )
     assert_output(
         "".join(f"{warning.message}\n" for warning in recwarn if issubclass(warning.category, UserWarning)),
@@ -41,11 +41,11 @@ def test_closed_pattern_properties_warning(
 
 
 def test_closed_false_pattern_properties_no_warning(output_file: Path, recwarn: pytest.WarningsRecorder) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "closed_false_pattern_properties.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "closed_false_pattern_properties.json",
+        "jsonschema",
+        ["--formatters", "builtin", "--output-model-type", "pydantic_v2.BaseModel"],
     )
     assert_output(
         "".join(f"{warning.message}\n" for warning in recwarn if issubclass(warning.category, UserWarning)),
@@ -56,11 +56,11 @@ def test_closed_false_pattern_properties_no_warning(output_file: Path, recwarn: 
 def test_closed_pattern_properties_warning_once_per_location(
     output_file: Path, recwarn: pytest.WarningsRecorder
 ) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "closed_pattern_properties_property_ref.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "closed_pattern_properties_property_ref.json",
+        "jsonschema",
+        ["--formatters", "builtin", "--output-model-type", "pydantic_v2.BaseModel"],
     )
     assert_output(
         "".join(f"{warning.message}\n" for warning in recwarn if issubclass(warning.category, UserWarning)),

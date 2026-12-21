@@ -16,7 +16,7 @@ from tests.main.conftest import (
     OPEN_API_DATA_PATH,
     _generated_model,
     _generated_package_module,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -109,11 +109,11 @@ def test_redeclared_field_follows_rename(extra_args: list[str], output_file: Pat
     ``Below`` and ``Top`` redeclare the field across a class that only inherits it (``Bridge``, ``Middle``), below the
     renamed field and above it.
     """
-    run_main_and_assert(
-        input_path=REDECLARED,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", *extra_args],
+    run_main_case(
+        output_file,
+        REDECLARED,
+        "jsonschema",
+        ["--output-model-type", "pydantic_v2.BaseModel", *extra_args],
         force_exec_validation=True,
     )
     with _generated_model(output_file, "field_named_like_type_redeclared", "Kennel") as model:
@@ -136,11 +136,11 @@ def test_redeclared_field_follows_rename_only_where_it_is_the_same_field(
     ``Aliased`` redeclares ``Pet`` under another wire key (``animal``), ``Crowded`` has a field of the new name
     already, and ``Sibling`` only shares the base ``Mixin`` with ``Both``, a subclass of the renamed field's class.
     """
-    run_main_and_assert(
-        input_path=GUARDS,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", backend, "--aliases", '{"Aliased.animal": "Pet"}', *extra_args],
+    run_main_case(
+        output_file,
+        GUARDS,
+        "jsonschema",
+        ["--output-model-type", backend, "--aliases", '{"Aliased.animal": "Pet"}', *extra_args],
         force_exec_validation=True,
     )
 
@@ -151,11 +151,11 @@ def test_redeclared_field_follows_rename_in_modules(output_dir: Path) -> None:
     ``a_owner`` redeclares the field of a base in ``b_base``, which is processed after it, and ``z_owner`` the field of
     a base in ``y_base``, which is processed before it.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "field_named_like_type_modules",
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", FOLLOW],
+    run_main_case(
+        output_dir,
+        JSON_SCHEMA_DATA_PATH / "field_named_like_type_modules",
+        "jsonschema",
+        ["--output-model-type", "pydantic_v2.BaseModel", FOLLOW],
         force_exec_validation=True,
     )
 
@@ -190,12 +190,8 @@ def test_static_hide_renames(backend: str, extra_args: list[str], output_file: P
     ``Branch`` with its own type, which hides it again. Pydantic output renames the assigned fields without the
     option, and a TypedDict has no class attribute to hide a type.
     """
-    run_main_and_assert(
-        input_path=ASSIGNED,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", backend, *extra_args],
-        force_exec_validation=True,
+    run_main_case(
+        output_file, ASSIGNED, "jsonschema", ["--output-model-type", backend, *extra_args], force_exec_validation=True
     )
 
 
@@ -255,12 +251,8 @@ def test_field_named_like_type_an_alias_quotes(
     tested on, and moves nothing. A required field with no default (``Kept``) binds no name in the class. Valid data
     keeps its values.
     """
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=input_file_type,
-        extra_args=[*PYDANTIC_DATACLASS_2, *extra_args],
-        force_exec_validation=True,
+    run_main_case(
+        output_file, input_path, input_file_type, [*PYDANTIC_DATACLASS_2, *extra_args], force_exec_validation=True
     )
     with _generated_model(output_file, f"field_named_like_type_alias_{input_path.stem}", "Log") as model:
         assert_output(_round_trip(model, data), name="parsed")
@@ -294,12 +286,8 @@ def test_field_named_like_type_an_alias_quotes_in_another_module(
     ``base-field-untrusted-input``), Pydantic keeps its ``FieldInfo`` as the attribute of the base, which a class below
     it finds first, and Pydantic 2.8.2 and 2.10 do not build the module. The alias then moves after ``Event``.
     """
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=[*PYDANTIC_DATACLASS_2, *extra_args],
-        force_exec_validation=True,
+    run_main_case(
+        output_dir, input_path, "jsonschema", [*PYDANTIC_DATACLASS_2, *extra_args], force_exec_validation=True
     )
     with _generated_package_module(output_dir, "b") as module:
         assert_output(_round_trip(module.Log, {"Event": "y", "last": {"parent": {}}}), name="parsed")
@@ -348,13 +336,7 @@ def test_alias_read_by_a_class_moves_after_its_class(
     library keeps as an attribute (``base-field``, a required field with a description) hides the name in the classes
     below it, so the alias moves too. Every field keeps its name and valid data keeps its values.
     """
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=PYDANTIC_DATACLASS_2,
-        force_exec_validation=True,
-    )
+    run_main_case(output_file, input_path, "jsonschema", PYDANTIC_DATACLASS_2, force_exec_validation=True)
     root = json.loads(input_path.read_text(encoding="utf-8"))["$ref"].rsplit("/", 1)[1]
     with _generated_model(output_file, f"field_named_like_type_alias_{input_path.stem}", root) as model:
         assert_output(_round_trip(model, data), name="parsed")

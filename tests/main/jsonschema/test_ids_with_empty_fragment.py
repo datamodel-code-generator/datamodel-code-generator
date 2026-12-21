@@ -17,7 +17,7 @@ import pytest
 
 from datamodel_code_generator.__main__ import Exit
 from tests.conftest import MockHttpxResponse, assert_httpx_get_kwargs, assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_and_assert
+from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -94,11 +94,11 @@ def test_ids_with_empty_fragment(
     remote = input_path.read_text() if remote == SAME_COPY else remote
     httpx_get_mock = mock_httpx_get(*([] if remote is None else [MockHttpxResponse(url, remote)]))
     output_path = tmp_path / "out" / ("model.py" if output == "file" else "models")
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_path,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_path,
+        input_path,
+        "jsonschema",
+        [
             "--formatters",
             "builtin",
             "--disable-timestamp",
@@ -106,7 +106,6 @@ def test_ids_with_empty_fragment(
             *([OPTION] if option else []),
         ],
         expected_exit=expected_exit,
-        **({} if expected_exit == Exit.OK else {"skip_code_validation": True}),
     )
     if remote is None:
         assert_httpx_get_kwargs(httpx_get_mock, called=False)
@@ -138,11 +137,11 @@ def test_ids_with_empty_fragment_unreadable_url(
     """
     responses = [MockHttpxResponse(URL.format(version=version), "", status_code=404) for version in ("1.0", "1.1")]
     httpx_get_mock = mock_httpx_get(*(responses if unreadable == "404" else []))
-    run_main_and_assert(
-        input_path=INPUT_PATH / "ninjs_1_0.json" if input_kind == "file" else INPUT_PATH,
-        output_path=tmp_path / "out" / ("model.py" if input_kind == "file" else "models"),
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        tmp_path / "out" / ("model.py" if input_kind == "file" else "models"),
+        INPUT_PATH / "ninjs_1_0.json" if input_kind == "file" else INPUT_PATH,
+        "jsonschema",
+        [
             "--formatters",
             "builtin",
             "--disable-timestamp",
@@ -164,10 +163,10 @@ def test_ids_without_empty_fragment(option: bool, output_file: Path, mock_httpx_
     Nothing is fetched, and the option changes nothing (#6878).
     """
     httpx_get_mock = mock_httpx_get()
-    run_main_and_assert(
-        input_path=INPUT_PATH / "ninjs_no_fragment.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--disable-timestamp", *([OPTION] if option else [])],
+    run_main_case(
+        output_file,
+        INPUT_PATH / "ninjs_no_fragment.json",
+        "jsonschema",
+        ["--formatters", "builtin", "--disable-timestamp", *([OPTION] if option else [])],
     )
     assert_httpx_get_kwargs(httpx_get_mock, called=False)

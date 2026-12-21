@@ -19,7 +19,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     _generated_model,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -160,11 +160,11 @@ def test_redundant_reference_null(
     """
     file_name, options, payloads = DOCUMENTS[document]
     input_path = OPEN_API_DATA_PATH / file_name
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        input_path,
+        "openapi",
+        [
             *("--formatters", "builtin", "--output-model-type", output_model_type, *options, *option),
             *(["--use-msgspec-nullable-enum-alias"] if output_model_type == "msgspec.Struct" else []),
         ],
@@ -223,11 +223,8 @@ MOVED_OUTPUTS: dict[str, tuple[Path, str, tuple[str, ...]]] = {
 @pytest.mark.parametrize("name", MOVED_OUTPUTS)
 def test_redundant_reference_null_stored_inputs(output_file: Path, name: str) -> None:
     input_path, input_file_type, options = MOVED_OUTPUTS[name]
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=input_file_type,
-        extra_args=["--disable-timestamp", "--formatters", "builtin", *options, OPTION],
+    run_main_case(
+        output_file, input_path, input_file_type, ["--disable-timestamp", "--formatters", "builtin", *options, OPTION]
     )
 
 
@@ -239,11 +236,11 @@ def test_redundant_reference_null_stored_inputs(output_file: Path, name: str) ->
     ],
 )
 def test_redundant_reference_null_object_maps(output_file: Path, output_model_type: str) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "nullable_object_maps.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--formatters", "builtin", "--output-model-type", output_model_type, "--strict-nullable", OPTION],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "nullable_object_maps.yaml",
+        "openapi",
+        ["--formatters", "builtin", "--output-model-type", output_model_type, "--strict-nullable", OPTION],
     )
     payloads = json.loads((DATA_PATH / "payloads" / "object_maps" / "nullable_object_maps.json").read_text())
     assert_output(_payload_lines(output_file, output_model_type, "Model", payloads), name="payloads")
@@ -266,11 +263,11 @@ def test_reference_null_kept_after_duplicate_deletion(
     object rejects it.
     """
     input_path = JSON_SCHEMA_DATA_PATH / "nullable_object_narrowed_in_oneof.json"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--output-model-type", output_model_type, *option],
+    run_main_case(
+        output_file,
+        input_path,
+        "jsonschema",
+        ["--formatters", "builtin", "--output-model-type", output_model_type, *option],
     )
     payloads: dict[str, Any] = {"valid": {"kind": "b", "item": None}, "invalid": [{"kind": "a"}, {"item": 1}]}
     validator = Draft202012Validator(json.loads(input_path.read_text()))

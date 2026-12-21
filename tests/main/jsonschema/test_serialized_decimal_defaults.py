@@ -27,7 +27,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     _validate_output_files,
     run_generate_file_and_assert,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -37,11 +37,11 @@ if TYPE_CHECKING:
 def test_serialized_decimal_defaults_warn_without_changing_output(output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
+            "jsonschema",
+            [
                 *BACKEND_GOLDEN_TARGET_ARGS,
                 "--disable-timestamp",
                 "--formatters",
@@ -99,11 +99,11 @@ def test_deserialize_decimal_defaults(
 ) -> None:
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
+            "jsonschema",
+            [
                 *BACKEND_GOLDEN_TARGET_ARGS,
                 "--disable-timestamp",
                 "--formatters",
@@ -130,11 +130,11 @@ def test_deserialize_decimal_defaults(
 
 @pytest.mark.filterwarnings("error")
 def test_serialized_decimal_defaults_disable_warnings(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
+        "jsonschema",
+        [
             *BACKEND_GOLDEN_TARGET_ARGS,
             "--disable-timestamp",
             "--formatters",
@@ -148,11 +148,11 @@ def test_serialized_decimal_defaults_disable_warnings(output_file: Path) -> None
 def test_deserialize_decimal_defaults_respects_type_mapping(output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
+            "jsonschema",
+            [
                 *BACKEND_GOLDEN_TARGET_ARGS,
                 "--disable-timestamp",
                 "--formatters",
@@ -175,11 +175,11 @@ def test_deserialize_decimal_defaults_respects_type_mapping(output_file: Path) -
 def test_deserialize_decimal_defaults_respects_type_override(output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
+            "jsonschema",
+            [
                 *BACKEND_GOLDEN_TARGET_ARGS,
                 "--disable-timestamp",
                 "--formatters",
@@ -206,11 +206,11 @@ def test_deserialize_decimal_defaults_respects_type_override(output_file: Path) 
 def test_deserialize_decimal_defaults_scalar_scope(output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "serialized_decimal_default_scope.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "serialized_decimal_default_scope.json",
+            "jsonschema",
+            [
                 *BACKEND_GOLDEN_TARGET_ARGS,
                 "--disable-timestamp",
                 "--formatters",
@@ -245,11 +245,11 @@ def test_deserialize_decimal_defaults_ignores_collapsed_root_models(
 ) -> None:
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "collapse_root_models_decimal_defaults.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "collapse_root_models_decimal_defaults.json",
+            "jsonschema",
+            [
                 *BACKEND_GOLDEN_TARGET_ARGS,
                 "--disable-timestamp",
                 "--formatters",
@@ -274,11 +274,11 @@ def test_deserialize_decimal_defaults_ignores_collapsed_root_models(
 def test_deserialize_decimal_defaults_type_alias(output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "serialized_decimal_default_alias.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "serialized_decimal_default_alias.json",
+            "jsonschema",
+            [
                 *BACKEND_GOLDEN_TARGET_ARGS,
                 "--disable-timestamp",
                 "--formatters",
@@ -300,11 +300,11 @@ def test_deserialize_decimal_defaults_type_alias(output_file: Path) -> None:
 def test_deserialize_decimal_defaults_condecimal_collision(output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "serialized_decimal_default_condecimal_collision.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "serialized_decimal_default_condecimal_collision.json",
+            "jsonschema",
+            [
                 *BACKEND_GOLDEN_TARGET_ARGS,
                 "--disable-timestamp",
                 "--formatters",
@@ -327,11 +327,11 @@ def test_deserialize_decimal_defaults_condecimal_collision(output_file: Path) ->
 
 
 def test_condecimal_constraints_alias_decimal_without_defaults(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "condecimal_decimal_collision_no_default.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "condecimal_decimal_collision_no_default.json",
+        "jsonschema",
+        [
             *BACKEND_GOLDEN_TARGET_ARGS,
             "--disable-timestamp",
             "--formatters",
@@ -345,11 +345,11 @@ def test_condecimal_constraints_alias_decimal_without_defaults(output_file: Path
 def test_deserialize_decimal_defaults_with_decimal_multiple_of(output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "serialized_decimal_default_multiple_of.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "serialized_decimal_default_multiple_of.json",
+            "jsonschema",
+            [
                 *BACKEND_GOLDEN_TARGET_ARGS,
                 "--disable-timestamp",
                 "--formatters",
@@ -372,11 +372,11 @@ def test_deserialize_decimal_defaults_with_decimal_multiple_of(output_file: Path
 def test_deserialize_decimal_defaults_reuses_existing_alias(alias_source: str, output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / f"serialized_decimal_default_alias_from_{alias_source}.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / f"serialized_decimal_default_alias_from_{alias_source}.json",
+            "jsonschema",
+            [
                 *BACKEND_GOLDEN_TARGET_ARGS,
                 "--disable-timestamp",
                 "--formatters",
@@ -457,11 +457,11 @@ def test_native_decimal_default_override_resolves_field_collision(
 def test_deserialize_decimal_defaults_respects_import_override(output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
+            "jsonschema",
+            [
                 *BACKEND_GOLDEN_TARGET_ARGS,
                 "--disable-timestamp",
                 "--formatters",
@@ -482,11 +482,11 @@ def test_deserialize_decimal_defaults_respects_import_override(output_file: Path
 
 
 def test_deserialize_decimal_defaults_respects_condecimal_import_override(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "collapse_root_models_decimal_defaults.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "collapse_root_models_decimal_defaults.json",
+        "jsonschema",
+        [
             *BACKEND_GOLDEN_TARGET_ARGS,
             "--disable-timestamp",
             "--formatters",
@@ -503,11 +503,11 @@ def test_deserialize_decimal_defaults_respects_condecimal_import_override(output
 def test_deserialize_decimal_defaults_bounded_warning(output_file: Path) -> None:
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "serialized_decimal_default_collision.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "serialized_decimal_default_collision.json",
+            "jsonschema",
+            [
                 *BACKEND_GOLDEN_TARGET_ARGS,
                 "--disable-timestamp",
                 "--formatters",
@@ -569,11 +569,11 @@ def test_serialized_decimal_defaults_preset(
 ) -> None:
     with warnings.catch_warnings(record=True) as recorded_warnings:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "serialized_decimal_defaults.json",
+            "jsonschema",
+            [
                 "--preset",
                 "standard-py310-20260826",
                 "--disable-timestamp",

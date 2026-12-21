@@ -22,7 +22,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     _generated_model,
     run_generate_file_and_assert,
-    run_main_and_assert,
+    run_main_case,
 )
 from tests.main.payload_validation.constants import ALLOF_REF_SIBLING_DIAGNOSTICS
 
@@ -48,11 +48,11 @@ def test_allof_ref_siblings(
     data = JSON_SCHEMA_DATA_PATH / "allof_ref_siblings"
     schema_path = data / f"{case['name']}.json"
     if entrypoint == "cli":
-        run_main_and_assert(
-            input_path=schema_path,
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[
+        run_main_case(
+            output_file,
+            schema_path,
+            "jsonschema",
+            [
                 "--disable-timestamp",
                 "--output-model-type",
                 DataModelType.PydanticV2BaseModel.value,
@@ -165,7 +165,7 @@ def test_allof_ref_sibling_empty_intersection(output_file: Path, case_name: str)
         with pytest.raises(JsonSchemaValidationError):
             validator.validate(value)
     with pytest.warns(UserWarning, match="no value satisfies every part of this schema"):
-        run_main_and_assert(input_path=schema_path, output_path=output_file)
+        run_main_case(output_file, schema_path)
 
 
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
@@ -173,10 +173,11 @@ def test_allof_literal_custom_template(output_file: Path, entrypoint: str) -> No
     schema_path = JSON_SCHEMA_DATA_PATH / "allof_ref_siblings/enum_length.json"
     template_dir = DATA_PATH / "templates_allof_literals"
     if entrypoint == "cli":
-        run_main_and_assert(
-            input_path=schema_path,
-            output_path=output_file,
-            extra_args=[
+        run_main_case(
+            output_file,
+            schema_path,
+            None,
+            [
                 "--generate-schema-validators",
                 "--disable-timestamp",
                 "--custom-template-dir",
@@ -219,10 +220,11 @@ def test_allof_literal_custom_template(output_file: Path, entrypoint: str) -> No
 def test_allof_literal_custom_template_missing_validators(output_file: Path) -> None:
     schema_path = JSON_SCHEMA_DATA_PATH / "allof_ref_siblings/enum_length.json"
     template_dir = DATA_PATH / "templates_docstring_escaping"
-    run_main_and_assert(
-        input_path=schema_path,
-        output_path=output_file,
-        extra_args=["--generate-schema-validators", "--custom-template-dir", str(template_dir)],
+    run_main_case(
+        output_file,
+        schema_path,
+        None,
+        ["--generate-schema-validators", "--custom-template-dir", str(template_dir)],
         expected_exit=Exit.ERROR,
     )
     with pytest.raises(Error, match="must render class_body_lines"):
@@ -240,11 +242,7 @@ def test_allof_literal_validated_model_items(output_file: Path, entrypoint: str)
 
     schema_path = JSON_SCHEMA_DATA_PATH / "allof_ref_siblings/enum_model_items.json"
     if entrypoint == "cli":
-        run_main_and_assert(
-            input_path=schema_path,
-            output_path=output_file,
-            extra_args=["--generate-schema-validators", "--disable-timestamp"],
-        )
+        run_main_case(output_file, schema_path, None, ["--generate-schema-validators", "--disable-timestamp"])
     else:
         run_generate_file_and_assert(
             input_path=schema_path,
@@ -304,10 +302,11 @@ def test_allof_literal_validated_model_items(output_file: Path, entrypoint: str)
 def test_allof_literal_options_without_validators(output_file: Path, entrypoint: str, option: str) -> None:
     schema_path = JSON_SCHEMA_DATA_PATH / "allof_ref_siblings/enum_sibling.json"
     if entrypoint == "cli":
-        run_main_and_assert(
-            input_path=schema_path,
-            output_path=output_file,
-            extra_args=[
+        run_main_case(
+            output_file,
+            schema_path,
+            None,
+            [
                 "--disable-timestamp",
                 "--" + option.replace("_", "-"),
                 *(["all"] if option == "enum_field_as_literal" else []),
@@ -330,10 +329,11 @@ def test_allof_ref_siblings_root_config(output_file: Path, entrypoint: str, outp
     case = "enum_sibling" if validators else "string_2019-09"
     schema_path = JSON_SCHEMA_DATA_PATH / f"allof_ref_siblings/{case}.json"
     if entrypoint == "cli":
-        run_main_and_assert(
-            input_path=schema_path,
-            output_path=output_file,
-            extra_args=[
+        run_main_case(
+            output_file,
+            schema_path,
+            None,
+            [
                 "--disable-timestamp",
                 "--output-model-type",
                 output_model_type.value,
@@ -353,10 +353,11 @@ def test_allof_ref_siblings_root_config(output_file: Path, entrypoint: str, outp
 
 
 def test_allof_ref_siblings_pattern_properties(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "allof_ref_siblings/items_pattern.json",
-        output_path=output_file,
-        extra_args=["--disable-timestamp", "--generate-schema-validators"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "allof_ref_siblings/items_pattern.json",
+        None,
+        ["--disable-timestamp", "--generate-schema-validators"],
         force_exec_validation=True,
     )
 
@@ -373,11 +374,11 @@ def test_allof_ref_siblings_integer_multiple_of_beyond_float(output_file: Path, 
         }),
         encoding="utf-8",
     )
-    run_main_and_assert(
-        input_path=schema,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--disable-timestamp", "--formatters", "builtin"],
+    run_main_case(
+        output_file,
+        schema,
+        "jsonschema",
+        ["--disable-timestamp", "--formatters", "builtin"],
         force_exec_validation=True,
     )
     with _generated_model(output_file, "huge_multiple_of", "Model") as model:

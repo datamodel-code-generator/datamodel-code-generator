@@ -12,7 +12,7 @@ from tests.main.conftest import (
     OPEN_API_DATA_PATH,
     assert_generated_model_json_invalid,
     assert_generated_model_json_validation,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -75,11 +75,11 @@ def test_kubernetes_crd_schema(output_file: Path, output_model_type: str, option
     x-kubernetes-group-version-kind names, with that default. The list, map, embedded-resource and validation
     extensions read nothing either way.
     """
-    run_main_and_assert(
-        input_path=CRD_SCHEMA,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", "--output-model-type", output_model_type, *OPTION_SETS[option_set]],
+    run_main_case(
+        output_file,
+        CRD_SCHEMA,
+        "jsonschema",
+        ["--formatters", "builtin", "--output-model-type", output_model_type, *OPTION_SETS[option_set]],
     )
     if output_model_type == "pydantic_v2.BaseModel" and option_set == "on":
         assert_generated_model_json_validation(
@@ -124,11 +124,11 @@ def test_kubernetes_crd_schema_beside_other_options(output_file: Path, extra_arg
     are written the same with --collapse-root-models; and where const is no keyword (draft-04) the
     x-kubernetes-group-version-kind is not read while the other extensions are.
     """
-    run_main_and_assert(
-        input_path=CRD_SCHEMA,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        CRD_SCHEMA,
+        "jsonschema",
+        [
             "--formatters",
             "builtin",
             "--output-model-type",
@@ -150,11 +150,11 @@ def test_kubernetes_group_version_document(output_dir: Path, recwarn: pytest.War
     unknown keys of its spec and of its embedded resource. JSONSchemaProps names its properties after the extensions,
     which are property names there, not extensions.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "kubernetes_group_version.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "kubernetes_group_version.yaml",
+        "openapi",
+        [
             "--formatters",
             "builtin",
             "--output-model-type",
@@ -174,11 +174,11 @@ def test_kubernetes_extensions_directory(output_dir: Path, recwarn: pytest.Warni
     a kind whose default is the kind takes the Literal; ``ConfigMapRef``, whose entry names no group, is not read;
     ``plain.yaml``, which has no extension, is generated as without the option.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "kubernetes_extensions",
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        JSON_SCHEMA_DATA_PATH / "kubernetes_extensions",
+        "jsonschema",
+        [
             "--formatters",
             "builtin",
             "--output-model-type",
@@ -190,11 +190,11 @@ def test_kubernetes_extensions_directory(output_dir: Path, recwarn: pytest.Warni
 
 
 def test_kubernetes_extensions_referenced_document(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "kubernetes_extensions" / "gadget.yaml",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "kubernetes_extensions" / "gadget.yaml",
+        "jsonschema",
+        [
             "--formatters",
             "builtin",
             "--output-model-type",
@@ -210,11 +210,11 @@ def test_kubernetes_extensions_beside_format_as_annotation(output_file: Path) ->
     The format int-or-string of ``timeout`` is read as the integer or string it names, ``int | str``, before the
     format reading would leave it out and type it ``str``, so the models are those of --read-kubernetes-extensions.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "kubernetes_extensions" / "gadget.yaml",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "kubernetes_extensions" / "gadget.yaml",
+        "jsonschema",
+        [
             "--formatters",
             "builtin",
             "--output-model-type",

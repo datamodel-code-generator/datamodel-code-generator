@@ -14,7 +14,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     _generated_model,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -58,11 +58,11 @@ def test_collapse_shared_members(output_file: Path, output_model_type: str, opti
     the dataclass output writes ``Any``, which also accepts ``5``. With it both outputs accept every valid payload and
     reject every invalid one.
     """
-    run_main_and_assert(
-        input_path=INPUT,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", output_model_type, *COMMON_ARGS, *OPTION_SETS[option_set]],
+    run_main_case(
+        output_file,
+        INPUT,
+        "jsonschema",
+        ["--output-model-type", output_model_type, *COMMON_ARGS, *OPTION_SETS[option_set]],
     )
     _store_payload_verdicts(output_file, "collapse_shared_members")
 
@@ -75,11 +75,11 @@ def test_collapse_shared_member_map_keys(output_file: Path, option_set: str) -> 
     option the key writes only the pattern string, as in 0.90.0, so the valid key ``"long1"`` is rejected; with it the
     key writes both members and accepts it.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "collapse_shared_member_map_keys.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*COMMON_ARGS, *OPTION_SETS[option_set]],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "collapse_shared_member_map_keys.json",
+        "jsonschema",
+        [*COMMON_ARGS, *OPTION_SETS[option_set]],
     )
     _store_payload_verdicts(output_file, "collapse_shared_member_map_keys")
 
@@ -91,12 +91,7 @@ def test_collapse_shared_nullable_members(output_file: Path, option_set: str) ->
     Under --keep-reference-null-on-collapsed-root-models alone the sites lose ``Text`` with its null, as in 0.90.0; with
     --keep-shared-members-on-collapsed-root-models too each site writes ``str | None`` and accepts null.
     """
-    run_main_and_assert(
-        input_path=NULLABLE_INPUT,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*COMMON_ARGS, *NULLABLE_OPTION_SETS[option_set]],
-    )
+    run_main_case(output_file, NULLABLE_INPUT, "openapi", [*COMMON_ARGS, *NULLABLE_OPTION_SETS[option_set]])
     _store_payload_verdicts(output_file, "collapse_shared_nullable_members")
 
 
@@ -130,12 +125,7 @@ def test_collapse_shared_members_of_released_outputs(
     map writes its value union, and the cycle of ``ModelA`` and ``ModelB`` keeps every member at both fields, with
     ``ModelA`` named where it reaches itself.
     """
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*COMMON_ARGS, *extra_args, KEEP],
-    )
+    run_main_case(output_file, input_path, "jsonschema", [*COMMON_ARGS, *extra_args, KEEP])
 
 
 def _store_payload_verdicts(output_file: Path, name: str) -> None:

@@ -35,6 +35,7 @@ from tests.main.conftest import (
     get_current_version_args,
     run_generate_file_and_assert,
     run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -99,11 +100,11 @@ def test_main_avro_constructs(output_file: Path) -> None:
 
 
 def test_main_avro_fixed_reference_default(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "fixed_reference_default.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "fixed_reference_default.avsc",
+        "avro",
+        [
             "--target-python-version",
             "3.10",
             "--disable-timestamp",
@@ -154,11 +155,11 @@ def test_main_avro_record_default_from_another_namespace(
         if output_model_type == DataModelType.MsgspecStruct
         else nullcontext()
     ):
-        run_main_and_assert(
-            input_path=AVRO_DATA_PATH / f"{fixture}.avsc",
-            output_path=output_file,
-            input_file_type="avro",
-            extra_args=[
+        run_main_case(
+            output_file,
+            AVRO_DATA_PATH / f"{fixture}.avsc",
+            "avro",
+            [
                 "--target-python-version",
                 "3.10",
                 "--output-model-type",
@@ -234,11 +235,11 @@ def test_main_avro_union_default_reads_first_matching_branch(
         if output_model_type == DataModelType.MsgspecStruct
         else nullcontext()
     ):
-        run_main_and_assert(
-            input_path=AVRO_DATA_PATH / f"{fixture}.avsc",
-            output_path=output_file,
-            input_file_type="avro",
-            extra_args=[
+        run_main_case(
+            output_file,
+            AVRO_DATA_PATH / f"{fixture}.avsc",
+            "avro",
+            [
                 "--target-python-version",
                 "3.10",
                 "--output-model-type",
@@ -282,11 +283,11 @@ def test_avro_container_bytes_defaults(
         else nullcontext()
     ):
         if entrypoint == "cli":
-            run_main_and_assert(
-                input_path=input_path,
-                output_path=output_file,
-                input_file_type="avro",
-                extra_args=[
+            run_main_case(
+                output_file,
+                input_path,
+                "avro",
+                [
                     "--target-python-version",
                     "3.10",
                     "--output-model-type",
@@ -364,11 +365,11 @@ def test_avro_temporal_defaults(
     # Keep the nested constructor regression independent of formatter layout differences.
     builtin = fixture == "temporal_defaults"
     if entrypoint == "cli":
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type="avro",
-            extra_args=[
+        run_main_case(
+            output_file,
+            input_path,
+            "avro",
+            [
                 "--target-python-version",
                 "3.10",
                 "--output-model-type",
@@ -429,11 +430,11 @@ def test_avro_temporal_defaults_preserve_raw_input(output_file: Path) -> None:
     ],
 )
 def test_avro_mapped_logical_defaults(output_file: Path, output_model_type: DataModelType, backend: str) -> None:
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "mapped_logical_defaults.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "mapped_logical_defaults.avsc",
+        "avro",
+        [
             "--target-python-version",
             "3.10",
             "--disable-timestamp",
@@ -487,11 +488,11 @@ def test_avro_remapped_logical_defaults(
     date. Mapped to ``float``, the decimal keeps its object, as ``float`` takes neither the text nor the bytes Avro
     encodes, and the union, written as ``float | AwareDatetime``, takes the day count.
     """
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "remapped_logical_defaults.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "remapped_logical_defaults.avsc",
+        "avro",
+        [
             "--target-python-version",
             "3.10",
             "--disable-timestamp",
@@ -528,11 +529,11 @@ def test_avro_strict_remapped_logical_defaults(
     in the items of a list, the values of a map, the fields of a record default and a named ``fixed``, and also for a
     date outside Python's range, which only the logical type cannot hold.
     """
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / f"{fixture}.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / f"{fixture}.avsc",
+        "avro",
+        [
             "--target-python-version",
             "3.10",
             "--disable-timestamp",
@@ -571,11 +572,11 @@ def test_avro_container_override_logical_defaults(output_file: Path, output_mode
     field that an ``int`` override replaces does. A date default of a union with an array of dates is read by the date
     member, which the array beside it does not change.
     """
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "container_override_logical_defaults.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "container_override_logical_defaults.avsc",
+        "avro",
+        [
             "--target-python-version",
             "3.10",
             "--disable-timestamp",
@@ -681,11 +682,11 @@ def test_avro_builtin_name_override_keeps_physical_default(
     ],
 )
 def test_avro_mapped_temporal_strings(output_file: Path, mappings: tuple[str, str]) -> None:
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "temporal_defaults_simple.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "temporal_defaults_simple.avsc",
+        "avro",
+        [
             "--target-python-version",
             "3.10",
             "--disable-timestamp",
@@ -701,21 +702,21 @@ def test_avro_mapped_temporal_strings(output_file: Path, mappings: tuple[str, st
 
 
 def test_main_avro_temporal_default_controls(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "temporal_default_controls.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=["--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "temporal_default_controls.avsc",
+        "avro",
+        ["--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
         force_exec_validation=True,
     )
 
 
 def test_main_avro_temporal_defaults_unused_by_typed_dict(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "invalid_temporal_default_nanos_precision.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "invalid_temporal_default_nanos_precision.avsc",
+        "avro",
+        [
             "--output-model-type",
             DataModelType.TypingTypedDict.value,
             "--target-python-version",
@@ -846,11 +847,11 @@ def test_avro_decimal_defaults(
         context.traps[Inexact] = True
         context.traps[Rounded] = True
         if entrypoint == "cli":
-            run_main_and_assert(
-                input_path=input_path,
-                output_path=output_file,
-                input_file_type="avro",
-                extra_args=[
+            run_main_case(
+                output_file,
+                input_path,
+                "avro",
+                [
                     "--target-python-version",
                     "3.10",
                     "--disable-timestamp",
@@ -908,11 +909,11 @@ def test_avro_decimal_defaults_preserve_raw_input(output_file: Path, fixture: st
 
 @pytest.mark.parametrize("collapse_args", [[], ["--collapse-root-models"]], ids=["named", "collapsed"])
 def test_main_avro_fixed_type_overrides_keep_physical_defaults(output_file: Path, collapse_args: list[str]) -> None:
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "fixed_type_overrides_defaults.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "fixed_type_overrides_defaults.avsc",
+        "avro",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--type-overrides",
@@ -973,11 +974,11 @@ def test_main_avro_decimal_default_controls(
         if warning
         else warnings.catch_warnings(action="error", category=DefaultValueTypeWarning)
     ):
-        run_main_and_assert(
-            input_path=AVRO_DATA_PATH / f"{fixture}.avsc",
-            output_path=output_file,
-            input_file_type="avro",
-            extra_args=[
+        run_main_case(
+            output_file,
+            AVRO_DATA_PATH / f"{fixture}.avsc",
+            "avro",
+            [
                 "--target-python-version",
                 "3.10",
                 "--disable-timestamp",
@@ -990,11 +991,11 @@ def test_main_avro_decimal_default_controls(
 
 
 def test_main_avro_decimal_defaults_unused_by_typed_dict(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "invalid_decimal_default_scale.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "invalid_decimal_default_scale.avsc",
+        "avro",
+        [
             "--target-python-version",
             "3.10",
             "--disable-timestamp",
@@ -1074,11 +1075,11 @@ def test_avro_duration_defaults(
     input_path = AVRO_DATA_PATH / f"{fixture}.avsc"
     builtin = fixture == "duration_defaults"
     if entrypoint == "cli":
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type="avro",
-            extra_args=[
+        run_main_case(
+            output_file,
+            input_path,
+            "avro",
+            [
                 "--target-python-version",
                 "3.10",
                 "--disable-timestamp",
@@ -1132,21 +1133,21 @@ def test_avro_duration_defaults_preserve_raw_input(output_file: Path, fixture: s
 
 
 def test_main_avro_duration_default_controls(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "duration_default_controls.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=["--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "duration_default_controls.avsc",
+        "avro",
+        ["--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
         force_exec_validation=True,
     )
 
 
 def test_main_avro_duration_defaults_unused_by_typed_dict(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "invalid_duration_default_months.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "invalid_duration_default_months.avsc",
+        "avro",
+        [
             "--target-python-version",
             "3.10",
             "--disable-timestamp",
@@ -1237,11 +1238,11 @@ def test_main_avro_namespace_collisions(output_file: Path) -> None:
 def test_avro_namespace_reference_precedence(output_file: Path, entrypoint: str) -> None:
     input_path = AVRO_DATA_PATH / "namespace_reference_precedence.avsc"
     if entrypoint == "cli":
-        run_main_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type="avro",
-            extra_args=[
+        run_main_case(
+            output_file,
+            input_path,
+            "avro",
+            [
                 "--target-python-version",
                 "3.10",
                 "--disable-timestamp",
@@ -1575,11 +1576,11 @@ def test_main_avro_named_type_field_defaults(output_file: Path, extra_args: list
     The converter writes them beside the ``$ref`` to the named type, as parts of the Avro field, so the option, which
     ignores the keywords beside a draft 7 ``$ref``, keeps them.
     """
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "named_type_field_defaults.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[*extra_args, "--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "named_type_field_defaults.avsc",
+        "avro",
+        [*extra_args, "--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
         force_exec_validation=True,
     )
     assert_generated_model_json_validation(
@@ -1616,11 +1617,11 @@ def test_main_avro_root_record_type_overrides_write_one_class(
     The record is the root model, and its own references (Optional, and through a record in a list) name that class,
     so the overrides reach every place the record is used and no copy with the original types is written.
     """
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "root_record_type_overrides.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "root_record_type_overrides.avsc",
+        "avro",
+        [
             *extra_args,
             "--output-model-type",
             output_model_type.value,
@@ -1678,11 +1679,11 @@ def test_main_avro_root_record_default_names_root_class(
     its other records are ``XLeg``. A default of ``Stop`` found in the root (``next``) or in ``XLeg`` (``stop``) is a
     value of the root class, whose ``day`` the override makes an int: the default holds ``0``, not a date.
     """
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "root_record_default_names_root.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "root_record_default_names_root.avsc",
+        "avro",
+        [
             *extra_args,
             "--output-model-type",
             output_model_type.value,
@@ -1754,11 +1755,11 @@ def test_main_avro_model_override_of_the_only_record_skips_its_module_in_a_direc
             encoding="utf-8",
         )
 
-    run_main_and_assert(
-        input_path=input_dir,
-        output_path=output_dir,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        input_dir,
+        "avro",
+        [
             "--type-overrides",
             json.dumps({"Money": "decimal.Decimal"}),
             "--target-python-version",
@@ -1800,12 +1801,7 @@ def test_main_avro_class_name_writes_the_root_record_once(
     input_path = tmp_path / "schema.avsc"
     input_path.write_text(json.dumps(schema), encoding="utf-8")
 
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=["--class-name", "Foo", *_QUIET_ARGS, *extra_args],
-    )
+    run_main_case(output_file, input_path, "avro", ["--class-name", "Foo", *_QUIET_ARGS, *extra_args])
 
 
 def test_main_avro_class_name_writes_one_root_class_per_module_in_a_directory(tmp_path: Path, output_dir: Path) -> None:
@@ -1817,12 +1813,7 @@ def test_main_avro_class_name_writes_one_root_class_per_module_in_a_directory(tm
         json.dumps({"type": "record", "name": "Stop", "fields": [{"name": "day", "type": "int"}]}), encoding="utf-8"
     )
 
-    run_main_and_assert(
-        input_path=input_dir,
-        output_path=output_dir,
-        input_file_type="avro",
-        extra_args=["--class-name", "Foo", *_QUIET_ARGS],
-    )
+    run_main_case(output_dir, input_dir, "avro", ["--class-name", "Foo", *_QUIET_ARGS])
 
 
 def test_main_avro_record_default_with_a_key_the_record_does_not_declare(tmp_path: Path, output_file: Path) -> None:
@@ -1842,21 +1833,21 @@ def test_main_avro_record_default_with_a_key_the_record_does_not_declare(tmp_pat
         encoding="utf-8",
     )
 
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=["--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
+    run_main_case(
+        output_file,
+        input_path,
+        "avro",
+        ["--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
     )
 
 
 def test_main_avro_nested_record_default_runtime_imports(output_file: Path) -> None:
     """Import the module of a record default two records deep with a date at the bottom (#8084)."""
-    run_main_and_assert(
-        input_path=AVRO_DATA_PATH / "nested_record_default_runtime_imports.avsc",
-        output_path=output_file,
-        input_file_type="avro",
-        extra_args=[
+    run_main_case(
+        output_file,
+        AVRO_DATA_PATH / "nested_record_default_runtime_imports.avsc",
+        "avro",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--formatters",

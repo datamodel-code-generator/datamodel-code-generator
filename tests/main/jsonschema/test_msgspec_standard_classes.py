@@ -14,7 +14,7 @@ import msgspec
 import pytest
 
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import JSON_SCHEMA_DATA_PATH, _generated_model, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -51,11 +51,11 @@ def test_msgspec_meta_on_standard_classes(output_file: Path, monkeypatch: pytest
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "msgspec_meta_on_standard_classes.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[*ARGS, *OPTION_SETS[option_set]],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "msgspec_meta_on_standard_classes.json",
+            "jsonschema",
+            [*ARGS, *OPTION_SETS[option_set]],
         )
     assert_output(
         "".join(sorted({f"{record.message}\n" for record in recorded if record.category is UserWarning})),
@@ -102,11 +102,11 @@ def test_msgspec_unions_of_standard_classes(output_file: Path, monkeypatch: pyte
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "msgspec_unions_of_standard_classes.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[*ARGS, *OPTION_SETS["plain"]],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "msgspec_unions_of_standard_classes.json",
+            "jsonschema",
+            [*ARGS, *OPTION_SETS["plain"]],
         )
     assert_output(
         "".join(sorted({f"{record.message}\n" for record in recorded if record.category is UserWarning})),
@@ -157,11 +157,11 @@ def test_msgspec_unions_beside_any(output_file: Path, monkeypatch: pytest.Monkey
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always", UserWarning)
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "msgspec_unions_beside_any.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=[*ARGS, *OPTION_SETS["plain"]],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "msgspec_unions_beside_any.json",
+            "jsonschema",
+            [*ARGS, *OPTION_SETS["plain"]],
         )
     assert_output(
         "".join(sorted({f"{record.message}\n" for record in recorded if record.category is UserWarning})),

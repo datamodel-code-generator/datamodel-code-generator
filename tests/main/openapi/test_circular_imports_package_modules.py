@@ -28,7 +28,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     _generated_package_module,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -196,11 +196,11 @@ def test_circular_imports_module_below_package(output_dir: Path, extra_args: lis
     public class stays importable from the module of its schema, and the models accept and reject the payloads as the
     schema does.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{BELOW_PACKAGE}.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", *extra_args],
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / f"{BELOW_PACKAGE}.yaml",
+        "openapi",
+        ["--output-model-type", "pydantic_v2.BaseModel", *extra_args],
     )
     assert_output(_open_api_verdicts(output_dir, BELOW_PACKAGE, BELOW_PACKAGE_MODELS), name="payloads")
 
@@ -211,11 +211,11 @@ def test_circular_imports_module_below_cycle_package(output_dir: Path) -> None:
     ``a`` and ``a.b`` form the cycle, so ``a/_internal.py`` imports ``a.c`` while ``a`` is running already: no module
     joins the merge, and every module of the package imports.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{BELOW_CYCLE_PACKAGE}.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / f"{BELOW_CYCLE_PACKAGE}.yaml",
+        "openapi",
+        ["--output-model-type", "pydantic_v2.BaseModel"],
     )
     assert_output(_open_api_verdicts(output_dir, BELOW_CYCLE_PACKAGE, BELOW_CYCLE_PACKAGE_MODELS), name="payloads")
 
@@ -227,11 +227,11 @@ def test_circular_imports_module_using_module_below_package(output_dir: Path) ->
     ``_internal.py``, ``d`` imported its model from ``_internal.py`` while ``_internal.py`` imported ``d``: no module of
     the package imported, ``a`` first included, which imported before ``a.c`` joined the merge.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{USING_BELOW_PACKAGE}.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / f"{USING_BELOW_PACKAGE}.yaml",
+        "openapi",
+        ["--output-model-type", "pydantic_v2.BaseModel"],
     )
     assert_output(_open_api_verdicts(output_dir, USING_BELOW_PACKAGE, USING_BELOW_PACKAGE_MODELS), name="payloads")
 
@@ -243,11 +243,11 @@ def test_circular_imports_module_using_ancestor_package(output_dir: Path) -> Non
     imports ``q.d``, so ``q.d`` joins too and becomes a forwarder. It imported ``Base`` from ``q`` by name, so the
     forwarder imports it from there as well: ``q.base`` validates through ``q.d.Base``.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{USING_ANCESTOR_PACKAGE}.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / f"{USING_ANCESTOR_PACKAGE}.yaml",
+        "openapi",
+        ["--output-model-type", "pydantic_v2.BaseModel"],
     )
     assert_output(
         _open_api_verdicts(output_dir, USING_ANCESTOR_PACKAGE, USING_ANCESTOR_PACKAGE_MODELS), name="payloads"
@@ -261,11 +261,11 @@ def test_circular_imports_nested_cycle_below_package(output_dir: Path) -> None:
     through ``a``, a forwarder of the first ``_internal.py`` while that was half built: no module of the package
     imported. Both cycles now share one ``_internal.py``.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{NESTED_CYCLE}.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / f"{NESTED_CYCLE}.yaml",
+        "openapi",
+        ["--output-model-type", "pydantic_v2.BaseModel"],
     )
     assert_output(_open_api_verdicts(output_dir, NESTED_CYCLE, NESTED_CYCLE_MODELS), name="payloads")
 
@@ -280,11 +280,11 @@ def test_circular_imports_exports_scope_module_below_package(output_dir: Path, s
     ``p.item`` stays where it is. Every module imports, and the models accept and reject the payloads as the schema
     does.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{EXPORTS_SCOPE}.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--all-exports-scope", scope],
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / f"{EXPORTS_SCOPE}.yaml",
+        "openapi",
+        ["--output-model-type", "pydantic_v2.BaseModel", "--all-exports-scope", scope],
     )
     assert_output(_open_api_verdicts(output_dir, EXPORTS_SCOPE, EXPORTS_SCOPE_MODELS), name="payloads")
 
@@ -298,11 +298,11 @@ def test_circular_imports_exports_scope_child_imports_package_model(output_dir: 
     defined ``Holder``, and failed. ``pkg.sub`` and ``pkg.sub.api`` merge into ``_internal.py``; every module imports
     as the first of a fresh interpreter state, and the models accept and reject the payloads as the schema does.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{CHILD_IMPORTS_PACKAGE}.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--all-exports-scope", scope],
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / f"{CHILD_IMPORTS_PACKAGE}.yaml",
+        "openapi",
+        ["--output-model-type", "pydantic_v2.BaseModel", "--all-exports-scope", scope],
     )
     assert_output(_open_api_verdicts(output_dir, CHILD_IMPORTS_PACKAGE, CHILD_IMPORTS_PACKAGE_MODELS))
 
@@ -315,11 +315,11 @@ def test_circular_imports_forwarded_class_read_outside_cycle(output_dir: Path) -
     ``from . import Warn`` with ``Warn.Detail``, which read the class and failed to import; they now import ``Detail``
     from the submodule. Every module imports, and the models accept and reject the payloads as the schema does.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{FORWARDED_READ_OUTSIDE_CYCLE}.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / f"{FORWARDED_READ_OUTSIDE_CYCLE}.yaml",
+        "openapi",
+        ["--output-model-type", "pydantic_v2.BaseModel"],
     )
     assert_output(
         _open_api_verdicts(output_dir, FORWARDED_READ_OUTSIDE_CYCLE, FORWARDED_READ_OUTSIDE_CYCLE_MODELS),
@@ -337,11 +337,11 @@ def test_circular_imports_forwarded_class_beside_unloaded_submodule(output_dir: 
     the payloads as the schema does. Once ``pkg.report`` is imported, the name ``pkg.Warn`` is the submodule
     (``bindings``), as ``--all-exports-scope recursive`` output already behaves.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{FORWARDED_BESIDE_UNLOADED}.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--all-exports-scope", "children"],
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / f"{FORWARDED_BESIDE_UNLOADED}.yaml",
+        "openapi",
+        ["--output-model-type", "pydantic_v2.BaseModel", "--all-exports-scope", "children"],
     )
     assert_output(
         _open_api_verdicts(output_dir, FORWARDED_BESIDE_UNLOADED, FORWARDED_BESIDE_UNLOADED_MODELS),
@@ -359,11 +359,11 @@ def test_circular_imports_exports_scope_dotted_modules(output_dir: Path) -> None
     that no schema file stands for. Their ``__init__`` modules import the modules below them as in the OpenAPI
     document of the previous test, and the root module holds ``RootThing``.
     """
-    run_main_and_assert(
-        input_path=DOTTED_MODULES_PATH,
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        DOTTED_MODULES_PATH,
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--treat-dot-as-module",

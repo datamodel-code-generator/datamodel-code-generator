@@ -18,7 +18,7 @@ from tests.main.conftest import (
     _forget_generated_package,
     _generated_model,
     _generated_package_module,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -119,11 +119,11 @@ def test_import_name_collisions(
     base named like a generated class still renames the class (``NoteModel``). A stand-in base whose import a field
     named like it aliases is written by that alias: up to 0.112.0 ``class Tag(Base)`` named the field's name.
     """
-    run_main_and_assert(
-        input_path=_input_path(input_name, tmp_path),
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*("--formatters", "builtin", "--disable-timestamp"), *options],
+    run_main_case(
+        output_file,
+        _input_path(input_name, tmp_path),
+        "jsonschema",
+        [*("--formatters", "builtin", "--disable-timestamp"), *options],
     )
     with _configured_classes(tmp_path, monkeypatch), _generated_model(output_file, "collisions_output", "Root") as root:
         assert_output(_classes_record(sys.modules[root.__module__]), name="classes")
@@ -133,11 +133,11 @@ def test_import_name_collisions_in_a_module_of_a_package(
     output_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Alias the second ``Base`` in the module of a package that imports both, as in a single file (#7436)."""
-    run_main_and_assert(
-        input_path=INPUTS / "modules.json",
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        INPUTS / "modules.json",
+        "jsonschema",
+        [
             *("--formatters", "builtin", "--disable-timestamp"),
             *("--base-class-map", json.dumps({"pkg.Tag": "billing.base.Base", "pkg.Note": "crm.base.Base"})),
         ],
@@ -150,11 +150,11 @@ def test_import_name_collisions_in_extra_items(
     output_file: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Spell the class ``extra_items`` names by the alias of its import, as a field type is (#7436)."""
-    run_main_and_assert(
-        input_path=_input_path("extra_items.json", tmp_path),
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        _input_path("extra_items.json", tmp_path),
+        "jsonschema",
+        [
             *("--formatters", "builtin", "--disable-timestamp", "--output-model-type", "typing.TypedDict"),
             *("--type-overrides", json.dumps({"Root.t": "billing.base.Money"})),
         ],

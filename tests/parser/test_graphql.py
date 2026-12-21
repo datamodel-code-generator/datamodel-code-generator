@@ -12,7 +12,7 @@ from datamodel_code_generator.model.dataclass import DataClass
 from datamodel_code_generator.parser.graphql import GraphQLParser
 from datamodel_code_generator.reference import Reference
 from tests.conftest import assert_output
-from tests.main.conftest import GRAPHQL_DATA_PATH, run_main_and_assert, run_main_with_args
+from tests.main.conftest import GRAPHQL_DATA_PATH, run_main_case, run_main_with_args
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -27,37 +27,21 @@ def _assert_collection_options_output(output: object) -> None:
 
 
 def test_graphql_field_enum(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "field-default-enum.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--set-default-enum-member"],
+    run_main_case(
+        output_file, GRAPHQL_DATA_PATH / "field-default-enum.graphql", "graphql", ["--set-default-enum-member"]
     )
 
 
 def test_graphql_union_aliased_bug(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "union-aliased-bug.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "union-aliased-bug.graphql", "graphql")
 
 
 def test_graphql_union_commented(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "union-commented.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "union-commented.graphql", "graphql")
 
 
 def test_graphql_union_with_prefix(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "union.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--class-name-prefix", "Foo"],
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "union.graphql", "graphql", ["--class-name-prefix", "Foo"])
 
 
 def test_graphql_parser_options_path_collection_options_parse() -> None:
@@ -167,12 +151,7 @@ def test_create_data_model_class_decorators() -> None:
 
 
 def test_graphql_no_typename(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=GRAPHQL_DATA_PATH / "no-typename.graphql",
-        output_path=output_file,
-        input_file_type="graphql",
-        extra_args=["--graphql-no-typename"],
-    )
+    run_main_case(output_file, GRAPHQL_DATA_PATH / "no-typename.graphql", "graphql", ["--graphql-no-typename"])
 
 
 def test_graphql_typename_included_by_default(output_file: Path) -> None:

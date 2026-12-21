@@ -60,6 +60,7 @@ from tests.main.conftest import (
     _assert_captured_output,
     _assert_file_does_not_exist,
     run_main_and_assert,
+    run_main_case,
     run_main_url_and_assert,
     run_main_with_args,
 )
@@ -150,11 +151,7 @@ def jobs_project(tmp_path: Path) -> dict[str, Path]:
 
 @freeze_time("2019-07-26")
 def test_main(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml", None)
 
 
 @freeze_time("2019-07-26")
@@ -170,21 +167,12 @@ def test_main_base_class(output_file: Path, tmp_path: Path) -> None:
 
 @freeze_time("2019-07-26")
 def test_target_python_version(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--target-python-version", f"3.{MIN_VERSION}"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "api.yaml", None, ["--target-python-version", f"3.{MIN_VERSION}"])
 
 
 def test_main_modular(output_dir: Path) -> None:
     with freeze_time(TIMESTAMP):
-        run_main_and_assert(
-            input_path=OPEN_API_DATA_PATH / "modular.yaml",
-            output_path=output_dir,
-            extra_args=["--fail-on-multi-module-stdout"],
-        )
+        run_main_case(output_dir, OPEN_API_DATA_PATH / "modular.yaml", None, ["--fail-on-multi-module-stdout"])
 
 
 @pytest.mark.isolate_builtin_formatter_config
@@ -288,11 +276,7 @@ def test_single_module_mapping_text_stdout(capsys: pytest.CaptureFixture[str]) -
 
 
 def test_main_modular_filename(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "modular.yaml",
-        output_path=output_file,
-        expected_exit=Exit.ERROR,
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "modular.yaml", expected_exit=Exit.ERROR)
 
 
 @pytest.mark.isolate_builtin_formatter_config
@@ -374,11 +358,7 @@ input-file-type = "jsonschema"
         f.write(input_data)
 
     output_file: Path = tmp_path / "output.py"
-    run_main_and_assert(
-        input_path=input_file,
-        output_path=output_file,
-        extra_args=["--disable-timestamp"],
-    )
+    run_main_case(output_file, input_file, None, ["--disable-timestamp"])
 
 
 @freeze_time("2019-07-26")
@@ -391,11 +371,7 @@ strict-types = ["str"]
     (tmp_path / "pyproject.toml").write_text(pyproject_toml)
 
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=(OPEN_API_DATA_PATH / "api.yaml").resolve(),
-            output_path=output_file.resolve(),
-            input_file_type=None,
-        )
+        run_main_case(output_file.resolve(), (OPEN_API_DATA_PATH / "api.yaml").resolve(), None)
 
 
 @pytest.mark.cli_doc(
@@ -430,12 +406,7 @@ def test_main_use_schema_description(output_file: Path) -> None:
     response, `default` only when no other success response is declared. With `--client-tools`, the JSON schema of each
     tool argument takes its parameter's description too, which `--untrusted-input` leaves out.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api_multiline_docstrings.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-schema-description"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "api_multiline_docstrings.yaml", None, ["--use-schema-description"])
 
 
 @freeze_time("2019-07-26")
@@ -446,11 +417,11 @@ def test_main_docstring_special_chars(output_file: Path) -> None:
     to prevent Python syntax errors and type checker warnings. See GitHub
     issue #1808.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "docstring_special_chars.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-schema-description", "--use-field-description"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "docstring_special_chars.yaml",
+        None,
+        ["--use-schema-description", "--use-field-description"],
     )
 
 
@@ -474,12 +445,7 @@ def test_main_use_field_description(output_file: Path) -> None:
     schema fields as the `description` parameter in Pydantic Field(). This
     provides documentation that is accessible via model schema and OpenAPI docs.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api_multiline_docstrings.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-field-description"],
-    )
+    run_main_case(output_file, OPEN_API_DATA_PATH / "api_multiline_docstrings.yaml", None, ["--use-field-description"])
 
 
 @pytest.mark.cli_doc(
@@ -502,11 +468,8 @@ def test_main_use_inline_field_description(output_file: Path) -> None:
     schema fields as inline comments after each field definition. This provides
     documentation without using Field() wrappers.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api_multiline_docstrings.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-inline-field-description"],
+    run_main_case(
+        output_file, OPEN_API_DATA_PATH / "api_multiline_docstrings.yaml", None, ["--use-inline-field-description"]
     )
 
 
@@ -530,21 +493,16 @@ def test_main_use_field_description_example(output_file: Path) -> None:
     property from schema fields as docstrings. This provides documentation that
     is visible in IDE intellisense.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "extras.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-field-description-example"],
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "extras.json", None, ["--use-field-description-example"])
 
 
 @freeze_time("2022-11-11")
 def test_main_use_field_description_example_dataclass(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "single_line_description_with_example.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-field-description-example", "--output-model-type", "dataclasses.dataclass"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "single_line_description_with_example.json",
+        None,
+        ["--use-field-description-example", "--output-model-type", "dataclasses.dataclass"],
     )
 
 
@@ -566,11 +524,11 @@ def test_main_use_field_description_with_example(output_file: Path) -> None:
     When both `--use-field-description` and `--use-field-description-example` are used,
     the docstring includes both the description and example(s).
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "extras.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-field-description", "--use-field-description-example"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "extras.json",
+        None,
+        ["--use-field-description", "--use-field-description-example"],
     )
 
 
@@ -592,11 +550,11 @@ def test_main_use_inline_field_description_with_example(output_file: Path) -> No
     When both `--use-inline-field-description` and `--use-field-description-example` are used,
     multi-line descriptions and examples are included in the docstring.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "multiline_description_with_example.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-inline-field-description", "--use-field-description-example"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "multiline_description_with_example.json",
+        None,
+        ["--use-inline-field-description", "--use-field-description-example"],
     )
 
 
@@ -607,11 +565,11 @@ def test_main_use_inline_field_description_example_only(output_file: Path) -> No
     When both flags are used with a single-line description, only the example
     appears in the docstring (the single-line description stays in Field()).
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "single_line_description_with_example.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-inline-field-description", "--use-field-description-example"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "single_line_description_with_example.json",
+        None,
+        ["--use-inline-field-description", "--use-field-description-example"],
     )
 
 
@@ -621,11 +579,8 @@ def test_main_use_field_description_example_multiple(output_file: Path) -> None:
 
     When a field has multiple examples, they are formatted as a bulleted list.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "multiple_examples.json",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=["--use-field-description-example"],
+    run_main_case(
+        output_file, JSON_SCHEMA_DATA_PATH / "multiple_examples.json", None, ["--use-field-description-example"]
     )
 
 
@@ -652,10 +607,11 @@ components:
     input_file.write_text(input_data, encoding="utf_8")
 
     output_file: Path = tmp_path / "output.py"
-    run_main_and_assert(
-        input_path=input_file,
-        output_path=output_file,
-        extra_args=[
+    run_main_case(
+        output_file,
+        input_file,
+        None,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--disable-timestamp",
@@ -688,10 +644,11 @@ components:
     input_file.write_text(input_data, encoding="utf_8")
 
     output_file: Path = tmp_path / "output.py"
-    run_main_and_assert(
-        input_path=input_file,
-        output_path=output_file,
-        extra_args=[
+    run_main_case(
+        output_file,
+        input_file,
+        None,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--disable-timestamp",
@@ -704,11 +661,11 @@ components:
 
 def test_capitalise_enum_members_builtin_conflict(output_file: Path) -> None:
     """Test capitalise-enum-members does not add underscore to builtin names (#2970)."""
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "enum_builtin_conflict.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "enum_builtin_conflict.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--disable-timestamp",
@@ -719,11 +676,11 @@ def test_capitalise_enum_members_builtin_conflict(output_file: Path) -> None:
 
 def test_capitalise_enum_members_and_use_subclass_enum_builtin_conflict(output_file: Path) -> None:
     """Test capitalise-enum-members + use-subclass-enum with builtin names (#2970)."""
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "enum_builtin_conflict_two.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "enum_builtin_conflict_two.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--disable-timestamp",
@@ -734,11 +691,11 @@ def test_capitalise_enum_members_and_use_subclass_enum_builtin_conflict(output_f
 
 
 def test_use_subclass_enum_builtin_conflict_no_capitalise(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "enum_builtin_conflict_two.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "enum_builtin_conflict_two.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--disable-timestamp",
@@ -748,11 +705,11 @@ def test_use_subclass_enum_builtin_conflict_no_capitalise(output_file: Path) -> 
 
 
 def test_no_subclass_enum_no_capitalise_builtin_names(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "enum_builtin_conflict_two.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "enum_builtin_conflict_two.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--disable-timestamp",
@@ -862,11 +819,11 @@ def test_pyproject_delimited_list_options_accept_toml_lists(tmp_path: Path, outp
         encoding="utf-8",
     )
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-            output_path=output_file,
-            input_file_type="jsonschema",
-            extra_args=["--disable-timestamp"],
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "person.json",
+            "jsonschema",
+            ["--disable-timestamp"],
             skip_code_validation=True,
         )
 
@@ -1354,11 +1311,7 @@ snake-case-field = true
     input_file.write_text(input_data)
 
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=input_file,
-            output_path=output_file.resolve(),
-            extra_args=["--profile", "api", "--disable-timestamp"],
-        )
+        run_main_case(output_file.resolve(), input_file, None, ["--profile", "api", "--disable-timestamp"])
 
 
 def test_pyproject_profile_not_found(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -1440,11 +1393,7 @@ enable-version-header = true
     input_file.write_text(input_data)
 
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=input_file,
-            output_path=output_file.resolve(),
-            extra_args=["--ignore-pyproject", "--disable-timestamp"],
-        )
+        run_main_case(output_file.resolve(), input_file, None, ["--ignore-pyproject", "--disable-timestamp"])
 
 
 def test_pyproject_profile_rejects_non_table_profiles(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -1577,11 +1526,7 @@ strict-types = ["bytes"]
     input_file.write_text(input_data)
 
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=input_file,
-            output_path=output_file.resolve(),
-            extra_args=["--profile", "api", "--disable-timestamp"],
-        )
+        run_main_case(output_file.resolve(), input_file, None, ["--profile", "api", "--disable-timestamp"])
 
 
 def test_generate_cli_command_with_profile(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -3832,11 +3777,7 @@ target-python-version = "3.11"
     input_file.write_text(input_data)
 
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=input_file,
-            output_path=output_file.resolve(),
-            extra_args=["--profile", "api", "--disable-timestamp"],
-        )
+        run_main_case(output_file.resolve(), input_file, None, ["--profile", "api", "--disable-timestamp"])
 
 
 @freeze_time("2019-07-26")
@@ -3864,10 +3805,11 @@ target-python-version = "3.11"
     input_file.write_text(input_data)
 
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=input_file,
-            output_path=output_file.resolve(),
-            extra_args=[
+        run_main_case(
+            output_file.resolve(),
+            input_file,
+            None,
+            [
                 "--profile",
                 "api",
                 "--disable-timestamp",
@@ -3933,11 +3875,11 @@ def test_profile_without_pyproject_errors(tmp_path: Path, capsys: pytest.Capture
 
 @freeze_time("2019-07-26")
 def test_allof_with_description_generates_class_not_alias(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "allof_with_description_only.yaml",
-        output_path=output_file,
-        input_file_type=None,
-        extra_args=[
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "allof_with_description_only.yaml",
+        None,
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--use-schema-description",
@@ -3964,11 +3906,11 @@ def test_use_decimal_for_multiple_of(output_file: Path) -> None:
     types for numeric fields that have a `multipleOf` constraint. This ensures
     precise decimal arithmetic when validating values against the constraint.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "use_decimal_for_multiple_of.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--use-decimal-for-multiple-of"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "use_decimal_for_multiple_of.json",
+        "jsonschema",
+        ["--use-decimal-for-multiple-of"],
     )
 
 
@@ -3998,12 +3940,7 @@ def test_use_pendulum(output_file: Path) -> None:
     If you need a different datetime class for `date-time` fields, use
     `--output-datetime-class`.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "use_pendulum.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--use-pendulum"],
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "use_pendulum.json", "jsonschema", ["--use-pendulum"])
 
 
 @pytest.mark.cli_doc(
@@ -4020,21 +3957,21 @@ conint/confloat with ge/le parameters.""",
 )
 @freeze_time("2019-07-26")
 def test_use_non_positive_negative_number_constrained_types(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "use_non_positive_negative.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--use-non-positive-negative-number-constrained-types"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "use_non_positive_negative.json",
+        "jsonschema",
+        ["--use-non-positive-negative-number-constrained-types"],
     )
 
 
 @freeze_time("2019-07-26")
 def test_use_non_positive_negative_number_constrained_types_with_use_annotated(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "use_non_positive_negative.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--use-non-positive-negative-number-constrained-types", "--use-annotated"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "use_non_positive_negative.json",
+        "jsonschema",
+        ["--use-non-positive-negative-number-constrained-types", "--use-annotated"],
     )
 
 
@@ -4059,11 +3996,11 @@ def test_include_path_parameters(output_file: Path) -> None:
     are included. Use this with `--openapi-scopes parameters` to generate parameter
     models that include both path and query parameters.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "include_path_parameters.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--include-path-parameters", "--openapi-scopes", "schemas", "paths", "parameters"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "include_path_parameters.yaml",
+        "openapi",
+        ["--include-path-parameters", "--openapi-scopes", "schemas", "paths", "parameters"],
     )
 
 
@@ -4089,12 +4026,7 @@ def test_no_alias(output_file: Path) -> None:
     fields are renamed to Python-safe names with `Field(alias='original-name')`.
     With this flag, only Python-safe names are used without aliases.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "no_alias.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--no-alias"],
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "no_alias.json", "jsonschema", ["--no-alias"])
 
 
 @pytest.mark.cli_doc(
@@ -4117,11 +4049,11 @@ def test_use_serialization_alias(output_file: Path) -> None:
     instead of `alias`. This allows setting values using the Pythonic field name while
     serializing to the original JSON property name.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "no_alias.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--use-serialization-alias", "--output-model-type", "pydantic_v2.BaseModel"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "no_alias.json",
+        "jsonschema",
+        ["--use-serialization-alias", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 
@@ -4155,11 +4087,7 @@ def test_custom_file_header(output_file: Path) -> None:
 
 @freeze_time("2019-07-26")
 def test_no_alias_without_option(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "no_alias.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "no_alias.json", "jsonschema")
 
 
 @pytest.mark.cli_doc(
@@ -4292,11 +4220,7 @@ def test_input_option(output_file: Path) -> None:
     OpenAPI, GraphQL, etc.). Multiple input files can be specified to merge
     schemas. Required unless using `--url` to fetch schema from a URL.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pet_simple.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "pet_simple.json", "jsonschema")
 
 
 @pytest.mark.cli_doc(
@@ -4320,11 +4244,7 @@ def test_output_option(output_file: Path) -> None:
     (multi-file output for modular schemas). If omitted, the generated code
     is written to stdout.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pet_simple.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "pet_simple.json", "jsonschema")
 
 
 @pytest.mark.cli_doc(
@@ -4348,12 +4268,7 @@ def test_encoding_option(output_file: Path) -> None:
     for schemas containing non-ASCII characters (e.g., Japanese, Chinese).
     Default is UTF-8, which is the standard encoding for JSON and most modern text files.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "encoding_test.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--encoding", "utf-8"],
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "encoding_test.json", "jsonschema", ["--encoding", "utf-8"])
 
 
 @pytest.mark.cli_doc(
@@ -4381,12 +4296,7 @@ def test_formatters_option(output_file: Path) -> None:
     isort, ruff-check, ruff-format. Default is [black, isort].
     Use this to customize formatting or disable formatters entirely.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pet_simple.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "isort"],
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "pet_simple.json", "jsonschema", ["--formatters", "isort"])
 
 
 @pytest.mark.cli_doc(
@@ -4409,12 +4319,7 @@ def test_no_formatters_option(output_file: Path) -> None:
     preset selects run, while `--custom-formatters` still do. It is the command-line form of `formatters = []` in
     pyproject.toml, and `--generate-cli-command` writes that setting as `--no-formatters`.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pet_simple.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--no-formatters"],
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "pet_simple.json", "jsonschema", ["--no-formatters"])
 
 
 @pytest.mark.cli_doc(
@@ -4444,21 +4349,18 @@ def test_custom_formatters_kwargs_option(output_file: Path) -> None:
     """
     # Simple test - the option is accepted. Full usage requires custom formatter module.
     (kwargs := output_file.parent / "formatter_kwargs.json").write_text("{}", encoding="utf-8")
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pet_simple.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--custom-formatters-kwargs", str(kwargs)],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "pet_simple.json",
+        "jsonschema",
+        ["--custom-formatters-kwargs", str(kwargs)],
     )
 
 
 @freeze_time("2019-07-26")
 def test_custom_formatters_kwargs_inline_json_option(output_file: Path) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pet_simple.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--custom-formatters-kwargs", "{}"],
+    run_main_case(
+        output_file, JSON_SCHEMA_DATA_PATH / "pet_simple.json", "jsonschema", ["--custom-formatters-kwargs", "{}"]
     )
 
 
@@ -4758,11 +4660,7 @@ snake-case-field = true
     input_file.write_text(input_data)
 
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=input_file,
-            output_path=output_file.resolve(),
-            extra_args=["--ignore-pyproject", "--disable-timestamp"],
-        )
+        run_main_case(output_file.resolve(), input_file, None, ["--ignore-pyproject", "--disable-timestamp"])
 
 
 @pytest.mark.cli_doc(
@@ -4791,11 +4689,8 @@ def test_shared_module_name(output_file: Path) -> None:
     Note: This option only affects modular output with tree-level model reuse.
     """
     # Simple test - the option is accepted but only affects modular output with reuse
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pet_simple.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--shared-module-name", "my_shared"],
+    run_main_case(
+        output_file, JSON_SCHEMA_DATA_PATH / "pet_simple.json", "jsonschema", ["--shared-module-name", "my_shared"]
     )
 
 
@@ -4827,12 +4722,7 @@ def test_use_exact_imports(output_file: Path) -> None:
     modules are generated. For single-file output, the difference is minimal.
     """
     # Simple test - the option is accepted and works for single file output
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pet_simple.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--use-exact-imports"],
-    )
+    run_main_case(output_file, JSON_SCHEMA_DATA_PATH / "pet_simple.json", "jsonschema", ["--use-exact-imports"])
 
 
 @pytest.mark.cli_doc(
@@ -4870,10 +4760,11 @@ def test_target_python_version_outputs(output_file: Path) -> None:
     This affects import statements and type annotation syntax in generated code.
     """
     # Test with Python 3.10 style
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        extra_args=["--target-python-version", "3.10", "--use-standard-collections"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        None,
+        ["--target-python-version", "3.10", "--use-standard-collections"],
     )
 
 
@@ -4919,10 +4810,11 @@ def test_target_pydantic_version(output_file: Path) -> None:
     The `--target-pydantic-version` flag chooses the oldest Pydantic the generated code must run on.
     Output never depends on the Pydantic installed with datamodel-code-generator; unset uses the newest feature forms.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        None,
+        [
             "--target-pydantic-version",
             "2.11",
             "--allow-population-by-field-name",
@@ -5090,11 +4982,11 @@ def test_output_format_json_schema_validates_model_metadata_json(
     output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     metadata_path = output_file.parent / "metadata" / "model-map.json"
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "model_metadata_base_model_name.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "model_metadata_base_model_name.json",
+        "jsonschema",
+        [
             "--emit-model-metadata",
             str(metadata_path),
             "--disable-timestamp",
@@ -5592,11 +5484,7 @@ extends = "_base"
     input_file.write_text(input_data)
 
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=input_file,
-            output_path=output_file.resolve(),
-            extra_args=["--profile", "api", "--disable-timestamp"],
-        )
+        run_main_case(output_file.resolve(), input_file, None, ["--profile", "api", "--disable-timestamp"])
 
 
 @freeze_time("2019-07-26")
@@ -5622,11 +5510,7 @@ extends = ["_snake", "_constraints"]
     input_file.write_text(input_data)
 
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=input_file,
-            output_path=output_file.resolve(),
-            extra_args=["--profile", "api", "--disable-timestamp"],
-        )
+        run_main_case(output_file.resolve(), input_file, None, ["--profile", "api", "--disable-timestamp"])
 
 
 @freeze_time("2019-07-26")
@@ -5653,11 +5537,7 @@ extends = "_middle"
     input_file.write_text(input_data)
 
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=input_file,
-            output_path=output_file.resolve(),
-            extra_args=["--profile", "api", "--disable-timestamp"],
-        )
+        run_main_case(output_file.resolve(), input_file, None, ["--profile", "api", "--disable-timestamp"])
 
 
 def test_profile_extends_circular_error(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -5750,11 +5630,7 @@ snake-case-field = false
     input_file.write_text(input_data)
 
     with chdir(tmp_path):
-        run_main_and_assert(
-            input_path=input_file,
-            output_path=output_file.resolve(),
-            extra_args=["--profile", "api", "--disable-timestamp"],
-        )
+        run_main_case(output_file.resolve(), input_file, None, ["--profile", "api", "--disable-timestamp"])
 
 
 def test_empty_profile_name_selects_no_profile(tmp_path: Path) -> None:

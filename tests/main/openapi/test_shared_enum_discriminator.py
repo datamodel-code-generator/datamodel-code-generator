@@ -20,7 +20,12 @@ from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 
 from tests.conftest import assert_output
-from tests.main.conftest import OPEN_API_DATA_PATH, _generated_model, _model_json_validator, run_main_and_assert
+from tests.main.conftest import (
+    OPEN_API_DATA_PATH,
+    _generated_model,
+    _model_json_validator,
+    run_main_case,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -58,11 +63,11 @@ def test_variant_of_two_unions(output_model_type: str, output_file: Path) -> Non
     msgspec unions are tagged, so that msgspec decodes them.
     """
     input_path = OPEN_API_DATA_PATH / "discriminator_union_mode.yaml"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_file,
+        input_path,
+        "openapi",
+        [
             "--output-model-type",
             output_model_type,
             "--use-msgspec-tagged-unions",
@@ -93,11 +98,8 @@ def test_shared_enum_of_two_mapped_unions(output_file: Path) -> None:
     values ``Literal['cat']`` and ``Literal['dog']`` over them, which decode the documents of the schema. Their Enum has
     two members, so the tag a variant holds comes from the mappings either way.
     """
-    run_main_and_assert(
-        input_path=DATA_PATH / "repeated.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", *OPTIONS],
+    run_main_case(
+        output_file, DATA_PATH / "repeated.yaml", "openapi", ["--output-model-type", "pydantic_v2.BaseModel", *OPTIONS]
     )
 
 
@@ -108,9 +110,6 @@ def test_mapped_and_unmapped_union_in_either_order(order: str, output_file: Path
     The schema names that tag the variants in ``Unmapped`` name no member of ``Kind``, so both variants would take every
     member and that union stays a plain union. The members that ``Mapped`` writes do not make them their own tags.
     """
-    run_main_and_assert(
-        input_path=DATA_PATH / f"{order}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.BaseModel", *OPTIONS],
+    run_main_case(
+        output_file, DATA_PATH / f"{order}.yaml", "openapi", ["--output-model-type", "pydantic_v2.BaseModel", *OPTIONS]
     )

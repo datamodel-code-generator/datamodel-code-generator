@@ -22,6 +22,7 @@ from tests.main.conftest import (
     _generated_package_module,
     _model_json_validator,
     run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -136,11 +137,11 @@ def test_typed_extras_stay_a_dict_with_generic_container_types(output_file: Path
     ``__annotations__`` of a target before Python 3.14 and the plain annotation of 3.14 follow the same rule, and the
     generic containers inside the values stay.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "typed_extras_generic_containers.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "typed_extras_generic_containers.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--use-generic-container-types",
@@ -173,11 +174,11 @@ def test_verbose_patterns_select_the_python_engine_for_syntax_rust_rejects(outpu
     where Rust reports the class unclosed. A comment or an escaped ``#`` that holds Rust-rejected syntax keeps the
     default engine, as does a pattern whose flag groups the scan does not read (``(?x)`` after the start, ``(?x:``).
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "rust_unsupported_verbose.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "rust_unsupported_verbose.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--formatters",
@@ -200,11 +201,11 @@ def test_verbose_comments_inside_a_counted_repetition_keep_the_rust_engine(outpu
     where Python's ``re`` reads the braces as text. A repetition without a lower bound is rejected by Rust either way.
     ``--field-constraints`` writes the pattern with the newline that ends a comment.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "rust_unsupported_verbose_repetition.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "rust_unsupported_verbose_repetition.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--field-constraints",
@@ -227,11 +228,11 @@ def test_counted_repetitions_with_a_minimum_above_the_maximum_select_the_python_
     Python's ``re`` reads the braces as text where whitespace or a verbose comment is inside, so only that engine
     imports the model. The same repetition in order stays on the default engine, which repeats.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "rust_unsupported_reversed_repetition.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "rust_unsupported_reversed_repetition.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--field-constraints",
@@ -255,11 +256,11 @@ def test_surrogate_escapes_select_the_python_engine(output_file: Path, output_mo
     AWS documents write ``\\uD800`` inside a class, outside a class it is the same, and only Python's ``re`` imports
     the model. ``\\x{41}``, which only Rust reads, stays on the default engine.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "rust_unsupported_code_points.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "rust_unsupported_code_points.json",
+        "jsonschema",
+        [
             "--output-model-type",
             output_model_type,
             "--field-constraints",
@@ -293,11 +294,11 @@ def test_patterns_no_engine_compiles_as_written(
     (``[a-\\x7a-\\w]``, ``[a-\\x{7a}-\\w]`` for Rust and ``[\\60-\\71-\\w]`` for Python's ``re``). Each valid payload
     keeps its value and each invalid one fails.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "rust_unsupported_sizes_and_dialects.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "rust_unsupported_sizes_and_dialects.json",
+        "jsonschema",
+        ["--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"],
         force_exec_validation=True,
     )
     outcomes = "".join(
@@ -328,11 +329,11 @@ def test_size_limit_of_repetitions_together_and_of_unicode_classes(
     alternation that each repeat a class. Each module once failed at import with ``Compiled regex exceeds size limit``.
     """
     name, payloads = SIZE_LIMIT_PAYLOADS[document]
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"pattern_size_{document}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / f"pattern_size_{document}.yaml",
+        "openapi",
+        ["--formatters", "builtin", "--disable-timestamp"],
         force_exec_validation=True,
     )
     outcomes = "".join(
@@ -357,11 +358,11 @@ def test_patterns_pydantic_2_10_may_refuse_for_size_warn(
     Patterns that compile on every Pydantic give no warning: classes of Cyrillic, Han, kana and Latin-1 letters, names,
     negated classes under ``(?i)``, a ``\\u`` escape in a counted group, ``^.{1,10000}$`` and ``^[^\\n]{1,10000}$``.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pattern_size_releases.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "pattern_size_releases.json",
+        "jsonschema",
+        ["--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"],
     )
     assert_output(
         "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message)),
@@ -391,11 +392,11 @@ def test_patterns_the_python_engine_rejects_beside_one_it_needs(
     the dated presets, wrote such models. The module imports, each valid payload keeps its value and the lookaround
     still rejects what it rejects.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "python_engine_beside_unicode_properties.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*extra_args, "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "python_engine_beside_unicode_properties.json",
+        "jsonschema",
+        [*extra_args, "--formatters", "builtin", "--disable-timestamp"],
         force_exec_validation=True,
     )
     outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
@@ -429,11 +430,11 @@ def test_unicode_property_beside_a_lookahead_is_left_out_of_constr(
     for the model, and Python's ``re`` rejects ``\\p{L}``, so the module once failed at import. It imports, the
     lookahead still rejects what it rejects and the name is not checked.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "python_engine_beside_unicode_property.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "python_engine_beside_unicode_property.json",
+        "jsonschema",
+        ["--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"],
         force_exec_validation=True,
     )
     outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
@@ -477,11 +478,11 @@ def test_inherited_lookaround_selects_the_engine_of_the_subclass_config(
     config of ``Base`` and every BaseModel, which merges the config of its bases, keep their output. The lookahead
     rejects what it rejects in each.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "inherited_lookaround_dataclass_config.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*extra_args, "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "inherited_lookaround_dataclass_config.json",
+        "jsonschema",
+        [*extra_args, "--formatters", "builtin", "--disable-timestamp"],
         force_exec_validation=True,
     )
     payloads = {
@@ -537,11 +538,11 @@ def test_patterns_python_re_rejects_in_every_form_of_a_type(
     failed at import. It imports, the other constraints of those types stay (``maxLength``) and the lookahead still
     rejects what it rejects.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "python_engine_beside_rejected_pattern_forms.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*extra_args, "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "python_engine_beside_rejected_pattern_forms.json",
+        "jsonschema",
+        [*extra_args, "--formatters", "builtin", "--disable-timestamp"],
         force_exec_validation=True,
     )
     outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
@@ -586,11 +587,11 @@ def test_named_group_beside_a_lookaround_is_left_out(
     field writes the pattern in a ``constr`` (#6941). It imports, the lookahead still rejects what it rejects and the
     date is not checked.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "python_engine_beside_named_group.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*extra_args, "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "python_engine_beside_named_group.json",
+        "jsonschema",
+        [*extra_args, "--formatters", "builtin", "--disable-timestamp"],
         force_exec_validation=True,
     )
     outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
@@ -634,11 +635,11 @@ def test_patterns_python_re_rejects_in_a_root_union_and_in_a_base(
 
     The module once failed at import and now imports; the stored outcomes record each payload's verdict per output.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / f"{document}.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / f"{document}.json",
+        "jsonschema",
+        ["--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"],
         force_exec_validation=True,
     )
     outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
@@ -665,11 +666,11 @@ def test_inherited_unicode_property_is_redeclared_in_the_module_of_its_base(
     imported before, keep their output and reject what they rejected. ``e.Recoded`` redeclares the lookahead it
     inherits, so its config keeps its engine.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "inherited_lookaround_dataclass_modules.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "inherited_lookaround_dataclass_modules.yaml",
+        "openapi",
+        [
             "--output-model-type",
             "pydantic_v2.dataclass",
             *extra_args,
@@ -717,11 +718,11 @@ def test_inherited_alias_pattern_python_re_rejects_is_left_out_of_the_subclass(
     the aliases keep their output and still reject what they rejected. A model merges the configs of its bases and
     marks every alias it builds, so it keeps its output.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "python_engine_beside_rejected_in_an_alias.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "python_engine_beside_rejected_in_an_alias.json",
+        "jsonschema",
+        [
             "--output-model-type",
             output_model_type,
             *extra_args,
@@ -784,11 +785,11 @@ def test_inherited_unicode_property_is_redeclared_in_another_module(
             json.dumps({"a.Closed": config, "#/components/schemas/a.Closed": config}), encoding="utf-8"
         )
         extra_args = ["--extra-template-data", str(extra_template_data)]
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "python_engine_beside_rejected_in_other_modules.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "python_engine_beside_rejected_in_other_modules.yaml",
+        "openapi",
+        [
             "--output-model-type",
             "pydantic_v2.dataclass",
             *extra_args,
@@ -1121,11 +1122,11 @@ def test_inherited_alias_of_another_module_names_its_models_from_the_subclass(
     imported under another name once the hints write the builtin, and the own field, whose plan is rebuilt then, takes
     that name too. The parsed value shows the class each member is validated as.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / f"{document}.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", "pydantic_v2.dataclass", "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / f"{document}.yaml",
+        "openapi",
+        ["--output-model-type", "pydantic_v2.dataclass", "--formatters", "builtin", "--disable-timestamp"],
         force_exec_validation=True,
     )
     outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
@@ -1156,11 +1157,11 @@ def test_patterns_python_re_rejects_in_a_base_and_an_alias_of_another_module(
     annotations without the pattern Python's ``re`` rejects (``maxLength`` stays). Both modules import; a module that
     imported before validates less, the owner's decision of 2026-11-18.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "python_engine_beside_rejected_in_modules.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        OPEN_API_DATA_PATH / "python_engine_beside_rejected_in_modules.yaml",
+        "openapi",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             *extra_args,
@@ -1202,11 +1203,11 @@ def test_patterns_python_re_rejects_in_a_base_and_an_alias_of_another_module(
     ],
 )
 def test_a_pattern_python_accepts_keeps_its_engine_beside_a_union(output_file: Path, extra_args: list[str]) -> None:
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "python_engine_backreference_beside_union.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "python_engine_backreference_beside_union.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             *extra_args,
@@ -1226,11 +1227,11 @@ def _pattern_lines(
 ) -> str:
     """Generate the schema ``name``; return the engine warnings and, per property, what ``re`` and the model do."""
     input_path = JSON_SCHEMA_DATA_PATH / f"{name}.json"
-    run_main_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*extra_args, "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_file,
+        input_path,
+        "jsonschema",
+        [*extra_args, "--formatters", "builtin", "--disable-timestamp"],
         force_exec_validation=True,
     )
     with _generated_model(output_file, name, title) as model:
@@ -1284,11 +1285,11 @@ def test_encoded_str_roots_build_their_pattern_with_the_python_engine(output_fil
     Pydantic built with the default engine before the class's config selected ``python-re``, and the module failed at
     import. Each valid payload keeps its decoded value and each invalid one fails.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "encoded_str_python_regex_engine.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "encoded_str_python_regex_engine.json",
+        "jsonschema",
+        [
             *("--output-model-type", "pydantic_v2.BaseModel", "--use-annotated"),
             *("--use-encoded-str-for-constrained-base64", "--formatters", "builtin", "--disable-timestamp"),
         ],
@@ -1307,11 +1308,11 @@ def test_verbose_pattern_properties_select_the_python_engine_alike(output_file: 
 
     The model and the schema validator once read the pattern differently, and the module failed at import.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "rust_unsupported_verbose_pattern_properties.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "rust_unsupported_verbose_pattern_properties.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--generate-schema-validators",
@@ -1343,11 +1344,11 @@ def test_same_named_dataclasses_keep_their_own_config(output_dir: Path, tmp_path
     """
     extra_template_data = tmp_path / "extra-template-data.json"
     extra_template_data.write_text(json.dumps({"Model": {"config": {}}}), encoding="utf-8")
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "same_named_dataclass_configs",
-        output_path=output_dir,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_dir,
+        JSON_SCHEMA_DATA_PATH / "same_named_dataclass_configs",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.dataclass",
             "--extra-template-data",
@@ -1371,11 +1372,11 @@ def test_dataclass_regex_engine_ignores_a_config_that_is_no_mapping(
     """
     extra_template_data = tmp_path / "extra-template-data.json"
     extra_template_data.write_text(json.dumps({"#all#": {"config": config}}), encoding="utf-8")
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "rust_unsupported_pattern.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / "rust_unsupported_pattern.json",
+        "jsonschema",
+        [
             "--output-model-type",
             "pydantic_v2.dataclass",
             "--extra-template-data",
@@ -1608,11 +1609,11 @@ def test_dataclass_allows_the_custom_types_of_a_later_base(
         template_data_path = tmp_path / "extra-template-data.json"
         template_data_path.write_text(json.dumps(template_data), encoding="utf-8")
         arguments += ["--extra-template-data", str(template_data_path)]
-    run_main_and_assert(
-        input_path=document,
-        output_path=output_path,
-        input_file_type="openapi" if document.parent == OPEN_API_DATA_PATH else "jsonschema",
-        extra_args=[*arguments, "--formatters", "builtin", "--disable-timestamp"],
+    run_main_case(
+        output_path,
+        document,
+        "openapi" if document.parent == OPEN_API_DATA_PATH else "jsonschema",
+        [*arguments, "--formatters", "builtin", "--disable-timestamp"],
         force_exec_validation=True,
     )
     outcomes = ""

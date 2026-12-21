@@ -16,7 +16,7 @@ import pytest
 
 from datamodel_code_generator import DanglingRefWarning
 from tests.conftest import assert_output
-from tests.main.conftest import OPEN_API_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import OPEN_API_DATA_PATH, _generated_model, run_main_and_assert, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -60,12 +60,7 @@ def test_mapped_variants_beside_subtypes(output_file: Path, document: str, optio
     ``Dog | Bird | Cat`` and ``Cat.kind`` is ``Literal['cat']``, also where ``Cat`` is in another file; ``Bird``,
     which the mapping does not name, keeps its schema-name tag either way.
     """
-    run_main_and_assert(
-        input_path=DATA_PATH / f"{document}.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*COMMON_ARGS, *OPTION_SETS[option_set]],
-    )
+    run_main_case(output_file, DATA_PATH / f"{document}.yaml", "openapi", [*COMMON_ARGS, *OPTION_SETS[option_set]])
     with _generated_model(output_file, f"discriminator_mapped_variants_{document}", "Owner") as owner:
         adapter = pydantic.TypeAdapter(owner)
         verdicts = "".join(f"{json.dumps(payload)}: {_verdict(adapter, payload)}\n" for payload in DOCUMENTS)
@@ -79,11 +74,11 @@ def test_mapped_variants_reach_the_usage_sides(output_file: Path, option_set: st
     ``Cat`` is reached from the response only through the union, so its ``color`` enum is opened under the option and
     stays an ``Enum`` without it.
     """
-    run_main_and_assert(
-        input_path=DATA_PATH / "beside_subtypes.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*COMMON_ARGS, "--open-enums", "responses", *OPTION_SETS[option_set]],
+    run_main_case(
+        output_file,
+        DATA_PATH / "beside_subtypes.yaml",
+        "openapi",
+        [*COMMON_ARGS, "--open-enums", "responses", *OPTION_SETS[option_set]],
     )
 
 
@@ -112,12 +107,7 @@ def test_mapped_variants_one_member_set_per_base(output_file: Path, option_set: 
     and ``Holder.pet`` both hold ``Dog | Bird | Cat``: the mapped file is loaded before the first union reads the
     subtypes of ``Animal``, so ``pets`` does not miss ``Bird``. Without it both hold ``Dog``, as in 0.112.0.
     """
-    run_main_and_assert(
-        input_path=DATA_PATH / "late_subtype.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*COMMON_ARGS, *OPTION_SETS[option_set]],
-    )
+    run_main_case(output_file, DATA_PATH / "late_subtype.yaml", "openapi", [*COMMON_ARGS, *OPTION_SETS[option_set]])
 
 
 @pytest.mark.parametrize("option_set", OPTION_SETS)
@@ -129,11 +119,11 @@ def test_mapped_variants_one_member_set_for_the_usage_sides(output_file: Path, o
     members of ``Animal``, so the request reaches ``Bird`` as ``Holder.pet`` does and ``State`` stays an ``Enum``.
     Without it the walk reads the members of ``Animal`` first and opens ``State``, as in 0.112.0.
     """
-    run_main_and_assert(
-        input_path=DATA_PATH / "request_side_subtype.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*COMMON_ARGS, "--open-enums", "responses", *OPTION_SETS[option_set]],
+    run_main_case(
+        output_file,
+        DATA_PATH / "request_side_subtype.yaml",
+        "openapi",
+        [*COMMON_ARGS, "--open-enums", "responses", *OPTION_SETS[option_set]],
     )
 
 
@@ -143,11 +133,11 @@ def test_mapped_variants_leave_a_mapped_file_unread(output_file: Path) -> None:
     ``Cat`` is imported from ``shared.models`` and the union is ``Dog | Cat``: ``Bird``, which the mapped file
     declares, is not added, as no other reference reads that file either.
     """
-    run_main_and_assert(
-        input_path=DATA_PATH / "late_subtype.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[*COMMON_ARGS, OPTION, "--external-ref-mapping", "late_subtype_cat.yaml=shared.models"],
+    run_main_case(
+        output_file,
+        DATA_PATH / "late_subtype.yaml",
+        "openapi",
+        [*COMMON_ARGS, OPTION, "--external-ref-mapping", "late_subtype_cat.yaml=shared.models"],
     )
 
 
@@ -158,11 +148,11 @@ def test_mapped_variants_unread_mapped_document_warns_in_the_usage_walk(output_f
     the walk keeps its conservative result instead of failing before the schemas are selected.
     """
     with pytest.warns(DanglingRefWarning, match=r"--open-enums responses cannot read the schema"):
-        run_main_and_assert(
-            input_path=DATA_PATH / "mapped_document_missing.yaml",
-            output_path=output_file,
-            input_file_type="openapi",
-            extra_args=[*COMMON_ARGS, OPTION, "--open-enums", "responses", "--openapi-include-schemas", "Keep"],
+        run_main_case(
+            output_file,
+            DATA_PATH / "mapped_document_missing.yaml",
+            "openapi",
+            [*COMMON_ARGS, OPTION, "--open-enums", "responses", "--openapi-include-schemas", "Keep"],
         )
 
 

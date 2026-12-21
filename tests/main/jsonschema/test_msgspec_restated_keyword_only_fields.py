@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.capabilities import needs
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, OPEN_API_DATA_PATH, run_main_and_assert
+from tests.main.conftest import JSON_SCHEMA_DATA_PATH, OPEN_API_DATA_PATH, run_main_and_assert, run_main_case
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -106,12 +106,7 @@ def test_restated_field_below_keyword_only_struct_use_default(output_file: Path)
     ],
 )
 def test_restated_field_below_keyword_only_struct_modules(output_dir: Path, option_set: tuple[str, ...]) -> None:
-    run_main_and_assert(
-        input_path=OPENAPI_INPUTS / "modules.json",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[*MSGSPEC, *option_set],
-    )
+    run_main_case(output_dir, OPENAPI_INPUTS / "modules.json", "openapi", [*MSGSPEC, *option_set])
 
 
 @pytest.mark.parametrize(
@@ -127,11 +122,8 @@ def test_restated_field_below_keyword_only_struct_options(output_dir: Path, opti
     The fields named like a type keep their names in ``common`` and ``mid``: the renaming reads where the fields go as
     the modules are written, and a struct written ``kw_only=True`` assigns no field.
     """
-    run_main_and_assert(
-        input_path=OPENAPI_INPUTS / "struct_options.json",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[*MSGSPEC, *STRUCT_OPTIONS, *option_set],
+    run_main_case(
+        output_dir, OPENAPI_INPUTS / "struct_options.json", "openapi", [*MSGSPEC, *STRUCT_OPTIONS, *option_set]
     )
 
 
@@ -171,12 +163,7 @@ def test_restated_field_below_keyword_only_struct_keeps(
     which ``--strip-default-none`` gives no default for its place, follows ``wings``: only the tag opt-out reads it
     there, as ``Bird`` declares the tag field as a class variable.
     """
-    run_main_and_assert(
-        input_path=INPUTS / f"{stem}.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*MSGSPEC, *option_set],
-    )
+    run_main_case(output_file, INPUTS / f"{stem}.json", "jsonschema", [*MSGSPEC, *option_set])
 
 
 @pytest.mark.parametrize("output_model_type", ["dataclasses.dataclass", "pydantic_v2.dataclass"])
@@ -184,11 +171,11 @@ def test_restated_field_below_keyword_only_struct_keeps(
 def test_restated_field_below_keyword_only_struct_other_backends(
     output_file: Path, output_model_type: str, stem: str
 ) -> None:
-    run_main_and_assert(
-        input_path=INPUTS / f"{stem}.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--output-model-type", output_model_type, "--formatters", "builtin"],
+    run_main_case(
+        output_file,
+        INPUTS / f"{stem}.json",
+        "jsonschema",
+        ["--output-model-type", output_model_type, "--formatters", "builtin"],
         importable_module_name=f"restated_keyword_only_{stem}_dataclass",
     )
 
@@ -197,9 +184,9 @@ def test_restated_field_below_keyword_only_struct_other_backends(
 def test_restated_field_below_keyword_only_struct_other_backends_modules(
     output_dir: Path, output_model_type: str
 ) -> None:
-    run_main_and_assert(
-        input_path=OPENAPI_INPUTS / "modules.json",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=["--output-model-type", output_model_type, "--formatters", "builtin"],
+    run_main_case(
+        output_dir,
+        OPENAPI_INPUTS / "modules.json",
+        "openapi",
+        ["--output-model-type", output_model_type, "--formatters", "builtin"],
     )

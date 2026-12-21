@@ -22,7 +22,7 @@ from tests.main.conftest import (
     OPEN_API_DATA_PATH,
     _generated_model,
     assert_generated_model_json_validation,
-    run_main_and_assert,
+    run_main_case,
 )
 
 if TYPE_CHECKING:
@@ -92,11 +92,11 @@ def test_allof_parents_as_models_ref_sibling_parents(
     ``required`` to ``Parent``, so it is ``Parent`` unless ``--intersect-combined-schema-keywords`` writes ``Inline``,
     which with the option requires ``name: str``.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_PATH / "ref_sibling_parents.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", *extra_args],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_PATH / "ref_sibling_parents.json",
+        "jsonschema",
+        ["--formatters", "builtin", *extra_args],
     )
     assert_generated_model_json_validation(
         output_file,
@@ -134,11 +134,8 @@ def test_allof_parents_as_models_ref_sibling_outputs(
     2020-12 one does; where ``--ignore-ref-siblings-by-schema-version`` drops them, the parent is an alias of ``Base``
     and the option reads it as its model reads it, so nothing moves.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_PATH / fixture,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", *extra_args, *option],
+    run_main_case(
+        output_file, JSON_SCHEMA_PATH / fixture, "jsonschema", ["--formatters", "builtin", *extra_args, *option]
     )
     if not decode:
         return
@@ -157,11 +154,11 @@ def test_allof_parents_as_models_ref_sibling_other_document(output_file: Path, o
 
     ``parents.json`` holds ``Parent``, a ``$ref`` to its own ``Base`` beside ``extra``; ``Base`` requires ``name``.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_PATH / "other_document" / "model.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", *option],
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_PATH / "other_document" / "model.json",
+        "jsonschema",
+        ["--formatters", "builtin", *option],
     )
 
 
@@ -183,11 +180,8 @@ def test_allof_parents_as_models_required_names(
     option each writes ``name`` again as required, as if it listed it in ``required``, and rejects a payload without
     it.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_PATH / "required_names.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--formatters", "builtin", *extra_args],
+    run_main_case(
+        output_file, OPEN_API_PATH / "required_names.yaml", "openapi", ["--formatters", "builtin", *extra_args]
     )
     assert_generated_model_json_validation(
         output_file,
@@ -218,11 +212,11 @@ def test_allof_parents_as_models_required_names_outputs(
     into a Struct whose bases conflict and requires a name any of them requires, so its output for this document does
     not move.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_PATH / "required_names.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--formatters", "builtin", "--output-model-type", output_model_type, *option],
+    run_main_case(
+        output_file,
+        OPEN_API_PATH / "required_names.yaml",
+        "openapi",
+        ["--formatters", "builtin", "--output-model-type", output_model_type, *option],
     )
     if output_model_type == "msgspec.Struct":
         with (
@@ -256,11 +250,8 @@ def test_allof_parents_as_models_alias_parent(
     ``Short``, an allOf of an alias of a string and ``maxLength``, is a root model of ``Any`` without the option and
     of the bounded string with it, as the alias member names the string.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_PATH / "alias_parent.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=["--formatters", "builtin", *extra_args],
+    run_main_case(
+        output_file, JSON_SCHEMA_PATH / "alias_parent.json", "jsonschema", ["--formatters", "builtin", *extra_args]
     )
     assert_generated_model_json_validation(
         output_file,
@@ -288,13 +279,11 @@ def test_allof_parents_as_models_diamond_variant(
     Without the option ``D`` takes ``B``'s optional ``kind`` and the union accepts a variant payload without it; with
     it ``D`` requires ``kind`` and the payload is rejected.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH
-        / "discriminator_nested_variant_diamond"
-        / "optional_tag_from_the_first_base.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=["--formatters", "builtin", *extra_args],
+    run_main_case(
+        output_file,
+        OPEN_API_DATA_PATH / "discriminator_nested_variant_diamond" / "optional_tag_from_the_first_base.yaml",
+        "openapi",
+        ["--formatters", "builtin", *extra_args],
     )
     assert_generated_model_json_validation(
         output_file,
