@@ -55,11 +55,7 @@ def test_load_pyproject_config_generation(case: dict[str, Any], project: Path) -
                 values[field] = value.as_posix().replace(project.as_posix(), "$PROJECT")
         normalized = json.dumps(values, indent=2, sort_keys=True)
         assert_output(normalized + "\n")
-        run_generate_and_assert(
-            input_=project / "schema.json",
-            config=config,
-            unchanged_inputs={"overrides": overrides},
-        )
+        run_generate_and_assert(project / "schema.json", config=config, unchanged_inputs={"overrides": overrides})
 
 
 @pytest.mark.parametrize("case", ERRORS, ids=[case.get("file", case["type"]) for case in ERRORS])

@@ -208,11 +208,7 @@ def test_main_protobuf_edition_2023_schema_version(output_file: Path) -> None:
 
 
 def test_generate_api_protobuf(output_file: Path) -> None:
-    run_generate_file_and_assert(
-        input_path=PROTOBUF_DATA_PATH / "complex_proto3.proto",
-        output_path=output_file,
-        input_file_type=InputFileType.Protobuf,
-    )
+    run_generate_file_and_assert(PROTOBUF_DATA_PATH / "complex_proto3.proto", output_file, InputFileType.Protobuf)
 
 
 def test_generate_api_protobuf_returns_code() -> None:
@@ -326,9 +322,9 @@ def test_main_protobuf_invalid_schema_version(capsys: pytest.CaptureFixture[str]
 
 def test_generate_api_protobuf_strict_schema_version_warning(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=PROTOBUF_DATA_PATH / "proto3_optional.proto",
-        output_path=output_file,
-        input_file_type=InputFileType.Protobuf,
+        PROTOBUF_DATA_PATH / "proto3_optional.proto",
+        output_file,
+        InputFileType.Protobuf,
         schema_version="proto2",
         schema_version_mode="strict",
         expected_warnings=["declares proto3"],
@@ -406,9 +402,9 @@ def test_referenced_standard_generation(name: str, strict: bool, entrypoint: str
         )
     else:
         run_generate_file_and_assert(
-            input_path=path,
-            output_path=output_file,
-            input_file_type=InputFileType.Protobuf,
+            path,
+            output_file,
+            InputFileType.Protobuf,
             strict_refs=strict,
             disable_timestamp=True,
             use_field_description=True,
@@ -441,9 +437,9 @@ def test_nullvalue_enum_backends(backend: DataModelType, strict: bool, entrypoin
         )
     else:
         run_generate_file_and_assert(
-            input_path=path,
-            output_path=output_file,
-            input_file_type=InputFileType.Protobuf,
+            path,
+            output_file,
+            InputFileType.Protobuf,
             strict_refs=strict,
             output_model_type=backend,
             disable_timestamp=True,

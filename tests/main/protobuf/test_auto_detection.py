@@ -61,18 +61,10 @@ def test_protobuf_auto_generation(
                 ],
             )
         case "path":
-            run_generate_file_and_assert(
-                input_path=input_path,
-                output_path=output_file,
-                input_file_type=input_type,
-                **options,
-            )
+            run_generate_file_and_assert(input_path, output_file, input_type, **options)
         case _:
             run_generate_and_assert(
-                input_=input_path.read_text(encoding="utf-8"),
-                input_file_type=input_type,
-                name="api",
-                **options,
+                input_path.read_text(encoding="utf-8"), input_file_type=input_type, name="api", **options
             )
             return
     payload = json.loads((PAYLOAD_PATH / "runtime.txt").read_text(encoding="utf-8"))
@@ -134,14 +126,11 @@ def test_protobuf_auto_other_formats(
             )
         case "path":
             run_generate_file_and_assert(
-                input_path=input_path,
-                output_path=output_file,
-                input_file_type=selected_type,
-                custom_file_header="# Protobuf detection regression",
+                input_path, output_file, selected_type, custom_file_header="# Protobuf detection regression"
             )
         case _:
             run_generate_and_assert(
-                input_=input_path.read_text(encoding="utf-8"),
+                input_path.read_text(encoding="utf-8"),
                 input_file_type=selected_type,
                 custom_file_header="# Protobuf detection regression",
                 name="api",

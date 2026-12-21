@@ -59,16 +59,9 @@ def test_allof_constraint_intersections(
             "disable_timestamp": True,
         }
         run_generate_and_assert(
-            input_=json.loads(input_path.read_text(encoding="utf-8")),
-            assert_input_unchanged=True,
-            **options,
+            json.loads(input_path.read_text(encoding="utf-8")), assert_input_unchanged=True, **options
         )
-        run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            name="file",
-            **options,
-        )
+        run_generate_file_and_assert(input_path, output_file, name="file", **options)
     else:
         run_main_case(
             output_file,
@@ -125,9 +118,9 @@ def test_allof_empty_enum_intersection(
     ):
         if entry_point == "api":
             run_generate_file_and_assert(
-                input_path=input_path,
-                output_path=output_file,
-                input_file_type=InputFileType.JsonSchema,
+                input_path,
+                output_file,
+                InputFileType.JsonSchema,
                 disable_timestamp=True,
                 generate_schema_validators=schema_validators,
             )
@@ -170,7 +163,7 @@ def test_allof_enum_scalar_subclasses(output_file: Path, mode: str, scalar_kind:
             scalar = type("Scalar", (base,), attributes)
             field["enum"] = [scalar(value) for value in field["enum"]]
     run_generate_and_assert(
-        input_=schema,
+        schema,
         output=output_file,
         assert_input_unchanged=True,
         input_file_type=InputFileType.JsonSchema,
@@ -207,11 +200,7 @@ def test_allof_enum_metadata(output_file: Path, fixture: str, entry_point: str) 
     input_path = JSON_SCHEMA_DATA_PATH / "allof_constraint_intersections" / f"{fixture}.json"
     if entry_point == "api":
         run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
-            disable_timestamp=True,
-            use_field_description=True,
+            input_path, output_file, InputFileType.JsonSchema, disable_timestamp=True, use_field_description=True
         )
     else:
         run_main_case(

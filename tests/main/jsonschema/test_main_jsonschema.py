@@ -332,9 +332,9 @@ def test_main_external_ref_slash_containing_key(output_dir: Path) -> None:
 
 def test_generate_external_ref_slash_containing_key_strict(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "external_ref_slash_key" / "schema.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "external_ref_slash_key" / "schema.json",
+        output_file,
+        InputFileType.JsonSchema,
         strict_dotted_module_names=True,
         disable_timestamp=True,
         target_python_version=PythonVersion.PY_310,
@@ -1546,9 +1546,9 @@ def test_main_jsonschema_leaf_schema_traversal_cli(
 
 def test_generate_jsonschema_leaf_schema_traversal_dynamic_reference(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "dynamic_ref.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "dynamic_ref.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2BaseModel,
     )
 
@@ -5149,18 +5149,14 @@ def test_json_pointer_decoding_api_and_cli(output_file: Path, strict_refs: bool,
 
     if entry_point == "api":
         run_generate_and_assert(
-            input_=input_path,
+            input_path,
             name="api",
             input_file_type=InputFileType.JsonSchema,
             strict_refs=strict_refs,
             disable_timestamp=True,
         )
         run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
-            strict_refs=strict_refs,
-            disable_timestamp=True,
+            input_path, output_file, InputFileType.JsonSchema, strict_refs=strict_refs, disable_timestamp=True
         )
     else:
         _run_jsonschema(
@@ -5929,19 +5925,11 @@ def test_main_jsonschema_pattern(output_file: Path) -> None:
 
 
 def test_main_generate(output_file: Path) -> None:
-    run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
-    )
+    run_generate_file_and_assert(JSON_SCHEMA_DATA_PATH / "person.json", output_file, InputFileType.JsonSchema)
 
 
 def test_main_generate_with_parsed_source_cache(output_file: Path) -> None:
-    run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
-    )
+    run_generate_file_and_assert(JSON_SCHEMA_DATA_PATH / "person.json", output_file, InputFileType.JsonSchema)
 
 
 def test_load_data_from_path_isolates_cached_json_source(tmp_path: Path) -> None:
@@ -5985,18 +5973,15 @@ def test_load_data_from_path_invalidates_updated_json_source(tmp_path: Path) -> 
 def test_main_generate_non_pydantic_output(output_file: Path) -> None:
     """Test generation with non-Pydantic output models (see issue #1452)."""
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.DataclassesDataclass,
     )
 
 
 def test_main_generate_without_input_file_type(output_file: Path) -> None:
-    run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-    )
+    run_generate_file_and_assert(JSON_SCHEMA_DATA_PATH / "person.json", output_file)
 
 
 def test_generate_keeps_cached_yaml_root_original_unchanged(tmp_path: Path) -> None:
@@ -6017,9 +6002,9 @@ properties:
     cached_schema = load_data_from_path(schema_path.resolve(), "utf-8")
 
     run_generate_file_and_assert(
-        input_path=schema_path,
-        output_path=output_path,
-        input_file_type=InputFileType.JsonSchema,
+        schema_path,
+        output_path,
+        InputFileType.JsonSchema,
         disable_timestamp=True,
         unchanged_inputs={"cached schema.yaml": cached_schema},
     )
@@ -6054,9 +6039,9 @@ properties:
     cached_child_schema = load_data_from_path(child_path.resolve(), "utf-8")
 
     run_generate_file_and_assert(
-        input_path=schema_path,
-        output_path=output_path,
-        input_file_type=InputFileType.JsonSchema,
+        schema_path,
+        output_path,
+        InputFileType.JsonSchema,
         disable_timestamp=True,
         unchanged_inputs={"cached child.yaml": cached_child_schema},
     )
@@ -6064,9 +6049,7 @@ properties:
 
 def test_main_generate_relative_input_path(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=Path(os.path.relpath(JSON_SCHEMA_DATA_PATH / "person.json", Path.cwd())),
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        Path(os.path.relpath(JSON_SCHEMA_DATA_PATH / "person.json", Path.cwd())), output_file, InputFileType.JsonSchema
     )
 
 
@@ -6077,81 +6060,77 @@ def test_main_generate_external_absolute_input_path(tmp_path: Path) -> None:
         assert Path.cwd() not in input_path.resolve().parents
         input_path.write_text((JSON_SCHEMA_DATA_PATH / "person.json").read_text(encoding="utf-8"), encoding="utf-8")
 
-        run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=tmp_path / "output.py",
-            input_file_type=InputFileType.JsonSchema,
-        )
+        run_generate_file_and_assert(input_path, tmp_path / "output.py", InputFileType.JsonSchema)
 
 
 def test_main_generate_pydantic_v2_dataclass(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
     )
 
 
 def test_main_generate_pydantic_v2_dataclass_with_config(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_config.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_config.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
     )
 
 
 def test_main_generate_pydantic_v2_dataclass_additional_props_true(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_additional_props_true.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_additional_props_true.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
     )
 
 
 def test_main_generate_pydantic_v2_dataclass_unevaluated_props_true(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "unevaluated_properties_true.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "unevaluated_properties_true.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
     )
 
 
 def test_main_generate_pydantic_v2_base_model_unevaluated_props(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "unevaluated_properties.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "unevaluated_properties.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2BaseModel,
     )
 
 
 def test_main_generate_pydantic_v2_base_model_unevaluated_props_true(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "unevaluated_properties_true.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "unevaluated_properties_true.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2BaseModel,
     )
 
 
 def test_main_generate_pydantic_v2_dataclass_unevaluated_props_false(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "unevaluated_properties.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "unevaluated_properties.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
     )
 
 
 def test_main_generate_pydantic_v2_dataclass_use_attribute_docstrings(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
         use_attribute_docstrings=True,
     )
@@ -6159,9 +6138,9 @@ def test_main_generate_pydantic_v2_dataclass_use_attribute_docstrings(output_fil
 
 def test_main_generate_pydantic_v2_dataclass_allow_population_by_field_name(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
         allow_population_by_field_name=True,
     )
@@ -6169,9 +6148,9 @@ def test_main_generate_pydantic_v2_dataclass_allow_population_by_field_name(outp
 
 def test_main_generate_pydantic_v2_dataclass_allow_population_by_field_name_v2_11(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
         allow_population_by_field_name=True,
         target_pydantic_version=TargetPydanticVersion.V2_11,
@@ -6180,9 +6159,9 @@ def test_main_generate_pydantic_v2_dataclass_allow_population_by_field_name_v2_1
 
 def test_main_generate_pydantic_v2_dataclass_extra_allow(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
         extra_fields="allow",
     )
@@ -6190,9 +6169,9 @@ def test_main_generate_pydantic_v2_dataclass_extra_allow(output_file: Path) -> N
 
 def test_main_generate_pydantic_v2_dataclass_extra_forbid(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
         extra_fields="forbid",
     )
@@ -6200,9 +6179,9 @@ def test_main_generate_pydantic_v2_dataclass_extra_forbid(output_file: Path) -> 
 
 def test_main_generate_pydantic_v2_dataclass_extra_ignore(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "simple_string.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
         extra_fields="ignore",
     )
@@ -6485,27 +6464,27 @@ def test_main_evaluated_alias_of_forward_reference_modular(
 
 def test_main_generate_pydantic_v2_dataclass_nested(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_nested.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_nested.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
     )
 
 
 def test_main_generate_pydantic_v2_dataclass_constraints(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_constraints.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_constraints.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
     )
 
 
 def test_main_generate_pydantic_v2_dataclass_nested_frozen(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_nested.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_nested.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
         frozen_dataclasses=True,
     )
@@ -6513,9 +6492,9 @@ def test_main_generate_pydantic_v2_dataclass_nested_frozen(output_file: Path) ->
 
 def test_main_generate_pydantic_v2_dataclass_field(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_field.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_field.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
     )
     module_name = "generated_pydantic_v2_dataclass_field"
@@ -6546,9 +6525,9 @@ def test_main_generate_pydantic_v2_dataclass_field(output_file: Path) -> None:
 
 def test_generate_pydantic_v2_dataclass_dict_default_api(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_dict_default.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_dict_default.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
         disable_timestamp=True,
         formatters=[Formatter.BUILTIN],
@@ -6770,9 +6749,9 @@ def test_main_generate_pydantic_v2_dataclass_required_assignment_warning(
 
 def test_main_generate_pydantic_v2_dataclass_enum(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_enum.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_enum.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2Dataclass,
     )
 
@@ -6814,9 +6793,9 @@ def test_main_generate_custom_class_name_generator(tmp_path: Path) -> None:
 
     output_file: Path = tmp_path / "output.py"
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "person.json",
+        output_file,
+        InputFileType.JsonSchema,
         transform=lambda s: s.replace("CustomPerson", "Person"),
         custom_class_name_generator=custom_class_name_generator,
     )
@@ -6829,9 +6808,9 @@ def test_main_generate_custom_class_name_generator_additional_properties(tmp_pat
         return f"Custom{name[0].upper() + name[1:]}"
 
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "root_model_with_additional_properties.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "root_model_with_additional_properties.json",
+        output_file,
+        InputFileType.JsonSchema,
         custom_class_name_generator=custom_class_name_generator,
     )
 
@@ -6843,9 +6822,9 @@ def test_main_generate_custom_class_name_generator_keep_underscores(output_file:
         return name
 
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "underscore_title.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "underscore_title.json",
+        output_file,
+        InputFileType.JsonSchema,
         custom_class_name_generator=keep_underscores,
     )
 
@@ -12510,11 +12489,7 @@ def test_main_jsonschema_custom_base_path(output_file: Path) -> None:
 
 @pytest.mark.parametrize("fixture_name", ["custom_base_path.json", "custom_base_paths_list.json"])
 def test_generate_jsonschema_custom_base_path(fixture_name: str, output_file: Path) -> None:
-    run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / fixture_name,
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
-    )
+    run_generate_file_and_assert(JSON_SCHEMA_DATA_PATH / fixture_name, output_file, InputFileType.JsonSchema)
 
 
 @pytest.mark.cli_doc(
@@ -12966,9 +12941,9 @@ def test_main_builtin_boolean_wrapping(output_file: Path, entrypoint: str, forma
         )
     else:
         run_generate_file_and_assert(
-            input_path=source,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            source,
+            output_file,
+            InputFileType.JsonSchema,
             output_model_type=DataModelType.PydanticV2BaseModel,
             generate_schema_validators=True,
             disable_timestamp=True,
@@ -13004,9 +12979,9 @@ def test_main_builtin_boolean_wrapping_preserves_expressions(
         _run_jsonschema(output_file, source, *_NO_TS_BUILTIN, "--custom-template-dir", str(templates))
     else:
         run_generate_file_and_assert(
-            input_path=source,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            source,
+            output_file,
+            InputFileType.JsonSchema,
             output_model_type=DataModelType.PydanticV2BaseModel,
             disable_timestamp=True,
             custom_template_dir=templates,
@@ -16397,7 +16372,7 @@ def test_main_deprecated_model_distinguishes_prefixed_decorator(
 
 def test_main_deprecated_model_keeps_target_syntax_opaque_across_runtimes() -> None:
     run_generate_and_assert(
-        input_=JSON_SCHEMA_DATA_PATH / "deprecated_dataclass.json",
+        JSON_SCHEMA_DATA_PATH / "deprecated_dataclass.json",
         input_file_type=InputFileType.JsonSchema,
         output_model_type=DataModelType.DataclassesDataclass,
         target_python_version=PythonVersion.PY_314,
@@ -18028,9 +18003,9 @@ def test_main_msgspec_discriminator_with_meta(output_file: Path) -> None:
 
 def test_main_msgspec_discriminator_without_annotated(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "discriminator_with_type_string.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "discriminator_with_type_string.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.MsgspecStruct,
         target_python_version=PythonVersion.PY_310,
         use_annotated=False,
@@ -19726,9 +19701,9 @@ def test_reuse_tree_single_module_imports(
         _run_jsonschema(output_dir, "reuse_scope_tree", *(extra_args or ()))
     else:
         run_generate_file_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "reuse_scope_tree",
-            output_path=output_dir,
-            input_file_type=InputFileType.JsonSchema,
+            JSON_SCHEMA_DATA_PATH / "reuse_scope_tree",
+            output_dir,
+            InputFileType.JsonSchema,
             reuse_model=True,
             reuse_scope="tree",
             module_split_mode="single",
@@ -19796,9 +19771,9 @@ def test_reuse_tree_single_first_root_validation(
         _run_jsonschema(output_dir, JSON_SCHEMA_DATA_PATH / fixture, *(extra_args or ()))
     else:
         run_generate_file_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / fixture,
-            output_path=output_dir,
-            input_file_type=InputFileType.JsonSchema,
+            JSON_SCHEMA_DATA_PATH / fixture,
+            output_dir,
+            InputFileType.JsonSchema,
             reuse_model=True,
             reuse_scope="tree",
             module_split_mode="single",
@@ -22376,7 +22351,7 @@ def test_allof_integer_bound_comparisons(output_file: Path, entry_point: str, fi
     input_path = JSON_SCHEMA_DATA_PATH / "integer_bound_comparisons" / f"{fixture}.json"
     if entry_point == "api":
         run_generate_and_assert(
-            input_=json.loads(input_path.read_text(encoding="utf-8")),
+            json.loads(input_path.read_text(encoding="utf-8")),
             name="api",
             assert_input_unchanged=True,
             input_file_type=InputFileType.JsonSchema,
@@ -22385,9 +22360,9 @@ def test_allof_integer_bound_comparisons(output_file: Path, entry_point: str, fi
             formatters=[Formatter.BUILTIN],
         )
         run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            input_path,
+            output_file,
+            InputFileType.JsonSchema,
             field_constraints=True,
             disable_timestamp=True,
             formatters=[Formatter.BUILTIN],
@@ -24169,9 +24144,9 @@ def test_generate_refreshes_custom_template_directory_between_calls(tmp_path: Pa
     with freeze_time(TIMESTAMP):
         for _ in range(2):
             run_generate_file_and_assert(
-                input_path=JSON_SCHEMA_DATA_PATH / "pet_simple.json",
-                output_path=output_file,
-                input_file_type=InputFileType.JsonSchema,
+                JSON_SCHEMA_DATA_PATH / "pet_simple.json",
+                output_file,
+                InputFileType.JsonSchema,
                 name="custom_template_refresh_default",
                 **generate_kwargs,
             )
@@ -24179,9 +24154,9 @@ def test_generate_refreshes_custom_template_directory_between_calls(tmp_path: Pa
             cached_path_exists(tmp_path / f"evict-{index}")
         shutil.copytree(DATA_PATH / "templates_refresh" / "v1", custom_template_dir)
         run_generate_file_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "pet_simple.json",
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            JSON_SCHEMA_DATA_PATH / "pet_simple.json",
+            output_file,
+            InputFileType.JsonSchema,
             name="custom_template_refresh_v1",
             **generate_kwargs,
         )
@@ -24204,27 +24179,27 @@ def test_generate_refreshes_mutable_custom_templates_between_calls(tmp_path: Pat
 
     for _ in range(2):
         run_generate_file_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
-            output_path=output_path,
-            input_file_type=InputFileType.JsonSchema,
+            JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
+            output_path,
+            InputFileType.JsonSchema,
             name="first",
             **generate_kwargs,
         )
 
     shutil.copyfile(template_data_path / "body_second.jinja2", included_template_path)
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
-        output_path=output_path,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
+        output_path,
+        InputFileType.JsonSchema,
         name="second",
         **generate_kwargs,
     )
 
     shutil.copyfile(template_data_path / "root_changed.jinja2", custom_template_path)
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
-        output_path=output_path,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
+        output_path,
+        InputFileType.JsonSchema,
         name="changed",
         **generate_kwargs,
     )
@@ -24232,36 +24207,36 @@ def test_generate_refreshes_mutable_custom_templates_between_calls(tmp_path: Pat
     legacy_template_path = custom_template_path.parent.parent / "BaseModel.jinja2"
     shutil.copyfile(template_data_path / "root_legacy.jinja2", legacy_template_path)
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
-        output_path=output_path,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
+        output_path,
+        InputFileType.JsonSchema,
         name="legacy",
         **generate_kwargs,
     )
 
     legacy_template_path.unlink()
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
-        output_path=output_path,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
+        output_path,
+        InputFileType.JsonSchema,
         name="changed",
         **generate_kwargs,
     )
 
     custom_template_path.unlink()
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
-        output_path=output_path,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
+        output_path,
+        InputFileType.JsonSchema,
         name="fallback",
         **generate_kwargs,
     )
 
     shutil.copyfile(template_data_path / "root_added.jinja2", custom_template_path)
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
-        output_path=output_path,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
+        output_path,
+        InputFileType.JsonSchema,
         name="added",
         **generate_kwargs,
     )
@@ -24292,9 +24267,9 @@ def test_generate_refreshes_legacy_pydantic_template_detection_between_calls(tmp
         shutil.copyfile(template_source, custom_template_path)
         with capture_warnings(UserWarning) as recorded_warnings:
             run_generate_file_and_assert(
-                input_path=JSON_SCHEMA_DATA_PATH / "additional_properties_schema_with_properties.json",
-                output_path=output_path,
-                input_file_type=InputFileType.JsonSchema,
+                JSON_SCHEMA_DATA_PATH / "additional_properties_schema_with_properties.json",
+                output_path,
+                InputFileType.JsonSchema,
                 name="legacy_pydantic_extra",
                 output_model_type=DataModelType.PydanticV2BaseModel,
                 **generate_kwargs,
@@ -24327,17 +24302,14 @@ def test_generate_refreshes_custom_template_directory_symlink(tmp_path: Path) ->
 
     shutil.copyfile(DATA_PATH / "templates_dependencies" / "standalone.jinja2", custom_template_path)
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
-        output_path=output_path,
-        input_file_type=InputFileType.JsonSchema,
-        **generate_kwargs,
+        JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json", output_path, InputFileType.JsonSchema, **generate_kwargs
     )
 
     shutil.copyfile(template_data_path / "root_second.jinja2", custom_template_path)
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
-        output_path=output_path,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
+        output_path,
+        InputFileType.JsonSchema,
         name="refreshed",
         **generate_kwargs,
     )
@@ -24373,18 +24345,15 @@ def test_generate_refreshes_retargeted_custom_template_directory_symlink(tmp_pat
     }
 
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
-        output_path=output_path,
-        input_file_type=InputFileType.JsonSchema,
-        **generate_kwargs,
+        JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json", output_path, InputFileType.JsonSchema, **generate_kwargs
     )
 
     custom_template_alias.unlink()
     custom_template_alias.symlink_to(second_target, target_is_directory=True)
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
-        output_path=output_path,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
+        output_path,
+        InputFileType.JsonSchema,
         name="refreshed",
         **generate_kwargs,
     )
@@ -24643,7 +24612,7 @@ def test_x_python_type_rejects_cyclic_imports(
         )
     else:
         run_generate_and_assert(
-            input_=schema,
+            schema,
             input_file_type=InputFileType.JsonSchema,
             output=output_file,
             expected_error=Error,
@@ -26301,7 +26270,7 @@ def test_main_jsonschema_schema_validators_with_the_builtin_template_directory_b
     `_Mapping` out, so validating anything but an object raised `NameError`.
     """
     run_generate_and_assert(
-        input_=JSON_SCHEMA_DATA_PATH / "builtin_named_fields.json",
+        JSON_SCHEMA_DATA_PATH / "builtin_named_fields.json",
         output=output_file,
         input_file_type=InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2BaseModel,
@@ -27400,9 +27369,9 @@ def test_generate_schema_validators_invalid_base_class_name_public_api(output_fi
 
 def test_generate_schema_validator_type_public_api(output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "schema_validators.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "schema_validators.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2BaseModel,
         schema_validator_type=SchemaValidatorType.PydanticV2,
         disable_timestamp=True,
@@ -28364,7 +28333,7 @@ def test_schema_reference_cycles_ignore_instance_values(output_file: Path, entry
     if entry_point == "api":
         schema = json.loads(input_path.read_text(encoding="utf-8"))
         run_generate_and_assert(
-            input_=schema,
+            schema,
             name="api",
             input_file_type=InputFileType.JsonSchema,
             assert_input_unchanged=True,
@@ -28374,9 +28343,9 @@ def test_schema_reference_cycles_ignore_instance_values(output_file: Path, entry
             formatters=[Formatter.BUILTIN],
         )
         run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            input_path,
+            output_file,
+            InputFileType.JsonSchema,
             field_constraints=True,
             strict_refs=True,
             disable_timestamp=True,
@@ -28404,9 +28373,9 @@ def test_schema_reference_cycles_ignore_instance_values(output_file: Path, entry
 @pytest.mark.parametrize("fixture", ["ordinary", "schema_names"])
 def test_schema_reference_cycles_preserve_normal_output(output_file: Path, fixture: str) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "schema_reference_cycles" / f"{fixture}.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "schema_reference_cycles" / f"{fixture}.json",
+        output_file,
+        InputFileType.JsonSchema,
         field_constraints=True,
         strict_refs=True,
         disable_timestamp=True,
@@ -31033,7 +31002,7 @@ def test_main_msgspec_annotated_optional_imports(output_file: Path) -> None:
 
 def test_main_msgspec_array_length_constraints_without_annotated() -> None:
     run_generate_and_assert(
-        input_=JSON_SCHEMA_DATA_PATH / "msgspec_array_length_constraints.json",
+        JSON_SCHEMA_DATA_PATH / "msgspec_array_length_constraints.json",
         input_file_type=InputFileType.JsonSchema,
         output_model_type=DataModelType.MsgspecStruct,
         use_annotated=False,
@@ -31064,9 +31033,9 @@ def test_main_entry_point_constraints(
         )
     else:
         run_generate_file_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / f"{name}.json",
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            JSON_SCHEMA_DATA_PATH / f"{name}.json",
+            output_file,
+            InputFileType.JsonSchema,
             formatters=[Formatter.BUILTIN],
             disable_timestamp=True,
             target_python_version=PythonVersion.PY_311,
@@ -31121,9 +31090,9 @@ def test_main_msgspec_combined_numeric_bounds(output_file: Path, entrypoint: str
         )
     else:
         run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            input_path,
+            output_file,
+            InputFileType.JsonSchema,
             output_model_type=DataModelType.MsgspecStruct,
             use_annotated=True,
             field_constraints=True,
@@ -31431,9 +31400,9 @@ def test_main_msgspec_float_multiple_of(output_file: Path, entrypoint: str) -> N
             )
         else:
             run_generate_file_and_assert(
-                input_path=JSON_SCHEMA_DATA_PATH / f"{name}.json",
-                output_path=output_file,
-                input_file_type=InputFileType.JsonSchema,
+                JSON_SCHEMA_DATA_PATH / f"{name}.json",
+                output_file,
+                InputFileType.JsonSchema,
                 output_model_type=DataModelType.MsgspecStruct,
                 formatters=[Formatter.BUILTIN],
                 disable_timestamp=True,
@@ -31585,7 +31554,7 @@ def test_generate_jsonschema_structured_enum_values(
     custom_template_dir: Path | None, default_options: dict[str, object]
 ) -> None:
     run_generate_and_assert(
-        input_=JSON_SCHEMA_DATA_PATH / "structured_enum_values.json",
+        JSON_SCHEMA_DATA_PATH / "structured_enum_values.json",
         input_file_type=InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2BaseModel,
         custom_template_dir=custom_template_dir,
@@ -31661,9 +31630,9 @@ def test_custom_template_dependencies_refresh_dynamic_loads(
             )
         else:
             run_generate_file_and_assert(
-                input_path=JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
-                output_path=output,
-                input_file_type=InputFileType.JsonSchema,
+                JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
+                output,
+                InputFileType.JsonSchema,
                 custom_template_dir=custom_root,
                 disable_timestamp=True,
                 name=role,
@@ -31711,9 +31680,9 @@ def test_custom_template_dependencies_recover_after_failure(
             )
     shutil.copyfile(template_data / "body_first.jinja2", custom_directory / "required.jinja2")
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
-        output_path=output,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
+        output,
+        InputFileType.JsonSchema,
         custom_template_dir=custom_root,
         disable_timestamp=True,
     )
@@ -31746,9 +31715,9 @@ def test_custom_template_dependencies_bound_and_refresh_overflow(tmp_path: Path,
     output = tmp_path / "output.py"
     for _ in range(2):
         run_generate_file_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
-            output_path=output,
-            input_file_type=InputFileType.JsonSchema,
+            JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
+            output,
+            InputFileType.JsonSchema,
             custom_template_dir=custom_root,
             disable_timestamp=True,
             name="first",
@@ -31760,9 +31729,9 @@ def test_custom_template_dependencies_bound_and_refresh_overflow(tmp_path: Path,
     )
     shutil.copyfile(template_data / "overflow_added.jinja2", custom_directory / "unused-129.jinja2")
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
-        output_path=output,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
+        output,
+        InputFileType.JsonSchema,
         custom_template_dir=custom_root,
         disable_timestamp=True,
         name="overflow_added",
@@ -31916,9 +31885,9 @@ def test_custom_template_dependencies_defer_external_signatures(tmp_path: Path, 
             _run_jsonschema(output, source, "--custom-template-dir", str(custom_root), "--disable-timestamp", name=role)
         else:
             run_generate_file_and_assert(
-                input_path=source,
-                output_path=output,
-                input_file_type=InputFileType.JsonSchema,
+                source,
+                output,
+                InputFileType.JsonSchema,
                 custom_template_dir=custom_root,
                 disable_timestamp=True,
                 name=role,
@@ -31950,9 +31919,9 @@ def test_custom_template_dependencies_bound_generation_roots(tmp_path: Path) -> 
     try:
         for index in range(130):
             run_generate_file_and_assert(
-                input_path=JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
-                output_path=output,
-                input_file_type=InputFileType.JsonSchema,
+                JSON_SCHEMA_DATA_PATH / "custom_template_refresh.json",
+                output,
+                InputFileType.JsonSchema,
                 custom_template_dir=tmp_path / f"missing-{index}",
                 formatters=[Formatter.BUILTIN],
                 disable_timestamp=True,
@@ -32012,9 +31981,9 @@ def test_msgspec_enum_diagnostics_preserve_supported_representations(
         )
     else:
         run_generate_file_and_assert(
-            input_path=data / f"{case['schema']}.json",
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            data / f"{case['schema']}.json",
+            output_file,
+            InputFileType.JsonSchema,
             output_model_type=DataModelType.MsgspecStruct,
             target_python_version=PythonVersion(case["python"]),
             disable_timestamp=True,
@@ -32071,9 +32040,9 @@ def test_msgspec_enum_diagnostics_preserve_other_backends(
         )
     else:
         run_generate_file_and_assert(
-            input_path=data / "other_backends.json",
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            data / "other_backends.json",
+            output_file,
+            InputFileType.JsonSchema,
             output_model_type=backend,
             target_python_version=PythonVersion.PY_310,
             disable_timestamp=True,
@@ -32128,12 +32097,7 @@ def test_msgspec_enum_diagnostics_integer_subclasses(output_file: Path, integer_
         "--custom-file-header",
         "# Integer subclass control",
     ]
-    run_generate_and_assert(
-        input_=schema,
-        output=output_file,
-        name="model",
-        **options,
-    )
+    run_generate_and_assert(schema, output=output_file, name="model", **options)
     with _generated_model(output_file, "generated_integer_subclass", "Payload") as model:
         results = {
             "convert": msgspec.to_builtins(msgspec.convert(case["payload"], type=model)),
@@ -32166,9 +32130,9 @@ def test_msgspec_unused_enum_generation(output_file: Path, entrypoint: str) -> N
             )
         else:
             run_generate_file_and_assert(
-                input_path=input_path,
-                output_path=output_file,
-                input_file_type=InputFileType.JsonSchema,
+                input_path,
+                output_file,
+                InputFileType.JsonSchema,
                 output_model_type=DataModelType.MsgspecStruct,
                 target_python_version=PythonVersion.PY_310,
                 disable_timestamp=True,
@@ -32218,7 +32182,7 @@ def test_msgspec_inheritance_reject_conflicting_layouts(
         assert_output(capsys.readouterr().err)
     else:
         run_generate_and_assert(
-            input_=MSGSPEC_INHERITANCE_DATA / case["schema"],
+            MSGSPEC_INHERITANCE_DATA / case["schema"],
             output=output_file,
             expected_error=Error,
             input_file_type=InputFileType(case["format"]),
@@ -32261,9 +32225,9 @@ def test_msgspec_inheritance_preserve_compatible_layouts(output_file: Path, entr
             )
         else:
             run_generate_file_and_assert(
-                input_path=MSGSPEC_INHERITANCE_DATA / case["schema"],
-                output_path=output_file,
-                input_file_type=InputFileType(case["format"]),
+                MSGSPEC_INHERITANCE_DATA / case["schema"],
+                output_file,
+                InputFileType(case["format"]),
                 output_model_type=DataModelType.MsgspecStruct,
                 target_python_version=PythonVersion.PY_310,
                 disable_timestamp=True,
@@ -32320,9 +32284,9 @@ def test_msgspec_inheritance_preserve_other_backends(
         )
     else:
         run_generate_file_and_assert(
-            input_path=MSGSPEC_INHERITANCE_DATA / case["schema"],
-            output_path=output_file,
-            input_file_type=InputFileType(input_format),
+            MSGSPEC_INHERITANCE_DATA / case["schema"],
+            output_file,
+            InputFileType(input_format),
             output_model_type=backend,
             target_python_version=PythonVersion.PY_310,
             disable_timestamp=True,
@@ -32371,9 +32335,9 @@ def test_msgspec_inheritance_preserve_mixed_opaque_layout(output_file: Path, ent
         )
     else:
         run_generate_file_and_assert(
-            input_path=MSGSPEC_INHERITANCE_DATA / "dry_opaque.json",
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            MSGSPEC_INHERITANCE_DATA / "dry_opaque.json",
+            output_file,
+            InputFileType.JsonSchema,
             output_model_type=DataModelType.MsgspecStruct,
             disable_timestamp=True,
         )
@@ -32516,9 +32480,9 @@ def test_dotted_module_exports(
         _run_jsonschema(output_dir, JSON_SCHEMA_DATA_PATH / fixture, *(extra_args or ()))
     else:
         run_generate_file_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / fixture,
-            output_path=output_dir,
-            input_file_type=InputFileType.JsonSchema,
+            JSON_SCHEMA_DATA_PATH / fixture,
+            output_dir,
+            InputFileType.JsonSchema,
             target_python_version=target_version,
             treat_dot_as_module=True,
             all_exports_scope=scope,
@@ -32636,7 +32600,7 @@ def test_explicit_alias_names_invalid(
     )
     message = f"Alias {alias!r} for field {field_name!r} {reason}."
     run_generate_and_assert(
-        input_=input_path,
+        input_path,
         expected_error=Error,
         expected_error_match=re.escape(message),
         input_file_type=InputFileType.JsonSchema,
@@ -32669,9 +32633,9 @@ def test_explicit_alias_names_invalid(
 def test_explicit_alias_names_valid(case: str, output_file: Path) -> None:
     backend = DataModelType.DataclassesDataclass if case == "neutral_reserved" else DataModelType.PydanticV2BaseModel
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "explicit_alias_names.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "explicit_alias_names.json",
+        output_file,
+        InputFileType.JsonSchema,
         aliases=EXPLICIT_ALIAS_ALIASES[case],
         output_model_type=backend,
         snake_case_field=True,
@@ -32735,9 +32699,9 @@ def test_explicit_alias_names_valid_shadows(
 ) -> None:
     backend = DataModelType.MsgspecStruct if case == "msgspec_field" else DataModelType.PydanticV2BaseModel
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "explicit_alias_names.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "explicit_alias_names.json",
+        output_file,
+        InputFileType.JsonSchema,
         aliases=EXPLICIT_ALIAS_ALIASES[case],
         output_model_type=backend,
         target_pydantic_version=target_version,
@@ -32813,9 +32777,9 @@ def test_explicit_alias_names_namespace_prefix(
         monkeypatch.syspath_prepend(str(DATA_PATH / "python"))
     aliases = EXPLICIT_ALIAS_ALIASES[case]
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "explicit_alias_names.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "explicit_alias_names.json",
+        output_file,
+        InputFileType.JsonSchema,
         aliases=aliases,
         base_class=base_class or "pydantic.BaseModel",
         extra_template_data=defaultdict(dict, json.loads(config_path.read_text())) if config_path else None,
@@ -32882,9 +32846,9 @@ def test_explicit_alias_names_configured_namespace(
     extra = json.loads(config_path.read_text())
     aliases = {"a": "model_validate"}
     run_generate_file_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        input_path,
+        output_file,
+        InputFileType.JsonSchema,
         aliases=aliases,
         extra_template_data=defaultdict(dict, extra),
         target_pydantic_version=target_version,
@@ -32931,9 +32895,9 @@ def test_explicit_alias_names_configured_namespace_diamond(output_file: Path) ->
 @pytest.mark.parametrize("backend", list(DataModelType))
 def test_explicit_alias_names_unicode(backend: DataModelType, output_file: Path) -> None:
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "explicit_alias_names_unicode.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "explicit_alias_names_unicode.json",
+        output_file,
+        InputFileType.JsonSchema,
         aliases=EXPLICIT_ALIAS_ALIASES["unicode"],
         output_model_type=backend,
         disable_timestamp=True,
@@ -32957,9 +32921,9 @@ def test_explicit_alias_names_graphql(case: str, output_file: Path, capsys: pyte
     aliases = EXPLICIT_ALIAS_ALIASES["global" if case == "literal" else case]
     if case in {"global", "literal"}:
         run_generate_file_and_assert(
-            input_path=GRAPHQL_DATA_PATH / "explicit_alias_names.graphql",
-            output_path=output_file,
-            input_file_type=InputFileType.GraphQL,
+            GRAPHQL_DATA_PATH / "explicit_alias_names.graphql",
+            output_file,
+            InputFileType.GraphQL,
             aliases=aliases,
             enum_field_as_literal="all" if case == "literal" else None,
             disable_timestamp=True,
@@ -32985,7 +32949,7 @@ def test_explicit_alias_names_graphql(case: str, output_file: Path, capsys: pyte
         else "Alias 'model_config' for field 'a' is not a valid field name."
     )
     run_generate_and_assert(
-        input_=GRAPHQL_DATA_PATH / "explicit_alias_names.graphql",
+        GRAPHQL_DATA_PATH / "explicit_alias_names.graphql",
         expected_error=Error,
         expected_error_match=re.escape(message),
         input_file_type=InputFileType.GraphQL,
@@ -33014,9 +32978,9 @@ def test_explicit_alias_names_custom_namespace(
     monkeypatch.syspath_prepend(str(JSON_SCHEMA_DATA_PATH.parent / "python"))
     base_class = "explicit_alias_base.NamespaceBase"
     run_generate_file_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        input_path,
+        output_file,
+        InputFileType.JsonSchema,
         aliases={"a": "model_validate"},
         base_class=base_class,
         disable_timestamp=True,
@@ -33077,7 +33041,7 @@ def test_explicit_alias_names_external_namespace_precedence(
     if not case["valid"]:
         message = "Alias 'model_validate' for field 'a' is not a valid field name."
         run_generate_and_assert(
-            input_=input_path,
+            input_path,
             expected_error=Error,
             expected_error_match=re.escape(message),
             input_file_type=InputFileType.JsonSchema,
@@ -33097,9 +33061,9 @@ def test_explicit_alias_names_external_namespace_precedence(
         )
         return
     run_generate_file_and_assert(
-        input_path=input_path,
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        input_path,
+        output_file,
+        InputFileType.JsonSchema,
         aliases=aliases,
         extra_template_data=extra,
         base_class=base_class,
@@ -33156,9 +33120,9 @@ def test_allof_final_scoped_aliases(output_file: Path, entrypoint: str, case: di
     ):
         if entrypoint == "api":
             run_generate_file_and_assert(
-                input_path=SCOPED_ALIAS_DATA / f"{case['schema']}.json",
-                input_file_type=InputFileType.JsonSchema,
-                output_path=output_file,
+                SCOPED_ALIAS_DATA / f"{case['schema']}.json",
+                output_file,
+                InputFileType.JsonSchema,
                 aliases=case["aliases"],
                 disable_timestamp=True,
                 unchanged_inputs={"aliases": case["aliases"], "options": case["options"]},
@@ -33230,9 +33194,9 @@ def test_allof_final_scoped_aliases_modular(output_dir: Path, entrypoint: str) -
     aliases = {"pkg.ApiChildSchema.x": "renamed"}
     if entrypoint == "api":
         run_generate_file_and_assert(
-            input_path=SCOPED_ALIAS_DATA / "modular.json",
-            input_file_type=InputFileType.JsonSchema,
-            output_path=output_dir,
+            SCOPED_ALIAS_DATA / "modular.json",
+            output_dir,
+            InputFileType.JsonSchema,
             aliases=aliases,
             class_name_prefix="Api",
             class_name_suffix="Schema",
@@ -33287,7 +33251,7 @@ def test_allof_final_scoped_aliases_invalid(
 ) -> None:
     if entrypoint == "api":
         run_generate_and_assert(
-            input_=SCOPED_ALIAS_DATA / "allof.json",
+            SCOPED_ALIAS_DATA / "allof.json",
             input_file_type=InputFileType.JsonSchema,
             output=output_file,
             aliases=case["aliases"],
@@ -33338,9 +33302,9 @@ def test_allof_final_serialization_aliases(
         )
     else:
         run_generate_file_and_assert(
-            input_path=source,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            source,
+            output_file,
+            InputFileType.JsonSchema,
             disable_timestamp=True,
             class_name_prefix="Api",
             class_name_suffix="Schema",
@@ -33393,9 +33357,9 @@ def test_validator_collisions(
         )
     else:
         run_generate_file_and_assert(
-            input_path=schema,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            schema,
+            output_file,
+            InputFileType.JsonSchema,
             output_model_type=DataModelType.PydanticV2BaseModel,
             **{config_source: json.loads(config_path.read_text())},
             custom_template_dir=template,
@@ -33442,9 +33406,9 @@ def test_validator_inheritance_definition_order(output_file: Path, entrypoint: s
         _run_jsonschema(output_file, schema, "--validators", str(config), *_PYDANTIC_V2, "--disable-timestamp")
     else:
         run_generate_file_and_assert(
-            input_path=schema,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            schema,
+            output_file,
+            InputFileType.JsonSchema,
             output_model_type=DataModelType.PydanticV2BaseModel,
             validators=json.loads(config.read_text()),
             disable_timestamp=True,
@@ -33479,9 +33443,9 @@ def test_validator_finalized_model_import(output_dir: Path, entrypoint: str, exa
         )
     else:
         run_generate_file_and_assert(
-            input_path=schema,
-            output_path=output_dir,
-            input_file_type=InputFileType.JsonSchema,
+            schema,
+            output_dir,
+            InputFileType.JsonSchema,
             output_model_type=DataModelType.PydanticV2BaseModel,
             validators=json.loads(config.read_text()),
             use_exact_imports=exact,
@@ -33571,9 +33535,9 @@ def test_field_name_bindings(
         )
     else:
         run_generate_file_and_assert(
-            input_path=schema_path,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            schema_path,
+            output_file,
+            InputFileType.JsonSchema,
             output_model_type=backend,
             target_python_version=target,
             use_standard_collections=True,
@@ -34439,9 +34403,9 @@ def test_field_name_factory_template(output_file: Path, entrypoint: str, templat
         )
     else:
         run_generate_file_and_assert(
-            input_path=schema,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            schema,
+            output_file,
+            InputFileType.JsonSchema,
             output_model_type=DataModelType.DataclassesDataclass,
             target_python_version=PythonVersion.PY_310,
             use_standard_collections=True,
@@ -34487,9 +34451,9 @@ def test_field_name_template_helper(output_file: Path, entrypoint: str, formatte
         )
     else:
         run_generate_file_and_assert(
-            input_path=schema,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            schema,
+            output_file,
+            InputFileType.JsonSchema,
             output_model_type=DataModelType.DataclassesDataclass,
             target_python_version=PythonVersion.PY_310,
             use_standard_collections=True,
@@ -34563,9 +34527,9 @@ def test_allof_literal_patterns(
         )
     else:
         run_generate_file_and_assert(
-            input_path=schema,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            schema,
+            output_file,
+            InputFileType.JsonSchema,
             disable_timestamp=True,
             field_constraints=constraints,
             formatters=[Formatter(value) for value in formatters],
@@ -34661,9 +34625,9 @@ def test_allof_outer_constraints(
             )
         else:
             run_generate_file_and_assert(
-                input_path=schema,
-                output_path=output_file,
-                input_file_type=InputFileType.JsonSchema,
+                schema,
+                output_file,
+                InputFileType.JsonSchema,
                 disable_timestamp=True,
                 allof_merge_mode=merge,
                 field_constraints=constraints,
@@ -34765,9 +34729,9 @@ def test_conditional_json_equality(
         )
     else:
         run_generate_file_and_assert(
-            input_path=schema_path,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            schema_path,
+            output_file,
+            InputFileType.JsonSchema,
             disable_timestamp=True,
             output_model_type=DataModelType.PydanticV2BaseModel,
             schema_validator_type=SchemaValidatorType.PydanticV2 if enabled else None,
@@ -34879,9 +34843,9 @@ def test_inline_allof_validators(
         )
     else:
         run_generate_file_and_assert(
-            input_path=source,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            source,
+            output_file,
+            InputFileType.JsonSchema,
             output_model_type=DataModelType.PydanticV2BaseModel,
             generate_schema_validators=True,
             disable_timestamp=True,
@@ -34953,9 +34917,9 @@ def test_schema_validator_mapping_inputs(
         )
     else:
         run_generate_file_and_assert(
-            input_path=source,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            source,
+            output_file,
+            InputFileType.JsonSchema,
             formatters=formatters,
             generate_schema_validators=True,
             disable_timestamp=True,
@@ -35017,9 +34981,9 @@ def test_schema_validator_legacy_custom_helper(output_file: Path, entrypoint: st
         )
     else:
         run_generate_file_and_assert(
-            input_path=source,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            source,
+            output_file,
+            InputFileType.JsonSchema,
             generate_schema_validators=True,
             disable_timestamp=True,
             custom_template_dir=template_dir,
@@ -35118,7 +35082,7 @@ def test_nested_schema_resources(tmp_path: Path, case: str, entrypoint: str, for
                 ])
             else:
                 run_generate_and_assert(
-                    input_=schema if entrypoint == "dict" else input_value,
+                    schema if entrypoint == "dict" else input_value,
                     config=GenerateConfig(
                         input_file_type=InputFileType.JsonSchema,
                         output=output,
@@ -35184,7 +35148,7 @@ def test_schema_resource_identifier_versions(
             )
         else:
             run_generate_and_assert(
-                input_=source,
+                source,
                 config=GenerateConfig(
                     input_file_type=InputFileType.JsonSchema,
                     output=output_file,
@@ -35268,7 +35232,7 @@ def test_missing_embedded_anchor(
             else:
                 with pytest.raises(Error) as error:
                     run_generate_and_assert(
-                        input_=schema if entrypoint == "dict" else input_value,
+                        schema if entrypoint == "dict" else input_value,
                         config=GenerateConfig(
                             input_file_type=InputFileType.JsonSchema,
                             output=output,
@@ -35481,9 +35445,9 @@ def test_optional_nested_factory_constructor_requirements(
             )
         else:
             run_generate_file_and_assert(
-                input_path=NESTED_FACTORY_DATA / f"{case['schema']}.json",
-                output_path=output_file,
-                input_file_type=InputFileType.JsonSchema,
+                NESTED_FACTORY_DATA / f"{case['schema']}.json",
+                output_file,
+                InputFileType.JsonSchema,
                 output_model_type=DataModelType(case["backend"]),
                 use_default_factory_for_optional_nested_models=True,
                 disable_timestamp=True,
@@ -35529,9 +35493,9 @@ def test_optional_nested_factory_constructor_requirements(
 )
 def test_optional_nested_factory_decoding(output_file: Path, case: dict[str, Any]) -> None:
     run_generate_file_and_assert(
-        input_path=NESTED_FACTORY_DATA / "required.json",
-        output_path=output_file,
-        input_file_type=InputFileType.JsonSchema,
+        NESTED_FACTORY_DATA / "required.json",
+        output_file,
+        InputFileType.JsonSchema,
         output_model_type=DataModelType(case["backend"]),
         use_default_factory_for_optional_nested_models=True,
         disable_timestamp=True,
@@ -35610,7 +35574,7 @@ def test_explicit_frozen_set_hashes(
                 dict, json.loads((DATA_PATH / "payloads/explicit_frozen_sets" / f"{extra_data}.json").read_text())
             )
         run_generate_and_assert(
-            input_=JSON_SCHEMA_DATA_PATH
+            JSON_SCHEMA_DATA_PATH
             / "explicit_frozen_sets"
             / f"{case.get('input', case.get('source', case['name']))}.json",
             config=GenerateConfig(
@@ -35761,10 +35725,10 @@ def test_explicit_non_pydantic_set_imports(tmp_path: Path, entrypoint: str, back
         _run_jsonschema(output, source, "--output-model-type", backend, *_NO_TS_BUILTIN)
     else:
         run_generate_file_and_assert(
-            input_path=source,
-            input_file_type=InputFileType.JsonSchema,
+            source,
+            output,
+            InputFileType.JsonSchema,
             output_model_type=DataModelType(backend),
-            output_path=output,
             disable_timestamp=True,
             formatters=[Formatter.BUILTIN],
         )
@@ -35834,9 +35798,9 @@ def test_main_root_sequence_final_types(
         _run_jsonschema(output, source, *(arguments or ()), force_exec_validation=True)
     else:
         run_generate_file_and_assert(
-            input_path=source,
-            input_file_type=InputFileType.JsonSchema,
-            output_path=output,
+            source,
+            output,
+            InputFileType.JsonSchema,
             disable_timestamp=True,
             formatters=[Formatter.BLACK, Formatter.ISORT]
             if _uses_external_test_default_formatter()
@@ -35894,8 +35858,8 @@ def test_root_alias_constraints(
         _run_jsonschema(output_file, source, *(args or ()), varies_with=("black-before-24",))
     else:
         run_generate_and_assert(
+            json.loads(source.read_text()),
             varies_with=("black-before-24",),
-            input_=json.loads(source.read_text()),
             input_file_type=InputFileType.JsonSchema,
             input_filename=source.name,
             output=output_file,
@@ -35994,13 +35958,7 @@ def test_root_alias_custom_template_constraints(
         ]
         _run_jsonschema(output_file, source, *(args or ()))
     else:
-        run_generate_file_and_assert(
-            input_path=source,
-            input_file_type=InputFileType.JsonSchema,
-            output_path=output_file,
-            disable_timestamp=True,
-            **options,
-        )
+        run_generate_file_and_assert(source, output_file, InputFileType.JsonSchema, disable_timestamp=True, **options)
     validator = Draft7Validator(json.loads(source.read_text()))
     payloads = json.loads((DATA_PATH / "python/root_alias_constraints/cases.json").read_text())[case]
     results = []
@@ -36033,9 +35991,9 @@ def test_root_alias_null_constraints(
         )
     else:
         run_generate_file_and_assert(
-            input_path=source,
-            input_file_type=InputFileType.JsonSchema,
-            output_path=output_file,
+            source,
+            output_file,
+            InputFileType.JsonSchema,
             disable_timestamp=True,
             use_root_model_type_alias=True,
             field_constraints=field_constraints,
@@ -36079,7 +36037,7 @@ def test_numeric_allof_types(
             _run_jsonschema(output_file, source, *(args or ()))
         else:
             run_generate_and_assert(
-                input_=schema,
+                schema,
                 input_file_type=InputFileType.JsonSchema,
                 input_filename=source.name,
                 output=output_file,
@@ -36148,9 +36106,9 @@ def test_optional_disjoint_allof_types(output_file: Path, entrypoint: str, *, sc
         )
     else:
         run_generate_file_and_assert(
-            input_path=source,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            source,
+            output_file,
+            InputFileType.JsonSchema,
             disable_timestamp=True,
             generate_schema_validators=schema_validators,
         )
@@ -36180,9 +36138,9 @@ def test_numeric_null_custom_template(output_file: Path, entrypoint: str) -> Non
         )
     else:
         run_generate_file_and_assert(
-            input_path=source,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            source,
+            output_file,
+            InputFileType.JsonSchema,
             disable_timestamp=True,
             field_constraints=True,
             custom_template_dir=template_dir,
@@ -36222,9 +36180,9 @@ def test_compound_property_name_generation(name: str, constraints: bool, entry: 
         )
     elif entry == "api":
         run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            input_path,
+            output_file,
+            InputFileType.JsonSchema,
             custom_file_header="# Compound property names",
             field_constraints=constraints,
         )
@@ -36290,9 +36248,9 @@ def test_compound_property_names_compatibility(
         )
     else:
         run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            input_path,
+            output_file,
+            InputFileType.JsonSchema,
             custom_file_header="# Compound property names",
             generate_schema_validators=schema_validators,
             custom_template_dir=template_dir,
@@ -36343,9 +36301,9 @@ def test_type_union_constraints(name: str, constraints: bool, entry: str, output
             )
         elif entry == "api":
             run_generate_file_and_assert(
-                input_path=input_path,
-                output_path=output_file,
-                input_file_type=InputFileType.JsonSchema,
+                input_path,
+                output_file,
+                InputFileType.JsonSchema,
                 custom_file_header="# Type-specific union constraints",
                 field_constraints=constraints,
                 use_single_dict_for_object_maps=True,
@@ -36425,9 +36383,9 @@ def test_type_union_constraint_options(name: str, mode: str, entry: str, output_
         )
     else:
         run_generate_file_and_assert(
-            input_path=input_path,
-            output_path=output_file,
-            input_file_type=InputFileType.JsonSchema,
+            input_path,
+            output_file,
+            InputFileType.JsonSchema,
             custom_file_header="# Type-specific union constraints",
             field_constraints=True,
             **options,
@@ -36468,9 +36426,9 @@ def test_type_union_pattern_properties(output_file: Path, entrypoint: str, *, sc
             )
         else:
             run_generate_file_and_assert(
-                input_path=source,
-                output_path=output_file,
-                input_file_type=InputFileType.JsonSchema,
+                source,
+                output_file,
+                InputFileType.JsonSchema,
                 disable_timestamp=True,
                 field_constraints=True,
                 use_single_dict_for_object_maps=True,
@@ -36532,7 +36490,7 @@ def test_pattern_property_intersections(
         )
     else:
         run_generate_and_assert(
-            input_=source,
+            source,
             config=GenerateConfig(
                 input_file_type=InputFileType.JsonSchema,
                 output_model_type=DataModelType.PydanticV2BaseModel,
@@ -36641,7 +36599,7 @@ def test_additional_pattern_intersections(
         )
     else:
         run_generate_and_assert(
-            input_=source,
+            source,
             config=GenerateConfig(
                 output=output,
                 input_file_type=InputFileType.JsonSchema,
@@ -36735,7 +36693,7 @@ def test_undeclared_required(
         if "extra_template_data" in options:
             options["extra_template_data"] = defaultdict(dict, options["extra_template_data"])
         run_generate_and_assert(
-            input_=source,
+            source,
             config=GenerateConfig(
                 output=output,
                 input_file_type=InputFileType.JsonSchema,
@@ -36791,7 +36749,7 @@ def test_undeclared_required_variants(output_file: Path, mode: str, *, enabled: 
     )
     api_output = output_file.with_name("api.py")
     run_generate_and_assert(
-        input_=source,
+        source,
         config=GenerateConfig(
             output=api_output,
             input_file_type=InputFileType.JsonSchema,
@@ -36873,7 +36831,7 @@ def test_unknown_pattern_root_annotations(
         )
     else:
         run_generate_and_assert(
-            input_=source,
+            source,
             config=GenerateConfig(
                 output=output,
                 input_file_type=InputFileType.JsonSchema,

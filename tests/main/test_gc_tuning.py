@@ -78,9 +78,7 @@ def test_generate_scopes_tuned_gc_for_e2e_mapping_input(gc_state: tuple[int, int
     )
     assert_generated_file_matches_output(returned, output_path)
     run_generate_file_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-        output_path=tmp_path / "expected-person.py",
-        input_file_type=InputFileType.JsonSchema,
+        JSON_SCHEMA_DATA_PATH / "person.json", tmp_path / "expected-person.py", InputFileType.JsonSchema
     )
 
     assert_output(
@@ -199,9 +197,7 @@ def test_generate_without_gc_threshold_api(
         patch.delattr(gc, "get_threshold")
         patch.delattr(gc, "set_threshold")
         run_generate_file_and_assert(
-            input_path=JSON_SCHEMA_DATA_PATH / "person.json",
-            output_path=tmp_path / "person.py",
-            input_file_type=InputFileType.JsonSchema,
+            JSON_SCHEMA_DATA_PATH / "person.json", tmp_path / "person.py", InputFileType.JsonSchema
         )
 
     with _tuned_gc():
