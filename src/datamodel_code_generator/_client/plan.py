@@ -176,6 +176,7 @@ class MediaSpec:
     media_type: str
     kind: MediaKind
     use: TypeUseBinding | None
+    coded: TypeUseBinding | None = None
     item: TypeUseBinding | None = None
     events: bool = False
     null: bool = False
@@ -767,6 +768,7 @@ class Planner:
             media_type=media_type,
             kind=kind,
             use=use,
+            coded=coded_use(kind, use),
             item=item,
             events=not request and not fact(declaration, "declaresItemSchema") and bare in STREAM_MEDIA["sse"],
             null=request and json_null(kind, use, self.facts.tables),
@@ -1389,7 +1391,7 @@ def part_uses(plan: ClientPlan) -> Iterator[TypeUseBinding]:
 
 
 def _coded(media: MediaSpec) -> TypeUseBinding | None:
-    return None if media.members is not None else coded_use(media.kind, media.use)
+    return None if media.members is not None else media.coded
 
 
 def plan_uses(plan: ClientPlan) -> Iterator[TypeUseId]:
