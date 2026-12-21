@@ -15,11 +15,12 @@ import pytest
 
 from datamodel_code_generator import DataModelType, InputFileType, generate
 from datamodel_code_generator.enums import DefaultValueType
-from datamodel_code_generator.format import Formatter
+from datamodel_code_generator.format import Formatter, PythonVersion
 from datamodel_code_generator.model import get_data_model_types
 from datamodel_code_generator.model.base import UNDEFINED
 from datamodel_code_generator.model.dataclass import DataModelField as DataclassField
 from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
+from datamodel_code_generator.types import DataType
 from tests.checks.__main__ import main
 from tests.checks.areas import Area, CheckFailure, Mode
 from tests.checks.seams import report
@@ -446,3 +447,28 @@ def test_fact_finality_reports_default_state_change_after_ordering(monkeypatch: 
             data_type_manager_type=model_types.data_type_manager,
             formatters=[Formatter.BUILTIN],
         ).parse()
+
+
+@pytest.mark.value_checks
+def test_fact_finality_ordering_handles_shared_data_type(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Shared ``DataType`` entries are visited once when collecting ordering inputs."""
+    schema = _BASE_CHILD_DEFAULT_STATES["none-to-undefined"][0]
+
+    class SharedDataTypeField(DataclassField):
+        def __setattr__(self, name: str, value: object) -> None:
+            if name == "data_type" and getattr(self, "name", None) == "x":
+                shared = DataType(type="str")
+                value = DataType(is_dict=True, dict_key=shared, data_types=[shared])
+            super().__setattr__(name, value)
+
+    model_types = get_data_model_types(DataModelType.DataclassesDataclass, target_python_version=PythonVersion.PY_310)
+    monkeypatch.setenv(CHECK_FACT_FINALITY_ENV, "1")
+    result = JsonSchemaParser(
+        schema,
+        data_model_type=model_types.data_model,
+        data_model_root_type=model_types.root_model,
+        data_model_field_type=SharedDataTypeField,
+        data_type_manager_type=model_types.data_type_manager,
+        formatters=[Formatter.BUILTIN],
+    ).parse()
+    assert_output(str(result))

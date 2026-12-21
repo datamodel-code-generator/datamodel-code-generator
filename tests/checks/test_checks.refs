@@ -19,6 +19,8 @@ dataclass-jsonschema	checks/checks/fact_finality_allows_converted_inherited_defa
 dataclass-xsd	checks/checks/fact_finality_allows_converted_inherited_defaults[dataclass-xsd].txt
 msgspec-jsonschema	checks/checks/fact_finality_allows_converted_inherited_defaults[msgspec-jsonschema].txt
 msgspec-xsd	checks/checks/fact_finality_allows_converted_inherited_defaults[msgspec-xsd].txt
+[test_fact_finality_ordering_handles_shared_data_type]
+	checks/checks/fact_finality_ordering_handles_shared_data_type.txt
 [test_field_lines_read_only_module_level_class_bodies]
 class-in-a-class-body	checks/checks/field_lines_read_only_module_level_class_bodies[class-in-a-class-body].txt
 class-in-a-method	checks/checks/field_lines_read_only_module_level_class_bodies[class-in-a-method].txt	= checks/checks/field_lines_read_only_module_level_class_bodies[class-in-a-class-body].txt
