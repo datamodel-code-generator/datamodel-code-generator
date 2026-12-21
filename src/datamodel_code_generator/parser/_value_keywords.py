@@ -1142,7 +1142,7 @@ def get_position_validation_keywords(
         followed.add(ref)
         target = parser._load_inherited_schema_object(ref)
         keywords = _validation_keywords(
-            False if target.is_boolean_schema_false else target.model_dump(exclude_unset=True, by_alias=True),
+            False if target.is_boolean_schema_false else _schema_dump(target),
             partial(_schema_refs.ref_path, parser),
         )
     return keywords

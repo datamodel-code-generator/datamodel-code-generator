@@ -19,7 +19,13 @@ from warnings import warn
 from typing_extensions import Protocol
 
 from datamodel_code_generator._alias_generators import generate_alias
-from datamodel_code_generator._constraint_applicability import constrained_type_keyword_order
+from datamodel_code_generator._constraint_applicability import (
+    NUMBER_KEYWORDS,
+    PROPERTY_COUNT_KEYWORDS,
+    STRING_KEYWORD_ORDER,
+    STRING_KEYWORDS,
+    constrained_type_keyword_order,
+)
 from datamodel_code_generator._container_kinds import ARRAYS, ITEM_CONTAINERS, MAPPINGS
 from datamodel_code_generator._json_pointer import document_part
 from datamodel_code_generator._json_schema import (
@@ -161,20 +167,17 @@ _Rule = TypeVar("_Rule")
 _Groups: TypeAlias = tuple[tuple[str, ...], ...]
 """Required-property groups by property names, each group the names all present together."""
 _BOUND_KEYWORDS: tuple[BoundKeyword, ...] = ("minimum", "exclusiveMinimum", "maximum", "exclusiveMaximum")
-_CONTAINS_STRING_KEYWORDS = ("pattern", "minLength", "maxLength")
-_CONTAINS_NUMBER_KEYWORDS = (*_BOUND_KEYWORDS, "multipleOf")
 _CONTAINS_MATCHER_KEYWORDS = frozenset({
+    *STRING_KEYWORDS,
+    *NUMBER_KEYWORDS,
+    *PROPERTY_COUNT_KEYWORDS,
     "type",
     "const",
     "enum",
-    *_CONTAINS_STRING_KEYWORDS,
-    *_CONTAINS_NUMBER_KEYWORDS,
     "ref",
     "required",
     "properties",
     "additionalProperties",
-    "minProperties",
-    "maxProperties",
     "allOf",
 })
 
@@ -458,12 +461,9 @@ def should_parse_object_with_schema_validators(parser: SchemaValidatorsHost, obj
     """Return whether ``obj`` is parsed as an object model that carries schema validator rules."""
     if not parser.generate_schema_validators:
         return False
-    has_pattern_properties = bool(obj.patternProperties)
-    if has_pattern_properties:
+    if obj.patternProperties:
         return True
-    if obj.properties and has_required_group_validators(parser, obj):
-        return True
-    if obj.properties and has_property_count_validator(parser, obj):
+    if obj.properties and (has_required_group_validators(parser, obj) or has_property_count_validator(parser, obj)):
         return True
     has_conditional_properties = any(
         branch.properties or branch.patternProperties for branch in iter_conditional_branches(parser, obj)
@@ -508,31 +508,21 @@ def get_input_names_by_property(
     fields: Sequence[DataModelFieldBase],
     base_classes: Sequence[Reference],
 ) -> dict[str, tuple[str, ...]]:
-    names_by_property: dict[str, tuple[str, ...]] = {}
-    for field in fields:
-        if field.name == parser.data_model_type.TYPED_EXTRA_FIELD_NAME:
-            continue
-        property_name = _field_source_name(field)
-        if property_name is not None:
-            names_by_property[property_name] = field_input_names(parser, field)
-
+    extra_name = parser.data_model_type.TYPED_EXTRA_FIELD_NAME
+    names_by_property = {
+        property_name: field_input_names(parser, field)
+        for field in fields
+        if field.name != extra_name and (property_name := _field_source_name(field)) is not None
+    }
     for base_class in base_classes:
-        data_model = base_class.source if isinstance(base_class.source, DataModel) else None
-        if data_model is not None:
+        if isinstance(data_model := base_class.source, DataModel):
             for field in data_model.iter_all_fields():
-                if field.name == parser.data_model_type.TYPED_EXTRA_FIELD_NAME:
-                    continue
-                property_name = _field_source_name(field)
-                if property_name is not None:
+                if field.name != extra_name and (property_name := _field_source_name(field)) is not None:
                     names_by_property.setdefault(property_name, field_input_names(parser, field))
             continue
-
         for schema, _, _ in _inherited_schemas.iter_inherited_schema_objects(parser, [base_class], frozenset()):
-            if not schema.properties:
-                continue
-            for property_name in schema.properties:
+            for property_name in schema.properties or ():
                 names_by_property.setdefault(property_name, (property_name,))
-
     return names_by_property
 
 
@@ -1170,76 +1160,50 @@ def iter_path_rules(  # noqa: PLR0912
                     include_properties=True,
                 )
 
+    def descend(
+        child: JsonSchemaObject, step: UniqueItemsPathStep, owners: tuple[JsonSchemaObject, ...] | None
+    ) -> Iterator[_PathRule]:
+        return iter_path_rules(
+            parser, child, (*path, step), visited_refs, scope.entering(owners), include_properties=include_properties
+        )
+
+    map_owners = _map_owners(site_owners, obj, path)
     if isinstance(obj.items, JsonSchemaObject):
         items_path_step: UniqueItemsPathStep = (
             (UNIQUE_ITEMS_ARRAY_TAIL_PATH_STEP, len(obj.prefixItems))
             if parser._features_at(obj).prefix_items and obj.prefixItems
             else None
         )
-        yield from iter_path_rules(
-            parser,
-            obj.items,
-            (*path, items_path_step),
-            visited_refs,
-            scope.entering(site_owners),
-            include_properties=include_properties,
-        )
+        yield from descend(obj.items, items_path_step, site_owners)
     for index, item in chain(
         enumerate(obj.items if isinstance(obj.items, list) else ()),
         enumerate((obj.prefixItems or ()) if parser._features_at(obj).prefix_items else ()),
     ):
         if isinstance(item, JsonSchemaObject):
-            yield from iter_path_rules(
-                parser,
-                item,
-                (*path, index),
-                visited_refs,
-                scope.entering(site_owners),
-                include_properties=include_properties,
-            )
+            yield from descend(item, index, site_owners)
 
     if (
         not parser._features_at(obj).prefix_items
         and isinstance(obj.additionalItems, JsonSchemaObject)
         and isinstance(obj.items, list)
     ):
-        yield from iter_path_rules(
-            parser,
-            obj.additionalItems,
-            (*path, (UNIQUE_ITEMS_ARRAY_TAIL_PATH_STEP, len(obj.items))),
-            visited_refs,
-            scope.entering(_map_owners(site_owners, obj, path)),
-            include_properties=include_properties,
-        )
+        yield from descend(obj.additionalItems, (UNIQUE_ITEMS_ARRAY_TAIL_PATH_STEP, len(obj.items)), map_owners)
 
     for pattern, item in (obj.patternProperties or {}).items():
         if isinstance(item, JsonSchemaObject):
-            yield from iter_path_rules(
-                parser,
-                item,
-                (*path, (UNIQUE_ITEMS_MAPPING_PATTERN_VALUES_PATH_STEP, pattern, None)),
-                visited_refs,
-                scope.entering(_map_owners(site_owners, obj, path)),
-                include_properties=include_properties,
-            )
+            yield from descend(item, (UNIQUE_ITEMS_MAPPING_PATTERN_VALUES_PATH_STEP, pattern, None), map_owners)
 
     if isinstance(obj.additionalProperties, JsonSchemaObject):
-        if obj.properties or obj.patternProperties:
-            additional_path_step: UniqueItemsPathStep = (
+        additional_path_step: UniqueItemsPathStep = (
+            (
                 UNIQUE_ITEMS_MAPPING_ADDITIONAL_VALUES_PATH_STEP,
                 tuple(_input_names(scope.property_input_names, name) for name in obj.properties or {}),
                 tuple(obj.patternProperties or {}),
             )
-        else:
-            additional_path_step = UNIQUE_ITEMS_MAPPING_VALUES_PATH_STEP
-        yield from iter_path_rules(
-            parser,
-            obj.additionalProperties,
-            (*path, additional_path_step),
-            visited_refs,
-            scope.entering(_map_owners(site_owners, obj, path)),
-            include_properties=include_properties,
+            if obj.properties or obj.patternProperties
+            else UNIQUE_ITEMS_MAPPING_VALUES_PATH_STEP
         )
+        yield from descend(obj.additionalProperties, additional_path_step, map_owners)
 
 
 def _contains_rule(parser: SchemaValidatorsHost, obj: JsonSchemaObject, path: UniqueItemsPath) -> ContainsRule | None:
@@ -1341,7 +1305,7 @@ def _contains_value_keywords(
     if schema.pattern is not None and python_rejects(schema.pattern):
         return None
     for keyword, value in _constraint_values(
-        schema, (*_CONTAINS_STRING_KEYWORDS, *_CONTAINS_NUMBER_KEYWORDS), as_numbers=True
+        schema, (*STRING_KEYWORD_ORDER, *_BOUND_KEYWORDS, "multipleOf"), as_numbers=True
     ).items():
         if keyword == "multipleOf" and isinstance(value, float):
             if not value.is_integer():
@@ -1894,6 +1858,25 @@ def add_property_count_validator(parser: SchemaValidatorsHost, reference_path: s
     parser._schema_runtime_validation(reference_path).property_count = property_count_rule
 
 
+def _conditional_pair(
+    parser: SchemaValidatorsHost,
+    source: JsonSchemaObject,
+    names_by_property: Mapping[str, tuple[str, ...]],
+    extract: Callable[[JsonSchemaObject], tuple[_Rule, ...]],
+) -> tuple[Condition, tuple[_Rule, ...], tuple[_Rule, ...]] | None:
+    if (predicate := get_conditional_predicate(parser, source)) is None:
+        return None
+    then_value, else_value = (
+        extract(branch) if isinstance(branch := get_conditional_schema(parser, source, kw), JsonSchemaObject) else ()
+        for kw in ("then", "else")
+    )
+    return (
+        (_condition_input_names(predicate, names_by_property), then_value, else_value)
+        if then_value or else_value
+        else None
+    )
+
+
 def add_conditional_validator(
     parser: SchemaValidatorsHost,
     reference_path: str,
@@ -1901,22 +1884,18 @@ def add_conditional_validator(
     names_by_property: dict[str, tuple[str, ...]],
 ) -> None:
     """Register the if/then/else required-property rule of ``obj``, deduplicated by what it writes (``_add_rule``)."""
-    if (predicate := get_conditional_predicate(parser, obj)) is None:
-        return
-
-    then_groups, else_groups = (
-        (tuple(schema.required),) if isinstance(schema, JsonSchemaObject) and schema.required else ()
-        for schema in (get_conditional_schema(parser, obj, "then"), get_conditional_schema(parser, obj, "else"))
+    pair = _conditional_pair(
+        parser,
+        obj,
+        names_by_property,
+        lambda b: required_group_input_names(parser, (tuple(b.required),), names_by_property) if b.required else (),
     )
-    if not then_groups and not else_groups:
-        return
-
-    rule = ConditionalRequiredRule(
-        condition=_condition_input_names(predicate, names_by_property),
-        then_groups=required_group_input_names(parser, then_groups, names_by_property),
-        else_groups=required_group_input_names(parser, else_groups, names_by_property),
-    )
-    _add_rule(parser, parser._schema_runtime_validation(reference_path).conditional_required, rule)
+    if pair is not None:
+        _add_rule(
+            parser,
+            parser._schema_runtime_validation(reference_path).conditional_required,
+            ConditionalRequiredRule(*pair),
+        )
 
 
 def add_conditional_group_rules_validator(
@@ -1954,25 +1933,19 @@ def _conditional_group_rules(
     They are the rules of each branch besides its own ``required`` (``_branch_group_rules``), and with
     ``own_required`` that ``required`` too, which a model's conditional required rule checks otherwise.
     """
-    if (predicate := get_conditional_predicate(parser, source)) is None:
-        return None
-    then_rules, else_rules = (
-        tuple(
+    pair = _conditional_pair(
+        parser,
+        source,
+        names_by_property,
+        lambda branch: tuple(
             (keyword, required_group_input_names(parser, groups, names_by_property))
             for keyword, groups in (
                 *((("required", (tuple(branch.required),)),) if own_required and branch.required else ()),
                 *_branch_group_rules(parser, branch),
             )
-        )
-        if isinstance(branch := get_conditional_schema(parser, source, keyword), JsonSchemaObject)
-        else ()
-        for keyword in ("then", "else")
+        ),
     )
-    if not then_rules and not else_rules:
-        return None
-    return ConditionalGroupRules(
-        condition=_condition_input_names(predicate, names_by_property), then_rules=then_rules, else_rules=else_rules
-    )
+    return ConditionalGroupRules(*pair) if pair is not None else None
 
 
 def add_schema_validators(  # noqa: PLR0917
@@ -2221,23 +2194,15 @@ def add_conditional_bounds_validator(
     class still checks the base's. The condition is that of the conditional required rule; rules are told apart by
     what they write (``_add_rule``), where a boolean is no number.
     """
+    extract = partial(_branch_bounds, parser, names_by_property=names_by_property)
     for source in iter_schema_validation_sources(parser, obj):
-        if (predicate := get_conditional_predicate(parser, source)) is None:
-            continue
-        then_bounds, else_bounds = (
-            _branch_bounds(parser, branch, names_by_property)
-            if isinstance(branch := get_conditional_schema(parser, source, keyword), JsonSchemaObject)
-            else ()
-            for keyword in ("then", "else")
-        )
-        if not then_bounds and not else_bounds:
-            continue
-        rule = ConditionalBoundsRule(
-            condition=_condition_input_names(predicate, names_by_property),
-            then_bounds=then_bounds,
-            else_bounds=else_bounds,
-        )
-        _add_rule(parser, parser._schema_runtime_validation(reference_path).conditional_bounds, rule, stable_repr)
+        if (pair := _conditional_pair(parser, source, names_by_property, extract)) is not None:
+            _add_rule(
+                parser,
+                parser._schema_runtime_validation(reference_path).conditional_bounds,
+                ConditionalBoundsRule(*pair),
+                stable_repr,
+            )
 
 
 def _branch_bounds(

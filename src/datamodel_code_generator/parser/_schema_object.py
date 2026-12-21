@@ -25,7 +25,15 @@ from pydantic_core import core_schema
 from typing_extensions import override
 
 from datamodel_code_generator._format_types import NEWEST_TARGET
-from datamodel_code_generator._json_schema import DEFINITION_KEYS, declared_types, non_null_types, schema_positions
+from datamodel_code_generator._json_schema import (
+    ANNOTATION_KEYWORDS,
+    COMBINATOR_POSITIONS,
+    DEFINITION_KEYS,
+    REFERENCE_KEYWORDS,
+    declared_types,
+    non_null_types,
+    schema_positions,
+)
 from datamodel_code_generator._regex_syntax import read_pattern
 from datamodel_code_generator.parser._null_facts import null_sources, resolve_null_facts
 from datamodel_code_generator.parser._schema_graph import SCHEMA_GRAPH, canonical_ref_spelling, validate_resolved_ref
@@ -50,17 +58,7 @@ JsonSchemaLiteral = Union[bool, int, str]
 _MODELED_POSITIONS = frozenset(schema_positions("modeled"))
 """The subschema keywords ``JsonSchemaObject`` holds as fields."""
 _CONDITIONAL_SCHEMA_KEYWORDS = frozenset(schema_positions("conditional"))
-_ANNOTATION_KEYWORDS = frozenset({
-    "$comment",
-    "default",
-    "deprecated",
-    "description",
-    "example",
-    "examples",
-    "readOnly",
-    "title",
-    "writeOnly",
-})
+_ANNOTATION_KEYWORDS = ANNOTATION_KEYWORDS
 _FALSE_ALL_OF_KEYWORDS = _ANNOTATION_KEYWORDS | {"allOf"}
 _COPIED_NULLABLE_KEY = "_copied_nullable"
 _NULLABLE_TYPE_LIST_KEY = "_nullable_type_list"
@@ -247,7 +245,7 @@ class Discriminator(BaseModel):
     mapping: Optional[dict[str, str]] = None
 
 
-_REF_KEYWORDS: Final = ("$ref", "$dynamicRef", "$recursiveRef")
+_REF_KEYWORDS: Final = REFERENCE_KEYWORDS
 _IN_PLACE_APPLICATOR_KEYWORDS: Final = frozenset({
     *schema_positions("in-place", without=("then", "else", "extends")),
     *_REF_KEYWORDS,
@@ -785,11 +783,7 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
         member or a ``$dynamicRef`` or ``$recursiveRef`` member the site is no such form, and neither where more than
         one member writes keywords. The member is None for ``true`` and members that write metadata only.
         """
-        combinators = [
-            (keyword, members)
-            for keyword, members in (("allOf", self.allOf), ("anyOf", self.anyOf), ("oneOf", self.oneOf))
-            if members
-        ]
+        combinators = [(keyword, members) for keyword in COMBINATOR_POSITIONS if (members := getattr(self, keyword))]
         if len(combinators) != 1 or self.ref or self.properties or self.discriminator:
             return None
         ((keyword, members),) = combinators

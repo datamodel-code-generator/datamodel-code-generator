@@ -326,6 +326,18 @@ NAMESPACE_DEFINITION_KEYS: Final = DEFINITION_KEYS[::-1]
 """The definition keywords in the order namespaces of definitions are read: ``definitions`` first (#3445)."""
 INSTANCE_DATA_KEYWORDS: Final = frozenset({"const", "default", "enum", "example", "examples"})
 """The keywords whose values are instance data, never subschemas, whatever JSON objects they hold."""
+REFERENCE_KEYWORDS: Final = ("$ref", "$dynamicRef", "$recursiveRef")
+ANNOTATION_KEYWORDS: Final = frozenset({
+    "$comment",
+    "default",
+    "deprecated",
+    "description",
+    "example",
+    "examples",
+    "readOnly",
+    "title",
+    "writeOnly",
+})
 _UNTYPED_MODEL_POSITIONS: Final = ("additionalItems", "unevaluatedItems", "unevaluatedProperties", "propertyNames")
 MODEL_VALUE_POSITIONS: Final = schema_positions("modeled", without=_UNTYPED_MODEL_POSITIONS)
 """The positions whose schemas make up the values of a schema: its branches, items and properties.

@@ -19,6 +19,7 @@ from datamodel_code_generator._json_pointer import decode_token, fragment_pointe
 from datamodel_code_generator._json_schema import (
     INSTANCE_DATA_KEYWORDS,
     MODELED_SCHEMA_MAPS,
+    REFERENCE_KEYWORDS,
     SCHEMA_MAP_KEYS,
     SCHEMA_POSITIONS,
     admitted_types,
@@ -51,14 +52,14 @@ def _merges_ref_siblings(obj: JsonSchemaObject) -> bool:
     return obj.has_ref_with_schema_keywords and not obj.is_ref_with_nullable_only
 
 
-class _RefSiblingsMerger(Protocol):
+class _RefSiblingsMergerHost(Protocol):
     """What ``with_ref_siblings`` reads of the parser."""
 
     def _merge_ref_with_schema(self, obj: JsonSchemaObject, where: str | None = None) -> JsonSchemaObject:
         """Return the schema a ``$ref`` names merged with the sibling keywords of the reference."""
 
 
-def _with_ref_siblings(parser: _RefSiblingsMerger, schema: JsonSchemaObject) -> JsonSchemaObject:
+def _with_ref_siblings(parser: _RefSiblingsMergerHost, schema: JsonSchemaObject) -> JsonSchemaObject:
     """Return ``schema`` merged with the keywords beside its `$ref` where they are parts of it, else itself."""
     return parser._merge_ref_with_schema(schema) if _merges_ref_siblings(schema) else schema
 
@@ -131,7 +132,7 @@ def _schema_keywords(schema: object) -> dict[str, Any] | None:
 
 
 def _writes_reference(keywords: dict[str, Any]) -> bool:
-    return any(keyword in keywords for keyword in ("$ref", "$dynamicRef", "$recursiveRef"))
+    return any(keyword in keywords for keyword in REFERENCE_KEYWORDS)
 
 
 def _schema_implies(declared: object, other: object, *, same_document: bool) -> bool:
@@ -195,7 +196,7 @@ def _keyword_implies(keyword: str, declared: dict[str, Any], other: dict[str, An
     return _json_literal_values_equal(declared_value, other_value)
 
 
-class _IntersectionReader(Protocol):
+class _IntersectionReaderHost(Protocol):
     """What ``_intersect_parts`` reads of the parser."""
 
     @property
@@ -207,7 +208,7 @@ class _IntersectionReader(Protocol):
 
 
 def _intersect_parts(
-    parser: _IntersectionReader,
+    parser: _IntersectionReaderHost,
     dumps: Sequence[Mapping[str, Any]],
     row: dict[str, Any],
     *,
