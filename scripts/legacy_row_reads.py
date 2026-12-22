@@ -49,7 +49,7 @@ from typing import TYPE_CHECKING, Final, Literal, TypeAlias
 
 import datamodel_code_generator
 from datamodel_code_generator.__main__ import main
-from scripts._source_model import SourceModule, SourceTree
+from scripts._source_model import SourceModule, SourceTree, nested_name
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Generator, Iterable, Mapping, Sequence
@@ -104,6 +104,8 @@ _HANDING: Final = (ast.Compare, ast.MatchValue, ast.keyword, ast.Call)
 
 Line = tuple[str, int]
 """A line of the package: the file name its code objects carry, and the line number."""
+Reader = tuple[str, str]
+"""A function of the package: the file name its code objects carry, and its nested name (`nested_name`)."""
 RowSites = dict[SiteKind, set[Line]]
 
 
@@ -278,9 +280,26 @@ def untested_rows(sites: Mapping[str, Mapping[SiteKind, frozenset[Line]]]) -> di
     }
 
 
+def reading_functions_of(root: Path, package: str) -> Mapping[str, frozenset[Reader]]:
+    """Return the functions that hold the lines reading each row a package under ``root`` names (`reading_lines_of`).
+
+    A line belongs to the innermost ``def`` or ``class`` around it: a lambda or a comprehension reads in the function
+    that holds it, a nested function reads apart from its parent, and module level is one reader per file (``""``).
+    """
+    tree = SourceTree(root, [package], verify=False)
+    names = {str(path): name for name, path in tree.paths.items()}
+    return MappingProxyType({
+        row: frozenset((filename, nested_name(tree.module(names[filename]).owner(line, 0))) for filename, line in lines)
+        for row, lines in _reading_lines(_tree_sites(tree)).items()
+    })
+
+
 def reading_sites_of(root: Path, package: str) -> Mapping[str, Mapping[SiteKind, frozenset[Line]]]:
     """Return the sites of each row a package under ``root`` names, by kind (none for a row named nowhere so)."""
-    tree = SourceTree(root, [package], verify=False)
+    return _tree_sites(SourceTree(root, [package], verify=False))
+
+
+def _tree_sites(tree: SourceTree) -> Mapping[str, Mapping[SiteKind, frozenset[Line]]]:
     texts = {name: path.read_text(encoding="utf-8") for name, path in tree.paths.items()}
     modules = {
         name: _Module(tree.module(name), str(tree.paths[name])) for name, text in texts.items() if "legacy" in text

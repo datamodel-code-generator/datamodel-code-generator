@@ -48,6 +48,11 @@ the area is ``src``, ``tests``, ``scripts`` or ``other``; keys of configuration 
   ``comment:plain@src`` the other plain comments (a directive such as ``noqa``, a pragma, a type ignore, a shebang or
   an encoding line is none). A comment that explains a hard line is legitimate, so the budget is today's count, paid
   by turning another comment into a docstring.
+- ``legacy-row-reading-functions@src``: for each ``legacy-*`` row the package names, the functions beyond the first
+  that hold its reading lines (`reading_functions_of` of `scripts/legacy_row_reads.py`: a line belongs to the innermost
+  ``def`` or ``class`` around it, a lambda or a comprehension to the function that holds it, module level to one reader
+  per file). A row is decided in one function, which hands the reading on as a value. Each site is the row with the
+  functions that read it, so that a rise names them. It may stay or fall, never rise: the base is the budget.
 - ``expected:env-override`` and ``expected:conditional``: the ``.refs`` lines that carry an environment predicate
   (``@...``) and those marked conditional (``?``), per sidecar. They are reported in the table and never fail.
 - Entries: ty rules below error, coverage ``omit`` and ``exclude`` lists (by text), pytest ``ignore`` warning filters
@@ -137,6 +142,7 @@ from scripts._source_model import SourceModule
 from scripts.check_source_rules import CHECKOUT_INPUTS, RULES, Models
 from scripts.check_source_rules import Tree as SourceTree
 from scripts.check_source_rules import run as run_source_rules
+from scripts.legacy_row_reads import PACKAGE, reading_functions_of
 from tests.units import (
     RefLine,
     RefsIndex,
@@ -423,6 +429,7 @@ COMMENT_DIRECTIVE = re.compile(
 
 Comments the source model reports as suppressions (``noqa``, ``pragma``, ``ruff:``, type ignores) are directives too.
 """
+LEGACY_ROW_READERS = "legacy-row-reading-functions@src"
 REPORT_ONLY = frozenset({"expected"})
 """The kinds of keys that are reported in the table and never fail."""
 ADVICE = {
@@ -466,6 +473,10 @@ ADVICE = {
         "Name no stored output: call the assert helper without an expected path or directory, run the test and commit "
         "what pytest writes (AGENTS.md, Tests); `name=` for a second output stays inside the derived name. A path, a "
         "case list or a helper that makes the stored name is the same thing."
+    ),
+    "legacy-row-reading-functions": (
+        "A legacy row is read in one function: decide there and hand the reading on as a value (a parameter, a policy "
+        "row or a Literal), instead of testing the row in another function."
     ),
     "coverage-config": "An omitted or excluded file is never measured: reach it with tests instead.",
     "ty-config": "A ty rule set below error hides its findings: fix them and keep the rule an error.",
@@ -1334,6 +1345,14 @@ def _named_output_tally(tally: Tally, root: Path) -> None:
                 tally.add("named-stored-output@tests", sidecar.relative_to(root).as_posix())
 
 
+def _legacy_row_tally(tally: Tally, root: Path) -> None:
+    """Count the functions beyond the first that read each legacy row of the package, the row and its readers a site."""
+    for row, readers in sorted(reading_functions_of(root / "src", PACKAGE).items()):
+        named = sorted(f"{Path(path).relative_to(root).as_posix()} {name or '<module>'}" for path, name in readers)
+        for _ in named[1:]:
+            tally.add(LEGACY_ROW_READERS, f"{row} (read in {', '.join(named)})")
+
+
 def _source_rule_tally(tally: Tally, root: Path, files: list[str]) -> None:
     tree = SourceTree(root, frozenset(files))
     findings = run_source_rules(tree, SOURCE_RULES, None)
@@ -1382,6 +1401,7 @@ def count_tree(
     _config_tally(tally, root, pyproject)
     _stored_list_tally(tally, root, historical=historical)
     _named_output_tally(tally, root)
+    _legacy_row_tally(tally, root)
     _source_rule_tally(tally, root, files)
     return tally
 

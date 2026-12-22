@@ -257,9 +257,10 @@ COUNTER = {
     "scripts/_source_model.py": (ROOT / "scripts/_source_model.py").read_text(encoding="utf-8"),
     "scripts/check_source_rules.py": (ROOT / "scripts/check_source_rules.py").read_text(encoding="utf-8"),
     "scripts/_ci_lanes.py": (ROOT / "scripts/_ci_lanes.py").read_text(encoding="utf-8"),
+    "scripts/legacy_row_reads.py": (ROOT / "scripts/legacy_row_reads.py").read_text(encoding="utf-8"),
     "tests/units.py": (ROOT / "tests/units.py").read_text(encoding="utf-8"),
 }
-"""The counter and the modules it reads Python, source rules, lanes and ``.refs`` files with, for a copy."""
+"""The counter and the modules it reads Python, source rules, lanes, legacy rows and ``.refs`` with, for a copy."""
 
 
 def _refs(*lines: tuple[str, str, str, str]) -> str:
@@ -485,6 +486,27 @@ TY_IGNORES = FUTURE + "\nvalue = f()  # ty: ignore[{one}, {two}]\n"
 """A module with one ``ty:`` ignore listing two rules, which the format fills in with the names to write."""
 TY_OLD_NAMES = TY_IGNORES.format(one="unresolved-attribute", two="invalid-return-type")
 TY_NEW_NAMES = TY_IGNORES.format(one="missing-attribute", two="invalid-explicit-return")
+LEGACY_READERS = (
+    FUTURE
+    + """
+
+def decide(row: str) -> bool:
+    return row == "legacy-kept-form"
+
+
+class Writer:
+    def write(self, row: str, *, kept: bool) -> str:
+        return "old" if {write} else row
+
+
+def other(row: str) -> str:
+    return "old" if {other} else row
+"""
+)
+"""A module that decides a legacy row in ``decide``; the format says whether ``Writer.write`` and ``other`` test it."""
+ONE_READER = {f"{PACKAGE}/rows.py": LEGACY_READERS.format(write="kept", other="not row")}
+WRITER_READS = {f"{PACKAGE}/rows.py": LEGACY_READERS.format(write='row == "legacy-kept-form"', other="not row")}
+OTHER_READS = {f"{PACKAGE}/rows.py": LEGACY_READERS.format(write="kept", other='row == "legacy-kept-form"')}
 CASES = {
     "unchanged": {"base": COUNTER, "head": {}},
     "approved-rise": {
@@ -538,6 +560,9 @@ CASES = {
         "head": {"tests/test_a.refs": DERIVED_REFS},
         "args": ["--enforce"],
     },
+    "legacy-row-second-reader": {"base": ONE_READER, "head": WRITER_READS, "args": ["--enforce"]},
+    "legacy-row-reader-moved": {"base": WRITER_READS, "head": OTHER_READS, "args": ["--enforce"]},
+    "legacy-row-reader-gone": {"base": WRITER_READS, "head": ONE_READER, "args": ["--enforce"]},
     "stopgap-comments": {"head": {"src/pkg/c.py": COMMENTS}, "args": ["--enforce"]},
     "stopgap-comments-moved": {
         "base": {"src/pkg/c.py": COMMENTS},
