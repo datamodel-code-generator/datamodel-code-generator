@@ -2606,6 +2606,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             "distribute_allof_over_object_branches": self.config.distribute_allof_over_object_branches,
             "intersect_merged_allof_members": self.config.intersect_merged_allof_members,
             "read_allof_parents_as_their_models": self.config.read_allof_parents_as_their_models,
+            "keep_allof_member_annotations": self.config.keep_allof_member_annotations,
         }
         return kept_legacy_rows({**options, **implied_options(options)})
 

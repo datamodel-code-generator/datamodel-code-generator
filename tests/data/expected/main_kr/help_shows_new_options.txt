@@ -459,6 +459,19 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         wins, another member's `enum` is dropped, the map
                         becomes a model without fields and the keyword is
                         checked on the decoded value, as in 0.100.0
+  --keep-allof-member-annotations, --no-keep-allof-member-annotations
+                        Keep what an `allOf` member that writes only
+                        annotations says about the schema it sits in: its
+                        `description`, `default`, `examples`, `example`,
+                        `deprecated`, `readOnly` and `writeOnly` fill the
+                        allOf where the allOf does not write them itself.
+                        `allOf: [{$ref: Id}, {description: The owner.}]` then
+                        describes the property, a `default` written this way
+                        is the property's default, and `readOnly` or
+                        `writeOnly` written this way splits request and
+                        response models. Without it these members are not read
+                        where the allOf is read as its one member or as a
+                        reference, as in 0.115.0
   --keep-constrained-map-roots-as-classes, --no-keep-constrained-map-roots-as-classes
                         Under --use-root-model-type-alias, write a root model
                         of an object map that the alias form cannot write,

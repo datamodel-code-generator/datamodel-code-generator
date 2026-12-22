@@ -282,6 +282,7 @@ class ConfigFields(TypedDict):
     read_allof_parents_as_their_models: NotRequired[bool]
     read_allof_parents_in_mro_order: NotRequired[bool]
     read_inherited_property_schemas_in_mro_order: NotRequired[bool]
+    keep_allof_member_annotations: NotRequired[bool]
     read_nullable_beside_type_list: NotRequired[bool]
     keep_null_of_nullable_items: NotRequired[bool]
     keep_field_defaults_off_branch_roots: NotRequired[bool]

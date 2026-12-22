@@ -60,6 +60,7 @@ from datamodel_code_generator.parser._passes.imports import alias_loop_failure
 from datamodel_code_generator.parser._schema_object import (
     _MODELED_POSITIONS,
     JsonSchemaObject,
+    _dump_without_keywords,
     _is_false_all_of,
     _located,
     _named_path,
@@ -110,6 +111,8 @@ _ALL_OF_PARTS: Final = "its allOf members and its own keywords"
 """The parts the unsatisfiable warning names for an allOf site no value satisfies."""
 _ALL_OF_MEMBER_ANNOTATIONS: Final = frozenset({"description", "default", "examples", "deprecated"})
 """The annotations an allOf site takes from its members when it does not write them itself."""
+_ALL_OF_MEMBER_SITE_ANNOTATIONS: Final = _ALL_OF_MEMBER_ANNOTATIONS | {"example", "readOnly", "writeOnly"}
+"""The annotations an allOf site takes from its members that write nothing else (``member_annotations_site``)."""
 _OBJECT_KEYWORDS: Final = frozenset({*schema_positions("object"), "required", "minProperties", "maxProperties"})
 """The keywords that constrain objects only, which the values beside the object branches of an allOf do not meet."""
 _ValueConjunction: TypeAlias = tuple[tuple[JsonSchemaObject, ...], tuple[str, ...]]
@@ -2293,14 +2296,46 @@ def array_all_of_site_schema(parser: AllOfValuesHost, obj: JsonSchemaObject) -> 
     return value.with_schema_location(obj.schema_location)
 
 
+def member_annotations_site(parser: AllOfValuesHost, obj: JsonSchemaObject) -> JsonSchemaObject:
+    """Return ``obj`` with the annotations of its allOf members that write nothing else, where it writes none.
+
+    A member without ``$ref`` that writes only metadata gives its ``_ALL_OF_MEMBER_SITE_ANNOTATIONS``, those its
+    extension keywords hold (``deprecated``) too; the first member that writes one fills it, and the site's own keyword
+    wins. A keyword laid on the site leaves the member it came from, so that a merge of the site with its members reads
+    it once; the member stays in ``allOf``. Where no member gives an annotation the site writes none of, ``obj`` itself
+    is returned and the site is not dumped.
+    """
+    laid: dict[str, object] = {}
+    givers: dict[int, dict[str, object]] = {}
+    free = _ALL_OF_MEMBER_SITE_ANNOTATIONS - obj.model_fields_set - obj.extras.keys()
+    for index, member in enumerate(obj.allOf):
+        if not isinstance(member, JsonSchemaObject) or member.ref or member.writes_schema_keywords:
+            continue
+        row = {**member.extras, **_dump(member, include=free)}
+        if given := {key: value for key, value in row.items() if key in free}:
+            laid |= given
+            free -= given.keys()
+            givers[index] = _dump_without_keywords(member, given)
+    if not givers:
+        return obj
+    own = _dump(obj)
+    for index, row in givers.items():
+        own["allOf"][index] = row
+    return schema_of_row(parser, own | laid).with_schema_location(obj.schema_location)
+
+
 def site_schema(
     parser: AllOfValuesHost, obj: JsonSchemaObject, *, merge_ref_siblings: bool = False
 ) -> JsonSchemaObject:
     """Return ``obj`` as a site reads it: an array ``allOf`` as one value schema, a false allOf as ``false``.
 
-    A one-member combinator is first read as its member (``one_member_site_schema``). With ``merge_ref_siblings``, a
-    ``$ref`` whose sibling keywords are parts of it is merged with them first.
+    Under --keep-allof-member-annotations the annotations of its allOf members that write nothing else are first laid
+    on the site (``member_annotations_site``); without it the row ``legacy-all-of-member-annotations-dropped`` keeps
+    ``obj``. A one-member combinator is then read as its member (``one_member_site_schema``). With
+    ``merge_ref_siblings``, a ``$ref`` whose sibling keywords are parts of it is merged with them first.
     """
+    if not _keeps(parser, "legacy-all-of-member-annotations-dropped"):
+        obj = member_annotations_site(parser, obj)
     site = array_all_of_site_schema(parser, one_member_site_schema(parser, obj))
     if merge_ref_siblings:
         site = _with_ref_siblings(parser, site)

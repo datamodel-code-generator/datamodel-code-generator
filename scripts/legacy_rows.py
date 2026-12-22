@@ -2855,6 +2855,19 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         option="--use-x-python-type-for-every-object",
     ),
+    LegacyRow(
+        "legacy-all-of-member-annotations-dropped",
+        (
+            "without `--keep-allof-member-annotations`, an allOf member that writes only annotations is not read where "
+            "the allOf is read as its one member or as a reference: its description, default, examples, deprecated, "
+            "readOnly and writeOnly are dropped (`parser/_all_of_values.py:site_schema`)"
+        ),
+        witness=(
+            "--input tests/data/openapi/allof_member_annotations/api.yaml --input-file-type openapi --formatters "
+            "builtin"
+        ),
+        option="--keep-allof-member-annotations",
+    ),
 )
 """Every ``legacy-*`` row of ``src/``, in the order of the page table."""
 

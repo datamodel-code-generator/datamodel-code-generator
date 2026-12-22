@@ -1,0 +1,159 @@
+openapi: 3.0.3
+info:
+  title: allOf members that write only annotations, at each target and position
+  version: "1"
+paths:
+  /shapes/{code}:
+    get:
+      operationId: getShape
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Code'
+              - description: The code of the shape.
+        - name: kind
+          in: query
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Kind'
+                  - default: a
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Shape'
+                  - description: The shape read.
+  /shapes:
+    post:
+      operationId: postShape
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/Code'
+                - description: The code of the shape to write.
+                  examples: [abc]
+      responses:
+        "200":
+          description: ok
+components:
+  schemas:
+    Code:
+      type: string
+      maxLength: 5
+    Kind:
+      type: string
+      enum: [a, b]
+    Codes:
+      type: array
+      items:
+        type: string
+    Shape:
+      type: object
+      properties:
+        code:
+          type: string
+    CodeAlias:
+      allOf:
+        - $ref: '#/components/schemas/Code'
+        - description: A code.
+          examples: [abc]
+    KindAlias:
+      allOf:
+        - $ref: '#/components/schemas/Kind'
+        - description: A kind.
+    CodesAlias:
+      allOf:
+        - $ref: '#/components/schemas/Codes'
+        - description: Some codes.
+    ShapeAlias:
+      allOf:
+        - $ref: '#/components/schemas/Shape'
+        - description: A shape.
+    Holder:
+      type: object
+      properties:
+        code:
+          allOf:
+            - $ref: '#/components/schemas/Code'
+            - description: A code.
+        kind:
+          allOf:
+            - $ref: '#/components/schemas/Kind'
+            - description: A kind.
+              default: b
+        codes:
+          allOf:
+            - $ref: '#/components/schemas/Codes'
+            - description: Some codes.
+              examples: [[x, y]]
+        shape:
+          allOf:
+            - $ref: '#/components/schemas/Shape'
+            - description: A shape.
+              deprecated: true
+        bounded:
+          allOf:
+            - type: string
+              maxLength: 5
+            - description: A bounded text.
+              example: abc
+        by_key:
+          type: object
+          additionalProperties:
+            allOf:
+              - $ref: '#/components/schemas/Code'
+              - description: A code by its key.
+        by_pattern:
+          type: object
+          patternProperties:
+            '^c':
+              allOf:
+                - type: string
+                  maxLength: 5
+                - description: A code by its pattern.
+        listed:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/Shape'
+              - description: A listed shape.
+        ref_member:
+          allOf:
+            - $ref: '#/components/schemas/Code'
+            - $ref: '#/components/schemas/Code'
+              description: Not read, the member writes a reference.
+        keyword_member:
+          allOf:
+            - $ref: '#/components/schemas/Code'
+            - minLength: 1
+              description: Not read, the member writes a keyword.
+        boolean_member:
+          allOf:
+            - $ref: '#/components/schemas/Code'
+            - true
+        own_wins:
+          description: The description of the site.
+          allOf:
+            - $ref: '#/components/schemas/Code'
+            - description: Not read, the site writes its own.
+        own_and_member:
+          description: The description of the site.
+          allOf:
+            - $ref: '#/components/schemas/Code'
+            - description: Not read, the site writes its own.
+              default: abc
+        first_wins:
+          allOf:
+            - $ref: '#/components/schemas/Code'
+            - description: The first description.
+            - description: The second description.

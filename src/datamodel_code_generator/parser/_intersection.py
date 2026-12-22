@@ -269,6 +269,13 @@ LEGACY_ROWS: Final[Mapping[str, Mapping[str, str]]] = {
             "checked on the decoded value"
         ),
     },
+    "keep_allof_member_annotations": {
+        "legacy-all-of-member-annotations-dropped": (
+            "an allOf member that writes only annotations is not read where the allOf is read as its one member or as "
+            "a reference: its `description`, `default`, `examples`, `example`, `deprecated`, `readOnly` and "
+            "`writeOnly` are dropped"
+        ),
+    },
 }
 """The rows of the output of an earlier release where parts meet, by the option whose off state they are."""
 

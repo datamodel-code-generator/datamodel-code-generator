@@ -1471,6 +1471,16 @@ OPTIONS: Final[tuple[Option, ...]] = (
         "declaration is looked up in the allOf members as written, and under --intersect-combined-schema-keywords such "
         "a field can lose its description or its constraints or become Any, as in 0.96.0",
     ),
+    toggle(
+        Section.TYPING,
+        "--keep-allof-member-annotations",
+        help="Keep what an `allOf` member that writes only annotations says about the schema it sits in: its "
+        "`description`, `default`, `examples`, `example`, `deprecated`, `readOnly` and `writeOnly` fill the allOf "
+        "where the allOf does not write them itself. `allOf: [{$ref: Id}, {description: The owner.}]` then describes "
+        "the property, a `default` written this way is the property's default, and `readOnly` or `writeOnly` written "
+        "this way splits request and response models. Without it these members are not read where the allOf is read "
+        "as its one member or as a reference, as in 0.115.0",
+    ),
     flag((Section.TYPING, _C.FIELD), "--field-constraints", help="Use field constraints and not con* annotations"),
     toggle(
         (Section.TYPING, _C.FIELD),
