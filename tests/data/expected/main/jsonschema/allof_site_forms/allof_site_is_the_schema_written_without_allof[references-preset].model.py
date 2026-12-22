@@ -220,7 +220,7 @@ class References(BaseModel):
     alias_named: Annotated[
         str | None,
         Field(
-            deprecated=True, description='An earlier name.', max_length=8, min_length=1
+            description='An earlier name.', examples=['Al'], max_length=8, min_length=1
         ),
     ] = None
     alias: Annotated[

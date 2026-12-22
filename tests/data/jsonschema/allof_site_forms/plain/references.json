@@ -784,7 +784,9 @@
     },
     "Alias": {
       "description": "An earlier name.",
-      "deprecated": true,
+      "examples": [
+        "Al"
+      ],
       "$ref": "#/$defs/Nick"
     }
   }

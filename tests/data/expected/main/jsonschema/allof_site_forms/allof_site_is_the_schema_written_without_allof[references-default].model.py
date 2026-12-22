@@ -163,9 +163,7 @@ class Text(RootModel[str | None]):
 
 
 class Alias(RootModel[Nick]):
-    root: Nick = Field(
-        ..., description='An earlier name.', json_schema_extra={'deprecated': True}
-    )
+    root: Nick = Field(..., description='An earlier name.', examples=['Al'])
 
 
 class References(BaseModel):

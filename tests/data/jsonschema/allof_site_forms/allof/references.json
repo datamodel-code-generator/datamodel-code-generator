@@ -1313,7 +1313,9 @@
               "$ref": "#/$defs/Nick"
             }
           ],
-          "deprecated": true
+          "examples": [
+            "Al"
+          ]
         }
       ]
     }

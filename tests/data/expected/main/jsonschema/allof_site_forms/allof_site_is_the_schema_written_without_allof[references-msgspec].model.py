@@ -169,7 +169,9 @@ Codes: TypeAlias = list[Code]
 Text: TypeAlias = str | None
 
 
-Alias: TypeAlias = Annotated[Nick, Meta(description='An earlier name.')]
+Alias: TypeAlias = Annotated[
+    Nick, Meta(description='An earlier name.', examples=['Al'])
+]
 
 
 class References(Struct):
