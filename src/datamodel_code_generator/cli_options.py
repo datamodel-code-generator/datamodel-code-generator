@@ -147,7 +147,7 @@ def _documented_options(options: tuple[Option, ...]) -> dict[str, CLIOptionMeta]
     A row documents the canonical one of its flags and, for a flag with a --no- form, that form (only that form when
     ``meta_on_negative_only``), unless the manual documents it. Its category is that of its help section unless the
     row names another, and a group takes the topic of its category unless the row names one. The relations of a row
-    start from its positive flag, which also implies the option it turns on (``IMPLIED_OPTIONS``); every spelling of a
+    start from its positive flag, which also implies the options it turns on (``IMPLIED_OPTIONS``); every spelling of a
     target's option requires the option that selects the target, which requires the options and an input kind the
     target needs (``TARGET_REQUIRED_OPTIONS``, ``TARGET_INPUTS``; the kind as the value where the target reads one).
     An option is deprecated, with its message, when the deprecation registry has an entry for it.
@@ -158,7 +158,7 @@ def _documented_options(options: tuple[Option, ...]) -> dict[str, CLIOptionMeta]
         for option in options
         if (selector := option.flags[0]) in prefixes
     }
-    implied = {option_flag(option): option_flag(other) for option, other in IMPLIED_OPTIONS.items()}
+    implied = {option_flag(option): tuple(map(option_flag, others)) for option, others in IMPLIED_OPTIONS.items()}
     needs = {  # what each option that selects a target requires
         (flag := option_flag(field)): (
             *(
@@ -191,8 +191,8 @@ def _documented_options(options: tuple[Option, ...]) -> dict[str, CLIOptionMeta]
             if target is not None:
                 selector, values = target
                 requires = (*requires, CLIOptionRelation(selector, message=f"`{spelling}` requires {values}."))
-            if spelling == name and name in implied:
-                implies = (*implies, CLIOptionRelation(implied[name], value=True))
+            if spelling == name:
+                implies = (*implies, *(CLIOptionRelation(other, value=True) for other in implied.get(name, ())))
             documented[spelling] = CLIOptionMeta(
                 spelling,
                 category,
