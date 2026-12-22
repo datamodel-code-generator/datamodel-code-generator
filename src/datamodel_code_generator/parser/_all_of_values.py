@@ -113,6 +113,8 @@ _ALL_OF_MEMBER_ANNOTATIONS: Final = frozenset({"description", "default", "exampl
 """The annotations an allOf site takes from its members when it does not write them itself."""
 _ALL_OF_MEMBER_SITE_ANNOTATIONS: Final = _ALL_OF_MEMBER_ANNOTATIONS | {"example", "readOnly", "writeOnly"}
 """The annotations an allOf site takes from its members that write nothing else (``member_annotations_site``)."""
+_ALL_OF_MEMBER_RULE_EXTRAS: Final = _ALL_OF_VALUE_PART_EXCLUDED_EXTRAS | {"dependencies", "extends"}
+"""The extras that make an allOf member more than its annotations, such as the ``not`` or ``if`` it describes."""
 _OBJECT_KEYWORDS: Final = frozenset({*schema_positions("object"), "required", "minProperties", "maxProperties"})
 """The keywords that constrain objects only, which the values beside the object branches of an allOf do not meet."""
 _ValueConjunction: TypeAlias = tuple[tuple[JsonSchemaObject, ...], tuple[str, ...]]
@@ -2300,16 +2302,22 @@ def member_annotations_site(parser: AllOfValuesHost, obj: JsonSchemaObject) -> J
     """Return ``obj`` with the annotations of its allOf members that write nothing else, where it writes none.
 
     A member without ``$ref`` that writes only metadata gives its ``_ALL_OF_MEMBER_SITE_ANNOTATIONS``, those its
-    extension keywords hold (``deprecated``) too; the first member that writes one fills it, and the site's own keyword
-    wins. A keyword laid on the site leaves the member it came from, so that a merge of the site with its members reads
-    it once; the member stays in ``allOf``. Where no member gives an annotation the site writes none of, ``obj`` itself
-    is returned and the site is not dumped.
+    extension keywords hold (``deprecated``) too; one that writes a rule there (``_ALL_OF_MEMBER_RULE_EXTRAS``)
+    describes that rule and gives none. The first member that writes one fills it, and the site's own keyword wins. A
+    keyword laid on the site leaves the member it came from, so that a merge of the site with its members reads it
+    once; the member stays in ``allOf``. Where no member gives an annotation the site writes none of, ``obj`` itself is
+    returned and the site is not dumped.
     """
     laid: dict[str, object] = {}
     givers: dict[int, dict[str, object]] = {}
     free = _ALL_OF_MEMBER_SITE_ANNOTATIONS - obj.model_fields_set - obj.extras.keys()
     for index, member in enumerate(obj.allOf):
-        if not isinstance(member, JsonSchemaObject) or member.ref or member.writes_schema_keywords:
+        if (
+            not isinstance(member, JsonSchemaObject)
+            or member.ref
+            or member.writes_schema_keywords
+            or not _ALL_OF_MEMBER_RULE_EXTRAS.isdisjoint(member.extras)
+        ):
             continue
         row = {**member.extras, **_dump(member, include=free)}
         if given := {key: value for key, value in row.items() if key in free}:

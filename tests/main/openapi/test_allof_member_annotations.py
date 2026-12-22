@@ -84,9 +84,9 @@ def test_allof_member_annotations_at_each_site(output_file: Path, arg_set: str, 
     value, a pattern property value and an array item, and the operations in a path parameter, a parameter's content,
     a request body and a response body. ``CodeAlias`` and the request body have an ``examples`` member, whose list is
     written once where the site is merged with its members. A member that writes a ``$ref`` (``ref_member``) or another
-    keyword (``keyword_member``) is not read, nor a boolean member (``boolean_member``); the site's own annotation wins
-    (``own_wins``, ``own_and_member``, whose member still gives the default) and of two members the first that writes a
-    keyword gives it (``first_wins``).
+    keyword (``keyword_member``, and ``rule_member``, whose annotations are those of its ``not``) is not read, nor a
+    boolean member (``boolean_member``); the site's own annotation wins (``own_wins``, ``own_and_member``, whose member
+    still gives the default) and of two members the first that writes a keyword gives it (``first_wins``).
 
     ``NestedAlias``, ``nested_default``, ``nested_ref`` and ``nested_in_one_of`` write the member in the allOf of a
     one-member combinator, and ``bounded_alias`` in the referenced ``CodeAlias``, whose allOf is merged with the bound

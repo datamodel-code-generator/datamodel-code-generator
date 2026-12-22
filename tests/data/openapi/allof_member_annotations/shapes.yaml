@@ -142,6 +142,13 @@ components:
             - $ref: '#/components/schemas/Code'
             - minLength: 1
               description: Not read, the member writes a keyword.
+        rule_member:
+          allOf:
+            - $ref: '#/components/schemas/Code'
+            - not:
+                enum: ['']
+              description: Not read, the member describes what it rules out.
+              default: abc
         boolean_member:
           allOf:
             - $ref: '#/components/schemas/Code'

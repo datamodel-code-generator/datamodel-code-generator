@@ -81,6 +81,7 @@ class Holder(BaseModel):
     listed: list[Shape] | None = None
     ref_member: Code | None = None
     keyword_member: Code | None = None
+    rule_member: Code | None = None
     boolean_member: Code | None = None
     own_wins: Code | None = Field(None, description='The description of the site.')
     own_and_member: Code | None = Field(
