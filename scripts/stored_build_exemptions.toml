@@ -3389,3 +3389,76 @@ objects = ["pkg.animals:Animal"]
 errors = ["TypeError"]
 quote = "msgspec cannot decode the discriminated union Animal: its Struct types Cat, Bird are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_generic_base_class_bases.py::test_generic_base_class_bases"
+params = "*-released"
+kind = "on-purpose"
+objects = ["model:BaseModel", "model:Struct"]
+errors = ["NameBoundTwice"]
+quote = "inherit only the generated base class, as in 0.100.0"
+reason = "released output keeps the import of a base class that the generic base class replaces, also where the generic one takes its name (row legacy-generic-base-drops-configured-bases, #7316)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_generic_base_class_bases.py::test_generic_base_class_bases_in_modules"
+params = "released"
+kind = "on-purpose"
+objects = ["pkg.models:BaseModel", "pkg.things:BaseModel"]
+errors = ["NameBoundTwice"]
+quote = "each module imports the class its model is configured to inherit"
+reason = "released output keeps the import of a base class that the generic base class replaces, also where the generic one takes its name (row legacy-generic-base-drops-configured-bases, #7316)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_generic_base_class_bases.py::test_generic_base_class_alias_beside_other_imports"
+params = "[bm]*"
+kind = "on-purpose"
+objects = ["model:BaseModel", "model:_BaseModel", "model:_Struct"]
+errors = ["NameBoundTwice"]
+quote = "it inherits the class of whichever of the two imports binds the name last"
+reason = "released output keeps the import of the replaced base class, and the generic base class may inherit that class instead of the library's (row legacy-generic-base-names-dropped-class-binding, #7436)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_generic_base_class_bases.py::test_generic_base_class_alias_beside_other_imports"
+params = "kept-base-class-named-like-alias"
+kind = "on-purpose"
+objects = ["model:_BaseModel"]
+errors = ["NameBoundTwice"]
+quote = "the class conflicts with the library base in the bases of"
+reason = "the test records that the module fails at import: --base-class names a class like the alias of the library base, and both imports stay"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_property_count_cross_module_with_generic_base_class"
+kind = "on-purpose"
+objects = [
+    "property_count_cross_module_with_generic_base_class.core_child:BaseModel",
+    "property_count_cross_module_with_generic_base_class.external_core_conditional_child:BaseModel",
+    "property_count_cross_module_with_generic_base_class.external_core_pattern_child:BaseModel",
+    "property_count_cross_module_with_generic_base_class.external_core_required_child:BaseModel",
+    "property_count_cross_module_with_generic_base_class.external_core_unique_child:BaseModel",
+    "property_count_cross_module_with_generic_base_class.property_child:BaseModel",
+    "property_count_cross_module_with_generic_base_class.property_child_conditional:BaseModel",
+    "property_count_cross_module_with_generic_base_class.property_child_conditional_intermediate:BaseModel",
+    "property_count_cross_module_with_generic_base_class.property_child_required:BaseModel",
+    "property_count_cross_module_with_generic_base_class.required_intermediate:BaseModel",
+]
+errors = ["NameBoundTwice"]
+quote = "below that of ``pydantic.BaseModel``, which nothing reads"
+reason = "the import of pydantic.BaseModel is left over; every class inherits the generic base class, as it should"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_additional_import_named_like_model"
+params = "[qu]*"
+kind = "on-purpose"
+objects = ["model:IPv4Address"]
+errors = ["NameBoundTwice"]
+quote = "A model whose module writes no such name keeps its own"
+reason = "every module writes an additional import, and nothing in this one reads it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_submodule_hidden_by_package"
+params = "future-beside-shared-import"
+kind = "on-purpose"
+objects = ["pkg.annotations:Counter"]
+errors = ["NameBoundTwice"]
+quote = "nothing in ``annotations.py`` reads the additional import"
+reason = "every module writes an additional import, and nothing in this one reads it"

@@ -560,6 +560,12 @@ script, its table or a module it judges with (`TRIGGERS` in the script) builds e
 demand. Above `VALUES_LIMIT` changed units a pull request run builds them only and leaves their values to the nightly
 tier. A `.txt` or suffixless stored output whose text starts with the generated header is built too.
 
+Two wrong names build and import, and fail the check too. `NameBoundTwice`: a module binds one name to two classes,
+imports or values, so the later one replaces the earlier one, and what was written for the first gets the second.
+`FieldHidesType`: a field with a value hides the type that an annotation of its Pydantic class names, so
+`date: Optional[date] = None` accepts only `None`. Fix the output. An `[[exempt]]` line (below) covers one only where the
+test says that it pins the name; `--all` fails on such a line once the name is right.
+
 A refusal fails the check unless a fact explains it. Some facts the check reads itself: a module stored without its
 package or the rest of its run (`fragment`; a model output tree that misses a module of its own package is no part, only
 a client or server tree is), a module that the test supplies as a dotted path (`custom_bases.Base`, or `H.N` for a name

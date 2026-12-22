@@ -3735,6 +3735,7 @@ class a later rename moves off its name keeps its name.""",
         ),
         pytest.param(
             "module_named_annotations_beside_shared_import.json",
+            # The class keeps the name ``Counter``, as nothing in ``annotations.py`` reads the additional import.
             "pydantic_v2.BaseModel",
             "3.10",
             ["--additional-imports", "collections.Counter"],
@@ -27212,6 +27213,7 @@ def test_main_jsonschema_runtime_root_merges_generic_base_config(output_dir: Pat
 
 
 def test_main_jsonschema_property_count_cross_module_with_generic_base_class(output_dir: Path) -> None:
+    """Import the generic base class below that of ``pydantic.BaseModel``, which nothing reads."""
     with (
         pytest.warns(UserWarning, match="an allOf over a union, which is no class a model can extend"),
         pytest.warns(NamingHintWarning),
