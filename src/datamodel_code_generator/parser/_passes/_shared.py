@@ -2486,15 +2486,20 @@ class _ModelPositions:
 
         It quotes a type that names a model of the model's module declared at or after the model (row
         ``legacy-forward-by-name``) by the model's class name, and one whose name is in ``hidden_names`` as if declared
-        later. A ``type`` statement counts only with ``quotes_type_statements``, for a type that the module evaluates as
-        it runs: its value is deferred, but its name is bound only when the statement runs, and a deferred annotation
-        reaches the name later. ``update_type_aliases`` quotes by it, and the move of an alias whose string a class
-        reads asks it for the alias's value.
+        later. A model that moved here from another module is found by its model key, for a value the module evaluates
+        on every Python (``definition_reads``): the annotations of a class keep it unquoted. A ``type`` statement counts
+        only with ``quotes_type_statements``, for a type that the module evaluates as it runs: its value is deferred,
+        but its name is bound only when the statement runs, and a deferred annotation reaches the name later.
+        ``update_type_aliases`` quotes by it, and the move of an alias whose string a class reads asks it for the
+        alias's value.
         """
         if (
             not (reference := data_type.reference)
             or not isinstance(source := reference.source, DataModel)
-            or source.module_path != model.module_path
+            or (
+                (moved := source.module_path != model.module_path)
+                and (self.rank(reference, view="model-key") < 0 or not (model.IS_ROOT_MODEL or definition_reads(model)))
+            )
         ):
             return None
         name = reference.short_name
@@ -2502,6 +2507,8 @@ class _ModelPositions:
             return name
         if isinstance(source, TypeStatement) and not quotes_type_statements:
             return None
+        if moved:
+            return name if self.names_at_or_after(reference, index, view="model-key") else None
         return name if self.names_at_or_after(reference, index, view="legacy-forward-by-name") else None
 
 

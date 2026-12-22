@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "blog.Category": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "blog.Label": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "blog.Post": {
+      "type": "object",
+      "properties": {
+        "labels": {
+          "$ref": "#/$defs/api.Labels"
+        }
+      }
+    },
+    "api.Labels": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/blog.Label"
+      }
+    }
+  }
+}

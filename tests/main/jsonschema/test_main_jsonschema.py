@@ -20227,6 +20227,30 @@ def test_main_jsonschema_collapse_reuse_models_cross_module_users(extra_args: li
     )
 
 
+@pytest.mark.parametrize(
+    "output_model_type",
+    ["pydantic_v2.BaseModel", "pydantic_v2.dataclass", "dataclasses.dataclass", "msgspec.Struct", "typing.TypedDict"],
+)
+def test_main_jsonschema_reused_model_moved_into_internal(output_dir: Path, output_model_type: str) -> None:
+    """Quote in an alias a reused model that an import cycle moves behind it into ``_internal.py`` (#8404).
+
+    ``Labels`` read the class ``Label`` before its definition, so no module of the package could be imported. The
+    quotes went by the module a model was parsed for, and ``Labels`` and ``Label`` come from two.
+    """
+    _run_jsonschema(
+        output_dir,
+        "reused_model_moved_into_internal.json",
+        "--output-model-type",
+        output_model_type,
+        "--use-type-alias",
+        "--reuse-model",
+        *_BUILTIN_NO_TS,
+        force_exec_validation=True,
+    )
+    decoded = [("blog", "Post", ['{"labels": [{"name": "a"}]}', '{"labels": [{"name": 1}]}'])]
+    assert_output(_decoded_package_verdicts(output_dir, output_model_type, decoded), name="payloads")
+
+
 def test_main_jsonschema_reuse_scope_tree_enum(output_dir: Path) -> None:
     _run_jsonschema(output_dir, "reuse_scope_tree_enum", "--reuse-model", "--reuse-scope", "tree")
 

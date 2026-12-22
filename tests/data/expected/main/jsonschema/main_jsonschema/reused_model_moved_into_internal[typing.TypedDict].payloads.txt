@@ -1,0 +1,2 @@
+{"labels": [{"name": "a"}]}: accepted {'labels': [{'name': 'a'}]}
+{"labels": [{"name": 1}]}: rejected ValidationError
