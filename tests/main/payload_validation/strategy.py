@@ -8,6 +8,7 @@ import json
 import math
 import re
 import sys
+from contextlib import nullcontext
 from copy import deepcopy
 from datetime import datetime, time, timedelta
 from decimal import Decimal, localcontext
@@ -17,6 +18,7 @@ from itertools import starmap
 from typing import TYPE_CHECKING, Any, Final
 
 import hypothesis_jsonschema._from_schema as _jsonschema_strategies
+import pytest
 from attrs import fields
 from hypothesis import HealthCheck, find, settings
 from hypothesis import strategies as st
@@ -501,7 +503,10 @@ _FIELD_LINE: Final = re.compile(r"^\s+(?P<name>field\d+): (?P<annotation>.+) = "
 
 @cache
 def typed_string_formats(backend: PayloadBackend) -> frozenset[str]:
-    """Return the string formats whose generated field the backend types as other than ``str``."""
+    """Return the string formats whose generated field the backend types as other than ``str``.
+
+    The schema holds every format, so its msgspec generation warns about those whose strings msgspec does not read.
+    """
     formats = [name for name in get_data_formats(is_openapi=True)["string"] if name != "default"]
     fields_by_name = {f"field{index}": name for index, name in enumerate(formats)}
     schema = {
@@ -510,14 +515,19 @@ def typed_string_formats(backend: PayloadBackend) -> frozenset[str]:
         "type": "object",
         "properties": {field: {"type": "string", "format": name} for field, name in fields_by_name.items()},
     }
-    output = generate(
-        json.dumps(schema),
-        input_file_type=InputFileType.JsonSchema,
-        output_model_type=DataModelType(backend.output_model_type),
-        target_python_version=PythonVersion(PAYLOAD_TARGET_PYTHON_VERSION),
-        formatters=[],
-        disable_timestamp=True,
-    )
+    with (
+        pytest.warns(UserWarning, match=r"^msgspec does not read a JSON string ")
+        if backend.output_model_type == DataModelType.MsgspecStruct.value
+        else nullcontext()
+    ):
+        output = generate(
+            json.dumps(schema),
+            input_file_type=InputFileType.JsonSchema,
+            output_model_type=DataModelType(backend.output_model_type),
+            target_python_version=PythonVersion(PAYLOAD_TARGET_PYTHON_VERSION),
+            formatters=[],
+            disable_timestamp=True,
+        )
     return frozenset(
         fields_by_name[field["name"]]
         for field in _FIELD_LINE.finditer(str(output))

@@ -6067,6 +6067,8 @@ reuse-cycle	main/jsonschema/main_jsonschema/main_dataclass_nested_mapping_defaul
 	main/jsonschema/main_jsonschema/main_dataclass_nested_mapping_defaults_require_constructor_arguments.py
 [test_main_dataclass_non_finite_number_values]
 	main/jsonschema/main_jsonschema/main_dataclass_non_finite_number_values.py
+[test_main_dataclass_refused_formats]
+	main/jsonschema/main_jsonschema/main_dataclass_refused_formats.py
 [test_main_dataclass_required_default_factory]
 	main/jsonschema/main_jsonschema/main_dataclass_required_default_factory.py
 [test_main_decimal_multiple_of_in_field_forms]
@@ -9131,6 +9133,15 @@ False-msgspec_forward_reference.py	main/jsonschema/main_jsonschema/main_msgspec_
 True-msgspec_forward_reference_disable_future_imports.py	main/jsonschema/main_jsonschema/main_msgspec_python_314_forward_reference[True-msgspec_forward_reference_disable_future_imports.py].py
 [test_main_msgspec_python_314_without_forward_reference]
 	main/jsonschema/main_jsonschema/main_msgspec_python_314_without_forward_reference.py
+[test_main_msgspec_refused_formats]
+datetime-class	main/jsonschema/main_jsonschema/main_msgspec_refused_formats[datetime-class].decoded.txt
+datetime-class	main/jsonschema/main_jsonschema/main_msgspec_refused_formats[datetime-class].py
+formats-as-annotations	main/jsonschema/main_jsonschema/main_msgspec_refused_formats[formats-as-annotations].decoded.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+formats-as-annotations	main/jsonschema/main_jsonschema/main_msgspec_refused_formats[formats-as-annotations].py
+mapped	main/jsonschema/main_jsonschema/main_msgspec_refused_formats[mapped].decoded.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+mapped	main/jsonschema/main_jsonschema/main_msgspec_refused_formats[mapped].py
+released	main/jsonschema/main_jsonschema/main_msgspec_refused_formats[released].decoded.txt
+released	main/jsonschema/main_jsonschema/main_msgspec_refused_formats[released].py
 [test_main_msgspec_required_alias_field_sorts_first]
 	main/jsonschema/main_jsonschema/main_msgspec_required_alias_field_sorts_first.py
 [test_main_msgspec_required_nullable_field_stays_required]

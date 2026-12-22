@@ -1,0 +1,22 @@
+{
+  "issued": 1577934245,
+  "issued_or_null": 1577934245,
+  "issued_since_epoch": 1577934245,
+  "issued_defaulted": 1577934246,
+  "seen": 1577934245.5,
+  "seen_items": [1577934245.5],
+  "opens": 32400.5,
+  "opens_by_day": {"monday": 32400.5},
+  "lasts": 60.5,
+  "lasts_or_flags": 60.5,
+  "number": "13722599",
+  "number_pair": ["13722599", true],
+  "number_or_flags": "13722599",
+  "paid": "1577934245",
+  "paid_described": "1577934245",
+  "amount": 3.25,
+  "due": 1577934245,
+  "sent": "2020-01-02T03:04:05Z",
+  "key": "6f8b0c5e-0d0b-4a43-9a53-8f1d0b1c2d3e",
+  "state": 1
+}

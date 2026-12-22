@@ -428,6 +428,13 @@ and a union of them is refused when the Struct is built.
 writes `str` for those five formats instead, so the documents decode; the 20261123 presets set it. The other output
 types still write the standard library classes for these formats.
 
+Some formats select a type that msgspec does not read from the JSON type of the schema: a number of format `date-time`
+or `time` is written as `str`, a number of format `time-delta` as `timedelta`, and a string of format `integer` or
+`unixtime` as `int`. Strict decoding, the default of `msgspec.json.decode`, refuses every valid value of such a field;
+`strict=False` reads only the last two. The generator warns once for each type and format. The warning names the first
+schema that has them, such as `invoice.json#/properties/issued`, and the
+[`--type-mappings`](type-mappings.md#formats-of-another-json-type) entry that writes the type without its format.
+
 ### Discriminated unions
 
 msgspec only decodes a union of structs when every struct is tagged, and a tagged struct cannot also have a field

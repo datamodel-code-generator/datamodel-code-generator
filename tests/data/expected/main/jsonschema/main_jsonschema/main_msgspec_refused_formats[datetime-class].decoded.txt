@@ -1,0 +1,23 @@
+warning: msgspec does not read a JSON integer without strict=False as the datetime written for msgspec_refused_formats.json#/properties/issued (format 'date-time'); --type-mappings integer+date-time=integer writes every such type without its format
+warning: msgspec does not read a JSON number without strict=False as the datetime written for msgspec_refused_formats.json#/properties/seen (format 'date-time'); --type-mappings number+date-time=number writes every such type without its format
+warning: msgspec does not read a JSON number as the time written for msgspec_refused_formats.json#/properties/opens (format 'time'); --type-mappings number+time=number writes every such type without its format
+warning: msgspec does not read a JSON number without strict=False as the timedelta written for msgspec_refused_formats.json#/properties/lasts (format 'time-delta'); --type-mappings number+time-delta=number writes every such type without its format
+warning: msgspec does not read a JSON string without strict=False as the int written for msgspec_refused_formats.json#/properties/number (format 'integer'); --type-mappings string+integer=string writes every such type without its format
+warning: msgspec does not read a JSON string without strict=False as the int written for msgspec_refused_formats.json#/$defs/Paid (format 'unixtime'); --type-mappings string+unixtime=string writes every such type without its format
+issued: refused, strict
+issued_or_null: refused, strict
+issued_since_epoch: refused, strict
+issued_defaulted: refused, strict
+seen: refused, strict
+seen_items: refused, strict
+opens: refused, strict
+opens: refused, strict=False
+opens_by_day: refused, strict
+opens_by_day: refused, strict=False
+lasts: refused, strict
+lasts_or_flags: refused, strict
+number: refused, strict
+number_pair: refused, strict
+number_or_flags: refused, strict
+paid: refused, strict
+paid_described: refused, strict

@@ -10865,7 +10865,7 @@ def test_main_literal_constraints_big_integer(output_file: Path) -> None:
 )
 def test_main_number_constraints_on_numeric_string_formats(output_file: Path, extra_args: list[str]) -> None:
     with (
-        pytest.warns(UserWarning, match=r"msgspec\.Meta does not take")
+        pytest.warns(UserWarning, match=r"msgspec\.Meta does not take|msgspec does not read a JSON string")
         if "msgspec.Struct" in extra_args
         else nullcontext()
     ):
@@ -17769,12 +17769,17 @@ def test_main_jsonschema_duration(output_model: str, min_version: str, output_fi
     ],
 )
 def test_main_jsonschema_time_delta(output_model: str, min_version: str, output_file: Path) -> None:
-    run_main_case(
-        output_file,
-        JSON_SCHEMA_DATA_PATH / "time_delta.json",
-        None,
-        ["--output-model-type", output_model, "--target-python-version", min_version],
-    )
+    with (
+        pytest.warns(UserWarning, match="msgspec does not read a JSON number")
+        if output_model == "msgspec.Struct"
+        else nullcontext()
+    ):
+        run_main_case(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / "time_delta.json",
+            None,
+            ["--output-model-type", output_model, "--target-python-version", min_version],
+        )
 
 
 def test_main_jsonschema_keyword_only_msgspec(min_version: str, output_file: Path) -> None:
@@ -31386,6 +31391,66 @@ def test_main_msgspec_meta_unsupported_types(output_file: Path, extra_args: list
                 continue
             rejected.append(field_name)
     assert_output("\n".join(rejected) + "\n", name="_rejected")
+
+
+@pytest.mark.parametrize(
+    "extra_args",
+    [
+        pytest.param([], id="released"),
+        pytest.param(["--output-datetime-class", "datetime"], id="datetime-class"),
+        pytest.param(["--read-format-as-annotation"], id="formats-as-annotations"),
+        pytest.param(
+            [
+                "--type-mappings",
+                "integer+date-time=integer",
+                "number+date-time=number",
+                "number+time=number",
+                "number+time-delta=number",
+                "string+integer=string",
+                "string+unixtime=string",
+            ],
+            id="mapped",
+        ),
+    ],
+)
+def test_main_msgspec_refused_formats(output_file: Path, extra_args: list[str]) -> None:
+    """Warn once per type and format whose JSON values msgspec does not read, at the first schema that has them.
+
+    ``msgspec.json.decode`` refuses the valid value of each such field, some also with ``strict=False``; the enum
+    ``state`` and the formats msgspec reads (``amount``, ``due``, ``sent``, ``key``) give no warning. The mappings the
+    warnings name, and ``--read-format-as-annotation``, write types that read every value, without a warning.
+    """
+    name = "msgspec_refused_formats"
+    with capture_warnings() as recorded_warnings:
+        _run_jsonschema(
+            output_file,
+            f"{name}.json",
+            "--output-model-type",
+            "msgspec.Struct",
+            *_BUILTIN_NO_TS,
+            "--target-python-version",
+            "3.11",
+            *extra_args,
+            force_exec_validation=True,
+        )
+    messages = [message for warning in recorded_warnings if "does not read" in (message := str(warning.message))]
+    lines = [f"warning: {message}" for message in messages]
+    with _generated_model(output_file, name, "Invoice") as model:
+        for field_name, value in json.loads((DATA_PATH / f"payloads/{name}.json").read_text()).items():
+            document = json.dumps({field_name: value})
+            for mode, strict in (("strict", True), ("strict=False", False)):
+                with suppress(msgspec.ValidationError):
+                    msgspec.json.decode(document, type=model, strict=strict)
+                    continue
+                lines.append(f"{field_name}: refused, {mode}")
+    assert_output("".join(f"{line}\n" for line in lines), name="decoded")
+
+
+def test_main_dataclass_refused_formats(output_file: Path) -> None:
+    """Give no msgspec warning for a dataclass, whose types are those of the msgspec output."""
+    _run_jsonschema(
+        output_file, "msgspec_refused_formats.json", "--output-model-type", "dataclasses.dataclass", *_BUILTIN_NO_TS
+    )
 
 
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
