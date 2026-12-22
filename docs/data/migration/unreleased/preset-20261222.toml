@@ -206,6 +206,7 @@ covers = [
     "main/main_write_pyproject_config/write_pyproject_config.stdout.txt",
     "main/main_write_pyproject_config/write_pyproject_config_keeps_written_values.pyproject.txt",
     "main/main_write_pyproject_config/write_pyproject_config_keeps_written_values.stdout.txt",
+    "main/main_write_pyproject_config/write_pyproject_config_outside_the_working_directory.stdout.txt",
     "main/main_write_pyproject_config/write_pyproject_config_projects[crlf-table].pyproject.txt",
     "main/main_write_pyproject_config/write_pyproject_config_projects[crlf-table].stdout.txt",
     "main/main_write_pyproject_config/write_pyproject_config_projects[preset-on-the-command-line].stdout.txt",
