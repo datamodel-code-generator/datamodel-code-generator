@@ -9,7 +9,7 @@ This documentation is auto-generated from test cases.
 | Category | Options | Description |
 |----------|---------|-------------|
 | 📁 [Base Options](base-options.md) | 26 | Input/output configuration |
-| 🔧 [Typing Customization](typing-customization.md) | 72 | Type annotation and import behavior |
+| 🔧 [Typing Customization](typing-customization.md) | 73 | Type annotation and import behavior |
 | 🏷️ [Field Customization](field-customization.md) | 48 | Field naming and docstring behavior |
 | 🏗️ [Model Customization](model-customization.md) | 85 | Model generation behavior |
 | 🎨 [Template Customization](template-customization.md) | 30 | Output formatting and custom rendering |
@@ -39,6 +39,13 @@ These links are generated from CLI option metadata and summarize options that im
 | [`--intersect-combined-schema-keywords`](typing-customization.md#intersect-combined-schema-keywords) | Implies | Always | [`--intersect-allof-keywords`](typing-customization.md#intersect-allof-keywords) enabled | - |
 | [`--keep-constrained-map-roots-as-classes`](typing-customization.md#keep-constrained-map-roots-as-classes) | Requires | Always | [`--use-root-model-type-alias`](typing-customization.md#use-root-model-type-alias) enabled | `--keep-constrained-map-roots-as-classes` acts only with `--use-root-model-type-alias`. |
 | [`--open-enums`](typing-customization.md#open-enums) | Requires | `--open-enums` = `responses` | [`--input-file-type`](base-options.md#input-file-type) = `openapi` | `--open-enums responses` reads the operations of an OpenAPI document, so it requires an OpenAPI input, given by `--input-file-type openapi` or detected. |
+| [`--read-allof-sites-by-their-schema`](typing-customization.md#read-allof-sites-by-their-schema) | Implies | Always | [`--keep-allof-member-annotations`](typing-customization.md#keep-allof-member-annotations) enabled | - |
+| [`--read-allof-sites-by-their-schema`](typing-customization.md#read-allof-sites-by-their-schema) | Implies | Always | [`--intersect-allof-keywords`](typing-customization.md#intersect-allof-keywords) enabled | - |
+| [`--read-allof-sites-by-their-schema`](typing-customization.md#read-allof-sites-by-their-schema) | Implies | Always | [`--use-site-models-for-constrained-refs`](field-customization.md#use-site-models-for-constrained-refs) enabled | - |
+| [`--read-allof-sites-by-their-schema`](typing-customization.md#read-allof-sites-by-their-schema) | Implies | Always | [`--distribute-allof-over-unions`](typing-customization.md#distribute-allof-over-unions) enabled | - |
+| [`--read-allof-sites-by-their-schema`](typing-customization.md#read-allof-sites-by-their-schema) | Implies | Always | [`--intersect-merged-allof-members`](typing-customization.md#intersect-merged-allof-members) enabled | - |
+| [`--read-allof-sites-by-their-schema`](typing-customization.md#read-allof-sites-by-their-schema) | Implies | Always | [`--read-allof-parents-as-their-models`](typing-customization.md#read-allof-parents-as-their-models) enabled | - |
+| [`--read-allof-sites-by-their-schema`](typing-customization.md#read-allof-sites-by-their-schema) | Implies | Always | [`--read-one-member-combinators-as-their-member`](base-options.md#read-one-member-combinators-as-their-member) enabled | - |
 | [`--use-annotated`](typing-customization.md#use-annotated) | Implies | Always | [`--field-constraints`](field-customization.md#field-constraints) enabled | - |
 | [`--use-specialized-enum`](typing-customization.md#use-specialized-enum) | Requires | Always | [`--target-python-version`](model-customization.md#target-python-version) = `3.11+` | `--use-specialized-enum` requires `--target-python-version` 3.11 or higher. |
 | [`--use-type-alias-type`](typing-customization.md#use-type-alias-type) | Implies | Always | [`--use-type-alias`](typing-customization.md#use-type-alias) enabled | - |
@@ -357,6 +364,7 @@ These links are generated from CLI option metadata and summarize options that im
 
 - [`--read-allof-parents-as-their-models`](typing-customization.md#read-allof-parents-as-their-models)
 - [`--read-allof-parents-in-mro-order`](typing-customization.md#read-allof-parents-in-mro-order)
+- [`--read-allof-sites-by-their-schema`](typing-customization.md#read-allof-sites-by-their-schema)
 - [`--read-const-at-roots`](typing-customization.md#read-const-at-roots)
 - [`--read-const-beside-enum`](typing-customization.md#read-const-beside-enum)
 - [`--read-dynamic-anchors-in-document-order`](base-options.md#read-dynamic-anchors-in-document-order)
