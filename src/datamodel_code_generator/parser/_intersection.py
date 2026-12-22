@@ -282,6 +282,10 @@ LEGACY_ROWS: Final[Mapping[str, Mapping[str, str]]] = {
             "the property and drops the annotations of its members, an allOf of enum parts at a definition is a model "
             "without fields, and a `$ref` to a union at a definition is distributed over its branches"
         ),
+        "legacy-one-member-extras-replaced": (
+            "where a combinator is read as its one member, a keyword of the member without a field of its own "
+            "(`const`, `deprecated`) is dropped beside an annotation such as `description`"
+        ),
     },
 }
 """The rows of the output of an earlier release where parts meet, by the option whose off state they are."""

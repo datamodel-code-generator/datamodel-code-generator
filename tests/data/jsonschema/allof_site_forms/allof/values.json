@@ -1200,6 +1200,106 @@
           "type": "integer"
         }
       ]
+    },
+    "mode_named": {
+      "$ref": "#/$defs/Mode"
+    },
+    "mode": {
+      "description": "The mode.",
+      "allOf": [
+        {
+          "const": "debug"
+        }
+      ]
+    },
+    "modes": {
+      "type": "array",
+      "items": {
+        "description": "The mode.",
+        "allOf": [
+          {
+            "const": "debug"
+          }
+        ]
+      }
+    },
+    "mode_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "description": "The mode.",
+        "allOf": [
+          {
+            "const": "debug"
+          }
+        ]
+      }
+    },
+    "mode_or_integer": {
+      "anyOf": [
+        {
+          "description": "The mode.",
+          "allOf": [
+            {
+              "const": "debug"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "step_named": {
+      "$ref": "#/$defs/Step"
+    },
+    "step": {
+      "title": "Step",
+      "allOf": [
+        {
+          "type": "integer",
+          "const": 1
+        }
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "title": "Step",
+        "allOf": [
+          {
+            "type": "integer",
+            "const": 1
+          }
+        ]
+      }
+    },
+    "step_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "title": "Step",
+        "allOf": [
+          {
+            "type": "integer",
+            "const": 1
+          }
+        ]
+      }
+    },
+    "step_or_string": {
+      "anyOf": [
+        {
+          "title": "Step",
+          "allOf": [
+            {
+              "type": "integer",
+              "const": 1
+            }
+          ]
+        },
+        {
+          "type": "string"
+        }
+      ]
     }
   },
   "$defs": {
@@ -1448,6 +1548,23 @@
             2,
             3
           ]
+        }
+      ]
+    },
+    "Mode": {
+      "description": "The mode.",
+      "allOf": [
+        {
+          "const": "debug"
+        }
+      ]
+    },
+    "Step": {
+      "title": "Step",
+      "allOf": [
+        {
+          "type": "integer",
+          "const": 1
         }
       ]
     }

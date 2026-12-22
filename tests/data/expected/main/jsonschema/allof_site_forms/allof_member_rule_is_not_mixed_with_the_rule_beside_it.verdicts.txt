@@ -1,0 +1,5 @@
+{"route": {"kind": "y", "b": "1"}}: schema accepts, model accepts
+{"route": {"kind": "x", "a": "1"}}: schema rejects, model accepts
+{"route": {"kind": "x"}}: schema rejects, model rejects
+{"marks": ["x", "y", "y"]}: schema accepts, model accepts
+{"marks": ["y", "y"]}: schema rejects, model rejects

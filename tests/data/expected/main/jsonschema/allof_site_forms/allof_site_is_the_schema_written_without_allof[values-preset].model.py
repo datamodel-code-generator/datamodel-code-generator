@@ -281,3 +281,15 @@ class Values(BaseModel):
     urgencies: list[Urgency] | None = None
     urgency_by_key: dict[str, UrgencyByKey] | None = None
     urgency_or_integer: UrgencyOrInteger | int | None = None
+    mode_named: Annotated[Literal['debug'] | None, Field(description='The mode.')] = (
+        None
+    )
+    mode: Annotated[Literal['debug'] | None, Field(description='The mode.')] = None
+    modes: list[Literal['debug']] | None = None
+    mode_by_key: dict[str, Literal['debug']] | None = None
+    mode_or_integer: Literal['debug'] | int | None = None
+    step_named: Annotated[Literal[1] | None, Field(title='Step')] = None
+    step: Annotated[Literal[1] | None, Field(title='Step')] = None
+    steps: list[Literal[1]] | None = None
+    step_by_key: dict[str, Literal[1]] | None = None
+    step_or_string: Literal[1] | str | None = None

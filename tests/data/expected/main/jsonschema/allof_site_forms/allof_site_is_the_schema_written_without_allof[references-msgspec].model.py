@@ -169,6 +169,9 @@ Codes: TypeAlias = list[Code]
 Text: TypeAlias = str | None
 
 
+Alias: TypeAlias = Annotated[Nick, Meta(description='An earlier name.')]
+
+
 class References(Struct):
     paint_named: Paint | UnsetType = UNSET
     paint: Annotated[Color, Meta(description='The paint.')] | UnsetType = UNSET
@@ -255,3 +258,8 @@ class References(Struct):
     trims: list[Trim] | UnsetType = UNSET
     trim_by_key: dict[str, TrimByKey] | UnsetType = UNSET
     trim_or_integer: TrimOrInteger | int | UnsetType = UNSET
+    alias_named: Alias | UnsetType = UNSET
+    alias: Annotated[Nick, Meta(description='An earlier name.')] | UnsetType = UNSET
+    aliases: list[Nick] | UnsetType = UNSET
+    alias_by_key: dict[str, Nick] | UnsetType = UNSET
+    alias_or_integer: Nick | int | UnsetType = UNSET

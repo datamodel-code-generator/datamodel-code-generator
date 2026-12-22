@@ -676,6 +676,74 @@
           "type": "integer"
         }
       ]
+    },
+    "mode_named": {
+      "$ref": "#/$defs/Mode"
+    },
+    "mode": {
+      "description": "The mode.",
+      "const": "debug"
+    },
+    "modes": {
+      "type": "array",
+      "items": {
+        "description": "The mode.",
+        "const": "debug"
+      }
+    },
+    "mode_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "description": "The mode.",
+        "const": "debug"
+      }
+    },
+    "mode_or_integer": {
+      "anyOf": [
+        {
+          "description": "The mode.",
+          "const": "debug"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "step_named": {
+      "$ref": "#/$defs/Step"
+    },
+    "step": {
+      "title": "Step",
+      "type": "integer",
+      "const": 1
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "title": "Step",
+        "type": "integer",
+        "const": 1
+      }
+    },
+    "step_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "title": "Step",
+        "type": "integer",
+        "const": 1
+      }
+    },
+    "step_or_string": {
+      "anyOf": [
+        {
+          "title": "Step",
+          "type": "integer",
+          "const": 1
+        },
+        {
+          "type": "string"
+        }
+      ]
     }
   },
   "$defs": {
@@ -795,6 +863,15 @@
         "MID",
         "HIGH"
       ]
+    },
+    "Mode": {
+      "description": "The mode.",
+      "const": "debug"
+    },
+    "Step": {
+      "title": "Step",
+      "type": "integer",
+      "const": 1
     }
   }
 }

@@ -54,6 +54,13 @@ PAYLOADS = (
     '{"light": {"color": "red"}}',
     '{"light": {"color": null}}',
 )
+RULE_PAYLOADS = (
+    '{"route": {"kind": "y", "b": "1"}}',
+    '{"route": {"kind": "x", "a": "1"}}',
+    '{"route": {"kind": "x"}}',
+    '{"marks": ["x", "y", "y"]}',
+    '{"marks": ["y", "y"]}',
+)
 
 
 @pytest.mark.cli_doc(
@@ -139,6 +146,32 @@ def test_allof_site_payloads(tmp_path: Path) -> None:
     assert_output("".join(f"{payload}: {', '.join(words)}\n" for payload, words in verdicts.items()), name="verdicts")
 
 
+def test_allof_member_rule_is_not_mixed_with_the_rule_beside_it(tmp_path: Path) -> None:
+    """Read the ``if`` and ``contains`` beside an allOf without the ``else`` and ``minContains`` of its one member.
+
+    The keywords of one rule say something only together. Where both schemas write the rule, the one beside the allOf is
+    kept whole, so no value that the schema admits is refused; the member's own is not checked, as under
+    ``--read-one-member-combinators-as-their-member`` (#8379).
+    """
+    schema = json.loads((DATA / "rules.json").read_text(encoding="utf-8"))
+    validator = validator_for(schema)(schema)
+    output_path = tmp_path / "rules.py"
+    run_main_case(
+        output_path,
+        DATA / "rules.json",
+        "jsonschema",
+        [*ARG_SETS["default"], *COMMON_ARGS, "--generate-schema-validators", OPTION],
+        name="model",
+    )
+    with _generated_model(output_path, "allof_site_rules", "Rules") as model:
+        words = [
+            f"{payload}: schema {_word(validator.is_valid(json.loads(payload)))}, "
+            f"model {_word(_accepts(model, payload))}\n"
+            for payload in RULE_PAYLOADS
+        ]
+    assert_output("".join(words), name="verdicts")
+
+
 def _accepts(model: type[pydantic.BaseModel], payload: str) -> bool:
     try:
         model.model_validate_json(payload)
@@ -168,22 +201,25 @@ def _word(accepted: bool) -> str:
 def test_allof_site_is_the_schema_written_without_allof(tmp_path: Path, pair: str, arg_set: str) -> None:
     """Type each form at each position as the same schema written without allOf.
 
-    ``allof/`` and ``plain/`` hold the same forms, each at a named schema, a property, an array item, a map value and a
-    union member, so the two runs are one output (``model``). ``values`` has value members: a string with a pattern and
-    lengths, a bounded integer with a default, a format in one member, enums narrowed to two values and to one (the
-    ``title`` beside ``Grade`` is the case of #7825 where the const was lost), a number or null, a deprecated const and
-    a ``type`` list with null: beside lengths (``Memo``), beside enums that list null (``Mood``) and that do not
-    (``Tie``), and beside a ``$ref`` that takes no null (``Tone``, ``Surname``). ``Finish`` and ``Rank`` refuse the null
-    of the ``type`` in one member where the property is required, as their ``enum`` does not list it, and ``Urgency``
-    keeps the names of the values left of an ``enum`` with ``x-enum-varnames``. ``references`` has one ``$ref`` to an
-    enum, a union and a string beside a description, the same enum narrowed by a one-value ``enum`` and by a ``const``,
-    with and without a ``$comment`` or an ``x-`` key on the allOf, and a ``$ref`` to a string and to base64 text beside
-    a length. From ``Shade`` on, what stands beside the ``$ref`` adds nothing to it (its ``type``, its values in another
-    order, a ``format`` or length every value has), so it stays the reference. ``Codes`` has the item length that a
-    member writes beside its ``$ref`` to an array, and ``Trim`` an ``enum`` without the null of the string it narrows.
-    ``keys`` writes such forms as ``propertyNames``. ``api`` has the OpenAPI 3.0 forms: a ``$ref`` beside ``nullable``
-    on the allOf and in a member, with and without the ``type``, a ``format`` beside an allOf of a ``$ref`` and a length
-    (#8366), and such an allOf beside ``nullable: false``, which refuses null where the property is optional (``Pin``).
+    ``allof/`` and ``plain/`` hold the same forms, each at a named schema, a property, an array item, a map value
+    and a union member, so the two runs are one output (``model``). ``values`` has value members: a string with a
+    pattern and lengths, a bounded integer with a default, a format in one member, enums narrowed to two values and
+    to one (the ``title`` beside ``Grade`` is the case of #7825 where the const was lost), a number or null, a
+    deprecated const and a ``type`` list with null: beside lengths (``Memo``), beside enums that list null
+    (``Mood``) and that do not (``Tie``), and beside a ``$ref`` that takes no null (``Tone``, ``Surname``).
+    ``Finish`` and ``Rank`` refuse the null of the ``type`` in one member where the property is required, as their
+    ``enum`` does not list it, and ``Urgency`` keeps the names of the values left of an ``enum`` with
+    ``x-enum-varnames``. ``Mode`` and ``Step`` have the ``const`` of their one member beside an annotation (#8379).
+    ``references`` has one ``$ref`` to an enum, a union and a string beside a description, the same enum narrowed by
+    a one-value ``enum`` and by a ``const``, with and without a ``$comment`` or an ``x-`` key on the allOf, a
+    ``$ref`` beside ``deprecated`` in the one member of a described allOf (``Alias``), and a ``$ref`` to a string
+    and to base64 text beside a length. From ``Shade`` on, what stands beside the ``$ref`` adds nothing to it (its
+    ``type``, its values in another order, a ``format`` or length every value has), so it stays the reference.
+    ``Codes`` has the item length that a member writes beside its ``$ref`` to an array, and ``Trim`` an ``enum``
+    without the null of the string it narrows. ``keys`` writes such forms as ``propertyNames``. ``api`` has the
+    OpenAPI 3.0 forms: a ``$ref`` beside ``nullable`` on the allOf and in a member, with and without the ``type``, a
+    ``format`` beside an allOf of a ``$ref`` and a length (#8366), and such an allOf beside ``nullable: false``,
+    which refuses null where the property is optional (``Pin``).
     """
     data, file_name, input_file_type = PAIRS[pair]
     for form in ("allof", "plain"):

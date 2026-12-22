@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rules",
+  "type": "object",
+  "properties": {
+    "route": {
+      "description": "A route.",
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "x"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "a"
+        ]
+      },
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "a": {
+              "type": "string"
+            },
+            "b": {
+              "type": "string"
+            },
+            "c": {
+              "type": "string"
+            }
+          },
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "y"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "b"
+            ]
+          },
+          "else": {
+            "required": [
+              "c"
+            ]
+          }
+        }
+      ]
+    },
+    "marks": {
+      "$ref": "#/$defs/Marks"
+    }
+  },
+  "$defs": {
+    "Marks": {
+      "description": "The marks.",
+      "contains": {
+        "const": "x"
+      },
+      "allOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "contains": {
+            "const": "y"
+          },
+          "minContains": 2
+        }
+      ]
+    }
+  }
+}

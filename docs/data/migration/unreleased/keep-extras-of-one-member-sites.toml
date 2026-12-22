@@ -1,0 +1,12 @@
+[[change]]
+id = "keep-extras-of-one-member-sites"
+extends = "read-allof-sites-by-their-schema"
+covers = [
+    "main/jsonschema/allof_site_forms/allof_member_rule_is_not_mixed_with_the_rule_beside_it.model.py",
+    "main/jsonschema/allof_site_forms/allof_member_rule_is_not_mixed_with_the_rule_beside_it.verdicts.txt",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[references-default].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[references-msgspec].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[references-preset].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[values-default].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[values-preset].model.py",
+]

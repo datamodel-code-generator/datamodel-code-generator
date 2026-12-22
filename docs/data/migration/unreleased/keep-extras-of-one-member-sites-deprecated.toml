@@ -1,0 +1,9 @@
+[[change]]
+id = "keep-extras-of-one-member-sites-deprecated"
+extends = "keep-deprecated-root-models-usable"
+
+[[change.cells]]
+input = ["tests/data/jsonschema/allof_site_forms", "tests/data/jsonschema/allof_site_forms/*/references.json"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+aspects = ["payload-verdict"]
