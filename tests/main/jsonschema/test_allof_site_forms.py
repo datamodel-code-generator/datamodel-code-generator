@@ -65,7 +65,7 @@ RULE_PAYLOADS = (
 
 @pytest.mark.cli_doc(
     options=[OPTION],
-    option_description="""Read an allOf by its schema wherever it is written, not by the rules of its position.
+    option_description="""Read an allOf by its schema, not by its position (experimental).
 
 The type of an allOf otherwise depends on where it stands. The allOf that adds a `maxLength` to a described string
 keeps the description at a named schema and loses it at a property; an array item or a map value gets a wrapper class;
@@ -96,7 +96,10 @@ type takes no length is dropped, as it is without allOf.
 The option turns on `--keep-allof-member-annotations`, `--intersect-allof-keywords`,
 `--use-site-models-for-constrained-refs`, `--distribute-allof-over-unions`, `--intersect-merged-allof-members`,
 `--read-allof-parents-as-their-models` and `--read-one-member-combinators-as-their-member`, also where one of them is
-turned off. Without it the output is unchanged, as in 0.115.0.""",
+turned off. Without it the output is unchanged, as in 0.115.0.
+
+This option is experimental: how it reads an allOf is still being completed, so its output may change in later releases.
+No preset sets it.""",
     input_schema="jsonschema/allof_site_forms/positions.json",
     cli_args=["--output-model-type", "pydantic_v2.BaseModel", OPTION],
     golden_output="main/jsonschema/allof_site_forms/allof_site_forms[default-by-schema].py",

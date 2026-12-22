@@ -1270,7 +1270,7 @@ class XMLSchemaVersion(Enum)
     Auto = 'auto'
 
 [datamodel_code_generator.experimental]
-EXPERIMENTAL_FEATURES: dict[ExperimentalFeatureId, ExperimentalFeature] = <dict of 25>
+EXPERIMENTAL_FEATURES: dict[ExperimentalFeatureId, ExperimentalFeature] = <dict of 26>
 @dataclass(frozen=True)
 class ExperimentalFeature
     id: ExperimentalFeatureId
@@ -1281,7 +1281,7 @@ class ExperimentalFeature
     tracking_issue: str | None = None
     note: str | None = None
 ExperimentalFeatureFormat = Literal['table', 'json', 'markdown']
-ExperimentalFeatureId = Literal[<tuple of 25>]
+ExperimentalFeatureId = Literal[<tuple of 26>]
 ExperimentalFeatureKind = Literal['input-format', 'formatter', 'cli-option', 'python-api', 'behavior', 'extra']
 def experimental_feature_as_dict(feature: ExperimentalFeature) -> dict[str, str | None]
 fill = textwrap.fill

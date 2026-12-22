@@ -15,6 +15,7 @@ This page lists features that are available but still experimental.
 | `cli-option.generate-schema-validators` | cli-option | `--generate-schema-validators` | 0.66.1 | - |
 | `cli-option.generate-server` | cli-option | `--generate-server fastapi and the --server-* options (and their [tool.datamodel-codegen] keys and generate() options)` | 0.84.0 | - |
 | `cli-option.install-skill` | cli-option | `--install-skill, --skill-scope, and --overwrite-skill` | 0.76.0 | - |
+| `cli-option.read-allof-sites-by-their-schema` | cli-option | `--read-allof-sites-by-their-schema` | 0.116.0 | - |
 | `cli-option.recommend-options` | cli-option | `--recommend-options, its rule data, its candidate comparison, its JSON payload, and --generate-prompt --recommend-options with the prompt JSON field recommendation` | 0.86.0 | - |
 | `cli-option.schema-validator-type` | cli-option | `--schema-validator-type` | 0.66.1 | - |
 | `cli-option.search-options` | cli-option | `--search-options and its search-options JSON payload` | 0.113.0 | - |
@@ -123,6 +124,16 @@ FastAPI server generation from the CLI is experimental; its options and generate
 Bundled Agent Skill installation is experimental; supported clients, scopes, and installed skill contents may change.
 
 Use --install-skill with codex or claude-code. --skill-scope selects a project or user installation, and --overwrite-skill safely replaces an existing regular skill directory.
+
+### `cli-option.read-allof-sites-by-their-schema`
+
+- **Kind:** cli-option
+- **Target:** `--read-allof-sites-by-their-schema`
+- **Since:** 0.116.0
+
+Reading an allOf by its schema is experimental; how the option reads an allOf is still being completed, so its output may change in later releases.
+
+The option types the same allOf the same way at a named schema, a property, an array item, a map value, and a union member. No dated preset sets it. The options it turns on, such as --keep-allof-member-annotations, are not experimental and can be set without it.
 
 ### `cli-option.recommend-options`
 

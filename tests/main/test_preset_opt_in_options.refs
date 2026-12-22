@@ -36,8 +36,6 @@ keep-typed-input-model-root-python-types-command-line	main/preset_opt_in_options
 keep-typed-input-model-root-python-types-pyproject	main/preset_opt_in_options/preset_option_turned_off[keep-typed-input-model-root-python-types-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[keep-typed-input-model-root-python-types-command-line].model.py
 read-allof-parents-as-their-models-command-line	main/preset_opt_in_options/preset_option_turned_off[read-allof-parents-as-their-models-command-line].model.py
 read-allof-parents-as-their-models-pyproject	main/preset_opt_in_options/preset_option_turned_off[read-allof-parents-as-their-models-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[read-allof-parents-as-their-models-command-line].model.py
-read-allof-sites-by-their-schema-command-line	main/preset_opt_in_options/preset_option_turned_off[read-allof-sites-by-their-schema-command-line].model.py
-read-allof-sites-by-their-schema-pyproject	main/preset_opt_in_options/preset_option_turned_off[read-allof-sites-by-their-schema-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[read-allof-sites-by-their-schema-command-line].model.py
 read-const-at-roots-command-line	main/preset_opt_in_options/preset_option_turned_off[read-const-at-roots-command-line].model.py
 read-const-at-roots-pyproject	main/preset_opt_in_options/preset_option_turned_off[read-const-at-roots-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[read-const-at-roots-command-line].model.py
 read-const-beside-enum-command-line	main/preset_opt_in_options/preset_option_turned_off[read-const-beside-enum-command-line].model.py
@@ -199,8 +197,6 @@ read-allof-parents-as-their-models-practical	main/preset_opt_in_options/preset_s
 read-allof-parents-as-their-models-standard	main/preset_opt_in_options/preset_sets_opt_in_option[read-allof-parents-as-their-models-standard].model.py
 read-allof-parents-in-mro-order-practical	main/preset_opt_in_options/preset_sets_opt_in_option[read-allof-parents-in-mro-order-practical].model.py
 read-allof-parents-in-mro-order-standard	main/preset_opt_in_options/preset_sets_opt_in_option[read-allof-parents-in-mro-order-standard].model.py
-read-allof-sites-by-their-schema-practical	main/preset_opt_in_options/preset_sets_opt_in_option[read-allof-sites-by-their-schema-practical].model.py
-read-allof-sites-by-their-schema-standard	main/preset_opt_in_options/preset_sets_opt_in_option[read-allof-sites-by-their-schema-standard].model.py
 read-const-at-roots-practical	main/preset_opt_in_options/preset_sets_opt_in_option[read-const-at-roots-practical].model.py
 read-const-at-roots-standard	main/preset_opt_in_options/preset_sets_opt_in_option[read-const-at-roots-standard].model.py
 read-const-beside-enum-practical	main/preset_opt_in_options/preset_sets_opt_in_option[read-const-beside-enum-practical].model.py

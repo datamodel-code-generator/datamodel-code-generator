@@ -29,7 +29,7 @@
 | [`--output-datetime-class`](#output-datetime-class) | Specify datetime class type for date-time schema fields. |
 | [`--read-allof-parents-as-their-models`](#read-allof-parents-as-their-models) | Read each allOf parent as its model holds it. |
 | [`--read-allof-parents-in-mro-order`](#read-allof-parents-in-mro-order) | Read the allOf parents of every inherited schema in the orde... |
-| [`--read-allof-sites-by-their-schema`](#read-allof-sites-by-their-schema) | Read an allOf by its schema wherever it is written, not by t... |
+| [`--read-allof-sites-by-their-schema`](#read-allof-sites-by-their-schema) | Read an allOf by its schema, not by its position (experiment... |
 | [`--read-const-at-roots`](#read-const-at-roots) | Read the `const` of a schema that has no `type` and sits whe... |
 | [`--read-const-beside-enum`](#read-const-beside-enum) | Read a `const` beside an `enum` as JSON Schema does. |
 | [`--read-format-as-annotation`](#read-format-as-annotation) | Read the format of a schema as an annotation, as JSON Schema... |
@@ -6230,7 +6230,7 @@ takes `B`'s `max_length=3`, whichever order the allOf lists `A` and `B`.
 
 ## `--read-allof-sites-by-their-schema` {#read-allof-sites-by-their-schema}
 
-Read an allOf by its schema wherever it is written, not by the rules of its position.
+Read an allOf by its schema, not by its position (experimental).
 
 The type of an allOf otherwise depends on where it stands. The allOf that adds a `maxLength` to a described string
 keeps the description at a named schema and loses it at a property; an array item or a map value gets a wrapper class;
@@ -6262,6 +6262,9 @@ The option turns on `--keep-allof-member-annotations`, `--intersect-allof-keywor
 `--use-site-models-for-constrained-refs`, `--distribute-allof-over-unions`, `--intersect-merged-allof-members`,
 `--read-allof-parents-as-their-models` and `--read-one-member-combinators-as-their-member`, also where one of them is
 turned off. Without it the output is unchanged, as in 0.115.0.
+
+This option is experimental: how it reads an allOf is still being completed, so its output may change in later releases.
+No preset sets it.
 
 **Option relationships:**
 

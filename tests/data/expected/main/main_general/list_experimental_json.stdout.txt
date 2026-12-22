@@ -81,6 +81,15 @@
     "tracking_issue": null
   },
   {
+    "id": "cli-option.read-allof-sites-by-their-schema",
+    "kind": "cli-option",
+    "message": "Reading an allOf by its schema is experimental; how the option reads an allOf is still being completed, so its output may change in later releases.",
+    "note": "The option types the same allOf the same way at a named schema, a property, an array item, a map value, and a union member. No dated preset sets it. The options it turns on, such as --keep-allof-member-annotations, are not experimental and can be set without it.",
+    "since_version": "0.116.0",
+    "target": "--read-allof-sites-by-their-schema",
+    "tracking_issue": null
+  },
+  {
     "id": "cli-option.recommend-options",
     "kind": "cli-option",
     "message": "Option recommendations are experimental; the rules, the schema signals they read, the class-name metrics, the report, and the JSON payload may change.",

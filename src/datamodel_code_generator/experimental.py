@@ -29,6 +29,7 @@ ExperimentalFeatureId = Literal[
     "cli-option.generate-schema-validators",
     "cli-option.generate-server",
     "cli-option.install-skill",
+    "cli-option.read-allof-sites-by-their-schema",
     "cli-option.recommend-options",
     "cli-option.schema-validator-type",
     "cli-option.search-options",
@@ -260,6 +261,21 @@ EXPERIMENTAL_FEATURES: dict[ExperimentalFeatureId, ExperimentalFeature] = {
         note=(
             "Use --install-skill with codex or claude-code. --skill-scope selects a project or user installation, "
             "and --overwrite-skill safely replaces an existing regular skill directory."
+        ),
+    ),
+    "cli-option.read-allof-sites-by-their-schema": ExperimentalFeature(
+        id="cli-option.read-allof-sites-by-their-schema",
+        kind="cli-option",
+        target="--read-allof-sites-by-their-schema",
+        message=(
+            "Reading an allOf by its schema is experimental; how the option reads an allOf is still being completed, "
+            "so its output may change in later releases."
+        ),
+        since_version="0.116.0",
+        note=(
+            "The option types the same allOf the same way at a named schema, a property, an array item, a map value, "
+            "and a union member. No dated preset sets it. The options it turns on, such as "
+            "--keep-allof-member-annotations, are not experimental and can be set without it."
         ),
     ),
     "cli-option.recommend-options": ExperimentalFeature(
