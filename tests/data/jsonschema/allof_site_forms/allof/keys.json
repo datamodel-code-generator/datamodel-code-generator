@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Keys",
+  "type": "object",
+  "properties": {
+    "by_code": {
+      "type": "object",
+      "propertyNames": {
+        "allOf": [
+          {
+            "type": "string",
+            "pattern": "^[a-z]+$"
+          },
+          {
+            "minLength": 2,
+            "maxLength": 5
+          }
+        ]
+      },
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "by_name": {
+      "type": "object",
+      "propertyNames": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Name"
+          },
+          {
+            "maxLength": 8
+          }
+        ]
+      },
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "by_color": {
+      "type": "object",
+      "propertyNames": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "description": "A color."
+          }
+        ]
+      },
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "by_letter": {
+      "type": "object",
+      "propertyNames": {
+        "allOf": [
+          {
+            "enum": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "enum": [
+              "b",
+              "c"
+            ]
+          }
+        ]
+      },
+      "additionalProperties": {
+        "type": "integer"
+      }
+    }
+  },
+  "$defs": {
+    "Color": {
+      "type": "string",
+      "enum": [
+        "red",
+        "green"
+      ]
+    },
+    "Name": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

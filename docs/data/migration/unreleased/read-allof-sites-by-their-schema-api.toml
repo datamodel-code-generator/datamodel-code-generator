@@ -1,0 +1,13 @@
+[[change]]
+id = "read-allof-sites-by-their-schema-api"
+category = "api"
+title = "Config field for --read-allof-sites-by-their-schema"
+summary = "The option adds its config field read_allof_sites_by_their_schema (default False) to the generate config and the parser config. Nothing is removed or changed."
+refs = ["#1"]
+decision = ["#1"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.config.GenerateConfig", "datamodel_code_generator.generate"] }
+covers = [
+]

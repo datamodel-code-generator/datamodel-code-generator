@@ -1,0 +1,10 @@
+[[change]]
+id = "read-allof-sites-by-their-schema"
+category = "new-surface"
+title = "Type an allOf the same way at every position with --read-allof-sites-by-their-schema"
+summary = "The type of an allOf depended on where it is written: an allOf of values at a property lost the description and examples of its members, a `format` beside it was dropped, array items and map values got a wrapper class, and a named allOf of `enum` or `const` members was a model without fields that rejects every value. With `--read-allof-sites-by-their-schema` a named schema, a property, an array item, a map value and a union member read the same allOf the same way: an allOf of values is the one value the same keywords give without allOf, and an allOf of one `$ref` to an enum or a union beside annotations is that reference. For a user this means that a wrapper root model of such a value is no longer written and its uses hold the type (`list[SinceItem]` becomes `list[AwareDatetime]`; a description that only the wrapper had goes with it at items, map values and union members), a definition whose only use is now inline is no longer written, the classes that distributed a named `$ref` to a union over its branches are gone, a named allOf that adds nothing to its one `$ref` is a reference to the target, an allOf of literal members with two or more values is an enum class where the presets wrote a `Literal`, a referenced enum the allOf narrows is an enum of its own, and a `format` beside the members is read, so a string with lengths becomes a `date` or, in default options, an `EmailStr` without them, as it is without allOf. An allOf that needs a model, or that no single value can express, keeps its form. The option implies `--keep-allof-member-annotations` and the six earlier allOf options, so turning one of them off beside it, also beside a 20261222 preset, has no effect and gives a warning. The default output is unchanged; the 20261222 presets set the option."
+refs = ["#1", "#8361", "#7825", "#8366"]
+decision = ["#1"]
+surface = ["--read-allof-sites-by-their-schema"]
+covers = [
+]

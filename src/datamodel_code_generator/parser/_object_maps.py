@@ -846,7 +846,7 @@ def object_map_key_type(
     - ``pattern-map``, the dict of patternProperties and the root dict a pattern validator checks: propertyNames
       read as a string schema, its ``$ref`` resolved; ``pattern`` joins it when the map admits only the keys of its
       patterns, and gives ``str`` keys of that pattern without a propertyNames schema.
-    - ``property-names-map``, the dict of ``parse_property_names``: a ``$ref`` merged with its siblings; an anyOf,
+    - ``property-names-map``, the dict of ``parse_property_names``: read by ``_all_of_values.site_schema``; an anyOf,
       oneOf or allOf parsed as a type under ``name`` and ``path`` (``_parse_combined_property_names_key_type``).
     - ``extra-field``, the typed extra field of a model: only a direct schema that constrains the keys.
 
@@ -871,7 +871,7 @@ def object_map_key_type(
     elif row == "property-names-map":
         schema = cast("JsonSchemaObject | bool", property_names)
         if isinstance(schema, JsonSchemaObject):
-            schema = _with_ref_siblings(parser, schema)
+            schema = _all_of_values.site_schema(parser, schema, merge_ref_siblings=True, property_names=True)
         if isinstance(schema, JsonSchemaObject) and (schema.anyOf or schema.oneOf or schema.allOf):
             return _with_type_origin(
                 parser._parse_combined_property_names_key_type(name, schema, [*path]),

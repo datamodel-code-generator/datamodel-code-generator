@@ -64,6 +64,15 @@ IMPLIED_OPTIONS: Final[dict[str, tuple[str, ...]]] = {
     "use_type_alias_type": ("use_type_alias",),
     "intersect_combined_schema_keywords": ("intersect_allof_keywords",),
     "rename_fields_hiding_types_from_type_checkers": ("rename_redeclared_fields_hiding_types",),
+    "read_allof_sites_by_their_schema": (
+        "keep_allof_member_annotations",
+        "intersect_allof_keywords",
+        "use_site_models_for_constrained_refs",
+        "distribute_allof_over_unions",
+        "intersect_merged_allof_members",
+        "read_allof_parents_as_their_models",
+        "read_one_member_combinators_as_their_member",
+    ),
 }
 """The options each option turns on when it is enabled, over any value given for them."""
 

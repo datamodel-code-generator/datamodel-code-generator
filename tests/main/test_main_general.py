@@ -1878,6 +1878,7 @@ def test_boolean_optional_option_sets_are_pinned() -> None:
         "read_allof_parents_in_mro_order",
         "read_inherited_property_schemas_in_mro_order",
         "keep_allof_member_annotations",
+        "read_allof_sites_by_their_schema",
         "omit_redundant_constraints",
         "read_length_keywords_by_type",
         "keep_string_keywords_beside_formats",

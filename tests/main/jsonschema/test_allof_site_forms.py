@@ -1,0 +1,235 @@
+"""Read an allOf by its schema wherever it is written, opt-in."""
+
+from __future__ import annotations
+
+import json
+from typing import TYPE_CHECKING
+
+import pydantic
+import pytest
+from jsonschema.validators import validator_for
+
+from tests.conftest import assert_output
+from tests.main.conftest import JSON_SCHEMA_DATA_PATH, OPEN_API_DATA_PATH, _generated_model, run_main_case
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from datamodel_code_generator.format import InputFileTypeLiteral
+
+DATA = JSON_SCHEMA_DATA_PATH / "allof_site_forms"
+API_DATA = OPEN_API_DATA_PATH / "allof_site_forms"
+OPTION = "--read-allof-sites-by-their-schema"
+OPTION_SETS = {"released": (), "by-schema": (OPTION,)}
+COMMON_ARGS = ("--formatters", "builtin", "--disable-timestamp")
+ARG_SETS = {
+    "default": ("--output-model-type", "pydantic_v2.BaseModel"),
+    "preset": ("--preset", "standard-py314-20261217"),
+    "msgspec": ("--output-model-type", "msgspec.Struct"),
+}
+PAIRS: dict[str, tuple[Path, str, InputFileTypeLiteral]] = {
+    "values": (DATA, "values.json", "jsonschema"),
+    "references": (DATA, "references.json", "jsonschema"),
+    "keys": (DATA, "keys.json", "jsonschema"),
+    "api": (API_DATA, "api.yaml", "openapi"),
+}
+PAYLOADS = (
+    '{"size": "small"}',
+    '{"size": "large"}',
+    '{"reply": 3}',
+    '{"reply": []}',
+    '{"sku_named": "ABC"}',
+    '{"sku_named": "abc"}',
+    '{"sku": "ABC"}',
+    '{"sku": "ABCDEFGHI"}',
+    '{"skus": ["ABC"]}',
+    '{"skus": ["abc"]}',
+    '{"stock": {"a": 99}}',
+    '{"stock": {"a": 100}}',
+    '{"sku_or_number": 3}',
+    '{"sku_or_number": "abc"}',
+    '{"shipped": "2026-12-22"}',
+    '{"stop": "red"}',
+    '{"stop": "green"}',
+)
+
+
+@pytest.mark.cli_doc(
+    options=[OPTION],
+    option_description="""Read an allOf by its schema wherever it is written, not by the rules of its position.
+
+The type of an allOf otherwise depends on where it stands. The allOf that adds a `maxLength` to a described string
+keeps the description at a named schema and loses it at a property; an array item or a map value gets a wrapper class;
+a named allOf of `enum` or `const` members is a model without fields, which rejects every value; a `format` beside the
+allOf of a property is dropped. With this option a named schema, a property, an array item, a map value and a union
+member read the same allOf the same way:
+
+- An allOf of values is one value, typed as the same keywords written without allOf: the constraints of its members
+  are intersected, `enum` and `const` are narrowed to the values every member admits, the one `format` is kept, and the
+  description and examples of the members are kept where the allOf writes none.
+- An allOf of one `$ref` to an enum or a union, beside annotations, is that reference.
+- An allOf that needs a model is still a model, and one of a single `$ref` to an object is a subclass at a named schema
+  and the referenced class elsewhere. An allOf that cannot be written as one value also keeps its type: where no value
+  satisfies every member, a pattern does not run alike on every regular expression engine, a member lists the schemas of
+  tuple items, or `nullable` stands beside one `$ref` to a value.
+
+A wrapper class that only held such a value is no longer written, a referenced enum that the allOf narrows becomes an
+enum of its own, and a named `$ref` to a union is no longer distributed over the branches of the union. A length beside
+a `format` whose type takes no length is dropped, as it is without allOf.
+
+The option turns on `--keep-allof-member-annotations`, `--intersect-allof-keywords`,
+`--use-site-models-for-constrained-refs`, `--distribute-allof-over-unions`, `--intersect-merged-allof-members`,
+`--read-allof-parents-as-their-models` and `--read-one-member-combinators-as-their-member`, also where one of them is
+turned off. Without it the output is unchanged, as in 0.115.0.""",
+    input_schema="jsonschema/allof_site_forms/positions.json",
+    cli_args=["--output-model-type", "pydantic_v2.BaseModel", OPTION],
+    golden_output="main/jsonschema/allof_site_forms/allof_site_forms[default-by-schema].py",
+    comparison_output="main/jsonschema/allof_site_forms/allof_site_forms[default-released].py",
+)
+@pytest.mark.parametrize("option_set", OPTION_SETS)
+@pytest.mark.parametrize("arg_set", ARG_SETS)
+def test_allof_site_forms(output_file: Path, arg_set: str, option_set: str) -> None:
+    """Type an allOf the same way at a named schema, a property, an item, a map value and a union member (#7825).
+
+    ``Sku`` is the same value allOf at every position: without the option only the named schema has the description,
+    and in default options each position writes a wrapper class of its own. ``Size``, the named allOf of enum members of
+    #7825, is a model without fields without the option and the enum of the value both members admit with it.
+    ``Reply``, a named ``$ref`` to a union, is that reference with its description; ``shipped`` is the date its member
+    says and ``stop`` narrows ``Color`` to its const.
+    """
+    run_main_case(
+        output_file,
+        DATA / "positions.json",
+        "jsonschema",
+        [*ARG_SETS[arg_set], *COMMON_ARGS, *OPTION_SETS[option_set]],
+    )
+
+
+def test_allof_site_payloads(tmp_path: Path) -> None:
+    """Accept with the option what the schema admits at every position, and nothing else (#7825).
+
+    Without the option ``Size`` is a model without fields that rejects ``small``, and ``stop`` accepts ``green``.
+    """
+    schema = json.loads((DATA / "positions.json").read_text(encoding="utf-8"))
+    validator = validator_for(schema)(schema)
+    verdicts = {payload: [f"schema {_word(validator.is_valid(json.loads(payload)))}"] for payload in PAYLOADS}
+    for name, options in (("released", ()), ("by-schema", (OPTION,))):
+        output_path = tmp_path / f"{name}.py"
+        run_main_case(
+            output_path,
+            DATA / "positions.json",
+            "jsonschema",
+            [*ARG_SETS["default"], *COMMON_ARGS, *options],
+            name=name,
+        )
+        with _generated_model(output_path, f"allof_site_forms_{name.replace('-', '_')}", "Order") as model:
+            for payload, words in verdicts.items():
+                words.append(f"{name} {_word(_accepts(model, payload))}")
+    assert_output("".join(f"{payload}: {', '.join(words)}\n" for payload, words in verdicts.items()), name="verdicts")
+
+
+def _accepts(model: type[pydantic.BaseModel], payload: str) -> bool:
+    try:
+        model.model_validate_json(payload)
+    except pydantic.ValidationError:
+        return False
+    return True
+
+
+def _word(accepted: bool) -> str:
+    return "accepts" if accepted else "rejects"
+
+
+@pytest.mark.parametrize(
+    ("pair", "arg_set"),
+    [
+        ("values", "default"),
+        ("values", "preset"),
+        ("references", "default"),
+        ("references", "preset"),
+        ("references", "msgspec"),
+        ("keys", "default"),
+        ("keys", "preset"),
+        ("api", "default"),
+        ("api", "preset"),
+    ],
+)
+def test_allof_site_is_the_schema_written_without_allof(tmp_path: Path, pair: str, arg_set: str) -> None:
+    """Type each form at each position as the same schema written without allOf.
+
+    ``allof/`` and ``plain/`` hold the same forms, each at a named schema, a property, an array item, a map value and a
+    union member, so the two runs are one output (``model``). ``values`` has value members: a string with a pattern and
+    lengths, a bounded integer with a default, a format in one member, enums narrowed to two values and to one (the
+    ``title`` beside ``Grade`` is the case of #7825 where the const was lost), a number or null and a deprecated const.
+    ``references`` has one ``$ref`` to an enum, a union and a string beside a description, the same enum narrowed by a
+    one-value ``enum`` and by a ``const``, with and without a ``$comment`` or an ``x-`` key on the allOf, and a ``$ref``
+    to a string and to base64 text beside a length. ``keys`` writes such forms as ``propertyNames``. ``api`` has the
+    OpenAPI 3.0 forms: a ``$ref`` beside ``nullable`` on the allOf and in a member, and a ``format`` beside an allOf of
+    a ``$ref`` and a length (#8366).
+    """
+    data, file_name, input_file_type = PAIRS[pair]
+    for form in ("allof", "plain"):
+        run_main_case(
+            tmp_path / f"{form}.py",
+            data / form / file_name,
+            input_file_type,
+            [*ARG_SETS[arg_set], *COMMON_ARGS, OPTION],
+            name="model",
+        )
+
+
+@pytest.mark.parametrize("option_set", OPTION_SETS)
+@pytest.mark.parametrize("arg_set", ["default", "preset"])
+def test_allof_property_keeps_its_annotations_and_format(output_file: Path, arg_set: str, option_set: str) -> None:
+    """Keep the description and example of a member and the format beside the allOf at a property (#8361, #8366).
+
+    ``Item.sequence_id`` has the description and example that the named ``SequenceId`` of the same allOf has.
+    ``User.contact`` is the email address that ``plain`` is without allOf. ``nickname``, a ``$ref`` to a string beside
+    ``nullable`` only, keeps its released type, and ``rating`` is a number from 0 to 10 or null.
+    """
+    run_main_case(
+        output_file,
+        API_DATA / "properties.yaml",
+        "openapi",
+        [*ARG_SETS[arg_set], *COMMON_ARGS, *OPTION_SETS[option_set]],
+    )
+
+
+@pytest.mark.parametrize("arg_set", ["request-response", "all"])
+def test_allof_site_read_only_write_only(tmp_path: Path, arg_set: str) -> None:
+    """Split request and response models by the marks of an allOf, as by those of the schema written without allOf.
+
+    The marks are written on the allOf (``serial``, ``accent``), by a member that writes nothing else (``secret``,
+    ``paint``) and by one that also writes a length (``id``), of an allOf of values and of a ``$ref``; ``label`` has
+    none.
+    """
+    for form in ("allof", "plain"):
+        run_main_case(
+            tmp_path / f"{form}.py",
+            API_DATA / form / "read_write.yaml",
+            "openapi",
+            [*ARG_SETS["default"], *COMMON_ARGS, "--read-only-write-only-model-type", arg_set, OPTION],
+            name="model",
+        )
+
+
+def test_allof_sites_that_are_no_single_value_are_kept(tmp_path: Path) -> None:
+    """Leave the sites that need a model or have no one value to their position, as the options it implies do.
+
+    No text is as short and as long as ``Never`` asks, the pattern of ``Letters`` does not run alike on every regular
+    expression engine, ``Pair`` lists the schemas of its items, ``Moment`` has two formats, ``Owner`` and ``Member`` are
+    models and ``Either`` has a union member. The preset sets the other options the option implies, so the two runs are
+    one output (``model``); the option also warns that no value satisfies ``Never`` where it is a map value.
+    """
+    for run, option, reported in (
+        ("implied", "--keep-allof-member-annotations", "never"),
+        ("by-schema", OPTION, "never_by_key/additionalProperties"),
+    ):
+        with pytest.warns(UserWarning, match=f"kept.json#/properties/{reported}: no value satisfies every part"):
+            run_main_case(
+                tmp_path / f"{run}.py",
+                DATA / "kept.json",
+                "jsonschema",
+                [*ARG_SETS["preset"], *COMMON_ARGS, option],
+                name="model",
+            )

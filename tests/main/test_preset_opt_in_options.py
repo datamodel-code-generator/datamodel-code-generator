@@ -23,6 +23,7 @@ import pytest
 import tomllib
 
 from datamodel_code_generator import chdir
+from datamodel_code_generator.cli_options import CLI_OPTION_META
 from datamodel_code_generator.format import PythonVersion
 from datamodel_code_generator.preset import get_preset_infos, latest_preset_name
 from tests.main.conftest import (
@@ -745,6 +746,16 @@ DERIVED_CASES: tuple[pytest.ParameterSet, ...] = tuple(
 )
 """The inputs each opt-in option of the dates from ``DERIVED_FROM`` on changes, from the case files."""
 
+
+def _options_implying(option: str) -> tuple[str, ...]:
+    """Return the options the dates from ``DERIVED_FROM`` on add that turn ``option`` on (its ``implies``)."""
+    return tuple(
+        source
+        for source in sorted(DERIVED_OPTIONS)
+        if any(relation.option == option for relation in CLI_OPTION_META[source.split()[0]].implies)
+    )
+
+
 TURNED_OFF_CASES: tuple[pytest.ParameterSet, ...] = tuple(
     pytest.param(
         DATA_PATH / case["input"],
@@ -1177,16 +1188,20 @@ def test_preset_option_turned_off(
 
     The --no- form on the command line, or false (no items for an option that takes values) for the option in the
     pyproject.toml that selects the preset, gives the output of the 20261017 preset plus every option the dated presets
-    after it add but that one; an alias of the option has a --no- form and a key too.
+    after it add but that one; an alias of the option has a --no- form and a key too. An option of the preset that
+    turns the option on (``_options_implying``) is turned off with it, as the option would stay on beside it.
     """
+    left_out = {option, *_options_implying(option)}
+    offs = [off, *(f"--no-{name.removeprefix('--')}" for name in _options_implying(option))]
     project = tmp_path / "project"
     project.mkdir()
     preset = latest_preset_name("standard", PythonVersion.PY_312)
-    preset_args = ["--preset", preset, off]
+    preset_args = ["--preset", preset, *offs]
     if source == "pyproject":
         cleared = "[]" if " " in option else "false"
+        keys = "".join(f"{name.removeprefix('--no-')} = {cleared}\n" for name in offs)
         (project / "pyproject.toml").write_text(
-            f'[tool.datamodel-codegen]\npreset = "{preset}"\n{off.removeprefix("--no-")} = {cleared}\n',
+            f'[tool.datamodel-codegen]\npreset = "{preset}"\n{keys}',
             encoding="utf-8",
         )
         preset_args = []
@@ -1209,7 +1224,7 @@ def test_preset_option_turned_off(
             for word in words
             if word != option
         ),
-        *_argv(tuple(item for item in sorted(DERIVED_OPTIONS) if item != option)),
+        *_argv(tuple(sorted(DERIVED_OPTIONS - left_out))),
     ]
     with _warns(WARNINGS_WITHOUT_OPTION, input_path):
         run_main_case(

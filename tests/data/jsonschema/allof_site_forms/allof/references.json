@@ -1,0 +1,669 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "References",
+  "type": "object",
+  "properties": {
+    "paint_named": {
+      "$ref": "#/$defs/Paint"
+    },
+    "paint": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "description": "The paint."
+        }
+      ]
+    },
+    "paints": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "description": "The paint."
+          }
+        ]
+      }
+    },
+    "paint_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "description": "The paint."
+          }
+        ]
+      }
+    },
+    "paint_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "description": "The paint."
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "reply_named": {
+      "$ref": "#/$defs/Reply"
+    },
+    "reply": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Contact"
+        },
+        {
+          "description": "Where to reply."
+        }
+      ]
+    },
+    "replies": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Contact"
+          },
+          {
+            "description": "Where to reply."
+          }
+        ]
+      }
+    },
+    "reply_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Contact"
+          },
+          {
+            "description": "Where to reply."
+          }
+        ]
+      }
+    },
+    "reply_or_boolean": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Contact"
+            },
+            {
+              "description": "Where to reply."
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "label_named": {
+      "$ref": "#/$defs/Label"
+    },
+    "label": {
+      "description": "The label.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Name"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "description": "The label.",
+        "allOf": [
+          {
+            "$ref": "#/$defs/Name"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "label_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "description": "The label.",
+        "allOf": [
+          {
+            "$ref": "#/$defs/Name"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "label_or_integer": {
+      "anyOf": [
+        {
+          "description": "The label.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/Name"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "stop_named": {
+      "$ref": "#/$defs/Stop"
+    },
+    "stop": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "enum": [
+            "red"
+          ]
+        }
+      ]
+    },
+    "stops": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "enum": [
+              "red"
+            ]
+          }
+        ]
+      }
+    },
+    "stop_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "enum": [
+              "red"
+            ]
+          }
+        ]
+      }
+    },
+    "stop_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "enum": [
+                "red"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "halt_named": {
+      "$ref": "#/$defs/Halt"
+    },
+    "halt": {
+      "x-order": 1,
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "enum": [
+            "red"
+          ]
+        }
+      ]
+    },
+    "halts": {
+      "type": "array",
+      "items": {
+        "x-order": 1,
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "enum": [
+              "red"
+            ]
+          }
+        ]
+      }
+    },
+    "halt_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "x-order": 1,
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "enum": [
+              "red"
+            ]
+          }
+        ]
+      }
+    },
+    "halt_or_integer": {
+      "anyOf": [
+        {
+          "x-order": 1,
+          "allOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "enum": [
+                "red"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "go_named": {
+      "$ref": "#/$defs/Go"
+    },
+    "go": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "const": "green"
+        }
+      ]
+    },
+    "goes": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "const": "green"
+          }
+        ]
+      }
+    },
+    "go_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "const": "green"
+          }
+        ]
+      }
+    },
+    "go_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "const": "green"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "walk_named": {
+      "$ref": "#/$defs/Walk"
+    },
+    "walk": {
+      "$comment": "Only green.",
+      "x-order": 2,
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "const": "green"
+        }
+      ]
+    },
+    "walks": {
+      "type": "array",
+      "items": {
+        "$comment": "Only green.",
+        "x-order": 2,
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "const": "green"
+          }
+        ]
+      }
+    },
+    "walk_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "$comment": "Only green.",
+        "x-order": 2,
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "const": "green"
+          }
+        ]
+      }
+    },
+    "walk_or_integer": {
+      "anyOf": [
+        {
+          "$comment": "Only green.",
+          "x-order": 2,
+          "allOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "const": "green"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "nick_named": {
+      "$ref": "#/$defs/Nick"
+    },
+    "nick": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Name"
+        },
+        {
+          "maxLength": 8
+        }
+      ]
+    },
+    "nicks": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Name"
+          },
+          {
+            "maxLength": 8
+          }
+        ]
+      }
+    },
+    "nick_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Name"
+          },
+          {
+            "maxLength": 8
+          }
+        ]
+      }
+    },
+    "nick_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Name"
+            },
+            {
+              "maxLength": 8
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "thumb_named": {
+      "$ref": "#/$defs/Thumb"
+    },
+    "thumb": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Blob"
+        },
+        {
+          "maxLength": 64
+        }
+      ]
+    },
+    "thumbs": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Blob"
+          },
+          {
+            "maxLength": 64
+          }
+        ]
+      }
+    },
+    "thumb_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Blob"
+          },
+          {
+            "maxLength": 64
+          }
+        ]
+      }
+    },
+    "thumb_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Blob"
+            },
+            {
+              "maxLength": 64
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Color": {
+      "type": "string",
+      "enum": [
+        "red",
+        "green"
+      ]
+    },
+    "Contact": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "email"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "Name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Blob": {
+      "type": "string",
+      "format": "byte"
+    },
+    "Paint": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "description": "The paint."
+        }
+      ]
+    },
+    "Reply": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Contact"
+        },
+        {
+          "description": "Where to reply."
+        }
+      ]
+    },
+    "Label": {
+      "description": "The label.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Name"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Stop": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "enum": [
+            "red"
+          ]
+        }
+      ]
+    },
+    "Halt": {
+      "x-order": 1,
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "enum": [
+            "red"
+          ]
+        }
+      ]
+    },
+    "Go": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "const": "green"
+        }
+      ]
+    },
+    "Walk": {
+      "$comment": "Only green.",
+      "x-order": 2,
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "const": "green"
+        }
+      ]
+    },
+    "Nick": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Name"
+        },
+        {
+          "maxLength": 8
+        }
+      ]
+    },
+    "Thumb": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Blob"
+        },
+        {
+          "maxLength": 64
+        }
+      ]
+    }
+  }
+}

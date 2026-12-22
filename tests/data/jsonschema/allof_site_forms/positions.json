@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "size": {
+      "$ref": "#/$defs/Size"
+    },
+    "reply": {
+      "$ref": "#/$defs/Reply"
+    },
+    "sku_named": {
+      "$ref": "#/$defs/Sku"
+    },
+    "sku": {
+      "allOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Z]+$",
+          "description": "A stock-keeping unit."
+        },
+        {
+          "maxLength": 8
+        }
+      ]
+    },
+    "skus": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "string",
+            "pattern": "^[A-Z]+$",
+            "description": "A stock-keeping unit."
+          },
+          {
+            "maxLength": 8
+          }
+        ]
+      }
+    },
+    "stock": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "maximum": 99
+          }
+        ]
+      }
+    },
+    "sku_or_number": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]+$",
+              "description": "A stock-keeping unit."
+            },
+            {
+              "maxLength": 8
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "shipped": {
+      "allOf": [
+        {
+          "type": "string"
+        },
+        {
+          "format": "date",
+          "description": "The day it left."
+        }
+      ]
+    },
+    "stop": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "const": "red"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Size": {
+      "allOf": [
+        {
+          "type": "string",
+          "enum": [
+            "small",
+            "large"
+          ]
+        },
+        {
+          "enum": [
+            "small"
+          ]
+        }
+      ]
+    },
+    "Contact": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "email"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "Reply": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Contact"
+        },
+        {
+          "description": "Where to reply."
+        }
+      ]
+    },
+    "Sku": {
+      "allOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Z]+$",
+          "description": "A stock-keeping unit."
+        },
+        {
+          "maxLength": 8
+        }
+      ]
+    },
+    "Color": {
+      "type": "string",
+      "enum": [
+        "red",
+        "green"
+      ]
+    }
+  }
+}

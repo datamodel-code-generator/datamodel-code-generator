@@ -1,0 +1,160 @@
+openapi: 3.0.3
+info:
+  title: allOf sites
+  version: '1'
+paths: {}
+components:
+  schemas:
+    Color:
+      type: string
+      enum:
+      - red
+      - green
+    Contact:
+      anyOf:
+      - type: string
+        format: email
+      - type: integer
+    NonEmptyString:
+      type: string
+      minLength: 1
+    Address:
+      allOf:
+      - $ref: '#/components/schemas/NonEmptyString'
+      - maxLength: 255
+      format: email
+    Paint:
+      nullable: true
+      allOf:
+      - $ref: '#/components/schemas/Color'
+      - description: The paint.
+    Reply:
+      allOf:
+      - $ref: '#/components/schemas/Contact'
+      - nullable: true
+      description: Where to reply.
+    Stop:
+      allOf:
+      - $ref: '#/components/schemas/Color'
+      - enum:
+        - red
+      description: Only red.
+    Record:
+      type: object
+      properties:
+        address_named:
+          $ref: '#/components/schemas/Address'
+        address:
+          allOf:
+          - $ref: '#/components/schemas/NonEmptyString'
+          - maxLength: 255
+          format: email
+        addresses:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/NonEmptyString'
+            - maxLength: 255
+            format: email
+        address_by_key:
+          type: object
+          additionalProperties:
+            allOf:
+            - $ref: '#/components/schemas/NonEmptyString'
+            - maxLength: 255
+            format: email
+        address_or_integer:
+          anyOf:
+          - allOf:
+            - $ref: '#/components/schemas/NonEmptyString'
+            - maxLength: 255
+            format: email
+          - type: integer
+        paint_named:
+          $ref: '#/components/schemas/Paint'
+        paint:
+          nullable: true
+          allOf:
+          - $ref: '#/components/schemas/Color'
+          - description: The paint.
+        paints:
+          type: array
+          items:
+            nullable: true
+            allOf:
+            - $ref: '#/components/schemas/Color'
+            - description: The paint.
+        paint_by_key:
+          type: object
+          additionalProperties:
+            nullable: true
+            allOf:
+            - $ref: '#/components/schemas/Color'
+            - description: The paint.
+        paint_or_integer:
+          anyOf:
+          - nullable: true
+            allOf:
+            - $ref: '#/components/schemas/Color'
+            - description: The paint.
+          - type: integer
+        reply_named:
+          $ref: '#/components/schemas/Reply'
+        reply:
+          allOf:
+          - $ref: '#/components/schemas/Contact'
+          - nullable: true
+          description: Where to reply.
+        replies:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/Contact'
+            - nullable: true
+            description: Where to reply.
+        reply_by_key:
+          type: object
+          additionalProperties:
+            allOf:
+            - $ref: '#/components/schemas/Contact'
+            - nullable: true
+            description: Where to reply.
+        reply_or_boolean:
+          anyOf:
+          - allOf:
+            - $ref: '#/components/schemas/Contact'
+            - nullable: true
+            description: Where to reply.
+          - type: boolean
+        stop_named:
+          $ref: '#/components/schemas/Stop'
+        stop:
+          allOf:
+          - $ref: '#/components/schemas/Color'
+          - enum:
+            - red
+          description: Only red.
+        stops:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/Color'
+            - enum:
+              - red
+            description: Only red.
+        stop_by_key:
+          type: object
+          additionalProperties:
+            allOf:
+            - $ref: '#/components/schemas/Color'
+            - enum:
+              - red
+            description: Only red.
+        stop_or_integer:
+          anyOf:
+          - allOf:
+            - $ref: '#/components/schemas/Color'
+            - enum:
+              - red
+            description: Only red.
+          - type: integer

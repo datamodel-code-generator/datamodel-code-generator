@@ -1243,6 +1243,11 @@ def mark_reported_value_conflict(
         schema.__dict__[_REPORTED_VALUE_CONFLICT_KEY] = True
 
 
+def has_reported_value_conflict(schema: JsonSchemaObject) -> bool:
+    """Return whether ``mark_reported_value_conflict`` marked ``schema``."""
+    return _REPORTED_VALUE_CONFLICT_KEY in schema.__dict__
+
+
 def merge_ref_with_schema(parser: SchemaRefsHost, obj: JsonSchemaObject, where: str | None = None) -> JsonSchemaObject:
     """Merge $ref schema with current schema's additional keywords.
 

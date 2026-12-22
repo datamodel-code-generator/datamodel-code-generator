@@ -1,0 +1,634 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kept",
+  "type": "object",
+  "properties": {
+    "never_named": {
+      "$ref": "#/$defs/Never"
+    },
+    "never": {
+      "allOf": [
+        {
+          "type": "string",
+          "description": "No text is this short and this long."
+        },
+        {
+          "minLength": 5
+        },
+        {
+          "maxLength": 1
+        }
+      ]
+    },
+    "nevers": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "string",
+            "description": "No text is this short and this long."
+          },
+          {
+            "minLength": 5
+          },
+          {
+            "maxLength": 1
+          }
+        ]
+      }
+    },
+    "never_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "string",
+            "description": "No text is this short and this long."
+          },
+          {
+            "minLength": 5
+          },
+          {
+            "maxLength": 1
+          }
+        ]
+      }
+    },
+    "never_or_boolean": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string",
+              "description": "No text is this short and this long."
+            },
+            {
+              "minLength": 5
+            },
+            {
+              "maxLength": 1
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "letters_named": {
+      "$ref": "#/$defs/Letters"
+    },
+    "letters": {
+      "allOf": [
+        {
+          "type": "string",
+          "pattern": "^\\p{L}+$"
+        },
+        {
+          "maxLength": 5
+        }
+      ]
+    },
+    "letter_sets": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "string",
+            "pattern": "^\\p{L}+$"
+          },
+          {
+            "maxLength": 5
+          }
+        ]
+      }
+    },
+    "letters_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "string",
+            "pattern": "^\\p{L}+$"
+          },
+          {
+            "maxLength": 5
+          }
+        ]
+      }
+    },
+    "letters_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string",
+              "pattern": "^\\p{L}+$"
+            },
+            {
+              "maxLength": 5
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "pair_named": {
+      "$ref": "#/$defs/Pair"
+    },
+    "pair": {
+      "allOf": [
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "maxItems": 2
+        }
+      ]
+    },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          {
+            "maxItems": 2
+          }
+        ]
+      }
+    },
+    "pair_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          {
+            "maxItems": 2
+          }
+        ]
+      }
+    },
+    "pair_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "maxItems": 2
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "moment_named": {
+      "$ref": "#/$defs/Moment"
+    },
+    "moment": {
+      "allOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "format": "date-time"
+        }
+      ]
+    },
+    "moments": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "format": "date-time"
+          }
+        ]
+      }
+    },
+    "moment_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "format": "date-time"
+          }
+        ]
+      }
+    },
+    "moment_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "format": "date-time"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "owner_named": {
+      "$ref": "#/$defs/Owner"
+    },
+    "owner": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "description": "The owner."
+        }
+      ]
+    },
+    "owners": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Person"
+          },
+          {
+            "description": "The owner."
+          }
+        ]
+      }
+    },
+    "owner_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Person"
+          },
+          {
+            "description": "The owner."
+          }
+        ]
+      }
+    },
+    "owner_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Person"
+            },
+            {
+              "description": "The owner."
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "member_named": {
+      "$ref": "#/$defs/Member"
+    },
+    "member": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "properties": {
+            "role": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "members": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Person"
+          },
+          {
+            "properties": {
+              "role": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "member_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Person"
+          },
+          {
+            "properties": {
+              "role": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "member_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Person"
+            },
+            {
+              "properties": {
+                "role": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "either_named": {
+      "$ref": "#/$defs/Either"
+    },
+    "either": {
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "description": "Text or a number."
+        },
+        {
+          "enum": [
+            "a",
+            1
+          ]
+        }
+      ]
+    },
+    "eithers": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          {
+            "description": "Text or a number."
+          },
+          {
+            "enum": [
+              "a",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "either_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          {
+            "description": "Text or a number."
+          },
+          {
+            "enum": [
+              "a",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "either_or_boolean": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "description": "Text or a number."
+            },
+            {
+              "enum": [
+                "a",
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Person": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "Never": {
+      "allOf": [
+        {
+          "type": "string",
+          "description": "No text is this short and this long."
+        },
+        {
+          "minLength": 5
+        },
+        {
+          "maxLength": 1
+        }
+      ]
+    },
+    "Letters": {
+      "allOf": [
+        {
+          "type": "string",
+          "pattern": "^\\p{L}+$"
+        },
+        {
+          "maxLength": 5
+        }
+      ]
+    },
+    "Pair": {
+      "allOf": [
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "maxItems": 2
+        }
+      ]
+    },
+    "Moment": {
+      "allOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "format": "date-time"
+        }
+      ]
+    },
+    "Owner": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "description": "The owner."
+        }
+      ]
+    },
+    "Member": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "properties": {
+            "role": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "Either": {
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "description": "Text or a number."
+        },
+        {
+          "enum": [
+            "a",
+            1
+          ]
+        }
+      ]
+    }
+  }
+}

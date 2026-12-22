@@ -2868,6 +2868,20 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         option="--keep-allof-member-annotations",
     ),
+    LegacyRow(
+        "legacy-all-of-site-read-by-position",
+        (
+            "without `--read-allof-sites-by-their-schema`, an allOf site is typed by the gate of its position: an "
+            "allOf of values at a property takes the rules of the property and drops the annotations of its members, "
+            "an allOf of enum parts at a definition is a model without fields, and a `$ref` to a union at a definition "
+            "is distributed over its branches (`parser/_all_of_values.py:site_schema`)"
+        ),
+        witness=(
+            "--input tests/data/jsonschema/allof_site_forms/positions.json --input-file-type jsonschema "
+            "--keep-allof-member-annotations --formatters builtin"
+        ),
+        option="--read-allof-sites-by-their-schema",
+    ),
 )
 """Every ``legacy-*`` row of ``src/``, in the order of the page table."""
 

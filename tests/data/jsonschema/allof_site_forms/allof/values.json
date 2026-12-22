@@ -1,0 +1,641 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Values",
+  "type": "object",
+  "properties": {
+    "code_named": {
+      "$ref": "#/$defs/Code"
+    },
+    "code": {
+      "allOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-z]+$",
+          "minLength": 2,
+          "description": "A lower-case code."
+        },
+        {
+          "maxLength": 5,
+          "examples": [
+            "abc"
+          ]
+        }
+      ]
+    },
+    "codes": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "string",
+            "pattern": "^[a-z]+$",
+            "minLength": 2,
+            "description": "A lower-case code."
+          },
+          {
+            "maxLength": 5,
+            "examples": [
+              "abc"
+            ]
+          }
+        ]
+      }
+    },
+    "code_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "string",
+            "pattern": "^[a-z]+$",
+            "minLength": 2,
+            "description": "A lower-case code."
+          },
+          {
+            "maxLength": 5,
+            "examples": [
+              "abc"
+            ]
+          }
+        ]
+      }
+    },
+    "code_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z]+$",
+              "minLength": 2,
+              "description": "A lower-case code."
+            },
+            {
+              "maxLength": 5,
+              "examples": [
+                "abc"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "score_named": {
+      "$ref": "#/$defs/Score"
+    },
+    "score": {
+      "default": 5,
+      "allOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "minimum": 1,
+          "maximum": 10
+        }
+      ]
+    },
+    "scores": {
+      "type": "array",
+      "items": {
+        "default": 5,
+        "allOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "minimum": 1,
+            "maximum": 10
+          }
+        ]
+      }
+    },
+    "score_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "default": 5,
+        "allOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "minimum": 1,
+            "maximum": 10
+          }
+        ]
+      }
+    },
+    "score_or_string": {
+      "anyOf": [
+        {
+          "default": 5,
+          "allOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "minimum": 1,
+              "maximum": 10
+            }
+          ]
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "day_named": {
+      "$ref": "#/$defs/Day"
+    },
+    "day": {
+      "description": "The day.",
+      "allOf": [
+        {
+          "type": "string"
+        },
+        {
+          "format": "date",
+          "description": "Any day."
+        }
+      ]
+    },
+    "days": {
+      "type": "array",
+      "items": {
+        "description": "The day.",
+        "allOf": [
+          {
+            "type": "string"
+          },
+          {
+            "format": "date",
+            "description": "Any day."
+          }
+        ]
+      }
+    },
+    "day_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "description": "The day.",
+        "allOf": [
+          {
+            "type": "string"
+          },
+          {
+            "format": "date",
+            "description": "Any day."
+          }
+        ]
+      }
+    },
+    "day_or_integer": {
+      "anyOf": [
+        {
+          "description": "The day.",
+          "allOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "date",
+              "description": "Any day."
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "size_named": {
+      "$ref": "#/$defs/Size"
+    },
+    "size": {
+      "allOf": [
+        {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        {
+          "enum": [
+            "medium",
+            "large",
+            "huge"
+          ],
+          "description": "A stocked size."
+        }
+      ]
+    },
+    "sizes": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ]
+          },
+          {
+            "enum": [
+              "medium",
+              "large",
+              "huge"
+            ],
+            "description": "A stocked size."
+          }
+        ]
+      }
+    },
+    "size_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ]
+          },
+          {
+            "enum": [
+              "medium",
+              "large",
+              "huge"
+            ],
+            "description": "A stocked size."
+          }
+        ]
+      }
+    },
+    "size_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string",
+              "enum": [
+                "small",
+                "medium",
+                "large"
+              ]
+            },
+            {
+              "enum": [
+                "medium",
+                "large",
+                "huge"
+              ],
+              "description": "A stocked size."
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "grade_named": {
+      "$ref": "#/$defs/Grade"
+    },
+    "grade": {
+      "title": "Grade",
+      "allOf": [
+        {
+          "type": "string",
+          "enum": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "enum": [
+            "b"
+          ]
+        }
+      ]
+    },
+    "grades": {
+      "type": "array",
+      "items": {
+        "title": "Grade",
+        "allOf": [
+          {
+            "type": "string",
+            "enum": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "enum": [
+              "b"
+            ]
+          }
+        ]
+      }
+    },
+    "grade_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "title": "Grade",
+        "allOf": [
+          {
+            "type": "string",
+            "enum": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "enum": [
+              "b"
+            ]
+          }
+        ]
+      }
+    },
+    "grade_or_integer": {
+      "anyOf": [
+        {
+          "title": "Grade",
+          "allOf": [
+            {
+              "type": "string",
+              "enum": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "enum": [
+                "b"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "rate_named": {
+      "$ref": "#/$defs/Rate"
+    },
+    "rate": {
+      "allOf": [
+        {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        {
+          "maximum": 10,
+          "description": "A rate, if any."
+        }
+      ]
+    },
+    "rates": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          {
+            "maximum": 10,
+            "description": "A rate, if any."
+          }
+        ]
+      }
+    },
+    "rate_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          {
+            "maximum": 10,
+            "description": "A rate, if any."
+          }
+        ]
+      }
+    },
+    "rate_or_string": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            {
+              "maximum": 10,
+              "description": "A rate, if any."
+            }
+          ]
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "version_named": {
+      "$ref": "#/$defs/Version"
+    },
+    "version": {
+      "allOf": [
+        {
+          "type": "string"
+        },
+        {
+          "const": "v1",
+          "deprecated": true
+        }
+      ]
+    },
+    "versions": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "string"
+          },
+          {
+            "const": "v1",
+            "deprecated": true
+          }
+        ]
+      }
+    },
+    "version_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "string"
+          },
+          {
+            "const": "v1",
+            "deprecated": true
+          }
+        ]
+      }
+    },
+    "version_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string"
+            },
+            {
+              "const": "v1",
+              "deprecated": true
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Code": {
+      "allOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-z]+$",
+          "minLength": 2,
+          "description": "A lower-case code."
+        },
+        {
+          "maxLength": 5,
+          "examples": [
+            "abc"
+          ]
+        }
+      ]
+    },
+    "Score": {
+      "default": 5,
+      "allOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "minimum": 1,
+          "maximum": 10
+        }
+      ]
+    },
+    "Day": {
+      "description": "The day.",
+      "allOf": [
+        {
+          "type": "string"
+        },
+        {
+          "format": "date",
+          "description": "Any day."
+        }
+      ]
+    },
+    "Size": {
+      "allOf": [
+        {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        {
+          "enum": [
+            "medium",
+            "large",
+            "huge"
+          ],
+          "description": "A stocked size."
+        }
+      ]
+    },
+    "Grade": {
+      "title": "Grade",
+      "allOf": [
+        {
+          "type": "string",
+          "enum": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "enum": [
+            "b"
+          ]
+        }
+      ]
+    },
+    "Rate": {
+      "allOf": [
+        {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        {
+          "maximum": 10,
+          "description": "A rate, if any."
+        }
+      ]
+    },
+    "Version": {
+      "allOf": [
+        {
+          "type": "string"
+        },
+        {
+          "const": "v1",
+          "deprecated": true
+        }
+      ]
+    }
+  }
+}
