@@ -107,6 +107,31 @@ _GLOBAL_FLAG_XSD = """\
 </xs:schema>
 """
 
+_COMBINED_FACETS_XSD = """\
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="Either">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="^abc"/>
+      <xs:pattern value="[0-9]$"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Narrow">
+    <xs:restriction base="Either">
+      <xs:pattern value="^a.*"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="Root">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="either" type="Either"/>
+        <xs:element name="narrow" type="Narrow"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
+"""
+
 _BASE_VALID: dict[str, str] = {
     "code": "ABC",
     "same_code": "XYZ",
@@ -229,3 +254,26 @@ def test_single_pattern_skips_leading_inline_global_flags(tmp_path: Path, output
         else:
             validated = _model_json_validator(model)('{"flagged": "AbC"}').model_dump(mode="json")
             assert_output(json.dumps(validated) + "\n", name="payload")
+
+
+def test_combined_facets_read_anchors_as_literals(tmp_path: Path, output_file: Path) -> None:
+    """Read ``^`` and ``$`` as literals in the distinct facets of a restriction and of the one it restricts too."""
+    source = tmp_path / "combined_facets.xsd"
+    source.write_text(_COMBINED_FACETS_XSD, encoding="utf-8")
+    schema = etree.XMLSchema(etree.parse(str(source)))
+    run_main_case(
+        output_file, source, "xmlschema", [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS], force_exec_validation=True
+    )
+    verdicts = ""
+    with _generated_model(output_file, "generated_xsd_combined_facets", "Root") as model:
+        validate = _model_json_validator(model)
+        for either, narrow in (("^abc", "^abc"), ("1$", "^abc"), ("abc", "^abc"), ("1", "^abc"), ("^abc", "1$")):
+            document = etree.fromstring(f"<Root><either>{either}</either><narrow>{narrow}</narrow></Root>")
+            try:
+                validate(json.dumps({"either": either, "narrow": narrow}))
+            except ValidationError:
+                verdict = False
+            else:
+                verdict = True
+            verdicts += f"{either} {narrow}: schema {schema.validate(document)}, model {verdict}\n"
+    assert_output(verdicts, name="verdicts")

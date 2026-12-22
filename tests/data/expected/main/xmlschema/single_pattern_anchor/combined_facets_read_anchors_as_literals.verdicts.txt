@@ -1,0 +1,5 @@
+^abc ^abc: schema True, model True
+1$ ^abc: schema True, model True
+abc ^abc: schema False, model False
+1 ^abc: schema False, model False
+^abc 1$: schema False, model False
