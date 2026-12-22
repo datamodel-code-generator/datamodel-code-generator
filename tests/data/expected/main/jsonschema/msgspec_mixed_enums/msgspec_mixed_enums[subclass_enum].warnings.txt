@@ -3,4 +3,5 @@ msgspec cannot decode the enum Floats: its values are neither all str nor all in
 msgspec cannot decode the enum Bools: its values are neither all str nor all int. Pass --enum-field-as-literal all to write enums as Literal values, which msgspec decodes.
 msgspec cannot decode the enum Numbers: its values are neither all str nor all int. Pass --enum-field-as-literal all to write enums as Literal values, which msgspec decodes. A float value, which a msgspec Literal does not hold, is written as float.
 msgspec cannot decode the enum NullableMixed: its values are neither all str nor all int. Pass --enum-field-as-literal all to write enums as Literal values, which msgspec decodes.
+msgspec cannot decode the value ['a'] of the enum Listed: it skips the list and object values of an Enum, so the enum refuses them. Pass --enum-field-as-literal all to write enums as Literal values, which msgspec decodes.
 msgspec cannot decode the enum ListOnly: its values are neither all str nor all int. Pass --enum-field-as-literal all to write enums as Literal values, which msgspec decodes.

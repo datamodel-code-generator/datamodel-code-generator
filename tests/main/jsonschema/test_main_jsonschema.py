@@ -13109,17 +13109,22 @@ def test_jsonschema_pattern_properties_array_type_union_backends(
     output_file: Path,
     output_model_type: str,
 ) -> None:
-    _run_jsonschema(
-        output_file,
-        "pattern_properties_array_type_union.json",
-        *BACKEND_GOLDEN_TARGET_ARGS,
-        "--output-model-type",
-        output_model_type,
-        "--use-standard-collections",
-        "--use-union-operator",
-        "--disable-timestamp",
-        force_exec_validation=True,
-    )
+    with (
+        pytest.warns(UserWarning, match=r"^msgspec cannot decode the value \['ready'\] of the enum EnumValue: ")
+        if output_model_type == DataModelType.MsgspecStruct.value
+        else nullcontext()
+    ):
+        _run_jsonschema(
+            output_file,
+            "pattern_properties_array_type_union.json",
+            *BACKEND_GOLDEN_TARGET_ARGS,
+            "--output-model-type",
+            output_model_type,
+            "--use-standard-collections",
+            "--use-union-operator",
+            "--disable-timestamp",
+            force_exec_validation=True,
+        )
     if output_model_type == DataModelType.PydanticV2Dataclass.value:
         assert_generated_model_json_validation(
             output_file,
