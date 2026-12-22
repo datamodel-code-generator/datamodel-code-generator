@@ -141,23 +141,6 @@ class Kept(BaseModel):
     never_or_boolean: (
         bool | Annotated[str, StringConstraints(min_length=5, max_length=1)] | None
     ) = None
-    letters_named: Annotated[str | None, Field(max_length=5, pattern='^\\p{L}+$')] = (
-        None
-    )
-    letters: Annotated[str | None, Field(max_length=5, pattern='^\\p{L}+$')] = None
-    letter_sets: (
-        list[Annotated[str, StringConstraints(max_length=5, pattern=r'^\p{L}+$')]]
-        | None
-    ) = None
-    letters_by_key: (
-        dict[str, Annotated[str, StringConstraints(max_length=5, pattern=r'^\p{L}+$')]]
-        | None
-    ) = None
-    letters_or_integer: (
-        int
-        | Annotated[str, StringConstraints(max_length=5, pattern=r'^\p{L}+$')]
-        | None
-    ) = None
     pair_named: Pair | None = None
     pair: list[str | int] | None = None
     pairs: list[list[str | int]] | None = None

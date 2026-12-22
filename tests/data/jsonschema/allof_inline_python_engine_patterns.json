@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Account",
+  "type": "object",
+  "properties": {
+    "password": {
+      "allOf": [
+        {
+          "type": "string",
+          "minLength": 8
+        },
+        {
+          "type": "string",
+          "pattern": "^(?=.*[0-9]).+$"
+        }
+      ]
+    },
+    "untyped": {
+      "allOf": [
+        {
+          "type": "string",
+          "minLength": 8
+        },
+        {
+          "pattern": "^(?=.*[0-9]).+$"
+        }
+      ]
+    },
+    "own_length": {
+      "type": "string",
+      "minLength": 8,
+      "allOf": [
+        {
+          "pattern": "^(?=.*[0-9]).+$"
+        }
+      ]
+    },
+    "own_pattern": {
+      "type": "string",
+      "pattern": "^(?=.*[0-9]).+$",
+      "allOf": [
+        {
+          "minLength": 8
+        }
+      ]
+    },
+    "nested": {
+      "allOf": [
+        {
+          "allOf": [
+            {
+              "type": "string",
+              "minLength": 8
+            },
+            {
+              "type": "string",
+              "pattern": "^(?=.*[0-9]).+$"
+            }
+          ]
+        },
+        {
+          "maxLength": 12
+        }
+      ]
+    },
+    "several": {
+      "allOf": [
+        {
+          "type": "string",
+          "minLength": 8
+        },
+        {
+          "type": "string",
+          "pattern": "^(?=.*[0-9]).+$"
+        },
+        {
+          "type": "string",
+          "pattern": "^(?=.*[a-z]).+$"
+        }
+      ]
+    },
+    "long": {
+      "allOf": [
+        {
+          "type": "string",
+          "minLength": 8
+        },
+        {
+          "type": "string",
+          "pattern": "^[\\w-]{1,300}$"
+        }
+      ]
+    },
+    "email": {
+      "allOf": [
+        {
+          "type": "string",
+          "format": "email"
+        },
+        {
+          "pattern": "^(?=.*[0-9]).+$",
+          "maxLength": 12
+        }
+      ]
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "string",
+            "minLength": 8
+          },
+          {
+            "type": "string",
+            "pattern": "^(?=.*[0-9]).+$"
+          }
+        ]
+      }
+    },
+    "named_items": {
+      "type": "array",
+      "items": {
+        "minLength": 8,
+        "allOf": [
+          {
+            "type": "string",
+            "pattern": "^(?=.*[0-9]).+$"
+          }
+        ]
+      }
+    },
+    "values": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "string",
+            "minLength": 8
+          },
+          {
+            "type": "string",
+            "pattern": "^(?=.*[0-9]).+$"
+          }
+        ]
+      }
+    },
+    "member": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string",
+              "minLength": 8
+            },
+            {
+              "type": "string",
+              "pattern": "^(?=.*[0-9]).+$"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "definition": {
+      "$ref": "#/$defs/Password"
+    },
+    "beside_reference": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Site"
+        },
+        {
+          "pattern": "^(?=.*[0-9]).+$"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Password": {
+      "allOf": [
+        {
+          "type": "string",
+          "minLength": 8
+        },
+        {
+          "type": "string",
+          "pattern": "^(?=.*[0-9]).+$"
+        }
+      ]
+    },
+    "Site": {
+      "type": "string",
+      "format": "uri"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+[[change]]
+id = "read-allof-sites-by-their-schema-patterns"
+extends = "read-allof-sites-by-their-schema"
+refs = ["#8370"]
+covers = [
+    "main/jsonschema/allof_site_constraints/allof_inline_python_engine_patterns[msgspec].payloads.txt",
+    "main/jsonschema/allof_site_constraints/allof_inline_python_engine_patterns[msgspec].py",
+    "main/jsonschema/allof_site_constraints/allof_inline_python_engine_patterns[pydantic_v2-collapse].payloads.txt",
+    "main/jsonschema/allof_site_constraints/allof_inline_python_engine_patterns[pydantic_v2-collapse].py",
+    "main/jsonschema/allof_site_constraints/allof_inline_python_engine_patterns[pydantic_v2-collapse_annotated].payloads.txt",
+    "main/jsonschema/allof_site_constraints/allof_inline_python_engine_patterns[pydantic_v2-collapse_annotated].py",
+    "main/jsonschema/allof_site_constraints/allof_inline_python_engine_patterns[pydantic_v2-field_constraints].payloads.txt",
+    "main/jsonschema/allof_site_constraints/allof_inline_python_engine_patterns[pydantic_v2-field_constraints].py",
+    "main/jsonschema/allof_site_constraints/allof_inline_python_engine_patterns[pydantic_v2-preset].payloads.txt",
+    "main/jsonschema/allof_site_constraints/allof_inline_python_engine_patterns[pydantic_v2-preset].py",
+    "main/jsonschema/allof_site_constraints/allof_inline_python_engine_patterns[pydantic_v2].payloads.txt",
+    "main/jsonschema/allof_site_constraints/allof_inline_python_engine_patterns[pydantic_v2].py",
+    "main/jsonschema/allof_site_constraints/allof_inline_python_engine_patterns[pydantic_v2_dataclass-field_constraints].payloads.txt",
+    "main/jsonschema/allof_site_constraints/allof_inline_python_engine_patterns[pydantic_v2_dataclass-field_constraints].py",
+    "main/jsonschema/allof_site_constraints/allof_inline_python_engine_patterns[pydantic_v2_dataclass-preset].payloads.txt",
+    "main/jsonschema/allof_site_constraints/allof_inline_python_engine_patterns[pydantic_v2_dataclass-preset].py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[letters-default].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[letters-msgspec].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[letters-preset].model.py",
+    "main/jsonschema/allof_site_forms/allof_sites_that_are_no_single_value_are_kept.model.py",
+]

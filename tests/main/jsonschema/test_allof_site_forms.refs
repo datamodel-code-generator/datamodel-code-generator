@@ -50,6 +50,9 @@ conditions-default	main/jsonschema/allof_site_forms/allof_site_is_the_schema_wri
 conditions-preset	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[conditions-preset].model.py
 keys-default	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[keys-default].model.py
 keys-preset	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[keys-preset].model.py
+letters-default	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[letters-default].model.py
+letters-msgspec	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[letters-msgspec].model.py
+letters-preset	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[letters-preset].model.py
 references-default	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[references-default].model.py
 references-msgspec	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[references-msgspec].model.py
 references-preset	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[references-preset].model.py

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from contextlib import nullcontext
 from typing import TYPE_CHECKING
 
 import pydantic
@@ -33,6 +34,7 @@ PAIRS: dict[str, tuple[Path, str, InputFileTypeLiteral]] = {
     "references": (DATA, "references.json", "jsonschema"),
     "keys": (DATA, "keys.json", "jsonschema"),
     "conditions": (DATA, "conditions.json", "jsonschema"),
+    "letters": (DATA, "letters.json", "jsonschema"),
     "api": (API_DATA, "api.yaml", "openapi"),
 }
 PAYLOADS = (
@@ -127,6 +129,10 @@ member read the same allOf the same way:
   description and examples of the members are kept where the allOf writes none. It takes null where the schema does: a
   `nullable` beside an allOf of enums makes the enum nullable, a `type` list with null beside a `$ref` that refuses null
   does not.
+- A pattern is written as in the schema without allOf, also one that needs Python's `re`, such as a look-ahead. Of
+  patterns that no single regular expression checks together the first is kept, with a warning. The type of a `format`
+  beside it is that of the schema without allOf too: with the presets a `$ref` to a `format: uri` beside a look-ahead is
+  a string with that pattern.
 - The bounds, `type`, `propertyNames` and `additionalProperties` beside the allOf are read as one more member of it. A
   `minLength` beside an allOf of a `$ref` to a union bounds the string branch of the union, and a `minProperties` beside
   one of a `$ref` to a map bounds that map. A branch that is a `$ref` to a model stays that model, and a union that is
@@ -142,11 +148,11 @@ member read the same allOf the same way:
   of the target and values the target has add nothing; a `nullable` beside an enum or a union makes it nullable.
 - An allOf that needs a model is still a model, and one of a single `$ref` to an object is a subclass at a named schema
   and the referenced class elsewhere. An allOf that cannot be written as one value also keeps its type: where no value
-  satisfies every member, a pattern does not run alike on every regular expression engine, a member lists the schemas of
-  tuple items, two members write a `contains`, `not` or `if`, an `enum` or `const` lists arrays beside an array, the
-  `items` beside the `$ref` of a member do not combine with those of the array it names, or `nullable` stands beside one
-  `$ref` to a value or an array. A bound beside a `$ref` to an array keeps the type too where the output does not check
-  it (a standard library dataclass, a TypedDict) or writes it beside the reference (msgspec, type aliases).
+  satisfies every member, a member lists the schemas of tuple items, two members write a `contains`, `not` or `if`, an
+  `enum` or `const` lists arrays beside an array, the `items` beside the `$ref` of a member do not combine with those of
+  the array it names, or `nullable` stands beside one `$ref` to a value or an array. A bound beside a `$ref` to an array
+  keeps the type too where the output does not check it (a standard library dataclass, a TypedDict) or writes it beside
+  the reference (msgspec, type aliases).
 
 A wrapper class that only held such a value is no longer written, and its description goes with it where an array item,
 a map value or a union member has no place for one. The class of a named schema can go too: a named allOf of an open
@@ -343,6 +349,9 @@ def _word(accepted: bool) -> str:
         ("keys", "preset"),
         ("conditions", "default"),
         ("conditions", "preset"),
+        ("letters", "default"),
+        ("letters", "preset"),
+        ("letters", "msgspec"),
         ("api", "default"),
         ("api", "preset"),
     ],
@@ -367,20 +376,26 @@ def test_allof_site_is_the_schema_written_without_allof(tmp_path: Path, pair: st
     to an array, and ``Trim`` an ``enum`` without the null of the string it narrows. ``Owner`` and ``Keeper`` have a
     length beside a union of a model and a string, which only the string takes. ``keys`` writes such forms as
     ``propertyNames``. ``conditions`` has a bound beside a ``contains``, ``not`` or ``if`` of the target, of the allOf
-    or of a member (#8371), and in ``Ranks`` a ``contains`` that counts every item. ``api`` has the OpenAPI 3.0 forms: a
-    ``$ref`` beside ``nullable`` on the allOf and in a member, with and without the ``type``, a ``format`` beside an
-    allOf of a ``$ref`` and a length (#8366), and such an allOf beside ``nullable: false``, which refuses null where the
-    property is optional (``Pin``).
+    or of a member (#8371), and in ``Ranks`` a ``contains`` that counts every item. ``letters`` has a length beside a
+    pattern that Python's ``re`` does not read, which msgspec leaves out with a warning (#8370). ``api`` has the OpenAPI
+    3.0 forms: a ``$ref`` beside ``nullable`` on the allOf and in a member, with and without the ``type``, a ``format``
+    beside an allOf of a ``$ref`` and a length (#8366), and such an allOf beside ``nullable: false``, which refuses null
+    where the property is optional (``Pin``).
     """
     data, file_name, input_file_type = PAIRS[pair]
     for form in ("allof", "plain"):
-        run_main_case(
-            tmp_path / f"{form}.py",
-            data / form / file_name,
-            input_file_type,
-            [*ARG_SETS[arg_set], *COMMON_ARGS, OPTION],
-            name="model",
-        )
+        with (
+            pytest.warns(UserWarning, match="is left out: no regex engine of the output compiles it")
+            if (pair, arg_set) == ("letters", "msgspec")
+            else nullcontext()
+        ):
+            run_main_case(
+                tmp_path / f"{form}.py",
+                data / form / file_name,
+                input_file_type,
+                [*ARG_SETS[arg_set], *COMMON_ARGS, OPTION],
+                name="model",
+            )
 
 
 @pytest.mark.parametrize("option_set", OPTION_SETS)
@@ -423,15 +438,14 @@ def test_allof_site_read_only_write_only(tmp_path: Path, arg_set: str) -> None:
 def test_allof_sites_that_are_no_single_value_are_kept(tmp_path: Path) -> None:
     """Leave the sites that need a model or have no one value to their position, as the options it implies do.
 
-    No text is as short and as long as ``Never`` asks, the pattern of ``Letters`` does not run alike on every regular
-    expression engine, ``Pair`` lists the schemas of its items, ``Moment`` has two formats, ``Owner`` and ``Member`` are
-    models and ``Either`` has a union member. ``Tags`` and ``Note`` are a ``$ref`` to an array and to a string beside
-    ``nullable``, ``Hue`` is one to an enum beside ``nullable: false``, and ``Cost`` names its own type. ``Row`` and
-    ``Unit`` list the arrays a ``$ref`` to an array may be, which a value would type as the array or one of them, and
-    ``Mixed`` asks for integers beside a ``$ref`` to an array of strings. ``Level`` names three values beside an allOf
-    that leaves two of them, which would take the names of others. The preset sets the other options the option implies,
-    so the two runs are one output (``model``); the option also warns that no value satisfies ``Never`` where it is a
-    map value.
+    No text is as short and as long as ``Never`` asks, ``Pair`` lists the schemas of its items, ``Moment`` has two
+    formats, ``Owner`` and ``Member`` are models and ``Either`` has a union member. ``Tags`` and ``Note`` are a ``$ref``
+    to an array and to a string beside ``nullable``, ``Hue`` is one to an enum beside ``nullable: false``, and ``Cost``
+    names its own type. ``Row`` and ``Unit`` list the arrays a ``$ref`` to an array may be, which a value would type as
+    the array or one of them, and ``Mixed`` asks for integers beside a ``$ref`` to an array of strings. ``Level`` names
+    three values beside an allOf that leaves two of them, which would take the names of others. The preset sets the
+    other options the option implies, so the two runs are one output (``model``); the option also warns that no value
+    satisfies ``Never`` where it is a map value.
     """
     for run, option, reported in (
         ("implied", "--keep-allof-member-annotations", "never"),

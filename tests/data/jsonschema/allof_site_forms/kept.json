@@ -75,66 +75,6 @@
         }
       ]
     },
-    "letters_named": {
-      "$ref": "#/$defs/Letters"
-    },
-    "letters": {
-      "allOf": [
-        {
-          "type": "string",
-          "pattern": "^\\p{L}+$"
-        },
-        {
-          "maxLength": 5
-        }
-      ]
-    },
-    "letter_sets": {
-      "type": "array",
-      "items": {
-        "allOf": [
-          {
-            "type": "string",
-            "pattern": "^\\p{L}+$"
-          },
-          {
-            "maxLength": 5
-          }
-        ]
-      }
-    },
-    "letters_by_key": {
-      "type": "object",
-      "additionalProperties": {
-        "allOf": [
-          {
-            "type": "string",
-            "pattern": "^\\p{L}+$"
-          },
-          {
-            "maxLength": 5
-          }
-        ]
-      }
-    },
-    "letters_or_integer": {
-      "anyOf": [
-        {
-          "allOf": [
-            {
-              "type": "string",
-              "pattern": "^\\p{L}+$"
-            },
-            {
-              "maxLength": 5
-            }
-          ]
-        },
-        {
-          "type": "integer"
-        }
-      ]
-    },
     "pair_named": {
       "$ref": "#/$defs/Pair"
     },
@@ -1081,17 +1021,6 @@
         },
         {
           "maxLength": 1
-        }
-      ]
-    },
-    "Letters": {
-      "allOf": [
-        {
-          "type": "string",
-          "pattern": "^\\p{L}+$"
-        },
-        {
-          "maxLength": 5
         }
       ]
     },

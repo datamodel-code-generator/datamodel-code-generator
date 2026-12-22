@@ -6243,6 +6243,10 @@ member read the same allOf the same way:
   description and examples of the members are kept where the allOf writes none. It takes null where the schema does: a
   `nullable` beside an allOf of enums makes the enum nullable, a `type` list with null beside a `$ref` that refuses null
   does not.
+- A pattern is written as in the schema without allOf, also one that needs Python's `re`, such as a look-ahead. Of
+  patterns that no single regular expression checks together the first is kept, with a warning. The type of a `format`
+  beside it is that of the schema without allOf too: with the presets a `$ref` to a `format: uri` beside a look-ahead is
+  a string with that pattern.
 - The bounds, `type`, `propertyNames` and `additionalProperties` beside the allOf are read as one more member of it. A
   `minLength` beside an allOf of a `$ref` to a union bounds the string branch of the union, and a `minProperties` beside
   one of a `$ref` to a map bounds that map. A branch that is a `$ref` to a model stays that model, and a union that is
@@ -6258,11 +6262,11 @@ member read the same allOf the same way:
   of the target and values the target has add nothing; a `nullable` beside an enum or a union makes it nullable.
 - An allOf that needs a model is still a model, and one of a single `$ref` to an object is a subclass at a named schema
   and the referenced class elsewhere. An allOf that cannot be written as one value also keeps its type: where no value
-  satisfies every member, a pattern does not run alike on every regular expression engine, a member lists the schemas of
-  tuple items, two members write a `contains`, `not` or `if`, an `enum` or `const` lists arrays beside an array, the
-  `items` beside the `$ref` of a member do not combine with those of the array it names, or `nullable` stands beside one
-  `$ref` to a value or an array. A bound beside a `$ref` to an array keeps the type too where the output does not check
-  it (a standard library dataclass, a TypedDict) or writes it beside the reference (msgspec, type aliases).
+  satisfies every member, a member lists the schemas of tuple items, two members write a `contains`, `not` or `if`, an
+  `enum` or `const` lists arrays beside an array, the `items` beside the `$ref` of a member do not combine with those of
+  the array it names, or `nullable` stands beside one `$ref` to a value or an array. A bound beside a `$ref` to an array
+  keeps the type too where the output does not check it (a standard library dataclass, a TypedDict) or writes it beside
+  the reference (msgspec, type aliases).
 
 A wrapper class that only held such a value is no longer written, and its description goes with it where an array item,
 a map value or a union member has no place for one. The class of a named schema can go too: a named allOf of an open

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Letters sites",
+  "type": "object",
+  "properties": {
+    "letters_named": {
+      "$ref": "#/$defs/Letters"
+    },
+    "letters": {
+      "allOf": [
+        {
+          "type": "string",
+          "pattern": "^\\p{L}+$"
+        },
+        {
+          "maxLength": 5
+        }
+      ]
+    },
+    "letters_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "string",
+            "pattern": "^\\p{L}+$"
+          },
+          {
+            "maxLength": 5
+          }
+        ]
+      }
+    },
+    "letters_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "string",
+            "pattern": "^\\p{L}+$"
+          },
+          {
+            "maxLength": 5
+          }
+        ]
+      }
+    },
+    "letters_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string",
+              "pattern": "^\\p{L}+$"
+            },
+            {
+              "maxLength": 5
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Letters": {
+      "allOf": [
+        {
+          "type": "string",
+          "pattern": "^\\p{L}+$"
+        },
+        {
+          "maxLength": 5
+        }
+      ]
+    }
+  }
+}

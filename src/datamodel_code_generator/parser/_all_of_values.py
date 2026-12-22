@@ -33,7 +33,6 @@ from datamodel_code_generator._regex_syntax import (
     is_portable_pattern,
     pattern_engine,
     patterns_conjoin_on_every_engine,
-    python_rejects,
     runs_on_default_engine,
 )
 from datamodel_code_generator._shared_types import SchemaParseError
@@ -402,7 +401,8 @@ def is_all_of_value_part(parser: AllOfValuesHost, schema: JsonSchemaObject, *, p
     (``drops_holder_engine_reference`` keeps the sites whose value would write it without that type). ``portable``,
     the legacy reading of the branch conjunctions (``_value_conjunctions``), keeps the earlier form for a pattern the
     static scanner cannot certify as portable (``is_portable_pattern``). ``_UNTYPED_EXTRAS`` are in a part only where
-    each site is read ``by-schema`` and no schema validator reads them.
+    each site is read ``by-schema`` and no schema validator reads them; there every part is read, as the one schema with
+    the keywords of all parts writes its pattern.
     """
     carried = _UNTYPED_EXTRAS if _site_reading(parser) == "by-schema" and not parser.generate_schema_validators else ()
     return not (
@@ -422,7 +422,7 @@ def is_all_of_value_part(parser: AllOfValuesHost, schema: JsonSchemaObject, *, p
 
 def _reads_part_pattern(parser: AllOfValuesHost, pattern: str, patterns: _PartPatterns) -> bool:
     """Return whether an allOf value part with ``pattern`` is read as ``patterns`` says (``is_all_of_value_part``)."""
-    if patterns == "reference":
+    if patterns == "reference" or _site_reading(parser) == "by-schema":
         return True
     if patterns == "portable":
         return is_portable_pattern(pattern)
@@ -447,7 +447,7 @@ def _folds_unconjoinable_patterns(parser: AllOfValuesHost, item: JsonSchemaObjec
     referenced schema (``reference_value_parts``), the merge folds them into one; the site keeps its earlier form
     where the fold, or a pattern it folds, does not conjoin on every engine (``patterns_conjoin_on_every_engine``).
     """
-    if item.pattern is None or item.ref is None:
+    if item.pattern is None or item.ref is None or _site_reading(parser) == "by-schema":
         return False
     targets = [part.pattern for part in reference_value_parts(parser, item.ref) or () if part.pattern is not None]
     folded = [item.pattern, *targets, *([member.pattern] if member.pattern is not None else [])]
@@ -464,7 +464,8 @@ def collect_all_of_value_parts(
     value keyword or an item schema. Return False when a part is no schema of one value (``is_all_of_value_part``),
     when a ``$ref`` member's own pattern does not conjoin with those of the schema it names
     (``_folds_unconjoinable_patterns``), and when the parts hold two or more patterns that do not conjoin on every
-    engine (``patterns_conjoin_on_every_engine``).
+    engine (``patterns_conjoin_on_every_engine``); read ``by-schema`` the value writes the first of these, with a
+    warning (``conjoin_patterns``).
     """
     start = len(parts)
     for item in schema.allOf:
@@ -491,7 +492,7 @@ def collect_all_of_value_parts(
             return False
         parts.append(own)
     patterns = list(dict.fromkeys(part.pattern for part in parts[start:] if part.pattern is not None))
-    return len(patterns) <= 1 or patterns_conjoin_on_every_engine(patterns)
+    return len(patterns) <= 1 or _site_reading(parser) == "by-schema" or patterns_conjoin_on_every_engine(patterns)
 
 
 def _writes_value_part(parser: AllOfValuesHost, schema: JsonSchemaObject) -> bool:
@@ -2466,9 +2467,9 @@ def _site_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaOb
     It writes the one ``format`` of the parts and the null of ``nullable: true`` beside the allOf, and its ``enum`` is
     narrowed to the ``const`` of every part and keeps the null of the parts only where each typed one declares it. The
     null of a ``type`` list is that of the intersected ``type``: an ``enum`` that does not hold it excludes it. None
-    keeps the site: parts not read whole (``_is_read_in_part``), a pattern that not every regex engine runs, a null
-    beside a ``const``, names of another enum (``_names_another_enum``), or a ``$ref`` to an array that its position
-    writes with the bounds (``_only_bounds_an_array``).
+    keeps the site: parts not read whole (``_is_read_in_part``), a null beside a ``const``, names of another enum
+    (``_names_another_enum``), or a ``$ref`` to an array that its position writes with the bounds
+    (``_only_bounds_an_array``).
     """
     obj, refs = site.obj, site.refs
     if (parts := site.admitted_parts("site-value")) is None or _is_read_in_part(parser, obj, parts):
@@ -2480,23 +2481,12 @@ def _site_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaOb
     )
     formats = [part.format for part in parts if part.format]
     value = intersection.model_copy(update={"nullable": nullable or None} | ({"format": formats[0]} if formats else {}))
-    if (
-        (nullable and "const" in value.extras)
-        or _names_another_enum(obj, parts, value.enum)
-        or patterns_need_holder_engine(parser, value)
-        or any(
-            python_rejects(pattern) or not is_portable_pattern(pattern)
-            for schema in (value, *parts)
-            if (pattern := schema.pattern) is not None
-        )
-    ):
+    if (nullable and "const" in value.extras) or _names_another_enum(obj, parts, value.enum):
         return None
     written = _value_or_reference(parser, value, refs, site=site, whole=True)
     if "$ref" in written:
         return _reference_schema(parser, obj, refs[0], nullable="nullable" in written)
-    if drops_holder_engine_reference(parser, refs, written) or _only_bounds_an_array(
-        parser, site, intersection, nullable=bool(nullable)
-    ):
+    if _only_bounds_an_array(parser, site, intersection, nullable=bool(nullable)):
         return None
     if not nullable and (literals := written.get("enum")) and None not in literals and "type" in written:
         written["type"] = _non_null_types(written["type"])

@@ -142,6 +142,62 @@ def test_allof_site_constraints_python_engine(output_file: Path, case: str, name
         )
 
 
+INLINE_PYTHON_ENGINE_CASES = {
+    "msgspec": ("msgspec.Struct",),
+    "pydantic_v2": ("pydantic_v2.BaseModel",),
+    "pydantic_v2-field_constraints": ("pydantic_v2.BaseModel", "--field-constraints"),
+    "pydantic_v2-collapse": ("pydantic_v2.BaseModel", "--field-constraints", "--collapse-root-models"),
+    "pydantic_v2-collapse_annotated": (
+        "pydantic_v2.BaseModel",
+        "--use-annotated",
+        "--collapse-root-models",
+        "--collapse-constrained-root-models-as-annotated",
+    ),
+    "pydantic_v2-preset": ("pydantic_v2.BaseModel", "--preset", "standard-py311-20261222"),
+    "pydantic_v2_dataclass-field_constraints": ("pydantic_v2.dataclass", "--field-constraints"),
+    "pydantic_v2_dataclass-preset": ("pydantic_v2.dataclass", "--preset", "standard-py311-20261222"),
+}
+
+
+@pytest.mark.parametrize("case", INLINE_PYTHON_ENGINE_CASES)
+def test_allof_inline_python_engine_patterns(output_file: Path, case: str) -> None:
+    """Write what one schema without the allOf does where a pattern needs Python's ``re`` (#8370).
+
+    Under the preset each allOf writes its length, its format and its pattern at every position, as ``own_length`` and
+    ``own_pattern`` do with the option left out, and ``several``, whose patterns no engine conjoins, the first of them
+    with a warning. The other options keep the released forms: ``password`` writes neither keyword with field
+    constraints.
+    """
+    output_model_type, *options = INLINE_PYTHON_ENGINE_CASES[case]
+    name = "allof_inline_python_engine_patterns"
+    with (
+        pytest.warns(UserWarning, match=r"properties/several: no single regular expression checks")
+        if "--preset" in options
+        else nullcontext()
+    ):
+        run_main_and_assert(
+            input_path=JSON_SCHEMA_DATA_PATH / f"{name}.json",
+            output_path=output_file,
+            input_file_type="jsonschema",
+            extra_args=[
+                *("--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"),
+                *options,
+            ],
+        )
+    assert_output(_payload_verdicts(output_file, name, "Account"), name="payloads")
+
+
+def _payload_verdicts(output_file: Path, name: str, model_name: str) -> str:
+    """Return a line for each payload of the input ``name``: whether the generated model decodes it."""
+    payloads = json.loads((DATA_PATH / "payloads" / f"{name}.json").read_text())
+    with _generated_model(output_file, f"{name}_model", model_name) as model:
+        return "".join(
+            f"{validity} {json.dumps(document)}: {_verdict(model, document)}\n"
+            for validity in ("valid", "invalid")
+            for document in payloads[validity]
+        )
+
+
 def _verdict(model: Any, document: object) -> str:
     """Return whether the generated model decodes a document."""
     try:

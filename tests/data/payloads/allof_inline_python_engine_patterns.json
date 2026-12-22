@@ -1,0 +1,134 @@
+{
+  "valid": [
+    {
+      "password": "abcdefg1"
+    },
+    {
+      "untyped": "abcdefg1"
+    },
+    {
+      "own_length": "abcdefg1"
+    },
+    {
+      "own_pattern": "abcdefg1"
+    },
+    {
+      "nested": "abcdefg1"
+    },
+    {
+      "several": "abcdefg1"
+    },
+    {
+      "definition": "abcdefg1"
+    },
+    {
+      "long": "abcdefgh"
+    },
+    {
+      "email": "a1@bc.exampl"
+    },
+    {
+      "items": [
+        "abcdefg1"
+      ]
+    },
+    {
+      "named_items": [
+        "abcdefg1"
+      ]
+    },
+    {
+      "values": {
+        "a": "abcdefg1"
+      }
+    },
+    {
+      "member": "abcdefg1"
+    },
+    {
+      "member": 3
+    },
+    {
+      "beside_reference": "https://a.example/1"
+    }
+  ],
+  "invalid": [
+    {
+      "password": "short1"
+    },
+    {
+      "password": "abcdefgh"
+    },
+    {
+      "untyped": "short1"
+    },
+    {
+      "untyped": "abcdefgh"
+    },
+    {
+      "own_length": "short1"
+    },
+    {
+      "own_length": "abcdefgh"
+    },
+    {
+      "own_pattern": "short1"
+    },
+    {
+      "own_pattern": "abcdefgh"
+    },
+    {
+      "nested": "short1"
+    },
+    {
+      "nested": "abcdefgh"
+    },
+    {
+      "several": "short1"
+    },
+    {
+      "several": "abcdefgh"
+    },
+    {
+      "definition": "short1"
+    },
+    {
+      "definition": "abcdefgh"
+    },
+    {
+      "nested": "abcdefghijkl1"
+    },
+    {
+      "long": "short"
+    },
+    {
+      "email": "a@b.example"
+    },
+    {
+      "items": [
+        "short1"
+      ]
+    },
+    {
+      "named_items": [
+        "short1"
+      ]
+    },
+    {
+      "named_items": [
+        "abcdefgh"
+      ]
+    },
+    {
+      "values": {
+        "a": "short1"
+      }
+    },
+    {
+      "member": "short1"
+    },
+    {
+      "beside_reference": "https://a.example/"
+    }
+  ]
+}
