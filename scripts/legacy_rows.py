@@ -1651,9 +1651,10 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
     LegacyRow(
         "legacy.pdc-annotated-strip",
         (
-            "a Pydantic dataclass drops the `Annotated` import whenever it must see the field's metadata, also when "
-            "the field's type writes `Annotated`; the `Annotated` of the discriminator a type takes before `MISSING` "
-            "joins it stays"
+            "a Pydantic dataclass field drops the `Annotated` import whenever the dataclass must see its metadata, "
+            "also when its type writes `Annotated`: the module imports it last, where no other field did, so the "
+            "import lines keep their order; the `Annotated` of the discriminator a type takes before `MISSING` joins "
+            "it stays"
         ),
         witness=(
             "--input tests/data/jsonschema/boolean_property.json --input-file-type jsonschema --target-python-version "
@@ -2250,7 +2251,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "`--allow-population-by-field-name`, `--extra-template-data`, or `regex_engine` that its own patterns, "
             "the type aliases it reaches or a lone surrogate select) writes only its own items, so it stops applying "
             "the config of its first dataclass base (`extra`, `--extra-template-data` items); the engine the patterns "
-            "of its bases select keeps those items of a dataclass without a config of its own (#7452)"
+            "of its bases, or of root types inlined into its fields, select keeps those items of a dataclass without a "
+            "config of its own (#7452)"
         ),
         fix=7497,
         witness=(

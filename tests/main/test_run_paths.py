@@ -132,7 +132,7 @@ def test_generate_lock_update_keeps_a_symlinked_lockfile(
     assert_output(_lock_files(tmp_path))
 
 
-_SPELLED_LOCK_RUNS = {
+_MODEL_AND_TARGET_RUNS = {
     "model": [],
     "target": [
         *("--generate-client", "httpx2", "--client-output", "client"),
@@ -141,10 +141,44 @@ _SPELLED_LOCK_RUNS = {
 }
 
 
+@needs("posix")
+@pytest.mark.parametrize("run", _MODEL_AND_TARGET_RUNS)
+def test_custom_file_header_path_dev_stdin_reads_a_pipe(
+    run: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`--custom-file-header-path /dev/stdin` heads every file with the piped text, which a run can read only once.
+
+    The files of a client take it as the models do, and `--check` compares them with it.
+    """
+    monkeypatch.chdir(tmp_path)
+    options = [
+        *("--input", str(DATA_PATH / "openapi" / "api.yaml"), "--input-file-type", "openapi", "--output", "out.py"),
+        *("--output-model-type", "pydantic_v2.BaseModel", "--custom-file-header-path", "/dev/stdin"),
+        *_MODEL_AND_TARGET_RUNS[run],
+    ]
+    for check in ([], ["--check"]):
+        with _stdin_pipe(b"# Generated with a piped header.\n"):
+            run_main_with_args([*options, *check])
+    first_lines = {path.read_text(encoding="utf-8").partition("\n")[0] for path in tmp_path.rglob("*.py")}
+    assert_output("".join(f"{line}\n" for line in sorted(first_lines)))
+
+
+def test_recommend_options_reads_no_custom_file_header(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`--recommend-options` generates its candidates without the custom file header, so its file may be missing."""
+    monkeypatch.chdir(tmp_path)
+    run_main_with_args([
+        *("--input", str(PERSON), "--input-file-type", "jsonschema", "--custom-file-header-path", "missing.txt"),
+        *("--recommend-options", "full"),
+    ])
+    assert_output("".join(line for line in capsys.readouterr().out.splitlines(keepends=True) if "candidate" in line))
+
+
 @SYMLINKS
 @pytest.mark.parametrize(
     "run",
-    [*_SPELLED_LOCK_RUNS, "generate"],
+    [*_MODEL_AND_TARGET_RUNS, "generate"],
 )
 def test_lockfile_through_a_directory_symlink_and_parent(
     run: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -164,7 +198,7 @@ def test_lockfile_through_a_directory_symlink_and_parent(
     else:
         run_main_with_args([
             *("--input", str(source), "--input-file-type", "openapi", "--output", "out.py"),
-            *("--lockfile", str(lockfile), "--update-lock", *_SPELLED_LOCK_RUNS[run]),
+            *("--lockfile", str(lockfile), "--update-lock", *_MODEL_AND_TARGET_RUNS[run]),
         ])
     assert_output(_lock_files(tmp_path))
 

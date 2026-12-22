@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Route",
+  "type": "object",
+  "properties": {
+    "stops": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[A-Z]{3}$"},
+      "default": ["TYO"]
+    },
+    "fares": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "pattern": "^[0-9]+ JPY$"},
+      "default": {"adult": "500 JPY"}
+    },
+    "zones": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^Z[1-9]$"},
+      "uniqueItems": true,
+      "default": ["Z3"]
+    },
+    "legs": {
+      "type": "array",
+      "items": {"type": "array", "items": {"type": "string", "minLength": 2}},
+      "default": [["TYO", "OSA"]]
+    },
+    "closed": {
+      "anyOf": [
+        {"type": "array", "items": {"type": "string", "maxLength": 10}},
+        {"type": "null"}
+      ],
+      "default": ["2026-12-31"]
+    },
+    "names": {
+      "type": "array",
+      "items": {"type": "string"},
+      "default": ["Tokyo"]
+    }
+  }
+}

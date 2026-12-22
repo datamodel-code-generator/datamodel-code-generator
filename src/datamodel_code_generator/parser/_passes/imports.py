@@ -45,6 +45,7 @@ from datamodel_code_generator._url_redaction import redact_reference
 from datamodel_code_generator._user_keys import closest_type_override_key
 from datamodel_code_generator.enums import DefaultValueType, ReuseScope
 from datamodel_code_generator.imports import (
+    IMPORT_ANNOTATED,
     IMPORT_ANNOTATIONS,
     IMPORT_LITERAL,
     IMPORT_TYPE_ALIAS_TYPE,
@@ -63,6 +64,7 @@ from datamodel_code_generator.model._decisions.msgspec_str_like import (
     msgspec_str_like_leaf,
 )
 from datamodel_code_generator.model._decisions.tag_value import struct_union_refusal
+from datamodel_code_generator.model._field_imports import collect_field_imports
 from datamodel_code_generator.model._render_plan import RENDER_READY
 from datamodel_code_generator.model._rendered_names import FieldNameBindings, _bare_loads_of
 from datamodel_code_generator.model.base import (
@@ -210,6 +212,10 @@ class ImportsHost(
     """The options, run state and hooks of the parser that the import passes read and write."""
 
     @property
+    def run_context(self) -> RunContextView:
+        """The settings of the facade-managed run."""
+
+    @property
     def field_name_model_type(self) -> ModelType:
         """The model type that field names are validated for."""
 
@@ -240,6 +246,10 @@ class ImportsHost(
 
 class RunContextView(Protocol):
     """What the passes read of the settings of a facade-managed run: ``parser/base.py:ParserRunContext``."""
+
+    @property
+    def header_may_bind_annotated(self) -> bool:
+        """Whether the custom file header, which every module writes, may bind ``Annotated``."""
 
     @property
     def preserve_circular_root_models(self) -> bool:
@@ -2260,9 +2270,36 @@ def validate_explicit_field_aliases(parser: ImportsHost[Any], state: _FinalizeSt
 
 
 def remove_unused_imports(parser: ImportsHost[Any], state: _FinalizeState[Any]) -> None:
+    """Drop the imports no model uses, then import the ``Annotated`` that only the types of dataclass fields write.
+
+    Such a field leaves it out where it assigns its metadata. Pydantic reads no class variable or ``init_var`` field. A
+    class that a custom template writes is left as it is: the template may write the import itself.
+    """
+    ledger = parser._import_ledger
+    name = IMPORT_ANNOTATED.import_
+    bound = parser.run_context.header_may_bind_annotated or name in shared_import_bindings(parser.imports)
     for ctx in state.contexts:
         used_names = parser._collect_used_names_from_models(ctx.models, state.model_imports)
-        parser._import_ledger.remove_unused(ctx.imports, used_names, _REMOVE_UNUSED)
+        ledger.remove_unused(ctx.imports, used_names, _REMOVE_UNUSED)
+        models = [
+            model
+            for model in ctx.models
+            if not bound
+            and model.USES_DATACLASS_ARGUMENTS
+            and model.template_file_path.as_posix() == model.TEMPLATE_FILE_PATH
+        ]
+        if (
+            models
+            and name not in _iter_import_bindings(ledger.rendered(ctx.imports))
+            and any(
+                IMPORT_ANNOTATED in collect_field_imports(field, needs_annotated=field.annotated is not None)
+                and _bare_loads_of(field.annotated or field.type_hint, (name,))
+                for model in models
+                for field in _class_body_fields(model)
+                if field.use_annotated and not (field.is_class_var or field.extras.get("init_var"))
+            )
+        ):
+            ledger.append(ctx.imports, IMPORT_ANNOTATED, _REMOVE_UNUSED)
 
 
 def resolve_module_import_conflicts(parser: ImportsHost[Any], state: _FinalizeState[Any]) -> None:

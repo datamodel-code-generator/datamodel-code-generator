@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Deployment",
+  "type": "object",
+  "properties": {
+    "owner": {
+      "$ref": "#/definitions/Owner"
+    },
+    "hosts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/HostName"
+      },
+      "default": []
+    },
+    "aliases": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/HostName"
+      },
+      "default": {}
+    }
+  },
+  "definitions": {
+    "Name": {
+      "type": "string"
+    },
+    "HostName": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Name"
+        }
+      ],
+      "pattern": "^[a-z][a-z0-9-]*\\Z"
+    },
+    "Owner": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

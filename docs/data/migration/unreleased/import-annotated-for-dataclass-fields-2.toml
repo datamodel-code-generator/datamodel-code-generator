@@ -1,0 +1,10 @@
+[[change]]
+id = "import-annotated-for-dataclass-fields-2"
+category = "internal"
+title = "scripts/where.py lists the import pass as a reader of use_annotated"
+refs = ["#8393", "#8465"]
+covers = [
+    "where_script/where_answers[option].txt",
+    "where_script/where_grammar[config-field].txt",
+    "where_script/where_grammar[negated-flag].txt",
+]
