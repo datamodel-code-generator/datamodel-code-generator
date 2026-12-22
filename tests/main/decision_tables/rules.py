@@ -13,7 +13,7 @@ from typing import Final
 from tests.main.shape_families.families import DATACLASSES, MSGSPEC, PYDANTIC_V2, TYPED_DICT
 from tests.main.shape_families.kept import BOTH, BY_DESIGN, DEFAULT, ISSUE, LEGACY_ROW, LIBRARY_LIMIT, PRESET, Kept
 
-from . import constraints, nulls, tags
+from . import constraints, nulls, spellings, tags
 
 _ALL_BUT_UNIQUE: Final = tuple(
     dict.fromkeys(
@@ -431,9 +431,111 @@ TAGS: Final[tuple[Kept, ...]] = (
 )
 """The known differences of the tag plan table."""
 
+_NESTED: Final = ("item", "map-value", "pattern-value")
+
+SPELLINGS: Final[tuple[Kept, ...]] = (
+    Kept(
+        ISSUE,
+        "#8387",
+        spellings.TABLE,
+        "accepts-invalid",
+        PRESET,
+        (
+            {"value": ("map-value",), "spelling": ("all-of", "all-of-ref", "all-of-two-refs")},
+            {
+                "value": ("map-value",),
+                "spelling": ("beside-ref-member",),
+                "position": ("property", *_NESTED, "union-null"),
+            },
+            {
+                "value": ("map-value",),
+                "spelling": ("beside-ref-member",),
+                "position": ("definition",),
+                "backend": (MSGSPEC,),
+            },
+            {"value": ("map-count",), "spelling": ("all-of-two-refs",)},
+        ),
+        "an allOf whose parts together write a map, the object in one and its values or counts in another, is a model "
+        "without fields, which accepts any entry and drops it",
+    ),
+    Kept(
+        ISSUE,
+        "#7346",
+        spellings.TABLE,
+        "accepts-invalid",
+        PRESET,
+        (
+            {
+                "value": ("map-count",),
+                "spelling": (
+                    "plain",
+                    "all-of-one",
+                    "all-of-one-described",
+                    "any-of-one",
+                    "beside-type-member",
+                    "beside-type",
+                    "ref-sibling",
+                    "beside-ref-member",
+                ),
+                "position": ("union-null",),
+            },
+        ),
+        "the property counts of a map that is a member of a union are left out",
+    ),
+    Kept(
+        ISSUE,
+        "#8386",
+        spellings.TABLE,
+        "accepts-invalid",
+        PRESET,
+        ({"value": ("map-count",), "spelling": ("beside-ref-member",), "position": _NESTED},),
+        "the property counts beside an allOf of one $ref to a map are left out where the site is no property",
+    ),
+    Kept(
+        ISSUE,
+        "#8385",
+        spellings.TABLE,
+        "accepts-invalid",
+        PRESET,
+        (
+            {
+                "value": ("union-length",),
+                "spelling": ("beside-ref-member",),
+                "position": ("property", *_NESTED, "union-null"),
+                "backend": (MSGSPEC,),
+            },
+            {
+                "value": ("union-length",),
+                "spelling": ("beside-ref-member",),
+                "position": ("property", "map-value", "pattern-value"),
+                "backend": (PYDANTIC_V2,),
+            },
+        ),
+        "a length beside an allOf of one $ref to a union is left out",
+    ),
+    Kept(
+        ISSUE,
+        "#8385",
+        spellings.TABLE,
+        "model-raises",
+        PRESET,
+        (
+            {
+                "value": ("union-length",),
+                "spelling": ("beside-ref-member",),
+                "position": ("item", "union-null"),
+                "backend": (PYDANTIC_V2,),
+            },
+        ),
+        "the same length is written around the whole union, and Pydantic raises TypeError for its integer",
+    ),
+)
+"""The known differences of the spelling table."""
+
 RULES: Final[dict[str, tuple[Kept, ...]]] = {
     constraints.TABLE: CONSTRAINTS,
     nulls.TABLE: NULLS,
     tags.TABLE: TAGS,
+    spellings.TABLE: SPELLINGS,
 }
 """Every table's rules by table name."""
