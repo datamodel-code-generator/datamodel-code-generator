@@ -44,7 +44,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser._graph_ids import KeyedModels
     from datamodel_code_generator.parser._imports_plan import ModuleImportLedger
     from datamodel_code_generator.parser._passes._shared import ModuleScopeView
-    from datamodel_code_generator.parser._passes._state import ModuleImportsView, ModulePath
+    from datamodel_code_generator.parser._passes._state import ModuleContextView, ModuleImportsView, ModulePath
     from datamodel_code_generator.parser.generation import GraphBuilder
     from datamodel_code_generator.reference import ModelResolver, Reference
     from datamodel_code_generator.types import DataType
@@ -106,6 +106,11 @@ def shared_import_bindings(shared_imports: Imports) -> frozenset[str]:
     model's name.
     """
     return frozenset(binding for (from_, _), binding in _import_bindings(shared_imports) if from_ != "__future__")
+
+
+def names_bound(ctx: ModuleContextView, shared: Imports) -> set[str]:
+    """Return the names that a module binds: those of its classes, its imports and the imports every module shares."""
+    return {*(m.class_name for m in ctx.models), *_iter_import_bindings(ctx.imports), *_iter_import_bindings(shared)}
 
 
 def shared_future_bindings(shared_imports: Imports) -> frozenset[str]:

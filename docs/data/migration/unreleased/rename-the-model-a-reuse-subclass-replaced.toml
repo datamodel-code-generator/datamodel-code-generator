@@ -1,0 +1,27 @@
+[[change]]
+id = "rename-the-model-a-reuse-subclass-replaced"
+category = "crash-fix"
+title = "Other modules use the new name of a renamed class that --reuse-model wrote"
+summary = "With --reuse-model, the second of two equal models is written as an empty subclass of the first. When --field-type-collision-strategy rename-type or --collapse-root-models-name-strategy parent then gave that subclass another name, a module that uses it from another module still wrote the old name, which no class had any more. It writes the new name now, for example shop.Home where it wrote shop.Address; the classes keep the names they have today. Until now that module failed on import with the Pydantic output types; with dataclasses, msgspec and TypedDict it could be imported unless it imports the class by its name or inherits from it, but reading its type hints or decoding with it failed. A module that imports today and whose annotations name existing classes keeps its code: the old name stays where another class or an import of the module has taken it, or where --all-exports-scope can export another class by it. Not covered: modules that import each other and are written together in _internal.py can still import a class that does not exist (#8382); a module with a class that inherits from the renamed class before another one uses it as a type still fails on import, as it does without --reuse-model; and where the parent strategy writes two classes of one name in a module (as in #8418), the other module can be imported now, but a field there takes the second of them, which can refuse valid data."
+refs = ["#8417", "#8459"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/jsonschema/main_jsonschema/reuse_model_other_module_users[collapsed-parent-name-dataclass].payloads.txt",
+    "main/jsonschema/main_jsonschema/reuse_model_other_module_users[collapsed-parent-name-dataclass]/",
+    "main/jsonschema/main_jsonschema/reuse_model_other_module_users[collapsed-parent-name].payloads.txt",
+    "main/jsonschema/main_jsonschema/reuse_model_other_module_users[collapsed-parent-name]/",
+    "main/jsonschema/main_jsonschema/reuse_model_other_module_users[renamed].payloads.txt",
+    "main/jsonschema/main_jsonschema/reuse_model_other_module_users[renamed]/",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/reuse_model_other_module_users/renamed.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = [["--reuse-model", "--field-type-collision-strategy", "rename-type"]]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/reuse_model_other_module_users/collapsed_parent_name.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass", "dataclasses.dataclass", "msgspec.Struct", "typing.TypedDict"]
+options = [["--reuse-model", "--collapse-root-models", "--collapse-root-models-name-strategy", "parent"]]

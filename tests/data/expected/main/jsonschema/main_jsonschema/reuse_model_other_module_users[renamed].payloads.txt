@@ -1,0 +1,4 @@
+{"code": "a1"}: accepted Audit(code=Code_1(root='a1'))
+{"code": "a12345"}: rejected ValidationError
+{"code": "a1"}: accepted Cart(code=Code_1(root='a1'))
+{"code": "a12345"}: rejected ValidationError

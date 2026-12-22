@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any, Final, Literal, cast
 from typing_extensions import Protocol, runtime_checkable
 
 from datamodel_code_generator._graph import reach
-from datamodel_code_generator._model_keys import keyed_or_path
+from datamodel_code_generator._model_keys import keyed_or_path, model_key_of
 from datamodel_code_generator._module_paths import dotted_name
 from datamodel_code_generator.imports import Import, _import_bindings
 from datamodel_code_generator.model._decisions.tag_value import enum_tag_as_values
@@ -31,11 +31,13 @@ from datamodel_code_generator.model.base import (
 from datamodel_code_generator.model.enum import Enum
 from datamodel_code_generator.model.type_alias import _alias_links
 from datamodel_code_generator.parser._imports_plan import ImportProducer
+from datamodel_code_generator.parser._init_exports import collect_exports_for_init
 from datamodel_code_generator.parser._passes._import_binding import (
     ModuleImportTarget,
     ReimportHost,
     generic_base_class_import,
     import_references,
+    names_bound,
     register_reference_import,
     reimport_module_references,
 )
@@ -75,7 +77,12 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser._imports_plan import ImportPass
     from datamodel_code_generator.parser._passes._import_edges import ImportCycleSeeds
     from datamodel_code_generator.parser._passes._shared import RootModelForm
-    from datamodel_code_generator.parser._passes._state import ModuleContextView, ModulePath, _ConstNarrowing
+    from datamodel_code_generator.parser._passes._state import (
+        ModuleContextView,
+        ModulePath,
+        _ConstNarrowing,
+        _ParseArgs,
+    )
     from datamodel_code_generator.parser.generation import ModelRename
     from datamodel_code_generator.types import DataType
 
@@ -142,6 +149,10 @@ class CrossModuleRun(ModuleScopeView, Protocol):
     @property
     def contexts(self) -> Sequence[ModuleContextView]:
         """The processed modules, in module order."""
+
+    @property
+    def args(self) -> _ParseArgs:
+        """The arguments of the parse."""
 
 
 _GENERIC_BASE_CLASS: Final = ImportProducer("generic-base-class")
@@ -362,6 +373,38 @@ def _stale_import_renames(
     return by_key, by_path
 
 
+def _binds_name(parser: CrossModuleHost, run: CrossModuleRun, ctx: ModuleContextView, name: str) -> bool:
+    """Return whether the module binds ``name``, itself or as the package that exports a class of a submodule.
+
+    The export of a class can still get a prefix (``resolve_export_collisions``), so a name that ends with it counts.
+    """
+    scope, prefixes = run.args.all_exports_scope, run.args.all_exports_collision_strategy is not None
+    exports = () if scope is None else collect_exports_for_init(ctx.module, run.contexts, scope)
+    return name in names_bound(ctx, parser.imports) or any(
+        name == export or (prefixes and name.endswith(export)) for export, *_ in exports
+    )
+
+
+def _rename_replaced_duplicates(parser: CrossModuleHost, run: CrossModuleRun) -> None:
+    """Rename a duplicate, which users in other modules still name, as the reuse subclass that replaced it was renamed.
+
+    It keeps a name that its module binds again: those users work with what the name stands for now.
+    """
+    renames, _ = _stale_import_renames(parser.generation_store.renames)
+    for ctx in run.contexts if renames else ():
+        for model in ctx.models:
+            replaced = model.reused_reference and model.reused_reference.source
+            if (
+                isinstance(replaced, DataModel)
+                and (name := replaced.class_name)
+                in {rename.class_name for rename in renames.get(model_key_of(model.reference), ())}
+                and not _binds_name(parser, run, ctx, name)
+            ):
+                parser.generation_store.builder().rename_model(
+                    replaced, class_name=model.class_name, scheme="field-type"
+                )
+
+
 def import_renamed_types(parser: CrossModuleHost, run: CrossModuleRun) -> None:
     """Import a type by its new name where a module processed before the type's module imported the old one.
 
@@ -369,9 +412,11 @@ def import_renamed_types(parser: CrossModuleHost, run: CrossModuleRun) -> None:
     built their imports of it, and the ``parent`` strategy of root-model collapse gives an inner model the name
     and path of the root model it replaces. Every name the type had is recorded, as a module processed between two
     renames imported the name in between. The stale import is the one added under the type's path at that name.
+    A duplicate whose reuse subclass was renamed takes its new name first (``_rename_replaced_duplicates``).
     It releases the name it binds for the new one, found by name, as neither the import of a package ``__init__``
     nor a ``from .`` path leads back to the path it was added under.
     """
+    _rename_replaced_duplicates(parser, run)
     by_key, by_path = _stale_import_renames(parser.generation_store.renames)
     if not by_path:
         return

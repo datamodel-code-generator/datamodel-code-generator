@@ -1,0 +1,28 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "LocalFile",
+ "type": "object",
+ "properties": {
+  "x": {
+   "type": "string"
+  }
+ },
+ "definitions": {
+  "Address": {
+   "type": "object",
+   "properties": {
+    "zip": {
+     "type": "string"
+    }
+   }
+  },
+  "Store": {
+   "type": "object",
+   "properties": {
+    "at": {
+     "$ref": "#/definitions/Address"
+    }
+   }
+  }
+ }
+}
