@@ -1112,6 +1112,9 @@ pydantic_v2.BaseModel	main/openapi/main_openapi/default_object[pydantic_v2.BaseM
 target-2	main/openapi/main_openapi/deprecated_field_pydantic26[target-2].py
 target-2.12	main/openapi/main_openapi/deprecated_field_pydantic26[target-2.12].py	= main/openapi/main_openapi/deprecated_field.py
 target-unset	main/openapi/main_openapi/deprecated_field_pydantic26[target-unset].py	= main/openapi/main_openapi/deprecated_field.py
+[test_main_openapi_deprecated_root_models]
+annotated	main/openapi/main_openapi/deprecated_root_models[annotated].py
+default	main/openapi/main_openapi/deprecated_root_models[default].py
 [test_main_openapi_detects_created_include_only_template_directory]
 	main/openapi/main_openapi/detects_created_include_only_template_directory.created.stdout.py	= main/openapi/main_openapi/custom_template_dir_include_override.stdout.py
 	main/openapi/main_openapi/detects_created_include_only_template_directory.stdout.py	= main/openapi/extra_template_data_config_pydantic_v2.py

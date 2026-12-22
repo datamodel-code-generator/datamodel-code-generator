@@ -13067,6 +13067,23 @@ def test_main_openapi_deprecated_field_pydantic26(output_file: Path, target_pyda
     )
 
 
+@pytest.mark.parametrize("extra_args", [(), ("--use-annotated",)], ids=["default", "annotated"])
+def test_main_openapi_deprecated_root_models(output_file: Path, extra_args: tuple[str, ...]) -> None:
+    """Keep a deprecated root model usable: its deprecation is in the JSON Schema of the model (#8377).
+
+    Pydantic refuses every value of a root model whose ``root`` is ``Field(deprecated=True)``. ``deprecated=False``
+    works and stays (``Current``), as does the deprecated field ``note`` of an ordinary model.
+    """
+    _run_openapi(output_file, "deprecated_root_models.yaml", *_PYDANTIC_V2, *extra_args)
+    assert_generated_model_json_validation(
+        output_file,
+        "Order",
+        valid_json='{"legacy_id": "a", "codes": ["b"], "alias": "c", "either": 1, "maybe": null, "current": "d"}',
+        invalid_json='{"codes": ["a", "b", "c", "d"]}',
+        expected_error_type="too_long",
+    )
+
+
 def test_main_openapi_recursive_ref_discriminator(output_file: Path) -> None:
     _run_openapi(output_file, "recursive_ref_discriminator.yaml")
 

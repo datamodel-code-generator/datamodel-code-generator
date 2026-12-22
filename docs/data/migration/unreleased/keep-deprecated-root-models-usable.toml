@@ -1,0 +1,43 @@
+[[change]]
+id = "keep-deprecated-root-models-usable"
+category = "crash-fix"
+title = "A deprecated root model accepts its values"
+summary = "A named schema with `deprecated: true` that becomes a Pydantic v2 root model was written with `Field(..., deprecated=True)` on its `root`, and Pydantic refuses every value of such a model with `AttributeError: root`, also in a field of that type. The deprecation is now written as `json_schema_extra={'deprecated': True}`, which the JSON Schema of the model shows the same way, and the values the schema allows are accepted. Deprecated fields of other models are written as before."
+refs = ["#8377"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/openapi/main_openapi/deprecated_root_models[annotated].py",
+    "main/openapi/main_openapi/deprecated_root_models[default].py",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_depreca~4d85844f.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_depreca~7b3a6c63.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_depreca~a8f11781.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_depreca~b89f9036.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_depreca~d6de619c.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_dep~33786027.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_dep~4e7b4cd0.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_dep~565489b6.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_dep~70eb533d.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_dep~d07ddf66.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~1b6b31d7.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~51897c26.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~520bcee3.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~805336b9.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~8fcc4acf.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_deprecated_r~31e06a7b.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_deprecated_r~536621a6.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_deprecated_r~54e9c566.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_deprecated_r~556528a4.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_deprecated_r~67c2c665.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_deprecated_r~6ce98833.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_deprecated_r~a7b8b8a2.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_deprecated_root_~3ab1c34b.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_deprecated_root_~52538bc1.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_deprecated_root_~a1f52f5d.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_deprecated_root_~a6dfe420.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_deprecated_root_~b2ecaf84.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_deprecated_root_~c680cdc7.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_deprecated_root_~dd77e1be.errors.txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_deprecated_root_models.yaml].txt",
+]
