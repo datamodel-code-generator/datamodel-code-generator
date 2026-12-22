@@ -1,4 +1,4 @@
-"""Check the item counts that contains, minContains and maxContains give under --generate-schema-validators (#7052)."""
+"""Check the item counts that contains and its limits give under --generate-schema-validators (#7052, #8437)."""
 
 from __future__ import annotations
 
@@ -88,6 +88,11 @@ OBJECT_BY_NAME_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_contains_object_
 OBJECT_RESOURCE_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_contains_object_resource.json"
 INSTANCES_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_contains_instances.json"
 OBJECTS_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_contains_objects.json"
+ISSUE_8437_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_contains_issue_8437.json"
+ONE_MEMBER_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_one_member_sites.json"
+ONE_MEMBER_INLINE_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_one_member_inline.json"
+ONE_MEMBER_DRAFT7_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_one_member_sites_draft7.json"
+ONE_MEMBER_ARGS = ("--generate-schema-validators", "--read-one-member-combinators-as-their-member")
 OBJECT_DOCUMENTS = (
     {"inline": [{"kind": "target"}, {"kind": "target"}]},
     {"inline": [{"kind": "target"}, {"kind": "other"}, {}]},
@@ -238,6 +243,162 @@ def test_schema_validator_contains_objects(output_file: Path, option: tuple[str,
     )
     with _generated_model(output_file, OBJECTS_PATH.stem, "Probe") as model:
         assert_output(_verdicts(OBJECTS_PATH, model, OBJECT_DOCUMENTS), name="payloads")
+
+
+def test_schema_validator_contains_all_of_members(output_file: Path) -> None:
+    """Count the items for every allOf member that holds only contains and its limits (#7852, #8437).
+
+    --read-one-member-combinators-as-their-member types such an array as if the members were not there; the limit of
+    each stays a rule, as it does without the option.
+    """
+    run_main_case(
+        output_file,
+        ISSUE_8437_PATH,
+        "jsonschema",
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, "--use-title-as-name", *ONE_MEMBER_ARGS],
+    )
+    with _generated_model(output_file, ISSUE_8437_PATH.stem, "Catalog") as model:
+        assert_output(
+            _verdicts(
+                ISSUE_8437_PATH,
+                model,
+                (
+                    {"entries": [{"kind": "a", "value": "x"}]},
+                    {"entries": [{"kind": "a", "value": "x"}, {"kind": "b"}, {"kind": "c"}]},
+                    {"entries": [{"kind": "a", "value": "x"}, {"kind": "a", "value": "y"}]},
+                    {"entries": [{"kind": "a", "value": "x"}, {"kind": "a", "value": "x"}]},
+                    {"entries": []},
+                ),
+            ),
+            name="payloads",
+        )
+
+
+KIND_A = {"kind": "a"}
+KIND_B = {"kind": "b"}
+ONE_MEMBER_DOCUMENTS = tuple(
+    {name: value}
+    for name, values in {
+        "one": ([], [KIND_A, KIND_B], [KIND_A, KIND_A]),
+        "own": ([KIND_A, KIND_B], [KIND_A, KIND_A], [KIND_B, KIND_B]),
+        "listed": ([], [KIND_A, KIND_B], [KIND_A, KIND_A], [KIND_B, KIND_B]),
+        "limited": ([KIND_A, KIND_B], [KIND_A, KIND_A], [KIND_B, KIND_B]),
+        "quota": ({"a": 1}, {"b": 1, "c": 1}, {"a": 1, "b": 1}, {"a": 1, "c": 1}, {}),
+        "steps": ({}, {"c": 1}, {"a": 1, "b": 1, "c": 1}, {"a": 1, "c": 1}, {"b": 1}),
+        "wrapped": ({"b": 1, "c": 1}, {"a": 1, "b": 1}, {"a": 1, "c": 1}),
+        "flags": ([True, 1], [True], [1]),
+        "inline": ({"b": 1, "c": 1}, {"a": 1, "b": 1}, {"a": 1, "c": 1}),
+    }.items()
+    for value in values
+)
+
+
+@pytest.mark.parametrize(
+    "option",
+    [
+        ("--read-one-member-combinators-as-their-member",),
+        ("--read-allof-sites-by-their-schema",),
+        ("--read-one-member-combinators-as-their-member", "--use-type-alias"),
+        ("--read-one-member-combinators-as-their-member", "--use-root-model-type-alias"),
+        ("--read-one-member-combinators-as-their-member", "--collapse-root-models"),
+    ],
+    ids=["one_member", "by_schema", "type_alias", "root_model_type_alias", "collapse"],
+)
+def test_schema_validator_one_member_sites(output_file: Path, option: tuple[str, ...]) -> None:
+    """Keep the rules of the members that a site read as one schema leaves out of its type (#8437).
+
+    The members hold contains with its limits, not, or if/then beside a type of the site itself, of a member or of a
+    ``$ref``; an array, a map and an object model each check them, beside the site's own rule of the same keyword
+    (``own``, ``quota``, ``flags``: a const of ``true`` and one of ``1`` are two rules). They change no type: a
+    definition written as a type alias checks them only where a rule of its own makes it a class, and a map or a list
+    that --collapse-root-models may write in place of its name checks contains alone.
+    """
+    run_main_case(
+        output_file,
+        ONE_MEMBER_PATH,
+        "jsonschema",
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, "--generate-schema-validators", *option],
+    )
+    with _generated_model(output_file, ONE_MEMBER_PATH.stem, "Bundle") as model:
+        assert_output(_verdicts(ONE_MEMBER_PATH, model, ONE_MEMBER_DOCUMENTS), name="payloads")
+
+
+ONE_MEMBER_INLINE_VALUES = {
+    "rows": ([["a", "b"], ["b", "b"]], [["a", "a"]], [[]]),
+    "rowsByName": ({"x": ["a", "b"]}, {"x": ["a", "a"]}),
+    "rowsByPattern": ({"r": ["a", "b"]}, {"r": ["a", "a"]}),
+    "counts": ([{"a": 1}], [{"a": 1}, {"b": 1}], [{}]),
+    "countsByName": ({"x": {"a": 1, "c": 1}}, {"x": {"a": 1}}),
+    "countsByPattern": ({"c": {"a": 1}}, {"c": {"b": 1}}),
+    "table": ({"x": {"a": 1}}, {"x": {"b": 1}}),
+    "noA": ({"b": 1}, {"a": 1}),
+    "noB": ({"a": 1}, {"b": 1}),
+}
+"""Values of the properties of the schema, a valid one first."""
+
+
+@pytest.mark.parametrize(
+    "option",
+    [
+        (),
+        ("--use-type-alias",),
+        ("--use-root-model-type-alias",),
+        ("--collapse-root-models",),
+        ("--reuse-model", "--collapse-reuse-models"),
+    ],
+    ids=["one_member", "type_alias", "root_model_type_alias", "collapse", "reuse"],
+)
+def test_schema_validator_one_member_inline(output_file: Path, option: tuple[str, ...]) -> None:
+    """Check the rules an inline item, map value or pattern value leaves out by the class that holds it (#8437).
+
+    Its value stays the list or dict it is typed as, however its own type is written. A map definition that holds such
+    values (``table``) checks them unless it is itself an alias or may be collapsed. Under --reuse-model two models
+    with different rules (``noA`` and ``noB``) are not one class.
+    """
+    run_main_case(
+        output_file,
+        ONE_MEMBER_INLINE_PATH,
+        "jsonschema",
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, *ONE_MEMBER_ARGS, *option],
+    )
+    with _generated_model(output_file, ONE_MEMBER_INLINE_PATH.stem, "Sheet") as model:
+        documents = tuple({name: value} for name, values in ONE_MEMBER_INLINE_VALUES.items() for value in values)
+        assert_output(_verdicts(ONE_MEMBER_INLINE_PATH, model, documents), name="payloads")
+        assert_output(
+            "".join(
+                f"{name}: {getattr(model.model_validate({name: valid}), name)!r}\n"
+                for name, (valid, *_) in ONE_MEMBER_INLINE_VALUES.items()
+            ),
+            name="values",
+        )
+
+
+def test_schema_validator_one_member_sites_draft7(output_file: Path) -> None:
+    """Check the rules left beside a draft-07 ``$ref``, which reads no keyword beside itself.
+
+    They are those of the other members and the one written beside the allOf (``own``).
+    """
+    run_main_case(
+        output_file, ONE_MEMBER_DRAFT7_PATH, "jsonschema", [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, *ONE_MEMBER_ARGS]
+    )
+    with _generated_model(output_file, ONE_MEMBER_DRAFT7_PATH.stem, "Bundle") as model:
+        assert_output(
+            _verdicts(
+                ONE_MEMBER_DRAFT7_PATH,
+                model,
+                (
+                    {"listed": [KIND_A]},
+                    {"listed": [KIND_B]},
+                    {"listed": []},
+                    {"own": [KIND_A, KIND_B]},
+                    {"own": [KIND_A]},
+                    {"own": [KIND_B]},
+                    {"entry": KIND_A},
+                    {"entry": {"kind": "a", "value": "x"}},
+                ),
+            ),
+            name="payloads",
+        )
 
 
 def test_schema_validator_contains_instances(output_file: Path) -> None:

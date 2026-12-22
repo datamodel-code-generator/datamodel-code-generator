@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bundle",
+  "type": "object",
+  "properties": {
+    "one": {
+      "$ref": "#/$defs/OneLimit"
+    },
+    "own": {
+      "$ref": "#/$defs/OwnLimit"
+    },
+    "listed": {
+      "$ref": "#/$defs/ListedLimit"
+    },
+    "limited": {
+      "$ref": "#/$defs/LimitedBeside"
+    },
+    "quota": {
+      "$ref": "#/$defs/Quota"
+    },
+    "steps": {
+      "$ref": "#/$defs/Steps"
+    },
+    "wrapped": {
+      "$ref": "#/$defs/Wrapped"
+    },
+    "flags": {
+      "$ref": "#/$defs/Flags"
+    },
+    "inline": {
+      "not": {
+        "required": [
+          "a",
+          "b"
+        ]
+      },
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "integer"
+            },
+            "b": {
+              "type": "integer"
+            },
+            "c": {
+              "type": "integer"
+            }
+          },
+          "not": {
+            "required": [
+              "a",
+              "c"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Entry": {
+      "title": "Entry",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "Listed": {
+      "title": "Listed",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Entry"
+      }
+    },
+    "Limited": {
+      "title": "Limited",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Entry"
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "a"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "minContains": 0,
+      "maxContains": 1
+    },
+    "OneLimit": {
+      "title": "OneLimit",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Entry"
+      },
+      "allOf": [
+        {
+          "description": "At most one a.",
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "a"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      ]
+    },
+    "OwnLimit": {
+      "title": "OwnLimit",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Entry"
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "b"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "minContains": 0,
+      "maxContains": 1,
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "a"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      ]
+    },
+    "ListedLimit": {
+      "title": "ListedLimit",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Listed"
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "a"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "b"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      ]
+    },
+    "LimitedBeside": {
+      "title": "LimitedBeside",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Limited"
+        }
+      ],
+      "minItems": 1,
+      "contains": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "b"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "minContains": 0,
+      "maxContains": 1
+    },
+    "Quota": {
+      "title": "Quota",
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "not": {
+        "required": [
+          "a",
+          "b"
+        ]
+      },
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "a",
+              "c"
+            ]
+          }
+        },
+        {
+          "minProperties": 1
+        },
+        true
+      ]
+    },
+    "Steps": {
+      "title": "Steps",
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "a"
+            ]
+          },
+          "then": {
+            "required": [
+              "b"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "b"
+            ]
+          },
+          "then": {
+            "required": [
+              "c"
+            ]
+          }
+        }
+      ]
+    },
+    "Wrapped": {
+      "title": "Wrapped",
+      "not": {
+        "required": [
+          "a",
+          "b"
+        ]
+      },
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "integer"
+            },
+            "b": {
+              "type": "integer"
+            },
+            "c": {
+              "type": "integer"
+            }
+          },
+          "not": {
+            "required": [
+              "a",
+              "c"
+            ]
+          }
+        }
+      ]
+    },
+    "Flags": {
+      "title": "Flags",
+      "type": "array",
+      "items": {
+        "type": [
+          "boolean",
+          "integer"
+        ]
+      },
+      "contains": {
+        "const": true
+      },
+      "allOf": [
+        {
+          "contains": {
+            "const": 1
+          }
+        }
+      ]
+    }
+  }
+}

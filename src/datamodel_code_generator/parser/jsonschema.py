@@ -5051,7 +5051,10 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             _with_type_origin(_with_field_origin(field, "root", location).data_type, location)
         requested_root_model_type = data_model_root_type
         if self.generate_schema_validators:
-            _schema_validators.add_path_rules_validator(self, reference.path, obj, fields, [], is_root_model=True)
+            for site, type_only in _schema_validators.root_readings(self, reference.path, obj, data_model_root_type):
+                _schema_validators.add_path_rules_validator(
+                    self, reference.path, site, fields, [], is_root_model=True, type_only=type_only
+                )
         data_model_root_type = self._concrete_root_model_type(data_model_root_type, fields, reference.path)
         if _rw_split.splits_root_model(self, reference, fields):
             self._request_response_fields[reference.path] = tuple(_rw_split.copy_unregistered_fields(self, fields))
@@ -6136,7 +6139,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                     path,
                     fields,
                     [],
-                    include_property_count=data_model_type_class is self.data_model_type,
+                    root_type=data_model_type_class if should_parse_dict_root else None,
                 )
             if should_parse_dict_root and "legacy-map-roots-keep-alias" not in self._legacy_object_maps:
                 data_model_type_class = self._concrete_root_model_type(data_model_type_class, fields, reference.path)

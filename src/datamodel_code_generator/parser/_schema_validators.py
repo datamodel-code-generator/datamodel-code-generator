@@ -63,6 +63,7 @@ from datamodel_code_generator.model.runtime_validation import (
     conditional_value_uses_json_equality,
 )
 from datamodel_code_generator.parser import _inherited_schemas, _schema_refs, _value_keywords
+from datamodel_code_generator.parser._all_of_values import LEFT_OUT_RULES_KEY, _ref_siblings_read, left_out_rules
 from datamodel_code_generator.parser._inherited_schemas import InheritedSchemasHost
 from datamodel_code_generator.parser._intersection import (
     declared_types,
@@ -191,14 +192,6 @@ def customizes_models(config: JSONSchemaParserConfig) -> bool:
         any((config.base_class, config.base_class_map, config.custom_template_dir))
         or config.extra_template_data is not None
     )
-
-
-def _ref_siblings_read(parser: SchemaValidatorsHost, schema: JsonSchemaObject) -> bool:
-    """Return whether the path rules read the keywords beside the ``$ref`` of ``schema``: where its draft applies them.
-
-    The draft is the one of the document parsed at the first read (``_ref_siblings_apply_to`` with ``first-read``).
-    """
-    return parser._ref_siblings_apply_to(schema, legacy="first-read")
 
 
 def _searches_any(pattern: str, names: Iterable[str]) -> bool:
@@ -561,10 +554,11 @@ def _iter_all_of_reads(
     In document order, each schema-object member, a ``$ref`` member only where ``ref_siblings`` reads the keywords
     beside its ``$ref`` (``_ref_siblings_apply_to`` with that row; None: always, its reader decides), then, with
     ``include_references``, the schema the ``$ref`` names unless the reference is mapped or visited
-    (``unmapped_ref_target``). A target is read after the reader consumed the member before it. With ``track_scope``
-    a target's scope is that of ``iter_scoped_schema_validation_sources``; without it a target keeps ``scope``.
+    (``unmapped_ref_target``); last, the rules the reading of the site left out (``left_out_rules``). A target is read
+    after the reader consumed the member before it. With ``track_scope`` a target's scope is that of
+    ``iter_scoped_schema_validation_sources``; without it a target keeps ``scope``.
     """
-    for item in obj.allOf:
+    for item in chain(obj.allOf, left_out_rules(obj)):
         if not isinstance(item, JsonSchemaObject):
             continue
         if not item.ref:
@@ -609,8 +603,6 @@ def iter_scoped_schema_validation_sources(
     Without ``track_scope`` every source keeps ``scope``.
     """
     yield obj, scope
-    if not obj.allOf:
-        return
     for node, node_visited_refs, node_scope, is_target in _iter_all_of_reads(
         parser,
         obj,
@@ -720,19 +712,21 @@ class RuleScope:
     ``site_owners`` is None where the holder does not type the schema itself (a part of an allOf, a referenced schema,
     a property of an object model), else the objects whose map values the walk entered, which must not be models of
     their own either. ``holds_models`` is whether the type of the holder's field refers to a class; ``at_root`` that
-    the holder is a root model, whose own input is a site too.
+    the holder is a root model, whose own input is a site too; ``type_only`` that its own holder may write its type in
+    its place (``root_readings``), so it takes no rules of the sites type aliases stand for.
     """
 
     property_input_names: Mapping[str, tuple[str, ...]] | None = None
     site_owners: tuple[JsonSchemaObject, ...] | None = ()
     holds_models: bool = False
     at_root: bool = False
+    type_only: bool = False
 
     def without_sites(self) -> RuleScope:
         return RuleScope(self.property_input_names, None)
 
     def entering(self, site_owners: tuple[JsonSchemaObject, ...] | None) -> RuleScope:
-        return RuleScope(site_owners=site_owners, holds_models=self.holds_models)
+        return RuleScope(site_owners=site_owners, holds_models=self.holds_models, type_only=self.type_only)
 
 
 HOLDER_SCOPE = RuleScope()
@@ -1002,8 +996,7 @@ def _site_group_rules(
     site: JsonSchemaObject,
     path: UniqueItemsPath,
     site_owners: tuple[JsonSchemaObject, ...],
-    *,
-    holds_models: bool,
+    scope: RuleScope,
 ) -> RequiredGroupsPathRule | None:
     """Return the group rules a site of which no model is built hands its holder at ``path``, None for none.
 
@@ -1027,7 +1020,7 @@ def _site_group_rules(
     if not any(
         source.required or _group_rules(parser, source) or get_conditional_predicate(parser, source)
         for source in sources
-    ) or any(_builds_model(parser, schema) for schema in (site, *site_owners)):
+    ) or any(_builds_model(parser, schema, aliases=scope.type_only) for schema in (site, *site_owners)):
         return None
     ref_path = ref_paths.pop() if ref_paths else None
     if ref_path is None and any(source.properties or source.patternProperties for source in sources):
@@ -1038,7 +1031,7 @@ def _site_group_rules(
         and isinstance(model := reference.source, DataModel)
     ):
         names_by_property = _model_input_names(parser, model)
-    elif (ref_path is not None or holds_models) and (
+    elif (ref_path is not None or scope.holds_models) and (
         parser.config.allow_population_by_field_name
         or parser.config.alias_generator
         or parser.config.use_serialization_alias
@@ -1079,10 +1072,13 @@ def _site_group_rules(
     )
 
 
-def _builds_model(parser: SchemaValidatorsHost, schema: JsonSchemaObject) -> bool:
-    """Return whether a model is built from ``schema``: one records its location; True where it has none."""
+def _builds_model(parser: SchemaValidatorsHost, schema: JsonSchemaObject, *, aliases: bool) -> bool:
+    """Return whether a model is built from ``schema``: one records its location; True where it has none.
+
+    A type alias checks nothing, so it is no such model unless ``aliases`` counts it.
+    """
     return (location := schema.schema_location) is None or any(
-        location_of(model.reference) == location for model in parser.results
+        location_of(model.reference) == location and (aliases or not model.is_alias) for model in parser.results
     )
 
 
@@ -1105,7 +1101,7 @@ def iter_path_rules(  # noqa: PLR0912
     if (
         (site_owners := scope.site_owners) is not None
         and (path or scope.at_root)
-        and (site_rule := _site_group_rules(parser, obj, path, site_owners, holds_models=scope.holds_models))
+        and (site_rule := _site_group_rules(parser, obj, path, site_owners, scope))
         and not _custom_helper_drops(parser, site_rule)
     ):
         yield site_rule
@@ -1119,6 +1115,8 @@ def iter_path_rules(  # noqa: PLR0912
         ):
             yield rule
         if not _ref_siblings_read(parser, obj):
+            for left_out in left_out_rules(obj):
+                yield from iter_path_rules(parser, left_out, path, visited_refs, scope.without_sites())
             return
     if obj.uniqueItems is True:
         yield UniqueItemsRule(path=path)
@@ -1131,13 +1129,12 @@ def iter_path_rules(  # noqa: PLR0912
     ):
         yield rule
 
-    if obj.allOf:
-        for node, node_visited_refs, _, _ in _iter_all_of_reads(
-            parser, obj, visited_refs, "", include_references=True, ref_siblings=None, track_scope=False
-        ):
-            yield from iter_path_rules(
-                parser, node, path, node_visited_refs, scope.without_sites(), include_properties=include_properties
-            )
+    for node, node_visited_refs, _, _ in _iter_all_of_reads(
+        parser, obj, visited_refs, "", include_references=True, ref_siblings=None, track_scope=False
+    ):
+        yield from iter_path_rules(
+            parser, node, path, node_visited_refs, scope.without_sites(), include_properties=include_properties
+        )
 
     for members in (obj.anyOf, obj.oneOf):
         if members:
@@ -1378,10 +1375,12 @@ def add_path_rules_validator(
     base_classes: Sequence[Reference],
     *,
     is_root_model: bool,
+    type_only: bool = False,
 ) -> None:
     """Register the ``uniqueItems`` and the constant checks as compact paths through raw input data.
 
     The constant checks are not left to the models a path reaches, as uniqueItems checks are: an Enum class has none.
+    ``type_only`` is that of the ``RuleScope``.
     """
     rules: list[_PathRule] = []
     replaced_kinds: set[type[_PathRule]] = set()
@@ -1438,6 +1437,7 @@ def add_path_rules_validator(
                 get_input_names_by_property(parser, fields, base_classes),
                 holds_models=_holds_models(root_type),
                 at_root=True,
+                type_only=type_only,
             ),
         )
     else:
@@ -1445,7 +1445,7 @@ def add_path_rules_validator(
         fields_by_property = {
             property_name: field for field in fields if (property_name := _field_source_name(field)) is not None
         }
-        add_rules(obj, (), scope=RuleScope(names_by_property))
+        add_rules(obj, (), scope=RuleScope(names_by_property, type_only=type_only))
         overridden_properties: set[str] = set()
         for source in iter_schema_validation_sources(parser, obj):
             if not source.properties:
@@ -1894,6 +1894,28 @@ def _conditional_group_rules(
     return ConditionalGroupRules(*pair) if pair is not None else None
 
 
+def root_readings(
+    parser: SchemaValidatorsHost, reference_path: str, obj: JsonSchemaObject, root_type: type[DataModel] | None
+) -> Iterator[tuple[JsonSchemaObject, bool]]:
+    """Yield ``obj`` as the rules of its model are read, and whether as those of a type only (``RuleScope``).
+
+    A rule makes a type alias a class, and an object rule keeps a root model from being collapsed. What the reading of
+    ``obj`` left out (``left_out_rules``) and the sites type aliases stand for change no type: a ``root_type`` that is
+    an alias has their rules only where another rule makes it a class, and under --collapse-root-models a root model
+    has only the ``contains`` left out. ``root_type`` is None for a model with fields.
+    """
+    collapses = root_type is not None and parser.collapse_root_models
+    is_alias = root_type is not None and root_type.IS_ALIAS
+    if collapses or (is_alias and not parser.extra_template_data[reference_path].get("schema_runtime_validation")):
+        (site := obj.model_copy()).__dict__[LEFT_OUT_RULES_KEY] = tuple(
+            rule for rule in left_out_rules(obj) if not is_alias and "contains" in rule.extras
+        )
+        yield site, True
+        if collapses or not parser.extra_template_data[reference_path].pop("schema_runtime_validation", None):
+            return
+    yield obj, False
+
+
 def add_schema_validators(  # noqa: PLR0917
     parser: SchemaValidatorsHost,
     reference_path: str,
@@ -1903,41 +1925,40 @@ def add_schema_validators(  # noqa: PLR0917
     fields: Sequence[DataModelFieldBase],
     base_classes: Sequence[Reference],
     *,
-    include_property_count: bool = True,
+    root_type: type[DataModel] | None = None,
 ) -> None:
     pattern_validators = collect_pattern_property_validators(parser, name, obj, path)
     names_by_property = get_input_names_by_property(parser, fields, base_classes)
     add_pattern_properties_validator(parser, reference_path, obj, pattern_validators, names_by_property)
-    if (
-        not parser.force_optional_for_required_fields
-        and not obj.custom_base_path
-        and not customizes_models(parser.config)
-        and (missing_required := [name for name in obj.required if name not in names_by_property])
-    ):
-        add_required_groups_validator(parser, reference_path, "anyOf", [missing_required], names_by_property)
-    add_group_validators(parser, reference_path, obj, names_by_property)
-    add_conditional_bounds_validator(parser, reference_path, obj, names_by_property)
-    add_conditional_group_rules_validator(parser, reference_path, obj, names_by_property)
-    if include_property_count:
-        add_property_count_validator(parser, reference_path, obj)
-    add_path_rules_validator(parser, reference_path, obj, fields, base_classes, is_root_model=False)
-    if not obj.allOf:
-        return
-    # Inline rules belong to this model even when it has no other runtime rules.
-    # Once it defines core rules, also merge those shadowed on referenced bases.
-    for include_references in (False, True):
-        runtime_validation = parser.extra_template_data[reference_path].get("schema_runtime_validation")
-        has_core_rules = _is_internal_schema_runtime_validation(runtime_validation) and has_core_schema_runtime_rules(
-            runtime_validation
+    for site, type_only in root_readings(parser, reference_path, obj, root_type):
+        if (
+            not parser.force_optional_for_required_fields
+            and not site.custom_base_path
+            and not customizes_models(parser.config)
+            and (missing_required := [name for name in site.required if name not in names_by_property])
+        ):
+            add_required_groups_validator(parser, reference_path, "anyOf", [missing_required], names_by_property)
+        add_group_validators(parser, reference_path, site, names_by_property)
+        add_conditional_bounds_validator(parser, reference_path, site, names_by_property)
+        add_conditional_group_rules_validator(parser, reference_path, site, names_by_property)
+        if root_type is None:
+            add_property_count_validator(parser, reference_path, site)
+        add_path_rules_validator(
+            parser, reference_path, site, fields, base_classes, is_root_model=False, type_only=type_only
         )
-        if include_references:
-            if not has_core_rules:
-                return
-        elif has_core_rules:
+        if not (site.allOf or left_out_rules(site)):
             continue
-        for source in parser._iter_schema_validation_sources(obj, include_references=include_references):
-            if source is not obj:
-                add_group_validators(parser, reference_path, source, names_by_property)
+        # Inline rules belong to this model even when it has no other runtime rules.
+        # Once it defines core rules, also merge those shadowed on referenced bases.
+        for include_references in (False, True):
+            runtime_validation = parser.extra_template_data[reference_path].get("schema_runtime_validation")
+            has_core_rules = _is_internal_schema_runtime_validation(
+                runtime_validation
+            ) and has_core_schema_runtime_rules(runtime_validation)
+            if include_references == has_core_rules:
+                for source in parser._iter_schema_validation_sources(site, include_references=include_references):
+                    if source is not site:
+                        add_group_validators(parser, reference_path, source, names_by_property)
 
 
 def add_group_validators(

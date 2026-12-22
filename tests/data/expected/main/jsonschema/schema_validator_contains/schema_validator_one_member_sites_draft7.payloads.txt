@@ -1,0 +1,8 @@
+{"listed": [{"kind": "a"}]} (valid): accepted/accepted
+{"listed": [{"kind": "b"}]} (invalid): rejected/rejected
+{"listed": []} (invalid): rejected/rejected
+{"own": [{"kind": "a"}, {"kind": "b"}]} (valid): accepted/accepted
+{"own": [{"kind": "a"}]} (invalid): rejected/rejected
+{"own": [{"kind": "b"}]} (invalid): rejected/rejected
+{"entry": {"kind": "a"}} (valid): accepted/accepted
+{"entry": {"kind": "a", "value": "x"}} (invalid): rejected/rejected

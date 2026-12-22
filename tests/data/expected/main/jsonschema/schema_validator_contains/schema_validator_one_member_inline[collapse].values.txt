@@ -1,0 +1,9 @@
+rows: [['a', 'b'], ['b', 'b']]
+rowsByName: {'x': ['a', 'b']}
+rowsByPattern: RowsByPattern(r=['a', 'b'])
+counts: [{'a': 1}]
+countsByName: {'x': {'a': 1, 'c': 1}}
+countsByPattern: CountsByPattern(c={'a': 1})
+table: {'x': {'a': 1}}
+noA: NoA(a=None, b=1)
+noB: NoB(a=1, b=None)

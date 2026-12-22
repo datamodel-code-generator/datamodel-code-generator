@@ -1,0 +1,32 @@
+{"one": []} (valid): accepted/accepted
+{"one": [{"kind": "a"}, {"kind": "b"}]} (valid): accepted/accepted
+{"one": [{"kind": "a"}, {"kind": "a"}]} (invalid): rejected/rejected
+{"own": [{"kind": "a"}, {"kind": "b"}]} (valid): accepted/accepted
+{"own": [{"kind": "a"}, {"kind": "a"}]} (invalid): rejected/rejected
+{"own": [{"kind": "b"}, {"kind": "b"}]} (invalid): rejected/rejected
+{"listed": []} (valid): accepted/accepted
+{"listed": [{"kind": "a"}, {"kind": "b"}]} (valid): accepted/accepted
+{"listed": [{"kind": "a"}, {"kind": "a"}]} (invalid): rejected/rejected
+{"listed": [{"kind": "b"}, {"kind": "b"}]} (invalid): rejected/rejected
+{"limited": [{"kind": "a"}, {"kind": "b"}]} (valid): accepted/accepted
+{"limited": [{"kind": "a"}, {"kind": "a"}]} (invalid): rejected/rejected
+{"limited": [{"kind": "b"}, {"kind": "b"}]} (invalid): rejected/rejected
+{"quota": {"a": 1}} (valid): accepted/accepted
+{"quota": {"b": 1, "c": 1}} (valid): accepted/accepted
+{"quota": {"a": 1, "b": 1}} (invalid): rejected/rejected
+{"quota": {"a": 1, "c": 1}} (invalid): accepted/accepted
+{"quota": {}} (invalid): rejected/rejected
+{"steps": {}} (valid): accepted/accepted
+{"steps": {"c": 1}} (valid): accepted/accepted
+{"steps": {"a": 1, "b": 1, "c": 1}} (valid): accepted/accepted
+{"steps": {"a": 1, "c": 1}} (invalid): accepted/accepted
+{"steps": {"b": 1}} (invalid): accepted/accepted
+{"wrapped": {"b": 1, "c": 1}} (valid): accepted/accepted
+{"wrapped": {"a": 1, "b": 1}} (invalid): rejected/rejected
+{"wrapped": {"a": 1, "c": 1}} (invalid): rejected/rejected
+{"flags": [true, 1]} (valid): accepted/accepted
+{"flags": [true]} (invalid): rejected/rejected
+{"flags": [1]} (invalid): rejected/rejected
+{"inline": {"b": 1, "c": 1}} (valid): accepted/accepted
+{"inline": {"a": 1, "b": 1}} (invalid): rejected/rejected
+{"inline": {"a": 1, "c": 1}} (invalid): rejected/rejected
