@@ -616,6 +616,66 @@
           "type": "integer"
         }
       ]
+    },
+    "urgency_named": {
+      "$ref": "#/$defs/Urgency"
+    },
+    "urgency": {
+      "type": "integer",
+      "enum": [
+        2,
+        3
+      ],
+      "x-enum-varnames": [
+        "MID",
+        "HIGH"
+      ]
+    },
+    "urgencies": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "enum": [
+          2,
+          3
+        ],
+        "x-enum-varnames": [
+          "MID",
+          "HIGH"
+        ]
+      }
+    },
+    "urgency_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "enum": [
+          2,
+          3
+        ],
+        "x-enum-varnames": [
+          "MID",
+          "HIGH"
+        ]
+      }
+    },
+    "urgency_or_integer": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "enum": [
+            2,
+            3
+          ],
+          "x-enum-varnames": [
+            "MID",
+            "HIGH"
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
     }
   },
   "$defs": {
@@ -723,6 +783,17 @@
       "enum": [
         1,
         2
+      ]
+    },
+    "Urgency": {
+      "type": "integer",
+      "enum": [
+        2,
+        3
+      ],
+      "x-enum-varnames": [
+        "MID",
+        "HIGH"
       ]
     }
   }

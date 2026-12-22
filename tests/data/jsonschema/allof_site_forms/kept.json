@@ -914,6 +914,114 @@
           "type": "integer"
         }
       ]
+    },
+    "level_named": {
+      "$ref": "#/$defs/Level"
+    },
+    "level": {
+      "x-enum-varnames": [
+        "LOW",
+        "MID",
+        "HIGH"
+      ],
+      "allOf": [
+        {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "enum": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "levels": {
+      "type": "array",
+      "items": {
+        "x-enum-varnames": [
+          "LOW",
+          "MID",
+          "HIGH"
+        ],
+        "allOf": [
+          {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "enum": [
+              2,
+              3
+            ]
+          }
+        ]
+      }
+    },
+    "level_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "x-enum-varnames": [
+          "LOW",
+          "MID",
+          "HIGH"
+        ],
+        "allOf": [
+          {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "enum": [
+              2,
+              3
+            ]
+          }
+        ]
+      }
+    },
+    "level_or_string": {
+      "anyOf": [
+        {
+          "x-enum-varnames": [
+            "LOW",
+            "MID",
+            "HIGH"
+          ],
+          "allOf": [
+            {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "enum": [
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "type": "string"
+        }
+      ]
     }
   },
   "$defs": {
@@ -1131,6 +1239,29 @@
           "items": {
             "type": "integer"
           }
+        }
+      ]
+    },
+    "Level": {
+      "x-enum-varnames": [
+        "LOW",
+        "MID",
+        "HIGH"
+      ],
+      "allOf": [
+        {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "enum": [
+            2,
+            3
+          ]
         }
       ]
     }

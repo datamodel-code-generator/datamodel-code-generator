@@ -1092,6 +1092,114 @@
           "type": "integer"
         }
       ]
+    },
+    "urgency_named": {
+      "$ref": "#/$defs/Urgency"
+    },
+    "urgency": {
+      "allOf": [
+        {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ],
+          "x-enum-varnames": [
+            "LOW",
+            "MID",
+            "HIGH"
+          ]
+        },
+        {
+          "enum": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "urgencies": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "x-enum-varnames": [
+              "LOW",
+              "MID",
+              "HIGH"
+            ]
+          },
+          {
+            "enum": [
+              2,
+              3
+            ]
+          }
+        ]
+      }
+    },
+    "urgency_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "x-enum-varnames": [
+              "LOW",
+              "MID",
+              "HIGH"
+            ]
+          },
+          {
+            "enum": [
+              2,
+              3
+            ]
+          }
+        ]
+      }
+    },
+    "urgency_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3
+              ],
+              "x-enum-varnames": [
+                "LOW",
+                "MID",
+                "HIGH"
+              ]
+            },
+            {
+              "enum": [
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
     }
   },
   "$defs": {
@@ -1316,6 +1424,29 @@
           "enum": [
             1,
             2
+          ]
+        }
+      ]
+    },
+    "Urgency": {
+      "allOf": [
+        {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ],
+          "x-enum-varnames": [
+            "LOW",
+            "MID",
+            "HIGH"
+          ]
+        },
+        {
+          "enum": [
+            2,
+            3
           ]
         }
       ]

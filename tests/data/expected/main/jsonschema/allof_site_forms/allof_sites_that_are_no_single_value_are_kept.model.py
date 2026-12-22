@@ -4,7 +4,7 @@
 from datetime import date
 from decimal import Decimal
 from enum import Enum, StrEnum
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel, StringConstraints
 
@@ -93,6 +93,12 @@ class Row(Numbers):
 
 
 class Unit(Numbers):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+
+
+class Level(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
@@ -214,3 +220,8 @@ class Kept(BaseModel):
     mixes: list[list[str]] | None = None
     mixed_by_key: dict[str, list[str]] | None = None
     mixed_or_integer: int | list[str] | None = None
+    level_named: Level | None = None
+    level: Literal[2, 3] | None = None
+    levels: list[Literal[2, 3]] | None = None
+    level_by_key: dict[str, Literal[2, 3]] | None = None
+    level_or_string: str | Literal[2, 3] | None = None

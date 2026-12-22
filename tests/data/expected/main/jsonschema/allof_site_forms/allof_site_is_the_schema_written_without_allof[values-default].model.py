@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from datetime import date
-from enum import Enum
+from enum import Enum, IntEnum
 from typing import Literal
 
 from pydantic import BaseModel, Field, RootModel, confloat, conint, constr
@@ -95,6 +95,21 @@ class RankByKey(Enum):
 class RankOrInteger(Enum):
     int_1 = 1
     int_2 = 2
+
+
+class Urgency(IntEnum):
+    MID = 2
+    HIGH = 3
+
+
+class UrgencyByKey(IntEnum):
+    MID = 2
+    HIGH = 3
+
+
+class UrgencyOrInteger(IntEnum):
+    MID = 2
+    HIGH = 3
 
 
 class Color(Enum):
@@ -217,3 +232,8 @@ class Values(BaseModel):
     ranks: list[Rank] | None = None
     rank_by_key: dict[str, RankByKey] | None = None
     rank_or_integer: RankOrInteger | int | None = None
+    urgency_named: Urgency | None = None
+    urgency: Urgency | None = None
+    urgencies: list[Urgency] | None = None
+    urgency_by_key: dict[str, UrgencyByKey] | None = None
+    urgency_or_integer: UrgencyOrInteger | int | None = None

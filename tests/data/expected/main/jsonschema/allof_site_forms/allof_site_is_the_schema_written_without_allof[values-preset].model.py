@@ -2,7 +2,7 @@
 #   filename:  values.json
 
 from datetime import date
-from enum import Enum, StrEnum
+from enum import Enum, IntEnum, StrEnum
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel, StringConstraints
@@ -139,6 +139,21 @@ class RankOrInteger(Enum):
     int_2 = 2
 
 
+class Urgency(IntEnum):
+    mid = 2
+    high = 3
+
+
+class UrgencyByKey(IntEnum):
+    mid = 2
+    high = 3
+
+
+class UrgencyOrInteger(IntEnum):
+    mid = 2
+    high = 3
+
+
 class Color(StrEnum):
     red = 'red'
     green = 'green'
@@ -261,3 +276,8 @@ class Values(BaseModel):
     ranks: list[Rank] | None = None
     rank_by_key: dict[str, RankByKey] | None = None
     rank_or_integer: RankOrInteger | int | None = None
+    urgency_named: Urgency | None = None
+    urgency: Urgency | None = None
+    urgencies: list[Urgency] | None = None
+    urgency_by_key: dict[str, UrgencyByKey] | None = None
+    urgency_or_integer: UrgencyOrInteger | int | None = None

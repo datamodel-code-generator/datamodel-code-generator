@@ -44,6 +44,7 @@ from datamodel_code_generator.model.enum import Enum, enum_value_base
 from datamodel_code_generator.parser import _lightweight_types, _schema_refs, _value_keywords
 from datamodel_code_generator.parser._intersection import (
     BRANCH_COMBINATION_LIMIT,
+    ENUM_ENTRY_NAMES,
     SCALAR_ITEM_KEYWORDS,
     SCALAR_ITEM_TYPES,
     all_of_member_row,
@@ -2388,7 +2389,8 @@ def _site_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaOb
     narrowed to the ``const`` of every part and keeps the null of the parts only where each typed one declares it. The
     null of a ``type`` list is that of the intersected ``type``: an ``enum`` that does not hold it excludes it. None
     keeps the site: parts not read whole (``_is_read_in_part``), a pattern that not every regex engine runs, a null
-    beside a ``const``, or a ``$ref`` to an array that its position writes with the bounds (``_only_bounds_an_array``).
+    beside a ``const``, names of another enum (``_names_another_enum``), or a ``$ref`` to an array that its position
+    writes with the bounds (``_only_bounds_an_array``).
     """
     obj, refs = site.obj, site.refs
     if (parts := site.admitted_parts("site-value")) is None or _is_read_in_part(parser, obj, parts):
@@ -2402,6 +2404,7 @@ def _site_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaOb
     value = intersection.model_copy(update={"nullable": nullable or None} | ({"format": formats[0]} if formats else {}))
     if (
         (nullable and "const" in value.extras)
+        or _names_another_enum(obj, parts, value.enum)
         or patterns_need_holder_engine(parser, value)
         or any(
             python_rejects(pattern) or not is_portable_pattern(pattern)
@@ -2420,6 +2423,16 @@ def _site_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaOb
     if not nullable and (literals := written.get("enum")) and None not in literals and "type" in written:
         written["type"] = _non_null_types(written["type"])
     return all_of_site_schema(parser, obj, parts, written, form="site-value")
+
+
+def _names_another_enum(obj: JsonSchemaObject, parts: Sequence[JsonSchemaObject], enum: Sequence[object]) -> bool:
+    """Return whether the x-enum entries of the allOf site ``obj`` are not those of the intersected ``enum``.
+
+    They run beside the ``enum`` the site writes, else beside the one its parts share.
+    """
+    return any(getattr(obj, field) for _, field in ENUM_ENTRY_NAMES) and any(
+        named != enum for named in ([obj.enum] if obj.enum else [part.enum for part in parts if part.enum])
+    )
 
 
 def _only_bounds_an_array(
