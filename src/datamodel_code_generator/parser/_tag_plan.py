@@ -64,7 +64,7 @@ from typing_extensions import Protocol
 
 from datamodel_code_generator._constraint_applicability import TAG_LITERAL_UNTAKEN_KEYWORD
 from datamodel_code_generator._internal_utils import to_hashable
-from datamodel_code_generator._model_keys import COLLAPSED_VARIANTS_KEY, model_key_of, ref_branch_schema_of
+from datamodel_code_generator._model_keys import model_key_of, ref_branch_schema_of
 from datamodel_code_generator._records import mutable_record, record
 from datamodel_code_generator._reference_graph import EdgeKind
 from datamodel_code_generator._regex_syntax import schema_pattern_finds
@@ -587,11 +587,6 @@ def _schema_path_segment(model: DataModel | Reference) -> str:
     return _get_schema_path(model).rpartition("/")[2]
 
 
-def _collapsed_variants(model: DataModel) -> tuple[DataModel, ...]:
-    """Return the root models whose place in unions a model took under collapse (``COLLAPSED_VARIANTS_KEY``)."""
-    return (*model.reference.__dict__.get(COLLAPSED_VARIANTS_KEY, {}).values(),)
-
-
 def collapsed_duplicate(collapsed_users: CollapsedReuseUsers, data_type: DataType) -> DataModel | None:
     user, reference = collapsed_users.get(id(data_type), (None, None))
     if user is data_type and reference is not None and isinstance(removed := reference.source, DataModel):
@@ -1022,10 +1017,9 @@ class _VariantTagFacts:
 
         An ancestor whose tag field a union wrote (``union_written``) fixes none, so a tag another union gave a base
         is not the variant's. A model that reuse made an empty subclass inherits the fields of its own schema from its
-        reuse base, whose tag ``reused_tag`` reads, so its schema's ancestors are those above that base. An inline model
-        in the place of a named variant (``_collapsed_variants``) is read as that variant.
+        reuse base, whose tag ``reused_tag`` reads, so its schema's ancestors are those above that base.
         """
-        if not self.named() and not _collapsed_variants(self.model):
+        if _is_special_path(self.path_segment()):
             return None
         reuse_base = () if self.model.reused_reference is None else _find_base_classes(self.model)[:1]
         return _find_discriminator_value(
@@ -1069,19 +1063,8 @@ class _VariantTagFacts:
         ``--use-enum-values-in-discriminator`` is written with the members the keys name, so its keys stay text, as
         does a key of a type that is no Enum, ``Literal`` or scalar of one non-null kind; once it is written as those
         members, its keys name their values.
-
-        An inline model in the place of named variants (``_collapsed_variants``) takes the keys that name these,
-        else their names, unless its tag field admits several values.
         """
-        keys = _get_mapping_discriminator_values(self.model, self.mapping)
-        variants = () if keys or self.named() else _collapsed_variants(self.model)
-        if variants and not self.own_values():
-            keys = [
-                *dict.fromkeys(
-                    key for variant in variants for key in _get_mapping_discriminator_values(variant, self.mapping)
-                )
-            ] or [*map(_schema_path_segment, variants)]
-        if not keys:
+        if not (keys := _get_mapping_discriminator_values(self.model, self.mapping)):
             return []
         if (declared := self._declared_tag_type()) is None or declared.keys_stay_text:
             return [*keys]

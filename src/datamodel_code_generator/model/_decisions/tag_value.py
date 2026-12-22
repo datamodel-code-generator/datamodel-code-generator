@@ -190,11 +190,8 @@ VariantTagRule: TypeAlias = Literal[
   (row ``legacy-tag-from-earlier-union`` of ``parser/_tag_plan.py``).
 * ``inherited-schema-field``: the one value the schema of an ancestor fixes for the tag property (``field_tag``), the
   nearest first, as an allOf parent fixes it for every payload of the variant; never a tag a union wrote into an
-  ancestor. Not for an inline variant, which takes ``inline-inherited-field`` with its clash rule (#4829), unless
-  collapse put it in the place of a named one (``mapping``).
-* ``mapping``: the mapping keys that name the variant or, failing that, its bases (``mapped_tags``). An inline model
-  that ``--collapse-root-models`` put in the place of a union's one variant takes those that name that variant, else
-  its name (#8397), unless its tag field admits several values. Row
+  ancestor. Not for an inline variant, which takes ``inline-inherited-field`` with its clash rule (#4829).
+* ``mapping``: the mapping keys that name the variant or, failing that, its bases (``mapped_tags``). Row
   ``legacy-mapped-tags-only``: without ``--use-unmapped-variant-tag-values`` they are its tags even where its tag field
   admits other values that nothing else claims, so the union refuses those.
 * ``own-field-values`` (``variant`` and ``nested``): every value the variant's tag field, or else the nearest one it
