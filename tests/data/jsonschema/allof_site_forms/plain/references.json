@@ -342,6 +342,150 @@
           "type": "integer"
         }
       ]
+    },
+    "shade_named": {
+      "$ref": "#/$defs/Shade"
+    },
+    "shade": {
+      "$ref": "#/$defs/Color"
+    },
+    "shades": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Color"
+      }
+    },
+    "shade_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Color"
+      }
+    },
+    "shade_or_integer": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "tint_named": {
+      "$ref": "#/$defs/Tint"
+    },
+    "tint": {
+      "$ref": "#/$defs/Color"
+    },
+    "tints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Color"
+      }
+    },
+    "tint_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Color"
+      }
+    },
+    "tint_or_integer": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "hue_named": {
+      "$ref": "#/$defs/Hue"
+    },
+    "hue": {
+      "$ref": "#/$defs/Color"
+    },
+    "hues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Color"
+      }
+    },
+    "hue_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Color"
+      }
+    },
+    "hue_or_integer": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "rank_named": {
+      "$ref": "#/$defs/Rank"
+    },
+    "rank": {
+      "$ref": "#/$defs/Level"
+    },
+    "ranks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Level"
+      }
+    },
+    "rank_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Level"
+      }
+    },
+    "rank_or_integer": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Level"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "tags_named": {
+      "$ref": "#/$defs/Tags"
+    },
+    "tags": {
+      "$ref": "#/$defs/TagList",
+      "description": "Its tags."
+    },
+    "tag_lists": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TagList",
+        "description": "Its tags."
+      }
+    },
+    "tags_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/TagList",
+        "description": "Its tags."
+      }
+    },
+    "tags_or_integer": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TagList",
+          "description": "Its tags."
+        },
+        {
+          "type": "integer"
+        }
+      ]
     }
   },
   "$defs": {
@@ -370,6 +514,28 @@
     "Blob": {
       "type": "string",
       "format": "byte"
+    },
+    "TagList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "Level": {
+      "type": "string",
+      "enum": [
+        "low",
+        "high"
+      ],
+      "default": "low"
     },
     "Paint": {
       "$ref": "#/$defs/Color",
@@ -419,6 +585,22 @@
       "type": "string",
       "format": "byte",
       "maxLength": 64
+    },
+    "Shade": {
+      "$ref": "#/$defs/Color"
+    },
+    "Tint": {
+      "$ref": "#/$defs/Color"
+    },
+    "Hue": {
+      "$ref": "#/$defs/Color"
+    },
+    "Rank": {
+      "$ref": "#/$defs/Level"
+    },
+    "Tags": {
+      "$ref": "#/$defs/TagList",
+      "description": "Its tags."
     }
   }
 }

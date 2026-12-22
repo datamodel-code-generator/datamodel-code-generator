@@ -37,6 +37,45 @@ class GradeOrInteger(Enum):
     b = 'b'
 
 
+class Mood(Enum):
+    calm = 'calm'
+    NoneType_None = None
+
+
+class MoodByKey(Enum):
+    calm = 'calm'
+    NoneType_None = None
+
+
+class MoodOrInteger(Enum):
+    calm = 'calm'
+    NoneType_None = None
+
+
+class Tie(Enum):
+    bow = 'bow'
+    knit = 'knit'
+
+
+class TieByKey(Enum):
+    bow = 'bow'
+    knit = 'knit'
+
+
+class TieOrInteger(Enum):
+    bow = 'bow'
+    knit = 'knit'
+
+
+class Color(Enum):
+    red = 'red'
+    green = 'green'
+
+
+class Name(RootModel[constr(min_length=1)]):
+    root: constr(min_length=1)
+
+
 class Code(RootModel[constr(pattern=r'^[a-z]+$', min_length=2, max_length=5)]):
     root: constr(pattern=r'^[a-z]+$', min_length=2, max_length=5) = Field(
         ..., description='A lower-case code.', examples=['abc']
@@ -57,6 +96,18 @@ class Rate(RootModel[confloat(ge=0.0, le=10.0) | None]):
 
 class Version(RootModel[Literal['v1']]):
     root: Literal['v1'] = Field(..., deprecated=True)
+
+
+class Memo(RootModel[constr(min_length=1, max_length=9) | None]):
+    root: constr(min_length=1, max_length=9) | None
+
+
+class Tone(RootModel[Color]):
+    root: Color
+
+
+class Surname(RootModel[Name]):
+    root: Name
 
 
 class Values(BaseModel):
@@ -101,3 +152,28 @@ class Values(BaseModel):
     versions: list[Literal['v1']] | None = None
     version_by_key: dict[str, Literal['v1']] | None = None
     version_or_integer: Literal['v1'] | int | None = None
+    memo_named: Memo | None = None
+    memo: constr(min_length=1, max_length=9) | None = None
+    memos: list[constr(min_length=1, max_length=9) | None] | None = None
+    memo_by_key: dict[str, constr(min_length=1, max_length=9) | None] | None = None
+    memo_or_integer: constr(min_length=1, max_length=9) | int | None = None
+    mood_named: Mood | None = None
+    mood: Mood | None = None
+    moods: list[Mood] | None = None
+    mood_by_key: dict[str, MoodByKey] | None = None
+    mood_or_integer: MoodOrInteger | int | None = None
+    tie_named: Tie | None = None
+    tie: Tie | None = None
+    ties: list[Tie] | None = None
+    tie_by_key: dict[str, TieByKey] | None = None
+    tie_or_integer: TieOrInteger | int | None = None
+    tone_named: Tone | None = None
+    tone: Color | None = None
+    tones: list[Color] | None = None
+    tone_by_key: dict[str, Color] | None = None
+    tone_or_integer: Color | int | None = None
+    surname_named: Surname | None = None
+    surname: Name | None = None
+    surnames: list[Name] | None = None
+    surname_by_key: dict[str, Name] | None = None
+    surname_or_integer: Name | int | None = None

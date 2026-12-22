@@ -53,3 +53,33 @@ components:
             - type: number
               minimum: 0
             - maximum: 10
+    TagList:
+      type: array
+      items:
+        type: object
+        required: [id]
+        properties:
+          id:
+            type: integer
+    Stock:
+      type: object
+      required: [size]
+      properties:
+        size:
+          nullable: true
+          allOf:
+            - type: string
+              enum: [small, medium, large]
+            - enum: [medium, large, huge]
+        spares:
+          type: array
+          items:
+            nullable: true
+            allOf:
+              - type: string
+                enum: [small, medium, large]
+              - enum: [medium, large, huge]
+        tags:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/TagList'

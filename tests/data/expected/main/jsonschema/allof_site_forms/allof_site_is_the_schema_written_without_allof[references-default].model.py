@@ -73,6 +73,19 @@ class Blob(RootModel[Base64Str]):
     root: Base64Str
 
 
+class TagListItem(BaseModel):
+    id: int
+
+
+class TagList(RootModel[list[TagListItem]]):
+    root: list[TagListItem]
+
+
+class Level(Enum):
+    low = 'low'
+    high = 'high'
+
+
 class Paint(RootModel[Color]):
     root: Color = Field(..., description='The paint.')
 
@@ -91,6 +104,26 @@ class Nick(RootModel[constr(min_length=1, max_length=8)]):
 
 class Thumb(RootModel[Base64Str]):
     root: Base64Str
+
+
+class Shade(RootModel[Color]):
+    root: Color
+
+
+class Tint(RootModel[Color]):
+    root: Color
+
+
+class Hue(RootModel[Color]):
+    root: Color
+
+
+class Rank(RootModel[Level]):
+    root: Level
+
+
+class Tags(RootModel[TagList]):
+    root: TagList = Field(..., description='Its tags.')
 
 
 class References(BaseModel):
@@ -139,3 +172,28 @@ class References(BaseModel):
     thumbs: list[Base64Str] | None = None
     thumb_by_key: dict[str, Base64Str] | None = None
     thumb_or_integer: Base64Str | int | None = None
+    shade_named: Shade | None = None
+    shade: Color | None = None
+    shades: list[Color] | None = None
+    shade_by_key: dict[str, Color] | None = None
+    shade_or_integer: Color | int | None = None
+    tint_named: Tint | None = None
+    tint: Color | None = None
+    tints: list[Color] | None = None
+    tint_by_key: dict[str, Color] | None = None
+    tint_or_integer: Color | int | None = None
+    hue_named: Hue | None = None
+    hue: Color | None = None
+    hues: list[Color] | None = None
+    hue_by_key: dict[str, Color] | None = None
+    hue_or_integer: Color | int | None = None
+    rank_named: Rank | None = None
+    rank: Level | None = 'low'
+    ranks: list[Level] | None = None
+    rank_by_key: dict[str, Level] | None = None
+    rank_or_integer: Level | int | None = None
+    tags_named: Tags | None = None
+    tags: TagList | None = Field(None, description='Its tags.')
+    tag_lists: list[TagList] | None = None
+    tags_by_key: dict[str, TagList] | None = None
+    tags_or_integer: TagList | int | None = None

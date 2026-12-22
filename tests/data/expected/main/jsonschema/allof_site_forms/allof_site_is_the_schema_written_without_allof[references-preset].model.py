@@ -49,8 +49,36 @@ class Blob(RootModel[Base64Str]):
     root: Base64Str
 
 
+class TagListItem(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: int
+
+
+class Level(StrEnum):
+    low = 'low'
+    high = 'high'
+
+
 class Paint(RootModel[Color]):
     root: Annotated[Color, Field(description='The paint.')]
+
+
+class Shade(RootModel[Color]):
+    root: Color
+
+
+class Tint(RootModel[Color]):
+    root: Color
+
+
+class Hue(RootModel[Color]):
+    root: Color
+
+
+class Rank(RootModel[Level]):
+    root: Level
 
 
 class References(BaseModel):
@@ -118,3 +146,30 @@ class References(BaseModel):
     thumbs: list[Thumb] | None = None
     thumb_by_key: dict[str, ThumbByKeyAdditionalProperty] | None = None
     thumb_or_integer: ThumbOrInteger | int | None = None
+    shade_named: Shade | None = None
+    shade: Color | None = None
+    shades: list[Color] | None = None
+    shade_by_key: dict[str, Color] | None = None
+    shade_or_integer: Color | int | None = None
+    tint_named: Tint | None = None
+    tint: Color | None = None
+    tints: list[Color] | None = None
+    tint_by_key: dict[str, Color] | None = None
+    tint_or_integer: Color | int | None = None
+    hue_named: Hue | None = None
+    hue: Color | None = None
+    hues: list[Color] | None = None
+    hue_by_key: dict[str, Color] | None = None
+    hue_or_integer: Color | int | None = None
+    rank_named: Rank | None = None
+    rank: Level | None = Level.low
+    ranks: list[Level] | None = None
+    rank_by_key: dict[str, Level] | None = None
+    rank_or_integer: Level | int | None = None
+    tags_named: Annotated[list[TagListItem] | None, Field(description='Its tags.')] = (
+        None
+    )
+    tags: Annotated[list[TagListItem] | None, Field(description='Its tags.')] = None
+    tag_lists: list[list[TagListItem]] | None = None
+    tags_by_key: dict[str, list[TagListItem]] | None = None
+    tags_or_integer: int | list[TagListItem] | None = None

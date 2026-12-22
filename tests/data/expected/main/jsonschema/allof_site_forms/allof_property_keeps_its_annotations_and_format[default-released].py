@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, EmailStr, Field, RootModel, confloat, constr
 
 
@@ -35,3 +37,25 @@ class User(BaseModel):
     plain: EmailStr | None = None
     nickname: NonEmptyString | None = None
     rating: Rating | None = None
+
+
+class TagListItem(BaseModel):
+    id: int
+
+
+class TagList(RootModel[list[TagListItem]]):
+    root: list[TagListItem]
+
+
+class Size(RootModel[Literal['small', 'medium', 'large'] | None]):
+    root: Literal['small', 'medium', 'large'] | None = None
+
+
+class Spare(RootModel[Literal['small', 'medium', 'large'] | None]):
+    root: Literal['small', 'medium', 'large'] | None = None
+
+
+class Stock(BaseModel):
+    size: Size
+    spares: list[Spare] | None = None
+    tags: TagList | None = None

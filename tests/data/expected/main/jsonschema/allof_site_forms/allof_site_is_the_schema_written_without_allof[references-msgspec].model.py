@@ -91,6 +91,18 @@ Name: TypeAlias = Annotated[str, Meta(min_length=1)]
 Blob: TypeAlias = str
 
 
+class TagListItem(Struct):
+    id: int
+
+
+TagList: TypeAlias = list[TagListItem]
+
+
+class Level(Enum):
+    low = 'low'
+    high = 'high'
+
+
 Paint: TypeAlias = Annotated[Color, Meta(description='The paint.')]
 
 
@@ -98,6 +110,21 @@ Reply: TypeAlias = Annotated[Contact, Meta(description='Where to reply.')]
 
 
 Label: TypeAlias = Annotated[Name, Meta(description='The label.')]
+
+
+Shade: TypeAlias = Color
+
+
+Tint: TypeAlias = Color
+
+
+Hue: TypeAlias = Color
+
+
+Rank: TypeAlias = Level
+
+
+Tags: TypeAlias = Annotated[TagList, Meta(description='Its tags.')]
 
 
 class References(Struct):
@@ -146,3 +173,28 @@ class References(Struct):
     thumbs: list[Thumb] | UnsetType = UNSET
     thumb_by_key: dict[str, ThumbByKeyAdditionalProperty] | UnsetType = UNSET
     thumb_or_integer: ThumbOrInteger | int | UnsetType = UNSET
+    shade_named: Shade | UnsetType = UNSET
+    shade: Color | UnsetType = UNSET
+    shades: list[Color] | UnsetType = UNSET
+    shade_by_key: dict[str, Color] | UnsetType = UNSET
+    shade_or_integer: Color | int | UnsetType = UNSET
+    tint_named: Tint | UnsetType = UNSET
+    tint: Color | UnsetType = UNSET
+    tints: list[Color] | UnsetType = UNSET
+    tint_by_key: dict[str, Color] | UnsetType = UNSET
+    tint_or_integer: Color | int | UnsetType = UNSET
+    hue_named: Hue | UnsetType = UNSET
+    hue: Color | UnsetType = UNSET
+    hues: list[Color] | UnsetType = UNSET
+    hue_by_key: dict[str, Color] | UnsetType = UNSET
+    hue_or_integer: Color | int | UnsetType = UNSET
+    rank_named: Rank | UnsetType = UNSET
+    rank: Level | UnsetType = 'low'
+    ranks: list[Level] | UnsetType = UNSET
+    rank_by_key: dict[str, Level] | UnsetType = UNSET
+    rank_or_integer: Level | int | UnsetType = UNSET
+    tags_named: Tags | UnsetType = UNSET
+    tags: Annotated[TagList, Meta(description='Its tags.')] | UnsetType = UNSET
+    tag_lists: list[TagList] | UnsetType = UNSET
+    tags_by_key: dict[str, TagList] | UnsetType = UNSET
+    tags_or_integer: TagList | int | UnsetType = UNSET

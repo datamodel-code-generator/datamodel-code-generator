@@ -2,7 +2,7 @@
 #   filename:  values.json
 
 from datetime import date
-from enum import StrEnum
+from enum import Enum, StrEnum
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel, StringConstraints
@@ -63,6 +63,59 @@ RateByKeyAdditionalProperty = TypeAliasType(
 
 class RateOrString(RootModel[float | None]):
     root: Annotated[float | None, Field(description='A rate, if any.', ge=0.0, le=10.0)]
+
+
+class Memo(RootModel[str | None]):
+    root: Annotated[str | None, Field(max_length=9, min_length=1)]
+
+
+MemoByKeyAdditionalProperty = TypeAliasType(
+    "MemoByKeyAdditionalProperty",
+    Annotated[str | None, Field(max_length=9, min_length=1)],
+)
+
+
+class MemoOrInteger(RootModel[str | None]):
+    root: Annotated[str | None, Field(max_length=9, min_length=1)]
+
+
+class Mood(Enum):
+    calm = 'calm'
+    none_type_none = None
+
+
+class MoodByKey(Enum):
+    calm = 'calm'
+    none_type_none = None
+
+
+class MoodOrInteger(Enum):
+    calm = 'calm'
+    none_type_none = None
+
+
+class Tie(Enum):
+    bow = 'bow'
+    knit = 'knit'
+
+
+class TieByKey(Enum):
+    bow = 'bow'
+    knit = 'knit'
+
+
+class TieOrInteger(Enum):
+    bow = 'bow'
+    knit = 'knit'
+
+
+class Color(StrEnum):
+    red = 'red'
+    green = 'green'
+
+
+class Tone(RootModel[Color]):
+    root: Color
 
 
 class Values(BaseModel):
@@ -139,3 +192,32 @@ class Values(BaseModel):
     versions: list[Literal['v1']] | None = None
     version_by_key: dict[str, Literal['v1']] | None = None
     version_or_integer: Literal['v1'] | int | None = None
+    memo_named: Annotated[str | None, Field(max_length=9, min_length=1)] = None
+    memo: Annotated[str | None, Field(max_length=9, min_length=1)] = None
+    memos: list[Memo] | None = None
+    memo_by_key: dict[str, MemoByKeyAdditionalProperty] | None = None
+    memo_or_integer: MemoOrInteger | int | None = None
+    mood_named: Mood | None = None
+    mood: Mood | None = None
+    moods: list[Mood] | None = None
+    mood_by_key: dict[str, MoodByKey] | None = None
+    mood_or_integer: MoodOrInteger | int | None = None
+    tie_named: Tie | None = None
+    tie: Tie | None = None
+    ties: list[Tie] | None = None
+    tie_by_key: dict[str, TieByKey] | None = None
+    tie_or_integer: TieOrInteger | int | None = None
+    tone_named: Tone | None = None
+    tone: Color | None = None
+    tones: list[Color] | None = None
+    tone_by_key: dict[str, Color] | None = None
+    tone_or_integer: Color | int | None = None
+    surname_named: Annotated[str | None, Field(min_length=1)] = None
+    surname: Annotated[str | None, Field(min_length=1)] = None
+    surnames: list[Annotated[str, StringConstraints(min_length=1)]] | None = None
+    surname_by_key: (
+        dict[str, Annotated[str, StringConstraints(min_length=1)]] | None
+    ) = None
+    surname_or_integer: int | Annotated[str, StringConstraints(min_length=1)] | None = (
+        None
+    )

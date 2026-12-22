@@ -38,6 +38,18 @@ components:
       enum:
       - red
       description: Only red.
+    Shade:
+      nullable: true
+      anyOf:
+      - $ref: '#/components/schemas/Color'
+    Tint:
+      nullable: true
+      anyOf:
+      - $ref: '#/components/schemas/Color'
+    Hue:
+      nullable: true
+      anyOf:
+      - $ref: '#/components/schemas/Color'
     Record:
       type: object
       properties:
@@ -152,4 +164,76 @@ components:
             enum:
             - red
             description: Only red.
+          - type: integer
+        shade_named:
+          $ref: '#/components/schemas/Shade'
+        shade:
+          nullable: true
+          anyOf:
+          - $ref: '#/components/schemas/Color'
+        shades:
+          type: array
+          items:
+            nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+        shade_by_key:
+          type: object
+          additionalProperties:
+            nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+        shade_or_integer:
+          anyOf:
+          - nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+          - type: integer
+        tint_named:
+          $ref: '#/components/schemas/Tint'
+        tint:
+          nullable: true
+          anyOf:
+          - $ref: '#/components/schemas/Color'
+        tints:
+          type: array
+          items:
+            nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+        tint_by_key:
+          type: object
+          additionalProperties:
+            nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+        tint_or_integer:
+          anyOf:
+          - nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+          - type: integer
+        hue_named:
+          $ref: '#/components/schemas/Hue'
+        hue:
+          nullable: true
+          anyOf:
+          - $ref: '#/components/schemas/Color'
+        hues:
+          type: array
+          items:
+            nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+        hue_by_key:
+          type: object
+          additionalProperties:
+            nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+        hue_or_integer:
+          anyOf:
+          - nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
           - type: integer

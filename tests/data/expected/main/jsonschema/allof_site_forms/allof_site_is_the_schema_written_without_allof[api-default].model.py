@@ -37,6 +37,18 @@ class Stop(Enum):
     red = 'red'
 
 
+class Shade(RootModel[Color | None]):
+    root: Color | None = None
+
+
+class Tint(RootModel[Color | None]):
+    root: Color | None = None
+
+
+class Hue(RootModel[Color | None]):
+    root: Color | None = None
+
+
 class StopByKey(Enum):
     red = 'red'
 
@@ -66,3 +78,18 @@ class Record(BaseModel):
     stops: list[Stop] | None = None
     stop_by_key: dict[str, StopByKey] | None = None
     stop_or_integer: StopOrInteger | int | None = None
+    shade_named: Shade | None = None
+    shade: Color | None = None
+    shades: list[Color] | None = None
+    shade_by_key: dict[str, Color] | None = None
+    shade_or_integer: Color | int | None = None
+    tint_named: Tint | None = None
+    tint: Color | None = None
+    tints: list[Color] | None = None
+    tint_by_key: dict[str, Color] | None = None
+    tint_or_integer: Color | int | None = None
+    hue_named: Hue | None = None
+    hue: Color | None = None
+    hues: list[Color] | None = None
+    hue_by_key: dict[str, Color] | None = None
+    hue_or_integer: Color | int | None = None

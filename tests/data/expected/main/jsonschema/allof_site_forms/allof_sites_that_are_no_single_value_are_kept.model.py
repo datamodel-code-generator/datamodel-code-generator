@@ -2,9 +2,15 @@
 #   filename:  kept.json
 
 from datetime import date
+from decimal import Decimal
+from enum import StrEnum
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, RootModel, StringConstraints
+
+
+class NoteByKey(RootModel[str | None]):
+    root: Annotated[str | None, Field(min_length=1)] = None
 
 
 class Person(BaseModel):
@@ -12,6 +18,18 @@ class Person(BaseModel):
         populate_by_name=True,
     )
     name: str | None = None
+
+
+class Color(StrEnum):
+    red = 'red'
+    green = 'green'
+
+
+class TagListItem(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: int
 
 
 class Pair(BaseModel):
@@ -45,6 +63,10 @@ class Either(BaseModel):
     )
 
 
+class Hue(RootModel[Color]):
+    root: Color
+
+
 class MemberByKey(Person):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -62,6 +84,7 @@ class MemberOrInteger(Person):
 class Kept(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
+        arbitrary_types_allowed=True,
     )
     never_named: Annotated[
         str | None,
@@ -123,3 +146,25 @@ class Kept(BaseModel):
     eithers: list[Any] | None = None
     either_by_key: dict[str, Any] | None = None
     either_or_boolean: bool | Any | None = None
+    tags_named: list[TagListItem] | None = None
+    tags: list[TagListItem] | None = None
+    tag_lists: list[list[TagListItem] | None] | None = None
+    tags_by_key: dict[str, list[TagListItem] | None] | None = None
+    tags_or_integer: int | list[TagListItem] | None = None
+    hue_named: Hue | None = None
+    hue: Color = None
+    hues: list[Color] | None = None
+    hue_by_key: dict[str, Color] | None = None
+    hue_or_integer: Color | int | None = None
+    note_named: Annotated[str | None, Field(min_length=1)] = None
+    note: Annotated[str | None, Field(min_length=1)] = None
+    notes: list[Annotated[str, StringConstraints(min_length=1)] | None] | None = None
+    note_by_key: dict[str, NoteByKey | None] | None = None
+    note_or_integer: int | Annotated[str, StringConstraints(min_length=1)] | None = None
+    cost_named: Annotated[str | None, Field(min_length=1)] = None
+    cost: Decimal | None = None
+    costs: list[Decimal] | None = None
+    cost_by_key: dict[str, Annotated[str, StringConstraints(min_length=1)]] | None = (
+        None
+    )
+    cost_or_integer: Decimal | int | None = None

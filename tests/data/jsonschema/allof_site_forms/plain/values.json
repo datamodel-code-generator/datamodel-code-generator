@@ -314,9 +314,236 @@
           "type": "integer"
         }
       ]
+    },
+    "memo_named": {
+      "$ref": "#/$defs/Memo"
+    },
+    "memo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 9
+    },
+    "memos": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 1,
+        "maxLength": 9
+      }
+    },
+    "memo_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 1,
+        "maxLength": 9
+      }
+    },
+    "memo_or_integer": {
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 9
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "mood_named": {
+      "$ref": "#/$defs/Mood"
+    },
+    "mood": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "calm",
+        null
+      ]
+    },
+    "moods": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "calm",
+          null
+        ]
+      }
+    },
+    "mood_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "calm",
+          null
+        ]
+      }
+    },
+    "mood_or_integer": {
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "calm",
+            null
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "tie_named": {
+      "$ref": "#/$defs/Tie"
+    },
+    "tie": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "bow",
+        "knit"
+      ]
+    },
+    "ties": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "bow",
+          "knit"
+        ]
+      }
+    },
+    "tie_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "bow",
+          "knit"
+        ]
+      }
+    },
+    "tie_or_integer": {
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "bow",
+            "knit"
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "tone_named": {
+      "$ref": "#/$defs/Tone"
+    },
+    "tone": {
+      "$ref": "#/$defs/Color"
+    },
+    "tones": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Color"
+      }
+    },
+    "tone_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Color"
+      }
+    },
+    "tone_or_integer": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "surname_named": {
+      "$ref": "#/$defs/Surname"
+    },
+    "surname": {
+      "$ref": "#/$defs/Name"
+    },
+    "surnames": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Name"
+      }
+    },
+    "surname_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Name"
+      }
+    },
+    "surname_or_integer": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Name"
+        },
+        {
+          "type": "integer"
+        }
+      ]
     }
   },
   "$defs": {
+    "Color": {
+      "type": "string",
+      "enum": [
+        "red",
+        "green"
+      ]
+    },
+    "Name": {
+      "type": "string",
+      "minLength": 1
+    },
     "Code": {
       "type": "string",
       "pattern": "^[a-z]+$",
@@ -366,6 +593,40 @@
       "type": "string",
       "const": "v1",
       "deprecated": true
+    },
+    "Memo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 9
+    },
+    "Mood": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "calm",
+        null
+      ]
+    },
+    "Tie": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "bow",
+        "knit"
+      ]
+    },
+    "Tone": {
+      "$ref": "#/$defs/Color"
+    },
+    "Surname": {
+      "$ref": "#/$defs/Name"
     }
   }
 }

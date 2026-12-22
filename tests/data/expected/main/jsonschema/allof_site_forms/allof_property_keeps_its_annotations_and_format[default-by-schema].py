@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from enum import Enum
+
 from pydantic import BaseModel, EmailStr, Field, RootModel, confloat, constr
 
 
@@ -29,3 +31,27 @@ class User(BaseModel):
     plain: EmailStr | None = None
     nickname: NonEmptyString | None = None
     rating: confloat(ge=0.0, le=10.0) | None = None
+
+
+class TagListItem(BaseModel):
+    id: int
+
+
+class TagList(RootModel[list[TagListItem]]):
+    root: list[TagListItem]
+
+
+class Size(Enum):
+    medium = 'medium'
+    large = 'large'
+
+
+class Spares(Enum):
+    medium = 'medium'
+    large = 'large'
+
+
+class Stock(BaseModel):
+    size: Size | None
+    spares: list[Spares | None] | None = None
+    tags: TagList | None = None

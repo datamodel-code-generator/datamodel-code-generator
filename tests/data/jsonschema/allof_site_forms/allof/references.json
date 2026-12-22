@@ -538,6 +538,286 @@
           "type": "integer"
         }
       ]
+    },
+    "shade_named": {
+      "$ref": "#/$defs/Shade"
+    },
+    "shade": {
+      "type": "string",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        }
+      ]
+    },
+    "shades": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          }
+        ]
+      }
+    },
+    "shade_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          }
+        ]
+      }
+    },
+    "shade_or_integer": {
+      "anyOf": [
+        {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "#/$defs/Color"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "tint_named": {
+      "$ref": "#/$defs/Tint"
+    },
+    "tint": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "enum": [
+            "green",
+            "red"
+          ]
+        }
+      ]
+    },
+    "tints": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "enum": [
+              "green",
+              "red"
+            ]
+          }
+        ]
+      }
+    },
+    "tint_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "enum": [
+              "green",
+              "red"
+            ]
+          }
+        ]
+      }
+    },
+    "tint_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "enum": [
+                "green",
+                "red"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "hue_named": {
+      "$ref": "#/$defs/Hue"
+    },
+    "hue": {
+      "type": "string",
+      "format": "color",
+      "maxLength": 10,
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        }
+      ]
+    },
+    "hues": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "color",
+        "maxLength": 10,
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          }
+        ]
+      }
+    },
+    "hue_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "format": "color",
+        "maxLength": 10,
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          }
+        ]
+      }
+    },
+    "hue_or_integer": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "color",
+          "maxLength": 10,
+          "allOf": [
+            {
+              "$ref": "#/$defs/Color"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "rank_named": {
+      "$ref": "#/$defs/Rank"
+    },
+    "rank": {
+      "type": "string",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Level"
+        }
+      ]
+    },
+    "ranks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "allOf": [
+          {
+            "$ref": "#/$defs/Level"
+          }
+        ]
+      }
+    },
+    "rank_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "allOf": [
+          {
+            "$ref": "#/$defs/Level"
+          }
+        ]
+      }
+    },
+    "rank_or_integer": {
+      "anyOf": [
+        {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "#/$defs/Level"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "tags_named": {
+      "$ref": "#/$defs/Tags"
+    },
+    "tags": {
+      "description": "Its tags.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/TagList"
+        },
+        {
+          "type": "array"
+        }
+      ]
+    },
+    "tag_lists": {
+      "type": "array",
+      "items": {
+        "description": "Its tags.",
+        "allOf": [
+          {
+            "$ref": "#/$defs/TagList"
+          },
+          {
+            "type": "array"
+          }
+        ]
+      }
+    },
+    "tags_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "description": "Its tags.",
+        "allOf": [
+          {
+            "$ref": "#/$defs/TagList"
+          },
+          {
+            "type": "array"
+          }
+        ]
+      }
+    },
+    "tags_or_integer": {
+      "anyOf": [
+        {
+          "description": "Its tags.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/TagList"
+            },
+            {
+              "type": "array"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
     }
   },
   "$defs": {
@@ -566,6 +846,28 @@
     "Blob": {
       "type": "string",
       "format": "byte"
+    },
+    "TagList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "Level": {
+      "type": "string",
+      "enum": [
+        "low",
+        "high"
+      ],
+      "default": "low"
     },
     "Paint": {
       "allOf": [
@@ -662,6 +964,56 @@
         },
         {
           "maxLength": 64
+        }
+      ]
+    },
+    "Shade": {
+      "type": "string",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        }
+      ]
+    },
+    "Tint": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "enum": [
+            "green",
+            "red"
+          ]
+        }
+      ]
+    },
+    "Hue": {
+      "type": "string",
+      "format": "color",
+      "maxLength": 10,
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        }
+      ]
+    },
+    "Rank": {
+      "type": "string",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Level"
+        }
+      ]
+    },
+    "Tags": {
+      "description": "Its tags.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/TagList"
+        },
+        {
+          "type": "array"
         }
       ]
     }

@@ -530,9 +530,416 @@
           "type": "integer"
         }
       ]
+    },
+    "memo_named": {
+      "$ref": "#/$defs/Memo"
+    },
+    "memo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "allOf": [
+        {
+          "minLength": 1
+        },
+        {
+          "maxLength": 9
+        }
+      ]
+    },
+    "memos": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "allOf": [
+          {
+            "minLength": 1
+          },
+          {
+            "maxLength": 9
+          }
+        ]
+      }
+    },
+    "memo_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "allOf": [
+          {
+            "minLength": 1
+          },
+          {
+            "maxLength": 9
+          }
+        ]
+      }
+    },
+    "memo_or_integer": {
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "allOf": [
+            {
+              "minLength": 1
+            },
+            {
+              "maxLength": 9
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "mood_named": {
+      "$ref": "#/$defs/Mood"
+    },
+    "mood": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "calm",
+            "wild",
+            null
+          ]
+        },
+        {
+          "enum": [
+            "calm",
+            "sad",
+            null
+          ]
+        }
+      ]
+    },
+    "moods": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "calm",
+              "wild",
+              null
+            ]
+          },
+          {
+            "enum": [
+              "calm",
+              "sad",
+              null
+            ]
+          }
+        ]
+      }
+    },
+    "mood_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "calm",
+              "wild",
+              null
+            ]
+          },
+          {
+            "enum": [
+              "calm",
+              "sad",
+              null
+            ]
+          }
+        ]
+      }
+    },
+    "mood_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "calm",
+                "wild",
+                null
+              ]
+            },
+            {
+              "enum": [
+                "calm",
+                "sad",
+                null
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "tie_named": {
+      "$ref": "#/$defs/Tie"
+    },
+    "tie": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "bow",
+            "knit",
+            "silk"
+          ]
+        },
+        {
+          "enum": [
+            "bow",
+            "knit"
+          ]
+        }
+      ]
+    },
+    "ties": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "bow",
+              "knit",
+              "silk"
+            ]
+          },
+          {
+            "enum": [
+              "bow",
+              "knit"
+            ]
+          }
+        ]
+      }
+    },
+    "tie_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "bow",
+              "knit",
+              "silk"
+            ]
+          },
+          {
+            "enum": [
+              "bow",
+              "knit"
+            ]
+          }
+        ]
+      }
+    },
+    "tie_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "bow",
+                "knit",
+                "silk"
+              ]
+            },
+            {
+              "enum": [
+                "bow",
+                "knit"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "tone_named": {
+      "$ref": "#/$defs/Tone"
+    },
+    "tone": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        }
+      ]
+    },
+    "tones": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          }
+        ]
+      }
+    },
+    "tone_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          }
+        ]
+      }
+    },
+    "tone_or_integer": {
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "allOf": [
+            {
+              "$ref": "#/$defs/Color"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "surname_named": {
+      "$ref": "#/$defs/Surname"
+    },
+    "surname": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/$defs/Name"
+        }
+      ]
+    },
+    "surnames": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/$defs/Name"
+          }
+        ]
+      }
+    },
+    "surname_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/$defs/Name"
+          }
+        ]
+      }
+    },
+    "surname_or_integer": {
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "allOf": [
+            {
+              "$ref": "#/$defs/Name"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
     }
   },
   "$defs": {
+    "Color": {
+      "type": "string",
+      "enum": [
+        "red",
+        "green"
+      ]
+    },
+    "Name": {
+      "type": "string",
+      "minLength": 1
+    },
     "Code": {
       "allOf": [
         {
@@ -634,6 +1041,85 @@
         {
           "const": "v1",
           "deprecated": true
+        }
+      ]
+    },
+    "Memo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "allOf": [
+        {
+          "minLength": 1
+        },
+        {
+          "maxLength": 9
+        }
+      ]
+    },
+    "Mood": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "calm",
+            "wild",
+            null
+          ]
+        },
+        {
+          "enum": [
+            "calm",
+            "sad",
+            null
+          ]
+        }
+      ]
+    },
+    "Tie": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "bow",
+            "knit",
+            "silk"
+          ]
+        },
+        {
+          "enum": [
+            "bow",
+            "knit"
+          ]
+        }
+      ]
+    },
+    "Tone": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        }
+      ]
+    },
+    "Surname": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/$defs/Name"
         }
       ]
     }

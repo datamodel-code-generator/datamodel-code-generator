@@ -160,12 +160,15 @@ def test_allof_site_is_the_schema_written_without_allof(tmp_path: Path, pair: st
     ``allof/`` and ``plain/`` hold the same forms, each at a named schema, a property, an array item, a map value and a
     union member, so the two runs are one output (``model``). ``values`` has value members: a string with a pattern and
     lengths, a bounded integer with a default, a format in one member, enums narrowed to two values and to one (the
-    ``title`` beside ``Grade`` is the case of #7825 where the const was lost), a number or null and a deprecated const.
-    ``references`` has one ``$ref`` to an enum, a union and a string beside a description, the same enum narrowed by a
-    one-value ``enum`` and by a ``const``, with and without a ``$comment`` or an ``x-`` key on the allOf, and a ``$ref``
-    to a string and to base64 text beside a length. ``keys`` writes such forms as ``propertyNames``. ``api`` has the
-    OpenAPI 3.0 forms: a ``$ref`` beside ``nullable`` on the allOf and in a member, and a ``format`` beside an allOf of
-    a ``$ref`` and a length (#8366).
+    ``title`` beside ``Grade`` is the case of #7825 where the const was lost), a number or null, a deprecated const and
+    a ``type`` list with null: beside lengths (``Memo``), beside enums that list null (``Mood``) and that do not
+    (``Tie``), and beside a ``$ref`` that takes no null (``Tone``, ``Surname``). ``references`` has one ``$ref`` to an
+    enum, a union and a string beside a description, the same enum narrowed by a one-value ``enum`` and by a ``const``,
+    with and without a ``$comment`` or an ``x-`` key on the allOf, and a ``$ref`` to a string and to base64 text beside
+    a length. From ``Shade`` on, what stands beside the ``$ref`` adds nothing to it (its ``type``, its values in another
+    order, a ``format`` or length every value has), so it stays the reference. ``keys`` writes such forms as
+    ``propertyNames``. ``api`` has the OpenAPI 3.0 forms: a ``$ref`` beside ``nullable`` on the allOf and in a member,
+    with and without the ``type``, and a ``format`` beside an allOf of a ``$ref`` and a length (#8366).
     """
     data, file_name, input_file_type = PAIRS[pair]
     for form in ("allof", "plain"):
@@ -185,7 +188,9 @@ def test_allof_property_keeps_its_annotations_and_format(output_file: Path, arg_
 
     ``Item.sequence_id`` has the description and example that the named ``SequenceId`` of the same allOf has.
     ``User.contact`` is the email address that ``plain`` is without allOf. ``nickname``, a ``$ref`` to a string beside
-    ``nullable`` only, keeps its released type, and ``rating`` is a number from 0 to 10 or null.
+    ``nullable`` only, keeps its released type, and ``rating`` is a number from 0 to 10 or null. ``Stock.size``, an
+    allOf of enums beside ``nullable``, takes null where it is required and as an item, and ``tags``, a nullable
+    ``$ref`` to an array, has the item class of ``TagList``.
     """
     run_main_case(
         output_file,
@@ -218,8 +223,10 @@ def test_allof_sites_that_are_no_single_value_are_kept(tmp_path: Path) -> None:
 
     No text is as short and as long as ``Never`` asks, the pattern of ``Letters`` does not run alike on every regular
     expression engine, ``Pair`` lists the schemas of its items, ``Moment`` has two formats, ``Owner`` and ``Member`` are
-    models and ``Either`` has a union member. The preset sets the other options the option implies, so the two runs are
-    one output (``model``); the option also warns that no value satisfies ``Never`` where it is a map value.
+    models and ``Either`` has a union member. ``Tags`` and ``Note`` are a ``$ref`` to an array and to a string beside
+    ``nullable``, ``Hue`` is one to an enum beside ``nullable: false``, and ``Cost`` names its own type. The preset sets
+    the other options the option implies, so the two runs are one output (``model``); the option also warns that no
+    value satisfies ``Never`` where it is a map value.
     """
     for run, option, reported in (
         ("implied", "--keep-allof-member-annotations", "never"),

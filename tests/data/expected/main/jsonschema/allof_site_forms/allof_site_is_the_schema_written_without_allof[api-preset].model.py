@@ -25,6 +25,18 @@ class Paint(RootModel[Color | None]):
     root: Annotated[Color | None, Field(description='The paint.')] = None
 
 
+class Shade(RootModel[Color | None]):
+    root: Color | None = None
+
+
+class Tint(RootModel[Color | None]):
+    root: Color | None = None
+
+
+class Hue(RootModel[Color | None]):
+    root: Color | None = None
+
+
 AddressByKeyAdditionalProperty = TypeAliasType(
     "AddressByKeyAdditionalProperty",
     Annotated[EmailStr, Field(max_length=255, min_length=1)],
@@ -63,3 +75,18 @@ class Record(BaseModel):
     stops: list[Literal['red']] | None = None
     stop_by_key: dict[str, Literal['red']] | None = None
     stop_or_integer: Literal['red'] | int | None = None
+    shade_named: Shade | None = None
+    shade: Color | None = None
+    shades: list[Color | None] | None = None
+    shade_by_key: dict[str, Color | None] | None = None
+    shade_or_integer: Color | int | None = None
+    tint_named: Tint | None = None
+    tint: Color | None = None
+    tints: list[Color | None] | None = None
+    tint_by_key: dict[str, Color | None] | None = None
+    tint_or_integer: Color | int | None = None
+    hue_named: Hue | None = None
+    hue: Color | None = None
+    hues: list[Color | None] | None = None
+    hue_by_key: dict[str, Color | None] | None = None
+    hue_or_integer: Color | int | None = None
