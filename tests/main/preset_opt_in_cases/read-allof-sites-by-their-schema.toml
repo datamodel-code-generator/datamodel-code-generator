@@ -1,5 +1,0 @@
-option = "--read-allof-sites-by-their-schema"
-input = "jsonschema/allof_site_forms/positions.json"
-input_file_type = "jsonschema"
-args = ["--output-model-type", "pydantic_v2.BaseModel"]
-off_args = []

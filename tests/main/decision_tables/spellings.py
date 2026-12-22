@@ -7,8 +7,9 @@ member of a combinator (``SPELLINGS``), and lets the schema stand as a property,
 shows as a model that refuses one of the value's ``valid`` instances or accepts its ``invalid`` one.
 
 The rows of one value and position share a document, each spelling the property ``v`` of an object of its own with
-definitions of its own, so one generation reads every spelling. The table is judged under the newest dated preset only:
-the default output is frozen, with the spellings it reads apart, and the stored outputs hold it.
+definitions of its own, so one generation reads every spelling. The table is judged under the newest dated preset with
+``--read-allof-sites-by-their-schema``, which no preset sets, only: the default output is frozen, with the spellings it
+reads apart, and the stored outputs hold it.
 
 The bound: 14 values x 12 spellings x 6 positions, 1,008 rows, each generated for Pydantic v2 and msgspec.
 """
@@ -35,6 +36,8 @@ if TYPE_CHECKING:
 TABLE: Final = "spellings"
 BACKENDS: Final = (PYDANTIC_V2, MSGSPEC)
 """The output model types that check values; TypedDict and standard dataclasses write no constraint."""
+OPTIONS: Final = ("--read-allof-sites-by-their-schema",)
+"""The options the table is judged with beside the preset."""
 
 _STRING: Final[Schema] = {"type": "string"}
 _INTEGER: Final[Schema] = {"type": "integer"}
@@ -137,7 +140,9 @@ def batch(value_name: str, position_name: str) -> Batch:
         params = (("value", value_name), ("spelling", spelling), ("position", position_name))
         rows.append(Row(params, f"{prefix}Row", payloads))
     asserted = json.loads(json.dumps(definitions).replace(*_ASSERTED))
-    return Batch(TABLE, {"$schema": DIALECT, "$defs": definitions}, tuple(rows), REF, {"$defs": asserted})
+    return Batch(
+        TABLE, {"$schema": DIALECT, "$defs": definitions}, tuple(rows), REF, {"$defs": asserted}, options=OPTIONS
+    )
 
 
 DIMENSIONS: Final = (("value", tuple(VALUES)), ("position", tuple(POSITIONS)))

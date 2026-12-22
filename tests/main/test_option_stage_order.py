@@ -682,10 +682,20 @@ def test_cli_target_warns_once_of_an_option_turned_off_that_a_preset_turns_on(
             id="several-of-one-option",
         ),
         pytest.param(
-            {"preset": "standard-py312-20261222", "keep_allof_member_annotations": False}, id="several-of-one-preset"
+            {
+                "preset": "standard-py312-20261222",
+                "read_allof_sites_by_their_schema": True,
+                "keep_allof_member_annotations": False,
+            },
+            id="option-the-preset-sets-too",
         ),
         pytest.param(
-            {"preset": "standard-py312-20261222", "intersect_allof_keywords": False}, id="one-of-several-options"
+            {
+                "preset": "standard-py312-20261222",
+                "read_allof_sites_by_their_schema": True,
+                "intersect_allof_keywords": False,
+            },
+            id="one-of-several-options",
         ),
     ],
 )
@@ -695,8 +705,8 @@ def test_api_warns_of_an_option_turned_off_that_another_option_turns_on(
     """An option that generate() is given as False meets an option, or a preset, that turns it on (#6850).
 
     ``--read-allof-sites-by-their-schema`` turns on several options, ``--intersect-allof-keywords`` among them, which
-    ``--intersect-combined-schema-keywords`` turns on too: each warning names the option that is on, and a 20261222
-    preset sets both, so the warning names both and the two arguments that turn it off.
+    ``--intersect-combined-schema-keywords``, which the preset sets, turns on too: each warning names the options that
+    turn it on and the arguments that turn them off.
     """
     code = generate(
         REF_WITH_SIBLING,

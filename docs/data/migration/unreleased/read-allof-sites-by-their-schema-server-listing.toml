@@ -1,0 +1,13 @@
+[[change]]
+id = "read-allof-sites-by-their-schema-server-listing"
+category = "experimental"
+title = "The experimental features a server generation lists include --read-allof-sites-by-their-schema"
+summary = "--list-experimental beside --generate-server lists the cli-option.read-allof-sites-by-their-schema entry like every other listing of the registry."
+refs = ["#8444"]
+kind = "experimental"
+action = "none"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-server"] }
+covers = [
+    "api_generation/fastapi_cli/information.stdout.txt",
+]

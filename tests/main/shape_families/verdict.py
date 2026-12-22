@@ -306,7 +306,8 @@ class Batch:
 
     ``document`` is what generation reads, as ``input_file_type``. The validator reads a row's definition as
     ``prefix`` plus its name beside ``definitions``, the part of the document that holds them as JSON Schema
-    (``{"$defs": ...}``, or ``{"components": {"schemas": ...}}`` with OpenAPI's own keywords read).
+    (``{"$defs": ...}``, or ``{"components": {"schemas": ...}}`` with OpenAPI's own keywords read). ``options`` are the
+    arguments every generation of the document takes after those of its contract.
     """
 
     family: str
@@ -315,6 +316,7 @@ class Batch:
     prefix: str
     definitions: Schema
     input_file_type: str = "jsonschema"
+    options: tuple[str, ...] = ()
 
     def schema(self, row: Row) -> Schema:
         """Return the JSON Schema the validator reads a row's payloads with."""
@@ -531,7 +533,7 @@ def judge_batch(batch: Batch, backend: str, contract: str, directory: Path, *, j
     """
     shapes = [row_shape(batch, row) for row in batch.rows]
     truths = [_truth(_case(batch.family, batch.schema(row), batch.document), row.payloads) for row in batch.rows]
-    output = _generate(batch.document, batch.input_file_type, backend, contract, directory)
+    output = _generate(batch.document, batch.input_file_type, backend, contract, directory, batch.options)
     with _loaded(output, [row.name for row in batch.rows], backend) as runtimes:
         verdicts = list(itertools.starmap(lax_verdicts, zip(runtimes, truths, strict=True)))
         found = [

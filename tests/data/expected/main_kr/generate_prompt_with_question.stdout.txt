@@ -121,7 +121,7 @@ How do I convert enums to Literal types?
 - `--output-datetime-class`: Specify datetime class type for date-time schema fields.
 - `--read-allof-parents-as-their-models`: Read each allOf parent as its model holds it.
 - `--read-allof-parents-in-mro-order`: Read the allOf parents of every inherited schema in the order of the clas...
-- `--read-allof-sites-by-their-schema`: Read an allOf by its schema wherever it is written, not by the rules of ...
+- `--read-allof-sites-by-their-schema`: Read an allOf by its schema, not by its position (experimental).
 - `--read-const-at-roots`: Read the `const` of a schema that has no `type` and sits where a model is built.
 - `--read-const-beside-enum`: Read a `const` beside an `enum` as JSON Schema does.
 - `--read-format-as-annotation`: Read the format of a schema as an annotation, as JSON Schema does.
@@ -1083,20 +1083,20 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         order and the property can take the farther base's
                         looser constraints, as in 0.90.0
   --read-allof-sites-by-their-schema, --no-read-allof-sites-by-their-schema
-                        Read an `allOf` by its schema wherever it is written,
-                        so a definition, a property, an array item, a map
-                        value and a union member type the same `allOf` the
-                        same way: an allOf of values is one value (its parts'
-                        keywords intersected, `enum` and `const` narrowed, the
-                        one `format` kept), and an allOf of one `$ref` to an
-                        enum or a union beside annotations is that reference;
-                        an allOf that needs a model keeps its model. Implies
-                        `--keep-allof-member-annotations` and the earlier
-                        allOf options. Without it a value allOf at a property
-                        is typed by the property's own rules, an allOf of
-                        enums at a named schema is a model without fields, and
-                        a `$ref` to a union at a named schema is distributed
-                        over its branches, as in 0.115.0
+                        Read an `allOf` by its schema wherever it is written
+                        (experimental), so a definition, a property, an array
+                        item, a map value and a union member type the same
+                        `allOf` the same way: an allOf of values is one value
+                        (its parts' keywords intersected, `enum` and `const`
+                        narrowed, the one `format` kept), and an allOf of one
+                        `$ref` to an enum or a union beside annotations is
+                        that reference; an allOf that needs a model keeps its
+                        model. Implies `--keep-allof-member-annotations` and
+                        the earlier allOf options. Without it a value allOf at
+                        a property is typed by the property's own rules, an
+                        allOf of enums at a named schema is a model without
+                        fields, and a `$ref` to a union at a named schema is
+                        distributed over its branches, as in 0.115.0
   --read-const-at-roots, --no-read-const-at-roots
                         Read the `const` of a schema that has no `type` and
                         sits where a model is built, such as a `$defs` or

@@ -1232,6 +1232,10 @@
       "not_recommended": "preset",
       "reason": "Set by the 20261123 presets; the recommendation starts from a preset."
     },
+    "read_allof_sites_by_their_schema": {
+      "not_recommended": "runtime-behaviour",
+      "reason": "Experimental; changes the types of allOf schemas, and its output may change in later releases."
+    },
     "read_const_at_roots": {
       "rules": [
         "consts.read-at-roots"
