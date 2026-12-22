@@ -2675,7 +2675,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """Store and return what a reference to ``obj`` reads: its x-python-import and whether it admits null."""
         facts = self._ref_data_type_facts[resolved_ref] = (
             obj.extras.get("x-python-import"),
-            bool(self._null_facts(obj, "ref-target").admits_null),
+            bool(self._null_facts(_all_of_values.member_null_site(self, obj), "ref-target").admits_null),
         )
         self._false_schema_refs = _update_false_schema_refs(
             self._false_schema_refs, resolved_ref, is_false=obj.is_boolean_schema_false
@@ -4281,7 +4281,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 )
                 position += len(variants)
             else:
-                data_types.append(d)
+                data_types.append(_object_maps.with_item_null(self, branch, d, member=True))
                 position += 1
         self._parsed_branches = obj, target_attribute_name, combined_schemas
         return data_types

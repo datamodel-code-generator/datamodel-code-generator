@@ -211,6 +211,7 @@ EXCLUDED_FILES: dict[str, str] = {
                         "positions.json",
                         "kept.json",
                         "bounds.json",
+                        "typed_nulls.json",
                         *(
                             f"{form}/{stem}.json"
                             for form in ("allof", "plain")
@@ -227,13 +228,15 @@ EXCLUDED_FILES: dict[str, str] = {
                         "nullable.yaml",
                         "properties.yaml",
                         *(f"{form}/{stem}.yaml" for form in ("allof", "plain") for stem in ("api", "read_write")),
+                        *(f"{place}/nulls.yaml" for place in ("beside", "last", "first")),
                     ),
                 ),
             )
             for name in names
         ),
         "option-only e2e fixture of --read-allof-sites-by-their-schema; payload validation intentionally uses default "
-        "generation, which types an allOf by its position; test_allof_site_payloads and "
+        "generation, which types an allOf by its position; test_allof_site_payloads, test_allof_member_null_payloads, "
+        "test_allof_typed_null_payloads, test_allof_of_a_nullable_union_takes_null and "
         "test_allof_adds_its_keywords_at_every_position validate the payloads and "
         "test_allof_site_is_the_schema_written_without_allof compares it with the schema written without allOf",
     ),

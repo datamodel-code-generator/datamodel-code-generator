@@ -25,6 +25,10 @@ msgspec.Struct	main/jsonschema/allof_site_forms/allof_bound_beside_an_array_adds
 typing.TypedDict	main/jsonschema/allof_site_forms/allof_bound_beside_an_array_adds_no_item_class[typing.TypedDict].model.py
 [test_allof_keywords_that_leave_the_site_as_it_is]
 	main/jsonschema/allof_site_forms/allof_keywords_that_leave_the_site_as_it_is.model.py
+[test_allof_member_null_payloads]
+	main/jsonschema/allof_site_forms/allof_member_null_payloads.by-schema.py
+	main/jsonschema/allof_site_forms/allof_member_null_payloads.released.py
+	main/jsonschema/allof_site_forms/allof_member_null_payloads.verdicts.txt
 [test_allof_member_rule_is_not_mixed_with_the_rule_beside_it]
 	main/jsonschema/allof_site_forms/allof_member_rule_is_not_mixed_with_the_rule_beside_it.model.py
 	main/jsonschema/allof_site_forms/allof_member_rule_is_not_mixed_with_the_rule_beside_it.verdicts.txt
@@ -67,6 +71,10 @@ all	main/jsonschema/allof_site_forms/allof_site_read_only_write_only[all].model.
 request-response	main/jsonschema/allof_site_forms/allof_site_read_only_write_only[request-response].model.py
 [test_allof_sites_that_are_no_single_value_are_kept]
 	main/jsonschema/allof_site_forms/allof_sites_that_are_no_single_value_are_kept.model.py
+[test_allof_typed_null_payloads]
+	main/jsonschema/allof_site_forms/allof_typed_null_payloads.by-schema.py
+	main/jsonschema/allof_site_forms/allof_typed_null_payloads.released.py
+	main/jsonschema/allof_site_forms/allof_typed_null_payloads.verdicts.txt
 [test_keywords_beside_an_allof_are_a_member_of_it]
 maps-default	main/jsonschema/allof_site_forms/keywords_beside_an_allof_are_a_member_of_it[maps-default].model.py	= main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[maps].by-schema.py
 maps-preset	main/jsonschema/allof_site_forms/keywords_beside_an_allof_are_a_member_of_it[maps-preset].model.py
@@ -74,3 +82,7 @@ objects-default	main/jsonschema/allof_site_forms/keywords_beside_an_allof_are_a_
 objects-preset	main/jsonschema/allof_site_forms/keywords_beside_an_allof_are_a_member_of_it[objects-preset].model.py
 unions-default	main/jsonschema/allof_site_forms/keywords_beside_an_allof_are_a_member_of_it[unions-default].model.py	= main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[unions].by-schema.py
 unions-preset	main/jsonschema/allof_site_forms/keywords_beside_an_allof_are_a_member_of_it[unions-preset].model.py
+[test_null_of_an_allof_member_is_that_of_the_allof]
+default	main/jsonschema/allof_site_forms/null_of_an_allof_member_is_that_of_the_allof[default].model.py
+msgspec	main/jsonschema/allof_site_forms/null_of_an_allof_member_is_that_of_the_allof[msgspec].model.py
+preset	main/jsonschema/allof_site_forms/null_of_an_allof_member_is_that_of_the_allof[preset].model.py	= main/jsonschema/allof_site_forms/allof_member_null_payloads.by-schema.py

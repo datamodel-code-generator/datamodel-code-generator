@@ -492,21 +492,6 @@
         ]
       }
     },
-    "tags_or_integer": {
-      "anyOf": [
-        {
-          "nullable": true,
-          "allOf": [
-            {
-              "$ref": "#/$defs/TagList"
-            }
-          ]
-        },
-        {
-          "type": "integer"
-        }
-      ]
-    },
     "hue_named": {
       "$ref": "#/$defs/Hue"
     },
@@ -587,21 +572,6 @@
           }
         ]
       }
-    },
-    "note_or_integer": {
-      "anyOf": [
-        {
-          "nullable": true,
-          "allOf": [
-            {
-              "$ref": "#/$defs/Name"
-            }
-          ]
-        },
-        {
-          "type": "integer"
-        }
-      ]
     },
     "cost_named": {
       "$ref": "#/$defs/Cost"

@@ -1,0 +1,1648 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Record",
+  "type": "object",
+  "required": [
+    "count_last_named",
+    "count_last",
+    "count_last_items",
+    "count_last_by_key",
+    "count_last_or_other",
+    "count_first_named",
+    "count_first",
+    "count_first_items",
+    "count_first_by_key",
+    "count_first_or_other",
+    "count_every_named",
+    "count_every",
+    "count_every_items",
+    "count_every_by_key",
+    "count_every_or_other",
+    "word_last_named",
+    "word_last",
+    "word_last_items",
+    "word_last_by_key",
+    "word_last_or_other",
+    "word_first_named",
+    "word_first",
+    "word_first_items",
+    "word_first_by_key",
+    "word_first_or_other",
+    "word_every_named",
+    "word_every",
+    "word_every_items",
+    "word_every_by_key",
+    "word_every_or_other",
+    "shade_last_named",
+    "shade_last",
+    "shade_last_items",
+    "shade_last_by_key",
+    "shade_last_or_other",
+    "shade_first_named",
+    "shade_first",
+    "shade_first_items",
+    "shade_first_by_key",
+    "shade_first_or_other",
+    "shade_every_named",
+    "shade_every",
+    "shade_every_items",
+    "shade_every_by_key",
+    "shade_every_or_other",
+    "tags_last_named",
+    "tags_last",
+    "tags_last_items",
+    "tags_last_by_key",
+    "tags_last_or_other",
+    "tags_first_named",
+    "tags_first",
+    "tags_first_items",
+    "tags_first_by_key",
+    "tags_first_or_other",
+    "tags_every_named",
+    "tags_every",
+    "tags_every_items",
+    "tags_every_by_key",
+    "tags_every_or_other",
+    "labels_last_named",
+    "labels_last",
+    "labels_last_items",
+    "labels_last_by_key",
+    "labels_last_or_other",
+    "labels_first_named",
+    "labels_first",
+    "labels_first_items",
+    "labels_first_by_key",
+    "labels_first_or_other",
+    "labels_every_named",
+    "labels_every",
+    "labels_every_items",
+    "labels_every_by_key",
+    "labels_every_or_other",
+    "owner_last_named",
+    "owner_last",
+    "owner_last_items",
+    "owner_last_by_key",
+    "owner_last_or_other",
+    "owner_first_named",
+    "owner_first",
+    "owner_first_items",
+    "owner_first_by_key",
+    "owner_first_or_other",
+    "owner_every_named",
+    "owner_every",
+    "owner_every_items",
+    "owner_every_by_key",
+    "owner_every_or_other"
+  ],
+  "properties": {
+    "count_last_named": {
+      "$ref": "#/$defs/CountLast"
+    },
+    "count_last": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Amount"
+        },
+        {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      ]
+    },
+    "count_last_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Amount"
+          },
+          {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "count_last_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Amount"
+          },
+          {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "count_last_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Amount"
+            },
+            {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "count_first_named": {
+      "$ref": "#/$defs/CountFirst"
+    },
+    "count_first": {
+      "allOf": [
+        {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/Amount"
+        }
+      ]
+    },
+    "count_first_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          {
+            "$ref": "#/$defs/Amount"
+          }
+        ]
+      }
+    },
+    "count_first_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          {
+            "$ref": "#/$defs/Amount"
+          }
+        ]
+      }
+    },
+    "count_first_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/$defs/Amount"
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "count_every_named": {
+      "$ref": "#/$defs/CountEvery"
+    },
+    "count_every": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/OptionalAmount"
+        },
+        {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      ]
+    },
+    "count_every_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/OptionalAmount"
+          },
+          {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "count_every_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/OptionalAmount"
+          },
+          {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "count_every_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/OptionalAmount"
+            },
+            {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "word_last_named": {
+      "$ref": "#/$defs/WordLast"
+    },
+    "word_last": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Name"
+        },
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      ]
+    },
+    "word_last_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Name"
+          },
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "word_last_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Name"
+          },
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "word_last_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Name"
+            },
+            {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "word_first_named": {
+      "$ref": "#/$defs/WordFirst"
+    },
+    "word_first": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/Name"
+        }
+      ]
+    },
+    "word_first_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          {
+            "$ref": "#/$defs/Name"
+          }
+        ]
+      }
+    },
+    "word_first_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          {
+            "$ref": "#/$defs/Name"
+          }
+        ]
+      }
+    },
+    "word_first_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/$defs/Name"
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "word_every_named": {
+      "$ref": "#/$defs/WordEvery"
+    },
+    "word_every": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/OptionalName"
+        },
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      ]
+    },
+    "word_every_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/OptionalName"
+          },
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "word_every_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/OptionalName"
+          },
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "word_every_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/OptionalName"
+            },
+            {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "shade_last_named": {
+      "$ref": "#/$defs/ShadeLast"
+    },
+    "shade_last": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      ]
+    },
+    "shade_last_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "shade_last_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "shade_last_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "shade_first_named": {
+      "$ref": "#/$defs/ShadeFirst"
+    },
+    "shade_first": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/Color"
+        }
+      ]
+    },
+    "shade_first_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          {
+            "$ref": "#/$defs/Color"
+          }
+        ]
+      }
+    },
+    "shade_first_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          {
+            "$ref": "#/$defs/Color"
+          }
+        ]
+      }
+    },
+    "shade_first_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/$defs/Color"
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "shade_every_named": {
+      "$ref": "#/$defs/ShadeEvery"
+    },
+    "shade_every": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/OptionalColor"
+        },
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      ]
+    },
+    "shade_every_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/OptionalColor"
+          },
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "shade_every_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/OptionalColor"
+          },
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "shade_every_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/OptionalColor"
+            },
+            {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "tags_last_named": {
+      "$ref": "#/$defs/TagsLast"
+    },
+    "tags_last": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/TagList"
+        },
+        {
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      ]
+    },
+    "tags_last_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/TagList"
+          },
+          {
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "tags_last_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/TagList"
+          },
+          {
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "tags_last_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/TagList"
+            },
+            {
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "tags_first_named": {
+      "$ref": "#/$defs/TagsFirst"
+    },
+    "tags_first": {
+      "allOf": [
+        {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/TagList"
+        }
+      ]
+    },
+    "tags_first_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          {
+            "$ref": "#/$defs/TagList"
+          }
+        ]
+      }
+    },
+    "tags_first_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          {
+            "$ref": "#/$defs/TagList"
+          }
+        ]
+      }
+    },
+    "tags_first_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/$defs/TagList"
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "tags_every_named": {
+      "$ref": "#/$defs/TagsEvery"
+    },
+    "tags_every": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/OptionalTagList"
+        },
+        {
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      ]
+    },
+    "tags_every_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/OptionalTagList"
+          },
+          {
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "tags_every_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/OptionalTagList"
+          },
+          {
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "tags_every_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/OptionalTagList"
+            },
+            {
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "labels_last_named": {
+      "$ref": "#/$defs/LabelsLast"
+    },
+    "labels_last": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/LabelMap"
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      ]
+    },
+    "labels_last_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/LabelMap"
+          },
+          {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "labels_last_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/LabelMap"
+          },
+          {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "labels_last_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/LabelMap"
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "labels_first_named": {
+      "$ref": "#/$defs/LabelsFirst"
+    },
+    "labels_first": {
+      "allOf": [
+        {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/LabelMap"
+        }
+      ]
+    },
+    "labels_first_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          {
+            "$ref": "#/$defs/LabelMap"
+          }
+        ]
+      }
+    },
+    "labels_first_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          {
+            "$ref": "#/$defs/LabelMap"
+          }
+        ]
+      }
+    },
+    "labels_first_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/$defs/LabelMap"
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "labels_every_named": {
+      "$ref": "#/$defs/LabelsEvery"
+    },
+    "labels_every": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/OptionalLabelMap"
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      ]
+    },
+    "labels_every_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/OptionalLabelMap"
+          },
+          {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "labels_every_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/OptionalLabelMap"
+          },
+          {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "labels_every_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/OptionalLabelMap"
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "owner_last_named": {
+      "$ref": "#/$defs/OwnerLast"
+    },
+    "owner_last": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      ]
+    },
+    "owner_last_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Person"
+          },
+          {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "owner_last_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Person"
+          },
+          {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "owner_last_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Person"
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "owner_first_named": {
+      "$ref": "#/$defs/OwnerFirst"
+    },
+    "owner_first": {
+      "allOf": [
+        {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/Person"
+        }
+      ]
+    },
+    "owner_first_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          {
+            "$ref": "#/$defs/Person"
+          }
+        ]
+      }
+    },
+    "owner_first_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          {
+            "$ref": "#/$defs/Person"
+          }
+        ]
+      }
+    },
+    "owner_first_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/$defs/Person"
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "owner_every_named": {
+      "$ref": "#/$defs/OwnerEvery"
+    },
+    "owner_every": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/OptionalPerson"
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      ]
+    },
+    "owner_every_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/OptionalPerson"
+          },
+          {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "owner_every_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/OptionalPerson"
+          },
+          {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "owner_every_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/OptionalPerson"
+            },
+            {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Amount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "Name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Color": {
+      "type": "string",
+      "enum": [
+        "red",
+        "green"
+      ]
+    },
+    "TagList": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "LabelMap": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "Person": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "OptionalAmount": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "OptionalName": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "OptionalColor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "red",
+        "green",
+        null
+      ]
+    },
+    "OptionalTagList": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "OptionalLabelMap": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "OptionalPerson": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "CountLast": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Amount"
+        },
+        {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      ]
+    },
+    "CountFirst": {
+      "allOf": [
+        {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/Amount"
+        }
+      ]
+    },
+    "CountEvery": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/OptionalAmount"
+        },
+        {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      ]
+    },
+    "WordLast": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Name"
+        },
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      ]
+    },
+    "WordFirst": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/Name"
+        }
+      ]
+    },
+    "WordEvery": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/OptionalName"
+        },
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      ]
+    },
+    "ShadeLast": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      ]
+    },
+    "ShadeFirst": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/Color"
+        }
+      ]
+    },
+    "ShadeEvery": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/OptionalColor"
+        },
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      ]
+    },
+    "TagsLast": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/TagList"
+        },
+        {
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      ]
+    },
+    "TagsFirst": {
+      "allOf": [
+        {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/TagList"
+        }
+      ]
+    },
+    "TagsEvery": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/OptionalTagList"
+        },
+        {
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      ]
+    },
+    "LabelsLast": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/LabelMap"
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      ]
+    },
+    "LabelsFirst": {
+      "allOf": [
+        {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/LabelMap"
+        }
+      ]
+    },
+    "LabelsEvery": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/OptionalLabelMap"
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      ]
+    },
+    "OwnerLast": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      ]
+    },
+    "OwnerFirst": {
+      "allOf": [
+        {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/Person"
+        }
+      ]
+    },
+    "OwnerEvery": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/OptionalPerson"
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      ]
+    }
+  }
+}

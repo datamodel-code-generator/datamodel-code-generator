@@ -1,0 +1,32 @@
+released accepts the values
+released accepts null at: count_named
+released rejects null: word
+released rejects null: shade
+released rejects null: size
+released rejects null: reply
+released rejects null: tags
+released rejects null: labels
+released rejects null: notes
+released rejects null: owner
+released accepts null at: title_named
+released rejects null: extension
+released accepts null at: code_by_key
+released accepts null at: handle_named, handle, handle_items, handle_by_key, handle_or_other
+released accepts null at: roster_named, roster, roster_items, roster_by_key, roster_or_other
+released rejects null: button
+by-schema accepts the values
+by-schema accepts null at: count_named, count, count_items, count_by_key, count_or_other
+by-schema accepts null at: word_named, word, word_items, word_by_key, word_or_other
+by-schema accepts null at: shade_named, shade, shade_items, shade_by_key, shade_or_other
+by-schema accepts null at: size_named, size, size_items, size_or_other
+by-schema accepts null at: reply_named, reply, reply_items, reply_by_key, reply_or_other
+by-schema accepts null at: tags_named, tags, tags_items, tags_by_key, tags_or_other
+by-schema accepts null at: labels_named, labels, labels_items, labels_by_key, labels_or_other
+by-schema accepts null at: notes_named, notes, notes_items, notes_by_key, notes_or_other
+by-schema accepts null at: owner_named, owner, owner_items, owner_by_key, owner_or_other
+by-schema accepts null at: title_named, title, title_items, title_by_key, title_or_other
+by-schema accepts null at: extension_named, extension, extension_items, extension_by_key, extension_or_other
+by-schema rejects null: code
+by-schema accepts null at: handle_named, handle, handle_items, handle_by_key, handle_or_other
+by-schema accepts null at: roster_named, roster, roster_items, roster_by_key, roster_or_other
+by-schema rejects null: button

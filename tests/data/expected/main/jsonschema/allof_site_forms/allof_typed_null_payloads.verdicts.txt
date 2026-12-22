@@ -1,0 +1,57 @@
+schema accepts the values
+schema rejects null: count_last
+schema rejects null: count_first
+schema accepts null at: count_every_named, count_every, count_every_items, count_every_by_key, count_every_or_other
+schema rejects null: word_last
+schema rejects null: word_first
+schema accepts null at: word_every_named, word_every, word_every_items, word_every_by_key, word_every_or_other
+schema rejects null: shade_last
+schema rejects null: shade_first
+schema accepts null at: shade_every_named, shade_every, shade_every_items, shade_every_by_key, shade_every_or_other
+schema rejects null: tags_last
+schema rejects null: tags_first
+schema accepts null at: tags_every_named, tags_every, tags_every_items, tags_every_by_key, tags_every_or_other
+schema rejects null: labels_last
+schema rejects null: labels_first
+schema accepts null at: labels_every_named, labels_every, labels_every_items, labels_every_by_key, labels_every_or_other
+schema rejects null: owner_last
+schema rejects null: owner_first
+schema accepts null at: owner_every_named, owner_every, owner_every_items, owner_every_by_key, owner_every_or_other
+released accepts the values
+released rejects null: count_last
+released rejects null: count_first
+released accepts null at: count_every_named, count_every, count_every_items, count_every_by_key, count_every_or_other
+released rejects null: word_last
+released rejects null: word_first
+released accepts null at: word_every_named, word_every, word_every_items, word_every_by_key, word_every_or_other
+released rejects null: shade_last
+released rejects null: shade_first
+released accepts null at: shade_every_named, shade_every, shade_every_items, shade_every_by_key, shade_every_or_other
+released rejects null: tags_last
+released rejects null: tags_first
+released accepts null at: tags_every_named, tags_every, tags_every_items, tags_every_by_key, tags_every_or_other
+released rejects null: labels_last
+released rejects null: labels_first
+released accepts null at: labels_every_named, labels_every, labels_every_items, labels_every_by_key, labels_every_or_other
+released rejects null: owner_last
+released rejects null: owner_first
+released accepts null at: owner_every, owner_every_items, owner_every_by_key, owner_every_or_other
+by-schema accepts the values
+by-schema rejects null: count_last
+by-schema rejects null: count_first
+by-schema accepts null at: count_every_named, count_every, count_every_items, count_every_by_key, count_every_or_other
+by-schema rejects null: word_last
+by-schema rejects null: word_first
+by-schema accepts null at: word_every_named, word_every, word_every_items, word_every_by_key, word_every_or_other
+by-schema rejects null: shade_last
+by-schema rejects null: shade_first
+by-schema accepts null at: shade_every_named, shade_every, shade_every_items, shade_every_by_key, shade_every_or_other
+by-schema rejects null: tags_last
+by-schema rejects null: tags_first
+by-schema accepts null at: tags_every_named, tags_every, tags_every_items, tags_every_by_key, tags_every_or_other
+by-schema rejects null: labels_last
+by-schema rejects null: labels_first
+by-schema accepts null at: labels_every_named, labels_every, labels_every_items, labels_every_by_key, labels_every_or_other
+by-schema rejects null: owner_last
+by-schema rejects null: owner_first
+by-schema accepts null at: owner_every, owner_every_items, owner_every_by_key, owner_every_or_other

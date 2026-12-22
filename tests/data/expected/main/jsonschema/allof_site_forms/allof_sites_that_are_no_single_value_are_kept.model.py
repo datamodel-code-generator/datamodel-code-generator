@@ -170,7 +170,6 @@ class Kept(BaseModel):
     tags: list[TagListItem] | None = None
     tag_lists: list[list[TagListItem] | None] | None = None
     tags_by_key: dict[str, list[TagListItem] | None] | None = None
-    tags_or_integer: int | list[TagListItem] | None = None
     hue_named: Hue | None = None
     hue: Color = None
     hues: list[Color] | None = None
@@ -180,7 +179,6 @@ class Kept(BaseModel):
     note: Annotated[str | None, Field(min_length=1)] = None
     notes: list[Annotated[str, StringConstraints(min_length=1)] | None] | None = None
     note_by_key: dict[str, NoteByKey | None] | None = None
-    note_or_integer: int | Annotated[str, StringConstraints(min_length=1)] | None = None
     cost_named: Annotated[str | None, Field(min_length=1)] = None
     cost: Decimal | None = None
     costs: list[Decimal] | None = None

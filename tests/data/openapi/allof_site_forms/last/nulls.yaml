@@ -1,0 +1,627 @@
+openapi: 3.0.3
+info:
+  title: The null of an allOf member
+  version: '1'
+paths: {}
+components:
+  schemas:
+    Amount:
+      type: integer
+      minimum: 0
+    Name:
+      type: string
+      minLength: 1
+    Color:
+      type: string
+      enum:
+      - red
+      - green
+    Contact:
+      oneOf:
+      - type: integer
+      - type: string
+    Dial:
+      nullable: true
+      oneOf:
+      - type: integer
+      - type: string
+    TagList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Name'
+    LabelMap:
+      type: object
+      additionalProperties:
+        type: string
+    Person:
+      type: object
+      properties:
+        name:
+          type: string
+    Nickname:
+      nullable: true
+      allOf:
+      - $ref: '#/components/schemas/Name'
+    Alias:
+      type: string
+      nullable: true
+      minLength: 1
+    Count:
+      allOf:
+      - $ref: '#/components/schemas/Amount'
+      - nullable: true
+    Word:
+      allOf:
+      - $ref: '#/components/schemas/Name'
+      - nullable: true
+        maxLength: 5
+    Shade:
+      allOf:
+      - $ref: '#/components/schemas/Color'
+      - nullable: true
+        description: The shade.
+    Size:
+      allOf:
+      - type: string
+        enum:
+        - small
+        - large
+      - nullable: true
+    Reply:
+      allOf:
+      - $ref: '#/components/schemas/Contact'
+      - nullable: true
+        maxLength: 5
+    Tags:
+      allOf:
+      - $ref: '#/components/schemas/TagList'
+      - nullable: true
+    Labels:
+      allOf:
+      - $ref: '#/components/schemas/LabelMap'
+      - nullable: true
+        maxProperties: 2
+    Notes:
+      allOf:
+      - type: object
+        description: A map of texts.
+        additionalProperties:
+          type: string
+      - nullable: true
+        description: The notes.
+    Owner:
+      allOf:
+      - $ref: '#/components/schemas/Person'
+      - nullable: true
+    Title:
+      allOf:
+      - $ref: '#/components/schemas/Nickname'
+      - maxLength: 5
+    Extension:
+      allOf:
+      - $ref: '#/components/schemas/Dial'
+      - maxLength: 5
+    Code:
+      allOf:
+      - $ref: '#/components/schemas/Name'
+      - type: string
+        nullable: true
+    Handle:
+      allOf:
+      - $ref: '#/components/schemas/Alias'
+      - type: string
+        nullable: true
+    Roster:
+      nullable: true
+      type: array
+      allOf:
+      - $ref: '#/components/schemas/TagList'
+    Button:
+      nullable: false
+      allOf:
+      - $ref: '#/components/schemas/Dial'
+      - maxLength: 5
+        nullable: true
+    Record:
+      type: object
+      required:
+      - count_named
+      - count
+      - count_items
+      - count_by_key
+      - count_or_other
+      - word_named
+      - word
+      - word_items
+      - word_by_key
+      - word_or_other
+      - shade_named
+      - shade
+      - shade_items
+      - shade_by_key
+      - shade_or_other
+      - size_named
+      - size
+      - size_items
+      - size_by_key
+      - size_or_other
+      - reply_named
+      - reply
+      - reply_items
+      - reply_by_key
+      - reply_or_other
+      - tags_named
+      - tags
+      - tags_items
+      - tags_by_key
+      - tags_or_other
+      - labels_named
+      - labels
+      - labels_items
+      - labels_by_key
+      - labels_or_other
+      - notes_named
+      - notes
+      - notes_items
+      - notes_by_key
+      - notes_or_other
+      - owner_named
+      - owner
+      - owner_items
+      - owner_by_key
+      - owner_or_other
+      - title_named
+      - title
+      - title_items
+      - title_by_key
+      - title_or_other
+      - extension_named
+      - extension
+      - extension_items
+      - extension_by_key
+      - extension_or_other
+      - code_named
+      - code
+      - code_items
+      - code_by_key
+      - code_or_other
+      - handle_named
+      - handle
+      - handle_items
+      - handle_by_key
+      - handle_or_other
+      - roster_named
+      - roster
+      - roster_items
+      - roster_by_key
+      - roster_or_other
+      - button_named
+      - button
+      - button_items
+      - button_by_key
+      - button_or_other
+      properties:
+        count_named:
+          $ref: '#/components/schemas/Count'
+        count:
+          allOf:
+          - $ref: '#/components/schemas/Amount'
+          - nullable: true
+        count_items:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/Amount'
+            - nullable: true
+        count_by_key:
+          type: object
+          additionalProperties:
+            allOf:
+            - $ref: '#/components/schemas/Amount'
+            - nullable: true
+        count_or_other:
+          anyOf:
+          - allOf:
+            - $ref: '#/components/schemas/Amount'
+            - nullable: true
+          - type: boolean
+        word_named:
+          $ref: '#/components/schemas/Word'
+        word:
+          allOf:
+          - $ref: '#/components/schemas/Name'
+          - nullable: true
+            maxLength: 5
+        word_items:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/Name'
+            - nullable: true
+              maxLength: 5
+        word_by_key:
+          type: object
+          additionalProperties:
+            allOf:
+            - $ref: '#/components/schemas/Name'
+            - nullable: true
+              maxLength: 5
+        word_or_other:
+          anyOf:
+          - allOf:
+            - $ref: '#/components/schemas/Name'
+            - nullable: true
+              maxLength: 5
+          - type: boolean
+        shade_named:
+          $ref: '#/components/schemas/Shade'
+        shade:
+          allOf:
+          - $ref: '#/components/schemas/Color'
+          - nullable: true
+            description: The shade.
+        shade_items:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/Color'
+            - nullable: true
+              description: The shade.
+        shade_by_key:
+          type: object
+          additionalProperties:
+            allOf:
+            - $ref: '#/components/schemas/Color'
+            - nullable: true
+              description: The shade.
+        shade_or_other:
+          anyOf:
+          - allOf:
+            - $ref: '#/components/schemas/Color'
+            - nullable: true
+              description: The shade.
+          - type: boolean
+        size_named:
+          $ref: '#/components/schemas/Size'
+        size:
+          allOf:
+          - type: string
+            enum:
+            - small
+            - large
+          - nullable: true
+        size_items:
+          type: array
+          items:
+            allOf:
+            - type: string
+              enum:
+              - small
+              - large
+            - nullable: true
+        size_by_key:
+          type: object
+          additionalProperties:
+            allOf:
+            - type: string
+              enum:
+              - small
+              - large
+            - nullable: true
+        size_or_other:
+          anyOf:
+          - allOf:
+            - type: string
+              enum:
+              - small
+              - large
+            - nullable: true
+          - type: boolean
+        reply_named:
+          $ref: '#/components/schemas/Reply'
+        reply:
+          allOf:
+          - $ref: '#/components/schemas/Contact'
+          - nullable: true
+            maxLength: 5
+        reply_items:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/Contact'
+            - nullable: true
+              maxLength: 5
+        reply_by_key:
+          type: object
+          additionalProperties:
+            allOf:
+            - $ref: '#/components/schemas/Contact'
+            - nullable: true
+              maxLength: 5
+        reply_or_other:
+          anyOf:
+          - allOf:
+            - $ref: '#/components/schemas/Contact'
+            - nullable: true
+              maxLength: 5
+          - type: boolean
+        tags_named:
+          $ref: '#/components/schemas/Tags'
+        tags:
+          allOf:
+          - $ref: '#/components/schemas/TagList'
+          - nullable: true
+        tags_items:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/TagList'
+            - nullable: true
+        tags_by_key:
+          type: object
+          additionalProperties:
+            allOf:
+            - $ref: '#/components/schemas/TagList'
+            - nullable: true
+        tags_or_other:
+          anyOf:
+          - allOf:
+            - $ref: '#/components/schemas/TagList'
+            - nullable: true
+          - type: boolean
+        labels_named:
+          $ref: '#/components/schemas/Labels'
+        labels:
+          allOf:
+          - $ref: '#/components/schemas/LabelMap'
+          - nullable: true
+            maxProperties: 2
+        labels_items:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/LabelMap'
+            - nullable: true
+              maxProperties: 2
+        labels_by_key:
+          type: object
+          additionalProperties:
+            allOf:
+            - $ref: '#/components/schemas/LabelMap'
+            - nullable: true
+              maxProperties: 2
+        labels_or_other:
+          anyOf:
+          - allOf:
+            - $ref: '#/components/schemas/LabelMap'
+            - nullable: true
+              maxProperties: 2
+          - type: boolean
+        notes_named:
+          $ref: '#/components/schemas/Notes'
+        notes:
+          allOf:
+          - type: object
+            description: A map of texts.
+            additionalProperties:
+              type: string
+          - nullable: true
+            description: The notes.
+        notes_items:
+          type: array
+          items:
+            allOf:
+            - type: object
+              description: A map of texts.
+              additionalProperties:
+                type: string
+            - nullable: true
+              description: The notes.
+        notes_by_key:
+          type: object
+          additionalProperties:
+            allOf:
+            - type: object
+              description: A map of texts.
+              additionalProperties:
+                type: string
+            - nullable: true
+              description: The notes.
+        notes_or_other:
+          anyOf:
+          - allOf:
+            - type: object
+              description: A map of texts.
+              additionalProperties:
+                type: string
+            - nullable: true
+              description: The notes.
+          - type: boolean
+        owner_named:
+          $ref: '#/components/schemas/Owner'
+        owner:
+          allOf:
+          - $ref: '#/components/schemas/Person'
+          - nullable: true
+        owner_items:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/Person'
+            - nullable: true
+        owner_by_key:
+          type: object
+          additionalProperties:
+            allOf:
+            - $ref: '#/components/schemas/Person'
+            - nullable: true
+        owner_or_other:
+          anyOf:
+          - allOf:
+            - $ref: '#/components/schemas/Person'
+            - nullable: true
+          - type: boolean
+        title_named:
+          $ref: '#/components/schemas/Title'
+        title:
+          allOf:
+          - $ref: '#/components/schemas/Nickname'
+          - maxLength: 5
+        title_items:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/Nickname'
+            - maxLength: 5
+        title_by_key:
+          type: object
+          additionalProperties:
+            allOf:
+            - $ref: '#/components/schemas/Nickname'
+            - maxLength: 5
+        title_or_other:
+          anyOf:
+          - allOf:
+            - $ref: '#/components/schemas/Nickname'
+            - maxLength: 5
+          - type: boolean
+        extension_named:
+          $ref: '#/components/schemas/Extension'
+        extension:
+          allOf:
+          - $ref: '#/components/schemas/Dial'
+          - maxLength: 5
+        extension_items:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/Dial'
+            - maxLength: 5
+        extension_by_key:
+          type: object
+          additionalProperties:
+            allOf:
+            - $ref: '#/components/schemas/Dial'
+            - maxLength: 5
+        extension_or_other:
+          anyOf:
+          - allOf:
+            - $ref: '#/components/schemas/Dial'
+            - maxLength: 5
+          - type: boolean
+        code_named:
+          $ref: '#/components/schemas/Code'
+        code:
+          allOf:
+          - $ref: '#/components/schemas/Name'
+          - type: string
+            nullable: true
+        code_items:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/Name'
+            - type: string
+              nullable: true
+        code_by_key:
+          type: object
+          additionalProperties:
+            allOf:
+            - $ref: '#/components/schemas/Name'
+            - type: string
+              nullable: true
+        code_or_other:
+          anyOf:
+          - allOf:
+            - $ref: '#/components/schemas/Name'
+            - type: string
+              nullable: true
+          - type: boolean
+        handle_named:
+          $ref: '#/components/schemas/Handle'
+        handle:
+          allOf:
+          - $ref: '#/components/schemas/Alias'
+          - type: string
+            nullable: true
+        handle_items:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/Alias'
+            - type: string
+              nullable: true
+        handle_by_key:
+          type: object
+          additionalProperties:
+            allOf:
+            - $ref: '#/components/schemas/Alias'
+            - type: string
+              nullable: true
+        handle_or_other:
+          anyOf:
+          - allOf:
+            - $ref: '#/components/schemas/Alias'
+            - type: string
+              nullable: true
+          - type: boolean
+        roster_named:
+          $ref: '#/components/schemas/Roster'
+        roster:
+          nullable: true
+          type: array
+          allOf:
+          - $ref: '#/components/schemas/TagList'
+        roster_items:
+          type: array
+          items:
+            nullable: true
+            type: array
+            allOf:
+            - $ref: '#/components/schemas/TagList'
+        roster_by_key:
+          type: object
+          additionalProperties:
+            nullable: true
+            type: array
+            allOf:
+            - $ref: '#/components/schemas/TagList'
+        roster_or_other:
+          anyOf:
+          - nullable: true
+            type: array
+            allOf:
+            - $ref: '#/components/schemas/TagList'
+          - type: boolean
+        button_named:
+          $ref: '#/components/schemas/Button'
+        button:
+          nullable: false
+          allOf:
+          - $ref: '#/components/schemas/Dial'
+          - maxLength: 5
+            nullable: true
+        button_items:
+          type: array
+          items:
+            nullable: false
+            allOf:
+            - $ref: '#/components/schemas/Dial'
+            - maxLength: 5
+              nullable: true
+        button_by_key:
+          type: object
+          additionalProperties:
+            nullable: false
+            allOf:
+            - $ref: '#/components/schemas/Dial'
+            - maxLength: 5
+              nullable: true
+        button_or_other:
+          anyOf:
+          - nullable: false
+            allOf:
+            - $ref: '#/components/schemas/Dial'
+            - maxLength: 5
+              nullable: true
+          - type: boolean

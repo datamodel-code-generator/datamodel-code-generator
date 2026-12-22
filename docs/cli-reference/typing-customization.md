@@ -6242,7 +6242,7 @@ member read the same allOf the same way:
   are intersected, `enum` and `const` are narrowed to the values every member admits, the one `format` is kept, and the
   description and examples of the members are kept where the allOf writes none. It takes null where the schema does: a
   `nullable` beside an allOf of enums makes the enum nullable, a `type` list with null beside a `$ref` that refuses null
-  does not.
+  does not. The `nullable` of a member without a `type` counts as one beside the allOf, wherever the member stands.
 - A pattern is written as in the schema without allOf, also one that needs Python's `re`, such as a look-ahead. Of
   patterns that no single regular expression checks together the first is kept, with a warning. The type of a `format`
   beside it is that of the schema without allOf too: with the presets a `$ref` to a `format: uri` beside a look-ahead is

@@ -566,14 +566,24 @@ def _admits_null(parser: AllOfValuesHost, obj: JsonSchemaObject, site: NullSite)
     return bool(parser._null_facts(obj, site).admits_null)
 
 
-def with_item_null(parser: AllOfValuesHost, item: JsonSchemaObject, data_type: DataType) -> DataType:
+def with_item_null(
+    parser: AllOfValuesHost, item: JsonSchemaObject, data_type: DataType, *, member: bool = False
+) -> DataType:
     """Return ``data_type`` of the schema ``item`` admitting the null its ``nullable`` declares (site ``item``).
 
     A scalar type and an object model write their own null (``is_optional``), and ``Any`` admits it; an array, a map, an
     ``allOf`` of one ``$ref`` or a union write none, as a field holds it, so the sites that type an array item, a tuple
-    item or a map value, where no field does, call this, unless row ``legacy-item-null-by-form`` is kept.
+    item or a map value, where no field does, call this, unless row ``legacy-item-null-by-form`` is kept. An ``allOf``
+    read by its schema says the null of the site it is read as (``site_schema``), also as a ``member`` of a union, whose
+    other members keep the null they write.
     """
-    if data_type.is_optional or data_type.type == ANY or not _admits_null(parser, item, "item"):
+    if data_type.is_optional or data_type.type == ANY:
+        return data_type
+    if item.allOf and _all_of_values._site_reading(parser) == "by-schema":
+        item = item.model_copy(update={"nullable": _all_of_values.site_schema(parser, item).nullable})
+    elif member:
+        return data_type
+    if not _admits_null(parser, item, "item"):
         return data_type
     return build_union(parser.data_type, [data_type], nullable=True)
 

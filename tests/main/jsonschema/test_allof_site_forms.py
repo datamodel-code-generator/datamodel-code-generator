@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 from contextlib import nullcontext
+from functools import partial
+from itertools import chain, starmap
 from typing import TYPE_CHECKING
 
 import pydantic
@@ -14,7 +16,7 @@ from tests.conftest import assert_output
 from tests.main.conftest import JSON_SCHEMA_DATA_PATH, OPEN_API_DATA_PATH, _generated_model, run_main_case
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Callable, Iterable, Mapping
     from pathlib import Path
 
     from datamodel_code_generator.format import InputFileTypeLiteral
@@ -112,6 +114,28 @@ RULE_PAYLOADS = (
     '{"marks": ["x", "y", "y"]}',
     '{"marks": ["y", "y"]}',
 )
+NULLABLE_FORMS: dict[str, object] = {
+    "count": 1,
+    "word": "ab",
+    "shade": "red",
+    "size": "small",
+    "reply": "ab",
+    "tags": ["a"],
+    "labels": {"a": "b"},
+    "notes": {"a": "b"},
+    "owner": {"name": "a"},
+    "title": "ab",
+    "extension": 1,
+    "code": "ab",
+    "handle": "ab",
+    "roster": ["a"],
+    "button": 1,
+}
+TYPED_NULL_FORMS: dict[str, object] = {
+    f"{form}_{order}": NULLABLE_FORMS[form]
+    for form in ("count", "word", "shade", "tags", "labels", "owner")
+    for order in ("last", "first", "every")
+}
 
 
 @pytest.mark.cli_doc(
@@ -128,7 +152,7 @@ member read the same allOf the same way:
   are intersected, `enum` and `const` are narrowed to the values every member admits, the one `format` is kept, and the
   description and examples of the members are kept where the allOf writes none. It takes null where the schema does: a
   `nullable` beside an allOf of enums makes the enum nullable, a `type` list with null beside a `$ref` that refuses null
-  does not.
+  does not. The `nullable` of a member without a `type` counts as one beside the allOf, wherever the member stands.
 - A pattern is written as in the schema without allOf, also one that needs Python's `re`, such as a look-ahead. Of
   patterns that no single regular expression checks together the first is kept, with a warning. The type of a `format`
   beside it is that of the schema without allOf too: with the presets a `$ref` to a `format: uri` beside a look-ahead is
@@ -216,13 +240,7 @@ def test_allof_adds_its_keywords_at_every_position(tmp_path: Path, rule: str) ->
         json.dumps(payload)
         for form, values in ADDED_KEYWORDS[rule].items()
         for value in values
-        for payload in (
-            {f"{form}_named": value},
-            {form: value},
-            {f"{form}_items": [value]},
-            {f"{form}_by_key": {"a": value}},
-            {f"{form}_or_other": value},
-        )
+        for payload in _places(form, value)
     ]
     assert_output(
         _verdicts(
@@ -277,6 +295,81 @@ def test_allof_of_a_nullable_union_takes_null(tmp_path: Path) -> None:
     with _generated_model(output_path, "allof_site_forms_nullable_union", "Caller") as model:
         verdicts = [f"{json.dumps(order)}: {_word(_accepts(model, json.dumps(order)))}\n" for order in payloads]
     assert_output("".join(verdicts), name="verdicts")
+
+
+@pytest.mark.parametrize("arg_set", ARG_SETS)
+def test_null_of_an_allof_member_is_that_of_the_allof(tmp_path: Path, arg_set: str) -> None:
+    """Read the ``nullable`` of a member without a ``type`` as that of the allOf, in every order and position (#8372).
+
+    ``beside/`` writes the ``nullable`` beside the allOf, ``last/`` and ``first/`` in its last and its first member,
+    alone or beside a length, a count or a description, so the three runs are one output (``model``). ``title`` has it
+    in the allOf its ``$ref`` names and ``extension`` in the union. The null of a member with a ``type`` is its own:
+    ``code`` refuses null, as its ``$ref`` does, and ``handle`` takes it from its ``$ref`` that takes it too. ``roster``
+    writes its own ``type`` with the ``nullable``, and ``button`` refuses null with ``nullable: false`` beside the
+    allOf, whatever its members say.
+    """
+    for order in ("beside", "last", "first"):
+        run_main_case(
+            tmp_path / f"{order}.py",
+            API_DATA / order / "nulls.yaml",
+            "openapi",
+            [*ARG_SETS[arg_set], *COMMON_ARGS, OPTION],
+            name="model",
+        )
+
+
+def test_allof_member_null_payloads(tmp_path: Path) -> None:
+    """Take the null of the first member everywhere, but for ``code``, ``button`` and the enum ``size_by_key`` (#8372).
+
+    A map takes no null for an inline enum that does not list it, as without allOf.
+    """
+    verdicts = []
+    for name, options in OPTION_SETS.items():
+        output_path = tmp_path / f"{name}.py"
+        arguments = [*ARG_SETS["preset"], *COMMON_ARGS, *options]
+        run_main_case(output_path, API_DATA / "first" / "nulls.yaml", "openapi", arguments, name=name)
+        with _generated_model(output_path, f"allof_member_null_{name.replace('-', '_')}", "Record") as model:
+            verdicts.append(_null_verdicts(name, partial(_accepts, model), NULLABLE_FORMS))
+    assert_output("".join(verdicts), name="verdicts")
+
+
+def test_allof_typed_null_payloads(tmp_path: Path) -> None:
+    """Take the null of a ``type`` list only where every typed member lists it, in both orders (#8372).
+
+    The ``$ref`` of ``every`` takes null and that of ``first`` and ``last`` does not.
+    """
+    source = DATA / "typed_nulls.json"
+    schema = json.loads(source.read_text(encoding="utf-8"))
+    validator = validator_for(schema)(schema)
+    verdicts = [_null_verdicts("schema", lambda payload: validator.is_valid(json.loads(payload)), TYPED_NULL_FORMS)]
+    for name, options in OPTION_SETS.items():
+        output_path = tmp_path / f"{name}.py"
+        run_main_case(output_path, source, "jsonschema", [*ARG_SETS["preset"], *COMMON_ARGS, *options], name=name)
+        with _generated_model(output_path, f"allof_typed_null_{name.replace('-', '_')}", "Record") as model:
+            verdicts.append(_null_verdicts(name, partial(_accepts, model), TYPED_NULL_FORMS))
+    assert_output("".join(verdicts), name="verdicts")
+
+
+def _places(form: str, value: object) -> list[dict[str, object]]:
+    """Return ``value`` at a named schema, a property, an item, a map value and a union member of ``form``."""
+    return [
+        {f"{form}_named": value},
+        {form: value},
+        {f"{form}_items": [value]},
+        {f"{form}_by_key": {"a": value}},
+        {f"{form}_or_other": value},
+    ]
+
+
+def _null_verdicts(reader: str, accepts: Callable[[str], bool], values: Mapping[str, object]) -> str:
+    """Return the places of each form where ``reader`` accepts null in a document of all ``values``."""
+    places = chain.from_iterable(starmap(_places, values.items()))
+    document = {key: value for place in places for key, value in place.items()}
+    lines = [f"{reader} {_word(accepts(json.dumps(document)))} the values\n"]
+    for form in values:
+        taken = [*chain.from_iterable(place for place in _places(form, None) if accepts(json.dumps(document | place)))]
+        lines.append(f"{reader} accepts null at: {', '.join(taken)}\n" if taken else f"{reader} rejects null: {form}\n")
+    return "".join(lines)
 
 
 def _verdicts(tmp_path: Path, source: Path, model_name: str, payloads: Iterable[str]) -> str:

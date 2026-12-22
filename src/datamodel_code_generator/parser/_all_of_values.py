@@ -56,7 +56,7 @@ from datamodel_code_generator.parser._intersection import (
 )
 from datamodel_code_generator.parser._intersection import json_values_equal as _json_literal_values_equal
 from datamodel_code_generator.parser._lightweight_types import LightweightTypesHost, _intersect_constraint
-from datamodel_code_generator.parser._null_facts import null_schema, null_sources
+from datamodel_code_generator.parser._null_facts import dump_parts_admit_null, null_schema, null_sources
 from datamodel_code_generator.parser._passes.imports import alias_loop_failure
 from datamodel_code_generator.parser._schema_object import (
     _MODELED_POSITIONS,
@@ -483,8 +483,10 @@ def collect_all_of_value_parts(
         ):
             return False
         if member.allOf:
-            if not collect_all_of_value_parts(parser, member, parts, resolve_refs=resolve_refs):
+            nested: list[JsonSchemaObject] = []
+            if not collect_all_of_value_parts(parser, member, nested, resolve_refs=resolve_refs):
                 return False
+            parts.extend(_with_site_null(parser, member, [(tuple(nested), ())])[0][0])
         else:
             parts.append(member)
     if _writes_value_part(parser, schema):
@@ -493,6 +495,19 @@ def collect_all_of_value_parts(
         parts.append(own)
     patterns = list(dict.fromkeys(part.pattern for part in parts[start:] if part.pattern is not None))
     return len(patterns) <= 1 or _site_reading(parser) == "by-schema" or patterns_conjoin_on_every_engine(patterns)
+
+
+def _with_site_null(
+    parser: AllOfValuesHost, schema: JsonSchemaObject, conjunctions: list[_ValueConjunction]
+) -> list[_ValueConjunction]:
+    """Return the value parts of an allOf member ``schema`` with the null it says of itself, where read ``by-schema``.
+
+    Each part takes it, as the ``allOf`` or the union around them does not stay; one of several conjunctions stays one.
+    """
+    if not (_site_reading(parser) == "by-schema" and member_null_site(parser, schema).nullable):
+        return conjunctions
+    nullable = {id(part): part.model_copy(update={"nullable": True}) for parts, _ in conjunctions for part in parts}
+    return [(tuple(nullable[id(part)] for part in parts), refs) for parts, refs in conjunctions]
 
 
 def _writes_value_part(parser: AllOfValuesHost, schema: JsonSchemaObject) -> bool:
@@ -556,7 +571,8 @@ def intersect_all_of_value_parts(
         if _UNTYPED_EXTRAS & (extras := dump.get(extras_key, {})).keys():
             carried = _UNTYPED_EXTRAS | _INHERITED_ARRAY_EXTRA_CONSTRAINT_FIELDS
             row_extras.update({key: value for key, value in extras.items() if key in carried})
-    intersection = _intersect_parts(parser, dumps, row, where=where, parts=(_ALL_OF_PARTS,))
+    own_last = _site_reading(parser) != "by-schema"
+    intersection = _intersect_parts(parser, dumps, row, where=where, parts=(_ALL_OF_PARTS,), own_last=own_last)
     keywords = copy.copy(intersection.keywords)
     dropped = set(intersection.unsatisfiable)
     if "array" not in declared_types(keywords.get("type")):
@@ -1512,6 +1528,8 @@ def merge_all_of_root_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSc
         merged = parser._inherited_override_row(merged, row)
     if _merges_map_keywords(parser):
         merged.update(_map_counts(parser, [*mapping_schemas, obj]))
+    if _site_reading(parser) == "by-schema" and not dump_parts_admit_null([*map(_dump, mapping_schemas), _dump(obj)]):
+        merged.pop("nullable", None)
     typed = [
         null_sources(type_)
         for type_ in (*sibling_types, *(schema.type for schema in (*mapping_schemas, obj) if schema.type))
@@ -1832,11 +1850,16 @@ def all_of_site_schema(
 
 
 def all_of_root_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaObject | None:
-    """Return the schema of an allOf site of values that would get a model without fields: its parts intersected."""
+    """Return the schema of an allOf site of values that would get a model without fields: its parts intersected.
+
+    The null an array site says of itself is that of its value, whatever its members say.
+    """
     obj, legacy = site.obj, _keeps(parser, "legacy-all-of-site-form")
     if (obj.is_array and legacy) or (parts := site.admitted_parts("root-value")) is None:
         return None
     intersection = site.intersect("root-value", parts)
+    if obj.is_array and obj.nullable:
+        intersection = intersection.model_copy(update={"nullable": True})
     if legacy and (not _excludes_objects(intersection.type) or patterns_need_holder_engine(parser, intersection)):
         return None
     refs = site.refs
@@ -1946,7 +1969,7 @@ def _member_conjunctions(
             parser, item, where, skips_objects=skips_objects, in_branch=branch or in_branch
         )
     ) is not None:
-        conjunctions = [(parts, refs or inner) for parts, inner in conjunctions]
+        conjunctions = _with_site_null(parser, item, [(parts, refs or inner) for parts, inner in conjunctions])
     if conjunctions is not None or not branch:
         return conjunctions
     if skips_objects:
@@ -2045,7 +2068,7 @@ def _value_variants(
         if (admits_objects and not objects_admitted) or (legacy and patterns_need_holder_engine(parser, intersection)):
             return None
         excludes_objects = excludes_objects and not admits_objects
-        variants.append(_value_or_reference(parser, intersection, refs))
+        variants.append(_value_or_reference(parser, intersection, refs, whole=_site_reading(parser) == "by-schema"))
     return variants, excludes_objects
 
 
@@ -2094,6 +2117,10 @@ def all_of_value_union_site(
         or not (variants := read[0])
     ):
         return None
+    refuses_null = obj.nullable is False
+    if (refuses_null or len(variants) > 1) and _site_reading(parser) == "by-schema":
+        nulls = [variant.pop("nullable", None) for variant in variants]
+        variants += [null_schema()] if any(nulls) and not refuses_null else []
     shared = [
         part for part in conjunctions[0][0] if all(any(part is other for other in parts) for parts, _ in conjunctions)
     ]
@@ -2350,6 +2377,26 @@ def array_all_of_site_schema(parser: AllOfValuesHost, obj: JsonSchemaObject) -> 
     return value.with_schema_location(obj.schema_location)
 
 
+def member_null_site(parser: AllOfValuesHost, obj: JsonSchemaObject) -> JsonSchemaObject:
+    """Return ``obj`` with the ``nullable: true`` an allOf member without ``type`` and ``$ref`` says of it.
+
+    Read ``by-schema`` (``_site_reading``) it leaves the member, wherever that stands, for the site, whose own
+    ``nullable`` wins; a member that says nothing else leaves the allOf. The null of a member with a ``type`` or a
+    ``$ref`` is its own: the site has it where every such member does.
+    """
+    if _site_reading(parser) != "by-schema":
+        return obj
+    members: list[JsonSchemaObject | bool] = []
+    for member in obj.allOf:
+        if isinstance(member, bool) or not member.nullable or member.type or member.ref:
+            members.append(member)
+        elif row := _dump_without_keywords(member, {"nullable"}):
+            members.append(schema_of_row(parser, row).with_schema_location(member.schema_location))
+    if members == obj.allOf:
+        return obj
+    return obj.model_copy(update={"nullable": obj.nullable is not False, "allOf": members})
+
+
 def member_annotations_site(parser: AllOfValuesHost, obj: JsonSchemaObject) -> JsonSchemaObject:
     """Return ``obj`` with the annotations of its allOf members that write nothing else, where it writes none.
 
@@ -2359,7 +2406,9 @@ def member_annotations_site(parser: AllOfValuesHost, obj: JsonSchemaObject) -> J
     keyword laid on the site leaves the member it came from, so that a merge of the site with its members reads it
     once; the member stays in ``allOf``. Where no member gives an annotation the site writes none of, ``obj`` itself is
     returned and the site is not dumped.
+    A null they say of the site is laid first (``member_null_site``).
     """
+    obj = member_null_site(parser, obj)
     laid: dict[str, object] = {}
     givers: dict[int, dict[str, object]] = {}
     free = _ALL_OF_MEMBER_SITE_ANNOTATIONS - obj.model_fields_set - obj.extras.keys()
@@ -2405,8 +2454,8 @@ def schema_site(parser: AllOfValuesHost, obj: JsonSchemaObject) -> JsonSchemaObj
 def _site_of_members(parser: AllOfValuesHost, obj: JsonSchemaObject) -> JsonSchemaObject | None:
     """Return the allOf site ``obj`` with its own value and map keywords read as one more member, else None.
 
-    It is the union of what each branch admits (``all_of_value_union_site``), with the null of the one union it names,
-    or one map (``_map_of_members``). None keeps a site that needs a model, and a union these keywords do not change.
+    It is the union of what each branch admits (``all_of_value_union_site``) or one map (``_map_of_members``). None
+    keeps a site that needs a model, and a union these keywords do not change.
     """
     beside = obj.model_fields_set & _MEMBER_KEYWORDS
     if (
@@ -2422,12 +2471,7 @@ def _site_of_members(parser: AllOfValuesHost, obj: JsonSchemaObject) -> JsonSche
     unread = all_of_value_union_site(parser, bare, objects_admitted=True) if beside else union
     if unread is not None and _dump(union) == _dump(unread):
         return None
-    if obj.nullable is False:
-        return union.model_copy(update={"nullable": False})
-    if obj.nullable or "type" in beside or len(obj.allOf) > 1 or not any(u.nullable for u in held_unions(parser, obj)):
-        return union
-    null = {"anyOf": [*union.anyOf, schema_of_row(parser, null_schema())]} if union.anyOf else {"nullable": True}
-    return union.model_copy(update=null)
+    return union.model_copy(update={"nullable": False}) if obj.nullable is False else union
 
 
 def _map_of_members(parser: AllOfValuesHost, obj: JsonSchemaObject, site: JsonSchemaObject) -> JsonSchemaObject | None:
@@ -2453,12 +2497,11 @@ def _map_of_members(parser: AllOfValuesHost, obj: JsonSchemaObject, site: JsonSc
     merges = min(len(obj.allOf), len(adding)) > 1 and merge_all_of_root_schema(parser, ValueSite(parser, obj))
     if merges or (len(obj.allOf) == 1 and _map_counts(parser, members[:1])):
         return site
-    update: dict[str, object] = {} if obj.nullable or all(member.nullable for member in typed) else {"nullable": None}
     values = [part for member in members if isinstance(part := member.additionalProperties, JsonSchemaObject)]
-    if len(values) > 1:
-        both = schema_of_row(parser, {}).with_schema_location(obj.schema_location)
-        update["additionalProperties"] = both.model_copy(update={"allOf": values})
-    return merged.model_copy(update=update)
+    if len(values) <= 1:
+        return merged
+    both = schema_of_row(parser, {}).with_schema_location(obj.schema_location)
+    return merged.model_copy(update={"additionalProperties": both.model_copy(update={"allOf": values})})
 
 
 def _site_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaObject | None:
@@ -2759,9 +2802,13 @@ class OneMemberSite:
     def _inline_member_row(
         self, keyword: str, member: JsonSchemaObject, holder: dict[str, object]
     ) -> Mapping[str, object]:
-        """Return the inline member ``member`` intersected keyword by keyword with the keywords ``holder`` beside it."""
+        """Return the inline member ``member`` intersected keyword by keyword with the keywords ``holder`` beside it.
+
+        Read ``by-schema`` a ``nullable`` beside it stays with the metadata of ``holder``, which wins.
+        """
         member_dump = _dump(member)
-        if not _writes_keywords_besides(self._located(holder)):
+        beside: frozenset[str] = frozenset({"nullable"} if _site_reading(self.parser) == "by-schema" else ())
+        if not _writes_keywords_besides(self._located(holder), beside):
             return self._beside_member(member_dump, holder)
         return intersected_member_row(
             self.parser, holder, member_dump, named_location(self.obj.schema_location, keyword), keyword

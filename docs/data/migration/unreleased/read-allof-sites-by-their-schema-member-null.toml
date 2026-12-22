@@ -1,0 +1,19 @@
+[[change]]
+id = "read-allof-sites-by-their-schema-member-null"
+extends = "read-allof-sites-by-their-schema"
+refs = ["#8372"]
+covers = [
+    "main/jsonschema/allof_site_forms/allof_member_null_payloads.by-schema.py",
+    "main/jsonschema/allof_site_forms/allof_member_null_payloads.released.py",
+    "main/jsonschema/allof_site_forms/allof_member_null_payloads.verdicts.txt",
+    "main/jsonschema/allof_site_forms/allof_sites_that_are_no_single_value_are_kept.model.py",
+    "main/jsonschema/allof_site_forms/allof_typed_null_payloads.by-schema.py",
+    "main/jsonschema/allof_site_forms/allof_typed_null_payloads.released.py",
+    "main/jsonschema/allof_site_forms/allof_typed_null_payloads.verdicts.txt",
+    "main/jsonschema/allof_site_forms/null_of_an_allof_member_is_that_of_the_allof[default].model.py",
+    "main/jsonschema/allof_site_forms/null_of_an_allof_member_is_that_of_the_allof[msgspec].model.py",
+    "main/jsonschema/allof_site_forms/null_of_an_allof_member_is_that_of_the_allof[preset].model.py",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_allof_site_forms_beside_nulls.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_allof_site_forms_first_nulls.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_allof_site_forms_last_nulls.yaml].txt",
+]
