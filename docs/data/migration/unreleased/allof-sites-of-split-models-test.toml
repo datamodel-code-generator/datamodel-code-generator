@@ -1,0 +1,10 @@
+[[change]]
+id = "allof-sites-of-split-models-test"
+category = "harness"
+title = "Tests for allOf sites that the parse for read and write facts meets again"
+summary = "Two new inputs hold allOf sites that `--read-only-write-only-model-type request-response` meets again while it reads the read and write facts of a key: a source map whose sections hold a source map, and a person whose manager is a person. Generated output is unchanged; the inputs keep one model per path that reaches the site."
+refs = ["#8375"]
+covers = [
+    "main/jsonschema/main_jsonschema/allof_sites_read_write_models[source_map].py",
+    "main/jsonschema/main_jsonschema/allof_sites_read_write_models[team].py",
+]

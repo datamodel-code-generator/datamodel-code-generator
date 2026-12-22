@@ -6629,34 +6629,40 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             return self.parse_item(name, member, path, singular_name=singular_name, parent=site.parent)
         all_of_path = [self.model_resolver.resolve_ref(get_special_path("allOf", path))]
 
-        def add_all_of_name() -> str:
-            return self.model_resolver.add(all_of_path, name, singular_name=singular_name, class_name=True).name
+        def add_all_of_name() -> Reference:
+            return self.model_resolver.add(all_of_path, name, singular_name=singular_name, class_name=True)
 
         if not _all_of_values.schema_requires_model_type(self, item) and not _all_of_values.allof_requires_model_type(
             self, item.allOf
         ):
-            root_model_name = add_all_of_name()
-            if "legacy-value-union-members-unread" not in self._legacy_intersection and (
-                value_union := _all_of_values.all_of_value_union_site(self, item, objects_admitted=True)
+            root_model_name = add_all_of_name().name
+            return (
+                self._parse_all_of_located_root(root_model_name, value_union, item, all_of_path)
+                if "legacy-value-union-members-unread" not in self._legacy_intersection
+                and (value_union := _all_of_values.all_of_value_union_site(self, item, objects_admitted=True))
+                else self.parse_root_type(root_model_name, item, all_of_path)
+            )
+        in_progress, unowned = self._rw_model_field_facts_in_progress, self._parses_unowned_fields
+        with _schema_refs.all_of_site(self, self._all_of_sites, item, in_progress, unowned=unowned) as entry:
+            if entry.model is not None:
+                return self.data_type(reference=entry.model)
+            if (ref := one_member.member_ref) is not None:
+                reference_site = self._all_of_ref_site_form(values := _all_of_values.ValueSite(self, item), ref)
+                if isinstance(reference_site, JsonSchemaObject):
+                    with self.model_resolver.yielding_new_references():
+                        entry.model = add_all_of_name()
+                        site_type = self._parse_all_of_located_root(entry.model.name, reference_site, item, all_of_path)
+                    self._site_model_keys.add(model_key_of(site_type.reference))
+                    return site_type
+                if reference_site:
+                    return self._record_site_constraints(values, self.get_ref_data_type(ref))
+            with (
+                self.model_resolver.yielding_new_references()
+                if self.config.use_site_models_for_constrained_refs
+                else nullcontext()
             ):
-                return self._parse_all_of_located_root(root_model_name, value_union, item, all_of_path)
-            return self.parse_root_type(root_model_name, item, all_of_path)
-        if (ref := one_member.member_ref) is not None:
-            reference_site = self._all_of_ref_site_form(values := _all_of_values.ValueSite(self, item), ref)
-            if isinstance(reference_site, JsonSchemaObject):
-                with self.model_resolver.yielding_new_references():
-                    site_type = self._parse_all_of_located_root(add_all_of_name(), reference_site, item, all_of_path)
-                self._site_model_keys.add(model_key_of(site_type.reference))
-                return site_type
-            if reference_site:
-                return self._record_site_constraints(values, self.get_ref_data_type(ref))
-        with (
-            self.model_resolver.yielding_new_references()
-            if self.config.use_site_models_for_constrained_refs
-            else nullcontext()
-        ):
-            site_name = add_all_of_name()
-        return self.parse_all_of(site_name, item, all_of_path, ignore_duplicate_model=True)
+                entry.model = add_all_of_name()
+            return self.parse_all_of(entry.model.name, item, all_of_path, ignore_duplicate_model=True)
 
     def _parse_object_item(self, site: _Site) -> DataType:
         object_path = get_special_path("object", site.path)
@@ -8605,6 +8611,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         self._dynamic_specializations: dict[tuple[_TargetNode, frozenset[tuple[str, str]]], Reference] = {}
         self._dynamic_specialization_paths: set[tuple[str, ...]] = set()
         self._dynamic_specialization_worklist = _Worklist()
+        self._all_of_sites: list[_schema_refs.AllOfSite] = []
         self._ref_site_models: dict[
             tuple[SchemaLocation, frozenset[tuple[str, str]]], tuple[Reference, dict[str, Any]]
         ] = {}

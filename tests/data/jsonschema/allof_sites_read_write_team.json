@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Organization",
+  "type": "object",
+  "properties": {"team": {"$ref": "#/$defs/Team"}, "crew": {"$ref": "#/$defs/Crew"}},
+  "$defs": {
+    "Person": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "password": {"type": "string", "writeOnly": true},
+        "manager": {"allOf": [{"$ref": "#/$defs/Person"}, {"description": "The direct manager."}]}
+      }
+    },
+    "Audited": {"type": "object", "properties": {"updatedAt": {"type": "string", "format": "date-time"}}},
+    "Team": {
+      "type": "object",
+      "properties": {
+        "manager": {"allOf": [{"$ref": "#/$defs/Person"}, {"$ref": "#/$defs/Audited"}]},
+        "parent": {"allOf": [{"$ref": "#/$defs/Team"}]}
+      }
+    },
+    "Crew": {"allOf": [{"$ref": "#/$defs/Team"}, {"type": "object", "properties": {"size": {"type": "integer"}}}]}
+  }
+}

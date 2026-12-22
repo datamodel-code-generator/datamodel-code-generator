@@ -1,0 +1,28 @@
+[[change]]
+id = "recursive-allof-sites-name-their-model"
+category = "crash-fix"
+title = "An `allOf` that a schema it merges holds again names its own model there"
+summary = "An `allOf` merges the schemas its `$ref` members name. Where one of them leads back to the `allOf`, such as map values `{allOf: [{$ref: Section}, {minProperties: 1}]}` inside `Section`, a property merged from two references that share a property, or array items of that kind, the merged schema holds the `allOf` again, and every copy was merged anew until the run failed with a `RecursionError` or did not end. Map values, pattern values and union members of this form failed under `--intersect-merged-allof-members` and the dated presets that turn it on; properties and array items merged from two references, and a property its own `allOf` redeclares, failed in the default options too. The copy now names the model built for the `allOf`. Schemas that generated before give the same output."
+refs = ["#8375"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/jsonschema/main_jsonschema/allof_recursive_sites[default].py",
+    "main/jsonschema/main_jsonschema/allof_recursive_sites[intersected].py",
+    "main/jsonschema/main_jsonschema/allof_recursive_sites[preset].py",
+    "main/jsonschema/main_jsonschema/allof_recursive_sites[request-response].py",
+    "main/jsonschema/main_jsonschema/allof_recursive_sites_dynamic_scope.py",
+    "main/jsonschema/main_jsonschema/allof_recursive_sites_outside_the_gate[default].py",
+    "main/jsonschema/main_jsonschema/allof_recursive_sites_outside_the_gate[intersected].py",
+    "main/jsonschema/main_jsonschema/allof_recursive_sites_outside_the_gate[preset].py",
+    "main/jsonschema/main_jsonschema/allof_recursive_sites_outside_the_gate[request-response].py",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/allof_recursive_sites.json",
+    "tests/data/jsonschema/allof_recursive_sites_dynamic_scope.json",
+]
+backends = "*"
+options = "*"

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Workspace",
+  "type": "object",
+  "properties": {
+    "labels": {"$ref": "#/$defs/LabelTree"},
+    "routes": {"$ref": "#/$defs/RouteTable"},
+    "folders": {"$ref": "#/$defs/Folder"},
+    "outline": {"$ref": "#/$defs/Chapter"},
+    "owner": {"$ref": "#/$defs/Person"},
+    "step": {"$ref": "#/$defs/Step"}
+  },
+  "$defs": {
+    "LabelTree": {
+      "type": "object",
+      "additionalProperties": {"allOf": [{"$ref": "#/$defs/LabelTree"}, {"maxProperties": 3}]}
+    },
+    "RouteTable": {
+      "type": "object",
+      "patternProperties": {"^/": {"allOf": [{"$ref": "#/$defs/RouteTable"}, {"minProperties": 1}]}},
+      "additionalProperties": false
+    },
+    "Folder": {
+      "type": "object",
+      "additionalProperties": {"allOf": [{"$ref": "#/$defs/Archive"}, {"minProperties": 1}]}
+    },
+    "Archive": {
+      "type": "object",
+      "additionalProperties": {"allOf": [{"$ref": "#/$defs/Folder"}, {"maxProperties": 4}]}
+    },
+    "Chapter": {
+      "type": "object",
+      "properties": {
+        "title": {"type": "string"},
+        "parts": {
+          "type": "object",
+          "additionalProperties": {"allOf": [{"$ref": "#/$defs/Chapter"}, {"required": ["title"]}]}
+        }
+      }
+    },
+    "Person": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string", "description": "The name to show."},
+        "manager": {"allOf": [{"$ref": "#/$defs/Person"}, {"$ref": "#/$defs/Employee"}]}
+      }
+    },
+    "Employee": {
+      "type": "object",
+      "properties": {"name": {"type": "string", "maxLength": 20}, "badge": {"type": "integer"}}
+    },
+    "Step": {
+      "type": "object",
+      "properties": {
+        "next": {
+          "allOf": [
+            {"$ref": "#/$defs/Step"},
+            {"properties": {"next": {"properties": {"note": {"type": "string"}}}}}
+          ]
+        }
+      }
+    }
+  }
+}
