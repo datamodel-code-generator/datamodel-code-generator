@@ -1,12 +1,13 @@
-"""Generate every row of three decision tables and hold the differences from the validator to the known ones.
+"""Generate every row of the decision tables and hold the differences from the validator to the known ones.
 
 The tables (``tests/main/decision_tables/``) enumerate a decision of the generator over a finite domain: which keyword
-a model enforces on which declared type (``constraints``), where a model admits null (``nulls``), and how a
-discriminated union is tagged (``tags``). Each row is generated through the command line for the backends of its
-table under the default output and under the newest dated preset, and its model is judged on the row's payloads by
-the payload suite's validator (``shape_families/verdict.py``). Every difference must be a rule of
-``decision_tables/rules.py``, and every cell a rule names must still differ: under the default output the set is
-frozen, under the preset it is the to-do list.
+a model enforces on which declared type (``constraints``), where a model admits null (``nulls``), how a
+discriminated union is tagged (``tags``), and whether a value means the same in every spelling and at every position
+(``spellings``). Each row is generated through the command line for the backends of its table under the default output
+(but the spellings) and under the newest dated preset, and its model is judged on the row's payloads by the payload
+suite's validator (``shape_families/verdict.py``). Every difference must be a rule of ``decision_tables/rules.py``, and
+every cell a rule names must still differ: under the default output the set is frozen, under the preset it is the to-do
+list.
 
 ``DCG_DECISION_TABLES`` picks the tier: ``pr`` (the default) runs the rows of ``PR_TIER``, ``all`` every row (the
 nightly tier).
@@ -22,7 +23,7 @@ import pytest
 
 from scripts.legacy_rows import LEGACY_ROWS
 from tests.capabilities import needs
-from tests.main.decision_tables import constraints, nulls, tags
+from tests.main.decision_tables import constraints, nulls, spellings, tags
 from tests.main.decision_tables.rules import RULES
 from tests.main.shape_families.families import TYPED_DICT
 from tests.main.shape_families.kept import BASES, ISSUE, LEGACY_ROW, Differences, differences
@@ -36,8 +37,8 @@ if TYPE_CHECKING:
     from tests.main.shape_families.kept import Kept
     from tests.main.shape_families.verdict import Batch
 
-TABLES: Final[Mapping[str, ModuleType]] = {module.TABLE: module for module in (constraints, nulls, tags)}
-STATED_BOUND: Final = {"constraints": 540, "nulls": 156, "tags": 176}
+TABLES: Final[Mapping[str, ModuleType]] = {module.TABLE: module for module in (constraints, nulls, spellings, tags)}
+STATED_BOUND: Final = {"constraints": 540, "nulls": 156, "spellings": 1008, "tags": 176}
 """The number of rows of each table, as the module docstring of the table states it."""
 Tier = Literal["pr", "all"]
 
@@ -58,12 +59,13 @@ TIER: Final = tier_from_env(os.environ.get("DCG_DECISION_TABLES"))
 PR_TIER: Final[Mapping[str, Callable[[Batch], bool]]] = {
     constraints.TABLE: lambda batch: dict(batch.rows[0].params)["site"] != "item",
     nulls.TABLE: lambda _batch: True,
+    spellings.TABLE: lambda _batch: True,
     tags.TABLE: lambda batch: (
         dict(batch.rows[0].params)["count"] == 2 and dict(batch.rows[0].params)["kind"] == "oneOf"
     ),
 }
-"""The rows the pull request tier runs: the constraint rows but those in array items, every null row, and the tag rows
-of two variants under ``oneOf``."""
+"""The rows the pull request tier runs: the constraint rows but those in array items, every null and spelling row, and
+the tag rows of two variants under ``oneOf``."""
 ISSUE_REFERENCE: Final = re.compile(r"#[1-9][0-9]*")
 SLUG: Final = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 LEGACY_ROW_NAMES: Final = frozenset(row.name for row in LEGACY_ROWS)
@@ -178,6 +180,18 @@ def test_tag_rows_differ_only_as_known(backend: str, contract: str, tmp_path: Pa
     found = _differences(tags.TABLE, backend, contract, tmp_path)
     assert not found.uncovered, "differences no rule of decision_tables/rules.py covers:\n" + "\n".join(found.uncovered)
     assert not found.stale, "rules to narrow or remove:\n" + "\n".join(found.stale)
+
+
+@pytest.mark.allow_direct_assert("The verdicts of a table are held to its rule list both ways; each line names a cell.")
+@pytest.mark.parametrize("backend", _backends(spellings.TABLE))
+def test_spelling_rows_differ_only_as_known(backend: str, tmp_path: Path) -> None:
+    """A value means the same in every spelling and at every position, but for the known differences, which all hold.
+
+    A change that makes a spelling lose what narrows the value fails, and so does a fix until its cells leave the rule.
+    """
+    found = _differences(spellings.TABLE, backend, "preset", tmp_path)
+    assert not found.uncovered, "differences no rule of decision_tables/rules.py covers:\n" + "\n".join(found.uncovered)
+    assert not found.stale, "take out of decision_tables/rules.py:\n" + "\n".join(found.stale)
 
 
 @pytest.mark.allow_direct_assert("A pure parser of the tier variable is checked over its values.")
