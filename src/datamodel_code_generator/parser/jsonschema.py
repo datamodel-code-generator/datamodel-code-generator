@@ -3542,8 +3542,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         allof_items: Sequence[JsonSchemaObject],
         depth: int,
         visited: frozenset[int],
-        max_depth: int,
-        max_union_elements: int,
     ) -> _AllOfItemGroups | None:
         """Group allOf members by the part of the lightweight type each one gives, or None when one gives none."""
         groups = _AllOfItemGroups([], [], [], [], [])
@@ -3555,7 +3553,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             elif item.properties or item.additionalProperties or item.type == "object":
                 groups.objects.append(item)
             elif item.allOf or item.anyOf or item.oneOf:
-                nested_type = self._build_lightweight_type(item, depth + 1, visited, max_depth, max_union_elements)
+                nested_type = self._build_lightweight_type(item, depth + 1, visited)
                 if nested_type is None:
                     return None
                 if nested_type.reference:
@@ -3574,8 +3572,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         allof_items: Sequence[JsonSchemaObject | bool],
         depth: int,
         visited: frozenset[int],
-        max_depth: int,
-        max_union_elements: int,
         *,
         warn_on_ref_constraints: bool = True,
     ) -> DataType | None:
@@ -3588,11 +3584,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             item = allof_effective_items[0]
             if item.ref:
                 return self.get_ref_data_type(item.ref)
-            return self._build_lightweight_type(item, depth + 1, visited, max_depth, max_union_elements)
+            return self._build_lightweight_type(item, depth + 1, visited)
 
-        if (
-            groups := self._group_allof_items(allof_effective_items, depth, visited, max_depth, max_union_elements)
-        ) is None:
+        if (groups := self._group_allof_items(allof_effective_items, depth, visited)) is None:
             return None
         ref_items, ref_data_types, primitive_items, constraint_only_items, object_items = groups
 
@@ -3609,16 +3603,14 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         if primitive_items and not object_items:
             all_primitives = primitive_items + constraint_only_items
             merged_schema = _lightweight_types.merge_primitive_schemas(self, all_primitives)
-            return self._build_lightweight_type(merged_schema, depth + 1, visited, max_depth, max_union_elements)
+            return self._build_lightweight_type(merged_schema, depth + 1, visited)
 
         if object_items:
             additional_props_types: list[DataType] = []
 
             for obj_item in object_items:
                 if isinstance(obj_item.additionalProperties, JsonSchemaObject):
-                    ap_type = self._build_lightweight_type(
-                        obj_item.additionalProperties, depth + 1, visited, max_depth, max_union_elements
-                    )
+                    ap_type = self._build_lightweight_type(obj_item.additionalProperties, depth + 1, visited)
                     if ap_type:
                         additional_props_types.append(ap_type)
 
@@ -3642,8 +3634,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         item_schema: JsonSchemaObject | bool,  # noqa: FBT001
         depth: int,
         visited: frozenset[int],
-        max_depth: int,
-        max_union_elements: int,
     ) -> DataType | None:
         if item_schema is False:
             return None  # pragma: no cover - not proven unreachable
@@ -3651,9 +3641,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             return untyped_value_data_type(DataType, self.data_type_manager.untyped_value)
         if item_schema.ref:
             return self.get_ref_data_type(item_schema.ref)
-        return self._build_lightweight_type(
-            item_schema, depth + 1, visited, max_depth, max_union_elements
-        ) or untyped_value_data_type(DataType, self.data_type_manager.untyped_value)
+        return self._build_lightweight_type(item_schema, depth + 1, visited) or untyped_value_data_type(
+            DataType, self.data_type_manager.untyped_value
+        )
 
     def _enforced_value_keywords(
         self, schema: JsonSchemaObject
@@ -3679,11 +3669,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         schema: JsonSchemaObject,
         depth: int = 0,
         visited: frozenset[int] | None = None,
-        max_depth: int = _LIGHTWEIGHT_MAX_DEPTH,
-        max_union_elements: int = _LIGHTWEIGHT_MAX_UNION_ELEMENTS,
     ) -> DataType | None:
         """Build a DataType from schema without generating models."""
-        if depth > max_depth:
+        if depth > _LIGHTWEIGHT_MAX_DEPTH:
             return None
         if visited is None:
             visited = frozenset()
@@ -3703,14 +3691,10 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             return _value_keywords.enum_literal(self, schema)
 
         if schema.is_array:
-            return _lightweight_types.build_lightweight_array_type(
-                self, schema, depth, visited, max_depth, max_union_elements
-            )
+            return _lightweight_types.build_lightweight_array_type(self, schema, depth, visited)
 
         if schema.allOf:
-            return self._build_allof_type(
-                _all_of_values.allof_lightweight_items(self, schema), depth, visited, max_depth, max_union_elements
-            )
+            return self._build_allof_type(_all_of_values.allof_lightweight_items(self, schema), depth, visited)
 
         if (
             isinstance(schema.type, list)
@@ -3721,7 +3705,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
 
         combined_items = schema.anyOf or schema.oneOf
         if combined_items:
-            if len(combined_items) > max_union_elements:
+            if len(combined_items) > _LIGHTWEIGHT_MAX_UNION_ELEMENTS:
                 return None
             data_types: list[DataType] = []
             for item in combined_items:
@@ -3733,7 +3717,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 if item.ref:
                     data_types.append(self.get_ref_data_type(item.ref))
                 else:
-                    item_type = self._build_lightweight_type(item, depth + 1, visited, max_depth, max_union_elements)
+                    item_type = self._build_lightweight_type(item, depth + 1, visited)
                     if item_type is None:
                         return None
                     data_types.append(item_type)
@@ -3744,9 +3728,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             return build_union(self.data_type, data_types)
 
         if isinstance(schema.additionalProperties, JsonSchemaObject):
-            value_type = self._build_lightweight_type(
-                schema.additionalProperties, depth + 1, visited, max_depth, max_union_elements
-            )
+            value_type = self._build_lightweight_type(schema.additionalProperties, depth + 1, visited)
             if value_type is None:
                 value_type = untyped_value_data_type(DataType, self.data_type_manager.untyped_value)
             return self.data_type(data_types=[value_type], is_dict=True)
@@ -4615,18 +4597,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             if not require_existing and field.name:
                 existing_fields.setdefault(field.name, None)
 
-    def _append_missing_required_fields(
-        self,
-        *,
-        required_names: list[str],
-        fields: list[DataModelFieldBase],
-        base_classes: list[Reference],
-        scope: ClassScope,
-        declared_property_names: frozenset[str],
-    ) -> None:
-        """Preserve the source position of required-only fields in inline allOf items."""
-        self._apply_required_fields(required_names, fields, base_classes, scope, inherited=declared_property_names)
-
     def _parse_all_of_item(  # noqa: PLR0912, PLR0917
         self,
         name: str,
@@ -4705,12 +4675,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 if all_of_item.required:
                     required.extend(all_of_item.required)
                     if object_fields:
-                        self._append_missing_required_fields(
-                            required_names=all_of_item.required,
-                            fields=fields,
-                            base_classes=parent_refs,
-                            scope=scope,
-                            declared_property_names=declared_property_names,
+                        self._apply_required_fields(
+                            all_of_item.required, fields, parent_refs, scope, inherited=declared_property_names
                         )
                 self._parse_all_of_item(
                     name,

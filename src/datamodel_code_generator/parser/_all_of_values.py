@@ -65,8 +65,6 @@ from datamodel_code_generator.parser._schema_object import (
     _named_path,
 )
 from datamodel_code_generator.parser._schema_reading import (
-    _LIGHTWEIGHT_MAX_DEPTH,
-    _LIGHTWEIGHT_MAX_UNION_ELEMENTS,
     _AllOfItemGroups,
     _constraint_values,
     _declares_key_keywords,
@@ -270,8 +268,6 @@ class AllOfValuesHost(LightweightTypesHost, Protocol):
         allof_items: Sequence[JsonSchemaObject],
         depth: int,
         visited: frozenset[int],
-        max_depth: int,
-        max_union_elements: int,
     ) -> _AllOfItemGroups | None:
         """Group allOf members by the part of the lightweight type each one gives, or None when one gives none."""
 
@@ -497,11 +493,7 @@ def all_of_value_row(parser: AllOfValuesHost, obj: JsonSchemaObject) -> dict[str
     items = [item for item in allof_lightweight_items(parser, obj) if isinstance(item, JsonSchemaObject)]
     if len(items) == 1:
         return _dump(items[0])
-    if (
-        groups := parser._group_allof_items(
-            items, 0, frozenset(), _LIGHTWEIGHT_MAX_DEPTH, _LIGHTWEIGHT_MAX_UNION_ELEMENTS
-        )
-    ) is None or not groups.primitives:
+    if (groups := parser._group_allof_items(items, 0, frozenset())) is None or not groups.primitives:
         return {}
     return _dump(_lightweight_types.merge_primitive_schemas(parser, [*groups.primitives, *groups.constraint_only]))
 

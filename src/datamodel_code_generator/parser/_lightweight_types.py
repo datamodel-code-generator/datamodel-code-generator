@@ -64,8 +64,6 @@ class LightweightTypesHost(ValueKeywordsHost, Protocol):
         item_schema: JsonSchemaObject | bool,  # noqa: FBT001
         depth: int,
         visited: frozenset[int],
-        max_depth: int,
-        max_union_elements: int,
     ) -> DataType | None:
         """Return the lightweight type of an array item schema."""
 
@@ -162,13 +160,11 @@ def merge_schema_constraints(
             base_dict.pop(field, None)
 
 
-def build_lightweight_array_type(  # noqa: PLR0917
+def build_lightweight_array_type(
     parser: LightweightTypesHost,
     schema: JsonSchemaObject,
     depth: int,
     visited: frozenset[int],
-    max_depth: int,
-    max_union_elements: int,
 ) -> DataType:
     """Build a lightweight list type from array item schemas, in a union with the other members of a type list.
 
@@ -188,12 +184,7 @@ def build_lightweight_array_type(  # noqa: PLR0917
         else [
             item_type
             for item_schema in item_schemas
-            if (
-                item_type := parser._build_lightweight_item_type(
-                    item_schema, depth, visited, max_depth, max_union_elements
-                )
-            )
-            is not None
+            if (item_type := parser._build_lightweight_item_type(item_schema, depth, visited)) is not None
         ]
     )
     if not item_types and not (is_homogeneous_tuple and tuple_item_count == 0):
