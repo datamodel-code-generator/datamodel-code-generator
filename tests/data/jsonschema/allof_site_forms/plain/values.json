@@ -591,8 +591,7 @@
     },
     "Version": {
       "type": "string",
-      "const": "v1",
-      "deprecated": true
+      "const": "v1"
     },
     "Memo": {
       "type": [

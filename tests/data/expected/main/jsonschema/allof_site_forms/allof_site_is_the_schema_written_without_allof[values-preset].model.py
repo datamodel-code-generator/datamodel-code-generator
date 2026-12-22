@@ -187,7 +187,7 @@ class Values(BaseModel):
     rates: list[Rate] | None = None
     rate_by_key: dict[str, RateByKeyAdditionalProperty] | None = None
     rate_or_string: RateOrString | str | None = None
-    version_named: Annotated[Literal['v1'] | None, Field(deprecated=True)] = None
+    version_named: Literal['v1'] | None = None
     version: Annotated[Literal['v1'] | None, Field(deprecated=True)] = None
     versions: list[Literal['v1']] | None = None
     version_by_key: dict[str, Literal['v1']] | None = None

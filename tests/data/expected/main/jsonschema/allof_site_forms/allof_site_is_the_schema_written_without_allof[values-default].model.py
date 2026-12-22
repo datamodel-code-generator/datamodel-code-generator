@@ -95,7 +95,7 @@ class Rate(RootModel[confloat(ge=0.0, le=10.0) | None]):
 
 
 class Version(RootModel[Literal['v1']]):
-    root: Literal['v1'] = Field(..., deprecated=True)
+    root: Literal['v1']
 
 
 class Memo(RootModel[constr(min_length=1, max_length=9) | None]):

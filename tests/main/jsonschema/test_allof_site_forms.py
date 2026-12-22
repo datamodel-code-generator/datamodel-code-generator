@@ -24,7 +24,7 @@ OPTION_SETS = {"released": (), "by-schema": (OPTION,)}
 COMMON_ARGS = ("--formatters", "builtin", "--disable-timestamp")
 ARG_SETS = {
     "default": ("--output-model-type", "pydantic_v2.BaseModel"),
-    "preset": ("--preset", "standard-py314-20261217"),
+    "preset": ("--preset", "standard-py314-20261217", "--target-python-version", "3.14"),
     "msgspec": ("--output-model-type", "msgspec.Struct"),
 }
 PAIRS: dict[str, tuple[Path, str, InputFileTypeLiteral]] = {
