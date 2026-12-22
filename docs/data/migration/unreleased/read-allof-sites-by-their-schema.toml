@@ -1,0 +1,47 @@
+[[change]]
+id = "read-allof-sites-by-their-schema"
+category = "new-surface"
+title = "Type an allOf the same way at every position with --read-allof-sites-by-their-schema"
+summary = "The type of an allOf depended on where it is written. An allOf of values at a property lost the description and examples of its members, and a `format` beside it was dropped. Array items and map values got a wrapper class. A named allOf of `enum` or `const` members was a model without fields that rejects every value. With `--read-allof-sites-by-their-schema` a named schema, a property, an array item, a map value and a union member read the same allOf the same way, as the same schema written without allOf. A user of the option sees these changes. An allOf of values is one value, and its wrapper root model is no longer written: a list of `SentItem` becomes `list[AwareDatetime]`. A description that only the wrapper had goes with it at an array item. The `format` of a member or beside the allOf is read, so a string becomes a `date` or an `EmailStr`. In default options an allOf with `format: email` loses its lengths, as the same schema without allOf does; the presets keep them. A named allOf of enums is an enum class. An allOf of enums with two or more values left is an enum class of its own where the presets wrote a `Literal`, and an enum that a `$ref` names and the allOf narrows is one too. An allOf that adds nothing to its one `$ref` to an enum, a union or a value is that reference, also with the `type` of the target or its values in another order beside it, where a named one was a copy of the enum. A named `$ref` to a union beside a description refers to the union and no longer repeats its branches. Null follows the schema: `nullable: true` beside an allOf of enums makes the enum nullable, and a named one is a root model of the enum class or null; a required property whose `type` lists null beside a `$ref` that refuses null no longer accepts it. A `propertyNames` written as an allOf types the keys of its map by all its members. An allOf that needs a model, that no single value can express, or that is one `$ref` to an array or a value beside `nullable: true`, keeps its form. So does an `enum` or `const` of arrays beside an array, a member whose `items` do not combine with those of the array its `$ref` names, and a bound beside a `$ref` to an array where the output does not check it (a standard library dataclass, a TypedDict) or writes it beside the reference (msgspec, type aliases). The option implies `--keep-allof-member-annotations` and the six earlier allOf options, so turning one of them off beside it, also beside a 20261222 preset, has no effect and gives a warning. The default output is unchanged; the 20261222 presets set the option."
+refs = ["#8376", "#8361", "#7825", "#8366"]
+decision = ["#8376"]
+surface = ["--read-allof-sites-by-their-schema"]
+covers = [
+    "main/jsonschema/allof_site_forms/allof_bound_beside_an_array_adds_no_item_class[dataclasses.dataclass].model.py",
+    "main/jsonschema/allof_site_forms/allof_bound_beside_an_array_adds_no_item_class[msgspec.Struct].model.py",
+    "main/jsonschema/allof_site_forms/allof_bound_beside_an_array_adds_no_item_class[typing.TypedDict].model.py",
+    "main/jsonschema/allof_site_forms/allof_property_keeps_its_annotations_and_format[default-by-schema].py",
+    "main/jsonschema/allof_site_forms/allof_property_keeps_its_annotations_and_format[default-released].py",
+    "main/jsonschema/allof_site_forms/allof_property_keeps_its_annotations_and_format[preset-by-schema].py",
+    "main/jsonschema/allof_site_forms/allof_property_keeps_its_annotations_and_format[preset-released].py",
+    "main/jsonschema/allof_site_forms/allof_site_forms[default-by-schema].py",
+    "main/jsonschema/allof_site_forms/allof_site_forms[default-released].py",
+    "main/jsonschema/allof_site_forms/allof_site_forms[msgspec-by-schema].py",
+    "main/jsonschema/allof_site_forms/allof_site_forms[msgspec-released].py",
+    "main/jsonschema/allof_site_forms/allof_site_forms[preset-by-schema].py",
+    "main/jsonschema/allof_site_forms/allof_site_forms[preset-released].py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[api-default].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[api-preset].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[keys-default].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[keys-preset].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[references-default].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[references-msgspec].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[references-preset].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[values-default].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[values-preset].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_payloads.by-schema.py",
+    "main/jsonschema/allof_site_forms/allof_site_payloads.released.py",
+    "main/jsonschema/allof_site_forms/allof_site_payloads.verdicts.txt",
+    "main/jsonschema/allof_site_forms/allof_site_read_only_write_only[all].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_read_only_write_only[request-response].model.py",
+    "main/jsonschema/allof_site_forms/allof_sites_that_are_no_single_value_are_kept.model.py",
+    "main/preset_opt_in_options/preset_option_turned_off[read-allof-sites-by-their-schema-command-line].model.py",
+    "main/preset_opt_in_options/preset_option_turned_off[read-allof-sites-by-their-schema-pyproject].model.py",
+    "main/preset_opt_in_options/preset_sets_opt_in_option[read-allof-sites-by-their-schema-practical].model.py",
+    "main/preset_opt_in_options/preset_sets_opt_in_option[read-allof-sites-by-their-schema-standard].model.py",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_allof_site_forms_allof_api.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_allof_site_forms_allof_read_write.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_allof_site_forms_plain_api.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_allof_site_forms_plain_read_write.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_allof_site_forms_properties.yaml].txt",
+]

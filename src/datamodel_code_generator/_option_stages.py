@@ -111,7 +111,7 @@ def _implied_model_updates(config: BaseGenerateConfig, record: RunOptions) -> di
     if not config.read_implied_options_from_merged_values:
         return implied
     replaced = _replaced_options(config, record, record.staged_by("preset"))
-    return {**{name: False for name, option in replaced.items() if not getattr(config, option)}, **implied}
+    return {**{name: False for name, (option, *_) in replaced.items() if not getattr(config, option)}, **implied}
 
 
 _OPTION_STAGES: Final[dict[_OptionStage, Callable[[BaseGenerateConfig, RunOptions], dict[str, Any]]]] = {
@@ -122,21 +122,24 @@ _OPTION_STAGES: Final[dict[_OptionStage, Callable[[BaseGenerateConfig, RunOption
 }
 
 
-def _replaced_options(config: BaseGenerateConfig, record: RunOptions, preset_gave: Collection[str]) -> dict[str, str]:
-    """Return each option of `IMPLIED_OPTIONS` that was turned off and is on, with the option that turns it on.
+def _replaced_options(
+    config: BaseGenerateConfig, record: RunOptions, preset_gave: Collection[str]
+) -> dict[str, list[str]]:
+    """Return each option of `IMPLIED_OPTIONS` that was turned off and is on, with the options that turn it on.
 
     An option was turned off where a source of the run gave it False and the preset did not replace that value: a
     preset that an argument selects replaces the values of pyproject.toml (row `preset-over-pyproject`), so a
     pyproject.toml value of an option the preset gave a value (`preset_gave`: the fields the `preset` stage of the
-    call gave, its own items and what they imply) is the preset's to replace. The option that turns it on is on, as
-    the table turns its option on over any value given, or off: then the command line's config validator turned it
-    on from the pyproject.toml values alone, before an argument turned that option off (row `validator-stage-rows`).
+    call gave, its own items and what they imply) is the preset's to replace. The options that turn it on are on, as
+    the table turns its options on over any value given, or it is one that is off: then the command line's config
+    validator turned it on from the pyproject.toml values alone, before an argument turned that option off (row
+    `validator-stage-rows`).
     """
     from datamodel_code_generator._option_rules import enabled_implied_options  # noqa: PLC0415
 
     return {
-        implied: option
-        for implied, option in enabled_implied_options(config).items()
+        implied: options
+        for implied, options in enabled_implied_options(config).items()
         if record.given_value(implied) is False and (implied in record.preset_explicit or implied not in preset_gave)
     }
 
@@ -147,8 +150,9 @@ def _warn_of_replaced_options(config: BaseGenerateConfig, record: RunOptions, pr
     Where the option that turns it on is on, the warning names that option, with where it came from (the preset that
     set it, the output model type it was set for, or that it was given as well), and how to turn both off: the
     option's argument, or its key where pyproject.toml turns it on (an argument given as well is named by the next
-    run). Where that option is off, it names the pyproject.toml value that turned it on and the argument that turned
-    that one off, and how the option is off: the key, or `--read-implied-options-from-merged-values`.
+    run). Where other options turn it on too, it names them and the arguments that turn all of them off. Where that
+    option is off, it names the pyproject.toml value that turned it on and the argument that turned that one off, and
+    how the option is off: the key, or `--read-implied-options-from-merged-values`.
     """
     replaced = _replaced_options(config, record, preset_gave)
     if not replaced:
@@ -156,7 +160,7 @@ def _warn_of_replaced_options(config: BaseGenerateConfig, record: RunOptions, pr
     from datamodel_code_generator._option_names import option_flag  # noqa: PLC0415
     from datamodel_code_generator.cli_options import _values_arguments  # noqa: PLC0415
 
-    for implied, option in replaced.items():
+    for implied, (option, *others) in replaced.items():
         flag = option_flag(option)
         key = option.replace("_", "-")
         off = _values_arguments([(option, False)])
@@ -177,6 +181,12 @@ def _warn_of_replaced_options(config: BaseGenerateConfig, record: RunOptions, pr
                     if record.pyproject.get(option):
                         remedy = f"{key} = false in pyproject.toml turns both off"
             cause = f"{flag}{origin} turns it on; {remedy}"
+            if others:
+                every_off = " and ".join(_values_arguments([(name, False) for name in (option, *others)]))
+                cause = (
+                    f"{flag}{origin} turns it on, and so does {' and '.join(map(option_flag, others))}; {every_off} "
+                    "turn all of them off"
+                )
         warn_as_public(f"{option_flag(implied)} was turned off but stays on: {cause}", UserWarning, stacklevel=2)
 
 

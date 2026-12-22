@@ -1,0 +1,272 @@
+openapi: 3.0.3
+info:
+  title: allOf sites
+  version: '1'
+paths: {}
+components:
+  schemas:
+    Color:
+      type: string
+      enum:
+      - red
+      - green
+    Contact:
+      anyOf:
+      - type: string
+        format: email
+      - type: integer
+    NonEmptyString:
+      type: string
+      minLength: 1
+    Address:
+      type: string
+      minLength: 1
+      maxLength: 255
+      format: email
+    Paint:
+      nullable: true
+      description: The paint.
+      anyOf:
+      - $ref: '#/components/schemas/Color'
+    Reply:
+      anyOf:
+      - $ref: '#/components/schemas/Contact'
+      nullable: true
+      description: Where to reply.
+    Stop:
+      type: string
+      enum:
+      - red
+      description: Only red.
+    Shade:
+      nullable: true
+      anyOf:
+      - $ref: '#/components/schemas/Color'
+    Tint:
+      nullable: true
+      anyOf:
+      - $ref: '#/components/schemas/Color'
+    Hue:
+      nullable: true
+      anyOf:
+      - $ref: '#/components/schemas/Color'
+    Pin:
+      type: string
+      minLength: 1
+      maxLength: 4
+      nullable: false
+    Record:
+      type: object
+      properties:
+        address_named:
+          $ref: '#/components/schemas/Address'
+        address:
+          type: string
+          minLength: 1
+          maxLength: 255
+          format: email
+        addresses:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 255
+            format: email
+        address_by_key:
+          type: object
+          additionalProperties:
+            type: string
+            minLength: 1
+            maxLength: 255
+            format: email
+        address_or_integer:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 255
+            format: email
+          - type: integer
+        paint_named:
+          $ref: '#/components/schemas/Paint'
+        paint:
+          nullable: true
+          description: The paint.
+          anyOf:
+          - $ref: '#/components/schemas/Color'
+        paints:
+          type: array
+          items:
+            nullable: true
+            description: The paint.
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+        paint_by_key:
+          type: object
+          additionalProperties:
+            nullable: true
+            description: The paint.
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+        paint_or_integer:
+          anyOf:
+          - nullable: true
+            description: The paint.
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+          - type: integer
+        reply_named:
+          $ref: '#/components/schemas/Reply'
+        reply:
+          anyOf:
+          - $ref: '#/components/schemas/Contact'
+          nullable: true
+          description: Where to reply.
+        replies:
+          type: array
+          items:
+            anyOf:
+            - $ref: '#/components/schemas/Contact'
+            nullable: true
+            description: Where to reply.
+        reply_by_key:
+          type: object
+          additionalProperties:
+            anyOf:
+            - $ref: '#/components/schemas/Contact'
+            nullable: true
+            description: Where to reply.
+        reply_or_boolean:
+          anyOf:
+          - anyOf:
+            - $ref: '#/components/schemas/Contact'
+            nullable: true
+            description: Where to reply.
+          - type: boolean
+        stop_named:
+          $ref: '#/components/schemas/Stop'
+        stop:
+          type: string
+          enum:
+          - red
+          description: Only red.
+        stops:
+          type: array
+          items:
+            type: string
+            enum:
+            - red
+            description: Only red.
+        stop_by_key:
+          type: object
+          additionalProperties:
+            type: string
+            enum:
+            - red
+            description: Only red.
+        stop_or_integer:
+          anyOf:
+          - type: string
+            enum:
+            - red
+            description: Only red.
+          - type: integer
+        shade_named:
+          $ref: '#/components/schemas/Shade'
+        shade:
+          nullable: true
+          anyOf:
+          - $ref: '#/components/schemas/Color'
+        shades:
+          type: array
+          items:
+            nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+        shade_by_key:
+          type: object
+          additionalProperties:
+            nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+        shade_or_integer:
+          anyOf:
+          - nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+          - type: integer
+        tint_named:
+          $ref: '#/components/schemas/Tint'
+        tint:
+          nullable: true
+          anyOf:
+          - $ref: '#/components/schemas/Color'
+        tints:
+          type: array
+          items:
+            nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+        tint_by_key:
+          type: object
+          additionalProperties:
+            nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+        tint_or_integer:
+          anyOf:
+          - nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+          - type: integer
+        hue_named:
+          $ref: '#/components/schemas/Hue'
+        hue:
+          nullable: true
+          anyOf:
+          - $ref: '#/components/schemas/Color'
+        hues:
+          type: array
+          items:
+            nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+        hue_by_key:
+          type: object
+          additionalProperties:
+            nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+        hue_or_integer:
+          anyOf:
+          - nullable: true
+            anyOf:
+            - $ref: '#/components/schemas/Color'
+          - type: integer
+        pin_named:
+          $ref: '#/components/schemas/Pin'
+        pin:
+          type: string
+          minLength: 1
+          maxLength: 4
+          nullable: false
+        pins:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 4
+            nullable: false
+        pin_by_key:
+          type: object
+          additionalProperties:
+            type: string
+            minLength: 1
+            maxLength: 4
+            nullable: false
+        pin_or_integer:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 4
+            nullable: false
+          - type: integer

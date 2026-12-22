@@ -59,13 +59,22 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator._format_types import DatetimeClassType
 
-IMPLIED_OPTIONS: Final[dict[str, str]] = {
-    "use_annotated": "field_constraints",
-    "use_type_alias_type": "use_type_alias",
-    "intersect_combined_schema_keywords": "intersect_allof_keywords",
-    "rename_fields_hiding_types_from_type_checkers": "rename_redeclared_fields_hiding_types",
+IMPLIED_OPTIONS: Final[dict[str, tuple[str, ...]]] = {
+    "use_annotated": ("field_constraints",),
+    "use_type_alias_type": ("use_type_alias",),
+    "intersect_combined_schema_keywords": ("intersect_allof_keywords",),
+    "rename_fields_hiding_types_from_type_checkers": ("rename_redeclared_fields_hiding_types",),
+    "read_allof_sites_by_their_schema": (
+        "keep_allof_member_annotations",
+        "intersect_allof_keywords",
+        "use_site_models_for_constrained_refs",
+        "distribute_allof_over_unions",
+        "intersect_merged_allof_members",
+        "read_allof_parents_as_their_models",
+        "read_one_member_combinators_as_their_member",
+    ),
 }
-"""The option each option turns on when it is enabled, over any value given for that option."""
+"""The options each option turns on when it is enabled, over any value given for them."""
 
 RelationStage: TypeAlias = Literal[
     "base-validator", "cli-validator", "cli-after-preset", "run-options", "sentinel", "parser-options"
@@ -83,7 +92,7 @@ TARGET_INPUTS: Final[dict[str, tuple[InputFileType, ...]]] = {
 
 def implied_options(values: Mapping[str, object]) -> dict[str, bool]:
     """Return the options that the enabled options of ``values`` turn on, each True, in the order of the table."""
-    return {implied: True for option, implied in IMPLIED_OPTIONS.items() if values.get(option)}
+    return {name: True for option, implied in IMPLIED_OPTIONS.items() if values.get(option) for name in implied}
 
 
 def implied_option_sources(config: object) -> dict[str, object]:
@@ -91,9 +100,20 @@ def implied_option_sources(config: object) -> dict[str, object]:
     return {option: getattr(config, option) for option in IMPLIED_OPTIONS}
 
 
-def enabled_implied_options(config: object) -> dict[str, str]:
-    """Return each implied option that is on in ``config``, with the option that turns it on, in table order."""
-    return {implied: option for option, implied in IMPLIED_OPTIONS.items() if getattr(config, implied)}
+def enabled_implied_options(config: object) -> dict[str, list[str]]:
+    """Return each implied option that is on in ``config``, with the options that turn it on, in table order.
+
+    They are the options that imply it and are on, or the first that implies it where none is on.
+    """
+    sources: dict[str, list[str]] = {}
+    for option, implied in IMPLIED_OPTIONS.items():
+        for name in implied:
+            if getattr(config, name):
+                sources.setdefault(name, []).append(option)
+    return {
+        name: [option for option in options if getattr(config, option)] or options[:1]
+        for name, options in sources.items()
+    }
 
 
 def enable_implied_options(config: object, *options: str) -> None:

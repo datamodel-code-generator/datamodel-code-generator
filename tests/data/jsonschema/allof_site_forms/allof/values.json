@@ -1,0 +1,1455 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Values",
+  "type": "object",
+  "required": [
+    "mood",
+    "finish_named",
+    "finish",
+    "rank"
+  ],
+  "properties": {
+    "code_named": {
+      "$ref": "#/$defs/Code"
+    },
+    "code": {
+      "allOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-z]+$",
+          "minLength": 2,
+          "description": "A lower-case code."
+        },
+        {
+          "maxLength": 5,
+          "examples": [
+            "abc"
+          ]
+        }
+      ]
+    },
+    "codes": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "string",
+            "pattern": "^[a-z]+$",
+            "minLength": 2,
+            "description": "A lower-case code."
+          },
+          {
+            "maxLength": 5,
+            "examples": [
+              "abc"
+            ]
+          }
+        ]
+      }
+    },
+    "code_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "string",
+            "pattern": "^[a-z]+$",
+            "minLength": 2,
+            "description": "A lower-case code."
+          },
+          {
+            "maxLength": 5,
+            "examples": [
+              "abc"
+            ]
+          }
+        ]
+      }
+    },
+    "code_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z]+$",
+              "minLength": 2,
+              "description": "A lower-case code."
+            },
+            {
+              "maxLength": 5,
+              "examples": [
+                "abc"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "score_named": {
+      "$ref": "#/$defs/Score"
+    },
+    "score": {
+      "default": 5,
+      "allOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "minimum": 1,
+          "maximum": 10
+        }
+      ]
+    },
+    "scores": {
+      "type": "array",
+      "items": {
+        "default": 5,
+        "allOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "minimum": 1,
+            "maximum": 10
+          }
+        ]
+      }
+    },
+    "score_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "default": 5,
+        "allOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "minimum": 1,
+            "maximum": 10
+          }
+        ]
+      }
+    },
+    "score_or_string": {
+      "anyOf": [
+        {
+          "default": 5,
+          "allOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "minimum": 1,
+              "maximum": 10
+            }
+          ]
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "day_named": {
+      "$ref": "#/$defs/Day"
+    },
+    "day": {
+      "description": "The day.",
+      "allOf": [
+        {
+          "type": "string"
+        },
+        {
+          "format": "date",
+          "description": "Any day."
+        }
+      ]
+    },
+    "days": {
+      "type": "array",
+      "items": {
+        "description": "The day.",
+        "allOf": [
+          {
+            "type": "string"
+          },
+          {
+            "format": "date",
+            "description": "Any day."
+          }
+        ]
+      }
+    },
+    "day_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "description": "The day.",
+        "allOf": [
+          {
+            "type": "string"
+          },
+          {
+            "format": "date",
+            "description": "Any day."
+          }
+        ]
+      }
+    },
+    "day_or_integer": {
+      "anyOf": [
+        {
+          "description": "The day.",
+          "allOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "date",
+              "description": "Any day."
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "size_named": {
+      "$ref": "#/$defs/Size"
+    },
+    "size": {
+      "allOf": [
+        {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        {
+          "enum": [
+            "medium",
+            "large",
+            "huge"
+          ],
+          "description": "A stocked size."
+        }
+      ]
+    },
+    "sizes": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ]
+          },
+          {
+            "enum": [
+              "medium",
+              "large",
+              "huge"
+            ],
+            "description": "A stocked size."
+          }
+        ]
+      }
+    },
+    "size_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ]
+          },
+          {
+            "enum": [
+              "medium",
+              "large",
+              "huge"
+            ],
+            "description": "A stocked size."
+          }
+        ]
+      }
+    },
+    "size_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string",
+              "enum": [
+                "small",
+                "medium",
+                "large"
+              ]
+            },
+            {
+              "enum": [
+                "medium",
+                "large",
+                "huge"
+              ],
+              "description": "A stocked size."
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "grade_named": {
+      "$ref": "#/$defs/Grade"
+    },
+    "grade": {
+      "title": "Grade",
+      "allOf": [
+        {
+          "type": "string",
+          "enum": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "enum": [
+            "b"
+          ]
+        }
+      ]
+    },
+    "grades": {
+      "type": "array",
+      "items": {
+        "title": "Grade",
+        "allOf": [
+          {
+            "type": "string",
+            "enum": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "enum": [
+              "b"
+            ]
+          }
+        ]
+      }
+    },
+    "grade_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "title": "Grade",
+        "allOf": [
+          {
+            "type": "string",
+            "enum": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "enum": [
+              "b"
+            ]
+          }
+        ]
+      }
+    },
+    "grade_or_integer": {
+      "anyOf": [
+        {
+          "title": "Grade",
+          "allOf": [
+            {
+              "type": "string",
+              "enum": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "enum": [
+                "b"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "rate_named": {
+      "$ref": "#/$defs/Rate"
+    },
+    "rate": {
+      "allOf": [
+        {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        {
+          "maximum": 10,
+          "description": "A rate, if any."
+        }
+      ]
+    },
+    "rates": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          {
+            "maximum": 10,
+            "description": "A rate, if any."
+          }
+        ]
+      }
+    },
+    "rate_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          {
+            "maximum": 10,
+            "description": "A rate, if any."
+          }
+        ]
+      }
+    },
+    "rate_or_string": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            {
+              "maximum": 10,
+              "description": "A rate, if any."
+            }
+          ]
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "version_named": {
+      "$ref": "#/$defs/Version"
+    },
+    "version": {
+      "allOf": [
+        {
+          "type": "string"
+        },
+        {
+          "const": "v1",
+          "deprecated": true
+        }
+      ]
+    },
+    "versions": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "string"
+          },
+          {
+            "const": "v1",
+            "deprecated": true
+          }
+        ]
+      }
+    },
+    "version_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "string"
+          },
+          {
+            "const": "v1",
+            "deprecated": true
+          }
+        ]
+      }
+    },
+    "version_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string"
+            },
+            {
+              "const": "v1",
+              "deprecated": true
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "memo_named": {
+      "$ref": "#/$defs/Memo"
+    },
+    "memo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "allOf": [
+        {
+          "minLength": 1
+        },
+        {
+          "maxLength": 9
+        }
+      ]
+    },
+    "memos": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "allOf": [
+          {
+            "minLength": 1
+          },
+          {
+            "maxLength": 9
+          }
+        ]
+      }
+    },
+    "memo_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "allOf": [
+          {
+            "minLength": 1
+          },
+          {
+            "maxLength": 9
+          }
+        ]
+      }
+    },
+    "memo_or_integer": {
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "allOf": [
+            {
+              "minLength": 1
+            },
+            {
+              "maxLength": 9
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "mood_named": {
+      "$ref": "#/$defs/Mood"
+    },
+    "mood": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "calm",
+            "wild",
+            null
+          ]
+        },
+        {
+          "enum": [
+            "calm",
+            "sad",
+            null
+          ]
+        }
+      ]
+    },
+    "moods": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "calm",
+              "wild",
+              null
+            ]
+          },
+          {
+            "enum": [
+              "calm",
+              "sad",
+              null
+            ]
+          }
+        ]
+      }
+    },
+    "mood_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "calm",
+              "wild",
+              null
+            ]
+          },
+          {
+            "enum": [
+              "calm",
+              "sad",
+              null
+            ]
+          }
+        ]
+      }
+    },
+    "mood_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "calm",
+                "wild",
+                null
+              ]
+            },
+            {
+              "enum": [
+                "calm",
+                "sad",
+                null
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "tie_named": {
+      "$ref": "#/$defs/Tie"
+    },
+    "tie": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "bow",
+            "knit",
+            "silk"
+          ]
+        },
+        {
+          "enum": [
+            "bow",
+            "knit"
+          ]
+        }
+      ]
+    },
+    "ties": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "bow",
+              "knit",
+              "silk"
+            ]
+          },
+          {
+            "enum": [
+              "bow",
+              "knit"
+            ]
+          }
+        ]
+      }
+    },
+    "tie_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "bow",
+              "knit",
+              "silk"
+            ]
+          },
+          {
+            "enum": [
+              "bow",
+              "knit"
+            ]
+          }
+        ]
+      }
+    },
+    "tie_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "bow",
+                "knit",
+                "silk"
+              ]
+            },
+            {
+              "enum": [
+                "bow",
+                "knit"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "tone_named": {
+      "$ref": "#/$defs/Tone"
+    },
+    "tone": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        }
+      ]
+    },
+    "tones": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          }
+        ]
+      }
+    },
+    "tone_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          }
+        ]
+      }
+    },
+    "tone_or_integer": {
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "allOf": [
+            {
+              "$ref": "#/$defs/Color"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "surname_named": {
+      "$ref": "#/$defs/Surname"
+    },
+    "surname": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/$defs/Name"
+        }
+      ]
+    },
+    "surnames": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/$defs/Name"
+          }
+        ]
+      }
+    },
+    "surname_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/$defs/Name"
+          }
+        ]
+      }
+    },
+    "surname_or_integer": {
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "allOf": [
+            {
+              "$ref": "#/$defs/Name"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "finish_named": {
+      "$ref": "#/$defs/Finish"
+    },
+    "finish": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "enum": [
+            "matt",
+            "gloss"
+          ]
+        }
+      ]
+    },
+    "finishes": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          {
+            "enum": [
+              "matt",
+              "gloss"
+            ]
+          }
+        ]
+      }
+    },
+    "finish_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          {
+            "enum": [
+              "matt",
+              "gloss"
+            ]
+          }
+        ]
+      }
+    },
+    "finish_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            {
+              "enum": [
+                "matt",
+                "gloss"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "rank_named": {
+      "$ref": "#/$defs/Rank"
+    },
+    "rank": {
+      "allOf": [
+        {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        {
+          "enum": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    "ranks": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          {
+            "enum": [
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    "rank_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          {
+            "enum": [
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    "rank_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            {
+              "enum": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "urgency_named": {
+      "$ref": "#/$defs/Urgency"
+    },
+    "urgency": {
+      "allOf": [
+        {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ],
+          "x-enum-varnames": [
+            "LOW",
+            "MID",
+            "HIGH"
+          ]
+        },
+        {
+          "enum": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "urgencies": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "x-enum-varnames": [
+              "LOW",
+              "MID",
+              "HIGH"
+            ]
+          },
+          {
+            "enum": [
+              2,
+              3
+            ]
+          }
+        ]
+      }
+    },
+    "urgency_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "x-enum-varnames": [
+              "LOW",
+              "MID",
+              "HIGH"
+            ]
+          },
+          {
+            "enum": [
+              2,
+              3
+            ]
+          }
+        ]
+      }
+    },
+    "urgency_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3
+              ],
+              "x-enum-varnames": [
+                "LOW",
+                "MID",
+                "HIGH"
+              ]
+            },
+            {
+              "enum": [
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Color": {
+      "type": "string",
+      "enum": [
+        "red",
+        "green"
+      ]
+    },
+    "Name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Code": {
+      "allOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-z]+$",
+          "minLength": 2,
+          "description": "A lower-case code."
+        },
+        {
+          "maxLength": 5,
+          "examples": [
+            "abc"
+          ]
+        }
+      ]
+    },
+    "Score": {
+      "default": 5,
+      "allOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "minimum": 1,
+          "maximum": 10
+        }
+      ]
+    },
+    "Day": {
+      "description": "The day.",
+      "allOf": [
+        {
+          "type": "string"
+        },
+        {
+          "format": "date",
+          "description": "Any day."
+        }
+      ]
+    },
+    "Size": {
+      "allOf": [
+        {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        {
+          "enum": [
+            "medium",
+            "large",
+            "huge"
+          ],
+          "description": "A stocked size."
+        }
+      ]
+    },
+    "Grade": {
+      "title": "Grade",
+      "allOf": [
+        {
+          "type": "string",
+          "enum": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "enum": [
+            "b"
+          ]
+        }
+      ]
+    },
+    "Rate": {
+      "allOf": [
+        {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        {
+          "maximum": 10,
+          "description": "A rate, if any."
+        }
+      ]
+    },
+    "Version": {
+      "allOf": [
+        {
+          "type": "string"
+        },
+        {
+          "const": "v1"
+        }
+      ]
+    },
+    "Memo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "allOf": [
+        {
+          "minLength": 1
+        },
+        {
+          "maxLength": 9
+        }
+      ]
+    },
+    "Mood": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "calm",
+            "wild",
+            null
+          ]
+        },
+        {
+          "enum": [
+            "calm",
+            "sad",
+            null
+          ]
+        }
+      ]
+    },
+    "Tie": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "bow",
+            "knit",
+            "silk"
+          ]
+        },
+        {
+          "enum": [
+            "bow",
+            "knit"
+          ]
+        }
+      ]
+    },
+    "Tone": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        }
+      ]
+    },
+    "Surname": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/$defs/Name"
+        }
+      ]
+    },
+    "Finish": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "enum": [
+            "matt",
+            "gloss"
+          ]
+        }
+      ]
+    },
+    "Rank": {
+      "allOf": [
+        {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        {
+          "enum": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    "Urgency": {
+      "allOf": [
+        {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ],
+          "x-enum-varnames": [
+            "LOW",
+            "MID",
+            "HIGH"
+          ]
+        },
+        {
+          "enum": [
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  }
+}

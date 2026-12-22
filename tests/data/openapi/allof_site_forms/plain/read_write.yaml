@@ -1,0 +1,54 @@
+openapi: 3.0.3
+info:
+  title: Read-only and write-only allOf sites
+  version: '1'
+paths: {}
+components:
+  schemas:
+    Color:
+      type: string
+      enum:
+      - red
+      - green
+    NonEmptyString:
+      type: string
+      minLength: 1
+    Account:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 8
+          readOnly: true
+        serial:
+          readOnly: true
+          type: integer
+          minimum: 0
+          maximum: 99
+        secret:
+          type: string
+          minLength: 1
+          maxLength: 64
+          writeOnly: true
+        paint:
+          anyOf:
+          - $ref: '#/components/schemas/Color'
+          readOnly: true
+        accent:
+          writeOnly: true
+          nullable: true
+          anyOf:
+          - $ref: '#/components/schemas/Color'
+        label:
+          type: string
+          maxLength: 20
+    Tag:
+      type: object
+      required:
+      - name
+      properties:
+        name:
+          type: string
+        account:
+          $ref: '#/components/schemas/Account'

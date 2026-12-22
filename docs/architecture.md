@@ -175,16 +175,16 @@ classDiagram
 
 | Config model | Field count | Purpose |
 | --- | ---: | --- |
-| `BaseGenerateConfig` | 302 | Shared generation options. |
-| `GenerateConfig` | 317 | Public `generate()` configuration. |
-| `ParserConfig` | 253 | Base parser dependency injection and parser options. |
-| `JSONSchemaParserConfig` | 255 | JSON Schema parser options. |
-| `OpenAPIParserConfig` | 267 | OpenAPI-specific parser options. |
-| `AsyncAPIParserConfig` | 270 | AsyncAPI-specific parser options. |
-| `XMLSchemaParserConfig` | 256 | XML Schema-specific parser options. |
-| `ProtobufParserConfig` | 256 | Protocol Buffers-specific parser options. |
-| `AvroParserConfig` | 255 | Avro-specific parser options. |
-| `GraphQLParserConfig` | 256 | GraphQL-specific parser options. |
+| `BaseGenerateConfig` | 303 | Shared generation options. |
+| `GenerateConfig` | 318 | Public `generate()` configuration. |
+| `ParserConfig` | 254 | Base parser dependency injection and parser options. |
+| `JSONSchemaParserConfig` | 256 | JSON Schema parser options. |
+| `OpenAPIParserConfig` | 268 | OpenAPI-specific parser options. |
+| `AsyncAPIParserConfig` | 271 | AsyncAPI-specific parser options. |
+| `XMLSchemaParserConfig` | 257 | XML Schema-specific parser options. |
+| `ProtobufParserConfig` | 257 | Protocol Buffers-specific parser options. |
+| `AvroParserConfig` | 256 | Avro-specific parser options. |
+| `GraphQLParserConfig` | 257 | GraphQL-specific parser options. |
 
 ### Formatter Names
 
@@ -1828,6 +1828,7 @@ A row is decided in one function, which hands the reading on as a value: the rat
 | `legacy-root-const-unread` | without `--read-const-at-roots`, a root schema that holds a `const` and no `type` (a `$defs` or components entry, or the document) is typed as any value, where the same const on a property types it by its value (`parser/jsonschema.py:JsonSchemaParser._root_type_row`) | keep |
 | `legacy-object-x-python-type-skipped-by-map-sites` | without `--use-x-python-type-for-every-object`, an object schema whose `x-python-type` names a class its type does not fit is typed by that class on a field only: an object-map root is a `dict` that drops the class, the value of an `additionalProperties` of a TypedDict is a `dict`, and `minProperties`, `maxProperties` and `additionalProperties: false` apply to a `dict` or mapping type only (`parser/jsonschema.py:JsonSchemaParser._map_site_python_type`, `parser/jsonschema.py:JsonSchemaParser._assemble_field_constraints`) | keep |
 | `legacy-all-of-member-annotations-dropped` | without `--keep-allof-member-annotations`, an allOf member that writes only annotations is not read where the allOf is read as its one member or as a reference: its description, default, examples, deprecated, readOnly and writeOnly are dropped (`parser/_all_of_values.py:site_schema`) | keep |
+| `legacy-all-of-site-read-by-position` | without `--read-allof-sites-by-their-schema`, an allOf site is typed by the gate of its position: an allOf of values at a property takes the rules of the property and drops the annotations of its members, an allOf of enum parts at a definition is a model without fields, and a `$ref` to a union at a definition is distributed over its branches (`parser/_all_of_values.py:site_schema`) | keep |
 <!-- END AUTO-GENERATED LEGACY ROWS -->
 
 **Scope on schema objects, not parse paths.** When an option applies to part of a document, the walk that defines the

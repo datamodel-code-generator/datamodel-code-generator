@@ -1,0 +1,19 @@
+{"size": "small"}: schema accepts, released rejects, by-schema accepts
+{"size": "large"}: schema rejects, released rejects, by-schema rejects
+{"reply": 3}: schema accepts, released accepts, by-schema accepts
+{"reply": []}: schema rejects, released rejects, by-schema rejects
+{"sku_named": "ABC"}: schema accepts, released accepts, by-schema accepts
+{"sku_named": "abc"}: schema rejects, released rejects, by-schema rejects
+{"sku": "ABC"}: schema accepts, released accepts, by-schema accepts
+{"sku": "ABCDEFGHI"}: schema rejects, released rejects, by-schema rejects
+{"skus": ["ABC"]}: schema accepts, released accepts, by-schema accepts
+{"skus": ["abc"]}: schema rejects, released rejects, by-schema rejects
+{"stock": {"a": 99}}: schema accepts, released accepts, by-schema accepts
+{"stock": {"a": 100}}: schema rejects, released rejects, by-schema rejects
+{"sku_or_number": 3}: schema accepts, released accepts, by-schema accepts
+{"sku_or_number": "abc"}: schema rejects, released rejects, by-schema rejects
+{"shipped": "2026-12-22"}: schema accepts, released accepts, by-schema accepts
+{"stop": "red"}: schema accepts, released accepts, by-schema accepts
+{"stop": "green"}: schema rejects, released accepts, by-schema rejects
+{"light": {"color": "red"}}: schema accepts, released accepts, by-schema accepts
+{"light": {"color": null}}: schema rejects, released accepts, by-schema rejects

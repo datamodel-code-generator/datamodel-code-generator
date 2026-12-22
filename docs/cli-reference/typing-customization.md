@@ -29,6 +29,7 @@
 | [`--output-datetime-class`](#output-datetime-class) | Specify datetime class type for date-time schema fields. |
 | [`--read-allof-parents-as-their-models`](#read-allof-parents-as-their-models) | Read each allOf parent as its model holds it. |
 | [`--read-allof-parents-in-mro-order`](#read-allof-parents-in-mro-order) | Read the allOf parents of every inherited schema in the orde... |
+| [`--read-allof-sites-by-their-schema`](#read-allof-sites-by-their-schema) | Read an allOf by its schema wherever it is written, not by t... |
 | [`--read-const-at-roots`](#read-const-at-roots) | Read the `const` of a schema that has no `type` and sits whe... |
 | [`--read-const-beside-enum`](#read-const-beside-enum) | Read a `const` beside an `enum` as JSON Schema does. |
 | [`--read-format-as-annotation`](#read-format-as-annotation) | Read the format of a schema as an annotation, as JSON Schema... |
@@ -6221,6 +6222,412 @@ takes `B`'s `max_length=3`, whichever order the allOf lists `A` and `B`.
         class Model(BaseModel):
             base_first: FromBaseFirst | None = None
             descendant_first: FromDescendantFirst | None = None
+        ```
+
+        <!-- fmt: on -->
+
+---
+
+## `--read-allof-sites-by-their-schema` {#read-allof-sites-by-their-schema}
+
+Read an allOf by its schema wherever it is written, not by the rules of its position.
+
+The type of an allOf otherwise depends on where it stands. The allOf that adds a `maxLength` to a described string
+keeps the description at a named schema and loses it at a property; an array item or a map value gets a wrapper class;
+a named allOf of `enum` or `const` members is a model without fields, which rejects every value; a `format` beside the
+allOf of a property is dropped. With this option a named schema, a property, an array item, a map value and a union
+member read the same allOf the same way:
+
+- An allOf of values is one value, typed as the same keywords written without allOf: the constraints of its members
+  are intersected, `enum` and `const` are narrowed to the values every member admits, the one `format` is kept, and the
+  description and examples of the members are kept where the allOf writes none. It takes null where the schema does: a
+  `nullable` beside an allOf of enums makes the enum nullable, a `type` list with null beside a `$ref` that refuses null
+  does not.
+- An allOf that adds nothing to its one `$ref` to an enum, a union or a value is that reference. Annotations, the `type`
+  of the target and values the target has add nothing; a `nullable` beside an enum or a union makes it nullable.
+- An allOf that needs a model is still a model, and one of a single `$ref` to an object is a subclass at a named schema
+  and the referenced class elsewhere. An allOf that cannot be written as one value also keeps its type: where no value
+  satisfies every member, a pattern does not run alike on every regular expression engine, a member lists the schemas of
+  tuple items, an `enum` or `const` lists arrays beside an array, the `items` beside the `$ref` of a member do not
+  combine with those of the array it names, or `nullable` stands beside one `$ref` to a value or an array. A bound
+  beside a `$ref` to an array keeps the type too where the output does not check it (a standard library dataclass, a
+  TypedDict) or writes it beside the reference (msgspec, type aliases).
+
+A wrapper class that only held such a value is no longer written, and its description goes with it where an array item,
+a map value or a union member has no place for one. A referenced enum that the allOf narrows becomes an enum of its own,
+and a named `$ref` to a union is no longer distributed over the branches of the union. A length beside a `format` whose
+type takes no length is dropped, as it is without allOf.
+
+The option turns on `--keep-allof-member-annotations`, `--intersect-allof-keywords`,
+`--use-site-models-for-constrained-refs`, `--distribute-allof-over-unions`, `--intersect-merged-allof-members`,
+`--read-allof-parents-as-their-models` and `--read-one-member-combinators-as-their-member`, also where one of them is
+turned off. Without it the output is unchanged, as in 0.115.0.
+
+**Option relationships:**
+
+- **Implies:** [`--keep-allof-member-annotations`](typing-customization.md#keep-allof-member-annotations) enabled
+- **Implies:** [`--intersect-allof-keywords`](typing-customization.md#intersect-allof-keywords) enabled
+- **Implies:** [`--use-site-models-for-constrained-refs`](field-customization.md#use-site-models-for-constrained-refs) enabled
+- **Implies:** [`--distribute-allof-over-unions`](typing-customization.md#distribute-allof-over-unions) enabled
+- **Implies:** [`--intersect-merged-allof-members`](typing-customization.md#intersect-merged-allof-members) enabled
+- **Implies:** [`--read-allof-parents-as-their-models`](typing-customization.md#read-allof-parents-as-their-models) enabled
+- **Implies:** [`--read-one-member-combinators-as-their-member`](base-options.md#read-one-member-combinators-as-their-member) enabled
+
+!!! tip "Usage"
+
+    ```bash
+    datamodel-codegen --input positions.json --output-model-type pydantic_v2.BaseModel --read-allof-sites-by-their-schema # (1)!
+    ```
+
+    1. :material-arrow-left: `--read-allof-sites-by-their-schema` - the option documented here
+
+??? example "Examples"
+
+    **Input Schema:**
+
+    ```json
+    {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Order",
+      "type": "object",
+      "properties": {
+        "size": {
+          "$ref": "#/$defs/Size"
+        },
+        "reply": {
+          "$ref": "#/$defs/Reply"
+        },
+        "sku_named": {
+          "$ref": "#/$defs/Sku"
+        },
+        "sku": {
+          "allOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]+$",
+              "description": "A stock-keeping unit."
+            },
+            {
+              "maxLength": 8
+            }
+          ]
+        },
+        "skus": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]+$",
+                "description": "A stock-keeping unit."
+              },
+              {
+                "maxLength": 8
+              }
+            ]
+          }
+        },
+        "stock": {
+          "type": "object",
+          "additionalProperties": {
+            "allOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "maximum": 99
+              }
+            ]
+          }
+        },
+        "sku_or_number": {
+          "anyOf": [
+            {
+              "allOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Z]+$",
+                  "description": "A stock-keeping unit."
+                },
+                {
+                  "maxLength": 8
+                }
+              ]
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "shipped": {
+          "allOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "date",
+              "description": "The day it left."
+            }
+          ]
+        },
+        "stop": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "const": "red"
+            }
+          ]
+        },
+        "sent": {
+          "type": "array",
+          "items": {
+            "description": "When a part left.",
+            "allOf": [
+              {
+                "type": "string"
+              },
+              {
+                "format": "date-time"
+              }
+            ]
+          }
+        },
+        "light": {
+          "$ref": "#/$defs/Light"
+        }
+      },
+      "$defs": {
+        "Size": {
+          "allOf": [
+            {
+              "type": "string",
+              "enum": [
+                "small",
+                "large"
+              ]
+            },
+            {
+              "enum": [
+                "small"
+              ]
+            }
+          ]
+        },
+        "Contact": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "email"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "Reply": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Contact"
+            },
+            {
+              "description": "Where to reply."
+            }
+          ]
+        },
+        "Sku": {
+          "allOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]+$",
+              "description": "A stock-keeping unit."
+            },
+            {
+              "maxLength": 8
+            }
+          ]
+        },
+        "Color": {
+          "type": "string",
+          "enum": [
+            "red",
+            "green"
+          ]
+        },
+        "Light": {
+          "type": "object",
+          "required": [
+            "color"
+          ],
+          "properties": {
+            "color": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Color"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+    ```
+
+    **Output:**
+
+    === "With Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  positions.json
+
+        from __future__ import annotations
+
+        from datetime import date
+        from enum import Enum
+
+        from pydantic import (
+            AwareDatetime,
+            BaseModel,
+            EmailStr,
+            Field,
+            RootModel,
+            conint,
+            constr,
+        )
+
+
+        class Stop(Enum):
+            red = 'red'
+
+
+        class Size(Enum):
+            small = 'small'
+
+
+        class Contact(RootModel[EmailStr | int]):
+            root: EmailStr | int
+
+
+        class Reply(RootModel[Contact]):
+            root: Contact = Field(..., description='Where to reply.')
+
+
+        class Sku(RootModel[constr(pattern=r'^[A-Z]+$', max_length=8)]):
+            root: constr(pattern=r'^[A-Z]+$', max_length=8) = Field(
+                ..., description='A stock-keeping unit.'
+            )
+
+
+        class Color(Enum):
+            red = 'red'
+            green = 'green'
+
+
+        class Light(BaseModel):
+            color: Color
+
+
+        class Order(BaseModel):
+            size: Size | None = None
+            reply: Reply | None = None
+            sku_named: Sku | None = None
+            sku: constr(pattern=r'^[A-Z]+$', max_length=8) | None = Field(
+                None, description='A stock-keeping unit.'
+            )
+            skus: list[constr(pattern=r'^[A-Z]+$', max_length=8)] | None = None
+            stock: dict[str, conint(ge=0, le=99)] | None = None
+            sku_or_number: constr(pattern=r'^[A-Z]+$', max_length=8) | int | None = None
+            shipped: date | None = Field(None, description='The day it left.')
+            stop: Stop | None = None
+            sent: list[AwareDatetime] | None = None
+            light: Light | None = None
+        ```
+
+        <!-- fmt: on -->
+
+    === "Without Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  positions.json
+
+        from __future__ import annotations
+
+        from enum import Enum
+
+        from pydantic import BaseModel, EmailStr, Field, RootModel, conint, constr
+
+
+        class Sku1(RootModel[constr(pattern=r'^[A-Z]+$', max_length=8)]):
+            root: constr(pattern=r'^[A-Z]+$', max_length=8)
+
+
+        class Stock(RootModel[conint(ge=0, le=99)]):
+            root: conint(ge=0, le=99)
+
+
+        class SkuOrNumber(RootModel[constr(pattern=r'^[A-Z]+$', max_length=8)]):
+            root: constr(pattern=r'^[A-Z]+$', max_length=8)
+
+
+        class Shipped(RootModel[str]):
+            root: str
+
+
+        class SentItem(RootModel[str]):
+            root: str = Field(..., description='When a part left.')
+
+
+        class Size(BaseModel):
+            pass
+
+
+        class Contact(RootModel[EmailStr | int]):
+            root: EmailStr | int
+
+
+        class Reply(RootModel[EmailStr | int]):
+            root: EmailStr | int = Field(..., description='Where to reply.')
+
+
+        class Sku(RootModel[constr(pattern=r'^[A-Z]+$', max_length=8)]):
+            root: constr(pattern=r'^[A-Z]+$', max_length=8) = Field(
+                ..., description='A stock-keeping unit.'
+            )
+
+
+        class Color(Enum):
+            red = 'red'
+            green = 'green'
+
+
+        class Light(BaseModel):
+            color: Color | None
+
+
+        class Order(BaseModel):
+            size: Size | None = None
+            reply: Reply | None = None
+            sku_named: Sku | None = None
+            sku: Sku1 | None = None
+            skus: list[Sku1] | None = None
+            stock: dict[str, Stock] | None = None
+            sku_or_number: SkuOrNumber | int | None = None
+            shipped: Shipped | None = None
+            stop: Color | None = None
+            sent: list[SentItem] | None = None
+            light: Light | None = None
         ```
 
         <!-- fmt: on -->

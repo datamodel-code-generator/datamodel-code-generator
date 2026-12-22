@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bounds",
+  "type": "object",
+  "properties": {
+    "team_named": {
+      "$ref": "#/$defs/Team"
+    },
+    "team": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/People"
+        },
+        {
+          "maxItems": 3
+        }
+      ]
+    },
+    "teams": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/People"
+          },
+          {
+            "maxItems": 3
+          }
+        ]
+      }
+    },
+    "team_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/People"
+          },
+          {
+            "maxItems": 3
+          }
+        ]
+      }
+    },
+    "team_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/People"
+            },
+            {
+              "maxItems": 3
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "palette_named": {
+      "$ref": "#/$defs/Palette"
+    },
+    "palette": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Colors"
+        },
+        {
+          "uniqueItems": true
+        }
+      ]
+    },
+    "palettes": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Colors"
+          },
+          {
+            "uniqueItems": true
+          }
+        ]
+      }
+    },
+    "palette_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Colors"
+          },
+          {
+            "uniqueItems": true
+          }
+        ]
+      }
+    },
+    "palette_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Colors"
+            },
+            {
+              "uniqueItems": true
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "People": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Colors": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "red",
+          "green"
+        ]
+      }
+    },
+    "Team": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/People"
+        },
+        {
+          "maxItems": 3
+        }
+      ]
+    },
+    "Palette": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Colors"
+        },
+        {
+          "uniqueItems": true
+        }
+      ]
+    }
+  }
+}

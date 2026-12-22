@@ -126,6 +126,7 @@ reviewed-safe parent_scoped_naming
 reviewed-safe pin_aliases_with_alias_generator
 reviewed-safe read_allof_parents_as_their_models
 reviewed-safe read_allof_parents_in_mro_order
+reviewed-safe read_allof_sites_by_their_schema
 reviewed-safe read_const_at_roots
 reviewed-safe read_const_beside_enum
 reviewed-safe read_dynamic_anchors_in_document_order

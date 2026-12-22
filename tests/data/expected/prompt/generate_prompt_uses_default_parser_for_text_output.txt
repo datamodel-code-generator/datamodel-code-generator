@@ -77,6 +77,7 @@
 - `--no-keep-enum-member-values`
 - `--no-read-allof-parents-as-their-models`
 - `--no-read-allof-parents-in-mro-order`
+- `--no-read-allof-sites-by-their-schema`
 - `--no-read-const-at-roots`
 - `--no-read-const-beside-enum`
 - `--no-read-format-as-annotation`
@@ -116,6 +117,7 @@
 - `--output-datetime-class`: Specify datetime class type for date-time schema fields.
 - `--read-allof-parents-as-their-models`: Read each allOf parent as its model holds it.
 - `--read-allof-parents-in-mro-order`: Read the allOf parents of every inherited schema in the order of the clas...
+- `--read-allof-sites-by-their-schema`: Read an allOf by its schema wherever it is written, not by the rules of ...
 - `--read-const-at-roots`: Read the `const` of a schema that has no `type` and sits where a model is built.
 - `--read-const-beside-enum`: Read a `const` beside an `enum` as JSON Schema does.
 - `--read-format-as-annotation`: Read the format of a schema as an annotation, as JSON Schema does.

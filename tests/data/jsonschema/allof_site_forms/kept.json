@@ -1,0 +1,1269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kept",
+  "type": "object",
+  "properties": {
+    "never_named": {
+      "$ref": "#/$defs/Never"
+    },
+    "never": {
+      "allOf": [
+        {
+          "type": "string",
+          "description": "No text is this short and this long."
+        },
+        {
+          "minLength": 5
+        },
+        {
+          "maxLength": 1
+        }
+      ]
+    },
+    "nevers": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "string",
+            "description": "No text is this short and this long."
+          },
+          {
+            "minLength": 5
+          },
+          {
+            "maxLength": 1
+          }
+        ]
+      }
+    },
+    "never_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "string",
+            "description": "No text is this short and this long."
+          },
+          {
+            "minLength": 5
+          },
+          {
+            "maxLength": 1
+          }
+        ]
+      }
+    },
+    "never_or_boolean": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string",
+              "description": "No text is this short and this long."
+            },
+            {
+              "minLength": 5
+            },
+            {
+              "maxLength": 1
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "letters_named": {
+      "$ref": "#/$defs/Letters"
+    },
+    "letters": {
+      "allOf": [
+        {
+          "type": "string",
+          "pattern": "^\\p{L}+$"
+        },
+        {
+          "maxLength": 5
+        }
+      ]
+    },
+    "letter_sets": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "string",
+            "pattern": "^\\p{L}+$"
+          },
+          {
+            "maxLength": 5
+          }
+        ]
+      }
+    },
+    "letters_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "string",
+            "pattern": "^\\p{L}+$"
+          },
+          {
+            "maxLength": 5
+          }
+        ]
+      }
+    },
+    "letters_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string",
+              "pattern": "^\\p{L}+$"
+            },
+            {
+              "maxLength": 5
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "pair_named": {
+      "$ref": "#/$defs/Pair"
+    },
+    "pair": {
+      "allOf": [
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "maxItems": 2
+        }
+      ]
+    },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          {
+            "maxItems": 2
+          }
+        ]
+      }
+    },
+    "pair_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          {
+            "maxItems": 2
+          }
+        ]
+      }
+    },
+    "pair_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "maxItems": 2
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "moment_named": {
+      "$ref": "#/$defs/Moment"
+    },
+    "moment": {
+      "allOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "format": "date-time"
+        }
+      ]
+    },
+    "moments": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "format": "date-time"
+          }
+        ]
+      }
+    },
+    "moment_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "format": "date-time"
+          }
+        ]
+      }
+    },
+    "moment_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "format": "date-time"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "owner_named": {
+      "$ref": "#/$defs/Owner"
+    },
+    "owner": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "description": "The owner."
+        }
+      ]
+    },
+    "owners": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Person"
+          },
+          {
+            "description": "The owner."
+          }
+        ]
+      }
+    },
+    "owner_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Person"
+          },
+          {
+            "description": "The owner."
+          }
+        ]
+      }
+    },
+    "owner_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Person"
+            },
+            {
+              "description": "The owner."
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "member_named": {
+      "$ref": "#/$defs/Member"
+    },
+    "member": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "properties": {
+            "role": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "members": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Person"
+          },
+          {
+            "properties": {
+              "role": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "member_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Person"
+          },
+          {
+            "properties": {
+              "role": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "member_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Person"
+            },
+            {
+              "properties": {
+                "role": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "either_named": {
+      "$ref": "#/$defs/Either"
+    },
+    "either": {
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "description": "Text or a number."
+        },
+        {
+          "enum": [
+            "a",
+            1
+          ]
+        }
+      ]
+    },
+    "eithers": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          {
+            "description": "Text or a number."
+          },
+          {
+            "enum": [
+              "a",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "either_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          {
+            "description": "Text or a number."
+          },
+          {
+            "enum": [
+              "a",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "either_or_boolean": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "description": "Text or a number."
+            },
+            {
+              "enum": [
+                "a",
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "tags_named": {
+      "$ref": "#/$defs/Tags"
+    },
+    "tags": {
+      "nullable": true,
+      "allOf": [
+        {
+          "$ref": "#/$defs/TagList"
+        }
+      ]
+    },
+    "tag_lists": {
+      "type": "array",
+      "items": {
+        "nullable": true,
+        "allOf": [
+          {
+            "$ref": "#/$defs/TagList"
+          }
+        ]
+      }
+    },
+    "tags_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "nullable": true,
+        "allOf": [
+          {
+            "$ref": "#/$defs/TagList"
+          }
+        ]
+      }
+    },
+    "tags_or_integer": {
+      "anyOf": [
+        {
+          "nullable": true,
+          "allOf": [
+            {
+              "$ref": "#/$defs/TagList"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "hue_named": {
+      "$ref": "#/$defs/Hue"
+    },
+    "hue": {
+      "nullable": false,
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        }
+      ]
+    },
+    "hues": {
+      "type": "array",
+      "items": {
+        "nullable": false,
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          }
+        ]
+      }
+    },
+    "hue_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "nullable": false,
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          }
+        ]
+      }
+    },
+    "hue_or_integer": {
+      "anyOf": [
+        {
+          "nullable": false,
+          "allOf": [
+            {
+              "$ref": "#/$defs/Color"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "note_named": {
+      "$ref": "#/$defs/Note"
+    },
+    "note": {
+      "nullable": true,
+      "allOf": [
+        {
+          "$ref": "#/$defs/Name"
+        }
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "nullable": true,
+        "allOf": [
+          {
+            "$ref": "#/$defs/Name"
+          }
+        ]
+      }
+    },
+    "note_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "nullable": true,
+        "allOf": [
+          {
+            "$ref": "#/$defs/Name"
+          }
+        ]
+      }
+    },
+    "note_or_integer": {
+      "anyOf": [
+        {
+          "nullable": true,
+          "allOf": [
+            {
+              "$ref": "#/$defs/Name"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "cost_named": {
+      "$ref": "#/$defs/Cost"
+    },
+    "cost": {
+      "customTypePath": "decimal.Decimal",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Name"
+        }
+      ]
+    },
+    "costs": {
+      "type": "array",
+      "items": {
+        "customTypePath": "decimal.Decimal",
+        "allOf": [
+          {
+            "$ref": "#/$defs/Name"
+          }
+        ]
+      }
+    },
+    "cost_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "customTypePath": "decimal.Decimal",
+        "allOf": [
+          {
+            "$ref": "#/$defs/Name"
+          }
+        ]
+      }
+    },
+    "cost_or_integer": {
+      "anyOf": [
+        {
+          "customTypePath": "decimal.Decimal",
+          "allOf": [
+            {
+              "$ref": "#/$defs/Name"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "row_named": {
+      "$ref": "#/$defs/Row"
+    },
+    "row": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Numbers"
+        },
+        {
+          "enum": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Numbers"
+          },
+          {
+            "enum": [
+              [
+                1
+              ],
+              [
+                2
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "row_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Numbers"
+          },
+          {
+            "enum": [
+              [
+                1
+              ],
+              [
+                2
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "row_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Numbers"
+            },
+            {
+              "enum": [
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "unit_named": {
+      "$ref": "#/$defs/Unit"
+    },
+    "unit": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Numbers"
+        },
+        {
+          "const": [
+            1
+          ]
+        }
+      ]
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Numbers"
+          },
+          {
+            "const": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "unit_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Numbers"
+          },
+          {
+            "const": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "unit_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Numbers"
+            },
+            {
+              "const": [
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "mixed_named": {
+      "$ref": "#/$defs/Mixed"
+    },
+    "mixed": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Words",
+          "items": {
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "mixes": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Words",
+            "items": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "mixed_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Words",
+            "items": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "mixed_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Words",
+              "items": {
+                "type": "integer"
+              }
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "level_named": {
+      "$ref": "#/$defs/Level"
+    },
+    "level": {
+      "x-enum-varnames": [
+        "LOW",
+        "MID",
+        "HIGH"
+      ],
+      "allOf": [
+        {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "enum": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "levels": {
+      "type": "array",
+      "items": {
+        "x-enum-varnames": [
+          "LOW",
+          "MID",
+          "HIGH"
+        ],
+        "allOf": [
+          {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "enum": [
+              2,
+              3
+            ]
+          }
+        ]
+      }
+    },
+    "level_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "x-enum-varnames": [
+          "LOW",
+          "MID",
+          "HIGH"
+        ],
+        "allOf": [
+          {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "enum": [
+              2,
+              3
+            ]
+          }
+        ]
+      }
+    },
+    "level_or_string": {
+      "anyOf": [
+        {
+          "x-enum-varnames": [
+            "LOW",
+            "MID",
+            "HIGH"
+          ],
+          "allOf": [
+            {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "enum": [
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Person": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "Color": {
+      "type": "string",
+      "enum": [
+        "red",
+        "green"
+      ]
+    },
+    "Name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "TagList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "Numbers": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "Words": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "Never": {
+      "allOf": [
+        {
+          "type": "string",
+          "description": "No text is this short and this long."
+        },
+        {
+          "minLength": 5
+        },
+        {
+          "maxLength": 1
+        }
+      ]
+    },
+    "Letters": {
+      "allOf": [
+        {
+          "type": "string",
+          "pattern": "^\\p{L}+$"
+        },
+        {
+          "maxLength": 5
+        }
+      ]
+    },
+    "Pair": {
+      "allOf": [
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "maxItems": 2
+        }
+      ]
+    },
+    "Moment": {
+      "allOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "format": "date-time"
+        }
+      ]
+    },
+    "Owner": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "description": "The owner."
+        }
+      ]
+    },
+    "Member": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "properties": {
+            "role": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "Either": {
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "description": "Text or a number."
+        },
+        {
+          "enum": [
+            "a",
+            1
+          ]
+        }
+      ]
+    },
+    "Tags": {
+      "nullable": true,
+      "allOf": [
+        {
+          "$ref": "#/$defs/TagList"
+        }
+      ]
+    },
+    "Hue": {
+      "nullable": false,
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        }
+      ]
+    },
+    "Note": {
+      "nullable": true,
+      "allOf": [
+        {
+          "$ref": "#/$defs/Name"
+        }
+      ]
+    },
+    "Cost": {
+      "customTypePath": "decimal.Decimal",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Name"
+        }
+      ]
+    },
+    "Row": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Numbers"
+        },
+        {
+          "enum": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    "Unit": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Numbers"
+        },
+        {
+          "const": [
+            1
+          ]
+        }
+      ]
+    },
+    "Mixed": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Words",
+          "items": {
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "Level": {
+      "x-enum-varnames": [
+        "LOW",
+        "MID",
+        "HIGH"
+      ],
+      "allOf": [
+        {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "enum": [
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  }
+}

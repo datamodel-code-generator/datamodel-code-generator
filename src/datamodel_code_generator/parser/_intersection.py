@@ -276,6 +276,13 @@ LEGACY_ROWS: Final[Mapping[str, Mapping[str, str]]] = {
             "`writeOnly` are dropped"
         ),
     },
+    "read_allof_sites_by_their_schema": {
+        "legacy-all-of-site-read-by-position": (
+            "an allOf site is typed by the gate of its position: an allOf of values at a property takes the rules of "
+            "the property and drops the annotations of its members, an allOf of enum parts at a definition is a model "
+            "without fields, and a `$ref` to a union at a definition is distributed over its branches"
+        ),
+    },
 }
 """The rows of the output of an earlier release where parts meet, by the option whose off state they are."""
 

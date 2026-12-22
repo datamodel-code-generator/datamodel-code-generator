@@ -1,0 +1,4 @@
+UserWarning: --keep-allof-member-annotations was turned off but stays on: --read-allof-sites-by-their-schema, set by --preset standard-py312-20261222, turns it on; --no-read-allof-sites-by-their-schema turns both off
+resolved:
+  a: Annotated[int | None, Field(le=5)] = None
+  class A(RootModel[int]):

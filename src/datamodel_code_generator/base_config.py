@@ -433,6 +433,7 @@ class ConfigFields(BaseModel):
     read_allof_parents_in_mro_order: bool = False
     read_inherited_property_schemas_in_mro_order: bool = False
     keep_allof_member_annotations: bool = False
+    read_allof_sites_by_their_schema: bool = False
     read_nullable_beside_type_list: bool = False
     keep_null_of_nullable_items: bool = False
     keep_field_defaults_off_branch_roots: bool = False

@@ -197,6 +197,37 @@ EXCLUDED_FILES: dict[str, str] = {
         "itself a union gives a variant of the other members alone; test_allof_union_object_branches validates its "
         "payloads"
     ),
+    **dict.fromkeys(
+        (
+            f"{base}/allof_site_forms/{name}"
+            for base, names in (
+                (
+                    "jsonschema",
+                    (
+                        "positions.json",
+                        "kept.json",
+                        "bounds.json",
+                        *(
+                            f"{form}/{stem}.json"
+                            for form in ("allof", "plain")
+                            for stem in ("keys", "references", "values")
+                        ),
+                    ),
+                ),
+                (
+                    "openapi",
+                    (
+                        "properties.yaml",
+                        *(f"{form}/{stem}.yaml" for form in ("allof", "plain") for stem in ("api", "read_write")),
+                    ),
+                ),
+            )
+            for name in names
+        ),
+        "option-only e2e fixture of --read-allof-sites-by-their-schema; payload validation intentionally uses default "
+        "generation, which types an allOf by its position; test_allof_site_payloads validates its payloads and "
+        "test_allof_site_is_the_schema_written_without_allof compares it with the schema written without allOf",
+    ),
     "jsonschema/format_string_keywords.json": (
         "option-only e2e fixture of --keep-string-keywords-beside-formats; payload validation intentionally uses "
         "default generation, which drops the keywords; test_keep_string_keywords_beside_formats and the decision "

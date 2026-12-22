@@ -1,0 +1,93 @@
+openapi: 3.0.3
+info:
+  title: Properties written as an allOf of values
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Item:
+      type: object
+      properties:
+        sequence_id:
+          allOf:
+            - description: A numeric identifier.
+              example: "3"
+              nullable: false
+              type: string
+            - nullable: false
+    SequenceId:
+      allOf:
+        - description: A numeric identifier.
+          example: "3"
+          nullable: false
+          type: string
+        - nullable: false
+    NonEmptyString:
+      type: string
+      minLength: 1
+    Contact:
+      allOf:
+        - $ref: '#/components/schemas/NonEmptyString'
+        - maxLength: 255
+      format: email
+    User:
+      type: object
+      properties:
+        contact:
+          allOf:
+            - $ref: '#/components/schemas/NonEmptyString'
+            - maxLength: 255
+          format: email
+        plain:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 255
+        nickname:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/NonEmptyString'
+        rating:
+          nullable: true
+          allOf:
+            - type: number
+              minimum: 0
+            - maximum: 10
+    TagList:
+      type: array
+      items:
+        type: object
+        required: [id]
+        properties:
+          id:
+            type: integer
+    Fit:
+      nullable: true
+      allOf:
+        - type: string
+          enum: [slim, wide, loose]
+        - enum: [wide, loose]
+    Stock:
+      type: object
+      required: [size]
+      properties:
+        fit:
+          $ref: '#/components/schemas/Fit'
+        size:
+          nullable: true
+          allOf:
+            - type: string
+              enum: [small, medium, large]
+            - enum: [medium, large, huge]
+        spares:
+          type: array
+          items:
+            nullable: true
+            allOf:
+              - type: string
+                enum: [small, medium, large]
+              - enum: [medium, large, huge]
+        tags:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/TagList'
