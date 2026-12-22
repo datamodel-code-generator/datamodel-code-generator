@@ -876,6 +876,7 @@ new pass gets a table entry; `python -m scripts.where <pass>` prints where it ru
 | DECIDE | `write_unique_items_as_sets` | global |
 | DECIDE | `order_bool_before_float_union_members` | global |
 | DECIDE | `omit_incomplete_model_defaults` | global |
+| DECIDE | `drop_crashing_constraints` | global |
 | RENDER_PREPARATION | `assign_forward_reference_fields` | module |
 | RENDER_PREPARATION | `fix_constructor_field_ordering` | global |
 | RENDER_PREPARATION | `settle_module_unused_models` | global |

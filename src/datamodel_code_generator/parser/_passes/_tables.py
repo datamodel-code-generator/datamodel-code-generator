@@ -708,7 +708,14 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
         "decide",
         Phase.DECIDE,
         _as_finish_run,
-        (DecisionPhase("decision_passes", lambda runner, self, run: decide.decide(self, runner, run)),),
+        (
+            DecisionPhase("decision_passes", lambda runner, self, run: decide.decide(self, runner, run)),
+            PassSpec(
+                "drop_crashing_constraints",
+                late(cross_module.drop_crashing_constraints),
+                when=lambda self, _: self._tag_capabilities.struct_tags,
+            ),
+        ),
     ),
     Segment(
         "render_preparation",
