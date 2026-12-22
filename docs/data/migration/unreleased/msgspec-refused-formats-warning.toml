@@ -2,7 +2,7 @@
 id = "msgspec-refused-formats-warning"
 category = "notice"
 title = "msgspec output warns about formats whose values msgspec does not read"
-summary = "Some formats select a type that msgspec does not read from the JSON type of the schema: a number of format date-time or time is str (datetime or time with --output-datetime-class datetime), a number of format time-delta is timedelta, and a string of format integer or unixtime is int. The run now warns once for each such type and format, and names the --type-mappings entry that writes the type without its format, such as integer+date-time=integer. The generated models are the same."
+summary = "Some formats select a type that msgspec does not read from the JSON type of the schema: a number of format date-time or time is str (datetime or time with --output-datetime-class datetime), a number of format time-delta is timedelta, and a string of format integer or unixtime is int. The run now warns once for each such type and format. The warning names the first schema that has them, such as invoice.json#/properties/issued, and the --type-mappings entry that writes the type without its format, such as integer+date-time=integer. The generated models are the same."
 refs = ["#8394", "#8395"]
 source = "release-note"
 kind = "warning"

@@ -101,7 +101,8 @@ text as written.
 ### Formats of another JSON type
 
 Some formats select a Python type for a JSON value of another kind. Pydantic converts the value; msgspec does not in
-its default strict mode, so `msgspec.Struct` output warns about each of these pairs and names its mapping:
+its default strict mode, so `msgspec.Struct` output warns once about each of these pairs, naming the first schema that
+has it and the mapping:
 
 | Schema | Type in `msgspec.Struct` output | Mapping that writes the type without its format |
 |--------|---------------------------------|-------------------------------------------------|

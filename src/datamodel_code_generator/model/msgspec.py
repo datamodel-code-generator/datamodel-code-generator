@@ -2468,16 +2468,6 @@ class DataTypeManager(_DataTypeManager):
     REGEX_ENGINES: ClassVar[frozenset[str]] = _applicability.MSGSPEC_OUTPUT.regex_engines
     WRITES_UNTYPED_VALUE_TYPE: ClassVar[bool] = False
     """msgspec decodes neither ``pydantic.JsonValue`` nor a recursive alias, and decodes ``Any`` into JSON values."""
-    REFUSED_JSON_VALUES: ClassVar[Mapping[tuple[str, str], str]] = MappingProxyType({
-        (json_type, written): f"msgspec does not read a JSON {json_type} as the {written} written for it{when}"
-        for json_types, written_types, when in (
-            (("integer", "number"), ("str", "time"), ""),
-            (("integer", "number"), ("datetime", "timedelta"), " without strict=False"),
-            (("string",), ("int",), " without strict=False"),
-        )
-        for json_type in json_types
-        for written in written_types
-    })
     _UNDECODED_STANDARD_PRIMITIVE_TYPES: ClassVar[frozenset[Types]] = frozenset({
         Types.ipv4,
         Types.ipv6,

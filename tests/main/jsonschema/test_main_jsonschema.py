@@ -10865,7 +10865,7 @@ def test_main_literal_constraints_big_integer(output_file: Path) -> None:
 )
 def test_main_number_constraints_on_numeric_string_formats(output_file: Path, extra_args: list[str]) -> None:
     with (
-        pytest.warns(UserWarning, match=r"msgspec\.Meta does not take|msgspec does not read a JSON string as the int")
+        pytest.warns(UserWarning, match=r"msgspec\.Meta does not take|msgspec does not read a JSON string")
         if "msgspec.Struct" in extra_args
         else nullcontext()
     ):
@@ -17765,7 +17765,7 @@ def test_main_jsonschema_duration(output_model: str, min_version: str, output_fi
 )
 def test_main_jsonschema_time_delta(output_model: str, min_version: str, output_file: Path) -> None:
     with (
-        pytest.warns(UserWarning, match="msgspec does not read a JSON number as the timedelta")
+        pytest.warns(UserWarning, match="msgspec does not read a JSON number")
         if output_model == "msgspec.Struct"
         else nullcontext()
     ):
@@ -31409,7 +31409,7 @@ def test_main_msgspec_meta_unsupported_types(output_file: Path, extra_args: list
     ],
 )
 def test_main_msgspec_refused_formats(output_file: Path, extra_args: list[str]) -> None:
-    """Warn once per type and format whose JSON values msgspec does not read as the type written for them.
+    """Warn once per type and format whose JSON values msgspec does not read, at the first schema that has them.
 
     ``msgspec.json.decode`` refuses the valid value of each such field, some also with ``strict=False``; the enum
     ``state`` and the formats msgspec reads (``amount``, ``due``, ``sent``, ``key``) give no warning. The mappings the

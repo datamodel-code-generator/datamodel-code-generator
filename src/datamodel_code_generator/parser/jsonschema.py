@@ -220,6 +220,7 @@ from datamodel_code_generator.model._decisions.enum_kind import holds_member_val
 from datamodel_code_generator.model._decisions.enum_kind import is_literal_kind as is_literal_kind
 from datamodel_code_generator.model._decisions.enum_kind import literal_value_kind as literal_value_kind
 from datamodel_code_generator.model._decisions.extra_keys import get_config_extra
+from datamodel_code_generator.model._decisions.json_reading import refused_json_value
 from datamodel_code_generator.model._decisions.literal_default import const_type as const_type
 from datamodel_code_generator.model._decisions.tag_value import FieldTag as FieldTag
 from datamodel_code_generator.model._decisions.tag_value import distinct_tags as distinct_tags
@@ -1442,20 +1443,21 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         text, or, where a content media type reads so (``_content_media_type_is_octets``), when it names a content
         media type without a content encoding and its format maps to plain text.
 
-        Warn once per type and format whose values the output does not read as the type it built, unless a
-        --type-mappings entry names them.
+        Warn at the first schema of each type and format whose values the output does not read as the type built for
+        them, unless a --type-mappings entry names the format.
         """
         pair = (type_, format_)
         written = data_type.type or (data_type.import_.import_ if data_type.import_ else "")
         if (
-            (refused := self.data_type_manager.REFUSED_JSON_VALUES.get((type_, written))) is not None
+            (refused := refused_json_value(self.field_name_model_type, type_, written)) is not None
             and pair not in self.type_mappings
             and pair not in self._refused_formats
         ):
             self._refused_formats.add(pair)
             warn(
-                f"{refused} (format {stable_repr(format_)}); --type-mappings {type_}+{format_}={type_} writes the type "
-                "without its format",
+                f"{refused} written for {named_location(obj.schema_location, 'schema')} "
+                f"(format {stable_repr(format_)}); "
+                f"--type-mappings {type_}+{format_}={type_} writes every such type without its format",
                 stacklevel=2,
             )
         if type_ in {"integer", "number"}:
