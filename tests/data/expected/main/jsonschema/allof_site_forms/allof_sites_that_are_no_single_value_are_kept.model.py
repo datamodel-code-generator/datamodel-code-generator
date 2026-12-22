@@ -3,7 +3,7 @@
 
 from datetime import date
 from decimal import Decimal
-from enum import StrEnum
+from enum import Enum, StrEnum
 from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel, StringConstraints
@@ -11,6 +11,21 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel, StringConstraints
 
 class NoteByKey(RootModel[str | None]):
     root: Annotated[str | None, Field(min_length=1)] = None
+
+
+class Row1(Enum):
+    array__1_ = [1]
+    array__2_ = [2]
+
+
+class RowByKey(Enum):
+    array__1_ = [1]
+    array__2_ = [2]
+
+
+class RowOrInteger(Enum):
+    array__1_ = [1]
+    array__2_ = [2]
 
 
 class Person(BaseModel):
@@ -30,6 +45,10 @@ class TagListItem(BaseModel):
         populate_by_name=True,
     )
     id: int
+
+
+class Numbers(RootModel[list[int]]):
+    root: list[int]
 
 
 class Pair(BaseModel):
@@ -65,6 +84,18 @@ class Either(BaseModel):
 
 class Hue(RootModel[Color]):
     root: Color
+
+
+class Row(Numbers):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+
+
+class Unit(Numbers):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
 
 
 class MemberByKey(Person):
@@ -168,3 +199,18 @@ class Kept(BaseModel):
         None
     )
     cost_or_integer: Decimal | int | None = None
+    row_named: Row | None = None
+    row: Row1 | None = None
+    rows: list[Row1] | None = None
+    row_by_key: dict[str, RowByKey] | None = None
+    row_or_integer: RowOrInteger | int | None = None
+    unit_named: Unit | None = None
+    unit: list[int] | None = None
+    units: list[list[int]] | None = None
+    unit_by_key: dict[str, list[int]] | None = None
+    unit_or_integer: int | list[int] | None = None
+    mixed_named: Annotated[list[Any] | None, Field(max_length=0)] = None
+    mixed: list[str] | None = None
+    mixes: list[list[str]] | None = None
+    mixed_by_key: dict[str, list[str]] | None = None
+    mixed_or_integer: int | list[str] | None = None

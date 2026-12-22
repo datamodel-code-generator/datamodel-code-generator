@@ -77,9 +77,24 @@ ThumbByKeyAdditionalProperty: TypeAlias = Annotated[str, Meta(max_length=64)]
 ThumbOrInteger: TypeAlias = Annotated[str, Meta(max_length=64)]
 
 
+Code: TypeAlias = Annotated[str, Meta(max_length=3)]
+
+
+CodeList: TypeAlias = Annotated[str, Meta(max_length=3)]
+
+
+CodesByKeyItem: TypeAlias = Annotated[str, Meta(max_length=3)]
+
+
+CodesOrIntegerItem: TypeAlias = Annotated[str, Meta(max_length=3)]
+
+
 class Color(Enum):
     red = 'red'
     green = 'green'
+
+
+Words: TypeAlias = list[str]
 
 
 Contact: TypeAlias = str | int
@@ -131,6 +146,9 @@ Revision: TypeAlias = Fixed
 
 
 Tags: TypeAlias = Annotated[TagList, Meta(description='Its tags.')]
+
+
+Codes: TypeAlias = list[Code]
 
 
 class References(Struct):
@@ -209,3 +227,8 @@ class References(Struct):
     tag_lists: list[TagList] | UnsetType = UNSET
     tags_by_key: dict[str, TagList] | UnsetType = UNSET
     tags_or_integer: TagList | int | UnsetType = UNSET
+    codes_named: Codes | UnsetType = UNSET
+    codes: list[Code] | UnsetType = UNSET
+    code_lists: list[list[CodeList]] | UnsetType = UNSET
+    codes_by_key: dict[str, list[CodesByKeyItem]] | UnsetType = UNSET
+    codes_or_integer: list[CodesOrIntegerItem] | int | UnsetType = UNSET

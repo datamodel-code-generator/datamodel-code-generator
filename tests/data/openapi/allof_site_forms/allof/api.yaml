@@ -53,6 +53,11 @@ components:
       allOf:
       - nullable: true
       - $ref: '#/components/schemas/Color'
+    Pin:
+      nullable: false
+      allOf:
+      - $ref: '#/components/schemas/NonEmptyString'
+      - maxLength: 4
     Record:
       type: object
       properties:
@@ -251,4 +256,32 @@ components:
           - allOf:
             - nullable: true
             - $ref: '#/components/schemas/Color'
+          - type: integer
+        pin_named:
+          $ref: '#/components/schemas/Pin'
+        pin:
+          nullable: false
+          allOf:
+          - $ref: '#/components/schemas/NonEmptyString'
+          - maxLength: 4
+        pins:
+          type: array
+          items:
+            nullable: false
+            allOf:
+            - $ref: '#/components/schemas/NonEmptyString'
+            - maxLength: 4
+        pin_by_key:
+          type: object
+          additionalProperties:
+            nullable: false
+            allOf:
+            - $ref: '#/components/schemas/NonEmptyString'
+            - maxLength: 4
+        pin_or_integer:
+          anyOf:
+          - nullable: false
+            allOf:
+            - $ref: '#/components/schemas/NonEmptyString'
+            - maxLength: 4
           - type: integer

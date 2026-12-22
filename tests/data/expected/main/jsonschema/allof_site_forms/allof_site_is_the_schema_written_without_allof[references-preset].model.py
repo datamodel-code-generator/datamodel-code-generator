@@ -45,6 +45,10 @@ class Color(StrEnum):
     green = 'green'
 
 
+class Words(RootModel[list[str]]):
+    root: list[str]
+
+
 class Blob(RootModel[Base64Str]):
     root: Base64Str
 
@@ -178,3 +182,14 @@ class References(BaseModel):
     tag_lists: list[list[TagListItem]] | None = None
     tags_by_key: dict[str, list[TagListItem]] | None = None
     tags_or_integer: int | list[TagListItem] | None = None
+    codes_named: list[Annotated[str, StringConstraints(max_length=3)]] | None = None
+    codes: list[Annotated[str, StringConstraints(max_length=3)]] | None = None
+    code_lists: list[list[Annotated[str, StringConstraints(max_length=3)]]] | None = (
+        None
+    )
+    codes_by_key: (
+        dict[str, list[Annotated[str, StringConstraints(max_length=3)]]] | None
+    ) = None
+    codes_or_integer: (
+        list[Annotated[str, StringConstraints(max_length=3)]] | int | None
+    ) = None

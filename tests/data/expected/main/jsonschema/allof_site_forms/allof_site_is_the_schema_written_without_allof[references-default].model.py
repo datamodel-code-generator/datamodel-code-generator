@@ -62,6 +62,10 @@ class Color(Enum):
     green = 'green'
 
 
+class Words(RootModel[list[str]]):
+    root: list[str]
+
+
 class Contact(RootModel[EmailStr | int]):
     root: EmailStr | int
 
@@ -133,6 +137,10 @@ class Revision(RootModel[Fixed]):
 
 class Tags(RootModel[TagList]):
     root: TagList = Field(..., description='Its tags.')
+
+
+class Codes(RootModel[list[constr(max_length=3)]]):
+    root: list[constr(max_length=3)]
 
 
 class References(BaseModel):
@@ -211,3 +219,8 @@ class References(BaseModel):
     tag_lists: list[TagList] | None = None
     tags_by_key: dict[str, TagList] | None = None
     tags_or_integer: TagList | int | None = None
+    codes_named: Codes | None = None
+    codes: list[constr(max_length=3)] | None = None
+    code_lists: list[list[constr(max_length=3)]] | None = None
+    codes_by_key: dict[str, list[constr(max_length=3)]] | None = None
+    codes_or_integer: list[constr(max_length=3)] | int | None = None

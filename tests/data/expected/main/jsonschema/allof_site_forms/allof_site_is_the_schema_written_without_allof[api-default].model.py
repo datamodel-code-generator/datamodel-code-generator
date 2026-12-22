@@ -49,6 +49,10 @@ class Hue(RootModel[Color | None]):
     root: Color | None = None
 
 
+class Pin(RootModel[constr(min_length=1, max_length=4)]):
+    root: constr(min_length=1, max_length=4)
+
+
 class StopByKey(Enum):
     red = 'red'
 
@@ -93,3 +97,8 @@ class Record(BaseModel):
     hues: list[Color] | None = None
     hue_by_key: dict[str, Color] | None = None
     hue_or_integer: Color | int | None = None
+    pin_named: Pin | None = None
+    pin: constr(min_length=1, max_length=4) | None = None
+    pins: list[constr(min_length=1, max_length=4)] | None = None
+    pin_by_key: dict[str, constr(min_length=1, max_length=4)] | None = None
+    pin_or_integer: constr(min_length=1, max_length=4) | int | None = None

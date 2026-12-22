@@ -76,7 +76,9 @@ member read the same allOf the same way:
 - An allOf that needs a model is still a model, and one of a single `$ref` to an object is a subclass at a named schema
   and the referenced class elsewhere. An allOf that cannot be written as one value also keeps its type: where no value
   satisfies every member, a pattern does not run alike on every regular expression engine, a member lists the schemas of
-  tuple items, or `nullable` stands beside one `$ref` to a value or an array.
+  tuple items, an `enum` or `const` lists arrays beside an array, the `items` beside the `$ref` of a member do not
+  combine with those of the array it names, or `nullable` stands beside one `$ref` to a value or an array. A standard
+  library dataclass and a TypedDict check no bounds, so there a bound beside a `$ref` to an array keeps the type too.
 
 A wrapper class that only held such a value is no longer written, and its description goes with it where an array item,
 a map value or a union member has no place for one. A referenced enum that the allOf narrows becomes an enum of its own,
@@ -174,9 +176,11 @@ def test_allof_site_is_the_schema_written_without_allof(tmp_path: Path, pair: st
     enum, a union and a string beside a description, the same enum narrowed by a one-value ``enum`` and by a ``const``,
     with and without a ``$comment`` or an ``x-`` key on the allOf, and a ``$ref`` to a string and to base64 text beside
     a length. From ``Shade`` on, what stands beside the ``$ref`` adds nothing to it (its ``type``, its values in another
-    order, a ``format`` or length every value has), so it stays the reference. ``keys`` writes such forms as
-    ``propertyNames``. ``api`` has the OpenAPI 3.0 forms: a ``$ref`` beside ``nullable`` on the allOf and in a member,
-    with and without the ``type``, and a ``format`` beside an allOf of a ``$ref`` and a length (#8366).
+    order, a ``format`` or length every value has), so it stays the reference. ``Codes`` has the item length that a
+    member writes beside its ``$ref`` to an array. ``keys`` writes such forms as ``propertyNames``. ``api`` has the
+    OpenAPI 3.0 forms: a ``$ref`` beside ``nullable`` on the allOf and in a member, with and without the ``type``, a
+    ``format`` beside an allOf of a ``$ref`` and a length (#8366), and such an allOf beside ``nullable: false``, which
+    refuses null where the property is optional (``Pin``).
     """
     data, file_name, input_file_type = PAIRS[pair]
     for form in ("allof", "plain"):
@@ -232,9 +236,11 @@ def test_allof_sites_that_are_no_single_value_are_kept(tmp_path: Path) -> None:
     No text is as short and as long as ``Never`` asks, the pattern of ``Letters`` does not run alike on every regular
     expression engine, ``Pair`` lists the schemas of its items, ``Moment`` has two formats, ``Owner`` and ``Member`` are
     models and ``Either`` has a union member. ``Tags`` and ``Note`` are a ``$ref`` to an array and to a string beside
-    ``nullable``, ``Hue`` is one to an enum beside ``nullable: false``, and ``Cost`` names its own type. The preset sets
-    the other options the option implies, so the two runs are one output (``model``); the option also warns that no
-    value satisfies ``Never`` where it is a map value.
+    ``nullable``, ``Hue`` is one to an enum beside ``nullable: false``, and ``Cost`` names its own type. ``Row`` and
+    ``Unit`` list the arrays a ``$ref`` to an array may be, which a value would type as the array or one of them, and
+    ``Mixed`` asks for integers beside a ``$ref`` to an array of strings. The preset sets the other options the option
+    implies, so the two runs are one output (``model``); the option also warns that no value satisfies ``Never`` where
+    it is a map value.
     """
     for run, option, reported in (
         ("implied", "--keep-allof-member-annotations", "never"),
@@ -248,3 +254,21 @@ def test_allof_sites_that_are_no_single_value_are_kept(tmp_path: Path) -> None:
                 [*ARG_SETS["preset"], *COMMON_ARGS, option],
                 name="model",
             )
+
+
+@pytest.mark.parametrize("output_model_type", ["dataclasses.dataclass", "typing.TypedDict"])
+def test_allof_bound_the_output_does_not_check_adds_no_item_class(tmp_path: Path, output_model_type: str) -> None:
+    """Keep the item class of a ``$ref`` to an array beside a bound that a dataclass and a TypedDict do not check.
+
+    ``Team`` adds a ``maxItems`` to ``People``, an array of inline objects, and ``Palette`` a ``uniqueItems`` and null
+    to ``Colors``, one of enums. Typing either as a value of its own would write the item class again at every position
+    and gain nothing, so the option leaves them to their position, as the options it implies do (``model``).
+    """
+    for run, option in (("implied", "--keep-allof-member-annotations"), ("by-schema", OPTION)):
+        run_main_case(
+            tmp_path / f"{run}.py",
+            DATA / "bounds.json",
+            "jsonschema",
+            [*ARG_SETS["preset"], *COMMON_ARGS, "--output-model-type", output_model_type, option],
+            name="model",
+        )

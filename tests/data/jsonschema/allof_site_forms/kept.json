@@ -710,6 +710,210 @@
           "type": "integer"
         }
       ]
+    },
+    "row_named": {
+      "$ref": "#/$defs/Row"
+    },
+    "row": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Numbers"
+        },
+        {
+          "enum": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Numbers"
+          },
+          {
+            "enum": [
+              [
+                1
+              ],
+              [
+                2
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "row_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Numbers"
+          },
+          {
+            "enum": [
+              [
+                1
+              ],
+              [
+                2
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "row_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Numbers"
+            },
+            {
+              "enum": [
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "unit_named": {
+      "$ref": "#/$defs/Unit"
+    },
+    "unit": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Numbers"
+        },
+        {
+          "const": [
+            1
+          ]
+        }
+      ]
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Numbers"
+          },
+          {
+            "const": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "unit_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Numbers"
+          },
+          {
+            "const": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "unit_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Numbers"
+            },
+            {
+              "const": [
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "mixed_named": {
+      "$ref": "#/$defs/Mixed"
+    },
+    "mixed": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Words",
+          "items": {
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "mixes": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Words",
+            "items": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "mixed_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Words",
+            "items": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "mixed_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Words",
+              "items": {
+                "type": "integer"
+              }
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
     }
   },
   "$defs": {
@@ -744,6 +948,18 @@
             "type": "integer"
           }
         }
+      }
+    },
+    "Numbers": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "Words": {
+      "type": "array",
+      "items": {
+        "type": "string"
       }
     },
     "Never": {
@@ -876,6 +1092,45 @@
       "allOf": [
         {
           "$ref": "#/$defs/Name"
+        }
+      ]
+    },
+    "Row": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Numbers"
+        },
+        {
+          "enum": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    "Unit": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Numbers"
+        },
+        {
+          "const": [
+            1
+          ]
+        }
+      ]
+    },
+    "Mixed": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Words",
+          "items": {
+            "type": "integer"
+          }
         }
       ]
     }

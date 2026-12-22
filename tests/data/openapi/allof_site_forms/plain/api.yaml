@@ -50,6 +50,11 @@ components:
       nullable: true
       anyOf:
       - $ref: '#/components/schemas/Color'
+    Pin:
+      type: string
+      minLength: 1
+      maxLength: 4
+      nullable: false
     Record:
       type: object
       properties:
@@ -236,4 +241,32 @@ components:
           - nullable: true
             anyOf:
             - $ref: '#/components/schemas/Color'
+          - type: integer
+        pin_named:
+          $ref: '#/components/schemas/Pin'
+        pin:
+          type: string
+          minLength: 1
+          maxLength: 4
+          nullable: false
+        pins:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 4
+            nullable: false
+        pin_by_key:
+          type: object
+          additionalProperties:
+            type: string
+            minLength: 1
+            maxLength: 4
+            nullable: false
+        pin_or_integer:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 4
+            nullable: false
           - type: integer

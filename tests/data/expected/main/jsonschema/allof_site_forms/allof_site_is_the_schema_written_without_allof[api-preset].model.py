@@ -4,7 +4,14 @@
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, RootModel
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    RootModel,
+    StringConstraints,
+)
 from typing_extensions import TypeAliasType
 
 
@@ -45,6 +52,11 @@ AddressByKeyAdditionalProperty = TypeAliasType(
 
 class AddressOrInteger(RootModel[EmailStr]):
     root: Annotated[EmailStr, Field(max_length=255, min_length=1)]
+
+
+PinByKeyAdditionalProperty = TypeAliasType(
+    "PinByKeyAdditionalProperty", Annotated[str, Field(max_length=4, min_length=1)]
+)
 
 
 class Record(BaseModel):
@@ -90,3 +102,12 @@ class Record(BaseModel):
     hues: list[Color | None] | None = None
     hue_by_key: dict[str, Color | None] | None = None
     hue_or_integer: Color | int | None = None
+    pin_named: Annotated[str | None, Field(max_length=4, min_length=1)] = None
+    pin: Annotated[str, Field(max_length=4, min_length=1)] = None
+    pins: list[Annotated[str, StringConstraints(min_length=1, max_length=4)]] | None = (
+        None
+    )
+    pin_by_key: dict[str, PinByKeyAdditionalProperty] | None = None
+    pin_or_integer: (
+        int | Annotated[str, StringConstraints(min_length=1, max_length=4)] | None
+    ) = None

@@ -866,6 +866,62 @@
           "type": "integer"
         }
       ]
+    },
+    "codes_named": {
+      "$ref": "#/$defs/Codes"
+    },
+    "codes": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Words",
+          "items": {
+            "maxLength": 3
+          }
+        }
+      ]
+    },
+    "code_lists": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Words",
+            "items": {
+              "maxLength": 3
+            }
+          }
+        ]
+      }
+    },
+    "codes_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Words",
+            "items": {
+              "maxLength": 3
+            }
+          }
+        ]
+      }
+    },
+    "codes_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Words",
+              "items": {
+                "maxLength": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
     }
   },
   "$defs": {
@@ -875,6 +931,12 @@
         "red",
         "green"
       ]
+    },
+    "Words": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     },
     "Contact": {
       "anyOf": [
@@ -1074,6 +1136,16 @@
         },
         {
           "type": "array"
+        }
+      ]
+    },
+    "Codes": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Words",
+          "items": {
+            "maxLength": 3
+          }
         }
       ]
     }

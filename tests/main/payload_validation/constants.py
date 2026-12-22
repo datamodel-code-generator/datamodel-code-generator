@@ -206,6 +206,7 @@ EXCLUDED_FILES: dict[str, str] = {
                     (
                         "positions.json",
                         "kept.json",
+                        "bounds.json",
                         *(
                             f"{form}/{stem}.json"
                             for form in ("allof", "plain")
