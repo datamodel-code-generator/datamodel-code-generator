@@ -1,0 +1,167 @@
+openapi: 3.1.0
+info: {title: Discriminated unions of one variant that collapse replaces with its model, version: "1"}
+paths: {}
+components:
+  schemas:
+    Inline:
+      type: object
+      properties:
+        pets:
+          type: array
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/InlineCat"
+            discriminator:
+              propertyName: kind
+              mapping:
+                cat: "#/components/schemas/InlineCat"
+    InlineCat: {anyOf: [{allOf: [{$ref: "#/components/schemas/Pet"}, {type: object, properties: {lives: {type: integer}}}]}, {type: "null"}]}
+    Pet: {type: object, required: [kind], properties: {kind: {type: string}, lives: {type: integer}}}
+    InlineRoot:
+      type: object
+      properties:
+        pet:
+          $ref: "#/components/schemas/AnyKitten"
+    AnyKitten:
+      oneOf:
+        - $ref: "#/components/schemas/InlineKitten"
+      discriminator:
+        propertyName: kind
+        mapping:
+          cat: "#/components/schemas/InlineKitten"
+    InlineKitten: {anyOf: [{allOf: [{$ref: "#/components/schemas/Pet"}, {type: object, properties: {lives: {type: integer}}}]}, {type: "null"}]}
+    Unmapped:
+      type: object
+      properties:
+        pets:
+          type: array
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/UnmappedCat"
+            discriminator:
+              propertyName: kind
+    UnmappedCat: {anyOf: [{allOf: [{$ref: "#/components/schemas/Pet"}, {type: object, properties: {lives: {type: integer}}}]}, {type: "null"}]}
+    Numbered:
+      type: object
+      properties:
+        pets:
+          type: array
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/NumberedCat"
+            discriminator:
+              propertyName: kind
+              mapping:
+                "1": "#/components/schemas/NumberedCat"
+    NumberedCat: {anyOf: [{allOf: [{$ref: "#/components/schemas/NumberedPet"}, {type: object, properties: {lives: {type: integer}}}]}, {type: "null"}]}
+    NumberedPet: {type: object, required: [kind], properties: {kind: {type: integer}, lives: {type: integer}}}
+    Inherited:
+      type: object
+      properties:
+        pets:
+          type: array
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/InheritedCat"
+            discriminator:
+              propertyName: kind
+    InheritedCat: {anyOf: [{allOf: [{$ref: "#/components/schemas/FixedPet"}, {type: object, properties: {lives: {type: integer}}}]}, {type: "null"}]}
+    FixedPet: {type: object, required: [kind], properties: {kind: {const: cat}, lives: {type: integer}}}
+    Shared:
+      type: object
+      properties:
+        pet:
+          $ref: "#/components/schemas/SharedCat"
+        pets:
+          type: array
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/SharedCat"
+            discriminator:
+              propertyName: kind
+              mapping:
+                cat: "#/components/schemas/SharedCat"
+    SharedCat: {anyOf: [{allOf: [{$ref: "#/components/schemas/Pet"}, {type: object, properties: {lives: {type: integer}}}]}, {type: "null"}]}
+    Rewrapped:
+      type: object
+      properties:
+        pets:
+          type: array
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/RewrappedCat"
+            discriminator:
+              propertyName: kind
+              mapping:
+                cat: "#/components/schemas/RewrappedCat"
+    RewrappedCat: {anyOf: [{$ref: "#/components/schemas/SharedCat"}, {type: "null"}]}
+    Several:
+      type: object
+      properties:
+        pets:
+          type: array
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/SeveralCat"
+            discriminator:
+              propertyName: kind
+              mapping:
+                cat: "#/components/schemas/SeveralCat"
+    SeveralCat: {anyOf: [{allOf: [{$ref: "#/components/schemas/SeveralPet"}, {type: object, properties: {lives: {type: integer}}}]}, {type: "null"}]}
+    SeveralPet: {type: object, required: [kind], properties: {kind: {type: string, enum: [cat, tom]}, lives: {type: integer}}}
+    Referenced:
+      type: object
+      properties:
+        pets:
+          type: array
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/NullableCat"
+            discriminator:
+              propertyName: kind
+              mapping:
+                cat: "#/components/schemas/NullableCat"
+    NullableCat: {anyOf: [{$ref: "#/components/schemas/Cat"}, {type: "null"}]}
+    Cat: {type: object, required: [kind], properties: {kind: {type: string}, lives: {type: integer}}}
+    ReferencedRoot:
+      type: object
+      properties:
+        pet:
+          $ref: "#/components/schemas/AnyTabby"
+    AnyTabby:
+      oneOf:
+        - $ref: "#/components/schemas/NullableTabby"
+      discriminator:
+        propertyName: kind
+        mapping:
+          cat: "#/components/schemas/NullableTabby"
+    NullableTabby: {anyOf: [{$ref: "#/components/schemas/Tabby"}, {type: "null"}]}
+    Tabby: {type: object, required: [kind], properties: {kind: {type: string}, lives: {type: integer}}}
+    Fixed:
+      type: object
+      properties:
+        pets:
+          type: array
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/NullableFixed"
+            discriminator:
+              propertyName: kind
+              mapping:
+                cat: "#/components/schemas/NullableFixed"
+    NullableFixed: {anyOf: [{$ref: "#/components/schemas/FixedPet"}, {type: "null"}]}
+    Nested:
+      type: object
+      properties:
+        pets:
+          type: array
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/WildCat"
+            discriminator:
+              propertyName: kind
+              mapping:
+                cat: "#/components/schemas/WildCat"
+    WildCat: {anyOf: [{$ref: "#/components/schemas/Lion"}, {$ref: "#/components/schemas/Puma"}]}
+    Lion: {type: object, required: [kind], properties: {kind: {type: string}, lives: {type: integer}}}
+    Puma: {type: object, required: [kind], properties: {kind: {type: string}, lives: {type: integer}}}

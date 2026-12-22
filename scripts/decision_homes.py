@@ -802,7 +802,9 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "its tag field admits, without `--use-unmapped-variant-tag-values` (`legacy-mapped-tags-only`); a variant "
             "whose tag field admits several values takes those no mapping key and no other variant claim "
             "(`own-field-values`), a msgspec Struct, which takes one tag, only where they are one or where it has no "
-            "name (an inline variant); a null the tag field admits is no tag at L5"
+            "name (an inline variant); an inline model that `--collapse-root-models` puts in the place of a union's "
+            "one variant takes the mapping keys that name that variant, else its name; a null the tag field admits is "
+            "no tag at L5"
         ),
         homes=(
             Home("model/_decisions/tag_value.py", "field_tag"),

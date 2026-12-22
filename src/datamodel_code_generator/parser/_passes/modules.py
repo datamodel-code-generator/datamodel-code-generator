@@ -40,6 +40,7 @@ from datamodel_code_generator._graph import reach
 from datamodel_code_generator._graph_links import type_children
 from datamodel_code_generator._internal_utils import get_most_of_parent
 from datamodel_code_generator._model_keys import (
+    COLLAPSED_VARIANTS_KEY,
     ModelKey,
     is_fieldless_site,
     is_item_counts_site,
@@ -141,6 +142,7 @@ from datamodel_code_generator.parser._passes._shared import (
     _context_models,
     _derived_models,
     _get_model_module_name,
+    _iter_discriminator_data_types,
     _ModelPositions,
     _named_data_types,
     _nodes_with_paths,
@@ -228,6 +230,7 @@ from datamodel_code_generator.parser._type_overrides import (
 from datamodel_code_generator.python_literal import runtime_expression_imports, stable_repr
 from datamodel_code_generator.reference import ModelResolver, enum_literal_of, schema_path_of
 from datamodel_code_generator.types import (
+    NONE,
     DataType,
     Types,
     _alias_quoted_names,
@@ -1717,6 +1720,8 @@ def collapse_root_models_in_scope(  # noqa: PLR0912, PLR0914, PLR0915
                 if isinstance(field_ := data_type.parent, parser.data_model_field_type):
                     # for field
                     # override empty field by root-type field
+                    if "discriminator" in model_field.extras:
+                        record_collapsed_variant(root_type_model, copied_data_type)
                     graph_builder.set_field_extras(model_field, {**root_type_field.extras, **model_field.extras})
                     if root_type_field.runtime_expression_imports:
                         model_field._set_runtime_expression_imports((
@@ -1813,6 +1818,18 @@ def collapse_root_models_in_scope(  # noqa: PLR0912, PLR0914, PLR0915
                     unused_models.append(root_type_model)
 
     reimport_module_references(parser, module, models, redirected_holders, row="collapse-root-models")
+
+
+def record_collapsed_variant(variant: DataModel, copied: DataType) -> None:
+    """Record ``variant`` on the one model its root type ``copied`` names beside null, which takes its place in a union.
+
+    An inline model has no name to be tagged by, so it takes the tags of the variants it replaces
+    (``_VariantTagFacts.mapped_tags``).
+    """
+    leaves = [leaf for leaf, _, _ in _iter_discriminator_data_types((copied,)) if leaf.type != NONE]
+    if len(leaves) == 1 and (reference := leaves[0].reference) is not None:
+        variants = reference.__dict__.get(COLLAPSED_VARIANTS_KEY, {})
+        reference.__dict__[COLLAPSED_VARIANTS_KEY] = {**variants, id(variant): variant}
 
 
 def inlined_root_discriminator(

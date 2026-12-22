@@ -1,0 +1,34 @@
+openapi: 3.1.0
+info: {title: Discriminated unions of one variant whose model is in another module, version: "1"}
+paths: {}
+components:
+  schemas:
+    owners.Owner:
+      type: object
+      properties:
+        pets:
+          type: array
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/pets.NullableCat"
+            discriminator:
+              propertyName: kind
+              mapping:
+                cat: "#/components/schemas/pets.NullableCat"
+    pets.NullableCat: {anyOf: [{allOf: [{$ref: "#/components/schemas/pets.Pet"}, {type: object, properties: {lives: {type: integer}}}]}, {type: "null"}]}
+    pets.Pet: {type: object, required: [kind], properties: {kind: {type: string}, lives: {type: integer}}}
+    owners.Kennel:
+      type: object
+      properties:
+        pets:
+          type: array
+          items:
+            $ref: "#/components/schemas/pets.AnyDog"
+    pets.AnyDog:
+      oneOf:
+        - $ref: "#/components/schemas/pets.NullableDog"
+      discriminator:
+        propertyName: kind
+        mapping:
+          dog: "#/components/schemas/pets.NullableDog"
+    pets.NullableDog: {anyOf: [{allOf: [{$ref: "#/components/schemas/pets.Pet"}, {type: object, properties: {lives: {type: integer}}}]}, {type: "null"}]}

@@ -34,6 +34,12 @@ REF_BRANCH_SCHEMA_KEY: Final = "_ref_branch_schema"
 A tag the variant takes from a mapping or a schema path is that schema's, as the schema takes it as a variant itself.
 """
 
+COLLAPSED_VARIANTS_KEY: Final = "collapsed_variants"
+"""Records on the `Reference` of a model the root models whose place it took under --collapse-root-models, by id.
+
+Each was the one variant of a discriminated union. An inline model, which has no name to be tagged by, takes their tags.
+"""
+
 ModelKey = NewType("ModelKey", int)
 """The identity of the model a `Reference` names, unlike `id(reference)` never reused within a process."""
 NodeKey = NewType("NodeKey", int)
