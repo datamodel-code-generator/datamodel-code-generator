@@ -31,6 +31,13 @@ class Color(StrEnum):
     green = 'green'
 
 
+class Light(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    color: Color
+
+
 class Order(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -54,3 +61,5 @@ class Order(BaseModel):
     ) = None
     shipped: str | None = None
     stop: Literal['red'] | None = None
+    sent: list[str] | None = None
+    light: Light | None = None

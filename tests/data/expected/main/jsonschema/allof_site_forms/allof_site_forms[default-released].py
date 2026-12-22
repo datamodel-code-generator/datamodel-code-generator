@@ -24,6 +24,10 @@ class Shipped(RootModel[str]):
     root: str
 
 
+class SentItem(RootModel[str]):
+    root: str = Field(..., description='When a part left.')
+
+
 class Size(BaseModel):
     pass
 
@@ -47,6 +51,10 @@ class Color(Enum):
     green = 'green'
 
 
+class Light(BaseModel):
+    color: Color | None
+
+
 class Order(BaseModel):
     size: Size | None = None
     reply: Reply | None = None
@@ -57,3 +65,5 @@ class Order(BaseModel):
     sku_or_number: SkuOrNumber | int | None = None
     shipped: Shipped | None = None
     stop: Color | None = None
+    sent: list[SentItem] | None = None
+    light: Light | None = None

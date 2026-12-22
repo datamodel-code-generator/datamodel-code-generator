@@ -38,10 +38,17 @@ class TagListItem(BaseModel):
     id: int
 
 
+class Fit(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+
+
 class Stock(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
+    fit: Fit | None = None
     size: Annotated[Literal['medium', 'large'] | None, Field(...)]
     spares: list[Literal['medium', 'large'] | None] | None = None
     tags: list[TagListItem] | None = None

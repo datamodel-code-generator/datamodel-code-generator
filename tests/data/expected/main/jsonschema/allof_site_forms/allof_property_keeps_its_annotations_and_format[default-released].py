@@ -47,6 +47,10 @@ class TagList(RootModel[list[TagListItem]]):
     root: list[TagListItem]
 
 
+class Fit(BaseModel):
+    pass
+
+
 class Size(RootModel[Literal['small', 'medium', 'large'] | None]):
     root: Literal['small', 'medium', 'large'] | None = None
 
@@ -56,6 +60,7 @@ class Spare(RootModel[Literal['small', 'medium', 'large'] | None]):
 
 
 class Stock(BaseModel):
+    fit: Fit | None = None
     size: Size
     spares: list[Spare] | None = None
     tags: TagList | None = None

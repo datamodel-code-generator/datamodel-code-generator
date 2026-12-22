@@ -40,6 +40,10 @@ class Color(Enum):
     green = 'green'
 
 
+class Light(Struct):
+    color: Color
+
+
 class Order(Struct):
     size: Size | UnsetType = UNSET
     reply: Reply | UnsetType = UNSET
@@ -56,3 +60,5 @@ class Order(Struct):
     sku_or_number: SkuOrNumber | int | UnsetType = UNSET
     shipped: Annotated[str, Meta(description='The day it left.')] | UnsetType = UNSET
     stop: Stop | UnsetType = UNSET
+    sent: list[str] | UnsetType = UNSET
+    light: Light | UnsetType = UNSET

@@ -92,6 +92,23 @@
           "const": "red"
         }
       ]
+    },
+    "sent": {
+      "type": "array",
+      "items": {
+        "description": "When a part left.",
+        "allOf": [
+          {
+            "type": "string"
+          },
+          {
+            "format": "date-time"
+          }
+        ]
+      }
+    },
+    "light": {
+      "$ref": "#/$defs/Light"
     }
   },
   "$defs": {
@@ -150,6 +167,25 @@
         "red",
         "green"
       ]
+    },
+    "Light": {
+      "type": "object",
+      "required": [
+        "color"
+      ],
+      "properties": {
+        "color": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "allOf": [
+            {
+              "$ref": "#/$defs/Color"
+            }
+          ]
+        }
+      }
     }
   }
 }

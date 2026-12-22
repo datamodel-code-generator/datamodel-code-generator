@@ -41,6 +41,11 @@ class TagListItem(BaseModel):
     id: int
 
 
+class Fit1(StrEnum):
+    wide = 'wide'
+    loose = 'loose'
+
+
 class Size(StrEnum):
     medium = 'medium'
     large = 'large'
@@ -55,6 +60,7 @@ class Stock(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
+    fit: Fit1 | None = None
     size: Size | None
     spares: list[Spares | None] | None = None
     tags: list[TagListItem] | None = None

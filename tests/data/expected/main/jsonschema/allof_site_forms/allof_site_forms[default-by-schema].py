@@ -6,7 +6,15 @@ from __future__ import annotations
 from datetime import date
 from enum import Enum
 
-from pydantic import BaseModel, EmailStr, Field, RootModel, conint, constr
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    EmailStr,
+    Field,
+    RootModel,
+    conint,
+    constr,
+)
 
 
 class Stop(Enum):
@@ -36,6 +44,10 @@ class Color(Enum):
     green = 'green'
 
 
+class Light(BaseModel):
+    color: Color
+
+
 class Order(BaseModel):
     size: Size | None = None
     reply: Reply | None = None
@@ -48,3 +60,5 @@ class Order(BaseModel):
     sku_or_number: constr(pattern=r'^[A-Z]+$', max_length=8) | int | None = None
     shipped: date | None = Field(None, description='The day it left.')
     stop: Stop | None = None
+    sent: list[AwareDatetime] | None = None
+    light: Light | None = None

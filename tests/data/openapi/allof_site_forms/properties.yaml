@@ -61,10 +61,18 @@ components:
         properties:
           id:
             type: integer
+    Fit:
+      nullable: true
+      allOf:
+        - type: string
+          enum: [slim, wide, loose]
+        - enum: [wide, loose]
     Stock:
       type: object
       required: [size]
       properties:
+        fit:
+          $ref: '#/components/schemas/Fit'
         size:
           nullable: true
           allOf:

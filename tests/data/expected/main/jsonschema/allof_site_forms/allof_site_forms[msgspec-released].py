@@ -20,6 +20,9 @@ SkuOrNumber: TypeAlias = Annotated[str, Meta(max_length=8, pattern='^[A-Z]+$')]
 Shipped: TypeAlias = str
 
 
+SentItem: TypeAlias = Annotated[str, Meta(description='When a part left.')]
+
+
 class Size(Struct):
     pass
 
@@ -40,6 +43,10 @@ class Color(Enum):
     green = 'green'
 
 
+class Light(Struct):
+    color: Color | None
+
+
 class Order(Struct):
     size: Size | UnsetType = UNSET
     reply: Reply | UnsetType = UNSET
@@ -50,3 +57,5 @@ class Order(Struct):
     sku_or_number: SkuOrNumber | int | UnsetType = UNSET
     shipped: Shipped | UnsetType = UNSET
     stop: Color | UnsetType = UNSET
+    sent: list[SentItem] | UnsetType = UNSET
+    light: Light | UnsetType = UNSET

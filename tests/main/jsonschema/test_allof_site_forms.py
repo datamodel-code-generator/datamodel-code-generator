@@ -51,6 +51,8 @@ PAYLOADS = (
     '{"shipped": "2026-12-22"}',
     '{"stop": "red"}',
     '{"stop": "green"}',
+    '{"light": {"color": "red"}}',
+    '{"light": {"color": null}}',
 )
 
 
@@ -66,16 +68,20 @@ member read the same allOf the same way:
 
 - An allOf of values is one value, typed as the same keywords written without allOf: the constraints of its members
   are intersected, `enum` and `const` are narrowed to the values every member admits, the one `format` is kept, and the
-  description and examples of the members are kept where the allOf writes none.
-- An allOf of one `$ref` to an enum or a union, beside annotations, is that reference.
+  description and examples of the members are kept where the allOf writes none. It takes null where the schema does: a
+  `nullable` beside an allOf of enums makes the enum nullable, a `type` list with null beside a `$ref` that refuses null
+  does not.
+- An allOf that adds nothing to its one `$ref` to an enum, a union or a value is that reference. Annotations, the `type`
+  of the target and values the target has add nothing; a `nullable` beside an enum or a union makes it nullable.
 - An allOf that needs a model is still a model, and one of a single `$ref` to an object is a subclass at a named schema
   and the referenced class elsewhere. An allOf that cannot be written as one value also keeps its type: where no value
   satisfies every member, a pattern does not run alike on every regular expression engine, a member lists the schemas of
-  tuple items, or `nullable` stands beside one `$ref` to a value.
+  tuple items, or `nullable` stands beside one `$ref` to a value or an array.
 
-A wrapper class that only held such a value is no longer written, a referenced enum that the allOf narrows becomes an
-enum of its own, and a named `$ref` to a union is no longer distributed over the branches of the union. A length beside
-a `format` whose type takes no length is dropped, as it is without allOf.
+A wrapper class that only held such a value is no longer written, and its description goes with it where an array item,
+a map value or a union member has no place for one. A referenced enum that the allOf narrows becomes an enum of its own,
+and a named `$ref` to a union is no longer distributed over the branches of the union. A length beside a `format` whose
+type takes no length is dropped, as it is without allOf.
 
 The option turns on `--keep-allof-member-annotations`, `--intersect-allof-keywords`,
 `--use-site-models-for-constrained-refs`, `--distribute-allof-over-unions`, `--intersect-merged-allof-members`,
@@ -95,7 +101,8 @@ def test_allof_site_forms(output_file: Path, arg_set: str, option_set: str) -> N
     and in default options each position writes a wrapper class of its own. ``Size``, the named allOf of enum members of
     #7825, is a model without fields without the option and the enum of the value both members admit with it.
     ``Reply``, a named ``$ref`` to a union, is that reference with its description; ``shipped`` is the date its member
-    says and ``stop`` narrows ``Color`` to its const.
+    says and ``stop`` narrows ``Color`` to its const. The wrapper of the items of ``sent`` goes with
+    its description.
     """
     run_main_case(
         output_file,
@@ -108,7 +115,8 @@ def test_allof_site_forms(output_file: Path, arg_set: str, option_set: str) -> N
 def test_allof_site_payloads(tmp_path: Path) -> None:
     """Accept with the option what the schema admits at every position, and nothing else (#7825).
 
-    Without the option ``Size`` is a model without fields that rejects ``small``, and ``stop`` accepts ``green``.
+    Without the option ``Size`` is a model without fields that rejects ``small``, ``stop`` accepts ``green``, and the
+    required ``Light.color`` accepts null, which its ``type`` lists and ``Color`` refuses.
     """
     schema = json.loads((DATA / "positions.json").read_text(encoding="utf-8"))
     validator = validator_for(schema)(schema)

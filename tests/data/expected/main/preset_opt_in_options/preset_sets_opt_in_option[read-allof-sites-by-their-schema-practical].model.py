@@ -7,7 +7,14 @@ from datetime import date
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    StringConstraints,
+)
 from typing_extensions import TypeAliasType
 
 StockAdditionalProperty = TypeAliasType(
@@ -18,6 +25,13 @@ StockAdditionalProperty = TypeAliasType(
 class Color(StrEnum):
     red = 'red'
     green = 'green'
+
+
+class Light(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    color: Color
 
 
 class Order(BaseModel):
@@ -44,3 +58,5 @@ class Order(BaseModel):
     shipped: date | None = None
     """The day it left."""
     stop: Literal['red'] | None = None
+    sent: list[AwareDatetime] | None = None
+    light: Light | None = None

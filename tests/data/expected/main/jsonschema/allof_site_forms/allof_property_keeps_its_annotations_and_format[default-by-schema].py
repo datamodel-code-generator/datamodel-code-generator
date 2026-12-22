@@ -41,6 +41,15 @@ class TagList(RootModel[list[TagListItem]]):
     root: list[TagListItem]
 
 
+class Fit1(Enum):
+    wide = 'wide'
+    loose = 'loose'
+
+
+class Fit(RootModel[Fit1 | None]):
+    root: Fit1 | None
+
+
 class Size(Enum):
     medium = 'medium'
     large = 'large'
@@ -52,6 +61,7 @@ class Spares(Enum):
 
 
 class Stock(BaseModel):
+    fit: Fit | None = None
     size: Size | None
     spares: list[Spares | None] | None = None
     tags: TagList | None = None
