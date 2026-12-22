@@ -1,0 +1,35 @@
+[[change]]
+id = "msgspec-fixed-tuple-unions-decode"
+category = "crash-fix"
+title = "A msgspec union of a fixed tuple and a bounded member decodes"
+summary = "With an option that writes fixed tuples (`--use-tuple-for-closed-arrays`, `--use-tuple-for-fixed-length-arrays` or `--use-tuple-for-fixed-items`), a union of a tuple and a member with a number constraint or a length, such as `tuple[str, int] | Annotated[int, Meta(ge=1)]`, crashed the Python interpreter when msgspec built a decoder for it. The member is now written without the constraints that crash (`tuple[str, int] | int`), a warning names them, and a value outside them decodes. Its `pattern` stays, its description and title leave with the constraints, and an alias used on its own keeps all of them. A union with `Any` stays as it was, unless an alias written without its constraints would leave it two different maps or arrays, which msgspec refuses."
+refs = ["#8399"]
+kind = "default-output"
+action = "none"
+affects = { output_model_types = ["msgspec.Struct"], options = ["--use-tuple-for-closed-arrays", "--use-tuple-for-fixed-length-arrays", "--use-tuple-for-fixed-items"] }
+source = "release-note"
+covers = [
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[collapse_root_models].invalid.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[collapse_root_models].py",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[collapse_root_models].valid.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[collapse_root_models].warnings.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[fixed_items].invalid.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[fixed_items].py",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[fixed_items].valid.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[fixed_items].warnings.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[lists].invalid.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[lists].py",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[lists].valid.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[lists].warnings.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[reuse_model].invalid.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[reuse_model].py",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[reuse_model].valid.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[reuse_model].warnings.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[tuples].invalid.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[tuples].py",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[tuples].valid.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions[tuples].warnings.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions_modular.decoded.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions_modular.warnings.txt",
+    "main/jsonschema/msgspec_union_shared_bounds/msgspec_fixed_tuple_unions_modular/",
+]

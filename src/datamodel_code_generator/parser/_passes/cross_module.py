@@ -119,6 +119,13 @@ class CrossModuleHost(ReimportHost, GenerationStoreHost, Protocol):
         """Build a model with ``factory``, a model class or a model factory, for the run's target Python."""
 
 
+class CrashingUnionHost(Protocol):
+    """The field whose union members ``drop_crashing_constraints`` writes without constraints."""
+
+    def _type_without_crashing_constraints(self) -> DataType | None:
+        """Return the type to write in place of the field's, or None to leave the field."""
+
+
 class FlattenAcrossModulesHost(CrossModuleHost, FlattenHost, Protocol):
     """What making a model of any module declare the fields of its bases reads and writes of the parser."""
 
@@ -426,6 +433,30 @@ def import_enum_member_literal_classes(parser: CrossModuleHost, run: CrossModule
                 parser._graph_builder.name_enum_member_literal_class(data_type, enum_class)
 
 
+def drop_crashing_constraints(parser: CrossModuleHost, run: CrossModuleRun) -> None:
+    """Write the union members that crash msgspec beside a fixed tuple without the constraints it crashes on.
+
+    The aliases go first, until none changes, so a union that names one reads what it wrote. A changed field is read
+    again: a member written out of an alias may hold another such union.
+    """
+    sites = [(ctx, model, field) for ctx in run.contexts for model in ctx.models for field in model.fields]
+    keyed = {id(ctx): module_member_keys(parser, ctx.models, row="members") for ctx in run.contexts}
+    for aliases in (True, False):
+        pending = group = [site for site in sites if site[1].IS_ALIAS is aliases]
+        while pending:
+            changed = []
+            for ctx, model, field in pending:
+                union: CrashingUnionHost = field
+                if (written := union._type_without_crashing_constraints()) is None:
+                    continue
+                changed.append((ctx, model, field))
+                parser._graph_builder.replace_field_type(field, written)
+                target = ModuleImportTarget.of(parser.imports, ctx, run)
+                by = ImportProducer("drop-crashing-constraints", model)
+                import_references(parser, target, model, written.all_data_types, members=keyed[id(ctx)], producer=by)
+            pending = group if aliases and changed else changed
+
+
 def _bases_beside_generic(
     parser: CrossModuleHost, model: DataModel, default_import: Import | None
 ) -> list[BaseClassDataType]:
@@ -533,7 +564,6 @@ def apply_generic_base_class(parser: CrossModuleHost, run: CrossModuleRun) -> No
             parser._import_cycle_seeds.base_class_module,
         )
     ]
-    first_root_file_path = first_root_target_models[0].file_path
 
     base_class_ref = Reference(path=GENERIC_BASE_CLASS_PATH, name=GENERIC_BASE_CLASS_NAME)
 
@@ -552,15 +582,16 @@ def apply_generic_base_class(parser: CrossModuleHost, run: CrossModuleRun) -> No
 
     original_base_class = parser.data_model_type.BASE_CLASS
     original_import = Import.from_full_path(original_base_class) if original_base_class else None
-    base_class_model.file_path = first_root_file_path
+    base_class_model.file_path = first_root_target_models[0].file_path
     parser._generic_base_model = base_class_model
-    parser._graph_builder.set_module_models(first_root_models, [base_class_model, *first_root_models])
-    parser._graph_builder.register_model(base_class_model)
+    builder = parser._graph_builder
+    builder.set_module_models(first_root_models, [base_class_model, *first_root_models])
+    builder.register_model(base_class_model)
     if parser.keep_bases_beside_generic_base_class:
         kept = [base for model in all_target_models for base in _bases_beside_generic(parser, model, original_import)]
         bound_names = _bound_names(run, base_class_model, kept, original_import)
         if (name := _unbound_generic_name(base_class_ref.name, bound_names)) != base_class_ref.name:
-            parser._graph_builder.rename_model(base_class_model, reference_name=name, scheme="imported-name")
+            builder.rename_model(base_class_model, reference_name=name, scheme="imported-name")
 
     base_class_dt = BaseClassDataType(type=base_class_ref.name, reference=base_class_ref)
 
@@ -571,7 +602,7 @@ def apply_generic_base_class(parser: CrossModuleHost, run: CrossModuleRun) -> No
                 model._additional_imports = [i for i in additional_imports if i != original_import]
             if inherits_one_of(model, all_target_models):
                 continue
-            parser._graph_builder.set_base_classes(
+            builder.set_base_classes(
                 model, _bases_with_generic(model, base_class_dt, _bases_beside_generic(parser, model, original_import))
             )
         if module != first_root_module and original_import:

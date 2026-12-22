@@ -8,7 +8,7 @@ from __future__ import annotations
 from ast import literal_eval
 from fractions import Fraction
 from functools import wraps
-from itertools import chain
+from itertools import chain, takewhile
 from math import gcd, lcm
 from operator import is_not, itemgetter
 from types import MappingProxyType
@@ -109,7 +109,7 @@ from datamodel_code_generator.model.imports import (
     IMPORT_MSGSPEC_UNSET,
     IMPORT_MSGSPEC_UNSETTYPE,
 )
-from datamodel_code_generator.model.type_alias import TypeAliasBase, _alias_value
+from datamodel_code_generator.model.type_alias import TypeAliasBase, _alias_links, _alias_value
 from datamodel_code_generator.model.types import DataTypeManager as _DataTypeManager
 from datamodel_code_generator.python_literal import (
     PythonCode,
@@ -120,6 +120,7 @@ from datamodel_code_generator.python_literal import (
 )
 from datamodel_code_generator.reference import FieldNameResolver, ModelType, field_origin_of, named_schema_location
 from datamodel_code_generator.types import (
+    ANY,
     NONE,
     DataType,
     Types,
@@ -146,8 +147,8 @@ UNSET = _UNSET()
 
 _ANNOTATED_CONSTRAINTS_CONTEXT: object = Sentinel("_ANNOTATED_CONSTRAINTS_CONTEXT")
 _UNCONSTRAINED_UNION_MEMBERS_KEY = "_unconstrained_union_members"
-_NO_UNCONSTRAINED_MEMBERS: tuple[frozenset[Any], ...] = (frozenset(), frozenset(), frozenset(), frozenset())
-"""The kinds, keywords, integer keywords and implied constraints of a field without union members left unconstrained."""
+_NO_UNCONSTRAINED_MEMBERS: tuple[frozenset[Any], ...] = (frozenset(),) * 5
+"""The kinds, keywords, integer keywords, implied and crashing constraints of a field that leaves none unconstrained."""
 _BOUND_SIDES: Mapping[str, str] = MappingProxyType({"ge": "ge", "gt": "ge", "le": "le", "lt": "le"})
 """The side of each ``Meta`` bound, which the integer check of a union reads at the bounds the schema writes."""
 
@@ -1912,43 +1913,33 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
             )
         )
 
-    def _union_leaves(
-        self,
-        member: DataType,
-        spread: tuple[tuple[DataType, DataModelField], ...] = (),
-        constraints: tuple[tuple[str, Any], ...] = (),
-        seen: frozenset[int] = frozenset(),
-        schema_constraints: tuple[tuple[str, Any], ...] = (),
-    ) -> Iterator[_UnionLeaf]:
+    def _union_leaves(self, member: DataType, *, settled: bool = False) -> Iterator[_UnionLeaf]:
         """Yield the types msgspec decodes a union member as, with their types without aliases and Meta constraints.
 
         A member is an alias chain ending in a scalar or a Literal of one type; msgspec spreads an alias of a union,
         or of a type and None, into the union that names it, so the members of such an alias count as its own.
-        Other members yield nothing. The members of the aliases are walked with a stack of their own, in order, so
-        a chain of aliases of any length is read.
+        A container is a leaf without a kind, and other members yield nothing. The members of the aliases are walked
+        with a stack of their own, in order, so a chain of any length is read, ``settled`` also through reused aliases.
         """
-        pending = [_LeafRead(member, spread, constraints, seen, schema_constraints)]
+        pending = [_LeafRead(member, (), (), frozenset(), ())]
         while pending:
-            inner_reads, leaves = self._union_leaf_step(*pending.pop())
+            inner_reads, leaves = self._union_leaf_step(pending.pop(), settled=settled)
             yield from leaves
             pending.extend(reversed(inner_reads))
 
-    def _union_leaf_step(
-        self,
-        member: DataType,
-        spread: tuple[tuple[DataType, DataModelField], ...],
-        constraints: tuple[tuple[str, Any], ...],
-        seen: frozenset[int],
-        schema_constraints: tuple[tuple[str, Any], ...],
-    ) -> tuple[list[_LeafRead], tuple[_UnionLeaf, ...]]:
-        """Return the members of the alias of a union that ``member`` names, to read in its place, or its leaves.
+    def _union_leaf_step(self, read: _LeafRead, *, settled: bool) -> tuple[list[_LeafRead], tuple[_UnionLeaf, ...]]:
+        """Return the members of the alias of a union that a member names, to read in its place, or its leaves.
 
-        The alias chain of ``member`` ends in the alias that msgspec spreads, whose members are read with the
+        The alias chain of the member ends in the alias that msgspec spreads, whose members are read with the
         constraints of the chain where it has one member, or in the type the member decodes as (``_union_leaves``).
         """
+        member, spread, constraints, seen, schema_constraints = read
         data_type = member
         while (reference := data_type.reference) is not None:
             source = reference.source
+            if settled and isinstance(source, TypeAliasBase) and not source.fields:
+                data_type = source.base_classes[0]
+                continue
             if (
                 data_type.is_optional
                 or not isinstance(source, TypeAliasBase)
@@ -1980,9 +1971,9 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
                     for inner in members
                 ], ()
             data_type = alias_field.data_type
-        if (
-            data_type.data_types or data_type.is_optional or data_type.enum_member_literals or data_type._is_container  # noqa: SLF001
-        ):
+        if data_type._is_container:  # noqa: SLF001
+            return [], (_UnionLeaf(spread, member, "", data_type, constraints, schema_constraints),)
+        if data_type.data_types or data_type.is_optional or data_type.enum_member_literals:
             return [], ()
         if isinstance(data_type, _MetaType):
             keywords: dict[str, Any] = data_type.meta_keywords
@@ -2024,7 +2015,7 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         if (leaf := dropped.get(id(member))) is not None:
             if leaf.covered:
                 return []
-            return [self._meta_member(leaf.base, leaf.meta) if leaf.meta else self._bare_member(leaf.base)]
+            return [self._written_as(leaf.base, leaf.meta)]
         if (alias_field := spread.get(id(member))) is None:
             copied = self._copy_data_type(member)
             for nested in copied.all_data_types:
@@ -2040,17 +2031,14 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
             members.append(self.data_type.__class__(type=NONE))
         return members
 
-    def _bare_member(self, base: DataType) -> DataType:
-        """Return a union member written as the type of ``base`` without ``Meta``."""
-        if isinstance(base, _MetaType):
+    def _written_as(self, base: DataType, meta: tuple[tuple[str, Any], ...]) -> DataType:
+        """Return a union member written as the type of ``base`` with the ``Meta`` constraints ``meta``, if any."""
+        if not meta and not isinstance(base, _MetaType):
+            return self._copy_data_type(base)
+        if not meta:
             return self.data_type.__class__(type=base.type, import_=base.import_)
-        return self._copy_data_type(base)
-
-    @staticmethod
-    def _meta_member(base: DataType, meta: tuple[tuple[str, Any], ...]) -> DataType:
-        """Return a union member written as the type of ``base`` with the ``Meta`` constraints ``meta``."""
         return base._context_class("MsgspecMetaMemberType", _MetaType)(  # noqa: SLF001
-            type=base.type, import_=base.import_, meta_keywords=dict(meta)
+            type=base.type, import_=base.import_, meta_keywords=dict(reversed(meta))
         )
 
     @staticmethod
@@ -2139,7 +2127,7 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
             slots = list(self._union_members(data_type))
             leaves: dict[str, list[_UnionLeaf]] = {}
             for _, _, member in slots:
-                for leaf in self._union_leaves(member):
+                for leaf in filter(lambda leaf: leaf.kind, self._union_leaves(member)):
                     leaves.setdefault(leaf.kind, []).append(leaf)
             dropped, integers, kept = self._conflicting_leaves(leaves, arithmetic)
             implied |= kept
@@ -2161,6 +2149,59 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         return changed or bool(kinds or integer_keywords)
 
     @override
+    def _type_without_crashing_constraints(self) -> DataType | None:
+        """Return the type without the union member constraints that msgspec misreads beside a fixed tuple, if any.
+
+        msgspec (0.18.0 to 0.23.0) reads the items of the tuple, stored before every constraint but ``pattern``, as if
+        they came after, so beside ``Meta(ge=1)`` it takes a pointer for the number of items; the size of ``tuple[()]``
+        and a constraint stored as 0 change places unseen. It builds no member beside Any, so that union stays, unless
+        an alias the type names changed before: two arrays or maps that were equal may differ now, which it refuses.
+        """
+        named = reach(
+            self.data_type.all_data_types,
+            lambda node: [held for *_, value in _alias_links(node) for held in value.all_data_types],
+            key=id,
+        )
+        alias_changed = any(
+            vars(node.parent or node).get(_UNCONSTRAINED_UNION_MEMBERS_KEY, _NO_UNCONSTRAINED_MEMBERS)[-1]
+            for node in named
+            if node.parent is not self
+        )
+        dropped: dict[int, _UnionLeaf] = {}
+        staying: set[int] = set()
+        unions = [node for node in self.data_type.all_data_types if node.is_union and not node.is_tuple]
+        for union in unions[::-1] if any(node.is_tuple for node in named) else ():
+            members = [member for child in union.data_types for member in self._non_none_members(child)]
+            leaves = [leaf for member in members for leaf in self._union_leaves(member, settled=True)]
+            read = list(takewhile(lambda leaf: leaf.kind != ANY, leaves))
+            maps = [leaf.base in MAPPINGS for leaf in read if not leaf.kind]
+            if len(read) < len(leaves) and not (alias_changed and len(maps) > len(set(maps))):
+                staying.update(id(inner) for inner in union.all_data_types)
+            crashing = {
+                id(leaf.member): leaf._replace(meta=tuple(item for item in leaf.constraints if item[0] == "pattern"))
+                for leaf in leaves
+                if {name for name, _ in leaf.constraints} - {"pattern"}
+            }
+            sizes = {leaf.base.tuple_item_count for leaf in leaves if leaf.base.is_tuple}
+            misread = sizes != {0} or any(
+                value + (name == "gt") - (name == "lt") if leaf.kind == "int" else value or name in {"gt", "lt"}
+                for leaf in crashing.values()
+                for name, value in {*leaf.constraints} - {*leaf.meta}
+            )
+            if sizes and misread and id(union) not in staying:
+                dropped.update(crashing)
+        if not dropped:
+            return None
+        lost = {item for leaf in dropped.values() for item in {*leaf.constraints} - {*leaf.meta}}
+        self._record_unconstrained_union_members((), (), (), crashing=lost)
+        spread = {id(member): alias for leaf in dropped.values() for member, alias in leaf.spread}
+        written = {
+            id(member): self.data_type.__class__(data_types=self._unconstrained_members(member, dropped, spread))
+            for member in [(*leaf.spread, (leaf.member, None))[0][0] for leaf in dropped.values()]
+        }
+        return _copy_data_type(self.data_type, replacements=written)
+
+    @override
     def inherit_unconstrained_union_members(self, source: DataModelFieldBase) -> None:
         """Take over the union members written without constraints from a field whose type this field inlines.
 
@@ -2175,21 +2216,19 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         keywords: Collection[str],
         integer_keywords: Collection[str],
         implied: Collection[tuple[str, Any]] = (),
+        crashing: Collection[tuple[str, Any]] = (),
     ) -> None:
         """Record the kinds and the Meta keywords of the union members this field is written without.
 
-        ``implied`` are the constraints that the union keeps for every member of a kind in their place.
+        ``implied`` are the constraints that the union keeps for every member of a kind in their place, and
+        ``crashing`` the ones msgspec crashes on beside a fixed tuple.
         """
-        if not kinds and not integer_keywords:
+        if not kinds and not integer_keywords and not crashing:
             return
-        recorded_kinds, recorded_keywords, recorded_integer_keywords, recorded_implied = self.__dict__.get(
-            _UNCONSTRAINED_UNION_MEMBERS_KEY, _NO_UNCONSTRAINED_MEMBERS
-        )
-        self.__dict__[_UNCONSTRAINED_UNION_MEMBERS_KEY] = (
-            recorded_kinds | frozenset(kinds),
-            recorded_keywords | frozenset(keywords),
-            recorded_integer_keywords | frozenset(integer_keywords),
-            recorded_implied | frozenset(implied),
+        recorded = self.__dict__.get(_UNCONSTRAINED_UNION_MEMBERS_KEY, _NO_UNCONSTRAINED_MEMBERS)
+        self.__dict__[_UNCONSTRAINED_UNION_MEMBERS_KEY] = tuple(
+            held | frozenset(added)
+            for held, added in zip(recorded, (kinds, keywords, integer_keywords, implied, crashing), strict=True)
         )
         self.invalidate_semantic_caches()
 
@@ -2232,15 +2271,16 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
                 "msgspec checks multiple_of on float by a floating-point remainder, which rejects multiples of "
                 f"{represent_python_value(inexact.value)} that floats only approximate"
             )
-        kinds, union_keywords, integer_keywords, implied = self.__dict__.get(
+        kinds, union_keywords, integer_keywords, implied, crashing = self.__dict__.get(
             _UNCONSTRAINED_UNION_MEMBERS_KEY, _NO_UNCONSTRAINED_MEMBERS
         )
+        kept = implied - crashing
         if kinds:
             reasons.append(
                 f"msgspec checks all {', '.join(sorted(kinds))} members of a union against the constraints of each "
                 f"of them, so {', '.join(sorted(union_keywords))} of one member would reject values another "
                 "member accepts"
-                + (f", and it keeps {_meta_keywords_text(implied)}, which every member implies" if implied else "")
+                + (f", and it keeps {_meta_keywords_text(kept)}, which every member implies" if kept else "")
             )
         if integer_keywords:
             reasons.append(
@@ -2248,11 +2288,17 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
                 f"{', '.join(sorted(integer_keywords))} of the int member would reject integers the float member "
                 "accepts"
             )
+        if crashing:
+            reasons.append(
+                "msgspec crashes the interpreter when it builds a decoder for a union of a fixed tuple and a member "
+                f"with a number constraint or a length, so the union does not check {_meta_keywords_text(crashing)}"
+            )
         if not reasons:
             return None
         return self._generated_without_constraints(
             "; ".join(reasons),
             len(untaken | frozenset(beyond) | union_keywords | integer_keywords)
+            + len(crashing)
             + len(unjoined)
             + (inexact is not None)
             + (0 if overridden is None else cast("int", overridden.value)),

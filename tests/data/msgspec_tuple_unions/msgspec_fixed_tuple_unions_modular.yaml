@@ -1,0 +1,47 @@
+openapi: 3.1.0
+info:
+  title: Unions of a fixed tuple across modules
+  version: "1"
+paths: {}
+components:
+  schemas:
+    a.Item:
+      type: object
+      properties:
+        name:
+          type: string
+      required: [name]
+    a.ItemPair:
+      type: array
+      prefixItems:
+        - $ref: '#/components/schemas/a.Item'
+        - type: integer
+      minItems: 2
+      items: false
+    a.Positive:
+      type: integer
+      minimum: 1
+    a.Items:
+      type: object
+      additionalProperties:
+        $ref: '#/components/schemas/a.Item'
+      minProperties: 1
+    a.ItemsOrPositive:
+      anyOf:
+        - $ref: '#/components/schemas/a.Items'
+        - $ref: '#/components/schemas/a.Positive'
+    a.Size:
+      anyOf:
+        - $ref: '#/components/schemas/a.ItemPair'
+        - $ref: '#/components/schemas/a.Positive'
+    b.Box:
+      type: object
+      properties:
+        size:
+          $ref: '#/components/schemas/a.Size'
+        spread:
+          anyOf:
+            - $ref: '#/components/schemas/a.ItemPair'
+            - $ref: '#/components/schemas/a.ItemsOrPositive'
+        kept_alone:
+          $ref: '#/components/schemas/a.ItemsOrPositive'
