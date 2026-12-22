@@ -439,7 +439,8 @@ def drop_crashing_constraints(parser: CrossModuleHost, run: CrossModuleRun) -> N
     The aliases go first, until none changes, so a union that names one reads what it wrote. A changed field is read
     again: a member written out of an alias may hold another such union.
     """
-    sites = [(ctx, model, field) for ctx in run.contexts for model in ctx.models for field in model.fields]
+    if not (sites := [(ctx, model, field) for ctx in run.contexts for model in ctx.models for field in model.fields]):
+        return
     keyed = {id(ctx): module_member_keys(parser, ctx.models, row="members") for ctx in run.contexts}
     for aliases in (True, False):
         pending = group = [site for site in sites if site[1].IS_ALIAS is aliases]
