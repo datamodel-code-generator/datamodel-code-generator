@@ -104,6 +104,28 @@ class Text(RootModel[str | None]):
     root: str | None
 
 
+class Person(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    name: str
+
+
+class Staff(Person):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    level: int
+
+
+class Party(RootModel[Person | str]):
+    root: Person | str
+
+
+class Crew(RootModel[Staff | str]):
+    root: Staff | str
+
+
 class References(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -237,4 +259,26 @@ class References(BaseModel):
     ) = None
     alias_or_integer: (
         int | Annotated[str, StringConstraints(min_length=1, max_length=8)] | None
+    ) = None
+    owner_named: Person | Annotated[str, StringConstraints(min_length=3)] | None = None
+    owner: Person | Annotated[str, StringConstraints(min_length=3)] | None = None
+    owner_items: (
+        list[Person | Annotated[str, StringConstraints(min_length=3)]] | None
+    ) = None
+    owner_by_key: (
+        dict[str, Person | Annotated[str, StringConstraints(min_length=3)]] | None
+    ) = None
+    owner_or_other: (
+        Person | Annotated[str, StringConstraints(min_length=3)] | bool | None
+    ) = None
+    keeper_named: Staff | Annotated[str, StringConstraints(min_length=3)] | None = None
+    keeper: Staff | Annotated[str, StringConstraints(min_length=3)] | None = None
+    keeper_items: (
+        list[Staff | Annotated[str, StringConstraints(min_length=3)]] | None
+    ) = None
+    keeper_by_key: (
+        dict[str, Staff | Annotated[str, StringConstraints(min_length=3)]] | None
+    ) = None
+    keeper_or_other: (
+        Staff | Annotated[str, StringConstraints(min_length=3)] | bool | None
     ) = None

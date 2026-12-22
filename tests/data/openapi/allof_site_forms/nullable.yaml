@@ -1,0 +1,47 @@
+openapi: 3.0.3
+info:
+  title: Null of an allOf and of what it names
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Dial:
+      nullable: true
+      oneOf:
+        - {type: string}
+        - {type: integer}
+    ShortDial:
+      allOf: [{$ref: '#/components/schemas/Dial'}]
+      maxLength: 5
+    Caller:
+      type: object
+      required: [contact, named, contacts]
+      properties:
+        contact:
+          description: how to reach the customer
+          maxLength: 5
+          allOf: [{$ref: '#/components/schemas/Dial'}]
+        named: {$ref: '#/components/schemas/ShortDial'}
+        contacts:
+          type: array
+          items:
+            maxLength: 5
+            allOf: [{$ref: '#/components/schemas/Dial'}]
+        line:
+          allOf: [{$ref: '#/components/schemas/Line'}]
+          maxLength: 5
+          nullable: false
+        minutes:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/Months'
+              - type: object
+                additionalProperties: {type: integer}
+                nullable: true
+    Line:
+      oneOf:
+        - {type: string}
+        - {type: integer}
+    Months:
+      type: object

@@ -166,6 +166,30 @@ class Alias(RootModel[Nick]):
     root: Nick = Field(..., description='An earlier name.', examples=['Al'])
 
 
+class Person(BaseModel):
+    name: str
+
+
+class Staff(Person):
+    level: int
+
+
+class Party(RootModel[Person | str]):
+    root: Person | str
+
+
+class Crew(RootModel[Staff | str]):
+    root: Staff | str
+
+
+class Owner(RootModel[Person | constr(min_length=3)]):
+    root: Person | constr(min_length=3)
+
+
+class Keeper(RootModel[Staff | constr(min_length=3)]):
+    root: Staff | constr(min_length=3)
+
+
 class References(BaseModel):
     paint_named: Paint | None = None
     paint: Color | None = Field(None, description='The paint.')
@@ -257,3 +281,13 @@ class References(BaseModel):
     aliases: list[Nick] | None = None
     alias_by_key: dict[str, Nick] | None = None
     alias_or_integer: Nick | int | None = None
+    owner_named: Owner | None = None
+    owner: Person | constr(min_length=3) | None = None
+    owner_items: list[Person | constr(min_length=3)] | None = None
+    owner_by_key: dict[str, Person | constr(min_length=3)] | None = None
+    owner_or_other: Person | constr(min_length=3) | bool | None = None
+    keeper_named: Keeper | None = None
+    keeper: Staff | constr(min_length=3) | None = None
+    keeper_items: list[Staff | constr(min_length=3)] | None = None
+    keeper_by_key: dict[str, Staff | constr(min_length=3)] | None = None
+    keeper_or_other: Staff | constr(min_length=3) | bool | None = None

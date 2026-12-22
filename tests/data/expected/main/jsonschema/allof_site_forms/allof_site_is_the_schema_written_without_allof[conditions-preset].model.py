@@ -90,6 +90,10 @@ class Code(RootModel[str]):
     root: str
 
 
+class Key(RootModel[int | str]):
+    root: int | str
+
+
 class Conditions(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -124,3 +128,14 @@ class Conditions(BaseModel):
     zone_items: list[Annotated[str, StringConstraints(max_length=4)]] | None = None
     zone_by_key: dict[str, ZoneByKeyAdditionalProperty] | None = None
     zone_or_other: int | Annotated[str, StringConstraints(max_length=4)] | None = None
+    handle_named: int | Annotated[str, StringConstraints(min_length=3)] | None = None
+    handle: int | Annotated[str, StringConstraints(min_length=3)] | None = None
+    handle_items: list[int | Annotated[str, StringConstraints(min_length=3)]] | None = (
+        None
+    )
+    handle_by_key: (
+        dict[str, int | Annotated[str, StringConstraints(min_length=3)]] | None
+    ) = None
+    handle_or_other: (
+        int | Annotated[str, StringConstraints(min_length=3)] | bool | None
+    ) = None

@@ -1,0 +1,9 @@
+{"contact": null, "named": null, "contacts": [null]}: accepts
+{"contact": "abc", "named": 7, "contacts": ["abc", 7]}: accepts
+{"contact": "abcdef", "named": 7, "contacts": []}: rejects
+{"contact": 7, "named": 7, "contacts": ["abcdef"]}: rejects
+{"contact": 7, "named": 7, "contacts": [], "line": "abc", "minutes": [{"may": 1}]}: accepts
+{"contact": 7, "named": 7, "contacts": [], "line": "abcdef"}: rejects
+{"contact": 7, "named": 7, "contacts": [], "line": null}: rejects
+{"contact": 7, "named": 7, "contacts": [], "minutes": [{"may": "x"}]}: rejects
+{"contact": 7, "named": 7, "contacts": [], "minutes": [null]}: rejects

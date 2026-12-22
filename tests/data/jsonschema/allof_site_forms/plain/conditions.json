@@ -334,6 +334,78 @@
           "type": "integer"
         }
       ]
+    },
+    "handle_named": {
+      "$ref": "#/$defs/Handle"
+    },
+    "handle": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "string",
+          "not": {
+            "const": "root"
+          },
+          "minLength": 3
+        }
+      ]
+    },
+    "handle_items": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string",
+            "not": {
+              "const": "root"
+            },
+            "minLength": 3
+          }
+        ]
+      }
+    },
+    "handle_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string",
+            "not": {
+              "const": "root"
+            },
+            "minLength": 3
+          }
+        ]
+      }
+    },
+    "handle_or_other": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "not": {
+                "const": "root"
+              },
+              "minLength": 3
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
     }
   },
   "$defs": {
@@ -377,6 +449,19 @@
       "else": {
         "pattern": "^[a-z]"
       }
+    },
+    "Key": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "string",
+          "not": {
+            "const": "root"
+          }
+        }
+      ]
     },
     "Labels": {
       "type": "array",
@@ -436,6 +521,20 @@
         "pattern": "^[a-z]"
       },
       "maxLength": 4
+    },
+    "Handle": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "string",
+          "not": {
+            "const": "root"
+          },
+          "minLength": 3
+        }
+      ]
     }
   }
 }

@@ -64,8 +64,45 @@ ADDED_KEYWORDS: dict[str, dict[str, tuple[object, object]]] = {
         "ranks": (["a", "b"], ["a"]),
         "user": ("anna", "annabel"),
         "zone": ("Main", "Mainland"),
+        "handle": ("abc", "ab"),
+    },
+    "unions": {
+        "address": ("abc", "ab"),
+        "limit": (10, 9),
+        "extent": ("long", "longer"),
+        "remark": ("long", "longer"),
+        "word": ("abc", 7),
+        "contact": ("abc", []),
+    },
+    "references": {
+        "owner": ({"name": "a"}, "ab"),
+        "keeper": ({"name": "a", "level": 1}, "ab"),
+    },
+    "maps": {
+        "marked": ({"a": "x"}, {}),
+        "short": ({"a": "x"}, {"a": "x", "b": "y"}),
+        "keyed": ({"ab": "x"}, {"b": "x"}),
+        "coded": ({"a": "abc"}, {"a": "abcd"}),
+        "listed": ({"a": "x"}, {"a": 1}),
+        "widened": ({"a": "abc"}, {"a": None}),
+    },
+    "objects": {
+        "limits": ({"cpu": 1}, {"cpu": "x"}),
+        "quota": ({"cpu": 1}, {"cpu": "x"}),
+        "options": ({"cpu": 1}, {}),
+        "totals": ({"cpu": 1}, {}),
+        "matched": ({"cpu": 1}, {"cpu": "x"}),
+        "stored": ({"cpu": 1}, {}),
+    },
+    "counts": {
+        "tagged": ({"a": "x"}, {}),
+        "ranged": ({"a": "x"}, {}),
+        "bounded": ({"a": "x"}, {}),
+        "filled": ({"a": "x"}, {}),
     },
 }
+BESIDE = ("unions", "maps", "objects")
+"""The rules whose allOf sites stand in ``beside/``."""
 RULE_PAYLOADS = (
     '{"route": {"kind": "y", "b": "1"}}',
     '{"route": {"kind": "x", "a": "1"}}',
@@ -90,20 +127,33 @@ member read the same allOf the same way:
   description and examples of the members are kept where the allOf writes none. It takes null where the schema does: a
   `nullable` beside an allOf of enums makes the enum nullable, a `type` list with null beside a `$ref` that refuses null
   does not.
+- The bounds, `type`, `propertyNames` and `additionalProperties` beside the allOf are read as one more member of it. A
+  `minLength` beside an allOf of a `$ref` to a union bounds the string branch of the union, and a `minProperties` beside
+  one of a `$ref` to a map bounds that map. A branch that is a `$ref` to a model stays that model, and a union that is
+  `nullable` keeps its null. A bound is not read this way beside a union with an `enum` or `const` branch or a model
+  written in the branch, nor beside a `format`: the site keeps its type.
+- An allOf of maps and open objects (`type: object` without properties) is one map: a `$ref` to an open object and a
+  member that writes `additionalProperties` are the map of these values, and a `$ref` to a map beside one to an open
+  object is the reference to that map. A member that is an allOf of maps itself is not read. A union does not check
+  the number of keys that stands beside the allOf, as in the schema written without it, but one that a member writes.
+- A `contains`, `not`, `if`, `then` or `else` does not keep the keywords beside it from being read. The types do not
+  check these five; with `--generate-schema-validators`, whose validators read them, such an allOf keeps its type.
 - An allOf that adds nothing to its one `$ref` to an enum, a union or a value is that reference. Annotations, the `type`
   of the target and values the target has add nothing; a `nullable` beside an enum or a union makes it nullable.
 - An allOf that needs a model is still a model, and one of a single `$ref` to an object is a subclass at a named schema
   and the referenced class elsewhere. An allOf that cannot be written as one value also keeps its type: where no value
   satisfies every member, a pattern does not run alike on every regular expression engine, a member lists the schemas of
-  tuple items, an `enum` or `const` lists arrays beside an array, the `items` beside the `$ref` of a member do not
-  combine with those of the array it names, or `nullable` stands beside one `$ref` to a value or an array. A bound
-  beside a `$ref` to an array keeps the type too where the output does not check it (a standard library dataclass, a
-  TypedDict) or writes it beside the reference (msgspec, type aliases).
+  tuple items, two members write a `contains`, `not` or `if`, an `enum` or `const` lists arrays beside an array, the
+  `items` beside the `$ref` of a member do not combine with those of the array it names, or `nullable` stands beside one
+  `$ref` to a value or an array. A bound beside a `$ref` to an array keeps the type too where the output does not check
+  it (a standard library dataclass, a TypedDict) or writes it beside the reference (msgspec, type aliases).
 
 A wrapper class that only held such a value is no longer written, and its description goes with it where an array item,
-a map value or a union member has no place for one. A referenced enum that the allOf narrows becomes an enum of its own,
-and a named `$ref` to a union is no longer distributed over the branches of the union. A length beside a `format` whose
-type takes no length is dropped, as it is without allOf.
+a map value or a union member has no place for one. The class of a named schema can go too: a named allOf of an open
+object and `additionalProperties` was a model and is now a `dict` where it is used, so its name can no longer be
+imported. A referenced enum that the allOf narrows becomes an enum of its own, and a named `$ref` to a union is no
+longer distributed over the branches of the union. A length beside a `format` whose type takes no length is dropped, as
+it is without allOf.
 
 The option turns on `--keep-allof-member-annotations`, `--intersect-allof-keywords`,
 `--use-site-models-for-constrained-refs`, `--distribute-allof-over-unions`, `--intersect-merged-allof-members`,
@@ -148,7 +198,13 @@ def test_allof_adds_its_keywords_at_every_position(tmp_path: Path, rule: str) ->
     """Check what an allOf adds to its ``$ref`` at a named schema, a property, an item, a map value and a union member.
 
     Each form of ``ADDED_KEYWORDS`` gets one value the schema admits and one it refuses for the added keyword.
-    ``conditions`` has a ``$ref`` to an array with a ``contains`` or to a string with a ``not`` or an ``if`` (#8371).
+    ``conditions`` has a ``$ref`` to an array with a ``contains``, to a string with a ``not`` or an ``if``, or to a
+    union with such a branch (#8371), ``unions`` a bound or a ``type`` beside an allOf of a ``$ref`` to a union (#8385),
+    ``maps`` a count, key names or a tighter value beside one to a map (#8386) and ``objects`` an open object beside
+    what types it as a map (#8387). The count of a map in a union is not checked, as in the schema written without
+    allOf, but in ``counts``: there a member or the ``$ref`` has it, and a union checks it too. The forms of
+    ``references`` have a ``minLength`` beside a union of a model and a string, which the released item applies to the
+    model too.
     """
     payloads = [
         json.dumps(payload)
@@ -163,9 +219,58 @@ def test_allof_adds_its_keywords_at_every_position(tmp_path: Path, rule: str) ->
         )
     ]
     assert_output(
-        _verdicts(tmp_path, DATA / "allof" / f"{rule}.json", rule.capitalize(), payloads),
+        _verdicts(
+            tmp_path, DATA / ("beside" if rule in BESIDE else "allof") / f"{rule}.json", rule.capitalize(), payloads
+        ),
         name="verdicts",
     )
+
+
+@pytest.mark.parametrize("arg_set", ["default", "preset"])
+@pytest.mark.parametrize("rule", BESIDE)
+def test_keywords_beside_an_allof_are_a_member_of_it(tmp_path: Path, rule: str, arg_set: str) -> None:
+    """Type the keywords beside an allOf as the same schema written without it, at every position (#8385, #8386, #8387).
+
+    ``plain/`` has the keywords of ``beside/`` in the map or in the branches of the union that admit them, so the two
+    runs are one output (``model``). ``Contact`` repeats the types of the union its ``$ref`` names, so it stays that
+    reference. ``Widened`` admits a null value that the map its ``$ref`` names refuses, so it has the values of
+    that map. ``Listed`` and ``Stored`` are a ``$ref`` beside one to an open object, which adds nothing, so they are
+    that ``$ref``.
+    """
+    for form in ("beside", "plain"):
+        run_main_case(
+            tmp_path / f"{form}.py",
+            DATA / form / f"{rule}.json",
+            "jsonschema",
+            [*ARG_SETS[arg_set], *COMMON_ARGS, OPTION],
+            name="model",
+        )
+
+
+def test_allof_of_a_nullable_union_takes_null(tmp_path: Path) -> None:
+    """Keep the null of the union that an allOf bounds, at a named schema, a property and an item (#8385).
+
+    ``line`` says ``nullable: false`` and ``minutes`` has a nullable member beside a ``$ref`` that refuses null, so
+    neither takes null.
+    """
+    source = API_DATA / "nullable.yaml"
+    called = {"contact": 7, "named": 7, "contacts": []}
+    payloads = (
+        {"contact": None, "named": None, "contacts": [None]},
+        {"contact": "abc", "named": 7, "contacts": ["abc", 7]},
+        {"contact": "abcdef", "named": 7, "contacts": []},
+        {"contact": 7, "named": 7, "contacts": ["abcdef"]},
+        called | {"line": "abc", "minutes": [{"may": 1}]},
+        called | {"line": "abcdef"},
+        called | {"line": None},
+        called | {"minutes": [{"may": "x"}]},
+        called | {"minutes": [None]},
+    )
+    output_path = tmp_path / "model.py"
+    run_main_case(output_path, source, "openapi", [*ARG_SETS["preset"], *COMMON_ARGS, OPTION], name="model")
+    with _generated_model(output_path, "allof_site_forms_nullable_union", "Caller") as model:
+        verdicts = [f"{json.dumps(order)}: {_word(_accepts(model, json.dumps(order)))}\n" for order in payloads]
+    assert_output("".join(verdicts), name="verdicts")
 
 
 def _verdicts(tmp_path: Path, source: Path, model_name: str, payloads: Iterable[str]) -> str:
@@ -259,7 +364,8 @@ def test_allof_site_is_the_schema_written_without_allof(tmp_path: Path, pair: st
     described allOf (``Alias``), and a ``$ref`` to a string and to base64 text beside a length. From ``Shade`` on, what
     stands beside the ``$ref`` adds nothing to it (its ``type``, its values in another order, a ``format`` or length
     every value has), so it stays the reference. ``Codes`` has the item length that a member writes beside its ``$ref``
-    to an array, and ``Trim`` an ``enum`` without the null of the string it narrows. ``keys`` writes such forms as
+    to an array, and ``Trim`` an ``enum`` without the null of the string it narrows. ``Owner`` and ``Keeper`` have a
+    length beside a union of a model and a string, which only the string takes. ``keys`` writes such forms as
     ``propertyNames``. ``conditions`` has a bound beside a ``contains``, ``not`` or ``if`` of the target, of the allOf
     or of a member (#8371), and in ``Ranks`` a ``contains`` that counts every item. ``api`` has the OpenAPI 3.0 forms: a
     ``$ref`` beside ``nullable`` on the allOf and in a member, with and without the ``type``, a ``format`` beside an
@@ -339,6 +445,26 @@ def test_allof_sites_that_are_no_single_value_are_kept(tmp_path: Path) -> None:
                 [*ARG_SETS["preset"], *COMMON_ARGS, option],
                 name="model",
             )
+
+
+def test_allof_keywords_that_leave_the_site_as_it_is(tmp_path: Path) -> None:
+    """Leave the allOf whose keywords need a model, add nothing or cannot be one member of it as released.
+
+    ``both`` writes a ``not`` beside that of ``Login``, ``closed`` admits no key of an open object, ``needed`` and
+    ``pet`` need a model, ``matched`` types some keys only, ``named`` has properties, ``either`` has an enum in a branch
+    and ``typed`` a model that its ``type`` refuses, ``plain`` repeats the ``type`` of its ``$ref`` and ``nullable``
+    takes a null that its ``$ref`` refuses. ``tagged`` and ``spelled`` are the map with the count or key names of their
+    member already, ``unkeyed`` closes an open object and ``untyped`` admits every value but objects of other sizes. The
+    options that the option implies give the same output (``model``).
+    """
+    for run, option in (("implied", "--keep-allof-member-annotations"), ("by-schema", OPTION)):
+        run_main_case(
+            tmp_path / f"{run}.py",
+            DATA / "kept_keywords.json",
+            "jsonschema",
+            [*ARG_SETS["preset"], *COMMON_ARGS, option],
+            name="model",
+        )
 
 
 @pytest.mark.parametrize("output_model_type", ["dataclasses.dataclass", "typing.TypedDict", "msgspec.Struct"])

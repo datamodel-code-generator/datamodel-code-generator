@@ -83,6 +83,10 @@ class Code(RootModel[str]):
     root: str
 
 
+class Key(RootModel[int | str]):
+    root: int | str
+
+
 class Labels(RootModel[list[str]]):
     root: list[str] = Field(..., max_length=3)
 
@@ -105,6 +109,10 @@ class User(RootModel[constr(max_length=4)]):
 
 class Zone(RootModel[constr(max_length=4)]):
     root: constr(max_length=4)
+
+
+class Handle(RootModel[int | constr(min_length=3)]):
+    root: int | constr(min_length=3)
 
 
 class Conditions(BaseModel):
@@ -138,3 +146,8 @@ class Conditions(BaseModel):
     zone_items: list[constr(max_length=4)] | None = None
     zone_by_key: dict[str, constr(max_length=4)] | None = None
     zone_or_other: constr(max_length=4) | int | None = None
+    handle_named: Handle | None = None
+    handle: int | constr(min_length=3) | None = None
+    handle_items: list[int | constr(min_length=3)] | None = None
+    handle_by_key: dict[str, int | constr(min_length=3)] | None = None
+    handle_or_other: int | constr(min_length=3) | bool | None = None

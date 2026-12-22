@@ -1,0 +1,443 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Objects",
+  "type": "object",
+  "properties": {
+    "limits_named": {
+      "$ref": "#/$defs/Limits"
+    },
+    "limits": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Settings"
+        }
+      ],
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "limits_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Settings"
+          }
+        ],
+        "additionalProperties": {
+          "type": "integer"
+        }
+      }
+    },
+    "limits_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Settings"
+          }
+        ],
+        "additionalProperties": {
+          "type": "integer"
+        }
+      }
+    },
+    "limits_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Settings"
+            }
+          ],
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "quota_named": {
+      "$ref": "#/$defs/Quota"
+    },
+    "quota": {
+      "allOf": [
+        {
+          "type": "object"
+        },
+        {
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      ],
+      "description": "By name."
+    },
+    "quota_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "object"
+          },
+          {
+            "additionalProperties": {
+              "type": "integer"
+            }
+          }
+        ],
+        "description": "By name."
+      }
+    },
+    "quota_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "object"
+          },
+          {
+            "additionalProperties": {
+              "type": "integer"
+            }
+          }
+        ],
+        "description": "By name."
+      }
+    },
+    "quota_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "object"
+            },
+            {
+              "additionalProperties": {
+                "type": "integer"
+              }
+            }
+          ],
+          "description": "By name."
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "options_named": {
+      "$ref": "#/$defs/Options"
+    },
+    "options": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Settings"
+        }
+      ],
+      "minProperties": 1
+    },
+    "options_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Settings"
+          }
+        ],
+        "minProperties": 1
+      }
+    },
+    "options_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Settings"
+          }
+        ],
+        "minProperties": 1
+      }
+    },
+    "options_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Settings"
+            }
+          ],
+          "minProperties": 1
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "totals_named": {
+      "$ref": "#/$defs/Totals"
+    },
+    "totals": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Counts"
+        },
+        {
+          "$ref": "#/$defs/Some"
+        }
+      ]
+    },
+    "totals_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Counts"
+          },
+          {
+            "$ref": "#/$defs/Some"
+          }
+        ]
+      }
+    },
+    "totals_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Counts"
+          },
+          {
+            "$ref": "#/$defs/Some"
+          }
+        ]
+      }
+    },
+    "totals_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Counts"
+            },
+            {
+              "$ref": "#/$defs/Some"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "matched_named": {
+      "$ref": "#/$defs/Matched"
+    },
+    "matched": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Settings"
+        },
+        {
+          "patternProperties": {
+            "^c": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "matched_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Settings"
+          },
+          {
+            "patternProperties": {
+              "^c": {
+                "type": "integer"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "matched_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Settings"
+          },
+          {
+            "patternProperties": {
+              "^c": {
+                "type": "integer"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "matched_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Settings"
+            },
+            {
+              "patternProperties": {
+                "^c": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "stored_named": {
+      "$ref": "#/$defs/Stored"
+    },
+    "stored": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Settings"
+        },
+        {
+          "$ref": "#/$defs/Some"
+        }
+      ]
+    },
+    "stored_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Settings"
+          },
+          {
+            "$ref": "#/$defs/Some"
+          }
+        ]
+      }
+    },
+    "stored_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Settings"
+          },
+          {
+            "$ref": "#/$defs/Some"
+          }
+        ]
+      }
+    },
+    "stored_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Settings"
+            },
+            {
+              "$ref": "#/$defs/Some"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Settings": {
+      "type": "object"
+    },
+    "Counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "Some": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "Limits": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Settings"
+        }
+      ],
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "Quota": {
+      "allOf": [
+        {
+          "type": "object"
+        },
+        {
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      ],
+      "description": "By name."
+    },
+    "Options": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Settings"
+        }
+      ],
+      "minProperties": 1
+    },
+    "Totals": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Counts"
+        },
+        {
+          "$ref": "#/$defs/Some"
+        }
+      ]
+    },
+    "Matched": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Settings"
+        },
+        {
+          "patternProperties": {
+            "^c": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "Stored": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Settings"
+        },
+        {
+          "$ref": "#/$defs/Some"
+        }
+      ]
+    }
+  }
+}

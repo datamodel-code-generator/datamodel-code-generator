@@ -58,3 +58,13 @@
 {"zone_items": ["Mainland"]}: schema rejects, released accepts, by-schema rejects
 {"zone_by_key": {"a": "Mainland"}}: schema rejects, released accepts, by-schema rejects
 {"zone_or_other": "Mainland"}: schema rejects, released accepts, by-schema rejects
+{"handle_named": "abc"}: schema accepts, released rejects, by-schema accepts
+{"handle": "abc"}: schema accepts, released accepts, by-schema accepts
+{"handle_items": ["abc"]}: schema accepts, released accepts, by-schema accepts
+{"handle_by_key": {"a": "abc"}}: schema accepts, released accepts, by-schema accepts
+{"handle_or_other": "abc"}: schema accepts, released accepts, by-schema accepts
+{"handle_named": "ab"}: schema rejects, released rejects, by-schema rejects
+{"handle": "ab"}: schema rejects, released accepts, by-schema rejects
+{"handle_items": ["ab"]}: schema rejects, released accepts, by-schema rejects
+{"handle_by_key": {"a": "ab"}}: schema rejects, released accepts, by-schema rejects
+{"handle_or_other": "ab"}: schema rejects, released accepts, by-schema rejects

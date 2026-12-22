@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Objects",
+  "type": "object",
+  "properties": {
+    "limits_named": {
+      "$ref": "#/$defs/Limits"
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "limits_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer"
+        }
+      }
+    },
+    "limits_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer"
+        }
+      }
+    },
+    "limits_or_other": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "quota_named": {
+      "$ref": "#/$defs/Quota"
+    },
+    "quota": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "description": "By name."
+    },
+    "quota_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "description": "By name."
+      }
+    },
+    "quota_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "description": "By name."
+      }
+    },
+    "quota_or_other": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "By name."
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "options_named": {
+      "$ref": "#/$defs/Options"
+    },
+    "options": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "options_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "minProperties": 1
+      }
+    },
+    "options_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1
+      }
+    },
+    "options_or_other": {
+      "anyOf": [
+        {
+          "type": "object",
+          "minProperties": 1
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "totals_named": {
+      "$ref": "#/$defs/Totals"
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "minProperties": 1
+    },
+    "totals_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "minProperties": 1
+      }
+    },
+    "totals_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "minProperties": 1
+      }
+    },
+    "totals_or_other": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "minProperties": 1
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "matched_named": {
+      "$ref": "#/$defs/Matched"
+    },
+    "matched": {
+      "type": "object",
+      "patternProperties": {
+        "^c": {
+          "type": "integer"
+        }
+      }
+    },
+    "matched_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "patternProperties": {
+          "^c": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "matched_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "patternProperties": {
+          "^c": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "matched_or_other": {
+      "anyOf": [
+        {
+          "type": "object",
+          "patternProperties": {
+            "^c": {
+              "type": "integer"
+            }
+          }
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "stored_named": {
+      "$ref": "#/$defs/Stored"
+    },
+    "stored": {
+      "$ref": "#/$defs/Some"
+    },
+    "stored_items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Some"
+      }
+    },
+    "stored_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Some"
+      }
+    },
+    "stored_or_other": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Some"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Settings": {
+      "type": "object"
+    },
+    "Counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "Some": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "Limits": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "Quota": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "description": "By name."
+    },
+    "Options": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "Totals": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "minProperties": 1
+    },
+    "Matched": {
+      "type": "object",
+      "patternProperties": {
+        "^c": {
+          "type": "integer"
+        }
+      }
+    },
+    "Stored": {
+      "$ref": "#/$defs/Some"
+    }
+  }
+}

@@ -1,0 +1,395 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Unions",
+  "type": "object",
+  "properties": {
+    "address_named": {
+      "$ref": "#/$defs/Address"
+    },
+    "address": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Port"
+        }
+      ],
+      "minLength": 3
+    },
+    "address_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Port"
+          }
+        ],
+        "minLength": 3
+      }
+    },
+    "address_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Port"
+          }
+        ],
+        "minLength": 3
+      }
+    },
+    "address_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Port"
+            }
+          ],
+          "minLength": 3
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "limit_named": {
+      "$ref": "#/$defs/Limit"
+    },
+    "limit": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Port"
+        }
+      ],
+      "minimum": 10
+    },
+    "limit_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Port"
+          }
+        ],
+        "minimum": 10
+      }
+    },
+    "limit_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Port"
+          }
+        ],
+        "minimum": 10
+      }
+    },
+    "limit_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Port"
+            }
+          ],
+          "minimum": 10
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "extent_named": {
+      "$ref": "#/$defs/Extent"
+    },
+    "extent": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Size"
+        }
+      ],
+      "maxLength": 4,
+      "description": "The extent."
+    },
+    "extent_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Size"
+          }
+        ],
+        "maxLength": 4,
+        "description": "The extent."
+      }
+    },
+    "extent_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Size"
+          }
+        ],
+        "maxLength": 4,
+        "description": "The extent."
+      }
+    },
+    "extent_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Size"
+            }
+          ],
+          "maxLength": 4,
+          "description": "The extent."
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "remark_named": {
+      "$ref": "#/$defs/Remark"
+    },
+    "remark": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Note"
+        }
+      ],
+      "maxLength": 4
+    },
+    "remark_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Note"
+          }
+        ],
+        "maxLength": 4
+      }
+    },
+    "remark_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Note"
+          }
+        ],
+        "maxLength": 4
+      }
+    },
+    "remark_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Note"
+            }
+          ],
+          "maxLength": 4
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "word_named": {
+      "$ref": "#/$defs/Word"
+    },
+    "word": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Port"
+        }
+      ],
+      "type": "string"
+    },
+    "word_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Port"
+          }
+        ],
+        "type": "string"
+      }
+    },
+    "word_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Port"
+          }
+        ],
+        "type": "string"
+      }
+    },
+    "word_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Port"
+            }
+          ],
+          "type": "string"
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "contact_named": {
+      "$ref": "#/$defs/Contact"
+    },
+    "contact": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Port"
+        }
+      ],
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "contact_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Port"
+          }
+        ],
+        "type": [
+          "integer",
+          "string"
+        ]
+      }
+    },
+    "contact_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Port"
+          }
+        ],
+        "type": [
+          "integer",
+          "string"
+        ]
+      }
+    },
+    "contact_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Port"
+            }
+          ],
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Port": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Size": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Note": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Address": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Port"
+        }
+      ],
+      "minLength": 3
+    },
+    "Limit": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Port"
+        }
+      ],
+      "minimum": 10
+    },
+    "Extent": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Size"
+        }
+      ],
+      "maxLength": 4,
+      "description": "The extent."
+    },
+    "Remark": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Note"
+        }
+      ],
+      "maxLength": 4
+    },
+    "Word": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Port"
+        }
+      ],
+      "type": "string"
+    },
+    "Contact": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Port"
+        }
+      ],
+      "type": [
+        "integer",
+        "string"
+      ]
+    }
+  }
+}

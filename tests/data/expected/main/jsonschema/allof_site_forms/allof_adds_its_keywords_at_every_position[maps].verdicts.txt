@@ -1,0 +1,60 @@
+{"marked_named": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"marked": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"marked_items": [{"a": "x"}]}: schema accepts, released accepts, by-schema accepts
+{"marked_by_key": {"a": {"a": "x"}}}: schema accepts, released accepts, by-schema accepts
+{"marked_or_other": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"marked_named": {}}: schema rejects, released rejects, by-schema rejects
+{"marked": {}}: schema rejects, released accepts, by-schema rejects
+{"marked_items": [{}]}: schema rejects, released accepts, by-schema rejects
+{"marked_by_key": {"a": {}}}: schema rejects, released accepts, by-schema rejects
+{"marked_or_other": {}}: schema rejects, released accepts, by-schema accepts
+{"short_named": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"short": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"short_items": [{"a": "x"}]}: schema accepts, released accepts, by-schema accepts
+{"short_by_key": {"a": {"a": "x"}}}: schema accepts, released accepts, by-schema accepts
+{"short_or_other": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"short_named": {"a": "x", "b": "y"}}: schema rejects, released rejects, by-schema rejects
+{"short": {"a": "x", "b": "y"}}: schema rejects, released accepts, by-schema rejects
+{"short_items": [{"a": "x", "b": "y"}]}: schema rejects, released accepts, by-schema rejects
+{"short_by_key": {"a": {"a": "x", "b": "y"}}}: schema rejects, released accepts, by-schema rejects
+{"short_or_other": {"a": "x", "b": "y"}}: schema rejects, released accepts, by-schema accepts
+{"keyed_named": {"ab": "x"}}: schema accepts, released accepts, by-schema accepts
+{"keyed": {"ab": "x"}}: schema accepts, released accepts, by-schema accepts
+{"keyed_items": [{"ab": "x"}]}: schema accepts, released accepts, by-schema accepts
+{"keyed_by_key": {"a": {"ab": "x"}}}: schema accepts, released accepts, by-schema accepts
+{"keyed_or_other": {"ab": "x"}}: schema accepts, released accepts, by-schema accepts
+{"keyed_named": {"b": "x"}}: schema rejects, released accepts, by-schema rejects
+{"keyed": {"b": "x"}}: schema rejects, released accepts, by-schema rejects
+{"keyed_items": [{"b": "x"}]}: schema rejects, released accepts, by-schema rejects
+{"keyed_by_key": {"a": {"b": "x"}}}: schema rejects, released accepts, by-schema rejects
+{"keyed_or_other": {"b": "x"}}: schema rejects, released accepts, by-schema rejects
+{"coded_named": {"a": "abc"}}: schema accepts, released accepts, by-schema accepts
+{"coded": {"a": "abc"}}: schema accepts, released accepts, by-schema accepts
+{"coded_items": [{"a": "abc"}]}: schema accepts, released accepts, by-schema accepts
+{"coded_by_key": {"a": {"a": "abc"}}}: schema accepts, released accepts, by-schema accepts
+{"coded_or_other": {"a": "abc"}}: schema accepts, released accepts, by-schema accepts
+{"coded_named": {"a": "abcd"}}: schema rejects, released rejects, by-schema rejects
+{"coded": {"a": "abcd"}}: schema rejects, released accepts, by-schema rejects
+{"coded_items": [{"a": "abcd"}]}: schema rejects, released accepts, by-schema rejects
+{"coded_by_key": {"a": {"a": "abcd"}}}: schema rejects, released accepts, by-schema rejects
+{"coded_or_other": {"a": "abcd"}}: schema rejects, released accepts, by-schema rejects
+{"listed_named": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"listed": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"listed_items": [{"a": "x"}]}: schema accepts, released accepts, by-schema accepts
+{"listed_by_key": {"a": {"a": "x"}}}: schema accepts, released accepts, by-schema accepts
+{"listed_or_other": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"listed_named": {"a": 1}}: schema rejects, released accepts, by-schema rejects
+{"listed": {"a": 1}}: schema rejects, released accepts, by-schema rejects
+{"listed_items": [{"a": 1}]}: schema rejects, released accepts, by-schema rejects
+{"listed_by_key": {"a": {"a": 1}}}: schema rejects, released accepts, by-schema rejects
+{"listed_or_other": {"a": 1}}: schema rejects, released accepts, by-schema rejects
+{"widened_named": {"a": "abc"}}: schema accepts, released accepts, by-schema accepts
+{"widened": {"a": "abc"}}: schema accepts, released accepts, by-schema accepts
+{"widened_items": [{"a": "abc"}]}: schema accepts, released accepts, by-schema accepts
+{"widened_by_key": {"a": {"a": "abc"}}}: schema accepts, released accepts, by-schema accepts
+{"widened_or_other": {"a": "abc"}}: schema accepts, released accepts, by-schema accepts
+{"widened_named": {"a": null}}: schema rejects, released accepts, by-schema rejects
+{"widened": {"a": null}}: schema rejects, released rejects, by-schema rejects
+{"widened_items": [{"a": null}]}: schema rejects, released rejects, by-schema rejects
+{"widened_by_key": {"a": {"a": null}}}: schema rejects, released rejects, by-schema rejects
+{"widened_or_other": {"a": null}}: schema rejects, released rejects, by-schema rejects

@@ -6243,20 +6243,33 @@ member read the same allOf the same way:
   description and examples of the members are kept where the allOf writes none. It takes null where the schema does: a
   `nullable` beside an allOf of enums makes the enum nullable, a `type` list with null beside a `$ref` that refuses null
   does not.
+- The bounds, `type`, `propertyNames` and `additionalProperties` beside the allOf are read as one more member of it. A
+  `minLength` beside an allOf of a `$ref` to a union bounds the string branch of the union, and a `minProperties` beside
+  one of a `$ref` to a map bounds that map. A branch that is a `$ref` to a model stays that model, and a union that is
+  `nullable` keeps its null. A bound is not read this way beside a union with an `enum` or `const` branch or a model
+  written in the branch, nor beside a `format`: the site keeps its type.
+- An allOf of maps and open objects (`type: object` without properties) is one map: a `$ref` to an open object and a
+  member that writes `additionalProperties` are the map of these values, and a `$ref` to a map beside one to an open
+  object is the reference to that map. A member that is an allOf of maps itself is not read. A union does not check
+  the number of keys that stands beside the allOf, as in the schema written without it, but one that a member writes.
+- A `contains`, `not`, `if`, `then` or `else` does not keep the keywords beside it from being read. The types do not
+  check these five; with `--generate-schema-validators`, whose validators read them, such an allOf keeps its type.
 - An allOf that adds nothing to its one `$ref` to an enum, a union or a value is that reference. Annotations, the `type`
   of the target and values the target has add nothing; a `nullable` beside an enum or a union makes it nullable.
 - An allOf that needs a model is still a model, and one of a single `$ref` to an object is a subclass at a named schema
   and the referenced class elsewhere. An allOf that cannot be written as one value also keeps its type: where no value
   satisfies every member, a pattern does not run alike on every regular expression engine, a member lists the schemas of
-  tuple items, an `enum` or `const` lists arrays beside an array, the `items` beside the `$ref` of a member do not
-  combine with those of the array it names, or `nullable` stands beside one `$ref` to a value or an array. A bound
-  beside a `$ref` to an array keeps the type too where the output does not check it (a standard library dataclass, a
-  TypedDict) or writes it beside the reference (msgspec, type aliases).
+  tuple items, two members write a `contains`, `not` or `if`, an `enum` or `const` lists arrays beside an array, the
+  `items` beside the `$ref` of a member do not combine with those of the array it names, or `nullable` stands beside one
+  `$ref` to a value or an array. A bound beside a `$ref` to an array keeps the type too where the output does not check
+  it (a standard library dataclass, a TypedDict) or writes it beside the reference (msgspec, type aliases).
 
 A wrapper class that only held such a value is no longer written, and its description goes with it where an array item,
-a map value or a union member has no place for one. A referenced enum that the allOf narrows becomes an enum of its own,
-and a named `$ref` to a union is no longer distributed over the branches of the union. A length beside a `format` whose
-type takes no length is dropped, as it is without allOf.
+a map value or a union member has no place for one. The class of a named schema can go too: a named allOf of an open
+object and `additionalProperties` was a model and is now a `dict` where it is used, so its name can no longer be
+imported. A referenced enum that the allOf narrows becomes an enum of its own, and a named `$ref` to a union is no
+longer distributed over the branches of the union. A length beside a `format` whose type takes no length is dropped, as
+it is without allOf.
 
 The option turns on `--keep-allof-member-annotations`, `--intersect-allof-keywords`,
 `--use-site-models-for-constrained-refs`, `--distribute-allof-over-unions`, `--intersect-merged-allof-members`,

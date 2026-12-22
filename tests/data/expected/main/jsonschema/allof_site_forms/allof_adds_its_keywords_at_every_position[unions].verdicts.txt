@@ -1,0 +1,60 @@
+{"address_named": "abc"}: schema accepts, released accepts, by-schema accepts
+{"address": "abc"}: schema accepts, released accepts, by-schema accepts
+{"address_items": ["abc"]}: schema accepts, released accepts, by-schema accepts
+{"address_by_key": {"a": "abc"}}: schema accepts, released accepts, by-schema accepts
+{"address_or_other": "abc"}: schema accepts, released accepts, by-schema accepts
+{"address_named": "ab"}: schema rejects, released rejects, by-schema rejects
+{"address": "ab"}: schema rejects, released accepts, by-schema rejects
+{"address_items": ["ab"]}: schema rejects, released accepts, by-schema rejects
+{"address_by_key": {"a": "ab"}}: schema rejects, released accepts, by-schema rejects
+{"address_or_other": "ab"}: schema rejects, released accepts, by-schema rejects
+{"limit_named": 10}: schema accepts, released accepts, by-schema accepts
+{"limit": 10}: schema accepts, released accepts, by-schema accepts
+{"limit_items": [10]}: schema accepts, released accepts, by-schema accepts
+{"limit_by_key": {"a": 10}}: schema accepts, released accepts, by-schema accepts
+{"limit_or_other": 10}: schema accepts, released accepts, by-schema accepts
+{"limit_named": 9}: schema rejects, released rejects, by-schema rejects
+{"limit": 9}: schema rejects, released accepts, by-schema rejects
+{"limit_items": [9]}: schema rejects, released accepts, by-schema rejects
+{"limit_by_key": {"a": 9}}: schema rejects, released accepts, by-schema rejects
+{"limit_or_other": 9}: schema rejects, released accepts, by-schema rejects
+{"extent_named": "long"}: schema accepts, released accepts, by-schema accepts
+{"extent": "long"}: schema accepts, released accepts, by-schema accepts
+{"extent_items": ["long"]}: schema accepts, released accepts, by-schema accepts
+{"extent_by_key": {"a": "long"}}: schema accepts, released accepts, by-schema accepts
+{"extent_or_other": "long"}: schema accepts, released accepts, by-schema accepts
+{"extent_named": "longer"}: schema rejects, released rejects, by-schema rejects
+{"extent": "longer"}: schema rejects, released accepts, by-schema rejects
+{"extent_items": ["longer"]}: schema rejects, released accepts, by-schema rejects
+{"extent_by_key": {"a": "longer"}}: schema rejects, released accepts, by-schema rejects
+{"extent_or_other": "longer"}: schema rejects, released accepts, by-schema rejects
+{"remark_named": "long"}: schema accepts, released accepts, by-schema accepts
+{"remark": "long"}: schema accepts, released accepts, by-schema accepts
+{"remark_items": ["long"]}: schema accepts, released accepts, by-schema accepts
+{"remark_by_key": {"a": "long"}}: schema accepts, released accepts, by-schema accepts
+{"remark_or_other": "long"}: schema accepts, released accepts, by-schema accepts
+{"remark_named": "longer"}: schema rejects, released rejects, by-schema rejects
+{"remark": "longer"}: schema rejects, released accepts, by-schema rejects
+{"remark_items": ["longer"]}: schema rejects, released accepts, by-schema rejects
+{"remark_by_key": {"a": "longer"}}: schema rejects, released accepts, by-schema rejects
+{"remark_or_other": "longer"}: schema rejects, released accepts, by-schema rejects
+{"word_named": "abc"}: schema accepts, released accepts, by-schema accepts
+{"word": "abc"}: schema accepts, released accepts, by-schema accepts
+{"word_items": ["abc"]}: schema accepts, released accepts, by-schema accepts
+{"word_by_key": {"a": "abc"}}: schema accepts, released accepts, by-schema accepts
+{"word_or_other": "abc"}: schema accepts, released accepts, by-schema accepts
+{"word_named": 7}: schema rejects, released rejects, by-schema rejects
+{"word": 7}: schema rejects, released accepts, by-schema rejects
+{"word_items": [7]}: schema rejects, released accepts, by-schema rejects
+{"word_by_key": {"a": 7}}: schema rejects, released accepts, by-schema rejects
+{"word_or_other": 7}: schema rejects, released accepts, by-schema rejects
+{"contact_named": "abc"}: schema accepts, released accepts, by-schema accepts
+{"contact": "abc"}: schema accepts, released accepts, by-schema accepts
+{"contact_items": ["abc"]}: schema accepts, released accepts, by-schema accepts
+{"contact_by_key": {"a": "abc"}}: schema accepts, released accepts, by-schema accepts
+{"contact_or_other": "abc"}: schema accepts, released accepts, by-schema accepts
+{"contact_named": []}: schema rejects, released rejects, by-schema rejects
+{"contact": []}: schema rejects, released rejects, by-schema rejects
+{"contact_items": [[]]}: schema rejects, released rejects, by-schema rejects
+{"contact_by_key": {"a": []}}: schema rejects, released rejects, by-schema rejects
+{"contact_or_other": []}: schema rejects, released rejects, by-schema rejects

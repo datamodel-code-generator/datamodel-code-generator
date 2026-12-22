@@ -1,0 +1,40 @@
+{"tagged_named": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"tagged": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"tagged_items": [{"a": "x"}]}: schema accepts, released accepts, by-schema accepts
+{"tagged_by_key": {"a": {"a": "x"}}}: schema accepts, released accepts, by-schema accepts
+{"tagged_or_other": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"tagged_named": {}}: schema rejects, released accepts, by-schema rejects
+{"tagged": {}}: schema rejects, released accepts, by-schema rejects
+{"tagged_items": [{}]}: schema rejects, released accepts, by-schema rejects
+{"tagged_by_key": {"a": {}}}: schema rejects, released accepts, by-schema rejects
+{"tagged_or_other": {}}: schema rejects, released accepts, by-schema rejects
+{"ranged_named": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"ranged": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"ranged_items": [{"a": "x"}]}: schema accepts, released accepts, by-schema accepts
+{"ranged_by_key": {"a": {"a": "x"}}}: schema accepts, released accepts, by-schema accepts
+{"ranged_or_other": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"ranged_named": {}}: schema rejects, released accepts, by-schema rejects
+{"ranged": {}}: schema rejects, released accepts, by-schema rejects
+{"ranged_items": [{}]}: schema rejects, released accepts, by-schema rejects
+{"ranged_by_key": {"a": {}}}: schema rejects, released accepts, by-schema rejects
+{"ranged_or_other": {}}: schema rejects, released accepts, by-schema rejects
+{"bounded_named": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"bounded": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"bounded_items": [{"a": "x"}]}: schema accepts, released accepts, by-schema accepts
+{"bounded_by_key": {"a": {"a": "x"}}}: schema accepts, released accepts, by-schema accepts
+{"bounded_or_other": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"bounded_named": {}}: schema rejects, released accepts, by-schema rejects
+{"bounded": {}}: schema rejects, released rejects, by-schema rejects
+{"bounded_items": [{}]}: schema rejects, released rejects, by-schema rejects
+{"bounded_by_key": {"a": {}}}: schema rejects, released rejects, by-schema rejects
+{"bounded_or_other": {}}: schema rejects, released rejects, by-schema rejects
+{"filled_named": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"filled": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"filled_items": [{"a": "x"}]}: schema accepts, released accepts, by-schema accepts
+{"filled_by_key": {"a": {"a": "x"}}}: schema accepts, released accepts, by-schema accepts
+{"filled_or_other": {"a": "x"}}: schema accepts, released accepts, by-schema accepts
+{"filled_named": {}}: schema rejects, released accepts, by-schema rejects
+{"filled": {}}: schema rejects, released accepts, by-schema rejects
+{"filled_items": [{}]}: schema rejects, released accepts, by-schema rejects
+{"filled_by_key": {"a": {}}}: schema rejects, released accepts, by-schema rejects
+{"filled_or_other": {}}: schema rejects, released accepts, by-schema rejects

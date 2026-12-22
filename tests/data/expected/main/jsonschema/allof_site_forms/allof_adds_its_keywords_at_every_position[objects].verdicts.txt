@@ -1,0 +1,60 @@
+{"limits_named": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"limits": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"limits_items": [{"cpu": 1}]}: schema accepts, released accepts, by-schema accepts
+{"limits_by_key": {"a": {"cpu": 1}}}: schema accepts, released accepts, by-schema accepts
+{"limits_or_other": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"limits_named": {"cpu": "x"}}: schema rejects, released rejects, by-schema rejects
+{"limits": {"cpu": "x"}}: schema rejects, released accepts, by-schema rejects
+{"limits_items": [{"cpu": "x"}]}: schema rejects, released accepts, by-schema rejects
+{"limits_by_key": {"a": {"cpu": "x"}}}: schema rejects, released accepts, by-schema rejects
+{"limits_or_other": {"cpu": "x"}}: schema rejects, released accepts, by-schema rejects
+{"quota_named": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"quota": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"quota_items": [{"cpu": 1}]}: schema accepts, released accepts, by-schema accepts
+{"quota_by_key": {"a": {"cpu": 1}}}: schema accepts, released accepts, by-schema accepts
+{"quota_or_other": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"quota_named": {"cpu": "x"}}: schema rejects, released accepts, by-schema rejects
+{"quota": {"cpu": "x"}}: schema rejects, released accepts, by-schema rejects
+{"quota_items": [{"cpu": "x"}]}: schema rejects, released accepts, by-schema rejects
+{"quota_by_key": {"a": {"cpu": "x"}}}: schema rejects, released accepts, by-schema rejects
+{"quota_or_other": {"cpu": "x"}}: schema rejects, released accepts, by-schema rejects
+{"options_named": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"options": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"options_items": [{"cpu": 1}]}: schema accepts, released accepts, by-schema accepts
+{"options_by_key": {"a": {"cpu": 1}}}: schema accepts, released accepts, by-schema accepts
+{"options_or_other": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"options_named": {}}: schema rejects, released accepts, by-schema rejects
+{"options": {}}: schema rejects, released accepts, by-schema rejects
+{"options_items": [{}]}: schema rejects, released accepts, by-schema rejects
+{"options_by_key": {"a": {}}}: schema rejects, released accepts, by-schema rejects
+{"options_or_other": {}}: schema rejects, released accepts, by-schema accepts
+{"totals_named": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"totals": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"totals_items": [{"cpu": 1}]}: schema accepts, released accepts, by-schema accepts
+{"totals_by_key": {"a": {"cpu": 1}}}: schema accepts, released accepts, by-schema accepts
+{"totals_or_other": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"totals_named": {}}: schema rejects, released accepts, by-schema rejects
+{"totals": {}}: schema rejects, released accepts, by-schema rejects
+{"totals_items": [{}]}: schema rejects, released accepts, by-schema rejects
+{"totals_by_key": {"a": {}}}: schema rejects, released accepts, by-schema rejects
+{"totals_or_other": {}}: schema rejects, released accepts, by-schema accepts
+{"matched_named": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"matched": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"matched_items": [{"cpu": 1}]}: schema accepts, released accepts, by-schema accepts
+{"matched_by_key": {"a": {"cpu": 1}}}: schema accepts, released accepts, by-schema accepts
+{"matched_or_other": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"matched_named": {"cpu": "x"}}: schema rejects, released accepts, by-schema rejects
+{"matched": {"cpu": "x"}}: schema rejects, released accepts, by-schema rejects
+{"matched_items": [{"cpu": "x"}]}: schema rejects, released accepts, by-schema rejects
+{"matched_by_key": {"a": {"cpu": "x"}}}: schema rejects, released accepts, by-schema rejects
+{"matched_or_other": {"cpu": "x"}}: schema rejects, released accepts, by-schema rejects
+{"stored_named": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"stored": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"stored_items": [{"cpu": 1}]}: schema accepts, released accepts, by-schema accepts
+{"stored_by_key": {"a": {"cpu": 1}}}: schema accepts, released accepts, by-schema accepts
+{"stored_or_other": {"cpu": 1}}: schema accepts, released accepts, by-schema accepts
+{"stored_named": {}}: schema rejects, released accepts, by-schema rejects
+{"stored": {}}: schema rejects, released accepts, by-schema rejects
+{"stored_items": [{}]}: schema rejects, released accepts, by-schema rejects
+{"stored_by_key": {"a": {}}}: schema rejects, released accepts, by-schema rejects
+{"stored_or_other": {}}: schema rejects, released accepts, by-schema rejects

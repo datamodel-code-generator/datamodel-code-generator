@@ -334,6 +334,54 @@
           "type": "integer"
         }
       ]
+    },
+    "handle_named": {
+      "$ref": "#/$defs/Handle"
+    },
+    "handle": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Key"
+        }
+      ],
+      "minLength": 3
+    },
+    "handle_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Key"
+          }
+        ],
+        "minLength": 3
+      }
+    },
+    "handle_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Key"
+          }
+        ],
+        "minLength": 3
+      }
+    },
+    "handle_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Key"
+            }
+          ],
+          "minLength": 3
+        },
+        {
+          "type": "boolean"
+        }
+      ]
     }
   },
   "$defs": {
@@ -377,6 +425,19 @@
       "else": {
         "pattern": "^[a-z]"
       }
+    },
+    "Key": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "string",
+          "not": {
+            "const": "root"
+          }
+        }
+      ]
     },
     "Labels": {
       "allOf": [
@@ -436,6 +497,14 @@
         }
       ],
       "maxLength": 4
+    },
+    "Handle": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Key"
+        }
+      ],
+      "minLength": 3
     }
   }
 }

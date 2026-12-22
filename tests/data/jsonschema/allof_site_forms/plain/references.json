@@ -634,6 +634,126 @@
           "type": "integer"
         }
       ]
+    },
+    "owner_named": {
+      "$ref": "#/$defs/Owner"
+    },
+    "owner": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "type": "string",
+          "minLength": 3
+        }
+      ]
+    },
+    "owner_items": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Person"
+          },
+          {
+            "type": "string",
+            "minLength": 3
+          }
+        ]
+      }
+    },
+    "owner_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Person"
+          },
+          {
+            "type": "string",
+            "minLength": 3
+          }
+        ]
+      }
+    },
+    "owner_or_other": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Person"
+            },
+            {
+              "type": "string",
+              "minLength": 3
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "keeper_named": {
+      "$ref": "#/$defs/Keeper"
+    },
+    "keeper": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Staff"
+        },
+        {
+          "type": "string",
+          "minLength": 3
+        }
+      ]
+    },
+    "keeper_items": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Staff"
+          },
+          {
+            "type": "string",
+            "minLength": 3
+          }
+        ]
+      }
+    },
+    "keeper_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Staff"
+          },
+          {
+            "type": "string",
+            "minLength": 3
+          }
+        ]
+      }
+    },
+    "keeper_or_other": {
+      "anyOf": [
+        {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Staff"
+            },
+            {
+              "type": "string",
+              "minLength": 3
+            }
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
     }
   },
   "$defs": {
@@ -788,6 +908,77 @@
         "Al"
       ],
       "$ref": "#/$defs/Nick"
+    },
+    "Person": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "Staff": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "level": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "level"
+          ]
+        }
+      ]
+    },
+    "Party": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Crew": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Staff"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Owner": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "type": "string",
+          "minLength": 3
+        }
+      ]
+    },
+    "Keeper": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Staff"
+        },
+        {
+          "type": "string",
+          "minLength": 3
+        }
+      ]
     }
   }
 }

@@ -1,0 +1,326 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Maps",
+  "type": "object",
+  "properties": {
+    "marked_named": {
+      "$ref": "#/$defs/Marked"
+    },
+    "marked": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "minProperties": 1
+    },
+    "marked_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "minProperties": 1
+      }
+    },
+    "marked_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "minProperties": 1
+      }
+    },
+    "marked_or_other": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "minProperties": 1
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "short_named": {
+      "$ref": "#/$defs/Short"
+    },
+    "short": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "maxProperties": 1,
+      "description": "One label."
+    },
+    "short_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "maxProperties": 1,
+        "description": "One label."
+      }
+    },
+    "short_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "maxProperties": 1,
+        "description": "One label."
+      }
+    },
+    "short_or_other": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "maxProperties": 1,
+          "description": "One label."
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "keyed_named": {
+      "$ref": "#/$defs/Keyed"
+    },
+    "keyed": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "propertyNames": {
+        "pattern": "^a"
+      }
+    },
+    "keyed_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "propertyNames": {
+          "pattern": "^a"
+        }
+      }
+    },
+    "keyed_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "propertyNames": {
+          "pattern": "^a"
+        }
+      }
+    },
+    "keyed_or_other": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "propertyNames": {
+            "pattern": "^a"
+          }
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "coded_named": {
+      "$ref": "#/$defs/Coded"
+    },
+    "coded": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 3
+      }
+    },
+    "coded_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "maxLength": 3
+        }
+      }
+    },
+    "coded_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "maxLength": 3
+        }
+      }
+    },
+    "coded_or_other": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 3
+          }
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "listed_named": {
+      "$ref": "#/$defs/Listed"
+    },
+    "listed": {
+      "$ref": "#/$defs/Labels"
+    },
+    "listed_items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Labels"
+      }
+    },
+    "listed_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Labels"
+      }
+    },
+    "listed_or_other": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Labels"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "widened_named": {
+      "$ref": "#/$defs/Widened"
+    },
+    "widened": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 3
+      }
+    },
+    "widened_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "maxLength": 3
+        }
+      }
+    },
+    "widened_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "maxLength": 3
+        }
+      }
+    },
+    "widened_or_other": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 3
+          }
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Labels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "Codes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 3
+      }
+    },
+    "Settings": {
+      "type": "object"
+    },
+    "Marked": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "minProperties": 1
+    },
+    "Short": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "maxProperties": 1,
+      "description": "One label."
+    },
+    "Keyed": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "propertyNames": {
+        "pattern": "^a"
+      }
+    },
+    "Coded": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 3
+      }
+    },
+    "Listed": {
+      "$ref": "#/$defs/Labels"
+    },
+    "Widened": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 3
+      }
+    }
+  }
+}

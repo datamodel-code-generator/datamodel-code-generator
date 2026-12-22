@@ -1,0 +1,20 @@
+{"owner_named": {"name": "a"}}: schema accepts, released accepts, by-schema accepts
+{"owner": {"name": "a"}}: schema accepts, released accepts, by-schema accepts
+{"owner_items": [{"name": "a"}]}: schema accepts, released accepts, by-schema accepts
+{"owner_by_key": {"a": {"name": "a"}}}: schema accepts, released accepts, by-schema accepts
+{"owner_or_other": {"name": "a"}}: schema accepts, released accepts, by-schema accepts
+{"owner_named": "ab"}: schema rejects, released rejects, by-schema rejects
+{"owner": "ab"}: schema rejects, released accepts, by-schema rejects
+{"owner_items": ["ab"]}: schema rejects, released accepts, by-schema rejects
+{"owner_by_key": {"a": "ab"}}: schema rejects, released accepts, by-schema rejects
+{"owner_or_other": "ab"}: schema rejects, released accepts, by-schema rejects
+{"keeper_named": {"name": "a", "level": 1}}: schema accepts, released accepts, by-schema accepts
+{"keeper": {"name": "a", "level": 1}}: schema accepts, released accepts, by-schema accepts
+{"keeper_items": [{"name": "a", "level": 1}]}: schema accepts, released accepts, by-schema accepts
+{"keeper_by_key": {"a": {"name": "a", "level": 1}}}: schema accepts, released accepts, by-schema accepts
+{"keeper_or_other": {"name": "a", "level": 1}}: schema accepts, released accepts, by-schema accepts
+{"keeper_named": "ab"}: schema rejects, released rejects, by-schema rejects
+{"keeper": "ab"}: schema rejects, released accepts, by-schema rejects
+{"keeper_items": ["ab"]}: schema rejects, released accepts, by-schema rejects
+{"keeper_by_key": {"a": "ab"}}: schema rejects, released accepts, by-schema rejects
+{"keeper_or_other": "ab"}: schema rejects, released accepts, by-schema rejects

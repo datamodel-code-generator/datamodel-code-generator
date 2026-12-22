@@ -216,11 +216,15 @@ EXCLUDED_FILES: dict[str, str] = {
                             for form in ("allof", "plain")
                             for stem in ("conditions", "keys", "references", "values")
                         ),
+                        "beside/unions.json",
+                        "plain/maps.json",
+                        "plain/unions.json",
                     ),
                 ),
                 (
                     "openapi",
                     (
+                        "nullable.yaml",
                         "properties.yaml",
                         *(f"{form}/{stem}.yaml" for form in ("allof", "plain") for stem in ("api", "read_write")),
                     ),

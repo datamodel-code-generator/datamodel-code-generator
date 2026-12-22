@@ -104,6 +104,30 @@ class TrimOrInteger(Enum):
     cord = 'cord'
 
 
+Owner1: TypeAlias = Annotated[str, Meta(min_length=3)]
+
+
+OwnerItems: TypeAlias = Annotated[str, Meta(min_length=3)]
+
+
+OwnerByKey: TypeAlias = Annotated[str, Meta(min_length=3)]
+
+
+OwnerOrOther: TypeAlias = Annotated[str, Meta(min_length=3)]
+
+
+Keeper1: TypeAlias = Annotated[str, Meta(min_length=3)]
+
+
+KeeperItems: TypeAlias = Annotated[str, Meta(min_length=3)]
+
+
+KeeperByKey: TypeAlias = Annotated[str, Meta(min_length=3)]
+
+
+KeeperOrOther: TypeAlias = Annotated[str, Meta(min_length=3)]
+
+
 class Color(Enum):
     red = 'red'
     green = 'green'
@@ -172,6 +196,26 @@ Text: TypeAlias = str | None
 Alias: TypeAlias = Annotated[
     Nick, Meta(description='An earlier name.', examples=['Al'])
 ]
+
+
+class Person(Struct):
+    name: str
+
+
+class Staff(Person):
+    level: int
+
+
+Party: TypeAlias = Person | str
+
+
+Crew: TypeAlias = Staff | str
+
+
+Owner: TypeAlias = Person | Owner1
+
+
+Keeper: TypeAlias = Staff | Keeper1
 
 
 class References(Struct):
@@ -265,3 +309,13 @@ class References(Struct):
     aliases: list[Nick] | UnsetType = UNSET
     alias_by_key: dict[str, Nick] | UnsetType = UNSET
     alias_or_integer: Nick | int | UnsetType = UNSET
+    owner_named: Owner | UnsetType = UNSET
+    owner: Person | Owner1 | UnsetType = UNSET
+    owner_items: list[Person | OwnerItems] | UnsetType = UNSET
+    owner_by_key: dict[str, Person | OwnerByKey] | UnsetType = UNSET
+    owner_or_other: Person | OwnerOrOther | bool | UnsetType = UNSET
+    keeper_named: Keeper | UnsetType = UNSET
+    keeper: Staff | Keeper1 | UnsetType = UNSET
+    keeper_items: list[Staff | KeeperItems] | UnsetType = UNSET
+    keeper_by_key: dict[str, Staff | KeeperByKey] | UnsetType = UNSET
+    keeper_or_other: Staff | KeeperOrOther | bool | UnsetType = UNSET

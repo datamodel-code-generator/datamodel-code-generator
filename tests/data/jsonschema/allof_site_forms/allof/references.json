@@ -1058,6 +1058,102 @@
           "type": "integer"
         }
       ]
+    },
+    "owner_named": {
+      "$ref": "#/$defs/Owner"
+    },
+    "owner": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Party"
+        }
+      ],
+      "minLength": 3
+    },
+    "owner_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Party"
+          }
+        ],
+        "minLength": 3
+      }
+    },
+    "owner_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Party"
+          }
+        ],
+        "minLength": 3
+      }
+    },
+    "owner_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Party"
+            }
+          ],
+          "minLength": 3
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "keeper_named": {
+      "$ref": "#/$defs/Keeper"
+    },
+    "keeper": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Crew"
+        }
+      ],
+      "minLength": 3
+    },
+    "keeper_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Crew"
+          }
+        ],
+        "minLength": 3
+      }
+    },
+    "keeper_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Crew"
+          }
+        ],
+        "minLength": 3
+      }
+    },
+    "keeper_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Crew"
+            }
+          ],
+          "minLength": 3
+        },
+        {
+          "type": "boolean"
+        }
+      ]
     }
   },
   "$defs": {
@@ -1318,6 +1414,71 @@
           ]
         }
       ]
+    },
+    "Person": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "Staff": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "level": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "level"
+          ]
+        }
+      ]
+    },
+    "Party": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Crew": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Staff"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Owner": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Party"
+        }
+      ],
+      "minLength": 3
+    },
+    "Keeper": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Crew"
+        }
+      ],
+      "minLength": 3
     }
   }
 }

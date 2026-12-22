@@ -4,13 +4,33 @@
 conditions	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[conditions].by-schema.py
 conditions	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[conditions].released.py
 conditions	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[conditions].verdicts.txt
+counts	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[counts].by-schema.py
+counts	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[counts].released.py
+counts	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[counts].verdicts.txt
+maps	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[maps].by-schema.py
+maps	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[maps].released.py
+maps	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[maps].verdicts.txt
+objects	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[objects].by-schema.py
+objects	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[objects].released.py
+objects	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[objects].verdicts.txt
+references	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[references].by-schema.py	= main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[references-default].model.py
+references	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[references].released.py
+references	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[references].verdicts.txt
+unions	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[unions].by-schema.py
+unions	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[unions].released.py
+unions	main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[unions].verdicts.txt
 [test_allof_bound_beside_an_array_adds_no_item_class]
 dataclasses.dataclass	main/jsonschema/allof_site_forms/allof_bound_beside_an_array_adds_no_item_class[dataclasses.dataclass].model.py
 msgspec.Struct	main/jsonschema/allof_site_forms/allof_bound_beside_an_array_adds_no_item_class[msgspec.Struct].model.py
 typing.TypedDict	main/jsonschema/allof_site_forms/allof_bound_beside_an_array_adds_no_item_class[typing.TypedDict].model.py
+[test_allof_keywords_that_leave_the_site_as_it_is]
+	main/jsonschema/allof_site_forms/allof_keywords_that_leave_the_site_as_it_is.model.py
 [test_allof_member_rule_is_not_mixed_with_the_rule_beside_it]
 	main/jsonschema/allof_site_forms/allof_member_rule_is_not_mixed_with_the_rule_beside_it.model.py
 	main/jsonschema/allof_site_forms/allof_member_rule_is_not_mixed_with_the_rule_beside_it.verdicts.txt
+[test_allof_of_a_nullable_union_takes_null]
+	main/jsonschema/allof_site_forms/allof_of_a_nullable_union_takes_null.model.py
+	main/jsonschema/allof_site_forms/allof_of_a_nullable_union_takes_null.verdicts.txt
 [test_allof_property_keeps_its_annotations_and_format]
 default-by-schema	main/jsonschema/allof_site_forms/allof_property_keeps_its_annotations_and_format[default-by-schema].py
 default-released	main/jsonschema/allof_site_forms/allof_property_keeps_its_annotations_and_format[default-released].py
@@ -44,3 +64,10 @@ all	main/jsonschema/allof_site_forms/allof_site_read_only_write_only[all].model.
 request-response	main/jsonschema/allof_site_forms/allof_site_read_only_write_only[request-response].model.py
 [test_allof_sites_that_are_no_single_value_are_kept]
 	main/jsonschema/allof_site_forms/allof_sites_that_are_no_single_value_are_kept.model.py
+[test_keywords_beside_an_allof_are_a_member_of_it]
+maps-default	main/jsonschema/allof_site_forms/keywords_beside_an_allof_are_a_member_of_it[maps-default].model.py	= main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[maps].by-schema.py
+maps-preset	main/jsonschema/allof_site_forms/keywords_beside_an_allof_are_a_member_of_it[maps-preset].model.py
+objects-default	main/jsonschema/allof_site_forms/keywords_beside_an_allof_are_a_member_of_it[objects-default].model.py	= main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[objects].by-schema.py
+objects-preset	main/jsonschema/allof_site_forms/keywords_beside_an_allof_are_a_member_of_it[objects-preset].model.py
+unions-default	main/jsonschema/allof_site_forms/keywords_beside_an_allof_are_a_member_of_it[unions-default].model.py	= main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[unions].by-schema.py
+unions-preset	main/jsonschema/allof_site_forms/keywords_beside_an_allof_are_a_member_of_it[unions-preset].model.py

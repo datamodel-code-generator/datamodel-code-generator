@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Counts",
+  "type": "object",
+  "properties": {
+    "tagged_named": {
+      "$ref": "#/$defs/Tagged"
+    },
+    "tagged": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Labels"
+        },
+        {
+          "minProperties": 1
+        }
+      ]
+    },
+    "tagged_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Labels"
+          },
+          {
+            "minProperties": 1
+          }
+        ]
+      }
+    },
+    "tagged_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Labels"
+          },
+          {
+            "minProperties": 1
+          }
+        ]
+      }
+    },
+    "tagged_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Labels"
+            },
+            {
+              "minProperties": 1
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "ranged_named": {
+      "$ref": "#/$defs/Ranged"
+    },
+    "ranged": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Labels",
+          "minProperties": 1
+        },
+        {
+          "maxProperties": 2
+        }
+      ]
+    },
+    "ranged_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Labels",
+            "minProperties": 1
+          },
+          {
+            "maxProperties": 2
+          }
+        ]
+      }
+    },
+    "ranged_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Labels",
+            "minProperties": 1
+          },
+          {
+            "maxProperties": 2
+          }
+        ]
+      }
+    },
+    "ranged_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Labels",
+              "minProperties": 1
+            },
+            {
+              "maxProperties": 2
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "bounded_named": {
+      "$ref": "#/$defs/Bounded"
+    },
+    "bounded": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Some"
+        }
+      ],
+      "maxProperties": 2
+    },
+    "bounded_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Some"
+          }
+        ],
+        "maxProperties": 2
+      }
+    },
+    "bounded_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Some"
+          }
+        ],
+        "maxProperties": 2
+      }
+    },
+    "bounded_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Some"
+            }
+          ],
+          "maxProperties": 2
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "filled_named": {
+      "$ref": "#/$defs/Filled"
+    },
+    "filled": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Codes",
+          "minProperties": 1
+        }
+      ],
+      "maxProperties": 1
+    },
+    "filled_items": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Codes",
+            "minProperties": 1
+          }
+        ],
+        "maxProperties": 1
+      }
+    },
+    "filled_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Codes",
+            "minProperties": 1
+          }
+        ],
+        "maxProperties": 1
+      }
+    },
+    "filled_or_other": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Codes",
+              "minProperties": 1
+            }
+          ],
+          "maxProperties": 1
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Labels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "Some": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "Tagged": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Labels"
+        },
+        {
+          "minProperties": 1
+        }
+      ]
+    },
+    "Ranged": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Labels",
+          "minProperties": 1
+        },
+        {
+          "maxProperties": 2
+        }
+      ]
+    },
+    "Bounded": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Some"
+        }
+      ],
+      "maxProperties": 2
+    },
+    "Codes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 3
+      }
+    },
+    "Filled": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Codes",
+          "minProperties": 1
+        }
+      ],
+      "maxProperties": 1
+    }
+  }
+}
