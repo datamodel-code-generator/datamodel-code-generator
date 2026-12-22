@@ -2,7 +2,7 @@
   "version": 1,
   "format": "json",
   "kind": "search-options",
-  "content": "--collapse-shared-parent-wrappers, --no-collapse-shared-parent-wrappers\n  category: Model Customization\n  Under --collapse-root-models-name-strategy parent, make every model that references a wrapper\n  reference the inner model that takes its name, as its first model does; without it, where\n  --field-type-collision-strategy rename-type can rename the wrapper apart from the inner model in\n  their module, the later models keep the wrapper\n  pyproject.toml: collapse-shared-parent-wrappers\n  preset standard: since 20261027; 20261217 sets True\n  preset practical: since 20261027; 20261217 sets True\n  recommender: no registry entry; the dated preset it starts from decides it",
+  "content": "--collapse-shared-parent-wrappers, --no-collapse-shared-parent-wrappers\n  category: Model Customization\n  Under --collapse-root-models-name-strategy parent, make every model that references a wrapper\n  reference the inner model that takes its name, as its first model does; without it, where\n  --field-type-collision-strategy rename-type can rename the wrapper apart from the inner model in\n  their module, the later models keep the wrapper\n  pyproject.toml: collapse-shared-parent-wrappers\n  preset standard: since 20261027; 20261222 sets True\n  preset practical: since 20261027; 20261222 sets True\n  recommender: no registry entry; the dated preset it starts from decides it",
   "query": "--collapse-shared-parent-wrappers",
   "items": [
     {
@@ -30,7 +30,7 @@
         {
           "kind": "standard",
           "first": "20261027",
-          "newest": "20261217",
+          "newest": "20261222",
           "groups": [
             {
               "title": "Shared parent wrappers collapsed",
@@ -44,7 +44,7 @@
         {
           "kind": "practical",
           "first": "20261027",
-          "newest": "20261217",
+          "newest": "20261222",
           "groups": [
             {
               "title": "Shared parent wrappers collapsed",

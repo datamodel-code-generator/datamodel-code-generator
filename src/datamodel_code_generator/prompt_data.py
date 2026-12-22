@@ -117,6 +117,7 @@ OPTION_DESCRIPTIONS: dict[str, str] = {
     "--intersect-allof-keywords": "Combine the keywords of every part of an `allOf`, a `$ref` with siblings or an o...",
     "--intersect-combined-schema-keywords": "Combine the keywords beside an `anyOf` or `oneOf` with each branch, as...",
     "--intersect-merged-allof-members": "Read the allOf members that are merged into one schema keyword by keyword.",
+    "--keep-allof-member-annotations": "Keep what an allOf member that writes only annotations says about the allOf.",
     "--keep-bases-beside-generic-base-class": "Keep configured base classes beside the generated base class.",
     "--keep-bases-of-typed-dicts-listed-before-their-parents": "Keep the generated bases of a TypedDict listed befo...",
     "--keep-constrained-map-roots-as-classes": "Keep the root model of a constrained object map a class under `--us...",

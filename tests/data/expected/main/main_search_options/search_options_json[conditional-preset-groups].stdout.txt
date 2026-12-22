@@ -2,7 +2,7 @@
   "version": 1,
   "format": "json",
   "kind": "search-options",
-  "content": "--snake-case-field, --no-snake-case-field\n  category: Field Customization\n  Change camel-case field name to snake-case\n  pyproject.toml: snake-case-field\n  preset standard: since 20260619; 20261217 sets True for pydantic_v2.BaseModel, pydantic_v2.dataclass; True for msgspec.Struct\n  preset practical: since 20260619; 20261217 sets True for pydantic_v2.BaseModel, pydantic_v2.dataclass; True for msgspec.Struct\n  recommender: not set by its rules (preset): Field naming convention set by the dated presets for outputs with aliases; the recommendation starts from the preset.",
+  "content": "--snake-case-field, --no-snake-case-field\n  category: Field Customization\n  Change camel-case field name to snake-case\n  pyproject.toml: snake-case-field\n  preset standard: since 20260619; 20261222 sets True for pydantic_v2.BaseModel, pydantic_v2.dataclass; True for msgspec.Struct\n  preset practical: since 20260619; 20261222 sets True for pydantic_v2.BaseModel, pydantic_v2.dataclass; True for msgspec.Struct\n  recommender: not set by its rules (preset): Field naming convention set by the dated presets for outputs with aliases; the recommendation starts from the preset.",
   "query": "--snake-case-field",
   "items": [
     {
@@ -30,7 +30,7 @@
         {
           "kind": "standard",
           "first": "20260619",
-          "newest": "20261217",
+          "newest": "20261222",
           "groups": [
             {
               "title": "Pydantic v2 BaseModel and dataclass output",
@@ -56,7 +56,7 @@
         {
           "kind": "practical",
           "first": "20260619",
-          "newest": "20261217",
+          "newest": "20261222",
           "groups": [
             {
               "title": "Pydantic v2 BaseModel and dataclass output",

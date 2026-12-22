@@ -1,0 +1,3 @@
+released: accepted {'minLength': 0, 'maxLength': None, 'contentType': None}
+kept: rejected contentType: model_type
+allof: rejected contentType: model_type

@@ -1,0 +1,82 @@
+openapi: 3.0.3
+info:
+  title: allOf members that write only annotations
+  version: "1"
+paths:
+  /pets:
+    post:
+      operationId: createPet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pet'
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+components:
+  schemas:
+    Id:
+      type: string
+      maxLength: 9
+    Color:
+      type: string
+      enum: [red, green]
+    Owner:
+      type: object
+      properties:
+        name:
+          type: string
+    OwnerId:
+      allOf:
+        - $ref: '#/components/schemas/Id'
+        - description: The owner of the item.
+    NonNegativeInteger:
+      type: integer
+      minimum: 0
+    NonNegativeIntegerDefault0:
+      allOf:
+        - $ref: '#/components/schemas/NonNegativeInteger'
+        - default: 0
+    Item:
+      type: object
+      properties:
+        owner:
+          allOf:
+            - $ref: '#/components/schemas/Id'
+            - description: The owner of the item.
+        owner_site:
+          description: The owner of the item.
+          allOf:
+            - $ref: '#/components/schemas/Id'
+        color:
+          allOf:
+            - $ref: '#/components/schemas/Color'
+            - description: The paint.
+        keeper:
+          allOf:
+            - $ref: '#/components/schemas/Owner'
+            - description: The keeper of the item.
+        owner_id:
+          $ref: '#/components/schemas/OwnerId'
+        min_length:
+          $ref: '#/components/schemas/NonNegativeIntegerDefault0'
+        max_length:
+          $ref: '#/components/schemas/NonNegativeInteger'
+    Pet:
+      type: object
+      properties:
+        name:
+          type: string
+        id:
+          allOf:
+            - $ref: '#/components/schemas/Id'
+            - readOnly: true
+        token:
+          allOf:
+            - $ref: '#/components/schemas/Id'
+            - writeOnly: true

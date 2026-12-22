@@ -82,6 +82,7 @@ reviewed-safe infer_union_variant_names
 reviewed-safe intersect_allof_keywords
 reviewed-safe intersect_combined_schema_keywords
 reviewed-safe intersect_merged_allof_members
+reviewed-safe keep_allof_member_annotations
 reviewed-safe keep_bases_beside_generic_base_class
 reviewed-safe keep_bases_of_typed_dicts_listed_before_their_parents
 reviewed-safe keep_constrained_map_roots_as_classes

@@ -32,7 +32,7 @@ Add (1 option)
       pydantic, dataclass and TypedDict models already write the Literal
 
 Your configuration
-  --preset standard-py314-20261216: a newer preset is available, standard-py314-20261217
+  --preset standard-py314-20261216: a newer preset is available, standard-py314-20261222
 
 Notes
   - The rules were calibrated on the 20261017 presets.

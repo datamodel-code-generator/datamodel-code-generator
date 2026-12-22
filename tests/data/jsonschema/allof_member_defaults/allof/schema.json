@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "Limits",
+  "type": "object",
+  "properties": {
+    "minLength": {"$ref": "#/definitions/positiveIntegerDefault0"},
+    "maxLength": {"$ref": "#/definitions/positiveInteger"},
+    "contentType": {
+      "allOf": [{"$ref": "#/definitions/pattern"}],
+      "description": "The content type.",
+      "default": "json"
+    }
+  },
+  "definitions": {
+    "positiveInteger": {"type": "integer", "minimum": 0},
+    "positiveIntegerDefault0": {
+      "allOf": [{"$ref": "#/definitions/positiveInteger"}],
+      "default": 0
+    },
+    "pattern": {
+      "type": "object",
+      "properties": {"pattern": {"type": "string"}}
+    }
+  }
+}
