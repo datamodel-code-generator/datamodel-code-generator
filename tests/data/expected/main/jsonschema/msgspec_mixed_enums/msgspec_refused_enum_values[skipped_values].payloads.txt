@@ -1,0 +1,28 @@
+{"string_or_object": "none"}: accepted
+{"string_or_object": {"ref": "total"}}: rejected
+{"string_or_array": "none"}: accepted
+{"string_or_array": [1, 2]}: rejected
+{"string_or_array": {"ref": "total"}}: rejected
+{"integer_or_object": 1}: accepted
+{"integer_or_object": {"ref": "total"}}: rejected
+{"typed": "none"}: accepted
+{"typed": {"ref": "total"}}: rejected
+{"kept_enum": "none"}: accepted
+{"kept_enum": {"ref": "total"}}: rejected
+{"nullable": "none"}: accepted
+{"nullable": {"ref": "total"}}: rejected
+{"nullable": null}: accepted
+{"items": ["none"]}: accepted
+{"items": [{"ref": "total"}]}: rejected
+{"values": {"a": "none"}}: accepted
+{"values": {"a": {"ref": "total"}}}: rejected
+{"named": "none"}: accepted
+{"named": {"ref": "total"}}: rejected
+{"consts": "auto"}: accepted
+{"consts": {"px": 10}}: rejected
+{"beside_integer": "none"}: accepted
+{"beside_integer": {"ref": "total"}}: rejected
+{"beside_integer": 3}: accepted
+{"beside_object": "none"}: accepted
+{"beside_object": {"ref": "total"}}: accepted
+{"strings": "all"}: accepted

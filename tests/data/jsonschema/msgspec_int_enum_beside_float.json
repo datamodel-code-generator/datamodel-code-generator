@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "properties": {
+    "enum_or_number": {"anyOf": [{"enum": [-1, -2]}, {"type": "number"}]},
+    "enum_or_number_min": {"anyOf": [{"type": "number", "minimum": 0}, {"enum": [-1, -2]}]},
+    "integer_enum_or_number": {"anyOf": [{"type": "number"}, {"type": "integer", "enum": [-1, -2]}]},
+    "enum_or_fraction": {"anyOf": [{"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}, {"enum": [0, 1, 2]}]},
+    "items": {"type": "array", "items": {"anyOf": [{"type": "number"}, {"enum": [-1, -2]}]}},
+    "values": {"type": "object", "additionalProperties": {"anyOf": [{"type": "number"}, {"enum": [-1, -2]}]}},
+    "named_union": {"$ref": "#/$defs/Offset"},
+    "named_members": {"anyOf": [{"$ref": "#/$defs/Amount"}, {"$ref": "#/$defs/Sentinel"}]},
+    "enum_in_items_const_in_values": {"anyOf": [{"type": "array", "items": {"anyOf": [{"enum": [-1, -2]}, {"type": "number"}]}}, {"type": "object", "additionalProperties": {"anyOf": [{"const": -1}, {"type": "number"}]}}]},
+    "string_enum_or_number": {"anyOf": [{"type": "number"}, {"enum": ["auto", "none"]}]},
+    "enum_number_or_any": {"anyOf": [{"type": "number"}, {"enum": [-1, -2]}, {}]}
+  },
+  "$defs": {
+    "Offset": {"anyOf": [{"type": "number"}, {"enum": [-1, -2]}]},
+    "Amount": {"type": "number", "minimum": 0},
+    "Sentinel": {"enum": [-1, -2]}
+  }
+}

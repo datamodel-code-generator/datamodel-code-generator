@@ -1,0 +1,15 @@
+{
+  "string_or_object": ["none", {"ref": "total"}],
+  "string_or_array": ["none", [1, 2], {"ref": "total"}],
+  "integer_or_object": [1, {"ref": "total"}],
+  "typed": ["none", {"ref": "total"}],
+  "kept_enum": ["none", {"ref": "total"}],
+  "nullable": ["none", {"ref": "total"}, null],
+  "items": [["none"], [{"ref": "total"}]],
+  "values": [{"a": "none"}, {"a": {"ref": "total"}}],
+  "named": ["none", {"ref": "total"}],
+  "consts": ["auto", {"px": 10}],
+  "beside_integer": ["none", {"ref": "total"}, 3],
+  "beside_object": ["none", {"ref": "total"}],
+  "strings": ["all"]
+}

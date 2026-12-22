@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "properties": {
+    "string_or_object": {"enum": ["none", {"ref": "total"}]},
+    "string_or_array": {"enum": ["none", [1, 2], {"ref": "total"}]},
+    "integer_or_object": {"enum": [1, {"ref": "total"}]},
+    "typed": {"type": ["string", "object"], "enum": ["none", {"ref": "total"}]},
+    "kept_enum": {"enum": ["none", {"ref": "total"}], "x-enum-field-as-literal": false},
+    "nullable": {"enum": ["none", {"ref": "total"}, null]},
+    "items": {"type": "array", "items": {"enum": ["none", {"ref": "total"}]}},
+    "values": {"type": "object", "additionalProperties": {"enum": ["none", {"ref": "total"}]}},
+    "named": {"$ref": "#/$defs/Cell"},
+    "consts": {"anyOf": [{"const": "auto"}, {"const": {"px": 10}}]},
+    "beside_integer": {"anyOf": [{"enum": ["none", {"ref": "total"}]}, {"type": "integer"}]},
+    "beside_object": {"anyOf": [{"enum": ["none", {"ref": "total"}]}, {"type": "object"}]},
+    "strings": {"enum": ["none", "all"]}
+  },
+  "$defs": {
+    "Cell": {"enum": ["none", {"ref": "total"}]}
+  }
+}
