@@ -6248,7 +6248,10 @@ member read the same allOf the same way:
 - An allOf that needs a model is still a model, and one of a single `$ref` to an object is a subclass at a named schema
   and the referenced class elsewhere. An allOf that cannot be written as one value also keeps its type: where no value
   satisfies every member, a pattern does not run alike on every regular expression engine, a member lists the schemas of
-  tuple items, or `nullable` stands beside one `$ref` to a value or an array.
+  tuple items, an `enum` or `const` lists arrays beside an array, the `items` beside the `$ref` of a member do not
+  combine with those of the array it names, or `nullable` stands beside one `$ref` to a value or an array. A bound
+  beside a `$ref` to an array keeps the type too where the output does not check it (a standard library dataclass, a
+  TypedDict) or writes it beside the reference (msgspec, type aliases).
 
 A wrapper class that only held such a value is no longer written, and its description goes with it where an array item,
 a map value or a union member has no place for one. A referenced enum that the allOf narrows becomes an enum of its own,
