@@ -8,7 +8,7 @@ import json
 import math
 import re
 import sys
-import warnings
+from contextlib import nullcontext
 from copy import deepcopy
 from datetime import datetime, time, timedelta
 from decimal import Decimal, localcontext
@@ -18,6 +18,7 @@ from itertools import starmap
 from typing import TYPE_CHECKING, Any, Final
 
 import hypothesis_jsonschema._from_schema as _jsonschema_strategies
+import pytest
 from attrs import fields
 from hypothesis import HealthCheck, find, settings
 from hypothesis import strategies as st
@@ -514,8 +515,11 @@ def typed_string_formats(backend: PayloadBackend) -> frozenset[str]:
         "type": "object",
         "properties": {field: {"type": "string", "format": name} for field, name in fields_by_name.items()},
     }
-    with warnings.catch_warnings():
-        warnings.filterwarnings("ignore", "msgspec does not read a JSON string", UserWarning)
+    with (
+        pytest.warns(UserWarning, match=r"^msgspec does not read a JSON string ")
+        if backend.output_model_type == DataModelType.MsgspecStruct.value
+        else nullcontext()
+    ):
         output = generate(
             json.dumps(schema),
             input_file_type=InputFileType.JsonSchema,
