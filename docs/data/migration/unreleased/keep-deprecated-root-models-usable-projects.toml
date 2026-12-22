@@ -1,0 +1,11 @@
+[[change]]
+id = "keep-deprecated-root-models-usable-projects"
+extends = "keep-deprecated-root-models-usable"
+refs = ["#8378"]
+
+[[change.cells]]
+input = ["project:iceberg-rest-catalog/rest-catalog"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+input_file_type = "openapi"
+aspects = ["payload-verdict"]
