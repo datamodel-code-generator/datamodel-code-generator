@@ -41,6 +41,10 @@ class ShapeAlias(Shape):
     pass
 
 
+class NestedAlias(RootModel[Code]):
+    root: Code
+
+
 class Holder(BaseModel):
     code: Code | None = None
     kind: Kind | None = None
@@ -58,6 +62,13 @@ class Holder(BaseModel):
         None, description='The description of the site.'
     )
     first_wins: Code | None = None
+    nested_default: int | None = None
+    nested_ref: Code | None = None
+    nested_in_one_of: Code | None = None
+    nested_own_wins: Code | None = Field(
+        None, description='The description of the site.'
+    )
+    bounded_alias: constr(max_length=3) | None = None
 
 
 class ShapesCodeGetParameters(BaseModel):

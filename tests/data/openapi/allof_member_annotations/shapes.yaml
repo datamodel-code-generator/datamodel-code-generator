@@ -79,6 +79,11 @@ components:
       allOf:
         - $ref: '#/components/schemas/Shape'
         - description: A shape.
+    NestedAlias:
+      allOf:
+        - allOf:
+            - $ref: '#/components/schemas/Code'
+            - description: A code of a nested allOf.
     Holder:
       type: object
       properties:
@@ -157,3 +162,28 @@ components:
             - $ref: '#/components/schemas/Code'
             - description: The first description.
             - description: The second description.
+        nested_default:
+          allOf:
+            - allOf:
+                - type: integer
+                - default: 7
+        nested_ref:
+          allOf:
+            - allOf:
+                - $ref: '#/components/schemas/Code'
+                - description: A code of a nested allOf.
+        nested_in_one_of:
+          oneOf:
+            - allOf:
+                - $ref: '#/components/schemas/Code'
+                - description: A code of the one branch.
+        nested_own_wins:
+          description: The description of the site.
+          allOf:
+            - allOf:
+                - $ref: '#/components/schemas/Code'
+                - description: Not read, the site writes its own.
+        bounded_alias:
+          allOf:
+            - $ref: '#/components/schemas/CodeAlias'
+          maxLength: 3

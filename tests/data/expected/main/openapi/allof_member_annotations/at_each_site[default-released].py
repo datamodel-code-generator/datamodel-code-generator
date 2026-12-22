@@ -42,12 +42,28 @@ class ShapeAlias(Shape):
     pass
 
 
+class NestedAlias(RootModel[Code]):
+    root: Code = Field(..., description='A code of a nested allOf.')
+
+
 class Bounded(RootModel[constr(max_length=5)]):
     root: constr(max_length=5)
 
 
 class ByPattern(RootModel[constr(max_length=5)]):
     root: constr(max_length=5)
+
+
+class NestedDefault(RootModel[int]):
+    root: int
+
+
+class NestedRef(RootModel[Code]):
+    root: Code
+
+
+class NestedOwnWins(RootModel[Code]):
+    root: Code = Field(..., description='The description of the site.')
 
 
 class Holder(BaseModel):
@@ -67,6 +83,13 @@ class Holder(BaseModel):
         None, description='The description of the site.'
     )
     first_wins: Code | None = None
+    nested_default: NestedDefault | None = None
+    nested_ref: NestedRef | None = None
+    nested_in_one_of: Code | None = None
+    nested_own_wins: NestedOwnWins | None = Field(
+        None, description='The description of the site.'
+    )
+    bounded_alias: CodeAlias | None = None
 
 
 class ShapesCodeGetParameters(BaseModel):

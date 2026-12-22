@@ -87,6 +87,11 @@ def test_allof_member_annotations_at_each_site(output_file: Path, arg_set: str, 
     keyword (``keyword_member``) is not read, nor a boolean member (``boolean_member``); the site's own annotation wins
     (``own_wins``, ``own_and_member``, whose member still gives the default) and of two members the first that writes a
     keyword gives it (``first_wins``).
+
+    ``NestedAlias``, ``nested_default``, ``nested_ref`` and ``nested_in_one_of`` write the member in the allOf of a
+    one-member combinator, and ``bounded_alias`` in the referenced ``CodeAlias``, whose allOf is merged with the bound
+    beside it: --read-one-member-combinators-as-their-member reads these sites step by step, and the option lays the
+    annotations of each step's members, after those the site writes itself (``nested_own_wins``).
     """
     run_main_case(
         output_file,
