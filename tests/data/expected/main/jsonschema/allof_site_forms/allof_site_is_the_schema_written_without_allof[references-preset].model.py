@@ -166,6 +166,11 @@ class References(BaseModel):
     ranks: list[Level] | None = None
     rank_by_key: dict[str, Level] | None = None
     rank_or_integer: Level | int | None = None
+    revision_named: Literal['v1'] | None = None
+    revision: Literal['v1'] | None = None
+    revisions: list[Literal['v1']] | None = None
+    revision_by_key: dict[str, Literal['v1']] | None = None
+    revision_or_integer: int | Literal['v1'] | None = None
     tags_named: Annotated[list[TagListItem] | None, Field(description='Its tags.')] = (
         None
     )

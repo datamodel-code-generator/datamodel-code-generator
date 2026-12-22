@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from enum import Enum
+from typing import Literal
 
 from pydantic import Base64Str, BaseModel, EmailStr, Field, RootModel, constr
 
@@ -86,6 +87,10 @@ class Level(Enum):
     high = 'high'
 
 
+class Fixed(RootModel[Literal['v1']]):
+    root: Literal['v1']
+
+
 class Paint(RootModel[Color]):
     root: Color = Field(..., description='The paint.')
 
@@ -120,6 +125,10 @@ class Hue(RootModel[Color]):
 
 class Rank(RootModel[Level]):
     root: Level
+
+
+class Revision(RootModel[Fixed]):
+    root: Fixed
 
 
 class Tags(RootModel[TagList]):
@@ -192,6 +201,11 @@ class References(BaseModel):
     ranks: list[Level] | None = None
     rank_by_key: dict[str, Level] | None = None
     rank_or_integer: Level | int | None = None
+    revision_named: Revision | None = None
+    revision: Fixed | None = None
+    revisions: list[Fixed] | None = None
+    revision_by_key: dict[str, Fixed] | None = None
+    revision_or_integer: Fixed | int | None = None
     tags_named: Tags | None = None
     tags: TagList | None = Field(None, description='Its tags.')
     tag_lists: list[TagList] | None = None

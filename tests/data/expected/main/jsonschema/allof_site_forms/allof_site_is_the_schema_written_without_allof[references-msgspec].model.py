@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Annotated, TypeAlias
+from typing import Annotated, Literal, TypeAlias
 
 from msgspec import UNSET, Meta, Struct, UnsetType
 
@@ -103,6 +103,9 @@ class Level(Enum):
     high = 'high'
 
 
+Fixed: TypeAlias = Literal['v1']
+
+
 Paint: TypeAlias = Annotated[Color, Meta(description='The paint.')]
 
 
@@ -122,6 +125,9 @@ Hue: TypeAlias = Color
 
 
 Rank: TypeAlias = Level
+
+
+Revision: TypeAlias = Fixed
 
 
 Tags: TypeAlias = Annotated[TagList, Meta(description='Its tags.')]
@@ -193,6 +199,11 @@ class References(Struct):
     ranks: list[Level] | UnsetType = UNSET
     rank_by_key: dict[str, Level] | UnsetType = UNSET
     rank_or_integer: Level | int | UnsetType = UNSET
+    revision_named: Revision | UnsetType = UNSET
+    revision: Fixed | UnsetType = UNSET
+    revisions: list[Fixed] | UnsetType = UNSET
+    revision_by_key: dict[str, Fixed] | UnsetType = UNSET
+    revision_or_integer: Fixed | int | UnsetType = UNSET
     tags_named: Tags | UnsetType = UNSET
     tags: Annotated[TagList, Meta(description='Its tags.')] | UnsetType = UNSET
     tag_lists: list[TagList] | UnsetType = UNSET

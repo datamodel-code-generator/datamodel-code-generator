@@ -455,6 +455,34 @@
         }
       ]
     },
+    "revision_named": {
+      "$ref": "#/$defs/Revision"
+    },
+    "revision": {
+      "$ref": "#/$defs/Fixed"
+    },
+    "revisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Fixed"
+      }
+    },
+    "revision_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Fixed"
+      }
+    },
+    "revision_or_integer": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Fixed"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
     "tags_named": {
       "$ref": "#/$defs/Tags"
     },
@@ -537,6 +565,10 @@
       ],
       "default": "low"
     },
+    "Fixed": {
+      "type": "string",
+      "const": "v1"
+    },
     "Paint": {
       "$ref": "#/$defs/Color",
       "description": "The paint."
@@ -597,6 +629,9 @@
     },
     "Rank": {
       "$ref": "#/$defs/Level"
+    },
+    "Revision": {
+      "$ref": "#/$defs/Fixed"
     },
     "Tags": {
       "$ref": "#/$defs/TagList",

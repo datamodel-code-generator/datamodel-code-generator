@@ -672,12 +672,28 @@ def test_cli_target_warns_once_of_an_option_turned_off_that_a_preset_turns_on(
         pytest.param(
             {"formatters": ["builtin"], "use_annotated": True, "field_constraints": False}, id="field-constraints"
         ),
+        pytest.param(
+            {
+                "formatters": ["builtin"],
+                "read_allof_sites_by_their_schema": True,
+                "intersect_allof_keywords": False,
+                "read_one_member_combinators_as_their_member": False,
+            },
+            id="several-of-one-option",
+        ),
+        pytest.param(
+            {"preset": "standard-py312-20261222", "keep_allof_member_annotations": False}, id="several-of-one-preset"
+        ),
     ],
 )
 def test_api_warns_of_an_option_turned_off_that_another_option_turns_on(
     options: dict[str, Any], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """An option that generate() is given as False meets an option, or a preset, that turns it on (#6850)."""
+    """An option that generate() is given as False meets an option, or a preset, that turns it on (#6850).
+
+    ``--read-allof-sites-by-their-schema`` turns on several options, ``--intersect-allof-keywords`` among them, which
+    ``--intersect-combined-schema-keywords``, off here, turns on too: each warning names the option that is on.
+    """
     code = generate(
         REF_WITH_SIBLING,
         input_file_type="jsonschema",

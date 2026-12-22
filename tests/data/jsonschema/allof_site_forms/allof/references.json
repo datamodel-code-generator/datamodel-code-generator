@@ -759,6 +759,54 @@
         }
       ]
     },
+    "revision_named": {
+      "$ref": "#/$defs/Revision"
+    },
+    "revision": {
+      "type": "string",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Fixed"
+        }
+      ]
+    },
+    "revisions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "allOf": [
+          {
+            "$ref": "#/$defs/Fixed"
+          }
+        ]
+      }
+    },
+    "revision_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "allOf": [
+          {
+            "$ref": "#/$defs/Fixed"
+          }
+        ]
+      }
+    },
+    "revision_or_integer": {
+      "anyOf": [
+        {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "#/$defs/Fixed"
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
     "tags_named": {
       "$ref": "#/$defs/Tags"
     },
@@ -868,6 +916,10 @@
         "high"
       ],
       "default": "low"
+    },
+    "Fixed": {
+      "type": "string",
+      "const": "v1"
     },
     "Paint": {
       "allOf": [
@@ -1003,6 +1055,14 @@
       "allOf": [
         {
           "$ref": "#/$defs/Level"
+        }
+      ]
+    },
+    "Revision": {
+      "type": "string",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Fixed"
         }
       ]
     },
