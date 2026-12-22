@@ -9,7 +9,7 @@ This documentation is auto-generated from test cases.
 | Category | Options | Description |
 |----------|---------|-------------|
 | 📁 [Base Options](base-options.md) | 26 | Input/output configuration |
-| 🔧 [Typing Customization](typing-customization.md) | 71 | Type annotation and import behavior |
+| 🔧 [Typing Customization](typing-customization.md) | 72 | Type annotation and import behavior |
 | 🏷️ [Field Customization](field-customization.md) | 48 | Field naming and docstring behavior |
 | 🏗️ [Model Customization](model-customization.md) | 85 | Model generation behavior |
 | 🎨 [Template Customization](template-customization.md) | 30 | Output formatting and custom rendering |
@@ -263,6 +263,7 @@ These links are generated from CLI option metadata and summarize options that im
 
 ### K {#k}
 
+- [`--keep-allof-member-annotations`](typing-customization.md#keep-allof-member-annotations)
 - [`--keep-bases-beside-generic-base-class`](model-customization.md#keep-bases-beside-generic-base-class)
 - [`--keep-bases-of-typed-dicts-listed-before-their-parents`](model-customization.md#keep-bases-of-typed-dicts-listed-before-their-parents)
 - [`--keep-constrained-map-roots-as-classes`](typing-customization.md#keep-constrained-map-roots-as-classes)

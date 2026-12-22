@@ -17,6 +17,7 @@
 | [`--intersect-allof-keywords`](#intersect-allof-keywords) | Combine the keywords of every part of an `allOf`, a `$ref` w... |
 | [`--intersect-combined-schema-keywords`](#intersect-combined-schema-keywords) | Combine the keywords beside an `anyOf` or `oneOf` with each ... |
 | [`--intersect-merged-allof-members`](#intersect-merged-allof-members) | Read the allOf members that are merged into one schema keywo... |
+| [`--keep-allof-member-annotations`](#keep-allof-member-annotations) | Keep what an allOf member that writes only annotations says ... |
 | [`--keep-constrained-map-roots-as-classes`](#keep-constrained-map-roots-as-classes) | Keep the root model of a constrained object map a class unde... |
 | [`--keep-enum-member-values`](#keep-enum-member-values) | Give an enum class a value base only when it keeps every mem... |
 | [`--no-use-closed-typed-dict`](#no-use-closed-typed-dict) | Disable PEP 728 TypedDict closed/extra_items generation. |
@@ -3825,6 +3826,239 @@ output checks base64 constraints on the text.
             kind: Any | None = None
             note: Any | None = None
             legacy: str | None = None
+        ```
+
+        <!-- fmt: on -->
+
+---
+
+## `--keep-allof-member-annotations` {#keep-allof-member-annotations}
+
+Keep what an allOf member that writes only annotations says about the allOf.
+
+OpenAPI 3.0 ignores the keywords beside a `$ref`, so a document describes a referenced property, gives it a default or
+marks it read-only with an allOf of the `$ref` and a member that writes only that annotation:
+`allOf: [{$ref: Id}, {description: The owner.}]`. Where the allOf is read as its one member or as a reference such a
+member is not read, so the description, the default, `readOnly` and `writeOnly` are lost, also under
+`--read-one-member-combinators-as-their-member` and the presets that set it. With this option the member's
+`description`, `default`, `examples`, `example`, `deprecated`, `readOnly` and `writeOnly` are read as if they were
+written on the allOf, where the allOf does not write them itself. A `default` written this way is the field's default,
+validated as one written on the allOf is, and `readOnly` or `writeOnly` split request and response models. The member
+still counts as a member of its allOf, so the option does not change which kind of class is written for the allOf: an
+allOf that copies a referenced enum still copies it. A member with a `$ref` or with any other keyword is not read this
+way. Without the option the output is unchanged, as in 0.115.0.
+
+!!! tip "Usage"
+
+    ```bash
+    datamodel-codegen --input api.yaml --output-model-type pydantic_v2.BaseModel --read-one-member-combinators-as-their-member --keep-allof-member-annotations # (1)!
+    ```
+
+    1. :material-arrow-left: `--keep-allof-member-annotations` - the option documented here
+
+??? example "Examples"
+
+    **Input Schema:**
+
+    ```yaml
+    openapi: 3.0.3
+    info:
+      title: allOf members that write only annotations
+      version: "1"
+    paths:
+      /pets:
+        post:
+          operationId: createPet
+          requestBody:
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Pet'
+          responses:
+            "200":
+              description: ok
+              content:
+                application/json:
+                  schema:
+                    $ref: '#/components/schemas/Pet'
+    components:
+      schemas:
+        Id:
+          type: string
+          maxLength: 9
+        Color:
+          type: string
+          enum: [red, green]
+        Owner:
+          type: object
+          properties:
+            name:
+              type: string
+        OwnerId:
+          allOf:
+            - $ref: '#/components/schemas/Id'
+            - description: The owner of the item.
+        NonNegativeInteger:
+          type: integer
+          minimum: 0
+        NonNegativeIntegerDefault0:
+          allOf:
+            - $ref: '#/components/schemas/NonNegativeInteger'
+            - default: 0
+        Item:
+          type: object
+          properties:
+            owner:
+              allOf:
+                - $ref: '#/components/schemas/Id'
+                - description: The owner of the item.
+            owner_site:
+              description: The owner of the item.
+              allOf:
+                - $ref: '#/components/schemas/Id'
+            color:
+              allOf:
+                - $ref: '#/components/schemas/Color'
+                - description: The paint.
+            keeper:
+              allOf:
+                - $ref: '#/components/schemas/Owner'
+                - description: The keeper of the item.
+            owner_id:
+              $ref: '#/components/schemas/OwnerId'
+            min_length:
+              $ref: '#/components/schemas/NonNegativeIntegerDefault0'
+            max_length:
+              $ref: '#/components/schemas/NonNegativeInteger'
+        Pet:
+          type: object
+          properties:
+            name:
+              type: string
+            id:
+              allOf:
+                - $ref: '#/components/schemas/Id'
+                - readOnly: true
+            token:
+              allOf:
+                - $ref: '#/components/schemas/Id'
+                - writeOnly: true
+    ```
+
+    **Output:**
+
+    === "With Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  api.yaml
+
+        from __future__ import annotations
+
+        from enum import Enum
+
+        from pydantic import BaseModel, Field, RootModel, conint, constr
+
+
+        class Id(RootModel[constr(max_length=9)]):
+            root: constr(max_length=9)
+
+
+        class Color(Enum):
+            red = 'red'
+            green = 'green'
+
+
+        class Owner(BaseModel):
+            name: str | None = None
+
+
+        class OwnerId(RootModel[Id]):
+            root: Id = Field(..., description='The owner of the item.')
+
+
+        class NonNegativeInteger(RootModel[conint(ge=0)]):
+            root: conint(ge=0)
+
+
+        class NonNegativeIntegerDefault0(RootModel[NonNegativeInteger]):
+            root: NonNegativeInteger = Field(0, validate_default=True)
+
+
+        class Item(BaseModel):
+            owner: Id | None = Field(None, description='The owner of the item.')
+            owner_site: Id | None = Field(None, description='The owner of the item.')
+            color: Color | None = Field(None, description='The paint.')
+            keeper: Owner | None = Field(None, description='The keeper of the item.')
+            owner_id: OwnerId | None = None
+            min_length: NonNegativeIntegerDefault0 | None = Field(0, validate_default=True)
+            max_length: NonNegativeInteger | None = None
+
+
+        class Pet(BaseModel):
+            name: str | None = None
+            id: Id | None = None
+            token: Id | None = None
+        ```
+
+        <!-- fmt: on -->
+
+    === "Without Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  api.yaml
+
+        from __future__ import annotations
+
+        from enum import Enum
+
+        from pydantic import BaseModel, Field, RootModel, conint, constr
+
+
+        class Id(RootModel[constr(max_length=9)]):
+            root: constr(max_length=9)
+
+
+        class Color(Enum):
+            red = 'red'
+            green = 'green'
+
+
+        class Owner(BaseModel):
+            name: str | None = None
+
+
+        class OwnerId(RootModel[Id]):
+            root: Id
+
+
+        class NonNegativeInteger(RootModel[conint(ge=0)]):
+            root: conint(ge=0)
+
+
+        class NonNegativeIntegerDefault0(RootModel[NonNegativeInteger]):
+            root: NonNegativeInteger
+
+
+        class Item(BaseModel):
+            owner: Id | None = None
+            owner_site: Id | None = Field(None, description='The owner of the item.')
+            color: Color | None = None
+            keeper: Owner | None = None
+            owner_id: OwnerId | None = None
+            min_length: NonNegativeIntegerDefault0 | None = None
+            max_length: NonNegativeInteger | None = None
+
+
+        class Pet(BaseModel):
+            name: str | None = None
+            id: Id | None = None
+            token: Id | None = None
         ```
 
         <!-- fmt: on -->

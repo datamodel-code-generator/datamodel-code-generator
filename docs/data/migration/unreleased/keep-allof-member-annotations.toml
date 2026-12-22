@@ -3,8 +3,8 @@ id = "keep-allof-member-annotations"
 category = "new-surface"
 title = "Keep the annotations of an allOf member with --keep-allof-member-annotations"
 summary = "An allOf member that writes only annotations, such as the description member of the OpenAPI 3.0 idiom `allOf: [{$ref: Id}, {description: The owner.}]`, was not read where the allOf is read as its one member or as a reference: the `description`, `default`, `examples`, `example`, `deprecated`, `readOnly` and `writeOnly` it writes were lost, also under `--read-one-member-combinators-as-their-member` and the presets that set it. With `--keep-allof-member-annotations` they are read as if they were written on the allOf, where it does not write them itself; the member still counts as a member of its allOf, so which kind of class is written for the allOf does not change. A described property keeps its description, a default given this way (as the JSON Schema meta-schemas give `positiveIntegerDefault0` and `nonNegativeIntegerDefault0`) is the field's default, validated as one written on the allOf, and `readOnly` or `writeOnly` split request and response models. The default output is unchanged; the 20261222 presets set the option."
-refs = ["#1", "#8362", "#8363", "#8365", "#8367"]
-decision = ["#1"]
+refs = ["#8374", "#8362", "#8363", "#8365", "#8367"]
+decision = ["#8374"]
 surface = ["--keep-allof-member-annotations"]
 covers = [
     "main/openapi/allof_member_annotations/allof_member_annotations[default-kept].py",
