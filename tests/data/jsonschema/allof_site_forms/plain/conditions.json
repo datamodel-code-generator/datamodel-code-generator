@@ -1,0 +1,441 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Conditions",
+  "type": "object",
+  "properties": {
+    "labels_named": {
+      "$ref": "#/$defs/Labels"
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "contains": {
+        "const": "main"
+      },
+      "maxItems": 3
+    },
+    "labels_items": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "contains": {
+          "const": "main"
+        },
+        "maxItems": 3
+      }
+    },
+    "labels_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "contains": {
+          "const": "main"
+        },
+        "maxItems": 3
+      }
+    },
+    "labels_or_other": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "contains": {
+            "const": "main"
+          },
+          "maxItems": 3
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "topics_named": {
+      "$ref": "#/$defs/Topics"
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "contains": {
+        "const": "main"
+      },
+      "maxItems": 3
+    },
+    "topics_items": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "contains": {
+          "const": "main"
+        },
+        "maxItems": 3
+      }
+    },
+    "topics_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "contains": {
+          "const": "main"
+        },
+        "maxItems": 3
+      }
+    },
+    "topics_or_other": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "contains": {
+            "const": "main"
+          },
+          "maxItems": 3
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "themes_named": {
+      "$ref": "#/$defs/Themes"
+    },
+    "themes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "contains": {
+        "const": "main"
+      },
+      "maxItems": 3
+    },
+    "themes_items": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "contains": {
+          "const": "main"
+        },
+        "maxItems": 3
+      }
+    },
+    "themes_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "contains": {
+          "const": "main"
+        },
+        "maxItems": 3
+      }
+    },
+    "themes_or_other": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "contains": {
+            "const": "main"
+          },
+          "maxItems": 3
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "ranks_named": {
+      "$ref": "#/$defs/Ranks"
+    },
+    "ranks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "contains": {},
+      "minContains": 2,
+      "maxItems": 3
+    },
+    "ranks_items": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "contains": {},
+        "minContains": 2,
+        "maxItems": 3
+      }
+    },
+    "ranks_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "contains": {},
+        "minContains": 2,
+        "maxItems": 3
+      }
+    },
+    "ranks_or_other": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "contains": {},
+          "minContains": 2,
+          "maxItems": 3
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "user_named": {
+      "$ref": "#/$defs/User"
+    },
+    "user": {
+      "type": "string",
+      "not": {
+        "const": "root"
+      },
+      "maxLength": 4
+    },
+    "user_items": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "not": {
+          "const": "root"
+        },
+        "maxLength": 4
+      }
+    },
+    "user_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "not": {
+          "const": "root"
+        },
+        "maxLength": 4
+      }
+    },
+    "user_or_other": {
+      "anyOf": [
+        {
+          "type": "string",
+          "not": {
+            "const": "root"
+          },
+          "maxLength": 4
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "zone_named": {
+      "$ref": "#/$defs/Zone"
+    },
+    "zone": {
+      "type": "string",
+      "if": {
+        "minLength": 2
+      },
+      "then": {
+        "pattern": "^[A-Z]"
+      },
+      "else": {
+        "pattern": "^[a-z]"
+      },
+      "maxLength": 4
+    },
+    "zone_items": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "if": {
+          "minLength": 2
+        },
+        "then": {
+          "pattern": "^[A-Z]"
+        },
+        "else": {
+          "pattern": "^[a-z]"
+        },
+        "maxLength": 4
+      }
+    },
+    "zone_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "if": {
+          "minLength": 2
+        },
+        "then": {
+          "pattern": "^[A-Z]"
+        },
+        "else": {
+          "pattern": "^[a-z]"
+        },
+        "maxLength": 4
+      }
+    },
+    "zone_or_other": {
+      "anyOf": [
+        {
+          "type": "string",
+          "if": {
+            "minLength": 2
+          },
+          "then": {
+            "pattern": "^[A-Z]"
+          },
+          "else": {
+            "pattern": "^[a-z]"
+          },
+          "maxLength": 4
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "contains": {
+        "const": "main"
+      }
+    },
+    "Words": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "Several": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "contains": {},
+      "minContains": 2
+    },
+    "Login": {
+      "type": "string",
+      "not": {
+        "const": "root"
+      }
+    },
+    "Code": {
+      "type": "string",
+      "if": {
+        "minLength": 2
+      },
+      "then": {
+        "pattern": "^[A-Z]"
+      },
+      "else": {
+        "pattern": "^[a-z]"
+      }
+    },
+    "Labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "contains": {
+        "const": "main"
+      },
+      "maxItems": 3
+    },
+    "Topics": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "contains": {
+        "const": "main"
+      },
+      "maxItems": 3
+    },
+    "Themes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "contains": {
+        "const": "main"
+      },
+      "maxItems": 3
+    },
+    "Ranks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "contains": {},
+      "minContains": 2,
+      "maxItems": 3
+    },
+    "User": {
+      "type": "string",
+      "not": {
+        "const": "root"
+      },
+      "maxLength": 4
+    },
+    "Zone": {
+      "type": "string",
+      "if": {
+        "minLength": 2
+      },
+      "then": {
+        "pattern": "^[A-Z]"
+      },
+      "else": {
+        "pattern": "^[a-z]"
+      },
+      "maxLength": 4
+    }
+  }
+}

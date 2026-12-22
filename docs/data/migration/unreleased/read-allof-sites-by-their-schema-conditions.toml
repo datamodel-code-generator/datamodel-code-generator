@@ -1,0 +1,11 @@
+[[change]]
+id = "read-allof-sites-by-their-schema-conditions"
+extends = "read-allof-sites-by-their-schema"
+refs = ["#8371"]
+covers = [
+    "main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[conditions].by-schema.py",
+    "main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[conditions].released.py",
+    "main/jsonschema/allof_site_forms/allof_adds_its_keywords_at_every_position[conditions].verdicts.txt",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[conditions-default].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[conditions-preset].model.py",
+]

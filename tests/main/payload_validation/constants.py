@@ -214,7 +214,7 @@ EXCLUDED_FILES: dict[str, str] = {
                         *(
                             f"{form}/{stem}.json"
                             for form in ("allof", "plain")
-                            for stem in ("keys", "references", "values")
+                            for stem in ("conditions", "keys", "references", "values")
                         ),
                     ),
                 ),
@@ -229,7 +229,8 @@ EXCLUDED_FILES: dict[str, str] = {
             for name in names
         ),
         "option-only e2e fixture of --read-allof-sites-by-their-schema; payload validation intentionally uses default "
-        "generation, which types an allOf by its position; test_allof_site_payloads validates its payloads and "
+        "generation, which types an allOf by its position; test_allof_site_payloads and "
+        "test_allof_adds_its_keywords_at_every_position validate the payloads and "
         "test_allof_site_is_the_schema_written_without_allof compares it with the schema written without allOf",
     ),
     "jsonschema/format_string_keywords.json": (

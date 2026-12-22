@@ -13,6 +13,7 @@ from tests.conftest import assert_output
 from tests.main.conftest import JSON_SCHEMA_DATA_PATH, OPEN_API_DATA_PATH, _generated_model, run_main_case
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
     from pathlib import Path
 
     from datamodel_code_generator.format import InputFileTypeLiteral
@@ -31,6 +32,7 @@ PAIRS: dict[str, tuple[Path, str, InputFileTypeLiteral]] = {
     "values": (DATA, "values.json", "jsonschema"),
     "references": (DATA, "references.json", "jsonschema"),
     "keys": (DATA, "keys.json", "jsonschema"),
+    "conditions": (DATA, "conditions.json", "jsonschema"),
     "api": (API_DATA, "api.yaml", "openapi"),
 }
 PAYLOADS = (
@@ -54,6 +56,16 @@ PAYLOADS = (
     '{"light": {"color": "red"}}',
     '{"light": {"color": null}}',
 )
+ADDED_KEYWORDS: dict[str, dict[str, tuple[object, object]]] = {
+    "conditions": {
+        "labels": (["main", "a"], ["main", "a", "b", "c"]),
+        "topics": (["main", "a"], ["main", "a", "b", "c"]),
+        "themes": (["main", "a"], ["main", "a", "b", "c"]),
+        "ranks": (["a", "b"], ["a"]),
+        "user": ("anna", "annabel"),
+        "zone": ("Main", "Mainland"),
+    },
+}
 RULE_PAYLOADS = (
     '{"route": {"kind": "y", "b": "1"}}',
     '{"route": {"kind": "x", "a": "1"}}',
@@ -128,22 +140,52 @@ def test_allof_site_payloads(tmp_path: Path) -> None:
     Without the option ``Size`` is a model without fields that rejects ``small``, ``stop`` accepts ``green``, and the
     required ``Light.color`` accepts null, which its ``type`` lists and ``Color`` refuses.
     """
-    schema = json.loads((DATA / "positions.json").read_text(encoding="utf-8"))
+    assert_output(_verdicts(tmp_path, DATA / "positions.json", "Order", PAYLOADS), name="verdicts")
+
+
+@pytest.mark.parametrize("rule", ADDED_KEYWORDS)
+def test_allof_adds_its_keywords_at_every_position(tmp_path: Path, rule: str) -> None:
+    """Check what an allOf adds to its ``$ref`` at a named schema, a property, an item, a map value and a union member.
+
+    Each form of ``ADDED_KEYWORDS`` gets one value the schema admits and one it refuses for the added keyword.
+    ``conditions`` has a ``$ref`` to an array with a ``contains`` or to a string with a ``not`` or an ``if`` (#8371).
+    """
+    payloads = [
+        json.dumps(payload)
+        for form, values in ADDED_KEYWORDS[rule].items()
+        for value in values
+        for payload in (
+            {f"{form}_named": value},
+            {form: value},
+            {f"{form}_items": [value]},
+            {f"{form}_by_key": {"a": value}},
+            {f"{form}_or_other": value},
+        )
+    ]
+    assert_output(
+        _verdicts(tmp_path, DATA / "allof" / f"{rule}.json", rule.capitalize(), payloads),
+        name="verdicts",
+    )
+
+
+def _verdicts(tmp_path: Path, source: Path, model_name: str, payloads: Iterable[str]) -> str:
+    """Return whether the schema ``source`` and its model without and with the option accept each payload."""
+    schema = json.loads(source.read_text(encoding="utf-8"))
     validator = validator_for(schema)(schema)
-    verdicts = {payload: [f"schema {_word(validator.is_valid(json.loads(payload)))}"] for payload in PAYLOADS}
+    verdicts = {payload: [f"schema {_word(validator.is_valid(json.loads(payload)))}"] for payload in payloads}
     for name, options in (("released", ()), ("by-schema", (OPTION,))):
         output_path = tmp_path / f"{name}.py"
         run_main_case(
             output_path,
-            DATA / "positions.json",
+            source,
             "jsonschema",
             [*ARG_SETS["default"], *COMMON_ARGS, *options],
             name=name,
         )
-        with _generated_model(output_path, f"allof_site_forms_{name.replace('-', '_')}", "Order") as model:
+        with _generated_model(output_path, f"allof_site_forms_{name.replace('-', '_')}", model_name) as model:
             for payload, words in verdicts.items():
                 words.append(f"{name} {_word(_accepts(model, payload))}")
-    assert_output("".join(f"{payload}: {', '.join(words)}\n" for payload, words in verdicts.items()), name="verdicts")
+    return "".join(f"{payload}: {', '.join(words)}\n" for payload, words in verdicts.items())
 
 
 def test_allof_member_rule_is_not_mixed_with_the_rule_beside_it(tmp_path: Path) -> None:
@@ -194,6 +236,8 @@ def _word(accepted: bool) -> str:
         ("references", "msgspec"),
         ("keys", "default"),
         ("keys", "preset"),
+        ("conditions", "default"),
+        ("conditions", "preset"),
         ("api", "default"),
         ("api", "preset"),
     ],
@@ -201,25 +245,26 @@ def _word(accepted: bool) -> str:
 def test_allof_site_is_the_schema_written_without_allof(tmp_path: Path, pair: str, arg_set: str) -> None:
     """Type each form at each position as the same schema written without allOf.
 
-    ``allof/`` and ``plain/`` hold the same forms, each at a named schema, a property, an array item, a map value
-    and a union member, so the two runs are one output (``model``). ``values`` has value members: a string with a
-    pattern and lengths, a bounded integer with a default, a format in one member, enums narrowed to two values and
-    to one (the ``title`` beside ``Grade`` is the case of #7825 where the const was lost), a number or null, a
-    deprecated const and a ``type`` list with null: beside lengths (``Memo``), beside enums that list null
-    (``Mood``) and that do not (``Tie``), and beside a ``$ref`` that takes no null (``Tone``, ``Surname``).
-    ``Finish`` and ``Rank`` refuse the null of the ``type`` in one member where the property is required, as their
-    ``enum`` does not list it, and ``Urgency`` keeps the names of the values left of an ``enum`` with
-    ``x-enum-varnames``. ``Mode`` and ``Step`` have the ``const`` of their one member beside an annotation (#8379).
-    ``references`` has one ``$ref`` to an enum, a union and a string beside a description, the same enum narrowed by
-    a one-value ``enum`` and by a ``const``, with and without a ``$comment`` or an ``x-`` key on the allOf, a
-    ``$ref`` beside ``deprecated`` or ``examples`` in the one member of a described allOf (``Alias``), and a
-    ``$ref`` to a string and to base64 text beside a length. From ``Shade`` on, what stands beside the ``$ref`` adds
-    nothing to it (its ``type``, its values in another order, a ``format`` or length every value has), so it stays
-    the reference. ``Codes`` has the item length that a member writes beside its ``$ref`` to an array, and ``Trim``
-    an ``enum`` without the null of the string it narrows. ``keys`` writes such forms as ``propertyNames``. ``api``
-    has the OpenAPI 3.0 forms: a ``$ref`` beside ``nullable`` on the allOf and in a member, with and without the
-    ``type``, a ``format`` beside an allOf of a ``$ref`` and a length (#8366), and such an allOf beside ``nullable:
-    false``, which refuses null where the property is optional (``Pin``).
+    ``allof/`` and ``plain/`` hold the same forms, each at a named schema, a property, an array item, a map value and a
+    union member, so the two runs are one output (``model``). ``values`` has value members: a string with a pattern and
+    lengths, a bounded integer with a default, a format in one member, enums narrowed to two values and to one (the
+    ``title`` beside ``Grade`` is the case of #7825 where the const was lost), a number or null, a deprecated const and
+    a ``type`` list with null: beside lengths (``Memo``), beside enums that list null (``Mood``) and that do not
+    (``Tie``), and beside a ``$ref`` that takes no null (``Tone``, ``Surname``). ``Finish`` and ``Rank`` refuse the null
+    of the ``type`` in one member where the property is required, as their ``enum`` does not list it, and ``Urgency``
+    keeps the names of the values left of an ``enum`` with ``x-enum-varnames``. ``Mode`` and ``Step`` have the ``const``
+    of their one member beside an annotation (#8379). ``references`` has one ``$ref`` to an enum, a union and a string
+    beside a description, the same enum narrowed by a one-value ``enum`` and by a ``const``, with and without a
+    ``$comment`` or an ``x-`` key on the allOf, a ``$ref`` beside ``deprecated`` or ``examples`` in the one member of a
+    described allOf (``Alias``), and a ``$ref`` to a string and to base64 text beside a length. From ``Shade`` on, what
+    stands beside the ``$ref`` adds nothing to it (its ``type``, its values in another order, a ``format`` or length
+    every value has), so it stays the reference. ``Codes`` has the item length that a member writes beside its ``$ref``
+    to an array, and ``Trim`` an ``enum`` without the null of the string it narrows. ``keys`` writes such forms as
+    ``propertyNames``. ``conditions`` has a bound beside a ``contains``, ``not`` or ``if`` of the target, of the allOf
+    or of a member (#8371), and in ``Ranks`` a ``contains`` that counts every item. ``api`` has the OpenAPI 3.0 forms: a
+    ``$ref`` beside ``nullable`` on the allOf and in a member, with and without the ``type``, a ``format`` beside an
+    allOf of a ``$ref`` and a length (#8366), and such an allOf beside ``nullable: false``, which refuses null where the
+    property is optional (``Pin``).
     """
     data, file_name, input_file_type = PAIRS[pair]
     for form in ("allof", "plain"):

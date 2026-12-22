@@ -1,0 +1,60 @@
+{"labels_named": ["main", "a"]}: schema accepts, released rejects, by-schema accepts
+{"labels": ["main", "a"]}: schema accepts, released accepts, by-schema accepts
+{"labels_items": [["main", "a"]]}: schema accepts, released accepts, by-schema accepts
+{"labels_by_key": {"a": ["main", "a"]}}: schema accepts, released accepts, by-schema accepts
+{"labels_or_other": ["main", "a"]}: schema accepts, released accepts, by-schema accepts
+{"labels_named": ["main", "a", "b", "c"]}: schema rejects, released rejects, by-schema rejects
+{"labels": ["main", "a", "b", "c"]}: schema rejects, released accepts, by-schema rejects
+{"labels_items": [["main", "a", "b", "c"]]}: schema rejects, released accepts, by-schema rejects
+{"labels_by_key": {"a": ["main", "a", "b", "c"]}}: schema rejects, released accepts, by-schema rejects
+{"labels_or_other": ["main", "a", "b", "c"]}: schema rejects, released accepts, by-schema rejects
+{"topics_named": ["main", "a"]}: schema accepts, released accepts, by-schema accepts
+{"topics": ["main", "a"]}: schema accepts, released accepts, by-schema accepts
+{"topics_items": [["main", "a"]]}: schema accepts, released accepts, by-schema accepts
+{"topics_by_key": {"a": ["main", "a"]}}: schema accepts, released accepts, by-schema accepts
+{"topics_or_other": ["main", "a"]}: schema accepts, released accepts, by-schema accepts
+{"topics_named": ["main", "a", "b", "c"]}: schema rejects, released accepts, by-schema rejects
+{"topics": ["main", "a", "b", "c"]}: schema rejects, released accepts, by-schema rejects
+{"topics_items": [["main", "a", "b", "c"]]}: schema rejects, released accepts, by-schema rejects
+{"topics_by_key": {"a": ["main", "a", "b", "c"]}}: schema rejects, released accepts, by-schema rejects
+{"topics_or_other": ["main", "a", "b", "c"]}: schema rejects, released accepts, by-schema rejects
+{"themes_named": ["main", "a"]}: schema accepts, released rejects, by-schema accepts
+{"themes": ["main", "a"]}: schema accepts, released accepts, by-schema accepts
+{"themes_items": [["main", "a"]]}: schema accepts, released accepts, by-schema accepts
+{"themes_by_key": {"a": ["main", "a"]}}: schema accepts, released accepts, by-schema accepts
+{"themes_or_other": ["main", "a"]}: schema accepts, released accepts, by-schema accepts
+{"themes_named": ["main", "a", "b", "c"]}: schema rejects, released rejects, by-schema rejects
+{"themes": ["main", "a", "b", "c"]}: schema rejects, released accepts, by-schema rejects
+{"themes_items": [["main", "a", "b", "c"]]}: schema rejects, released accepts, by-schema rejects
+{"themes_by_key": {"a": ["main", "a", "b", "c"]}}: schema rejects, released accepts, by-schema rejects
+{"themes_or_other": ["main", "a", "b", "c"]}: schema rejects, released accepts, by-schema rejects
+{"ranks_named": ["a", "b"]}: schema accepts, released rejects, by-schema accepts
+{"ranks": ["a", "b"]}: schema accepts, released accepts, by-schema accepts
+{"ranks_items": [["a", "b"]]}: schema accepts, released accepts, by-schema accepts
+{"ranks_by_key": {"a": ["a", "b"]}}: schema accepts, released accepts, by-schema accepts
+{"ranks_or_other": ["a", "b"]}: schema accepts, released accepts, by-schema accepts
+{"ranks_named": ["a"]}: schema rejects, released rejects, by-schema rejects
+{"ranks": ["a"]}: schema rejects, released rejects, by-schema rejects
+{"ranks_items": [["a"]]}: schema rejects, released rejects, by-schema rejects
+{"ranks_by_key": {"a": ["a"]}}: schema rejects, released rejects, by-schema rejects
+{"ranks_or_other": ["a"]}: schema rejects, released rejects, by-schema rejects
+{"user_named": "anna"}: schema accepts, released accepts, by-schema accepts
+{"user": "anna"}: schema accepts, released accepts, by-schema accepts
+{"user_items": ["anna"]}: schema accepts, released accepts, by-schema accepts
+{"user_by_key": {"a": "anna"}}: schema accepts, released accepts, by-schema accepts
+{"user_or_other": "anna"}: schema accepts, released accepts, by-schema accepts
+{"user_named": "annabel"}: schema rejects, released rejects, by-schema rejects
+{"user": "annabel"}: schema rejects, released accepts, by-schema rejects
+{"user_items": ["annabel"]}: schema rejects, released accepts, by-schema rejects
+{"user_by_key": {"a": "annabel"}}: schema rejects, released accepts, by-schema rejects
+{"user_or_other": "annabel"}: schema rejects, released accepts, by-schema rejects
+{"zone_named": "Main"}: schema accepts, released accepts, by-schema accepts
+{"zone": "Main"}: schema accepts, released accepts, by-schema accepts
+{"zone_items": ["Main"]}: schema accepts, released accepts, by-schema accepts
+{"zone_by_key": {"a": "Main"}}: schema accepts, released accepts, by-schema accepts
+{"zone_or_other": "Main"}: schema accepts, released accepts, by-schema accepts
+{"zone_named": "Mainland"}: schema rejects, released accepts, by-schema rejects
+{"zone": "Mainland"}: schema rejects, released accepts, by-schema rejects
+{"zone_items": ["Mainland"]}: schema rejects, released accepts, by-schema rejects
+{"zone_by_key": {"a": "Mainland"}}: schema rejects, released accepts, by-schema rejects
+{"zone_or_other": "Mainland"}: schema rejects, released accepts, by-schema rejects

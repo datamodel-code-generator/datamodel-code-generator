@@ -68,6 +68,7 @@ from datamodel_code_generator.parser._schema_object import (
     _named_path,
 )
 from datamodel_code_generator.parser._schema_reading import (
+    _INHERITED_ARRAY_EXTRA_CONSTRAINT_FIELDS,
     _AllOfItemGroups,
     _constraint_values,
     _declares_key_keywords,
@@ -109,6 +110,8 @@ _ALL_OF_VALUE_PART_EXCLUDED_EXTRAS = frozenset({
 })
 """The extras that keep an allOf member from being a value part: ``dependentRequired``, ``x-python-type`` and the
 applicators held in extras, except ``dependencies`` and ``extends`` (legacy)."""
+_UNTYPED_EXTRAS: Final = frozenset({"contains", "not", "if", "then", "else"})
+"""The excluded extras no type is built from, which a value part read ``by-schema`` carries (``_site_reading``)."""
 _ALL_OF_PARTS: Final = "its allOf members and its own keywords"
 """The parts the unsatisfiable warning names for an allOf site no value satisfies."""
 _ALL_OF_MEMBER_ANNOTATIONS: Final = frozenset({"description", "default", "examples", "deprecated"})
@@ -397,7 +400,13 @@ def is_all_of_value_part(parser: AllOfValuesHost, schema: JsonSchemaObject, *, p
     (``drops_holder_engine_reference`` keeps the sites whose value would write it without that type). ``portable``,
     the legacy reading of the branch conjunctions (``_value_conjunctions``), keeps the earlier form for a pattern the
     static scanner cannot certify as portable (``is_portable_pattern``).
+
+    A part that writes ``_UNTYPED_EXTRAS`` is one only where each site is read by its schema and no schema validator
+    reads them.
     """
+    excluded_extras = _ALL_OF_VALUE_PART_EXCLUDED_EXTRAS
+    if _site_reading(parser) == "by-schema" and not parser.generate_schema_validators:
+        excluded_extras -= _UNTYPED_EXTRAS
     return not (
         schema.ref
         or schema.is_boolean_schema_false
@@ -407,7 +416,7 @@ def is_all_of_value_part(parser: AllOfValuesHost, schema: JsonSchemaObject, *, p
         or schema.recursiveRef
         or schema.dynamicRef
         or schema.custom_type_path
-        or _ALL_OF_VALUE_PART_EXCLUDED_EXTRAS.intersection(schema.extras)
+        or excluded_extras.intersection(schema.extras)
         or schema_requires_model_type(parser, schema)
         or (schema.pattern is not None and not _reads_part_pattern(parser, schema.pattern, patterns))
     )
@@ -515,7 +524,8 @@ def intersect_all_of_value_parts(
     A keyword the row drops (another member's ``enum``, ``const`` or item schemas, a nested member's bounds, a type
     list) is taken from the first part that has it before the parts are intersected: ``additionalItems`` only with
     the ``items`` of its own part, which it qualifies, and item schemas only where the intersected ``type`` admits
-    arrays, since they constrain nothing else. A keyword whose parts have no value
+    arrays, since they constrain nothing else. The ``_UNTYPED_EXTRAS`` of a part stay beside the value, ``contains``
+    with its counts. A keyword whose parts have no value
     in common keeps the row's value, with a warning naming ``where`` unless it is None.
     """
     row.pop("allOf", None)
@@ -543,6 +553,10 @@ def intersect_all_of_value_parts(
         const_part := next((dump for dump in dumps if "const" in dump.get(extras_key, {})), None)
     ):
         row_extras["const"] = added["const"] = const_part[extras_key]["const"]
+    for dump in dumps:
+        if _UNTYPED_EXTRAS & (extras := dump.get(extras_key, {})).keys():
+            carried = _UNTYPED_EXTRAS | _INHERITED_ARRAY_EXTRA_CONSTRAINT_FIELDS
+            row_extras.update({key: value for key, value in extras.items() if key in carried})
     intersection = _intersect_parts(parser, dumps, row, where=where, parts=(_ALL_OF_PARTS,))
     keywords = copy.copy(intersection.keywords)
     dropped = set(intersection.unsatisfiable)
@@ -1699,6 +1713,7 @@ class ValueSite:
             schema_requires_model_type(self.parser, self.obj)
             or allof_requires_model_type(self.parser, self.obj.allOf, resolve_ref=True)
             or not collect_all_of_value_parts(self.parser, self.obj, parts, resolve_refs=True)
+            or sum(not _UNTYPED_EXTRAS.isdisjoint(part.extras) for part in parts) > 1
         ):
             return None
         return parts
@@ -2526,13 +2541,7 @@ def site_schema(
     With ``merge_ref_siblings``, a ``$ref`` whose sibling keywords are parts of it is merged with them first. With
     ``property_names`` ``obj`` is the ``propertyNames`` of a map, which only a reading of every site reads.
     """
-    if _keeps(parser, "legacy-all-of-member-annotations-dropped"):
-        reading: _SiteReadingName = "legacy-all-of-member-annotations-dropped"
-    elif _keeps(parser, "legacy-all-of-site-read-by-position"):
-        reading = "legacy-all-of-site-read-by-position"
-    else:
-        reading = "by-schema"
-    row = _SITE_READINGS[reading]
+    row = _SITE_READINGS[_site_reading(parser)]
     if property_names and not row.every_site:
         return _with_ref_siblings(parser, obj)
     site = row.read(parser, obj)
@@ -2800,6 +2809,15 @@ class _SiteReading:
         for reader in self.readers:
             obj = reader(parser, obj)
         return obj
+
+
+def _site_reading(parser: AllOfValuesHost) -> _SiteReadingName:
+    """Return the row of ``_SITE_READINGS`` that the options choose for every allOf site of the parse."""
+    if _keeps(parser, "legacy-all-of-member-annotations-dropped"):
+        return "legacy-all-of-member-annotations-dropped"
+    return (
+        "legacy-all-of-site-read-by-position" if _keeps(parser, "legacy-all-of-site-read-by-position") else "by-schema"
+    )
 
 
 _SITE_READINGS: Final[Mapping[_SiteReadingName, _SiteReading]] = {
