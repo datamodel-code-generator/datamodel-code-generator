@@ -10,4 +10,5 @@ kind = "python-api"
 action = "review"
 affects = { python_api = ["datamodel_code_generator.config.GenerateConfig", "datamodel_code_generator.generate"] }
 covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
 ]

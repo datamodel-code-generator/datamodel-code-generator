@@ -1,0 +1,10 @@
+[[change]]
+id = "read-allof-sites-by-their-schema-warning"
+category = "notice"
+title = "Turning off an option that --read-allof-sites-by-their-schema turns on warns"
+summary = "--read-allof-sites-by-their-schema turns on seven options. One of them that is turned off beside it, or beside a 20261222 preset, stays on, and the run warns once for each, naming the option that turns it on and that --no-read-allof-sites-by-their-schema turns both off."
+refs = ["#1"]
+covers = [
+    "main/option_stage_order/api_warns_of_an_option_turned_off_that_another_option_turns_on[several-of-one-option].txt",
+    "main/option_stage_order/api_warns_of_an_option_turned_off_that_another_option_turns_on[several-of-one-preset].txt",
+]
