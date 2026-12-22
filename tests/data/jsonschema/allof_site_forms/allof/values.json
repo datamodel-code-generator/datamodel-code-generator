@@ -2,6 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Values",
   "type": "object",
+  "required": [
+    "mood",
+    "finish_named",
+    "finish",
+    "rank"
+  ],
   "properties": {
     "code_named": {
       "$ref": "#/$defs/Code"
@@ -926,6 +932,166 @@
           "type": "integer"
         }
       ]
+    },
+    "finish_named": {
+      "$ref": "#/$defs/Finish"
+    },
+    "finish": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "enum": [
+            "matt",
+            "gloss"
+          ]
+        }
+      ]
+    },
+    "finishes": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          {
+            "enum": [
+              "matt",
+              "gloss"
+            ]
+          }
+        ]
+      }
+    },
+    "finish_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          {
+            "enum": [
+              "matt",
+              "gloss"
+            ]
+          }
+        ]
+      }
+    },
+    "finish_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            {
+              "enum": [
+                "matt",
+                "gloss"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "rank_named": {
+      "$ref": "#/$defs/Rank"
+    },
+    "rank": {
+      "allOf": [
+        {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        {
+          "enum": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    "ranks": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          {
+            "enum": [
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    "rank_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          {
+            "enum": [
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    "rank_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            {
+              "enum": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
     }
   },
   "$defs": {
@@ -1119,6 +1285,38 @@
       "allOf": [
         {
           "$ref": "#/$defs/Name"
+        }
+      ]
+    },
+    "Finish": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "enum": [
+            "matt",
+            "gloss"
+          ]
+        }
+      ]
+    },
+    "Rank": {
+      "allOf": [
+        {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        {
+          "enum": [
+            1,
+            2
+          ]
         }
       ]
     }

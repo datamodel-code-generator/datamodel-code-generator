@@ -2,6 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Values",
   "type": "object",
+  "required": [
+    "mood",
+    "finish_named",
+    "finish",
+    "rank"
+  ],
   "properties": {
     "code_named": {
       "$ref": "#/$defs/Code"
@@ -530,6 +536,86 @@
           "type": "integer"
         }
       ]
+    },
+    "finish_named": {
+      "$ref": "#/$defs/Finish"
+    },
+    "finish": {
+      "enum": [
+        "matt",
+        "gloss"
+      ]
+    },
+    "finishes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "matt",
+          "gloss"
+        ]
+      }
+    },
+    "finish_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "matt",
+          "gloss"
+        ]
+      }
+    },
+    "finish_or_integer": {
+      "anyOf": [
+        {
+          "enum": [
+            "matt",
+            "gloss"
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "rank_named": {
+      "$ref": "#/$defs/Rank"
+    },
+    "rank": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "ranks": {
+      "type": "array",
+      "items": {
+        "enum": [
+          1,
+          2
+        ]
+      }
+    },
+    "rank_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          1,
+          2
+        ]
+      }
+    },
+    "rank_or_integer": {
+      "anyOf": [
+        {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
     }
   },
   "$defs": {
@@ -626,6 +712,18 @@
     },
     "Surname": {
       "$ref": "#/$defs/Name"
+    },
+    "Finish": {
+      "enum": [
+        "matt",
+        "gloss"
+      ]
+    },
+    "Rank": {
+      "enum": [
+        1,
+        2
+      ]
     }
   }
 }

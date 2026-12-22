@@ -922,6 +922,74 @@
           "type": "integer"
         }
       ]
+    },
+    "trim_named": {
+      "$ref": "#/$defs/Trim"
+    },
+    "trim": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Text"
+        },
+        {
+          "enum": [
+            "lace",
+            "cord"
+          ]
+        }
+      ]
+    },
+    "trims": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Text"
+          },
+          {
+            "enum": [
+              "lace",
+              "cord"
+            ]
+          }
+        ]
+      }
+    },
+    "trim_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Text"
+          },
+          {
+            "enum": [
+              "lace",
+              "cord"
+            ]
+          }
+        ]
+      }
+    },
+    "trim_or_integer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "enum": [
+                "lace",
+                "cord"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
     }
   },
   "$defs": {
@@ -1146,6 +1214,25 @@
           "items": {
             "maxLength": 3
           }
+        }
+      ]
+    },
+    "Text": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "Trim": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Text"
+        },
+        {
+          "enum": [
+            "lace",
+            "cord"
+          ]
         }
       ]
     }

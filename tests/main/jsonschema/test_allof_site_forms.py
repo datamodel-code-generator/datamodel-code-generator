@@ -173,15 +173,17 @@ def test_allof_site_is_the_schema_written_without_allof(tmp_path: Path, pair: st
     lengths, a bounded integer with a default, a format in one member, enums narrowed to two values and to one (the
     ``title`` beside ``Grade`` is the case of #7825 where the const was lost), a number or null, a deprecated const and
     a ``type`` list with null: beside lengths (``Memo``), beside enums that list null (``Mood``) and that do not
-    (``Tie``), and beside a ``$ref`` that takes no null (``Tone``, ``Surname``). ``references`` has one ``$ref`` to an
-    enum, a union and a string beside a description, the same enum narrowed by a one-value ``enum`` and by a ``const``,
-    with and without a ``$comment`` or an ``x-`` key on the allOf, and a ``$ref`` to a string and to base64 text beside
-    a length. From ``Shade`` on, what stands beside the ``$ref`` adds nothing to it (its ``type``, its values in another
-    order, a ``format`` or length every value has), so it stays the reference. ``Codes`` has the item length that a
-    member writes beside its ``$ref`` to an array. ``keys`` writes such forms as ``propertyNames``. ``api`` has the
-    OpenAPI 3.0 forms: a ``$ref`` beside ``nullable`` on the allOf and in a member, with and without the ``type``, a
-    ``format`` beside an allOf of a ``$ref`` and a length (#8366), and such an allOf beside ``nullable: false``, which
-    refuses null where the property is optional (``Pin``).
+    (``Tie``), and beside a ``$ref`` that takes no null (``Tone``, ``Surname``). ``Finish`` and ``Rank`` refuse the null
+    of the ``type`` in one member where the property is required, as their ``enum`` does not list it. ``references`` has
+    one ``$ref`` to an enum, a union and a string beside a description, the same enum narrowed by a one-value ``enum``
+    and by a ``const``, with and without a ``$comment`` or an ``x-`` key on the allOf, and a ``$ref`` to a string and to
+    base64 text beside a length. From ``Shade`` on, what stands beside the ``$ref`` adds nothing to it (its ``type``,
+    its values in another order, a ``format`` or length every value has), so it stays the reference. ``Codes`` has the
+    item length that a member writes beside its ``$ref`` to an array, and ``Trim`` an ``enum`` without the null of the
+    string it narrows. ``keys`` writes such forms as ``propertyNames``. ``api`` has the OpenAPI 3.0 forms: a ``$ref``
+    beside ``nullable`` on the allOf and in a member, with and without the ``type``, a ``format`` beside an allOf of a
+    ``$ref`` and a length (#8366), and such an allOf beside ``nullable: false``, which refuses null where the property
+    is optional (``Pin``).
     """
     data, file_name, input_file_type = PAIRS[pair]
     for form in ("allof", "plain"):

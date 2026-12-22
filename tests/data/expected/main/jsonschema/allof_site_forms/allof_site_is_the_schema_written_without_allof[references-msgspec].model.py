@@ -89,6 +89,21 @@ CodesByKeyItem: TypeAlias = Annotated[str, Meta(max_length=3)]
 CodesOrIntegerItem: TypeAlias = Annotated[str, Meta(max_length=3)]
 
 
+class Trim(Enum):
+    lace = 'lace'
+    cord = 'cord'
+
+
+class TrimByKey(Enum):
+    lace = 'lace'
+    cord = 'cord'
+
+
+class TrimOrInteger(Enum):
+    lace = 'lace'
+    cord = 'cord'
+
+
 class Color(Enum):
     red = 'red'
     green = 'green'
@@ -149,6 +164,9 @@ Tags: TypeAlias = Annotated[TagList, Meta(description='Its tags.')]
 
 
 Codes: TypeAlias = list[Code]
+
+
+Text: TypeAlias = str | None
 
 
 class References(Struct):
@@ -232,3 +250,8 @@ class References(Struct):
     code_lists: list[list[CodeList]] | UnsetType = UNSET
     codes_by_key: dict[str, list[CodesByKeyItem]] | UnsetType = UNSET
     codes_or_integer: list[CodesOrIntegerItem] | int | UnsetType = UNSET
+    trim_named: Trim | UnsetType = UNSET
+    trim: Trim | UnsetType = UNSET
+    trims: list[Trim] | UnsetType = UNSET
+    trim_by_key: dict[str, TrimByKey] | UnsetType = UNSET
+    trim_or_integer: TrimOrInteger | int | UnsetType = UNSET

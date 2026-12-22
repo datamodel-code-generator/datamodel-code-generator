@@ -558,6 +558,46 @@
           "type": "integer"
         }
       ]
+    },
+    "trim_named": {
+      "$ref": "#/$defs/Trim"
+    },
+    "trim": {
+      "enum": [
+        "lace",
+        "cord"
+      ]
+    },
+    "trims": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "lace",
+          "cord"
+        ]
+      }
+    },
+    "trim_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "lace",
+          "cord"
+        ]
+      }
+    },
+    "trim_or_integer": {
+      "anyOf": [
+        {
+          "enum": [
+            "lace",
+            "cord"
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
     }
   },
   "$defs": {
@@ -693,6 +733,18 @@
         "type": "string",
         "maxLength": 3
       }
+    },
+    "Text": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "Trim": {
+      "enum": [
+        "lace",
+        "cord"
+      ]
     }
   }
 }

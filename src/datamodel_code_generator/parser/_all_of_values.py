@@ -2385,7 +2385,8 @@ def _site_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaOb
     """Return the schema of an allOf site of values as every position types it: its parts intersected, else None.
 
     It writes the one ``format`` of the parts and the null of ``nullable: true`` beside the allOf, and its ``enum`` is
-    narrowed to the ``const`` of every part and keeps the null of the parts only where each typed one declares it. None
+    narrowed to the ``const`` of every part and keeps the null of the parts only where each typed one declares it. The
+    null of a ``type`` list is that of the intersected ``type``: an ``enum`` that does not hold it excludes it. None
     keeps the site: parts not read whole (``_is_read_in_part``), a pattern that not every regex engine runs, a null
     beside a ``const``, or a ``$ref`` to an array that its position writes with the bounds (``_only_bounds_an_array``).
     """
@@ -2416,6 +2417,8 @@ def _site_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaOb
         parser, site, intersection, nullable=bool(nullable)
     ):
         return None
+    if not nullable and (literals := written.get("enum")) and None not in literals and "type" in written:
+        written["type"] = _non_null_types(written["type"])
     return all_of_site_schema(parser, obj, parts, written, form="site-value")
 
 

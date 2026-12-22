@@ -57,6 +57,21 @@ class WalkOrInteger(Enum):
     green = 'green'
 
 
+class Trim(Enum):
+    lace = 'lace'
+    cord = 'cord'
+
+
+class TrimByKey(Enum):
+    lace = 'lace'
+    cord = 'cord'
+
+
+class TrimOrInteger(Enum):
+    lace = 'lace'
+    cord = 'cord'
+
+
 class Color(Enum):
     red = 'red'
     green = 'green'
@@ -143,6 +158,10 @@ class Codes(RootModel[list[constr(max_length=3)]]):
     root: list[constr(max_length=3)]
 
 
+class Text(RootModel[str | None]):
+    root: str | None
+
+
 class References(BaseModel):
     paint_named: Paint | None = None
     paint: Color | None = Field(None, description='The paint.')
@@ -224,3 +243,8 @@ class References(BaseModel):
     code_lists: list[list[constr(max_length=3)]] | None = None
     codes_by_key: dict[str, list[constr(max_length=3)]] | None = None
     codes_or_integer: list[constr(max_length=3)] | int | None = None
+    trim_named: Trim | None = None
+    trim: Trim | None = None
+    trims: list[Trim] | None = None
+    trim_by_key: dict[str, TrimByKey] | None = None
+    trim_or_integer: TrimOrInteger | int | None = None

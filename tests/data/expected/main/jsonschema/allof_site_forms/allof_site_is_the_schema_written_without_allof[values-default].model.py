@@ -67,6 +67,36 @@ class TieOrInteger(Enum):
     knit = 'knit'
 
 
+class Finish(Enum):
+    matt = 'matt'
+    gloss = 'gloss'
+
+
+class FinishByKey(Enum):
+    matt = 'matt'
+    gloss = 'gloss'
+
+
+class FinishOrInteger(Enum):
+    matt = 'matt'
+    gloss = 'gloss'
+
+
+class Rank(Enum):
+    int_1 = 1
+    int_2 = 2
+
+
+class RankByKey(Enum):
+    int_1 = 1
+    int_2 = 2
+
+
+class RankOrInteger(Enum):
+    int_1 = 1
+    int_2 = 2
+
+
 class Color(Enum):
     red = 'red'
     green = 'green'
@@ -158,7 +188,7 @@ class Values(BaseModel):
     memo_by_key: dict[str, constr(min_length=1, max_length=9) | None] | None = None
     memo_or_integer: constr(min_length=1, max_length=9) | int | None = None
     mood_named: Mood | None = None
-    mood: Mood | None = None
+    mood: Mood | None
     moods: list[Mood] | None = None
     mood_by_key: dict[str, MoodByKey] | None = None
     mood_or_integer: MoodOrInteger | int | None = None
@@ -177,3 +207,13 @@ class Values(BaseModel):
     surnames: list[Name] | None = None
     surname_by_key: dict[str, Name] | None = None
     surname_or_integer: Name | int | None = None
+    finish_named: Finish
+    finish: Finish
+    finishes: list[Finish] | None = None
+    finish_by_key: dict[str, FinishByKey] | None = None
+    finish_or_integer: FinishOrInteger | int | None = None
+    rank_named: Rank | None = None
+    rank: Rank
+    ranks: list[Rank] | None = None
+    rank_by_key: dict[str, RankByKey] | None = None
+    rank_or_integer: RankOrInteger | int | None = None
