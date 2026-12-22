@@ -368,6 +368,13 @@ the model that met it, in the context it was met in (`parse_ref_sites`, drained 
 around the targets a parse reserves), so a chain of such sites nests no parse per hop. A recursion limit exceeded in a
 site that another site holds, parsed in place, names the option where it would remove that nesting: without it and
 unless request and response models are split (`_document_reader.py:MergedRefSiteRecursionError`, `nesting_limit`).
+An allOf field site whose merged schema holds the site again, as a `$ref` among its members leads back to it, names the
+model of the site there instead of merging it anew (`parser/_schema_refs.py:all_of_site`): the copy has the location,
+the keywords, the document and the dynamic scope of the site (`parser/_schema_reading.py:is_same_site`, which leaves out
+the list entries a merge repeats). A copy that the temporary parse for the read and write facts of one more key meets is
+merged anew, as that parse ends where it meets the key again. A site that leads to no copy, or whose parse an error ends,
+keeps one model per path that reaches it. The request and response walk follows such a site once by the same rule
+(`parser/_rw_split.py:typed_children_of_key`).
 A plain-name `$dynamicRef` that the dynamic-scope rule leaves to its edge reserves its target as a `$ref` does
 (`resolve_ref_callback`). A plain name that more than one schema of a document declares
 (`DocumentResources.duplicate_names`), which JSON Schema leaves undefined, warns where a reference uses it
