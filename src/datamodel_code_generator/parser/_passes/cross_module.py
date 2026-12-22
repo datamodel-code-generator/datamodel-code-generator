@@ -119,13 +119,6 @@ class CrossModuleHost(ReimportHost, GenerationStoreHost, Protocol):
         """Build a model with ``factory``, a model class or a model factory, for the run's target Python."""
 
 
-class CrashingUnionHost(Protocol):
-    """The field whose union members ``drop_crashing_constraints`` writes without constraints."""
-
-    def _type_without_crashing_constraints(self) -> DataType | None:
-        """Return the type to write in place of the field's, or None to leave the field."""
-
-
 class FlattenAcrossModulesHost(CrossModuleHost, FlattenHost, Protocol):
     """What making a model of any module declare the fields of its bases reads and writes of the parser."""
 
@@ -431,31 +424,6 @@ def import_enum_member_literal_classes(parser: CrossModuleHost, run: CrossModule
                     or reference.short_name
                 )
                 parser._graph_builder.name_enum_member_literal_class(data_type, enum_class)
-
-
-def drop_crashing_constraints(parser: CrossModuleHost, run: CrossModuleRun) -> None:
-    """Write the union members that crash msgspec beside a fixed tuple without the constraints it crashes on.
-
-    The aliases go first, until none changes, so a union that names one reads what it wrote. A changed field is read
-    again: a member written out of an alias may hold another such union.
-    """
-    if not (sites := [(ctx, model, field) for ctx in run.contexts for model in ctx.models for field in model.fields]):
-        return
-    keyed = {id(ctx): module_member_keys(parser, ctx.models, row="members") for ctx in run.contexts}
-    for aliases in (True, False):
-        pending = group = [site for site in sites if site[1].IS_ALIAS is aliases]
-        while pending:
-            changed = []
-            for ctx, model, field in pending:
-                union: CrashingUnionHost = field
-                if (written := union._type_without_crashing_constraints()) is None:
-                    continue
-                changed.append((ctx, model, field))
-                parser._graph_builder.replace_field_type(field, written)
-                target = ModuleImportTarget.of(parser.imports, ctx, run)
-                by = ImportProducer("drop-crashing-constraints", model)
-                import_references(parser, target, model, written.all_data_types, members=keyed[id(ctx)], producer=by)
-            pending = group if aliases and changed else changed
 
 
 def _bases_beside_generic(

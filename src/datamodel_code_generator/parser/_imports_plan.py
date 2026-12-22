@@ -69,7 +69,6 @@ ImportPass: TypeAlias = Literal[
     "import-removed-reuse-canonicals",
     "import-renamed-types",
     "import-enum-member-literal-classes",
-    "drop-crashing-constraints",
     "tag-fields-of-tagged-bases",
     "flatten-conflicting-final-layouts",
     "flatten-narrowed-inherited-fields",

@@ -1,2 +1,0 @@
-msgspec crashes the interpreter when it builds a decoder for a union of a fixed tuple and a member with a number constraint or a length, so the union does not check ge=1, min_length=1; Box.spread is generated without these constraints.
-msgspec crashes the interpreter when it builds a decoder for a union of a fixed tuple and a member with a number constraint or a length, so the union does not check ge=1; Size is generated without this constraint.

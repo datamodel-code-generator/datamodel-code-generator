@@ -839,9 +839,6 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
         that returns nothing gives, counts as a change.
         """
 
-    def _type_without_crashing_constraints(self) -> DataType | None:
-        """Return the type without the union member constraints the output model crashes on, or None if it has none."""
-
     def inherit_unconstrained_union_members(self, source: DataModelFieldBase) -> None:
         """Take over the union members written without constraints from a field whose type this field inlines."""
 
