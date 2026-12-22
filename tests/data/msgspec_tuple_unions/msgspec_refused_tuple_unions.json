@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RefusedUnions",
+  "type": "object",
+  "properties": {
+    "path": {
+      "anyOf": [
+        {"$ref": "#/$defs/Point"},
+        {"type": "array", "items": {"$ref": "#/$defs/Point"}},
+        {"type": "string", "minLength": 1}
+      ]
+    },
+    "padding": {
+      "anyOf": [
+        {"$ref": "#/$defs/Point"},
+        {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+        {"type": "integer", "minimum": 1}
+      ]
+    },
+    "color": {
+      "anyOf": [
+        {"type": "array", "items": {"type": "integer"}, "minItems": 3, "maxItems": 3},
+        {"enum": ["red", "green"]},
+        {"type": "string", "minLength": 1}
+      ]
+    },
+    "level": {
+      "anyOf": [{"$ref": "#/$defs/Point"}, {"enum": ["low", "high", null]}, {"type": "integer", "minimum": 1}]
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {"$ref": "#/$defs/Point"},
+          {"type": "integer", "minimum": 1},
+          {"type": "object", "additionalProperties": {"type": "string"}},
+          {"type": "object", "additionalProperties": {"type": "integer"}}
+        ]
+      }
+    },
+    "tree": {"$ref": "#/$defs/Tree"},
+    "size": {"$ref": "#/$defs/Size"}
+  },
+  "$defs": {
+    "Point": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "Tree": {
+      "anyOf": [
+        {"$ref": "#/$defs/Point"},
+        {"type": "integer", "minimum": 1},
+        {"type": "object", "additionalProperties": {"$ref": "#/$defs/Tree"}}
+      ]
+    },
+    "Size": {"anyOf": [{"$ref": "#/$defs/Point"}, {"type": "integer", "minimum": 1}]}
+  }
+}

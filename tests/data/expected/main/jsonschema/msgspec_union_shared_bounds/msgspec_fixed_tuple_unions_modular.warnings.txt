@@ -1,0 +1,2 @@
+msgspec can misread the size of a fixed tuple in a union with constraints and crash at the next garbage collection or array it reads, so the union does not check ge=1, min_length=1; Box.spread is generated without these constraints.
+msgspec can misread the size of a fixed tuple in a union with constraints and crash at the next garbage collection or array it reads, so the union does not check ge=1; Size is generated without this constraint.

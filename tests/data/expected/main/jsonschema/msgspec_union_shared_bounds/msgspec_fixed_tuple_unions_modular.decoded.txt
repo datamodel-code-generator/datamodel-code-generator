@@ -1,0 +1,12 @@
+{"size": [{"name": "x"}, 1]}: (Item(name='x'), 1)
+{"size": 0}: 0
+{"size": [{}, 1]}: rejected
+{"spread": [{"name": "x"}, 1]}: (Item(name='x'), 1)
+{"spread": {"y": {"name": "x"}}}: {'y': Item(name='x')}
+{"spread": {}}: {}
+{"spread": 0}: 0
+{"spread": {"y": 1}}: rejected
+{"kept_alone": {"y": {"name": "x"}}}: {'y': Item(name='x')}
+{"kept_alone": 1}: 1
+{"kept_alone": {}}: rejected
+{"kept_alone": 0}: rejected

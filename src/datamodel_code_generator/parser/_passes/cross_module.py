@@ -6,10 +6,12 @@ the parser comes in through ``CrossModuleHost``, which ``Parser`` satisfies stru
 
 from __future__ import annotations
 
+from operator import itemgetter
 from typing import TYPE_CHECKING, Any, Final, Literal, cast
 
-from typing_extensions import Protocol
+from typing_extensions import Protocol, runtime_checkable
 
+from datamodel_code_generator._graph import reach
 from datamodel_code_generator._model_keys import keyed_or_path
 from datamodel_code_generator._module_paths import dotted_name
 from datamodel_code_generator.imports import Import, _import_bindings
@@ -26,6 +28,8 @@ from datamodel_code_generator.model.base import (
     _walk_bases_first,
     linearize_data_models,
 )
+from datamodel_code_generator.model.enum import Enum
+from datamodel_code_generator.model.type_alias import _alias_links
 from datamodel_code_generator.parser._imports_plan import ImportProducer
 from datamodel_code_generator.parser._passes._import_binding import (
     ModuleImportTarget,
@@ -50,6 +54,7 @@ from datamodel_code_generator.parser._passes._shared import (
     module_members,
 )
 from datamodel_code_generator.parser._passes._warnings import warn_as_parser_base
+from datamodel_code_generator.parser._passes.imports import FinishHost, _msgspec_enum_kinds, _msgspec_field_refusals
 from datamodel_code_generator.parser._passes.plans import (
     FlattenHost,
     flatten_base_layouts,
@@ -424,6 +429,55 @@ def import_enum_member_literal_classes(parser: CrossModuleHost, run: CrossModule
                     or reference.short_name
                 )
                 parser._graph_builder.name_enum_member_literal_class(data_type, enum_class)
+
+
+@runtime_checkable
+class CrashingUnionHost(Protocol):
+    """The field whose union members ``drop_crashing_constraints`` writes without constraints."""
+
+    def _without_crashing_constraints(self, kept: set[tuple[int, bool]]) -> Callable[[], DataType | None]:
+        """Return what gives the type to write in place of the field's, or None to leave the field."""
+
+
+class CrashingConstraintsHost(CrossModuleHost, FinishHost, Protocol):
+    """What ``drop_crashing_constraints`` reads and writes of the parser."""
+
+
+def drop_crashing_constraints(parser: CrashingConstraintsHost, run: CrossModuleRun) -> None:
+    """Write the union members that crash msgspec beside a fixed tuple without the constraints it crashes on.
+
+    Every union is read before one is written, the users before the aliases they name, which hold fewer types: an alias
+    that a union which does not crash names stays (``kept``). So does each type that holds one msgspec refuses (floats
+    that clash with ints only lose values) or an alias that names itself. A write drops one use of an alias at a time.
+    """
+    fields = [(ctx, model, field) for ctx in run.contexts for model in ctx.models for field in model.fields]
+    if not any(data_type.is_tuple for *_, field in fields for data_type in field.data_type.all_data_types):
+        return
+    refused: set[int] = set()
+    sites = []
+    for ctx, model, field in fields:
+        held = reach([field.data_type], lambda node: [*node.data_types, *(v for *_, v in _alias_links(node))], key=id)
+        structs, enums, kinds = _msgspec_field_refusals(parser, [*field.data_type.all_data_types])
+        named = [data_type.reference.source for data_type in held if data_type.reference]
+        mixed = any(isinstance(m, Enum) and _msgspec_enum_kinds(m) not in ({"str"}, {"int"}) for m in named)
+        names_itself = any(value is field.data_type for node in held for *_, value in _alias_links(node))
+        if mixed or names_itself or structs[0] or enums or kinds.keys() - {"number", "int"}:
+            refused.add(id(field.data_type))
+        if any(data_type.is_tuple for data_type in held) and isinstance(field, CrashingUnionHost):
+            sites.append((len(held), held, ctx, model, field, field._without_crashing_constraints))
+    kept: set[tuple[int, bool]] = set()
+    writes = []
+    for _, held, ctx, model, field, read in sorted(sites, key=itemgetter(0), reverse=True):
+        writes.append((held, ctx, model, field, read, read(kept)))
+    for held, ctx, model, field, read, write in reversed(writes):
+        written = write() if refused.isdisjoint(map(id, held)) else None
+        while written is not None:
+            parser._graph_builder.replace_field_type(field, written)
+            members = module_member_keys(parser, ctx.models, row="members")
+            target = ModuleImportTarget.of(parser.imports, ctx, run)
+            by = ImportProducer("drop-crashing-constraints", model)
+            import_references(parser, target, model, written.all_data_types, members=members, producer=by)
+            written = read(kept)()
 
 
 def _bases_beside_generic(
