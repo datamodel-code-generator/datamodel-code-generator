@@ -193,9 +193,10 @@ covers = [
 
 [[change.cells]]
 input = [
+    "tests/data/openapi/variant_tag_values",
     "tests/data/openapi/variant_tag_values/collapsed_lone_variant.yaml",
     "tests/data/openapi/variant_tag_values/collapsed_lone_variant_modules.yaml",
 ]
 backends = ["dataclasses.dataclass", "msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
 options = "*"
-match = "#-datamodel-code-generator-#-|^\\[constraints\\] Rewrapped:pets: |UserWarning.*NullableDog1? is a variant of discriminated unions that map |^\\[message\\] (?:added|removed) first attempt: .*Modular references require an output directory"
+match = "#-datamodel-code-generator-#-|^\\[constraints\\] (?:collapsed_lone_variant:)?Rewrapped:pets: |UserWarning.*NullableDog1? is a variant of discriminated unions that map |^\\[message\\] (?:added|removed) first attempt: .*Modular references require an output directory"
