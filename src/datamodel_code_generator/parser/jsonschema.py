@@ -1262,7 +1262,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """The ``$defs`` members that are no schemas, left out where it is no keyword (``_definition_entries_read``)."""
         self._version_checked_locations: set[SchemaLocation] = set()
         """The schema locations --schema-version-mode strict has checked, each warned about once."""
-        self._unread_patterns: dict[SchemaLocation, str] = {}
+        self._unread_patterns: dict[SchemaLocation | None, str] = {}
         self._refused_formats: set[tuple[str, str]] = set()
         """The types and formats whose values the output does not read, each warned about once."""
         self._documents_as_written: dict[int, tuple[dict[str, YamlValue], dict[str, YamlValue]]] = {}
@@ -6261,8 +6261,11 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         if pattern_properties := obj.patternProperties:
             if "legacy-map-union-of-dicts" not in rows:
                 self._warn_inexact_object_map(name, obj, pattern_properties)
+            location = obj.schema_location and obj.schema_location.child("patternProperties")
             map_type = (
-                self.parse_pattern_properties(name, pattern_properties, object_path, property_names=obj.propertyNames)
+                self.parse_pattern_properties(
+                    name, _located(pattern_properties, location), object_path, property_names=obj.propertyNames
+                )
                 if values is None
                 else _object_maps.parse_pattern_map(
                     self, name, pattern_properties, object_path, obj.propertyNames, values

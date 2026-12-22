@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Settings",
+  "description": "Patterns that set flags after their start, alone or once a map joins them, and two that do not.",
+  "type": "object",
+  "properties": {
+    "labels": {
+      "type": "object",
+      "patternProperties": {"^x-": {"type": "string"}, "(?i)^y-": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "ports": {
+      "type": "object",
+      "patternProperties": {"^(?i)port-": {"type": "integer"}},
+      "propertyNames": {"pattern": "^[a-zA-Z-]+$"},
+      "additionalProperties": false
+    },
+    "code": {"type": "string", "pattern": "^(?i)a"},
+    "mixed": {"type": "string", "allOf": [{"pattern": "^a"}, {"pattern": "^(?i)b"}]},
+    "word": {"type": "string", "pattern": "(?#any case)(?i)^a[(?i)]*$"},
+    "note": {"type": "string", "pattern": "(?x)^a  # not (?i)"}
+  }
+}

@@ -1,0 +1,6 @@
+The pattern '^x-|(?i)^y-' of the schema at msgspec_patterns_with_late_flags.json#/properties/labels/patternProperties is left out: no regex engine of the output compiles it, so the generated code does not check it.
+The pattern '(?=^[a-zA-Z-]+$)(?=^(?i)port-)' of the schema at msgspec_patterns_with_late_flags.json#/properties/ports/patternProperties is left out: no regex engine of the output compiles it, so the generated code does not check it.
+Python's re, with which msgspec checks a pattern, does not compile '^(?i)a'; Settings.code is generated without these constraints.
+document: accepted
+key propertyNames rejects: rejected
+word: rejected

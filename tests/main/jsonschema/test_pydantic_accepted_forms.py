@@ -1206,6 +1206,38 @@ def test_patterns_python_re_rejects_on_every_python(
     )
 
 
+@pytest.mark.parametrize(
+    ("document", "payload"),
+    [
+        pytest.param(
+            "python_re_rejected_late_flags",
+            {"code": "Ax", "both": "aB", "name": "C", "tags": {"Y-1": 1}, "word": "ab"},
+            id="late_flags",
+        ),
+        pytest.param("python_re_rejected_group_names", {"pair": "b", "word": "ab"}, id="group_names"),
+    ],
+)
+def test_patterns_with_a_lookahead_that_python_re_rejects(
+    output_file: Path, recwarn: pytest.WarningsRecorder, document: str, payload: dict[str, str]
+) -> None:
+    """Leave out a pattern with a lookahead that Python's ``re`` rejects for late flags or a repeated group name.
+
+    The lookahead, also one that joins the patterns of an ``allOf``, once selected ``python-re``, which could not
+    compile the pattern: the module failed at import (#8383). Python rejects late flags from 3.11 on.
+    """
+    run_main_case(
+        output_file,
+        JSON_SCHEMA_DATA_PATH / f"{document}.json",
+        "jsonschema",
+        [*PYDANTIC_V2_ARGS, "--target-python-version", "3.11", *BUILTIN_NO_TS_ARGS],
+        force_exec_validation=True,
+    )
+    outcomes = "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message))
+    with _generated_model(output_file, document, "Settings") as model:
+        outcomes += _outcomes(model, {"document": payload, "word": {"word": "xa"}})
+    assert_output(outcomes, name="outcomes")
+
+
 def test_encoded_str_roots_build_their_pattern_with_the_python_engine(output_file: Path) -> None:
     """Write a base64 root model whose pattern needs ``python-re`` with only the decoded type in its base (#6603).
 

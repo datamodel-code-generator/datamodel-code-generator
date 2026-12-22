@@ -63,7 +63,7 @@ class Model(BaseModel):
     )
     rust_escape: str | None = None
     braced_escape: str | None = None
-    repeated_name: constr(pattern=r'(?=(?P<n>a))(?=(?P<n>b)c)') | None = None
+    repeated_name: str | None = None
     global_flags: constr(pattern=r'(?=(?i)a)(?=b)') | None = None
     python_rejects: constr(pattern=r'(?=a)(?=(?U)b+)') | None = None
     set_operation: constr(pattern=r'(?=a)(?=[a-z&&[^x]])') | None = None

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Settings",
+  "description": "A pattern with a lookahead, which only python-re runs, that uses a group name twice, and one that uses none.",
+  "type": "object",
+  "properties": {
+    "pair": {"type": "string", "pattern": "^(?!x)(?:(?P<key>a)|(?P<key>b))$"},
+    "word": {"type": "string", "pattern": "^(?!x)a"}
+  }
+}

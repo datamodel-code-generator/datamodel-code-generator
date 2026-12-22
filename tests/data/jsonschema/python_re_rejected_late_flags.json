@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Settings",
+  "description": "Patterns that set flags after their start, with a lookahead, which only python-re runs, or beside one, and one that sets none.",
+  "type": "object",
+  "properties": {
+    "code": {"type": "string", "pattern": "^(?=.*x)(?i)a"},
+    "both": {"type": "string", "allOf": [{"pattern": "^a"}, {"pattern": "(?i)b"}]},
+    "name": {"type": "string", "pattern": "^(?i)c"},
+    "tags": {
+      "type": "object",
+      "patternProperties": {"^x-": {"type": "integer"}, "(?i)^y-": {"type": "integer"}},
+      "additionalProperties": false
+    },
+    "word": {"type": "string", "pattern": "^(?!x)a"}
+  }
+}

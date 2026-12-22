@@ -1,0 +1,4 @@
+Python's re, with which msgspec checks a pattern, does not compile '^(?i)a'; Settings.code is generated without these constraints.
+document: accepted
+key propertyNames rejects: accepted
+word: rejected

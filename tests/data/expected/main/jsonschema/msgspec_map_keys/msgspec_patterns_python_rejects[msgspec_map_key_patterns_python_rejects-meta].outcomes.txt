@@ -1,0 +1,10 @@
+The pattern '^(?<name>[a-z]+)$' of the schema at msgspec_map_key_patterns_python_rejects.json#/$defs/Ranks/patternProperties is left out: no regex engine of the output compiles it, so the generated code does not check it.
+The pattern '^(?<name>[a-z]+)$' of the schema at msgspec_map_key_patterns_python_rejects.json#/properties/extras/patternProperties is left out: no regex engine of the output compiles it, so the generated code does not check it.
+The pattern '^(?<name>[a-z]+)$' of the schema at msgspec_map_key_patterns_python_rejects.json#/properties/levels/patternProperties is left out: no regex engine of the output compiles it, so the generated code does not check it.
+The pattern '^(?<name>[a-z]+)$' of the schema at msgspec_map_key_patterns_python_rejects.json#/properties/limits/propertyNames is left out: no regex engine of the output compiles it, so the generated code does not check it.
+The pattern '^(?<other>[a-z]+)$' of the schema at msgspec_map_key_patterns_python_rejects.json#/properties/nested/properties/extras/patternProperties is left out: no regex engine of the output compiles it, so the generated code does not check it.
+The pattern '^(?P<key>a)$|^(?P<key>b)$' of the schema at msgspec_map_key_patterns_python_rejects.json#/properties/pairs/patternProperties is left out: no regex engine of the output compiles it, so the generated code does not check it.
+The pattern '^(?<name>[a-z]+)$' of the schema at msgspec_map_key_patterns_python_rejects.json#/properties/tags/patternProperties is left out: no regex engine of the output compiles it, so the generated code does not check it.
+document: accepted
+empty array at a key no pattern matches: accepted
+key no enum value names: rejected

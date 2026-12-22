@@ -11,16 +11,16 @@ from typing import TYPE_CHECKING, Any, Final, Literal, NamedTuple, cast
 
 from typing_extensions import Protocol
 
-from datamodel_code_generator._regex_syntax import literal_pattern_value
+from datamodel_code_generator._regex_syntax import literal_pattern_value, python_rejects
 from datamodel_code_generator._url_redaction import named_location
 from datamodel_code_generator.model.base import _with_field_origin
 from datamodel_code_generator.parser import _all_of_values, _lightweight_types
 from datamodel_code_generator.parser._all_of_values import AllOfValuesHost
 from datamodel_code_generator.parser._naming import Composed, composed_name
-from datamodel_code_generator.parser._schema_object import _ANNOTATION_KEYWORDS, JsonSchemaObject
+from datamodel_code_generator.parser._schema_object import _ANNOTATION_KEYWORDS, JsonSchemaObject, _dump_location
 from datamodel_code_generator.parser._schema_reading import _object_map_other_types, _with_ref_siblings
 from datamodel_code_generator.parser.base import get_special_path
-from datamodel_code_generator.reference import unique_items_of
+from datamodel_code_generator.reference import SchemaLocation, unique_items_of
 from datamodel_code_generator.types import ANY, Types, _with_type_origin, build_union
 
 if TYPE_CHECKING:
@@ -43,6 +43,9 @@ class ObjectMapsHost(AllOfValuesHost, Protocol):
 
     typed_nullable_maps: bool
     """Whether this parse typed the values of a nullable map."""
+
+    _unread_patterns: dict[SchemaLocation | None, str]
+    """Each pattern the output leaves out because none of its regex engines compiles it, by the schema holding it."""
 
     @property
     def STRING_PROPERTY_NAME_FIELDS(self) -> frozenset[str]:  # noqa: N802
@@ -341,6 +344,8 @@ def parse_pattern_properties(
     type is written, and a value that admits anything makes the whole value ``Any``. The patterns are joined
     into one key pattern, intersected with ``property_names``. A ``false`` pattern admits no key. A map whose
     additionalProperties types the keys that match no pattern (``_other_keys_schema``) is not built here.
+    Where that key pattern is left out (``_leaves_key_pattern_out``), any key is admitted, so the values take no
+    constraints; the alias that holds them (``_pattern_value_alias``) stays in the module.
     Row ``legacy-map-union-of-dicts`` keeps the map of 0.86.0, a union of dicts, one per value type, whose keys
     match its patterns; an output that cannot decode a union of several dicts, such as msgspec, gets the one dict.
     """
@@ -349,6 +354,8 @@ def parse_pattern_properties(
     value_types = _constrained_pattern_values(
         parser, name, values, keys_checked=lambda: _pattern_keys_checked(parser, property_names)
     )
+    if left_out := _leaves_joined_pattern_out(parser, pattern_properties, values, property_names=property_names):
+        value_types = [value.data_type for value in values]
     if (
         "legacy-map-union-of-dicts" in parser._legacy_object_maps
         and value_types
@@ -360,11 +367,11 @@ def parse_pattern_properties(
         return build_union(
             parser.data_type,
             [
-                pattern_map_type(parser, group_patterns, group_values, property_names, joins_patterns=True)
+                pattern_map_type(parser, group_patterns, group_values, property_names, joins_patterns=not left_out)
                 for group_patterns, group_values in groups.values()
             ],
         )
-    return pattern_map_type(parser, patterns, value_types, property_names, joins_patterns=True)
+    return pattern_map_type(parser, patterns, value_types, property_names, joins_patterns=not left_out)
 
 
 class _PatternValue(NamedTuple):
@@ -437,10 +444,47 @@ def _pattern_keys_checked(
     """
     if not parser.data_type_manager.checks_map_key_patterns:
         return False
-    if not isinstance(property_names, JsonSchemaObject):
-        return True
-    schema = parser._merge_ref_with_schema(property_names) if property_names.ref else property_names
-    return _property_name_key_row(parser, schema) == "string"
+    return (
+        not isinstance(property_names, JsonSchemaObject)
+        or _property_name_key_row(parser, _pattern_map_key_schema(parser, property_names, None)) == "string"
+    )
+
+
+def _leaves_joined_pattern_out(
+    parser: ObjectMapsHost,
+    pattern_properties: dict[str, JsonSchemaObject | bool],
+    values: list[_PatternValue],
+    *,
+    property_names: JsonSchemaObject | bool | None,
+) -> bool:
+    """Return whether the pattern the keys of a pattern map write, its patterns joined, is left out.
+
+    It is reported at the patternProperties that hold the values, else (each is ``true``) at those of the map.
+    """
+    if not values or not _pattern_keys_checked(parser, property_names):
+        return False
+    pattern = "|".join(value.pattern for value in values)
+    if isinstance(property_names, JsonSchemaObject):
+        pattern = _pattern_map_key_schema(parser, property_names, pattern).pattern or pattern
+    held = next((at for value in values if value.schema and (at := value.schema.schema_location)), None)
+    location = SchemaLocation(held.document, held.tokens[:-1]) if held else _dump_location(pattern_properties)
+    return _leaves_key_pattern_out(parser, pattern, location)
+
+
+def _leaves_key_pattern_out(parser: ObjectMapsHost, pattern: str, location: SchemaLocation | None) -> bool:
+    """Return whether the keys of a map take no pattern as Python's ``re`` rejects it, recording it for the warning.
+
+    An output whose config selects the engine decides once that is final (``DataModelField._rejected_type_patterns``).
+    """
+    manager = parser.data_type_manager
+    if (
+        not manager.checks_map_key_patterns
+        or "rust" in manager.REGEX_ENGINES
+        or not python_rejects(pattern, parser.target_python_version.version_key)
+    ):
+        return False
+    parser._unread_patterns[location] = pattern
+    return True
 
 
 def parse_pattern_map(  # noqa: PLR0917
@@ -614,7 +658,9 @@ def parse_property_name_key_schema(  # noqa: PLR0911
         or property_names.minLength is not None
         or property_names.maxLength is not None
     ):
-        kwargs: dict[str, Any] = {"pattern": property_names.pattern} if property_names.pattern else {}
+        pattern = property_names.pattern
+        written = pattern and (member or not _leaves_key_pattern_out(parser, pattern, property_names.schema_location))
+        kwargs: dict[str, Any] = {"pattern": pattern} if written else {}
         kwargs.update(
             (key, value) for key in ("minLength", "maxLength") if (value := getattr(property_names, key)) is not None
         )
@@ -853,19 +899,7 @@ def object_map_key_type(
     A key type read from a propertyNames schema records its location as its origin (``reference.type_origin_of``).
     """
     if row == "pattern-map" and isinstance(property_names, JsonSchemaObject):
-        schema = property_names.model_copy(deep=True)
-        schema.type = "string"
-        if pattern is not None:
-            schema.pattern = (
-                pattern
-                if schema.pattern is None
-                else parser._conjoined_pattern(
-                    (schema.pattern, pattern),
-                    named_location(property_names.schema_location, "propertyNames"),
-                )
-            )
-        if schema.ref:
-            schema = parser._merge_ref_with_schema(schema)
+        schema = _pattern_map_key_schema(parser, property_names, pattern)
     elif row == "pattern-map":
         return None if pattern is None else _map_key_str_type(parser, pattern=pattern)
     elif row == "property-names-map":
@@ -885,6 +919,20 @@ def object_map_key_type(
         parse_property_name_key_schema(parser, schema),
         schema.schema_location if isinstance(schema, JsonSchemaObject) else None,
     )
+
+
+def _pattern_map_key_schema(
+    parser: ObjectMapsHost, property_names: JsonSchemaObject, pattern: str | None
+) -> JsonSchemaObject:
+    """Return the string schema of the keys of a pattern map: propertyNames, its ``$ref`` merged, with ``pattern``."""
+    schema = property_names.model_copy(deep=True)
+    schema.type = "string"
+    if pattern is not None and schema.pattern is not None:
+        where = named_location(property_names.schema_location, "propertyNames")
+        pattern = parser._conjoined_pattern((schema.pattern, pattern), where)
+    if pattern is not None:
+        schema.pattern = pattern
+    return parser._merge_ref_with_schema(schema) if schema.ref else schema
 
 
 def object_map_type_union(

@@ -26,6 +26,7 @@ from datamodel_code_generator._python_syntax import holds_lone_surrogate, keywor
 from datamodel_code_generator._records import record
 from datamodel_code_generator._reference_graph import EdgeKind
 from datamodel_code_generator._regex_syntax import conjoin_patterns as _conjoin_patterns
+from datamodel_code_generator._regex_syntax import python_rejects as _python_rejects
 from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator._target_unicode import is_identifier
 from datamodel_code_generator.imports import IMPORT_UNION, Import
@@ -269,6 +270,7 @@ _LITERAL_DECIDED = RuleId("D2.msgspec.literal-decided")
 """The values of the field's ``Literal`` decide the constraint (``_applicability.literal_check``)."""
 _INEXACT = RuleId("D2.msgspec.inexact-float-divisor")
 _UNJOINED_PATTERN = RuleId("D2.msgspec.unjoined-alias-pattern")
+_PYTHON_REJECTS = RuleId("D2.msgspec.python-rejects-pattern")
 _INT64_LIMIT = RuleId("D2.msgspec.int64-limit")
 """msgspec takes the number constraints of an int only within the 64-bit range (``MSGSPEC_OUTPUT.int_values``)."""
 _NONE_VALUE = Why(RuleId("D11.msgspec.none-unset"))
@@ -1718,12 +1720,12 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         """Return the ``Meta(...)`` arguments msgspec takes on the type, and the constraints it leaves out.
 
         The constraints it does not take go to ``omitted``, warning unless the values of the field's ``Literal`` decide
-        them; so does a float ``multiple_of`` that msgspec checks inexactly.
+        them; so do a float ``multiple_of`` that msgspec checks inexactly and a pattern it cannot compile.
         """
         args = self._declared_meta_arguments(omitted)
         data = args.data()
-        untaken, inexact = self._dropped_meta_keywords(data)
-        dropped = (untaken | {"multiple_of"}) if inexact else untaken
+        untaken, unchecked = self._dropped_meta_keywords(data)
+        dropped = untaken | unchecked
         decided = self._literal_decided_meta_keywords(data) if untaken else frozenset()
         for name in args.names():
             if name not in dropped:
@@ -1734,6 +1736,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
                 reason: OmitReason = "consumed-by-type" if literal else "untaken-by-type"
                 why = Why(_LITERAL_DECIDED if literal else UNTAKEN_BY_TYPE, name)
                 warns = not literal
+            elif name == "pattern":
+                reason, why, warns = "backend-cannot-express", Why(_PYTHON_REJECTS, name), True
             else:
                 reason, why, warns = "inexact-float-divisor", Why(_INEXACT, name), True
             omitted.extend(Omitted(item, entry.value, reason, why, warns=warns) for item in entry.items)
@@ -1880,22 +1884,25 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
             return data_type.type == "int"
         return _qualified_type_path(python_type.expression, self.target_version_key(data_type)) == "int"
 
-    def _dropped_meta_keywords(self, data: dict[str, Any]) -> tuple[frozenset[str], bool]:
-        """Return the constraints msgspec.Meta does not take on the type, and whether a float multiple_of is inexact.
+    def _dropped_meta_keywords(self, data: dict[str, Any]) -> tuple[frozenset[str], frozenset[str]]:
+        """Return the constraints msgspec.Meta does not take on the type, and those it takes but cannot check.
 
-        msgspec checks `multiple_of` on a float inexactly (``_applicability.inexact_float_divisor``).
+        msgspec checks `multiple_of` on a float inexactly (``_applicability.inexact_float_divisor``) and a pattern with
+        Python's ``re``, which rejects some (``python_rejects``).
         """
         if not (
             constrained := {k for k, v in data.items() if v is not None and k in _applicability.META_SCHEMA_KEYWORDS}
         ):
-            return frozenset(), False
+            return frozenset(), frozenset()
         untaken = frozenset(constrained - self._meta_keywords(self._annotated_base_data_type()))
+        taken = constrained - untaken
         inexact = (
-            "multiple_of" in constrained - untaken
+            "multiple_of" in taken
             and self._has_numeric_data_type("float")
             and _applicability.inexact_float_divisor(data["multiple_of"])
         )
-        return untaken, inexact
+        rejected = "pattern" in taken and _python_rejects(data["pattern"], self.target_version_key(self.data_type))
+        return untaken, frozenset(k for k, drops in (("multiple_of", inexact), ("pattern", rejected)) if drops)
 
     def _literal_decided_meta_keywords(self, data: dict[str, Any]) -> frozenset[str]:
         """Return the constraints the values of a const's or an enum's ``Literal`` decide, which it leaves out silently.
@@ -2252,6 +2259,7 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         inexact = next((o for o in omitted if o.reason == "inexact-float-divisor" and o.warns), None)
         beyond = {cast("str", o.why.keyword): o.value for o in omitted if o.why.rule == _INT64_LIMIT}
         unjoined = [o.value for o in omitted if o.why.rule == _UNJOINED_PATTERN]
+        rejected = [represent_python_value(o.value) for o in omitted if o.why.rule == _PYTHON_REJECTS]
         if untaken:
             reasons.append(
                 f"msgspec.Meta does not take {', '.join(sorted(untaken))} on "
@@ -2267,6 +2275,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
                 f"msgspec.Meta takes one pattern, and no single pattern checks {', '.join(map(repr, unjoined))} of the "
                 "aliases it names with its own"
             )
+        if rejected:
+            reasons.append(f"Python's re, with which msgspec checks a pattern, does not compile {', '.join(rejected)}")
         if inexact is not None:
             reasons.append(
                 "msgspec checks multiple_of on float by a floating-point remainder, which rejects multiples of "
