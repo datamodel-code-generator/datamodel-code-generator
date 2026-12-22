@@ -83,7 +83,8 @@ Pydantic's default Rust regex engine (compatible with `--untrusted-input` and
 `regex` engine, `\A(?:...)$` rejects a trailing `\n`; under Python's `re` engine
 (`msgspec.Meta` or models where another field selects `regex_engine="python-re"`), `$`
 matches before a trailing `\n`. Constraints that combine distinct
-facets in the same restriction, or inherited and derived facets, require **Pydantic 2.8 or later in
+facets in the same restriction, or inherited and derived facets, read `^` and `$` as the
+same literals. They require **Pydantic 2.8 or later in
 the environment that runs the generated code**, for every `--target-pydantic-version`
 including `2`. These constraints use compiled
 Python regular expressions to preserve full-value matching and inherited restrictions,
