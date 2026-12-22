@@ -1261,6 +1261,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         self._version_checked_locations: set[SchemaLocation] = set()
         """The schema locations --schema-version-mode strict has checked, each warned about once."""
         self._unread_patterns: dict[SchemaLocation, str] = {}
+        self._refused_formats: set[tuple[str, str]] = set()
+        """The types and formats whose values the output does not read, each warned about once."""
         self._documents_as_written: dict[int, tuple[dict[str, YamlValue], dict[str, YamlValue]]] = {}
         self._held_value: tuple[YamlValue, SchemaLocation] | None = None
         self._inexact_object_maps: set[str] = set()
@@ -1439,7 +1441,23 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         the specification reads as raw octets: when its format maps to bytes, unless they are bytes mapped from base64
         text, or, where a content media type reads so (``_content_media_type_is_octets``), when it names a content
         media type without a content encoding and its format maps to plain text.
+
+        Warn once per type and format whose values the output does not read as the type it built, unless a
+        --type-mappings entry names them.
         """
+        pair = (type_, format_)
+        written = data_type.type or (data_type.import_.import_ if data_type.import_ else "")
+        if (
+            (refused := self.data_type_manager.REFUSED_JSON_VALUES.get((type_, written))) is not None
+            and pair not in self.type_mappings
+            and pair not in self._refused_formats
+        ):
+            self._refused_formats.add(pair)
+            warn(
+                f"{refused} (format {stable_repr(format_)}); --type-mappings {type_}+{format_}={type_} writes the type "
+                "without its format",
+                stacklevel=2,
+            )
         if type_ in {"integer", "number"}:
             return _with_json_number(data_type)
         if type_ == "string" and (

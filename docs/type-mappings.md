@@ -98,6 +98,29 @@ msgspec decodes a JSON string into `bytes` as base64, so in `msgspec.Struct` out
 `"abc"` and decodes `"aGk="` into `b"hi"`; `--type-mappings binary=string` writes the field as `str`, which keeps the
 text as written.
 
+### Formats of another JSON type
+
+Some formats select a Python type for a JSON value of another kind. Pydantic converts the value; msgspec does not in
+its default strict mode, so `msgspec.Struct` output warns about each of these pairs and names its mapping:
+
+| Schema | Type in `msgspec.Struct` output | Mapping that writes the type without its format |
+|--------|---------------------------------|-------------------------------------------------|
+| `integer` with format `date-time` | `str` | `integer+date-time=integer` |
+| `number` with format `date-time` | `str` | `number+date-time=number` |
+| `number` with format `time` | `str` | `number+time=number` |
+| `number` with format `time-delta` | `timedelta` | `number+time-delta=number` |
+| `string` with format `integer` | `int` | `string+integer=string` |
+| `string` with format `unixtime` | `int` | `string+unixtime=string` |
+
+With `--output-datetime-class datetime` the first three are `datetime`, `datetime` and `time`. A mapping you write
+for the pair, whatever its target, turns the warning off.
+
+`dataclasses.dataclass` and `typing.TypedDict` output write the same types without a warning, as neither reads JSON by
+itself. The same mappings give annotations that match the JSON values there.
+
+`--read-format-as-annotation` (below) writes `int`, `float` and `str` for all of these pairs too, but it drops the
+types of every other format as well: a `uuid` string that was `UUID` becomes `str`.
+
 ---
 
 ## `--read-format-as-annotation`

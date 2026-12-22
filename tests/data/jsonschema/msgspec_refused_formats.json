@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Invoice",
+  "type": "object",
+  "properties": {
+    "issued": {"type": "integer", "format": "date-time"},
+    "issued_or_null": {"type": ["integer", "null"], "format": "date-time"},
+    "issued_since_epoch": {"type": "integer", "format": "date-time", "minimum": 1},
+    "issued_defaulted": {"type": "integer", "format": "date-time", "default": 1577934245},
+    "seen": {"type": "number", "format": "date-time"},
+    "seen_items": {"type": "array", "items": {"type": "number", "format": "date-time"}},
+    "opens": {"type": "number", "format": "time"},
+    "opens_by_day": {"type": "object", "additionalProperties": {"type": "number", "format": "time"}},
+    "lasts": {"type": "number", "format": "time-delta"},
+    "lasts_or_flags": {
+      "anyOf": [{"type": "number", "format": "time-delta"}, {"type": "array", "items": {"type": "boolean"}}]
+    },
+    "number": {"type": "string", "format": "integer"},
+    "number_pair": {
+      "type": "array",
+      "prefixItems": [{"type": "string", "format": "integer"}, {"type": "boolean"}],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "number_or_flags": {"type": ["string", "array"], "format": "integer", "items": {"type": "boolean"}},
+    "paid": {"$ref": "#/$defs/Paid"},
+    "paid_described": {"allOf": [{"$ref": "#/$defs/Paid"}, {"description": "When it was paid"}]},
+    "amount": {"type": "number", "format": "decimal"},
+    "due": {"type": "integer", "format": "unixtime"},
+    "sent": {"type": "string", "format": "date-time"},
+    "key": {"type": "string", "format": "uuid"},
+    "state": {"type": "integer", "format": "date-time", "enum": [0, 1]}
+  },
+  "$defs": {
+    "Paid": {"type": "string", "format": "unixtime"}
+  }
+}

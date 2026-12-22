@@ -110,6 +110,10 @@ EXCLUDED_FILES: dict[str, str] = {
         "number bounds beyond the float range make hypothesis-jsonschema raise OverflowError; "
         "test_msgspec_number_limits validates its msgspec payloads"
     ),
+    "jsonschema/msgspec_refused_formats.json": (
+        "Pydantic reads its number date-time and time as a datetime and a time, refuses the numbers beyond their range "
+        "and dumps them as strings; test_main_msgspec_refused_formats validates its msgspec payloads"
+    ),
     "jsonschema/msgspec_str_like_number_members.json": (
         "Pydantic reads its number time-delta as a timedelta of at most 999,999,999 days and dumps its number decimal "
         "as a string; test_msgspec_str_like_number_members validates its msgspec payloads"

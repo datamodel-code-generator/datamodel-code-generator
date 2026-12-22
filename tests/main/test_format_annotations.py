@@ -82,8 +82,13 @@ def _verdict(model: Any, document: object) -> str:
 
 
 def _format_warnings(option_set: str) -> Any:
-    """Expect the warnings of unknown formats and of a msgspec Decimal bound without the option; with it none."""
-    return nullcontext() if option_set == "on" else pytest.warns(UserWarning, match="not understood|does not take")
+    """Expect the warnings of unknown formats, of a msgspec Decimal bound and of a number msgspec does not read.
+
+    They come without the option only.
+    """
+    if option_set == "on":
+        return nullcontext()
+    return pytest.warns(UserWarning, match="not understood|does not take|does not read")
 
 
 @pytest.mark.cli_doc(

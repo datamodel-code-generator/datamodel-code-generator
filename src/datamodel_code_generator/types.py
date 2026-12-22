@@ -2758,6 +2758,8 @@ class DataTypeManager(ABC):
     KNOWN_TYPE_IMPORTS: ClassVar[tuple[ModuleType, ...]] = (generator_imports,)
     NUMBER_VALUE_TYPES: ClassVar[frozenset[str]] = _applicability.BASE_OUTPUT.number_value_types
     """Known types that a number is a value of, which check the number keywords of a number schema on it."""
+    REFUSED_JSON_VALUES: ClassVar[Mapping[tuple[str, str], str]] = MappingProxyType({})
+    """By JSON type and the type a format selects for it, what a warning says where the output reads no such value."""
     TARGET_NUMBER_KEYWORDS: ClassVar[Mapping[str, tuple[PydanticConstruct, frozenset[str]]]] = (
         _applicability.BASE_OUTPUT.target_number_keywords
     )
