@@ -4615,18 +4615,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             if not require_existing and field.name:
                 existing_fields.setdefault(field.name, None)
 
-    def _append_missing_required_fields(
-        self,
-        *,
-        required_names: list[str],
-        fields: list[DataModelFieldBase],
-        base_classes: list[Reference],
-        scope: ClassScope,
-        declared_property_names: frozenset[str],
-    ) -> None:
-        """Preserve the source position of required-only fields in inline allOf items."""
-        self._apply_required_fields(required_names, fields, base_classes, scope, inherited=declared_property_names)
-
     def _parse_all_of_item(  # noqa: PLR0912, PLR0917
         self,
         name: str,
@@ -4705,12 +4693,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 if all_of_item.required:
                     required.extend(all_of_item.required)
                     if object_fields:
-                        self._append_missing_required_fields(
-                            required_names=all_of_item.required,
-                            fields=fields,
-                            base_classes=parent_refs,
-                            scope=scope,
-                            declared_property_names=declared_property_names,
+                        self._apply_required_fields(
+                            all_of_item.required, fields, parent_refs, scope, inherited=declared_property_names
                         )
                 self._parse_all_of_item(
                     name,
