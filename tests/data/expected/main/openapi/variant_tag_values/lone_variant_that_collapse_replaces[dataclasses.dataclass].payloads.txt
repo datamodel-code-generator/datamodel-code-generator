@@ -1,0 +1,96 @@
+Inline {"pets": [{"kind": "cat"}, null]}: schema accepts, model accepts
+Inline {"pets": [{"kind": "tom"}, null]}: schema accepts, model rejects
+Inline {"pets": [{"kind": "UnmappedCat"}, null]}: schema accepts, model rejects
+Inline {"pets": [{"kind": 1}, null]}: schema rejects, model rejects
+Inline {"pets": [{"kind": "Cat"}, null]}: schema accepts, model rejects
+Inline {"pets": [{"kind": "Lion"}, null]}: schema accepts, model rejects
+Inline {"pet": {"kind": "cat"}}: schema accepts, model accepts
+Inline {"pet": {"kind": "Tabby"}}: schema accepts, model accepts
+InlineRoot {"pets": [{"kind": "cat"}, null]}: schema accepts, model accepts
+InlineRoot {"pets": [{"kind": "tom"}, null]}: schema accepts, model accepts
+InlineRoot {"pets": [{"kind": "UnmappedCat"}, null]}: schema accepts, model accepts
+InlineRoot {"pets": [{"kind": 1}, null]}: schema accepts, model accepts
+InlineRoot {"pets": [{"kind": "Cat"}, null]}: schema accepts, model accepts
+InlineRoot {"pets": [{"kind": "Lion"}, null]}: schema accepts, model accepts
+InlineRoot {"pet": {"kind": "cat"}}: schema accepts, model accepts
+InlineRoot {"pet": {"kind": "Tabby"}}: schema accepts, model rejects
+Unmapped {"pets": [{"kind": "cat"}, null]}: schema accepts, model rejects
+Unmapped {"pets": [{"kind": "tom"}, null]}: schema accepts, model rejects
+Unmapped {"pets": [{"kind": "UnmappedCat"}, null]}: schema accepts, model accepts
+Unmapped {"pets": [{"kind": 1}, null]}: schema rejects, model rejects
+Unmapped {"pets": [{"kind": "Cat"}, null]}: schema accepts, model rejects
+Unmapped {"pets": [{"kind": "Lion"}, null]}: schema accepts, model rejects
+Unmapped {"pet": {"kind": "cat"}}: schema accepts, model accepts
+Unmapped {"pet": {"kind": "Tabby"}}: schema accepts, model accepts
+Numbered {"pets": [{"kind": "cat"}, null]}: schema rejects, model rejects
+Numbered {"pets": [{"kind": "tom"}, null]}: schema rejects, model rejects
+Numbered {"pets": [{"kind": "UnmappedCat"}, null]}: schema rejects, model rejects
+Numbered {"pets": [{"kind": 1}, null]}: schema accepts, model accepts
+Numbered {"pets": [{"kind": "Cat"}, null]}: schema rejects, model rejects
+Numbered {"pets": [{"kind": "Lion"}, null]}: schema rejects, model rejects
+Numbered {"pet": {"kind": "cat"}}: schema accepts, model accepts
+Numbered {"pet": {"kind": "Tabby"}}: schema accepts, model accepts
+Inherited {"pets": [{"kind": "cat"}, null]}: schema accepts, model accepts
+Inherited {"pets": [{"kind": "tom"}, null]}: schema rejects, model rejects
+Inherited {"pets": [{"kind": "UnmappedCat"}, null]}: schema rejects, model rejects
+Inherited {"pets": [{"kind": 1}, null]}: schema rejects, model rejects
+Inherited {"pets": [{"kind": "Cat"}, null]}: schema rejects, model rejects
+Inherited {"pets": [{"kind": "Lion"}, null]}: schema rejects, model rejects
+Inherited {"pet": {"kind": "cat"}}: schema accepts, model accepts
+Inherited {"pet": {"kind": "Tabby"}}: schema accepts, model accepts
+Shared {"pets": [{"kind": "cat"}, null]}: schema accepts, model accepts
+Shared {"pets": [{"kind": "tom"}, null]}: schema accepts, model rejects
+Shared {"pets": [{"kind": "UnmappedCat"}, null]}: schema accepts, model rejects
+Shared {"pets": [{"kind": 1}, null]}: schema rejects, model rejects
+Shared {"pets": [{"kind": "Cat"}, null]}: schema accepts, model rejects
+Shared {"pets": [{"kind": "Lion"}, null]}: schema accepts, model rejects
+Shared {"pet": {"kind": "cat"}}: schema accepts, model accepts
+Shared {"pet": {"kind": "Tabby"}}: schema accepts, model rejects
+Rewrapped {"pets": [{"kind": "cat"}, null]}: schema accepts, model accepts
+Rewrapped {"pets": [{"kind": "tom"}, null]}: schema accepts, model rejects
+Rewrapped {"pets": [{"kind": "UnmappedCat"}, null]}: schema accepts, model rejects
+Rewrapped {"pets": [{"kind": 1}, null]}: schema rejects, model rejects
+Rewrapped {"pets": [{"kind": "Cat"}, null]}: schema accepts, model rejects
+Rewrapped {"pets": [{"kind": "Lion"}, null]}: schema accepts, model rejects
+Rewrapped {"pet": {"kind": "cat"}}: schema accepts, model accepts
+Rewrapped {"pet": {"kind": "Tabby"}}: schema accepts, model accepts
+Several {"pets": [{"kind": "cat"}, null]}: schema accepts, model rejects
+Several {"pets": [{"kind": "tom"}, null]}: schema accepts, model accepts
+Several {"pets": [{"kind": "UnmappedCat"}, null]}: schema rejects, model rejects
+Several {"pets": [{"kind": 1}, null]}: schema rejects, model rejects
+Several {"pets": [{"kind": "Cat"}, null]}: schema rejects, model rejects
+Several {"pets": [{"kind": "Lion"}, null]}: schema rejects, model rejects
+Several {"pet": {"kind": "cat"}}: schema accepts, model accepts
+Several {"pet": {"kind": "Tabby"}}: schema accepts, model accepts
+Referenced {"pets": [{"kind": "cat"}, null]}: schema accepts, model rejects
+Referenced {"pets": [{"kind": "tom"}, null]}: schema accepts, model rejects
+Referenced {"pets": [{"kind": "UnmappedCat"}, null]}: schema accepts, model rejects
+Referenced {"pets": [{"kind": 1}, null]}: schema rejects, model rejects
+Referenced {"pets": [{"kind": "Cat"}, null]}: schema accepts, model accepts
+Referenced {"pets": [{"kind": "Lion"}, null]}: schema accepts, model rejects
+Referenced {"pet": {"kind": "cat"}}: schema accepts, model accepts
+Referenced {"pet": {"kind": "Tabby"}}: schema accepts, model accepts
+ReferencedRoot {"pets": [{"kind": "cat"}, null]}: schema accepts, model accepts
+ReferencedRoot {"pets": [{"kind": "tom"}, null]}: schema accepts, model accepts
+ReferencedRoot {"pets": [{"kind": "UnmappedCat"}, null]}: schema accepts, model accepts
+ReferencedRoot {"pets": [{"kind": 1}, null]}: schema accepts, model accepts
+ReferencedRoot {"pets": [{"kind": "Cat"}, null]}: schema accepts, model accepts
+ReferencedRoot {"pets": [{"kind": "Lion"}, null]}: schema accepts, model accepts
+ReferencedRoot {"pet": {"kind": "cat"}}: schema accepts, model rejects
+ReferencedRoot {"pet": {"kind": "Tabby"}}: schema accepts, model accepts
+Fixed {"pets": [{"kind": "cat"}, null]}: schema accepts, model accepts
+Fixed {"pets": [{"kind": "tom"}, null]}: schema rejects, model rejects
+Fixed {"pets": [{"kind": "UnmappedCat"}, null]}: schema rejects, model rejects
+Fixed {"pets": [{"kind": 1}, null]}: schema rejects, model rejects
+Fixed {"pets": [{"kind": "Cat"}, null]}: schema rejects, model rejects
+Fixed {"pets": [{"kind": "Lion"}, null]}: schema rejects, model rejects
+Fixed {"pet": {"kind": "cat"}}: schema accepts, model accepts
+Fixed {"pet": {"kind": "Tabby"}}: schema accepts, model accepts
+Nested {"pets": [{"kind": "cat"}, null]}: schema rejects, model rejects
+Nested {"pets": [{"kind": "tom"}, null]}: schema rejects, model rejects
+Nested {"pets": [{"kind": "UnmappedCat"}, null]}: schema rejects, model rejects
+Nested {"pets": [{"kind": 1}, null]}: schema rejects, model rejects
+Nested {"pets": [{"kind": "Cat"}, null]}: schema rejects, model rejects
+Nested {"pets": [{"kind": "Lion"}, null]}: schema rejects, model rejects
+Nested {"pet": {"kind": "cat"}}: schema accepts, model accepts
+Nested {"pet": {"kind": "Tabby"}}: schema accepts, model accepts
