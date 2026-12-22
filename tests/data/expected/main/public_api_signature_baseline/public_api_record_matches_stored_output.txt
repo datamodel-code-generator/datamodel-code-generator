@@ -4002,6 +4002,7 @@ IndependentDeclaredPatternPropertiesRule = datamodel_code_generator.model.runtim
 IndependentModelPatternPropertiesRule = datamodel_code_generator.model.runtime_validation.IndependentModelPatternPropertiesRule
 IntEnum = datamodel_code_generator.model.enum.IntEnum
 InvalidClassNameError = datamodel_code_generator.InvalidClassNameError
+InvalidFileFormatError = datamodel_code_generator.InvalidFileFormatError
 JsonSchemaConstraintKey = Literal['minimum', 'maximum', 'multipleOf', 'exclusiveMaximum', 'exclusiveMinimum', 'pattern', 'minLength', 'maxLength', 'minItems', 'maxItems']
 JsonSchemaConstraintValue = int | float | str | bool
 JsonSchemaDataTypeKwargValue = datamodel_code_generator.parser.jsonschema.JsonSchemaConstraintValue

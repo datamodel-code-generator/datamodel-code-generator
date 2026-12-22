@@ -183,6 +183,7 @@ from datamodel_code_generator._shared_types import (
     SchemaResourceRefWarning,
 )
 from datamodel_code_generator._shared_types import InvalidClassNameError as InvalidClassNameError
+from datamodel_code_generator._shared_types import InvalidFileFormatError as InvalidFileFormatError
 from datamodel_code_generator._source import (
     YamlValue,
     load_data_from_path,
