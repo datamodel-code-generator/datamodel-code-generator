@@ -990,6 +990,74 @@
           "type": "integer"
         }
       ]
+    },
+    "alias_named": {
+      "$ref": "#/$defs/Alias"
+    },
+    "alias": {
+      "description": "An earlier name.",
+      "allOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Nick"
+            }
+          ],
+          "deprecated": true
+        }
+      ]
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "description": "An earlier name.",
+        "allOf": [
+          {
+            "allOf": [
+              {
+                "$ref": "#/$defs/Nick"
+              }
+            ],
+            "deprecated": true
+          }
+        ]
+      }
+    },
+    "alias_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "description": "An earlier name.",
+        "allOf": [
+          {
+            "allOf": [
+              {
+                "$ref": "#/$defs/Nick"
+              }
+            ],
+            "deprecated": true
+          }
+        ]
+      }
+    },
+    "alias_or_integer": {
+      "anyOf": [
+        {
+          "description": "An earlier name.",
+          "allOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Nick"
+                }
+              ],
+              "deprecated": true
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
     }
   },
   "$defs": {
@@ -1232,6 +1300,21 @@
           "enum": [
             "lace",
             "cord"
+          ]
+        }
+      ]
+    },
+    "Alias": {
+      "description": "An earlier name.",
+      "allOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Nick"
+            }
+          ],
+          "examples": [
+            "Al"
           ]
         }
       ]

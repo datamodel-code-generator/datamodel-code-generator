@@ -2882,6 +2882,19 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
         option="--read-allof-sites-by-their-schema",
     ),
+    LegacyRow(
+        "legacy-one-member-extras-replaced",
+        (
+            "under `--read-one-member-combinators-as-their-member` and without `--read-allof-sites-by-their-schema`, "
+            "a keyword of the one member of a combinator without a field of its own (`const`, `deprecated`) is dropped "
+            "beside an annotation such as `description` (`parser/_all_of_values.py:OneMemberSite`)"
+        ),
+        witness=(
+            "--input tests/data/jsonschema/allof_site_forms/allof/values.json --input-file-type jsonschema "
+            "--read-one-member-combinators-as-their-member --formatters builtin"
+        ),
+        option="--read-allof-sites-by-their-schema",
+    ),
 )
 """Every ``legacy-*`` row of ``src/``, in the order of the page table."""
 

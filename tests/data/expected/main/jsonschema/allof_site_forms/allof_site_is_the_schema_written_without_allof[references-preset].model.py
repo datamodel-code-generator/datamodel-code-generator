@@ -217,3 +217,24 @@ class References(BaseModel):
     trims: list[Trim] | None = None
     trim_by_key: dict[str, TrimByKey] | None = None
     trim_or_integer: TrimOrInteger | int | None = None
+    alias_named: Annotated[
+        str | None,
+        Field(
+            description='An earlier name.', examples=['Al'], max_length=8, min_length=1
+        ),
+    ] = None
+    alias: Annotated[
+        str | None,
+        Field(
+            deprecated=True, description='An earlier name.', max_length=8, min_length=1
+        ),
+    ] = None
+    aliases: (
+        list[Annotated[str, StringConstraints(min_length=1, max_length=8)]] | None
+    ) = None
+    alias_by_key: (
+        dict[str, Annotated[str, StringConstraints(min_length=1, max_length=8)]] | None
+    ) = None
+    alias_or_integer: (
+        int | Annotated[str, StringConstraints(min_length=1, max_length=8)] | None
+    ) = None

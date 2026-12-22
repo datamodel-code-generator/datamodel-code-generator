@@ -162,6 +162,10 @@ class Text(RootModel[str | None]):
     root: str | None
 
 
+class Alias(RootModel[Nick]):
+    root: Nick = Field(..., description='An earlier name.', examples=['Al'])
+
+
 class References(BaseModel):
     paint_named: Paint | None = None
     paint: Color | None = Field(None, description='The paint.')
@@ -248,3 +252,8 @@ class References(BaseModel):
     trims: list[Trim] | None = None
     trim_by_key: dict[str, TrimByKey] | None = None
     trim_or_integer: TrimOrInteger | int | None = None
+    alias_named: Alias | None = None
+    alias: Nick | None = Field(None, deprecated=True, description='An earlier name.')
+    aliases: list[Nick] | None = None
+    alias_by_key: dict[str, Nick] | None = None
+    alias_or_integer: Nick | int | None = None

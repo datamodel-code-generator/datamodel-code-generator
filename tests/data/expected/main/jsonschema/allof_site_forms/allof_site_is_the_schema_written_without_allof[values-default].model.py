@@ -155,6 +155,14 @@ class Surname(RootModel[Name]):
     root: Name
 
 
+class Mode(RootModel[Literal['debug']]):
+    root: Literal['debug'] = Field(..., description='The mode.')
+
+
+class Step(RootModel[Literal[1]]):
+    root: Literal[1] = Field(..., title='Step')
+
+
 class Values(BaseModel):
     code_named: Code | None = None
     code: constr(pattern=r'^[a-z]+$', min_length=2, max_length=5) | None = Field(
@@ -237,3 +245,13 @@ class Values(BaseModel):
     urgencies: list[Urgency] | None = None
     urgency_by_key: dict[str, UrgencyByKey] | None = None
     urgency_or_integer: UrgencyOrInteger | int | None = None
+    mode_named: Mode | None = None
+    mode: Literal['debug'] | None = Field(None, description='The mode.')
+    modes: list[Literal['debug']] | None = None
+    mode_by_key: dict[str, Literal['debug']] | None = None
+    mode_or_integer: Literal['debug'] | int | None = None
+    step_named: Step | None = None
+    step: Literal[1] | None = Field(None, title='Step')
+    steps: list[Literal[1]] | None = None
+    step_by_key: dict[str, Literal[1]] | None = None
+    step_or_string: Literal[1] | str | None = None

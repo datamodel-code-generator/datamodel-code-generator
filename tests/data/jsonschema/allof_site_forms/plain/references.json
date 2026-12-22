@@ -598,6 +598,42 @@
           "type": "integer"
         }
       ]
+    },
+    "alias_named": {
+      "$ref": "#/$defs/Alias"
+    },
+    "alias": {
+      "description": "An earlier name.",
+      "deprecated": true,
+      "$ref": "#/$defs/Nick"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "description": "An earlier name.",
+        "deprecated": true,
+        "$ref": "#/$defs/Nick"
+      }
+    },
+    "alias_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "description": "An earlier name.",
+        "deprecated": true,
+        "$ref": "#/$defs/Nick"
+      }
+    },
+    "alias_or_integer": {
+      "anyOf": [
+        {
+          "description": "An earlier name.",
+          "deprecated": true,
+          "$ref": "#/$defs/Nick"
+        },
+        {
+          "type": "integer"
+        }
+      ]
     }
   },
   "$defs": {
@@ -745,6 +781,13 @@
         "lace",
         "cord"
       ]
+    },
+    "Alias": {
+      "description": "An earlier name.",
+      "examples": [
+        "Al"
+      ],
+      "$ref": "#/$defs/Nick"
     }
   }
 }

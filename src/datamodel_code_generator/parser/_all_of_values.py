@@ -2541,6 +2541,13 @@ def site_schema(
     return read_false_all_of_values(parser, site)
 
 
+_JOINT_EXTRAS: Final = (
+    frozenset({"if", "then", "else"}),
+    frozenset({"contains", "minContains", "maxContains"}),
+)
+"""The extras that are one rule, so that a member's and a holder's are never mixed."""
+
+
 @final
 @dataclass(frozen=True, eq=False)
 class OneMemberSite:
@@ -2634,12 +2641,30 @@ class OneMemberSite:
             return self._located(holder)
         member_dump = _dump(member)
         if not _writes_keywords_besides(holder_obj, {"nullable"}):
-            return self._located({**member_dump, **holder})
+            return self._located(self._beside_member(member_dump, holder))
         if parser.config.use_site_models_for_constrained_refs:
             return None if keyword == "allOf" else self._located({**holder, "allOf": [member_dump]})
         if (metadata := self._matching_holder_metadata(holder, target)) is not None:
             return self._located({**member_dump, **metadata})
         return self._merged_ref_site(ref, holder_obj, target)
+
+    def _beside_member(self, member: Mapping[str, object], holder: Mapping[str, object]) -> dict[str, object]:
+        """Return the keywords of ``member`` with those of the ``holder`` beside it, which win.
+
+        The keywords a schema object holds as extras (``const``, ``deprecated``) are laid one by one, those that say
+        something only together (``_JOINT_EXTRAS``) as one; the row ``legacy-one-member-extras-replaced`` drops all of
+        the member's where the holder writes one.
+        """
+        row, extras_key = {**member, **holder}, JsonSchemaObject.__extra_key__
+        held, written = member.get(extras_key), holder.get(extras_key, {})
+        if (
+            isinstance(held, dict)
+            and isinstance(written, dict)
+            and not _keeps(self.parser, "legacy-one-member-extras-replaced")
+        ):
+            replaced = {key for joint in _JOINT_EXTRAS if not joint.isdisjoint(written) for key in joint}
+            row[extras_key] = {key: value for key, value in held.items() if key not in replaced} | written
+        return row
 
     def _merged_ref_site(
         self, ref: str, holder_obj: JsonSchemaObject, target: JsonSchemaObject
@@ -2675,7 +2700,7 @@ class OneMemberSite:
         """Return the inline member ``member`` intersected keyword by keyword with the keywords ``holder`` beside it."""
         member_dump = _dump(member)
         if not _writes_keywords_besides(self._located(holder)):
-            return {**member_dump, **holder}
+            return self._beside_member(member_dump, holder)
         return intersected_member_row(
             self.parser, holder, member_dump, named_location(self.obj.schema_location, keyword), keyword
         )
