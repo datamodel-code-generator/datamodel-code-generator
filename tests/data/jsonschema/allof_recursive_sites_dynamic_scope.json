@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/library",
+  "title": "Library",
+  "type": "object",
+  "properties": {"open": {"$ref": "tree"}, "strict": {"$ref": "strict-tree"}},
+  "$defs": {
+    "tree": {
+      "$id": "tree",
+      "$dynamicAnchor": "node",
+      "title": "Tree",
+      "type": "object",
+      "properties": {
+        "label": {"type": "string"},
+        "content": {"$dynamicRef": "#node"},
+        "branch": {"allOf": [{"$ref": "tree"}, {"$ref": "short-label"}]}
+      }
+    },
+    "short-label": {
+      "$id": "short-label",
+      "title": "ShortLabel",
+      "type": "object",
+      "properties": {"label": {"type": "string", "maxLength": 5}}
+    },
+    "strict-tree": {"$id": "strict-tree", "$dynamicAnchor": "node", "title": "StrictTree", "$ref": "tree"}
+  }
+}

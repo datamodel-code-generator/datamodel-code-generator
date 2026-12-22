@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SourceMap",
+  "type": "object",
+  "properties": {
+    "file": {"type": "string"},
+    "sections": {
+      "type": "array",
+      "items": {
+        "allOf": [{"$ref": "#/$defs/SectionMap"}, {"type": "object", "properties": {"offset": {"type": "integer"}}}]
+      }
+    }
+  },
+  "$defs": {
+    "SectionMap": {
+      "anyOf": [
+        {"type": "object", "properties": {"url": {"type": "string"}}},
+        {"type": "object", "properties": {"map": {"$ref": "#"}}}
+      ]
+    }
+  }
+}

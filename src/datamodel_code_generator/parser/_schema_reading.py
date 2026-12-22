@@ -68,6 +68,28 @@ def _schema_dump(schema: JsonSchemaObject | bool) -> dict[str, Any] | bool:  # r
     return schema.model_dump(exclude_unset=True, by_alias=True) if isinstance(schema, JsonSchemaObject) else schema
 
 
+def is_same_site(known: JsonSchemaObject, obj: JsonSchemaObject, *, built: bool = False) -> bool:
+    """Return whether two schemas are copies of one site, which stand for one location and hold the same.
+
+    A merge of equal parts repeats their list entries, and the last one counts. In the parse of the site it repeats
+    instance data and tuple items at every level; a copy met when the site is ``built`` is another if it holds others.
+    """
+    exact = {*INSTANCE_DATA_KEYWORDS, "prefixItems"} if built else set()
+    return known.schema_location == obj.schema_location and (
+        _without_repeated_entries(_schema_dump(known), exact) == _without_repeated_entries(_schema_dump(obj), exact)
+    )
+
+
+def _without_repeated_entries(value: object, exact: AbstractSet[str]) -> object:
+    match value:
+        case dict():
+            kept = exact | {"items"} if exact and isinstance(value.get("items"), list) else exact
+            return {key: v if key in kept else _without_repeated_entries(v, exact) for key, v in value.items()}
+        case list():
+            return [item for index, item in enumerate(value, start=1) if item not in value[index:]]
+    return value
+
+
 def _get_json_value_type(value: object) -> str:
     """Return a JSON Schema primitive type name for a concrete value, ``""`` for a value outside JSON."""
     return json_value_type(value) or ""

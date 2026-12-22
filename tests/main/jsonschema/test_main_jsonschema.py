@@ -15045,6 +15045,260 @@ def test_main_jsonschema_allof_map_member_counts(
     )
 
 
+_ALLOF_SITES_OUTSIDE_THE_GATE: dict[str, object] = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Threads",
+    "type": "object",
+    "properties": {
+        "settings": {"$ref": "#/$defs/Section"},
+        "overrides": {"allOf": [{"$ref": "#/$defs/Section"}, {"maxProperties": 2}]},
+        "menu": {"$ref": "#/$defs/MenuItem"},
+        "editor": {"$ref": "#/$defs/Editor"},
+        "comment": {"allOf": [{"$ref": "#/$defs/Comment"}, {"$ref": "#/$defs/Reply"}]},
+        "gauge": {"$ref": "#/$defs/Gauge"},
+        "sensor": {"$ref": "#/$defs/Sensor"},
+    },
+    "$defs": {
+        "Section": {
+            "type": "object",
+            "additionalProperties": {
+                "anyOf": [{"type": "string"}, {"allOf": [{"$ref": "#/$defs/Section"}, {"minProperties": 1}]}]
+            },
+        },
+        "MenuItem": {
+            "type": "object",
+            "properties": {
+                "label": {"type": "string"},
+                "children": {
+                    "type": "array",
+                    "items": {"allOf": [{"$ref": "#/$defs/MenuItem"}, {"$ref": "#/$defs/Link"}]},
+                },
+            },
+        },
+        "Link": {
+            "type": "object",
+            "properties": {
+                "label": {"type": "string", "minLength": 1},
+                "url": {"type": "string"},
+                "children": {
+                    "type": "array",
+                    "items": {"allOf": [{"$ref": "#/$defs/MenuItem"}, {"$ref": "#/$defs/Link"}]},
+                },
+            },
+        },
+        "Author": {
+            "type": "object",
+            "properties": {
+                "alias": {"type": "string"},
+                "deputy": {
+                    "allOf": [{"$ref": "#/$defs/Author"}, {"$ref": "#/$defs/Editor"}],
+                    "properties": {"roles": {"type": "array", "items": {"type": "string"}, "default": ["user"]}},
+                },
+            },
+        },
+        "Editor": {
+            "type": "object",
+            "properties": {
+                "alias": {"type": "string", "maxLength": 20},
+                "deputy": {
+                    "allOf": [{"$ref": "#/$defs/Author"}, {"$ref": "#/$defs/Editor"}],
+                    "properties": {
+                        "roles": {"type": "array", "items": {"type": "string"}, "default": ["admin", "user"]}
+                    },
+                },
+            },
+        },
+        "Comment": {
+            "type": "object",
+            "properties": {
+                "state": {"type": "string", "default": "open"},
+                "parent": {"allOf": [{"$ref": "#/$defs/Comment"}, {"$ref": "#/$defs/Reply"}]},
+            },
+        },
+        "Reply": {
+            "type": "object",
+            "properties": {
+                "state": {"type": "string", "default": "draft"},
+                "parent": {"allOf": [{"$ref": "#/$defs/Comment"}]},
+            },
+        },
+        "Gauge": {
+            "type": "object",
+            "properties": {
+                "unit": {"type": "string"},
+                "peer": {
+                    "allOf": [{"$ref": "#/$defs/Gauge"}, {"$ref": "#/$defs/Sensor"}],
+                    "properties": {
+                        "range": {"type": "array", "prefixItems": [{"type": "number"}], "items": False, "minItems": 1}
+                    },
+                },
+            },
+        },
+        "Sensor": {
+            "type": "object",
+            "properties": {
+                "channel": {"type": "integer"},
+                "peer": {
+                    "allOf": [{"$ref": "#/$defs/Gauge"}, {"$ref": "#/$defs/Sensor"}],
+                    "properties": {
+                        "range": {
+                            "type": "array",
+                            "prefixItems": [{"type": "number"}, {"type": "number"}],
+                            "items": False,
+                            "minItems": 2,
+                        }
+                    },
+                },
+            },
+        },
+    },
+}
+"""Recursive allOf sites that are no file of `tests/data`, whose schemas the behaviour gate also runs on the base.
+
+A schema merged of two sites holds both again: every level doubled the merges before #8375, and no run ended. The map of
+`Section` ends in a RecursionError in msgspec output for Python 3.10, as the same map without an allOf does.
+"""
+_RECURSIVE_ALLOF_OPTIONS = pytest.mark.parametrize(
+    "options",
+    [
+        (),
+        ("--intersect-merged-allof-members",),
+        ("--preset", "standard-py310-20261217"),
+        ("--intersect-merged-allof-members", "--read-only-write-only-model-type", "request-response"),
+    ],
+    ids=["default", "intersected", "preset", "request-response"],
+)
+
+
+@_RECURSIVE_ALLOF_OPTIONS
+def test_main_jsonschema_allof_recursive_sites(output_file: Path, options: tuple[str, ...]) -> None:
+    """Test an allOf that a schema it merges holds again names its own model there (#8375).
+
+    The sites are map and pattern values, two maps that hold each other, a map one property deeper, a property merged
+    from two references that share a property, and a property that its own allOf redeclares.
+    """
+    _run_jsonschema(
+        output_file, "allof_recursive_sites.json", *_PYDANTIC_V2, *_BUILTIN_NO_TS, *options, force_exec_validation=True
+    )
+    counted = bool(options)
+    assert_generated_model_json_validation(
+        output_file,
+        "Workspace",
+        valid_json=json.dumps({
+            "labels": {"a": {"b": {}}},
+            "routes": {"/a": {"/b": {"/c": {}}}} if not counted else {},
+            "folders": {"a": {"b": {"c": {"d": {}}}}},
+            "outline": {"parts": {"a": {"title": "A", "parts": {}}}},
+            "owner": {"name": "x" * 30, "manager": {"name": "Ann", "badge": 1, "manager": {"badge": 2}}},
+            "step": {"next": {"next": {"note": "a", "next": {"note": "b"}}}},
+        }),
+        invalid_json=json.dumps({"owner": {"manager": {"manager": {"name": "x" * 21}}}}),
+        expected_error_type="string_too_long",
+        expected_attribute_path=("owner", "manager", "manager", "badge"),
+        expected_attribute_value=2,
+        invalid_keyword_arguments=[({"labels": {"a": {"b": {key: {} for key in "wxyz"}}}}, "too_long")]
+        if counted
+        else [],
+    )
+
+
+@_RECURSIVE_ALLOF_OPTIONS
+def test_main_jsonschema_allof_recursive_sites_outside_the_gate(output_file: Path, options: tuple[str, ...]) -> None:
+    """Test a union member of a map value, and array items and properties whose allOf holds two sites again (#8375).
+
+    Two copies of a site are two models where they differ: a list default that a parent overrides (Editor.deputy), the
+    length of a tuple (Gauge.peer, Sensor.peer) and the order of the members, of which the last gives the default
+    (Parent, Parent1).
+    """
+    _run_jsonschema_dict(
+        _ALLOF_SITES_OUTSIDE_THE_GATE,
+        output_file,
+        extra_args=[*_PYDANTIC_V2, "--formatters", "builtin", *options],
+        force_exec_validation=True,
+    )
+    assert_generated_model_json_validation(
+        output_file,
+        "Threads",
+        valid_json=json.dumps({
+            "settings": {"theme": "dark", "editor": {"font": "mono", "tabs": {"size": "4"}}},
+            "overrides": {"a": {"b": "c"}},
+            "menu": {"children": [{"label": "a", "url": "/a", "children": [{"label": "b", "url": "/b"}]}]},
+            "editor": {"deputy": {"deputy": {"roles": []}}},
+            "comment": {"parent": {"parent": {"state": "closed"}}},
+            "gauge": {"peer": {"range": [1]}},
+            "sensor": {"peer": {"range": [1, 2]}},
+        }),
+        invalid_json=json.dumps({"sensor": {"peer": {"range": [1, 2, 3]}}}),
+        expected_error_type="too_long",
+        # the first error of the union: no member takes {}
+        invalid_keyword_arguments=[({"settings": {"editor": {"tabs": {}}}}, "string_type")] if options else [],
+    )
+
+
+def test_main_jsonschema_allof_recursive_sites_dynamic_scope(output_file: Path) -> None:
+    """Test an allOf that its merged schema holds again has one model in each dynamic scope that reads it (#8375)."""
+    _run_jsonschema(
+        output_file,
+        "allof_recursive_sites_dynamic_scope.json",
+        *_PYDANTIC_V2,
+        *_BUILTIN_NO_TS,
+        force_exec_validation=True,
+    )
+    assert_generated_model_json_validation(
+        output_file,
+        "Library",
+        valid_json=json.dumps({
+            "strict": {"branch": {"content": {"label": "any length"}, "branch": {"label": "short"}}}
+        }),
+        invalid_json=json.dumps({"strict": {"branch": {"branch": {"label": "longer"}}}}),
+        expected_error_type="string_too_long",
+    )
+
+
+@pytest.mark.parametrize(
+    ("schema", "model", "valid", "invalid"),
+    [
+        (
+            "source_map",
+            "SourceMap",
+            {"sections": [{"url": "/a", "offset": 1}, {"map": {"sections": []}, "offset": 2}]},
+            {"sections": [{"offset": "a"}]},
+        ),
+        (
+            "team",
+            "OrganizationRequest",
+            {"crew": {"manager": {"password": "a", "manager": {"password": "b"}, "updatedAt": "2026-01-01T00:00:00Z"}}},
+            {"crew": {"manager": {"manager": {"password": 1}}}},
+        ),
+    ],
+    ids=["source_map", "team"],
+)
+def test_main_jsonschema_allof_sites_read_write_models(
+    output_file: Path, schema: str, model: str, valid: dict[str, object], invalid: dict[str, object]
+) -> None:
+    """Test allOf sites that the parse for the read and write facts of a key meets again build a model per path (#8375).
+
+    That parse ends where it meets the key again (source_map), or with an error that leaves the key without facts
+    (team), so no site names a model it built.
+    """
+    _run_jsonschema(
+        output_file,
+        f"allof_sites_read_write_{schema}.json",
+        *_PYDANTIC_V2,
+        *_BUILTIN_NO_TS,
+        "--read-only-write-only-model-type",
+        "request-response",
+        force_exec_validation=True,
+    )
+    assert_generated_model_json_validation(
+        output_file,
+        model,
+        valid_json=json.dumps(valid),
+        invalid_json=json.dumps(invalid),
+        expected_error_type="int_parsing" if schema == "source_map" else "string_type",
+    )
+
+
 def test_main_jsonschema_allof_map_member_counts_no_merge(output_file: Path) -> None:
     """Test a map allOf under --allof-merge-mode none is merged as without --intersect-merged-allof-members.
 

@@ -17,6 +17,7 @@ that tests call or that other parts of the parser call stay on the parser as del
 
 from __future__ import annotations
 
+from collections import defaultdict
 from contextlib import AbstractContextManager, ExitStack, contextmanager, nullcontext
 from itertools import chain
 from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeAlias, cast
@@ -43,7 +44,7 @@ from datamodel_code_generator.parser._passes._shared import (
 from datamodel_code_generator.parser._schema_dispatch import SchemaSite, TypedChild
 from datamodel_code_generator.parser._schema_documents import lenient_ref
 from datamodel_code_generator.parser._schema_object import JsonSchemaObject
-from datamodel_code_generator.parser._schema_reading import _declares_key_keywords, _merges_ref_siblings
+from datamodel_code_generator.parser._schema_reading import _declares_key_keywords, _merges_ref_siblings, is_same_site
 from datamodel_code_generator.python_literal import _make_referencing_type_expression
 from datamodel_code_generator.reference import (
     _is_special_path,
@@ -56,7 +57,6 @@ from datamodel_code_generator.reference import (
 )
 
 if TYPE_CHECKING:
-    from collections import defaultdict
     from collections.abc import Generator, Iterable, Iterator, Sequence
     from pathlib import Path
 
@@ -69,7 +69,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser._field_rows import FieldCopyFacts, FieldIdentity
     from datamodel_code_generator.parser._schema_dispatch import DispatchTable
     from datamodel_code_generator.parser._schema_graph import _TargetNode
-    from datamodel_code_generator.reference import Reference
+    from datamodel_code_generator.reference import Reference, SchemaLocation
     from datamodel_code_generator.types import DataType
 
 _Site: TypeAlias = "SchemaSite[JsonSchemaObject]"
@@ -1092,14 +1092,21 @@ def typed_children_of_key(
 ) -> Iterator[TypedChild[JsonSchemaObject]]:
     """Yield what the model of a key types, its ``root_schema``, and the sites below it (``_DEFINITION_TABLE``).
 
-    Each child that is a site of its own (no fields, reference or key) is followed after it is yielded. A key whose
-    schema is a ``$ref`` that an import types (``_import_types_ref``) types nothing.
+    Each child that is a site of its own (no fields, reference or key) is followed after it is yielded, an allOf that
+    the schema it merges into holds again (``_schema_reading.is_same_site``) once. A key whose schema is a ``$ref`` that
+    an import types (``_import_types_ref``) types nothing.
     """
+    merged: defaultdict[SchemaLocation | None, list[JsonSchemaObject]] = defaultdict(list)
     stack: list[_Site] = (
         [] if _is_imported_ref(parser, root_schema, resolved_ref) else [SchemaSite("", root_schema, [resolved_ref])]
     )
     while stack:
-        for child in parser._DEFINITION_TABLE.typed_children(parser, stack.pop()):
+        if (site := stack.pop()).obj.allOf:
+            known = merged[site.obj.schema_location]
+            if any(is_same_site(followed, site.obj) for followed in known):
+                continue
+            known.append(site.obj)
+        for child in parser._DEFINITION_TABLE.typed_children(parser, site):
             yield child
             if child.position not in {"fields", "ref", "key"}:
                 stack.append(
