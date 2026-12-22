@@ -23,6 +23,12 @@ validation error fails the object. Each object has a draw budget; an object whos
 schema no value is drawn, is reported as not drawn, not failed. Every failing object is recorded, not only the first
 one of a unit. A worker that dies fails the unit it was building, and a unit no worker was left to build fails too.
 
+Two wrong names build all the same, and fail the object that holds them:
+
+- `NameBoundTwice` (`names_bound_twice`): a module binds one name to two things, so the later one takes the place of the
+  earlier one. It reads the text of each module, also of a unit that does not import.
+- `FieldHidesType` (`hidden_types`): a field with a value hides the type an annotation of its Pydantic class names.
+
 `--base REF` checks the units whose content differs from the merge base of REF (added ones included); a diff that
 touches a path of `TRIGGERS` (`uv.lock`, this script, the exemption table, the modules it judges with) builds every
 unit and draws values for the changed ones only. Above `VALUES_LIMIT` changed units the run builds them only and
@@ -181,6 +187,12 @@ VALUES_LIMIT = 500
 values for every unit). Measured on a 14-core workstation: values cost about 0.4 s of one worker per unit on average
 (the `--all --values` run of 11,658 units took 778 s at 8 workers, a build-only run of all of them 287 s at 4), so 500
 units add under a minute at 4 workers there and about two minutes on a runner core half as fast."""
+NAME_ERRORS = frozenset({"NameBoundTwice", "FieldHidesType"})
+"""The errors of a wrong name that builds: `--all` fails on an `[[exempt]]` line for them that has nothing to cover."""
+FIELD_KINDS = frozenset({"annassign", "annotation-only"})
+"""The bindings whose annotation is that of a field in a class body, unlike a parameter's."""
+NO_REBINDING = frozenset({"annotation-only", "augassign", "def", "del"})
+"""The bindings `names_bound_twice` leaves out: those that bind nothing new, and functions (`@overload`)."""
 MSGSPEC_IMPORT = re.compile(r"^\s*(?:import msgspec|from msgspec)\b", re.MULTILINE)
 MISSING = re.compile(
     r"No module named '(?P<module>[^']+)'"
@@ -265,6 +277,38 @@ def alias_names(source: str) -> list[str]:
         elif binding.kind == "assign" and len(getattr(statement, "targets", ())) == 1 and _alias_value(value):
             names.append(binding.name)
     return [name for name in names if name != "__all__"]
+
+
+def names_bound_twice(source: SourceModule) -> dict[str, list[str]]:
+    """Return each name a module binds to two things (two definitions, or imports of two origins), with both places.
+
+    A binding under a condition (`try`, `if`), an import written twice and the `__future__` import count for nothing.
+    """
+    found: dict[str, dict[object, str]] = {}
+    for binding in source.bindings(scope=source.module_scope):
+        origin = binding.origin or ""
+        if not binding.guard and binding.kind not in NO_REBINDING and not origin.startswith("__future__."):
+            place = f"{origin or binding.kind} on line {binding.line}"
+            found.setdefault(binding.name, {}).setdefault(origin or binding.line, place)
+    return {name: list(things.values()) for name, things in found.items() if len(things) > 1}
+
+
+def hidden_types(source: SourceModule) -> dict[str, set[str]]:
+    """Return, for each class, the names its annotations read that a field with a value binds in the class body.
+
+    Pydantic looks a name up in the class first and finds the value: `date: Optional[date] = None` takes only None. The
+    class's own name (Pydantic mostly finds the class), a name in a string (it may be a key) and the annotations of
+    methods, which Pydantic does not read, count for nothing.
+    """
+    hidden: dict[str, set[str]] = {}
+    for item in source.annotations:
+        bound = None if item.target is None else source.binding_at(item.target)
+        for reference in source.type_positions(item.node) if bound and bound.kind in FIELD_KINDS else ():
+            scope, name = reference.scope, reference.name
+            kinds = {binding.kind for binding in scope.bindings.get(reference.mangled, [])}
+            if reference.annotation in {"deferred", "evaluated"} and "annassign" in kinds and name != scope.qualname:
+                hidden.setdefault(scope.qualname, set()).add(name)
+    return hidden
 
 
 @dataclasses.dataclass(frozen=True)
@@ -485,10 +529,13 @@ class _Probe:
         self.failures: list[Failure] = []
         self.built: list[_Built] = []
         self.not_drawn: list[str] = []
+        self.hidden: dict[str, set[str]] = {}
+        """What `hidden_types` finds in each class of the unit (`module:Name`), wrong where the class is Pydantic's."""
         self.counts: Counter[str] = Counter()
 
     def run(self, mark: Callable[[str], None], *, values: bool, budget: float) -> dict[str, object]:
         mark("building")
+        self.check_names()
         classes, failure = _attempt(
             "import", self.target.stem, partial(model_types, self.target), self.root, by_module=True
         )
@@ -512,6 +559,22 @@ class _Probe:
             "counts": dict(self.counts),
         }
 
+    def check_names(self) -> None:
+        """Read the names of each module and report those bound twice; the import reports a text that does not parse.
+
+        A text of several modules is no module: each may bind a name.
+        """
+        for path in sorted(self.root.rglob("*.py")):
+            module, text = str(_module_name(str(path), self.root)), path.read_text(encoding="utf-8")
+            if len(HEADER.findall(text)) > 1:
+                continue
+            with contextlib.suppress(SyntaxError, ValueError):
+                source = SourceModule(text, path.name, module)
+                self.hidden |= {f"{module}:{name}": names for name, names in hidden_types(source).items()}
+                for name, places in names_bound_twice(source).items():
+                    message = f"the last of these takes the name: {', '.join(places)}"
+                    self.failures.append(Failure("names", f"{module}:{name}", "NameBoundTwice", message))
+
     def add(self, stage: str, where: str, *builds: Callable[[], _T]) -> _T | None:
         refusals: list[Failure] = []
         for build in builds:
@@ -530,6 +593,9 @@ class _Probe:
 
     def build_classes(self, classes: dict[str, type]) -> None:
         for where, cls in sorted(classes.items()):
+            if (names := self.hidden.get(where)) and _is_pydantic(cls):
+                message = f"an annotation reads the value of a field, not the type: {', '.join(sorted(names))}"
+                self.failures.append(Failure("names", where, "FieldHidesType", message))
             if issubclass(cls, pydantic.BaseModel):
                 if self.add("model", where, partial(_complete, cls.model_rebuild, cls)) is not None:
                     self.built.append(_Built(where, cls.model_validate, cls, "pydantic_v2.BaseModel"))
@@ -1173,6 +1239,8 @@ class Judge:
                 storage for *_, storage in lines
             )
         self.entries, self.timeouts, self.problems = self.read_table()
+        self.covered: set[tuple[int, str]] = set()
+        """The number of each `[[exempt]]` line that covered a failure, with the object it covered."""
 
     def read_table(self) -> tuple[list[dict[str, object]], list[dict[str, object]], list[str]]:
         path = self.repo / EXEMPTIONS
@@ -1409,11 +1477,13 @@ class Judge:
         newer = self.newer_target(unit)
         supplied = ([], []) if newer else self.supplied(unit)
         for failure in unit.failures:
-            if kind := "newer-target" if newer else self.derived(unit, failure, *supplied):
+            if kind := (
+                "newer-target" if newer and failure.stage != "names" else self.derived(unit, failure, *supplied)
+            ):
                 unit.verdicts.append((kind, DERIVED[kind]))
                 continue
             verdict = (UNEXEMPTED, "-")
-            for entry in self.entries:
+            for index, entry in enumerate(self.entries, 1):
                 if (
                     failure.where not in _listed(entry, "objects")
                     or failure.error not in _listed(entry, "errors")
@@ -1434,8 +1504,19 @@ class Judge:
                         )
                         continue
                 verdict = (str(entry.get("kind")), str(entry.get("reason")))
+                self.covered.add((index, failure.where))
                 break
             unit.verdicts.append(verdict)
+
+    def stale(self) -> list[str]:
+        """Return a problem for each object of a `NAME_ERRORS` line that covered no failure of a run of all units."""
+        return [
+            f"{EXEMPTIONS} [[exempt]] #{index}: the name of {where} is right now: remove it"
+            for index, entry in enumerate(self.entries, 1)
+            if NAME_ERRORS.issuperset(map(str, _listed(entry, "errors")))
+            for where in _listed(entry, "objects")
+            if (index, where) not in self.covered
+        ]
 
 
 def summary(units: list[Unit], problems: list[str]) -> str:
@@ -1520,6 +1601,8 @@ def main(argv: list[str] | None = None, repo: Path | None = None) -> int:
     run_units(side, units, workers=ns.workers, budget=ns.draw_budget)
     for unit in units:
         judge.judge(unit)
+    if ns.all:
+        judge.problems += judge.stale()
     print(summary(units, judge.problems), end="")
     if ns.report:
         ns.report.write_text("".join(f"{row}\n" for row in report_rows(units)), encoding="utf-8")

@@ -243,6 +243,58 @@ HEKI_SHAPES = {
         Pets = Union["Pet", "Missing"]
         """,
     ),
+    "name_of_two_classes": (
+        "names",
+        "NameBoundTwice",
+        """
+        from pydantic import BaseModel
+
+        class Line(BaseModel):
+            sku: str
+
+        class Priced(Line):
+            price: float
+
+        class Line(BaseModel):
+            name: str
+        """,
+    ),
+    "name_of_import_and_class": (
+        "names",
+        "NameBoundTwice",
+        """
+        from collections import Counter
+        from typing_extensions import TypedDict
+
+        class Counter(TypedDict):
+            n: int
+
+        class Order(TypedDict):
+            tally: Counter
+        """,
+    ),
+    "name_of_two_imports": (
+        "names",
+        "NameBoundTwice",
+        """
+        from collections import UserDict as Base
+        from collections import UserList as Base
+        """,
+    ),
+    "field_hides_its_type": (
+        "names",
+        "FieldHidesType",
+        """
+        from __future__ import annotations
+        from datetime import date
+        from typing import Optional
+        from pydantic.dataclasses import dataclass
+
+        @dataclass
+        class Person:
+            date: Optional[date] = None
+        """,
+    ),
 }
 OK_CONTROLS = {
     "du_ok": """
@@ -321,6 +373,57 @@ OK_CONTROLS = {
 
         Sky = Union["Sun", "Moon"]
         Pair = tuple[Sun, Sun]
+        """,
+    "names_bound_once": """
+        from __future__ import annotations
+        from typing import overload
+        from collections import Counter
+        try:
+            from tomllib import loads
+        except ImportError:
+            from tomli import loads
+        from collections import Counter
+
+        limit: int
+        limit = 1
+        limit += 1
+        annotations = [limit]
+
+        @overload
+        def read(value: int) -> int: ...
+        @overload
+        def read(value: str) -> str: ...
+        def read(value): return value
+        """,
+    "field_named_like_a_type": """
+        from __future__ import annotations
+        from datetime import date
+        from datetime import date as date_aliased
+        from typing import Any, Optional
+        import msgspec
+        from pydantic import BaseModel, field_validator
+
+        TYPES = {"date": int}
+
+        class Person(BaseModel):
+            date: Optional[date_aliased] = None
+            days: list[TYPES["date"]] = []
+
+        class Event(BaseModel):
+            date: date
+            until: Optional[date] = None
+            Event: Optional[Event] = None
+
+        class Entry(msgspec.Struct):
+            date: Optional[date] = None
+
+        class Match(BaseModel):
+            Any: Optional[list[str]] = None
+
+            @field_validator("Any")
+            @classmethod
+            def check(cls, value: Any) -> Any:
+                return value
         """,
 }
 
@@ -554,6 +657,52 @@ def test_line_covers_the_errors_it_names(tmp_path: Path, capsys: pytest.CaptureF
         ("TypeError",): (0, "bug"),
         ("ValueError",): (1, "unexempted"),
         ("ValueError", "TypeError"): (0, "bug"),
+    }
+
+
+@pytest.mark.allow_direct_assert("the verdicts of the line before and after the fix are the contract")
+def test_line_for_a_name_goes_with_the_name(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A run of all units fails on a line for a wrong name once the output is right."""
+    repo = _repo(tmp_path, {"twice.py": HEKI_SHAPES["name_of_two_classes"][2]})
+    _write(repo, {check_stored_builds.EXEMPTIONS: _line("bug", ["model:Line"], ("NameBoundTwice",), issue="8418")})
+    code, _out, rows = _check(repo, capsys)
+    assert (code, rows["twice.py", "model:Line"][0]) == (0, "bug")
+    _write(repo, {f"{EXPECTED}/twice.py": "class Line: ...\n"})
+    code, out, rows = _check(repo, capsys)
+    assert (code, rows) == (1, {})
+    assert "[[exempt]] #1: the name of model:Line is right now: remove it" in out
+
+
+TWO_BASES = """\
+def test_mapped():
+    run("--base-class-map", "crm.base.Base", "billing.base.Base")
+
+
+def test_newer():
+    run("--target-python-version", "3.99")
+"""
+
+
+@pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
+def test_names_of_outputs_that_do_not_import(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Two imports of one name fail where the test supplies their modules or the target is newer (#7436).
+
+    A text of several modules is no module: each may bind the name.
+    """
+    bases = "from crm.base import Base\nfrom billing.base import Base\n"
+    several = f"{GENERATED}class Base: ...\n" * 2
+    repo = _repo(
+        tmp_path,
+        {"mapped.py": bases, "newer.py": bases, "several.py": several},
+        {"test_mapped": ["\tmodels/mapped.py", "\tmodels/several.py"], "test_newer": ["\tmodels/newer.py"]},
+    )
+    _write(repo, {"tests/test_models.py": TWO_BASES})
+    _code, _out, rows = _check(repo, capsys)
+    assert {key: columns[0] for key, columns in rows.items()} == {
+        ("mapped.py", "model"): "test-supplied",
+        ("mapped.py", "model:Base"): "unexempted",
+        ("newer.py", "model"): "newer-target",
+        ("newer.py", "model:Base"): "unexempted",
     }
 
 
