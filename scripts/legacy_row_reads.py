@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import ast
 import re
+from itertools import starmap
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Literal, TypeAlias
 
@@ -241,14 +242,20 @@ def untested_rows(sites: Mapping[str, Mapping[SiteKind, frozenset[Line]]]) -> di
 def reading_functions_of(root: Path, package: str) -> Mapping[str, frozenset[Reader]]:
     """Return the functions that hold the lines reading each row a package under ``root`` names (`reading_lines_of`).
 
-    A line belongs to the innermost ``def`` or ``class`` around it: a lambda or a comprehension reads in the function
-    that holds it, a nested function reads apart from its parent, and module level is one reader per file (``""``).
+    A line belongs to the innermost ``def`` or ``class`` around its first character, so that a wrapped signature reads
+    where a one-line one does: a lambda or a comprehension reads in the function that holds it, a nested function reads
+    apart from its parent, and module level is one reader per file (``""``).
     """
     tree = SourceTree(root, [package], verify=False)
     names = {str(path): name for name, path in tree.paths.items()}
+
+    def reader(filename: str, line: int) -> Reader:
+        module = tree.module(names[filename])
+        text = module.lines[line - 1]
+        return filename, nested_name(module.owner(line, len(text) - len(text.lstrip())))
+
     return MappingProxyType({
-        row: frozenset((filename, nested_name(tree.module(names[filename]).owner(line, 0))) for filename, line in lines)
-        for row, lines in reading_lines_in(_tree_sites(tree)).items()
+        row: frozenset(starmap(reader, lines)) for row, lines in reading_lines_in(_tree_sites(tree)).items()
     })
 
 

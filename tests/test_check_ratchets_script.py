@@ -507,6 +507,23 @@ def other(row: str) -> str:
 ONE_READER = {f"{PACKAGE}/rows.py": LEGACY_READERS.format(write="kept", other="not row")}
 WRITER_READS = {f"{PACKAGE}/rows.py": LEGACY_READERS.format(write='row == "legacy-kept-form"', other="not row")}
 OTHER_READS = {f"{PACKAGE}/rows.py": LEGACY_READERS.format(write="kept", other='row == "legacy-kept-form"')}
+LEGACY_DEFAULT = (
+    FUTURE
+    + """
+
+KEEP = "legacy-kept-form"
+
+
+def factory() -> object:
+    def inner({signature}) -> str:
+        return value
+
+    return inner
+"""
+)
+"""A module whose nested ``inner`` reads a legacy row in its signature, which the format writes on one line or more."""
+ONE_LINE_DEFAULT = {f"{PACKAGE}/rows.py": LEGACY_DEFAULT.format(signature="value: str = KEEP")}
+WRAPPED_DEFAULT = {f"{PACKAGE}/rows.py": LEGACY_DEFAULT.format(signature="\n        value: str = KEEP,\n    ")}
 CASES = {
     "unchanged": {"base": COUNTER, "head": {}},
     "approved-rise": {
@@ -563,6 +580,7 @@ CASES = {
     "legacy-row-second-reader": {"base": ONE_READER, "head": WRITER_READS, "args": ["--enforce"]},
     "legacy-row-reader-moved": {"base": WRITER_READS, "head": OTHER_READS, "args": ["--enforce"]},
     "legacy-row-reader-gone": {"base": WRITER_READS, "head": ONE_READER, "args": ["--enforce"]},
+    "legacy-row-signature-wrapped": {"base": ONE_LINE_DEFAULT, "head": WRAPPED_DEFAULT, "args": ["--enforce"]},
     "stopgap-comments": {"head": {"src/pkg/c.py": COMMENTS}, "args": ["--enforce"]},
     "stopgap-comments-moved": {
         "base": {"src/pkg/c.py": COMMENTS},
