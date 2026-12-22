@@ -1307,19 +1307,6 @@ PYDANTIC_V2_FIRST_RELEASE_RUNTIME_ROUND_TRIP_EXCLUDED_CASES: tuple[
             },
         },
     ),
-    (
-        "2.13.0",
-        {
-            PayloadBackend.PYDANTIC_V2: dict.fromkeys(
-                (
-                    "openapi/variant_tag_values/collapsed_lone_variant.yaml::components.schemas.Fixed",
-                    "openapi/variant_tag_values/collapsed_lone_variant.yaml::components.schemas.Inherited",
-                ),
-                "Pydantic before 2.13.0 warns as it dumps a union whose variant is a root model of a model or null: it "
-                "reads no discriminator value of the root model",
-            ),
-        },
-    ),
 )
 
 

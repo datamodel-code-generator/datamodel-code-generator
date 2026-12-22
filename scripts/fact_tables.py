@@ -634,7 +634,6 @@ ATTRIBUTE_FACTS: tuple[AttributeFact, ...] = (
     AttributeFact("Reference", "NAME_REQUEST_KEY", FactKind.BOOKKEEPING, (), access=Access.DICT_KEY),
     AttributeFact("Reference", "FIELDLESS_SITE_KEY", FactKind.BOOKKEEPING, (), access=Access.DICT_KEY),
     AttributeFact("Reference", "REF_BRANCH_SCHEMA_KEY", FactKind.BOOKKEEPING, (), access=Access.DICT_KEY),
-    AttributeFact("Reference", "COLLAPSED_VARIANTS_KEY", FactKind.BOOKKEEPING, (), access=Access.DICT_KEY),
     AttributeFact("Reference", "ITEM_COUNTS_SITE_KEY", FactKind.BOOKKEEPING, (), access=Access.DICT_KEY),
     AttributeFact("Reference", "SCHEMA_PATH_KEY", FactKind.BOOKKEEPING, (), access=Access.DICT_KEY),
     AttributeFact("Reference", "BUILD_RECORD_KEY", FactKind.BOOKKEEPING, (), access=Access.DICT_KEY),

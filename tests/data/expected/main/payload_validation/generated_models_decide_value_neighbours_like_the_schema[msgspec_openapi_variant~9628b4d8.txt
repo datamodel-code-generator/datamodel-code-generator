@@ -1,3 +1,0 @@
-[
-  "/pets/0 discriminator {\"kind\": 0.0, \"lives\": 0}: valid, model rejects"
-]

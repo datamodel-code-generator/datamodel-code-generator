@@ -348,47 +348,6 @@ def test_lone_variant_of_root_model_tag(output_model_type: str, args: list[str],
     )
 
 
-@pytest.mark.parametrize("output_model_type", BACKENDS)
-def test_lone_variant_that_collapse_replaces(output_model_type: str, output_file: Path) -> None:
-    """Tag the inline model that ``--collapse-root-models`` puts in the place of a union's one variant (#8397).
-
-    The model has no name, so its tag was an internal marker, which no document carries. It takes the mapping keys that
-    name the variant, a nullable schema (``Inline``, ``InlineRoot``, ``Numbered``), or its name without a mapping
-    (``Unmapped``), and the ``const`` it inherits (``Inherited``). Another use of the variant changes nothing
-    (``Shared``), nor does a second variant that holds the first (``Rewrapped``). A tag field of several values keeps
-    those the mapping does not claim (``Several``), and a named model its name or ``const`` (from ``Referenced`` on).
-    """
-    kinds = ("cat", "tom", "UnmappedCat", 1, "Cat", "Lion")
-    _generate_and_decode(
-        "collapsed_lone_variant",
-        output_model_type,
-        output_file,
-        (
-            *({"pets": [{"kind": kind}, None]} for kind in kinds),
-            *({"pet": {"kind": kind}} for kind in ("cat", "Tabby")),
-        ),
-        "--collapse-root-models",
-        "--disable-warnings",
-        unions=(
-            *("Inline", "InlineRoot", "Unmapped", "Numbered", "Inherited", "Shared", "Rewrapped", "Several"),
-            *("Referenced", "ReferencedRoot", "Fixed", "Nested"),
-        ),
-    )
-
-
-def test_lone_variant_that_collapse_replaces_across_modules(output_dir: Path) -> None:
-    """Tag an inline model by the variant whose place it takes in a union of another module (#8397)."""
-    run_main_and_assert(
-        input_path=DATA_PATH / "collapsed_lone_variant_modules.yaml",
-        output_path=output_dir,
-        input_file_type="openapi",
-        extra_args=[
-            *("--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"),
-            "--collapse-root-models",
-        ],
-    )
-
-
 @pytest.mark.cli_doc(
     options=["--read-mapping-keys-by-schema-tag-type"],
     option_description="""Read discriminator mapping keys as values of the tag type the schema declares.
