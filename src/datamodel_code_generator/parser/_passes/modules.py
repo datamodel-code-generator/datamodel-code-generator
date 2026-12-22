@@ -3354,9 +3354,12 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
                 )
                 counts = ITEM_COUNT_KEYWORDS if value_type in MAPPINGS else frozenset()
                 taken = {key: value for key, value in site.items() if key in counts or key in table}
-                if isinstance(alias, TypeAliasBase) and not layers and (root := alias.fields[0].constraints):
-                    root_constraints: ConstraintsBase = root
-                    written = root_constraints.set_values()
+                if (
+                    isinstance(alias, TypeAliasBase)
+                    and not layers
+                    and isinstance(root := alias.fields[0].constraints, ConstraintsBase)
+                ):
+                    written = root.set_values()
                     taken = {key: value for key, value in taken.items() if key not in written}
                 in_annotated = (
                     bool(taken)
@@ -3369,7 +3372,8 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
                     own = type(own).model_validate({
                         key: value for key, value in own.set_values().items() if key not in untaken
                     })
-                written = field.constraints if _alias_body_keeps_parsed_constraints(parser, model, alias) else own
+                keeps_parsed = _alias_body_keeps_parsed_constraints(parser, model, alias)
+                written = field.constraints if keeps_parsed else own
                 builder.set_field_constraints(
                     field,
                     ConstraintsBase.merge_constraints(
@@ -3380,7 +3384,11 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
                 )
                 if in_annotated:
                     builder.write_field_call_in_annotated(field)
-                kept = {*counts, *table, *field.written_constraints}
+                kept = {
+                    *counts,
+                    *table,
+                    *(field.written_constraints if keeps_parsed else () if own is None else own.set_values()),
+                }
                 if dropped := {key: value for key, value in site.items() if key not in kept}:
                     mark_untaken_constraints(
                         parser,

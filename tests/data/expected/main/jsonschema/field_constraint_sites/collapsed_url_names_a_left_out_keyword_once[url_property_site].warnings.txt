@@ -1,0 +1,1 @@
+fields holding AnyUrl are written without max_length; Model.link is generated without this constraint.

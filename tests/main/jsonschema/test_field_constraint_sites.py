@@ -22,6 +22,7 @@ from tests.main.conftest import (
 )
 
 if TYPE_CHECKING:
+    import warnings
     from pathlib import Path
 
 SITES = JSON_SCHEMA_DATA_PATH / "field_constraint_sites"
@@ -200,13 +201,7 @@ def test_item_site_keyword_at_target_2_keeps_the_released_form(
     input_path = SITES / f"{name}.json"
     with capture_warnings() as caught:
         run_main_case(output_file, input_path, "jsonschema", ["--formatters", "builtin", *extra_args])
-    user_warnings = [
-        str(record.message)
-        for record in caught
-        if issubclass(record.category, UserWarning)
-        and not issubclass(record.category, (DeprecationWarning, FutureWarning))
-    ]
-    assert_output("\n".join(user_warnings) + ("\n" if user_warnings else ""), name="warnings")
+    assert_output(_user_warnings(caught), name="warnings")
     required = json.loads(input_path.read_text(encoding="utf-8"))["required"]
     with _generated_model(output_file, f"field_constraint_sites_target_2_{name}", "Model") as model:
         _model_json_validator(model)(json.dumps({key: [] for key in required}))
@@ -294,6 +289,29 @@ def test_site_keyword_beside_a_url_property_keeps_its_output(output_file: Path) 
         validate_json = _model_json_validator(model)
         for payload in payloads["valid"]:
             validate_json(json.dumps(payload))
+
+
+@pytest.mark.parametrize("name", ["url_alias_sites", "url_property_site"])
+def test_collapsed_url_names_a_left_out_keyword_once(output_file: Path, name: str) -> None:
+    """Name each keyword that a field of a collapsed URL is generated without once, with one reason (#8354)."""
+    with capture_warnings() as caught:
+        run_main_case(
+            output_file,
+            SITES / f"{name}.json",
+            "jsonschema",
+            ["--formatters", "builtin", "--field-constraints", "--collapse-root-models"],
+        )
+    assert_output(_user_warnings(caught), name="warnings")
+
+
+def _user_warnings(records: list[warnings.WarningMessage]) -> str:
+    """Return the user warnings of a run, one per line."""
+    return "".join(
+        f"{record.message}\n"
+        for record in records
+        if issubclass(record.category, UserWarning)
+        and not issubclass(record.category, (DeprecationWarning, FutureWarning))
+    )
 
 
 def _assert_payloads_hold(output_file: Path, name: str, extra_args: list[str], warnings: tuple[str, ...]) -> None:
