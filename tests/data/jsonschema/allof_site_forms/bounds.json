@@ -63,7 +63,6 @@
       "$ref": "#/$defs/Palette"
     },
     "palette": {
-      "nullable": true,
       "allOf": [
         {
           "$ref": "#/$defs/Colors"
@@ -76,7 +75,6 @@
     "palettes": {
       "type": "array",
       "items": {
-        "nullable": true,
         "allOf": [
           {
             "$ref": "#/$defs/Colors"
@@ -90,7 +88,6 @@
     "palette_by_key": {
       "type": "object",
       "additionalProperties": {
-        "nullable": true,
         "allOf": [
           {
             "$ref": "#/$defs/Colors"
@@ -104,7 +101,6 @@
     "palette_or_integer": {
       "anyOf": [
         {
-          "nullable": true,
           "allOf": [
             {
               "$ref": "#/$defs/Colors"
@@ -155,7 +151,6 @@
       ]
     },
     "Palette": {
-      "nullable": true,
       "allOf": [
         {
           "$ref": "#/$defs/Colors"

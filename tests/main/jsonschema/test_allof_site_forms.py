@@ -77,8 +77,9 @@ member read the same allOf the same way:
   and the referenced class elsewhere. An allOf that cannot be written as one value also keeps its type: where no value
   satisfies every member, a pattern does not run alike on every regular expression engine, a member lists the schemas of
   tuple items, an `enum` or `const` lists arrays beside an array, the `items` beside the `$ref` of a member do not
-  combine with those of the array it names, or `nullable` stands beside one `$ref` to a value or an array. A standard
-  library dataclass and a TypedDict check no bounds, so there a bound beside a `$ref` to an array keeps the type too.
+  combine with those of the array it names, or `nullable` stands beside one `$ref` to a value or an array. A bound
+  beside a `$ref` to an array keeps the type too where the output does not check it (a standard library dataclass, a
+  TypedDict) or writes it beside the reference (msgspec, type aliases).
 
 A wrapper class that only held such a value is no longer written, and its description goes with it where an array item,
 a map value or a union member has no place for one. A referenced enum that the allOf narrows becomes an enum of its own,
@@ -256,13 +257,14 @@ def test_allof_sites_that_are_no_single_value_are_kept(tmp_path: Path) -> None:
             )
 
 
-@pytest.mark.parametrize("output_model_type", ["dataclasses.dataclass", "typing.TypedDict"])
-def test_allof_bound_the_output_does_not_check_adds_no_item_class(tmp_path: Path, output_model_type: str) -> None:
-    """Keep the item class of a ``$ref`` to an array beside a bound that a dataclass and a TypedDict do not check.
+@pytest.mark.parametrize("output_model_type", ["dataclasses.dataclass", "typing.TypedDict", "msgspec.Struct"])
+def test_allof_bound_beside_an_array_adds_no_item_class(tmp_path: Path, output_model_type: str) -> None:
+    """Keep the item class of a ``$ref`` to an array beside a bound.
 
-    ``Team`` adds a ``maxItems`` to ``People``, an array of inline objects, and ``Palette`` a ``uniqueItems`` and null
-    to ``Colors``, one of enums. Typing either as a value of its own would write the item class again at every position
-    and gain nothing, so the option leaves them to their position, as the options it implies do (``model``).
+    ``Team`` adds a ``maxItems`` to ``People``, an array of inline objects, and ``Palette`` a ``uniqueItems`` to
+    ``Colors``, one of enums. A dataclass and a TypedDict do not check them, and msgspec writes the bound beside the
+    referenced array. Typing either as a value of its own would write the item class again at every position, so the
+    option leaves them to their position, as the options it implies do (``model``).
     """
     for run, option in (("implied", "--keep-allof-member-annotations"), ("by-schema", OPTION)):
         run_main_case(

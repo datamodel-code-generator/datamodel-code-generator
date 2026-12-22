@@ -24,6 +24,6 @@ class Bounds:
     team_or_integer: int | list[Person] | None = None
     palette_named: list[Literal['red', 'green']] | None = None
     palette: list[Literal['red', 'green']] | None = None
-    palettes: list[list[Literal['red', 'green']] | None] | None = None
-    palette_by_key: dict[str, list[Literal['red', 'green']] | None] | None = None
+    palettes: list[list[Literal['red', 'green']]] | None = None
+    palette_by_key: dict[str, list[Literal['red', 'green']]] | None = None
     palette_or_integer: int | list[Literal['red', 'green']] | None = None

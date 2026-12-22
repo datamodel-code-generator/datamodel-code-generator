@@ -2387,8 +2387,7 @@ def _site_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaOb
     It writes the one ``format`` of the parts and the null of ``nullable: true`` beside the allOf, and its ``enum`` is
     narrowed to the ``const`` of every part and keeps the null of the parts only where each typed one declares it. None
     keeps the site: parts not read whole (``_is_read_in_part``), a pattern that not every regex engine runs, a null
-    beside a ``const``, or a ``$ref`` to an array beside constraints the output does not check, whose item class a value
-    of its own would copy.
+    beside a ``const``, or a ``$ref`` to an array that its position writes with the bounds (``_only_bounds_an_array``).
     """
     obj, refs = site.obj, site.refs
     if (parts := site.admitted_parts("site-value")) is None or _is_read_in_part(parser, obj, parts):
@@ -2413,17 +2412,34 @@ def _site_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaOb
     written = _value_or_reference(parser, value, refs, site=site, whole=True)
     if "$ref" in written:
         return _reference_schema(parser, obj, refs[0], nullable="nullable" in written)
-    if drops_holder_engine_reference(parser, refs, written) or (
-        value.is_array
-        and len(refs) == 1
-        and (target := site.target_value(refs[0], item_schemas=True)) is not None
-        and _same_enforced_keywords(
-            output_enforced_value_keywords(parser, intersection, whole=True),
-            output_enforced_value_keywords(parser, target, whole=True),
-        )
+    if drops_holder_engine_reference(parser, refs, written) or _only_bounds_an_array(
+        parser, site, intersection, nullable=bool(nullable)
     ):
         return None
     return all_of_site_schema(parser, obj, parts, written, form="site-value")
+
+
+def _only_bounds_an_array(
+    parser: AllOfValuesHost, site: ValueSite, intersection: JsonSchemaObject, *, nullable: bool
+) -> bool:
+    """Return whether an allOf site adds to its ``$ref`` to an array only constraints that need no value of their own.
+
+    The output does not check them (``output_enforced_value_keywords``), or it writes them beside the reference
+    (``layers_on_reference``), where a null has no place. A value would copy the class of the array's items.
+    """
+    if (
+        not intersection.is_array
+        or len(site.refs) != 1
+        or (target := site.target_value(site.refs[0], item_schemas=True)) is None
+    ):
+        return False
+    enforced = output_enforced_value_keywords(parser, intersection, whole=True)
+    named = output_enforced_value_keywords(parser, target, whole=True)
+    added = _added_constraints(_dump(intersection), _dump(target), intersection.__constraint_field_order__)
+    return _same_enforced_keywords((*enforced[:2], {}, enforced[3]), (*named[:2], {}, named[3])) and (
+        enforced[2] == named[2]
+        or (not nullable and parser.field_constraints and layers_on_reference(parser, target, added))
+    )
 
 
 def _is_read_in_part(parser: AllOfValuesHost, obj: JsonSchemaObject, parts: Sequence[JsonSchemaObject]) -> bool:
