@@ -1,11 +1,13 @@
 [[change]]
 id = "keep-deprecated-root-models-usable"
-category = "crash-fix"
+category = "decided-change"
 title = "A deprecated root model accepts its values"
 summary = "A named schema with `deprecated: true` that becomes a Pydantic v2 root model was written with `Field(..., deprecated=True)` on its `root`, and Pydantic refuses every value of such a model with `AttributeError: root`, also in a field of that type. The deprecation is now written as `json_schema_extra={'deprecated': True}`, which the JSON Schema of the model shows the same way, and the values the schema allows are accepted. Deprecated fields of other models are written as before."
-refs = ["#8377"]
+refs = ["#8377", "#8378"]
+decision = ["#8378"]
 kind = "default-output"
-action = "none"
+action = "review"
+keep = { note = "Nothing restores the old output: it refused every value." }
 source = "release-note"
 covers = [
     "main/openapi/main_openapi/deprecated_root_models[annotated].py",
@@ -41,3 +43,17 @@ covers = [
     "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_deprecated_root_~dd77e1be.errors.txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_deprecated_root_models.yaml].txt",
 ]
+
+[[change.cells]]
+input = ["tests/data/openapi/deprecated_root_models.yaml"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+aspects = ["payload-verdict"]
+
+[[change.cells]]
+input = ["payload:openapi/deprecated_root_models.yaml::*"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+input_file_type = "openapi"
+aspects = ["payload-verdict"]
+match = "error:AttributeError -> accept$"
