@@ -144,7 +144,7 @@ def _derived_site(site: JsonSchemaObject, refs: Sequence[str]) -> JsonSchemaObje
 
 
 def _enum_narrowed_by_part_consts(
-    intersection: JsonSchemaObject, parts: Sequence[JsonSchemaObject], *, const_support: bool, every_part: bool = False
+    intersection: JsonSchemaObject, parts: Sequence[JsonSchemaObject], *, const_support: bool, every_part: bool
 ) -> JsonSchemaObject:
     """Return the intersection of allOf value parts with its enum narrowed to the const of each part without an enum.
 
@@ -1651,6 +1651,7 @@ class _SitePolicy:
     satisfiable_first: bool = False
     warn_at_site: bool = False
     narrow_enum: bool = False
+    narrow_enum_by_every_const: bool = False
 
 
 _SITE_POLICIES: Final[Mapping[_SitePolicyName, _SitePolicy]] = {
@@ -1661,7 +1662,9 @@ _SITE_POLICIES: Final[Mapping[_SitePolicyName, _SitePolicy]] = {
     "root-value": _SitePolicy(literals=False, item_schemas=True, satisfiable_first=True),
     "enum-site": _SitePolicy(ref_required=True, warn_at_site=True, narrow_enum=True),
     "site-keywords": _SitePolicy(literals=False),
-    "site-value": _SitePolicy(item_schemas=True, satisfiable_first=True),
+    "site-value": _SitePolicy(
+        item_schemas=True, satisfiable_first=True, narrow_enum=True, narrow_enum_by_every_const=True
+    ),
     "value-variant": _SitePolicy(literals=False),
 }
 
@@ -1748,7 +1751,10 @@ class ValueSite:
         )
         if policy.narrow_enum:
             return _enum_narrowed_by_part_consts(
-                intersection, parts, const_support=self.parser._features_at(self.obj).const_support
+                intersection,
+                parts,
+                const_support=self.parser._features_at(self.obj).const_support,
+                every_part=policy.narrow_enum_by_every_const,
             )
         return intersection
 
@@ -2387,12 +2393,7 @@ def _site_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSchemaOb
     obj, refs = site.obj, site.refs
     if (parts := site.admitted_parts("site-value")) is None or _is_read_in_part(parser, obj, parts):
         return None
-    intersection = _enum_narrowed_by_part_consts(
-        site.intersect("site-value", parts),
-        parts,
-        const_support=parser._features_at(obj).const_support,
-        every_part=True,
-    )
+    intersection = site.intersect("site-value", parts)
     nullable = obj.nullable or (
         intersection.nullable
         and (not intersection.enum or all(part.nullable for part in parts if part.type is not None))
