@@ -1,0 +1,7 @@
+fields holding AnyUrl are written without max_length; LinkListItem is generated without this constraint.
+fields holding AnyUrl are written without max_length; LinkModel is generated without this constraint.
+fields holding AnyUrl are written without max_length; NullableLinks is generated without this constraint.
+fields holding AnyUrl are written without max_length; OptionalLink is generated without this constraint.
+fields holding AnyUrl are written without max_length; MaybeLinkModel is generated without this constraint.
+fields holding AnyUrl are written without max_length; ChainLinkModel is generated without this constraint.
+fields holding AnyUrl are written without max_length; Model.home is generated without this constraint.

@@ -1,0 +1,7 @@
+[[change]]
+id = "target-pydantic-2-alias-warning-collapsed"
+extends = "target-pydantic-2-alias-warning"
+covers = [
+    "main/jsonschema/field_constraint_sites/collapsed_url_names_a_left_out_keyword_once[url_alias_sites].warnings.txt",
+    "main/jsonschema/field_constraint_sites/collapsed_url_names_a_left_out_keyword_once[url_property_site].warnings.txt",
+]
