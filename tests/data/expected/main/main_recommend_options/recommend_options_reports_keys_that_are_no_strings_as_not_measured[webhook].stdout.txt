@@ -15,7 +15,7 @@ Schema  OpenAPI 3.1.0 (OpenAPI scopes: webhooks)
   formats                          not measured (not measured), decimal not measured; int32/int64 not measured, ranges not enforced
   integer/number/boolean schemas   not measured
 
-Start from  --preset standard-py310-20261217
+Start from  --preset standard-py310-20261222
 
 Add  nothing on top of the preset
 
@@ -44,10 +44,10 @@ Notes
   - The rules were calibrated on the 20261017 presets.
 
 Command
-  datamodel-codegen --input integer_webhook.yaml --openapi-scopes webhooks --preset standard-py310-20261217
+  datamodel-codegen --input integer_webhook.yaml --openapi-scopes webhooks --preset standard-py310-20261222
 
 pyproject.toml
   [tool.datamodel-codegen]
   input = "integer_webhook.yaml"
   openapi-scopes = ["webhooks"]
-  preset = "standard-py310-20261217"
+  preset = "standard-py310-20261222"

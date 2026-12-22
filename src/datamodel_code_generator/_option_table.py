@@ -1480,6 +1480,12 @@ OPTIONS: Final[tuple[Option, ...]] = (
         "the property, a `default` written this way is the property's default, and `readOnly` or `writeOnly` written "
         "this way splits request and response models. Without it these members are not read where the allOf is read "
         "as its one member or as a reference, as in 0.115.0",
+        preset=PresetJoin(
+            "20261222",
+            {"keep_allof_member_annotations": True},
+            title="allOf member annotations kept",
+            description="A member of an allOf that writes only annotations describes the allOf.",
+        ),
     ),
     flag((Section.TYPING, _C.FIELD), "--field-constraints", help="Use field constraints and not con* annotations"),
     toggle(

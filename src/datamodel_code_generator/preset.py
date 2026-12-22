@@ -399,6 +399,19 @@ class PresetName(str, Enum):
     PracticalPy31420261217 = "practical-py314-20261217"
     PracticalPy31520261217 = "practical-py315-20261217"
 
+    StandardPy31020261222 = "standard-py310-20261222"
+    StandardPy31120261222 = "standard-py311-20261222"
+    StandardPy31220261222 = "standard-py312-20261222"
+    StandardPy31320261222 = "standard-py313-20261222"
+    StandardPy31420261222 = "standard-py314-20261222"
+    StandardPy31520261222 = "standard-py315-20261222"
+    PracticalPy31020261222 = "practical-py310-20261222"
+    PracticalPy31120261222 = "practical-py311-20261222"
+    PracticalPy31220261222 = "practical-py312-20261222"
+    PracticalPy31320261222 = "practical-py313-20261222"
+    PracticalPy31420261222 = "practical-py314-20261222"
+    PracticalPy31520261222 = "practical-py315-20261222"
+
 
 @dataclass(frozen=True, slots=True)
 class PresetContext:
@@ -792,6 +805,7 @@ _PRACTICAL_EXTRA_OPTION_GROUPS_BY_DATE: dict[str, tuple[PresetOptionGroup, ...]]
     "20261208": _PRACTICAL_20261113_EXTRA_OPTION_GROUPS,
     "20261216": _PRACTICAL_20261113_EXTRA_OPTION_GROUPS,
     "20261217": _PRACTICAL_20261113_EXTRA_OPTION_GROUPS,
+    "20261222": _PRACTICAL_20261113_EXTRA_OPTION_GROUPS,
 }
 """The practical extras of the dates whose extras are not those of 20260619."""
 

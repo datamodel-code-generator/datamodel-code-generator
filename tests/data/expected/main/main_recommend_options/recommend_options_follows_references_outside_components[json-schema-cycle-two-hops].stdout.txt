@@ -16,7 +16,7 @@ Schema  JSON Schema (https://json-schema.org/draft/2020-12/schema)
   integer/number/boolean schemas   0
   root schema                      object model 0, title words 0
 
-Start from  --preset standard-py314-20261217
+Start from  --preset standard-py314-20261222
 
 Add (1 option)
   --no-treat-dot-as-module   [dotted-keys.flat-when-namespaces-cycle]
@@ -31,11 +31,11 @@ Notes
   - The rules were calibrated on the 20261017 presets.
 
 Command
-  datamodel-codegen --input cycle_outside_definitions_two_hops.json --preset standard-py314-20261217 --target-python-version 3.14 --no-treat-dot-as-module
+  datamodel-codegen --input cycle_outside_definitions_two_hops.json --preset standard-py314-20261222 --target-python-version 3.14 --no-treat-dot-as-module
 
 pyproject.toml
   [tool.datamodel-codegen]
   input = "cycle_outside_definitions_two_hops.json"
-  preset = "standard-py314-20261217"
+  preset = "standard-py314-20261222"
   target-python-version = "3.14"
   treat-dot-as-module = false

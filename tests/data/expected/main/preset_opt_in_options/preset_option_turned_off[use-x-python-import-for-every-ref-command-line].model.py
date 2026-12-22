@@ -33,7 +33,7 @@ class Entry(BaseModel):
         populate_by_name=True,
     )
     label: str | None = None
-    totals: Ledger | None = None
+    totals: Annotated[Ledger | None, Field(description='Totals.')] = None
 
 
 class Order(BaseModel):
@@ -44,7 +44,9 @@ class Order(BaseModel):
     amount: Annotated[str | None, Field(max_length=5)] = None
     plain: Decimal | None = None
     rates: list[Rate] | None = None
-    options: OrderedDict | None = None
-    tally: dict[str, int] | None = None
+    options: Annotated[OrderedDict | None, Field(description='Ordered options.')] = None
+    tally: Annotated[dict[str, int] | None, Field(description='Counts by label.')] = (
+        None
+    )
     entry: Entry | None = None
     code: Annotated[str | None, Field(max_length=36)] = None
