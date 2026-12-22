@@ -164,6 +164,19 @@ PYDANTIC_V2_DATACLASS_IMPORT_EXCLUDED_CASES: Final[dict[str, str]] = {
         "an array of a nullable discriminated oneOf writes Field(None, discriminator=...) inside its TypeAliasType, "
         "and Pydantic 2.12 and later refuse that default at import with UnsupportedFieldAttributeWarning (#8045)"
     ),
+    **dict.fromkeys(
+        (
+            "openapi/deprecated_root_models.yaml::components.schemas.Current",
+            "openapi/deprecated_root_models.yaml::components.schemas.LegacyAlias",
+            "openapi/deprecated_root_models.yaml::components.schemas.LegacyCodes",
+            "openapi/deprecated_root_models.yaml::components.schemas.LegacyEither",
+            "openapi/deprecated_root_models.yaml::components.schemas.LegacyId",
+            "openapi/deprecated_root_models.yaml::components.schemas.LegacyNull",
+            "openapi/deprecated_root_models.yaml::components.schemas.Order",
+        ),
+        "Pydantic 2.12+ warns at import that deprecated has no effect in the Field of a type alias "
+        "(UnsupportedFieldAttributeWarning)",
+    ),
 }
 PYDANTIC_V2_DATACLASS_VALIDATION_EXCLUDED_CASES: Final[dict[str, str]] = {
     "jsonschema/deprecated_dataclass.json": (

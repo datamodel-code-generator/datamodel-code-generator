@@ -1272,12 +1272,15 @@ class DataModelField(_PydanticBaseDataModelField):
         """Move the arguments ``Field()`` does not take into ``json_schema_extra``, and the taken ``checks`` by key.
 
         A key the schema already gives ``json_schema_extra`` keeps its value, as Pydantic applies that after the check.
+        The ``deprecated=True`` of a root model is one of them on every target: Pydantic puts a descriptor without a
+        setter on a deprecated field, so a deprecated ``root`` refuses every value.
         """
+        parent = self.parent
+        takes_deprecated = model_target_meets(parent, "pydantic.field_deprecated") and not (
+            args.get("deprecated") and parent is not None and parent.IS_ROOT_MODEL
+        )
         extra_field_keys = tuple(
-            k
-            for k in args.names()
-            if k not in self._DEFAULT_FIELD_KEYS
-            and (k != "deprecated" or not model_target_meets(self.parent, "pydantic.field_deprecated"))
+            k for k in args.names() if k not in self._DEFAULT_FIELD_KEYS and (k != "deprecated" or not takes_deprecated)
         )
         existing = args.entry("json_schema_extra")
         explicit = existing.value if existing is not None and isinstance(existing.value, dict) else {}

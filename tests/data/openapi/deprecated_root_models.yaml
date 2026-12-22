@@ -1,0 +1,34 @@
+openapi: 3.0.3
+info: {title: Deprecated root models, version: 1.0.0}
+paths: {}
+components:
+  schemas:
+    LegacyId: {type: string, maxLength: 36, deprecated: true, description: The old key., example: a1}
+    LegacyCodes: {type: array, items: {type: string}, maxItems: 3, deprecated: true}
+    LegacyAlias:
+      deprecated: true
+      allOf:
+        - $ref: '#/components/schemas/LegacyId'
+    LegacyEither:
+      deprecated: true
+      oneOf:
+        - {type: string}
+        - {type: integer}
+    LegacyNull: {type: string, nullable: true, deprecated: true}
+    Current: {type: string, minLength: 1, deprecated: false}
+    Order:
+      type: object
+      properties:
+        legacy_id:
+          $ref: '#/components/schemas/LegacyId'
+        codes:
+          $ref: '#/components/schemas/LegacyCodes'
+        alias:
+          $ref: '#/components/schemas/LegacyAlias'
+        either:
+          $ref: '#/components/schemas/LegacyEither'
+        maybe:
+          $ref: '#/components/schemas/LegacyNull'
+        current:
+          $ref: '#/components/schemas/Current'
+        note: {type: string, deprecated: true}
