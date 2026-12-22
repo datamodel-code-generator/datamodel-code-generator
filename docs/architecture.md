@@ -1592,6 +1592,8 @@ that no line tests is read where a string of a function names it otherwise, wher
 starts, or where a module constant that names it is loaded; such rows are listed in `UNTESTED`, which may only shrink.
 A table or collection of rows, an annotation, and a class or module docstring read none
 (`scripts/legacy_row_reads.py`). A new exception to a home is a new named row, never an anonymous `if`.
+A row is decided in one function, which hands the reading on as a value: the ratchet key
+`legacy-row-reading-functions@src` counts the functions beyond the first that hold a row's reading lines.
 
 <!-- BEGIN AUTO-GENERATED LEGACY ROWS -->
 | Row | Keeps | Fix |

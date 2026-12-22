@@ -10,14 +10,8 @@ import pytest
 
 from datamodel_code_generator.cli_options import get_all_argparse_options
 from scripts.build_architecture_docs import LEGACY_BEGIN_MARKER, LEGACY_END_MARKER, generate_legacy_table
-from scripts.legacy_row_reads import (
-    ROW,
-    reading_lines,
-    reading_sites,
-    run_witness,
-    untested_rows,
-    write_reading_lines,
-)
+from scripts.legacy_row_reads import ROW, untested_rows
+from scripts.legacy_row_witness import reading_lines, reading_sites, run_witness, write_reading_lines
 from scripts.legacy_rows import KEEP, LEGACY_ROWS, UNTESTED, LegacyRow
 from tests.capabilities import needs
 
@@ -134,7 +128,7 @@ def _witness_problems(rows: Sequence[LegacyRow], directory: Path, lines: Path) -
     """Run the witness the rows share once, and once more with each row's option; return what fails.
 
     The witness runs a line that reads each row, or writes the copied code that names it
-    (``scripts/legacy_row_reads.py``), and each option changes its exit status, files or printed text.
+    (``scripts/legacy_row_witness.py``), and each option changes its exit status, files or printed text.
     """
     witness = rows[0].arguments
     plain = run_witness(witness, directory / "witness", lines)

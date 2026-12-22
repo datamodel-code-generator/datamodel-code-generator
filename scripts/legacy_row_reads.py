@@ -1,4 +1,4 @@
-"""The lines of the package that read each ``legacy-*`` row, and a recorder of the rows a run reads.
+"""The lines of a package that read each ``legacy-*`` row.
 
 A row is read where a line that tests it runs. `reading_sites_of` finds where the package's source names each row,
 through `scripts/_source_model.py`, and sorts the sites by kind (`SiteKind`):
@@ -24,48 +24,30 @@ that builds or changes a collection (``frozenset(...)``, ``rows.add(...)``: `COL
 option keeps. Annotations name no line either, nor do a module or class docstring, a class attribute and its
 docstring, and a module-level statement of another kind.
 
-A row read only in ``_runtime/``, the code that generated packages copy, runs in those packages, not in the run that
-writes them: the run reads it where it writes that code (`copied_rows`). `recording_reads` records the rows whose
-lines run while its block runs, with ``sys.monitoring`` (Python 3.12 and later); `run_witness` runs a witness of
-`scripts/legacy_rows.py` under it in a new Python, which ``tests/test_legacy_rows.py`` does once per witness. The code
-lives here, not in ``tests/checks``: a test-style guard of ``tests/`` counts every ``sys.monitoring`` hook as a mock of
-a normal path, and its allowlist only shrinks.
+The run that records which rows a witness reads is ``scripts/legacy_row_witness.py``; this module needs only the
+standard library and `scripts/_source_model.py`, so that ``scripts/check_ratchets.py`` counts with it without the
+package installed.
 """
 
 from __future__ import annotations
 
 import ast
-import json
-import os
 import re
-import subprocess
-import sys
-from contextlib import contextmanager
-from dataclasses import dataclass
-from functools import cache
-from pathlib import Path
+from itertools import starmap
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Literal, TypeAlias
 
-import datamodel_code_generator
-from datamodel_code_generator.__main__ import main
-from scripts._source_model import SourceModule, SourceTree
+from scripts._source_model import SourceModule, SourceTree, nested_name
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Generator, Iterable, Mapping, Sequence
-    from types import CodeType
+    from collections.abc import Iterable, Mapping
+    from pathlib import Path
 
     from scripts._source_model import Reference
 
 ROW: Final = re.compile(r"legacy[-.][A-Za-z0-9_]+(?:[-.][A-Za-z0-9_]+)*(?![-\w])")
 """A row name in the text of the package."""
 PACKAGE: Final = "datamodel_code_generator"
-ROOT: Final = Path(__file__).parents[1]
-TOOL: Final = 4
-"""The ``sys.monitoring`` tool id of the recorder: not the debugger's, coverage's, the profiler's or the optimizer's,
-and not ``scripts/compare_release.py``'s."""
-WITNESS_TIMEOUT: Final = 300
-"""The seconds a witness may run; the slowest takes about two."""
 SiteKind: TypeAlias = Literal["test", "value", "docstring", "default", "constant"]
 """The kinds of place that name a row, in the module docstring's order."""
 TEST: Final = "test"
@@ -104,19 +86,9 @@ _HANDING: Final = (ast.Compare, ast.MatchValue, ast.keyword, ast.Call)
 
 Line = tuple[str, int]
 """A line of the package: the file name its code objects carry, and the line number."""
+Reader = tuple[str, str]
+"""A function of the package: the file name its code objects carry, and its nested name (`nested_name`)."""
 RowSites = dict[SiteKind, set[Line]]
-
-
-@dataclass(frozen=True)
-class WitnessRun:
-    """What a run of a witness gives: its exit status, files and printed text, and the rows it reads."""
-
-    output: str
-    read: frozenset[str]
-
-
-def package_directory() -> Path:
-    return Path(datamodel_code_generator.__file__).parent
 
 
 def _rows(text: str) -> set[str]:
@@ -246,24 +218,13 @@ class _Module:
             self.read_at(rows, node.lineno, self._kind(node))
 
 
-@cache
-def reading_sites() -> Mapping[str, Mapping[SiteKind, frozenset[Line]]]:
-    """Return the sites of each row the package that runs names (`package_directory`), by kind."""
-    return reading_sites_of(package_directory().parent, PACKAGE)
-
-
-@cache
-def reading_lines() -> Mapping[str, frozenset[Line]]:
-    return _reading_lines(reading_sites())
-
-
 def reading_lines_of(root: Path, package: str) -> Mapping[str, frozenset[Line]]:
     """Return the lines of a package under ``root`` that read each row it names (none for a row named nowhere so)."""
-    return _reading_lines(reading_sites_of(root, package))
+    return reading_lines_in(reading_sites_of(root, package))
 
 
-def _reading_lines(sites: Mapping[str, Mapping[SiteKind, frozenset[Line]]]) -> Mapping[str, frozenset[Line]]:
-    """Return each row's ``test`` lines, or the lines of its other sites where it has none."""
+def reading_lines_in(sites: Mapping[str, Mapping[SiteKind, frozenset[Line]]]) -> Mapping[str, frozenset[Line]]:
+    """Return each row's ``test`` lines among its sites, or the lines of its other sites where it has none."""
     return MappingProxyType({
         row: kinds.get(TEST) or frozenset().union(*kinds.values()) for row, kinds in sites.items()
     })
@@ -278,9 +239,32 @@ def untested_rows(sites: Mapping[str, Mapping[SiteKind, frozenset[Line]]]) -> di
     }
 
 
+def reading_functions_of(root: Path, package: str) -> Mapping[str, frozenset[Reader]]:
+    """Return the functions that hold the lines reading each row a package under ``root`` names (`reading_lines_of`).
+
+    A line belongs to the innermost ``def`` or ``class`` around its first character, so that a wrapped signature reads
+    where a one-line one does: a lambda or a comprehension reads in the function that holds it, a nested function reads
+    apart from its parent, and module level is one reader per file (``""``).
+    """
+    tree = SourceTree(root, [package], verify=False)
+    names = {str(path): name for name, path in tree.paths.items()}
+
+    def reader(filename: str, line: int) -> Reader:
+        module = tree.module(names[filename])
+        text = module.lines[line - 1]
+        return filename, nested_name(module.owner(line, len(text) - len(text.lstrip())))
+
+    return MappingProxyType({
+        row: frozenset(starmap(reader, lines)) for row, lines in reading_lines_in(_tree_sites(tree)).items()
+    })
+
+
 def reading_sites_of(root: Path, package: str) -> Mapping[str, Mapping[SiteKind, frozenset[Line]]]:
     """Return the sites of each row a package under ``root`` names, by kind (none for a row named nowhere so)."""
-    tree = SourceTree(root, [package], verify=False)
+    return _tree_sites(SourceTree(root, [package], verify=False))
+
+
+def _tree_sites(tree: SourceTree) -> Mapping[str, Mapping[SiteKind, frozenset[Line]]]:
     texts = {name: path.read_text(encoding="utf-8") for name, path in tree.paths.items()}
     modules = {
         name: _Module(tree.module(name), str(tree.paths[name])) for name, text in texts.items() if "legacy" in text
@@ -331,90 +315,3 @@ def _definitions(tree: SourceTree, module: _Module, reference: Reference) -> set
             if binding.origin in tree.paths and isinstance(attribute, ast.Attribute):
                 found.update((item.module, item.name) for item in tree.definition(binding.origin, attribute.attr))
     return found
-
-
-@cache
-def copied_rows() -> frozenset[str]:
-    """Return the rows whose reading lines are all in ``_runtime/``: a run reads them by writing that code."""
-    runtime = package_directory() / "_runtime"
-    return frozenset(
-        row
-        for row, lines in reading_lines().items()
-        if lines and all(Path(filename).is_relative_to(runtime) for filename, _ in lines)
-    )
-
-
-def write_reading_lines(path: Path) -> None:
-    """Write `reading_lines` to ``path`` as JSON, for the Pythons `run_witness` starts."""
-    path.write_text(json.dumps({row: sorted(lines) for row, lines in reading_lines().items()}), encoding="utf-8")
-
-
-def run_witness(arguments: Sequence[str], directory: Path, lines: Path) -> WitnessRun:
-    """Run ``datamodel-codegen`` in a new Python, in a new directory, recording the rows it reads.
-
-    A new Python holds no cache of an earlier run, which would skip the lines it read. A path under the repository is
-    given absolute, ``--output`` names ``out`` in the directory and ``--disable-timestamp`` is added, so that two runs
-    print and write the same where they read the same. ``lines`` is the file `write_reading_lines` wrote.
-    """
-    directory.mkdir()
-    rows = directory.with_suffix(".rows")
-    command = [str(ROOT / token) if "/" in token and (ROOT / token).exists() else token for token in arguments]
-    command += [] if "--disable-timestamp" in command else ["--disable-timestamp"]
-    result = subprocess.run(
-        [sys.executable, "-m", "scripts.legacy_row_reads", str(lines), str(rows), *command, "--output", "out"],
-        capture_output=True,
-        check=False,
-        cwd=directory,
-        timeout=WITNESS_TIMEOUT,
-        env={**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, (str(ROOT), os.environ.get("PYTHONPATH"))))},
-        text=True,
-    )
-    written = sorted(path for path in directory.rglob("*") if path.is_file())
-    output = "\n".join((
-        f"exit status {result.returncode}",
-        *(f"## {path.relative_to(directory)}\n{path.read_text(encoding='utf-8')}" for path in written),
-        result.stdout,
-        result.stderr,
-    ))
-    read = set(rows.read_text(encoding="utf-8").split()) if rows.exists() else set()
-    return WitnessRun(output, frozenset(read | {row for row in copied_rows() if row in output}))
-
-
-@contextmanager
-def recording_reads(rows_at: Mapping[Line, Collection[str]]) -> Generator[set[str], None, None]:
-    """Record the rows whose lines (``rows_at``) run while the block runs, into the set it yields (Python 3.12+)."""
-    assert sys.version_info >= (3, 12), "sys.monitoring records the lines that run from Python 3.12"
-    monitoring = sys.monitoring
-    read: set[str] = set()
-
-    def line_runs(code: CodeType, line: int) -> object:
-        if (rows := rows_at.get((code.co_filename, line))) is None:
-            return monitoring.DISABLE
-        read.update(rows)
-        return None
-
-    monitoring.use_tool_id(TOOL, "legacy rows")
-    monitoring.register_callback(TOOL, monitoring.events.LINE, line_runs)
-    monitoring.set_events(TOOL, monitoring.events.LINE)
-    try:
-        yield read
-    finally:
-        monitoring.set_events(TOOL, monitoring.events.NO_EVENTS)
-        monitoring.register_callback(TOOL, monitoring.events.LINE, None)
-        monitoring.free_tool_id(TOOL)
-
-
-def _record(lines: Path, rows: Path, arguments: list[str]) -> int:
-    """Run ``datamodel-codegen`` with ``arguments``, write the rows it reads to ``rows``, and return its exit status."""
-    rows_at: dict[Line, set[str]] = {}
-    for row, numbered in json.loads(lines.read_text(encoding="utf-8")).items():
-        for filename, number in numbered:
-            rows_at.setdefault((filename, number), set()).add(row)
-    with recording_reads(rows_at) as read:
-        status = main(arguments)
-    rows.write_text("\n".join(sorted(read)), encoding="utf-8")
-    return int(status)
-
-
-if __name__ == "__main__":
-    sys.exit(_record(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]))
