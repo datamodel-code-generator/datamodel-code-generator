@@ -100,19 +100,20 @@ def implied_option_sources(config: object) -> dict[str, object]:
     return {option: getattr(config, option) for option in IMPLIED_OPTIONS}
 
 
-def enabled_implied_options(config: object) -> dict[str, str]:
-    """Return each implied option that is on in ``config``, with the option that turns it on, in table order.
+def enabled_implied_options(config: object) -> dict[str, list[str]]:
+    """Return each implied option that is on in ``config``, with the options that turn it on, in table order.
 
-    Of several options that imply it, the one that turns it on is the first that is on, else the first of the table.
+    They are the options that imply it and are on, or the first that implies it where none is on.
     """
-    sources: dict[str, str] = {}
+    sources: dict[str, list[str]] = {}
     for option, implied in IMPLIED_OPTIONS.items():
         for name in implied:
-            if getattr(config, name) and (
-                name not in sources or (getattr(config, option) and not getattr(config, sources[name]))
-            ):
-                sources[name] = option
-    return sources
+            if getattr(config, name):
+                sources.setdefault(name, []).append(option)
+    return {
+        name: [option for option in options if getattr(config, option)] or options[:1]
+        for name, options in sources.items()
+    }
 
 
 def enable_implied_options(config: object, *options: str) -> None:
