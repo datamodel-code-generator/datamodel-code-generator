@@ -34,7 +34,8 @@ name = "host-private-call"
 targets = ["@host-private-methods"]
 forbidden-callers = ["@host-concerns"]
 own-receiver = "allow"
-allowed-protocols = ["*Host"]
+# the two views are named tuples: `_replace` is their public copy method
+allowed-protocols = ["*Host", "ModuleContextView", "ParseConfigView"]
 unresolved = "report"
 references = "ignore"
 subclasses = true

@@ -1,8 +1,9 @@
 # heki Ratchet baseline: counts may only shrink (`heki check --update-baseline`).
 version = 8
-written-by = "0.34.0"
+written-by = "0.36.0"
 groups = [
   { name = "heki-0.34.0", reason = "recorded by the upgrade from heki 0.33.0 to 0.34.0" },
+  { name = "heki-0.36.0", reason = "recorded by the upgrade from heki 0.34.0 to 0.36.0" },
 ]
 entries = [
   { rule_code = "IMP101", target = "datamodel_code_generator._python_type_annotation, datamodel_code_generator._python_type_annotation_codec", heuristic = 1 },
@@ -40,7 +41,7 @@ entries = [
   { rule_code = "EFF201", path = "src/datamodel_code_generator/_runtime/server/application.py", qualname = "_signature", target = "reads-environment", heuristic = 1, contracts = ["no-environment-reads"] },
   { rule_code = "EFF201", path = "src/datamodel_code_generator/_shared_types.py", qualname = "<module>", target = "reads-environment", heuristic = 1, contracts = ["no-environment-reads"] },
   { rule_code = "EFF201", path = "src/datamodel_code_generator/_source.py", qualname = "<module>", target = "reads-environment", heuristic = 1, contracts = ["no-environment-reads"] },
-  { rule_code = "IMP201", path = "src/datamodel_code_generator/config.py", qualname = "<module>", target = "datamodel_code_generator.model.pydantic_v2", heuristic = 1, contracts = ["config-backend-import"] },
+  { rule_code = "IMP201", path = "src/datamodel_code_generator/config.py", qualname = "<module>", target = "datamodel_code_generator.model.pydantic_v2", contracts = ["config-backend-import"], group = "heki-0.36.0" },
   { rule_code = "EFF201", path = "src/datamodel_code_generator/dynamic.py", qualname = "_find_module_spec", target = "reads-environment", heuristic = 1, contracts = ["no-environment-reads"] },
   { rule_code = "EFF201", path = "src/datamodel_code_generator/dynamic.py", qualname = "_parent_import_error", target = "reads-environment", heuristic = 1, contracts = ["no-environment-reads"] },
   { rule_code = "IMP202", path = "src/datamodel_code_generator/dynamic.py", qualname = "_parent_import_error", target = "*", heuristic = 1 },
@@ -321,8 +322,8 @@ entries = [
   { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_value_keywords.py", qualname = "_carried_constraint_keywords", target = "datamodel_code_generator.model.pydantic_v2.types.EncodedTextDataType._consumed_constraints|datamodel_code_generator.types.DataType._consumed_constraints", count = 3, heuristic = 3, contracts = ["host-private-call"] },
   { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_value_keywords.py", qualname = "mark_type_dependent_constraints", target = "datamodel_code_generator.model.base.DataModelFieldBase._type_dependent_constraints", heuristic = 1, contracts = ["graph-writes", "host-private-write"] },
   { rule_code = "MUT108", path = "src/datamodel_code_generator/parser/asyncapi.py", qualname = "AsyncAPIParser._iter_converted_schema_schemas", target = "AsyncAPIContext.raw_obj", heuristic = 1 },
-  { rule_code = "IMP201", path = "src/datamodel_code_generator/parser/base.py", qualname = "_dataclass_model", target = "datamodel_code_generator.model.dataclass", heuristic = 1, contracts = ["backend-import"] },
-  { rule_code = "IMP201", path = "src/datamodel_code_generator/parser/base.py", qualname = "_msgspec_model", target = "datamodel_code_generator.model.msgspec", heuristic = 1, contracts = ["backend-import"] },
+  { rule_code = "IMP201", path = "src/datamodel_code_generator/parser/base.py", qualname = "_dataclass_model", target = "datamodel_code_generator.model.dataclass", contracts = ["backend-import"], group = "heki-0.36.0" },
+  { rule_code = "IMP201", path = "src/datamodel_code_generator/parser/base.py", qualname = "_msgspec_model", target = "datamodel_code_generator.model.msgspec", contracts = ["backend-import"], group = "heki-0.36.0" },
   { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/graphql.py", qualname = "<module>", target = "import-probes", heuristic = 1, contracts = ["no-environment-reads"] },
   { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/graphql.py", qualname = "GraphQLParser.parse_field", target = "datamodel_code_generator.types.DataType.data_types", heuristic = 1, contracts = ["graph-writes"] },
   { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/graphql.py", qualname = "GraphQLParser.parse_field", target = "datamodel_code_generator.types.DataType.import_", heuristic = 1, contracts = ["graph-writes"] },
@@ -338,7 +339,7 @@ entries = [
   { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser.get_object_field", target = "datamodel_code_generator.model.base.DataModelFieldBase._raw_schema_explicit_field_extras", heuristic = 1, contracts = ["graph-writes"] },
   { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser.parse_array", target = "datamodel_code_generator.model.base.DataModelFieldBase._type_list_unique_items", heuristic = 1, contracts = ["host-private-write"] },
   { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser.parse_array_fields", target = "datamodel_code_generator.model.base.DataModelFieldBase._type_list_unique_items", heuristic = 1, contracts = ["host-private-write"] },
-  { rule_code = "IMP201", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "_typed_dict_model", target = "datamodel_code_generator.model.typed_dict.TypedDict", heuristic = 1, contracts = ["backend-import"] },
+  { rule_code = "IMP201", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "_typed_dict_model", target = "datamodel_code_generator.model.typed_dict.TypedDict", contracts = ["backend-import"], group = "heki-0.36.0" },
   { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/openapi.py", qualname = "OpenAPIParser.parse_raw", target = "import-probes", heuristic = 1, contracts = ["no-environment-reads"] },
   { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/protobuf.py", qualname = "_ProtoInputPreparer.without_temp_dir", target = "reads-environment", heuristic = 1, contracts = ["no-environment-reads"] },
   { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/protobuf.py", qualname = "_load_descriptor_pb2", target = "import-probes", heuristic = 1, contracts = ["no-environment-reads"] },
