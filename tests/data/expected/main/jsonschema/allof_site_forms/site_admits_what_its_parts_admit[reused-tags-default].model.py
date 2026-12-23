@@ -8,6 +8,14 @@ from typing import Literal
 from pydantic import BaseModel, Field, RootModel
 
 
+class Sender(BaseModel):
+    name: str
+
+
+class Receiver(Sender):
+    pass
+
+
 class Method(BaseModel):
     type: str
     label: str | None = None
@@ -61,3 +69,5 @@ class Order(BaseModel):
     payment: PaymentModel | Payment1 | None = Field(None, discriminator='type')
     refund: Refund | Refund1 | None = Field(None, discriminator='type')
     installments: list[Installments] | None = None
+    sender: Sender | None = None
+    receiver: Receiver | None = None

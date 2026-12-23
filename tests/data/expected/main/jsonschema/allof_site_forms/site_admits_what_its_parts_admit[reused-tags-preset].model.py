@@ -6,6 +6,17 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
+class Sender(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    name: str
+
+
+class Receiver(Sender):
+    pass
+
+
 class Method(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -76,3 +87,5 @@ class Order(BaseModel):
         list[Annotated[Installments1 | Installments2, Field(discriminator='type')]]
         | None
     ) = None
+    sender: Sender | None = None
+    receiver: Receiver | None = None

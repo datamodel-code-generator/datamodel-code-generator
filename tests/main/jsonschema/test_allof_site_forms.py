@@ -272,8 +272,10 @@ REUSED_TAG_VALUES: dict[str, tuple[object, ...]] = {
     "payment": ({"type": "card", "label": "a", "number": "1"}, {"type": "card", "number": "1"}),
     "refund": ({"type": "bank", "label": "a", "iban": "1"}, {"type": "bank", "label": "a"}, {"type": "cash"}),
     "installments": ([{"type": "card", "label": "a", "number": "1"}, {"type": "bank", "label": "a", "iban": "1"}],),
+    "sender": ({"name": "a"}, {}),
+    "receiver": ({"name": "a"}, {}),
 }
-"""Values of each property of ``reused_tags.json``, whose three sites require one more name of the same union."""
+"""Values of each property of ``reused_tags.json``: three sites that name more of one union, and two equal objects."""
 _RUN_BY_PYTHON_314 = needs("native-deferred-annotations")
 """The preset writes for Python 3.14, and the test runs its output."""
 TAGGED_ARG_SETS = {
