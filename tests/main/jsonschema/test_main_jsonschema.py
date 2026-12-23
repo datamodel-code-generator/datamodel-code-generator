@@ -20229,7 +20229,13 @@ def test_main_jsonschema_collapse_reuse_models_cross_module_users(extra_args: li
 
 @pytest.mark.parametrize(
     "output_model_type",
-    ["pydantic_v2.BaseModel", "pydantic_v2.dataclass", "dataclasses.dataclass", "msgspec.Struct", "typing.TypedDict"],
+    [
+        "pydantic_v2.BaseModel",
+        "pydantic_v2.dataclass",
+        "dataclasses.dataclass",
+        "msgspec.Struct",
+        pytest.param("typing.TypedDict", marks=needs("typed-dict-validation")),
+    ],
 )
 def test_main_jsonschema_reused_model_moved_into_internal(output_dir: Path, output_model_type: str) -> None:
     """Quote in an alias a reused model that an import cycle moves behind it into ``_internal.py`` (#8404).
