@@ -192,8 +192,31 @@ def render_constant_types_validation_base(
     )
 
 
+_CONTAINS_REF_CASE = """
+            case '$ref':
+                return cls._json_schema_contains_match(item, refs[expected], refs)"""
+_CONTAINS_UNION_CASES = """
+            case '$ref':
+                answers, key = refs[-1], (id(item), expected)
+                if key not in answers:
+                    answers[key] = None
+                    answers[key] = cls._json_schema_contains_match(item, refs[expected], refs)
+                return answers[key]
+            case 'anyOf' | 'oneOf' | 'not':
+                matches = [cls._json_schema_contains_match(item, schema, refs) for schema in expected]
+                answers = {
+                    count == 1 if keyword == 'oneOf' else (count > 0) is (keyword == 'anyOf')
+                    for count in range(matches.count(True), len(matches) - matches.count(False) + 1)
+                }
+                return answers.pop() if len(answers) == 1 else None"""
+"""The cases of a module with unions; ``not`` has one member, and an answer is sure where every possible count gives it.
+
+A value in an item is read once per ``$ref`` target (``refs`` ends with the answers) and is not known while it is read.
+"""
+
+
 def render_contains_validation_base(
-    class_name: str, base_class_name: str, *, matches_with_pydantic_core: bool = False
+    class_name: str, base_class_name: str, *, matches_with_pydantic_core: bool = False, reads_unions: bool = False
 ) -> str:
     """Render the shared validator base that counts the items of the arrays on raw paths that a matcher accepts.
 
@@ -204,6 +227,7 @@ def render_contains_validation_base(
     matcher or a boolean, and ``('$ref', index)`` reads the matcher ``refs[index]``. An item that is not a JSON value
     once enum members are read as their values (a model instance, a ``Decimal``) is not known to match: it counts
     toward the most matches but not the fewest, so that no such item gets a list rejected.
+    ``reads_unions``: the matchers of the module have anyOf, oneOf or not (``_CONTAINS_UNION_CASES``).
     """
     search = _pattern_search(matches_with_pydantic_core=matches_with_pydantic_core)
     walk = _render_path_validation_base(
@@ -229,7 +253,7 @@ def render_contains_validation_base(
         item = cls._json_schema_json_value(item)
         if not cls._json_schema_contains_has_kind(item):
             return None
-        return cls._json_schema_contains_match(item, matcher, refs)
+        return cls._json_schema_contains_match(item, matcher, {"(*refs, {})" if reads_unions else "refs"})
 
     @classmethod
     def _json_schema_contains_has_kind(cls, value: Any) -> bool:
@@ -268,9 +292,7 @@ def render_contains_validation_base(
         number = isinstance(item, (int, float)) and not isinstance(item, bool)
         string = isinstance(item, str)
         mapping = isinstance(item, dict)
-        match keyword:
-            case '$ref':
-                return cls._json_schema_contains_match(item, refs[expected], refs)
+        match keyword:{_CONTAINS_UNION_CASES if reads_unions else _CONTAINS_REF_CASE}
             case 'allOf':
                 return cls._json_schema_contains_all(
                     [cls._json_schema_contains_match(item, schema, refs) for schema in expected]
@@ -506,6 +528,8 @@ _JSON_VALUE_HELPER = """    @classmethod
         if isinstance(value, dict) or isinstance(value, _Mapping):
             return {key: cls._json_schema_json_value(item) for key, item in value.items()}
         return value"""
+_ANY_LIST = ("type(value)(", "(list if isinstance(value, list) else tuple)(")
+"""What ``_JSON_VALUE_HELPER`` builds, and what also reads a list or tuple class with a constructor of its own."""
 _JSON_EQUALITY_HELPER = """    @classmethod
     def _json_schema_conditional_any(cls, value: Any, expected: Any) -> bool:
         value = cls._json_schema_json_value(value)
@@ -640,7 +664,7 @@ def render_core_rule_helpers(facts: Mapping[str, bool]) -> str:
     if facts.get("has_conditions"):
         parts.append(_CONDITION_HELPER)
     if facts.get("has_json_value"):
-        parts.append(_JSON_VALUE_HELPER)
+        parts.append(_JSON_VALUE_HELPER.replace(*_ANY_LIST) if facts.get("has_contains_unions") else _JSON_VALUE_HELPER)
     if facts.get("has_conditional_json_equality"):
         parts.append(_JSON_EQUALITY_HELPER)
     if facts.get("matches_with_pydantic_core") and (

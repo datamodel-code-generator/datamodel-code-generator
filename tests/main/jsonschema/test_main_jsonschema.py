@@ -26523,18 +26523,26 @@ counting the items the contains schema accepts, read as JSON Schema reads it,
 where that schema, its subschemas and the schemas it references hold only type,
 const, enum, pattern, minLength, maxLength, minimum, maximum, exclusiveMinimum,
 exclusiveMaximum, multipleOf, required, properties, additionalProperties,
-minProperties, maxProperties, allOf and a `$ref` within the same document
-besides metadata; a contains with any other keyword (such as `anyOf`, `oneOf`,
-`not`, `patternProperties` or `format`) gets no count check, nor does one that
-reads property names under `--allow-population-by-field-name`. An item that is
-not a JSON value, such as a model instance, may match, so it never gets an array
-rejected.
+minProperties, maxProperties, allOf, anyOf, oneOf, not and a `$ref` within the
+same document besides metadata; an item counts once, however many members of an
+anyOf it matches. A contains with any other keyword (such as `patternProperties`
+or `format`) gets no count check, nor does one that reads property names under
+`--allow-population-by-field-name`. One with anyOf, oneOf or not gets none with
+`--no-alias`, `--use-serialization-alias`, `--external-ref-mapping` or a custom
+schema runtime validation helper template, nor in a tuple (`prefixItems`), in a
+definition written as a type alias or in one that stays a root model under
+`--collapse-root-models`, nor, in OpenAPI 3.1 without
+`--read-schema-version-per-document`, with keywords beside a `$ref`. An item
+that is not a JSON value, such as a model instance, may match, so it never gets
+an array rejected.
 A warning names the rules of the schema that no generated validator checks, or
 checks only in part, such as a `dependentRequired` or a `then` branch with a
-`pattern`, with the first places of each. The warning does not find every such
-rule. For example, it leaves out that only one branch of a `oneOf` typed as a
-union matches, the `propertyNames` of a map, and value and type keywords in
-allOf members and unions.
+`pattern`, with the first places of each. It names a contains with anyOf, oneOf
+or not in a definition too, which the class of the definition checks but a
+property can take without that class. The warning does not find every such rule.
+For example, it leaves out that only one branch of a `oneOf` typed as a union
+matches, the `propertyNames` of a map, and value and type keywords in allOf
+members and unions.
 This feature is experimental and may change as JSON Schema coverage is expanded.
 
 With standard models and templates, required names absent from generated fields

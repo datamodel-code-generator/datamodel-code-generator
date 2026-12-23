@@ -1,0 +1,8 @@
+{"member": {"kind": "a", "roles": ["owner"]}} (invalid): rejected/rejected
+{"member": {"kind": "a", "roles": ["guest"]}} (invalid): rejected/rejected
+{"member": {"kind": "a", "roles": ["owner", "guest"]}} (valid): accepted/accepted
+{"member": {"kind": "a", "roles": []}} (invalid): rejected/rejected
+{"member": {"kind": "b", "roles": ["owner"]}} (valid): accepted/accepted
+{"member": {"kind": "b", "roles": ["guest"]}} (invalid): rejected/rejected
+{"member": {"kind": "b", "roles": ["owner", "guest"]}} (valid): accepted/accepted
+{"member": {"kind": "b", "roles": []}} (invalid): rejected/rejected

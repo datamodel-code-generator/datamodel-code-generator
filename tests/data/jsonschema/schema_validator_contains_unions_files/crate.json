@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Crate",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "shelf.json"
+    }
+  ],
+  "properties": {
+    "marks": {
+      "type": "array",
+      "contains": {
+        "anyOf": [
+          {
+            "const": "x"
+          },
+          {
+            "const": "y"
+          }
+        ]
+      },
+      "minContains": 0,
+      "maxContains": 1
+    }
+  }
+}

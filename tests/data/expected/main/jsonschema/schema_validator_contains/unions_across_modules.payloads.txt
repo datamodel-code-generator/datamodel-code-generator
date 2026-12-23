@@ -1,0 +1,4 @@
+{'marks': ['x', 'z'], 'tags': ['x', 'z']}: accepted
+{'marks': ['z', 'z']}: accepted
+{'marks': ['x', 'y']}: rejected
+{'tags': ['x', 'x']}: rejected

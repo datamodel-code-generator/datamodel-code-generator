@@ -1,0 +1,9 @@
+{"tagNames": ["guest"]} (invalid): rejected/rejected
+{"tag_names": ["guest"]} (valid): accepted/accepted
+{"userRoles": ["guest"]} (invalid): rejected/rejected
+{"user_roles": ["guest"]} (valid): accepted/accepted
+{"limited": ["guest"]} (invalid): accepted/accepted
+{"either": ["guest"]} (invalid): rejected/rejected
+{"team": {"memberRoles": ["guest"]}} (invalid): rejected/rejected
+{"team": {"member_roles": ["guest"]}} (valid): accepted/accepted
+{"tagNames": ["admin"], "userRoles": ["owner", "guest"], "team": {"memberRoles": ["owner"]}} (valid): accepted/accepted

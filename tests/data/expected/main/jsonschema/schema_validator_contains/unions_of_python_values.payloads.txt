@@ -1,0 +1,7 @@
+{'codes': [datetime.date(2026, 1, 2)]}: accepted
+{'others': [datetime.date(2026, 1, 2), datetime.date(2026, 1, 2)]}: accepted
+{'others': [datetime.date(2026, 1, 2), 'y', 'z']}: rejected
+{'kinds': [{'kind': datetime.date(2026, 1, 2)}, {'kind': datetime.date(2026, 1, 2)}]}: accepted
+{'active': [{'id': datetime.date(2026, 1, 2)}, {'id': _Point(x=1, y=2)}]}: accepted
+{'active': [{'at': _Point(x=1, y=2)}, {'retired': datetime.date(2026, 1, 2)}]}: rejected
+{'others': [_Point(x=1, y=2), _Point(x=3, y=4)]}: accepted

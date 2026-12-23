@@ -7,6 +7,11 @@ population_by_field_name	main/jsonschema/schema_validator_base_rules/schema_vali
 population_by_field_name	main/jsonschema/schema_validator_base_rules/schema_validator_base_rules[population_by_field_name]/
 preset	main/jsonschema/schema_validator_base_rules/schema_validator_base_rules[preset].payloads.txt
 preset	main/jsonschema/schema_validator_base_rules/schema_validator_base_rules[preset]/
+[test_schema_validator_base_rules_beside_a_custom_base]
+enum	main/jsonschema/schema_validator_base_rules/beside_a_custom_base[enum].payloads.txt
+enum	main/jsonschema/schema_validator_base_rules/beside_a_custom_base[enum].py
+union	main/jsonschema/schema_validator_base_rules/beside_a_custom_base[union].payloads.txt	= main/jsonschema/schema_validator_base_rules/beside_a_custom_base[enum].payloads.txt
+union	main/jsonschema/schema_validator_base_rules/beside_a_custom_base[union].py
 [test_schema_validator_base_rules_keep_tables]
 hotel	main/jsonschema/schema_validator_base_rules/keep_tables[hotel].payloads.txt
 hotel	main/jsonschema/schema_validator_base_rules/keep_tables[hotel]/

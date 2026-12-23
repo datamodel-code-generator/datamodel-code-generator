@@ -1,0 +1,6 @@
+{"choice": [{"kind": "a", "note": "x"}, {"kind": "a", "note": "y"}]} (invalid): accepted/accepted
+{"choice": [{"kind": "a", "other": true}]} (valid): accepted/accepted
+{"choice": [{"kind": "a", "other": true}, {"kind": "b"}]} (valid): accepted/accepted
+{"choice": [{"kind": "a"}, {"other": true}]} (invalid): accepted/accepted
+{"choice": [{"other": 1}, {"other": 2}]} (invalid): accepted/accepted
+{"choice": []} (valid): accepted/accepted

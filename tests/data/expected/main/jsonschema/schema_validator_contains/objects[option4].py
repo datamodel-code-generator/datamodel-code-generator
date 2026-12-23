@@ -17,7 +17,9 @@ class _JsonSchemaRuntimeValidationBase(BaseModel):
         if isinstance(value, _Enum):
             return cls._json_schema_json_value(value.value)
         if isinstance(value, (list, tuple)):
-            return type(value)(cls._json_schema_json_value(item) for item in value)
+            return (list if isinstance(value, list) else tuple)(
+                cls._json_schema_json_value(item) for item in value
+            )
         if isinstance(value, dict) or isinstance(value, _Mapping):
             return {
                 key: cls._json_schema_json_value(item) for key, item in value.items()
@@ -223,7 +225,7 @@ class _JsonSchemaRuntimeValidationBaseCoreContains(_JsonSchemaRuntimeValidationB
         item = cls._json_schema_json_value(item)
         if not cls._json_schema_contains_has_kind(item):
             return None
-        return cls._json_schema_contains_match(item, matcher, refs)
+        return cls._json_schema_contains_match(item, matcher, (*refs, {}))
 
     @classmethod
     def _json_schema_contains_has_kind(cls, value: Any) -> bool:
@@ -272,7 +274,29 @@ class _JsonSchemaRuntimeValidationBaseCoreContains(_JsonSchemaRuntimeValidationB
         mapping = isinstance(item, dict)
         match keyword:
             case '$ref':
-                return cls._json_schema_contains_match(item, refs[expected], refs)
+                answers, key = refs[-1], (id(item), expected)
+                if key not in answers:
+                    answers[key] = None
+                    answers[key] = cls._json_schema_contains_match(
+                        item, refs[expected], refs
+                    )
+                return answers[key]
+            case 'anyOf' | 'oneOf' | 'not':
+                matches = [
+                    cls._json_schema_contains_match(item, schema, refs)
+                    for schema in expected
+                ]
+                answers = {
+                    (
+                        count == 1
+                        if keyword == 'oneOf'
+                        else (count > 0) is (keyword == 'anyOf')
+                    )
+                    for count in range(
+                        matches.count(True), len(matches) - matches.count(False) + 1
+                    )
+                }
+                return answers.pop() if len(answers) == 1 else None
             case 'allOf':
                 return cls._json_schema_contains_all(
                     [
@@ -579,6 +603,26 @@ class Probe(_JsonSchemaRuntimeValidationBaseCoreContains):
                         ),
                     ),
                 ),
+            ),
+        ),
+        (
+            (('unsupported',),),
+            (
+                (
+                    ('required', ('kind',)),
+                    (
+                        'properties',
+                        (
+                            (
+                                'kind',
+                                (('anyOf', ((('const', 'a'),), (('const', 'b'),))),),
+                            ),
+                        ),
+                    ),
+                ),
+                1,
+                1,
+                (),
             ),
         ),
     )

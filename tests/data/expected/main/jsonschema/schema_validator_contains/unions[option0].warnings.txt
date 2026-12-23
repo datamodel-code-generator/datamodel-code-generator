@@ -1,0 +1,1 @@
+The validators of --generate-schema-validators do not check these rules of the schema, or only a part of them, so the models can accept values that the rules refuse: contains at schema_validator_contains_unions.json#/properties/parts/oneOf/1, schema_validator_contains_unions.json#/properties/dates, schema_validator_contains_unions.json#/properties/mixed/anyOf/0.

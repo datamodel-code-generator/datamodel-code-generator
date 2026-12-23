@@ -1,0 +1,4 @@
+[{'kind': 'cat'}]: accepted
+[{'kind': 'cat'}, {'kind': 'dog'}]: accepted
+[{'kind': 1}]: rejected
+[1]: rejected

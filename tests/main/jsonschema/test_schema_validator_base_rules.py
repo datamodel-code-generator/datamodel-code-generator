@@ -16,7 +16,9 @@ from tests.main.conftest import (
     BUILTIN_NO_TS_ARGS,
     JSON_SCHEMA_DATA_PATH,
     PYDANTIC_V2_ARGS,
+    _generated_model,
     _generated_package_module,
+    _verdicts,
     run_main_and_assert,
 )
 
@@ -187,6 +189,62 @@ def test_schema_validator_base_rules_of_two_unions(output_file: Path) -> None:
         input_file_type="jsonschema",
         extra_args=[*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, "--generate-schema-validators"],
     )
+
+
+@pytest.mark.parametrize(
+    "listed",
+    [{"enum": ["owner", "admin"]}, {"anyOf": [{"const": "owner"}, {"const": "admin"}]}],
+    ids=["enum", "union"],
+)
+def test_schema_validator_base_rules_beside_a_custom_base(
+    output_file: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, listed: dict[str, object]
+) -> None:
+    """A class with a custom base that has a table of a kind reads the rows of its other bases in it.
+
+    ``Member`` writes the rule of the list of ``Team``, and its base the rule of the branch too, which the table of
+    ``Member`` hides. A table of a kind it does not have could hide one of the custom base, so it gets none.
+    """
+    (tmp_path / "club_desk.py").write_text(
+        "from pydantic import BaseModel\n\n\nclass Desk(BaseModel):\n    pass\n", encoding="utf-8"
+    )
+    monkeypatch.syspath_prepend(str(tmp_path))
+    first = {"kind": {"const": "a"}, "roles": {"type": "array", "contains": {"const": "guest"}}}
+    team = {
+        "type": "object",
+        "properties": {"roles": {"type": "array", "contains": listed}},
+        "oneOf": [
+            {"title": "First", "properties": first, "required": ["kind"]},
+            {"title": "Second", "properties": {"kind": {"const": "b"}}, "required": ["kind"]},
+        ],
+    }
+    member = {
+        "allOf": [{"$ref": "#/$defs/Team"}, {"type": "object", "properties": {"note": {"type": "string"}}}],
+        "customBasePath": "club_desk.Desk",
+    }
+    input_path = tmp_path / "custom_base.json"
+    input_path.write_text(
+        json.dumps({
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "Probe",
+            "type": "object",
+            "properties": {"member": {"$ref": "#/$defs/Member"}},
+            "$defs": {"Team": team, "Member": member},
+        }),
+        encoding="utf-8",
+    )
+    run_main_and_assert(
+        input_path=input_path,
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, "--generate-schema-validators"],
+    )
+    documents = tuple(
+        {"member": {"kind": kind, "roles": roles}}
+        for kind in ("a", "b")
+        for roles in (["owner"], ["guest"], ["owner", "guest"], [])
+    )
+    with _generated_model(output_file, input_path.stem, "Probe") as model:
+        assert_output(_verdicts(input_path, model, documents), name="payloads")
 
 
 def _answers(output_dir: Path, input_path: Path, name: str, documents: tuple[object, ...]) -> str:

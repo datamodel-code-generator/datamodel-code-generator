@@ -494,12 +494,14 @@ def _site(parser: SitesHost, obj: JsonSchemaObject, row: Mapping[str, object]) -
     return schema_of_row(parser, row).with_schema_location(obj.schema_location)
 
 
-def reads_ref_siblings(parser: SitesHost, schema: JsonSchemaObject) -> bool:
+def reads_ref_siblings(
+    parser: SitesHost, schema: JsonSchemaObject, *, legacy: Literal["first-read", "parsed-document"] = "first-read"
+) -> bool:
     """Return whether the rules read the keywords beside the ``$ref`` of ``schema``: where its draft applies them.
 
     The draft is the one of the document parsed at the first read (``_ref_siblings_apply_to`` with ``first-read``).
     """
-    return parser._ref_siblings_apply_to(schema, legacy="first-read")
+    return parser._ref_siblings_apply_to(schema, legacy=legacy)
 
 
 def _flat(schema: JsonSchemaObject, fields: AbstractSet[str] | None = None) -> _Row:

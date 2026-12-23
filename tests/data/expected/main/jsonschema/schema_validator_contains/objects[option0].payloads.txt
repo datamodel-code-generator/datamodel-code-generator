@@ -30,6 +30,6 @@
 {"byKind": {"a": [{"value": 1}, {"kind": "other"}], "b": [{"value": 2, "child": {"value": 3}}]}} (valid): accepted/accepted
 {"byKind": {"a": [{"value": 1}, {"value": 2}]}} (invalid): rejected/rejected
 {"unsupported": [{"kind": "a"}]} (valid): accepted/accepted
-{"unsupported": [{"kind": "a"}, {"kind": "b"}]} (invalid): accepted/accepted
+{"unsupported": [{"kind": "a"}, {"kind": "b"}]} (invalid): rejected/rejected
 {"unsupportedRef": [{"k": "a"}]} (valid): accepted/accepted
 {"unsupportedRef": [{"k": "a"}, {"k": "a"}]} (invalid): accepted/accepted
