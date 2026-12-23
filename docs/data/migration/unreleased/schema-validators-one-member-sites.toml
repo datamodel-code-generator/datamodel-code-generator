@@ -1,0 +1,44 @@
+[[change]]
+id = "schema-validators-one-member-sites"
+category = "experimental"
+kind = "experimental"
+action = "review"
+title = "Schema validators keep the rules of allOf members that the type of a schema leaves out"
+summary = "With `--generate-schema-validators` (or `--schema-validator-type pydantic-v2`) and `--read-one-member-combinators-as-their-member`, which the dated presets from 20261206 set, or `--read-allof-sites-by-their-schema`, a schema whose other allOf members hold only validation keywords is typed as its one remaining member or as the keywords beside the allOf, and the rules of those members were dropped. A member of only `contains` with `minContains` and `maxContains`, only `not` with `required`, or only `if` with `then` and `else` now keeps its check: a list with three allOf members that each allow one item of a kind rejects two items of the same kind, as it does without these options. The same holds for the member of an anyOf or oneOf of one, for a member that writes the same keyword as the schema beside the allOf (both are checked) and for a `$ref` in an allOf with such members. The class of the schema checks the rule and gains the validation base; the rule of an inline list item, map value or pattern value is checked by the class that holds it. The rules change no type: such an inline value stays a list or dict, and a definition written as a type alias or in place of its name stays so. With `--reuse-model`, which the `practical` presets set, two models that differ only in such rules are two classes and no longer one. Payloads the schema accepts are accepted as before. Some of these rules can stay unchecked, as they were. With `--use-type-alias`, `--use-root-model-type-alias` or `--collapse-root-models`, the last of which the `standard` and `practical` presets set, these are the rules of a definition or document root other than an object with properties, and of maps and lists written inline. With `--allow-population-by-field-name`, which these presets set too, an alias generator or `--use-serialization-alias`, they are the rules that name properties, such as `not` and `if`, of a schema written inline; a warning usually names the place. As without the two reading options, `--allow-population-by-field-name` also leaves a `contains` that names properties unchecked, so such a list limit is not checked under these presets. Without `--generate-schema-validators` nothing changes."
+refs = ["#8453"]
+decision = ["#8453"]
+source = "release-note"
+affects = { experimental = ["cli-option.generate-schema-validators", "cli-option.schema-validator-type"] }
+covers = [
+    "main/jsonschema/allof_site_forms/allof_member_rule_is_not_mixed_with_the_rule_beside_it.model.py",
+    "main/jsonschema/allof_site_forms/allof_member_rule_is_not_mixed_with_the_rule_beside_it.verdicts.txt",
+    "main/jsonschema/schema_validator_contains/all_of_members.payloads.txt",
+    "main/jsonschema/schema_validator_contains/all_of_members.py",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[collapse].payloads.txt",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[collapse].py",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[collapse].values.txt",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[one_member].payloads.txt",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[one_member].py",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[one_member].values.txt",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[reuse].payloads.txt",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[reuse].py",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[reuse].values.txt",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[root_model_type_alias].payloads.txt",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[root_model_type_alias].py",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[root_model_type_alias].values.txt",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[type_alias].payloads.txt",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[type_alias].py",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[type_alias].values.txt",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_sites[by_schema].payloads.txt",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_sites[by_schema].py",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_sites[collapse].payloads.txt",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_sites[collapse].py",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_sites[one_member].payloads.txt",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_sites[one_member].py",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_sites[root_model_type_alias].payloads.txt",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_sites[root_model_type_alias].py",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_sites[type_alias].payloads.txt",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_sites[type_alias].py",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_sites_draft7.payloads.txt",
+    "main/jsonschema/schema_validator_contains/schema_validator_one_member_sites_draft7.py",
+]

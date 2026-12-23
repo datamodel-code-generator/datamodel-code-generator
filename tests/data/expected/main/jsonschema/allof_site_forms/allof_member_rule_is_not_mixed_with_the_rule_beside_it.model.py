@@ -390,6 +390,11 @@ class Route(_JsonSchemaRuntimeValidationBase):
             'then_required_groups': ((('a',),),),
             'else_required_groups': (),
         },
+        {
+            'condition': ((('kind',), ('y',)),),
+            'then_required_groups': ((('b',),),),
+            'else_required_groups': ((('c',),),),
+        },
     )
 
     kind: str | None = None
@@ -401,6 +406,7 @@ class Route(_JsonSchemaRuntimeValidationBase):
 class Marks(_JsonSchemaRuntimeValidationBaseCoreContains, RootModel[list[str]]):
     __json_schema_contains__: ClassVar[tuple[tuple[object, ...], ...]] = (
         ((), ((('const', 'x'),), 1, None, ())),
+        ((), ((('const', 'y'),), 2, None, ())),
     )
 
     root: list[str] = Field(..., description='The marks.')

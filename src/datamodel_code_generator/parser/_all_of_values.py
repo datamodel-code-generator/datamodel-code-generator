@@ -2524,7 +2524,8 @@ def site_schema(
     """Return ``obj`` as its row of ``_SITE_READINGS`` reads it, which the options choose, a false allOf as ``false``.
 
     With ``merge_ref_siblings``, a ``$ref`` whose sibling keywords are parts of it is merged with them first. With
-    ``property_names`` ``obj`` is the ``propertyNames`` of a map, which only a reading of every site reads.
+    ``property_names`` ``obj`` is the ``propertyNames`` of a map, which only a reading of every site reads. The
+    schema validators read the rules the reading leaves out beside it (``left_out_rules``).
     """
     if _keeps(parser, "legacy-all-of-member-annotations-dropped"):
         reading: _SiteReadingName = "legacy-all-of-member-annotations-dropped"
@@ -2538,7 +2539,7 @@ def site_schema(
     site = row.read(parser, obj)
     if merge_ref_siblings and (merged := _with_ref_siblings(parser, site)) is not site:
         site = row.read(parser, merged) if row.every_site else merged
-    return read_false_all_of_values(parser, site)
+    return _with_left_out_rules(parser, obj, read_false_all_of_values(parser, site))
 
 
 _JOINT_EXTRAS: Final = (
@@ -2546,6 +2547,56 @@ _JOINT_EXTRAS: Final = (
     frozenset({"contains", "minContains", "maxContains"}),
 )
 """The extras that are one rule, so that a member's and a holder's are never mixed."""
+LEFT_OUT_RULES_KEY: Final = "_left_out_rules"
+
+
+def left_out_rules(site: JsonSchemaObject) -> tuple[JsonSchemaObject, ...]:
+    """Return the rules of the schema validators that reading ``site`` for its types left out (``site_schema``).
+
+    A type reads no ``contains``, ``if`` or ``not``, so a member of these alone is metadata to the reading of a
+    one-member site, and a holder's rule takes the place of its member's. Each rule is a schema of its own.
+    """
+    return site.__dict__.get(LEFT_OUT_RULES_KEY, ())
+
+
+def _with_left_out_rules(
+    parser: AllOfValuesHost, written: JsonSchemaObject, site: JsonSchemaObject
+) -> JsonSchemaObject:
+    """Return ``site``, which ``written`` is read as, recording the rules of ``written`` it no longer holds."""
+    if site is written or not parser.generate_schema_validators:
+        return site
+    held = {json_value_key(rule) for rule, _ in _extras_rules(parser, site)}
+    if not (left_out := [found for found in _extras_rules(parser, written) if json_value_key(found[0]) not in held]):
+        return site
+    site = site.model_copy()
+    site.__dict__[LEFT_OUT_RULES_KEY] = tuple(
+        schema_of_row(parser, rule).with_schema_location(source.schema_location) for rule, source in left_out
+    )
+    return site
+
+
+def _ref_siblings_read(parser: AllOfValuesHost, schema: JsonSchemaObject) -> bool:
+    """Return whether the rules read the keywords beside the ``$ref`` of ``schema``: where its draft applies them.
+
+    The draft is the one of the document parsed at the first read (``_ref_siblings_apply_to`` with ``first-read``).
+    """
+    return parser._ref_siblings_apply_to(schema, legacy="first-read")
+
+
+def _extras_rules(
+    parser: AllOfValuesHost, schema: JsonSchemaObject, visited: frozenset[_TargetNode] = frozenset()
+) -> Iterator[tuple[dict[str, object], JsonSchemaObject]]:
+    """Yield each rule that applies in the extras of ``schema`` and of the schemas its values meet, with its holder."""
+    extras = schema.extras if not schema.ref or _ref_siblings_read(parser, schema) else {}
+    for joint in (*_JOINT_EXTRAS, frozenset({"not"})):
+        if rule := {keyword: value for keyword, value in extras.items() if keyword in joint}:
+            yield rule, schema
+    unions = (union for union in (schema.anyOf, schema.oneOf) if len(union) == 1)
+    for member in chain(schema.allOf, left_out_rules(schema), *unions):
+        if isinstance(member, JsonSchemaObject):
+            yield from _extras_rules(parser, member, visited)
+    if schema.ref and (target := _schema_refs.unmapped_ref_target(parser, schema.ref, visited)) is not None:
+        yield from _extras_rules(parser, *target)
 
 
 @final

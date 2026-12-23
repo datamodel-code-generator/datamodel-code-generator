@@ -1,0 +1,20 @@
+{"rows": [["a", "b"], ["b", "b"]]} (valid): accepted/accepted
+{"rows": [["a", "a"]]} (invalid): rejected/rejected
+{"rows": [[]]} (invalid): rejected/rejected
+{"rowsByName": {"x": ["a", "b"]}} (valid): accepted/accepted
+{"rowsByName": {"x": ["a", "a"]}} (invalid): rejected/rejected
+{"rowsByPattern": {"r": ["a", "b"]}} (valid): accepted/accepted
+{"rowsByPattern": {"r": ["a", "a"]}} (invalid): rejected/rejected
+{"counts": [{"a": 1}]} (valid): accepted/accepted
+{"counts": [{"a": 1}, {"b": 1}]} (invalid): rejected/rejected
+{"counts": [{}]} (invalid): rejected/rejected
+{"countsByName": {"x": {"a": 1, "c": 1}}} (valid): accepted/accepted
+{"countsByName": {"x": {"a": 1}}} (invalid): rejected/rejected
+{"countsByPattern": {"c": {"a": 1}}} (valid): accepted/accepted
+{"countsByPattern": {"c": {"b": 1}}} (invalid): rejected/rejected
+{"table": {"x": {"a": 1}}} (valid): accepted/accepted
+{"table": {"x": {"b": 1}}} (invalid): rejected/rejected
+{"noA": {"b": 1}} (valid): accepted/accepted
+{"noA": {"a": 1}} (invalid): rejected/rejected
+{"noB": {"a": 1}} (valid): accepted/accepted
+{"noB": {"b": 1}} (invalid): rejected/rejected

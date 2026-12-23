@@ -152,9 +152,8 @@ def test_allof_site_payloads(tmp_path: Path) -> None:
 def test_allof_member_rule_is_not_mixed_with_the_rule_beside_it(tmp_path: Path) -> None:
     """Read the ``if`` and ``contains`` beside an allOf without the ``else`` and ``minContains`` of its one member.
 
-    The keywords of one rule say something only together. Where both schemas write the rule, the one beside the allOf is
-    kept whole, so no value that the schema admits is refused; the member's own is not checked, as under
-    ``--read-one-member-combinators-as-their-member`` (#8379).
+    The keywords of one rule say something only together. Where both schemas write the rule, each is kept whole and
+    checked on its own, so no value that the schema admits is refused (#8379) and none it refuses is admitted (#8437).
     """
     schema = json.loads((DATA / "rules.json").read_text(encoding="utf-8"))
     validator = validator_for(schema)(schema)

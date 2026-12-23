@@ -1,0 +1,5 @@
+{"entries": [{"kind": "a", "value": "x"}]} (valid): accepted/accepted
+{"entries": [{"kind": "a", "value": "x"}, {"kind": "b"}, {"kind": "c"}]} (valid): accepted/accepted
+{"entries": [{"kind": "a", "value": "x"}, {"kind": "a", "value": "y"}]} (invalid): rejected/rejected
+{"entries": [{"kind": "a", "value": "x"}, {"kind": "a", "value": "x"}]} (invalid): rejected/rejected
+{"entries": []} (invalid): rejected/rejected

@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sheet",
+  "type": "object",
+  "properties": {
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "allOf": [
+          {
+            "contains": {
+              "const": "a"
+            },
+            "minContains": 0,
+            "maxContains": 1
+          }
+        ]
+      }
+    },
+    "rowsByName": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          {
+            "contains": {
+              "const": "a"
+            },
+            "minContains": 0,
+            "maxContains": 1
+          }
+        ]
+      }
+    },
+    "rowsByPattern": {
+      "type": "object",
+      "patternProperties": {
+        "^r": {
+          "allOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            {
+              "contains": {
+                "const": "a"
+              },
+              "minContains": 0,
+              "maxContains": 1
+            }
+          ]
+        }
+      }
+    },
+    "counts": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "minProperties": 1
+          },
+          {
+            "not": {
+              "required": [
+                "b"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "countsByName": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "minProperties": 1
+          },
+          {
+            "if": {
+              "required": [
+                "a"
+              ]
+            },
+            "then": {
+              "required": [
+                "c"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "countsByPattern": {
+      "type": "object",
+      "patternProperties": {
+        "^c": {
+          "allOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "minProperties": 1
+            },
+            {
+              "not": {
+                "required": [
+                  "b"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "table": {
+      "$ref": "#/$defs/Table"
+    },
+    "noA": {
+      "$ref": "#/$defs/NoA"
+    },
+    "noB": {
+      "$ref": "#/$defs/NoB"
+    }
+  },
+  "$defs": {
+    "Table": {
+      "title": "Table",
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "minProperties": 1
+          },
+          {
+            "not": {
+              "required": [
+                "b"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "NoA": {
+      "title": "NoA",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "integer"
+            },
+            "b": {
+              "type": "integer"
+            }
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "a"
+            ]
+          }
+        }
+      ]
+    },
+    "NoB": {
+      "title": "NoB",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "integer"
+            },
+            "b": {
+              "type": "integer"
+            }
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "b"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

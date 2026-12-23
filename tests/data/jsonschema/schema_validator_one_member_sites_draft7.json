@@ -1,0 +1,101 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bundle",
+  "type": "object",
+  "properties": {
+    "listed": {
+      "$ref": "#/definitions/ListedLimit"
+    },
+    "entry": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Entry"
+        },
+        {
+          "not": {
+            "required": [
+              "value"
+            ]
+          }
+        }
+      ]
+    },
+    "own": {
+      "$ref": "#/definitions/OwnListed"
+    }
+  },
+  "definitions": {
+    "Entry": {
+      "title": "Entry",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "Listed": {
+      "title": "Listed",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Entry"
+      }
+    },
+    "ListedLimit": {
+      "title": "ListedLimit",
+      "allOf": [
+        {
+          "$ref": "#/definitions/Listed"
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "a"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        }
+      ]
+    },
+    "OwnListed": {
+      "title": "OwnListed",
+      "allOf": [
+        {
+          "$ref": "#/definitions/Listed"
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "a"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        }
+      ],
+      "contains": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "b"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      }
+    }
+  }
+}
