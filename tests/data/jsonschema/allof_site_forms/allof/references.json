@@ -870,6 +870,17 @@
     "codes_named": {
       "$ref": "#/$defs/Codes"
     },
+    "phrase_named": {
+      "$ref": "#/$defs/Phrase"
+    },
+    "phrase_property": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Words"
+        }
+      ],
+      "minItems": 1
+    },
     "codes": {
       "allOf": [
         {
@@ -1284,6 +1295,14 @@
           }
         }
       ]
+    },
+    "Phrase": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Words"
+        }
+      ],
+      "minItems": 1
     },
     "Text": {
       "type": [

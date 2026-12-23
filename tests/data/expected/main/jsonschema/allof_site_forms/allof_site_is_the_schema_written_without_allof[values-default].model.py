@@ -82,19 +82,19 @@ class FinishOrInteger(Enum):
     gloss = 'gloss'
 
 
-class Rank(Enum):
-    int_1 = 1
-    int_2 = 2
+class Rank(IntEnum):
+    integer_1 = 1
+    integer_2 = 2
 
 
-class RankByKey(Enum):
-    int_1 = 1
-    int_2 = 2
+class RankByKey(IntEnum):
+    integer_1 = 1
+    integer_2 = 2
 
 
-class RankOrInteger(Enum):
-    int_1 = 1
-    int_2 = 2
+class RankOrInteger(IntEnum):
+    integer_1 = 1
+    integer_2 = 2
 
 
 class Urgency(IntEnum):

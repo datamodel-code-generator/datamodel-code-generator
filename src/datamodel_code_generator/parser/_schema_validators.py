@@ -65,7 +65,7 @@ from datamodel_code_generator.model.runtime_validation import (
     conditional_value_uses_json_equality,
 )
 from datamodel_code_generator.parser import _inherited_schemas, _schema_refs, _value_keywords
-from datamodel_code_generator.parser._all_of_values import LEFT_OUT_RULES_KEY, _ref_siblings_read, left_out_rules
+from datamodel_code_generator.parser._all_of_values import LEFT_OUT_RULES_KEY, left_out_rules
 from datamodel_code_generator.parser._inherited_schemas import InheritedSchemasHost
 from datamodel_code_generator.parser._intersection import (
     declared_types,
@@ -75,8 +75,8 @@ from datamodel_code_generator.parser._naming import composed_name
 from datamodel_code_generator.parser._object_maps import (
     ObjectMapsHost,
     is_direct_key_schema,
+    parse_held_value,
     typed_extra_field_schema,
-    with_item_null,
 )
 from datamodel_code_generator.parser._passes._shared import (
     CollapseRootModelsHost,
@@ -96,6 +96,7 @@ from datamodel_code_generator.parser._schema_reading import (
     _schema_dump,
     _schema_implies,
 )
+from datamodel_code_generator.parser._site import reads_ref_siblings
 from datamodel_code_generator.parser.base import get_special_path
 from datamodel_code_generator.python_literal import stable_repr
 from datamodel_code_generator.reference import SchemaLocation, location_of
@@ -713,7 +714,7 @@ def schema_may_accept_container(
         accepts = (target := _schema_refs.unmapped_ref_target(parser, obj.ref, visited_refs)) is None or (
             schema_may_accept_container(parser, target[0], container_type, target[1])
         )
-        if not (accepts and _ref_siblings_read(parser, obj)):
+        if not (accepts and reads_ref_siblings(parser, obj)):
             return accepts
     if (values := parser._schema_literal_values(obj)) is not None and not any(
         isinstance(value, list if container_type == "array" else dict) for value in values
@@ -1048,7 +1049,7 @@ def _site_group_rules(
     serialization aliases: ``field_input_names``).
     """
     refs = (site.ref,) if site.ref else tuple(_inherited_schemas.iter_allof_refs(parser, site)) if site.allOf else ()
-    if (site.ref and not _ref_siblings_read(parser, site)) or len(
+    if (site.ref and not reads_ref_siblings(parser, site)) or len(
         ref_paths := {_schema_refs.ref_path(parser, ref) for ref in refs}
     ) > 1:
         return None
@@ -1151,7 +1152,7 @@ def iter_path_rules(  # noqa: PLR0912
             rule := _constant_types_rule(path, values)
         ):
             yield rule
-        if not _ref_siblings_read(parser, obj):
+        if not reads_ref_siblings(parser, obj):
             for left_out in left_out_rules(obj):
                 yield from iter_path_rules(parser, left_out, path, visited_refs, scope.without_sites())
             return
@@ -1294,7 +1295,7 @@ class _SchemaMatchers:
             if (index := self._target_index(schema.ref, in_resource=in_resource)) is None:
                 return None
             target = (("$ref", index),)
-            if not _ref_siblings_read(self.parser, schema):
+            if not reads_ref_siblings(self.parser, schema):
                 return target
         if (
             not _is_empty_property_schema(schema, allowed_keywords=self.keywords)
@@ -2122,7 +2123,7 @@ def collect_pattern_property_validators(
                         value_path = get_special_path(
                             f"schemaValidators/patternProperties/{source_index}/{pattern_index}", path
                         )
-                        value_type = with_item_null(parser, schema, parser.parse_item(name, schema, value_path))
+                        value_type = parse_held_value(parser, schema, partial(parser.parse_item, name, path=value_path))
                         value_type = parser._pattern_value_alias(name, schema, value_type, value_path)
                     pattern_value_types.append((pattern, value_type))
                 case _:
@@ -2235,7 +2236,7 @@ def _bound_sources(
         if not source.ref:
             yield source
             continue
-        if _ref_siblings_read(parser, source):
+        if reads_ref_siblings(parser, source):
             yield source
         if (target := _schema_refs.unmapped_ref_target(parser, source.ref, visited_refs)) is not None:
             yield from _bound_sources(parser, *target)

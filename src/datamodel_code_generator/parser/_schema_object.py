@@ -836,6 +836,16 @@ def get_ref_type(ref: str) -> JSONReference:
 
 JsonSchemaObject.model_rebuild()
 
+SCHEMA_AFFECTING_KEYWORDS: Final = (
+    frozenset(
+        field.alias or name
+        for name, field in JsonSchemaObject.model_fields.items()
+        if name not in {"extras", *JsonSchemaObject.__metadata_only_fields__}
+    )
+    | JsonSchemaObject.__schema_affecting_extras__
+)
+"""The keywords that say something about a value beside a ``$ref`` (``has_ref_with_schema_keywords``)."""
+
 DEFAULT_FIELD_KEYS: set[str] = {
     "example",
     "examples",

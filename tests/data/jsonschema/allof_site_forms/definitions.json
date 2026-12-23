@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Definitions",
+  "type": "object",
+  "properties": {
+    "open": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Open"
+        },
+        {
+          "description": "Paths by their first letter."
+        }
+      ]
+    },
+    "filled_open": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Open"
+        },
+        {
+          "minProperties": 2
+        }
+      ]
+    },
+    "word": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Word"
+        },
+        {
+          "$ref": "#/$defs/Note"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Open": {
+      "type": "object",
+      "patternProperties": {
+        "^/": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Open"
+            },
+            {
+              "minProperties": 1
+            }
+          ]
+        }
+      }
+    },
+    "Word": {
+      "const": "on"
+    },
+    "Note": {
+      "description": "A switch."
+    }
+  }
+}

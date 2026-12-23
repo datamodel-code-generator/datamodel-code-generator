@@ -4,7 +4,14 @@
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, RootModel
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    RootModel,
+    StringConstraints,
+)
 
 
 class Item(BaseModel):
@@ -12,7 +19,7 @@ class Item(BaseModel):
         populate_by_name=True,
     )
     sequence_id: Annotated[
-        str | None, Field(description='A numeric identifier.', examples=['3'])
+        str, Field(description='A numeric identifier.', examples=['3'])
     ] = None
 
 
@@ -30,7 +37,7 @@ class User(BaseModel):
     )
     contact: Annotated[EmailStr | None, Field(max_length=255, min_length=1)] = None
     plain: Annotated[EmailStr | None, Field(max_length=255, min_length=1)] = None
-    nickname: Annotated[str | None, Field(min_length=1)] = None
+    nickname: Annotated[str, StringConstraints(min_length=1)] | None = None
     rating: Annotated[float | None, Field(ge=0.0, le=10.0)] = None
 
 

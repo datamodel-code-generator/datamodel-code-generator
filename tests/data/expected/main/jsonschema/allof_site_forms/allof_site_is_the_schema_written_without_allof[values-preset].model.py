@@ -94,49 +94,49 @@ class MoodOrInteger(Enum):
     none_type_none = None
 
 
-class Tie(Enum):
+class Tie(StrEnum):
     bow = 'bow'
     knit = 'knit'
 
 
-class TieByKey(Enum):
+class TieByKey(StrEnum):
     bow = 'bow'
     knit = 'knit'
 
 
-class TieOrInteger(Enum):
+class TieOrInteger(StrEnum):
     bow = 'bow'
     knit = 'knit'
 
 
-class Finish(Enum):
+class Finish(StrEnum):
     matt = 'matt'
     gloss = 'gloss'
 
 
-class FinishByKey(Enum):
+class FinishByKey(StrEnum):
     matt = 'matt'
     gloss = 'gloss'
 
 
-class FinishOrInteger(Enum):
+class FinishOrInteger(StrEnum):
     matt = 'matt'
     gloss = 'gloss'
 
 
-class Rank(Enum):
-    int_1 = 1
-    int_2 = 2
+class Rank(IntEnum):
+    integer_1 = 1
+    integer_2 = 2
 
 
-class RankByKey(Enum):
-    int_1 = 1
-    int_2 = 2
+class RankByKey(IntEnum):
+    integer_1 = 1
+    integer_2 = 2
 
 
-class RankOrInteger(Enum):
-    int_1 = 1
-    int_2 = 2
+class RankOrInteger(IntEnum):
+    integer_1 = 1
+    integer_2 = 2
 
 
 class Urgency(IntEnum):

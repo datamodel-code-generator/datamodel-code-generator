@@ -1,0 +1,18 @@
+/$defs/Child/properties/chip: no single regular expression checks `^[a-c0-9]+$` together with `^(?=.*[0-9]).+$` (lookarounds, backreferences, repeated group names, inline flags or syntax Python reads differently); the generated code checks only `^[a-c0-9]+$`.
+/$defs/Child/properties/labels: the generated code does not check the `required` of this schema.
+/$defs/Child/properties/mark: no single regular expression checks `^[a-c0-9]+$` together with `^(?=.*[0-9]).+$` (lookarounds, backreferences, repeated group names, inline flags or syntax Python reads differently); the generated code checks only `^[a-c0-9]+$`.
+/$defs/Named: the generated code does not check the `not` of this schema.
+/properties/condition_in_member: the generated code does not check the `if`, the `then` of this schema.
+/properties/contains_in_member: the generated code does not check the `contains` of this schema.
+/properties/name_of_a_map: the generated code does not check the `required` of this schema.
+/properties/name_of_a_map_or_text: the generated code does not check the `required` of this schema.
+/properties/not_beside_member: the generated code does not check the `not` of this schema.
+/properties/not_beside_ref: the generated code does not check the `not` of this schema.
+/properties/not_beside_ref_member: the generated code does not check the `not` of this schema.
+/properties/not_beside_union: the generated code does not check the `not` of this schema.
+/properties/not_in_item/items: the generated code does not check the `not` of this schema.
+/properties/not_in_member: the generated code does not check the `not` of this schema.
+/properties/pattern_beside_ref: no single regular expression checks `^[a-c0-9]+$` together with `^(?=.*[0-9]).+$` (lookarounds, backreferences, repeated group names, inline flags or syntax Python reads differently); the generated code checks only `^[a-c0-9]+$`.
+/properties/pattern_of_a_second_ref: the generated code does not check the `pattern` `^(?=.*[a-z]).+$` of this schema.
+/properties/second_format: the generated code does not check the `format` `date-time` of this schema.
+/properties/second_pattern: the generated code does not check the `pattern` `\p{L}$` of this schema.

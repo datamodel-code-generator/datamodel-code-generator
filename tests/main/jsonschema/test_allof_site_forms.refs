@@ -22,6 +22,9 @@ preset-released	main/jsonschema/allof_site_forms/allof_site_forms[preset-release
 [test_allof_site_is_the_schema_written_without_allof]
 api-default	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[api-default].model.py
 api-preset	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[api-preset].model.py
+held-default	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[held-default].model.py
+held-msgspec	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[held-msgspec].model.py
+held-preset	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[held-preset].model.py
 keys-default	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[keys-default].model.py
 keys-preset	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[keys-preset].model.py
 references-default	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[references-default].model.py
@@ -29,6 +32,9 @@ references-msgspec	main/jsonschema/allof_site_forms/allof_site_is_the_schema_wri
 references-preset	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[references-preset].model.py
 values-default	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[values-default].model.py
 values-preset	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[values-preset].model.py
+[test_allof_site_names_what_no_type_checks]
+	main/jsonschema/allof_site_forms/allof_site_names_what_no_type_checks.model.py
+	main/jsonschema/allof_site_forms/allof_site_names_what_no_type_checks.warnings.txt
 [test_allof_site_payloads]
 	main/jsonschema/allof_site_forms/allof_site_payloads.by-schema.py	= main/jsonschema/allof_site_forms/allof_site_forms[default-by-schema].py
 	main/jsonschema/allof_site_forms/allof_site_payloads.released.py	= main/jsonschema/allof_site_forms/allof_site_forms[default-released].py
@@ -36,5 +42,53 @@ values-preset	main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_
 [test_allof_site_read_only_write_only]
 all	main/jsonschema/allof_site_forms/allof_site_read_only_write_only[all].model.py
 request-response	main/jsonschema/allof_site_forms/allof_site_read_only_write_only[request-response].model.py
-[test_allof_sites_that_are_no_single_value_are_kept]
-	main/jsonschema/allof_site_forms/allof_sites_that_are_no_single_value_are_kept.model.py
+[test_allof_sites_of_unusual_parts]
+by-position	main/jsonschema/allof_site_forms/allof_sites_of_unusual_parts[by-position].model.py
+by-schema	main/jsonschema/allof_site_forms/allof_sites_of_unusual_parts[by-schema].model.py
+[test_definition_that_holds_itself_is_read_once]
+expressions	main/jsonschema/allof_site_forms/definition_that_holds_itself_is_read_once[expressions].py
+nested-unions	main/jsonschema/allof_site_forms/definition_that_holds_itself_is_read_once[nested-unions].py
+[test_null_of_a_site_counts_where_a_value_is_required]
+default	main/jsonschema/allof_site_forms/null_of_a_site_counts_where_a_value_is_required[default].py
+msgspec	main/jsonschema/allof_site_forms/null_of_a_site_counts_where_a_value_is_required[msgspec].py
+[test_site_admits_what_its_parts_admit]
+children-default	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[children-default].model.py
+children-preset	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[children-preset].model.py
+declared-default	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[declared-default].model.py
+declared-msgspec	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[declared-msgspec].model.py
+declared-preset	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[declared-preset].model.py
+inherited-tags-collapse	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[inherited-tags-collapse].model.py
+inherited-tags-default	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[inherited-tags-default].model.py
+msgspec	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[msgspec].model.py
+pydantic	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[pydantic].model.py
+required-default	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[required-default].model.py
+required-preset	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[required-preset].model.py
+reused-tags-default	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[reused-tags-default].model.py
+reused-tags-preset	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[reused-tags-preset].model.py
+tag-values-collapse	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tag-values-collapse].model.py
+tag-values-default	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tag-values-default].model.py
+tag-values-members	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tag-values-members].model.py
+tag-values-preset	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tag-values-preset].model.py
+tagged-collapse	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tagged-collapse].model.py
+tagged-default	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tagged-default].model.py
+tagged-msgspec	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tagged-msgspec].model.py
+tagged-msgspec-preset	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tagged-msgspec-preset].model.py
+tagged-preset	main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tagged-preset].model.py
+[test_sites_of_definitions_that_hold_themselves]
+pattern-default	main/jsonschema/allof_site_forms/sites_of_definitions_that_hold_themselves[pattern-default].py
+pattern-msgspec	main/jsonschema/allof_site_forms/sites_of_definitions_that_hold_themselves[pattern-msgspec].py
+root-default	main/jsonschema/allof_site_forms/sites_of_definitions_that_hold_themselves[root-default].py	= main/jsonschema/main_jsonschema/root_ref_self_with_keywords.py
+root-msgspec	main/jsonschema/allof_site_forms/sites_of_definitions_that_hold_themselves[root-msgspec].py
+turns-default	main/jsonschema/allof_site_forms/sites_of_definitions_that_hold_themselves[turns-default].py
+[test_sites_that_keep_their_form]
+	main/jsonschema/allof_site_forms/sites_that_keep_their_form.model.py
+[test_tagged_union_with_required_names_is_written_everywhere]
+dataclasses.dataclass-collapse	main/jsonschema/allof_site_forms/tagged_union_with_required_names_is_written_everywhere[dataclasses.dataclass-collapse].py
+dataclasses.dataclass-default	main/jsonschema/allof_site_forms/tagged_union_with_required_names_is_written_everywhere[dataclasses.dataclass-default].py
+dataclasses.dataclass-preset	main/jsonschema/allof_site_forms/tagged_union_with_required_names_is_written_everywhere[dataclasses.dataclass-preset].py
+typing.TypedDict-collapse	main/jsonschema/allof_site_forms/tagged_union_with_required_names_is_written_everywhere[typing.TypedDict-collapse].py
+typing.TypedDict-default	main/jsonschema/allof_site_forms/tagged_union_with_required_names_is_written_everywhere[typing.TypedDict-default].py
+typing.TypedDict-preset	main/jsonschema/allof_site_forms/tagged_union_with_required_names_is_written_everywhere[typing.TypedDict-preset].py
+[test_unknown_keyword_beside_a_reference_is_an_annotation]
+default	main/jsonschema/allof_site_forms/unknown_keyword_beside_a_reference_is_an_annotation[default].model.py
+msgspec	main/jsonschema/allof_site_forms/unknown_keyword_beside_a_reference_is_an_annotation[msgspec].model.py

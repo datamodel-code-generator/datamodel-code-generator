@@ -1,0 +1,16 @@
+[
+  "/code maxLength \"aaaa\": invalid, model accepts",
+  "/mark enum \"ab\": invalid, model accepts",
+  "/mark enum [\"ab\"]: invalid, model accepts",
+  "/mark enum [\"c\"]: invalid, model accepts",
+  "/mark enum null: invalid, model accepts",
+  "/mark enum true: invalid, model accepts",
+  "/mark enum {\"a\": \"ab\"}: invalid, model accepts",
+  "/mark enum {\"a\": \"c\"}: invalid, model accepts",
+  "/mark maxLength \"cc\": invalid, model accepts",
+  "/paint enum null: invalid, model accepts",
+  "/shade enum null: invalid, model accepts",
+  "/shade_of_order enum null: invalid, model accepts",
+  "/shade_or_score enum 1.0: valid, model rejects",
+  "/shade_or_score enum null: invalid, model accepts"
+]

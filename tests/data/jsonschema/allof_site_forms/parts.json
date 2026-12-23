@@ -1,0 +1,1205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Parts",
+  "type": "object",
+  "properties": {
+    "narrowed": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "enum": [
+            "red",
+            "green",
+            "pink"
+          ]
+        }
+      ]
+    },
+    "narrowed_names": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Level"
+        },
+        {
+          "minimum": 2
+        }
+      ]
+    },
+    "pattern_values": {
+      "allOf": [
+        {
+          "type": "string",
+          "enum": [
+            "ab",
+            "cd"
+          ]
+        },
+        {
+          "pattern": "^a"
+        }
+      ]
+    },
+    "const_of_values": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "const": "red"
+        }
+      ]
+    },
+    "through_alias": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Alias"
+        },
+        {
+          "enum": [
+            "blue"
+          ]
+        }
+      ]
+    },
+    "null_enum": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        ]
+      }
+    },
+    "null_listed_in_all": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "a",
+              "b",
+              null
+            ]
+          },
+          {
+            "enum": [
+              "a",
+              null
+            ]
+          }
+        ]
+      }
+    },
+    "null_or_level": {
+      "type": "array",
+      "items": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "oneOf": [
+          {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "low",
+              "high",
+              null
+            ]
+          },
+          {
+            "type": "integer"
+          }
+        ]
+      }
+    },
+    "text_or_values": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "allOf": [
+            {
+              "type": "string"
+            },
+            {
+              "enum": [
+                "a",
+                "b"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "number_or_values": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "enum": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "null_added": {
+      "nullable": true,
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "enum": [
+            "red"
+          ]
+        }
+      ]
+    },
+    "null_of_all": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Maybe"
+        },
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 2
+        }
+      ]
+    },
+    "null_of_one": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Maybe"
+          },
+          {
+            "type": "string",
+            "minLength": 2
+          }
+        ]
+      }
+    },
+    "null_or_two": {
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "maxLength": 2,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      ]
+    },
+    "counts_null_or_text": {
+      "anyOf": [
+        {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "minProperties": 2
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "maxLength": 3
+    },
+    "values_or_number": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "maximum": 5
+    },
+    "counts": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Counts"
+        },
+        {
+          "minProperties": 2
+        }
+      ]
+    },
+    "counts_or_null": {
+      "allOf": [
+        {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        {
+          "minProperties": 2
+        }
+      ]
+    },
+    "items_meet": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Numbers"
+        },
+        {
+          "items": {
+            "minimum": 3
+          }
+        }
+      ]
+    },
+    "items_none": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Numbers"
+        },
+        {
+          "items": false
+        }
+      ]
+    },
+    "items_any": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Numbers"
+        },
+        {
+          "items": true,
+          "minItems": 1
+        }
+      ]
+    },
+    "unlike_positions": {
+      "allOf": [
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "items": {
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "pattern_values_meet": {
+      "allOf": [
+        {
+          "type": "object",
+          "patternProperties": {
+            "^a": {
+              "type": "integer"
+            }
+          }
+        },
+        {
+          "patternProperties": {
+            "^a": {
+              "maximum": 3
+            }
+          }
+        }
+      ]
+    },
+    "pattern_values_unlike": {
+      "allOf": [
+        {
+          "type": "object",
+          "patternProperties": {
+            "^a": {
+              "type": "integer"
+            }
+          }
+        },
+        {
+          "patternProperties": {
+            "^b": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "tree": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Tree"
+        },
+        {
+          "maxItems": 1
+        }
+      ]
+    },
+    "item_position": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Color"
+          },
+          {
+            "enum": [
+              "red"
+            ]
+          }
+        ]
+      }
+    },
+    "map_position": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "type": "string"
+          },
+          {
+            "maxLength": 2
+          }
+        ]
+      }
+    },
+    "ref_beside": {
+      "$ref": "#/$defs/Text",
+      "maxLength": 2
+    },
+    "union_beside": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "maxLength": 2,
+      "minimum": 3
+    },
+    "with_false_member": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string"
+            },
+            {
+              "allOf": [
+                false
+              ]
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "minimum": 1
+    },
+    "point": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Point"
+        },
+        {
+          "description": "The point."
+        }
+      ]
+    },
+    "other_type": {
+      "allOf": [
+        {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        {
+          "type": "string"
+        },
+        {
+          "minimum": 3,
+          "maxLength": 2
+        }
+      ]
+    },
+    "listed_of_other_type": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Color"
+        }
+      ],
+      "propertyNames": {
+        "pattern": "^x"
+      },
+      "items": {
+        "type": "string"
+      }
+    },
+    "home": {
+      "$ref": "#/$defs/Home"
+    },
+    "named": {
+      "$ref": "#/$defs/Named"
+    },
+    "open_and_map": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Open"
+          },
+          {
+            "$ref": "#/$defs/Values"
+          }
+        ]
+      }
+    },
+    "null_listed": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Listed"
+      }
+    },
+    "twice_nullable": {
+      "nullable": true,
+      "allOf": [
+        {
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "minLength": 2
+        }
+      ]
+    },
+    "no_value_left": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "allOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "a"
+                ]
+              },
+              {
+                "pattern": "^b"
+              }
+            ]
+          },
+          {
+            "type": "integer"
+          }
+        ],
+        "maximum": 3
+      }
+    },
+    "text_or_texts": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Text"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      ],
+      "maxLength": 3
+    },
+    "tree_or_text": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Tree"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "maxLength": 3
+    },
+    "declared_twice": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "properties": {
+            "code": {
+              "minLength": 2
+            }
+          }
+        }
+      ]
+    },
+    "anything_or_counts": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          true,
+          {
+            "type": "object",
+            "maxProperties": 1
+          }
+        ]
+      }
+    },
+    "null_of_a_base": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Shop"
+      }
+    },
+    "null_beside_a_base": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Stall"
+      }
+    },
+    "no_null_beside_a_base": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Hall"
+      }
+    },
+    "no_common_item": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Texts"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Counts"
+          }
+        }
+      ]
+    },
+    "same_pattern": {
+      "allOf": [
+        {
+          "type": "object",
+          "patternProperties": {
+            "^a": {
+              "$ref": "#/$defs/Point",
+              "description": "A point."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "patternProperties": {
+            "^a": {
+              "$ref": "#/$defs/Point"
+            }
+          }
+        }
+      ]
+    },
+    "no_common_entry": {
+      "allOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "object_or_texts": {
+      "anyOf": [
+        {
+          "type": "array"
+        },
+        {
+          "type": "object"
+        }
+      ],
+      "properties": {
+        "get": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "of_two_bases": {
+      "$ref": "#/$defs/Crate"
+    },
+    "choice": {
+      "$ref": "#/$defs/Choice"
+    },
+    "runner": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 2
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/Text"
+        }
+      ]
+    },
+    "text_or_object": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "minProperties": 1
+            }
+          ]
+        }
+      ]
+    },
+    "point_or_none": {
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Never"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/Point"
+        }
+      ]
+    },
+    "entry": {
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "allOf": [
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1
+                }
+              ],
+              "default": [
+                "a"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "null_marked": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null",
+          "markdownDescription": "No text."
+        }
+      ],
+      "maxLength": 2
+    },
+    "plate": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ShortPlate"
+        },
+        {
+          "pattern": "^A"
+        }
+      ]
+    },
+    "counts_beside_union": {
+      "anyOf": [
+        {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "minProperties": 2
+    },
+    "counts_or_text": {
+      "anyOf": [
+        {
+          "type": "object",
+          "maxProperties": 1
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "of_a_chain": {
+      "$ref": "#/$defs/Leaf"
+    },
+    "union_with_names": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/PointOrText"
+        }
+      ],
+      "required": [
+        "x"
+      ]
+    },
+    "titled_values": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "s",
+          "title": "Small"
+        },
+        {
+          "const": "l",
+          "title": "Large"
+        }
+      ]
+    },
+    "rows_with_more": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Rows"
+        },
+        {
+          "items": {
+            "properties": {
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Color": {
+      "type": "string",
+      "enum": [
+        "red",
+        "green",
+        "blue"
+      ]
+    },
+    "Level": {
+      "type": "integer",
+      "enum": [
+        1,
+        2,
+        3
+      ],
+      "x-enum-varnames": [
+        "LOW",
+        "MID",
+        "HIGH"
+      ]
+    },
+    "Counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "Maybe": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 3
+    },
+    "Numbers": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "Tree": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Tree"
+      }
+    },
+    "Text": {
+      "type": "string"
+    },
+    "Alias": {
+      "$ref": "#/$defs/Color"
+    },
+    "Point": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "x"
+      ]
+    },
+    "Point3": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Point"
+        },
+        {
+          "properties": {
+            "z": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "Place": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Point3"
+        }
+      ]
+    },
+    "Home": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Place"
+        }
+      ],
+      "description": "A place."
+    },
+    "Either": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "Named": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Either"
+        }
+      ],
+      "description": "One of two."
+    },
+    "Open": {
+      "type": "object"
+    },
+    "Values": {
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "Texts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "Listed": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/$defs/Texts"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "Shop": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Venue"
+        },
+        {
+          "description": "A place."
+        }
+      ]
+    },
+    "Stall": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/$defs/Venue"
+        }
+      ]
+    },
+    "Hall": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Venue"
+        }
+      ]
+    },
+    "Venue": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "zip": {
+          "type": "integer"
+        }
+      }
+    },
+    "Box": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        }
+      }
+    },
+    "Lid": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "minLength": 2
+        },
+        "size": {
+          "type": "integer"
+        }
+      }
+    },
+    "Crate": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Box"
+        },
+        {
+          "$ref": "#/$defs/Lid"
+        },
+        {
+          "required": [
+            "code"
+          ]
+        }
+      ]
+    },
+    "Never": false,
+    "Choice": {
+      "title": "One choice",
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Either"
+            }
+          ]
+        }
+      ]
+    },
+    "Capitals": {
+      "type": "string",
+      "pattern": "^[A-Z]+$"
+    },
+    "ShortPlate": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Capitals"
+        },
+        {
+          "pattern": "^.{2,3}$"
+        }
+      ]
+    },
+    "Stem": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        }
+      }
+    },
+    "Twig": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Stem"
+        },
+        {
+          "properties": {
+            "code": {
+              "maxLength": 3
+            }
+          }
+        }
+      ]
+    },
+    "Leaf": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Twig"
+        },
+        {
+          "properties": {
+            "code": {
+              "minLength": 2
+            }
+          }
+        }
+      ]
+    },
+    "PointOrText": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer"
+            }
+          }
+        },
+        {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        }
+      ]
+    },
+    "Rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    }
+  }
+}

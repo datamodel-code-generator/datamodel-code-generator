@@ -1,0 +1,151 @@
+[[change]]
+id = "read-schema-positions-in-one-place"
+category = "experimental"
+title = "One reading of a value at every position with --read-allof-sites-by-their-schema"
+summary = """
+With the option one function reads a schema at every position, so a value gets the type of the same schema written \
+without allOf where 0.116.0 still typed it by its position. Without the option no output changes, and no preset sets it.
+
+  - Every position: the keywords beside an `anyOf`, a `oneOf` or a `$ref` meet each member. An enum narrowed by a \
+bound, a pattern or another enum lists the values left, under their names. Of two patterns that no single regular \
+expression checks, the first one is checked and a warning names the other.
+  - Properties: one that several parts or generations of a definition declare is read as all its declarations \
+together, and a null counts where the property is required. Annotations of the members, such as `xml`, reach the field. \
+So does a `default`; one that its type refuses fails where the field is left out.
+  - Nullable references: `nullable: true` beside an allOf of a `$ref`, or in a member without a `type`, makes the \
+reference nullable at every position. With a preset it is `Score | None`, whose value is a `Score`, where 0.116.0 wrote \
+the value of `Score` in place (`int | None`).
+  - Array items: the items that two parts describe are one item with the keywords of both, where the list was a model \
+without fields. As in any allOf, `additionalProperties: false` or `propertyNames` of one part does not apply to the \
+properties of the other one, so #7826 is fixed in part.
+  - Maps: one with property counts that is a member of a union is a named type with those counts. A name that is \
+required beside a map of values is not checked, and a warning says so.
+  - Unions: the names that are required beside a `$ref` to a union are required of each of its classes, and its other \
+members and its `discriminator` stay. A subclass of a class whose tag is an `enum` of several values takes those of its \
+values that no other class of the union has, also without a `mapping`, where it took the name of the class; in msgspec \
+output, where a class has one tag, it still takes the name. A closed TypedDict that such a union names is written open, \
+as under any allOf.
+  - Tags beside required names: they follow the `mapping` of their own union, and a value that it leaves out is refused. \
+Without one, or for a class that it leaves out, where the classes share their tag values, the tag is the name of the \
+class (for a member written inside the union an internal name, as with a preset). Values that were accepted there, \
+because another union had set the tag or the union was not checked, are then refused; a `mapping` that names every value \
+avoids it. An integer tag that a `mapping` names is an integer in every subclass that inherits it, `Literal[2]` where it \
+was `Literal['2']`, also in a plain subclass; only a Pydantic dataclass under `--use-enum-values-in-discriminator` has \
+the string, now also beside required names.
+  - msgspec output that was decodable without a preset and no longer is: a union with required names whose tags are not \
+`const` (strings that a `mapping` lists, or an `enum`), whose classes lose their tags wherever they are used, and a \
+`$ref` to a class beside an `anyOf` of `required` names, now a class without a tag for each member, as with a preset. \
+Names required beside a union of a map and a list, itself in a union with another list, leave two lists there, which \
+msgspec cannot decode either. Large schemas take longer to generate for msgspec, 15 s where it was 13 s for Kestra."""
+refs = ["#7346", "#7453", "#7817", "#7818", "#7839", "#7861", "#7877", "#7878", "#7887", "#8038", "#8128", "#8370", "#8371", "#8372", "#8385", "#8386", "#8387"]
+decision = ["#8444"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.read-allof-sites-by-their-schema"] }
+covers = [
+    "main/jsonschema/allof_site_forms/allof_property_keeps_its_annotations_and_format[preset-by-schema].py",
+    "main/jsonschema/allof_site_forms/allof_site_forms[default-by-schema].py",
+    "main/jsonschema/allof_site_forms/allof_site_forms[msgspec-by-schema].py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[api-default].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[api-preset].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[held-default].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[held-msgspec].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[held-preset].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[references-default].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[references-msgspec].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[references-preset].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[values-default].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_is_the_schema_written_without_allof[values-preset].model.py",
+    "main/jsonschema/allof_site_forms/allof_site_names_what_no_type_checks.model.py",
+    "main/jsonschema/allof_site_forms/allof_site_payloads.by-schema.py",
+    "main/jsonschema/allof_site_forms/allof_sites_of_unusual_parts[by-position].model.py",
+    "main/jsonschema/allof_site_forms/allof_sites_of_unusual_parts[by-schema].model.py",
+    "main/jsonschema/allof_site_forms/allof_sites_that_are_no_single_value_are_kept.model.py",
+    "main/jsonschema/allof_site_forms/definition_that_holds_itself_is_read_once[expressions].py",
+    "main/jsonschema/allof_site_forms/definition_that_holds_itself_is_read_once[nested-unions].py",
+    "main/jsonschema/allof_site_forms/null_of_a_site_counts_where_a_value_is_required[default].py",
+    "main/jsonschema/allof_site_forms/null_of_a_site_counts_where_a_value_is_required[msgspec].py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[children-default].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[children-preset].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[declared-default].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[declared-msgspec].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[declared-preset].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[inherited-tags-collapse].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[inherited-tags-default].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[msgspec].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[pydantic].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[required-default].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[required-preset].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[reused-tags-default].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[reused-tags-preset].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tag-values-collapse].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tag-values-default].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tag-values-members].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tag-values-preset].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tagged-collapse].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tagged-default].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tagged-msgspec-preset].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tagged-msgspec].model.py",
+    "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[tagged-preset].model.py",
+    "main/jsonschema/allof_site_forms/sites_of_definitions_that_hold_themselves[pattern-default].py",
+    "main/jsonschema/allof_site_forms/sites_of_definitions_that_hold_themselves[pattern-msgspec].py",
+    "main/jsonschema/allof_site_forms/sites_of_definitions_that_hold_themselves[root-default].py",
+    "main/jsonschema/allof_site_forms/sites_of_definitions_that_hold_themselves[root-msgspec].py",
+    "main/jsonschema/allof_site_forms/sites_of_definitions_that_hold_themselves[turns-default].py",
+    "main/jsonschema/allof_site_forms/sites_that_keep_their_form.model.py",
+    "main/jsonschema/allof_site_forms/tagged_union_with_required_names_is_written_everywhere[dataclasses.dataclass-collapse].py",
+    "main/jsonschema/allof_site_forms/tagged_union_with_required_names_is_written_everywhere[dataclasses.dataclass-default].py",
+    "main/jsonschema/allof_site_forms/tagged_union_with_required_names_is_written_everywhere[dataclasses.dataclass-preset].py",
+    "main/jsonschema/allof_site_forms/tagged_union_with_required_names_is_written_everywhere[typing.TypedDict-collapse].py",
+    "main/jsonschema/allof_site_forms/tagged_union_with_required_names_is_written_everywhere[typing.TypedDict-default].py",
+    "main/jsonschema/allof_site_forms/tagged_union_with_required_names_is_written_everywhere[typing.TypedDict-preset].py",
+    "main/jsonschema/allof_site_forms/unknown_keyword_beside_a_reference_is_an_annotation[default].model.py",
+    "main/jsonschema/allof_site_forms/unknown_keyword_beside_a_reference_is_an_annotation[msgspec].model.py",
+    "main/option_stage_order/api_warns_of_an_option_turned_off_that_another_option_turns_on[one-of-several-options].txt",
+    "main/option_stage_order/api_warns_of_an_option_turned_off_that_another_option_turns_on[option-the-preset-sets-too].txt",
+    "main/option_stage_order/api_warns_of_an_option_turned_off_that_another_option_turns_on[several-of-one-option].txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_jsonschema_allof_site_forms_unknown_keys.json].txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_allof_s~1821e9c8.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_allof_s~378060d4.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_allof_s~7720cf94.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_allof_s~8a42fea0.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_allof_s~8baebe88.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~251dba9c.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~1a27a5f5.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~67c6c7d7.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~841d9657.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~924f7a08.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~fc437987.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_jsonschema_allof_site_forms_unknown_keys.json].txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_all~0fa944e7.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_all~31b0835f.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_all~342bac9f.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_all~53f3d20b.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_all~c89d58c4.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~2d2e9147.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~44888e17.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~55d4bf7a.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~84b09740.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~b03fbfe5.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~decea124.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_allof_site_forms_shared.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_allof_site_forms_unknown_keys.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_site_f~0ddbee5b.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_site_f~20e7ad5e.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_site_f~43e16efc.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_site_f~6743d872.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_site_f~c1241eef.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_site_f~c9ef67a2.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_site_f~fad92866.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_allof_site_forms_shared.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_allof_site_forms_unknown_keys.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_allof_site_forms~284ea8af.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_allof_site_forms~33edc99a.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_allof_site_forms~37478bc7.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_allof_site_forms~879d4400.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_allof_site_forms~9893d705.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_allof_site_forms~f277bfd0.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_allof_site_forms~ffdff729.errors.txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_allof_site_forms_nulls.yaml].txt",
+]

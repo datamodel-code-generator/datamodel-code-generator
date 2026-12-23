@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Unchecked",
+  "type": "object",
+  "properties": {
+    "not_in_member": {
+      "allOf": [
+        {
+          "type": "string"
+        },
+        {
+          "not": {
+            "const": "x"
+          }
+        }
+      ]
+    },
+    "not_beside_member": {
+      "allOf": [
+        {
+          "type": "string"
+        }
+      ],
+      "not": {
+        "const": "x"
+      }
+    },
+    "not_beside_ref": {
+      "$ref": "#/$defs/Text",
+      "not": {
+        "const": "x"
+      }
+    },
+    "not_beside_ref_member": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Text"
+        },
+        {
+          "not": {
+            "const": "x"
+          }
+        }
+      ]
+    },
+    "not_beside_union": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "not": {
+        "const": "x"
+      }
+    },
+    "not_in_item": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "string"
+          },
+          {
+            "not": {
+              "const": "x"
+            }
+          }
+        ]
+      }
+    },
+    "contains_in_member": {
+      "allOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        {
+          "contains": {
+            "const": 1
+          }
+        }
+      ]
+    },
+    "condition_in_member": {
+      "allOf": [
+        {
+          "type": "string"
+        },
+        {
+          "if": {
+            "const": "x"
+          },
+          "then": {
+            "maxLength": 1
+          }
+        }
+      ]
+    },
+    "second_pattern": {
+      "allOf": [
+        {
+          "type": "string",
+          "pattern": "^a"
+        },
+        {
+          "pattern": "\\p{L}$"
+        }
+      ]
+    },
+    "second_format": {
+      "allOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "format": "date-time"
+        }
+      ]
+    },
+    "positions": {
+      "allOf": [
+        {
+          "type": "array",
+          "items": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "maxItems": 2
+        }
+      ]
+    },
+    "checked": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Text"
+        },
+        {
+          "maxLength": 3
+        }
+      ]
+    },
+    "pattern_of_a_second_ref": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/HasDigit"
+        },
+        {
+          "$ref": "#/$defs/HasLower"
+        }
+      ]
+    },
+    "pattern_beside_ref": {
+      "$ref": "#/$defs/HasDigit",
+      "pattern": "^[a-c0-9]+$"
+    },
+    "child": {
+      "$ref": "#/$defs/Child"
+    },
+    "name_of_a_map": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Labels"
+        },
+        {
+          "required": [
+            "app"
+          ]
+        }
+      ]
+    },
+    "name_of_a_map_or_text": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/LabelsOrText"
+        }
+      ],
+      "required": [
+        "app"
+      ]
+    }
+  },
+  "$defs": {
+    "Text": {
+      "type": "string"
+    },
+    "Named": {
+      "allOf": [
+        {
+          "type": "string"
+        },
+        {
+          "not": {
+            "const": "x"
+          }
+        }
+      ]
+    },
+    "Parent": {
+      "type": "object",
+      "properties": {
+        "mark": {
+          "type": "string",
+          "pattern": "^(?=.*[0-9]).+$"
+        },
+        "chip": {
+          "$ref": "#/$defs/HasDigit"
+        },
+        "labels": {
+          "$ref": "#/$defs/Labels"
+        }
+      }
+    },
+    "Child": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Parent"
+        }
+      ],
+      "properties": {
+        "mark": {
+          "type": "string",
+          "pattern": "^[a-c0-9]+$"
+        },
+        "chip": {
+          "type": "string",
+          "pattern": "^[a-c0-9]+$"
+        },
+        "labels": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Labels"
+            }
+          ],
+          "required": [
+            "app"
+          ]
+        }
+      }
+    },
+    "HasDigit": {
+      "type": "string",
+      "pattern": "^(?=.*[0-9]).+$"
+    },
+    "HasLower": {
+      "type": "string",
+      "pattern": "^(?=.*[a-z]).+$"
+    },
+    "Labels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "LabelsOrText": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Labels"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

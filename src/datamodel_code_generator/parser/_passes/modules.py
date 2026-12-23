@@ -442,6 +442,10 @@ class ReuseHost(RecursionFactsHost, DeduplicationHost, Protocol):
     """The options, run state and hooks of the parser that module-scope reuse reads and writes."""
 
     @property
+    def config(self) -> ParserConfig:
+        """The parser configuration."""
+
+    @property
     def _removed_reuse_users(self) -> dict[int, tuple[DataType, list[str]]]:
         """The data types whose duplicate reuse removed, by id, with the paths they named."""
 
@@ -461,6 +465,10 @@ def _parsed_and_module_models(parser: ParsedModelsHost, models: Iterable[DataMod
 
 class InlineVariantHost(Protocol):
     """What deciding which inline variants take the tag they inherit reads of the parser."""
+
+    @property
+    def config(self) -> ParserConfig:
+        """The parser configuration."""
 
     @property
     def _tag_plan(self) -> TagPlan:
@@ -599,10 +607,6 @@ class DiscriminatorHost(InlineVariantHost, CollapsedReuseHost, RootModelHost, Pr
     @property
     def _import_ledger(self) -> ModuleImportLedger:
         """The ledger of the imports each module adds."""
-
-    @property
-    def config(self) -> ParserConfig:
-        """The parser configuration."""
 
     @property
     def force_optional_for_required_fields(self) -> bool:
@@ -1073,6 +1077,7 @@ def tag_reading(parser: InlineVariantHost) -> TagReading:
         parser.use_enum_values_in_discriminator,
         parser.use_unmapped_variant_tag_values,
         parser.read_mapping_keys_by_schema_tag_type,
+        parser.config.read_allof_sites_by_their_schema,
     )
     return options.reading(plan.inline_variant_tags(parser.results, namer, options), plan.union_written).with_merged(
         plan.merged_variant_tags(parser.results, namer, options, collapsed_users=parser._collapsed_reuse_users)

@@ -104,6 +104,24 @@ class Level(BaseModel):
     )
 
 
+class Point(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    x: int
+
+
+class Spot(RootModel[Point]):
+    root: Point
+
+
+class Area(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    width: int
+
+
 class MemberByKey(Person):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -116,6 +134,20 @@ class MemberOrInteger(Person):
         populate_by_name=True,
     )
     role: str | None = None
+
+
+class NoteBesideUnion(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    note: str
+
+
+class NoteBesideUnion1(Area):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    note: str
 
 
 class Kept(BaseModel):
@@ -225,3 +257,5 @@ class Kept(BaseModel):
     levels: list[Literal[2, 3]] | None = None
     level_by_key: dict[str, Literal[2, 3]] | None = None
     level_or_string: str | Literal[2, 3] | None = None
+    note_beside_union: NoteBesideUnion | NoteBesideUnion1 | None = None
+    lines: Annotated[list[Any] | None, Field(max_length=3)] = None

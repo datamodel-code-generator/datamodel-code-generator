@@ -1,0 +1,602 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Children",
+  "type": "object",
+  "properties": {
+    "created": {
+      "$ref": "#/$defs/CreatedEvent"
+    },
+    "cat_owner": {
+      "$ref": "#/$defs/CatOwner"
+    },
+    "paid": {
+      "$ref": "#/$defs/PaidOrder"
+    },
+    "stamped": {
+      "$ref": "#/$defs/StampedOrder"
+    },
+    "tls": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Tls"
+        },
+        {
+          "$ref": "#/$defs/Auto"
+        }
+      ],
+      "required": [
+        "cert"
+      ]
+    }
+  },
+  "$defs": {
+    "Created": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "Deleted": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ]
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "payload": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Created"
+            },
+            {
+              "$ref": "#/$defs/Deleted"
+            }
+          ]
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Created"
+              },
+              {
+                "$ref": "#/$defs/Deleted"
+              }
+            ]
+          }
+        },
+        "origin": {
+          "allOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Created"
+                },
+                {
+                  "$ref": "#/$defs/Deleted"
+                }
+              ]
+            }
+          ]
+        },
+        "origins": {
+          "allOf": [
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/Created"
+                  },
+                  {
+                    "$ref": "#/$defs/Deleted"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "CreatedEvent": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Event"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/Created"
+            },
+            "history": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Created"
+              }
+            },
+            "origin": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Created"
+                }
+              ],
+              "description": "The first event."
+            },
+            "origins": {
+              "allOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Created"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Cat": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "cat"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Dog": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "dog"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Pet": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Cat"
+        },
+        {
+          "$ref": "#/$defs/Dog"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "cat": "#/$defs/Cat",
+          "dog": "#/$defs/Dog"
+        }
+      }
+    },
+    "Owner": {
+      "type": "object",
+      "properties": {
+        "pet": {
+          "$ref": "#/$defs/Pet"
+        }
+      }
+    },
+    "CatOwner": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Owner"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "pet": {
+              "$ref": "#/$defs/Cat"
+            }
+          }
+        }
+      ]
+    },
+    "State": {
+      "type": "string",
+      "enum": [
+        "open",
+        "paid",
+        "closed"
+      ]
+    },
+    "Labels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "Order": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "labels": {
+          "$ref": "#/$defs/Labels"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "parts": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Created"
+          }
+        },
+        "codes": {
+          "allOf": [
+            {
+              "type": "object",
+              "patternProperties": {
+                "^c": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        "place": {
+          "$ref": "#/$defs/Place"
+        },
+        "payment": {
+          "$ref": "#/$defs/Payment"
+        },
+        "body": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Block"
+            },
+            {
+              "maxLength": 2
+            }
+          ]
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            }
+          },
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "image": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "image"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "builder": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "builder"
+              ]
+            },
+            {}
+          ]
+        },
+        "scale": {
+          "$ref": "#/$defs/Scale"
+        },
+        "rate": {
+          "allOf": [
+            {
+              "type": "number",
+              "maximum": 2
+            },
+            {
+              "const": 0.5
+            }
+          ]
+        },
+        "change": {
+          "$ref": "#/$defs/Change"
+        },
+        "answer": {
+          "$ref": "#/$defs/Answer"
+        },
+        "remarks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    },
+    "PaidOrder": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Order"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "paid",
+                "closed"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "tags": {
+              "minItems": 1
+            },
+            "codes": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "patternProperties": {
+                    "^c": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ],
+              "description": "Codes of the payment."
+            },
+            "place": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Place"
+                }
+              ],
+              "properties": {
+                "note": {
+                  "type": "string"
+                }
+              }
+            },
+            "payment": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Payment"
+                }
+              ],
+              "required": [
+                "kind"
+              ]
+            },
+            "scale": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Scale"
+                },
+                {
+                  "const": 1.5
+                }
+              ]
+            },
+            "change": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Change"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "by": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "by"
+                  ]
+                }
+              ]
+            },
+            "answer": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Answer"
+                }
+              ],
+              "required": [
+                "author"
+              ]
+            },
+            "remarks": {
+              "items": {
+                "nullable": false,
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "note"
+          ]
+        }
+      ]
+    },
+    "Stamped": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "StampedOrder": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Order"
+        },
+        {
+          "$ref": "#/$defs/Stamped"
+        },
+        {
+          "properties": {
+            "at": {
+              "maximum": 9
+            }
+          },
+          "required": [
+            "at"
+          ]
+        }
+      ]
+    },
+    "Tls": {
+      "type": "object",
+      "properties": {
+        "cert": {
+          "type": "string"
+        }
+      }
+    },
+    "Auto": {
+      "type": "boolean"
+    },
+    "Place": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "city": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "city"
+      ]
+    },
+    "Card": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "card"
+        },
+        "digits": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Cash": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "cash"
+        },
+        "coins": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Payment": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Card"
+        },
+        {
+          "$ref": "#/$defs/Cash"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    },
+    "Block": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/Blocks"
+        }
+      ]
+    },
+    "Blocks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Block"
+      }
+    },
+    "Scale": {
+      "type": "number",
+      "enum": [
+        1.5,
+        2.5
+      ]
+    },
+    "Change": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Created"
+        },
+        {
+          "$ref": "#/$defs/Deleted"
+        }
+      ]
+    },
+    "Answer": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

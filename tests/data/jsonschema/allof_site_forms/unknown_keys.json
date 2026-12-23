@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Task",
+  "type": "object",
+  "properties": {
+    "level": {
+      "$ref": "#/$defs/Level",
+      "markdownDescription": "How *much*."
+    },
+    "retry_level": {
+      "$ref": "#/$defs/Level",
+      "tsType": "Level"
+    },
+    "stored_level": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Level"
+        }
+      ],
+      "defaultSnippets": [
+        {
+          "label": "low",
+          "body": "low"
+        }
+      ]
+    },
+    "wrapped_level": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Level"
+        },
+        {
+          "propertyOrder": 3
+        }
+      ]
+    },
+    "level_or_count": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Level",
+          "errorMessage": "No level."
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "levels": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Level",
+        "$dynamic": false
+      }
+    },
+    "name": {
+      "$ref": "#/$defs/Name",
+      "$dynamic": true
+    },
+    "labels": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Labels"
+        }
+      ],
+      "$dynamic": true
+    },
+    "owner": {
+      "$ref": "#/$defs/Owner",
+      "_metadata": {
+        "group": 1
+      }
+    }
+  },
+  "$defs": {
+    "Level": {
+      "type": "string",
+      "enum": [
+        "low",
+        "high"
+      ]
+    },
+    "Name": {
+      "type": "string",
+      "maxLength": 5
+    },
+    "Labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "Owner": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/Name"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+[[change]]
+id = "read-schema-positions-in-one-place-unchecked"
+category = "notice"
+title = "Keywords that a type does not check are named with --read-allof-sites-by-their-schema"
+summary = "With the option a value whose allOf writes a not, an if, a contains or another keyword that no generated type checks warns with the location of the schema and the keyword. The value was accepted without the check and without a warning before."
+refs = ["#8444"]
+source = "release-note"
+kind = "warning"
+action = "warn"
+covers = [
+    "main/jsonschema/allof_site_forms/allof_site_names_what_no_type_checks.warnings.txt",
+]

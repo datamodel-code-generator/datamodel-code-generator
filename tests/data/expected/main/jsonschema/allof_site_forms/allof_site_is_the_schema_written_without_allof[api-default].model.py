@@ -69,13 +69,13 @@ class Record(BaseModel):
     address_or_integer: EmailStr | int | None = None
     paint_named: Paint | None = None
     paint: Color | None = Field(None, description='The paint.')
-    paints: list[Color] | None = None
-    paint_by_key: dict[str, Color] | None = None
+    paints: list[Color | None] | None = None
+    paint_by_key: dict[str, Color | None] | None = None
     paint_or_integer: Color | int | None = None
     reply_named: Reply | None = None
     reply: Contact | None = Field(None, description='Where to reply.')
-    replies: list[Contact] | None = None
-    reply_by_key: dict[str, Contact] | None = None
+    replies: list[Contact | None] | None = None
+    reply_by_key: dict[str, Contact | None] | None = None
     reply_or_boolean: Contact | bool | None = None
     stop_named: Stop | None = None
     stop: Stop | None = Field(None, description='Only red.')
@@ -84,21 +84,21 @@ class Record(BaseModel):
     stop_or_integer: StopOrInteger | int | None = None
     shade_named: Shade | None = None
     shade: Color | None = None
-    shades: list[Color] | None = None
-    shade_by_key: dict[str, Color] | None = None
+    shades: list[Color | None] | None = None
+    shade_by_key: dict[str, Color | None] | None = None
     shade_or_integer: Color | int | None = None
     tint_named: Tint | None = None
     tint: Color | None = None
-    tints: list[Color] | None = None
-    tint_by_key: dict[str, Color] | None = None
+    tints: list[Color | None] | None = None
+    tint_by_key: dict[str, Color | None] | None = None
     tint_or_integer: Color | int | None = None
     hue_named: Hue | None = None
     hue: Color | None = None
-    hues: list[Color] | None = None
-    hue_by_key: dict[str, Color] | None = None
+    hues: list[Color | None] | None = None
+    hue_by_key: dict[str, Color | None] | None = None
     hue_or_integer: Color | int | None = None
     pin_named: Pin | None = None
-    pin: constr(min_length=1, max_length=4) | None = None
+    pin: constr(min_length=1, max_length=4) = None
     pins: list[constr(min_length=1, max_length=4)] | None = None
     pin_by_key: dict[str, constr(min_length=1, max_length=4)] | None = None
     pin_or_integer: constr(min_length=1, max_length=4) | int | None = None

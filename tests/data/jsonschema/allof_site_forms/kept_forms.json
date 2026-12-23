@@ -1,0 +1,187 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Kept",
+  "type": "object",
+  "properties": {
+    "ignored_beside_ref": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Text",
+          "maxLength": 2
+        },
+        {
+          "minLength": 1
+        }
+      ]
+    },
+    "many_unions": {
+      "type": "string",
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "maxLength": 1
+            },
+            {
+              "minLength": 101
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "maxLength": 2
+            },
+            {
+              "minLength": 102
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "maxLength": 3
+            },
+            {
+              "minLength": 103
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "maxLength": 4
+            },
+            {
+              "minLength": 104
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "maxLength": 5
+            },
+            {
+              "minLength": 105
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "maxLength": 6
+            },
+            {
+              "minLength": 106
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "maxLength": 7
+            },
+            {
+              "minLength": 107
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "maxLength": 8
+            },
+            {
+              "minLength": 108
+            }
+          ]
+        }
+      ]
+    },
+    "other_package": {
+      "allOf": [
+        {
+          "$ref": "shared.json#/definitions/Address"
+        },
+        {
+          "minProperties": 1
+        }
+      ]
+    },
+    "nested_rows": {
+      "allOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Nested"
+          }
+        },
+        {
+          "items": {
+            "items": {
+              "maxItems": 2
+            }
+          }
+        }
+      ]
+    },
+    "url_or_path": {
+      "$ref": "#/definitions/Source"
+    },
+    "closed_rows": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ClosedRows"
+        },
+        {
+          "items": {
+            "properties": {
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "definitions": {
+    "Text": {
+      "type": "string"
+    },
+    "Nested": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Nested"
+      }
+    },
+    "Source": {
+      "type": "object",
+      "oneOf": [
+        {
+          "required": [
+            "url"
+          ]
+        },
+        {
+          "required": [
+            "path"
+          ]
+        }
+      ]
+    },
+    "ClosedRows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

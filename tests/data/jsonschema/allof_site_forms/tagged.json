@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Drawing",
+  "type": "object",
+  "properties": {
+    "shape": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Shape"
+        }
+      ],
+      "required": [
+        "radius"
+      ]
+    },
+    "any_shape": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Shape"
+        }
+      ],
+      "required": [
+        "kind"
+      ]
+    },
+    "drawn": {
+      "$ref": "#/$defs/Drawn"
+    },
+    "shapes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Shape"
+      }
+    },
+    "beside": {
+      "$ref": "#/$defs/Shape",
+      "required": [
+        "radius"
+      ]
+    },
+    "drawings": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Shape"
+          },
+          {
+            "required": [
+              "radius"
+            ]
+          }
+        ]
+      }
+    },
+    "drawings_beside": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Shape",
+        "required": [
+          "radius"
+        ]
+      }
+    },
+    "by_name": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Shape"
+          },
+          {
+            "required": [
+              "radius"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "Circle": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "circle"
+        },
+        "radius": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Square": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "square"
+        },
+        "radius": {
+          "type": "integer"
+        },
+        "side": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Shape": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Circle"
+        },
+        {
+          "$ref": "#/$defs/Square"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    },
+    "Drawn": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Shape"
+        },
+        {
+          "required": [
+            "radius"
+          ]
+        }
+      ]
+    }
+  }
+}

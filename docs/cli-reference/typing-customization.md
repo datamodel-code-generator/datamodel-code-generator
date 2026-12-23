@@ -6239,19 +6239,27 @@ allOf of a property is dropped. With this option a named schema, a property, an 
 member read the same allOf the same way:
 
 - An allOf of values is one value, typed as the same keywords written without allOf: the constraints of its members
-  are intersected, `enum` and `const` are narrowed to the values every member admits, the one `format` is kept, and the
+  are intersected, `enum` and `const` are narrowed to the values that every member, bound and pattern admits, and the
   description and examples of the members are kept where the allOf writes none. It takes null where the schema does: a
   `nullable` beside an allOf of enums makes the enum nullable, a `type` list with null beside a `$ref` that refuses null
   does not.
-- An allOf that adds nothing to its one `$ref` to an enum, a union or a value is that reference. Annotations, the `type`
-  of the target and values the target has add nothing; a `nullable` beside an enum or a union makes it nullable.
+- An allOf that adds nothing to one of its `$ref` members is that reference. Annotations, keywords that are not known
+  here (`markdownDescription`), and the `type`, values and bounds the target has, add nothing. `--collapse-root-models`,
+  which the presets turn on, writes such a target in place, as for a plain `$ref`.
+- A `nullable` beside such an allOf or in a member makes it nullable, also as an item or a required property without
+  `--strict-nullable`. It is then `Score | None`, as an `anyOf` of the `$ref` and null is, and `--collapse-root-models`
+  does not write the value of `Score` in place.
+- The keywords beside an `anyOf`, a `oneOf` or a `$ref` are parts too. Those beside a union are met with each of its
+  members, as `--intersect-combined-schema-keywords` reads them, and the names that are required beside it with each of
+  its classes; a union without keywords beside it stays as it is.
 - An allOf that needs a model is still a model, and one of a single `$ref` to an object is a subclass at a named schema
-  and the referenced class elsewhere. An allOf that cannot be written as one value also keeps its type: where no value
-  satisfies every member, a pattern does not run alike on every regular expression engine, a member lists the schemas of
-  tuple items, an `enum` or `const` lists arrays beside an array, the `items` beside the `$ref` of a member do not
-  combine with those of the array it names, or `nullable` stands beside one `$ref` to a value or an array. A bound
-  beside a `$ref` to an array keeps the type too where the output does not check it (a standard library dataclass, a
-  TypedDict) or writes it beside the reference (msgspec, type aliases).
+  and the referenced class elsewhere. An allOf also keeps its type where no value satisfies every member, an `enum` or
+  `const` lists arrays or objects, or it adds a bound to a `$ref` to an array of objects or enums written in place.
+- In msgspec.Struct output a union member whose type repeats that of another member keeps its form, as msgspec decodes
+  one enum, array or map of a union.
+- A keyword of a value that no type checks is named in a warning: `not`, `if`, `contains`, the `required` of a map, and
+  the second of two patterns or formats that do not combine. Not named is a rule of one member that the properties of
+  another member break: `additionalProperties: false` or `propertyNames`.
 
 A wrapper class that only held such a value is no longer written, and its description goes with it where an array item,
 a map value or a union member has no place for one. A referenced enum that the allOf narrows becomes an enum of its own,
@@ -6496,6 +6504,7 @@ No preset sets it.
 
         from datetime import date
         from enum import Enum
+        from typing import Literal
 
         from pydantic import (
             AwareDatetime,
@@ -6506,10 +6515,6 @@ No preset sets it.
             conint,
             constr,
         )
-
-
-        class Stop(Enum):
-            red = 'red'
 
 
         class Size(Enum):
@@ -6550,7 +6555,7 @@ No preset sets it.
             stock: dict[str, conint(ge=0, le=99)] | None = None
             sku_or_number: constr(pattern=r'^[A-Z]+$', max_length=8) | int | None = None
             shipped: date | None = Field(None, description='The day it left.')
-            stop: Stop | None = None
+            stop: Literal['red'] | None = None
             sent: list[AwareDatetime] | None = None
             light: Light | None = None
         ```

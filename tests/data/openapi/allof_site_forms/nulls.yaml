@@ -1,0 +1,122 @@
+openapi: 3.0.3
+info:
+  title: Orders
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    Color:
+      type: string
+      enum:
+      - red
+      - blue
+    Shade:
+      type: string
+      nullable: true
+      enum:
+      - light
+      - dark
+    ShadeOfOrder:
+      nullable: true
+      allOf:
+      - $ref: '#/components/schemas/Shade'
+    Score:
+      type: integer
+      minimum: 0
+    Place:
+      type: object
+      properties:
+        street:
+          type: string
+    PlaceOrCode:
+      anyOf:
+      - $ref: '#/components/schemas/Place'
+      - type: integer
+    Order:
+      type: object
+      required:
+      - paint
+      - score
+      - rate
+      - scores
+      - score_or_text
+      - shade
+      - shade_or_score
+      - shade_of_order
+      - mark
+      - code
+      - place
+      - place_or_scores
+      properties:
+        paint:
+          nullable: true
+          allOf:
+          - $ref: '#/components/schemas/Color'
+        score:
+          allOf:
+          - $ref: '#/components/schemas/Score'
+          - nullable: true
+        rate:
+          nullable: true
+          allOf:
+          - $ref: '#/components/schemas/Score'
+          - maximum: 9
+        scores:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/Score'
+            - nullable: true
+        score_or_text:
+          anyOf:
+          - allOf:
+            - $ref: '#/components/schemas/Score'
+            - nullable: true
+          - type: string
+        shade:
+          nullable: true
+          allOf:
+          - $ref: '#/components/schemas/Shade'
+        shade_or_score:
+          anyOf:
+          - nullable: true
+            allOf:
+            - $ref: '#/components/schemas/Shade'
+          - type: integer
+        shade_of_order:
+          $ref: '#/components/schemas/ShadeOfOrder'
+        mark:
+          allOf:
+          - anyOf:
+            - type: string
+              nullable: true
+              enum:
+              - ab
+              - c
+            - type: integer
+          - maxLength: 1
+        code:
+          allOf:
+          - type: string
+            nullable: true
+          - oneOf:
+            - type: string
+              maxLength: 3
+            - type: integer
+              nullable: true
+        place:
+          nullable: true
+          allOf:
+          - $ref: '#/components/schemas/PlaceOrCode'
+          required:
+          - street
+        place_or_scores:
+          anyOf:
+          - nullable: true
+            allOf:
+            - $ref: '#/components/schemas/PlaceOrCode'
+            required:
+            - street
+          - type: array
+            items:
+              type: string

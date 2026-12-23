@@ -1,0 +1,421 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RequiredNames",
+  "type": "object",
+  "properties": {
+    "beside": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/PointOrText"
+        }
+      ],
+      "required": [
+        "x"
+      ]
+    },
+    "as_part": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/PointOrText"
+        },
+        {
+          "required": [
+            "x"
+          ]
+        }
+      ],
+      "required": [
+        "label"
+      ]
+    },
+    "through_place": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Place"
+        }
+      ],
+      "required": [
+        "x"
+      ]
+    },
+    "listed": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/PointOrText"
+          }
+        ],
+        "required": [
+          "x"
+        ]
+      }
+    },
+    "tree": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Tree"
+        }
+      ],
+      "required": [
+        "leaf"
+      ]
+    },
+    "nested": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/PlaceOrFlag"
+        }
+      ],
+      "required": [
+        "x"
+      ]
+    },
+    "choice": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Choice"
+        }
+      ],
+      "required": [
+        "note"
+      ]
+    },
+    "marked": {
+      "$ref": "#/$defs/MarkedSpot"
+    },
+    "trees": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Trees"
+        }
+      ],
+      "required": [
+        "leaf"
+      ]
+    },
+    "tree_or_text": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/TreeOrText"
+        }
+      ],
+      "required": [
+        "leaf"
+      ]
+    },
+    "sized": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Sized"
+        }
+      ],
+      "required": [
+        "x"
+      ]
+    },
+    "undeclared": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/NoteOrCode"
+        }
+      ],
+      "required": [
+        "by"
+      ]
+    },
+    "counted": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/TagOrFlag"
+        }
+      ],
+      "required": [
+        "by"
+      ]
+    },
+    "link": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "url",
+            "accessed"
+          ]
+        },
+        {
+          "description": "A shared link."
+        }
+      ]
+    },
+    "shape_or_number": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ShapeOrNumber"
+        }
+      ],
+      "required": [
+        "radius"
+      ]
+    }
+  },
+  "$defs": {
+    "Point": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer"
+        },
+        "label": {
+          "type": "string"
+        }
+      }
+    },
+    "PointOrText": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Point"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Place": {
+      "description": "Where something is.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/PointOrText"
+        }
+      ]
+    },
+    "Tree": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "leaf": {
+              "type": "string"
+            },
+            "below": {
+              "$ref": "#/$defs/Tree"
+            }
+          }
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "PlaceOrFlag": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Place"
+        },
+        {
+          "$ref": "#/$defs/PointOrText"
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "Choice": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        }
+      },
+      "anyOf": [
+        {
+          "properties": {
+            "x": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "properties": {
+            "x": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "Spot": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/PointOrText"
+        },
+        "in": {
+          "$ref": "#/$defs/Place"
+        }
+      }
+    },
+    "MarkedSpot": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Spot"
+        },
+        {
+          "properties": {
+            "at": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/PointOrText"
+                }
+              ],
+              "required": [
+                "x"
+              ]
+            },
+            "in": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Place"
+                }
+              ],
+              "required": [
+                "x"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Trees": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Tree"
+        }
+      ]
+    },
+    "TreeOrText": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Tree"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Sized": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/PointOrText"
+        },
+        {
+          "minLength": 2
+        }
+      ]
+    },
+    "NoteOrCode": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "code"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "TagOrFlag": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "tag": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ShapeOrNumber": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Shape"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "Shape": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Circle"
+        },
+        {
+          "$ref": "#/$defs/Square"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    },
+    "Circle": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "circle"
+        },
+        "radius": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Square": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "square"
+        },
+        "radius": {
+          "type": "integer"
+        },
+        "side": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    }
+  }
+}

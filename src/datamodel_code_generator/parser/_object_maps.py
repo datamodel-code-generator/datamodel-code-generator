@@ -7,6 +7,7 @@ to these functions (``parser/jsonschema.py``), and these functions call them thr
 
 from __future__ import annotations
 
+from functools import partial
 from typing import TYPE_CHECKING, Any, Final, Literal, NamedTuple, cast
 
 from typing_extensions import Protocol
@@ -19,6 +20,7 @@ from datamodel_code_generator.parser._all_of_values import AllOfValuesHost
 from datamodel_code_generator.parser._naming import Composed, composed_name
 from datamodel_code_generator.parser._schema_object import _ANNOTATION_KEYWORDS, JsonSchemaObject
 from datamodel_code_generator.parser._schema_reading import _object_map_other_types, _with_ref_siblings
+from datamodel_code_generator.parser._site import reads_sites
 from datamodel_code_generator.parser.base import get_special_path
 from datamodel_code_generator.reference import unique_items_of
 from datamodel_code_generator.types import ANY, Types, _with_type_origin, build_union
@@ -95,16 +97,6 @@ class ObjectMapsHost(AllOfValuesHost, Protocol):
         output_names: tuple[str, ...] = (),
     ) -> DataModelFieldBase:
         """Build an output field using the shared JSON Schema field policy; without a schema, without its keywords."""
-
-    def parse_item(
-        self,
-        name: str,
-        item: JsonSchemaObject,
-        path: list[str],
-        singular_name: bool = False,  # noqa: FBT001, FBT002
-        parent: JsonSchemaObject | None = None,
-    ) -> DataType:
-        """Parse a schema into the data type of a field or a value."""
 
     def _add_nullable_combined_schema_branches(self, obj: JsonSchemaObject) -> JsonSchemaObject:
         """Return a schema whose anyOf and oneOf branches that admit null are followed by a null branch."""
@@ -390,7 +382,7 @@ def parse_pattern_values(
             values.append(_PatternValue(pattern, None, path, parser.data_type_manager.get_data_type(Types.any)))
             continue
         value_path = get_special_path(f"patternProperties/{i}", path)
-        value_type = with_item_null(parser, schema, parser.parse_item(name, schema, value_path))
+        value_type = parse_held_value(parser, schema, partial(parser.parse_item, name, path=value_path))
         values.append(_PatternValue(pattern, schema, value_path, value_type))
     return values
 
@@ -576,6 +568,14 @@ def with_item_null(parser: AllOfValuesHost, item: JsonSchemaObject, data_type: D
     if data_type.is_optional or data_type.type == ANY or not _admits_null(parser, item, "item"):
         return data_type
     return build_union(parser.data_type, [data_type], nullable=True)
+
+
+def parse_held_value(
+    parser: AllOfValuesHost, schema: JsonSchemaObject, parse: Callable[[JsonSchemaObject], DataType]
+) -> DataType:
+    """Return the type of an array item or a map value with its null (``with_item_null``), both read from one site."""
+    site = _all_of_values.site_schema(parser, schema) if reads_sites(parser) else schema
+    return with_item_null(parser, site, parse(site))
 
 
 def parse_property_name_key_schema(  # noqa: PLR0911

@@ -11,7 +11,7 @@ definitions of its own, so one generation reads every spelling. The table is jud
 ``--read-allof-sites-by-their-schema``, which no preset sets, only: the default output is frozen, with the spellings it
 reads apart, and the stored outputs hold it.
 
-The bound: 14 values x 12 spellings x 6 positions, 1,008 rows, each generated for Pydantic v2 and msgspec.
+The bound: 20 values x 12 spellings x 6 positions, 1,440 rows, each generated for Pydantic v2 and msgspec.
 """
 
 from __future__ import annotations
@@ -89,8 +89,20 @@ VALUES: Final[Mapping[str, Value]] = {
     ),
     "nullable-length": Value({"type": ["string", "null"]}, {"minLength": 3}, ("abc", None), "ab"),
     "union-length": Value({"anyOf": [_STRING, _INTEGER]}, {"minLength": 3}, ("abc", 5), "ab"),
+    "number-integer": Value({"type": "number"}, _INTEGER, (3,), 3.5),
+    "enum-null-unlisted": Value({"type": ["string", "null"]}, {"enum": ["a", "b"]}, ("a",), None),
+    "enum-minimum": Value({**_INTEGER, "enum": [1, 2, 3]}, {"minimum": 2}, (2,), 1),
+    "enum-pattern": Value({**_STRING, "enum": ["a", "b1"]}, {"pattern": "^[a-z]$"}, ("a",), "b1"),
+    "union-union": Value(
+        {"anyOf": [_STRING, _INTEGER]},
+        {"anyOf": [{**_STRING, "maxLength": 2}, {"type": "boolean"}]},
+        ("ab",),
+        5,
+        {**_STRING, "maxLength": 2},
+    ),
+    "union-required": Value({"anyOf": [_OBJECT, _INTEGER]}, {"required": ["a"]}, ({"a": "x"}, 5), {}),
 }
-"""Every value of the table by name: scalars, enums, arrays, maps, objects, a nullable and a union, each narrowed."""
+"""Every value of the table by name: scalars, enums, arrays, maps, objects, nullables and unions, each narrowed."""
 
 SPELLINGS: Final[Mapping[str, Callable[[Value, Define], Schema]]] = {
     "plain": lambda value, _: value.whole,

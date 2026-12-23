@@ -214,7 +214,7 @@ EXCLUDED_FILES: dict[str, str] = {
                         *(
                             f"{form}/{stem}.json"
                             for form in ("allof", "plain")
-                            for stem in ("keys", "references", "values")
+                            for stem in ("held", "keys", "references", "values")
                         ),
                     ),
                 ),
@@ -439,6 +439,10 @@ EXCLUDED_CASES: dict[str, str] = {
     ),
     "openapi/allof_with_required_inherited_coverage.yaml::components.schemas.EdgeCasesCoverage": (
         "generation warns that the constraint beside its allOf $ref is ignored in inherited field type resolution"
+    ),
+    "jsonschema/allof_site_forms/inherited_tags.json": (
+        "its classes inherit one enum of all tags, which a validator without discriminator admits for each of them; "
+        "test_site_admits_what_its_parts_admit validates its payloads"
     ),
     "openapi/discriminator.yaml::components.schemas.Demo": (
         "discriminator branches overlap under JSON Schema validation; see payload_validation_future_work.md"

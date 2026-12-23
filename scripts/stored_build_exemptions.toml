@@ -179,6 +179,24 @@ quote = "msgspec cannot decode the union Choice: its Struct types Item, Second a
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
+test = "tests/main/jsonschema/test_allof_site_forms.py::test_allof_site_is_the_schema_written_without_allof"
+params = "held-msgspec"
+kind = "on-purpose"
+objects = ["model:Held", "model:Json"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the type alias of such a type"
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_allof_site_forms.py::test_sites_of_definitions_that_hold_themselves"
+params = "pattern-msgspec"
+kind = "on-purpose"
+objects = ["model:Definitions", "model:FilledOpen", "model:Open"]
+errors = ["TypeError"]
+quote = "cannot decode the type alias FilledOpen"
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
 test = "tests/main/jsonschema/test_allof_union_object_branches.py::test_required_names_in_union_variant_outputs"
 kind = "on-purpose"
 objects = ["model:BesideFirst", "model:BesideLast", "model:Contact", "model:Model", "model:NamedPet", "model:OwnedPet", "model:Pet", "model:Tagged", "model:TaggedNamedPet", "model:TaggedPet", "model:VipContact"]

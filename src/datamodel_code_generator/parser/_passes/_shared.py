@@ -32,7 +32,7 @@ from datamodel_code_generator._container_kinds import (
 )
 from datamodel_code_generator._graph import post_order, reach
 from datamodel_code_generator._graph_links import clear_parents
-from datamodel_code_generator._model_keys import model_key_of, ref_branch_schema_of
+from datamodel_code_generator._model_keys import REF_BRANCH_SCHEMA_KEY, model_key_of, ref_branch_schema_of
 from datamodel_code_generator._module_paths import (
     dotted_name,
     exact_import,  # noqa: F401  # Preserve the established _shared name.
@@ -125,6 +125,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator._format_types import PythonVersion
     from datamodel_code_generator._model_keys import ModelKey
     from datamodel_code_generator._user_keys import ClassScope
+    from datamodel_code_generator.config import ParserConfig
     from datamodel_code_generator.enums import (
         AllOfMergeMode,
         DataclassArguments,
@@ -1574,6 +1575,10 @@ class ReuseSubclassHost(
 ):
     """The builder that replaces a reuse duplicate by a subclass, and the recursion facts the subclass may join."""
 
+    @property
+    def config(self) -> ParserConfig:
+        """The parser configuration."""
+
 
 def removes_reuse_duplicate(host: DeduplicationHost, duplicate: DataModel, *, inherits: bool) -> bool:
     """Return whether reuse removes a duplicate instead of making it an empty subclass of the canonical model.
@@ -1597,6 +1602,8 @@ def subclass_duplicate(
     builder = host._graph_builder
     host._merged_duplicates.setdefault(id(canonical), []).append(duplicate)
     inherited = duplicate.create_reuse_model(canonical.reference)
+    if host.config.read_allof_sites_by_their_schema and (branch := ref_branch_schema_of(duplicate.reference)):
+        inherited.reference.__dict__[REF_BRANCH_SCHEMA_KEY] = branch
     builder.redirect_model_reference_users(
         duplicate, users, inherited.reference, keeps_named=host.keep_reference_null_on_merged_models
     )

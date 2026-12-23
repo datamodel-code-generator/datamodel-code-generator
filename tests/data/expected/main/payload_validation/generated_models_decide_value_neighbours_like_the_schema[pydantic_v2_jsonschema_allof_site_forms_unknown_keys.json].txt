@@ -1,0 +1,8 @@
+[
+  "/level enum null: invalid, model accepts",
+  "/level_or_count enum null: invalid, model accepts",
+  "/level_or_count enum true: invalid, model accepts",
+  "/retry_level enum null: invalid, model accepts",
+  "/stored_level enum null: invalid, model accepts",
+  "/wrapped_level enum null: invalid, model accepts"
+]

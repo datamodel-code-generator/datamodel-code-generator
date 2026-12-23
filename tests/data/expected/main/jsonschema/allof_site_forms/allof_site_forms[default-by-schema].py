@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from datetime import date
 from enum import Enum
+from typing import Literal
 
 from pydantic import (
     AwareDatetime,
@@ -15,10 +16,6 @@ from pydantic import (
     conint,
     constr,
 )
-
-
-class Stop(Enum):
-    red = 'red'
 
 
 class Size(Enum):
@@ -59,6 +56,6 @@ class Order(BaseModel):
     stock: dict[str, conint(ge=0, le=99)] | None = None
     sku_or_number: constr(pattern=r'^[A-Z]+$', max_length=8) | int | None = None
     shipped: date | None = Field(None, description='The day it left.')
-    stop: Stop | None = None
+    stop: Literal['red'] | None = None
     sent: list[AwareDatetime] | None = None
     light: Light | None = None

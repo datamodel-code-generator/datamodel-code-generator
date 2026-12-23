@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Declared",
+  "type": "object",
+  "properties": {
+    "shop": {
+      "$ref": "#/$defs/Shop"
+    },
+    "puppy": {
+      "$ref": "#/$defs/Puppy"
+    },
+    "flags": {
+      "$ref": "#/$defs/Flags"
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "minProperties": 1
+          },
+          {
+            "type": "integer"
+          }
+        ]
+      }
+    },
+    "limits": {
+      "allOf": [
+        {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        {
+          "maxProperties": 1
+        }
+      ]
+    },
+    "alike": {
+      "$ref": "#/$defs/Alike"
+    }
+  },
+  "$defs": {
+    "Address": {
+      "type": "object",
+      "properties": {
+        "city": {
+          "type": "string"
+        }
+      }
+    },
+    "Geo": {
+      "type": "object",
+      "properties": {
+        "lat": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "lat"
+      ]
+    },
+    "Shop": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "at": {
+              "$ref": "#/$defs/Address"
+            },
+            "code": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "at": {
+              "$ref": "#/$defs/Geo"
+            },
+            "code": {
+              "maxLength": 2
+            }
+          }
+        }
+      ]
+    },
+    "Pet": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "owner": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "extra": {
+          "type": "object"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "born": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "Dog": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Pet"
+        }
+      ],
+      "properties": {
+        "name": {
+          "description": "The name of the dog."
+        }
+      }
+    },
+    "Puppy": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Dog"
+        }
+      ],
+      "properties": {
+        "name": {
+          "maxLength": 2
+        },
+        "weight": {
+          "type": "integer"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "extra": {
+          "type": "object",
+          "properties": {
+            "toy": {
+              "type": "string"
+            }
+          }
+        },
+        "tags": {
+          "items": {
+            "minLength": 1
+          }
+        },
+        "limits": {
+          "maxProperties": 1
+        },
+        "born": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "Flags": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "maxProperties": 2
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "Tagged": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "a"
+        },
+        "size": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Other": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "b"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Any": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Tagged"
+        },
+        {
+          "$ref": "#/$defs/Other"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    },
+    "Family": {
+      "type": "object",
+      "properties": {
+        "first": {
+          "$ref": "#/$defs/Any"
+        },
+        "all": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Any"
+          }
+        }
+      }
+    },
+    "Alike": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Family"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "first": {
+              "$ref": "#/$defs/Tagged"
+            },
+            "all": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Tagged"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
