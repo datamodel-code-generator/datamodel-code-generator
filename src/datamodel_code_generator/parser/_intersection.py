@@ -310,12 +310,17 @@ def branch_combinations(
     return list(combinations.values())
 
 
+_READ_BY_SITE: Final = frozenset({"legacy-all-of-alias-member-base", "legacy-all-of-required-names-dropped"})
+"""The rows of other options that a parse which reads every site by its schema keeps neither."""
+
+
 def kept_legacy_rows(enabled: Mapping[str, bool]) -> frozenset[str]:
     """Return the rows of ``LEGACY_ROWS`` a parse keeps: those of every option that ``enabled`` does not turn on.
 
     ``enabled`` holds each option with the options it implies already applied.
     """
-    return frozenset(row for option, rows in LEGACY_ROWS.items() if not enabled.get(option) for row in rows)
+    kept = frozenset(row for option, rows in LEGACY_ROWS.items() if not enabled.get(option) for row in rows)
+    return kept - _READ_BY_SITE if enabled.get("read_allof_sites_by_their_schema") else kept
 
 
 InheritedRow: TypeAlias = Literal["override", "type-shape"]

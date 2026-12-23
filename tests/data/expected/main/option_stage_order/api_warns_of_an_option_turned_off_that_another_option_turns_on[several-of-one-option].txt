@@ -1,5 +1,5 @@
 UserWarning: --intersect-allof-keywords was turned off but stays on: --read-allof-sites-by-their-schema, given as well, turns it on; --no-read-allof-sites-by-their-schema turns both off
 UserWarning: --read-one-member-combinators-as-their-member was turned off but stays on: --read-allof-sites-by-their-schema, given as well, turns it on; --no-read-allof-sites-by-their-schema turns both off
 resolved:
-  a: conint(le=5) | None = None
   class A(RootModel[conint(le=5)]):
+  a: A | None = None

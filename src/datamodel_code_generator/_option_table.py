@@ -1491,12 +1491,14 @@ OPTIONS: Final[tuple[Option, ...]] = (
         Section.TYPING,
         "--read-allof-sites-by-their-schema",
         help="Read an `allOf` by its schema wherever it is written (experimental), so a definition, a property, an "
-        "array item, a map value and a union member type the same `allOf` the same way: an allOf of values is one "
-        "value (its parts' keywords intersected, `enum` and `const` narrowed, the one `format` kept), and an allOf of "
-        "one `$ref` to an enum or a union beside annotations is that reference; an allOf that needs a model keeps its "
-        "model. Implies `--keep-allof-member-annotations` and the earlier allOf options. Without it a value allOf at a "
-        "property is typed by the property's own rules, an allOf of enums at a named schema is a model without fields, "
-        "and a `$ref` to a union at a named schema is distributed over its branches, as in 0.115.0",
+        "array item, a map value and a union member type the same `allOf` the same way: an allOf of values is "
+        "one value (its parts' keywords intersected, `enum` and `const` narrowed to the values every part "
+        "admits), an allOf that adds nothing to a `$ref` is that reference, and one that needs a model keeps "
+        "its model. The keywords beside an `anyOf`, a `oneOf` or a `$ref` are read together with it; a keyword "
+        "that no type checks, as `not` or `contains`, is named in a warning. Implies "
+        "`--keep-allof-member-annotations` and the earlier allOf options. Without it a value allOf at a property "
+        "is typed by the property's own rules, an allOf of enums at a named schema is a model without fields, and "
+        "a `$ref` to a union at a named schema is distributed over its branches, as in 0.115.0",
     ),
     flag((Section.TYPING, _C.FIELD), "--field-constraints", help="Use field constraints and not con* annotations"),
     toggle(

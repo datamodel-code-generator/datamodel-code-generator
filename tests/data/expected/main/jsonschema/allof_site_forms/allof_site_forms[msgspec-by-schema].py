@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Annotated, TypeAlias
+from typing import Annotated, Literal, TypeAlias
 
 from msgspec import UNSET, Meta, Struct, UnsetType
 
@@ -19,10 +19,6 @@ StockAdditionalProperty: TypeAlias = Annotated[int, Meta(ge=0, le=99)]
 SkuOrNumber: TypeAlias = Annotated[
     str, Meta(description='A stock-keeping unit.', max_length=8, pattern='^[A-Z]+$')
 ]
-
-
-class Stop(Enum):
-    red = 'red'
 
 
 class Size(Enum):
@@ -59,6 +55,6 @@ class Order(Struct):
     stock: dict[str, StockAdditionalProperty] | UnsetType = UNSET
     sku_or_number: SkuOrNumber | int | UnsetType = UNSET
     shipped: Annotated[str, Meta(description='The day it left.')] | UnsetType = UNSET
-    stop: Stop | UnsetType = UNSET
+    stop: Literal['red'] | UnsetType = UNSET
     sent: list[str] | UnsetType = UNSET
     light: Light | UnsetType = UNSET

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shelf",
+  "type": "object",
+  "properties": {
+    "either": {
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "texts.json"
+            },
+            {
+              "$ref": "numbers.json"
+            }
+          ]
+        },
+        {
+          "maxItems": 2
+        }
+      ]
+    },
+    "both": {
+      "allOf": [
+        {
+          "$ref": "text_box.json"
+        },
+        {
+          "$ref": "number_box.json"
+        }
+      ]
+    }
+  }
+}

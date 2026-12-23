@@ -429,10 +429,7 @@
       "$ref": "#/$defs/Tie"
     },
     "tie": {
-      "type": [
-        "string",
-        "null"
-      ],
+      "type": "string",
       "enum": [
         "bow",
         "knit"
@@ -441,10 +438,7 @@
     "ties": {
       "type": "array",
       "items": {
-        "type": [
-          "string",
-          "null"
-        ],
+        "type": "string",
         "enum": [
           "bow",
           "knit"
@@ -454,10 +448,7 @@
     "tie_by_key": {
       "type": "object",
       "additionalProperties": {
-        "type": [
-          "string",
-          "null"
-        ],
+        "type": "string",
         "enum": [
           "bow",
           "knit"
@@ -467,10 +458,7 @@
     "tie_or_integer": {
       "anyOf": [
         {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": "string",
           "enum": [
             "bow",
             "knit"
@@ -541,6 +529,7 @@
       "$ref": "#/$defs/Finish"
     },
     "finish": {
+      "type": "string",
       "enum": [
         "matt",
         "gloss"
@@ -549,6 +538,7 @@
     "finishes": {
       "type": "array",
       "items": {
+        "type": "string",
         "enum": [
           "matt",
           "gloss"
@@ -558,6 +548,7 @@
     "finish_by_key": {
       "type": "object",
       "additionalProperties": {
+        "type": "string",
         "enum": [
           "matt",
           "gloss"
@@ -567,6 +558,7 @@
     "finish_or_integer": {
       "anyOf": [
         {
+          "type": "string",
           "enum": [
             "matt",
             "gloss"
@@ -581,6 +573,7 @@
       "$ref": "#/$defs/Rank"
     },
     "rank": {
+      "type": "integer",
       "enum": [
         1,
         2
@@ -589,6 +582,7 @@
     "ranks": {
       "type": "array",
       "items": {
+        "type": "integer",
         "enum": [
           1,
           2
@@ -598,6 +592,7 @@
     "rank_by_key": {
       "type": "object",
       "additionalProperties": {
+        "type": "integer",
         "enum": [
           1,
           2
@@ -607,6 +602,7 @@
     "rank_or_integer": {
       "anyOf": [
         {
+          "type": "integer",
           "enum": [
             1,
             2
@@ -826,10 +822,7 @@
       ]
     },
     "Tie": {
-      "type": [
-        "string",
-        "null"
-      ],
+      "type": "string",
       "enum": [
         "bow",
         "knit"
@@ -842,12 +835,14 @@
       "$ref": "#/$defs/Name"
     },
     "Finish": {
+      "type": "string",
       "enum": [
         "matt",
         "gloss"
       ]
     },
     "Rank": {
+      "type": "integer",
       "enum": [
         1,
         2

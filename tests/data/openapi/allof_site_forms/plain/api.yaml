@@ -137,11 +137,9 @@ components:
             description: Where to reply.
         reply_or_boolean:
           anyOf:
-          - anyOf:
-            - $ref: '#/components/schemas/Contact'
-            nullable: true
-            description: Where to reply.
+          - $ref: '#/components/schemas/Contact'
           - type: boolean
+          nullable: true
         stop_named:
           $ref: '#/components/schemas/Stop'
         stop:

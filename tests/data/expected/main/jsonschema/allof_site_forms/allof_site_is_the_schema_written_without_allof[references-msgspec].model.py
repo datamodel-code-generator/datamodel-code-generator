@@ -33,30 +33,6 @@ class HaltOrInteger(Enum):
     red = 'red'
 
 
-class Go(Enum):
-    green = 'green'
-
-
-class GoByKey(Enum):
-    green = 'green'
-
-
-class GoOrInteger(Enum):
-    green = 'green'
-
-
-class Walk(Enum):
-    green = 'green'
-
-
-class WalkByKey(Enum):
-    green = 'green'
-
-
-class WalkOrInteger(Enum):
-    green = 'green'
-
-
 Nick: TypeAlias = Annotated[str, Meta(max_length=8, min_length=1)]
 
 
@@ -145,6 +121,12 @@ Reply: TypeAlias = Annotated[Contact, Meta(description='Where to reply.')]
 Label: TypeAlias = Annotated[Name, Meta(description='The label.')]
 
 
+Go: TypeAlias = Literal['green']
+
+
+Walk: TypeAlias = Literal['green']
+
+
 Shade: TypeAlias = Color
 
 
@@ -164,6 +146,9 @@ Tags: TypeAlias = Annotated[TagList, Meta(description='Its tags.')]
 
 
 Codes: TypeAlias = list[Code]
+
+
+Phrase: TypeAlias = Annotated[list[str], Meta(min_length=1)]
 
 
 Text: TypeAlias = str | None
@@ -201,15 +186,15 @@ class References(Struct):
     halt_by_key: dict[str, HaltByKey] | UnsetType = UNSET
     halt_or_integer: HaltOrInteger | int | UnsetType = UNSET
     go_named: Go | UnsetType = UNSET
-    go: Go | UnsetType = UNSET
-    goes: list[Go] | UnsetType = UNSET
-    go_by_key: dict[str, GoByKey] | UnsetType = UNSET
-    go_or_integer: GoOrInteger | int | UnsetType = UNSET
+    go: Literal['green'] | UnsetType = UNSET
+    goes: list[Literal['green']] | UnsetType = UNSET
+    go_by_key: dict[str, Literal['green']] | UnsetType = UNSET
+    go_or_integer: Literal['green'] | int | UnsetType = UNSET
     walk_named: Walk | UnsetType = UNSET
-    walk: Walk | UnsetType = UNSET
-    walks: list[Walk] | UnsetType = UNSET
-    walk_by_key: dict[str, WalkByKey] | UnsetType = UNSET
-    walk_or_integer: WalkOrInteger | int | UnsetType = UNSET
+    walk: Literal['green'] | UnsetType = UNSET
+    walks: list[Literal['green']] | UnsetType = UNSET
+    walk_by_key: dict[str, Literal['green']] | UnsetType = UNSET
+    walk_or_integer: Literal['green'] | int | UnsetType = UNSET
     nick_named: Nick | UnsetType = UNSET
     nick: Annotated[str, Meta(max_length=8, min_length=1)] | UnsetType = UNSET
     nicks: list[Nick] | UnsetType = UNSET
@@ -251,6 +236,8 @@ class References(Struct):
     tags_by_key: dict[str, TagList] | UnsetType = UNSET
     tags_or_integer: TagList | int | UnsetType = UNSET
     codes_named: Codes | UnsetType = UNSET
+    phrase_named: Phrase | UnsetType = UNSET
+    phrase_property: Annotated[list[str], Meta(min_length=1)] | UnsetType = UNSET
     codes: list[Code] | UnsetType = UNSET
     code_lists: list[list[CodeList]] | UnsetType = UNSET
     codes_by_key: dict[str, list[CodesByKeyItem]] | UnsetType = UNSET

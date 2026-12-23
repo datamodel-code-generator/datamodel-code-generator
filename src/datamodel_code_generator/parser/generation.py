@@ -66,7 +66,14 @@ from datamodel_code_generator._graph_links import (
     nearest_field,
     type_children,
 )
-from datamodel_code_generator._model_keys import FieldKey, ModelKey, NodeKey, model_key_of
+from datamodel_code_generator._model_keys import (
+    REF_BRANCH_SCHEMA_KEY,
+    FieldKey,
+    ModelKey,
+    NodeKey,
+    model_key_of,
+    ref_branch_schema_of,
+)
 from datamodel_code_generator._parse_memo import ParseMemo, bump_field, bump_model, bump_node
 from datamodel_code_generator._records import mutable_record, record
 from datamodel_code_generator._reference_graph import EdgeKind, reference_graph
@@ -1424,6 +1431,12 @@ class GenerationStore:  # noqa: PLR0904
         """Record that ``replacement``, built after parsing under the same model key, takes the place of ``model``."""
         self._builder.retire_model(model)
         self._builder.register_model(replacement)
+
+    @staticmethod
+    def keep_ref_branch(model: DataModel, replacement: DataModel) -> None:
+        """Make ``replacement`` the class of the ``$ref`` branch ``model`` was, if any (``ref_branch_schema_of``)."""
+        if branch := ref_branch_schema_of(model.reference):
+            replacement.reference.__dict__[REF_BRANCH_SCHEMA_KEY] = branch
 
     @contextmanager
     def replace_parsed_model(self, model: DataModel) -> Generator[list[DataModel], None, None]:
@@ -2823,6 +2836,10 @@ class GraphBuilder:
     def replace_model(self, model: DataModel, replacement: DataModel) -> None:
         """Record that ``replacement``, built after parsing under the same model key, takes the place of ``model``."""
         self._store.replace_model(model, replacement)
+
+    def keep_ref_branch(self, model: DataModel, replacement: DataModel) -> None:
+        """Make ``replacement`` the class of the ``$ref`` branch that ``model`` was, if any."""
+        self._store.keep_ref_branch(model, replacement)
 
     def replace_parsed_model(self, model: DataModel) -> AbstractContextManager[list[DataModel]]:
         """Make the one model the ``with`` block registers while parsing take the place of ``model``, which leaves."""

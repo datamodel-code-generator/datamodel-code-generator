@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Turns",
+  "type": "object",
+  "properties": {
+    "both_rows": {
+      "allOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Row"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Column"
+          }
+        }
+      ]
+    },
+    "both": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Row"
+        },
+        {
+          "$ref": "#/$defs/Column"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Row": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Column"
+      }
+    },
+    "Column": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Row"
+      }
+    }
+  }
+}

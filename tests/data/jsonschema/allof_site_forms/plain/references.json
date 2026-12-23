@@ -188,35 +188,27 @@
     },
     "go": {
       "type": "string",
-      "enum": [
-        "green"
-      ]
+      "const": "green"
     },
     "goes": {
       "type": "array",
       "items": {
         "type": "string",
-        "enum": [
-          "green"
-        ]
+        "const": "green"
       }
     },
     "go_by_key": {
       "type": "object",
       "additionalProperties": {
         "type": "string",
-        "enum": [
-          "green"
-        ]
+        "const": "green"
       }
     },
     "go_or_integer": {
       "anyOf": [
         {
           "type": "string",
-          "enum": [
-            "green"
-          ]
+          "const": "green"
         },
         {
           "type": "integer"
@@ -230,9 +222,7 @@
       "$comment": "Only green.",
       "x-order": 2,
       "type": "string",
-      "enum": [
-        "green"
-      ]
+      "const": "green"
     },
     "walks": {
       "type": "array",
@@ -240,9 +230,7 @@
         "$comment": "Only green.",
         "x-order": 2,
         "type": "string",
-        "enum": [
-          "green"
-        ]
+        "const": "green"
       }
     },
     "walk_by_key": {
@@ -251,9 +239,7 @@
         "$comment": "Only green.",
         "x-order": 2,
         "type": "string",
-        "enum": [
-          "green"
-        ]
+        "const": "green"
       }
     },
     "walk_or_integer": {
@@ -262,9 +248,7 @@
           "$comment": "Only green.",
           "x-order": 2,
           "type": "string",
-          "enum": [
-            "green"
-          ]
+          "const": "green"
         },
         {
           "type": "integer"
@@ -518,6 +502,16 @@
     "codes_named": {
       "$ref": "#/$defs/Codes"
     },
+    "phrase_named": {
+      "$ref": "#/$defs/Phrase"
+    },
+    "phrase_property": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
     "codes": {
       "type": "array",
       "items": {
@@ -563,6 +557,7 @@
       "$ref": "#/$defs/Trim"
     },
     "trim": {
+      "type": "string",
       "enum": [
         "lace",
         "cord"
@@ -571,6 +566,7 @@
     "trims": {
       "type": "array",
       "items": {
+        "type": "string",
         "enum": [
           "lace",
           "cord"
@@ -580,6 +576,7 @@
     "trim_by_key": {
       "type": "object",
       "additionalProperties": {
+        "type": "string",
         "enum": [
           "lace",
           "cord"
@@ -589,6 +586,7 @@
     "trim_or_integer": {
       "anyOf": [
         {
+          "type": "string",
           "enum": [
             "lace",
             "cord"
@@ -722,17 +720,13 @@
     },
     "Go": {
       "type": "string",
-      "enum": [
-        "green"
-      ]
+      "const": "green"
     },
     "Walk": {
       "$comment": "Only green.",
       "x-order": 2,
       "type": "string",
-      "enum": [
-        "green"
-      ]
+      "const": "green"
     },
     "Nick": {
       "type": "string",
@@ -770,6 +764,13 @@
         "maxLength": 3
       }
     },
+    "Phrase": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
     "Text": {
       "type": [
         "string",
@@ -777,6 +778,7 @@
       ]
     },
     "Trim": {
+      "type": "string",
       "enum": [
         "lace",
         "cord"

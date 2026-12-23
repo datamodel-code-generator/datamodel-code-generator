@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "payment": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Payment"
+        },
+        {
+          "required": [
+            "label"
+          ]
+        }
+      ]
+    },
+    "refund": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Payment"
+        },
+        {
+          "required": [
+            "label"
+          ]
+        }
+      ]
+    },
+    "installments": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Payment"
+          },
+          {
+            "required": [
+              "label"
+            ]
+          }
+        ]
+      }
+    },
+    "sender": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "receiver": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  },
+  "$defs": {
+    "Method": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "Card": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Method"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "number"
+          ]
+        }
+      ]
+    },
+    "Bank": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Method"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "iban": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "iban"
+          ]
+        }
+      ]
+    },
+    "Payment": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Card"
+        },
+        {
+          "$ref": "#/$defs/Bank"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+          "card": "#/$defs/Card",
+          "bank": "#/$defs/Bank"
+        }
+      }
+    }
+  }
+}

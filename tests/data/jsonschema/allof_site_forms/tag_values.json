@@ -1,0 +1,369 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Garden",
+  "type": "object",
+  "properties": {
+    "pet": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Pet"
+        },
+        {
+          "required": [
+            "age"
+          ]
+        }
+      ]
+    },
+    "pets": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Pet"
+          },
+          {
+            "required": [
+              "age"
+            ]
+          }
+        ]
+      }
+    },
+    "vehicle": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Vehicle"
+        },
+        {
+          "required": [
+            "age"
+          ]
+        }
+      ]
+    },
+    "plant": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Plant"
+        },
+        {
+          "required": [
+            "age"
+          ]
+        }
+      ]
+    },
+    "bird": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Bird"
+        },
+        {
+          "required": [
+            "age"
+          ]
+        }
+      ]
+    },
+    "versioned": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Versioned"
+        },
+        {
+          "required": [
+            "age"
+          ]
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Cat": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "cat",
+            "lion"
+          ]
+        },
+        "age": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Dog": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "dog",
+            "wolf"
+          ]
+        },
+        "age": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Pet": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Cat"
+        },
+        {
+          "$ref": "#/$defs/Dog"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    },
+    "CarKind": {
+      "type": "string",
+      "enum": [
+        "car",
+        "van"
+      ]
+    },
+    "Car": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/CarKind"
+        },
+        "age": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "BikeKind": {
+      "type": "string",
+      "enum": [
+        "bike",
+        "trike"
+      ]
+    },
+    "Bike": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/BikeKind"
+        },
+        "age": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Vehicle": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Car"
+        },
+        {
+          "$ref": "#/$defs/Bike"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    },
+    "Tree": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "oak",
+                "elm"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "age": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "Flower": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "rose",
+                "tulip"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "age": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "Plant": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Tree"
+        },
+        {
+          "$ref": "#/$defs/Flower"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    },
+    "Owl": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "The owls.",
+          "allOf": [
+            {
+              "type": "string",
+              "enum": [
+                "barn",
+                "tawny"
+              ]
+            }
+          ]
+        },
+        "age": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Finch": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "The finches.",
+          "allOf": [
+            {
+              "type": "string",
+              "enum": [
+                "gold",
+                "green"
+              ]
+            }
+          ]
+        },
+        "age": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Bird": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Owl"
+        },
+        {
+          "$ref": "#/$defs/Finch"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      }
+    },
+    "First": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "age": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version"
+      ]
+    },
+    "Second": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "enum": [
+            3,
+            4
+          ]
+        },
+        "age": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version"
+      ]
+    },
+    "Versioned": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/First"
+        },
+        {
+          "$ref": "#/$defs/Second"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "version",
+        "mapping": {
+          "1": "#/$defs/First",
+          "2": "#/$defs/First",
+          "3": "#/$defs/Second",
+          "4": "#/$defs/Second"
+        }
+      }
+    }
+  }
+}

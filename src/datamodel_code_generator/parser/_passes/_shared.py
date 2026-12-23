@@ -125,6 +125,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator._format_types import PythonVersion
     from datamodel_code_generator._model_keys import ModelKey
     from datamodel_code_generator._user_keys import ClassScope
+    from datamodel_code_generator.config import ParserConfig
     from datamodel_code_generator.enums import (
         AllOfMergeMode,
         DataclassArguments,
@@ -1574,6 +1575,10 @@ class ReuseSubclassHost(
 ):
     """The builder that replaces a reuse duplicate by a subclass, and the recursion facts the subclass may join."""
 
+    @property
+    def config(self) -> ParserConfig:
+        """The parser configuration."""
+
 
 def removes_reuse_duplicate(host: DeduplicationHost, duplicate: DataModel, *, inherits: bool) -> bool:
     """Return whether reuse removes a duplicate instead of making it an empty subclass of the canonical model.
@@ -1602,6 +1607,8 @@ def subclass_duplicate(
     )
     builder.set_module_models(models, [inherited if model is duplicate else model for model in models])
     builder.replace_model(duplicate, inherited)
+    if host.config.read_allof_sites_by_their_schema:
+        builder.keep_ref_branch(duplicate, inherited)
     settle_python_bases(host, inherited.reference)
     return inherited if model_key_of(canonical.reference) in host._recursion_facts["require_update"] else None
 

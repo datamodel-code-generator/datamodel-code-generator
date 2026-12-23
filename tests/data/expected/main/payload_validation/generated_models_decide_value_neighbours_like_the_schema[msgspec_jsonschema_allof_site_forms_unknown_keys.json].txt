@@ -1,0 +1,3 @@
+[
+  "/level_or_count enum 1.0: valid, model rejects"
+]

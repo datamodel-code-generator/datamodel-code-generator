@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Overrides",
+  "type": "object",
+  "$defs": {
+    "Pet": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "What it is called",
+          "default": "Rex",
+          "examples": [
+            "Rex"
+          ]
+        }
+      }
+    },
+    "Dog": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Pet"
+        }
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2
+        }
+      }
+    },
+    "Puppy": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Dog"
+        }
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 9,
+          "default": "Bo"
+        }
+      }
+    }
+  },
+  "properties": {
+    "dog": {
+      "$ref": "#/$defs/Dog"
+    },
+    "puppy": {
+      "$ref": "#/$defs/Puppy"
+    }
+  }
+}

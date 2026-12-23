@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Held",
+  "type": "object",
+  "properties": {
+    "extra": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Json"
+        },
+        {
+          "description": "Any JSON value."
+        }
+      ]
+    },
+    "extras": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Json"
+          },
+          {
+            "description": "Any JSON value."
+          }
+        ]
+      }
+    },
+    "extra_by_key": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Json"
+          },
+          {
+            "description": "Any JSON value."
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "Json": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Json"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Json"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Feed",
+  "type": "object",
+  "properties": {
+    "change": {
+      "$ref": "#/$defs/Change"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AnyEvent"
+      }
+    }
+  },
+  "$defs": {
+    "Event": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "created",
+            "updated",
+            "deleted"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "Created": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Event"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "by": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "by"
+          ]
+        }
+      ]
+    },
+    "Updated": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Event"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "field"
+          ]
+        }
+      ]
+    },
+    "Deleted": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Event"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        }
+      ]
+    },
+    "Change": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Created"
+        },
+        {
+          "$ref": "#/$defs/Updated"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "created": "#/$defs/Created",
+          "updated": "#/$defs/Updated"
+        }
+      }
+    },
+    "AnyEvent": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Created"
+        },
+        {
+          "$ref": "#/$defs/Updated"
+        },
+        {
+          "$ref": "#/$defs/Deleted"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "created": "#/$defs/Created",
+          "updated": "#/$defs/Updated"
+        }
+      }
+    }
+  }
+}

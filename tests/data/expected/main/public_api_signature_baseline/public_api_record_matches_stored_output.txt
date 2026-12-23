@@ -3655,6 +3655,8 @@ class GenerationStore
     def register_model(self, model: DataModel) -> None
     def retire_model(self, model: DataModel) -> None
     def replace_model(self, model: DataModel, replacement: DataModel) -> None
+    @staticmethod
+    def keep_ref_branch(model: DataModel, replacement: DataModel) -> None
     @contextmanager
     def replace_parsed_model(self, model: DataModel) -> Generator[list[DataModel], None, None]
     @staticmethod
@@ -3840,6 +3842,7 @@ class GraphBuilder
     def name_additional_properties_classes(self, model: DataModel, data_type: DataType, reference_classes: set[str]) -> None
     def replace_field_type(self, field_: DataModelFieldBase, new_data_type: DataType, *, refresh: Refresh='now') -> None
     def replace_model(self, model: DataModel, replacement: DataModel) -> None
+    def keep_ref_branch(self, model: DataModel, replacement: DataModel) -> None
     def replace_parsed_model(self, model: DataModel) -> AbstractContextManager[list[DataModel]]
     def replace_nested_data_type(self, parent_data_type: DataType, old_data_type: DataType, new_data_type: DataType) -> None
     def require_field(self, field_: DataModelFieldBase, *, use_default_with_required: bool) -> None

@@ -33,30 +33,6 @@ class HaltOrInteger(Enum):
     red = 'red'
 
 
-class Go(Enum):
-    green = 'green'
-
-
-class GoByKey(Enum):
-    green = 'green'
-
-
-class GoOrInteger(Enum):
-    green = 'green'
-
-
-class Walk(Enum):
-    green = 'green'
-
-
-class WalkByKey(Enum):
-    green = 'green'
-
-
-class WalkOrInteger(Enum):
-    green = 'green'
-
-
 class Trim(Enum):
     lace = 'lace'
     cord = 'cord'
@@ -122,6 +98,14 @@ class Label(RootModel[Name]):
     root: Name = Field(..., description='The label.')
 
 
+class Go(RootModel[Literal['green']]):
+    root: Literal['green']
+
+
+class Walk(RootModel[Literal['green']]):
+    root: Literal['green']
+
+
 class Nick(RootModel[constr(min_length=1, max_length=8)]):
     root: constr(min_length=1, max_length=8)
 
@@ -156,6 +140,10 @@ class Tags(RootModel[TagList]):
 
 class Codes(RootModel[list[constr(max_length=3)]]):
     root: list[constr(max_length=3)]
+
+
+class Phrase(RootModel[list[str]]):
+    root: list[str] = Field(..., min_length=1)
 
 
 class Text(RootModel[str | None]):
@@ -193,15 +181,15 @@ class References(BaseModel):
     halt_by_key: dict[str, HaltByKey] | None = None
     halt_or_integer: HaltOrInteger | int | None = None
     go_named: Go | None = None
-    go: Go | None = None
-    goes: list[Go] | None = None
-    go_by_key: dict[str, GoByKey] | None = None
-    go_or_integer: GoOrInteger | int | None = None
+    go: Literal['green'] | None = None
+    goes: list[Literal['green']] | None = None
+    go_by_key: dict[str, Literal['green']] | None = None
+    go_or_integer: Literal['green'] | int | None = None
     walk_named: Walk | None = None
-    walk: Walk | None = None
-    walks: list[Walk] | None = None
-    walk_by_key: dict[str, WalkByKey] | None = None
-    walk_or_integer: WalkOrInteger | int | None = None
+    walk: Literal['green'] | None = None
+    walks: list[Literal['green']] | None = None
+    walk_by_key: dict[str, Literal['green']] | None = None
+    walk_or_integer: Literal['green'] | int | None = None
     nick_named: Nick | None = None
     nick: constr(min_length=1, max_length=8) | None = None
     nicks: list[constr(min_length=1, max_length=8)] | None = None
@@ -243,6 +231,8 @@ class References(BaseModel):
     tags_by_key: dict[str, TagList] | None = None
     tags_or_integer: TagList | int | None = None
     codes_named: Codes | None = None
+    phrase_named: Phrase | None = None
+    phrase_property: list[str] | None = Field(None, min_length=1)
     codes: list[constr(max_length=3)] | None = None
     code_lists: list[list[constr(max_length=3)]] | None = None
     codes_by_key: dict[str, list[constr(max_length=3)]] | None = None

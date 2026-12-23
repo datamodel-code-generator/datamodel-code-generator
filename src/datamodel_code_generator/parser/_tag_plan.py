@@ -55,7 +55,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Callable
-from dataclasses import field
+from dataclasses import field, replace
 from functools import cache
 from itertools import chain, combinations, islice
 from typing import TYPE_CHECKING, Any, Final, Literal, TypeAlias, cast, final
@@ -141,7 +141,8 @@ InlineVariantTags: TypeAlias = "Mapping[int, tuple[tuple[DataModelFieldBase, Dis
 
 TagTypeRow: TypeAlias = Literal["schema-type", "legacy-tag-type-from-earlier-union"]
 """How a variant's tag field type is read (``_declared_type``): as the schema declares it, under
-``--read-mapping-keys-by-schema-tag-type``, or as an earlier union may have written it, as released."""
+``--read-mapping-keys-by-schema-tag-type`` and, where the variant inherits it, ``--read-allof-sites-by-their-schema``,
+or as an earlier union may have written it, as released."""
 
 UnionWrittenTags: TypeAlias = "Mapping[tuple[int, str], DeclaredTagType | None]"
 """The variants whose tag field a union wrote, by variant id and tag property, with the type their own tag field
@@ -645,10 +646,18 @@ class TagOptions:
     """A variant a mapping names takes the other values of its tag field too (``--use-unmapped-variant-tag-values``)."""
     schema_key_types: bool
     """Mapping keys are read against the type the schema declares (``--read-mapping-keys-by-schema-tag-type``)."""
+    schema_inherited_types: bool
+    """So is every tag of a variant that inherits its tag field (``--read-allof-sites-by-their-schema``)."""
 
     def reading(self, inline_variants: InlineVariantTags, union_written: UnionWrittenTags) -> TagReading:
         return TagReading(
-            inline_variants, union_written, self.enum_member_tags, {}, self.every_value, self.schema_key_types
+            inline_variants,
+            union_written,
+            self.enum_member_tags,
+            {},
+            self.every_value,
+            self.schema_key_types,
+            self.schema_inherited_types,
         )
 
 
@@ -664,7 +673,8 @@ class TagReading:
     ``TagPlan.merged_variant_tags`` reads it, ``every_value`` tells that a variant a mapping names takes the other
     values of its tag field too (``--use-unmapped-variant-tag-values``), and ``schema_key_types`` that mapping keys are
     read against the type the schema declares for the tag field, also where a union wrote it
-    (``--read-mapping-keys-by-schema-tag-type``).
+    (``--read-mapping-keys-by-schema-tag-type``). ``schema_inherited_types`` tells that of every tag of a variant that
+    has no tag field of its own (``--read-allof-sites-by-their-schema``).
     """
 
     inline_variants: InlineVariantTags
@@ -673,17 +683,11 @@ class TagReading:
     merged_tags: MergedVariantTags
     every_value: bool
     schema_key_types: bool
+    schema_inherited_types: bool
 
     def with_merged(self, merged_tags: MergedVariantTags) -> TagReading:
         """Return the reading with the variants read with ``merged_tags`` ahead of their tag fields."""
-        return TagReading(
-            self.inline_variants,
-            self.union_written,
-            self.enum_member_tags,
-            merged_tags,
-            self.every_value,
-            self.schema_key_types,
-        )
+        return replace(self, merged_tags=merged_tags)
 
 
 @final
@@ -952,10 +956,13 @@ def _declared_type(
     have written as its ``Literal``, else the nearest one it inherits from a schema, of an ancestor whose tag field no
     union wrote (``_declared_tag_field``). Under ``--read-mapping-keys-by-schema-tag-type`` it is the type the
     variant's own tag field, else the nearest inherited one, declared before any union wrote it
-    (``TagPlan.union_written``), so the variant reads alike whichever union writes the field first.
+    (``TagPlan.union_written``), so the variant reads alike whichever union writes the field first. Under
+    ``--read-allof-sites-by-their-schema`` a variant without a tag field of its own reads the inherited one so too: the
+    ``Literal`` a union wrote there holds the tags of the ancestor, not what the variant may carry.
     """
     enum_member_tags = reading.enum_member_tags
-    row: TagTypeRow = "schema-type" if reading.schema_key_types else "legacy-tag-type-from-earlier-union"
+    inherits = reading.schema_inherited_types and next(_own_tag_fields(variant, field_name, mode), None) is None
+    row: TagTypeRow = "schema-type" if reading.schema_key_types or inherits else "legacy-tag-type-from-earlier-union"
     if row == "legacy-tag-type-from-earlier-union":
         tag_field = _declared_tag_field(
             variant, field_name, mode, property_name=property_name, union_written=reading.union_written
@@ -1162,11 +1169,12 @@ class UnionView:
     def inherited_enum(self, variant: DataModel) -> Enum | None:
         """Return the Enum typing the tag field a variant inherits (``_inherited_tag_enum``).
 
-        Under ``--read-mapping-keys-by-schema-tag-type`` an ancestor whose tag field a union wrote gives the Enum that
-        typed the field before the write (``TagPlan.union_written``), so the tag field written for the variant is
-        typed alike whichever union writes the ancestor's first.
+        Under ``--read-mapping-keys-by-schema-tag-type`` and ``--read-allof-sites-by-their-schema`` an ancestor whose
+        tag field a union wrote gives the Enum that typed the field before the write (``TagPlan.union_written``), so the
+        tag field written for the variant is typed alike whichever union writes the ancestor's first.
         """
-        written = self.reading.union_written if self.reading.schema_key_types else {}
+        by_schema = self.reading.schema_key_types or self.reading.schema_inherited_types
+        written = self.reading.union_written if by_schema else {}
         return _inherited_tag_enum(variant, self.names.field_name, self.mode, (self.names.property_name, written))
 
 

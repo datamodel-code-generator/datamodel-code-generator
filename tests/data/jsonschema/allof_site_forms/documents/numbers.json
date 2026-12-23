@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Numbers",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/Item"
+  },
+  "$defs": {
+    "Item": {
+      "type": "integer"
+    }
+  }
+}

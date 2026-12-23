@@ -1029,6 +1029,25 @@ def ref_site_reference(parser: SchemaRefsHost, site: SchemaSite[JsonSchemaObject
     return known[0] if known[1] == dump else None
 
 
+def alias_target(parser: SchemaRefsHost, ref: str) -> str:
+    """Return the reference a chain of aliases from ``ref`` ends at, ``ref`` itself when it names no alias.
+
+    An alias is a schema that is a ``$ref`` beside annotations only (``has_ref_with_schema_keywords`` false): it is
+    the same schema as its target in every output form, unless an ``x-python-import`` types its references by the
+    class it imports. A reference the chain has passed stops it.
+    """
+    seen = {ref_path(parser, ref)}
+    while (
+        (target := load_ref_schema_object(parser, ref)).ref
+        and not target.has_ref_with_schema_keywords
+        and "x-python-import" not in target.extras
+        and (path := ref_path(parser, target.ref)) not in seen
+    ):
+        seen.add(path)
+        ref = target.ref
+    return ref
+
+
 @contextmanager
 def all_of_site(
     parser: SchemaRefsHost, sites: list[AllOfSite], obj: JsonSchemaObject, in_progress: set[str], *, unowned: bool

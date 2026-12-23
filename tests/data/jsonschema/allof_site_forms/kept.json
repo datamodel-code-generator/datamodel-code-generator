@@ -1022,6 +1022,124 @@
           "type": "string"
         }
       ]
+    },
+    "note_beside_union": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "note"
+      ],
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Spot"
+        },
+        {
+          "$ref": "#/$defs/Area"
+        }
+      ]
+    },
+    "lines": {
+      "allOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "allOf": [
+              {
+                "anyOf": [
+                  {
+                    "maxLength": 1
+                  },
+                  {
+                    "minLength": 101
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "maxLength": 2
+                  },
+                  {
+                    "minLength": 102
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "maxLength": 3
+                  },
+                  {
+                    "minLength": 103
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "maxLength": 4
+                  },
+                  {
+                    "minLength": 104
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "items": {
+            "allOf": [
+              {
+                "anyOf": [
+                  {
+                    "maxLength": 5
+                  },
+                  {
+                    "minLength": 105
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "maxLength": 6
+                  },
+                  {
+                    "minLength": 106
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "maxLength": 7
+                  },
+                  {
+                    "minLength": 107
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "maxLength": 8
+                  },
+                  {
+                    "minLength": 108
+                  }
+                ]
+              }
+            ]
+          },
+          "maxItems": 3
+        }
+      ]
     }
   },
   "$defs": {
@@ -1263,6 +1381,31 @@
             3
           ]
         }
+      ]
+    },
+    "Point": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "x"
+      ]
+    },
+    "Spot": {
+      "$ref": "#/$defs/Point"
+    },
+    "Area": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "width"
       ]
     }
   }

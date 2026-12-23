@@ -81,7 +81,7 @@ class Record(BaseModel):
     reply: Annotated[EmailStr | int | None, Field(description='Where to reply.')] = None
     replies: list[EmailStr | int | None] | None = None
     reply_by_key: dict[str, EmailStr | int | None] | None = None
-    reply_or_boolean: EmailStr | int | bool | None = None
+    reply_or_boolean: bool | EmailStr | int | None = None
     stop_named: Annotated[Literal['red'] | None, Field(description='Only red.')] = None
     stop: Annotated[Literal['red'] | None, Field(description='Only red.')] = None
     stops: list[Literal['red']] | None = None

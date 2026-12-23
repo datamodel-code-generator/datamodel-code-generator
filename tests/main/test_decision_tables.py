@@ -38,7 +38,7 @@ if TYPE_CHECKING:
     from tests.main.shape_families.verdict import Batch
 
 TABLES: Final[Mapping[str, ModuleType]] = {module.TABLE: module for module in (constraints, nulls, spellings, tags)}
-STATED_BOUND: Final = {"constraints": 540, "nulls": 156, "spellings": 1008, "tags": 176}
+STATED_BOUND: Final = {"constraints": 540, "nulls": 156, "spellings": 1440, "tags": 176}
 """The number of rows of each table, as the module docstring of the table states it."""
 Tier = Literal["pr", "all"]
 

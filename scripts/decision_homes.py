@@ -270,6 +270,23 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
     ),
     DecisionHome(
         decision=(
+            "what a schema made of parts says under `--read-allof-sites-by-their-schema`: the alternatives that its "
+            "`$ref`, its allOf members, its unions and its own keywords leave together, written as one plain schema "
+            "that every position reads; which `$ref` or member that schema still is; what the parts say that no type "
+            "checks, which a warning names; and the sites that keep their form (they need a model, no value meets "
+            "their parts, or the output cannot hold the plain schema)"
+        ),
+        homes=(
+            Home("parser/_site.py", "plain_site"),
+            Home("parser/_site.py", "_conjoin"),
+        ),
+        core=(
+            "`parser/_site.py`: `plain_site`; `_conjoin`, where the parts meet, by the intersection of "
+            "`parser/_intersection.py`"
+        ),
+    ),
+    DecisionHome(
+        decision=(
             "where a schema object's null comes from (a `type` of null or a `type` list holding null, an "
             "`anyOf`/`oneOf` member typed null, `nullable`, a null `enum` value) and what each L1 site reads from it; "
             "OpenAPI passes `nullable` under `--strict-nullable` as a fact (a marker the first `_get_data_type` call "
