@@ -1,0 +1,21 @@
+[[change]]
+id = "quote-moved-classes-by-their-key"
+category = "crash-fix"
+title = "Names in _internal.py are quoted before a class that moved there from another module"
+summary = 'In modular output, modules that import each other have their models written together in _internal.py. A type alias there, a root model, or a TypedDict in the functional form could name a class of another module before that class is defined, without quotes (Labels: TypeAlias = list[Label]), so the package failed at import. The name is now quoted (list["Label"]) and the package imports, unless --reuse-model also left it importing a class that no longer exists (#8382). This shows most with --reuse-model, where two equal schemas become a class and an empty subclass of it, but it can happen without any option. It can happen with every output type. Packages that import today do not change. Not covered: with --disable-future-imports, an annotation in a class body that names a class defined later in _internal.py can still be written without quotes. Such a module works on Python 3.14 and fails at import on earlier versions, as before.'
+refs = ["#8404"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/jsonschema/main_jsonschema/reused_model_moved_into_internal[dataclasses.dataclass].payloads.txt",
+    "main/jsonschema/main_jsonschema/reused_model_moved_into_internal[dataclasses.dataclass]/",
+    "main/jsonschema/main_jsonschema/reused_model_moved_into_internal[msgspec.Struct].payloads.txt",
+    "main/jsonschema/main_jsonschema/reused_model_moved_into_internal[msgspec.Struct]/",
+    "main/jsonschema/main_jsonschema/reused_model_moved_into_internal[pydantic_v2.BaseModel].payloads.txt",
+    "main/jsonschema/main_jsonschema/reused_model_moved_into_internal[pydantic_v2.BaseModel]/",
+    "main/jsonschema/main_jsonschema/reused_model_moved_into_internal[pydantic_v2.dataclass].payloads.txt",
+    "main/jsonschema/main_jsonschema/reused_model_moved_into_internal[pydantic_v2.dataclass]/",
+    "main/jsonschema/main_jsonschema/reused_model_moved_into_internal[typing.TypedDict].payloads.txt",
+    "main/jsonschema/main_jsonschema/reused_model_moved_into_internal[typing.TypedDict]/",
+]

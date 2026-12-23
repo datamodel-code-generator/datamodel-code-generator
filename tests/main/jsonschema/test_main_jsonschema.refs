@@ -8402,6 +8402,17 @@ named	main/jsonschema/main_jsonschema/reuse_scope_tree_shared_module_name[named]
 	main/jsonschema/main_jsonschema/reuse_scope_tree_typeddict/
 [test_main_jsonschema_reuse_scope_tree_warning]
 	main/jsonschema/main_jsonschema/reuse_scope_tree_warning/
+[test_main_jsonschema_reused_model_moved_into_internal]
+dataclasses.dataclass	main/jsonschema/main_jsonschema/reused_model_moved_into_internal[dataclasses.dataclass].payloads.txt
+dataclasses.dataclass	main/jsonschema/main_jsonschema/reused_model_moved_into_internal[dataclasses.dataclass]/
+msgspec.Struct	main/jsonschema/main_jsonschema/reused_model_moved_into_internal[msgspec.Struct].payloads.txt	= main/jsonschema/main_jsonschema/reused_model_moved_into_internal[dataclasses.dataclass].payloads.txt
+msgspec.Struct	main/jsonschema/main_jsonschema/reused_model_moved_into_internal[msgspec.Struct]/
+pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/reused_model_moved_into_internal[pydantic_v2.BaseModel].payloads.txt	= main/jsonschema/main_jsonschema/reused_model_moved_into_internal[dataclasses.dataclass].payloads.txt
+pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/reused_model_moved_into_internal[pydantic_v2.BaseModel]/
+pydantic_v2.dataclass	main/jsonschema/main_jsonschema/reused_model_moved_into_internal[pydantic_v2.dataclass].payloads.txt	= main/jsonschema/main_jsonschema/reused_model_moved_into_internal[dataclasses.dataclass].payloads.txt
+pydantic_v2.dataclass	main/jsonschema/main_jsonschema/reused_model_moved_into_internal[pydantic_v2.dataclass]/
+typing.TypedDict	main/jsonschema/main_jsonschema/reused_model_moved_into_internal[typing.TypedDict].payloads.txt
+typing.TypedDict	main/jsonschema/main_jsonschema/reused_model_moved_into_internal[typing.TypedDict]/
 [test_main_jsonschema_root_model_default_value]
 	main/jsonschema/main_jsonschema/root_model_default_value.py
 [test_main_jsonschema_root_model_default_value_branches]
