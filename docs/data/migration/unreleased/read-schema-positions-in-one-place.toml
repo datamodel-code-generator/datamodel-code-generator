@@ -7,12 +7,15 @@ With the option one function reads a schema at every position, so a value gets t
 without allOf where 0.116.0 still typed it by its position. Without the option no output changes, and no preset sets it.
 
   - Every position: the keywords beside an `anyOf`, a `oneOf` or a `$ref` meet each member. An enum narrowed by a \
-bound, a pattern or another enum lists the values left, under their names. Of two patterns that no single regular \
-expression checks, the first one is checked and a warning names the other.
+bound, a pattern or another enum lists the values left, under their names. One narrowed by a `const` is the `Literal` \
+of that value, as with a preset; without one 0.116.0 wrote an enum class with one member (`class Stop(Enum)`), which is \
+gone, or for a named definition is now a root model of the `Literal`, so `Stop.red` no longer exists. Of two patterns \
+that no single regular expression checks, the first one is checked and a warning names the other.
   - Properties: one that several parts or generations of a definition declare is read as all its declarations \
 together, and a null counts where the property is required. Annotations of the members, such as `xml`, reach the field. \
 So does a `default`; one that its type refuses fails where the field is left out. Under \
-`--allof-merge-mode constraints` a subclass still leaves the default and the examples to its parent.
+`--allof-merge-mode constraints` a subclass leaves the default and the examples to its parent, where 0.116.0 repeated \
+the examples, and a default that the parent has from a `$ref`.
   - Nullable references: `nullable: true` beside an allOf of a `$ref`, or in a member without a `type`, makes the \
 reference nullable at every position. With a preset it is `Score | None`, whose value is a `Score`, where 0.116.0 wrote \
 the value of `Score` in place (`int | None`).
