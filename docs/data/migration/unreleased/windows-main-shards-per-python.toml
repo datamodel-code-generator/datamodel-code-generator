@@ -1,9 +1,0 @@
-[[change]]
-id = "windows-main-shards-per-python"
-category = "harness"
-title = "The main runs split Python 3.14 on Windows into seven shards and 3.15 into eight"
-summary = "The stored CI matrix moves one Windows shard of the main runs from Python 3.15 to 3.14, whose shards were the slowest; the package writes the same output."
-refs = ["#8324"]
-covers = [
-    "ci_workflow/workflow_matrix_and_coverage_contract.txt",
-]

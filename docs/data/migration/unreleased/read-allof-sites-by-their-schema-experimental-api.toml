@@ -1,7 +1,0 @@
-[[change]]
-id = "read-allof-sites-by-their-schema-experimental-api"
-extends = "read-allof-sites-by-their-schema-api"
-refs = ["#8444"]
-covers = [
-    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
-]

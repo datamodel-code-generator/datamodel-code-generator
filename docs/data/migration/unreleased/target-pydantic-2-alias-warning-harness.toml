@@ -1,9 +1,0 @@
-[[change]]
-id = "target-pydantic-2-alias-warning-harness"
-category = "harness"
-title = "Add regression test for target-2 omitted-constraint warning"
-summary = "Generated model output for target_pydantic_2_omitted_unique_items_still_warns exercises a target-2 union alias whose uniqueItems constraint is omitted and still warns."
-refs = ["#8070"]
-covers = [
-    "main/jsonschema/target_pydantic_2_alias_warning/target_pydantic_2_omitted_unique_items_still_warns.py",
-]

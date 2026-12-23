@@ -1,0 +1,182 @@
+# The changes of 0.116.0, moved from docs/data/migration/unreleased/ when the release was stamped.
+
+[[change]]
+id = "asyncapi-2-operation-bindings-and-traits"
+category = "experimental"
+title = "AsyncAPI 2 operations give models for the schemas in their bindings and traits"
+summary = "The schemas in the `bindings` and `traits` of an AsyncAPI 2 `publish` or `subscribe` operation, such as the Kafka `groupId` and `clientId`, get models, as those of an AsyncAPI 3 operation do: a `groupId` in the `subscribe` operation of the channel `orders` gives `OrdersSubscribeKafkaGroupId`, and a `clientId` in one of its traits `OrdersSubscribeTraitKafkaClientId`. Before, only the message of the operation was read, and a document whose operations have no message stopped with an error. The new classes come after the others, and every class generated before keeps its name and fields, with one exception: where such a binding refers to a schema with a `discriminator` and no message does, the new class reads it as a union of its subtypes, and each subtype gets the discriminator property as a `Literal` of its name, so it rejects a payload that leaves the property out or gives another value. Where such a field is no schema, such as `groupId: my-group`, the bindings and traits of that operation are left out with a warning, and so is a schema of them that cannot be read, such as one that refers to a missing file or a host that does not answer, or one that is invalid inside: a run that finished before still finishes. A reference to another host in them is fetched as one in a message is, with `--http-headers`. A generated client gains the channels it left out, with a warning, because the HTTP binding of such an operation had no model or a trait of it is in another document; where such a channel and a later one give the same method name, the later one gets the number. `--recommend-options` counts the new schemas too."
+refs = ["#8325"]
+decision = ["#8325"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["input-format.asyncapi"], input_file_types = ["asyncapi"] }
+
+[[change]]
+id = "collapsed-roots-that-stay-written-keep-their-imports"
+category = "crash-fix"
+title = "A collapsed root model that stays in its module keeps its imports"
+summary = "With --collapse-root-models and modular output, a root model that every user inlined can stay in its module, for example when another schema subclasses a class an x-python-import names. Its imports were removed all the same, so a root of a customTypePath class written as RootModel[Any] under --use-root-model-any-for-custom-type-path named Any and ConfigDict without importing them and the module failed at import. The imports stay now; no other line changes."
+refs = ["#8327", "#8252"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+
+[[change]]
+id = "keep-allof-member-annotations-api"
+category = "api"
+title = "Config field for --keep-allof-member-annotations"
+summary = "The option adds its config field keep_allof_member_annotations (default False) to the generate config and the parser config. Nothing is removed or changed."
+refs = ["#8374"]
+decision = ["#8374"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.config.GenerateConfig", "datamodel_code_generator.generate"] }
+
+[[change]]
+id = "keep-deprecated-root-models-usable"
+category = "decided-change"
+title = "A deprecated root model accepts its values"
+summary = "A named schema with `deprecated: true` that becomes a Pydantic v2 root model was written with `Field(..., deprecated=True)` on its `root`, and Pydantic refuses every value of such a model with `AttributeError: root`, also in a field of that type. The deprecation is now written as `json_schema_extra={'deprecated': True}`, which the JSON Schema of the model shows the same way, and the values the schema allows are accepted. Deprecated fields of other models are written as before."
+refs = ["#8377", "#8378"]
+decision = ["#8378"]
+kind = "default-output"
+action = "review"
+keep = { note = "Nothing restores the old output: it refused every value." }
+source = "release-note"
+
+[[change]]
+id = "msgspec-refused-formats-warning"
+category = "notice"
+title = "msgspec output warns about formats whose values msgspec does not read"
+summary = "Some formats select a type that msgspec does not read from the JSON type of the schema: a number of format date-time or time is str (datetime or time with --output-datetime-class datetime), a number of format time-delta is timedelta, and a string of format integer or unixtime is int. The run now warns once for each such type and format. The warning names the first schema that has them, such as invoice.json#/properties/issued, and the --type-mappings entry that writes the type without its format, such as integer+date-time=integer. The generated models are the same."
+refs = ["#8394", "#8395"]
+source = "release-note"
+kind = "warning"
+action = "warn"
+
+[[change]]
+id = "msgspec-warns-about-enum-values-it-refuses"
+category = "notice"
+title = "msgspec output warns about list and object enum values and about an int enum beside a number"
+summary = "msgspec skips the list and object values of an Enum, so an enum whose other values are all str or all int decodes but refuses them; a warning names the enum and the first such value. msgspec also sends every JSON integer to an Enum of int values in a union that holds float too, so an integer that is not one of its values is refused although float admits it; the warning given for an int Literal there is given for the Enum. The bounds of the number are not read. The generated models do not change."
+refs = ["#8400", "#8403"]
+source = "release-note"
+kind = "warning"
+action = "none"
+
+[[change]]
+id = "read-allof-sites-by-their-schema-api"
+category = "api"
+title = "Config field for --read-allof-sites-by-their-schema"
+summary = "The option adds its config field read_allof_sites_by_their_schema (default False) to the generate config and the parser config. Nothing is removed or changed."
+refs = ["#8376"]
+decision = ["#8376"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.config.GenerateConfig", "datamodel_code_generator.generate"] }
+
+[[change]]
+id = "read-allof-sites-by-their-schema-server-listing"
+category = "experimental"
+title = "The experimental features a server generation lists include --read-allof-sites-by-their-schema"
+summary = "--list-experimental beside --generate-server lists the cli-option.read-allof-sites-by-their-schema entry like every other listing of the registry."
+refs = ["#8444"]
+kind = "experimental"
+action = "none"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-server"] }
+
+[[change]]
+id = "read-allof-sites-by-their-schema-warning"
+category = "notice"
+title = "Turning off an option that --read-allof-sites-by-their-schema turns on warns"
+summary = "--read-allof-sites-by-their-schema turns on seven options. One of them that is turned off beside it stays on, and the run warns once for each, naming the option that turns it on and that --no-read-allof-sites-by-their-schema turns both off. A preset that sets --intersect-combined-schema-keywords turns --intersect-allof-keywords on too, so beside it that warning names both options and the two arguments that turn all of them off."
+refs = ["#8376"]
+source = "release-note"
+kind = "warning"
+action = "warn"
+
+[[change]]
+id = "recursive-allof-sites-name-their-model"
+category = "crash-fix"
+title = "An `allOf` that a schema it merges holds again names its own model there"
+summary = "An `allOf` merges the schemas its `$ref` members name. Where one of them leads back to the `allOf`, such as map values `{allOf: [{$ref: Section}, {minProperties: 1}]}` inside `Section`, a property merged from two references that share a property, or array items of that kind, the merged schema holds the `allOf` again, and every copy was merged anew until the run failed with a `RecursionError` or did not end. Map values, pattern values and union members of this form failed under `--intersect-merged-allof-members` and the dated presets that turn it on; properties and array items merged from two references, and a property its own `allOf` redeclares, failed in the default options too. The copy now names the model built for the `allOf`. Schemas that generated before give the same output."
+refs = ["#8375"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+
+[[change]]
+id = "recursive-allof-sites-reach-warnings"
+category = "notice"
+title = "Schemas with an `allOf` that its merged schema holds again can reach the warnings of a finished run"
+summary = "Generation of these schemas stopped before it reached the warnings that follow parsing. Runs that now succeed give the existing warnings that apply to their output, such as the notice that the default formatters will change, the type aliases msgspec cannot decode, a class that names its own type alias and numbered class names. Runs that already succeeded keep the same warnings."
+refs = ["#8375"]
+kind = "warning"
+action = "warn"
+source = "release-note"
+
+[[change]]
+id = "root-model-any-for-python-import-classes-import"
+category = "crash-fix"
+title = "A root model of an x-python-import class imports with --use-root-model-any-for-custom-type-path"
+summary = "With --use-root-model-any-for-custom-type-path, which the dated presets since 20261128 set, a Pydantic v2 RootModel whose root holds a class an x-python-import names that Pydantic does not build, such as logging.Logger or a plain class of the user's package, was written as RootModel[<class>] and failed at import. It is now RootModel[Any] with arbitrary_types_allowed=True and the class on root, as a root of a customTypePath class is, so the module imports and the root accepts an instance of the class. Under --use-root-model-type-alias a map root stays an alias unless --keep-constrained-map-roots-as-classes is set too. Class names and field names are the same."
+refs = ["#8327", "#8252"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+
+[[change]]
+id = "root-model-any-for-python-import-classes"
+category = "decided-change"
+title = "--use-root-model-any-for-custom-type-path also takes the classes an x-python-import names"
+summary = "With --use-root-model-any-for-custom-type-path, which the dated presets since 20261128 set, a Pydantic v2 RootModel whose root holds a class an x-python-import names (the class itself, an array, a map, a union or a nullable of it) is now written as RootModel[Any] with arbitrary_types_allowed=True and the class on root, as a customTypePath class already is. Before, such a root was RootModel[<class>] and the module failed at import for a class Pydantic does not build, such as logging.Logger. A root of a class Pydantic builds, such as an enum or a Pydantic model of the user's package, takes the same form: its name, fields and parsed values stay, its base changes from RootModel[<class>] to RootModel[Any], and under --use-root-model-type-alias it becomes a class instead of an alias. The classes the generator writes itself (datetime, Decimal, UUID and the typing forms) and the imports --input-model writes keep their roots. Without the option nothing changes."
+refs = ["#8327", "#8252"]
+decision = ["#8327"]
+kind = "default-output"
+action = "keep"
+source = "release-note"
+keep = { flags = ["--no-use-root-model-any-for-custom-type-path"], note = "The flag also keeps the roots of customTypePath classes as RootModel[<class>]." }
+
+[[change]]
+id = "target-pydantic-2-alias-warning"
+category = "notice"
+kind = "warning"
+action = "none"
+source = "release-note"
+title = "Do not emit a false dropped-constraint warning on target-2 type aliases"
+summary = "When --target-pydantic-version 2 keeps parsed constraints on a TypeAliasBase body for compatibility, constrain_fields_by_their_reference_sites now checks field.written_constraints instead of own so it does not emit a false 'Pydantic does not take ...; generated without' warning while keeping warnings for constraints that are omitted."
+refs = ["#8070"]
+
+[[change]]
+id = "xsd-anchor-single-pattern"
+category = "experimental"
+kind = "experimental"
+action = "review"
+title = "Single XML Schema xs:pattern facets are anchored at both ends"
+summary = "Across XML Schema and AsyncAPI inputs with embedded XSD schemas, a single supported `xs:pattern` facet (and duplicate identical `xs:pattern` facets) is now emitted as `\\A(?:...)$` with unescaped XSD literal `^` and `$` outside character classes escaped (`\\^`, `\\$`) instead of an unanchored regex, matching the whole value as XML Schema requires while staying on Pydantic v2's default Rust regex engine (compatible with `--untrusted-input` and `--target-pydantic-version 2`) and `msgspec.Meta`. Under Pydantic's default Rust `regex` engine, `\\A(?:...)$` rejects a trailing `\\n`, whereas under Python's `re` engine (`msgspec.Meta` or models where another field selects `regex_engine=\"python-re\"`), `$` matches before a trailing `\\n`. Top-level alternation inside a single facet is grouped (`\\A(?:[A-Z]{2}|[0-9]{3})$`), non-XSD leading inline flags such as `(?i)...` that cannot compile inside `(?:...)` are treated as unsupported, and restriction chains that combine distinct base and derived patterns unwrap the outer anchor before combining so patterns are never double-anchored. The literal `^` and `$` are escaped in every supported facet, so a pattern that combines distinct facets of one restriction, or a base facet with a derived one, changes too: a facet `^abc` beside another one accepted `abc` before and now accepts only `^abc`, as XML Schema reads it, and a `$` in it is a dollar sign."
+affects = { experimental = ["input-format.xmlschema", "input-format.asyncapi"], input_file_types = ["xmlschema", "asyncapi"] }
+before = "class Code(RootModel[constr(pattern=r'[A-Z]{3}')]):"
+after = "class Code(RootModel[constr(pattern=r'\\A(?:[A-Z]{3})$')]):"
+keep = { note = "Nothing restores the old unanchored pattern: XML Schema pattern facets match the whole value." }
+refs = ["#7884", "#8351"]
+decision = ["#7884"]
+source = "release-note"
+
+[[change]]
+id = "xsd-extension-fold-repeated-elements"
+category = "experimental"
+kind = "experimental"
+action = "review"
+title = "An XML Schema extension that redeclares a base element folds its base declarations into one list field"
+summary = "Across XML Schema and AsyncAPI inputs with embedded XSD schemas, when an XML Schema `xs:extension` declares an element with the same XML expanded name as an element declared in its base `xs:extension` chain (stopping at `xs:restriction` and honoring `xs:redefine`), the derived class previously inherited from the base class and kept one single-value field, rejecting valid documents that carry both values. The derived class now folds the base chain's elements, attributes, open content, and mixed content into one flat class and folds redeclared elements into one list field with combined occurrence bounds, as repeated declarations in one content model already do (`item: list[str] = Field(..., max_length=2, min_length=2)`). Extensions that do not redeclare any element from their base chain keep subclass inheritance unchanged."
+affects = { experimental = ["input-format.xmlschema", "input-format.asyncapi"], input_file_types = ["xmlschema", "asyncapi"] }
+before = "class Root(Base):\n    other: str\n    item: str"
+after = "class Root(BaseModel):\n    item: list[str] = Field(..., max_length=2, min_length=2)\n    other: str"
+keep = { note = "Nothing restores the old subclass field: it held only one of the values a valid document carries." }
+refs = ["#7912"]
+decision = ["#7912"]
+source = "release-note"
