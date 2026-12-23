@@ -17,7 +17,6 @@ from datamodel_code_generator._client.caching import plan_caches
 from datamodel_code_generator._client.channels import channel_protocols, directed
 from datamodel_code_generator._client.codec_plan import plan_client_codecs
 from datamodel_code_generator._client.config import OPTION_PREFIX, ClientGenerationConfig
-from datamodel_code_generator._client.fields import plan_fields
 from datamodel_code_generator._client.model_facts import ModelFacts
 from datamodel_code_generator._client.pagination import _Pages, plan_pagination
 from datamodel_code_generator._client.plan import (
@@ -25,6 +24,7 @@ from datamodel_code_generator._client.plan import (
     encoding_header_uses,
     form_uses,
     part_uses,
+    plan_fields,
     plan_uses,
     style_uses,
 )

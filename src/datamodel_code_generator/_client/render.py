@@ -24,7 +24,6 @@ from datamodel_code_generator._client._compiled_templates import tools as tools_
 from datamodel_code_generator._client._compiled_templates import types as types_template
 from datamodel_code_generator._client.caching import CacheSpec
 from datamodel_code_generator._client.codec_render import render_model_bindings
-from datamodel_code_generator._client.docstrings import sections
 from datamodel_code_generator._client.facade import Attribute, Lazy, Subclass, facade_module, name_set
 from datamodel_code_generator._client.naming import (
     CLIENT_KEYWORDS,
@@ -42,7 +41,7 @@ from datamodel_code_generator._client.naming import (
     response_alias,
     twin_name,
 )
-from datamodel_code_generator._client.plan import member_parts, reachable, success_media, success_response
+from datamodel_code_generator._client.plan import member_parts, reachable, sections, success_media, success_response
 from datamodel_code_generator._client.polling import STATES, PollingSpec
 from datamodel_code_generator._client.protocols import (
     COUNTED_CONTINUATIONS,
