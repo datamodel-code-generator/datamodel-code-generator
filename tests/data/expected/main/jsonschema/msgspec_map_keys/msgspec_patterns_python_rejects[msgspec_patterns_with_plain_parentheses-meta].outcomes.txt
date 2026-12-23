@@ -1,0 +1,3 @@
+document: accepted
+key without its hyphen: rejected
+key the class refuses: rejected

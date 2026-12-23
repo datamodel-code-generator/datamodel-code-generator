@@ -442,7 +442,7 @@ class DataModelField(DataModelFieldBase):
         return (
             isinstance(pattern, str)
             and self._python_engine_builds()
-            and python_rejects(pattern, self.target_version_key(self.data_type))
+            and (python_rejects(pattern) or python_rejects(pattern, self.target_version_key(self.data_type)))
         )
 
     def _python_engine_builds(self) -> bool:

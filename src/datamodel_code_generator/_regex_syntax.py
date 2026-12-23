@@ -771,19 +771,23 @@ def python_rejects(pattern: str, written_for: tuple[int, int] | None = None) -> 
 
     A pattern as an output writes it for the target Python ``written_for`` is also rejected for what joining patterns
     makes of ones that compile alone: a group name used twice (``(?P<k>a)|(?P<k>b)``) and, from 3.11 on, flags for the
-    whole pattern after its start (``^x|(?i)y``), where only comments and other such groups may come before them.
+    whole pattern after its start (``^x|(?i)y``), where only comments and other such groups may come before them. Only
+    there a parenthesis in a class or after a backslash (``\(?-a``) opens no flag group: releases leave the pattern of a
+    string with one out, which would check more values otherwise.
     """
     if _compiled(_VERBOSE_FLAG_GROUP).search(pattern) is not None:
         return False
+    parts = [*_compiled(_PYTHON_GRAMMAR_PART).finditer(pattern)]
+    flags = _compiled(_PYTHON_REJECTED_FLAGS)
+    flag_groups = range(len(pattern)) if written_for is None else [part.start() for part in parts if part["open"]]
     rejected = (
         _class_escape_ranges(pattern, rust=False)
-        or _compiled(_PYTHON_REJECTED_FLAGS).search(pattern) is not None
+        or any(flags.match(pattern, at) for at in flag_groups)
         or any(escape[1] in _PYTHON_REJECTED_ESCAPES or escape[1:] in _BRACED_CODES for escape in _escapes(pattern))
         or _python_grammar_rejects(pattern)
     )
     if rejected or written_for is None:
         return rejected
-    parts = [*_compiled(_PYTHON_GRAMMAR_PART).finditer(pattern)]
     names = [part["name"] for part in parts if part["name"] is not None]
     late = dropwhile(bool, (part["skipped"] for part in parts))
     return len(names) > len({*names}) or (

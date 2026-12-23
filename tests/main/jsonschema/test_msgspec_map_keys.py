@@ -93,6 +93,11 @@ PATTERNS_PYTHON_REJECTS = {
         "key propertyNames rejects": {"ports": {"port-1": 1}},
         "word": {"word": "b"},
     },
+    "msgspec_patterns_with_plain_parentheses": {
+        "document": {"offsets": {"offset(-value)": 1, "offset-value": 2}, "codes": {"-(?A": 3}},
+        "key without its hyphen": {"offsets": {"offset(value)": 1}},
+        "key the class refuses": {"codes": {"-b": 1}},
+    },
 }
 
 
@@ -102,6 +107,7 @@ PATTERNS_PYTHON_REJECTS = {
         ("msgspec_map_key_patterns_python_rejects", "meta"),
         ("msgspec_patterns_with_late_flags", "released"),
         ("msgspec_patterns_with_late_flags", "meta"),
+        ("msgspec_patterns_with_plain_parentheses", "meta"),
     ],
 )
 def test_msgspec_patterns_python_rejects(
@@ -110,7 +116,8 @@ def test_msgspec_patterns_python_rejects(
     """Leave out the key pattern of a patternProperties map that Python's ``re`` rejects, as that of propertyNames.
 
     The pattern is read as the map writes it: two patterns that compile alone may set flags after the start once
-    joined, or use one group name twice. Python rejects such flags from 3.11 on, also in the pattern of a string. A map
+    joined, or use one group name twice. Python rejects such flags from 3.11 on, also in the pattern of a string; a
+    parenthesis after a backslash or in a class sets none, so its pattern stays. A map
     with propertyNames keeps their pattern and keys an enum types read no pattern. An allOf that writes no pattern stays
     without a warning. The values of a map without its pattern are written without their constraints, which
     hold only for the keys the pattern matches; the alias that holds them could be decoded alone and stays. The warning

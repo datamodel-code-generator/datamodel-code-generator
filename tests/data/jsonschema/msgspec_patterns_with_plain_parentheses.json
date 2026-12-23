@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Settings",
+  "description": "Patterns with a parenthesis and a question mark that open no group: after a backslash and in a class.",
+  "type": "object",
+  "properties": {
+    "offsets": {
+      "type": "object",
+      "patternProperties": {"^offset\\(?-value\\)?$": {"type": "integer"}},
+      "additionalProperties": false
+    },
+    "codes": {
+      "type": "object",
+      "patternProperties": {"^-[(?-a]+$": {"type": "integer"}},
+      "additionalProperties": false
+    }
+  }
+}
