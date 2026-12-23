@@ -44,4 +44,5 @@ target	main/run_paths/output_on_a_missing_root[target].txt
 command-line	main/run_paths/project_lock_update_from_a_subdirectory[command-line].txt
 generate	main/run_paths/project_lock_update_from_a_subdirectory[generate].txt	= main/run_paths/project_lock_update_from_a_subdirectory[command-line].txt
 [test_recommend_options_reads_no_custom_file_header]
-	main/run_paths/recommend_options_reads_no_custom_file_header.txt
+person.json	main/run_paths/recommend_options_reads_no_custom_file_header[person.json].txt
+schemas	main/run_paths/recommend_options_reads_no_custom_file_header[schemas].txt

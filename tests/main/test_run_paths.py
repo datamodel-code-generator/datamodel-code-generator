@@ -163,13 +163,17 @@ def test_custom_file_header_path_dev_stdin_reads_a_pipe(
     assert_output("".join(f"{line}\n" for line in sorted(first_lines)))
 
 
+@pytest.mark.parametrize("source", ["person.json", "schemas"])
 def test_recommend_options_reads_no_custom_file_header(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+    source: str, tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """`--recommend-options` generates its candidates without the custom file header, so its file may be missing."""
     monkeypatch.chdir(tmp_path)
+    for path in (Path("person.json"), Path("schemas", "person.json")):
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(PERSON.read_bytes())
     run_main_with_args([
-        *("--input", str(PERSON), "--input-file-type", "jsonschema", "--custom-file-header-path", "missing.txt"),
+        *("--input", source, "--input-file-type", "jsonschema", "--custom-file-header-path", "missing.txt"),
         *("--recommend-options", "full"),
     ])
     assert_output("".join(line for line in capsys.readouterr().out.splitlines(keepends=True) if "candidate" in line))

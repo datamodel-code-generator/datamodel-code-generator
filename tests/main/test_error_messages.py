@@ -988,6 +988,22 @@ def test_openapi_section_of_the_wrong_type_names_its_location(
     )
 
 
+def test_undecodable_custom_file_header_is_a_clean_cli_error(
+    output_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A custom file header that `--encoding` cannot decode is one clean error."""
+    header_path = tmp_path / "latin-1-header.txt"
+    header_path.write_bytes("# caf\u00e9\n".encode("latin-1"))
+    _run_error_case(
+        output_file,
+        DATA_PATH / "jsonschema" / "person.json",
+        "jsonschema",
+        capsys,
+        "Unable to read custom file header",
+        ["--custom-file-header-path", str(header_path)],
+    )
+
+
 @pytest.mark.parametrize("directory_input", [False, True])
 def test_missing_custom_file_header_is_a_clean_cli_error(
     output_file: Path,
