@@ -446,7 +446,6 @@ ini_options.filterwarnings = [
   "ignore:^.*`--validation` option is deprecated.*",
   "ignore:^.*`experimental string processing` has been included in `preview` and deprecated. Use `preview` instead..*",
   "ignore:^.*black doesn't support `experimental-string-processing` option for wrapping string literal in .*",
-  "ignore:^.*Dataclass .* has a field ordering conflict due to inheritance.*:UserWarning",
   "ignore:^.*Default formatters will change to builtin.*:FutureWarning",
   "ignore:^.*Field name `name` is duplicated on Pet.*",
   "ignore:^.* has a required field after a field with a default.*:UserWarning",
@@ -467,6 +466,7 @@ ini_options.filterwarnings = [
   "ignore:^Black/isort will become optional.*:FutureWarning",
   "ignore:^(Jinja2|Genson) will become optional.*:FutureWarning",
   "ignore:^Support for (Black|isort).*will end in a future release.*:FutureWarning",
+  "ignore:^The validators of --generate-schema-validators do not check these rules.*:UserWarning",
 ]
 ini_options.verbosity_assertions = 2
 ini_options.assert_helper_direct_assert_exempt_files = [

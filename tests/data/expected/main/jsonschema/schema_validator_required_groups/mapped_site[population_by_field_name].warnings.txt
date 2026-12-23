@@ -1,1 +1,2 @@
 The required-group checks of the site at order_site_rules.json#/properties/contact are not generated with --allow-population-by-field-name, an alias generator or --use-serialization-alias: the classes of its type take field names the check could not tell from the schema's.
+The validators of --generate-schema-validators do not check these rules of the schema, or only a part of them, so the models can accept values that the rules refuse: not at order_site_rules.json#/properties/contact.

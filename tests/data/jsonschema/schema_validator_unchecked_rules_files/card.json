@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Card",
+  "type": "object",
+  "properties": {"kind": {"type": "string"}, "limit": {"type": "integer"}, "owner": {"type": "string"}},
+  "dependentRequired": {"limit": ["owner"]},
+  "not": {"required": ["kind", "limit"]}
+}

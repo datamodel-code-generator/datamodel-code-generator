@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Checked",
+  "type": "object",
+  "properties": {
+    "a": {"type": "string"},
+    "b": {"type": "integer"},
+    "rows": {"type": "array", "items": {"type": "string"}, "contains": {"const": "x"}, "maxContains": 1},
+    "any": {"type": "array", "items": {"type": "string"}, "contains": true},
+    "env": {
+      "type": "object",
+      "properties": {"PATH": {"type": "string"}},
+      "propertyNames": {"pattern": "^[A-Z_]+$"},
+      "additionalProperties": {"type": "string"}
+    }
+  },
+  "propertyNames": {"type": "string"},
+  "not": {"required": ["a", "b"]},
+  "if": {"required": ["b"]},
+  "then": {"properties": {"b": {"minimum": 1}}},
+  "else": {"required": ["a"]}
+}

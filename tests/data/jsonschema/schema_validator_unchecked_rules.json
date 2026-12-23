@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shop",
+  "type": "object",
+  "properties": {
+    "card": {"$ref": "#/$defs/Card"},
+    "invoice": {"$ref": "#/$defs/Invoice"},
+    "parcel": {"$ref": "#/$defs/Parcel"},
+    "refund": {"$ref": "#/$defs/Refund"},
+    "coupon": {"$ref": "#/$defs/Coupon"},
+    "transfer": {"$ref": "#/$defs/Transfer"},
+    "contact": {"$ref": "#/$defs/Contact"},
+    "labels": {"$ref": "#/$defs/Labels"},
+    "window": {"$ref": "#/$defs/Window"}
+  },
+  "$defs": {
+    "Card": {
+      "type": "object",
+      "properties": {"number": {"type": "string"}, "cvc": {"type": "string"}},
+      "dependentRequired": {"number": ["cvc"]}
+    },
+    "Invoice": {
+      "type": "object",
+      "properties": {"iban": {"type": "string"}, "bic": {"type": "string"}},
+      "dependentRequired": {"iban": ["bic"]}
+    },
+    "Parcel": {
+      "type": "object",
+      "properties": {"street": {"type": "string"}, "city": {"type": "string"}},
+      "dependentRequired": {"street": ["city"]}
+    },
+    "Refund": {
+      "type": "object",
+      "properties": {"reason": {"type": "string"}, "amount": {"type": "integer"}},
+      "dependentRequired": {"reason": ["amount"]},
+      "dependentSchemas": {
+        "amount": {
+          "if": {"required": ["reason"]},
+          "then": {"properties": {"amount": {"minimum": 1}}},
+          "not": {"required": ["note"], "properties": {"note": {"const": ""}}}
+        }
+      }
+    },
+    "Coupon": {
+      "type": "object",
+      "properties": {"code": {"type": "string"}, "expired": {"type": "boolean"}},
+      "if": {"required": ["expired"], "properties": {"expired": {"const": true}}},
+      "then": false
+    },
+    "Transfer": {
+      "allOf": [
+        {"$ref": "#/$defs/Invoice"},
+        {
+          "if": {"required": ["bic"]},
+          "then": {"required": ["iban"], "properties": {"iban": {"pattern": "^DE"}}},
+          "else": {"required": ["purpose"]}
+        }
+      ],
+      "properties": {"purpose": {"type": "string"}}
+    },
+    "Contact": {
+      "type": "object",
+      "properties": {"mail": {"type": "string"}, "phone": {"type": "string"}},
+      "anyOf": [
+        {"required": ["mail"], "properties": {"mail": true}},
+        {"required": ["phone"], "properties": {"phone": true}}
+      ],
+      "not": {"required": ["mail", "phone"], "properties": {"phone": {"const": ""}}},
+      "patternProperties": {"^x-": {"type": "string"}}
+    },
+    "Labels": {
+      "type": "object",
+      "properties": {"color": {"type": "string"}},
+      "propertyNames": {"pattern": "^[a-z]+$"}
+    },
+    "Window": {
+      "type": "object",
+      "properties": {"open": {"type": "boolean"}, "hours": {"type": "integer"}},
+      "if": {"required": ["open"]},
+      "then": {
+        "required": ["hours"],
+        "if": {"required": ["night"]},
+        "then": {"required": ["guard"]}
+      },
+      "else": {"properties": {"hours": false}}
+    }
+  }
+}
