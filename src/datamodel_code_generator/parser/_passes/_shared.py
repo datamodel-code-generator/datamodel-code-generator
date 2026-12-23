@@ -32,7 +32,7 @@ from datamodel_code_generator._container_kinds import (
 )
 from datamodel_code_generator._graph import post_order, reach
 from datamodel_code_generator._graph_links import clear_parents
-from datamodel_code_generator._model_keys import REF_BRANCH_SCHEMA_KEY, model_key_of, ref_branch_schema_of
+from datamodel_code_generator._model_keys import model_key_of, ref_branch_schema_of
 from datamodel_code_generator._module_paths import (
     dotted_name,
     exact_import,  # noqa: F401  # Preserve the established _shared name.
@@ -1602,13 +1602,11 @@ def subclass_duplicate(
     builder = host._graph_builder
     host._merged_duplicates.setdefault(id(canonical), []).append(duplicate)
     inherited = duplicate.create_reuse_model(canonical.reference)
-    if host.config.read_allof_sites_by_their_schema and (branch := ref_branch_schema_of(duplicate.reference)):
-        inherited.reference.__dict__[REF_BRANCH_SCHEMA_KEY] = branch
     builder.redirect_model_reference_users(
         duplicate, users, inherited.reference, keeps_named=host.keep_reference_null_on_merged_models
     )
     builder.set_module_models(models, [inherited if model is duplicate else model for model in models])
-    builder.replace_model(duplicate, inherited)
+    builder.replace_model(duplicate, inherited, keeps_ref_branch=host.config.read_allof_sites_by_their_schema)
     settle_python_bases(host, inherited.reference)
     return inherited if model_key_of(canonical.reference) in host._recursion_facts["require_update"] else None
 

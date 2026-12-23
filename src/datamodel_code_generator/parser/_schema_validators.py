@@ -74,9 +74,10 @@ from datamodel_code_generator.parser._intersection import (
 from datamodel_code_generator.parser._naming import composed_name
 from datamodel_code_generator.parser._object_maps import (
     ObjectMapsHost,
+    held_value_site,
     is_direct_key_schema,
-    parse_held_value,
     typed_extra_field_schema,
+    with_item_null,
 )
 from datamodel_code_generator.parser._passes._shared import (
     CollapseRootModelsHost,
@@ -2123,7 +2124,8 @@ def collect_pattern_property_validators(
                         value_path = get_special_path(
                             f"schemaValidators/patternProperties/{source_index}/{pattern_index}", path
                         )
-                        value_type = parse_held_value(parser, schema, partial(parser.parse_item, name, path=value_path))
+                        site = held_value_site(parser, schema)
+                        value_type = with_item_null(parser, site, parser.parse_item(name, site, value_path))
                         value_type = parser._pattern_value_alias(name, schema, value_type, value_path)
                     pattern_value_types.append((pattern, value_type))
                 case _:

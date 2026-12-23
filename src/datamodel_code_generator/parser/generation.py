@@ -66,7 +66,14 @@ from datamodel_code_generator._graph_links import (
     nearest_field,
     type_children,
 )
-from datamodel_code_generator._model_keys import FieldKey, ModelKey, NodeKey, model_key_of
+from datamodel_code_generator._model_keys import (
+    REF_BRANCH_SCHEMA_KEY,
+    FieldKey,
+    ModelKey,
+    NodeKey,
+    model_key_of,
+    ref_branch_schema_of,
+)
 from datamodel_code_generator._parse_memo import ParseMemo, bump_field, bump_model, bump_node
 from datamodel_code_generator._records import mutable_record, record
 from datamodel_code_generator._reference_graph import EdgeKind, reference_graph
@@ -1420,8 +1427,13 @@ class GenerationStore:  # noqa: PLR0904
         """Record that ``model`` leaves the output; the parsed universe keeps it, the emitted one drops it."""
         self._retired_models[id(model)] = model
 
-    def replace_model(self, model: DataModel, replacement: DataModel) -> None:
-        """Record that ``replacement``, built after parsing under the same model key, takes the place of ``model``."""
+    def replace_model(self, model: DataModel, replacement: DataModel, *, keeps_ref_branch: bool = False) -> None:
+        """Record that ``replacement``, built after parsing under the same model key, takes the place of ``model``.
+
+        With ``keeps_ref_branch`` it is the class of the ``$ref`` branch that ``model`` was (``ref_branch_schema_of``).
+        """
+        if keeps_ref_branch and (branch := ref_branch_schema_of(model.reference)):
+            replacement.reference.__dict__[REF_BRANCH_SCHEMA_KEY] = branch
         self._builder.retire_model(model)
         self._builder.register_model(replacement)
 
@@ -2820,9 +2832,9 @@ class GraphBuilder:
         """Replace a field's data type and invalidate derived facts; the sites of the new type are overridden."""
         self._store.replace_field_type(field_, new_data_type, refresh=refresh)
 
-    def replace_model(self, model: DataModel, replacement: DataModel) -> None:
+    def replace_model(self, model: DataModel, replacement: DataModel, *, keeps_ref_branch: bool = False) -> None:
         """Record that ``replacement``, built after parsing under the same model key, takes the place of ``model``."""
-        self._store.replace_model(model, replacement)
+        self._store.replace_model(model, replacement, keeps_ref_branch=keeps_ref_branch)
 
     def replace_parsed_model(self, model: DataModel) -> AbstractContextManager[list[DataModel]]:
         """Make the one model the ``with`` block registers while parsing take the place of ``model``, which leaves."""

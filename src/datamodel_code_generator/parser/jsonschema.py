@@ -7024,10 +7024,16 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         return [
             self.data_type_manager.get_data_type(Types.any)
             if item is True
-            else _object_maps.parse_held_value(
+            else _object_maps.with_item_null(
                 self,
-                item,
-                partial(self.parse_item, name, path=[*path, str(index)], singular_name=singular_name, parent=parent),
+                site := _object_maps.held_value_site(self, item),
+                self.parse_item(
+                    name,
+                    site,
+                    [*path, str(index)],
+                    singular_name=singular_name,
+                    parent=parent,
+                ),
             )
             for index, item in enumerate(target_items)
             if item is not False

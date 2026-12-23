@@ -372,11 +372,11 @@ class RecordingGenerationStore(GenerationStore):
         super().register_model(model)
 
     @override
-    def replace_model(self, model: DataModel, replacement: DataModel) -> None:
+    def replace_model(self, model: DataModel, replacement: DataModel, *, keeps_ref_branch: bool = False) -> None:
         self.models_by_reference[id(model.reference)] = model
         self.models_by_reference[id(replacement.reference)] = replacement
         self.replaced_models[id(replacement)] = model
-        super().replace_model(model, replacement)
+        super().replace_model(model, replacement, keeps_ref_branch=keeps_ref_branch)
 
     @override
     def redirect_reference_users(

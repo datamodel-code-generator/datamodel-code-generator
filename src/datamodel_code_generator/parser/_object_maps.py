@@ -7,7 +7,6 @@ to these functions (``parser/jsonschema.py``), and these functions call them thr
 
 from __future__ import annotations
 
-from functools import partial
 from typing import TYPE_CHECKING, Any, Final, Literal, NamedTuple, cast
 
 from typing_extensions import Protocol
@@ -382,7 +381,8 @@ def parse_pattern_values(
             values.append(_PatternValue(pattern, None, path, parser.data_type_manager.get_data_type(Types.any)))
             continue
         value_path = get_special_path(f"patternProperties/{i}", path)
-        value_type = parse_held_value(parser, schema, partial(parser.parse_item, name, path=value_path))
+        site = held_value_site(parser, schema)
+        value_type = with_item_null(parser, site, parser.parse_item(name, site, value_path))
         values.append(_PatternValue(pattern, schema, value_path, value_type))
     return values
 
@@ -570,12 +570,12 @@ def with_item_null(parser: AllOfValuesHost, item: JsonSchemaObject, data_type: D
     return build_union(parser.data_type, [data_type], nullable=True)
 
 
-def parse_held_value(
-    parser: AllOfValuesHost, schema: JsonSchemaObject, parse: Callable[[JsonSchemaObject], DataType]
-) -> DataType:
-    """Return the type of an array item or a map value with its null (``with_item_null``), both read from one site."""
-    site = _all_of_values.site_schema(parser, schema) if reads_sites(parser) else schema
-    return with_item_null(parser, site, parse(site))
+def held_value_site(parser: AllOfValuesHost, schema: JsonSchemaObject) -> JsonSchemaObject:
+    """Return the site of an array item or a map value, from which its type and its null (``with_item_null``) are read.
+
+    The callers parse it themselves: a frame more for each value would lower the nesting that the parse can read.
+    """
+    return _all_of_values.site_schema(parser, schema) if reads_sites(parser) else schema
 
 
 def parse_property_name_key_schema(  # noqa: PLR0911
