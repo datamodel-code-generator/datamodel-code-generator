@@ -334,13 +334,19 @@ def _noted(alternative: Alternative) -> _Row:
     return alternative.notes if is_reference else {**alternative.target_notes, **alternative.notes}
 
 
+def _same(value: object, other: object) -> bool:
+    """Return whether two values of a schema are one value in JSON, where ``True`` is no ``1``."""
+    return value == other and same_bool_kinds(value, other)
+
+
 def _shared_notes(alternatives: Sequence[Alternative]) -> _Row:
     """Return the annotations that every alternative of a site has, but the title, which names one of several."""
     first, *others = map(_noted, alternatives)
     return {
         keyword: value
         for keyword, value in first.items()
-        if (keyword != "title" or not others) and all(keyword in other and other[keyword] == value for other in others)
+        if (keyword != "title" or not others)
+        and all(keyword in other and _same(other[keyword], value) for other in others)
     }
 
 
@@ -569,8 +575,8 @@ def _alternatives(parser: SitesHost, schema: JsonSchemaObject, *, in_union: bool
 
 
 def _position(schema: _Row | list[_Row | None], listed: Sequence[_Row | list[_Row | None]]) -> int:
-    """Return the index of the schema in ``listed`` as JSON compares it (``same_bool_kinds``), or its length."""
-    return next((i for i, one in enumerate(listed) if one == schema and same_bool_kinds(one, schema)), len(listed))
+    """Return the index of the schema in ``listed`` as JSON compares it, or its length."""
+    return next((i for i, one in enumerate(listed) if _same(one, schema)), len(listed))
 
 
 def _is_among(alternative: Alternative, others: Sequence[Alternative]) -> bool:
@@ -972,6 +978,6 @@ def _conjoined_keyword(parser: SitesHost, keyword: str, rows: Sequence[_Row], ta
         if _holds_itself(parser, held) and _output_refuses(parser, position, alternatives):
             raise _KeepsSiteError
         return together if alternatives else False
-    if keyword == "format" or keyword in _UNCHECKED or all(value == values[0] for value in values):
+    if keyword == "format" or keyword in _UNCHECKED or all(_same(value, values[0]) for value in values):
         return values[0]
     raise _KeepsSiteError

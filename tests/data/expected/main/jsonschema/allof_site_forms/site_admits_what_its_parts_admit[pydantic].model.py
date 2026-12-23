@@ -8,6 +8,13 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel, StringConstraints
 from typing_extensions import TypeAliasType
 
 
+class FlagOfBoth(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    mode: Literal['auto'] | None = None
+
+
 class Narrowed(StrEnum):
     red = 'red'
     green = 'green'
@@ -328,6 +335,8 @@ class Parts(BaseModel):
         populate_by_name=True,
         regex_engine="python-re",
     )
+    flag_of_both: FlagOfBoth | None = None
+    default_of_each: bool | int | None = None
     true_or_one: Annotated[
         Literal[True] | Literal[1] | None, Field(description='A flag')
     ] = None

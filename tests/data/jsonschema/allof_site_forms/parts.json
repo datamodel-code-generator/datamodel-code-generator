@@ -3,6 +3,48 @@
   "title": "Parts",
   "type": "object",
   "properties": {
+    "flag_of_both": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "enum": [
+                true,
+                "auto"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "enum": [
+                1,
+                "auto"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "default_of_each": {
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "default": true
+            },
+            {
+              "type": "integer",
+              "default": 1
+            }
+          ]
+        }
+      ]
+    },
     "true_or_one": {
       "allOf": [
         {

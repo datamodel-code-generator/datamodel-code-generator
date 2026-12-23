@@ -147,5 +147,6 @@ covers = [
     "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_allof_site_forms~9893d705.errors.txt",
     "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_allof_site_forms~f277bfd0.errors.txt",
     "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_allof_site_forms~ffdff729.errors.txt",
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_allof_site_forms_nulls.yaml].txt",
 ]

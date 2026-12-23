@@ -7,6 +7,10 @@ from typing import Annotated, Any, Literal
 from msgspec import UNSET, Meta, Struct, UnsetType
 
 
+class FlagOfBoth(Struct):
+    mode: Literal['auto'] | UnsetType = UNSET
+
+
 class Narrowed(StrEnum):
     red = 'red'
     green = 'green'
@@ -234,6 +238,8 @@ class Hall(Venue):
 
 
 class Parts(Struct):
+    flag_of_both: FlagOfBoth | UnsetType = UNSET
+    default_of_each: bool | int | UnsetType = UNSET
     true_or_one: (
         Annotated[bool | Literal[1], Meta(description='A flag')] | UnsetType
     ) = UNSET

@@ -70,6 +70,8 @@ RULE_PAYLOADS = (
 )
 PART_VALUES: dict[str, tuple[object, ...]] = {
     "true_or_one": (True, 1, 0, 2),
+    "flag_of_both": ({"mode": "auto"}, {"mode": True}, {"mode": 1}, {}),
+    "default_of_each": (True, 1, "a"),
     "plate": ("AB", "ABC", "ABCD", "BA", "ab"),
     "counts_or_text": ("a", {"a": 1}, {"a": 1, "b": 2}),
     "counts_beside_union": ("a", {"a": 1}, {"a": 1, "b": 2}, {"a": "b", "c": "d"}, None),
