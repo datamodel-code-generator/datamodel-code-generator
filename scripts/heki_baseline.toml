@@ -1,6 +1,6 @@
 # heki Ratchet baseline: counts may only shrink (`heki check --update-baseline`).
 version = 8
-written-by = "0.36.0"
+written-by = "0.37.0"
 groups = [
   { name = "heki-0.34.0", reason = "recorded by the upgrade from heki 0.33.0 to 0.34.0" },
   { name = "heki-0.36.0", reason = "recorded by the upgrade from heki 0.34.0 to 0.36.0" },
