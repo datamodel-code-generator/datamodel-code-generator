@@ -11,7 +11,8 @@ bound, a pattern or another enum lists the values left, under their names. Of tw
 expression checks, the first one is checked and a warning names the other.
   - Properties: one that several parts or generations of a definition declare is read as all its declarations \
 together, and a null counts where the property is required. Annotations of the members, such as `xml`, reach the field. \
-So does a `default`; one that its type refuses fails where the field is left out.
+So does a `default`; one that its type refuses fails where the field is left out. Under \
+`--allof-merge-mode constraints` a subclass still leaves the default and the examples to its parent.
   - Nullable references: `nullable: true` beside an allOf of a `$ref`, or in a member without a `type`, makes the \
 reference nullable at every position. With a preset it is `Score | None`, whose value is a `Score`, where 0.116.0 wrote \
 the value of `Score` in place (`int | None`).
@@ -66,6 +67,9 @@ covers = [
     "main/jsonschema/allof_site_forms/definition_that_holds_itself_is_read_once[nested-unions].py",
     "main/jsonschema/allof_site_forms/null_of_a_site_counts_where_a_value_is_required[default].py",
     "main/jsonschema/allof_site_forms/null_of_a_site_counts_where_a_value_is_required[msgspec].py",
+    "main/jsonschema/allof_site_forms/override_takes_the_annotations_its_merge_mode_inherits[all].py",
+    "main/jsonschema/allof_site_forms/override_takes_the_annotations_its_merge_mode_inherits[constraints].py",
+    "main/jsonschema/allof_site_forms/references_of_two_documents_are_told_apart.model.py",
     "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[children-default].model.py",
     "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[children-preset].model.py",
     "main/jsonschema/allof_site_forms/site_admits_what_its_parts_admit[declared-default].model.py",
@@ -129,8 +133,12 @@ covers = [
     "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~84b09740.txt",
     "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~b03fbfe5.txt",
     "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~decea124.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_allof_site_forms_documents_numbers.json~0a191a86].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_allof_site_forms_documents_texts.json].errors.txt",
     "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_allof_site_forms_shared.json].errors.txt",
     "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_allof_site_forms_unknown_keys.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_allof_sit~5393fa04.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_allof_sit~62cdf6f9.errors.txt",
     "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_site_f~0ddbee5b.errors.txt",
     "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_site_f~20e7ad5e.errors.txt",
     "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_site_f~43e16efc.errors.txt",
@@ -138,6 +146,10 @@ covers = [
     "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_site_f~c1241eef.errors.txt",
     "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_site_f~c9ef67a2.errors.txt",
     "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_allof_site_f~fad92866.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_allof_site_forms_documents_number_box.json~38d9bffe].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_allof_site_forms_documents_numbers.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_allof_site_forms_documents_text_box.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_allof_site_forms_documents_texts.json].errors.txt",
     "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_allof_site_forms_shared.json].errors.txt",
     "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_allof_site_forms_unknown_keys.json].errors.txt",
     "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_allof_site_forms~284ea8af.errors.txt",

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TextBox",
+  "type": "object",
+  "properties": {
+    "held": {
+      "$ref": "#/$defs/Item"
+    }
+  },
+  "$defs": {
+    "Item": {
+      "type": "string"
+    }
+  }
+}

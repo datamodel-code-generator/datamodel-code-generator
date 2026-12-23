@@ -9,6 +9,7 @@ import msgspec
 import pydantic
 import pytest
 from jsonschema.validators import validator_for
+from referencing import Registry
 
 from tests.capabilities import needs
 from tests.conftest import assert_output, assert_warnings_contain, capture_warnings
@@ -783,6 +784,47 @@ def test_allof_bound_beside_an_array_adds_no_item_class(tmp_path: Path, output_m
             [*ARG_SETS["preset"], *COMMON_ARGS, "--output-model-type", output_model_type, option],
             name="model",
         )
+
+
+@pytest.mark.allow_direct_assert("The payload verdicts of the output are compared with the ones of the validator.")
+def test_references_of_two_documents_are_told_apart(tmp_path: Path) -> None:
+    """Read ``#/$defs/Item`` as the definition of the document that names it.
+
+    The arrays ``texts.json`` and ``numbers.json`` write the same words, and so do the classes of the two boxes, but
+    the ``Item`` of one is a string and that of the other an integer. ``either`` admits both arrays, and ``both`` is a
+    class of the two boxes, as any allOf of two classes (``model``).
+    """
+    folder = DATA / "documents"
+    contents = {path.name: json.loads(path.read_text(encoding="utf-8")) for path in folder.iterdir()}
+    schema = contents["schema.json"]
+    registry = Registry().with_contents(contents.items())
+    validator = validator_for(schema)(schema, registry=registry)
+    run_main_case(
+        tmp_path / "shelf.py",
+        folder / "schema.json",
+        "jsonschema",
+        [*ARG_SETS["default"], *COMMON_ARGS, OPTION],
+        name="model",
+    )
+    values = [{"either": either} for either in (["a"], [1], ["a", 1], ["a", "b", "c"], [])]
+    with _generated_model(tmp_path / "shelf.py", "allof_site_documents", "Shelf") as model:
+        wrong = [
+            value
+            for value in values
+            if _accepts(model.model_validate_json, json.dumps(value)) != validator.is_valid(value)
+        ]
+    assert not wrong
+
+
+@pytest.mark.parametrize("merge_mode", ["all", "constraints"])
+def test_override_takes_the_annotations_its_merge_mode_inherits(output_file: Path, merge_mode: str) -> None:
+    """Leave the ``default`` and the ``examples`` of a parent to it under ``--allof-merge-mode constraints``."""
+    run_main_case(
+        output_file,
+        DATA / "overrides.json",
+        "jsonschema",
+        [*ARG_SETS["default"], *COMMON_ARGS, OPTION, "--allof-merge-mode", merge_mode],
+    )
 
 
 @pytest.mark.parametrize("arg_set", ["default", "msgspec"])

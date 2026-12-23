@@ -1211,7 +1211,7 @@ def inherited_override_schema(
         merged_schema = parser._schema_object(merged_dict)
         mark_inherited_materialized_type_shapes(parser, merged_schema)
         return merged_schema
-    if (kept := conjoined_site(parser, (parent, child))) is not None:
+    if (kept := conjoined_site(parser, (parent, child), inherited=True)) is not None:
         site = kept.model_copy()
         site.__dict__[_RAW_SCHEMA_EXPLICIT_FIELD_EXTRAS_KEY] = frozenset(parser.get_field_extras(child))
         site.__dict__[_INHERITED_OVERRIDE_KEY] = True
@@ -1942,7 +1942,7 @@ def _property_map(
                     nearest is not prop_schema
                     and isinstance(nearest, JsonSchemaObject)
                     and isinstance(prop_schema, JsonSchemaObject)
-                    and (site := conjoined_site(parser, (prop_schema, nearest))) is not None
+                    and (site := conjoined_site(parser, (prop_schema, nearest), inherited=True)) is not None
                 ):
                     properties[name] = site, nearest_ref
     return properties

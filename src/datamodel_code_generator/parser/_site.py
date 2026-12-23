@@ -40,6 +40,7 @@ from datamodel_code_generator.parser._intersection import (
     ENUM_METADATA_KEYWORDS,
     INTERSECTED_KEYWORDS,
     branch_combinations,
+    inherits_keyword,
 )
 from datamodel_code_generator.parser._null_facts import dump_null_sources, resolve_null_facts
 from datamodel_code_generator.parser._schema_object import (
@@ -66,6 +67,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
     from collections.abc import Set as AbstractSet
 
+    from datamodel_code_generator.enums import AllOfMergeMode
     from datamodel_code_generator.parser._schema_graph import _TargetNode
     from datamodel_code_generator.reference import SchemaLocation
 
@@ -159,6 +161,10 @@ _NULL: Final[_Row] = {"type": "null"}
 class SitesHost(ValueKeywordsHost, Protocol):
     """The options and hooks of the parser that the reading of a site takes, beside those of its value keywords."""
 
+    @property
+    def allof_merge_mode(self) -> AllOfMergeMode:
+        """How the constraints of allOf members merge (``--allof-merge-mode``)."""
+
     _site_targets: dict[str, list[Alternative] | None]
     """The alternatives of each ``$ref`` target by its key, None for one that is read as the reference alone."""
 
@@ -196,8 +202,8 @@ def plain_site(parser: SitesHost, obj: JsonSchemaObject, *, declares: bool = Fal
     if unchecked := untaken.union(*(item.unchecked for item in alternatives)):
         where = named_location(obj.schema_location, "allOf")
         warn(f"{where}: the generated code does not check {', '.join(sorted(unchecked))} of this schema.", stacklevel=2)
-    shared = _shared_notes(alternatives)
-    written = _written(alternatives, shared, obj.schema_location)
+    shared = _shared_notes(parser, alternatives)
+    written = _written(parser, alternatives, shared, obj.schema_location)
     annotations = _annotations(obj)
     if obj.nullable is False:
         if "$ref" in written[0]:
@@ -222,22 +228,27 @@ def _union_row(alternatives: Sequence[Alternative], written: list[_Row], union: 
     return {union: members, "discriminator": tags[0]} | ({"required": names[0]} if names else {})
 
 
-def conjoined_site(parser: SitesHost, declarations: tuple[JsonSchemaObject, ...]) -> JsonSchemaObject | None:
+def conjoined_site(
+    parser: SitesHost, declarations: tuple[JsonSchemaObject, ...], *, inherited: bool = False
+) -> JsonSchemaObject | None:
     """Return the schema that several declarations of one property leave together, the last one's annotations first.
 
+    Where the last one overrides the others (``inherited``), it takes the annotations of theirs that it inherits.
     None where every site is not read by its schema, and where the declarations keep their form as one allOf: the
     merge of the caller stands there. What is found is kept with the declarations (``_conjoined_sites``), which each
     subclass of their models asks for again.
     """
     if not reads_sites(parser):
         return None
-    key, kept = (*map(id, declarations),), parser._conjoined_sites
+    key, kept = (inherited, *map(id, declarations)), parser._conjoined_sites
     if key not in kept:
-        kept[key] = declarations, _conjoined(parser, declarations)
+        kept[key] = declarations, _conjoined(parser, declarations, inherited=inherited)
     return kept[key][1]
 
 
-def _conjoined(parser: SitesHost, declarations: tuple[JsonSchemaObject, ...]) -> JsonSchemaObject | None:
+def _conjoined(
+    parser: SitesHost, declarations: tuple[JsonSchemaObject, ...], *, inherited: bool
+) -> JsonSchemaObject | None:
     last = declarations[-1]
     declared = _site(parser, last, _together([_flat(_untagged(declaration)) for declaration in declarations]))
     if (site := plain_site(parser, declared, declares=True)) is declared or _has_parts(site):
@@ -245,6 +256,12 @@ def _conjoined(parser: SitesHost, declarations: tuple[JsonSchemaObject, ...]) ->
     row = _flat(site)
     for declaration in declarations:
         row.update(_annotations(declaration))
+    if inherited:
+        own, mode = _annotations(last), parser.allof_merge_mode.value
+        left_out = {
+            keyword for keyword in row.keys() - own.keys() - _VALUE_KEYWORDS if not inherits_keyword(mode, keyword)
+        }
+        row = {keyword: value for keyword, value in row.items() if keyword not in left_out}
     return _site(parser, last, row)
 
 
@@ -334,23 +351,36 @@ def _noted(alternative: Alternative) -> _Row:
     return alternative.notes if is_reference else {**alternative.target_notes, **alternative.notes}
 
 
-def _same(value: object, other: object) -> bool:
-    """Return whether two values of a schema are one value in JSON, where ``True`` is no ``1``."""
-    return value == other and same_bool_kinds(value, other)
+def _same(parser: SitesHost, value: object, other: object) -> bool:
+    """Return whether two values of a schema say one thing: ``True`` is no ``1``, and a ``$ref`` is what it names."""
+    return value == other and same_bool_kinds(value, other) and _names_same(parser, value, other)
 
 
-def _shared_notes(alternatives: Sequence[Alternative]) -> _Row:
+def _names_same(parser: SitesHost, value: object, other: object) -> bool:
+    """Return whether the ``$ref``s of equal values name the same schemas: each document has its ``#/$defs/Item``."""
+    if isinstance(value, dict) and isinstance(other, dict):
+        return all(_names_same(parser, held, other[keyword]) for keyword, held in value.items())
+    if isinstance(value, list) and isinstance(other, list):
+        return all(_names_same(parser, *pair) for pair in zip(value, other, strict=True))
+    if isinstance(value, _schema_refs.ResolvedRef) and isinstance(other, _schema_refs.ResolvedRef):
+        return _schema_refs.ref_path(parser, value) == _schema_refs.ref_path(parser, other)
+    return True
+
+
+def _shared_notes(parser: SitesHost, alternatives: Sequence[Alternative]) -> _Row:
     """Return the annotations that every alternative of a site has, but the title, which names one of several."""
     first, *others = map(_noted, alternatives)
     return {
         keyword: value
         for keyword, value in first.items()
         if (keyword != "title" or not others)
-        and all(keyword in other and _same(other[keyword], value) for other in others)
+        and all(keyword in other and _same(parser, other[keyword], value) for other in others)
     }
 
 
-def _written(alternatives: Sequence[Alternative], shared: _Row, where: SchemaLocation | None = None) -> list[_Row]:
+def _written(
+    parser: SitesHost, alternatives: Sequence[Alternative], shared: _Row, where: SchemaLocation | None = None
+) -> list[_Row]:
     """Return the schemas of the alternatives, one reference for those that are together all it has.
 
     A schema that several parts give together stands at ``where``, their site.
@@ -374,7 +404,7 @@ def _written(alternatives: Sequence[Alternative], shared: _Row, where: SchemaLoc
             if in_union and "anyOf" in form:
                 form, *null = form["anyOf"]
             schema = _located({**notes, **form}, where)
-        written.extend(member for member in (schema, *null) if _position(member, written) == len(written))
+        written.extend(member for member in (schema, *null) if _position(parser, member, written) == len(written))
     return written
 
 
@@ -416,7 +446,7 @@ def _output_refuses(parser: SitesHost, obj: JsonSchemaObject, alternatives: Sequ
     first, *others = alternatives
     if not others and _REQUIRED_OF_A_MAP in first.unchecked and not _is_typed_map(first.row):
         return True
-    written = _written(alternatives, {})
+    written = _written(parser, alternatives, {})
     decodes = decodes_unions(parser)
     named = {part.ref for part in obj.allOf if isinstance(part, JsonSchemaObject) and part.ref}
     if len(written) == 1 and "$ref" in written[0] and (decodes or len(named) == 1):
@@ -565,26 +595,26 @@ def _alternatives(parser: SitesHost, schema: JsonSchemaObject, *, in_union: bool
         )
         if (combinations := branch_combinations(parts, BRANCH_COMBINATION_LIMIT)) is None:
             raise _KeepsSiteError
-        for combination in _absorbed(parts, combinations):
+        for combination in _absorbed(parser, parts, combinations):
             alternative = _conjoin(parser, combination, alone=len(combinations) == 1 and not in_union)
-            if alternative is not None and not _is_among(alternative, found):
+            if alternative is not None and not _is_among(parser, alternative, found):
                 found.append(alternative)
     if schema.nullable and (schema.type is None or _combines(schema)):
         return [replace(_with_null(alternative), adds_null=schema.type is None) for alternative in found]
     return found
 
 
-def _position(schema: _Row | list[_Row | None], listed: Sequence[_Row | list[_Row | None]]) -> int:
+def _position(parser: SitesHost, schema: _Row | list[_Row | None], listed: Sequence[_Row | list[_Row | None]]) -> int:
     """Return the index of the schema in ``listed`` as JSON compares it, or its length."""
-    return next((i for i, one in enumerate(listed) if _same(one, schema)), len(listed))
+    return next((i for i, one in enumerate(listed) if _same(parser, one, schema)), len(listed))
 
 
-def _is_among(alternative: Alternative, others: Sequence[Alternative]) -> bool:
-    return any(alternative == other and same_bool_kinds(alternative.row, other.row) for other in others)
+def _is_among(parser: SitesHost, alternative: Alternative, others: Sequence[Alternative]) -> bool:
+    return any(alternative == other and _same(parser, alternative.row, other.row) for other in others)
 
 
 def _absorbed(
-    parts: Sequence[Sequence[Alternative]], combinations: Sequence[tuple[Alternative, ...]]
+    parser: SitesHost, parts: Sequence[Sequence[Alternative]], combinations: Sequence[tuple[Alternative, ...]]
 ) -> list[tuple[Alternative, ...]]:
     """Return the combinations without those that hold every part of another one: what meets them meets that one.
 
@@ -596,7 +626,7 @@ def _absorbed(
         held: set[int] = set()
         for part, alternative in zip(parts, combination, strict=True):
             if alternative.row or len(part) > 1:
-                held.add(position := _position(one := [alternative.row, alternative.written], seen))
+                held.add(position := _position(parser, one := [alternative.row, alternative.written], seen))
                 if position == len(seen):
                     seen.append(one)
         said.setdefault(frozenset(held), combination)
@@ -757,7 +787,7 @@ def _conjoin(parser: SitesHost, parts: Sequence[Alternative], *, alone: bool) ->
     for part in parts:
         notes = {**part.notes, **notes}
         target_notes = {**part.target_notes, **target_notes}
-        if part.row and not _is_among(part, said) and part.row.keys() != {"nullable"}:
+        if part.row and not _is_among(parser, part, said) and part.row.keys() != {"nullable"}:
             said.append(part)
     names: dict[str, None] = {}
     if len(said) > 1:
@@ -978,6 +1008,6 @@ def _conjoined_keyword(parser: SitesHost, keyword: str, rows: Sequence[_Row], ta
         if _holds_itself(parser, held) and _output_refuses(parser, position, alternatives):
             raise _KeepsSiteError
         return together if alternatives else False
-    if keyword == "format" or keyword in _UNCHECKED or all(_same(value, values[0]) for value in values):
+    if keyword == "format" or keyword in _UNCHECKED or all(_same(parser, value, values[0]) for value in values):
         return values[0]
     raise _KeepsSiteError
