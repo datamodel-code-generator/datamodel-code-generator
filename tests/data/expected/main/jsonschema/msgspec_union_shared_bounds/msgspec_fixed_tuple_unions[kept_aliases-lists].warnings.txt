@@ -1,0 +1,2 @@
+msgspec_kept_tuple_aliases.json#/$defs/Pair: the positions of prefixItems are not checked, since the array is written as a list, which accepts an item of any position's type at every position. --use-tuple-for-closed-arrays writes it as a tuple of 2 positions, whose length the bounds of the schema fix.
+msgspec cannot decode the union TupleUnions.equal_lists_beside_any: it holds the array-like members list[Size], list[Pair | Positive], while a msgspec union holds only one array-like member.

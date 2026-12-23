@@ -1,0 +1,3 @@
+msgspec can misread the size of a fixed tuple in a union with constraints and crash at the next garbage collection or array it reads, so the union does not check min_length=1; TupleUnions.position is generated without this constraint.
+msgspec can misread the size of a fixed tuple in a union with constraints and crash at the next garbage collection or array it reads, so the union does not check min_length=1; TupleUnions.positions is generated without this constraint.
+msgspec cannot decode the union TupleUnions.equal_lists_beside_any: it holds the array-like members list[Size], list[Pair | Positive], while a msgspec union holds only one array-like member.

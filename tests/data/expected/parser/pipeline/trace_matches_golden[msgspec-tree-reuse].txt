@@ -51,6 +51,7 @@ import_removed_reuse_canonicals
 import_renamed_types
 import_enum_member_literal_classes
 omit_untaken_union_constraints
+drop_crashing_constraints
 assign_forward_reference_fields
 fix_constructor_field_ordering
 settle_module_unused_models

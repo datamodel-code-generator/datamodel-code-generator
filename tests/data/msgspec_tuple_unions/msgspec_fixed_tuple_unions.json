@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TupleUnions",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "size": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "integer", "minimum": 1}]},
+    "size_first": {
+      "anyOf": [
+        {"type": "integer", "minimum": 1},
+        {
+          "type": "array",
+          "prefixItems": [{"type": "string"}, {"type": "integer"}],
+          "minItems": 2,
+          "items": false
+        }
+      ]
+    },
+    "percent": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "integer", "minimum": 0, "maximum": 100}]},
+    "ratio": {
+      "anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}]
+    },
+    "step": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "integer", "multipleOf": 5}]},
+    "label": {
+      "anyOf": [
+        {"$ref": "#/$defs/Pair"},
+        {"type": "string", "title": "Label", "description": "The name to show.", "minLength": 1}
+      ]
+    },
+    "code": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "string", "pattern": "^a", "maxLength": 3}]},
+    "narrowed_code": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"$ref": "#/$defs/ShortCode"}]},
+    "blob": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "string", "format": "binary", "minLength": 2}]},
+    "optional_size": {
+      "anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "integer", "minimum": 1}, {"type": "null"}]
+    },
+    "nullable_member": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"$ref": "#/$defs/PositiveOrNull"}]},
+    "level": {
+      "anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "number", "minimum": 0}, {"enum": [-1, -2]}]
+    },
+    "type_list": {
+      "type": ["array", "integer"],
+      "prefixItems": [{"type": "string"}, {"type": "integer"}],
+      "minItems": 2,
+      "items": false,
+      "minimum": 1
+    },
+    "coordinates": {
+      "anyOf": [
+        {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+        {"type": "number", "minimum": 0}
+      ]
+    },
+    "nothing": {
+      "anyOf": [
+        {"type": "array", "items": {"type": "string"}, "maxItems": 0, "minItems": 0},
+        {"type": "integer", "minimum": 1}
+      ]
+    },
+    "listed": {
+      "type": "array",
+      "items": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "integer", "minimum": 1}]}
+    },
+    "mapped": {
+      "type": "object",
+      "additionalProperties": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "integer", "minimum": 1}]}
+    },
+    "nested": {
+      "anyOf": [
+        {
+          "type": "array",
+          "prefixItems": [
+            {"anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "integer", "minimum": 1}]},
+            {"type": "string"}
+          ],
+          "minItems": 2,
+          "items": false
+        },
+        {"type": "string"}
+      ]
+    },
+    "named": {"$ref": "#/$defs/Size"},
+    "named_or_text": {"anyOf": [{"$ref": "#/$defs/PairOrNull"}, {"type": "string", "minLength": 1}]},
+    "members_by_name": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"$ref": "#/$defs/Positive"}]},
+    "same_member_alone": {"$ref": "#/$defs/Positive"},
+    "counts": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"$ref": "#/$defs/Counts"}]},
+    "items_by_name": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"$ref": "#/$defs/DescribedItems"}]},
+    "same_map_alone": {"$ref": "#/$defs/Counts"},
+    "shared_bound": {
+      "anyOf": [
+        {"$ref": "#/$defs/Pair"},
+        {"type": "integer", "minimum": 1, "maximum": 10},
+        {"type": "integer", "minimum": 5, "maximum": 20}
+      ]
+    },
+    "duplicate_member": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"$ref": "#/$defs/Quantity"}]},
+    "point_or_range": {
+      "anyOf": [{"$ref": "#/$defs/Point"}, {"$ref": "#/$defs/Range"}, {"type": "number", "minimum": 0}]
+    },
+    "two_equal_maps": {
+      "anyOf": [{"$ref": "#/$defs/Pair"}, {"$ref": "#/$defs/Counts"}, {"$ref": "#/$defs/Totals"}]
+    },
+    "equal_map_in_alias": {"anyOf": [{"$ref": "#/$defs/Counts"}, {"$ref": "#/$defs/PairOrCounts"}]},
+    "reduced_union": {
+      "anyOf": [
+        {"anyOf": [{"$ref": "#/$defs/DescribedPositive"}, {"type": "integer", "minimum": 0}]},
+        {"$ref": "#/$defs/Pair"}
+      ]
+    },
+    "single_or_count": {
+      "anyOf": [
+        {"$ref": "#/$defs/Single"},
+        {"type": "integer", "minimum": 1},
+        {"type": "string", "maxLength": 4}
+      ]
+    },
+    "nothing_or_ratio": {
+      "anyOf": [
+        {"type": "array", "items": {"type": "string"}, "maxItems": 0, "minItems": 0},
+        {"type": "number", "exclusiveMinimum": 0}
+      ]
+    },
+    "tag_value": {"$ref": "#/$defs/TagValue"},
+    "kept_pattern": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "string", "pattern": "^a"}]},
+    "kept_text": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "string", "description": "Any text."}]},
+    "kept_plain": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "integer"}, {"type": "null"}]},
+    "kept_two_integers": {
+      "anyOf": [
+        {"$ref": "#/$defs/Pair"},
+        {"type": "integer", "minimum": 1},
+        {"type": "integer", "maximum": -5}
+      ]
+    },
+    "kept_two_texts": {
+      "anyOf": [
+        {"$ref": "#/$defs/Pair"},
+        {"type": "string", "maxLength": 2},
+        {"type": "string", "minLength": 5},
+        {"type": "number"}
+      ]
+    },
+    "kept_nothing_or_index": {
+      "anyOf": [
+        {"type": "array", "items": {"type": "string"}, "maxItems": 0, "minItems": 0},
+        {"type": "integer", "minimum": 0}
+      ]
+    },
+    "kept_single_or_index": {
+      "anyOf": [
+        {"$ref": "#/$defs/Single"},
+        {"type": "integer", "minimum": 0},
+        {"type": "string", "maxLength": 4}
+      ]
+    },
+    "kept_single_or_offset": {
+      "anyOf": [
+        {"$ref": "#/$defs/Single"},
+        {"type": "integer", "exclusiveMinimum": -1},
+        {"type": "string", "maxLength": 4}
+      ]
+    },
+    "kept_single_or_debt": {
+      "anyOf": [
+        {"$ref": "#/$defs/Single"},
+        {"type": "integer", "maximum": 0},
+        {"type": "string", "maxLength": 4}
+      ]
+    },
+    "kept_single_or_level": {
+      "anyOf": [
+        {"$ref": "#/$defs/Single"},
+        {"type": "integer", "minimum": -5},
+        {"type": "string", "maxLength": 4}
+      ]
+    },
+    "kept_percent_or_text": {
+      "anyOf": [
+        {"$ref": "#/$defs/Pair"},
+        {"type": "integer", "minimum": 0, "maximum": 100},
+        {"type": "string", "maxLength": 4}
+      ]
+    },
+    "kept_percent_or_inner_union": {
+      "anyOf": [
+        {"type": "integer", "minimum": 0, "maximum": 100},
+        {"anyOf": [{"type": "string", "maxLength": 4}, {"$ref": "#/$defs/Pair"}]}
+      ]
+    },
+    "kept_nothing_or_debt": {
+      "anyOf": [
+        {"type": "array", "items": {"type": "string"}, "maxItems": 0, "minItems": 0},
+        {"type": "integer", "exclusiveMaximum": 1}
+      ]
+    },
+    "kept_nothing_or_text": {
+      "anyOf": [
+        {"type": "array", "items": {"type": "string"}, "maxItems": 0, "minItems": 0},
+        {"type": "integer", "minimum": 1},
+        {"type": "string", "minLength": 0}
+      ]
+    },
+    "kept_beside_any": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "integer", "minimum": 1}, {}]},
+    "kept_inside_any": {
+      "anyOf": [
+        {},
+        {
+          "type": "array",
+          "items": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "integer", "minimum": 1}]}
+        }
+      ]
+    },
+    "kept_beside_list": {
+      "anyOf": [
+        {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        {"type": "integer", "minimum": 1}
+      ]
+    }
+  },
+  "$defs": {
+    "Pair": {
+      "type": "array",
+      "prefixItems": [{"type": "string"}, {"type": "integer"}],
+      "minItems": 2,
+      "items": false
+    },
+    "Single": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 1},
+    "PairOrNull": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "null"}]},
+    "Positive": {"type": "integer", "minimum": 1},
+    "Quantity": {"type": "integer", "minimum": 1},
+    "DescribedPositive": {"type": "integer", "minimum": 1, "description": "One or more."},
+    "PositiveOrNull": {"type": ["integer", "null"], "minimum": 1},
+    "Size": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"$ref": "#/$defs/Positive"}]},
+    "Code": {"type": "string", "pattern": "^a", "description": "A code."},
+    "ShortCode": {"allOf": [{"$ref": "#/$defs/Code"}], "type": "string", "pattern": "b$", "maxLength": 3},
+    "Tag": {"anyOf": [{"$ref": "#/$defs/Single"}, {"type": "string", "maxLength": 64}]},
+    "TagValue": {"anyOf": [{"$ref": "#/$defs/Tag"}, {"type": "integer", "minimum": 0, "maximum": 100}]},
+    "Counts": {"type": "object", "additionalProperties": {"type": "integer"}, "minProperties": 1},
+    "Totals": {"type": "object", "additionalProperties": {"type": "integer"}, "minProperties": 1},
+    "PairOrCounts": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"$ref": "#/$defs/Counts"}]},
+    "Point": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "Range": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "Item": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]},
+    "Items": {"type": "object", "additionalProperties": {"$ref": "#/$defs/Item"}},
+    "DescribedItems": {
+      "allOf": [{"$ref": "#/$defs/Items"}],
+      "type": "object",
+      "minProperties": 1,
+      "description": "Items by name."
+    }
+  }
+}

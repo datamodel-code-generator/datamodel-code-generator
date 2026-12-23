@@ -768,11 +768,11 @@ def rename_and_relocate_scc_models(
     original_class_names = [model.class_name for model in named_models]
     new_class_names = dict(zip(map(id, named_models), _merged_class_names(original_class_names), strict=True))
 
-    with parser._graph_builder.defer_refresh():
+    with (builder := parser._graph_builder).defer_refresh():
         for model in all_scc_models:
             original_class_name = model.class_name
             new_class_name = new_class_names.get(id(model), original_class_name)
-            parser._graph_builder.rename_model(
+            builder.rename_model(
                 model,
                 reference_name=new_class_name,
                 new_path=f"{internal_module_str}.{new_class_name}",

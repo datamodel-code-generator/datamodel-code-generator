@@ -1,0 +1,9 @@
+msgspec.Meta does not take max_length, min_length on tuple[float, float, float, float]; Padding is generated without these constraints.
+msgspec.Meta does not take max_length, min_length on tuple[int, int, int]; Color is generated without these constraints.
+msgspec can misread the size of a fixed tuple in a union with constraints and crash at the next garbage collection or array it reads, so the union does not check ge=1; Size is generated without this constraint.
+msgspec cannot decode the enum Level: its member NoneType_None = None makes its values neither all str nor all int. Pass --use-msgspec-nullable-enum-alias to write it without the null member and with a nullable alias that msgspec decodes.
+msgspec cannot decode the union RefusedUnions.path: it holds the array-like members Point, list[Point], while a msgspec union holds only one array-like member.
+msgspec cannot decode the union RefusedUnions.padding: it holds the array-like members Point, Padding, while a msgspec union holds only one array-like member.
+msgspec cannot decode the union RefusedUnions.color: its str-like members Color1, Color2 include an Enum, while a msgspec union holds an Enum only as its one str-like member. Pass --enum-field-as-literal all to write enums as Literal values, which msgspec decodes beside str and other Literal values.
+msgspec cannot decode the union RefusedUnions.settings: it holds the dict-like members dict[str, str], dict[str, int], while a msgspec union holds only one dict-like member (its Struct types count as one).
+msgspec cannot decode the type alias Tree, or a type that uses it: its value names itself through no Struct, while msgspec decodes a recursive type only through a Struct.

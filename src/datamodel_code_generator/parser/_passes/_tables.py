@@ -180,6 +180,10 @@ def _writes_unique_sets_in_modules(parser: PipelineHost, _: object) -> bool:
     return parser.use_unique_items_as_set and not parser.use_unique_items_as_set_by_value
 
 
+def _tags_structs(parser: PipelineHost, _: object) -> bool:
+    return parser._tag_capabilities.struct_tags
+
+
 def _refresh_field_config(models: Iterable[DataModel]) -> None:
     for model in models:
         model.refresh_field_config()
@@ -565,11 +569,7 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                 lambda self, run: plans.flatten_conflicting_base_layouts(self, run.module_models),
                 when=lambda self, _: self._tag_capabilities.flattens_layouts,
             ),
-            PassSpec(
-                "unconstrain_union_members",
-                late(plans.unconstrain_union_members_in_modules),
-                when=lambda self, _: self._tag_capabilities.struct_tags,
-            ),
+            PassSpec("unconstrain_union_members", late(plans.unconstrain_union_members_in_modules), when=_tags_structs),
             PassSpec(
                 "set_circular_root_model_paths",
                 lambda self, run: plans.set_circular_root_model_paths(
@@ -654,11 +654,7 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
         Phase.CROSS_MODULE,
         _as_finish_run,
         (
-            PassSpec(
-                "tag_fields_of_tagged_bases",
-                cross_module.tag_fields_of_tagged_bases,
-                when=lambda self, _: self._tag_capabilities.struct_tags,
-            ),
+            PassSpec("tag_fields_of_tagged_bases", cross_module.tag_fields_of_tagged_bases, when=_tags_structs),
             PassSpec(
                 "flatten_conflicting_final_layouts",
                 cross_module.flatten_conflicting_final_layouts,
@@ -708,7 +704,10 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
         "decide",
         Phase.DECIDE,
         _as_finish_run,
-        (DecisionPhase("decision_passes", lambda runner, self, run: decide.decide(self, runner, run)),),
+        (
+            DecisionPhase("decision_passes", lambda runner, self, run: decide.decide(self, runner, run)),
+            PassSpec("drop_crashing_constraints", late(cross_module.drop_crashing_constraints), when=_tags_structs),
+        ),
     ),
     Segment(
         "render_preparation",
@@ -748,7 +747,7 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                 lambda self, run: constructor_order.fix_tag_opt_out_field_ordering(
                     self, self._tag_plan.opted_out, run.contexts
                 ),
-                when=lambda self, _: self._tag_capabilities.struct_tags,
+                when=_tags_structs,
             ),
             HookCall(
                 "finalize_modules",

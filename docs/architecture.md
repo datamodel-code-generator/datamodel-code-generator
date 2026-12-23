@@ -576,6 +576,7 @@ the site does not read.
 | `import_enum_member_literal_classes` (`parser/_passes/cross_module.py`) | imports for enum member literals |
 | `apply_generic_base_class` (`parser/_passes/cross_module.py`) | inserts the generated base model and rewrites base classes; the module an earlier attempt of the run seeded where an import of the class failed (`ImportCycleSeeds.base_class_module`) holds it |
 | decision phase: the decisions of `Parser._DECISION_PASSES` (`omit_held_null` behind `--omit-redundant-reference-null`, `omit_untaken_union_constraints` behind `--field-constraints`, `omit_incomplete_model_defaults` behind `--omit-incomplete-model-defaults`) | the facts each declares, read from `FinalFacts` ([Decision Phase](#decision-phase)) |
+| `drop_crashing_constraints` (`parser/_passes/cross_module.py`, msgspec; decided by `model/msgspec.py:DataModelField._without_crashing_constraints`), after the decisions | the members of a union with a fixed tuple are written without number constraints and lengths where msgspec would crash at the next garbage collection or array it reads: it stores the size of the tuple, its n items and the k constraints of the other members, takes constraint number k - n, or an item where k is not above n, for the size, and crashes where that is stored above 0. Every union is read before one is written. Every other union stays, with the aliases it names, also one with `Any`, of which msgspec reads no member, and so does each type that holds one the generator takes for refused by msgspec (`_msgspec_field_refusals`, `_msgspec_enum_kinds`) or an alias that names itself |
 
 Render preparation, for the models each module had at the end of L5:
 
@@ -876,6 +877,7 @@ new pass gets a table entry; `python -m scripts.where <pass>` prints where it ru
 | DECIDE | `write_unique_items_as_sets` | global |
 | DECIDE | `order_bool_before_float_union_members` | global |
 | DECIDE | `omit_incomplete_model_defaults` | global |
+| DECIDE | `drop_crashing_constraints` | global |
 | RENDER_PREPARATION | `assign_forward_reference_fields` | module |
 | RENDER_PREPARATION | `fix_constructor_field_ordering` | global |
 | RENDER_PREPARATION | `settle_module_unused_models` | global |

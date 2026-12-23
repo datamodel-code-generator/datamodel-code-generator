@@ -1069,10 +1069,7 @@ def _msgspec_members_read_with(
 
 
 def _msgspec_field_refusals(
-    nested: Sequence[DataType],
-    literal_enum_ids: Collection[ModelKey],
-    target_version: tuple[int, int],
-    known_imports: tuple[ModuleType, ...],
+    parser: FinishHost, nested: Sequence[DataType]
 ) -> tuple[_MsgspecRefusal, dict[str, _MsgspecEnumClash], dict[str, _MsgspecKindClash]]:
     """Return what msgspec refuses in the unions among the types of a field: Struct types, and a clash of each kind.
 
@@ -1080,6 +1077,9 @@ def _msgspec_field_refusals(
     that an enclosing union decides (``_msgspec_members_read_with``). The first union with refused Struct types gives
     them, and the first one refused for a kind gives the clash of the kind.
     """
+    literal_enum_ids = parser._literal_under_all_enum_reference_ids
+    target_version = parser.data_type_manager.python_version.version_key
+    known_imports = parser.data_type_manager.KNOWN_TYPE_IMPORTS
     read_with = {
         id(member)
         for data_type in nested
@@ -2027,12 +2027,7 @@ def warn_about_msgspec_decoding(  # noqa: PLR0912
             member = _literal_member(field.data_type)
             discriminated = bool(field.extras.get("discriminator"))
             nested = [*field.data_type.all_data_types][::-1]
-            refusal, clashes, kind_clashes = _msgspec_field_refusals(
-                nested,
-                literal_enum_ids,
-                parser.data_type_manager.python_version.version_key,
-                parser.data_type_manager.KNOWN_TYPE_IMPORTS,
-            )
+            refusal, clashes, kind_clashes = _msgspec_field_refusals(parser, nested)
             refused = bool(refusal[0]) and (
                 refusal[1] is not None or not (discriminated and parser.use_msgspec_tagged_unions)
             )

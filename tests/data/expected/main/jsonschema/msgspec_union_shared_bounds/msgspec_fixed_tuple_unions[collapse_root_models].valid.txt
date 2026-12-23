@@ -1,0 +1,118 @@
+{"size": ["a", 1]}: ('a', 1)
+{"size": 1}: 1
+{"size_first": ["a", 1]}: ('a', 1)
+{"size_first": 1}: 1
+{"percent": ["a", 1]}: ('a', 1)
+{"percent": 0}: 0
+{"percent": 100}: 100
+{"ratio": ["a", 1]}: ('a', 1)
+{"ratio": 0.5}: 0.5
+{"step": ["a", 1]}: ('a', 1)
+{"step": 10}: 10
+{"label": ["a", 1]}: ('a', 1)
+{"label": "x"}: 'x'
+{"code": ["a", 1]}: ('a', 1)
+{"code": "abc"}: 'abc'
+{"narrowed_code": ["a", 1]}: ('a', 1)
+{"narrowed_code": "ab"}: 'ab'
+{"blob": ["a", 1]}: ('a', 1)
+{"blob": "YWI="}: b'ab'
+{"optional_size": ["a", 1]}: ('a', 1)
+{"optional_size": 1}: 1
+{"optional_size": null}: None
+{"nullable_member": ["a", 1]}: ('a', 1)
+{"nullable_member": 1}: 1
+{"nullable_member": null}: None
+{"level": ["a", 1]}: ('a', 1)
+{"level": 0.5}: 0.5
+{"level": -1}: <Level1.int__1: -1>
+{"type_list": ["a", 1]}: ('a', 1)
+{"type_list": 1}: 1
+{"coordinates": [1.5, 2.5]}: (1.5, 2.5)
+{"coordinates": 0.5}: 0.5
+{"nothing": []}: ()
+{"nothing": 1}: 1
+{"listed": [["a", 1], 1]}: [('a', 1), 1]
+{"mapped": {"x": ["a", 1], "y": 1}}: {'x': ('a', 1), 'y': 1}
+{"nested": [["a", 1], "b"]}: (('a', 1), 'b')
+{"nested": [1, "b"]}: (1, 'b')
+{"nested": "c"}: 'c'
+{"named": ["a", 1]}: ('a', 1)
+{"named": 1}: 1
+{"named_or_text": ["a", 1]}: ('a', 1)
+{"named_or_text": null}: None
+{"named_or_text": "x"}: 'x'
+{"members_by_name": ["a", 1]}: ('a', 1)
+{"members_by_name": 1}: 1
+{"same_member_alone": 1}: 1
+{"counts": ["a", 1]}: ('a', 1)
+{"counts": {"x": 1}}: {'x': 1}
+{"items_by_name": ["a", 1]}: ('a', 1)
+{"items_by_name": {"x": {"name": "y"}}}: {'x': Item(name='y')}
+{"same_map_alone": {"x": 1}}: {'x': 1}
+{"shared_bound": ["a", 1]}: ('a', 1)
+{"shared_bound": 1}: 1
+{"shared_bound": 20}: 20
+{"duplicate_member": ["a", 1]}: ('a', 1)
+{"duplicate_member": 1}: 1
+{"point_or_range": [1.5, 2.5]}: (1.5, 2.5)
+{"point_or_range": 0.5}: 0.5
+{"two_equal_maps": ["a", 1]}: ('a', 1)
+{"two_equal_maps": {"x": 1}}: {'x': 1}
+{"equal_map_in_alias": ["a", 1]}: ('a', 1)
+{"equal_map_in_alias": {"x": 1}}: {'x': 1}
+{"reduced_union": ["a", 1]}: ('a', 1)
+{"reduced_union": 1}: 1
+{"reduced_union": 0}: 0
+{"single_or_count": ["a"]}: ('a',)
+{"single_or_count": 1}: 1
+{"single_or_count": "abcd"}: 'abcd'
+{"nothing_or_ratio": []}: ()
+{"nothing_or_ratio": 0.5}: 0.5
+{"tag_value": ["a"]}: ('a',)
+{"tag_value": "ab"}: 'ab'
+{"tag_value": 0}: 0
+{"tag_value": 100}: 100
+{"kept_pattern": ["a", 1]}: ('a', 1)
+{"kept_pattern": "ab"}: 'ab'
+{"kept_text": ["a", 1]}: ('a', 1)
+{"kept_text": ""}: ''
+{"kept_plain": ["a", 1]}: ('a', 1)
+{"kept_plain": 0}: 0
+{"kept_plain": null}: None
+{"kept_two_integers": ["a", 1]}: ('a', 1)
+{"kept_two_integers": 1}: 1
+{"kept_two_integers": -5}: -5
+{"kept_two_texts": ["a", 1]}: ('a', 1)
+{"kept_two_texts": "ab"}: 'ab'
+{"kept_two_texts": "abcde"}: 'abcde'
+{"kept_two_texts": 0.5}: 0.5
+{"kept_nothing_or_index": []}: ()
+{"kept_nothing_or_index": 0}: 0
+{"kept_single_or_index": 3}: 3
+{"kept_single_or_index": "ab"}: 'ab'
+{"kept_single_or_offset": 3}: 3
+{"kept_single_or_offset": "ab"}: 'ab'
+{"kept_single_or_debt": 0}: 0
+{"kept_single_or_debt": -3}: -3
+{"kept_single_or_debt": "ab"}: 'ab'
+{"kept_single_or_level": 3}: 3
+{"kept_single_or_level": "ab"}: 'ab'
+{"kept_percent_or_text": 50}: 50
+{"kept_percent_or_text": "ab"}: 'ab'
+{"kept_percent_or_inner_union": 50}: 50
+{"kept_percent_or_inner_union": "ab"}: 'ab'
+{"kept_nothing_or_debt": []}: ()
+{"kept_nothing_or_debt": 0}: 0
+{"kept_nothing_or_debt": -3}: -3
+{"kept_nothing_or_text": []}: ()
+{"kept_nothing_or_text": 1}: 1
+{"kept_nothing_or_text": "ab"}: 'ab'
+{"kept_beside_any": ["a", 1]}: ['a', 1]
+{"kept_beside_any": 0}: 0
+{"kept_beside_any": "x"}: 'x'
+{"kept_inside_any": [["a", 1], 1]}: [['a', 1], 1]
+{"kept_inside_any": [0]}: [0]
+{"kept_inside_any": "x"}: 'x'
+{"kept_beside_list": ["a"]}: ['a']
+{"kept_beside_list": 1}: 1

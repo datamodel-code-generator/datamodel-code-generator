@@ -1,0 +1,8 @@
+[[change]]
+id = "msgspec-fixed-tuple-unions-pass"
+category = "internal"
+title = "The msgspec pipeline runs a pass for the unions of a fixed tuple"
+refs = ["#8399"]
+covers = [
+    "parser/pipeline/trace_matches_golden[msgspec-tree-reuse].txt",
+]

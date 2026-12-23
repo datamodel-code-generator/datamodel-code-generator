@@ -197,11 +197,12 @@ def flatten_base_layouts(parser: FlattenHost, model: DataModel) -> None:
             require_field(parser, field)
         return field
 
-    parser._graph_builder.adopt_base_options(model)
+    builder = parser._graph_builder
+    builder.adopt_base_options(model)
     fields = model.flatten_base_layouts(adopt)
-    with parser._graph_builder.defer_refresh():
-        parser._graph_builder.set_fields(model, fields)
-        parser._graph_builder.reset_base_classes(model)
+    with builder.defer_refresh():
+        builder.set_fields(model, fields)
+        builder.reset_base_classes(model)
 
 
 def find_possible_reuse_duplicates(parser: PlansHost, module_models: ModuleModels) -> dict[int, DataModel]:
