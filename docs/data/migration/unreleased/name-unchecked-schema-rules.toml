@@ -32,3 +32,19 @@ covers = [
     "main/jsonschema/schema_validator_unchecked_rules/two_inputs.warnings.txt",
     "main/jsonschema/schema_validator_unchecked_rules/two_inputs/",
 ]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/schema_validators.json"]
+backends = ["pydantic_v2.BaseModel"]
+options = [
+    ["--generate-schema-validators", "--disable-timestamp"],
+    ["--schema-validator-type", "pydantic-v2", "--disable-timestamp"],
+]
+aspects = ["warning"]
+
+[[change.cells]]
+input = ["project:acp-python-sdk/v1", "project:acp-python-sdk/v2"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+input_file_type = "jsonschema"
+aspects = ["warning"]
