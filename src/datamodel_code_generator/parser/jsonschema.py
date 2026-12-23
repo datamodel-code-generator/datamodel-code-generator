@@ -140,7 +140,6 @@ from datamodel_code_generator._json_schema import (
     REF_PRE_PASS_FIELDS,
     REF_PRE_PASS_POSITIONS,
     SCHEMA_MAP_KEYS,
-    json_value_key,
     non_null_types,
     subschema_entries,
 )
@@ -3675,26 +3674,17 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         )
 
     def _enforced_value_keywords(
-        self, schema: JsonSchemaObject, *, whole: bool = False
+        self, schema: JsonSchemaObject
     ) -> tuple[frozenset[str], bool, dict[str, Any], dict[str, Any]]:
         """Return what a value schema enforces: its types, null, the constraints its type takes and its other keywords.
 
-        The other keywords (``format``, ``enum`` and item schemas) are compared as written. With ``whole`` a schema is
-        compared by all it says: the constraints its declared type holds, also those the Python type does not take, and
-        an ``enum``, or a ``const`` where the dialect reads it, by its set of values alone, which meet the rest.
+        The other keywords (``format``, ``enum`` and item schemas) are compared as written.
         """
         types = frozenset(declared_types(schema.type))
-        constraints = self._temporary_constraint_values(schema, None if whole else self._build_lightweight_type(schema))
+        constraints = self._temporary_constraint_values(schema, self._build_lightweight_type(schema))
         written = schema.model_dump(
             include={"format", "enum", *_ALL_OF_VALUE_ITEM_KEYWORDS}, exclude_unset=True, by_alias=True
         )
-        literals = schema.enum if whole else []
-        if whole and "const" in schema.extras and (not literals or self._features_at(schema).const_support):
-            const = schema.extras["const"]
-            literals = [value for value in literals or [const] if _json_literal_values_equal(const, value)]
-        if literals:
-            types, constraints = frozenset(), {}
-            written = {"enum": {json_value_key(value, exact_types=True) for value in literals}}
         return (
             types,
             bool(self._null_facts(schema, "enforced-value").admits_null),

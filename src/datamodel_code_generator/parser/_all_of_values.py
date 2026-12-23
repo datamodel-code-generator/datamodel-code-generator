@@ -153,11 +153,9 @@ def _derived_site(site: JsonSchemaObject, refs: Sequence[str]) -> JsonSchemaObje
 
 
 def _enum_narrowed_by_part_consts(
-    intersection: JsonSchemaObject, parts: Sequence[JsonSchemaObject], *, const_support: bool, every_part: bool
+    intersection: JsonSchemaObject, parts: Sequence[JsonSchemaObject], *, const_support: bool
 ) -> JsonSchemaObject:
     """Return the intersection of allOf value parts with its enum narrowed to the const of each part without an enum.
-
-    With ``every_part`` that of a part with an enum, the merge of a ``$ref`` and a const beside it, narrows it too.
 
     A dialect without ``const`` (draft-04, OpenAPI 3.0) reads it as an unknown keyword, so nothing narrows there.
 
@@ -168,11 +166,7 @@ def _enum_narrowed_by_part_consts(
     if (
         not const_support
         or not intersection.enum
-        or not (
-            consts := [
-                part.extras["const"] for part in parts if "const" in part.extras and (every_part or not part.enum)
-            ]
-        )
+        or not (consts := [part.extras["const"] for part in parts if "const" in part.extras and not part.enum])
     ):
         return intersection
     excluded = {
@@ -265,7 +259,7 @@ class AllOfValuesHost(LightweightTypesHost, SitesHost, Protocol):
         """Avoid applying schema constraints to incompatible Python value types."""
 
     def _enforced_value_keywords(
-        self, schema: JsonSchemaObject, *, whole: bool = False
+        self, schema: JsonSchemaObject
     ) -> tuple[frozenset[str], bool, dict[str, Any], dict[str, Any]]:
         """Return what a value schema enforces: its types, null, the constraints its type takes and other keywords."""
 
@@ -668,14 +662,14 @@ def reference_value_parts(parser: AllOfValuesHost, ref: str) -> list[JsonSchemaO
 
 
 def output_enforced_value_keywords(
-    parser: AllOfValuesHost, schema: JsonSchemaObject, *, whole: bool = False
+    parser: AllOfValuesHost, schema: JsonSchemaObject
 ) -> tuple[frozenset[str], bool, dict[str, Any], dict[str, Any]]:
     """Return what a value schema enforces in this output: its constraints only where the output checks them.
 
     Types, null, formats, literals and item schemas count in every output (``_enforced_value_keywords``). The
     constraints beside an ``enum`` or ``const`` count in none: its literals are those that meet them.
     """
-    types, null, constraints, written = parser._enforced_value_keywords(schema, whole=whole)
+    types, null, constraints, written = parser._enforced_value_keywords(schema)
     checked = parser._output_model_context.checks_constraints and not (schema.enum or "const" in schema.extras)
     return types, null, constraints if checked else {}, written
 
@@ -1646,7 +1640,6 @@ _SitePolicyName: TypeAlias = Literal[
     "reference-value",
     "root-value",
     "site-keywords",
-    "site-value",
     "value-variant",
 ]
 
@@ -1664,7 +1657,6 @@ class _SitePolicy:
     satisfiable_first: bool = False
     warn_at_site: bool = False
     narrow_enum: bool = False
-    narrow_enum_by_every_const: bool = False
 
 
 _SITE_POLICIES: Final[Mapping[_SitePolicyName, _SitePolicy]] = {
@@ -1675,9 +1667,6 @@ _SITE_POLICIES: Final[Mapping[_SitePolicyName, _SitePolicy]] = {
     "root-value": _SitePolicy(literals=False, item_schemas=True, satisfiable_first=True),
     "enum-site": _SitePolicy(ref_required=True, warn_at_site=True, narrow_enum=True),
     "site-keywords": _SitePolicy(literals=False),
-    "site-value": _SitePolicy(
-        item_schemas=True, satisfiable_first=True, narrow_enum=True, narrow_enum_by_every_const=True
-    ),
     "value-variant": _SitePolicy(literals=False),
 }
 
@@ -1764,10 +1753,7 @@ class ValueSite:
         )
         if policy.narrow_enum:
             return _enum_narrowed_by_part_consts(
-                intersection,
-                parts,
-                const_support=self.parser._features_at(self.obj).const_support,
-                every_part=policy.narrow_enum_by_every_const,
+                intersection, parts, const_support=self.parser._features_at(self.obj).const_support
             )
         return intersection
 
@@ -1798,38 +1784,24 @@ def all_of_site_schema(
     parts: Sequence[JsonSchemaObject],
     value: dict[str, Any],
     *,
-    form: Literal["site", "null-member", "fieldless", "site-value"] = "site",
+    form: Literal["site", "null-member", "fieldless"] = "site",
 ) -> JsonSchemaObject:
     """Return the schema of an allOf site with the ``value`` of its parts; its own annotations win, the parts' fill.
 
     The site admits null as its null facts say (``all-of-value``): in the value's type, else as ``nullable`` (or as an
-    ``anyOf`` null member in the forms ``null-member`` and ``fieldless``, which also marks ``FIELDLESS_SITE_KEY``). In
-    the form ``site-value`` a ``$ref`` and an ``enum`` take the null that ``value`` says only, not that of the site's
-    ``type`` list, an ``enum`` that holds none as an ``anyOf`` null member; the parts fill every annotation
-    ``member_annotations_site`` lays, and the site's extension keywords stand beside those of the value, its ``const``
-    among them.
+    ``anyOf`` null member in the forms ``null-member`` and ``fieldless``, which also marks ``FIELDLESS_SITE_KEY``).
     """
-    filled = _ALL_OF_MEMBER_SITE_ANNOTATIONS if form == "site-value" else _ALL_OF_MEMBER_ANNOTATIONS
     annotations: dict[str, Any] = {}
     for part in reversed(parts):
-        annotations.update(_dump(part, include=filled))
-    own, extras_key = _dump(obj, exclude={"allOf", *_ALL_OF_VALUE_KEYWORDS}), JsonSchemaObject.__extra_key__
-    literals = value.get("enum") if form == "site-value" else None
-    if value.pop("nullable", False) or (
-        not (literals or (form == "site-value" and "$ref" in value))
-        and parser._null_facts(obj, "all-of-value").admits_null
-    ):
-        if (type_ := value.get("type")) is not None and not literals:
+        annotations.update(_dump(part, include=_ALL_OF_MEMBER_ANNOTATIONS))
+    own = _dump(obj, exclude={"allOf", *_ALL_OF_VALUE_KEYWORDS})
+    if value.pop("nullable", False) or parser._null_facts(obj, "all-of-value").admits_null:
+        if (type_ := value.get("type")) is not None:
             value["type"] = [*non_null_types(declared_types(type_)), "null"]
-        elif form in {"null-member", "fieldless"} or (literals and None not in literals):
+        elif form in {"null-member", "fieldless"}:
             value = {"anyOf": [value, null_schema()]}
         else:
             value["nullable"] = True
-    elif form == "site-value" and obj.nullable is False:
-        value["nullable"] = False
-    if form == "site-value":
-        annotated = {key: part.extras[key] for part in reversed(parts) for key in filled & part.extras.keys()}
-        own[extras_key] = value.get(extras_key, {}) | annotated | obj.extras
     site = parser._schema_object({**value, **annotations, **own})
     if form == "fieldless":
         site.__dict__[FIELDLESS_SITE_KEY] = True
@@ -1857,28 +1829,22 @@ def _value_or_reference(
     refs: Sequence[str],
     *,
     site: ValueSite | None = None,
-    whole: bool = False,
 ) -> dict[str, Any]:
-    """Return the value of value parts: their one ``$ref`` where ``intersection`` enforces nothing beyond its schema.
-
-    With ``whole`` (``_enforced_value_keywords``) the ``$ref`` also stands beside the null the site adds to it.
-    """
+    """Return the value of value parts: their one ``$ref`` where ``intersection`` enforces nothing beyond its schema."""
     if (
         len(refs) == 1
         and (target_parts := site.target_parts if site is not None else reference_value_parts(parser, refs[0]))
         is not None
     ):
-        enforced = parser._enforced_value_keywords(intersection, whole=whole)
+        enforced = parser._enforced_value_keywords(intersection)
         target = (
             site.first_target_value(item_schemas=not site.obj.is_array)
             if site is not None
             else intersect_typed_value_parts(parser, target_parts, None)
         )
-        target_enforced = parser._enforced_value_keywords(target, whole=whole)
+        target_enforced = parser._enforced_value_keywords(target)
         if _same_enforced_keywords(enforced, target_enforced):
             return {"$ref": refs[0]}
-        if whole and _same_enforced_keywords((enforced[0], False, *enforced[2:]), target_enforced):
-            return {"$ref": refs[0], "nullable": True}
     return _dump(intersection)
 
 
