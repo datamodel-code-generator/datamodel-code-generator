@@ -439,7 +439,11 @@ class DataModelField(DataModelFieldBase):
         pattern, such as a lookaround (``PYTHON_ENGINE_BUILDS_KEY``), so one only the default engine reads, such as a
         Unicode property, would fail at import.
         """
-        return isinstance(pattern, str) and self._python_engine_builds() and python_rejects(pattern)
+        return (
+            isinstance(pattern, str)
+            and self._python_engine_builds()
+            and (python_rejects(pattern) or python_rejects(pattern, self.target_version_key(self.data_type)))
+        )
 
     def _python_engine_builds(self) -> bool:
         """Return whether the config building the field's patterns selects ``python-re``."""

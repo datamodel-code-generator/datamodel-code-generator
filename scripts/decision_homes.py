@@ -1313,10 +1313,18 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "(`OutputKeywords.regex_engines`): left out with a warning where no engine compiles it (Python's `re` "
             "rejects it, and Rust too where Rust is an engine), with each `[` inside a class escaped where only that "
             "makes Rust read it as Python does, else as written; read from the text alone, on each schema object with "
-            "a location as it is validated (L1)"
+            "a location as it is validated (L1); where `re` runs it, in msgspec's `Meta`, a map key or a model "
+            "built with `python-re`, the text as written, maybe joined, is read again with the target Python: a group "
+            "name used twice and, from 3.11 on, flags after the start leave it out too"
         ),
-        homes=(Home("_regex_syntax.py", "read_pattern"),),
-        core="`_regex_syntax.py`: `read_pattern`",
+        homes=(
+            Home("_regex_syntax.py", "read_pattern"),
+            Home("_regex_syntax.py", "python_rejects"),
+            Home("parser/_object_maps.py", "_leaves_key_pattern_out"),
+        ),
+        core=(
+            "`_regex_syntax.py`: `read_pattern`, `python_rejects`; `parser/_object_maps.py`: `_leaves_key_pattern_out`"
+        ),
     ),
     DecisionHome(
         decision=(

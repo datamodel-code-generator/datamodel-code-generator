@@ -13,6 +13,7 @@ import math
 import re
 from contextvars import ContextVar
 from functools import cache
+from itertools import dropwhile
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Literal, TypeAlias, cast
 
@@ -759,21 +760,38 @@ def _python_grammar_rejects(pattern: str) -> bool:
     return False
 
 
-def python_rejects(pattern: str) -> bool:
+@cache
+def python_rejects(pattern: str, written_for: tuple[int, int] | None = None) -> bool:
     r"""Return whether Python's ``re`` rejects a pattern on every Python from 3.10 on, decided statically.
 
     It rejects any ``\p`` or ``\P``, a braced hexadecimal escape (``\x{41}``), a class escape as the start of a range,
     a flag group that turns ``a``, ``u`` or ``L`` off, the letters it reads after a backslash nowhere and what its
     grammar refuses (``_python_grammar_rejects``), such as the named group ``(?<name>...)`` of ECMA-262. A verbose
     pattern is never decided, as a comment may hold any text.
+
+    A pattern as an output writes it for the target Python ``written_for`` is also rejected for what joining patterns
+    makes of ones that compile alone: a group name used twice (``(?P<k>a)|(?P<k>b)``) and, from 3.11 on, flags for the
+    whole pattern after its start (``^x|(?i)y``), where only comments and other such groups may come before them. Only
+    there a parenthesis in a class or after a backslash (``\(?-a``) opens no flag group: releases leave the pattern of a
+    string with one out, which would check more values otherwise.
     """
     if _compiled(_VERBOSE_FLAG_GROUP).search(pattern) is not None:
         return False
-    return (
+    parts = [*_compiled(_PYTHON_GRAMMAR_PART).finditer(pattern)]
+    flags = _compiled(_PYTHON_REJECTED_FLAGS)
+    flag_groups = range(len(pattern)) if written_for is None else [part.start() for part in parts if part["open"]]
+    rejected = (
         _class_escape_ranges(pattern, rust=False)
-        or _compiled(_PYTHON_REJECTED_FLAGS).search(pattern) is not None
+        or any(flags.match(pattern, at) for at in flag_groups)
         or any(escape[1] in _PYTHON_REJECTED_ESCAPES or escape[1:] in _BRACED_CODES for escape in _escapes(pattern))
         or _python_grammar_rejects(pattern)
+    )
+    if rejected or written_for is None:
+        return rejected
+    names = [part["name"] for part in parts if part["name"] is not None]
+    late = dropwhile(bool, (part["skipped"] for part in parts))
+    return len(names) > len({*names}) or (
+        written_for >= _PY_311 and any(group and not group.startswith("#") for group in late)
     )
 
 

@@ -1,0 +1,40 @@
+[[change]]
+id = "msgspec-patterns-python-rejects"
+category = "crash-fix"
+title = "Models that failed on a pattern Python's re rejects leave it out: msgspec map keys, late flags, repeated group names"
+summary = "Some patterns that Python's re does not compile were still written where it checks them, so msgspec could build no decoder for the model and a Pydantic module failed at import. They are now left out with a warning. For msgspec with --use-msgspec-meta-for-map-keys, which the dated presets since 20261104 set, these are the key patterns of a patternProperties map, read joined as they are written, such as the named group (?<name>...): the map is then written as without the option, with the keys of its propertyNames or str keys and without the constraints of its values. A type alias that held these constraints could be decoded alone and stays. For msgspec, and for a Pydantic model that a lookaround makes run its patterns on the python-re engine, they are also a pattern that uses a group name twice and one that sets flags after its start, such as ^(?i)a, which Python rejects since 3.11 and which is left out for a target Python of 3.11 or later. Modules that work are written as before."
+refs = ["#8463", "#8383"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/jsonschema/msgspec_map_keys/msgspec_patterns_python_rejects[msgspec_map_key_patterns_python_rejects-meta].outcomes.txt",
+    "main/jsonschema/msgspec_map_keys/msgspec_patterns_python_rejects[msgspec_map_key_patterns_python_rejects-meta].py",
+    "main/jsonschema/msgspec_map_keys/msgspec_patterns_python_rejects[msgspec_patterns_with_late_flags-meta].outcomes.txt",
+    "main/jsonschema/msgspec_map_keys/msgspec_patterns_python_rejects[msgspec_patterns_with_late_flags-meta].py",
+    "main/jsonschema/msgspec_map_keys/msgspec_patterns_python_rejects[msgspec_patterns_with_late_flags-released].outcomes.txt",
+    "main/jsonschema/msgspec_map_keys/msgspec_patterns_python_rejects[msgspec_patterns_with_late_flags-released].py",
+    "main/jsonschema/pydantic_accepted_forms/patterns_with_a_lookahead_that_python_re_rejects[group_names].outcomes.txt",
+    "main/jsonschema/pydantic_accepted_forms/patterns_with_a_lookahead_that_python_re_rejects[group_names].py",
+    "main/jsonschema/pydantic_accepted_forms/patterns_with_a_lookahead_that_python_re_rejects[late_flags].outcomes.txt",
+    "main/jsonschema/pydantic_accepted_forms/patterns_with_a_lookahead_that_python_re_rejects[late_flags].py",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/msgspec_map_key_patterns_python_rejects.json"]
+backends = ["msgspec.Struct"]
+options = "*"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/msgspec_patterns_with_late_flags.json",
+    "tests/data/jsonschema/python_re_rejected_group_names.json",
+    "tests/data/jsonschema/python_re_rejected_late_flags.json",
+]
+backends = ["msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+
+[[change.cells]]
+input = ["tests/data/jsonschema/rust_unsupported_python_rejected.json"]
+backends = ["msgspec.Struct"]
+options = "*"

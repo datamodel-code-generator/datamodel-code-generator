@@ -20,7 +20,7 @@ class RepeatedName(RootModel[str]):
     model_config = ConfigDict(
         regex_engine="python-re",
     )
-    root: constr(pattern=r'(?=(?P<n>a))(?=(?P<n>b)c)')
+    root: str
 
 
 class GlobalFlags(RootModel[str]):

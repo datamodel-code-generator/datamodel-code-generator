@@ -1,0 +1,3 @@
+Python's regex engine, which the config building it selects, does not compile pattern=r'^(?!x)(?:(?P<key>a)|(?P<key>b))$'; Settings.pair is generated without this constraint.
+document: valid
+word: string_pattern_mismatch

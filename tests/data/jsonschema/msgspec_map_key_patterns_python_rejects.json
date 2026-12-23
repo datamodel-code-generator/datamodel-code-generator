@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Settings",
+  "description": "Maps whose key pattern holds a named group of ECMA-262 or, once joined, a group name twice, which Python's re rejects.",
+  "type": "object",
+  "properties": {
+    "levels": {
+      "type": "object",
+      "patternProperties": {"^(?<name>[a-z]+)$": {"type": "integer"}},
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "propertyNames": {"pattern": "^(?<name>[a-z]+)$"},
+      "additionalProperties": {"type": "integer"}
+    },
+    "extras": {
+      "type": "object",
+      "patternProperties": {"^(?<name>[a-z]+)$": true},
+      "additionalProperties": false
+    },
+    "tags": {
+      "type": "object",
+      "patternProperties": {"^(?<name>[a-z]+)$": {"type": "array", "items": {"type": "string"}, "minItems": 1}}
+    },
+    "kinds": {
+      "type": "object",
+      "patternProperties": {"^(?<name>[a-z]+)$": {"type": "integer"}},
+      "propertyNames": {"enum": ["a", "b"]},
+      "additionalProperties": false
+    },
+    "nested": {
+      "type": "object",
+      "properties": {"extras": {"type": "object", "patternProperties": {"^(?<other>[a-z]+)$": true}}}
+    },
+    "ranks": {"$ref": "#/$defs/Ranks", "minProperties": 1},
+    "pairs": {
+      "type": "object",
+      "patternProperties": {"^(?P<key>a)$": {"type": "integer"}, "^(?P<key>b)$": {"type": "integer"}},
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "Ranks": {"type": "object", "patternProperties": {"^(?<name>[a-z]+)$": {"type": "integer"}}}
+  }
+}
