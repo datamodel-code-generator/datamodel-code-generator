@@ -3,6 +3,23 @@
   "title": "Parts",
   "type": "object",
   "properties": {
+    "true_or_one": {
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "const": true
+            },
+            {
+              "const": 1
+            }
+          ]
+        },
+        {
+          "description": "A flag"
+        }
+      ]
+    },
     "narrowed": {
       "allOf": [
         {

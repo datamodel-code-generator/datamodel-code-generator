@@ -234,6 +234,9 @@ class Hall(Venue):
 
 
 class Parts(Struct):
+    true_or_one: (
+        Annotated[bool | Literal[1], Meta(description='A flag')] | UnsetType
+    ) = UNSET
     narrowed: Narrowed | UnsetType = UNSET
     narrowed_names: NarrowedNames | UnsetType = UNSET
     pattern_values: Literal['ab'] | UnsetType = UNSET

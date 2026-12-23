@@ -69,6 +69,7 @@ RULE_PAYLOADS = (
     '{"marks": ["y", "y"]}',
 )
 PART_VALUES: dict[str, tuple[object, ...]] = {
+    "true_or_one": (True, 1, 0, 2),
     "plate": ("AB", "ABC", "ABCD", "BA", "ab"),
     "counts_or_text": ("a", {"a": 1}, {"a": 1, "b": 2}),
     "counts_beside_union": ("a", {"a": 1}, {"a": 1, "b": 2}, {"a": "b", "c": "d"}, None),
@@ -642,7 +643,8 @@ def test_site_admits_what_its_parts_admit(
 
     The parts are allOf members, a ``$ref``, a union and the keywords beside them, over enums, constants, bounds,
     patterns, null, items, maps with counts, an array that holds itself and models. ``Home`` is a subclass of ``Place``
-    through two more definitions, and ``Named`` the union it refers to. The subclasses of ``children.json`` narrow a
+    through two more definitions, and ``Named`` the union it refers to. ``true_or_one`` tries no ``false``: msgspec has
+    no literal of a boolean, so it reads a ``bool`` there. The subclasses of ``children.json`` narrow a
     union, a tagged union, an enum, an array, a map and a null of their parents, and require more of them. In
     ``declared.json`` two parts of one definition (#7818) and three generations (#8128) declare one property, and a map
     with property counts is the member of a union (#7346). The names that ``required.json`` requires beside a

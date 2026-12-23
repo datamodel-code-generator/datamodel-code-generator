@@ -30,6 +30,7 @@ from datamodel_code_generator._json_schema import (
     json_type,
     json_value_key,
     non_null_types,
+    same_bool_kinds,
     schema_positions,
 )
 from datamodel_code_generator._records import field, record
@@ -367,7 +368,7 @@ def _written(alternatives: Sequence[Alternative], shared: _Row, where: SchemaLoc
             if in_union and "anyOf" in form:
                 form, *null = form["anyOf"]
             schema = _located({**notes, **form}, where)
-        written.extend(member for member in (schema, *null) if member not in written)
+        written.extend(member for member in (schema, *null) if _position(member, written) == len(written))
     return written
 
 
@@ -560,11 +561,20 @@ def _alternatives(parser: SitesHost, schema: JsonSchemaObject, *, in_union: bool
             raise _KeepsSiteError
         for combination in _absorbed(parts, combinations):
             alternative = _conjoin(parser, combination, alone=len(combinations) == 1 and not in_union)
-            if alternative is not None and alternative not in found:
+            if alternative is not None and not _is_among(alternative, found):
                 found.append(alternative)
     if schema.nullable and (schema.type is None or _combines(schema)):
         return [replace(_with_null(alternative), adds_null=schema.type is None) for alternative in found]
     return found
+
+
+def _position(schema: _Row | list[_Row | None], listed: Sequence[_Row | list[_Row | None]]) -> int:
+    """Return the index of the schema in ``listed`` as JSON compares it (``same_bool_kinds``), or its length."""
+    return next((i for i, one in enumerate(listed) if one == schema and same_bool_kinds(one, schema)), len(listed))
+
+
+def _is_among(alternative: Alternative, others: Sequence[Alternative]) -> bool:
+    return any(alternative == other and same_bool_kinds(alternative.row, other.row) for other in others)
 
 
 def _absorbed(
@@ -574,18 +584,16 @@ def _absorbed(
 
     A member of a union that admits every value is a part as well, or the fields of the members beside it would go.
     """
-    seen: list[tuple[_Row, _Row | None]] = []
+    seen: list[_Row | list[_Row | None]] = []
     said: dict[frozenset[int], tuple[Alternative, ...]] = {}
     for combination in combinations:
-        held = [
-            (alternative.row, alternative.written)
-            for part, alternative in zip(parts, combination, strict=True)
-            if alternative.row or len(part) > 1
-        ]
-        for part in held:
-            if part not in seen:
-                seen.append(part)
-        said.setdefault(frozenset(map(seen.index, held)), combination)
+        held: set[int] = set()
+        for part, alternative in zip(parts, combination, strict=True):
+            if alternative.row or len(part) > 1:
+                held.add(position := _position(one := [alternative.row, alternative.written], seen))
+                if position == len(seen):
+                    seen.append(one)
+        said.setdefault(frozenset(held), combination)
     alike = len({*map(len, said)}) == 1
     return [combination for one, combination in said.items() if alike or not any(other < one for other in said)]
 
@@ -743,7 +751,7 @@ def _conjoin(parser: SitesHost, parts: Sequence[Alternative], *, alone: bool) ->
     for part in parts:
         notes = {**part.notes, **notes}
         target_notes = {**part.target_notes, **target_notes}
-        if part.row and part not in said and part.row.keys() != {"nullable"}:
+        if part.row and not _is_among(part, said) and part.row.keys() != {"nullable"}:
             said.append(part)
     names: dict[str, None] = {}
     if len(said) > 1:

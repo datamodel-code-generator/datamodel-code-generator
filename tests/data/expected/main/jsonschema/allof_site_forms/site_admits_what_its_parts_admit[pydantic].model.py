@@ -328,6 +328,9 @@ class Parts(BaseModel):
         populate_by_name=True,
         regex_engine="python-re",
     )
+    true_or_one: Annotated[
+        Literal[True] | Literal[1] | None, Field(description='A flag')
+    ] = None
     narrowed: Narrowed | None = None
     narrowed_names: NarrowedNames | None = None
     pattern_values: Literal['ab'] | None = None

@@ -26,6 +26,7 @@ from datamodel_code_generator._json_schema import (
     SINGLE_SCHEMA_SHAPES,
     json_value_key,
     non_null_types,
+    same_bool_kinds,
     schema_positions,
 )
 from datamodel_code_generator._model_keys import FIELDLESS_SITE_KEY
@@ -686,20 +687,10 @@ def _same_enforced_keywords(
     """Return whether two schemas enforce the same (``_enforced_value_keywords``), their literals by JSON kind.
 
     Python equality takes ``True`` for ``1`` and ``False`` for ``0``, which JSON equality (``json_values_equal``) does
-    not, so a schema whose ``enum`` holds ``[1]`` enforces less than one whose ``enum`` holds ``[true, 1]``. Of two
-    values Python equates, a bool and a number are the only ones JSON tells apart, which ``_same_bool_kinds`` compares:
-    ``json_values_equal`` itself would take a value outside JSON, such as a date a YAML default holds, as equal to
-    nothing, not even to itself.
+    not (``same_bool_kinds``), so a schema whose ``enum`` holds ``[1]`` enforces less than one whose ``enum`` holds
+    ``[true, 1]``.
     """
-    return left == right and _same_bool_kinds(left[3], right[3])
-
-
-def _same_bool_kinds(left: object, right: object) -> bool:
-    if isinstance(left, dict) and isinstance(right, dict):
-        return all(_same_bool_kinds(value, right[key]) for key, value in left.items())
-    if isinstance(left, list) and isinstance(right, list):
-        return all(map(_same_bool_kinds, left, right))
-    return isinstance(left, bool) is isinstance(right, bool)
+    return left == right and same_bool_kinds(left[3], right[3])
 
 
 def layers_on_reference(parser: AllOfValuesHost, target: JsonSchemaObject, keys: Collection[str]) -> bool:
@@ -777,7 +768,7 @@ def reference_site_value(
         parser.field_constraints
         and len(refs) == 1
         and (enforced[0], enforced[1], enforced[3]) == (target_enforced[0], target_enforced[1], target_enforced[3])
-        and _same_bool_kinds(enforced[3], target_enforced[3])
+        and same_bool_kinds(enforced[3], target_enforced[3])
         and layers_on_reference(parser, target, added)
     ):
         return parts, {"allOf": [{"$ref": refs[0]}], **added}
