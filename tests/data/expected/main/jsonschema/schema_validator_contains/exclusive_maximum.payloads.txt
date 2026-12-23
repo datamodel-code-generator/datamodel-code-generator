@@ -1,0 +1,3 @@
+[9.5, 10] (valid): accepted/accepted
+[1, 9] (invalid): rejected/rejected
+[10] (invalid): rejected/rejected

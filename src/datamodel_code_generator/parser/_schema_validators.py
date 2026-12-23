@@ -113,6 +113,7 @@ if TYPE_CHECKING:
         UniqueItemsPathStep,
     )
     from datamodel_code_generator.parser._schema_graph import _TargetNode
+    from datamodel_code_generator.parser.schema_version import JsonSchemaFeatures
     from datamodel_code_generator.reference import Reference
 
 
@@ -168,19 +169,22 @@ _Rule = TypeVar("_Rule")
 _Groups: TypeAlias = tuple[tuple[str, ...], ...]
 """Required-property groups by property names, each group the names all present together."""
 _BOUND_KEYWORDS: tuple[BoundKeyword, ...] = ("minimum", "exclusiveMinimum", "maximum", "exclusiveMaximum")
-_CONTAINS_MATCHER_KEYWORDS = frozenset({
-    *STRING_KEYWORDS,
-    *NUMBER_KEYWORDS,
-    *PROPERTY_COUNT_KEYWORDS,
-    "type",
-    "const",
-    "enum",
-    "ref",
-    "required",
-    "properties",
-    "additionalProperties",
-    "allOf",
-})
+_RULE_KEYWORDS: dict[str, frozenset[str]] = {
+    "contains": frozenset({
+        *STRING_KEYWORDS,
+        *NUMBER_KEYWORDS,
+        *PROPERTY_COUNT_KEYWORDS,
+        "type",
+        "const",
+        "enum",
+        "ref",
+        "required",
+        "properties",
+        "additionalProperties",
+        "allOf",
+    }),
+}
+"""The keywords that the schemas of each kind of rule may write beside metadata (``_SchemaMatchers``)."""
 
 
 def customizes_models(config: JSONSchemaParserConfig) -> bool:
@@ -1211,160 +1215,142 @@ def _contains_rule(parser: SchemaValidatorsHost, obj: JsonSchemaObject, path: Un
     min_contains, max_contains = _value_keywords.get_contains_count_constraints(
         obj, counts_defined=features.contains_counts
     )
-    if (min_contains is None and max_contains is None) or not isinstance(
-        contains := get_conditional_schema(parser, obj, "contains"), JsonSchemaObject
-    ):
+    if (min_contains is None and max_contains is None) or (
+        contains := get_conditional_schema(parser, obj, "contains")
+    ) is None:
         return None
-    refs = _ContainsRefs(parser, const_support=features.const_support)
-    if (matcher := _contains_matcher(refs, contains)) is None:
+    matchers = _SchemaMatchers(parser, features, _RULE_KEYWORDS["contains"])
+    if not isinstance(matcher := matchers.read(schema=contains), tuple):
         return None
     return ContainsRule(
         path=path,
         matcher=matcher,
         min_contains=min_contains,
         max_contains=max_contains,
-        refs=tuple(refs.matchers),
+        refs=tuple(matchers.targets),
     )
 
 
-class _ContainsRefs:
-    """The matchers of the ``$ref`` targets one contains matcher reads, in the order the matcher first reads them.
+class _SchemaMatchers:
+    """Reads the schemas of one rule as the matchers its generated check runs: nested (keyword, value) pairs.
 
-    A ``("$ref", index)`` pair of a matcher names ``matchers[index]``; ``indexes`` gives the index of a target by its
-    schema graph node, so that a target read twice, or by itself, is built once. ``parser`` and ``const_support``
-    (whether the draft of the ``contains`` defines ``const``) are read by every matcher of the rule.
+    ``keywords`` are those the rule may read (``_RULE_KEYWORDS``) and ``features`` those of the draft that reads it. A
+    ``("$ref", index)`` pair names ``targets[index]``, the matcher of a ``$ref`` target, in the order they are first
+    read; ``indexes`` finds it by schema graph node, so that a target read twice, or by itself, is built once.
     """
 
-    def __init__(self, parser: SchemaValidatorsHost, *, const_support: bool) -> None:
+    def __init__(self, parser: SchemaValidatorsHost, features: JsonSchemaFeatures, keywords: frozenset[str]) -> None:
         self.parser = parser
-        self.const_support = const_support
-        self.matchers: list[ContainsMatcher | bool] = []
+        self.features = features
+        self.keywords = keywords
+        self.targets: list[ContainsMatcher | bool] = []
         self.indexes: dict[_TargetNode, int] = {}
 
+    def read(self, *, schema: JsonSchemaObject | bool, in_resource: bool = False) -> ContainsMatcher | bool | None:
+        """Return the matcher of ``schema``, None where the rule cannot check it, or a schema in it, exactly.
 
-def _contains_matcher(
-    refs: _ContainsRefs, schema: JsonSchemaObject, *, in_resource: bool = False
-) -> ContainsMatcher | None:
-    """Return the keywords of a ``contains`` schema that the generated matcher checks exactly, as (keyword, value).
-
-    The matcher reads ``type``, ``const``, ``enum``, ``pattern``, ``minLength``, ``maxLength``, the numeric bounds,
-    ``multipleOf``, the object keywords (``_contains_object_keywords``) and a local ``$ref`` (``_contains_ref``),
-    beside metadata only. Any other keyword, also in a subschema, a pattern Python's ``re`` rejects, a ``multipleOf``
-    that is not an integer (float division and the mathematical multiple disagree), an enum that
-    ``--ignore-enum-constraints`` drops and a const the draft does not define give None, so that no count is checked
-    with a matcher that accepts other items than the schema. An integral ``multipleOf`` is the integer it spells. The
-    keywords beside a ``$ref`` join it where the draft applies them, and are ignored where it does not.
-    """
-    in_resource = in_resource or schema.id is not None
-    ref_keywords: tuple[tuple[str, object], ...] = ()
-    if schema.ref:
-        if (ref := _contains_ref(refs, schema.ref, in_resource=in_resource)) is None:
-            return None
-        if not _ref_siblings_read(refs.parser, schema):
-            return (ref,)
-        ref_keywords = (ref,)
-    if not _is_empty_property_schema(schema, allowed_keywords=_CONTAINS_MATCHER_KEYWORDS) or (
-        (value_keywords := _contains_value_keywords(refs, schema)) is None
-    ):
-        return None
-    if (object_keywords := _contains_object_keywords(refs, schema, in_resource=in_resource)) is None:
-        return None
-    return (*ref_keywords, *value_keywords, *object_keywords)
-
-
-def _contains_value_keywords(refs: _ContainsRefs, schema: JsonSchemaObject) -> tuple[tuple[str, object], ...] | None:
-    matcher: list[tuple[str, object]] = []
-    if schema.type is not None:
-        matcher.append(("type", declared_types(schema.type)))
-    if "const" in schema.extras:
-        if not refs.const_support:
-            return None
-        matcher.append(("const", schema.extras["const"]))
-    if "enum" in schema.model_fields_set:
-        if refs.parser.ignore_enum_constraints:
-            return None
-        matcher.append(("enum", tuple(schema.enum)))
-    if schema.pattern is not None and python_rejects(schema.pattern):
-        return None
-    for keyword, value in _constraint_values(
-        schema, (*STRING_KEYWORD_ORDER, *_BOUND_KEYWORDS, "multipleOf"), as_numbers=True
-    ).items():
-        if keyword == "multipleOf" and isinstance(value, float):
-            if not value.is_integer():
+        That is so where it writes a keyword beyond ``keywords`` or a value no pair holds. A boolean schema is itself,
+        also the ``false`` a ``$ref`` loads; the ``true`` it loads is an empty schema, whose matcher has no pair and
+        matches every value. The keywords beside a ``$ref`` join it where the draft applies them. ``in_resource``: the
+        schema is in a subschema with its own ``$id``.
+        """
+        if isinstance(schema, bool):
+            return schema
+        if schema.is_boolean_schema_false:
+            return False
+        in_resource = in_resource or schema.id is not None
+        target: ContainsMatcher = ()
+        if schema.ref:
+            if (index := self._target_index(schema.ref, in_resource=in_resource)) is None:
                 return None
-            matcher.append((keyword, int(value)))
-        else:
-            matcher.append((keyword, value))
-    return tuple(matcher)
-
-
-def _contains_object_keywords(
-    refs: _ContainsRefs, schema: JsonSchemaObject, *, in_resource: bool
-) -> tuple[tuple[str, object], ...] | None:
-    """Return the object keywords of a contains matcher's schema, None where a subschema has no exact matcher.
-
-    ``required``, ``properties`` (a matcher per name), ``additionalProperties`` (the names of the same schema's
-    ``properties`` and the matcher of the other keys), ``minProperties``, ``maxProperties`` and ``allOf`` (a matcher
-    per member). Under ``--allow-population-by-field-name`` an item may be keyed by field names, so a schema that reads
-    property names (``required``, ``properties``) gives None.
-    """
-    if (schema.required or schema.properties) and refs.parser.config.allow_population_by_field_name:
-        return None
-    read = partial(_contains_subschema_matcher, refs, in_resource=in_resource)
-    properties = tuple((name, read(schema=subschema)) for name, subschema in (schema.properties or {}).items())
-    additional = True if schema.additionalProperties is None else read(schema=schema.additionalProperties)
-    all_of = tuple(read(schema=member) for member in schema.allOf)
-    if any(sub_matcher is None for sub_matcher in (*(sub for _name, sub in properties), additional, *all_of)):
-        return None
-    return tuple(
-        (keyword, value)
-        for keyword, value, present in (
-            ("required", tuple(schema.required), bool(schema.required)),
-            ("properties", properties, bool(properties)),
-            ("additionalProperties", (tuple(schema.properties or ()), additional), additional is not True),
-            ("minProperties", schema.minProperties, schema.minProperties is not None),
-            ("maxProperties", schema.maxProperties, schema.maxProperties is not None),
-            ("allOf", all_of, bool(all_of)),
-        )
-        if present
-    )
-
-
-def _contains_subschema_matcher(
-    refs: _ContainsRefs, *, schema: JsonSchemaObject | bool, in_resource: bool
-) -> ContainsMatcher | bool | None:
-    """Return the matcher of a subschema of a contains matcher's schema (``_contains_matcher``) or a ``$ref`` target.
-
-    A boolean schema is itself, also the ``false`` a ``$ref`` loads (``is_boolean_schema_false``), so that a schema
-    reached by a reference matches as the same schema written in place; the ``true`` it loads is an empty schema, whose
-    matcher has no keyword and matches every value as ``true`` does.
-    """
-    if isinstance(schema, bool):
-        return schema
-    if schema.is_boolean_schema_false:
-        return False
-    return _contains_matcher(refs, schema, in_resource=in_resource)
-
-
-def _contains_ref(refs: _ContainsRefs, ref: str, *, in_resource: bool) -> tuple[str, object] | None:
-    """Return the ``("$ref", index)`` pair of a local ``ref``, building the matcher of its target on first sight.
-
-    A reference to another document, one inside a subschema with its own ``$id`` (a ``#`` reference there names that
-    resource) and one whose target has no exact matcher give None. A target read again, also by a reference inside
-    itself, takes the index it was given first.
-    """
-    parser = refs.parser
-    if in_resource or not _schema_refs.is_local_ref(parser, ref):
-        return None
-    node = _schema_refs.key_node(parser, _schema_refs.ref_path(parser, ref))
-    if (index := refs.indexes.get(node)) is None:
-        index = refs.indexes[node] = len(refs.matchers)
-        refs.matchers.append(())
-        target = _schema_refs.load_ref_schema_object(parser, ref)
-        if (target_matcher := _contains_subschema_matcher(refs, schema=target, in_resource=False)) is None:
+            target = (("$ref", index),)
+            if not _ref_siblings_read(self.parser, schema):
+                return target
+        if (
+            not _is_empty_property_schema(schema, allowed_keywords=self.keywords)
+            or (values := self._value_pairs(schema)) is None
+            or (objects := self._object_pairs(schema, in_resource=in_resource)) is None
+        ):
             return None
-        refs.matchers[index] = target_matcher
-    return ("$ref", index)
+        return (*target, *values, *objects)
+
+    def _value_pairs(self, schema: JsonSchemaObject) -> ContainsMatcher | None:
+        """Return the pairs of the keywords without subschemas, None where one has no exact pair.
+
+        Those are a const the draft does not define, an enum that ``--ignore-enum-constraints`` drops, a pattern
+        Python's ``re`` rejects and a ``multipleOf`` that is no integer (float division and the mathematical multiple
+        disagree). An integral ``multipleOf`` is the integer it spells.
+        """
+        matcher: list[tuple[str, object]] = []
+        if schema.type is not None:
+            matcher.append(("type", declared_types(schema.type)))
+        if "const" in schema.extras:
+            if not self.features.const_support:
+                return None
+            matcher.append(("const", schema.extras["const"]))
+        if "enum" in schema.model_fields_set:
+            if self.parser.ignore_enum_constraints:
+                return None
+            matcher.append(("enum", tuple(schema.enum)))
+        if schema.pattern is not None and python_rejects(schema.pattern):
+            return None
+        for keyword, value in _constraint_values(
+            schema, (*STRING_KEYWORD_ORDER, *_BOUND_KEYWORDS, "multipleOf"), as_numbers=True
+        ).items():
+            if keyword == "multipleOf" and isinstance(value, float):
+                if not value.is_integer():
+                    return None
+                matcher.append((keyword, int(value)))
+            else:
+                matcher.append((keyword, value))
+        return tuple(matcher)
+
+    def _object_pairs(self, schema: JsonSchemaObject, *, in_resource: bool) -> ContainsMatcher | None:
+        """Return the pairs of the object keywords and ``allOf``, None where a subschema has no exact matcher.
+
+        ``properties`` has a matcher per name, ``additionalProperties`` the names of the same schema's ``properties``
+        and the matcher of the other keys, and ``allOf`` a matcher per member. Under
+        ``--allow-population-by-field-name`` a value may be keyed by field names, so a schema that reads property names
+        (``required``, ``properties``) gives None.
+        """
+        if (schema.required or schema.properties) and self.parser.config.allow_population_by_field_name:
+            return None
+        read = partial(self.read, in_resource=in_resource)
+        properties = tuple((name, read(schema=subschema)) for name, subschema in (schema.properties or {}).items())
+        additional = True if schema.additionalProperties is None else read(schema=schema.additionalProperties)
+        all_of = tuple(read(schema=member) for member in schema.allOf)
+        if any(matcher is None for matcher in (*(matcher for _name, matcher in properties), additional, *all_of)):
+            return None
+        return tuple(
+            (keyword, value)
+            for keyword, value, present in (
+                ("required", tuple(schema.required), bool(schema.required)),
+                ("properties", properties, bool(properties)),
+                ("additionalProperties", (tuple(schema.properties or ()), additional), additional is not True),
+                ("minProperties", schema.minProperties, schema.minProperties is not None),
+                ("maxProperties", schema.maxProperties, schema.maxProperties is not None),
+                ("allOf", all_of, bool(all_of)),
+            )
+            if present
+        )
+
+    def _target_index(self, ref: str, *, in_resource: bool) -> int | None:
+        """Return the index in ``targets`` of the target of a local ``ref``, None where it has no exact matcher.
+
+        Nor has a target in another document, or a ``ref`` in a subschema with its own ``$id``, which names that
+        resource. The index is taken before the target is read: a reference inside itself takes it too.
+        """
+        parser = self.parser
+        if in_resource or not _schema_refs.is_local_ref(parser, ref):
+            return None
+        node = _schema_refs.key_node(parser, _schema_refs.ref_path(parser, ref))
+        if (index := self.indexes.get(node)) is None:
+            index = self.indexes[node] = len(self.targets)
+            self.targets.append(())
+            if (matcher := self.read(schema=_schema_refs.load_ref_schema_object(parser, ref))) is None:
+                return None
+            self.targets[index] = matcher
+        return index
 
 
 def add_path_rules_validator(

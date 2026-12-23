@@ -14,6 +14,9 @@ option4	main/jsonschema/schema_validator_contains/schema_validator_contains[opti
 [test_schema_validator_contains_all_of_members]
 	main/jsonschema/schema_validator_contains/all_of_members.payloads.txt
 	main/jsonschema/schema_validator_contains/all_of_members.py
+[test_schema_validator_contains_exclusive_maximum]
+	main/jsonschema/schema_validator_contains/exclusive_maximum.payloads.txt
+	main/jsonschema/schema_validator_contains/exclusive_maximum.py
 [test_schema_validator_contains_instances]
 	main/jsonschema/schema_validator_contains/instances.instances.txt
 	main/jsonschema/schema_validator_contains/instances.py
