@@ -3224,7 +3224,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "how the recommender fills a text with the signals of a schema: the counts and facts by name, an empty "
             "fact written as `none`"
         ),
-        homes=(Home("_recommend/_rules.py", "format_text"),),
+        homes=(Home("_recommend/__init__.py", "format_text"),),
     ),
     DecisionHome(
         decision=(

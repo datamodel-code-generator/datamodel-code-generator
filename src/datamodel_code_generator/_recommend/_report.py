@@ -9,16 +9,16 @@ from typing import TYPE_CHECKING, Any
 from datamodel_code_generator._json_output import OUTPUT_HEAD, dump_json
 from datamodel_code_generator._message_text import counted, wrapped_lines
 from datamodel_code_generator._option_names import hyphenated, option_flag
-from datamodel_code_generator._recommend._rules import format_text
+from datamodel_code_generator._recommend import format_text
+from datamodel_code_generator._recommend._metrics import METRICS_VERSION
 from datamodel_code_generator._recommend._signals import Signals
 from datamodel_code_generator.cli_options import _values_arguments
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from datamodel_code_generator._recommend import Disagreement, Option, Recommendation, Trial
+    from datamodel_code_generator._recommend import CandidateOutcome, Disagreement, Option, Recommendation, Trial
     from datamodel_code_generator._recommend._metrics import NameChanges, NameMetrics, NameStability
-    from datamodel_code_generator._recommend._trial import CandidateOutcome
     from datamodel_code_generator._structured_output import (
         RecommendCandidatePayload,
         RecommendDisagreementPayload,
@@ -328,7 +328,6 @@ def _candidate_payload(outcome: CandidateOutcome) -> RecommendCandidatePayload:
 
 
 def _trial_payload(trial: Trial | None) -> RecommendTrialPayload | None:
-    from datamodel_code_generator._recommend._metrics import METRICS_VERSION  # noqa: PLC0415
     from datamodel_code_generator._structured_output import RecommendTrialPayload  # noqa: PLC0415
 
     if trial is None:

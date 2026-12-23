@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 from datamodel_code_generator._message_text import wrapped_lines
 from datamodel_code_generator._option_names import option_flag
 from datamodel_code_generator._option_table import OPTIONS
-from datamodel_code_generator._recommend._rules import NotRecommendedOption, load_rules
+from datamodel_code_generator._recommend import NotRecommendedOption, load_rules
 from datamodel_code_generator._requirements import REQUIREMENTS
 from datamodel_code_generator._structured_output import (
     OptionRelationItem,
