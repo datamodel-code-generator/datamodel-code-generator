@@ -8582,7 +8582,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
     def _resolve_ref_callback(self, obj: JsonSchemaObject, path: list[str]) -> None:
         """Resolve $ref in schema object, and the targets of $dynamicRef and $recursiveRef as their data types do.
 
-        The walk reaches every written schema, so the rules no type reads are noted here (``note_rules``).
+        The walk goes over the written schemas, so the rules no type reads are noted here (``note_rules``).
         """
         if self.generate_schema_validators and (
             rules := [keyword for keyword in obj.extras if keyword in _schema_validators.RULE_KEYWORDS]

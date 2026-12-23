@@ -3116,10 +3116,10 @@ not a JSON value, such as a model instance, may match, so it never gets an array
 rejected.
 A warning names the rules of the schema that no generated validator checks, or
 checks only in part, such as a `dependentRequired` or a `then` branch with a
-`pattern`, with the first places of each. Some rules can be left out without
-this warning: that only one branch of a `oneOf` typed as a union matches, the
-`propertyNames` of a map, and value and type keywords in allOf members and
-unions.
+`pattern`, with the first places of each. The warning does not find every such
+rule. For example, it leaves out that only one branch of a `oneOf` typed as a
+union matches, the `propertyNames` of a map, and value and type keywords in
+allOf members and unions.
 This feature is experimental and may change as JSON Schema coverage is expanded.
 
 With standard models and templates, required names absent from generated fields
