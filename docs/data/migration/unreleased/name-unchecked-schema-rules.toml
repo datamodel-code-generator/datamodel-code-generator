@@ -1,0 +1,33 @@
+[[change]]
+id = "name-unchecked-schema-rules"
+category = "experimental"
+kind = "experimental"
+action = "review"
+title = "A warning names the schema rules that generated validators do not check"
+summary = "With `--generate-schema-validators` (or `--schema-validator-type pydantic-v2`), generation now warns when the validators do not check a rule of the schema, or check only a part of it, so the models can accept values that the rule refuses. One warning lists the keywords, such as `dependentRequired`, `dependentSchemas`, a `contains` with an `anyOf`, or a `then` branch that puts a `pattern` or a `$ref` on a property, each with its first three places and the number of the others. Some rules can still be left out without a warning: that only one branch of a `oneOf` typed as a union matches, the `propertyNames` of a map, and value and type keywords in allOf members and unions. A rule that only repeats what the property declares can be named although nothing is lost. The generated models are the same as before. `--disable-warnings` hides the warning, and a run that turns warnings into errors (`python -W error`) stops on it. Without `--generate-schema-validators` nothing changes."
+refs = ["#8458"]
+decision = ["#8458"]
+source = "release-note"
+affects = { experimental = ["cli-option.generate-schema-validators", "cli-option.schema-validator-type"] }
+covers = [
+    "main/jsonschema/schema_validator_required_groups/custom_helper.warnings.txt",
+    "main/jsonschema/schema_validator_required_groups/mapped_site[population_by_field_name].warnings.txt",
+    "main/jsonschema/schema_validator_required_groups/sites[field_names].warnings.txt",
+    "main/jsonschema/schema_validator_required_groups/sites[population_by_field_name].warnings.txt",
+    "main/jsonschema/schema_validator_unchecked_rules/schema_validator_unchecked_rules[checked].py",
+    "main/jsonschema/schema_validator_unchecked_rules/schema_validator_unchecked_rules[checked].warnings.txt",
+    "main/jsonschema/schema_validator_unchecked_rules/schema_validator_unchecked_rules[disable_warnings].py",
+    "main/jsonschema/schema_validator_unchecked_rules/schema_validator_unchecked_rules[disable_warnings].warnings.txt",
+    "main/jsonschema/schema_validator_unchecked_rules/schema_validator_unchecked_rules[no_rules].py",
+    "main/jsonschema/schema_validator_unchecked_rules/schema_validator_unchecked_rules[no_rules].warnings.txt",
+    "main/jsonschema/schema_validator_unchecked_rules/schema_validator_unchecked_rules[referenced_file].py",
+    "main/jsonschema/schema_validator_unchecked_rules/schema_validator_unchecked_rules[referenced_file].warnings.txt",
+    "main/jsonschema/schema_validator_unchecked_rules/schema_validator_unchecked_rules[reported].py",
+    "main/jsonschema/schema_validator_unchecked_rules/schema_validator_unchecked_rules[reported].warnings.txt",
+    "main/jsonschema/schema_validator_unchecked_rules/schema_validator_unchecked_rules[unchecked].py",
+    "main/jsonschema/schema_validator_unchecked_rules/schema_validator_unchecked_rules[unchecked].warnings.txt",
+    "main/jsonschema/schema_validator_unchecked_rules/schema_validator_unchecked_rules[without_option].py",
+    "main/jsonschema/schema_validator_unchecked_rules/schema_validator_unchecked_rules[without_option].warnings.txt",
+    "main/jsonschema/schema_validator_unchecked_rules/two_inputs.warnings.txt",
+    "main/jsonschema/schema_validator_unchecked_rules/two_inputs/",
+]

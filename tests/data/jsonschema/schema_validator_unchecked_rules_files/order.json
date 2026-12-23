@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "first": {"$ref": "card.json"},
+    "second": {"$ref": "card.json"},
+    "lines": {
+      "type": "array",
+      "items": {"type": "string"},
+      "contains": {"anyOf": [{"const": "gift"}, {"pattern": "^free"}]},
+      "maxContains": 1
+    }
+  }
+}

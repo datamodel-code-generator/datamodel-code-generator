@@ -32,8 +32,10 @@ from datamodel_code_generator._json_schema import (
     admitted_types,
     json_value_key,
     json_values_equal,
+    schema_positions,
 )
 from datamodel_code_generator._regex_syntax import python_rejects, schema_pattern_finds
+from datamodel_code_generator._url_redaction import named_location
 from datamodel_code_generator.enums import AliasGenerator
 from datamodel_code_generator.model import DataModel
 from datamodel_code_generator.model.base import (
@@ -70,7 +72,12 @@ from datamodel_code_generator.parser._intersection import (
     intersect_enum_values,
 )
 from datamodel_code_generator.parser._naming import composed_name
-from datamodel_code_generator.parser._object_maps import with_item_null
+from datamodel_code_generator.parser._object_maps import (
+    ObjectMapsHost,
+    is_direct_key_schema,
+    typed_extra_field_schema,
+    with_item_null,
+)
 from datamodel_code_generator.parser._passes._shared import (
     CollapseRootModelsHost,
     DataModelTypeHost,
@@ -91,7 +98,7 @@ from datamodel_code_generator.parser._schema_reading import (
 )
 from datamodel_code_generator.parser.base import get_special_path
 from datamodel_code_generator.python_literal import stable_repr
-from datamodel_code_generator.reference import location_of
+from datamodel_code_generator.reference import SchemaLocation, location_of
 from datamodel_code_generator.types import DataType, Types
 
 if TYPE_CHECKING:
@@ -118,7 +125,7 @@ if TYPE_CHECKING:
 
 
 class SchemaValidatorsHost(
-    InheritedSchemasHost, CollapseRootModelsHost, DataModelTypeHost, TargetPythonVersionHost, Protocol
+    InheritedSchemasHost, ObjectMapsHost, CollapseRootModelsHost, DataModelTypeHost, TargetPythonVersionHost, Protocol
 ):
     """The members of ``JsonSchemaParser`` the schema validator rules read: options, state and the methods they call."""
 
@@ -129,32 +136,7 @@ class SchemaValidatorsHost(
     custom_template_dir: Path | None
     _ref_constant_values_cache: dict[int, tuple[JsonSchemaObject, tuple[object, ...] | None]]
     _root_pattern_string_constraints: JsonSchemaObject | None
-
-    def parse_item(
-        self,
-        name: str,
-        item: JsonSchemaObject,
-        path: list[str],
-        singular_name: bool = False,  # noqa: FBT001, FBT002
-        parent: JsonSchemaObject | None = None,
-    ) -> DataType:
-        """Parse a schema into the data type of a field or a value."""
-
-    def _parse_additional_properties_value(
-        self,
-        name: str,
-        path: list[str],
-        parent: JsonSchemaObject,
-        *,
-        additional_properties: JsonSchemaObject,
-        constrained_name: str | None = None,
-    ) -> DataType:
-        """Parse a mapping value schema while preserving supported Annotated constraints."""
-
-    def _pattern_value_alias(
-        self, name: str, schema: JsonSchemaObject, value_type: DataType, path: list[str]
-    ) -> DataType:
-        """Return the type alias that writes a patternProperties value with its constraints, else ``value_type``."""
+    _rule_checks: dict[SchemaLocation, bool]
 
     def _plain_pattern_root_annotations(self, obj: JsonSchemaObject, patterns: list[tuple[str, DataType]]) -> bool:
         """Recognize inert root annotations only in the standard generation context."""
@@ -168,7 +150,16 @@ _PathRule: TypeAlias = UniqueItemsRule | ConstantTypesRule | ContainsRule | Requ
 _Rule = TypeVar("_Rule")
 _Groups: TypeAlias = tuple[tuple[str, ...], ...]
 """Required-property groups by property names, each group the names all present together."""
+RULE_KEYWORDS = frozenset({
+    *schema_positions("applicator", without=(*schema_positions("modeled"), "then", "else", "extends")),
+    "dependentRequired",
+})
+"""The rule keywords no type reads: a generated validator checks each, or nothing does (``warn_unchecked_rules``)."""
 _BOUND_KEYWORDS: tuple[BoundKeyword, ...] = ("minimum", "exclusiveMinimum", "maximum", "exclusiveMaximum")
+_BRANCH_PROPERTY_KEYWORDS = frozenset({"ref", "allOf", *_BOUND_KEYWORDS})
+_NAMED_PLACES = 3
+_BRANCH_KEYWORDS = frozenset({"type", "ref", "allOf", "required", "properties"})
+"""The keywords a then or else branch may write beside its groups for its readers to check all of it."""
 _RULE_KEYWORDS: dict[str, frozenset[str]] = {
     "contains": frozenset({
         *STRING_KEYWORDS,
@@ -185,6 +176,42 @@ _RULE_KEYWORDS: dict[str, frozenset[str]] = {
     }),
 }
 """The keywords that the schemas of each kind of rule may write beside metadata (``_SchemaMatchers``)."""
+
+
+def note_rules(
+    parser: SchemaValidatorsHost, schema: JsonSchemaObject, *, read: Iterable[str] = (), unread: Iterable[str] = ()
+) -> None:
+    """Record the keywords of ``schema`` a reader has read whole and those none has; ``""`` is ``schema``, a branch."""
+    if (location := schema.schema_location) is not None:
+        checks = parser._rule_checks
+        checks.update(dict.fromkeys(map(location.child, read), True))
+        for keyword in unread:
+            checks.setdefault(location.child(keyword) if keyword else location, False)
+
+
+def warn_unchecked_rules(rule_checks: dict[SchemaLocation, bool]) -> None:
+    """Name in one warning the rules ``note_rules`` recorded that no generated validator checks, or checks in part.
+
+    It has a part per keyword with its first places in parse order; a rule inside another one it names is left out.
+    """
+    unchecked = [(place.document, *place.tokens) for place, checked in rule_checks.items() if not checked]
+    known = set(unchecked)
+    places: dict[str, list[str]] = {}
+    for path in unchecked:
+        if not any(path[:end] in known for end in range(2, len(path))):
+            document, *holder, keyword = path
+            places.setdefault(keyword, []).append(named_location(SchemaLocation(document, tuple(holder)), ""))
+    if places:
+        named = "; ".join(
+            f"{keyword} at {', '.join(at[:_NAMED_PLACES])}"
+            + (f" and {len(at) - _NAMED_PLACES} more" if len(at) > _NAMED_PLACES else "")
+            for keyword, at in places.items()
+        )
+        warn(
+            "The validators of --generate-schema-validators do not check these rules of the schema, or only a part of "
+            f"them, so the models can accept values that the rules refuse: {named}.",
+            stacklevel=1,
+        )
 
 
 def customizes_models(config: JSONSchemaParserConfig) -> bool:
@@ -329,7 +356,7 @@ def _group_rules(
 
 
 def _branch_group_rules(
-    parser: SchemaValidatorsHost, branch: JsonSchemaObject
+    parser: SchemaValidatorsHost, branch: JsonSchemaObject, *, reads_bounds: bool
 ) -> tuple[tuple[GroupKeyword, _Groups], ...]:
     """Return the group rules a then or else branch puts beside its own ``required``, by property names.
 
@@ -341,7 +368,12 @@ def _branch_group_rules(
     for source in _bound_sources(parser, branch):
         if source is not branch and source.required:
             rules.append(("required", (tuple(source.required),)))
-        rules.extend(_group_rules(parser, source))
+        rules.extend(groups := _group_rules(parser, source))
+        note_rules(parser, source, read=dict(groups))
+        if not _is_object_only_type(source.type) or not _is_empty_property_schema(
+            source, allowed_keywords=_BRANCH_KEYWORDS.union(dict(groups)) - (set() if reads_bounds else {"properties"})
+        ):
+            note_rules(parser, branch, unread=("",))
     return tuple(dict.fromkeys(rules))
 
 
@@ -1061,7 +1093,8 @@ def _site_group_rules(
             required := tuple(name for name in source.required if name not in base_required)
         ):
             group_rules.append(("required", (required,)))
-        group_rules.extend(_group_rules(parser, source))
+        group_rules.extend(groups := _group_rules(parser, source))
+        note_rules(parser, source, read=dict(groups))
         if conditional := _conditional_group_rules(parser, source, names_by_property, own_required=True):
             _add_rule(parser, conditional_rules, conditional)
     if not group_rules and not conditional_rules:
@@ -1164,25 +1197,20 @@ def iter_path_rules(  # noqa: PLR0912
         )
 
     map_owners = _map_owners(site_owners, obj, path)
+    prefix_items = parser._features_at(obj).prefix_items
     if isinstance(obj.items, JsonSchemaObject):
         items_path_step: UniqueItemsPathStep = (
-            (UNIQUE_ITEMS_ARRAY_TAIL_PATH_STEP, len(obj.prefixItems))
-            if parser._features_at(obj).prefix_items and obj.prefixItems
-            else None
+            (UNIQUE_ITEMS_ARRAY_TAIL_PATH_STEP, len(obj.prefixItems)) if prefix_items and obj.prefixItems else None
         )
         yield from descend(obj.items, items_path_step, site_owners)
     for index, item in chain(
         enumerate(obj.items if isinstance(obj.items, list) else ()),
-        enumerate((obj.prefixItems or ()) if parser._features_at(obj).prefix_items else ()),
+        enumerate((obj.prefixItems or ()) if prefix_items else ()),
     ):
         if isinstance(item, JsonSchemaObject):
             yield from descend(item, index, site_owners)
 
-    if (
-        not parser._features_at(obj).prefix_items
-        and isinstance(obj.additionalItems, JsonSchemaObject)
-        and isinstance(obj.items, list)
-    ):
+    if not prefix_items and isinstance(obj.additionalItems, JsonSchemaObject) and isinstance(obj.items, list):
         yield from descend(obj.additionalItems, (UNIQUE_ITEMS_ARRAY_TAIL_PATH_STEP, len(obj.items)), map_owners)
 
     for pattern, item in (obj.patternProperties or {}).items():
@@ -1209,19 +1237,21 @@ def _contains_rule(parser: SchemaValidatorsHost, obj: JsonSchemaObject, path: Un
     (``_get_array_items_constraints``); the counts are read by the one reader (``get_contains_count_constraints``,
     in the version ``_features_at`` reads).
     """
-    if _value_keywords.contains_matches_every_item(parser, obj):
-        return None
     features = parser._features_at(obj)
     min_contains, max_contains = _value_keywords.get_contains_count_constraints(
         obj, counts_defined=features.contains_counts
     )
-    if (min_contains is None and max_contains is None) or (
-        contains := get_conditional_schema(parser, obj, "contains")
-    ) is None:
+    if (
+        _value_keywords.contains_matches_every_item(parser, obj)
+        or (min_contains is None and max_contains is None)
+        or (contains := get_conditional_schema(parser, obj, "contains")) is None
+    ):
+        note_rules(parser, obj, read=("contains",))
         return None
     matchers = _SchemaMatchers(parser, features, _RULE_KEYWORDS["contains"])
     if not isinstance(matcher := matchers.read(schema=contains), tuple):
         return None
+    note_rules(parser, obj, read=("contains",))
     return ContainsRule(
         path=path,
         matcher=matcher,
@@ -1798,10 +1828,14 @@ def _conditional_pair(
 ) -> tuple[Condition, tuple[_Rule, ...], tuple[_Rule, ...]] | None:
     if (predicate := get_conditional_predicate(parser, source)) is None:
         return None
-    then_value, else_value = (
-        extract(branch) if isinstance(branch := get_conditional_schema(parser, source, kw), JsonSchemaObject) else ()
-        for kw in ("then", "else")
-    )
+    note_rules(parser, source, read=("if",))
+    values: list[tuple[_Rule, ...]] = []
+    for keyword in ("then", "else"):
+        if (branch := get_conditional_schema(parser, source, keyword)) is False:
+            note_rules(parser, source, unread=(keyword,))
+        place = source.schema_location and source.schema_location.child(keyword)
+        values.append(extract(branch.with_schema_location(place)) if isinstance(branch, JsonSchemaObject) else ())
+    then_value, else_value = values
     return (
         (_condition_input_names(predicate, names_by_property), then_value, else_value)
         if then_value or else_value
@@ -1873,7 +1907,7 @@ def _conditional_group_rules(
             (keyword, required_group_input_names(groups, names_by_property))
             for keyword, groups in (
                 *((("required", (tuple(branch.required),)),) if own_required and branch.required else ()),
-                *_branch_group_rules(parser, branch),
+                *_branch_group_rules(parser, branch, reads_bounds=not own_required),
             )
         ),
     )
@@ -1913,6 +1947,7 @@ def add_schema_validators(  # noqa: PLR0917
     *,
     root_type: type[DataModel] | None = None,
 ) -> None:
+    """Add the validators of a class; one that stands for a branch of a union does not note the union as unread."""
     pattern_validators = collect_pattern_property_validators(parser, name, obj, path)
     names_by_property = get_input_names_by_property(parser, fields, base_classes)
     add_pattern_properties_validator(parser, reference_path, obj, pattern_validators, names_by_property)
@@ -1929,6 +1964,15 @@ def add_schema_validators(  # noqa: PLR0917
         add_conditional_group_rules_validator(parser, reference_path, site, names_by_property)
         if root_type is None:
             add_property_count_validator(parser, reference_path, site)
+            branches = {getattr(member, "schema_location", None) for member in (*site.anyOf, *site.oneOf)}
+            if site.schema_location not in branches:
+                note_rules(parser, site, unread=[keyword for keyword in ("anyOf", "oneOf") if getattr(site, keyword)])
+            if (
+                isinstance(names := site.propertyNames, JsonSchemaObject)
+                and not _is_empty_property_schema(names, allowed_keywords=frozenset({"type"}))
+                and not (is_direct_key_schema(parser, names) and typed_extra_field_schema(parser, site) is not None)
+            ):
+                note_rules(parser, site, unread=("propertyNames",))
         add_path_rules_validator(
             parser, reference_path, site, fields, base_classes, is_root_model=False, type_only=type_only
         )
@@ -1955,6 +1999,7 @@ def add_group_validators(
 ) -> None:
     """Register the required-property groups of the oneOf, anyOf and not of ``source``, then its if/then/else."""
     for keyword, groups in _group_rules(parser, source):
+        note_rules(parser, source, read=(keyword,))
         add_required_groups_validator(parser, reference_path, keyword, groups, names_by_property)
     add_conditional_validator(parser, reference_path, source, names_by_property)
 
@@ -2165,9 +2210,13 @@ def _branch_bounds(
     for source in _bound_sources(parser, branch):
         for property_name, property_schema in (source.properties or {}).items():
             if not isinstance(property_schema, JsonSchemaObject):
+                if property_schema is False:
+                    note_rules(parser, branch, unread=("",))
                 continue
             input_names = _input_names(names_by_property, property_name)
             for property_source in _bound_sources(parser, property_schema):
+                if not _is_empty_property_schema(property_source, allowed_keywords=_BRANCH_PROPERTY_KEYWORDS):
+                    note_rules(parser, branch, unread=("",))
                 limits = _constraint_values(property_source, _BOUND_KEYWORDS, as_numbers=True)
                 for keyword in _BOUND_KEYWORDS:
                     if keyword in limits and (bound := (input_names, keyword, limits[keyword])) not in bounds:

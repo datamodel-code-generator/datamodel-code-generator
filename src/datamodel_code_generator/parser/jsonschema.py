@@ -8580,7 +8580,14 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                             self._traverse_schema_objects(item, [*path, keyword, key], callback)
 
     def _resolve_ref_callback(self, obj: JsonSchemaObject, path: list[str]) -> None:
-        """Resolve $ref in schema object, and the targets of $dynamicRef and $recursiveRef as their data types do."""
+        """Resolve $ref in schema object, and the targets of $dynamicRef and $recursiveRef as their data types do.
+
+        The walk reaches every written schema, so the rules no type reads are noted here (``note_rules``).
+        """
+        if self.generate_schema_validators and (
+            rules := [keyword for keyword in obj.extras if keyword in _schema_validators.RULE_KEYWORDS]
+        ):
+            _schema_validators.note_rules(self, obj, unread=rules)
         return _schema_refs.resolve_ref_callback(self, obj, path)
 
     def _init_schema_resources(self) -> None:
@@ -8595,6 +8602,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """
         self._schema_graph = graph = SchemaGraphBuilder()
         self._input_documents: dict[str, dict[str, YamlValue]] = {}
+        self._rule_checks: dict[SchemaLocation, bool] = {}
         self._url_reads: dict[str, dict[str, YamlValue] | None] = {}
         self._wrapped_components: dict[str, tuple[str, str]] = {}
         """The key and name of the component that holds a schema in a wrapper, by the key the schema is read at.
@@ -9689,6 +9697,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             (resolve or self._resolve_unparsed_json_pointer)()
             _schema_refs.parse_ref_sites(self)
             self._end_schema_parsing()
+            _schema_validators.warn_unchecked_rules(self._rule_checks)
         finally:
             _rw_split.clear_inherited_field_caches(self)
             self._reset_local_source_cache()
