@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import sys
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -11,6 +10,7 @@ import pydantic
 import pytest
 from jsonschema.validators import validator_for
 
+from tests.capabilities import needs
 from tests.conftest import assert_output, assert_warnings_contain, capture_warnings
 from tests.main.conftest import JSON_SCHEMA_DATA_PATH, OPEN_API_DATA_PATH, _generated_model, run_main_case
 
@@ -271,6 +271,8 @@ REUSED_TAG_VALUES: dict[str, tuple[object, ...]] = {
     "installments": ([{"type": "card", "label": "a", "number": "1"}, {"type": "bank", "label": "a", "iban": "1"}],),
 }
 """Values of each property of ``reused_tags.json``, whose three sites require one more name of the same union."""
+_RUN_BY_PYTHON_314 = needs("native-deferred-annotations")
+"""The preset writes for Python 3.14, and the test runs its output."""
 TAGGED_ARG_SETS = {
     **ARG_SETS,
     "collapse": (*ARG_SETS["default"], "--collapse-root-models"),
@@ -543,20 +545,64 @@ def test_allof_sites_of_unusual_parts(tmp_path: Path, option: str) -> None:
 @pytest.mark.parametrize(
     ("file_name", "values", "arg_set", "output_model_type"),
     [
-        pytest.param("parts.json", PART_VALUES, "preset", "pydantic_v2.BaseModel", id="pydantic"),
-        pytest.param("parts.json", PART_VALUES, "preset", "msgspec.Struct", id="msgspec"),
+        pytest.param(
+            "parts.json", PART_VALUES, "preset", "pydantic_v2.BaseModel", marks=_RUN_BY_PYTHON_314, id="pydantic"
+        ),
+        pytest.param("parts.json", PART_VALUES, "preset", "msgspec.Struct", marks=_RUN_BY_PYTHON_314, id="msgspec"),
         pytest.param("children.json", CHILD_VALUES, "default", "pydantic_v2.BaseModel", id="children-default"),
-        pytest.param("children.json", CHILD_VALUES, "preset", "pydantic_v2.BaseModel", id="children-preset"),
+        pytest.param(
+            "children.json",
+            CHILD_VALUES,
+            "preset",
+            "pydantic_v2.BaseModel",
+            marks=_RUN_BY_PYTHON_314,
+            id="children-preset",
+        ),
         pytest.param("declared.json", DECLARED_VALUES, "default", "pydantic_v2.BaseModel", id="declared-default"),
-        pytest.param("declared.json", DECLARED_VALUES, "preset", "pydantic_v2.BaseModel", id="declared-preset"),
-        pytest.param("declared.json", DECLARED_VALUES, "preset", "msgspec.Struct", id="declared-msgspec"),
+        pytest.param(
+            "declared.json",
+            DECLARED_VALUES,
+            "preset",
+            "pydantic_v2.BaseModel",
+            marks=_RUN_BY_PYTHON_314,
+            id="declared-preset",
+        ),
+        pytest.param(
+            "declared.json",
+            DECLARED_VALUES,
+            "preset",
+            "msgspec.Struct",
+            marks=_RUN_BY_PYTHON_314,
+            id="declared-msgspec",
+        ),
         pytest.param("required.json", REQUIRED_VALUES, "default", "pydantic_v2.BaseModel", id="required-default"),
-        pytest.param("required.json", REQUIRED_VALUES, "preset", "pydantic_v2.BaseModel", id="required-preset"),
+        pytest.param(
+            "required.json",
+            REQUIRED_VALUES,
+            "preset",
+            "pydantic_v2.BaseModel",
+            marks=_RUN_BY_PYTHON_314,
+            id="required-preset",
+        ),
         pytest.param("tagged.json", TAGGED_VALUES, "default", "pydantic_v2.BaseModel", id="tagged-default"),
-        pytest.param("tagged.json", TAGGED_VALUES, "preset", "pydantic_v2.BaseModel", id="tagged-preset"),
+        pytest.param(
+            "tagged.json",
+            TAGGED_VALUES,
+            "preset",
+            "pydantic_v2.BaseModel",
+            marks=_RUN_BY_PYTHON_314,
+            id="tagged-preset",
+        ),
         pytest.param("tagged.json", TAGGED_VALUES, "collapse", "pydantic_v2.BaseModel", id="tagged-collapse"),
         pytest.param("tag_values.json", TAG_VALUES, "default", "pydantic_v2.BaseModel", id="tag-values-default"),
-        pytest.param("tag_values.json", TAG_VALUES, "preset", "pydantic_v2.BaseModel", id="tag-values-preset"),
+        pytest.param(
+            "tag_values.json",
+            TAG_VALUES,
+            "preset",
+            "pydantic_v2.BaseModel",
+            marks=_RUN_BY_PYTHON_314,
+            id="tag-values-preset",
+        ),
         pytest.param("tag_values.json", TAG_VALUES, "collapse", "pydantic_v2.BaseModel", id="tag-values-collapse"),
         pytest.param("tag_values.json", TAG_VALUES, "members", "pydantic_v2.BaseModel", id="tag-values-members"),
         pytest.param(
@@ -571,10 +617,22 @@ def test_allof_sites_of_unusual_parts(tmp_path: Path, option: str) -> None:
         ),
         pytest.param("reused_tags.json", REUSED_TAG_VALUES, "reuse", "pydantic_v2.BaseModel", id="reused-tags-default"),
         pytest.param(
-            "reused_tags.json", REUSED_TAG_VALUES, "reuse-preset", "pydantic_v2.BaseModel", id="reused-tags-preset"
+            "reused_tags.json",
+            REUSED_TAG_VALUES,
+            "reuse-preset",
+            "pydantic_v2.BaseModel",
+            marks=_RUN_BY_PYTHON_314,
+            id="reused-tags-preset",
         ),
         pytest.param("tagged.json", TAGGED_VALUES, "default", "msgspec.Struct", id="tagged-msgspec"),
-        pytest.param("tagged.json", TAGGED_VALUES, "preset", "msgspec.Struct", id="tagged-msgspec-preset"),
+        pytest.param(
+            "tagged.json",
+            TAGGED_VALUES,
+            "preset",
+            "msgspec.Struct",
+            marks=_RUN_BY_PYTHON_314,
+            id="tagged-msgspec-preset",
+        ),
     ],
 )
 def test_site_admits_what_its_parts_admit(
@@ -608,8 +666,6 @@ def test_site_admits_what_its_parts_admit(
         [*TAGGED_ARG_SETS[arg_set], *COMMON_ARGS, "--output-model-type", output_model_type, OPTION],
         name="model",
     )
-    if arg_set.endswith("preset") and sys.version_info < (3, 14):
-        pytest.skip("the output targets Python 3.14")  # ruff: ignore[banned-api]
     with _generated_model(output_path, "allof_site_parts", schema["title"]) as model:
         read = (
             msgspec.json.Decoder(model).decode if output_model_type == "msgspec.Struct" else model.model_validate_json
