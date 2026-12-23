@@ -10,6 +10,7 @@ decision = ["#8458"]
 source = "release-note"
 affects = { experimental = ["cli-option.generate-schema-validators", "cli-option.schema-validator-type"] }
 covers = [
+    "api_generation/client_bindings/client_model_bindings[conditional-origins].txt",
     "main/jsonschema/schema_validator_required_groups/custom_helper.warnings.txt",
     "main/jsonschema/schema_validator_required_groups/mapped_site[population_by_field_name].warnings.txt",
     "main/jsonschema/schema_validator_required_groups/sites[field_names].warnings.txt",
