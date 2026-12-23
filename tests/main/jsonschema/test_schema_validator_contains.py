@@ -224,6 +224,29 @@ def test_schema_validator_contains_rule_scope(
         assert_output(_verdicts(input_path, model, documents))
 
 
+def test_schema_validator_contains_exclusive_maximum(output_file: Path, tmp_path: Path) -> None:
+    """Count the items below an ``exclusiveMaximum``, which the bound itself is not."""
+    input_path = tmp_path / "exclusive_maximum.json"
+    input_path.write_text(
+        json.dumps({
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "Probe",
+            "type": "array",
+            "contains": {"exclusiveMaximum": 10},
+            "maxContains": 1,
+        }),
+        encoding="utf-8",
+    )
+    run_main_case(
+        output_file,
+        input_path,
+        "jsonschema",
+        [*PYDANTIC_V2_ARGS, *BUILTIN_NO_TS_ARGS, "--generate-schema-validators"],
+    )
+    with _generated_model(output_file, input_path.stem, "Probe") as model:
+        assert_output(_verdicts(input_path, model, ([9.5, 10], [1, 9], [10])), name="payloads")
+
+
 @pytest.mark.parametrize("option", OPTIONS)
 def test_schema_validator_contains_objects(output_file: Path, option: tuple[str, ...]) -> None:
     """Count the items an object matcher accepts, one property per shape, as JSON Schema counts them (#7692).
