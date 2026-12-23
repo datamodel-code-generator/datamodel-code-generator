@@ -1,0 +1,1 @@
+{"ship_to": {"zip": "1010"}}: accepted Cart(ship_to=Address(zip='1010'))

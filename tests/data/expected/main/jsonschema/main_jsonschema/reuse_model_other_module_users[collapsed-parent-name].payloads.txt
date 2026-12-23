@@ -1,0 +1,2 @@
+{"ship_to": {"street": "Main"}}: accepted Cart(ship_to=Home(street='Main'))
+{"home": {"street": "Main"}}: accepted Customer(home=Home(street='Main'))

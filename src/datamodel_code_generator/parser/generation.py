@@ -1806,7 +1806,7 @@ class GenerationStore:  # noqa: PLR0904
         The callers name one of eight schemes: ``plan`` (the name the L2 naming plan gives, ``parser/_naming.py``),
         ``module`` (unique among the classes and imports of one module, ``Model`` for a taken name),
         ``flattened-module`` (unique among the live models, with the ``--duplicate-name-suffix`` map and ``Model``),
-        ``field-type`` (a type hidden by a field of its user),
+        ``field-type`` (a type hidden by a field of its user, and the duplicate whose reuse subclass was renamed),
         ``imported-name`` (a local model shadowed by an import), ``internal-module`` (``<name>_<n>`` in a module
         cycle's ``_internal`` module), ``shared-module`` (``<name>_<n>`` for an earlier canonical model of one name in
         the tree-scope shared module) and ``collapsed-root`` (the inner model takes the root model's name and path).

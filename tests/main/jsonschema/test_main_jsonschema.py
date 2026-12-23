@@ -20136,6 +20136,88 @@ def test_main_jsonschema_reuse_scope_tree_shared_module_name(extra_args: list[st
     )
 
 
+_RENAME_TYPE = ["--field-type-collision-strategy", "rename-type"]
+_COLLAPSE_TO_PARENT = ["--collapse-root-models", "--collapse-root-models-name-strategy", "parent"]
+
+
+@pytest.mark.parametrize(
+    ("input_file", "extra_args", "decoded"),
+    [
+        pytest.param(
+            "renamed.json",
+            [*_PYDANTIC_V2, *_RENAME_TYPE],
+            [
+                (module, name, ['{"code": "a1"}', '{"code": "a12345"}'])
+                for module, name in (("admin", "Audit"), ("web", "Cart"))
+            ],
+            id="renamed",
+        ),
+        pytest.param(
+            "collapsed_parent_name.json",
+            [*_PYDANTIC_V2, *_COLLAPSE_TO_PARENT],
+            [
+                ("web", "Cart", ['{"ship_to": {"street": "Main"}}']),
+                ("shop", "Customer", ['{"home": {"street": "Main"}}']),
+            ],
+            id="collapsed-parent-name",
+        ),
+        pytest.param(
+            "collapsed_parent_name.json",
+            ["--output-model-type", "dataclasses.dataclass", *_COLLAPSE_TO_PARENT],
+            [("web", "Cart", ['{"ship_to": {"street": "Main"}}'])],
+            id="collapsed-parent-name-dataclass",
+        ),
+        pytest.param(
+            "name_bound_again.json",
+            [*_PYDANTIC_V2, *_RENAME_TYPE, *_COLLAPSE_TO_PARENT],
+            [("web", "Cart", ['{"ship_to": {"street": "Main"}}'])],
+            id="name-bound-again",
+        ),
+        pytest.param(
+            "name_exported_by_package.json",
+            [*_PYDANTIC_V2, *_COLLAPSE_TO_PARENT, "--all-exports-scope", "children"],
+            [("web", "Cart", ['{"ship_to": {"zip": "1010"}}'])],
+            id="name-exported",
+        ),
+        pytest.param(
+            "name_exported_with_prefix.json",
+            [
+                *_PYDANTIC_V2,
+                *_COLLAPSE_TO_PARENT,
+                "--all-exports-scope",
+                "recursive",
+                "--all-exports-collision-strategy",
+                "minimal-prefix",
+            ],
+            [("web", "Cart", ['{"ship_to": {"zip": "1010"}}'])],
+            id="name-exported-with-prefix",
+        ),
+        pytest.param(
+            "name_exported_from_dotted_file",
+            [*_PYDANTIC_V2, *_COLLAPSE_TO_PARENT, "--all-exports-scope", "children", "--treat-dot-as-module"],
+            [("web", "Cart", ['{"ship_to": {"zip": "1010"}}'])],
+            id="name-exported-from-dotted-file",
+        ),
+    ],
+)
+def test_main_jsonschema_reuse_model_other_module_users(
+    input_file: str,
+    extra_args: list[str],
+    decoded: list[tuple[str, str, list[str]]],
+    output_dir: Path,
+) -> None:
+    """Name a class that reuse made of a duplicate by its final name in the other modules that use it (#8382, #8417).
+
+    ``Coupon`` hides ``shop.Code``, which takes a new name after ``web`` and before ``admin`` named it, and
+    ``shop.Address`` takes the name ``Home`` of its alias. A package that works stays as it is: ``web`` names the
+    ``Address`` that ``Billing`` took, or the class of ``shop.local`` that ``shop`` exports by the name.
+    """
+    _run_jsonschema(
+        output_dir, f"reuse_model_other_module_users/{input_file}", "--reuse-model", *extra_args, *_BUILTIN_NO_TS
+    )
+    assert_output(_decoded_package_verdicts(output_dir, extra_args[1], decoded), name="payloads")
+
+
 @pytest.mark.parametrize(
     "extra_args",
     [

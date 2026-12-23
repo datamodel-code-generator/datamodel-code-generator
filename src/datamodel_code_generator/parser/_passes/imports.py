@@ -88,6 +88,7 @@ from datamodel_code_generator.parser._passes._import_binding import (
     ModuleImportTarget,
     ReferenceExpressionHost,
     keep_off_shared_bindings,
+    names_bound,
     reference_import_target,
     register_reference_import,
     shared_future_bindings,
@@ -3371,15 +3372,7 @@ def _decide_module_texts(
     )
 
     def module_names_of(model: DataModel) -> set[str]:
-        return {
-            name
-            for ctx in owner.get(id(model), ())
-            for name in (
-                *(model.class_name for model in ctx.models),
-                *_iter_import_bindings(ctx.imports),
-                *_iter_import_bindings(parser.imports),
-            )
-        }
+        return {name for ctx in owner.get(id(model), ()) for name in names_bound(ctx, parser.imports)}
 
     collecting: dict[int, dict[DataModel, list[str]]] = {}
     if writes_strings:

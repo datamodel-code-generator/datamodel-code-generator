@@ -1,0 +1,20 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "WebFile",
+ "type": "object",
+ "properties": {
+  "x": {
+   "type": "string"
+  }
+ },
+ "definitions": {
+  "Cart": {
+   "type": "object",
+   "properties": {
+    "ship_to": {
+     "$ref": "shop/__init__.json#/definitions/Address"
+    }
+   }
+  }
+ }
+}

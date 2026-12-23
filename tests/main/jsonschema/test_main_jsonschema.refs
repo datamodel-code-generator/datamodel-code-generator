@@ -8354,6 +8354,21 @@ collapse-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/reuse_model_merge
 subclass-dataclasses.dataclass	main/jsonschema/main_jsonschema/reuse_model_merged_bases_mro[subclass-dataclasses.dataclass].py
 subclass-msgspec.Struct	main/jsonschema/main_jsonschema/reuse_model_merged_bases_mro[subclass-msgspec.Struct].py
 subclass-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/reuse_model_merged_bases_mro[subclass-pydantic_v2.BaseModel].py
+[test_main_jsonschema_reuse_model_other_module_users]
+collapsed-parent-name	main/jsonschema/main_jsonschema/reuse_model_other_module_users[collapsed-parent-name].payloads.txt
+collapsed-parent-name	main/jsonschema/main_jsonschema/reuse_model_other_module_users[collapsed-parent-name]/
+collapsed-parent-name-dataclass	main/jsonschema/main_jsonschema/reuse_model_other_module_users[collapsed-parent-name-dataclass].payloads.txt
+collapsed-parent-name-dataclass	main/jsonschema/main_jsonschema/reuse_model_other_module_users[collapsed-parent-name-dataclass]/
+name-bound-again	main/jsonschema/main_jsonschema/reuse_model_other_module_users[name-bound-again].payloads.txt
+name-bound-again	main/jsonschema/main_jsonschema/reuse_model_other_module_users[name-bound-again]/
+name-exported	main/jsonschema/main_jsonschema/reuse_model_other_module_users[name-exported].payloads.txt
+name-exported	main/jsonschema/main_jsonschema/reuse_model_other_module_users[name-exported]/
+name-exported-from-dotted-file	main/jsonschema/main_jsonschema/reuse_model_other_module_users[name-exported-from-dotted-file].payloads.txt	= main/jsonschema/main_jsonschema/reuse_model_other_module_users[name-exported].payloads.txt
+name-exported-from-dotted-file	main/jsonschema/main_jsonschema/reuse_model_other_module_users[name-exported-from-dotted-file]/
+name-exported-with-prefix	main/jsonschema/main_jsonschema/reuse_model_other_module_users[name-exported-with-prefix].payloads.txt	= main/jsonschema/main_jsonschema/reuse_model_other_module_users[name-exported].payloads.txt
+name-exported-with-prefix	main/jsonschema/main_jsonschema/reuse_model_other_module_users[name-exported-with-prefix]/
+renamed	main/jsonschema/main_jsonschema/reuse_model_other_module_users[renamed].payloads.txt
+renamed	main/jsonschema/main_jsonschema/reuse_model_other_module_users[renamed]/
 [test_main_jsonschema_reuse_model_same_name_references]
 	main/jsonschema/main_jsonschema/reuse_model_same_name_references/
 [test_main_jsonschema_reuse_scope_tree]

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "shop.Billing": {"type": "object", "properties": {"street": {"type": "string"}}},
+    "shop.Address": {"type": "object", "properties": {"street": {"type": "string"}}},
+    "shop.Home": {"$ref": "#/$defs/shop.Address"},
+    "shop.Customer": {"type": "object", "properties": {"home": {"$ref": "#/$defs/shop.Home"}}},
+    "shop.local.Address": {"type": "object", "properties": {"zip": {"type": "string"}}},
+    "web.Cart": {"type": "object", "properties": {"ship_to": {"$ref": "#/$defs/shop.Address"}}}
+  }
+}

@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, TypeAlias, TypeVar
 from typing_extensions import Protocol
 
 from datamodel_code_generator._free_names import first_free
-from datamodel_code_generator._module_paths import is_package_init, module_parts, written_names
+from datamodel_code_generator._module_paths import expanded_path, is_package_init, module_parts, written_names
 from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator.enums import AllExportsCollisionStrategy, AllExportsScope
 from datamodel_code_generator.imports import Import, Imports
@@ -29,10 +29,8 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator._format_types import PythonVersion
     from datamodel_code_generator.model.base import DataModel
-    from datamodel_code_generator.parser._passes._state import ModulePath
-    from datamodel_code_generator.reference import ModelResolver
+    from datamodel_code_generator.parser._passes._state import ModuleContextView, ModulePath
 
-    _ModuleContextRow: TypeAlias = tuple[ModulePath, ModulePath, list[DataModel], bool, Imports, ModelResolver]
     _Export: TypeAlias = tuple[str, tuple[str, ...], str]
 
 _T = TypeVar("_T")
@@ -90,17 +88,16 @@ def exported_modules(
 
 def collect_exports_for_init(
     module: tuple[str, ...],
-    processed_models: Sequence[_ModuleContextRow],
+    contexts: Sequence[ModuleContextView],
     scope: AllExportsScope,
 ) -> list[_Export]:
-    """Collect the exports of the ``__init__.py`` at ``module``: the names of each module it re-exports, in order."""
-    normalized_module = written_names(module)
+    """Collect the exports of the ``__init__.py`` at ``module``: the names of each module it re-exports, in order.
+
+    A dot in the name of a module, which only ``--treat-dot-as-module`` leaves there, counts as a package.
+    """
+    normalized_module = expanded_path(written_names(module))
     base = normalized_module[:-1] if is_package_init(normalized_module[-1]) else normalized_module
-    modules = (
-        (module_parts(written_names(proc_module)), proc_models)
-        for proc_module, _, proc_models, _, _, _ in processed_models
-        if proc_models
-    )
+    modules = ((module_parts(expanded_path(written_names(ctx.module))), ctx.models) for ctx in contexts if ctx.models)
     return [
         (name, rel, ".".join(rel))
         for prefix, models in exported_modules(modules, scope).get(base, ())
@@ -195,7 +192,7 @@ def build_all_exports_code(
 def init_export_imports(  # noqa: PLR0917
     parser: InitExportsHost,
     module: ModulePath,
-    contexts: Sequence[_ModuleContextRow],
+    contexts: Sequence[ModuleContextView],
     scope: AllExportsScope,
     config: InitExportsConfig,
     reserved: set[str],
