@@ -645,6 +645,23 @@ quote = "msgspec cannot decode the discriminated union Model.strings: its Struct
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
+test = "tests/main/jsonschema/test_msgspec_union_shared_bounds.py::test_msgspec_fixed_tuple_unions"
+params = "kept_aliases-*"
+kind = "on-purpose"
+objects = ["<unit>"]
+errors = ["Crash"]
+quote = "An alias that a union written as before names stays as well, and crashes msgspec when it is decoded alone"
+reason = "msgspec crashes on the alias itself; the unions that name it decode, and their output stays as it was"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_union_shared_bounds.py::test_msgspec_refused_tuple_unions"
+kind = "on-purpose"
+objects = ["model:RefusedUnions", "model:Tree"]
+errors = ["TypeError"]
+quote = "Leave a union with a fixed tuple as written where msgspec refuses the type instead of crashing on it."
+reason = "msgspec refuses these types; the output warns and the test pins it"
+
+[[exempt]]
 test = "tests/main/jsonschema/test_msgspec_wide_int_enums.py::test_msgspec_wide_int_enums"
 params = "literal_all"
 kind = "on-purpose"

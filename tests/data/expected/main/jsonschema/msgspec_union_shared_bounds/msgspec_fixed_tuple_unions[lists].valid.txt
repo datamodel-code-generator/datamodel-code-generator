@@ -61,13 +61,6 @@
 {"two_equal_maps": {"x": 1}}: {'x': 1}
 {"equal_map_in_alias": ["a", 1]}: ['a', 1]
 {"equal_map_in_alias": {"x": 1}}: {'x': 1}
-{"equal_map_beside_any": ["a", 1]}: ['a', 1]
-{"equal_map_beside_any": {"x": 1}}: {'x': 1}
-{"equal_map_beside_any": {}}: {}
-{"equal_map_beside_any": "x"}: 'x'
-{"equal_lists_beside_any": [["a", 1], 1]}: [['a', 1], 1]
-{"equal_lists_beside_any": [0]}: [0]
-{"equal_lists_beside_any": "x"}: 'x'
 {"reduced_union": ["a", 1]}: ['a', 1]
 {"reduced_union": 1}: 1
 {"reduced_union": 0}: 0
@@ -76,9 +69,6 @@
 {"single_or_count": "abcd"}: 'abcd'
 {"nothing_or_ratio": []}: []
 {"nothing_or_ratio": 0.5}: 0.5
-{"position": [1.5, 2.5]}: [1.5, 2.5]
-{"position": "a"}: 'a'
-{"positions": ["a", [1.5, 2.5]]}: ('a', [1.5, 2.5])
 {"tag_value": ["a"]}: ['a']
 {"tag_value": "ab"}: 'ab'
 {"tag_value": 0}: 0
@@ -118,11 +108,6 @@
 {"kept_nothing_or_text": []}: []
 {"kept_nothing_or_text": 1}: 1
 {"kept_nothing_or_text": "ab"}: 'ab'
-{"kept_offset": 5}: 5
-{"kept_offsets": [5, null]}: [5, None]
-{"kept_named_beside_any": ["a", 1]}: ['a', 1]
-{"kept_named_beside_any": 0}: 0
-{"kept_named_beside_any": "x"}: 'x'
 {"kept_beside_any": ["a", 1]}: ['a', 1]
 {"kept_beside_any": 0}: 0
 {"kept_beside_any": "x"}: 'x'

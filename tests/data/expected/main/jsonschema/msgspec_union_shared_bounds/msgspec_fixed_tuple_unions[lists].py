@@ -223,12 +223,6 @@ ShortCode: TypeAlias = Annotated[
 ]
 
 
-Position1: TypeAlias = Annotated[str, Meta(min_length=1)]
-
-
-Offset1: TypeAlias = Annotated[int, Meta(ge=0, le=100)]
-
-
 Tag1: TypeAlias = Annotated[str, Meta(max_length=64)]
 
 
@@ -273,12 +267,6 @@ Nested: TypeAlias = Annotated[
 ]
 
 
-Position: TypeAlias = Point | Position1
-
-
-Offset: TypeAlias = Position | Offset1
-
-
 class TupleUnions(Struct):
     size: Pair | Size | UnsetType = UNSET
     size_first: SizeFirst | SizeFirst1 | UnsetType = UNSET
@@ -310,15 +298,9 @@ class TupleUnions(Struct):
     point_or_range: Point | Range | PointOrRange | UnsetType = UNSET
     two_equal_maps: Pair | Counts | Totals | UnsetType = UNSET
     equal_map_in_alias: Counts | PairOrCounts | UnsetType = UNSET
-    equal_map_beside_any: Counts | PairOrCounts | Any | UnsetType = UNSET
-    equal_lists_beside_any: (
-        list[SizeModel] | list[Pair | Positive] | Any | UnsetType
-    ) = UNSET
     reduced_union: Annotated[int, Meta(ge=0)] | Pair | UnsetType = UNSET
     single_or_count: Single | SingleOrCount | SingleOrCount1 | UnsetType = UNSET
     nothing_or_ratio: NothingOrRatio | NothingOrRatio1 | UnsetType = UNSET
-    position: Position | UnsetType = UNSET
-    positions: tuple[Position, Position] | UnsetType = UNSET
     tag_value: TagValue | UnsetType = UNSET
     kept_pattern: Pair | KeptPattern | UnsetType = UNSET
     kept_text: Pair | str | UnsetType = UNSET
@@ -348,9 +330,6 @@ class TupleUnions(Struct):
     kept_nothing_or_text: (
         KeptNothingOrText | KeptNothingOrText1 | KeptNothingOrText2 | UnsetType
     ) = UNSET
-    kept_offset: Offset | UnsetType = UNSET
-    kept_offsets: list[Offset | None] | UnsetType = UNSET
-    kept_named_beside_any: SizeModel | Any | UnsetType = UNSET
     kept_beside_any: Pair | KeptBesideAny | Any | UnsetType = UNSET
     kept_inside_any: Any | list[Pair | KeptInsideAny] | UnsetType = UNSET
     kept_beside_list: KeptBesideList | KeptBesideList1 | UnsetType = UNSET

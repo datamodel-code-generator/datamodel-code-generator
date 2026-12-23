@@ -1,0 +1,15 @@
+{"equal_map_beside_any": ["a", 1]}: ['a', 1]
+{"equal_map_beside_any": {"x": 1}}: {'x': 1}
+{"equal_map_beside_any": {}}: {}
+{"equal_map_beside_any": "x"}: 'x'
+{"equal_lists_beside_any": [["a", 1], 1]}: [['a', 1], 1]
+{"equal_lists_beside_any": [0]}: [0]
+{"equal_lists_beside_any": "x"}: 'x'
+{"position": [1.5, 2.5]}: (1.5, 2.5)
+{"position": "a"}: 'a'
+{"positions": ["a", [1.5, 2.5]]}: ('a', (1.5, 2.5))
+{"kept_offset": 5}: 5
+{"kept_offsets": [5, null]}: [5, None]
+{"kept_named_beside_any": ["a", 1]}: ['a', 1]
+{"kept_named_beside_any": 0}: 0
+{"kept_named_beside_any": "x"}: 'x'

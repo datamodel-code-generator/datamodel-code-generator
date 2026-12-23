@@ -34,7 +34,6 @@ PAYLOADS = DATA_PATH / "payloads" / "msgspec_union_shared_bounds.json"
 CHAIN_INPUT = JSON_SCHEMA_DATA_PATH / "msgspec_alias_chain_meta.json"
 CHAIN_PAYLOADS = DATA_PATH / "payloads" / "msgspec_alias_chain_meta.json"
 TUPLE_DATA_PATH = DATA_PATH / "msgspec_tuple_unions"
-TUPLE_INPUT = TUPLE_DATA_PATH / "msgspec_fixed_tuple_unions.json"
 TUPLE_OPTIONS = ("--use-tuple-for-closed-arrays", "--use-tuple-for-fixed-length-arrays")
 DECODE_SCRIPT = """
 import importlib, json, sys
@@ -111,17 +110,26 @@ def test_msgspec_alias_chain_meta(output_file: Path, option_set: tuple[str, ...]
     assert_output(verdicts, name="invalid")
 
 
+TUPLE_OPTION_SETS = {
+    "tuples": TUPLE_OPTIONS,
+    "collapse_root_models": (*TUPLE_OPTIONS, "--collapse-root-models"),
+    "reuse_model": (*TUPLE_OPTIONS, "--reuse-model"),
+    "fixed_items": (*TUPLE_OPTIONS, "--use-tuple-for-fixed-items"),
+    "lists": (),
+}
+
+
 @pytest.mark.parametrize(
-    "option_set",
+    ("document", "option_set"),
     [
-        pytest.param(TUPLE_OPTIONS, id="tuples"),
-        pytest.param((*TUPLE_OPTIONS, "--collapse-root-models"), id="collapse_root_models"),
-        pytest.param((*TUPLE_OPTIONS, "--reuse-model"), id="reuse_model"),
-        pytest.param((*TUPLE_OPTIONS, "--use-tuple-for-fixed-items"), id="fixed_items"),
-        pytest.param((), id="lists"),
+        *(pytest.param("msgspec_fixed_tuple_unions", options, id=name) for name, options in TUPLE_OPTION_SETS.items()),
+        *(
+            pytest.param("msgspec_kept_tuple_aliases", options, id=f"kept_aliases-{name}")
+            for name, options in TUPLE_OPTION_SETS.items()
+        ),
     ],
 )
-def test_msgspec_fixed_tuple_unions(output_file: Path, option_set: tuple[str, ...]) -> None:
+def test_msgspec_fixed_tuple_unions(output_file: Path, document: str, option_set: tuple[str, ...]) -> None:
     """Write no number bound and no length in a union with a fixed tuple, where msgspec crashes on them.
 
     A decoder of ``tuple[str, int] | Annotated[int, Meta(ge=1)]`` ended the interpreter with a segmentation fault at the
@@ -130,27 +138,31 @@ def test_msgspec_fixed_tuple_unions(output_file: Path, option_set: tuple[str, ..
     bound of an alias of one member where it is used alone (``same_member_alone``, ``same_map_alone``). The ``kept_*``
     and ``equal_*_beside_any`` unions decoded before and are written as before: with a pattern, without a bound, with
     ``Any`` or inside a union with it, and with a list, which is also what every array is without the tuple options.
-    An alias they name stays as well: ``Position`` crashes alone, so ``position`` writes its members out, and so does
-    ``positions`` in both of its places, but ``Offset`` holds a third constraint and decodes. ``TagValue`` crashed
-    with ``Tag`` as written, so it loses its own bounds too and reads each member.
+    ``TagValue`` crashed with ``Tag`` as written, so it loses its own bounds too and reads each member.
     msgspec takes a constraint for the size of the tuple where the union has more constraints than the tuple has items
     (the last ``kept_*``): it crashes on 1 (``single_or_count``) and on a number above 0
     (``nothing_or_ratio``), but not where it stores 0 or less, as for ``ge=0``, ``gt=-1``, ``lt=1`` and ``ge=-5``. It
     then reads the other members, but no tuple with items. A union in a union (``kept_percent_or_inner_union``) is
     read as one with it.
+
+    An alias that a union written as before names stays as well, and crashes msgspec when it is decoded alone
+    (``kept_aliases``): ``Position`` does, so ``position`` writes its members out, and so does ``positions`` in both of
+    its places, but ``Offset`` holds a third constraint and decodes.
     """
+    input_path = TUPLE_DATA_PATH / f"{document}.json"
     with capture_warnings(UserWarning) as recorded_warnings:
         run_main_and_assert(
-            input_path=TUPLE_INPUT,
+            input_path=input_path,
             output_path=output_file,
             input_file_type="jsonschema",
             extra_args=["--output-model-type", "msgspec.Struct", *BUILTIN_NO_TS_ARGS, *option_set],
         )
     assert_output("".join(f"{warning.message}\n" for warning in recorded_warnings), name="warnings")
     payloads = json.loads((TUPLE_DATA_PATH / "payloads.json").read_text(encoding="utf-8"))
-    validator = Draft202012Validator(json.loads(TUPLE_INPUT.read_text(encoding="utf-8")))
+    schema = json.loads(input_path.read_text(encoding="utf-8"))
+    validator = Draft202012Validator(schema)
     for kind in ("valid", "invalid"):
-        documents = [(field, value) for field, values in payloads[kind].items() for value in values]
+        documents = [(field, value) for field in schema["properties"] for value in payloads[kind].get(field, ())]
         for field, value in documents:
             with nullcontext() if kind == "valid" else pytest.raises(SchemaValidationError):
                 validator.validate({field: value})

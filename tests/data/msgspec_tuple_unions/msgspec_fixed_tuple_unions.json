@@ -100,14 +100,6 @@
       "anyOf": [{"$ref": "#/$defs/Pair"}, {"$ref": "#/$defs/Counts"}, {"$ref": "#/$defs/Totals"}]
     },
     "equal_map_in_alias": {"anyOf": [{"$ref": "#/$defs/Counts"}, {"$ref": "#/$defs/PairOrCounts"}]},
-    "equal_map_beside_any": {"anyOf": [{"$ref": "#/$defs/Counts"}, {"$ref": "#/$defs/PairOrCounts"}, {}]},
-    "equal_lists_beside_any": {
-      "anyOf": [
-        {"type": "array", "items": {"$ref": "#/$defs/Size"}},
-        {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"$ref": "#/$defs/Positive"}]}},
-        {}
-      ]
-    },
     "reduced_union": {
       "anyOf": [
         {"anyOf": [{"$ref": "#/$defs/DescribedPositive"}, {"type": "integer", "minimum": 0}]},
@@ -126,14 +118,6 @@
         {"type": "array", "items": {"type": "string"}, "maxItems": 0, "minItems": 0},
         {"type": "number", "exclusiveMinimum": 0}
       ]
-    },
-    "position": {"$ref": "#/$defs/Position"},
-    "positions": {
-      "type": "array",
-      "prefixItems": [{"$ref": "#/$defs/Position"}, {"$ref": "#/$defs/Position"}],
-      "minItems": 2,
-      "maxItems": 2,
-      "items": false
     },
     "tag_value": {"$ref": "#/$defs/TagValue"},
     "kept_pattern": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "string", "pattern": "^a"}]},
@@ -214,9 +198,6 @@
         {"type": "string", "minLength": 0}
       ]
     },
-    "kept_offset": {"$ref": "#/$defs/Offset"},
-    "kept_offsets": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/Offset"}, {"type": "null"}]}},
-    "kept_named_beside_any": {"anyOf": [{"$ref": "#/$defs/Size"}, {}]},
     "kept_beside_any": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"type": "integer", "minimum": 1}, {}]},
     "kept_inside_any": {
       "anyOf": [
@@ -250,8 +231,6 @@
     "Size": {"anyOf": [{"$ref": "#/$defs/Pair"}, {"$ref": "#/$defs/Positive"}]},
     "Code": {"type": "string", "pattern": "^a", "description": "A code."},
     "ShortCode": {"allOf": [{"$ref": "#/$defs/Code"}], "type": "string", "pattern": "b$", "maxLength": 3},
-    "Position": {"anyOf": [{"$ref": "#/$defs/Point"}, {"type": "string", "minLength": 1}]},
-    "Offset": {"anyOf": [{"$ref": "#/$defs/Position"}, {"type": "integer", "minimum": 0, "maximum": 100}]},
     "Tag": {"anyOf": [{"$ref": "#/$defs/Single"}, {"type": "string", "maxLength": 64}]},
     "TagValue": {"anyOf": [{"$ref": "#/$defs/Tag"}, {"type": "integer", "minimum": 0, "maximum": 100}]},
     "Counts": {"type": "object", "additionalProperties": {"type": "integer"}, "minProperties": 1},

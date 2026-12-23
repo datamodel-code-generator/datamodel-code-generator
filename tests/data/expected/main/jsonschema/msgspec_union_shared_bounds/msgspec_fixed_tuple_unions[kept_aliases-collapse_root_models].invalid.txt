@@ -1,0 +1,6 @@
+{"position": ""}: ''
+{"position": [1.5]}: rejected
+{"positions": ["", "a"]}: ('', 'a')
+{"positions": ["a"]}: rejected
+{"kept_offset": []}: ()
+{"kept_offsets": [[]]}: [()]

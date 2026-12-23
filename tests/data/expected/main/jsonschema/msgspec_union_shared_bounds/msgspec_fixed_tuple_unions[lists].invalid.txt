@@ -56,10 +56,6 @@
 {"single_or_count": ["a", "b"]}: rejected
 {"nothing_or_ratio": 0}: rejected
 {"nothing_or_ratio": ["a"]}: rejected
-{"position": ""}: rejected
-{"position": [1.5]}: rejected
-{"positions": ["", "a"]}: rejected
-{"positions": ["a"]}: rejected
 {"tag_value": 101}: rejected
 {"tag_value": ["a", "b"]}: rejected
 {"tag_value": []}: rejected
@@ -80,7 +76,5 @@
 {"kept_nothing_or_debt": ["a"]}: rejected
 {"kept_nothing_or_text": -1}: rejected
 {"kept_nothing_or_text": ["a"]}: rejected
-{"kept_offset": []}: rejected
-{"kept_offsets": [[]]}: rejected
 {"kept_beside_list": 0}: rejected
 {"kept_beside_list": []}: rejected

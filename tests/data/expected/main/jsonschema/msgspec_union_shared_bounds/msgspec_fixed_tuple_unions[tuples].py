@@ -207,7 +207,7 @@ DescribedPositive: TypeAlias = Annotated[int, Meta(description='One or more.', g
 PositiveOrNull: TypeAlias = Annotated[int, Meta(ge=1)] | None
 
 
-SizeModel: TypeAlias = Pair | Positive
+SizeModel: TypeAlias = Pair | int
 
 
 Code1: TypeAlias = Annotated[str, Meta(description='A code.', pattern='^a')]
@@ -221,12 +221,6 @@ ShortCode: TypeAlias = Annotated[
         pattern='\\A(?=[\\s\\S]*?(?:^a))(?=[\\s\\S]*?(?:b$))',
     ),
 ]
-
-
-Position1: TypeAlias = Annotated[str, Meta(min_length=1)]
-
-
-Offset1: TypeAlias = Annotated[int, Meta(ge=0, le=100)]
 
 
 Tag1: TypeAlias = Annotated[str, Meta(max_length=64)]
@@ -247,7 +241,7 @@ Counts: TypeAlias = Annotated[dict[str, int], Meta(min_length=1)]
 Totals: TypeAlias = Annotated[dict[str, int], Meta(min_length=1)]
 
 
-PairOrCounts: TypeAlias = Pair | Counts
+PairOrCounts: TypeAlias = Pair | dict[str, int]
 
 
 Point: TypeAlias = tuple[float, float]
@@ -269,12 +263,6 @@ DescribedItems: TypeAlias = Annotated[
 
 
 Nested: TypeAlias = tuple[Pair | int, str]
-
-
-Position: TypeAlias = Point | Position1
-
-
-Offset: TypeAlias = Position | Offset1
 
 
 class TupleUnions(Struct):
@@ -300,7 +288,7 @@ class TupleUnions(Struct):
     listed: list[Pair | int] | UnsetType = UNSET
     mapped: dict[str, Pair | int] | UnsetType = UNSET
     nested: Nested | str | UnsetType = UNSET
-    named: Pair | int | UnsetType = UNSET
+    named: SizeModel | UnsetType = UNSET
     named_or_text: PairOrNull | str | UnsetType = UNSET
     members_by_name: Pair | int | UnsetType = UNSET
     same_member_alone: Positive | UnsetType = UNSET
@@ -311,16 +299,10 @@ class TupleUnions(Struct):
     duplicate_member: Pair | int | UnsetType = UNSET
     point_or_range: Point | Range | float | UnsetType = UNSET
     two_equal_maps: Pair | dict[str, int] | UnsetType = UNSET
-    equal_map_in_alias: dict[str, int] | Pair | UnsetType = UNSET
-    equal_map_beside_any: Counts | PairOrCounts | Any | UnsetType = UNSET
-    equal_lists_beside_any: (
-        list[SizeModel] | list[Pair | Positive] | Any | UnsetType
-    ) = UNSET
+    equal_map_in_alias: dict[str, int] | PairOrCounts | UnsetType = UNSET
     reduced_union: int | Pair | UnsetType = UNSET
     single_or_count: Single | int | str | UnsetType = UNSET
     nothing_or_ratio: NothingOrRatio | float | UnsetType = UNSET
-    position: Point | str | UnsetType = UNSET
-    positions: tuple[Point | str, Point | str] | UnsetType = UNSET
     tag_value: TagValue | UnsetType = UNSET
     kept_pattern: Pair | KeptPattern | UnsetType = UNSET
     kept_text: Pair | str | UnsetType = UNSET
@@ -350,9 +332,6 @@ class TupleUnions(Struct):
     kept_nothing_or_text: (
         KeptNothingOrText | KeptNothingOrText1 | KeptNothingOrText2 | UnsetType
     ) = UNSET
-    kept_offset: Offset | UnsetType = UNSET
-    kept_offsets: list[Offset | None] | UnsetType = UNSET
-    kept_named_beside_any: SizeModel | Any | UnsetType = UNSET
     kept_beside_any: Pair | KeptBesideAny | Any | UnsetType = UNSET
     kept_inside_any: Any | list[Pair | KeptInsideAny] | UnsetType = UNSET
     kept_beside_list: KeptBesideList | KeptBesideList1 | UnsetType = UNSET

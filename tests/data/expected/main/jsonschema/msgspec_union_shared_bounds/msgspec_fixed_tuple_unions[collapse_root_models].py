@@ -205,12 +205,6 @@ ShortCode: TypeAlias = Annotated[
 ]
 
 
-Position1: TypeAlias = Annotated[str, Meta(min_length=1)]
-
-
-Offset1: TypeAlias = Annotated[int, Meta(ge=0, le=100)]
-
-
 Tag1: TypeAlias = Annotated[str, Meta(max_length=64)]
 
 
@@ -273,15 +267,9 @@ class TupleUnions(Struct):
     point_or_range: float | tuple[float, float] | UnsetType = UNSET
     two_equal_maps: dict[str, int] | tuple[str, int] | UnsetType = UNSET
     equal_map_in_alias: dict[str, int] | tuple[str, int] | UnsetType = UNSET
-    equal_map_beside_any: Counts | Any | tuple[str, int] | UnsetType = UNSET
-    equal_lists_beside_any: list[Positive | tuple[str, int]] | Any | UnsetType = UNSET
     reduced_union: int | tuple[str, int] | UnsetType = UNSET
     single_or_count: int | str | tuple[str] | UnsetType = UNSET
     nothing_or_ratio: NothingOrRatio | float | UnsetType = UNSET
-    position: str | tuple[float, float] | UnsetType = UNSET
-    positions: (
-        tuple[str | tuple[float, float], str | tuple[float, float]] | UnsetType
-    ) = UNSET
     tag_value: int | str | tuple[str] | UnsetType = UNSET
     kept_pattern: KeptPattern | tuple[str, int] | UnsetType = UNSET
     kept_text: str | tuple[str, int] | UnsetType = UNSET
@@ -311,11 +299,6 @@ class TupleUnions(Struct):
     kept_nothing_or_text: (
         KeptNothingOrText | KeptNothingOrText1 | KeptNothingOrText2 | UnsetType
     ) = UNSET
-    kept_offset: Offset1 | Position1 | tuple[float, float] | UnsetType = UNSET
-    kept_offsets: list[Offset1 | Position1 | tuple[float, float] | None] | UnsetType = (
-        UNSET
-    )
-    kept_named_beside_any: Any | Positive | tuple[str, int] | UnsetType = UNSET
     kept_beside_any: KeptBesideAny | Any | tuple[str, int] | UnsetType = UNSET
     kept_inside_any: Any | list[KeptInsideAny | tuple[str, int]] | UnsetType = UNSET
     kept_beside_list: KeptBesideList | KeptBesideList1 | UnsetType = UNSET

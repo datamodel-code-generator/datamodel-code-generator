@@ -7,5 +7,4 @@ msgspec checks all int members of a union against the constraints of each of the
 msgspec checks all int members of a union against the constraints of each of them, so ge, le of one member would reject values another member accepts; TupleUnions.kept_two_integers is generated without these constraints.
 msgspec checks all str members of a union against the constraints of each of them, so max_length, min_length of one member would reject values another member accepts; TupleUnions.kept_two_texts is generated without these constraints.
 msgspec cannot decode every integer of the union TupleUnions.level: its members Level, Level1 hold an int Enum beside float, and msgspec sends every integer to the Enum, so an integer that is not one of its values is refused although float admits it.
-msgspec cannot decode the union TupleUnions.equal_lists_beside_any: it holds the array-like members list[SizeModel], list[Pair | Positive], while a msgspec union holds only one array-like member.
-26 of 86 class names are numbered collisions (KeptNothingOrText1...KeptNothingOrText2). Add --recommend-options to this command to see naming options for this schema (experimental).
+24 of 82 class names are numbered collisions (KeptNothingOrText1...KeptNothingOrText2). Add --recommend-options to this command to see naming options for this schema (experimental).
