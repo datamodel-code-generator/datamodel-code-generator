@@ -563,8 +563,8 @@ tier. A `.txt` or suffixless stored output whose text starts with the generated 
 Two wrong names build and import, and fail the check too. `NameBoundTwice`: a module binds one name to two classes,
 imports or values, so the later one replaces the earlier one, and what was written for the first gets the second.
 `FieldHidesType`: a field with a value hides the type that an annotation of its Pydantic class names, so
-`date: Optional[date] = None` accepts only `None`. Fix the output. An `[[exempt]]` line (below) covers one only where the
-test says that it pins the name; `--all` fails on such a line once the name is right.
+`date: Optional[date] = None` accepts only `None`. Fix the output. An `[[exempt]]` line (below) can cover one;
+`--all` fails on such a line once the name is right.
 
 A refusal fails the check unless a fact explains it. Some facts the check reads itself: a module stored without its
 package or the rest of its run (`fragment`; a model output tree that misses a module of its own package is no part, only
@@ -1075,8 +1075,8 @@ by its own `when`: the order of rules within a decision is not modelled.
 ## Writing a recommender rule
 
 Rules are data in `src/datamodel_code_generator/resources/recommender_rules.json`. The schema is measured in
-`src/datamodel_code_generator/_recommend/_signals.py`, rules are loaded, validated and evaluated in `_rules.py`, and
-the report is written by `_report.py`. This rule from the file (evidence shortened) turns inline enums into
+`src/datamodel_code_generator/_recommend/_signals.py`, rules are loaded, validated and evaluated in `__init__.py`
+beside it, and the report is written by `_report.py`. This rule from the file (evidence shortened) turns inline enums into
 `Literal` types:
 
 ```json

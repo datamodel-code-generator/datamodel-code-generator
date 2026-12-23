@@ -708,7 +708,7 @@ def _scored(preset: str, plan: tuple[dict[str, Any], list[str]], outcome: Mappin
 def _condition_adapter() -> Any:
     from pydantic import TypeAdapter  # ruff: ignore[import-outside-top-level]
 
-    from datamodel_code_generator._recommend._rules import (  # ruff: ignore[import-outside-top-level, import-private-name]
+    from datamodel_code_generator._recommend import (  # ruff: ignore[import-outside-top-level, import-private-name]
         Condition,
     )
 
@@ -716,7 +716,7 @@ def _condition_adapter() -> Any:
 
 
 def _evaluate(when: Any, signals: Mapping[str, Any]) -> bool:
-    from datamodel_code_generator._recommend._rules import (  # ruff: ignore[import-outside-top-level, import-private-name]
+    from datamodel_code_generator._recommend import (  # ruff: ignore[import-outside-top-level, import-private-name]
         matches,
     )
 

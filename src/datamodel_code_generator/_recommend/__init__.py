@@ -4,48 +4,118 @@ The CLI calls ``recommend_options`` once with the configuration it resolved and 
 the result with ``_report.render_text`` or ``_report.render_json``. Quick mode analyses the schema and applies the
 rule data; it never generates code. Full mode also generates candidate configurations in memory, compares their class
 names, and recommends the best one; without a mode, schemas small enough are compared.
+
+``load_rules`` loads the rule data and validates it through the preset config model; ``decide`` evaluates it.
+
+``run_trial`` generates candidate configurations up to their model metadata to compare the class names. A candidate is a
+complete generation config. It runs generate()'s own pipeline without formatting or output, so its class names are the
+names a user gets, and it counts the fields dcg warns it generates without some of their constraints. ``rank`` orders
+candidates by the tuned naming benchmark's problem names, with names that carry no meaning first: rejected candidates
+last, then fewer numbered or doubled names, fewer other problem names (such as names over 40 characters), fewer renamed
+locations against a previous version of the input, and a shorter median name; only then fewer fields without their
+constraints. Only candidates that generate exactly the same class names are then ordered by fewer added options and the
+option spelling; other ties keep the given order.
 """
 
 from __future__ import annotations
 
+import io
 import json
+import operator
 import re
 from collections.abc import Mapping
-from contextlib import suppress
+from contextlib import redirect_stderr, suppress
 from dataclasses import dataclass, field, replace
-from functools import partial
+from functools import cache, partial
+from importlib.resources import files
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, TypeAlias, cast
+from typing import TYPE_CHECKING, Annotated, Any, Literal, TypeAlias, TypeVar, cast
+
+from pydantic import BaseModel, ConfigDict, Field
 
 from datamodel_code_generator._config_export import _shareable_values
 from datamodel_code_generator._document_reader import nesting_limit
 from datamodel_code_generator._format_types import PythonVersion
-from datamodel_code_generator._generation import _infer_input
+from datamodel_code_generator._generation import _collect_model_metadata, _infer_input
 from datamodel_code_generator._message_text import for_count
+from datamodel_code_generator._name_words import pascal_words
 from datamodel_code_generator._option_names import CONFIG_TABLE, configured_value, option_flag
 from datamodel_code_generator._option_stages import _resolve_preset
-from datamodel_code_generator._recommend._rules import Decision, RunScope, decide, load_rules
-from datamodel_code_generator._recommend._signals import SIGNAL_NAMES
+from datamodel_code_generator._parsed_roots import parsed_roots_recorded
+from datamodel_code_generator._recommend._metrics import (
+    location_changes,
+    name_metrics,
+    name_records,
+    name_stability,
+    schema_vocabulary,
+)
+from datamodel_code_generator._recommend._signals import (
+    FACT_NAMES,
+    SIGNAL_NAMES,
+    SignalName,
+    measure_signals,
+    normalize_name,
+)
 from datamodel_code_generator._shared_types import DefaultPutDict, Error
-from datamodel_code_generator._source import decoding_from, is_swagger_2, load_data
+from datamodel_code_generator._source import decoding_from, enable_parsed_source_cache, is_swagger_2, load_data
+from datamodel_code_generator._warning_control import quiet
 from datamodel_code_generator.base_config import BaseGenerateConfig
 from datamodel_code_generator.cli_options import _option_arguments, _values_arguments
 from datamodel_code_generator.enums import InputFileType, _openapi_scopes_or_default
-from datamodel_code_generator.preset import _pyproject_values, latest_preset_name
+from datamodel_code_generator.preset import PresetConfig, _pyproject_values, latest_preset_name
+from datamodel_code_generator.remote_lock import RemoteLockError
 from datamodel_code_generator.util import _load_config_toml, get_yaml_parse_errors
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence
     from collections.abc import Set as AbstractSet
+    from urllib.parse import ParseResult
 
     from datamodel_code_generator._parsed_roots import ParsedRoot
-    from datamodel_code_generator._recommend._metrics import NameChanges, NameMetrics
+    from datamodel_code_generator._recommend._metrics import (
+        NameChanges,
+        NameMetrics,
+        NameRecord,
+        NameStability,
+        SchemaVocabulary,
+    )
     from datamodel_code_generator._recommend._signals import Signals
-    from datamodel_code_generator._recommend._trial import CandidateOutcome, TrialCandidate, TrialInput
     from datamodel_code_generator._recommend_vocabulary import DisagreementKind, InputSource, OptionValue, RecommendMode
     from datamodel_code_generator._source import DecodedInput
+    from datamodel_code_generator.config import GenerateConfig
     from datamodel_code_generator.parser.schema_version import SchemaKind
 
+    TrialInput: TypeAlias = Path | str | ParseResult | Mapping[str, Any]
+
+RULES_RESOURCE = "recommender_rules.json"
+Operator: TypeAlias = Literal[">=", ">", "<=", "<", "==", "!="]
+Category: TypeAlias = Literal[
+    "io",
+    "target",
+    "preset",
+    "style",
+    "runtime-behaviour",
+    "formatting",
+    "compat",
+    "debug",
+    "platform",
+    "command",
+    "pending",
+]
+OutputModelTypeName: TypeAlias = Literal[
+    "pydantic_v2.BaseModel", "pydantic_v2.dataclass", "dataclasses.dataclass", "typing.TypedDict", "msgspec.Struct"
+]
+RuleId: TypeAlias = Annotated[str, Field(pattern=r"^[a-z0-9-]+\.[a-z0-9-]+$")]
+OptionalSection: TypeAlias = Literal["validation", "policy"]
+
+_OPERATORS: dict[str, Callable[[float, float], bool]] = {
+    ">=": operator.ge,
+    ">": operator.gt,
+    "<=": operator.le,
+    "<": operator.lt,
+    "==": operator.eq,
+    "!=": operator.ne,
+}
 _ANALYSED_TYPES: dict[str, SchemaKind] = {"openapi": "openapi", "jsonschema": "jsonschema", "asyncapi": "asyncapi"}
 _DOCUMENT_NAMES: dict[SchemaKind, str] = {
     "openapi": "an OpenAPI",
@@ -58,6 +128,408 @@ _Pair: TypeAlias = "tuple[Option, tuple[Option, ...], tuple[Option, ...]]"
 _TrialRun: TypeAlias = "tuple[tuple[CandidateOutcome, ...], InputFileType | None]"
 _LOWER_BOUND = re.compile(r"(?:>=|~=|==)\s*3\.(\d+)(?:\.\d+)*(?:\.\*)?")
 _UPPER_BOUND = re.compile(r"(?:<|<=|!=)\s*\d+(?:\.\d+)*(?:\.\*)?")
+_T = TypeVar("_T")
+
+
+class _Data(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class SignalCondition(_Data):
+    """Compare one signal count with a threshold."""
+
+    signal: SignalName
+    op: Operator
+    value: float
+
+
+class RatioCondition(_Data):
+    """Compare the ratio of two signal counts with a threshold; a zero denominator never matches."""
+
+    ratio: tuple[SignalName, SignalName]
+    op: Operator
+    value: float
+
+
+class AllCondition(_Data):
+    """Match when every nested condition matches."""
+
+    all: tuple[Condition, ...]
+
+
+class AnyCondition(_Data):
+    """Match when at least one nested condition matches."""
+
+    any: tuple[Condition, ...]
+
+
+class NotCondition(_Data):
+    """Match when the nested condition does not match."""
+
+    not_: Condition = Field(alias="not")
+
+
+Condition: TypeAlias = SignalCondition | RatioCondition | AllCondition | AnyCondition | NotCondition
+AllCondition.model_rebuild()
+AnyCondition.model_rebuild()
+NotCondition.model_rebuild()
+
+
+class AppliesTo(_Data):
+    """Input and output model types, and the ``--target-pydantic-version`` values, a rule applies to.
+
+    An empty list means all; a rule that lists target Pydantic versions applies only when the run sets one of them.
+    """
+
+    input_file_types: tuple[Literal["openapi", "jsonschema", "asyncapi"], ...] = ()
+    output_model_types: tuple[OutputModelTypeName, ...] = ()
+    target_pydantic_versions: tuple[Literal["2", "2.11", "2.12", "2.14"], ...] = ()
+
+
+class Rule(_Data):
+    """One recommendation: config values to use when a schema condition holds.
+
+    An ``optional`` rule lists its values in that section of the report for the user to decide; they never join the
+    command, the configuration, or the compared candidates.
+    """
+
+    id: RuleId
+    decision: Annotated[str, Field(pattern=r"^[a-z0-9-]+$")]
+    optional: OptionalSection | None = None
+    applies_to: AppliesTo = AppliesTo()
+    when: Condition
+    set: dict[str, Any] = Field(default_factory=dict)
+    value_from: dict[str, Literal["pascal_case_input_stem"]] = Field(default_factory=dict)
+    reason: str
+    caveats: tuple[str, ...] = ()
+    evidence: tuple[str, ...]
+
+
+class RuleOption(_Data):
+    """A registered option that rules decide."""
+
+    rules: tuple[RuleId, ...] = Field(min_length=1)
+
+
+class NotRecommendedOption(_Data):
+    """A registered option the recommender never sets, with the reason."""
+
+    not_recommended: Category
+    reason: str
+    follow_up: str | None = None
+    release: str | None = None
+
+
+class RulesData(_Data):
+    """The recommender rule file."""
+
+    format_version: Literal[1]
+    rules_revision: str
+    calibrated_presets: str
+    families: tuple[Literal["standard", "practical"], ...] = Field(min_length=1)
+    full_trial_max_models: int = Field(
+        gt=0, description="The estimated model count up to which the command without a mode compares candidates."
+    )
+    rules: tuple[Rule, ...]
+    options: dict[str, RuleOption | NotRecommendedOption]
+
+
+@dataclass(frozen=True, slots=True)
+class LoadedRules:
+    """Rule data with each rule's values as pyproject.toml spells them."""
+
+    data: RulesData
+    values: Mapping[str, Mapping[str, OptionValue]]
+
+
+@dataclass(frozen=True, slots=True)
+class RunScope:
+    """The input file type, output model type and ``--target-pydantic-version`` of a run, which a rule may require."""
+
+    input_file_type: str
+    output_model_type: str
+    target_pydantic_version: str | None
+
+    def admits(self, rule: Rule) -> bool:
+        """Return whether ``rule`` applies to the run: each list of its ``applies_to`` is empty or names the run's."""
+        applies_to = rule.applies_to
+        return (
+            (not applies_to.input_file_types or self.input_file_type in applies_to.input_file_types)
+            and (not applies_to.output_model_types or self.output_model_type in applies_to.output_model_types)
+            and (
+                not applies_to.target_pydantic_versions
+                or self.target_pydantic_version in applies_to.target_pydantic_versions
+            )
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class Decision:
+    """A rule that fired, with the values it decides."""
+
+    rule: Rule
+    values: Mapping[str, OptionValue]
+
+    @property
+    def avoids(self) -> bool:
+        return all(value is False for value in self.values.values())
+
+
+def _rule_values(rule: Rule) -> dict[str, OptionValue]:
+    """Return a rule's values as pyproject.toml spells them, validated through the model of where they go.
+
+    Values the command applies on top of a preset are validated like preset values; an optional rule's values are
+    only shown, so any generation option may be one.
+    """
+    if rule.optional is None:
+        return _pyproject_values(PresetConfig(**rule.set).items())
+    from datamodel_code_generator.config import GenerateConfig  # noqa: PLC0415
+
+    validated = GenerateConfig.model_validate(rule.set)
+    return {name: configured_value(validated, name) for name in rule.set}
+
+
+@cache
+def load_rules() -> LoadedRules:
+    resource = files("datamodel_code_generator.resources").joinpath(RULES_RESOURCE)
+    data = RulesData.model_validate_json(resource.read_text(encoding="utf-8"))
+    return LoadedRules(data, {rule.id: _rule_values(rule) for rule in data.rules})
+
+
+def _condition_signals(condition: Condition) -> frozenset[str]:
+    if isinstance(condition, SignalCondition):
+        return frozenset({condition.signal})
+    if isinstance(condition, RatioCondition):
+        return frozenset(condition.ratio)
+    if isinstance(condition, AllCondition | AnyCondition):
+        return frozenset().union(
+            *map(_condition_signals, condition.all if isinstance(condition, AllCondition) else condition.any)
+        )
+    return _condition_signals(condition.not_)
+
+
+def matches(condition: Condition, counts: Mapping[str, int]) -> bool:
+    """Evaluate a rule condition against signal counts; one that reads a count ``counts`` lacks does not match.
+
+    A count is missing where the measurement left it out (``Signals.error``).
+    """
+    if not _condition_signals(condition) <= counts.keys():
+        return False
+    if isinstance(condition, SignalCondition):
+        return _OPERATORS[condition.op](counts[condition.signal], condition.value)
+    if isinstance(condition, RatioCondition):
+        numerator, denominator = (counts[name] for name in condition.ratio)
+        return bool(denominator) and _OPERATORS[condition.op](numerator / denominator, condition.value)
+    if isinstance(condition, AllCondition):
+        return all(matches(item, counts) for item in condition.all)
+    if isinstance(condition, AnyCondition):
+        return any(matches(item, counts) for item in condition.any)
+    return not matches(condition.not_, counts)
+
+
+def pascal_case_input_stem(stem: str | None, taken: AbstractSet[str]) -> str | None:
+    if not stem or not (name := pascal_words(stem, digit_prefix="Model")):
+        return None
+    return None if normalize_name(name) in taken else name
+
+
+def format_text(template: str, signals: Signals) -> str:
+    return template.format_map({
+        **dict.fromkeys(SIGNAL_NAMES | FACT_NAMES, "not measured"),
+        **signals.counts,
+        **{name: value or "none" for name, value in signals.facts.items()},
+    })
+
+
+def decide(rules: LoadedRules, signals: Signals, *, scope: RunScope, input_stem: str | None) -> list[Decision]:
+    decided: set[str] = set()
+    decisions: list[Decision] = []
+    for rule in rules.data.rules:
+        if rule.decision in decided or not scope.admits(rule) or not matches(rule.when, signals.counts):
+            continue
+        if (name := pascal_case_input_stem(input_stem, signals.component_names) if rule.value_from else "") is None:
+            continue
+        decided.add(rule.decision)
+        decisions.append(
+            Decision(
+                rule=rule,
+                values={**rules.values[rule.id], **dict.fromkeys(rule.value_from, name)},
+            )
+        )
+    return decisions
+
+
+@dataclass(frozen=True, slots=True)
+class TrialCandidate:
+    """A labelled generation config, with the options it adds on top of its preset as ``pyproject.toml`` spells them.
+
+    ``preset`` is None for the configuration as set without a preset. A candidate that is not ``selectable`` is
+    measured and ranked but never chosen.
+    """
+
+    label: str
+    config: Any
+    preset: str | None
+    options: Mapping[str, OptionValue]
+    selectable: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class CandidateOutcome:
+    """The class names one candidate generates, or the error that rejects it.
+
+    A candidate that only the earlier version of the input stopped has both, and no metrics. ``dropped_constraints``
+    counts the fields dcg warns the candidate generates without some of their constraints.
+    """
+
+    candidate: TrialCandidate
+    records: tuple[NameRecord, ...]
+    metrics: NameMetrics | None
+    stability: NameStability | None
+    error: str | None
+    dropped_constraints: int | None = None
+
+
+def _score(outcome: CandidateOutcome) -> tuple[int, int, int, int, int, int]:
+    if (metrics := outcome.metrics) is None:
+        return 1, 0, 0, 0, 0, 0
+    return (
+        0,
+        metrics.numbered + metrics.doubled,
+        metrics.other_problems,
+        0 if outcome.stability is None else outcome.stability.locations.renamed,
+        metrics.median_length,
+        outcome.dropped_constraints or 0,
+    )
+
+
+def rank(outcomes: Sequence[CandidateOutcome]) -> tuple[CandidateOutcome, ...]:
+    """Return the candidates best first.
+
+    Candidates with equal scores keep the given order, except that among candidates that generate exactly the same
+    class names at the same locations, fewer added options and then the option spelling come first.
+    """
+    first_seen: dict[tuple[tuple[str, str], ...], int] = {}
+    names = [
+        tuple(sorted((record.path, record.name) for record in (outcome.records if outcome.metrics else ())))
+        for outcome in outcomes
+    ]
+    for index, generated in enumerate(names):
+        first_seen.setdefault(generated, index)
+    order = {
+        id(outcome): (
+            first_seen[generated],
+            len(options := outcome.candidate.options),
+            " ".join(f"{name}={value}" for name, value in sorted(options.items())),
+        )
+        for outcome, generated in zip(outcomes, names, strict=True)
+    }
+    return tuple(sorted(outcomes, key=lambda outcome: (_score(outcome), order[id(outcome)])))
+
+
+def _rejection(error: Exception) -> str:
+    message, name = str(error).strip().partition("\n")[0], type(error).__name__
+    if isinstance(error, Error):
+        return message or name
+    return f"{name}: {message}" if message else name
+
+
+def _attempt(run: Callable[[], _T]) -> _T | str:
+    """Return what a generation run returns, printing nothing, or the one-line reason it failed (``_rejection``).
+
+    A remote lock error is no failure of the generation and propagates.
+    """
+    try:
+        with quiet(), redirect_stderr(io.StringIO()):
+            return run()
+    except RemoteLockError:
+        raise
+    except Exception as error:  # noqa: BLE001
+        return _rejection(error)
+
+
+def _run_candidate(
+    input_: TrialInput,
+    candidate: TrialCandidate,
+    config: Any,
+    *,
+    vocabulary: SchemaVocabulary,
+    previous_input: Path | None,
+    remote_text_cache: DefaultPutDict[str, str],
+) -> tuple[CandidateOutcome, InputFileType | None]:
+
+    from datamodel_code_generator.parser.base import dropped_constraints_recorded  # noqa: PLC0415
+
+    def generate(source: TrialInput, run_config: GenerateConfig) -> tuple[tuple[NameRecord, ...], InputFileType | None]:
+        metadata, identities, parsed_type = _collect_model_metadata(
+            source, run_config, remote_text_cache=remote_text_cache
+        )
+        return name_records(metadata, identities), parsed_type
+
+    with dropped_constraints_recorded() as dropped:
+        generated = _attempt(partial(generate, input_, config))
+    if isinstance(generated, str):
+        return CandidateOutcome(candidate, (), None, None, generated), None
+    records, input_file_type = generated
+    stability = None
+    if previous_input is not None:
+        previous_config = config.model_copy(update={"input_file_type": input_file_type})
+        if isinstance(previous := _attempt(partial(generate, previous_input, previous_config)), str):
+            return CandidateOutcome(candidate, records, None, None, previous), None
+        stability = name_stability(previous[0], records)
+    metrics = name_metrics(records, vocabulary)
+    return CandidateOutcome(candidate, records, metrics, stability, None, len(dropped.warnings)), input_file_type
+
+
+def parsed_roots(
+    input_: TrialInput, config: Any, *, remote_text_cache: DefaultPutDict[str, str]
+) -> list[ParsedRoot] | str:
+    """Return the parser's record of the schemas a generation of the config parses (``parsed_roots_recorded``).
+
+    The run prints nothing and shows no warnings; where the generation fails, this is its error as a rejected candidate
+    shows it.
+    """
+    with parsed_roots_recorded() as record:
+        failure = _attempt(partial(_collect_model_metadata, input_, config, remote_text_cache=remote_text_cache))
+    return failure if isinstance(failure, str) else record
+
+
+def run_trial(
+    input_: TrialInput,
+    candidates: Sequence[TrialCandidate],
+    *,
+    vocabulary: SchemaVocabulary,
+    previous_input: Path | None,
+    remote_text_cache: DefaultPutDict[str, str],
+) -> tuple[tuple[CandidateOutcome, ...], InputFileType | None]:
+    """Generate every candidate's class names for the input, in the given order, and return the input type parsed.
+
+    ``vocabulary`` comes from the input's loaded document. With ``previous_input``, every candidate also runs on that
+    earlier version of the input and records the classes it renames between them. An input type left to detection
+    is detected once, by the first generation that succeeds. The runs print nothing and show no warnings; a candidate
+    whose generation fails, with any exception, is rejected with a one-line reason, while a remote lock error
+    concerns the input, not a candidate, and propagates. The runs share parsed local documents, and runs that share
+    ``remote_text_cache`` fetch each remote document once.
+    """
+    outcomes: list[CandidateOutcome] = []
+    detected: InputFileType | None = None
+    restore = enable_parsed_source_cache()
+    try:
+        for candidate in candidates:
+            config = candidate.config
+            outcome, input_file_type = _run_candidate(
+                input_,
+                candidate,
+                config if detected is None else config.model_copy(update={"input_file_type": detected}),
+                vocabulary=vocabulary,
+                previous_input=previous_input,
+                remote_text_cache=remote_text_cache,
+            )
+            outcomes.append(outcome)
+            detected = detected or input_file_type
+    finally:
+        restore()
+    return tuple(outcomes), detected
 
 
 @dataclass(frozen=True, slots=True)
@@ -250,13 +722,11 @@ def _measure(
     fails too, the signals that read a record are not measured. The generations read ``input_``, which holds the
     document, and share the remote documents of ``analysed``.
     """
-    from datamodel_code_generator._recommend import _signals, _trial  # noqa: PLC0415
-
     config = request.config
 
     def generated(updates: Mapping[str, object]) -> list[ParsedRoot] | str:
         run_config = request.generation_config({"input_file_type": InputFileType(kind), **updates})
-        return _trial.parsed_roots(input_, run_config, remote_text_cache=analysed.remote_text_cache)
+        return parsed_roots(input_, run_config, remote_text_cache=analysed.remote_text_cache)
 
     with nesting_limit():
         parsed = generated({})
@@ -266,7 +736,7 @@ def _measure(
             updates = _resolve_preset(first, config, request.explicit_fields).updates()
             if not isinstance(with_preset := generated(updates), str):
                 parsed, preset = with_preset, first
-        signals = _signals.measure_signals(
+        signals = measure_signals(
             document,
             kind,
             openapi_scopes=frozenset(scope.value for scope in _openapi_scopes_or_default(config.openapi_scopes)),
@@ -552,8 +1022,6 @@ def _measured(
     before: Sequence[Option],
     after: Sequence[Option],
 ) -> Option:
-    from datamodel_code_generator._recommend._metrics import location_changes  # noqa: PLC0415
-
     without, with_ = outcomes.get(_key(before)), outcomes.get(_key(after))
     if without is None or with_ is None or without.metrics is None or with_.metrics is None:
         return option
@@ -579,8 +1047,6 @@ def _trial_candidates(
     ``preset`` holds the config updates ``--preset`` makes for the recommended preset, including the target and forced
     field constraints, and nothing for a configured preset, which the configuration already has.
     """
-    from datamodel_code_generator._recommend._trial import TrialCandidate  # noqa: PLC0415
-
     config = request.config
     common = (
         {"input_file_type": input_file_type}
@@ -610,9 +1076,6 @@ def _known_type(analysed: _Input) -> InputFileType | None:
 
 
 def _runner(request: RecommendRequest, analysed: _Input) -> Callable[[Sequence[TrialCandidate]], _TrialRun]:
-    from datamodel_code_generator._recommend._metrics import schema_vocabulary  # noqa: PLC0415
-    from datamodel_code_generator._recommend._trial import run_trial  # noqa: PLC0415
-
     config = request.config
     trial_input = _trial_input(request, analysed)
     return partial(
@@ -633,8 +1096,6 @@ def _compare(
     did not cover are generated too, so each option is measured on the selected configuration. ``preset`` holds the
     config updates of the recommended preset, and nothing for a configured one.
     """
-    from datamodel_code_generator._recommend._trial import rank  # noqa: PLC0415
-
     run = _runner(request, analysed)
     delta = recommendation.recommendations
     candidates, dropped = _candidates(delta, configured=request.config.preset is not None)
@@ -669,9 +1130,6 @@ def _select(
     trial: Trial,
     chosen: frozenset[str],
 ) -> None:
-    from datamodel_code_generator._recommend._metrics import location_changes  # noqa: PLC0415
-    from datamodel_code_generator._recommend._trial import rank  # noqa: PLC0415
-
     measured = [_measured(option, by_key, before, after) for option, before, after in pairs]
     recommendation.recommendations = [option for option in measured if option.decision.rule.id in chosen]
     recommendation.left_out = [option for option in measured if option.decision.rule.id not in chosen]
