@@ -6,6 +6,7 @@ Python data models. Supports draft-04 through draft-2020-12 schemas.
 
 from __future__ import annotations
 
+import errno
 import math as math
 import re
 from collections import Counter as Counter
@@ -8491,15 +8492,17 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
     def _load_local_ref_document(self, path: Path, ref: str) -> dict[str, YamlValue]:
         """Return the document at the local path a reference ``ref`` names, a file URI or a path alike.
 
-        A missing file and a directory are errors that name the path and the reference.
+        A missing file and a directory are errors that name the path and the reference. A name that no file can have on
+        Windows, such as a URN, is a missing file there too.
         """
         try:
             return self.remote_object_cache.get_or_put(
                 str(path), default_factory=lambda _: self._load_ref_data_from_path(path)
             )
-        except FileNotFoundError:
-            raise _schema_refs.RefDocumentNotFoundError(path, _external_ref_mapping_key(ref, self.base_path)) from None
-        except (IsADirectoryError, PermissionError) as exc:
+        except OSError as exc:
+            if isinstance(exc, FileNotFoundError) or exc.errno == errno.EINVAL:
+                document = _external_ref_mapping_key(ref, self.base_path)
+                raise _schema_refs.RefDocumentNotFoundError(path, document) from None
             if not _is_directory_read_error(exc, path):
                 raise
             msg = f"$ref path is a directory: {ref}"
