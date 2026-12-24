@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator._regex_syntax import PatternEngine
     from datamodel_code_generator.enums import TargetPydanticVersion
+    from datamodel_code_generator.reference import SchemaLocation
     from datamodel_code_generator.types import DataType
 
 
@@ -285,6 +286,7 @@ class ConstantTypesRule:
 
 ContainsMatcher: TypeAlias = tuple[tuple[str, object], ...]
 CONTAINS_EQUALITY_KEYWORDS: Final = frozenset({"const", "enum"})
+_CONTAINS_UNION_KEYWORDS: Final = frozenset({"anyOf", "oneOf", "not"})
 
 
 @record
@@ -295,7 +297,7 @@ class ContainsRule:
     ``min_contains`` and at most ``max_contains`` where each is set. A subschema of an object keyword is a matcher or a
     boolean, and a ``("$ref", index)`` pair names ``refs[index]``, the matcher or boolean of its target. ``key`` writes
     the matcher and the targets, so that a rule whose const is ``1`` never equals or hashes as one whose const is
-    ``true``.
+    ``true``. ``schema_location`` is that of the array.
     """
 
     path: UniqueItemsPath
@@ -303,11 +305,18 @@ class ContainsRule:
     min_contains: int | None
     max_contains: int | None
     refs: tuple[ContainsMatcher | bool, ...] = field(default=(), compare=False)
+    schema_location: SchemaLocation | None = field(default=None, compare=False, repr=False)
     key: str = field(init=False)
 
     def __post_init__(self) -> None:
         """Derive ``key`` from ``matcher`` and ``refs``."""
         object.__setattr__(self, "key", stable_repr((self.matcher, self.refs)))
+
+    @property
+    def has_unions(self) -> bool:
+        """Return whether a matcher, also one nested in a keyword or of a target, has anyOf, oneOf or not."""
+        keywords = chain.from_iterable(map(_matcher_keywords, (self.matcher, *self.refs)))
+        return any(keyword in _CONTAINS_UNION_KEYWORDS for keyword, _ in keywords)
 
     @property
     def uses_json_equality(self) -> bool:
@@ -321,10 +330,10 @@ def _matcher_uses_json_equality(matcher: object) -> bool:
 
 
 def _matcher_keywords(matcher: object) -> Iterator[tuple[object, object]]:
-    """Yield each (keyword, value) pair of a contains matcher and of the matchers its object keywords nest.
+    """Yield each (keyword, value) pair of a contains matcher and of the matchers its keywords nest.
 
-    ``properties`` holds (name, matcher) pairs, ``additionalProperties`` (declared names, matcher) and ``allOf``
-    matchers; a ``$ref`` names a matcher of the rule's ``refs``, read on its own.
+    ``properties`` holds (name, matcher) pairs, ``additionalProperties`` (declared names, matcher) and ``allOf``,
+    ``anyOf``, ``oneOf`` and ``not`` matchers; a ``$ref`` names a matcher of the rule's ``refs``, read on its own.
     """
     if not isinstance(matcher, tuple):
         return
@@ -339,7 +348,7 @@ def _matcher_keywords(matcher: object) -> Iterator[tuple[object, object]]:
                 )
             case "additionalProperties":
                 yield from _matcher_keywords(value[-1])
-            case "allOf":
+            case "allOf" | "anyOf" | "oneOf" | "not":
                 yield from chain.from_iterable(map(_matcher_keywords, value))
 
 

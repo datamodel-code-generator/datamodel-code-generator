@@ -1,0 +1,28 @@
+{"same": {"roles": ["owner"]}} (valid): accepted/accepted
+{"same": {"roles": ["guest"]}} (invalid): accepted/accepted
+{"same": {"roles": ["owner", "guest"]}} (valid): accepted/accepted
+{"same": {"roles": ["x"]}} (invalid): accepted/accepted
+{"other": {"roles": ["owner"]}} (invalid): rejected/rejected
+{"other": {"roles": ["guest"]}} (invalid): rejected/rejected
+{"other": {"roles": ["owner", "guest"]}} (valid): accepted/accepted
+{"other": {"roles": ["x"]}} (invalid): rejected/rejected
+{"row": {"roles": [["owner"]]}} (valid): accepted/accepted
+{"row": {"roles": [["guest"]]}} (invalid): accepted/accepted
+{"row": {"roles": [["owner", "guest"]]}} (valid): accepted/accepted
+{"row": {"roles": [["x"]]}} (invalid): accepted/accepted
+{"keyed": {"x_a": ["owner"]}} (valid): accepted/accepted
+{"keyed": {"x_a": ["guest"]}} (invalid): rejected/rejected
+{"keyed": {"x_a": ["owner", "guest"]}} (valid): accepted/accepted
+{"keyed": {"x_a": ["x"]}} (invalid): rejected/rejected
+{"keyed": {"a_y": ["owner"]}} (invalid): rejected/rejected
+{"keyed": {"a_y": ["guest"]}} (valid): accepted/accepted
+{"keyed": {"a_y": ["owner", "guest"]}} (valid): accepted/accepted
+{"keyed": {"a_y": ["x"]}} (invalid): rejected/rejected
+{"keyed": {"x_y": ["owner"]}} (invalid): rejected/rejected
+{"keyed": {"x_y": ["guest"]}} (invalid): rejected/rejected
+{"keyed": {"x_y": ["owner", "guest"]}} (valid): accepted/accepted
+{"keyed": {"x_y": ["x"]}} (invalid): rejected/rejected
+{"shared": ["owner"]} (valid): accepted/accepted
+{"shared": ["guest"]} (invalid): rejected/rejected
+{"shared": ["owner", "guest"]} (valid): accepted/accepted
+{"shared": ["x"]} (invalid): rejected/rejected

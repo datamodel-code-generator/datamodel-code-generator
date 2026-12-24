@@ -1,0 +1,4 @@
+{'adults': [{'kind': 'cat'}]}: accepted
+{'adults': [{'kind': 'cat', 'age': 1}]}: rejected
+{'pets': [{'kind': 'cat'}]}: accepted
+{'pets': [2]}: rejected

@@ -1,0 +1,5 @@
+Field name `roles` is duplicated on Same
+two_parts.json#/properties/row/allOf/0/properties/roles: the positions of prefixItems are not checked, since the array is written as a list, which accepts an item of any position's type at every position.
+two_parts.json#/properties/row/allOf/1/properties/roles: the positions of prefixItems are not checked, since the array is written as a list, which accepts an item of any position's type at every position.
+Field name `roles` is duplicated on Row
+The validators of --generate-schema-validators do not check these rules of the schema, or only a part of them, so the models can accept values that the rules refuse: contains at two_parts.json#/properties/row/allOf/0/properties/roles/prefixItems/0, two_parts.json#/properties/row/allOf/1/properties/roles/prefixItems/0, two_parts.json#/properties/keyed/patternProperties/^x_ and 2 more.

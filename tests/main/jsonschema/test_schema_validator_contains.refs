@@ -20,6 +20,25 @@ option4	main/jsonschema/schema_validator_contains/schema_validator_contains[opti
 [test_schema_validator_contains_instances]
 	main/jsonschema/schema_validator_contains/instances.instances.txt
 	main/jsonschema/schema_validator_contains/instances.py
+[test_schema_validator_contains_issue_8441]
+custom_helper	main/jsonschema/schema_validator_contains/issue_8441[custom_helper].payloads.txt
+custom_helper	main/jsonschema/schema_validator_contains/issue_8441[custom_helper].py
+custom_helper	main/jsonschema/schema_validator_contains/issue_8441[custom_helper].warnings.txt
+issue	main/jsonschema/schema_validator_contains/issue_8441[issue].payloads.txt
+issue	main/jsonschema/schema_validator_contains/issue_8441[issue].py
+issue	main/jsonschema/schema_validator_contains/issue_8441[issue].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+mapped_file	main/jsonschema/schema_validator_contains/issue_8441[mapped_file].payloads.txt	= main/jsonschema/schema_validator_contains/issue_8441[custom_helper].payloads.txt
+mapped_file	main/jsonschema/schema_validator_contains/issue_8441[mapped_file].py	= main/jsonschema/schema_validator_contains/issue_8441[custom_helper].py
+mapped_file	main/jsonschema/schema_validator_contains/issue_8441[mapped_file].warnings.txt	= main/jsonschema/schema_validator_contains/issue_8441[custom_helper].warnings.txt
+no_alias	main/jsonschema/schema_validator_contains/issue_8441[no_alias].payloads.txt	= main/jsonschema/schema_validator_contains/issue_8441[custom_helper].payloads.txt
+no_alias	main/jsonschema/schema_validator_contains/issue_8441[no_alias].py	= main/jsonschema/schema_validator_contains/issue_8441[custom_helper].py
+no_alias	main/jsonschema/schema_validator_contains/issue_8441[no_alias].warnings.txt	= main/jsonschema/schema_validator_contains/issue_8441[custom_helper].warnings.txt
+population_by_field_name	main/jsonschema/schema_validator_contains/issue_8441[population_by_field_name].payloads.txt	= main/jsonschema/schema_validator_contains/issue_8441[custom_helper].payloads.txt
+population_by_field_name	main/jsonschema/schema_validator_contains/issue_8441[population_by_field_name].py
+population_by_field_name	main/jsonschema/schema_validator_contains/issue_8441[population_by_field_name].warnings.txt	= main/jsonschema/schema_validator_contains/issue_8441[custom_helper].warnings.txt
+serialization_alias	main/jsonschema/schema_validator_contains/issue_8441[serialization_alias].payloads.txt	= main/jsonschema/schema_validator_contains/issue_8441[custom_helper].payloads.txt
+serialization_alias	main/jsonschema/schema_validator_contains/issue_8441[serialization_alias].py	= main/jsonschema/schema_validator_contains/issue_8441[custom_helper].py
+serialization_alias	main/jsonschema/schema_validator_contains/issue_8441[serialization_alias].warnings.txt	= main/jsonschema/schema_validator_contains/issue_8441[custom_helper].warnings.txt
 [test_schema_validator_contains_objects]
 option0	main/jsonschema/schema_validator_contains/objects[option0].payloads.txt
 option0	main/jsonschema/schema_validator_contains/objects[option0].py
@@ -48,6 +67,60 @@ object_resource	main/jsonschema/schema_validator_contains/rule_scope[object_reso
 object_resource	main/jsonschema/schema_validator_contains/rule_scope[object_resource].txt
 root	main/jsonschema/schema_validator_contains/rule_scope[root].py
 root	main/jsonschema/schema_validator_contains/rule_scope[root].txt
+[test_schema_validator_contains_unions]
+option0	main/jsonschema/schema_validator_contains/unions[option0].payloads.txt
+option0	main/jsonschema/schema_validator_contains/unions[option0].py
+option0	main/jsonschema/schema_validator_contains/unions[option0].warnings.txt
+option1	main/jsonschema/schema_validator_contains/unions[option1].payloads.txt	= main/jsonschema/schema_validator_contains/unions[option0].payloads.txt
+option1	main/jsonschema/schema_validator_contains/unions[option1].py
+option1	main/jsonschema/schema_validator_contains/unions[option1].warnings.txt	= main/jsonschema/schema_validator_contains/unions[option0].warnings.txt
+option2	main/jsonschema/schema_validator_contains/unions[option2].payloads.txt	= main/jsonschema/schema_validator_contains/unions[option0].payloads.txt
+option2	main/jsonschema/schema_validator_contains/unions[option2].py	= main/jsonschema/schema_validator_contains/unions[option0].py
+option2	main/jsonschema/schema_validator_contains/unions[option2].warnings.txt	= main/jsonschema/schema_validator_contains/unions[option0].warnings.txt
+option3	main/jsonschema/schema_validator_contains/unions[option3].payloads.txt	= main/jsonschema/schema_validator_contains/unions[option0].payloads.txt
+option3	main/jsonschema/schema_validator_contains/unions[option3].py
+option3	main/jsonschema/schema_validator_contains/unions[option3].warnings.txt	= main/jsonschema/schema_validator_contains/unions[option0].warnings.txt
+option4	main/jsonschema/schema_validator_contains/unions[option4].payloads.txt	= main/jsonschema/schema_validator_contains/unions[option0].payloads.txt
+option4	main/jsonschema/schema_validator_contains/unions[option4].py	= main/jsonschema/schema_validator_contains/unions[option0].py
+option4	main/jsonschema/schema_validator_contains/unions[option4].warnings.txt	= main/jsonschema/schema_validator_contains/unions[option0].warnings.txt
+[test_schema_validator_contains_unions_across_modules]
+	main/jsonschema/schema_validator_contains/unions_across_modules.payloads.txt
+	main/jsonschema/schema_validator_contains/unions_across_modules/
+[test_schema_validator_contains_unions_beside_a_reference]
+default	main/jsonschema/schema_validator_contains/unions_beside_a_reference[default].payloads.txt
+default	main/jsonschema/schema_validator_contains/unions_beside_a_reference[default].py
+default	main/jsonschema/schema_validator_contains/unions_beside_a_reference[default].warnings.txt
+per_document	main/jsonschema/schema_validator_contains/unions_beside_a_reference[per_document].payloads.txt
+per_document	main/jsonschema/schema_validator_contains/unions_beside_a_reference[per_document].py
+per_document	main/jsonschema/schema_validator_contains/unions_beside_a_reference[per_document].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+[test_schema_validator_contains_unions_of_extending_members]
+	main/jsonschema/schema_validator_contains/unions_of_extending_members.payloads.txt
+	main/jsonschema/schema_validator_contains/unions_of_extending_members.py
+[test_schema_validator_contains_unions_of_python_values]
+	main/jsonschema/schema_validator_contains/unions_of_python_values.payloads.txt
+	main/jsonschema/schema_validator_contains/unions_of_python_values.py	= main/jsonschema/schema_validator_contains/unions[option0].py
+[test_schema_validator_contains_unions_of_recursive_operators]
+first	main/jsonschema/schema_validator_contains/unions_of_recursive_operators[first].payloads.txt
+first	main/jsonschema/schema_validator_contains/unions_of_recursive_operators[first].py
+last	main/jsonschema/schema_validator_contains/unions_of_recursive_operators[last].payloads.txt	= main/jsonschema/schema_validator_contains/unions_of_recursive_operators[first].payloads.txt
+last	main/jsonschema/schema_validator_contains/unions_of_recursive_operators[last].py
+[test_schema_validator_contains_unions_of_shared_lists]
+collapse_by_field_name	main/jsonschema/schema_validator_contains/unions_of_shared_lists[collapse_by_field_name].payloads.txt
+collapse_by_field_name	main/jsonschema/schema_validator_contains/unions_of_shared_lists[collapse_by_field_name].py
+collapse_by_field_name	main/jsonschema/schema_validator_contains/unions_of_shared_lists[collapse_by_field_name].warnings.txt	= main/jsonschema/schema_validator_contains/unions_of_shared_lists[default].warnings.txt
+default	main/jsonschema/schema_validator_contains/unions_of_shared_lists[default].payloads.txt
+default	main/jsonschema/schema_validator_contains/unions_of_shared_lists[default].py
+default	main/jsonschema/schema_validator_contains/unions_of_shared_lists[default].warnings.txt
+[test_schema_validator_contains_unions_of_two_parts]
+default	main/jsonschema/schema_validator_contains/unions_of_two_parts[default].payloads.txt
+default	main/jsonschema/schema_validator_contains/unions_of_two_parts[default].py
+default	main/jsonschema/schema_validator_contains/unions_of_two_parts[default].warnings.txt
+type_alias	main/jsonschema/schema_validator_contains/unions_of_two_parts[type_alias].payloads.txt
+type_alias	main/jsonschema/schema_validator_contains/unions_of_two_parts[type_alias].py
+type_alias	main/jsonschema/schema_validator_contains/unions_of_two_parts[type_alias].warnings.txt	= main/jsonschema/schema_validator_contains/unions_of_two_parts[default].warnings.txt
+type_override	main/jsonschema/schema_validator_contains/unions_of_two_parts[type_override].payloads.txt
+type_override	main/jsonschema/schema_validator_contains/unions_of_two_parts[type_override].py
+type_override	main/jsonschema/schema_validator_contains/unions_of_two_parts[type_override].warnings.txt
 [test_schema_validator_one_member_inline]
 collapse	main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[collapse].payloads.txt
 collapse	main/jsonschema/schema_validator_contains/schema_validator_one_member_inline[collapse].py

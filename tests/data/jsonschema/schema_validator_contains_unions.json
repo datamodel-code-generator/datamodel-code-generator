@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Probe",
+  "type": "object",
+  "properties": {
+    "mainContacts": {
+      "type": "array",
+      "contains": {
+        "oneOf": [
+          {
+            "required": [
+              "mail"
+            ]
+          },
+          {
+            "required": [
+              "phone"
+            ]
+          }
+        ]
+      },
+      "minContains": 0,
+      "maxContains": 1
+    },
+    "active": {
+      "type": "array",
+      "contains": {
+        "type": "object",
+        "not": {
+          "required": [
+            "retired"
+          ]
+        }
+      },
+      "minContains": 2
+    },
+    "codes": {
+      "type": "array",
+      "contains": {
+        "anyOf": [
+          {
+            "const": "x"
+          },
+          {
+            "type": "integer",
+            "minimum": 10
+          }
+        ]
+      }
+    },
+    "others": {
+      "type": "array",
+      "contains": {
+        "not": {
+          "anyOf": [
+            {
+              "const": "x"
+            },
+            {
+              "const": 1
+            },
+            {
+              "$ref": "#/$defs/Never"
+            }
+          ]
+        }
+      },
+      "minContains": 0,
+      "maxContains": 1
+    },
+    "kinds": {
+      "type": "array",
+      "contains": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "const": "a"
+              },
+              {
+                "pattern": "^b"
+              }
+            ]
+          }
+        }
+      },
+      "maxContains": 1
+    },
+    "flags": {
+      "type": "array",
+      "contains": {
+        "oneOf": [
+          {
+            "const": 1
+          },
+          {
+            "const": true
+          },
+          {
+            "type": "integer"
+          }
+        ]
+      },
+      "minContains": 0,
+      "maxContains": 1
+    },
+    "prices": {
+      "type": "array",
+      "contains": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minProperties": 1
+      },
+      "minContains": 0,
+      "maxContains": 1
+    },
+    "sums": {
+      "type": "array",
+      "contains": {
+        "$ref": "#/$defs/Sum"
+      },
+      "maxContains": 1
+    },
+    "labels": {
+      "anyOf": [
+        {
+          "type": "array",
+          "contains": {
+            "anyOf": [
+              {
+                "const": "x"
+              },
+              {
+                "const": "y"
+              }
+            ]
+          }
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "parts": {
+      "oneOf": [
+        {
+          "type": "array",
+          "contains": {
+            "not": {
+              "const": "x"
+            }
+          },
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "contains": {
+            "not": {
+              "const": "x"
+            }
+          },
+          "items": {
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "dates": {
+      "type": "array",
+      "contains": {
+        "anyOf": [
+          {
+            "const": "x"
+          },
+          {
+            "format": "date"
+          }
+        ]
+      },
+      "maxContains": 1
+    },
+    "mixed": {
+      "anyOf": [
+        {
+          "type": "array",
+          "contains": {
+            "anyOf": [
+              {
+                "const": "x"
+              },
+              {
+                "const": "y"
+              }
+            ]
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Never": false,
+    "Sum": {
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "object",
+          "required": [
+            "left",
+            "right"
+          ],
+          "properties": {
+            "left": {
+              "$ref": "#/$defs/Sum"
+            },
+            "right": {
+              "$ref": "#/$defs/Sum"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

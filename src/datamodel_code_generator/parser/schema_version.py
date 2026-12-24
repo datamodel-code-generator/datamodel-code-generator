@@ -212,7 +212,8 @@ class JsonSchemaFeatures:
             doc_name="minContains/maxContains",
             description=(
                 "Count limits on the items `contains` matches (a `contains` needs one match before 2019-09); "
-                "`--generate-schema-validators` counts the matches of value, object, allOf and local $ref keywords"
+                "`--generate-schema-validators` counts the matches of value, object, allOf, anyOf, oneOf, not and "
+                "local $ref keywords"
             ),
             status="partial",
         ),

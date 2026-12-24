@@ -1,0 +1,36 @@
+{"mainContacts": [{"mail": 1, "phone": 1}, {"mail": 1}]} (valid): accepted/accepted
+{"mainContacts": [{"mail": 1}, {"phone": 1}]} (invalid): rejected/rejected
+{"mainContacts": [{}, {}]} (valid): accepted/accepted
+{"active": [{"id": 1}, {"id": 2, "retired": true}, {}]} (valid): accepted/accepted
+{"active": [{"id": 1}, {"retired": false}]} (invalid): rejected/rejected
+{"active": [{"id": 1}, 1]} (invalid): rejected/rejected
+{"codes": []} (invalid): rejected/rejected
+{"codes": ["y", 9]} (invalid): rejected/rejected
+{"codes": ["y", 10]} (valid): accepted/accepted
+{"codes": ["x"]} (valid): accepted/accepted
+{"others": ["x", 1, 1.0, "y"]} (valid): accepted/accepted
+{"others": ["x", 1, true, "y"]} (invalid): rejected/rejected
+{"others": [null, "y"]} (invalid): rejected/rejected
+{"kinds": [{"kind": "a"}, {"kind": "c"}]} (valid): accepted/accepted
+{"kinds": [{"kind": "a"}, {"kind": "box"}]} (invalid): rejected/rejected
+{"kinds": [{}, {"kind": "c"}]} (invalid): rejected/rejected
+{"flags": [true, 1]} (valid): accepted/accepted
+{"flags": [true, 2]} (invalid): rejected/rejected
+{"flags": [2, 1, "x"]} (valid): accepted/accepted
+{"prices": [{"a": 1, "b": null}, {"a": "1"}, {}]} (valid): accepted/accepted
+{"prices": [{"a": 1}, {"b": null}]} (invalid): rejected/rejected
+{"sums": [{"left": 1, "right": {"left": 2, "right": 3}}]} (valid): accepted/accepted
+{"sums": [{"left": 1, "right": {"left": 2, "right": 3}}, {"left": 1}]} (valid): accepted/accepted
+{"sums": [{"left": 1, "right": {"left": 2, "right": 3}}, 1]} (invalid): rejected/rejected
+{"sums": [{"left": {"left": 1, "right": {"left": 2, "right": 3}}, "right": "x"}]} (invalid): rejected/rejected
+{"labels": ["x"]} (valid): accepted/accepted
+{"labels": ["z"]} (invalid): rejected/rejected
+{"labels": []} (invalid): rejected/rejected
+{"labels": "z"} (valid): accepted/accepted
+{"parts": ["y", "x"]} (valid): accepted/accepted
+{"parts": ["x"]} (invalid): rejected/rejected
+{"parts": [1]} (valid): accepted/accepted
+{"dates": ["x", "x"]} (invalid): accepted/accepted
+{"dates": [1, 2]} (invalid): accepted/accepted
+{"mixed": ["x"]} (valid): accepted/accepted
+{"mixed": ["z"]} (invalid): accepted/accepted

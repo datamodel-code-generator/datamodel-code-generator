@@ -1,0 +1,3 @@
+30 operators over {'op': 'literal', 'value': 1}: accepted
+30 operators over {'op': 'literal'}: rejected
+30 operators over {'op': 'root', 'value': 1}: rejected

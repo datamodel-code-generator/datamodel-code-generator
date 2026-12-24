@@ -1828,6 +1828,7 @@ def _has_conditions(runtime_validation: SchemaRuntimeValidation) -> bool:
 
 _CORE_RULE_FACTS: frozenset[str] = frozenset({
     *_CORE_RULE_GROUP_FACTS,
+    "has_contains_unions",
     "has_conditions",
     "has_json_value",
     "has_conditional_json_equality",
@@ -1916,6 +1917,9 @@ def _helper_template_facts(
         "has_conditional_json_equality": any(
             _has_conditions(runtime_validation) or any(rule.uses_json_equality for rule in runtime_validation.contains)
             for runtime_validation in runtime_validations
+        ),
+        "has_contains_unions": any(
+            rule.has_unions for runtime_validation in runtime_validations for rule in runtime_validation.contains
         ),
         "has_unique_items": any(runtime_validation.unique_items for runtime_validation in runtime_validations),
         "has_unique_items_regex_paths": any(
@@ -3396,12 +3400,17 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
         released_condition = _overrides_runtime_validation_helper(
             next((model.custom_template_dir for model in models if model.custom_template_dir is not None), None)
         )
-        matches_with_pydantic_core = _searches_with_pydantic_core(runtime_validations, custom_helper=released_condition)
+        facts = _helper_template_facts(runtime_validations, custom_helper=released_condition)
+        matches_with_pydantic_core = facts.get("matches_with_pydantic_core", False)
         layer_renderers = (
             render_property_count_validation_base,
             partial(render_constant_types_validation_base, matches_with_pydantic_core=matches_with_pydantic_core),
             partial(render_conditional_bounds_validation_base, released_condition=released_condition),
-            partial(render_contains_validation_base, matches_with_pydantic_core=matches_with_pydantic_core),
+            partial(
+                render_contains_validation_base,
+                matches_with_pydantic_core=matches_with_pydantic_core,
+                reads_unions=facts["has_contains_unions"],
+            ),
             partial(render_required_group_paths_validation_base, matches_with_pydantic_core=matches_with_pydantic_core),
         )
 

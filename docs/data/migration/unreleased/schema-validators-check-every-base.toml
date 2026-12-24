@@ -4,12 +4,16 @@ category = "experimental"
 kind = "experimental"
 action = "review"
 title = "Schema validators check more rules of the bases of a class"
-summary = "With `--generate-schema-validators`, a class now checks more rules of the `$ref` members of its allOf, also in a direct call of one class of a split union. It missed the `not` and `if`/`then` rules of `required` after the first member, and `uniqueItems`, `contains` and `enum` or `const` values (a boolean is no number) from the allOf of a member declared later or the target of a `$ref` with keywords beside it; of the latter also bounds and counts. A member that is a union with a plain `object` alternative counts as its other alternatives, so a value only the plain one allows may now be refused. Still missed: a `oneOf` of `required` in a member, an `anyOf` of `required` in more than one member, most rules of a member that is itself an allOf with such an `anyOf` or `oneOf`, some `patternProperties`, and rules beside a base from another package, where two bases that share a base can also hide a rule checked before."
+summary = "With `--generate-schema-validators`, a class now checks more rules of the `$ref` members of its allOf, also in a direct call of one class of a split union. It missed the `not` and `if`/`then` rules of `required` after the first member, and `uniqueItems`, `contains` and `enum` or `const` values (a boolean is no number) from the allOf of a member declared later or the target of a `$ref` with keywords beside it; of the latter also bounds and counts. A member that is a union with a plain `object` alternative counts as its other alternatives, so a value only the plain one allows may now be refused. Still missed: a `oneOf` of `required` in a member, an `anyOf` of `required` in more than one member, most rules of a member that is itself an allOf with such an `anyOf` or `oneOf`, some `patternProperties`, and, in a class with a base from another package, those of these rules whose kind the class has none of, where two bases that share a base can also hide a rule checked before."
 refs = ["#8472"]
 decision = ["#8472"]
 source = "release-note"
 affects = { experimental = ["cli-option.generate-schema-validators", "cli-option.schema-validator-type"] }
 covers = [
+    "main/jsonschema/schema_validator_base_rules/beside_a_custom_base[enum].payloads.txt",
+    "main/jsonschema/schema_validator_base_rules/beside_a_custom_base[enum].py",
+    "main/jsonschema/schema_validator_base_rules/beside_a_custom_base[union].payloads.txt",
+    "main/jsonschema/schema_validator_base_rules/beside_a_custom_base[union].py",
     "main/jsonschema/schema_validator_base_rules/keep_tables[hotel].payloads.txt",
     "main/jsonschema/schema_validator_base_rules/keep_tables[hotel]/",
     "main/jsonschema/schema_validator_base_rules/keep_tables[hotel_by_field_name].payloads.txt",
