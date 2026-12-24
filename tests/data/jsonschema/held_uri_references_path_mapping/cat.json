@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "/schemas/pets/cat",
+  "title": "Cat",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string"
+    },
+    "lives": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind"
+  ]
+}

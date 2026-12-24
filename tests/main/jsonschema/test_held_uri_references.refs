@@ -17,6 +17,7 @@ urn-pydantic_v2.BaseModel	main/jsonschema/held_uri_references/held_uri_reference
 urn-pydantic_v2.dataclass	main/jsonschema/held_uri_references/held_uri_references[urn-pydantic_v2.dataclass]/
 urn-typing.TypedDict	main/jsonschema/held_uri_references/held_uri_references[urn-typing.TypedDict]/
 [test_held_uri_references_beside_others]
+path_mapping	main/jsonschema/held_uri_references/beside_others[path_mapping]/
 read_first	main/jsonschema/held_uri_references/beside_others[read_first]/
 unread_mapping	main/jsonschema/held_uri_references/beside_others[unread_mapping]/
 urn_bundle	main/jsonschema/held_uri_references/beside_others[urn_bundle]/

@@ -1027,13 +1027,13 @@ def unread_resource_location(parser: SchemaResourcesHost, key: str, ref: str, *,
     """Return the location of the schema a document of the run declares under the URI of ``ref`` (RFC 3986 5.2).
 
     The key is read first: a URL as joined, dot segments included, or a path, as which a URN is read too. What it finds
-    stays the target, whatever the options, and without ``loads`` no URL is read. An API document keeps the keys alone:
-    its run goes on without some of the schemas it cannot read, such as those of AsyncAPI traits. An anchor below a URN
-    is looked up in the document the URN names, which lists it bare (``urljoin`` drops a URN).
+    stays the target, whatever the options. The key alone counts without ``loads`` (a discriminator mapping) and in an
+    API document: such a run goes on without what it cannot read, for example the schemas of AsyncAPI traits. An anchor
+    below a URN is looked up in the document the URN names, which lists it bare (``urljoin`` drops a URN).
     """
     registry, name = parser._schema_resource_registry, schema_resource_document(parser, [document_part(key)])
     known = parser._graph.known(name).path_parts is not None
-    if known or parser._component_schemas_are_resources or (is_url(key) and not loads):
+    if known or parser._component_schemas_are_resources or not loads:
         return None
     document = current_document(parser)
     uri = reference_uri(registry, registry.root_bases.get(document, document), ref)
@@ -1044,7 +1044,7 @@ def unread_resource_location(parser: SchemaResourcesHost, key: str, ref: str, *,
     if not urn or location is None:
         return location
     resources = cast("DocumentResources", parser._graph.known(held := document_part(location)).resources)
-    listed = (*resources.duplicate_names.get(f"#{anchor}", ()), resources.names.get(f"#{anchor}"))
+    listed = (resources.names.get(f"#{anchor}"), *reversed(resources.duplicate_names.get(f"#{anchor}", ())))
     bases = partial(registry.resource_entries, registry.bases, held, default="")
     return next((at for at in listed if at and bases(fragment_text(at)) == urn), None)
 

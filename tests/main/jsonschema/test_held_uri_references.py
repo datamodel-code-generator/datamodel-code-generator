@@ -57,13 +57,14 @@ def test_held_uri_references(
     assert_httpx_get_kwargs(httpx_get_mock, called=False)
 
 
-@pytest.mark.parametrize("inputs", ["urn_bundle", "read_first", "unread_mapping"])
+@pytest.mark.parametrize("inputs", ["urn_bundle", "read_first", "unread_mapping", "path_mapping"])
 def test_held_uri_references_beside_others(inputs: str, mock_httpx_get: HttpxGetMockFactory, output_dir: Path) -> None:
     """Read only the reference that finds no document by the URI another input declares.
 
     `urn_bundle` names an anchor that a schema embedded in the base declares too. In `read_first` the file `base.json`
     beside the reference is read, although another input declares its URI. `unread_mapping` refers to files, and its
-    discriminator maps the tags to URLs, which are not requested.
+    discriminator maps the tags to URLs, which are not requested. The mapping of `path_mapping` names the `$id`s of the
+    variants, which it does not read either: the output is that of 0.116.0.
     """
     httpx_get_mock = mock_httpx_get(
         *([MockHttpxResponse("https://example.com/spec/owners/v1/../units/Unit.json", "", 404)])
