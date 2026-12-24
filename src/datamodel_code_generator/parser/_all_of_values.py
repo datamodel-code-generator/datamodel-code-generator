@@ -44,6 +44,8 @@ from datamodel_code_generator.model.enum import Enum, enum_value_base
 from datamodel_code_generator.parser import _lightweight_types, _schema_refs, _value_keywords
 from datamodel_code_generator.parser._intersection import (
     BRANCH_COMBINATION_LIMIT,
+    JOINT_EXTRAS,
+    RULE_PARTS,
     SCALAR_ITEM_KEYWORDS,
     SCALAR_ITEM_TYPES,
     all_of_member_row,
@@ -2420,31 +2422,34 @@ def union_member_sites(parser: AllOfValuesHost, obj: JsonSchemaObject) -> JsonSc
     return obj.model_copy(update=update) if update else obj
 
 
-_JOINT_EXTRAS: Final = (
-    frozenset({"if", "then", "else"}),
-    frozenset({"contains", "minContains", "maxContains"}),
-)
-"""The extras that are one rule, so that a member's and a holder's are never mixed."""
 LEFT_OUT_RULES_KEY: Final = "_left_out_rules"
 
 
 def left_out_rules(site: JsonSchemaObject) -> tuple[JsonSchemaObject, ...]:
-    """Return the rules of the schema validators that reading ``site`` for its types left out (``site_schema``).
+    """Return the rules of the schema validators that ``site`` does not state itself, each a schema of its own.
 
-    A type reads no ``contains``, ``if`` or ``not``, so a member of these alone is metadata to the reading of a
-    one-member site, and a holder's rule takes the place of its member's. Each rule is a schema of its own.
+    Those of the parts it merges (``RULE_PARTS``), and those its reading for its types left out (``site_schema``): a
+    type reads no ``contains``, ``if`` or ``not``, so a member of these alone is metadata to the reading of a one-member
+    site, and a holder's rule takes the place of its member's.
     """
-    return site.__dict__.get(LEFT_OUT_RULES_KEY, ())
+    parts = chain.from_iterable(site.extras.get(key, ()) for key in RULE_PARTS.values())
+    return (*site.__dict__.get(LEFT_OUT_RULES_KEY, ()), *map(type(site).model_validate, parts))
 
 
 def _with_left_out_rules(
     parser: AllOfValuesHost, written: JsonSchemaObject, site: JsonSchemaObject
 ) -> JsonSchemaObject:
-    """Return ``site``, which ``written`` is read as, recording the rules of ``written`` it no longer holds."""
+    """Return ``site``, which ``written`` is read as, recording the rules of ``written`` it no longer holds.
+
+    A rule it keeps of a part (``RULE_PARTS``) is recorded there: it neither holds an equal one nor is left out.
+    """
     if site is written or not parser.generate_schema_validators:
         return site
-    held = {json_value_key(rule) for rule, _ in _extras_rules(parser, site)}
-    if not (left_out := [found for found in _extras_rules(parser, written) if json_value_key(found[0]) not in held]):
+    parts = chain.from_iterable(site.extras.get(key, ()) for key in RULE_PARTS.values())
+    kept = {type(site).model_validate(part).schema_location for part in parts} - {None}
+    rules = [found for found in _extras_rules(parser, written) if found[1].schema_location not in kept]
+    held = {json_value_key(rule) for rule, of in _extras_rules(parser, site) if of.schema_location not in kept}
+    if not (left_out := [found for found in rules if json_value_key(found[0]) not in held]):
         return site
     site = site.model_copy()
     site.__dict__[LEFT_OUT_RULES_KEY] = tuple(
@@ -2458,7 +2463,7 @@ def _extras_rules(
 ) -> Iterator[tuple[dict[str, object], JsonSchemaObject]]:
     """Yield each rule that applies in the extras of ``schema`` and of the schemas its values meet, with its holder."""
     extras = schema.extras if not schema.ref or reads_ref_siblings(parser, schema) else {}
-    for joint in (*_JOINT_EXTRAS, frozenset({"not"})):
+    for joint in JOINT_EXTRAS.values():
         if rule := {keyword: value for keyword, value in extras.items() if keyword in joint}:
             yield rule, schema
     unions = (union for union in (schema.anyOf, schema.oneOf) if len(union) == 1)
@@ -2573,7 +2578,7 @@ class OneMemberSite:
         """Return the keywords of ``member`` with those of the ``holder`` beside it, which win.
 
         The keywords a schema object holds as extras (``const``, ``deprecated``) are laid one by one, those that say
-        something only together (``_JOINT_EXTRAS``) as one; the row ``legacy-one-member-extras-replaced`` drops all of
+        something only together (``JOINT_EXTRAS``) as one; the row ``legacy-one-member-extras-replaced`` drops all of
         the member's where the holder writes one.
         """
         row, extras_key = {**member, **holder}, JsonSchemaObject.__extra_key__
@@ -2583,7 +2588,7 @@ class OneMemberSite:
             and isinstance(written, dict)
             and not keeps_row(self.parser, "legacy-one-member-extras-replaced")
         ):
-            replaced = {key for joint in _JOINT_EXTRAS if not joint.isdisjoint(written) for key in joint}
+            replaced = {key for joint in JOINT_EXTRAS.values() if not joint.isdisjoint(written) for key in joint}
             row[extras_key] = {key: value for key, value in held.items() if key not in replaced} | written
         return row
 

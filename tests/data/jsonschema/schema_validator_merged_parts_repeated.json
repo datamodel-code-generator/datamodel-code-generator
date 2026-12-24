@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Invoice",
+  "allOf": [
+    {
+      "$ref": "#/$defs/Document"
+    }
+  ],
+  "properties": {
+    "pay": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "iban": {
+              "type": "string"
+            },
+            "card": {
+              "type": "string"
+            }
+          },
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "bank"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "iban"
+            ]
+          }
+        }
+      ],
+      "description": "How the invoice is paid."
+    },
+    "keys": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "string"
+            },
+            "b": {
+              "type": "string"
+            }
+          },
+          "not": {
+            "required": [
+              "a",
+              "b"
+            ]
+          }
+        }
+      ],
+      "description": "The keys of the invoice."
+    }
+  },
+  "$defs": {
+    "Document": {
+      "type": "object",
+      "properties": {
+        "pay": {
+          "allOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "iban": {
+                  "type": "string"
+                },
+                "card": {
+                  "type": "string"
+                }
+              },
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "bank"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "required": [
+                  "iban"
+                ]
+              }
+            }
+          ],
+          "description": "How the document is paid."
+        },
+        "keys": {
+          "allOf": [
+            {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "type": "string"
+                },
+                "b": {
+                  "type": "string"
+                }
+              },
+              "not": {
+                "required": [
+                  "a",
+                  "b"
+                ]
+              }
+            }
+          ],
+          "description": "The keys of the document."
+        }
+      }
+    }
+  }
+}

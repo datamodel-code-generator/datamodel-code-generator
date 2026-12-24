@@ -1,0 +1,90 @@
+{"members": {"pay": {"kind": "card", "card": "1", "limit": 900}}} (valid): accepted/accepted
+{"members": {"pay": {"kind": "bank", "iban": "1", "limit": 9}}} (valid): accepted/accepted
+{"members": {"pay": {"kind": "card"}}} (invalid): accepted/accepted
+{"members": {"pay": {"kind": "bank"}}} (invalid): accepted/accepted
+{"members": {"pay": {"kind": "bank", "iban": "1", "limit": 900}}} (invalid): accepted/accepted
+{"members": {"roles": ["guest", "owner"]}} (valid): accepted/accepted
+{"members": {"roles": ["guest", "owner", "admin"]}} (valid): accepted/accepted
+{"members": {"roles": ["guest"]}} (invalid): accepted/accepted
+{"members": {"roles": ["owner"]}} (invalid): accepted/accepted
+{"members": {"roles": ["guest", "guest", "owner"]}} (invalid): accepted/accepted
+{"members": {"keys": {"a": 1, "c": 1}}} (valid): accepted/accepted
+{"members": {"keys": {"a": 1, "b": 1}}} (invalid): accepted/accepted
+{"members": {"keys": {"b": 1, "c": 1}}} (invalid): accepted/accepted
+{"members": {"keys": {"c": 1, "d": 1}}} (valid): accepted/accepted
+{"members": {"keys": {"c": 1}}} (valid): accepted/accepted
+{"gift": {"keys": {"a": 1, "c": 1}}} (invalid): accepted/accepted
+{"gift": {"keys": {"a": 1, "b": 1}}} (invalid): accepted/accepted
+{"gift": {"keys": {"b": 1, "c": 1}}} (invalid): accepted/accepted
+{"gift": {"keys": {"c": 1, "d": 1}}} (invalid): accepted/accepted
+{"gift": {"keys": {"c": 1}}} (valid): accepted/accepted
+{"members": {"one": {"a": 1}}} (valid): accepted/accepted
+{"members": {"one": {"b": 1, "d": 1}}} (valid): accepted/accepted
+{"members": {"one": {}}} (invalid): rejected/rejected
+{"members": {"one": {"a": 1, "b": 1}}} (invalid): accepted/accepted
+{"members": {"some": {"a": 1, "c": 1}}} (valid): accepted/accepted
+{"members": {"some": {"b": 1, "c": 1}}} (valid): accepted/accepted
+{"members": {"some": {"a": 1}}} (invalid): accepted/accepted
+{"members": {"some": {"b": 1}}} (invalid): accepted/accepted
+{"members": {"some": {"c": 1}}} (invalid): accepted/accepted
+{"members": {"rows": [{"kind": "card", "card": "1", "limit": 900}]}} (valid): accepted/accepted
+{"members": {"rows": [{"kind": "bank", "iban": "1", "limit": 9}]}} (valid): accepted/accepted
+{"members": {"rows": [{"kind": "card"}]}} (invalid): accepted/accepted
+{"members": {"rows": [{"kind": "bank"}]}} (invalid): accepted/accepted
+{"members": {"rows": [{"kind": "bank", "iban": "1", "limit": 900}]}} (invalid): accepted/accepted
+{"members": {"mails": ["a@b.example", "guest"]}} (valid): accepted/accepted
+{"members": {"mails": ["a@b.example"]}} (invalid): accepted/accepted
+{"members": {"flags": {"a": 1}}} (valid): accepted/accepted
+{"members": {"flags": {"a": 9}}} (invalid): accepted/accepted
+{"members": {"flags": {"a": 1, "d": 1}}} (invalid): accepted/accepted
+{"members": {"flags": {"a": 1, "b": 1}}} (invalid): accepted/accepted
+{"members": {"flags": {"b": 1, "d": 1}}} (invalid): accepted/accepted
+{"beside": {"flags": {"a": 1}}} (valid): accepted/accepted
+{"beside": {"flags": {"a": 9}}} (invalid): accepted/accepted
+{"beside": {"flags": {"a": 1, "d": 1}}} (invalid): accepted/accepted
+{"beside": {"flags": {"a": 1, "b": 1}}} (invalid): accepted/accepted
+{"beside": {"flags": {"b": 1, "d": 1}}} (invalid): accepted/accepted
+{"members": {"terms": {"a": 1, "b": 1, "c": 1, "n1": 1, "t1": "x"}}} (valid): accepted/accepted
+{"members": {"terms": {"n1": "x"}}} (invalid): accepted/accepted
+{"members": {"terms": {"a": 1}}} (invalid): accepted/accepted
+{"beside": {"pay": {"kind": "card", "card": "1", "limit": 900}}} (valid): accepted/accepted
+{"beside": {"pay": {"kind": "bank", "iban": "1", "limit": 9}}} (valid): accepted/accepted
+{"beside": {"pay": {"kind": "card"}}} (invalid): accepted/accepted
+{"beside": {"pay": {"kind": "bank"}}} (invalid): accepted/accepted
+{"beside": {"pay": {"kind": "bank", "iban": "1", "limit": 900}}} (invalid): accepted/accepted
+{"beside": {"roles": ["guest", "owner"]}} (valid): accepted/accepted
+{"beside": {"roles": ["guest", "owner", "admin"]}} (valid): accepted/accepted
+{"beside": {"roles": ["guest"]}} (invalid): accepted/accepted
+{"beside": {"roles": ["owner"]}} (invalid): accepted/accepted
+{"beside": {"roles": ["guest", "guest", "owner"]}} (invalid): accepted/accepted
+{"branch": {"pay": {"kind": "card", "card": "1", "limit": 900}}} (valid): accepted/accepted
+{"branch": {"pay": {"kind": "bank", "iban": "1", "limit": 9}}} (valid): accepted/accepted
+{"branch": {"pay": {"kind": "card"}}} (invalid): accepted/accepted
+{"branch": {"pay": {"kind": "bank"}}} (invalid): accepted/accepted
+{"branch": {"pay": {"kind": "bank", "iban": "1", "limit": 900}}} (invalid): accepted/accepted
+{"byName": {"x": {"kind": "card", "card": "1", "limit": 900}}} (valid): accepted/accepted
+{"byName": {"x": {"kind": "bank", "iban": "1", "limit": 9}}} (valid): accepted/accepted
+{"byName": {"x": {"kind": "card"}}} (invalid): accepted/accepted
+{"byName": {"x": {"kind": "bank"}}} (invalid): accepted/accepted
+{"byName": {"x": {"kind": "bank", "iban": "1", "limit": 900}}} (invalid): accepted/accepted
+{"override": {"pay": {"kind": "card", "card": "1", "limit": 900}}} (valid): accepted/accepted
+{"override": {"pay": {"kind": "bank", "iban": "1", "limit": 9}}} (valid): accepted/accepted
+{"override": {"pay": {"kind": "card"}}} (invalid): accepted/accepted
+{"override": {"pay": {"kind": "bank"}}} (invalid): accepted/accepted
+{"override": {"pay": {"kind": "bank", "iban": "1", "limit": 900}}} (invalid): accepted/accepted
+{"override": {"pay": {"card": "1"}}} (invalid): rejected/rejected
+{"gift": {"pay": {"kind": "card", "card": "1", "limit": 900}}} (valid): accepted/accepted
+{"gift": {"pay": {"kind": "bank", "iban": "1", "limit": 9}}} (valid): accepted/accepted
+{"gift": {"pay": {"kind": "card"}}} (invalid): accepted/accepted
+{"gift": {"pay": {"kind": "bank"}}} (invalid): accepted/accepted
+{"gift": {"pay": {"kind": "bank", "iban": "1", "limit": 900}}} (invalid): accepted/accepted
+{"gift": {"pay": {"iban": "1", "card": "1"}}} (invalid): accepted/accepted
+{"gift": {"pay": {"code": "x", "limit": 9}}} (invalid): accepted/accepted
+{"nested": {"roles": ["guest", "admin", "owner"]}} (valid): accepted/accepted
+{"nested": {"roles": ["guest", "admin"]}} (invalid): accepted/accepted
+{"nested": {"roles": ["guest", "owner"]}} (invalid): accepted/accepted
+{"nested": {"roles": ["admin", "owner"]}} (invalid): accepted/accepted
+{"override": {"memo": "ab"}} (valid): accepted/accepted
+{"override": {"memo": "a"}} (invalid): rejected/rejected
+{"override": {"steps": [["guest"], ["guest"]]}} (valid): accepted/accepted
+{"override": {"steps": [["guest"], []]}} (invalid): accepted/accepted

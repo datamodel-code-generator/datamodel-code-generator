@@ -25,9 +25,10 @@ from typing import Any, Literal, TypedDict, Unpack
 
 import hypothesis
 import pytest
+from jsonschema.validators import validator_for
 from packaging import version
 from pydantic import VERSION as PYDANTIC_VERSION
-from pydantic import TypeAdapter, ValidationError
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from datamodel_code_generator import (
     DataModelType,
@@ -1587,6 +1588,25 @@ def _generated_model(output_path: Path, module_name: str, model_name: str) -> Ge
             sys.modules.pop(spec.name, None)
         else:
             sys.modules[spec.name] = previous_module
+
+
+def _verdicts(input_path: Path, model: type[BaseModel], documents: Sequence[object]) -> str:
+    """Return the schema's verdict and the generated model's in Python and in JSON for each document, one per line."""
+    schema = json.loads(input_path.read_text(encoding="utf-8"))
+    validator = validator_for(schema)(schema)
+    return "".join(
+        f"{json.dumps(document)} ({'valid' if validator.is_valid(document) else 'invalid'}): "
+        f"{_accepts(model.model_validate, document)}/{_accepts(model.model_validate_json, json.dumps(document))}\n"
+        for document in documents
+    )
+
+
+def _accepts(validate: Callable[..., object], *args: object, **kwargs: object) -> str:
+    try:
+        validate(*args, **kwargs)
+    except ValidationError:
+        return "rejected"
+    return "accepted"
 
 
 def _model_json_validator(model: Any) -> Callable[[str], Any]:

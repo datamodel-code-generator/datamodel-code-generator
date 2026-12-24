@@ -28,10 +28,11 @@ implies each of them; patterns not every engine runs, and patterns no single exp
 
 The row's value stays for keywords not intersected here yet: literal filtering (the parser's literal check filters the
 values it writes), ``format`` (the static ``(type, format)`` table), tuple positions (``prefixItems``, array
-``items``), ``anyOf``, ``oneOf``, ``not`` and ``if`` (combinator parts), ``contains`` groups (each part keeps its own
-group; the parser turns a referenced group into item bounds), ``dependentRequired`` and ``dependentSchemas``, and a
-``$ref`` that the row replaces by another. The item schemas of several parts are merged only where each holds nothing
-but :data:`SCALAR_ITEM_KEYWORDS` (``_all_of_values.py:conjoined_item_schemas``).
+``items``), ``anyOf``, ``oneOf``, ``not``, ``if`` and ``contains`` groups (the parser turns a referenced group into item
+bounds), ``dependentRequired`` and ``dependentSchemas``, and a ``$ref`` that the row replaces by another. For the schema
+validators the rules of the parts are kept apart beside that value (:data:`RULE_PARTS`). The item schemas of several
+parts are merged only where each holds nothing but :data:`SCALAR_ITEM_KEYWORDS`
+(``_all_of_values.py:conjoined_item_schemas``).
 
 Legacy row *sibling enum before 2019-09*: where the document's dialect (JSON Schema draft 7 or earlier, OpenAPI 3.0)
 does not read ``$ref`` siblings as parts, a sibling ``enum`` that the document writes does not narrow the referenced
@@ -52,6 +53,7 @@ that the merged ``type`` rejects is removed (``{"$ref": I, "enum": [1, 2.5, "x"]
 
 from __future__ import annotations
 
+from contextvars import ContextVar
 from copy import copy
 from fractions import Fraction
 from functools import partial
@@ -64,6 +66,7 @@ from typing_extensions import Sentinel
 
 from datamodel_code_generator._json_schema import (
     ANNOTATION_KEYWORDS,
+    EXTRAS_KEY,
     MODELED_SCHEMA_MAPS,
     SEQUENCE_SCHEMA_SHAPES,
     SINGLE_SCHEMA_SHAPES,
@@ -81,6 +84,15 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Hashable, Iterable, Mapping, Sequence
 
 _T = TypeVar("_T")
+RULE_PARTS: Final = {key: f"{EXTRAS_KEY}{key}" for key in ("if", "contains", "not", "oneOf", "anyOf", "allOf")}
+"""The key in the extras of a row that keeps the rules of its parts apart, by the keyword it writes one value of."""
+KEEPS_RULE_PARTS: Final[ContextVar[bool]] = ContextVar("keeps_rule_parts", default=False)
+"""Whether a row keeps the rules of its parts (``RULE_PARTS``): in a parse with the schema validators, their reader."""
+JOINT_EXTRAS: Final = {
+    rule[0]: frozenset({*rule, RULE_PARTS[rule[0]]})
+    for rule in (("if", "then", "else"), ("contains", "minContains", "maxContains"), ("not",))
+}
+"""The extras that are one rule, so that a member's and a holder's are never mixed, by the keyword that states it."""
 BRANCH_COMBINATION_LIMIT: Final = 128
 """The most combinations of one branch of each ``anyOf`` and ``oneOf`` that a schema is read as the union of."""
 _LOWER_BOUNDS: Final = ("minimum", "exclusiveMinimum", "minLength", "minItems", "minProperties")
@@ -913,10 +925,12 @@ def inherited_override_row(
             result[key] = value if "$ref" in value else merge_row(result[key], value)
         else:
             result[key] = value
-    return _like(child, result)
+    if "allOf" in child and (replaced := rules_of(parent, "allOf")):
+        result[EXTRAS_KEY] = {**result.get(EXTRAS_KEY, {}), RULE_PARTS["allOf"]: replaced}
+    return _with_rule_parts(_like(child, result), parent, child)
 
 
-def _like(template: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
+def _like(template: dict[str, object], data: dict[str, Any]) -> dict[str, Any]:
     """Return ``data`` as a dict of the kind of ``template``: the copy of a located dump keeps its location."""
     if type(template) is dict:
         return data
@@ -924,6 +938,36 @@ def _like(template: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
     result.clear()
     result.update(data)
     return result
+
+
+def rules_of(part: object, keyword: str) -> list[dict[str, object]]:
+    """Return the rules ``keyword`` states in ``part``, a dumped schema: those of the parts it is a row of, or its own.
+
+    The rules of an ``allOf`` are those its members state in their extras. A boolean schema has none.
+    """
+    if not KEEPS_RULE_PARTS.get() or not isinstance(part, dict):
+        return []
+    extras = part.get(EXTRAS_KEY, {})
+    kept = extras.get(RULE_PARTS[keyword], [])
+    if keyword == "allOf" and isinstance(members := part.get(keyword), list):
+        return [*kept, *(rule for member in members for joint in JOINT_EXTRAS for rule in rules_of(member, joint))]
+    stated, joint = (extras, JOINT_EXTRAS[keyword]) if keyword in JOINT_EXTRAS else (part, {keyword})
+    if kept or keyword not in stated:
+        return kept
+    return [_like(part, {key: value for key, value in stated.items() if key in joint})]
+
+
+def _with_rule_parts(row: dict[str, Any], first: Mapping[str, object], last: Mapping[str, object]) -> dict[str, object]:
+    """Return ``row`` with the rules of both parts kept apart where it writes one value for two (``RULE_PARTS``).
+
+    ``contains`` twice asks for an item for each, and ``if`` twice are two conditions. Only the schema validators read
+    the parts (``_all_of_values.py:left_out_rules``); types, item counts and printed keywords read the value of the
+    row. A plain dict is a map of named schemas or a value of the extras: a ``oneOf`` in it is no rule of a part.
+    """
+    for keyword in JOINT_EXTRAS if type(last) is dict else (*JOINT_EXTRAS, "oneOf", "anyOf"):
+        if (rules := rules_of(first, keyword)) and (others := rules_of(last, keyword)):
+            row[EXTRAS_KEY] = {**row.get(EXTRAS_KEY, {}), RULE_PARTS[keyword]: [*rules, *others]}
+    return row
 
 
 def concatenating_row(first: Mapping[str, Any], last: Mapping[str, Any]) -> dict[str, Any]:
@@ -943,7 +987,7 @@ def concatenating_row(first: Mapping[str, Any], last: Mapping[str, Any]) -> dict
                 result[key] = previous + value
                 continue
         result[key] = value
-    return result
+    return _with_rule_parts(result, first, last)
 
 
 def all_of_member_row(
@@ -1007,7 +1051,7 @@ def all_of_member_row(
         retained_ids = {id(value) for value in result["enum"]}
         indices = [index for index, value in enumerate(parent_enum) if id(value) in retained_ids]
         result.update(retained_enum_metadata((parent, child), indices))
-    return result
+    return _with_rule_parts(result, parent, child)
 
 
 def _all_of_enum(parent: list[Any], child: list[Any]) -> list[Any]:

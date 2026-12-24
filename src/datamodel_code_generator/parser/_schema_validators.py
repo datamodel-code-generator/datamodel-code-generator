@@ -68,6 +68,7 @@ from datamodel_code_generator.parser import _inherited_schemas, _schema_refs, _v
 from datamodel_code_generator.parser._all_of_values import LEFT_OUT_RULES_KEY, left_out_rules
 from datamodel_code_generator.parser._inherited_schemas import InheritedSchemasHost
 from datamodel_code_generator.parser._intersection import (
+    RULE_PARTS,
     declared_types,
     intersect_enum_values,
 )
@@ -344,7 +345,8 @@ def _group_rules(
 ) -> tuple[tuple[Literal["anyOf", "oneOf", "not"], _Groups], ...]:
     """Return the required-property group rules of the oneOf, anyOf and not of ``source``, by property names.
 
-    An applicator is read whole or not at all: one member that is not a presence rule leaves it unchecked.
+    An applicator is read whole or not at all: one member that is not a presence rule leaves it unchecked. One that
+    joins the rules of several parts is read by its parts (``left_out_rules``).
     """
     return tuple(
         (keyword, groups)
@@ -353,7 +355,7 @@ def _group_rules(
             ("anyOf", get_required_groups(parser, source.anyOf)),
             ("not", _not_groups(parser, source)),
         )
-        if groups
+        if groups and RULE_PARTS[keyword] not in source.extras
     )
 
 
@@ -1237,8 +1239,10 @@ def _contains_rule(parser: SchemaValidatorsHost, obj: JsonSchemaObject, path: Un
 
     A boolean ``contains`` and one that matches every item give item counts instead
     (``_get_array_items_constraints``); the counts are read by the one reader (``get_contains_count_constraints``,
-    in the version ``_features_at`` reads).
+    in the version ``_features_at`` reads). One that joins those of several parts is read by its parts.
     """
+    if RULE_PARTS["contains"] in obj.extras:
+        return None
     features = parser._features_at(obj)
     min_contains, max_contains = _value_keywords.get_contains_count_constraints(
         obj, counts_defined=features.contains_counts
@@ -1369,11 +1373,11 @@ class _SchemaMatchers:
     def _target_index(self, ref: str, *, in_resource: bool) -> int | None:
         """Return the index in ``targets`` of the target of a local ``ref``, None where it has no exact matcher.
 
-        Nor has a target in another document, or a ``ref`` in a subschema with its own ``$id``, which names that
-        resource. The index is taken before the target is read: a reference inside itself takes it too.
+        Nor has a target in a document other than that of ``ref``, or a ``ref`` in a subschema with its own ``$id``,
+        which names that resource. The index is taken before the target is read: a reference inside itself takes it.
         """
         parser = self.parser
-        if in_resource or not _schema_refs.is_local_ref(parser, ref):
+        if in_resource or _schema_refs.get_ref_type(ref) != _schema_refs.JSONReference.LOCAL:
             return None
         node = _schema_refs.key_node(parser, _schema_refs.ref_path(parser, ref))
         if (index := self.indexes.get(node)) is None:
@@ -1828,7 +1832,7 @@ def _conditional_pair(
     names_by_property: Mapping[str, tuple[str, ...]],
     extract: Callable[[JsonSchemaObject], tuple[_Rule, ...]],
 ) -> tuple[Condition, tuple[_Rule, ...], tuple[_Rule, ...]] | None:
-    if (predicate := get_conditional_predicate(parser, source)) is None:
+    if RULE_PARTS["if"] in source.extras or (predicate := get_conditional_predicate(parser, source)) is None:
         return None
     note_rules(parser, source, read=("if",))
     values: list[tuple[_Rule, ...]] = []

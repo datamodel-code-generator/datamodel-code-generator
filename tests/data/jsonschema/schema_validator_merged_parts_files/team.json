@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Team",
+  "type": "object",
+  "properties": {"roles": {"type": "array", "items": {"type": "string"}, "contains": {"$ref": "#/$defs/Kind"}}},
+  "$defs": {"Kind": {"const": "owner"}}
+}

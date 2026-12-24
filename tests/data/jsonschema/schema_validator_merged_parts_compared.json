@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Drive",
+  "type": "object",
+  "properties": {
+    "root": {"$ref": "#/$defs/Folder"},
+    "owner": {"$ref": "#/$defs/Person"},
+    "service": {"$ref": "#/$defs/Service"}
+  },
+  "$defs": {
+    "Person": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "manager": {
+          "allOf": [{"$ref": "#/$defs/Person"}, {"$ref": "#/$defs/Employee"}],
+          "oneOf": [{"required": ["email"]}, {"required": ["phone"]}]
+        }
+      }
+    },
+    "Employee": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string", "maxLength": 20},
+        "email": {"type": "string"},
+        "phone": {"type": "string"},
+        "manager": {
+          "allOf": [{"$ref": "#/$defs/Person"}, {"$ref": "#/$defs/Employee"}],
+          "oneOf": [{"required": ["email"]}, {"required": ["phone"]}]
+        }
+      }
+    },
+    "Folder": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [{"$ref": "#/$defs/Folder"}, {"$ref": "#/$defs/Limited"}],
+        "not": {"required": ["trash"]}
+      }
+    },
+    "Limited": {
+      "type": "object",
+      "maxProperties": 2,
+      "additionalProperties": {
+        "allOf": [{"$ref": "#/$defs/Folder"}, {"$ref": "#/$defs/Limited"}],
+        "not": {"required": ["trash"]}
+      }
+    },
+    "Tagged": {
+      "type": "object",
+      "properties": {
+        "tags": {
+          "type": "object",
+          "patternProperties": {
+            "^x-": {"type": "array", "items": {"type": "string"}, "contains": {"const": "main"}, "maxContains": 1},
+            "^y-": {"type": "array", "items": {"type": "string"}, "contains": {"const": "main"}, "maxContains": 1}
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "Service": {
+      "allOf": [{"$ref": "#/$defs/Tagged"}],
+      "type": "object",
+      "properties": {
+        "tags": {
+          "type": "object",
+          "patternProperties": {
+            "^x-": {"type": "array", "items": {"type": "string"}, "contains": {"const": "main"}, "maxContains": 1}
+          }
+        }
+      }
+    }
+  }
+}
