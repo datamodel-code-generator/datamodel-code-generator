@@ -1,0 +1,10 @@
+{"both": {"kind": "text", "entry": 1}} (invalid): rejected/rejected
+{"both": {"kind": "text", "entry": "x"}} (valid): accepted/accepted
+{"both": {"kind": "count", "entry": 1}} (valid): accepted/accepted
+{"both": {"kind": "count", "entry": "x"}} (invalid): rejected/rejected
+{"both": {"kind": "x", "entry": 1}} (valid): accepted/accepted
+{"both": {"kind": "x", "entry": "x"}} (valid): accepted/accepted
+{"member": {"kind": "text", "entry": 1}} (invalid): rejected/rejected
+{"member": {"kind": "text", "entry": "x"}} (valid): accepted/accepted
+{"member": {"note": "text", "entry": 1}} (invalid): rejected/rejected
+{"member": {"note": "text", "entry": "x"}} (valid): accepted/accepted

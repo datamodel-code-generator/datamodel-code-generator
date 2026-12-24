@@ -1,0 +1,12 @@
+label: accepted, dump accepted, dump accepted, day accepted, number rejected
+no label: rejected
+string: accepted, dump accepted, dump accepted, day rejected, number rejected
+number: rejected
+date: accepted, dump accepted, dump accepted, day accepted, number rejected
+Decimal: accepted, dump accepted, dump accepted, day accepted, number accepted
+low number: rejected
+instance: accepted, dump accepted, dump accepted, day accepted, number rejected
+dict: accepted, dump accepted, dump accepted, day accepted, number rejected
+integer: rejected
+instance as text: rejected
+unset: accepted, dump accepted, dump accepted, day accepted, number accepted

@@ -215,8 +215,57 @@ A value in an item is read once per ``$ref`` target (``refs`` ends with the answ
 """
 
 
+_CONDITIONAL_CHECK = """            if counts[1] is counts[2] is None:
+                matcher, _, _, refs = counts
+                aliased = {name for name, field in cls.model_fields.items() if field.alias not in (None, name)}
+                if isinstance(value, dict) and not aliased.isdisjoint(value):
+                    return
+                if cls._json_schema_contains_matches(cls._json_schema_open_nulls(value), matcher, refs) is False:
+                    raise ValueError('Expected the input to match the then or else that its if selects')
+                return
+"""
+_OPEN_NULLS_HELPER = """
+
+    @classmethod
+    def _json_schema_open_nulls(cls, value: Any) -> Any:
+        if isinstance(value, (list, tuple)):
+            return [item if item is None else cls._json_schema_open_nulls(item) for item in value]
+        if isinstance(value, dict) or isinstance(value, _Mapping):
+            return {
+                name.value if isinstance(name, _Enum) else name: cls._json_schema_open_nulls(item)
+                for name, item in value.items()
+            }
+        return ... if value is None or type(value).__name__.lower() == 'sentinel' else value"""
+_OPEN_NULL_MATCH = """
+        if item is ...:
+            return cls._json_schema_contains_match(None, matcher, refs) or None"""
+_OPEN_NULL_CASE = """
+            case 'required' | 'properties' if mapping and not all(isinstance(name, str) for name in item):
+                return None
+            case 'required' | 'minProperties' | 'maxProperties' if (
+                mapping and any(value is ... for value in item.values())
+            ):
+                answers = {
+                    cls._json_schema_contains_keyword(names, keyword, expected, refs)
+                    for names in (dict.fromkeys(item), {name: 0 for name, value in item.items() if value is not ...})
+                }
+                return answers.pop() if len(answers) == 1 else None"""
+"""The check of a rule without counts, on an input whose nulls are open (``...``): a null, or a field that is not set.
+
+A dump writes None for such a field, and an assignment the ``MISSING`` of ``--use-missing-sentinel``, so an answer is
+sure where both readings give it. An input with the field name of an aliased property is not read: an assignment, or a
+class that takes both names, has names the schema does not write. A key that is an enum member is its value, and a
+mapping with a key that is still no string (a date, a UUID) may have any name.
+"""
+
+
 def render_contains_validation_base(
-    class_name: str, base_class_name: str, *, matches_with_pydantic_core: bool = False, reads_unions: bool = False
+    class_name: str,
+    base_class_name: str,
+    *,
+    matches_with_pydantic_core: bool = False,
+    reads_unions: bool = False,
+    reads_conditions: bool = False,
 ) -> str:
     """Render the shared validator base that counts the items of the arrays on raw paths that a matcher accepts.
 
@@ -228,13 +277,15 @@ def render_contains_validation_base(
     once enum members are read as their values (a model instance, a ``Decimal``) is not known to match: it counts
     toward the most matches but not the fewest, so that no such item gets a list rejected.
     ``reads_unions``: the matchers of the module have anyOf, oneOf or not (``_CONTAINS_UNION_CASES``).
+    ``reads_conditions``: a class has if/then/elses (``_CONDITIONAL_CHECK``).
     """
     search = _pattern_search(matches_with_pydantic_core=matches_with_pydantic_core)
     walk = _render_path_validation_base(
         f"class {class_name}({base_class_name}):",
         "contains",
         "counts",
-        """            if not isinstance(value, (list, tuple)):
+        (_CONDITIONAL_CHECK if reads_conditions else "")
+        + """            if not isinstance(value, (list, tuple)):
                 return
             matcher, min_contains, max_contains, refs = counts
             matches = [cls._json_schema_contains_matches(item, matcher, refs) for item in value]
@@ -244,7 +295,11 @@ def render_contains_validation_base(
                 raise ValueError(f'Expected at most {max_contains} items to match contains')""",
         matches_with_pydantic_core=matches_with_pydantic_core,
     )
-    return f"""{walk}
+    cases = (_OPEN_NULL_CASE if reads_conditions else "") + (
+        _CONTAINS_UNION_CASES if reads_unions else _CONTAINS_REF_CASE
+    )
+    open_match = _OPEN_NULL_MATCH if reads_conditions else ""
+    return f"""{walk}{_OPEN_NULLS_HELPER if reads_conditions else ""}
 
     @classmethod
     def _json_schema_contains_matches(
@@ -278,7 +333,7 @@ def render_contains_validation_base(
         return None if None in outcomes else True
 
     @classmethod
-    def _json_schema_contains_match(cls, item: Any, matcher: Any, refs: tuple[Any, ...]) -> bool | None:
+    def _json_schema_contains_match(cls, item: Any, matcher: Any, refs: tuple[Any, ...]) -> bool | None:{open_match}
         if isinstance(matcher, bool):
             return matcher
         return cls._json_schema_contains_all(
@@ -292,7 +347,7 @@ def render_contains_validation_base(
         number = isinstance(item, (int, float)) and not isinstance(item, bool)
         string = isinstance(item, str)
         mapping = isinstance(item, dict)
-        match keyword:{_CONTAINS_UNION_CASES if reads_unions else _CONTAINS_REF_CASE}
+        match keyword:{cases}
             case 'allOf':
                 return cls._json_schema_contains_all(
                     [cls._json_schema_contains_match(item, schema, refs) for schema in expected]

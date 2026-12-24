@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Probe",
+  "type": "object",
+  "properties": {
+    "issue": {"$ref": "#/$defs/Issue"},
+    "values": {"$ref": "#/$defs/Values"},
+    "unions": {"$ref": "#/$defs/Unions"},
+    "forbidden": {"$ref": "#/$defs/Forbidden"},
+    "open": {"$ref": "#/$defs/Open"},
+    "several": {"$ref": "#/$defs/Several"},
+    "extended": {"$ref": "#/$defs/Extended"},
+    "ruled": {"$ref": "#/$defs/Ruled"},
+    "split": {"$ref": "#/$defs/Split"},
+    "bounded": {"$ref": "#/$defs/Bounded"},
+    "partly": {"$ref": "#/$defs/Partly"},
+    "unread": {"$ref": "#/$defs/Unread"}
+  },
+  "$defs": {
+    "Item": {
+      "type": "object",
+      "properties": {"kind": {"type": "string"}, "note": {"type": "string"}}
+    },
+    "Issue": {
+      "type": "object",
+      "properties": {
+        "fixed": {"type": "boolean"},
+        "duration": {"anyOf": [{"$ref": "#/$defs/Item"}, {"type": "integer"}]}
+      },
+      "if": {"required": ["fixed"]},
+      "then": {"properties": {"duration": {"$ref": "#/$defs/Item"}}}
+    },
+    "Values": {
+      "type": "object",
+      "properties": {
+        "user-kind": {"enum": ["code", "count", "box"]},
+        "value": {"type": ["string", "number", "object", "null"]}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"user-kind": {"const": "code"}}, "required": ["user-kind"]},
+          "then": {"properties": {"value": {"type": "string", "pattern": "^[a-z]+$", "maxLength": 3}}},
+          "else": {"properties": {"value": {"type": ["number", "object"]}}}
+        },
+        {
+          "if": {"properties": {"user-kind": {"enum": ["count", "box"]}}, "required": ["user-kind"]},
+          "then": {"required": ["value"]}
+        },
+        {
+          "if": {"properties": {"user-kind": {"const": "box"}}, "required": ["user-kind"]},
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "required": ["size"],
+                "properties": {"size": {"type": "integer", "minimum": 1}, "label": {"type": "string"}},
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Unions": {
+      "type": "object",
+      "properties": {"strict": {"type": "boolean"}, "target": {}},
+      "if": {"properties": {"strict": {"const": true}}, "required": ["strict"]},
+      "then": {
+        "properties": {"target": {"oneOf": [{"$ref": "#/$defs/Item"}, {"type": "string"}, {"const": "all"}]}}
+      },
+      "else": {"properties": {"target": {"not": {"type": "string"}}}}
+    },
+    "Forbidden": {
+      "type": "object",
+      "properties": {"open": {"type": "boolean"}, "hours": {"type": "integer"}},
+      "if": {"properties": {"open": {"const": false}}, "required": ["open"]},
+      "then": {"properties": {"hours": false}}
+    },
+    "Open": {
+      "type": "object",
+      "properties": {"unit": {"type": "string"}, "amount": {"type": ["integer", "string"]}},
+      "if": {"properties": {"unit": {"minLength": 2}}},
+      "then": {"properties": {"amount": {"type": "integer"}}},
+      "else": {"required": ["amount"]}
+    },
+    "Several": {
+      "type": "object",
+      "properties": {"level": {"type": "integer"}, "size": {"type": ["integer", "string"]}},
+      "if": {"required": ["level"]},
+      "then": {"properties": {"size": {"type": "integer"}}},
+      "allOf": [
+        {
+          "if": {"properties": {"level": {"const": 2}}, "required": ["level"]},
+          "then": {"properties": {"size": {"multipleOf": 5}}}
+        }
+      ]
+    },
+    "Extended": {
+      "allOf": [{"$ref": "#/$defs/Issue"}],
+      "type": "object",
+      "properties": {"note": {"type": ["string", "integer"]}},
+      "if": {"required": ["duration"]},
+      "then": {"properties": {"note": {"type": "string"}}}
+    },
+    "Rule": {
+      "if": {"properties": {"mode": {"const": "item"}}, "required": ["mode"]},
+      "then": {"properties": {"entry": {"$ref": "#/$defs/Item"}}}
+    },
+    "Ruled": {
+      "type": "object",
+      "properties": {
+        "mode": {"type": "string"},
+        "entry": {"anyOf": [{"$ref": "#/$defs/Item"}, {"type": "integer"}]}
+      },
+      "allOf": [{"$ref": "#/$defs/Rule"}]
+    },
+    "Split": {
+      "type": "object",
+      "properties": {"mode": {"type": "string"}, "entry": {"type": ["integer", "string"]}},
+      "if": {"properties": {"mode": {"const": "text"}}, "required": ["mode"]},
+      "then": {"properties": {"entry": {"type": "string"}}},
+      "oneOf": [
+        {"properties": {"left": {"type": "integer"}}, "required": ["left"]},
+        {"properties": {"right": {"type": "integer"}}, "required": ["right"]}
+      ]
+    },
+    "Bounded": {
+      "type": "object",
+      "properties": {"mode": {"type": "string"}, "count": {"type": "integer"}},
+      "if": {"properties": {"mode": {"const": "many"}}, "required": ["mode"]},
+      "then": {"properties": {"count": {"type": "integer", "minimum": 5}, "mode": true}}
+    },
+    "Partly": {
+      "type": "object",
+      "properties": {"mode": {"type": "string"}, "tags": {"type": ["array", "string"]}},
+      "if": {"properties": {"mode": {"const": "list"}}, "required": ["mode"]},
+      "then": {"properties": {"tags": {"type": "array", "items": {"type": "string"}}}},
+      "else": {"properties": {"tags": {"type": "string"}}}
+    },
+    "Unread": {
+      "type": "object",
+      "properties": {"tags": {"type": "array"}, "size": {"type": ["integer", "string"]}},
+      "if": {"properties": {"tags": {"minItems": 2}}},
+      "then": {"properties": {"size": {"type": "integer"}}}
+    }
+  }
+}

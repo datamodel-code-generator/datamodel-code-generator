@@ -1,0 +1,3 @@
+{"user-kind": "text", "entry": 1} (invalid): rejected/rejected
+{"user_kind": "text", "entry": 1} (valid): accepted/accepted
+entry: accepted, user_kind: accepted
