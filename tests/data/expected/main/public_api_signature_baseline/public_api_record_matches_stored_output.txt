@@ -3254,7 +3254,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT])
     def schema_features(self) -> SchemaFeaturesT
     @property
     def run_context(self) -> ParserRunContext
-    def configure_run_context(self, *, diagnostic_source_path: Path | None=None, prefetched_source: tuple[Path, bytes] | None=None, formatter_cwd: Path | None=None, preserve_circular_root_models: bool=False, suppress_parse_warnings: bool=False, untyped_nullable_maps: bool=False, yielding_names: tuple[tuple[str, tuple[str, str | None]], ...]=(), document_roles: DocumentRoles=(), read_yaml_numbers_where_strings_required: bool=False, model_name_keys: ModelNameKeys | None=None, records_model_names: bool=False, final_name_keys: tuple[tuple[str, tuple[str, ...]], ...]=(), import_cycle_seeds: ImportCycleSeeds | None=None, planned_names: tuple[tuple[str, tuple[str, str | None]], ...]=()) -> None
+    def configure_run_context(self, *, diagnostic_source_path: Path | None=None, prefetched_source: tuple[Path, bytes] | None=None, formatter_cwd: Path | None=None, preserve_circular_root_models: bool=False, suppress_parse_warnings: bool=False, untyped_nullable_maps: bool=False, yielding_names: tuple[tuple[str, tuple[str, str | None]], ...]=(), document_roles: DocumentRoles=(), read_yaml_numbers_where_strings_required: bool=False, model_name_keys: ModelNameKeys | None=None, records_model_names: bool=False, final_name_keys: tuple[tuple[str, tuple[str, ...]], ...]=(), import_cycle_seeds: ImportCycleSeeds | None=None, planned_names: tuple[tuple[str, tuple[str, str | None]], ...]=(), header_may_bind_annotated: bool=False) -> None
     @property
     def document_roles_to_seed(self) -> DocumentRoles
     def __init__(self, source: str | Path | list[Path] | ParseResult | dict[str, YamlValue], *, config: ParserConfigT | None=None, **options: Unpack[ParserConfigDict]) -> None
@@ -3489,6 +3489,7 @@ class ParserRunContext
     import_cycle_seeds: ImportCycleSeeds = NO_IMPORT_CYCLE_SEEDS
         uses NO_IMPORT_CYCLE_SEEDS: Final = ImportCycleSeeds()
     planned_names: tuple[tuple[str, tuple[str, str | None]], ...] = ()
+    header_may_bind_annotated: bool = False
 @final
 class PydanticFloors
     # identity datamodel_code_generator.parser._passes._state.PydanticFloors

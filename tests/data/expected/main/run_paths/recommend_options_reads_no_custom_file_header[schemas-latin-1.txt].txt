@@ -1,0 +1,2 @@
+Trial  2 candidates generated in memory without formatting; nothing written
+  candidate  classes  problems  numbered  long  doubled  displaced  median  unconstrained

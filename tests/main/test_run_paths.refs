@@ -2,6 +2,9 @@
 # Each line records the expected output a test compares; to accept changed output add --inline-snapshot=fix (see AGENTS.md).
 [test_batch_preflight_checks_the_planned_output_roots]
 	main/run_paths/batch_preflight_checks_the_planned_output_roots.txt
+[test_custom_file_header_path_dev_stdin_reads_a_pipe]
+model	main/run_paths/custom_file_header_path_dev_stdin_reads_a_pipe[model].txt
+target	main/run_paths/custom_file_header_path_dev_stdin_reads_a_pipe[target].txt	= main/run_paths/custom_file_header_path_dev_stdin_reads_a_pipe[model].txt
 [test_generate_lock_update_keeps_a_symlinked_lockfile]
 output	main/run_paths/generate_lock_update_keeps_a_symlinked_lockfile[output].txt
 stdout	main/run_paths/generate_lock_update_keeps_a_symlinked_lockfile[stdout].txt	= main/run_paths/generate_lock_update_keeps_a_symlinked_lockfile[output].txt
@@ -40,3 +43,8 @@ target	main/run_paths/output_on_a_missing_root[target].txt
 [test_project_lock_update_from_a_subdirectory]
 command-line	main/run_paths/project_lock_update_from_a_subdirectory[command-line].txt
 generate	main/run_paths/project_lock_update_from_a_subdirectory[generate].txt	= main/run_paths/project_lock_update_from_a_subdirectory[command-line].txt
+[test_recommend_options_reads_no_custom_file_header]
+person.json-latin-1.txt	main/run_paths/recommend_options_reads_no_custom_file_header[person.json-latin-1.txt].txt
+person.json-missing.txt	main/run_paths/recommend_options_reads_no_custom_file_header[person.json-missing.txt].txt	= main/run_paths/recommend_options_reads_no_custom_file_header[person.json-latin-1.txt].txt
+schemas-latin-1.txt	main/run_paths/recommend_options_reads_no_custom_file_header[schemas-latin-1.txt].txt
+schemas-missing.txt	main/run_paths/recommend_options_reads_no_custom_file_header[schemas-missing.txt].txt	= main/run_paths/recommend_options_reads_no_custom_file_header[schemas-latin-1.txt].txt

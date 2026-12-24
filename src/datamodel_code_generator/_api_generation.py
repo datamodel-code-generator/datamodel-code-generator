@@ -482,6 +482,15 @@ def _generate_models(
     output = config.output
     assert output is not None
     prepared, lock = _remote_lock(input_, config, target, cwd)
+    prepared = prepared.model_copy(
+        update={
+            "custom_file_header": _read_custom_file_header(
+                prepared.custom_file_header,
+                _absolute_generation_path(prepared.custom_file_header_path, cwd),
+                prepared.encoding,
+            )
+        }
+    )
     output = prepared.output
     assert output is not None
     formatter_cwd = _output_context_path(_absolute_generation_path(output, cwd), cwd)
@@ -540,11 +549,7 @@ def _generate_models(
             filename=prepared.input_filename or _default_input_filename(input_),
             settings_path=settings_path,
             formatter_cwd=formatter_cwd,
-            custom_header=_read_custom_file_header(
-                prepared.custom_file_header,
-                _absolute_generation_path(prepared.custom_file_header_path, cwd),
-                prepared.encoding,
-            ),
+            custom_header=prepared.custom_file_header,
         )
 
 

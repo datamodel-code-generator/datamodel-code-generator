@@ -478,6 +478,8 @@ class ParserRunContext:
     planned_names: tuple[tuple[str, tuple[str, str | None]], ...] = ()
     """The name and duplicate name of every reference that a naming plan gave in an earlier parse, by path."""
     """What an earlier attempt of the run found to fail as the output is imported, which this one lays out otherwise."""
+    header_may_bind_annotated: bool = False
+    """Whether the custom file header, which every module writes, may bind ``Annotated``."""
 
 
 _DEFAULT_PARSER_RUN_CONTEXT = ParserRunContext()
@@ -854,6 +856,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         final_name_keys: tuple[tuple[str, tuple[str, ...]], ...] = (),
         import_cycle_seeds: ImportCycleSeeds | None = None,
         planned_names: tuple[tuple[str, tuple[str, str | None]], ...] = (),
+        header_may_bind_annotated: bool = False,
     ) -> None:
         """Configure parser run state without exposing implementation attributes.
 
@@ -879,6 +882,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
             final_name_keys=final_name_keys,
             import_cycle_seeds=import_cycle_seeds or NO_IMPORT_CYCLE_SEEDS,
             planned_names=planned_names,
+            header_may_bind_annotated=header_may_bind_annotated,
         )
         self._run_context = None if context == _DEFAULT_PARSER_RUN_CONTEXT else context
         self.model_resolver.assigned_yielding_names = dict(yielding_names)

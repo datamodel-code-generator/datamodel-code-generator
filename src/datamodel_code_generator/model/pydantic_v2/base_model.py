@@ -2675,7 +2675,7 @@ class _PydanticV2Model(DataModel):
         ``_taken_config``) gives its items first, as Pydantic stops applying it once the model has a config of its
         own (``_merged_config_items``), and the model imports the alias generator they name. Row
         ``legacy-dataclass-own-config-drops-taken-config``: without ``--keep-inherited-dataclass-config`` only the
-        engine the patterns of the bases select (the caller passes ``taken_config``) keeps them (#7497).
+        engine selected once every pattern is final (the caller passes ``taken_config``) keeps them (#7497).
         """
         config_parameters = _merged_config_items(
             _config_dict_items(taken_config), _config_dict_items(self.extra_template_data.get("config"))

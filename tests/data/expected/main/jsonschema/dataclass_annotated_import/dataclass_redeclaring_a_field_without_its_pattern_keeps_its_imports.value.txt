@@ -1,0 +1,1 @@
+Both(code=None, name=None, tint='12', nickname=None, date=None, date_aliased=None, when=None)

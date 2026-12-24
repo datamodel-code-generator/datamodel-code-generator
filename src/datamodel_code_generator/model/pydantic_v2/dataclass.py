@@ -293,7 +293,7 @@ class DataClass(_DataclassReuseMixin, _PydanticV2Model):
     @classmethod
     @override
     def _select_engines_for_bases(cls, models: list[DataModel], selected: set[int]) -> None:
-        """Select ``python-re`` in each dataclass whose config builds a base's pattern that needs it; return its users.
+        """Select ``python-re`` in each dataclass whose config builds a pattern that needs it and lacks it.
 
         Pydantic builds the fields a dataclass inherits again with the config it applies, its own, else its first
         base's, so a dataclass whose config lacks the engine fails at import (#7452). The dataclasses whose config it
@@ -357,18 +357,20 @@ class DataClass(_DataclassReuseMixin, _PydanticV2Model):
         decided[id(self)] = False
         for base in self._config_chain()[1:]:
             DataClass._decide_engine_for_bases(base, decided)
-        if self._inherited_patterns_select_python():
+        if self._final_patterns_select_python():
             self._select_python_regex_engine(taken_config=self._taken_config())
             decided[id(self)] = True
 
-    def _inherited_patterns_select_python(self) -> bool:
-        """Return whether a string pattern of a base needs ``python-re`` that the config the dataclass applies lacks.
+    def _final_patterns_select_python(self) -> bool:
+        """Return whether a string pattern the dataclass builds needs ``python-re`` that the config it applies lacks.
 
-        Only the declarations the dataclass inherits count (``_declarations_built_again``), not those it redeclares. A
-        configured base class the generator does not read may set the engine, so a config it may set is kept. A
-        pattern ``re.compile`` wraps runs on Python's ``re`` whatever the config, so it does not count.
+        The declarations it inherits count (``_declarations_built_again``), not those it redeclares, and its own, whose
+        types may take the pattern of an inlined root type after ``_apply_lookaround_regex_engine``. A configured base
+        class the generator does not read may set the engine, so a config it may set is kept. A pattern ``re.compile``
+        wraps runs on Python's ``re`` whatever the config, so it does not count.
         """
-        if not has_lookaround_pattern(self._declarations_built_again(), include_compiled=False, surrogates=False):
+        built = [*self.fields, *self._declarations_built_again()]
+        if not has_lookaround_pattern(built, include_compiled=False, surrogates=False):
             return False
         for base in [base for base in _built_bases(self) if isinstance(base, DataClass) and base is not self]:
             DataClass._apply_lookaround_regex_engine(base)
@@ -706,18 +708,13 @@ class DataModelField(DataModelFieldV2):
     ) -> tuple[Import, ...]:
         """Drop Annotated from the type hint's imports when dataclass metadata moves to the assignment.
 
-        Row ``legacy.pdc-annotated-strip``: the import goes whenever the dataclass must see the field's metadata, also
-        when the type itself writes ``Annotated`` (``NameError`` at import); the module import plan keeps the imports
-        the rendered text uses and deletes the row. The imports of the plan's ``annotated_call``, which the hint
-        writes on the type, are those of the calls and stay, and so does ``Annotated`` where the hint writes the whole
-        value of an alias of another module in place of the alias (``_writes_alias_annotated_value``), which the row
-        is older than.
+        Row ``legacy.pdc-annotated-strip``: also where the type itself writes ``Annotated``, which its module then
+        imports (``remove_unused_imports``), but not where it writes an alias value (``_writes_alias_annotated_value``).
         """
         imports = super()._collect_field_imports(needs_annotated=needs_annotated, data_type=data_type)
-        if not (
-            self.use_annotated
-            and self._requires_dataclass_field_assignment(self._get_field_render_plan().default_factory)
-        ) or _writes_alias_annotated_value(data_type or self._hint_data_type()):
+        if not (self.use_annotated and self.requires_dataclass_field_assignment) or _writes_alias_annotated_value(
+            data_type or self._hint_data_type()
+        ):
             return imports
         return tuple(import_ for import_ in imports if import_ != IMPORT_ANNOTATED)
 

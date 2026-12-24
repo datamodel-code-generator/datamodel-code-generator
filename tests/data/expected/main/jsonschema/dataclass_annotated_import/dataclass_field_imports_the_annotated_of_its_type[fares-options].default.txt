@@ -1,0 +1,1 @@
+Route(fares={'adult': '500 JPY'})
