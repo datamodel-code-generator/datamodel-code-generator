@@ -102,3 +102,20 @@ def test_held_uri_references_published(option: str, mock_httpx_get: HttpxGetMock
         force_exec_validation=True,
     )
     assert_httpx_get_kwargs(httpx_get_mock, expected_url=url)
+
+
+@pytest.mark.parametrize("order", ["default", "document_order"])
+def test_held_uri_references_anchor_twice(order: str, output_dir: Path) -> None:
+    """Read an anchor two schemas declare below a URN as the document itself reads it: the last, or the first.
+
+    The first is that of --read-dynamic-anchors-in-document-order.
+    """
+    options = ["--read-dynamic-anchors-in-document-order"] if order == "document_order" else []
+    with pytest.warns(UserWarning, match="The anchor 'facet' is declared by more than one schema"):
+        run_main_case(
+            output_dir,
+            JSON_SCHEMA_DATA_PATH / "held_uri_references_urn_anchor_twice",
+            "jsonschema",
+            [*BUILTIN_NO_TS_ARGS, "--no-allow-remote-refs", *options],
+            force_exec_validation=True,
+        )

@@ -17,10 +17,11 @@ input = [
     "tests/data/jsonschema/held_uri_references_subdirectory",
     "tests/data/jsonschema/held_uri_references_unread_mapping",
     "tests/data/jsonschema/held_uri_references_urn",
+    "tests/data/jsonschema/held_uri_references_urn_anchor_twice",
     "tests/data/jsonschema/held_uri_references_urn_bundle",
     "tests/data/jsonschema/local_document_from_remote",
     "tests/data/jsonschema/path_absolute_root_id_refs_parent_traversal",
 ]
 backends = "*"
 options = "*"
-match = "^\\[warning\\] (added builtins\\.FutureWarning: Black/isort will become optional\\.|added builtins\\.UserWarning: msgspec cannot decode the discriminated union Owner\\.pet|(added|removed) builtins\\.FutureWarning: Remote \\$ref fetching )"
+match = "^\\[warning\\] (added builtins\\.FutureWarning: Black/isort will become optional\\.|added builtins\\.UserWarning: msgspec cannot decode the discriminated union Owner\\.pet|added datamodel_code_generator\\.SchemaResourceRefWarning: The anchor 'facet' is declared by more than one schema |(added|removed) builtins\\.FutureWarning: Remote \\$ref fetching )"

@@ -1043,7 +1043,9 @@ def unread_resource_location(parser: SchemaResourcesHost, graph: SchemaGraphBuil
     location = declared_location(parser, urn or uri, document)
     if not urn or location is None or (resources := graph.known(held := document_part(location)).resources) is None:
         return location
-    listed = (resources.names.get(f"#{anchor}"), *reversed(resources.duplicate_names.get(f"#{anchor}", ())))
+    listed = resources.duplicate_names.get(f"#{anchor}", ())
+    if not parser.config.read_dynamic_anchors_in_document_order or not listed:
+        listed = (resources.names.get(f"#{anchor}"), *reversed(listed))
     bases = partial(registry.resource_entries, registry.bases, held, default="")
     return next((at for at in listed if at and bases(fragment_text(at)) == urn), None)
 

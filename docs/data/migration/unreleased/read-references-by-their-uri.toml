@@ -10,6 +10,8 @@ source = "release-note"
 refs = ["#8478", "#7966", "#7967"]
 covers = [
     "main/asyncapi/main_asyncapi/v2_operation_bindings_with_the_urn_of_another_input/",
+    "main/jsonschema/held_uri_references/anchor_twice[default]/",
+    "main/jsonschema/held_uri_references/anchor_twice[document_order]/",
     "main/jsonschema/held_uri_references/beside_others[path_mapping]/",
     "main/jsonschema/held_uri_references/beside_others[read_first]/",
     "main/jsonschema/held_uri_references/beside_others[unread_mapping]/",
@@ -71,6 +73,7 @@ input = [
     "tests/data/jsonschema/held_uri_references_subdirectory",
     "tests/data/jsonschema/held_uri_references_unread_mapping",
     "tests/data/jsonschema/held_uri_references_urn",
+    "tests/data/jsonschema/held_uri_references_urn_anchor_twice",
     "tests/data/jsonschema/held_uri_references_urn_bundle",
     "tests/data/jsonschema/local_document_from_remote",
     "tests/data/jsonschema/path_absolute_root_id_refs_parent_traversal",
