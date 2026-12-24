@@ -6,9 +6,7 @@ import contextlib
 import json
 from typing import TYPE_CHECKING
 
-import pydantic
 import pytest
-from jsonschema.validators import validator_for
 
 from datamodel_code_generator.model.base import TEMPLATE_DIR
 from tests.conftest import assert_output
@@ -17,13 +15,15 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     NO_TS_BUILTIN_ARGS,
     PYDANTIC_V2_ARGS,
+    _accepts,
     _generated_model,
     _generated_package_module,
+    _verdicts,
     run_main_case,
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Generator
+    from collections.abc import Generator
     from pathlib import Path
 
 
@@ -603,23 +603,3 @@ def _site_warnings(option: tuple[str, ...]) -> Generator[None, None, None]:
         "".join(f"{warning.message}\n" for warning in record if issubclass(warning.category, UserWarning)),
         name="warnings",
     )
-
-
-def _verdicts(input_path: Path, model: type[pydantic.BaseModel], documents: tuple[object, ...]) -> str:
-    """Return the schema's verdict and the model's in Python and in JSON for each document, one per line."""
-    schema = json.loads(input_path.read_text(encoding="utf-8"))
-    validator = validator_for(schema)(schema)
-    return "".join(
-        f"{json.dumps(document)} ({'valid' if validator.is_valid(document) else 'invalid'}): "
-        f"{_accepts(model.model_validate, document)}/{_accepts(model.model_validate_json, json.dumps(document))}\n"
-        for document in documents
-    )
-
-
-def _accepts(validate: Callable[..., object], *args: object, **kwargs: object) -> str:
-    """Return whether ``validate`` accepts its arguments."""
-    try:
-        validate(*args, **kwargs)
-    except pydantic.ValidationError:
-        return "rejected"
-    return "accepted"

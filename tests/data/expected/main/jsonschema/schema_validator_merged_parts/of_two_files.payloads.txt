@@ -1,0 +1,3 @@
+['owner', 'guest']: accepted
+['owner']: rejected
+['guest']: rejected

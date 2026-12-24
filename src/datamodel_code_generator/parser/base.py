@@ -172,7 +172,13 @@ from datamodel_code_generator.model.output import (
     prepare_output_model_config,
 )
 from datamodel_code_generator.model.type_alias import TypeStatement
-from datamodel_code_generator.parser import _inheritance_check, _init_exports, _stdout_repair, _type_overrides
+from datamodel_code_generator.parser import (
+    _inheritance_check,
+    _init_exports,
+    _intersection,
+    _stdout_repair,
+    _type_overrides,
+)
 from datamodel_code_generator.parser._field_copies import (
     _copy_data_model_field,
     _copy_resolved_inherited_field,
@@ -3082,6 +3088,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
                 PARSE_MEMO: self.generation_store._memo,  # noqa: SLF001
                 PARSE_CALLER: parse_caller(),
                 PATTERN_SEARCH: _pydantic_core_search if self.untrusted_input else None,
+                _intersection.KEEPS_RULE_PARTS: self.generate_schema_validators,
             }),
             yaml_number_reading(as_text=True) if self.read_yaml_1_1_numbers_as_text else contextlib.nullcontext(),
         ):

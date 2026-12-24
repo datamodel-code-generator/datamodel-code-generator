@@ -1,0 +1,3 @@
+Field name `kind` is duplicated on Pay7
+schema_validator_merged_parts.json#/$defs/Payment/properties/steps: the positions of prefixItems are not checked, since the array is written as a list, which accepts an item of any position's type at every position. --use-tuple-for-closed-arrays writes it as a tuple of 2 positions, whose length the bounds of the schema fix.
+34 of 58 class names are numbered collisions (One1...One10). Add --recommend-options to this command to see naming options for this schema (experimental).

@@ -1,0 +1,16 @@
+{"delivery": {"contact": {}}} (invalid): rejected/rejected
+{"delivery": {"contact": {"email": "a"}}} (valid): accepted/accepted
+{"delivery": {"contact": {"email": "a", "phone": "b"}}} (valid): accepted/accepted
+{"delivery": {"contact": null}} (valid): accepted/accepted
+{"delivery": {"others": [{}]}} (invalid): rejected/rejected
+{"delivery": {"others": [{"email": "a"}]}} (valid): accepted/accepted
+{"delivery": {"others": [{"email": "a", "phone": "b"}]}} (valid): accepted/accepted
+{"delivery": {"others": [null]}} (valid): accepted/accepted
+{"contact": {}} (invalid): rejected/rejected
+{"contact": {"email": "a"}} (valid): accepted/accepted
+{"contact": {"email": "a", "phone": "b"}} (invalid): rejected/rejected
+{"contact": null} (valid): accepted/accepted
+{"account": {"contact": {}}} (invalid): rejected/rejected
+{"account": {"contact": {"email": "a"}}} (valid): accepted/accepted
+{"account": {"contact": {"email": "a", "phone": "b"}}} (valid): accepted/accepted
+{"account": {"contact": null}} (valid): accepted/accepted

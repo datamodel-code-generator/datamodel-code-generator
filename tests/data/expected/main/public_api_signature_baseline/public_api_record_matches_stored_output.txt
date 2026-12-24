@@ -4017,7 +4017,8 @@ class JsonSchemaObject(BaseModel)
     def get_fields(cls) -> dict[str, Any]
     __constraint_field_order__: ClassVar[tuple[str, ...]] = ('exclusiveMinimum', 'minimum', 'exclusiveMaximum', 'maximum', 'multipleOf', 'minItems', 'maxItems', 'minLength', 'maxLength', 'pattern', 'uniqueItems')
     __constraint_fields__: set[str] = set(__constraint_field_order__)
-    __extra_key__: str = SPECIAL_PATH_FORMAT.format('extras')
+    __extra_key__: str = EXTRAS_KEY
+        uses EXTRAS_KEY: Final = '#-datamodel-code-generator-#-extras-#-special-#'
     __metadata_only_fields__: set[str] = {'title', 'description', 'id', '$id', '$anchor', '$schema', '$comment', 'examples', 'example', 'x_enum_varnames', 'x_enum_descriptions', 'x_enum_field_as_literal', 'read_as_const', *DEFINITION_KEYS, 'default', 'readOnly', 'writeOnly', 'deprecated', 'contentEncoding', 'contentMediaType', 'contentSchema', 'externalDocs', 'xml', '$recursiveRef', 'recursiveRef', '$recursiveAnchor', 'recursiveAnchor', '$dynamicRef', 'dynamicRef', '$dynamicAnchor', 'dynamicAnchor'}
         uses DEFINITION_KEYS: tuple[DefinitionKey, ...] = ('$defs', 'definitions')
     __schema_affecting_extras__: set[str] = {'const'}
@@ -4104,6 +4105,7 @@ class JsonSchemaObject(BaseModel)
     read_as_const: bool = Field(default=False, alias=_READ_AS_CONST_KEY)
         uses _READ_AS_CONST_KEY = 'x-datamodel-code-generator-read-as-const'
     extras: dict[str, Any] = Field(alias=__extra_key__, default_factory=dict)
+        uses EXTRAS_KEY: Final = '#-datamodel-code-generator-#-extras-#-special-#'
     discriminator: Optional[Union[Discriminator, str]] = None
     model_config = ConfigDict(arbitrary_types_allowed=True, ignored_types=(cached_property,), defer_build=True)
     @classmethod

@@ -1,0 +1,6 @@
+{"pay": {"kind": "card", "card": "1", "limit": 900}} (valid): accepted/accepted
+{"pay": {"kind": "bank", "iban": "1", "limit": 9}} (valid): accepted/accepted
+{"pay": {"kind": "card"}} (valid): accepted/accepted
+{"pay": {"kind": "bank"}} (invalid): rejected/rejected
+{"keys": {"a": "x"}} (valid): accepted/accepted
+{"keys": {"a": "x", "b": "x"}} (invalid): rejected/rejected

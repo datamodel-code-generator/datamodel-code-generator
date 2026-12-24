@@ -340,6 +340,8 @@ NAMESPACE_DEFINITION_KEYS: Final = DEFINITION_KEYS[::-1]
 INSTANCE_DATA_KEYWORDS: Final = frozenset({"const", "default", "enum", "example", "examples"})
 """The keywords whose values are instance data, never subschemas, whatever JSON objects they hold."""
 REFERENCE_KEYWORDS: Final = ("$ref", "$dynamicRef", "$recursiveRef")
+EXTRAS_KEY: Final = "#-datamodel-code-generator-#-extras-#-special-#"
+"""The key of a dumped schema object that holds the keywords without a field of their own."""
 ANNOTATION_KEYWORDS: Final = frozenset({
     "$comment",
     "default",

@@ -29,15 +29,16 @@ from datamodel_code_generator._json_schema import (
     ANNOTATION_KEYWORDS,
     COMBINATOR_POSITIONS,
     DEFINITION_KEYS,
+    EXTRAS_KEY,
     REFERENCE_KEYWORDS,
     declared_types,
     non_null_types,
     schema_positions,
 )
 from datamodel_code_generator._regex_syntax import read_pattern
+from datamodel_code_generator.parser._intersection import RULE_PARTS
 from datamodel_code_generator.parser._null_facts import null_sources, resolve_null_facts
 from datamodel_code_generator.parser._schema_graph import SCHEMA_GRAPH, canonical_ref_spelling, validate_resolved_ref
-from datamodel_code_generator.reference import _SPECIAL_PATH_FORMAT as SPECIAL_PATH_FORMAT
 from datamodel_code_generator.reference import SCHEMA_LOCATION_KEY, is_url
 from datamodel_code_generator.types import FloatConstraint, UnionIntFloat  # noqa: TC001 - pydantic field types
 from datamodel_code_generator.util import BaseModel
@@ -166,6 +167,8 @@ def _locate_dump(obj: JsonSchemaObject, data: dict[str, Any]) -> dict[str, Any]:
     fields = obj.__dict__
     if "default" in data:
         data["default"] = copy.deepcopy(obj.default)
+    if EXTRAS_KEY in data:
+        data[EXTRAS_KEY].update({key: obj.extras[key] for key in RULE_PARTS.values() if key in obj.extras})
     for name in obj.model_fields_set.intersection(_MODELED_POSITIONS):
         value, dumped = fields[name], data.get(name)
         if isinstance(dumped, dict):
@@ -336,7 +339,7 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
         "uniqueItems",
     )
     __constraint_fields__: set[str] = set(__constraint_field_order__)  # noqa: RUF012
-    __extra_key__: str = SPECIAL_PATH_FORMAT.format("extras")
+    __extra_key__: str = EXTRAS_KEY
     __metadata_only_fields__: set[str] = {  # noqa: RUF012
         "title",
         "description",

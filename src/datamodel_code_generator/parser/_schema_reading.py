@@ -17,6 +17,7 @@ from typing_extensions import Protocol, Sentinel
 from datamodel_code_generator._document_reader import ArrayIndexOutOfRangeError, member, member_key
 from datamodel_code_generator._json_pointer import decode_token, fragment_pointer, is_pointer_fragment
 from datamodel_code_generator._json_schema import (
+    EXTRAS_KEY,
     INSTANCE_DATA_KEYWORDS,
     MODELED_SCHEMA_MAPS,
     REFERENCE_KEYWORDS,
@@ -31,6 +32,8 @@ from datamodel_code_generator._source import YamlValue  # noqa: TC001 - Public a
 from datamodel_code_generator.parser._intersection import (
     ENUM_ENTRY_NAMES,
     INTERSECTED_KEYWORDS,
+    JOINT_EXTRAS,
+    RULE_PARTS,
     bounds_admit_no_value,
     intersect_keywords,
     kept_enum_entries,
@@ -76,8 +79,17 @@ def is_same_site(known: JsonSchemaObject, obj: JsonSchemaObject, *, built: bool 
     """
     exact = {*INSTANCE_DATA_KEYWORDS, "prefixItems"} if built else set()
     return known.schema_location == obj.schema_location and (
-        _without_repeated_entries(_schema_dump(known), exact) == _without_repeated_entries(_schema_dump(obj), exact)
+        _without_repeated_entries(_without_parts(_schema_dump(known)), exact)
+        == _without_repeated_entries(_without_parts(_schema_dump(obj)), exact)
     )
+
+
+def _without_parts(value: object) -> object:
+    """Return a dumped value without the rules its rows keep apart (``RULE_PARTS``), to compare it with another."""
+    if not isinstance(value, dict):
+        return value
+    rest = {key: _without_parts(item) for key, item in value.items() if key not in RULE_PARTS.values()}
+    return {key: item for key, item in rest.items() if item or key != EXTRAS_KEY}
 
 
 def _without_repeated_entries(value: object, exact: AbstractSet[str]) -> object:
@@ -334,7 +346,7 @@ def _numeric_type_domain(schema_type: str | list[str]) -> frozenset[str] | None:
     return admitted_types(types) if types <= _NUMERIC_TYPE_DOMAIN else None
 
 
-_INHERITED_ARRAY_EXTRA_CONSTRAINT_FIELDS = frozenset({"contains", "maxContains", "minContains"})
+_INHERITED_ARRAY_EXTRA_CONSTRAINT_FIELDS = JOINT_EXTRAS["contains"]
 
 
 def _without_contains_keywords(extras: Mapping[str, Any]) -> dict[str, Any]:

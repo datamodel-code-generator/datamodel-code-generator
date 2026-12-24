@@ -1377,7 +1377,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 _without_x_prefix(k) if k in self.field_extra_keys_without_x_prefix else k
             ): self._externalize_schema_extra(k, v)
             for k, v in declared.items()
-            if self.field_include_all_keys or k in self.field_keys
+            if (self.field_include_all_keys and not k.startswith(obj.__extra_key__)) or k in self.field_keys
         }
         if isinstance(discriminator := extras.get("discriminator"), dict) and isinstance(
             mapping := discriminator.get("mapping"), dict
@@ -4024,7 +4024,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         parsed (``parse_item`` gets the parent as its parent), and a member that is a ``$ref`` is merged with its
         siblings first and stays as it is. A member that is false, a null the ``type`` beside it excludes, a member the
         other combinator beside it leaves no branch of (``_combined_branch_outers``) or a local ``$ref`` to false is no
-        branch. The request/response walk reads the same branches (``_typed_model_children``).
+        branch. The rules kept of the parts of the union (``RULE_PARTS``) are not those of a union inside a branch. The
+        request/response walk reads the same branches (``_typed_model_children``).
         """
         default_left_off = self.config.keep_field_defaults_off_branch_roots and obj.has_default
         base_object = obj.model_dump(
@@ -4036,6 +4037,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             exclude_unset=True,
             by_alias=True,
         )
+        base_object.get(obj.__extra_key__, {}).pop(_all_of_values.RULE_PARTS[target_attribute_name], None)
         combined_schemas: list[JsonSchemaObject] = []
         refs = []
         use_builtin_false_ref_facts: bool | None = None

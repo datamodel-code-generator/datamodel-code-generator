@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "delivery": {"allOf": [{"$ref": "#/$defs/Party"}, {"$ref": "#/$defs/Described"}]},
+    "contact": {
+      "$ref": "#/$defs/Contact",
+      "description": "Who to ask.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {"email": {"type": "string"}, "phone": {"type": "string"}},
+          "oneOf": [{"required": ["email"]}, {"required": ["phone"]}]
+        },
+        {"type": "null"}
+      ]
+    },
+    "account": {"$ref": "#/$defs/Account"}
+  },
+  "$defs": {
+    "Contact": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {"email": {"type": "string"}, "phone": {"type": "string"}},
+          "oneOf": [{"required": ["email"]}, {"required": ["phone"]}]
+        },
+        {"type": "null"}
+      ]
+    },
+    "Party": {
+      "type": "object",
+      "properties": {
+        "contact": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {"email": {"type": "string"}, "phone": {"type": "string"}},
+              "anyOf": [{"required": ["email"]}, {"required": ["phone"]}]
+            },
+            {"type": "null"}
+          ]
+        },
+        "others": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {"email": {"type": "string"}, "phone": {"type": "string"}},
+                "anyOf": [{"required": ["email"]}, {"required": ["phone"]}]
+              },
+              {"type": "null"}
+            ]
+          }
+        }
+      }
+    },
+    "Described": {
+      "type": "object",
+      "properties": {
+        "contact": {
+          "description": "Who to ask.",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {"email": {"type": "string"}, "phone": {"type": "string"}},
+              "anyOf": [{"required": ["email"]}, {"required": ["phone"]}]
+            },
+            {"type": "null"}
+          ]
+        },
+        "others": {
+          "type": "array",
+          "items": {
+            "description": "Who else to ask.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {"email": {"type": "string"}, "phone": {"type": "string"}},
+                "anyOf": [{"required": ["email"]}, {"required": ["phone"]}]
+              },
+              {"type": "null"}
+            ]
+          }
+        }
+      }
+    },
+    "Account": {
+      "allOf": [{"$ref": "#/$defs/Party"}],
+      "type": "object",
+      "properties": {
+        "contact": {
+          "description": "Who to ask.",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {"email": {"type": "string"}, "phone": {"type": "string"}},
+              "anyOf": [{"required": ["email"]}, {"required": ["phone"]}]
+            },
+            {"type": "null"}
+          ]
+        }
+      }
+    }
+  }
+}

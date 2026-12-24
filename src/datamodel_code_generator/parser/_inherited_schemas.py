@@ -56,12 +56,14 @@ from datamodel_code_generator.parser._field_copies import _get_inherited_type_mo
 from datamodel_code_generator.parser._intersection import (
     INHERITED_SCHEMA_KEYWORDS,
     POSITIONAL_SCHEMA_KEYWORDS,
+    RULE_PARTS,
     declared_types,
     inherited_override_row,
     inherited_positional_tail,
     json_values_equal,
     merge_inherited_keyword,
     merge_inherited_value,
+    rules_of,
 )
 from datamodel_code_generator.parser._null_facts import dump_drops_inherited_null as _dump_drops_inherited_null
 from datamodel_code_generator.parser._passes._keys import (
@@ -1918,8 +1920,9 @@ def get_inherited_property_map(
 
     A property takes the first declaration the walk meets (``walk_inherited_schemas``, row ``c3``). The declarations of
     a property that several inline allOf members of an inherited schema declare are read as its model reads them
-    (``property_conjunctions``); the parse of that schema reports their warnings. The map is kept for the C3 order of
-    the bases where ``_reads_schemas_alone`` holds, else built per ask.
+    (``property_conjunctions``); the parse of that schema reports their warnings. For the schema validators a
+    declaration keeps the rules of those it overrides (``RULE_PARTS``). The map is kept for the C3 order of the bases
+    where ``_reads_schemas_alone`` holds, else built per ask.
     """
     linearized = linearize_inherited_schema_refs(parser, base_classes)
     if not _reads_schemas_alone(parser):
@@ -1938,13 +1941,15 @@ def _property_map(
         for source in iter_conjoined_inline_parts(_parts_at(parser, ref), _conjunctions_at(parser, ref)):
             for name, prop_schema in (source.properties or {}).items():
                 nearest, nearest_ref = properties.setdefault(name, (prop_schema, ref))
-                if (
-                    nearest is not prop_schema
-                    and isinstance(nearest, JsonSchemaObject)
-                    and isinstance(prop_schema, JsonSchemaObject)
-                    and (site := conjoined_site(parser, (prop_schema, nearest), inherited=True)) is not None
-                ):
+                if nearest is prop_schema or isinstance(nearest, bool) or isinstance(prop_schema, bool):
+                    continue
+                if (site := conjoined_site(parser, (prop_schema, nearest), inherited=True)) is not None:
                     properties[name] = site, nearest_ref
+                elif parser.generate_schema_validators:
+                    dump = _schema_dump(resolve_inherited_parent_property(parser, prop_schema, ref)[0])
+                    if rules := [rule for keyword in RULE_PARTS for rule in rules_of(dump, keyword)]:
+                        kept = {RULE_PARTS["allOf"]: [*nearest.extras.get(RULE_PARTS["allOf"], ()), *rules]}
+                        properties[name] = nearest.model_copy(update={"extras": nearest.extras | kept}), nearest_ref
     return properties
 
 

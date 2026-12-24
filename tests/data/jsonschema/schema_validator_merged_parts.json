@@ -1,0 +1,313 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ledger",
+  "type": "object",
+  "properties": {
+    "members": {"allOf": [{"$ref": "#/$defs/Bank"}, {"$ref": "#/$defs/Note"}, {"$ref": "#/$defs/Card"}]},
+    "beside": {
+      "$ref": "#/$defs/Bank",
+      "properties": {
+        "pay": {
+          "type": "object",
+          "properties": {"kind": {"type": "string"}, "card": {"type": "string"}, "limit": {"type": "integer"}},
+          "if": {"properties": {"kind": {"const": "card"}}, "required": ["kind"]},
+          "then": {"required": ["card"]},
+          "else": {"properties": {"limit": {"maximum": 100}}}
+        },
+        "roles": {
+          "type": "array",
+          "items": {"type": "string"},
+          "contains": {"enum": ["owner", "admin"]},
+          "maxContains": 2
+        },
+        "flags": {"type": "object", "properties": {"d": {"type": "integer"}}, "not": {"required": ["a", "d"]}}
+      }
+    },
+    "branch": {
+      "type": "object",
+      "properties": {
+        "pay": {
+          "type": "object",
+          "properties": {"kind": {"type": "string"}, "iban": {"type": "string"}},
+          "if": {"properties": {"kind": {"const": "bank"}}, "required": ["kind"]},
+          "then": {"required": ["iban"]}
+        }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "pay": {
+              "type": "object",
+              "properties": {"kind": {"type": "string"}, "card": {"type": "string"}, "limit": {"type": "integer"}},
+              "if": {"properties": {"kind": {"const": "card"}}, "required": ["kind"]},
+              "then": {"required": ["card"]},
+              "else": {"properties": {"limit": {"maximum": 100}}}
+            }
+          },
+          "required": ["pay"]
+        },
+        {"type": "object", "properties": {"memo": {"type": "string"}}, "required": ["memo"]}
+      ]
+    },
+    "byName": {
+      "allOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {"kind": {"type": "string"}, "iban": {"type": "string"}},
+            "if": {"properties": {"kind": {"const": "bank"}}, "required": ["kind"]},
+            "then": {"required": ["iban"]}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {"kind": {"type": "string"}, "card": {"type": "string"}, "limit": {"type": "integer"}},
+            "if": {"properties": {"kind": {"const": "card"}}, "required": ["kind"]},
+            "then": {"required": ["card"]},
+            "else": {"properties": {"limit": {"maximum": 100}}}
+          }
+        }
+      ]
+    },
+    "nested": {
+      "$ref": "#/$defs/Both",
+      "properties": {"roles": {"type": "array", "items": {"type": "string"}, "contains": {"const": "owner"}}}
+    },
+    "override": {"$ref": "#/$defs/Refund"},
+    "gift": {"$ref": "#/$defs/GiftVoucher"}
+  },
+  "$defs": {
+    "Bank": {
+      "type": "object",
+      "properties": {
+        "pay": {
+          "type": "object",
+          "properties": {"kind": {"type": "string"}, "iban": {"type": "string"}},
+          "if": {"properties": {"kind": {"const": "bank"}}, "required": ["kind"]},
+          "then": {"required": ["iban"]}
+        },
+        "roles": {"type": "array", "items": {"type": "string"}, "contains": {"const": "guest"}, "maxContains": 1},
+        "keys": {
+          "type": "object",
+          "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}, "c": {"type": "integer"}},
+          "not": {"required": ["a", "b"]}
+        },
+        "one": {
+          "type": "object",
+          "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}, "c": {"type": "integer"}},
+          "oneOf": [{"required": ["a"]}, {"required": ["b"]}]
+        },
+        "some": {
+          "type": "object",
+          "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}, "c": {"type": "integer"}},
+          "anyOf": [{"required": ["a"]}, {"required": ["b"]}]
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"kind": {"type": "string"}, "iban": {"type": "string"}},
+            "if": {"properties": {"kind": {"const": "bank"}}, "required": ["kind"]},
+            "then": {"required": ["iban"]}
+          }
+        },
+        "mails": {
+          "type": "array",
+          "items": {"type": "string"},
+          "contains": {"format": "email", "maxLength": 9},
+          "maxContains": 1
+        },
+        "visits": {"type": "array", "contains": {"anyOf": [{"required": ["a"]}, {"required": ["b"]}]}},
+        "flags": {"$ref": "#/$defs/Flags", "not": {"properties": {"a": {"minimum": 5}}, "required": ["a"]}},
+        "terms": {
+          "type": "object",
+          "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}, "c": {"type": "integer"}},
+          "patternProperties": {"^n": {"type": "integer"}},
+          "dependentRequired": {"a": ["b"]}
+        }
+      }
+    },
+    "Note": {
+      "type": "object",
+      "properties": {
+        "pay": {"type": "object", "properties": {"note": {"type": "string"}}},
+        "roles": {"type": "array", "items": {"type": "string"}, "contains": true, "maxItems": 4},
+        "one": {"type": "object", "properties": {"d": {"type": "integer"}}},
+        "some": {"type": "object", "properties": {}, "anyOf": [{"required": ["a"]}, {"required": ["c"]}]}
+      }
+    },
+    "Card": {
+      "type": "object",
+      "properties": {
+        "pay": {
+          "type": "object",
+          "properties": {"kind": {"type": "string"}, "card": {"type": "string"}, "limit": {"type": "integer"}},
+          "if": {"properties": {"kind": {"const": "card"}}, "required": ["kind"]},
+          "then": {"required": ["card"]},
+          "else": {"properties": {"limit": {"maximum": 100}}}
+        },
+        "roles": {
+          "type": "array",
+          "items": {"type": "string"},
+          "contains": {"enum": ["owner", "admin"]},
+          "maxContains": 2
+        },
+        "keys": {
+          "type": "object",
+          "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}, "c": {"type": "integer"}},
+          "not": {"required": ["b", "c"]}
+        },
+        "one": {
+          "type": "object",
+          "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}, "c": {"type": "integer"}},
+          "oneOf": [{"required": ["a"]}, {"required": ["b"]}]
+        },
+        "some": {
+          "type": "object",
+          "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}, "c": {"type": "integer"}},
+          "anyOf": [{"required": ["b"]}, {"required": ["c"]}]
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"kind": {"type": "string"}, "card": {"type": "string"}, "limit": {"type": "integer"}},
+            "if": {"properties": {"kind": {"const": "card"}}, "required": ["kind"]},
+            "then": {"required": ["card"]},
+            "else": {"properties": {"limit": {"maximum": 100}}}
+          }
+        },
+        "mails": {"type": "array", "items": {"type": "string"}, "contains": {"const": "guest"}, "maxContains": 1},
+        "visits": {"type": "array", "contains": {"anyOf": [{"required": ["b"]}]}},
+        "flags": {"type": "object", "properties": {"d": {"type": "integer"}}, "not": {"required": ["a", "d"]}},
+        "terms": {
+          "type": "object",
+          "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}, "c": {"type": "integer"}},
+          "patternProperties": {"^t": {"type": "string"}},
+          "dependentRequired": {"b": ["c"]}
+        }
+      }
+    },
+    "Flags": {"$ref": "#/$defs/Marks", "not": {"required": ["a", "b"]}},
+    "Marks": {
+      "type": "object",
+      "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}},
+      "not": {"required": ["b", "d"]}
+    },
+    "Both": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "roles": {"type": "array", "items": {"type": "string"}, "contains": {"const": "guest"}, "maxContains": 1}
+          }
+        },
+        {
+          "type": "object",
+          "properties": {"roles": {"type": "array", "items": {"type": "string"}, "contains": {"const": "admin"}}}
+        }
+      ]
+    },
+    "Payment": {
+      "type": "object",
+      "properties": {
+        "pay": {
+          "allOf": [
+            true,
+            {
+              "type": "object",
+              "properties": {"kind": {"type": "string"}, "iban": {"type": "string"}},
+              "if": {"properties": {"kind": {"const": "bank"}}, "required": ["kind"]},
+              "then": {"required": ["iban"]}
+            },
+            {
+              "type": "object",
+              "properties": {"kind": {"type": "string"}, "card": {"type": "string"}, "limit": {"type": "integer"}},
+              "if": {"properties": {"kind": {"const": "card"}}, "required": ["kind"]},
+              "then": {"required": ["card"]},
+              "else": {"properties": {"limit": {"maximum": 100}}}
+            }
+          ]
+        },
+        "memo": {"allOf": [{"type": "string", "maxLength": 9}]},
+        "keys": {
+          "type": "object",
+          "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}, "c": {"type": "integer"}},
+          "not": {"required": ["a", "b"]}
+        },
+        "steps": {
+          "type": "array",
+          "prefixItems": [
+            {"type": "array", "items": {"type": "string"}},
+            {"type": "array", "items": {"type": "string"}, "contains": {"const": "guest"}, "maxContains": 1}
+          ],
+          "items": false,
+          "minItems": 2
+        }
+      }
+    },
+    "Refund": {
+      "allOf": [
+        {"$ref": "#/$defs/Payment"},
+        {
+          "type": "object",
+          "properties": {
+            "pay": {"allOf": [{"required": ["kind"]}, {"not": {"required": ["iban", "card"]}}]},
+            "memo": {"allOf": [{"type": "string", "minLength": 2}]},
+            "keys": {
+              "type": "object",
+              "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}, "c": {"type": "integer"}},
+              "not": {"required": ["b", "c"]}
+            },
+            "steps": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "array",
+                  "items": {"type": "string"},
+                  "contains": {"const": "guest"},
+                  "maxContains": 1
+                },
+                {
+                  "type": "array",
+                  "items": {"type": "string"},
+                  "contains": {"const": "guest"},
+                  "maxContains": 1
+                }
+              ],
+              "items": false,
+              "minItems": 2
+            }
+          }
+        }
+      ]
+    },
+    "Voucher": {
+      "allOf": [{"$ref": "#/$defs/Refund"}],
+      "type": "object",
+      "properties": {
+        "pay": {"allOf": [{"properties": {"code": {"type": "string"}}}], "not": {"required": ["code", "limit"]}},
+        "keys": {
+          "type": "object",
+          "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}, "c": {"type": "integer"}},
+          "not": {"required": ["a", "c"]}
+        }
+      }
+    },
+    "GiftVoucher": {
+      "allOf": [{"$ref": "#/$defs/Voucher"}],
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "object",
+          "properties": {"c": {"type": "integer"}, "d": {"type": "integer"}},
+          "not": {"required": ["c", "d"]}
+        }
+      }
+    }
+  }
+}
