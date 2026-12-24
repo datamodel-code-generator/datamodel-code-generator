@@ -107,7 +107,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.format import PythonVersion
     from datamodel_code_generator.parser._schema_graph import (
         DocumentRecord,
-        DocumentResources,
         RefReading,
         ResourceRegistry,
         SchemaGraphBuilder,
@@ -686,10 +685,10 @@ def load_ref_data_from_text(parser: SchemaDocumentsHost, text: str, source: str)
 
 
 def load_ref_data_from_local_http_file(parser: SchemaDocumentsHost, path: Path, ref: str) -> dict[str, YamlValue]:
-    if parser._remote_response_observer is None:
+    if (observer := parser._remote_response_observer) is None:
         return parser._load_ref_data_from_path(path)
     data = path.read_bytes()
-    parser._remote_response_observer(ref, parser.http_headers, parser.http_query_parameters, data)
+    observer(ref, parser.http_headers, parser.http_query_parameters, data)
     with contextualize_format_error(parser._input_file_type, path, catch_unicode=True):
         result = _load_parser_source_data_from_path_bytes(path, data, parser.encoding)
     if isinstance(result, dict):
@@ -1004,46 +1003,46 @@ def held_resource_location(parser: SchemaResourcesHost, key: str, ref: str, *, l
     stays as released (``--read-ids-with-empty-fragment``), and is read as held where it finds nothing. A reference
     to an embedded schema's `$id` resolves through the registry before its key reaches here, and a lenient (OpenAPI)
     document keeps one for the load under the same row
-    (``resolve_lenient_resource_ref``). Any other key goes by the URI of ``ref`` (``unread_resource_location``).
+    (``resolve_lenient_resource_ref``). Any other key goes by the URI of ``ref`` (``unread_resource_location``), but
+    without ``loads`` (a discriminator mapping) by itself alone.
     """
+    graph = parser._graph
     if (
         not key.startswith(("http://", "https://"))
         or (location := declared_location(parser, key, current_document(parser))) is None
     ):
-        return unread_resource_location(parser, key, ref, loads=loads)
+        return unread_resource_location(parser, graph, key, ref) if loads else None
     if (document := document_part(location)) == document_part(key):
         return None
     if resource_row(parser, "legacy-held-resource-fetched") is None:
         return location
     if document == current_document(parser):
         return None if loads_document(parser, key) else location
-    registry = parser._schema_resource_registry
+    registry = graph.registry
     resource = registry.location(document_part(key)) or location
     held = ref_value_in(parser, registry.loaded[document_part(resource)], resource)
     return None if loads_document(parser, key, other_than=held) else location
 
 
-def unread_resource_location(parser: SchemaResourcesHost, key: str, ref: str, *, loads: bool) -> str | None:
+def unread_resource_location(parser: SchemaResourcesHost, graph: SchemaGraphBuilder, key: str, ref: str) -> str | None:
     """Return the location of the schema a document of the run declares under the URI of ``ref`` (RFC 3986 5.2).
 
     The key is read first: a URL as joined, dot segments included, or a path, as which a URN is read too. What it finds
-    stays the target, whatever the options. The key alone counts without ``loads`` (a discriminator mapping) and in an
-    API document: such a run goes on without what it cannot read, for example the schemas of AsyncAPI traits. An anchor
-    below a URN is looked up in the document the URN names, which lists it bare (``urljoin`` drops a URN).
+    stays the target, whatever the options. An API document keeps the keys alone: its run goes on without some of the
+    schemas it cannot read, such as those of AsyncAPI traits. An anchor below a URN is looked up in the document the
+    URN names, which lists it bare (``urljoin`` drops a URN).
     """
-    registry, name = parser._schema_resource_registry, schema_resource_document(parser, [document_part(key)])
-    known = parser._graph.known(name).path_parts is not None
-    if known or parser._component_schemas_are_resources or not loads:
+    name = schema_resource_document(parser, [document_part(key)])
+    if graph.known(name).path_parts is not None or parser._component_schemas_are_resources:
         return None
-    document = current_document(parser)
+    registry, document = graph.registry, current_document(parser)
     uri = reference_uri(registry, registry.root_bases.get(document, document), ref)
     urn, anchor = ("", "") if is_url(uri) or is_pointer_fragment(fragment_text(uri)) else split_reference(uri)
     if registry.location(urn or uri) is None or loads_document(parser, key) or Path(name).is_file():
         return None
     location = declared_location(parser, urn or uri, document)
-    if not urn or location is None:
+    if not urn or location is None or (resources := graph.known(held := document_part(location)).resources) is None:
         return location
-    resources = cast("DocumentResources", parser._graph.known(held := document_part(location)).resources)
     listed = (resources.names.get(f"#{anchor}"), *reversed(resources.duplicate_names.get(f"#{anchor}", ())))
     bases = partial(registry.resource_entries, registry.bases, held, default="")
     return next((at for at in listed if at and bases(fragment_text(at)) == urn), None)

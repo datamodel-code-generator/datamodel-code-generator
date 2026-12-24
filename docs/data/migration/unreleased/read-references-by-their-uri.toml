@@ -7,7 +7,7 @@ kind = "default-output"
 action = "none"
 affects = { input_file_types = ["jsonschema"] }
 source = "release-note"
-refs = ["#1", "#7966", "#7967"]
+refs = ["#8478", "#7966", "#7967"]
 covers = [
     "main/asyncapi/main_asyncapi/v2_operation_bindings_with_the_urn_of_another_input/",
     "main/jsonschema/held_uri_references/beside_others[path_mapping]/",

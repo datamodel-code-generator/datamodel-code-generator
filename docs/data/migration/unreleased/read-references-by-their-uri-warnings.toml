@@ -3,7 +3,7 @@ id = "read-references-by-their-uri-warnings"
 category = "notice"
 title = "Runs that now find the input a `$ref` names can reach the warnings of a finished run"
 summary = "A run over JSON Schema files that stopped at a `$ref` to the `$id` of another input now goes on, so it can show the warnings that come later, such as the FutureWarning about the default formatters. Runs that already succeeded show the same warnings as before."
-refs = ["#1", "#7966", "#7967"]
+refs = ["#8478", "#7966", "#7967"]
 kind = "warning"
 action = "none"
 affects = { input_file_types = ["jsonschema"] }
