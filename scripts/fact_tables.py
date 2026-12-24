@@ -257,6 +257,7 @@ ATTRIBUTE_FACTS: tuple[AttributeFact, ...] = (
     AttributeFact("DataType", "ENUM_LITERAL_KEY", FactKind.BOOKKEEPING, (), access=Access.DICT_KEY),
     AttributeFact("DataType", "_UNTYPED_VALUE_DATA_TYPE_KEY", FactKind.BOOKKEEPING, (), access=Access.DICT_KEY),
     AttributeFact("DataType", "SUBTYPE_REF_KEY", FactKind.BOOKKEEPING, (), access=Access.DICT_KEY),
+    AttributeFact("DataType", "CLASS_KEYWORDS_KEY", FactKind.BOOKKEEPING, (), access=Access.DICT_KEY),
     AttributeFact(
         "DataType",
         "_TYPE_NULL_DATA_TYPE_KEY",

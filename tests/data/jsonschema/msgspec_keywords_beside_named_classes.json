@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bill",
+  "type": "object",
+  "properties": {
+    "total": {"type": "number", "x-python-type": "decimal.Decimal", "minimum": 0, "maximum": 10},
+    "rates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "number", "x-python-type": "decimal.Decimal", "maximum": 10}
+    },
+    "steps": {
+      "type": "array",
+      "items": {"type": "array", "items": {"type": "number", "x-python-type": "decimal.Decimal", "exclusiveMinimum": 0}}
+    },
+    "fees": {
+      "type": "object",
+      "additionalProperties": {"type": "number", "x-python-type": "decimal.Decimal", "maximum": 10, "multipleOf": 0.5}
+    },
+    "discount": {
+      "anyOf": [{"type": "number", "x-python-type": "decimal.Decimal", "maximum": 1}, {"type": "boolean"}]
+    },
+    "tally": {
+      "type": "object",
+      "additionalProperties": {"type": "integer"},
+      "x-python-type": "collections.OrderedDict[str, int]",
+      "minProperties": 1
+    },
+    "votes": {
+      "type": ["object", "null"],
+      "additionalProperties": {"type": "integer"},
+      "x-python-type": "collections.Counter[str]",
+      "minProperties": 1,
+      "maxProperties": 3
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": {"type": "integer"},
+        "x-python-type": "collections.OrderedDict[str, int]",
+        "maxProperties": 2
+      }
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": {"type": "string"},
+      "customTypePath": "collections.OrderedDict",
+      "minProperties": 1
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": {"type": "integer"},
+      "x-python-type": "collections.abc.Mapping[str, int]",
+      "minProperties": 1
+    },
+    "digest": {"type": "string", "x-python-type": "bytes", "maxLength": 8},
+    "plain": {"type": "array", "items": {"type": "number", "x-python-type": "decimal.Decimal"}}
+  }
+}

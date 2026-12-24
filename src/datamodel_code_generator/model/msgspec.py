@@ -2251,7 +2251,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         """Return a warning naming the constraints left out because msgspec.Meta does not take or check them exactly.
 
         Those of the field's own ``Meta(...)`` are the omitted items of its render plan that warn, with the counts of
-        the array or map ``--type-overrides`` replaces that leave with it.
+        the array or map ``--type-overrides`` replaces that leave with it. Those of a class its type names or holds
+        are the keywords recorded with it (``CLASS_KEYWORDS_KEY``) that ``Meta`` does not take on it.
         """
         omitted = self._render_plan().omitted
         reasons: list[str] = []
@@ -2260,16 +2261,20 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
             reasons.append(
                 f"--type-overrides writes {self._annotated_base_data_type().type_hint} in place of {overridden.detail}"
             )
-        untaken = frozenset(cast("str", o.why.keyword) for o in omitted if o.reason == "untaken-by-type" and o.warns)
+        untaken: dict[str, set[str]] = {}
+        if own := {cast("str", o.why.keyword) for o in omitted if o.reason == "untaken-by-type" and o.warns}:
+            untaken[self._annotated_base_data_type().type_hint] = set(own)
+        for held in self.data_type.all_data_types:
+            beside = held.__dict__.get(_applicability.CLASS_KEYWORDS_KEY)
+            if beside and (left := _applicability.meta_keywords(beside) - self._meta_keywords(held)):
+                untaken.setdefault(held.type_hint, set()).update(left)
         inexact = next((o for o in omitted if o.reason == "inexact-float-divisor" and o.warns), None)
         beyond = {cast("str", o.why.keyword): o.value for o in omitted if o.why.rule == _INT64_LIMIT}
         unjoined = [o.value for o in omitted if o.why.rule == _UNJOINED_PATTERN]
         rejected = [represent_python_value(o.value) for o in omitted if o.why.rule == _PYTHON_REJECTS]
-        if untaken:
-            reasons.append(
-                f"msgspec.Meta does not take {', '.join(sorted(untaken))} on "
-                f"{self._annotated_base_data_type().type_hint}"
-            )
+        reasons.extend(
+            f"msgspec.Meta does not take {', '.join(sorted(keywords))} on {hint}" for hint, keywords in untaken.items()
+        )
         if beyond:
             reasons.append(
                 "msgspec.Meta takes the number constraints of an int only within the 64-bit range, not "
@@ -2313,7 +2318,9 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
             return None
         return self._generated_without_constraints(
             "; ".join(reasons),
-            len(untaken | frozenset(beyond) | union_keywords | integer_keywords)
+            len(own | frozenset(beyond) | union_keywords | integer_keywords)
+            + sum(map(len, untaken.values()))
+            - len(own)
             + len(crashing)
             + len(unjoined)
             + (inexact is not None)

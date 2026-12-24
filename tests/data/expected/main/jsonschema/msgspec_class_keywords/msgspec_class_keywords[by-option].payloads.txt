@@ -1,0 +1,14 @@
+{"total": 5, "rates": [1], "steps": [[1]], "fees": {"a": 1}, "discount": 1, "digest": "YWI=", "plain": [1]}: accepted
+{"tally": {"a": 1}, "votes": {"a": 1}, "pages": [{"a": 1}], "labels": {"a": "b"}, "counts": {"a": 1}}: accepted
+{"total": 11}: accepted
+{"rates": [11]}: accepted
+{"steps": [[0]]}: accepted
+{"fees": {"a": 10.25}}: accepted
+{"discount": 2}: accepted
+{"tally": {}}: accepted
+{"votes": {}}: accepted
+{"pages": [{"a": 1, "b": 2, "c": 3}]}: accepted
+{"labels": {}}: accepted
+{"rates": []}: rejected
+{"counts": {}}: rejected
+{"digest": "YWJjZGVmZ2hpag=="}: rejected

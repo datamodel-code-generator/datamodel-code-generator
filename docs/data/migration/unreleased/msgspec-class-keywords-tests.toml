@@ -1,0 +1,14 @@
+[[change]]
+id = "msgspec-class-keywords-tests"
+category = "harness"
+title = "Outputs of a new test of the msgspec warnings"
+summary = "The modules a new test writes and the documents their classes decode. Both are the same without the change, which only adds warnings."
+refs = ["#7992"]
+covers = [
+    "main/jsonschema/msgspec_class_keywords/msgspec_class_keywords[by-option].payloads.txt",
+    "main/jsonschema/msgspec_class_keywords/msgspec_class_keywords[by-option].py",
+    "main/jsonschema/msgspec_class_keywords/msgspec_class_keywords[default].payloads.txt",
+    "main/jsonschema/msgspec_class_keywords/msgspec_class_keywords[default].py",
+    "main/jsonschema/msgspec_class_keywords/msgspec_class_keywords[without-meta].payloads.txt",
+    "main/jsonschema/msgspec_class_keywords/msgspec_class_keywords[without-meta].py",
+]

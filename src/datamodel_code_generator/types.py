@@ -2690,6 +2690,12 @@ def _with_subtype_ref(data_type: DataType, ref: str) -> DataType:
     return data_type
 
 
+def _with_class_keywords(data_type: DataType, keywords: Iterable[str]) -> DataType:
+    """Record on ``data_type`` the keywords beside the class it names, counts as lengths (CLASS_KEYWORDS)."""
+    data_type.__dict__[_applicability.CLASS_KEYWORDS_KEY] = frozenset(map(_applicability.length_reading, keywords))
+    return data_type
+
+
 def _with_unique_items(data_type: DataType, *, unique_items: bool | None) -> DataType:
     """Record on ``data_type`` that the schema it is built from declares ``uniqueItems: true`` (UNIQUE_ITEMS)."""
     if unique_items is True:
