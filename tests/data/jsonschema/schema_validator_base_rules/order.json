@@ -1,0 +1,377 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "buyer": {
+      "$ref": "#/$defs/Buyer"
+    },
+    "supplier": {
+      "$ref": "#/$defs/Supplier"
+    },
+    "depot": {
+      "$ref": "#/$defs/Depot"
+    },
+    "route": {
+      "$ref": "#/$defs/Route"
+    },
+    "shipment": {
+      "$ref": "#/$defs/Shipment"
+    },
+    "parcel": {
+      "$ref": "#/$defs/Parcel"
+    },
+    "labels": {
+      "$ref": "#/$defs/Labels"
+    }
+  },
+  "$defs": {
+    "Contact": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        }
+      },
+      "if": {
+        "properties": {
+          "channel": {
+            "const": "mail"
+          }
+        },
+        "required": [
+          "channel"
+        ]
+      },
+      "then": {
+        "required": [
+          "e-mail"
+        ]
+      }
+    },
+    "Payer": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string"
+        },
+        "card": {
+          "type": "string"
+        }
+      },
+      "if": {
+        "properties": {
+          "method": {
+            "const": "card"
+          }
+        },
+        "required": [
+          "method"
+        ]
+      },
+      "then": {
+        "required": [
+          "card"
+        ]
+      }
+    },
+    "Buyer": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Contact"
+        },
+        {
+          "$ref": "#/$defs/Payer"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "e-mail": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "Supplier": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Firm"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "vat-id": {
+              "type": "string"
+            },
+            "tax-id": {
+              "type": "string"
+            }
+          },
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "person"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "tax-id"
+            ]
+          }
+        }
+      ]
+    },
+    "Firm": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "firm"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "vat-id"
+        ]
+      }
+    },
+    "Site": {
+      "type": "object",
+      "properties": {
+        "doors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "Sender": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Site"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sent-lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
+    },
+    "Receiver": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Site"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "received-lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "grade": {
+              "enum": [
+                1,
+                2
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Depot": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Sender"
+        },
+        {
+          "$ref": "#/$defs/Receiver"
+        }
+      ]
+    },
+    "Stop": {
+      "type": "object",
+      "properties": {
+        "arrival": {
+          "type": "string"
+        },
+        "skipped": {
+          "type": "string"
+        }
+      },
+      "not": {
+        "required": [
+          "arrival",
+          "skipped"
+        ]
+      }
+    },
+    "Leg": {
+      "type": "object",
+      "properties": {
+        "road": {
+          "type": "string"
+        },
+        "toll-tag": {
+          "type": "string"
+        }
+      },
+      "if": {
+        "properties": {
+          "road": {
+            "const": "toll"
+          }
+        },
+        "required": [
+          "road"
+        ]
+      },
+      "then": {
+        "required": [
+          "toll-tag"
+        ]
+      }
+    },
+    "Route": {
+      "allOf": [
+        {
+          "$ref": "party.json#/$defs/Address"
+        },
+        {
+          "$ref": "#/$defs/Stop"
+        },
+        {
+          "$ref": "#/$defs/Leg"
+        }
+      ]
+    },
+    "Shipment": {
+      "allOf": [
+        {
+          "$ref": "party.json#/$defs/Address"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "weight": {
+              "type": "number"
+            },
+            "volume": {
+              "type": "number"
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "weight"
+              ]
+            },
+            {
+              "required": [
+                "volume"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "Box": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "minProperties": 2
+    },
+    "Crate": {
+      "$ref": "#/$defs/Box",
+      "type": "object",
+      "properties": {
+        "depth": {
+          "type": "number"
+        }
+      }
+    },
+    "Parcel": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Crate"
+        },
+        {
+          "type": "object",
+          "maxProperties": 3
+        }
+      ]
+    },
+    "Tags": {
+      "type": "object",
+      "patternProperties": {
+        "^x-": {
+          "type": "string"
+        }
+      }
+    },
+    "Notes": {
+      "$ref": "#/$defs/Tags",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^n-": {
+          "type": "integer"
+        }
+      }
+    },
+    "Labels": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Notes"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "language": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

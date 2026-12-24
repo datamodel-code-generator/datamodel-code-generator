@@ -17,7 +17,7 @@ from datamodel_code_generator._requirements import pydantic_target_meets
 from datamodel_code_generator.python_literal import stable_repr
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable, Iterator, Mapping
 
     from datamodel_code_generator._regex_syntax import PatternEngine
     from datamodel_code_generator.enums import TargetPydanticVersion
@@ -439,6 +439,37 @@ class SchemaRuntimeValidation:
         replaced = copy(self)
         replaced.pattern_properties = pattern_properties
         return replaced
+
+
+_RuleTable: TypeAlias = tuple[str, str | None]
+"""A table of a class: the list of ``SchemaRuntimeValidation`` that holds its rules and the keyword of a group rule."""
+_CORE_TABLES: Final = {
+    "pattern_properties": "values",
+    "required_groups": "groups",
+    "conditional_required": "groups",
+    "unique_items": "values",
+}
+"""The tables that the core helper of a module holds empty and, for each, which of its two validators reads it."""
+_LAYER_TABLES: Final = ("constant_types", "conditional_bounds", "contains", "required_group_paths")
+
+
+def _written_tables(rules: SchemaRuntimeValidation | None) -> dict[_RuleTable, list[object]]:
+    """Return the rows of each table that a class with ``rules`` writes."""
+    tables: dict[_RuleTable, list[object]] = {}
+    for name in (*_CORE_TABLES, *_LAYER_TABLES) if rules else ():
+        if getattr(rules, f"replace_{name}", False):
+            tables[name, None] = []
+        for row in getattr(rules, name):
+            tables.setdefault((name, getattr(row, "keyword", None)), []).append(row)
+    return tables
+
+
+def _with_tables(rules: SchemaRuntimeValidation, tables: Mapping[_RuleTable, list[object]]) -> SchemaRuntimeValidation:
+    """Return a copy of ``rules`` with the rows of ``tables``, which hold every table that ``rules`` writes."""
+    joined = copy(rules)
+    for name in {name for name, _ in tables}:
+        setattr(joined, name, [row for (kind, _), rows in tables.items() if kind == name for row in rows])
+    return joined
 
 
 class _InternalSchemaRuntimeValidation(SchemaRuntimeValidation):

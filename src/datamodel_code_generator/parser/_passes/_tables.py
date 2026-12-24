@@ -702,6 +702,11 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                 late(cross_module.apply_generic_base_class),
                 when=lambda self, _: self.use_generic_base_class and bool(self.generic_base_class_config),
             ),
+            PassSpec(
+                "join_base_rules",
+                late(cross_module.join_base_rules),
+                when=lambda self, _: self.generate_schema_validators,
+            ),
         ),
         enters_phase=False,
     ),

@@ -1,0 +1,14 @@
+[[change]]
+id = "schema-validators-check-every-base-api"
+category = "api"
+title = "A store call that replaces the schema validator rules of a model"
+summary = "GenerationStore.set_schema_rules (with the GraphBuilder method of the same name) replaces the schema validator rules of a model and the rules its module's helper reads. Nothing is removed or changed."
+refs = ["#8472"]
+decision = ["#8472"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.parser.generation.GenerationStore", "datamodel_code_generator.parser.generation.GraphBuilder"] }
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]

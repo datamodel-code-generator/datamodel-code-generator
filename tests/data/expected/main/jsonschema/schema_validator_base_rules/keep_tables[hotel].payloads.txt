@@ -1,0 +1,21 @@
+{"booking": {"x-a": 1}} (valid): accepted
+{"booking": {"x-a": "a"}} (invalid): rejected (Input should be a valid integer, unable to parse string as an integer)
+{"booking": {"phone": "1", "fax": "2"}} (invalid): rejected (Value error, Expected required property group to be absent)
+{"booking": {"street": "1", "box": "2"}} (invalid): rejected (Value error, Expected required property group to be absent)
+{"booking": {"phone": "1", "box": "2"}} (valid): accepted
+{"suite": {"bath": "a", "keys": ["a", "b"]}} (valid): accepted
+{"suite": {"bath": "a", "keys": ["a", "a"]}} (invalid): rejected (Value error, Array items must be unique)
+{"minibar": {"codes": ["a"], "x-a": 1}} (valid): accepted
+{"minibar": {"codes": ["a", "a"]}} (invalid): rejected (Value error, Array items must be unique)
+{"minibar": {"x-a": "a"}} (invalid): rejected (Input should be a valid integer, unable to parse string as an integer)
+{"menu": {"day_list": ["a", "a"]}} (valid): accepted
+{"menu": {"day-list": ["a", "a"]}} (invalid): rejected (Value error, Array items must be unique)
+{"card": {"day_list": ["a", "a"]}} (valid): accepted
+{"stay": {"nights": 2, "beds": 2, "meals": ["lunch"], "stars": 2, "extras": ["spa"]}} (valid): accepted
+{"stay": {"nights": true}} (invalid): rejected (Value error, Expected the JSON type of the schema constant)
+{"stay": {"meals": ["dinner"]}} (invalid): rejected (Value error, Expected at least 1 items to match contains)
+{"stay": {"nights": 2, "beds": 1}} (invalid): rejected (Value error, Expected minimum 2)
+{"stay": {"stars": true}} (invalid): rejected (Value error, Expected the JSON type of the schema constant)
+{"stay": {"extras": ["gym"]}} (invalid): rejected (Value error, Expected at least 1 items to match contains)
+{"letter": {"stamp-list": ["a"]}} (valid): accepted
+{"letter": {"stamp-list": ["a", "a"]}} (invalid): rejected (Value error, Array items must be unique)

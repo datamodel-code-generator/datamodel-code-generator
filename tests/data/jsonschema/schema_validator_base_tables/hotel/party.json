@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Party",
+  "type": "object",
+  "$defs": {
+    "Extensible": {
+      "type": "object",
+      "patternProperties": {
+        "^x-": {
+          "type": "integer"
+        }
+      }
+    },
+    "Guest": {
+      "$ref": "#/$defs/Extensible",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "Contact": {
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string"
+        },
+        "fax": {
+          "type": "string"
+        }
+      },
+      "not": {
+        "required": [
+          "phone",
+          "fax"
+        ]
+      }
+    },
+    "Address": {
+      "type": "object",
+      "properties": {
+        "street": {
+          "type": "string"
+        },
+        "box": {
+          "type": "string"
+        }
+      },
+      "not": {
+        "required": [
+          "street",
+          "box"
+        ]
+      }
+    }
+  }
+}

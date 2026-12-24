@@ -1,0 +1,4 @@
+{"host": {"phones": ["a"], "streets": ["a"], "card": "1"}} (valid): accepted
+{"host": {"phones": ["a", "a"]}} (invalid): rejected (Value error, Array items must be unique)
+{"host": {"streets": ["a", "a"]}} (invalid): rejected (Value error, Array items must be unique)
+{"host": {"card": "1", "code": "2"}} (invalid): rejected (Value error, Expected required property group to be absent)

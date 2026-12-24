@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Visit",
+  "type": "object",
+  "properties": {
+    "host": {
+      "$ref": "#/$defs/Host"
+    }
+  },
+  "$defs": {
+    "Host": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Resident"
+        },
+        {
+          "$ref": "#/$defs/Member"
+        }
+      ]
+    },
+    "Resident": {
+      "allOf": [
+        {
+          "$ref": "party.json#/$defs/Contact"
+        },
+        {
+          "$ref": "party.json#/$defs/Address"
+        }
+      ]
+    },
+    "Member": {
+      "allOf": [
+        {
+          "$ref": "party.json#/$defs/Contact"
+        },
+        {
+          "$ref": "#/$defs/Club"
+        }
+      ]
+    },
+    "Club": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        }
+      },
+      "not": {
+        "required": [
+          "card",
+          "code"
+        ]
+      }
+    }
+  }
+}

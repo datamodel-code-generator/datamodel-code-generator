@@ -503,7 +503,7 @@ class Kept(_JsonSchemaRuntimeValidationBase, Ladder):
     __json_schema_property_count_rule__: ClassVar[tuple[Any, ...]] = (1, None)
 
     __json_schema_not_required_groups__: ClassVar[tuple[Any, ...]] = (
-        ((('endValue',),),),
+        ((('endValue', 'end_value'),),),
     )
 
 
@@ -513,7 +513,7 @@ class Extended(_JsonSchemaRuntimeValidationBaseCore, Ladder):
     )
 
     __json_schema_not_required_groups__: ClassVar[tuple[Any, ...]] = (
-        ((('endValue',),),),
+        ((('endValue', 'end_value'),),),
     )
 
     note: str | None = None

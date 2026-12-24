@@ -1,0 +1,28 @@
+{"buyer": {"channel": "mail", "e-mail": "a@b", "method": "card", "card": "1"}} (valid): accepted
+{"buyer": {"channel": "mail"}} (invalid): rejected (Value error, Conditional required properties are missing)
+{"buyer": {"method": "card"}} (invalid): rejected (Value error, Conditional required properties are missing)
+{"buyer": {"channel": "mail", "e_mail": "a@b"}} (invalid): rejected (Value error, Conditional required properties are missing)
+{"supplier": {"kind": "firm", "vat-id": "1"}} (valid): accepted
+{"supplier": {"kind": "person", "tax-id": "1"}} (valid): accepted
+{"supplier": {"kind": "firm"}} (invalid): rejected (Value error, Conditional required properties are missing)
+{"supplier": {"kind": "person"}} (invalid): rejected (Value error, Conditional required properties are missing)
+{"supplier": {"kind": "firm", "vat_id": "1"}} (invalid): rejected (Value error, Conditional required properties are missing)
+{"depot": {"doors": ["a", "b"], "sent-lines": ["a"], "received-lines": ["a"], "grade": 1}} (valid): accepted
+{"depot": {"doors": ["a", "a"]}} (invalid): rejected (Value error, Array items must be unique)
+{"depot": {"sent-lines": ["a", "a"]}} (invalid): rejected (Value error, Array items must be unique)
+{"depot": {"received-lines": ["a", "a"]}} (invalid): rejected (Value error, Array items must be unique)
+{"depot": {"received_lines": ["a", "a"]}} (valid): accepted
+{"depot": {"grade": true}} (invalid): rejected (Value error, Expected the JSON type of the schema constant)
+{"route": {"street": "a", "arrival": "a", "road": "toll", "toll-tag": "1"}} (valid): accepted
+{"route": {"street": "a", "po-box": "1"}} (invalid): rejected (Value error, Expected required property group to be absent)
+{"route": {"arrival": "a", "skipped": "a"}} (invalid): rejected (Value error, Expected required property group to be absent)
+{"route": {"road": "toll"}} (invalid): rejected (Value error, Conditional required properties are missing)
+{"shipment": {"street": "a", "weight": 1}} (valid): accepted
+{"shipment": {"street": "a", "po-box": "1", "weight": 1}} (invalid): rejected (Value error, Expected required property group to be absent)
+{"shipment": {"weight": 1, "volume": 1}} (invalid): rejected (Value error, Expected exactly one required property group to be present)
+{"parcel": {"width": 1, "depth": 1}} (valid): accepted
+{"parcel": {"depth": 1}} (invalid): rejected (Value error, Expected at least 2 properties)
+{"parcel": {"width": 1, "height": 1, "depth": 1, "more": 1}} (invalid): rejected (Value error, Expected at most 3 properties)
+{"labels": {"title": "a", "language": "en", "x-a": "a", "n-a": 1}} (valid): accepted
+{"labels": {"x-a": 1}} (invalid): rejected (Input should be a valid string)
+{"labels": {"n-a": "a"}} (invalid): rejected (Input should be a valid integer, unable to parse string as an integer)

@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hotel",
+  "type": "object",
+  "properties": {
+    "booking": {
+      "$ref": "#/$defs/Booking"
+    },
+    "suite": {
+      "$ref": "#/$defs/Suite"
+    },
+    "minibar": {
+      "$ref": "#/$defs/Minibar"
+    },
+    "menu": {
+      "$ref": "#/$defs/Menu"
+    },
+    "card": {
+      "$ref": "#/$defs/Card"
+    },
+    "stay": {
+      "$ref": "#/$defs/Stay"
+    },
+    "letter": {
+      "$ref": "#/$defs/Letter"
+    }
+  },
+  "$defs": {
+    "Booking": {
+      "allOf": [
+        {
+          "$ref": "party.json#/$defs/Guest"
+        },
+        {
+          "$ref": "party.json#/$defs/Contact"
+        },
+        {
+          "$ref": "party.json#/$defs/Address"
+        }
+      ]
+    },
+    "Room": {
+      "type": "object",
+      "properties": {
+        "floor": {
+          "type": "string"
+        }
+      },
+      "minProperties": 1
+    },
+    "Single": {
+      "$ref": "#/$defs/Room",
+      "type": "object",
+      "properties": {
+        "desk": {
+          "type": "string"
+        }
+      }
+    },
+    "Double": {
+      "$ref": "#/$defs/Room",
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "Suite": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Single"
+        },
+        {
+          "$ref": "#/$defs/Double"
+        }
+      ],
+      "type": "object",
+      "properties": {
+        "bath": {
+          "type": "string"
+        },
+        "shower": {
+          "type": "string"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "bath"
+          ]
+        },
+        {
+          "required": [
+            "shower"
+          ]
+        }
+      ]
+    },
+    "Menu": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Dishes"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "day_list": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Dishes": {
+      "type": "object",
+      "properties": {
+        "day-list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "Card": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Dishes"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "day_list": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Minibar": {
+      "allOf": [
+        {
+          "$ref": "party.json#/$defs/Extensible"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "codes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
+    },
+    "Stay": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Visit"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "Visit": {
+      "$ref": "#/$defs/Plan",
+      "type": "object",
+      "properties": {
+        "stars": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "extras": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "contains": {
+            "const": "spa"
+          }
+        }
+      }
+    },
+    "Plan": {
+      "type": "object",
+      "properties": {
+        "nights": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "beds": {
+          "type": "integer"
+        },
+        "meals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "contains": {
+            "const": "lunch"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "nights": {
+            "const": 2
+          }
+        },
+        "required": [
+          "nights"
+        ]
+      },
+      "then": {
+        "properties": {
+          "beds": {
+            "minimum": 2
+          }
+        }
+      }
+    },
+    "Letter": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Mail"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "Mail": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Room"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "stamp-list": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
+    }
+  }
+}

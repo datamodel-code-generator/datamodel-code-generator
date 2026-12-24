@@ -2691,6 +2691,9 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         """Reject invalid builtin inheritance; an existing topological order needs no DFS."""
         _inheritance_check.check_model_inheritance(self, contexts)
 
+    def _join_base_rules(self, modules: Sequence[Sequence[DataModel]]) -> None:
+        """Make each class of ``modules`` check the schema validator rules its bases check; other formats have none."""
+
     def _nested_model_default_factory_decision(
         self,
         modules: Sequence[Sequence[DataModel]],
