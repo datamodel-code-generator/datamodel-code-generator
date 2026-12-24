@@ -62,6 +62,7 @@ class ConfigFieldsDict(TypedDict):
     custom_template_dir: NotRequired[Path | None]
     generate_schema_validators: NotRequired[bool]
     check_pattern_maps_strictly: NotRequired[bool]
+    schema_validator_check_instances: NotRequired[bool]
     schema_validator_base_class_name: NotRequired[str | None]
     validation: NotRequired[bool]
     field_constraints: NotRequired[bool]

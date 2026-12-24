@@ -1,0 +1,33 @@
+openapi: 3.1.0
+info:
+  title: Orders in modules
+  version: "1"
+paths: {}
+components:
+  schemas:
+    people.Person:
+      type: object
+      properties:
+        name:
+          type: string
+        password:
+          type: string
+    shop.Order:
+      type: object
+      properties:
+        owner:
+          allOf:
+            - $ref: "#/components/schemas/people.Person"
+            - not:
+                required: [password]
+    shop.big.Order:
+      allOf:
+        - $ref: "#/components/schemas/shop.Order"
+        - type: object
+          properties:
+            helper:
+              allOf:
+                - $ref: "#/components/schemas/people.Person"
+                - anyOf:
+                    - required: [name]
+                    - required: [password]

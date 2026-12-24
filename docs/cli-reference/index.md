@@ -12,7 +12,7 @@ This documentation is auto-generated from test cases.
 | 🔧 [Typing Customization](typing-customization.md) | 73 | Type annotation and import behavior |
 | 🏷️ [Field Customization](field-customization.md) | 48 | Field naming and docstring behavior |
 | 🏗️ [Model Customization](model-customization.md) | 85 | Model generation behavior |
-| 🎨 [Template Customization](template-customization.md) | 30 | Output formatting and custom rendering |
+| 🎨 [Template Customization](template-customization.md) | 31 | Output formatting and custom rendering |
 | 📘 [OpenAPI-only Options](openapi-only-options.md) | 16 | OpenAPI-specific features |
 | 📋 [GraphQL-only Options](graphql-only-options.md) | 1 |  |
 | ⚙️ [General Options](general-options.md) | 28 | Utilities and meta options |
@@ -52,6 +52,7 @@ These links are generated from CLI option metadata and summarize options that im
 | [`--use-validate-default-for-root-model-type-aliases`](typing-customization.md#use-validate-default-for-root-model-type-aliases) | Requires | Always | [`--use-root-model-type-alias`](typing-customization.md#use-root-model-type-alias) enabled | `--use-validate-default-for-root-model-type-aliases` acts only with `--use-root-model-type-alias`. |
 | [`--original-field-name-delimiter`](field-customization.md#original-field-name-delimiter) | Requires | Always | [`--snake-case-field`](field-customization.md#snake-case-field) enabled | `--original-field-name-delimiter` can not be used without `--snake-case-field`. |
 | [`--rename-fields-hiding-types-from-type-checkers`](field-customization.md#rename-fields-hiding-types-from-type-checkers) | Implies | Always | [`--rename-redeclared-fields-hiding-types`](field-customization.md#rename-redeclared-fields-hiding-types) enabled | - |
+| [`--use-serialization-alias`](field-customization.md#use-serialization-alias) | Conflicts | Always | [`--schema-validator-check-instances`](template-customization.md#schema-validator-check-instances) | `--use-serialization-alias` can not be used with `--schema-validator-check-instances`. |
 | [`--allow-extra-fields`](model-customization.md#allow-extra-fields) | Implies | Always | [`--extra-fields`](field-customization.md#extra-fields) = `allow` | - |
 | [`--collapse-root-models-name-strategy`](model-customization.md#collapse-root-models-name-strategy) | Requires | Always | [`--collapse-root-models`](model-customization.md#collapse-root-models) enabled | `--collapse-root-models-name-strategy` requires `--collapse-root-models`. |
 | [`--keyword-only`](model-customization.md#keyword-only) | Requires | Always | [`--target-python-version`](model-customization.md#target-python-version) = `3.10+` | `--keyword-only` requires `--target-python-version` 3.10 or higher for dataclasses. |
@@ -65,6 +66,8 @@ These links are generated from CLI option metadata and summarize options that im
 | [`--use-missing-sentinel`](model-customization.md#use-missing-sentinel) | Requires | Always | [`--output-model-type`](model-customization.md#output-model-type) | `--use-missing-sentinel` is only supported for `--output-model-type pydantic_v2.BaseModel` or `pydantic_v2.dataclass`. |
 | [`--custom-file-header`](template-customization.md#custom-file-header) | Conflicts | Always | [`--custom-file-header-path`](template-customization.md#custom-file-header-path) | `--custom-file-header` can not be used with `--custom-file-header-path`. |
 | [`--custom-file-header-path`](template-customization.md#custom-file-header-path) | Conflicts | Always | [`--custom-file-header`](template-customization.md#custom-file-header) | `--custom-file-header-path` can not be used with `--custom-file-header`. |
+| [`--schema-validator-check-instances`](template-customization.md#schema-validator-check-instances) | Requires | Always | [`--generate-schema-validators`](template-customization.md#generate-schema-validators) enabled | `--schema-validator-check-instances` has no effect without `--generate-schema-validators` or `--schema-validator-type`. |
+| [`--schema-validator-check-instances`](template-customization.md#schema-validator-check-instances) | Conflicts | Always | [`--use-serialization-alias`](field-customization.md#use-serialization-alias) | `--schema-validator-check-instances` can not be used with `--use-serialization-alias`: the rules then name the Python fields, not the members of the JSON. |
 | [`--all-exports-collision-strategy`](general-options.md#all-exports-collision-strategy) | Requires | Always | [`--all-exports-scope`](general-options.md#all-exports-scope) = `recursive` | `--all-exports-collision-strategy` can only be used with `--all-exports-scope=recursive`. |
 | [`--diff-against`](general-options.md#diff-against) | Requires | Always | [`--input`](base-options.md#input) | `--diff-against` requires --input with the current local schema path. |
 | [`--diff-against`](general-options.md#diff-against) | Requires | Always | [`--output`](base-options.md#output) | `--diff-against` requires --output to select file or directory output layout. |
@@ -403,6 +406,7 @@ These links are generated from CLI option metadata and summarize options that im
 ### S {#s}
 
 - [`--schema-validator-base-class-name`](template-customization.md#schema-validator-base-class-name)
+- [`--schema-validator-check-instances`](template-customization.md#schema-validator-check-instances)
 - [`--schema-validator-type`](template-customization.md#schema-validator-type)
 - [`--schema-version`](base-options.md#schema-version)
 - [`--schema-version-mode`](base-options.md#schema-version-mode)

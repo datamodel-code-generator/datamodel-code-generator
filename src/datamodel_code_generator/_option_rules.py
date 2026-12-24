@@ -216,6 +216,26 @@ OPTION_RELATIONS: Final[tuple[OptionRelation, ...]] = (
         text="Warning: --reuse-scope=tree has no effect without --reuse-model",
     ),
     OptionRelation(
+        ("--schema-validator-check-instances", "requires", "--generate-schema-validators"),
+        "`--schema-validator-check-instances` has no effect without `--generate-schema-validators` or "
+        "`--schema-validator-type`.",
+        value=True,
+        stage="parser-options",
+        applies=lambda config, _: config.schema_validator_check_instances and not config.generate_schema_validators,
+        action="warn",
+        text="Warning: --schema-validator-check-instances has no effect without --generate-schema-validators or "
+        "--schema-validator-type",
+    ),
+    OptionRelation(
+        ("--schema-validator-check-instances", "conflicts", "--use-serialization-alias"),
+        "`--schema-validator-check-instances` can not be used with `--use-serialization-alias`: the rules then "
+        "name the Python fields, not the members of the JSON.",
+        other_message="`--use-serialization-alias` can not be used with `--schema-validator-check-instances`.",
+        stage="parser-options",
+        applies=lambda config, _: config.schema_validator_check_instances and config.use_serialization_alias,
+        text="--schema-validator-check-instances cannot be used with --use-serialization-alias",
+    ),
+    OptionRelation(
         ("--collapse-root-models-name-strategy", "requires", "--collapse-root-models"),
         "`--collapse-root-models-name-strategy` requires `--collapse-root-models`.",
         value=True,

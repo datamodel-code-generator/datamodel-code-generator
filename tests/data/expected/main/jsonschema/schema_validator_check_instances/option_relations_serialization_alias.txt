@@ -1,0 +1,1 @@
+--schema-validator-check-instances cannot be used with --use-serialization-alias

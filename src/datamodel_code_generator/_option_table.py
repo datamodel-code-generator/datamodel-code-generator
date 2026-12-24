@@ -2442,6 +2442,13 @@ OPTIONS: Final[tuple[Option, ...]] = (
         type=str,
     ),
     toggle(
+        Section.TEMPLATE,
+        "--schema-validator-check-instances",
+        help="Also check a model instance given as a value by the schema rules of the model that holds it, as the JSON "
+        "its model_dump writes at that moment. Requires --generate-schema-validators or --schema-validator-type "
+        "(experimental).",
+    ),
+    toggle(
         (Section.TEMPLATE, _G.IMPORTS),
         "--use-type-checking-imports",
         help="Allow Ruff to move typing-only imports into TYPE_CHECKING blocks. "

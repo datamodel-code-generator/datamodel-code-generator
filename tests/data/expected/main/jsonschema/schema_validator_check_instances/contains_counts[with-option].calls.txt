@@ -1,0 +1,6 @@
+two matches (valid in 0 of 7 forms): Value error, Expected at most 1 items to match contains
+two matches in a tuple (valid in 0 of 7 forms): Value error, Expected at most 1 items to match contains
+an instance beside a dict (valid in 0 of 7 forms): Value error, Expected at most 1 items to match contains
+one match (valid in 7 of 7 forms): accepted
+no match for minContains (valid in 0 of 7 forms): Value error, Expected at least 1 items to match contains
+a match for minContains (valid in 7 of 7 forms): accepted

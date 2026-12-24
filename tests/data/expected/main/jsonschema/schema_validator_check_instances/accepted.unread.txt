@@ -1,0 +1,5 @@
+bytes that are not text: accepted
+own model_dump that drops an empty password: accepted
+own model_dump that fails without a default: accepted
+own model_dump that returns text: accepted
+the model holds the instance it was given: True

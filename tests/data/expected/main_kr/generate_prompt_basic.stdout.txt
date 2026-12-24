@@ -394,11 +394,13 @@
 - `--no-disable-timestamp`
 - `--no-formatters`: Select no formatter for the generated output.
 - `--no-rename-submodules-hidden-by-classes`
+- `--no-schema-validator-check-instances`
 - `--no-strict-dotted-module-names`
 - `--no-treat-dot-as-module`: Keep dots in schema names as underscores for flat output.
 - `--no-use-type-checking-imports`: Keep generated model imports available at runtime when using Ruff fixes.
 - `--rename-submodules-hidden-by-classes`: Rename a submodule named like a class of its package.
 - `--schema-validator-base-class-name`: Set the generated shared Pydantic v2 schema runtime validator base class...
+- `--schema-validator-check-instances`: Check a model instance by the schema rules of the model that holds it.
 - `--schema-validator-type`: Select the schema-derived runtime validator backend.
 - `--strict-dotted-module-names`: Require canonical Python identifiers when inferring dotted module paths.
 - `--use-double-quotes`: Use double quotes for string literals in generated code.
@@ -2384,6 +2386,12 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
   --schema-validator-base-class-name SCHEMA_VALIDATOR_BASE_CLASS_NAME
                         Set the generated shared Pydantic v2 schema runtime
                         validator base class name.
+  --schema-validator-check-instances, --no-schema-validator-check-instances
+                        Also check a model instance given as a value by the
+                        schema rules of the model that holds it, as the JSON
+                        its model_dump writes at that moment. Requires
+                        --generate-schema-validators or --schema-validator-
+                        type (experimental).
   --schema-validator-type {pydantic-v2}
                         Select the schema-derived runtime validator backend.
                         'pydantic-v2' generates Pydantic v2 model validators

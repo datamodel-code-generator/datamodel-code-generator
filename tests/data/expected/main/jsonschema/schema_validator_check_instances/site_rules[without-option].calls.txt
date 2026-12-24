@@ -1,0 +1,9 @@
+instance (valid in 0 of 7 forms): accepted
+dict (valid in 0 of 7 forms): Value error, Expected required property group to be absent
+aliased member (valid in 0 of 7 forms): accepted
+list (valid in 0 of 7 forms): accepted
+tuple given for the list (valid in 0 of 7 forms): accepted
+map (valid in 0 of 7 forms): accepted
+tuple type (valid in 0 of 7 forms): accepted
+none of anyOf (valid in 0 of 7 forms): accepted
+valid list, map and tuple type (valid in 7 of 7 forms): accepted

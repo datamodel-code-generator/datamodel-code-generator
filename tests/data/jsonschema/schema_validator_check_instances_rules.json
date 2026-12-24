@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "owner": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "not": {
+            "required": [
+              "password"
+            ]
+          }
+        }
+      ]
+    },
+    "buyer-info": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "not": {
+            "required": [
+              "api-key"
+            ]
+          }
+        }
+      ]
+    },
+    "contact": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Person"
+        },
+        {
+          "anyOf": [
+            {
+              "required": [
+                "name"
+              ]
+            },
+            {
+              "required": [
+                "api-key"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "team": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Person"
+          },
+          {
+            "not": {
+              "required": [
+                "password"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "by_role": {
+      "type": "object",
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Person"
+          },
+          {
+            "not": {
+              "required": [
+                "password"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "pair": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Person"
+            },
+            {
+              "not": {
+                "required": [
+                  "password"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Line"
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "qty": {
+            "minimum": 5
+          }
+        },
+        "required": [
+          "qty"
+        ]
+      },
+      "minContains": 0,
+      "maxContains": 1
+    },
+    "gifts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Line"
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "gift"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      }
+    },
+    "fresh": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Line"
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "const": "new"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      }
+    },
+    "bare": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Line"
+          },
+          {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "status"
+                  ]
+                },
+                {
+                  "required": [
+                    "kind"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "people": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Person"
+      },
+      "uniqueItems": true
+    },
+    "viewer": {
+      "$ref": "#/$defs/Viewer"
+    },
+    "guest": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Viewer"
+        },
+        {
+          "not": {
+            "required": [
+              "token"
+            ]
+          }
+        }
+      ]
+    },
+    "host": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Viewer"
+        },
+        {
+          "anyOf": [
+            {
+              "required": [
+                "note"
+              ]
+            },
+            {
+              "required": [
+                "token"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "basket": {
+      "$ref": "#/$defs/Basket"
+    },
+    "channel": {
+      "$ref": "#/$defs/Channel"
+    },
+    "total": {
+      "type": "integer"
+    }
+  },
+  "if": {
+    "properties": {
+      "channel": {
+        "const": "web"
+      }
+    },
+    "required": [
+      "channel"
+    ]
+  },
+  "then": {
+    "required": [
+      "total"
+    ]
+  },
+  "$defs": {
+    "Person": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "api-key": {
+          "type": "string"
+        },
+        "avatar": {
+          "type": "string",
+          "format": "binary"
+        },
+        "pin": {
+          "type": "string",
+          "format": "password"
+        }
+      }
+    },
+    "Viewer": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "not": {
+        "required": [
+          "password"
+        ]
+      }
+    },
+    "Line": {
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "gift",
+            "sale"
+          ]
+        },
+        "qty": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "default": "new"
+        }
+      },
+      "required": [
+        "sku"
+      ]
+    },
+    "Basket": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Line"
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "gift"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "minContains": 0,
+      "maxContains": 1
+    },
+    "Channel": {
+      "type": "string",
+      "maxLength": 10
+    }
+  }
+}

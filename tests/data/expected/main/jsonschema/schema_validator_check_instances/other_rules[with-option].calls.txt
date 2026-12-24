@@ -1,0 +1,6 @@
+then without its member (valid in 0 of 7 forms): Value error, Conditional required properties are missing
+then with its member (valid in 7 of 7 forms): accepted
+another channel (valid in 7 of 7 forms): accepted
+equal people (valid in 0 of 7 forms): Value error, Array items must be unique
+different people (valid in 7 of 7 forms): accepted
+one gift in a root model (valid in 7 of 7 forms): accepted

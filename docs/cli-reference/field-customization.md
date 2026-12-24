@@ -7429,6 +7429,10 @@ The `--use-serialization-alias` flag changes field aliasing to use `serializatio
 instead of `alias`. This allows setting values using the Pythonic field name while
 serializing to the original JSON property name.
 
+**Option relationships:**
+
+- **Conflicts:** [`--schema-validator-check-instances`](template-customization.md#schema-validator-check-instances) - `--use-serialization-alias` can not be used with `--schema-validator-check-instances`.
+
 !!! tip "Usage"
 
     ```bash

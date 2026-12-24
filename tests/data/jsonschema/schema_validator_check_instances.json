@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "owner": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/User"
+        },
+        {
+          "not": {
+            "required": [
+              "password"
+            ]
+          }
+        }
+      ]
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Line"
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "gift": {
+            "const": true
+          }
+        },
+        "required": [
+          "gift"
+        ]
+      },
+      "minContains": 0,
+      "maxContains": 1
+    }
+  },
+  "$defs": {
+    "User": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "Line": {
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string"
+        },
+        "gift": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sku"
+      ]
+    }
+  }
+}

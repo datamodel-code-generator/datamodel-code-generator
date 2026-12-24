@@ -1,0 +1,2 @@
+a gift as an instance: Value error, Expected at least 1 items to match contains
+a gift as a dict: accepted

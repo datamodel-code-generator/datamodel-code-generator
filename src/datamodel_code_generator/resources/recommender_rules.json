@@ -1326,6 +1326,10 @@
       "not_recommended": "runtime-behaviour",
       "reason": "Base class name of --generate-schema-validators."
     },
+    "schema_validator_check_instances": {
+      "not_recommended": "runtime-behaviour",
+      "reason": "Under schema validators only: refuses instances that a holder accepts today, also ones cleaned before the JSON is written; the project decides."
+    },
     "schema_validator_type": {
       "not_recommended": "runtime-behaviour",
       "reason": "Backend of --generate-schema-validators."
