@@ -24,6 +24,9 @@ path_mapping	main/jsonschema/held_uri_references/beside_others[path_mapping]/
 read_first	main/jsonschema/held_uri_references/beside_others[read_first]/
 unread_mapping	main/jsonschema/held_uri_references/beside_others[unread_mapping]/
 urn_bundle	main/jsonschema/held_uri_references/beside_others[urn_bundle]/
+[test_held_uri_references_outside]
+--allow-remote-refs	main/jsonschema/held_uri_references/outside[--allow-remote-refs]/
+--untrusted-input	main/jsonschema/held_uri_references/outside[--untrusted-input]/
 [test_held_uri_references_published]
 default	main/jsonschema/held_uri_references/published[default]/
 option	main/jsonschema/held_uri_references/published[option]/	= main/jsonschema/held_uri_references/published[default]/

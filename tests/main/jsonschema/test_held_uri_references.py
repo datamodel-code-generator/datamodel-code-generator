@@ -119,3 +119,19 @@ def test_held_uri_references_anchor_twice(order: str, output_dir: Path) -> None:
             [*BUILTIN_NO_TS_ARGS, "--no-allow-remote-refs", *options],
             force_exec_validation=True,
         )
+
+
+@pytest.mark.parametrize("option", ["--allow-remote-refs", "--untrusted-input"])
+def test_held_uri_references_outside(option: str, output_dir: Path) -> None:
+    """Read the input that declares the URI under --untrusted-input, also where a file outside the input is there.
+
+    The path `../person.json` finds a file beside the input folder, which is read first otherwise, and
+    `../no_such_file.json` finds none. Inputs declare both URIs.
+    """
+    run_main_case(
+        output_dir,
+        JSON_SCHEMA_DATA_PATH / "held_uri_references_outside",
+        "jsonschema",
+        [*BUILTIN_NO_TS_ARGS, option],
+        force_exec_validation=True,
+    )

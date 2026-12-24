@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/spec/no_such_file.json",
+  "title": "HeldAddress",
+  "type": "object",
+  "properties": {
+    "street": {
+      "type": "string"
+    }
+  }
+}

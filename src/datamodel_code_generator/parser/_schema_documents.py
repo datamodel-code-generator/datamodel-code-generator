@@ -391,6 +391,7 @@ class SchemaResourcesHost(DocumentNamesHost, Protocol):
     _named_entry_maps: ClassVar[frozenset[str]]
     allow_remote_refs: bool | None
     raw_obj: dict[str, YamlValue]
+    untrusted_input: bool
     _document_roles: dict[str, dict[str, None]]
     _resource_ref_warnings: set[str]
     _schema_resource_registry: ResourceRegistry
@@ -444,7 +445,6 @@ class SchemaDocumentsHost(SchemaResourcesHost, Protocol):
     read_format_as_annotation: bool
     source: str | Path | list[Path] | ParseResult | dict[str, YamlValue]
     type_mappings: dict[tuple[str, str], str]
-    untrusted_input: bool
     _cache_local_sources: bool
     _referring_dialect: DocumentDialect | None
     _documents_as_written: dict[int, tuple[dict[str, YamlValue], dict[str, YamlValue]]]
@@ -1028,9 +1028,10 @@ def unread_resource_location(parser: SchemaResourcesHost, graph: SchemaGraphBuil
     """Return the location of the schema a document of the run declares under the URI of ``ref`` (RFC 3986 5.2).
 
     The key is read first: a URL as joined, dot segments included, or a path, as which a URN is read too. What it finds
-    stays the target, whatever the options. An API document keeps the keys alone: its run goes on without some of the
-    schemas it cannot read, such as those of AsyncAPI traits. An anchor below a URN is looked up in the document the
-    URN names, which lists it bare (``urljoin`` drops a URN).
+    stays the target, whatever the options. Under --untrusted-input that is a document of the input, which is known by
+    then: another file is refused, and must not decide the target by being there. An API document keeps the keys alone:
+    its run goes on without some of the schemas it cannot read, such as those of AsyncAPI traits. An anchor below a URN
+    is looked up in the document the URN names, which lists it bare (``urljoin`` drops a URN).
     """
     name = schema_resource_document(parser, [document_part(key)])
     if graph.known(name).path_parts is not None or parser._component_schemas_are_resources:
@@ -1038,7 +1039,9 @@ def unread_resource_location(parser: SchemaResourcesHost, graph: SchemaGraphBuil
     registry, document = graph.registry, current_document(parser)
     uri = reference_uri(registry, registry.root_bases.get(document, document), ref)
     urn, anchor = ("", "") if is_url(uri) or is_pointer_fragment(fragment_text(uri)) else split_reference(uri)
-    if registry.location(urn or uri) is None or loads_document(parser, key) or Path(name).is_file():
+    if registry.location(urn or uri) is None or (
+        not parser.untrusted_input and (loads_document(parser, key) or Path(name).is_file())
+    ):
         return None
     location = declared_location(parser, urn or uri, document)
     if not urn or location is None or (resources := graph.known(held := document_part(location)).resources) is None:

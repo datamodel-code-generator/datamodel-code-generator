@@ -17,7 +17,7 @@ input = [
     "tests/data/jsonschema/held_uri_references_subdirectory",
     "tests/data/jsonschema/held_uri_references_unread_mapping",
     "tests/data/jsonschema/held_uri_references_urn",
-    "tests/data/jsonschema/held_uri_references_urn_anchor_twice",
+    "tests/data/jsonschema/held_uri_references_outside", "tests/data/jsonschema/held_uri_references_urn_anchor_twice",
     "tests/data/jsonschema/held_uri_references_urn_bundle",
     "tests/data/jsonschema/local_document_from_remote",
     "tests/data/jsonschema/path_absolute_root_id_refs_parent_traversal",
