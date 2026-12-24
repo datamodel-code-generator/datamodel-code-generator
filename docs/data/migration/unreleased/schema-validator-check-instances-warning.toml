@@ -1,0 +1,13 @@
+[[change]]
+id = "schema-validator-check-instances-warning"
+category = "notice"
+title = "--schema-validator-check-instances warns where it has no effect"
+summary = "The option warns without --generate-schema-validators or --schema-validator-type, and where a --custom-template-dir writes the validators with its own pydantic_v2/schema_runtime_validation_helpers.jinja2. The output is that of a run without the option. Only runs that give the new option can show the warnings."
+refs = ["#8469"]
+source = "release-note"
+kind = "warning"
+action = "warn"
+covers = [
+    "main/jsonschema/schema_validator_check_instances/option_relations[no-schema-validators].stderr.txt",
+    "main/jsonschema/schema_validator_check_instances/option_relations[own-helper-template].stderr.txt",
+]

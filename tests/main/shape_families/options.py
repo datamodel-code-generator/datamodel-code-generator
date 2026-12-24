@@ -66,6 +66,7 @@ ACCEPTANCE: Final = frozenset({
     "read_length_keywords_by_type",
     "read_object_keywords_by_type",
     "read_unevaluated_properties",
+    "schema_validator_check_instances",
     "strict_nullable",
     "strict_types",
     "use_decimal_for_multiple_of",

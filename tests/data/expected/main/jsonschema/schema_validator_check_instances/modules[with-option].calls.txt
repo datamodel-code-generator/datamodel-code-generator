@@ -1,0 +1,3 @@
+base rule: Value error, Expected required property group to be absent
+own rule: Value error, Expected at least one required property group to be present
+both valid: accepted

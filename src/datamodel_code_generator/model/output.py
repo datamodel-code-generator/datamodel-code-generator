@@ -45,6 +45,7 @@ def prepare_output_model_config(  # noqa: PLR0912
     target_pydantic_version: TargetPydanticVersion | None,
     schema_validator_base_class_name: str | None,
     generate_schema_validators: bool,
+    schema_validator_check_instances: bool = False,
     pin_aliases_with_alias_generator: bool,
 ) -> dict[str, Any]:
     """Prepare output configuration while retaining template keys and insertion order.
@@ -93,6 +94,8 @@ def prepare_output_model_config(  # noqa: PLR0912
         extra_template_data[ALL_MODEL]["schema_validator_base_class_name"] = schema_validator_base_class_name
     if generate_schema_validators:
         extra_template_data[ALL_MODEL]["schema_runtime_validation_enabled"] = True
+        if schema_validator_check_instances:
+            extra_template_data[ALL_MODEL]["schema_validator_check_instances"] = True
     return base_config
 
 

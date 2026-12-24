@@ -1,0 +1,3 @@
+base rule: accepted
+own rule: accepted
+both valid: accepted

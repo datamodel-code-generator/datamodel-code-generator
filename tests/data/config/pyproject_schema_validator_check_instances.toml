@@ -1,0 +1,4 @@
+[tool.datamodel-codegen]
+output-model-type = "pydantic_v2.BaseModel"
+generate-schema-validators = true
+schema-validator-check-instances = true

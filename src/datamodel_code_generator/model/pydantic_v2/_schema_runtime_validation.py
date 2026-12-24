@@ -561,6 +561,57 @@ _JSON_EQUALITY_HELPER = """    @classmethod
         return value == expected"""
 
 
+INSTANCES_HELPER = """    @model_validator(mode='before')
+    @classmethod
+    def _validate_json_schema_instances(cls, data: Any) -> Any:
+        if hasattr(data, 'model_dump') and not cls.__pydantic_root_model__:
+            return data
+        rules = ('required_group_rules', 'conditional_bounds', 'unique_items', 'contains', 'required_groups_paths')
+        errors: list[ValueError] = []
+        for form in range(1, 8):
+            if (written := cls._json_schema_written(data, form)) is data:
+                return data
+            try:
+                for rule in rules:
+                    if (validate := getattr(cls, f'_validate_json_schema_{rule}', None)) is not None:
+                        validate(written)
+                return data
+            except ValueError as error:
+                errors.append(error)
+        raise errors[0]
+
+    @classmethod
+    def _json_schema_written(cls, value: Any, form: int) -> Any:
+        if value is None or isinstance(value, (str, int, float)):
+            return value
+        if hasattr(value, 'model_dump'):
+            unset, none, defaults = bool(form & 1), bool(form & 2), bool(form & 4)
+            left_out = {'exclude_unset': unset, 'exclude_none': none, 'exclude_defaults': defaults}
+            try:
+                written = value.model_dump(mode='json', by_alias=True, warnings=False, **left_out)
+            except Exception:  # noqa: BLE001
+                return value
+            return written if isinstance(written, dict) or getattr(value, '__pydantic_root_model__', False) else value
+        if isinstance(value, (list, tuple)):
+            items = [cls._json_schema_written(item, form) for item in value]
+            return value if all(item is held for item, held in zip(items, value, strict=True)) else items
+        if isinstance(value, dict) or isinstance(value, _Mapping):
+            members = {name: cls._json_schema_written(item, form) for name, item in value.items()}
+            return value if all(members[name] is item for name, item in value.items()) else members
+        return value"""
+"""The members of the core helper that run a model's rules once more on an input that holds model instances, each as
+its own ``model_dump`` writes it as JSON (``--schema-validator-check-instances``).
+
+An instance has no one JSON form, so the rules refuse the input only where they refuse each of the forms 1 to 7: a set
+of what is left out, the members that were not given (1), the null ones (2) and the ones equal to their default (4).
+Form 0 is not read: it holds every optional member, so no rule that asks for one would refuse. An input that is itself
+an instance (``from_attributes``) stays unread, except a root model's, whose value it is; so does an instance whose
+``model_dump`` fails (bytes that are no text) or writes no object. The rules on patternProperties, property counts and
+constant types need no second run. Written last in its class, the validator runs before the patternProperties rules
+turn values into instances.
+"""
+
+
 def render_core_rule_helpers(facts: Mapping[str, bool]) -> str:
     """Render the part of the core helper that checks the required-property groups and reads JSON values.
 

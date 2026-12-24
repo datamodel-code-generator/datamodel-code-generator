@@ -26,6 +26,7 @@
 | [`--no-use-type-checking-imports`](#no-use-type-checking-imports) | Keep generated model imports available at runtime when using... |
 | [`--rename-submodules-hidden-by-classes`](#rename-submodules-hidden-by-classes) | Rename a submodule named like a class of its package. |
 | [`--schema-validator-base-class-name`](#schema-validator-base-class-name) | Set the generated shared Pydantic v2 schema runtime validato... |
+| [`--schema-validator-check-instances`](#schema-validator-check-instances) | Check a model instance by the schema rules of the model that... |
 | [`--schema-validator-type`](#schema-validator-type) | Select the schema-derived runtime validator backend. |
 | [`--strict-dotted-module-names`](#strict-dotted-module-names) | Require canonical Python identifiers when inferring dotted m... |
 | [`--treat-dot-as-module`](#treat-dot-as-module) | Treat dots in schema names as module separators. |
@@ -4110,6 +4111,1194 @@ shared base class that owns schema-derived runtime validators. It is only used w
     ```
 
     <!-- fmt: on -->
+
+---
+
+## `--schema-validator-check-instances` {#schema-validator-check-instances}
+
+Check a model instance by the schema rules of the model that holds it.
+
+`--generate-schema-validators` (or `--schema-validator-type pydantic-v2`) writes validators for rules that a type
+cannot express, such as a `not: {required: ...}` beside a `$ref`, `contains` with `maxContains`, or `uniqueItems`. They
+read dicts and JSON text. A value given as an already built model, such as `Order(owner=User(name="a", password="x"))`,
+is not read, except that `uniqueItems` compares such values with `==`. With `--schema-validator-check-instances`, the
+model that holds the instance also checks it, as the JSON that `model_dump(mode="json", by_alias=True)` writes at that
+moment. Dicts and JSON text are checked as before, and the instance itself is kept as it was given.
+
+`model_dump` can leave out the members that were not given (`exclude_unset=True`), the ones that are `None`
+(`exclude_none=True`) and the ones equal to their default (`exclude_defaults=True`). The check reads the JSON of each of
+these and of each combination, and refuses the call only if every one of them breaks a rule. It does not read the JSON
+with all members: there an optional member is always present, as `null`, so a rule that asks for one would never refuse.
+
+Not checked are an instance whose `model_dump` fails, such as one holding bytes that are not text, or returns no dict;
+an instance in a set or a generator; one that `model_construct` puts into a model; and an instance that is itself the
+input of a model (other than a root model), such as an object that a FastAPI endpoint returns for its `response_model`.
+
+The check runs when the outer model is built, or when a field is assigned under `validate_assignment`, so it also
+refuses calls whose final JSON would be valid:
+
+- a member that is only left out when the JSON is written: `order.model_dump(exclude={"owner": {"password"}})`, an
+  `include=`, or FastAPI's `response_model_exclude`, where the endpoint then answers with status 500;
+- a value that changes after the check: `order.owner.password = None`, `order.model_copy(update=...)`, a validator of
+  the field (`before` or `after`, also from `--validators`), or an `after` validator or a serializer of the outer model;
+- an instance of a subclass, or of another class under `from_attributes`, with a member that a rule names: the outer
+  model writes only the members of the field's own type;
+- an instance whose class has its own `model_dump` that writes other members than the outer model does, or ignores the
+  `exclude_...` arguments;
+- `uniqueItems` with instances that differ only in a `format: password` member, which JSON writes as stars;
+- with `--no-alias`, `--serialization-aliases`, or several names for a member in `--aliases`: a rule that asks for a
+  name of the schema that the model does not write;
+- an instance that is valid only with every member written, such as one that has a required member only as the `null`
+  of a member that was not given. Give that `None` yourself and it counts as present.
+
+Clean the object before you put it into the outer model, or leave the option off.
+
+The check writes every held instance as JSON, so building a model from many instances takes several times as long (for
+2,000 small ones about 7 ms instead of 1 ms); dicts and JSON text take up to a quarter longer.
+
+With `--allow-population-by-field-name`, which every dated preset sets, the rules beside a `$ref` and the `contains`
+rules that name members are not generated and a warning says so, so an instance is not checked by them either. Add
+`--no-allow-population-by-field-name` to a preset to generate them.
+
+The option works for `pydantic_v2.BaseModel` output and needs `--generate-schema-validators` or
+`--schema-validator-type`. Without them, or where a `--custom-template-dir` writes the validators with its own
+`pydantic_v2/schema_runtime_validation_helpers.jinja2`, it has no effect and a warning says so. It cannot be used with
+`--use-serialization-alias`. It is experimental, as `--generate-schema-validators` is.
+
+**Option relationships:**
+
+- **Requires:** [`--generate-schema-validators`](template-customization.md#generate-schema-validators) enabled - `--schema-validator-check-instances` has no effect without `--generate-schema-validators` or `--schema-validator-type`.
+- **Conflicts:** [`--use-serialization-alias`](field-customization.md#use-serialization-alias) - `--schema-validator-check-instances` can not be used with `--use-serialization-alias`: the rules then name the Python fields, not the members of the JSON.
+
+!!! tip "Usage"
+
+    ```bash
+    datamodel-codegen --input schema_validator_check_instances.json --generate-schema-validators --schema-validator-check-instances # (1)!
+    ```
+
+    1. :material-arrow-left: `--schema-validator-check-instances` - the option documented here
+
+??? example "Examples"
+
+    **Input Schema:**
+
+    ```json
+    {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Order",
+      "type": "object",
+      "properties": {
+        "owner": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/User"
+            },
+            {
+              "not": {
+                "required": [
+                  "password"
+                ]
+              }
+            }
+          ]
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "contains": {
+            "type": "object",
+            "properties": {
+              "gift": {
+                "const": true
+              }
+            },
+            "required": [
+              "gift"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      },
+      "$defs": {
+        "User": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "password": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "Line": {
+          "type": "object",
+          "properties": {
+            "sku": {
+              "type": "string"
+            },
+            "gift": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "sku"
+          ]
+        }
+      }
+    }
+    ```
+
+    **Output:**
+
+    === "With Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  schema_validator_check_instances.json
+
+        from __future__ import annotations
+
+        import re
+        from collections.abc import Mapping as _Mapping
+        from enum import Enum as _Enum
+        from typing import Any, ClassVar
+
+        from pydantic import BaseModel, model_validator
+
+
+        class _JsonSchemaRuntimeValidationBaseCore(BaseModel):
+            @classmethod
+            def _validate_json_schema_group_rules(
+                cls,
+                data: Any,
+                group_rules: tuple[Any, ...],
+                conditional_rules: tuple[Any, ...],
+            ) -> None:
+                if not (isinstance(data, dict) or isinstance(data, _Mapping)):
+                    return
+                for keyword, groups in group_rules:
+                    present = sum(
+                        all(any(name in data for name in names) for names in group)
+                        for group in groups
+                    )
+                    if keyword == 'oneOf' and present != 1:
+                        raise ValueError(
+                            'Expected exactly one required property group to be present'
+                        )
+                    if keyword == 'anyOf' and not present:
+                        raise ValueError(
+                            'Expected at least one required property group to be present'
+                        )
+                    if keyword == 'not' and present:
+                        raise ValueError('Expected required property group to be absent')
+                    if keyword == 'required' and present != len(groups):
+                        raise ValueError('Required properties are missing')
+                    if keyword == 'conditional' and present != len(groups):
+                        raise ValueError('Conditional required properties are missing')
+                for rule in conditional_rules:
+                    branch = (
+                        'then'
+                        if cls._json_schema_condition_matches(data, rule['condition'])
+                        else 'else'
+                    )
+                    cls._validate_json_schema_group_rules(
+                        data,
+                        (
+                            ('conditional', rule[f'{branch}_required_groups']),
+                            *rule.get(f'{branch}_group_rules', ()),
+                        ),
+                        (),
+                    )
+
+            @classmethod
+            def _json_schema_json_value(cls, value: Any) -> Any:
+                if isinstance(value, _Enum):
+                    return cls._json_schema_json_value(value.value)
+                if isinstance(value, (list, tuple)):
+                    return type(value)(cls._json_schema_json_value(item) for item in value)
+                if isinstance(value, dict) or isinstance(value, _Mapping):
+                    return {
+                        key: cls._json_schema_json_value(item) for key, item in value.items()
+                    }
+                return value
+
+            @classmethod
+            def _json_schema_conditional_any(cls, value: Any, expected: Any) -> bool:
+                value = cls._json_schema_json_value(value)
+                return any(cls._json_schema_conditional_equal(value, item) for item in expected)
+
+            @classmethod
+            def _json_schema_conditional_equal(cls, value: Any, expected: Any) -> bool:
+                match expected:
+                    case bool():
+                        return isinstance(value, bool) and value == expected
+                    case int() | float():
+                        return not isinstance(value, bool) and value == expected
+                    case dict():
+                        return (
+                            (isinstance(value, dict) or isinstance(value, _Mapping))
+                            and len(value) == len(expected)
+                            and all(
+                                key in value
+                                and cls._json_schema_conditional_equal(value[key], item)
+                                for key, item in expected.items()
+                            )
+                        )
+                    case list():
+                        return (
+                            isinstance(value, list)
+                            and len(value) == len(expected)
+                            and all(
+                                cls._json_schema_conditional_equal(item, other)
+                                for item, other in zip(value, expected, strict=True)
+                            )
+                        )
+                return value == expected
+
+            @model_validator(mode='before')
+            @classmethod
+            def _validate_json_schema_instances(cls, data: Any) -> Any:
+                if hasattr(data, 'model_dump') and not cls.__pydantic_root_model__:
+                    return data
+                rules = (
+                    'required_group_rules',
+                    'conditional_bounds',
+                    'unique_items',
+                    'contains',
+                    'required_groups_paths',
+                )
+                errors: list[ValueError] = []
+                for form in range(1, 8):
+                    if (written := cls._json_schema_written(data, form)) is data:
+                        return data
+                    try:
+                        for rule in rules:
+                            if (
+                                validate := getattr(cls, f'_validate_json_schema_{rule}', None)
+                            ) is not None:
+                                validate(written)
+                        return data
+                    except ValueError as error:
+                        errors.append(error)
+                raise errors[0]
+
+            @classmethod
+            def _json_schema_written(cls, value: Any, form: int) -> Any:
+                if value is None or isinstance(value, (str, int, float)):
+                    return value
+                if hasattr(value, 'model_dump'):
+                    unset, none, defaults = bool(form & 1), bool(form & 2), bool(form & 4)
+                    left_out = {
+                        'exclude_unset': unset,
+                        'exclude_none': none,
+                        'exclude_defaults': defaults,
+                    }
+                    try:
+                        written = value.model_dump(
+                            mode='json', by_alias=True, warnings=False, **left_out
+                        )
+                    except Exception:  # noqa: BLE001
+                        return value
+                    return (
+                        written
+                        if isinstance(written, dict)
+                        or getattr(value, '__pydantic_root_model__', False)
+                        else value
+                    )
+                if isinstance(value, (list, tuple)):
+                    items = [cls._json_schema_written(item, form) for item in value]
+                    return (
+                        value
+                        if all(item is held for item, held in zip(items, value, strict=True))
+                        else items
+                    )
+                if isinstance(value, dict) or isinstance(value, _Mapping):
+                    members = {
+                        name: cls._json_schema_written(item, form)
+                        for name, item in value.items()
+                    }
+                    return (
+                        value
+                        if all(members[name] is item for name, item in value.items())
+                        else members
+                    )
+                return value
+
+
+        class _JsonSchemaRuntimeValidationBaseCoreContains(
+            _JsonSchemaRuntimeValidationBaseCore
+        ):
+            __json_schema_contains__: ClassVar[tuple[tuple[object, ...], ...]] = ()
+
+            @model_validator(mode='before')
+            @classmethod
+            def _validate_json_schema_contains(cls, data: Any) -> Any:
+                for path, counts in cls.__json_schema_contains__:
+                    cls._validate_json_schema_contains_path(data, path, 0, counts)
+                return data
+
+            @classmethod
+            def _validate_json_schema_contains_path(
+                cls,
+                value: Any,
+                path: tuple[object, ...],
+                position: int,
+                counts: tuple[object, ...],
+            ) -> None:
+                if position == len(path):
+                    if not isinstance(value, (list, tuple)):
+                        return
+                    matcher, min_contains, max_contains, refs = counts
+                    matches = [
+                        cls._json_schema_contains_matches(item, matcher, refs) for item in value
+                    ]
+                    if (
+                        min_contains is not None
+                        and len(matches) - matches.count(False) < min_contains
+                    ):
+                        raise ValueError(
+                            f'Expected at least {min_contains} items to match contains'
+                        )
+                    if max_contains is not None and matches.count(True) > max_contains:
+                        raise ValueError(
+                            f'Expected at most {max_contains} items to match contains'
+                        )
+                    return
+
+                match path[position]:
+                    case None:
+                        if not isinstance(value, (list, tuple)):
+                            return
+                        for item in value:
+                            cls._validate_json_schema_contains_path(
+                                item, path, position + 1, counts
+                            )
+                    case ('__json_schema_array_tail__', int() as start):
+                        if not isinstance(value, (list, tuple)):
+                            return
+                        for item in value[start:]:
+                            cls._validate_json_schema_contains_path(
+                                item, path, position + 1, counts
+                            )
+                    case int() as index:
+                        if isinstance(value, (list, tuple)) and index < len(value):
+                            cls._validate_json_schema_contains_path(
+                                value[index], path, position + 1, counts
+                            )
+                    case '__json_schema_mapping_values__':
+                        if not (isinstance(value, dict) or isinstance(value, _Mapping)):
+                            return
+                        for item in value.values():
+                            cls._validate_json_schema_contains_path(
+                                item, path, position + 1, counts
+                            )
+                    case ('__json_schema_mapping_pattern_values__', str() as pattern, None):
+                        if not (isinstance(value, dict) or isinstance(value, _Mapping)):
+                            return
+                        for name, item in value.items():
+                            if re.search(pattern, name):
+                                cls._validate_json_schema_contains_path(
+                                    item, path, position + 1, counts
+                                )
+                    case (
+                        '__json_schema_mapping_additional_values__',
+                        tuple() as declared_name_groups,
+                        tuple() as patterns,
+                    ):
+                        if not (isinstance(value, dict) or isinstance(value, _Mapping)):
+                            return
+                        declared_names = {
+                            next((name for name in names if name in value), None)
+                            for names in declared_name_groups
+                        }
+                        for name, item in value.items():
+                            if name in declared_names or any(
+                                re.search(pattern, name) for pattern in patterns
+                            ):
+                                continue
+                            cls._validate_json_schema_contains_path(
+                                item, path, position + 1, counts
+                            )
+                    case tuple() as input_names:
+                        if not (isinstance(value, dict) or isinstance(value, _Mapping)):
+                            return
+                        for name in input_names:
+                            if name in value:
+                                cls._validate_json_schema_contains_path(
+                                    value[name], path, position + 1, counts
+                                )
+                                return
+
+            @classmethod
+            def _json_schema_contains_matches(
+                cls, item: Any, matcher: tuple[tuple[str, Any], ...], refs: tuple[Any, ...]
+            ) -> bool | None:
+                item = cls._json_schema_json_value(item)
+                if not cls._json_schema_contains_has_kind(item):
+                    return None
+                return cls._json_schema_contains_match(item, matcher, refs)
+
+            @classmethod
+            def _json_schema_contains_has_kind(cls, value: Any) -> bool:
+                return value is None or isinstance(
+                    value, (bool, int, float, str, list, tuple, dict, _Mapping)
+                )
+
+            @classmethod
+            def _json_schema_contains_is_json(cls, value: Any) -> bool:
+                if value is None or isinstance(value, (bool, int, float, str)):
+                    return True
+                if isinstance(value, list):
+                    return all(cls._json_schema_contains_is_json(item) for item in value)
+                if isinstance(value, dict):
+                    return all(
+                        isinstance(name, str) and cls._json_schema_contains_is_json(item)
+                        for name, item in value.items()
+                    )
+                return False
+
+            @classmethod
+            def _json_schema_contains_all(cls, outcomes: list[bool | None]) -> bool | None:
+                if False in outcomes:
+                    return False
+                return None if None in outcomes else True
+
+            @classmethod
+            def _json_schema_contains_match(
+                cls, item: Any, matcher: Any, refs: tuple[Any, ...]
+            ) -> bool | None:
+                if isinstance(matcher, bool):
+                    return matcher
+                return cls._json_schema_contains_all(
+                    [
+                        cls._json_schema_contains_keyword(item, keyword, expected, refs)
+                        for keyword, expected in matcher
+                    ]
+                )
+
+            @classmethod
+            def _json_schema_contains_keyword(
+                cls, item: Any, keyword: str, expected: Any, refs: tuple[Any, ...]
+            ) -> bool | None:
+                number = isinstance(item, (int, float)) and not isinstance(item, bool)
+                string = isinstance(item, str)
+                mapping = isinstance(item, dict)
+                match keyword:
+                    case '$ref':
+                        return cls._json_schema_contains_match(item, refs[expected], refs)
+                    case 'allOf':
+                        return cls._json_schema_contains_all(
+                            [
+                                cls._json_schema_contains_match(item, schema, refs)
+                                for schema in expected
+                            ]
+                        )
+                    case _ if not cls._json_schema_contains_has_kind(item):
+                        return None
+                    case 'type':
+                        return any(
+                            (name == 'null' and item is None)
+                            or (name == 'boolean' and isinstance(item, bool))
+                            or (
+                                name == 'integer'
+                                and number
+                                and (isinstance(item, int) or item.is_integer())
+                            )
+                            or (name == 'number' and number)
+                            or (name == 'string' and string)
+                            or (name == 'array' and isinstance(item, (list, tuple)))
+                            or (
+                                name == 'object'
+                                and (isinstance(item, dict) or isinstance(item, _Mapping))
+                            )
+                            for name in expected
+                        )
+                    case 'const' | 'enum' if not cls._json_schema_contains_is_json(item):
+                        return None
+                    case 'const':
+                        return cls._json_schema_conditional_equal(item, expected)
+                    case 'enum':
+                        return any(
+                            cls._json_schema_conditional_equal(item, value)
+                            for value in expected
+                        )
+                    case 'pattern' | 'minLength' | 'maxLength' if string:
+                        return not (
+                            (keyword == 'pattern' and not re.search(expected, item))
+                            or (keyword == 'minLength' and len(item) < expected)
+                            or (keyword == 'maxLength' and len(item) > expected)
+                        )
+                    case (
+                        'minimum'
+                        | 'exclusiveMinimum'
+                        | 'maximum'
+                        | 'exclusiveMaximum'
+                        | 'multipleOf'
+                    ) if number:
+                        return not (
+                            (keyword == 'minimum' and item < expected)
+                            or (keyword == 'exclusiveMinimum' and item <= expected)
+                            or (keyword == 'maximum' and item > expected)
+                            or (keyword == 'exclusiveMaximum' and item >= expected)
+                            or (
+                                keyword == 'multipleOf'
+                                and (
+                                    not (item / expected).is_integer()
+                                    if isinstance(expected, float)
+                                    else item % expected != 0
+                                )
+                            )
+                        )
+                    case 'required' if mapping:
+                        return all(name in item for name in expected)
+                    case 'properties' if mapping:
+                        return cls._json_schema_contains_all(
+                            [
+                                cls._json_schema_contains_match(item[name], schema, refs)
+                                for name, schema in expected
+                                if name in item
+                            ]
+                        )
+                    case 'additionalProperties' if mapping:
+                        declared_names, schema = expected
+                        return cls._json_schema_contains_all(
+                            [
+                                (
+                                    cls._json_schema_contains_match(value, schema, refs)
+                                    if isinstance(name, str)
+                                    else None
+                                )
+                                for name, value in item.items()
+                                if name not in declared_names
+                            ]
+                        )
+                    case 'minProperties' | 'maxProperties' if mapping:
+                        return not (
+                            (keyword == 'minProperties' and len(item) < expected)
+                            or (keyword == 'maxProperties' and len(item) > expected)
+                        )
+                return True
+
+
+        class _JsonSchemaRuntimeValidationBase(_JsonSchemaRuntimeValidationBaseCoreContains):
+            __json_schema_required_groups_paths__: ClassVar[tuple[tuple[object, ...], ...]] = ()
+
+            @model_validator(mode='before')
+            @classmethod
+            def _validate_json_schema_required_groups_paths(cls, data: Any) -> Any:
+                for path, rules in cls.__json_schema_required_groups_paths__:
+                    cls._validate_json_schema_required_groups_paths_path(data, path, 0, rules)
+                return data
+
+            @classmethod
+            def _validate_json_schema_required_groups_paths_path(
+                cls,
+                value: Any,
+                path: tuple[object, ...],
+                position: int,
+                rules: tuple[object, ...],
+            ) -> None:
+                if position == len(path):
+                    cls._validate_json_schema_group_rules(value, *rules)
+                    return
+
+                match path[position]:
+                    case None:
+                        if not isinstance(value, (list, tuple)):
+                            return
+                        for item in value:
+                            cls._validate_json_schema_required_groups_paths_path(
+                                item, path, position + 1, rules
+                            )
+                    case ('__json_schema_array_tail__', int() as start):
+                        if not isinstance(value, (list, tuple)):
+                            return
+                        for item in value[start:]:
+                            cls._validate_json_schema_required_groups_paths_path(
+                                item, path, position + 1, rules
+                            )
+                    case int() as index:
+                        if isinstance(value, (list, tuple)) and index < len(value):
+                            cls._validate_json_schema_required_groups_paths_path(
+                                value[index], path, position + 1, rules
+                            )
+                    case '__json_schema_mapping_values__':
+                        if not (isinstance(value, dict) or isinstance(value, _Mapping)):
+                            return
+                        for item in value.values():
+                            cls._validate_json_schema_required_groups_paths_path(
+                                item, path, position + 1, rules
+                            )
+                    case ('__json_schema_mapping_pattern_values__', str() as pattern, None):
+                        if not (isinstance(value, dict) or isinstance(value, _Mapping)):
+                            return
+                        for name, item in value.items():
+                            if re.search(pattern, name):
+                                cls._validate_json_schema_required_groups_paths_path(
+                                    item, path, position + 1, rules
+                                )
+                    case (
+                        '__json_schema_mapping_additional_values__',
+                        tuple() as declared_name_groups,
+                        tuple() as patterns,
+                    ):
+                        if not (isinstance(value, dict) or isinstance(value, _Mapping)):
+                            return
+                        declared_names = {
+                            next((name for name in names if name in value), None)
+                            for names in declared_name_groups
+                        }
+                        for name, item in value.items():
+                            if name in declared_names or any(
+                                re.search(pattern, name) for pattern in patterns
+                            ):
+                                continue
+                            cls._validate_json_schema_required_groups_paths_path(
+                                item, path, position + 1, rules
+                            )
+                    case tuple() as input_names:
+                        if not (isinstance(value, dict) or isinstance(value, _Mapping)):
+                            return
+                        for name in input_names:
+                            if name in value:
+                                cls._validate_json_schema_required_groups_paths_path(
+                                    value[name], path, position + 1, rules
+                                )
+                                return
+
+
+        class User(BaseModel):
+            name: str
+            password: str | None = None
+
+
+        class Line(BaseModel):
+            sku: str
+            gift: bool | None = None
+
+
+        class Order(_JsonSchemaRuntimeValidationBase):
+            __json_schema_contains__: ClassVar[tuple[tuple[object, ...], ...]] = (
+                (
+                    (('lines',),),
+                    (
+                        (
+                            ('type', ('object',)),
+                            ('required', ('gift',)),
+                            ('properties', (('gift', (('const', True),)),)),
+                        ),
+                        None,
+                        1,
+                        (),
+                    ),
+                ),
+            )
+
+            __json_schema_required_groups_paths__: ClassVar[tuple[tuple[object, ...], ...]] = (
+                ((('owner',),), ((('not', ((('password',),),)),), ())),
+            )
+
+            owner: User | None = None
+            lines: list[Line] | None = None
+        ```
+
+        <!-- fmt: on -->
+
+    === "Without Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  schema_validator_check_instances.json
+
+        from __future__ import annotations
+
+        import re
+        from collections.abc import Mapping as _Mapping
+        from enum import Enum as _Enum
+        from typing import Any, ClassVar
+
+        from pydantic import BaseModel, model_validator
+
+
+        class _JsonSchemaRuntimeValidationBaseCore(BaseModel):
+            @classmethod
+            def _validate_json_schema_group_rules(
+                cls,
+                data: Any,
+                group_rules: tuple[Any, ...],
+                conditional_rules: tuple[Any, ...],
+            ) -> None:
+                if not (isinstance(data, dict) or isinstance(data, _Mapping)):
+                    return
+                for keyword, groups in group_rules:
+                    present = sum(
+                        all(any(name in data for name in names) for names in group)
+                        for group in groups
+                    )
+                    if keyword == 'oneOf' and present != 1:
+                        raise ValueError(
+                            'Expected exactly one required property group to be present'
+                        )
+                    if keyword == 'anyOf' and not present:
+                        raise ValueError(
+                            'Expected at least one required property group to be present'
+                        )
+                    if keyword == 'not' and present:
+                        raise ValueError('Expected required property group to be absent')
+                    if keyword == 'required' and present != len(groups):
+                        raise ValueError('Required properties are missing')
+                    if keyword == 'conditional' and present != len(groups):
+                        raise ValueError('Conditional required properties are missing')
+                for rule in conditional_rules:
+                    branch = (
+                        'then'
+                        if cls._json_schema_condition_matches(data, rule['condition'])
+                        else 'else'
+                    )
+                    cls._validate_json_schema_group_rules(
+                        data,
+                        (
+                            ('conditional', rule[f'{branch}_required_groups']),
+                            *rule.get(f'{branch}_group_rules', ()),
+                        ),
+                        (),
+                    )
+
+            @classmethod
+            def _json_schema_json_value(cls, value: Any) -> Any:
+                if isinstance(value, _Enum):
+                    return cls._json_schema_json_value(value.value)
+                if isinstance(value, (list, tuple)):
+                    return type(value)(cls._json_schema_json_value(item) for item in value)
+                if isinstance(value, dict) or isinstance(value, _Mapping):
+                    return {
+                        key: cls._json_schema_json_value(item) for key, item in value.items()
+                    }
+                return value
+
+            @classmethod
+            def _json_schema_conditional_any(cls, value: Any, expected: Any) -> bool:
+                value = cls._json_schema_json_value(value)
+                return any(cls._json_schema_conditional_equal(value, item) for item in expected)
+
+            @classmethod
+            def _json_schema_conditional_equal(cls, value: Any, expected: Any) -> bool:
+                match expected:
+                    case bool():
+                        return isinstance(value, bool) and value == expected
+                    case int() | float():
+                        return not isinstance(value, bool) and value == expected
+                    case dict():
+                        return (
+                            (isinstance(value, dict) or isinstance(value, _Mapping))
+                            and len(value) == len(expected)
+                            and all(
+                                key in value
+                                and cls._json_schema_conditional_equal(value[key], item)
+                                for key, item in expected.items()
+                            )
+                        )
+                    case list():
+                        return (
+                            isinstance(value, list)
+                            and len(value) == len(expected)
+                            and all(
+                                cls._json_schema_conditional_equal(item, other)
+                                for item, other in zip(value, expected, strict=True)
+                            )
+                        )
+                return value == expected
+
+
+        class _JsonSchemaRuntimeValidationBaseCoreContains(
+            _JsonSchemaRuntimeValidationBaseCore
+        ):
+            __json_schema_contains__: ClassVar[tuple[tuple[object, ...], ...]] = ()
+
+            @model_validator(mode='before')
+            @classmethod
+            def _validate_json_schema_contains(cls, data: Any) -> Any:
+                for path, counts in cls.__json_schema_contains__:
+                    cls._validate_json_schema_contains_path(data, path, 0, counts)
+                return data
+
+            @classmethod
+            def _validate_json_schema_contains_path(
+                cls,
+                value: Any,
+                path: tuple[object, ...],
+                position: int,
+                counts: tuple[object, ...],
+            ) -> None:
+                if position == len(path):
+                    if not isinstance(value, (list, tuple)):
+                        return
+                    matcher, min_contains, max_contains, refs = counts
+                    matches = [
+                        cls._json_schema_contains_matches(item, matcher, refs) for item in value
+                    ]
+                    if (
+                        min_contains is not None
+                        and len(matches) - matches.count(False) < min_contains
+                    ):
+                        raise ValueError(
+                            f'Expected at least {min_contains} items to match contains'
+                        )
+                    if max_contains is not None and matches.count(True) > max_contains:
+                        raise ValueError(
+                            f'Expected at most {max_contains} items to match contains'
+                        )
+                    return
+
+                match path[position]:
+                    case None:
+                        if not isinstance(value, (list, tuple)):
+                            return
+                        for item in value:
+                            cls._validate_json_schema_contains_path(
+                                item, path, position + 1, counts
+                            )
+                    case ('__json_schema_array_tail__', int() as start):
+                        if not isinstance(value, (list, tuple)):
+                            return
+                        for item in value[start:]:
+                            cls._validate_json_schema_contains_path(
+                                item, path, position + 1, counts
+                            )
+                    case int() as index:
+                        if isinstance(value, (list, tuple)) and index < len(value):
+                            cls._validate_json_schema_contains_path(
+                                value[index], path, position + 1, counts
+                            )
+                    case '__json_schema_mapping_values__':
+                        if not (isinstance(value, dict) or isinstance(value, _Mapping)):
+                            return
+                        for item in value.values():
+                            cls._validate_json_schema_contains_path(
+                                item, path, position + 1, counts
+                            )
+                    case ('__json_schema_mapping_pattern_values__', str() as pattern, None):
+                        if not (isinstance(value, dict) or isinstance(value, _Mapping)):
+                            return
+                        for name, item in value.items():
+                            if re.search(pattern, name):
+                                cls._validate_json_schema_contains_path(
+                                    item, path, position + 1, counts
+                                )
+                    case (
+                        '__json_schema_mapping_additional_values__',
+                        tuple() as declared_name_groups,
+                        tuple() as patterns,
+                    ):
+                        if not (isinstance(value, dict) or isinstance(value, _Mapping)):
+                            return
+                        declared_names = {
+                            next((name for name in names if name in value), None)
+                            for names in declared_name_groups
+                        }
+                        for name, item in value.items():
+                            if name in declared_names or any(
+                                re.search(pattern, name) for pattern in patterns
+                            ):
+                                continue
+                            cls._validate_json_schema_contains_path(
+                                item, path, position + 1, counts
+                            )
+                    case tuple() as input_names:
+                        if not (isinstance(value, dict) or isinstance(value, _Mapping)):
+                            return
+                        for name in input_names:
+                            if name in value:
+                                cls._validate_json_schema_contains_path(
+                                    value[name], path, position + 1, counts
+                                )
+                                return
+
+            @classmethod
+            def _json_schema_contains_matches(
+                cls, item: Any, matcher: tuple[tuple[str, Any], ...], refs: tuple[Any, ...]
+            ) -> bool | None:
+                item = cls._json_schema_json_value(item)
+                if not cls._json_schema_contains_has_kind(item):
+                    return None
+                return cls._json_schema_contains_match(item, matcher, refs)
+
+            @classmethod
+            def _json_schema_contains_has_kind(cls, value: Any) -> bool:
+                return value is None or isinstance(
+                    value, (bool, int, float, str, list, tuple, dict, _Mapping)
+                )
+
+            @classmethod
+            def _json_schema_contains_is_json(cls, value: Any) -> bool:
+                if value is None or isinstance(value, (bool, int, float, str)):
+                    return True
+                if isinstance(value, list):
+                    return all(cls._json_schema_contains_is_json(item) for item in value)
+                if isinstance(value, dict):
+                    return all(
+                        isinstance(name, str) and cls._json_schema_contains_is_json(item)
+                        for name, item in value.items()
+                    )
+                return False
+
+            @classmethod
+            def _json_schema_contains_all(cls, outcomes: list[bool | None]) -> bool | None:
+                if False in outcomes:
+                    return False
+                return None if None in outcomes else True
+
+            @classmethod
+            def _json_schema_contains_match(
+                cls, item: Any, matcher: Any, refs: tuple[Any, ...]
+            ) -> bool | None:
+                if isinstance(matcher, bool):
+                    return matcher
+                return cls._json_schema_contains_all(
+                    [
+                        cls._json_schema_contains_keyword(item, keyword, expected, refs)
+                        for keyword, expected in matcher
+                    ]
+                )
+
+            @classmethod
+            def _json_schema_contains_keyword(
+                cls, item: Any, keyword: str, expected: Any, refs: tuple[Any, ...]
+            ) -> bool | None:
+                number = isinstance(item, (int, float)) and not isinstance(item, bool)
+                string = isinstance(item, str)
+                mapping = isinstance(item, dict)
+                match keyword:
+                    case '$ref':
+                        return cls._json_schema_contains_match(item, refs[expected], refs)
+                    case 'allOf':
+                        return cls._json_schema_contains_all(
+                            [
+                                cls._json_schema_contains_match(item, schema, refs)
+                                for schema in expected
+                            ]
+                        )
+                    case _ if not cls._json_schema_contains_has_kind(item):
+                        return None
+                    case 'type':
+                        return any(
+                            (name == 'null' and item is None)
+                            or (name == 'boolean' and isinstance(item, bool))
+                            or (
+                                name == 'integer'
+                                and number
+                                and (isinstance(item, int) or item.is_integer())
+                            )
+                            or (name == 'number' and number)
+                            or (name == 'string' and string)
+                            or (name == 'array' and isinstance(item, (list, tuple)))
+                            or (
+                                name == 'object'
+                                and (isinstance(item, dict) or isinstance(item, _Mapping))
+                            )
+                            for name in expected
+                        )
+                    case 'const' | 'enum' if not cls._json_schema_contains_is_json(item):
+                        return None
+                    case 'const':
+                        return cls._json_schema_conditional_equal(item, expected)
+                    case 'enum':
+                        return any(
+                            cls._json_schema_conditional_equal(item, value)
+                            for value in expected
+                        )
+                    case 'pattern' | 'minLength' | 'maxLength' if string:
+                        return not (
+                            (keyword == 'pattern' and not re.search(expected, item))
+                            or (keyword == 'minLength' and len(item) < expected)
+                            or (keyword == 'maxLength' and len(item) > expected)
+                        )
+                    case (
+                        'minimum'
+                        | 'exclusiveMinimum'
+                        | 'maximum'
+                        | 'exclusiveMaximum'
+                        | 'multipleOf'
+                    ) if number:
+                        return not (
+                            (keyword == 'minimum' and item < expected)
+                            or (keyword == 'exclusiveMinimum' and item <= expected)
+                            or (keyword == 'maximum' and item > expected)
+                            or (keyword == 'exclusiveMaximum' and item >= expected)
+                            or (
+                                keyword == 'multipleOf'
+                                and (
+                                    not (item / expected).is_integer()
+                                    if isinstance(expected, float)
+                                    else item % expected != 0
+                                )
+                            )
+                        )
+                    case 'required' if mapping:
+                        return all(name in item for name in expected)
+                    case 'properties' if mapping:
+                        return cls._json_schema_contains_all(
+                            [
+                                cls._json_schema_contains_match(item[name], schema, refs)
+                                for name, schema in expected
+                                if name in item
+                            ]
+                        )
+                    case 'additionalProperties' if mapping:
+                        declared_names, schema = expected
+                        return cls._json_schema_contains_all(
+                            [
+                                (
+                                    cls._json_schema_contains_match(value, schema, refs)
+                                    if isinstance(name, str)
+                                    else None
+                                )
+                                for name, value in item.items()
+                                if name not in declared_names
+                            ]
+                        )
+                    case 'minProperties' | 'maxProperties' if mapping:
+                        return not (
+                            (keyword == 'minProperties' and len(item) < expected)
+                            or (keyword == 'maxProperties' and len(item) > expected)
+                        )
+                return True
+
+
+        class _JsonSchemaRuntimeValidationBase(_JsonSchemaRuntimeValidationBaseCoreContains):
+            __json_schema_required_groups_paths__: ClassVar[tuple[tuple[object, ...], ...]] = ()
+
+            @model_validator(mode='before')
+            @classmethod
+            def _validate_json_schema_required_groups_paths(cls, data: Any) -> Any:
+                for path, rules in cls.__json_schema_required_groups_paths__:
+                    cls._validate_json_schema_required_groups_paths_path(data, path, 0, rules)
+                return data
+
+            @classmethod
+            def _validate_json_schema_required_groups_paths_path(
+                cls,
+                value: Any,
+                path: tuple[object, ...],
+                position: int,
+                rules: tuple[object, ...],
+            ) -> None:
+                if position == len(path):
+                    cls._validate_json_schema_group_rules(value, *rules)
+                    return
+
+                match path[position]:
+                    case None:
+                        if not isinstance(value, (list, tuple)):
+                            return
+                        for item in value:
+                            cls._validate_json_schema_required_groups_paths_path(
+                                item, path, position + 1, rules
+                            )
+                    case ('__json_schema_array_tail__', int() as start):
+                        if not isinstance(value, (list, tuple)):
+                            return
+                        for item in value[start:]:
+                            cls._validate_json_schema_required_groups_paths_path(
+                                item, path, position + 1, rules
+                            )
+                    case int() as index:
+                        if isinstance(value, (list, tuple)) and index < len(value):
+                            cls._validate_json_schema_required_groups_paths_path(
+                                value[index], path, position + 1, rules
+                            )
+                    case '__json_schema_mapping_values__':
+                        if not (isinstance(value, dict) or isinstance(value, _Mapping)):
+                            return
+                        for item in value.values():
+                            cls._validate_json_schema_required_groups_paths_path(
+                                item, path, position + 1, rules
+                            )
+                    case ('__json_schema_mapping_pattern_values__', str() as pattern, None):
+                        if not (isinstance(value, dict) or isinstance(value, _Mapping)):
+                            return
+                        for name, item in value.items():
+                            if re.search(pattern, name):
+                                cls._validate_json_schema_required_groups_paths_path(
+                                    item, path, position + 1, rules
+                                )
+                    case (
+                        '__json_schema_mapping_additional_values__',
+                        tuple() as declared_name_groups,
+                        tuple() as patterns,
+                    ):
+                        if not (isinstance(value, dict) or isinstance(value, _Mapping)):
+                            return
+                        declared_names = {
+                            next((name for name in names if name in value), None)
+                            for names in declared_name_groups
+                        }
+                        for name, item in value.items():
+                            if name in declared_names or any(
+                                re.search(pattern, name) for pattern in patterns
+                            ):
+                                continue
+                            cls._validate_json_schema_required_groups_paths_path(
+                                item, path, position + 1, rules
+                            )
+                    case tuple() as input_names:
+                        if not (isinstance(value, dict) or isinstance(value, _Mapping)):
+                            return
+                        for name in input_names:
+                            if name in value:
+                                cls._validate_json_schema_required_groups_paths_path(
+                                    value[name], path, position + 1, rules
+                                )
+                                return
+
+
+        class User(BaseModel):
+            name: str
+            password: str | None = None
+
+
+        class Line(BaseModel):
+            sku: str
+            gift: bool | None = None
+
+
+        class Order(_JsonSchemaRuntimeValidationBase):
+            __json_schema_contains__: ClassVar[tuple[tuple[object, ...], ...]] = (
+                (
+                    (('lines',),),
+                    (
+                        (
+                            ('type', ('object',)),
+                            ('required', ('gift',)),
+                            ('properties', (('gift', (('const', True),)),)),
+                        ),
+                        None,
+                        1,
+                        (),
+                    ),
+                ),
+            )
+
+            __json_schema_required_groups_paths__: ClassVar[tuple[tuple[object, ...], ...]] = (
+                ((('owner',),), ((('not', ((('password',),),)),), ())),
+            )
+
+            owner: User | None = None
+            lines: list[Line] | None = None
+        ```
+
+        <!-- fmt: on -->
 
 ---
 

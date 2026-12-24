@@ -159,6 +159,7 @@ reviewed-safe rename_submodules_hidden_by_classes
 reviewed-safe reuse_model
 reviewed-safe reuse_scope
 reviewed-safe schema_validator_base_class_name
+reviewed-safe schema_validator_check_instances
 reviewed-safe serialization_aliases
 reviewed-safe set_default_enum_member
 reviewed-safe shared_module_name

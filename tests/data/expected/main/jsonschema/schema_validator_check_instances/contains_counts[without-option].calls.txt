@@ -1,0 +1,6 @@
+two matches (valid in 0 of 7 forms): accepted
+two matches in a tuple (valid in 0 of 7 forms): accepted
+an instance beside a dict (valid in 0 of 7 forms): accepted
+one match (valid in 7 of 7 forms): accepted
+no match for minContains (valid in 0 of 7 forms): accepted
+a match for minContains (valid in 7 of 7 forms): accepted

@@ -1,0 +1,9 @@
+unset member (valid in 7 of 7 forms): accepted
+explicit None (valid in 6 of 7 forms): accepted
+a default the rule needs (valid in 1 of 7 forms): accepted
+another value than the default (valid in 0 of 7 forms): Value error, Expected at least 1 items to match contains
+an unset default beside an explicit None (valid in 5 of 7 forms): accepted
+an unset default and an explicit None in two (valid in 5 of 7 forms): accepted
+a given default (valid in 4 of 7 forms): accepted
+a given default beside an explicit None (valid in 4 of 7 forms): accepted
+a value beside an unset default (valid in 0 of 7 forms): Value error, Expected required property group to be absent

@@ -1,0 +1,5 @@
+an account for a viewer: Viewer(name='a', note=None)
+accounts for a list of viewers: [Viewer(name='a', note=None)]
+an account in a dict: {'viewer': Viewer(name='a', note=None)}
+an account in another class: Page(viewer=Viewer(name='a', note=None))
+a dict for a viewer: Value error, Expected required property group to be absent

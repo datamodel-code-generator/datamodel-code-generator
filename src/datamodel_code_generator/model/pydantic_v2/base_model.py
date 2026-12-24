@@ -126,7 +126,10 @@ from datamodel_code_generator.model.pydantic_v2._config import (
 from datamodel_code_generator.model.pydantic_v2._output_context import (
     ANNOTATED_CONSTRAINTS_CONTEXT as _ANNOTATED_CONSTRAINTS_CONTEXT,
 )
-from datamodel_code_generator.model.pydantic_v2._schema_runtime_validation import render_core_rule_helpers
+from datamodel_code_generator.model.pydantic_v2._schema_runtime_validation import (
+    INSTANCES_HELPER,
+    render_core_rule_helpers,
+)
 from datamodel_code_generator.model.pydantic_v2.imports import (
     IMPORT_ALIAS_CHOICES,
     IMPORT_ALIAS_GENERATOR_TO_CAMEL,
@@ -1789,13 +1792,13 @@ def _python_layer_rules(runtime_validation: SchemaRuntimeValidation) -> tuple[bo
     )
 
 
-def _join_core_helper(template_text: str, rule_helpers: str) -> str:
+def _join_core_helper(template_text: str, rule_helpers: str, instances_helper: str) -> str:
     """Return the built-in core helper with the part ``render_core_rule_helpers`` writes first in its class.
 
     The part goes right after the class header: Pydantic runs the before validators of a class from the last one
     written, so its group checks read the values the template's patternProperties rules coerce.
     """
-    text = template_text.rstrip()
+    text = template_text.rstrip() + instances_helper
     if not rule_helpers:
         return text
     header, _, body = text.partition("\n")
@@ -3448,10 +3451,15 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
         template_facts, rule_facts = _core_helper_facts(runtime_validations, custom_helper=custom_helper)
         context: dict[str, Any] = {"schema_runtime_validation_base_class_name": base_class_name, **template_facts}
         rule_helpers = render_core_rule_helpers(rule_facts)
+        reads_values = any(
+            rule_facts.get(fact) for fact in ("has_json_value", "has_required_group_paths", "has_unique_items")
+        )
+        checks_instances = any(model.extra_template_data.get("schema_validator_check_instances") for model in models)
+        instances_helper = f"\n\n{INSTANCES_HELPER}" if reads_values and checks_instances else ""
         if renderer := _builtin_renderer(
             cls, cls.SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH, custom_template_dir
         ):
-            return _join_core_helper(renderer(**context), rule_helpers)
+            return _join_core_helper(renderer(**context), rule_helpers, instances_helper)
 
         if custom_template_dir is not None and custom_helper:
             if context["has_conditional_presence"] or context["has_not_required_groups"]:
@@ -3468,11 +3476,17 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
                     "validators."
                 )
                 raise Error(msg)
+            if checks_instances:
+                warn(
+                    "--schema-validator-check-instances has no effect with a custom schema runtime validation helper "
+                    f"template ({cls.SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH} in --custom-template-dir)",
+                    stacklevel=1,
+                )
         template = _get_template_with_custom_dir(
             Path(cls.SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH),
             custom_template_dir,
         )
-        return _join_core_helper(template.render(**context), rule_helpers)
+        return _join_core_helper(template.render(**context), rule_helpers, instances_helper)
 
     @classmethod
     @override

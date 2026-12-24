@@ -1879,6 +1879,12 @@ Template customization:
   --schema-validator-base-class-name SCHEMA_VALIDATOR_BASE_CLASS_NAME
                         Set the generated shared Pydantic v2 schema runtime
                         validator base class name.
+  --schema-validator-check-instances, --no-schema-validator-check-instances
+                        Also check a model instance given as a value by the
+                        schema rules of the model that holds it, as the JSON
+                        its model_dump writes at that moment. Requires
+                        --generate-schema-validators or --schema-validator-
+                        type (experimental).
   --schema-validator-type {pydantic-v2}
                         Select the schema-derived runtime validator backend.
                         'pydantic-v2' generates Pydantic v2 model validators

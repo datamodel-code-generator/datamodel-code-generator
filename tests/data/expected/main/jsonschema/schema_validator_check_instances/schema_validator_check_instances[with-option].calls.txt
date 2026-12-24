@@ -1,0 +1,4 @@
+a user with a password (valid in 0 of 7 forms): Value error, Expected required property group to be absent
+a user without a password (valid in 7 of 7 forms): accepted
+two gift lines (valid in 0 of 7 forms): Value error, Expected at most 1 items to match contains
+one gift line (valid in 7 of 7 forms): accepted

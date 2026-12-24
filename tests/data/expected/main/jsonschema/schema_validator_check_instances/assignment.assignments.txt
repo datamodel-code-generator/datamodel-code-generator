@@ -1,0 +1,4 @@
+a bad owner: Value error, Expected required property group to be absent
+the old owner stays: True
+a good owner: accepted
+a total beside a good owner: accepted

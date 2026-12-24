@@ -334,7 +334,7 @@ class DirectoryChangedFile(NamedTuple)
     diff_lines: list[str]
 EXCLUDED_CONFIG_OPTIONS: frozenset[str] = COMMAND_DESTS | {'check', 'diff_against', 'debug', 'disable_warnings', 'list_deprecations', 'list_experimental', 'watch', 'watch_delay'}
     uses COMMAND_DESTS: Final = frozenset((option.dest for option in OPTIONS if not option.config))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 340>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 341>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
@@ -521,6 +521,7 @@ class ConfigFields(BaseModel)
     custom_template_dir: Path | None = None
     generate_schema_validators: bool = False
     check_pattern_maps_strictly: bool = False
+    schema_validator_check_instances: bool = False
     schema_validator_base_class_name: str | None = None
     validation: bool = False
     field_constraints: bool = False
@@ -763,7 +764,7 @@ class CLIOptionMeta
     requires: tuple[CLIOptionRelation, ...] = ()
     conflicts: tuple[CLIOptionRelation, ...] = ()
 CLI_OPTION_META: dict[str, CLIOptionMeta] = _with_relation_rows(_documented_options(OPTIONS))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 340>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 341>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
@@ -2369,7 +2370,7 @@ class OutputModelContext
     self.layers_repeated_constraints
     self.checks_constraints
     self.writes_discriminator_argument
-def prepare_output_model_config(extra_template_data: defaultdict[str, dict[str, Any]], *, validators: Mapping[str, ModelValidators] | None, use_generic_base_class: bool, allow_population_by_field_name: bool, alias_generator: AliasGenerator | None, no_alias: bool, allow_extra_fields: bool, extra_fields: str | None, use_msgspec_forbid_unknown_fields: bool, enable_faux_immutability: bool, use_attribute_docstrings: bool, use_single_line_docstring: bool, target_pydantic_version: TargetPydanticVersion | None, schema_validator_base_class_name: str | None, generate_schema_validators: bool, pin_aliases_with_alias_generator: bool) -> dict[str, Any]
+def prepare_output_model_config(extra_template_data: defaultdict[str, dict[str, Any]], *, validators: Mapping[str, ModelValidators] | None, use_generic_base_class: bool, allow_population_by_field_name: bool, alias_generator: AliasGenerator | None, no_alias: bool, allow_extra_fields: bool, extra_fields: str | None, use_msgspec_forbid_unknown_fields: bool, enable_faux_immutability: bool, use_attribute_docstrings: bool, use_single_line_docstring: bool, target_pydantic_version: TargetPydanticVersion | None, schema_validator_base_class_name: str | None, generate_schema_validators: bool, schema_validator_check_instances: bool=False, pin_aliases_with_alias_generator: bool) -> dict[str, Any]
 
 [datamodel_code_generator.model.pydantic_base]
 class BaseModelBase(DataModel, ABC)
@@ -5168,7 +5169,7 @@ class OptionMetadataPayload(_Payload)
     deprecated_message: str | None
 PROMPT_EXCLUDED_OPTIONS: frozenset[str] = COMMAND_DESTS - {'profile', 'job', 'all_jobs', 'ignore_pyproject', 'fail_on_multi_module_stdout'}
     uses COMMAND_DESTS: Final = frozenset((option.dest for option in OPTIONS if not option.config))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 340>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 341>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
@@ -5190,7 +5191,7 @@ def option_arguments(field: str, value: object, *, negative: Callable[[str], str
     # identity datamodel_code_generator._option_names.option_arguments
 
 [datamodel_code_generator.prompt_data]
-OPTION_DESCRIPTIONS: dict[str, str] = <dict of 335>
+OPTION_DESCRIPTIONS: dict[str, str] = <dict of 336>
 
 [datamodel_code_generator.python_literal]
 class PythonCode(str)
@@ -6559,6 +6560,7 @@ class ConfigFieldsDict(TypedDict)
     custom_template_dir: NotRequired[Path | None]
     generate_schema_validators: NotRequired[bool]
     check_pattern_maps_strictly: NotRequired[bool]
+    schema_validator_check_instances: NotRequired[bool]
     schema_validator_base_class_name: NotRequired[str | None]
     validation: NotRequired[bool]
     field_constraints: NotRequired[bool]
@@ -6788,6 +6790,7 @@ class ConfigFields(TypedDict)
     custom_template_dir: NotRequired[Path | None]
     generate_schema_validators: NotRequired[bool]
     check_pattern_maps_strictly: NotRequired[bool]
+    schema_validator_check_instances: NotRequired[bool]
     schema_validator_base_class_name: NotRequired[str | None]
     validation: NotRequired[bool]
     field_constraints: NotRequired[bool]
