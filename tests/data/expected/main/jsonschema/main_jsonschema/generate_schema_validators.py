@@ -328,12 +328,13 @@ class _JsonSchemaRuntimeValidationBaseCoreContains(_JsonSchemaRuntimeValidationB
                 for item in value
             ]
         if isinstance(value, dict) or isinstance(value, _Mapping):
-            return {
+            names = {
                 (
                     name.value if isinstance(name, _Enum) else name
                 ): cls._json_schema_open_nulls(item)
                 for name, item in value.items()
             }
+            return names if all(isinstance(name, str) for name in names) else object()
         return (
             ...
             if value is None or type(value).__name__.lower() == 'sentinel'
@@ -397,10 +398,6 @@ class _JsonSchemaRuntimeValidationBaseCoreContains(_JsonSchemaRuntimeValidationB
         string = isinstance(item, str)
         mapping = isinstance(item, dict)
         match keyword:
-            case 'required' | 'properties' if mapping and not all(
-                isinstance(name, str) for name in item
-            ):
-                return None
             case 'required' | 'minProperties' | 'maxProperties' if mapping and any(
                 value is ... for value in item.values()
             ):

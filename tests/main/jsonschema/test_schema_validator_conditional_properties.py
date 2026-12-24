@@ -418,6 +418,47 @@ def test_schema_validator_conditional_properties_of_map_keys(tmp_path: Path, rec
     assert_output("".join(lines), name="runs")
 
 
+def test_schema_validator_conditional_properties_of_date_keys_in_the_if(
+    tmp_path: Path, recwarn: pytest.WarningsRecorder
+) -> None:
+    """Accept the values of a valid instance where the ``if`` reads the names of a map whose keys became dates."""
+    day = {"$ref": "#/definitions/Day"}
+    schema = {
+        "type": "object",
+        "definitions": {"Day": {"type": "string", "format": "date"}},
+        "properties": {
+            "days": {"type": "object", "propertyNames": day, "additionalProperties": {"type": "integer"}},
+            "value": {},
+        },
+        "if": {"properties": {"days": {"required": ["2026-12-24"]}}},
+        "then": {"properties": {"value": {"type": "integer"}}},
+    }
+    with _validated(_write(tmp_path / "date_keys.json", schema), recwarn) as (model, _):
+        made = model.model_validate({"days": {"2026-12-25": 1}, "value": "x"})
+        verdicts = {
+            "then": _accepts(model.model_validate, {"days": {"2026-12-24": 1}, "value": "x"}),
+            "dump": _accepts(model.model_validate, made.model_dump()),
+            "call": _accepts(model, days=made.days, value="x"),
+        }
+    assert_output("".join(f"{name}: {verdict}\n" for name, verdict in verdicts.items()), name="runs")
+
+
+def test_schema_validator_conditional_properties_keep_contains(
+    tmp_path: Path, recwarn: pytest.WarningsRecorder
+) -> None:
+    """Count the items of a ``contains`` as in a class without a condition, also those with keys that are no strings."""
+    rows = {"type": "array", "contains": {"required": ["size"]}}
+    schema = {"type": "object", "properties": {"kind": {"type": "string"}, "rows": rows}}
+    lines = []
+    for condition in ({}, {"if": {"required": ["rows"]}, "then": {"properties": {"kind": {"minLength": 2}}}}):
+        with _validated(_write(tmp_path / "rows.json", {**schema, **condition}), recwarn) as (model, _):
+            verdicts = (
+                _accepts(model.model_validate, {"rows": [row]}) for row in ({1: 2}, {1: 2, "size": 3}, {"size": None})
+            )
+            lines.append(f"{sorted(condition)}: {' '.join(verdicts)}\n")
+    assert_output("".join(lines), name="runs")
+
+
 def test_schema_validator_conditional_properties_with_names_inside_a_property(
     tmp_path: Path, recwarn: pytest.WarningsRecorder
 ) -> None:

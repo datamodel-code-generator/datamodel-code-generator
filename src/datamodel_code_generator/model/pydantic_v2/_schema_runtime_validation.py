@@ -231,19 +231,18 @@ _OPEN_NULLS_HELPER = """
         if isinstance(value, (list, tuple)):
             return [item if item is None else cls._json_schema_open_nulls(item) for item in value]
         if isinstance(value, dict) or isinstance(value, _Mapping):
-            return {
+            names = {
                 name.value if isinstance(name, _Enum) else name: cls._json_schema_open_nulls(item)
                 for name, item in value.items()
             }
+            return names if all(isinstance(name, str) for name in names) else object()
         return ... if value is None or type(value).__name__.lower() == 'sentinel' else value"""
 _OPEN_NULL_MATCH = """
         if item is ...:
             return cls._json_schema_contains_match(None, matcher, refs) or None"""
 _OPEN_NULL_CASE = """
-            case 'required' | 'properties' if mapping and not all(isinstance(name, str) for name in item):
-                return None
-            case 'required' | 'minProperties' | 'maxProperties' if (
-                mapping and any(value is ... for value in item.values())
+            case 'required' | 'minProperties' | 'maxProperties' if mapping and any(
+                value is ... for value in item.values()
             ):
                 answers = {
                     cls._json_schema_contains_keyword(names, keyword, expected, refs)
@@ -255,7 +254,7 @@ _OPEN_NULL_CASE = """
 A dump writes None for such a field, and an assignment the ``MISSING`` of ``--use-missing-sentinel``, so an answer is
 sure where both readings give it. An input with the field name of an aliased property is not read: an assignment, or a
 class that takes both names, has names the schema does not write. A key that is an enum member is its value, and a
-mapping with a key that is still no string (a date, a UUID) may have any name.
+mapping with a key that is still no string (a date, a UUID) may have any name, so it is unknown as a whole.
 """
 
 
