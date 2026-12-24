@@ -25755,7 +25755,12 @@ def test_x_python_type_object_class_holders_written(
     ``Many`` fails at import.
     The modules of the Pydantic outputs that import accept a valid payload and reject an invalid one.
     """
-    run_main_case(output_file, _CLASS_HOLDERS / schema, None, extra_args)
+    with (
+        pytest.warns(UserWarning, match=r"^msgspec\.Meta does not take max_length on Logger; Holder\.b ")
+        if schema == "ref_max_properties.json" and "msgspec.Struct" in extra_args
+        else nullcontext()
+    ):
+        run_main_case(output_file, _CLASS_HOLDERS / schema, None, extra_args)
     if payloads is not None:
         valid, invalid = payloads
         with _generated_model(output_file, "_generated_x_python_type_object_class_holders_written", "Holder") as holder:
@@ -39509,15 +39514,22 @@ def test_main_jsonschema_x_python_type_every_object(
     ``defaults_or_none``, ``annotated_defaults``). For Pydantic the payload lines tell which value each shape refuses.
     """
     name = "x_python_type_every_object"
-    _run_jsonschema(
-        output_file,
-        JSON_SCHEMA_DATA_PATH / f"{name}.json",
-        "--output-model-type",
-        output_model_type,
-        *extra_args,
-        *_BUILTIN,
-        force_exec_validation=True,
-    )
+    with (
+        pytest.warns(
+            UserWarning, match=r"^msgspec\.Meta does not take m.+_length on .*(OrderedDict|defaultdict|Counter)\["
+        )
+        if output_model_type == "msgspec.Struct"
+        else nullcontext()
+    ):
+        _run_jsonschema(
+            output_file,
+            JSON_SCHEMA_DATA_PATH / f"{name}.json",
+            "--output-model-type",
+            output_model_type,
+            *extra_args,
+            *_BUILTIN,
+            force_exec_validation=True,
+        )
     if output_model_type != "pydantic_v2.BaseModel":
         return
     lines = []

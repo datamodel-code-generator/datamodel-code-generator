@@ -1,0 +1,36 @@
+[[change]]
+id = "msgspec-class-keywords-warning"
+category = "notice"
+title = "msgspec output warns about more keywords beside a class that it does not check"
+summary = "An existing warning of msgspec.Struct output is now also given where it was missing; the generated files are the same. `msgspec.Meta does not take ...` also names a bound, length or pattern beside a class that `x-python-type` gives the items of an array or a tuple, the values of a map, a member of a union or a part of an `allOf` (`maximum` on the items of `list[Decimal]`). It also names the size of a map that `x-python-type` or `customTypePath` types as `OrderedDict`, `Counter` or `defaultdict`: `minProperties` and `maxProperties` as `min_length` and `max_length`, and `max_length` for an object that `additionalProperties: false` keeps empty. Where a class has both `minimum` and `exclusiveMinimum`, or both `maximum` and `exclusiveMaximum`, the warning now names both. A map class that holds a definition, such as `OrderedDict[str, Thing]`, still gives no warning, and `--no-use-annotated` gives none for any of these keywords. The model accepts the values such a keyword rejects, as before. A run that turns warnings into errors may stop now: filter these messages, or remove the keyword or the class from the schema."
+refs = ["#7992"]
+kind = "warning"
+action = "none"
+affects = { output_model_types = ["msgspec.Struct"] }
+source = "release-note"
+covers = [
+    "main/jsonschema/msgspec_class_keywords/msgspec_class_keywords[by-option].warnings.txt",
+    "main/jsonschema/msgspec_class_keywords/msgspec_class_keywords[default].warnings.txt",
+    "main/jsonschema/msgspec_class_keywords/msgspec_class_keywords[without-meta].warnings.txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/constraints_on_typing_literals.json",
+    "tests/data/jsonschema/msgspec_keywords_beside_named_classes.json",
+    "tests/data/jsonschema/read_only_write_only_python_type_override.json",
+    "tests/data/jsonschema/x_python_type_every_object.json",
+    "tests/data/jsonschema/x_python_type_object_class_holders/*",
+]
+backends = ["msgspec.Struct"]
+options = "*"
+match = "added builtins\\.UserWarning: msgspec\\.Meta does not take"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/x_python_type_object_class_holders",
+    "tests/data/openapi/x_python_type_object_class_holders_modular.json",
+]
+backends = ["msgspec.Struct"]
+options = "*"
+match = "added builtins\\.UserWarning: msgspec\\.Meta does not take|first attempt: .*Modular references"

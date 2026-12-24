@@ -233,6 +233,7 @@ from datamodel_code_generator.model.base import (
     _field_source_name,
     _has_opaque_custom_base,
     _mark_forbids_unknown_fields,
+    _read_by_msgspec,
     _with_field_origin,
     sanitize_module_name,
 )
@@ -495,6 +496,7 @@ from datamodel_code_generator.types import (
     UnionIntFloat,
     _counts_keys_of,
     _with_binary_content,
+    _with_class_keywords,
     _with_enum_literal,
     _with_json_number,
     _with_type_origin,
@@ -3284,7 +3286,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             return None
         bound_type = self._bind_x_python_type(python_type)
         reading = self._python_type_arbitrary_types(obj, bound_type)
-        return _type_overrides.bound_python_type_data_type(self, bound_type, reading=reading)
+        return self._named_class(obj, _type_overrides.bound_python_type_data_type(self, bound_type, reading=reading))
 
     def _python_type_arbitrary_types(
         self, obj: JsonSchemaObject, bound_type: BoundPythonType, *, root: bool = False
@@ -6594,6 +6596,14 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
     def _parse_custom_type_item(self, site: _Site) -> DataType:
         return self._custom_type(site.obj)
 
+    def _named_class(self, obj: JsonSchemaObject, data_type: DataType) -> DataType:
+        """Return the class ``obj`` names, recording for msgspec's ``Meta`` the keywords a field of it would hold."""
+        counts = _value_keywords.get_property_count_constraints(type(self), obj)
+        declared = counts or _constraint_values(obj, obj.__constraint_field_order__)
+        if declared and self.use_annotated and _read_by_msgspec(self.data_model_type):
+            _with_class_keywords(data_type, _value_keywords.split_constraint_values(self, obj, data_type)[0] | counts)
+        return data_type
+
     def _custom_type(self, obj: JsonSchemaObject) -> DataType:
         """Return the type of a schema that ``customTypePath`` gives, the class that dotted path names.
 
@@ -6618,8 +6628,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             else "legacy-custom-type-root-keeps-subscript"
         )
         if row == "legacy-custom-type-root-keeps-subscript":
-            return data_type
-        return data_type.model_copy(update={"needs_arbitrary_types": True})
+            return self._named_class(obj, data_type)
+        return self._named_class(obj, data_type.model_copy(update={"needs_arbitrary_types": True}))
 
     def _record_site_constraints(self, site: _all_of_values.ValueSite, data_type: DataType) -> DataType:
         """Keep on ``data_type`` the constraints the allOf site ``site`` adds to the target of its first ``$ref``.

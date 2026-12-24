@@ -1,0 +1,9 @@
+msgspec.Meta does not take ge, le on Decimal; Bill.total is generated without these constraints.
+msgspec.Meta does not take le on Decimal; Bill.rates is generated without this constraint.
+msgspec.Meta does not take gt on Decimal; Bill.steps is generated without this constraint.
+msgspec.Meta does not take le, multiple_of on Decimal; Bill.fees is generated without these constraints.
+msgspec.Meta does not take le on Decimal; Bill.discount is generated without this constraint.
+msgspec.Meta does not take min_length on OrderedDict[str, int]; Bill.tally is generated without this constraint.
+msgspec.Meta does not take max_length, min_length on Counter[str]; Bill.votes is generated without these constraints.
+msgspec.Meta does not take max_length on OrderedDict[str, int]; Bill.pages is generated without this constraint.
+msgspec.Meta does not take min_length on OrderedDict; Bill.labels is generated without this constraint.
