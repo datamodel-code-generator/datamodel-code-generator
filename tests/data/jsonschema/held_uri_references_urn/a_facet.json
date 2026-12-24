@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:example:spec:facet",
+  "title": "Facet",
+  "type": "object",
+  "properties": {
+    "pointer": {
+      "$ref": "urn:example:spec:base#/$defs/BaseFacet"
+    },
+    "anchor": {
+      "$ref": "urn:example:spec:base#facet"
+    },
+    "document": {
+      "$ref": "urn:example:spec:base"
+    }
+  }
+}

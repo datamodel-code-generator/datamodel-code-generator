@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/spec/v1/Pet.json",
+  "title": "Cat",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string"
+    },
+    "lives": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind"
+  ]
+}

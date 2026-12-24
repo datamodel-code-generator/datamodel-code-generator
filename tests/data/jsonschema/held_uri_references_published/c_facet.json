@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/published/facets/1-0-0/Facet.json",
+  "title": "Facet",
+  "type": "object",
+  "properties": {
+    "base": {
+      "$ref": "../../2-0-2/Base.json#/$defs/BaseFacet"
+    }
+  }
+}

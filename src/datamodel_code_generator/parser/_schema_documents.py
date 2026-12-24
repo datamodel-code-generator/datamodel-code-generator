@@ -107,6 +107,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.format import PythonVersion
     from datamodel_code_generator.parser._schema_graph import (
         DocumentRecord,
+        DocumentResources,
         RefReading,
         ResourceRegistry,
         SchemaGraphBuilder,
@@ -387,6 +388,7 @@ class SchemaResourcesHost(DocumentNamesHost, Protocol):
     """What resolving a reference by the schema resources and definitions of loaded documents reads of the parser."""
 
     SCHEMA_OBJECT_TYPE: ClassVar[type[JsonSchemaObject]]
+    _component_schemas_are_resources: ClassVar[bool]
     _named_entry_maps: ClassVar[frozenset[str]]
     allow_remote_refs: bool | None
     raw_obj: dict[str, YamlValue]
@@ -429,7 +431,6 @@ class SchemaDocumentsHost(SchemaResourcesHost, Protocol):
     """The options, caches and hooks of the parser that the document reading reads."""
 
     _cache_local_sources_during_parse: ClassVar[bool]
-    _component_schemas_are_resources: ClassVar[bool]
     _input_file_type: ClassVar[InputFileType]
     _non_dict_source_is_invalid: ClassVar[bool]
     class_name: str | None
@@ -571,7 +572,12 @@ def normalize_external_ref(parser: SchemaDocumentsHost, ref: str) -> str:
         return ref
 
     relative_path, separator, object_path = partition_reference(resolved_ref)
-    if not separator or not object_path or object_path.startswith("/") or held_resource_location(parser, resolved_ref):
+    if (
+        not separator
+        or not object_path
+        or object_path.startswith("/")
+        or held_resource_location(parser, resolved_ref, ref)
+    ):
         return ref
 
     ref_body = parser._get_ref_body(relative_path)
@@ -986,7 +992,7 @@ def resource_row(parser: SchemaResourcesHost, row: ResourceRow) -> ResourceRow |
     return None if parser.config.read_refs_in_their_resources else row
 
 
-def held_resource_location(parser: SchemaResourcesHost, key: str) -> str | None:
+def held_resource_location(parser: SchemaResourcesHost, key: str, ref: str, *, loads: bool = True) -> str | None:
     """Return the location of the schema a URL key names in another document the run holds, where it is read there.
 
     A key that is a URL loads its document from that URL. When a document of the run declares the URL instead (an
@@ -998,13 +1004,13 @@ def held_resource_location(parser: SchemaResourcesHost, key: str) -> str | None:
     stays as released (``--read-ids-with-empty-fragment``), and is read as held where it finds nothing. A reference
     to an embedded schema's `$id` resolves through the registry before its key reaches here, and a lenient (OpenAPI)
     document keeps one for the load under the same row
-    (``resolve_lenient_resource_ref``).
+    (``resolve_lenient_resource_ref``). Any other key goes by the URI of ``ref`` (``unread_resource_location``).
     """
     if (
         not key.startswith(("http://", "https://"))
         or (location := declared_location(parser, key, current_document(parser))) is None
     ):
-        return None
+        return unread_resource_location(parser, key, ref, loads=loads)
     if (document := document_part(location)) == document_part(key):
         return None
     if resource_row(parser, "legacy-held-resource-fetched") is None:
@@ -1015,6 +1021,32 @@ def held_resource_location(parser: SchemaResourcesHost, key: str) -> str | None:
     resource = registry.location(document_part(key)) or location
     held = ref_value_in(parser, registry.loaded[document_part(resource)], resource)
     return None if loads_document(parser, key, other_than=held) else location
+
+
+def unread_resource_location(parser: SchemaResourcesHost, key: str, ref: str, *, loads: bool) -> str | None:
+    """Return the location of the schema a document of the run declares under the URI of ``ref`` (RFC 3986 5.2).
+
+    The key is read first: a URL as joined, dot segments included, or a path, as which a URN is read too. What it finds
+    stays the target, whatever the options, and without ``loads`` no URL is read. An API document keeps the keys alone:
+    its run goes on without some of the schemas it cannot read, such as those of AsyncAPI traits. An anchor below a URN
+    is looked up in the document the URN names, which lists it bare (``urljoin`` drops a URN).
+    """
+    registry, name = parser._schema_resource_registry, schema_resource_document(parser, [document_part(key)])
+    known = parser._graph.known(name).path_parts is not None
+    if known or parser._component_schemas_are_resources or (is_url(key) and not loads):
+        return None
+    document = current_document(parser)
+    uri = reference_uri(registry, registry.root_bases.get(document, document), ref)
+    urn, anchor = ("", "") if is_url(uri) or is_pointer_fragment(fragment_text(uri)) else split_reference(uri)
+    if registry.location(urn or uri) is None or loads_document(parser, key) or Path(name).is_file():
+        return None
+    location = declared_location(parser, urn or uri, document)
+    if not urn or location is None:
+        return location
+    resources = cast("DocumentResources", parser._graph.known(held := document_part(location)).resources)
+    listed = (*resources.duplicate_names.get(f"#{anchor}", ()), resources.names.get(f"#{anchor}"))
+    bases = partial(registry.resource_entries, registry.bases, held, default="")
+    return next((at for at in listed if at and bases(fragment_text(at)) == urn), None)
 
 
 def resolve_lenient_resource_ref(parser: SchemaResourcesHost, reference: str, base: str, document: str) -> str:
