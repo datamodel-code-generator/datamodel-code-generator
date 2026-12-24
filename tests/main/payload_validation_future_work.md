@@ -13,8 +13,7 @@ limitations. `tests/data/payloads/runtime_compatibility/` contains deterministic
 source-valid witnesses for the cases classified after issue #4061:
 
 - msgspec cannot convert unions with multiple string-like dictionary key types or
-  heterogeneous Enum values. Its assignment-based key aliases can also retain
-  unresolved forward references; that exclusion does not apply to PEP 695 aliases.
+  heterogeneous Enum values.
 - Some generated msgspec property-name aliases attach string constraints to
   non-string types, and null-only aliases retain unrelated constraint metadata.
   Numeric schemas with date-time formats can generate string aliases with numeric

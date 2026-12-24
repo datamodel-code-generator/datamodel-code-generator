@@ -1623,24 +1623,6 @@ def test_payload_runtime_msgspec_gaps(generated_model_cache: dict[str, Any]) -> 
     assert_output(json.dumps(results, indent=2) + "\n")
 
 
-def test_payload_runtime_legacy_alias_policy(tmp_path: Path) -> None:
-    case = SCHEMA_CASE_BY_ID["jsonschema/compound_property_names/ref_then_any.json"]
-    backend = PayloadBackend.MSGSPEC
-    results = {
-        target.value: _msgspec_type_statement_exclusion_reason(case, target)
-        for target in (PythonVersion.PY_311, PythonVersion.PY_312)
-    }
-    runtime = generate_payload_runtime(case, GeneratedModelCache({"base": tmp_path, "adapters": {}}), backend)
-    payload = json.loads((RUNTIME_COMPATIBILITY_PATH / "legacy_alias.json").read_text())
-    validate_with_source_schema(case, payload)
-    if PythonVersion(PAYLOAD_TARGET_PYTHON_VERSION).has_type_statement:
-        runtime.validate_python(payload)
-    else:
-        with pytest.raises(TypeError, match="ForwardRef"):
-            runtime.validate_python(payload)
-    assert_output(json.dumps(results, indent=2) + "\n")
-
-
 def test_payload_runtime_version_policies(tmp_path: Path) -> None:
     """Retain modern Pydantic coverage while classifying old-runtime and bare-alias limits.
 

@@ -1747,7 +1747,7 @@ reason = "an alias that names a model through a reference cycle is written as a 
 test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_evaluated_alias_of_forward_reference_modular"
 kind = "bug"
 objects = ["pkg.a:EventRef"]
-errors = ["PydanticUndefinedAnnotation", "TypeError"]
+errors = ["PydanticUndefinedAnnotation"]
 issue = "#7869"
 reason = "a fix is tracked in the issue; the line goes with the fix"
 
@@ -1755,7 +1755,7 @@ reason = "a fix is tracked in the issue; the line goes with the fix"
 test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_evaluated_alias_of_forward_reference_other_backends"
 kind = "bug"
 objects = ["model:Again", "model:EventRef", "model:Model"]
-errors = ["PydanticUndefinedAnnotation", "TypeError"]
+errors = ["PydanticUndefinedAnnotation"]
 issue = "#7869"
 reason = "a fix is tracked in the issue; the line goes with the fix"
 
@@ -1811,7 +1811,7 @@ reason = "released default output; the named option or preset builds it"
 test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_cross_module_evaluated_alias"
 kind = "bug"
 objects = ["pkg.a:EventRef", "pkg.b:BRef", "pkg.c:X"]
-errors = ["PydanticUndefinedAnnotation", "PydanticUserError", "TypeError"]
+errors = ["PydanticUndefinedAnnotation", "PydanticUserError"]
 issue = "#7869"
 reason = "a fix is tracked in the issue; the line goes with the fix"
 

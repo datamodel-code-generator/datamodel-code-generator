@@ -10,8 +10,8 @@ from msgspec import UNSET, Struct, UnsetType
 Model: TypeAlias = Any
 
 
-EventRef: TypeAlias = "Event"
-
-
 class Event(Struct):
     parent: dict[str, EventRef] | None | UnsetType = UNSET
+
+
+EventRef: TypeAlias = Event

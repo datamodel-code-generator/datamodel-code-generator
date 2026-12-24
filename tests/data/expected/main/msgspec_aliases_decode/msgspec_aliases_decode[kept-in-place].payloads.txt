@@ -1,0 +1,6 @@
+.Worker valid: Worker(name=UNSET, team=[Worker(name='a', team=[Worker(name=UNSET, team=UNSET), Worker(name=UNSET, team=UNSET)]), Worker(name=UNSET, team=UNSET)])
+.Worker invalid: rejected, Expected `array` of length >= 2 - at `$.team`
+.Team valid: [Worker(name='a', team=[Worker(name=UNSET, team=UNSET), Worker(name=UNSET, team=UNSET)]), Worker(name=UNSET, team=UNSET)]
+.Team invalid: rejected, Expected `array` of length >= 2
+.Pair valid: [Worker(name='a', team=[Worker(name=UNSET, team=UNSET), Worker(name=UNSET, team=UNSET)]), Worker(name=UNSET, team=UNSET)]
+.Pair invalid: rejected, Expected `array` of length <= 2

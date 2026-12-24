@@ -595,6 +595,7 @@ Then, over every model:
 | --- | --- |
 | `fix_tag_opt_out_field_ordering` (msgspec) | keyword-only order of the structs that opted out of a tag, and of those inheriting from them |
 | `_finalize_modules`: `prepare_type_alias_fields`, `finalize_type_alias_users` (backend) | type-alias field form, backend config |
+| `write_quoted_aliases_after_their_models` (msgspec) | the place of a plain alias that names a later model: after that model, its name unquoted |
 | `quote_root_types_beside_type_aliases` | quotes in place, as `update_type_aliases` does, the later models in the root type of a `RootModel` class of a run whose root models are type aliases, where a base of the class names the root type: known only once the configs are final |
 | `mark_set_item_models_hashable` | identity hash for set item models that keep no builtin hash (`model/_decisions/hashability.py`), the models of the value of a type alias a set names included |
 | `_finalize_structured_imports` | imports |
@@ -893,6 +894,7 @@ new pass gets a table entry; `python -m scripts.where <pass>` prints where it ru
 | RENDER_PREPARATION | `collect_all_models` | global |
 | RENDER_PREPARATION | `prepare_type_alias_fields` | global |
 | RENDER_PREPARATION | `finalize_type_alias_users` | global |
+| RENDER_PREPARATION | `write_quoted_aliases_after_their_models` | global |
 | RENDER_PREPARATION | `quote_root_types_beside_type_aliases` | global |
 | RENDER_PREPARATION | `decide_nested_model_default_factories` | global |
 | RENDER_PREPARATION | `write_converted_defaults_in_final_types` | global |

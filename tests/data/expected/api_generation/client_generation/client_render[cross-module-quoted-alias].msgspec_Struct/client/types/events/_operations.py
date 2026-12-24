@@ -7,12 +7,13 @@ from __future__ import annotations
 
 from typing import TypeAlias
 
+import models
 from models import a
 
-PostEventResponse: TypeAlias = a.Event
+PostEventResponse: TypeAlias = a.EventRef
 
 
-ListEventsResponse: TypeAlias = list[a.Event]
+ListEventsResponse: TypeAlias = models.EventsGetResponse
 
 
 PageEventsResponse: TypeAlias = a.EventPage

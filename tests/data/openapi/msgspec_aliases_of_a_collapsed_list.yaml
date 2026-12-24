@@ -1,0 +1,23 @@
+openapi: "3.1.0"
+info:
+  title: Categories
+  version: "1.0.0"
+paths: {}
+components:
+  schemas:
+    Categories:
+      type: array
+      maxItems: 3
+      items:
+        $ref: "#/components/schemas/Category"
+    Category:
+      type: object
+      properties:
+        name:
+          type: string
+        children:
+          $ref: "#/components/schemas/Categories"
+    TopCategories:
+      anyOf:
+        - $ref: "#/components/schemas/Categories"
+      maxItems: 2

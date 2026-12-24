@@ -7,11 +7,12 @@ from typing import Optional, TypeAlias
 
 from msgspec import UNSET, Struct, UnsetType
 
-Model: TypeAlias = "Event"
-
-
-MaybeEvent: TypeAlias = Optional["Event"]
-
 
 class Event(Struct):
     parent: MaybeEvent | int | UnsetType = UNSET
+
+
+Model: TypeAlias = Event
+
+
+MaybeEvent: TypeAlias = Optional[Event]

@@ -1,0 +1,23 @@
+openapi: 3.0.3
+info:
+  title: Tree
+  version: '1'
+paths: {}
+components:
+  schemas:
+    Children:
+      allOf:
+        - $ref: '#/components/schemas/NodeList'
+      maxItems: 2
+    Node:
+      type: object
+      properties:
+        name:
+          type: string
+        children:
+          $ref: '#/components/schemas/Children'
+    NodeList:
+      type: array
+      maxItems: 3
+      items:
+        $ref: '#/components/schemas/Node'

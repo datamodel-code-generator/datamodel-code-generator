@@ -1,0 +1,18 @@
+common.Tags valid: [Tag(name='a', related=[Tag(name='b', related=UNSET)])]
+common.Tags invalid: rejected, Expected `array` of length >= 1
+search.SomeTags valid: [Tag(name='a', related=[Tag(name='b', related=UNSET)]), Tag(name='a', related=[Tag(name='b', related=UNSET)]), Tag(name='a', related=[Tag(name='b', related=UNSET)]), Tag(name='a', related=[Tag(name='b', related=UNSET)])]
+search.SomeTags invalid: rejected, Expected `array` of length >= 2
+users.ManyTags valid: [Tag(name='a', related=[Tag(name='b', related=UNSET)]), Tag(name='a', related=[Tag(name='b', related=UNSET)]), Tag(name='a', related=[Tag(name='b', related=UNSET)])]
+users.ManyTags invalid: rejected, Expected `array` of length >= 3
+users.ManyTags valid: [Tag(name='a', related=[Tag(name='b', related=UNSET)]), Tag(name='a', related=[Tag(name='b', related=UNSET)]), Tag(name='a', related=[Tag(name='b', related=UNSET)]), Tag(name='a', related=[Tag(name='b', related=UNSET)])]
+users.ManyTags invalid: rejected, Expected `array` of length <= 4
+users.AdultAge valid: 18
+users.AdultAge invalid: rejected, Expected `int` >= 18
+users.OptionalAge valid: None
+users.OptionalAge invalid: rejected, Expected `int` <= 200
+users.LongCode valid: 'abcd'
+users.LongCode invalid: rejected, Expected `str` of length >= 4
+users.LongCode valid: 'aaaa'
+users.LongCode invalid: rejected, Expected `str` matching regex '(?=^a)(?=^[a-z]+$)'
+users.User valid: User(tags=[Tag(name='a', related=[Tag(name='b', related=UNSET)]), Tag(name='a', related=[Tag(name='b', related=UNSET)]), Tag(name='a', related=[Tag(name='b', related=UNSET)])], age=200, otherAge=None, code='abcd')
+users.User invalid: rejected, Expected `array` of length >= 3 - at `$.tags`

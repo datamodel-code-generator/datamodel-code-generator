@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "FirstBook": {
+      "$ref": "books.json#/$defs/Book"
+    },
+    "BookList": {
+      "type": "array",
+      "items": {
+        "$ref": "books.json#/$defs/Book"
+      },
+      "minItems": 1
+    },
+    "Author": {
+      "type": "object",
+      "properties": {
+        "first": {
+          "$ref": "#/$defs/FirstBook"
+        },
+        "books": {
+          "$ref": "#/$defs/BookList"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+openapi: 3.0.3
+info:
+  title: Shop
+  version: '1'
+paths: {}
+components:
+  schemas:
+    stock.Item:
+      type: object
+      properties:
+        name:
+          type: string
+    lists.Items:
+      type: array
+      maxItems: 3
+      items:
+        $ref: '#/components/schemas/stock.Item'
+    stock.TopItems:
+      anyOf:
+        - $ref: '#/components/schemas/lists.Items'
+      maxItems: 2
+    stock.FirstItems:
+      anyOf:
+        - $ref: '#/components/schemas/stock.TopItems'
+      maxItems: 1

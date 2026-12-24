@@ -5,26 +5,28 @@
 
 from __future__ import annotations
 
-from typing import Final, Optional
+from typing import Final
 
 import models
 from models import a
 
 from .._runtime.model_codecs.msgspec_structs import MsgspecCodec
 
-codec_0: Final[MsgspecCodec[a.Event]] = MsgspecCodec(a.Event)
+codec_0: Final[MsgspecCodec[a.EventRef]] = MsgspecCodec(a.EventRef)
 """Codec of /paths/~1events/post request_body (request application/json)."""
 
-codec_1: Final[MsgspecCodec[a.Event]] = MsgspecCodec(a.Event)
+codec_1: Final[MsgspecCodec[a.EventRef]] = MsgspecCodec(a.EventRef)
 """Codec of /paths/~1events/post response_body (response 200 application/json)."""
 
-codec_2: Final[MsgspecCodec[a.Event]] = MsgspecCodec(a.Event)
+codec_2: Final[MsgspecCodec[a.EventRef]] = MsgspecCodec(a.EventRef)
 """Codec of /paths/~1events/post response_body (response 404 application/json)."""
 
-codec_3: Final[MsgspecCodec[a.Event]] = MsgspecCodec(a.Event)
+codec_3: Final[MsgspecCodec[a.EventRef]] = MsgspecCodec(a.EventRef)
 """Codec of /paths/~1events/get parameter (request query filter application/json)."""
 
-codec_4: Final[MsgspecCodec[list[a.Event]]] = MsgspecCodec(list[a.Event])
+codec_4: Final[MsgspecCodec[models.EventsGetResponse]] = MsgspecCodec(
+    models.EventsGetResponse
+)
 """Codec of /paths/~1events/get response_body (response 200 application/json)."""
 
 codec_5: Final[MsgspecCodec[models.EventsPagesGetQueryCursorParameter]] = MsgspecCodec(
@@ -35,10 +37,10 @@ codec_5: Final[MsgspecCodec[models.EventsPagesGetQueryCursorParameter]] = Msgspe
 codec_6: Final[MsgspecCodec[a.EventPage]] = MsgspecCodec(a.EventPage)
 """Codec of /paths/~1events~1pages/get response_body (response 200 application/json)."""
 
-codec_7: Final[MsgspecCodec[list[a.Tree]]] = MsgspecCodec(list[a.Tree])
+codec_7: Final[MsgspecCodec[a.Trees]] = MsgspecCodec(a.Trees)
 """Codec of /paths/~1trees/put request_body (request application/json)."""
 
-codec_8: Final[MsgspecCodec[Optional[a.Tree]]] = MsgspecCodec(Optional[a.Tree])
+codec_8: Final[MsgspecCodec[a.MaybeTree]] = MsgspecCodec(a.MaybeTree)
 """Codec of /paths/~1trees/put response_body (response 200 application/json)."""
 
 codec_9: Final[MsgspecCodec[a.PetRef]] = MsgspecCodec(a.PetRef)
@@ -47,8 +49,8 @@ codec_9: Final[MsgspecCodec[a.PetRef]] = MsgspecCodec(a.PetRef)
 codec_10: Final[MsgspecCodec[a.Pet]] = MsgspecCodec(a.Pet)
 """Codec of /paths/~1pets/post response_body (response 200 application/json)."""
 
-codec_11: Final[MsgspecCodec[a.Event]] = MsgspecCodec(a.Event)
+codec_11: Final[MsgspecCodec[a.EventRef]] = MsgspecCodec(a.EventRef)
 """Codec of /webhooks/event/post request_body (request application/json)."""
 
-codec_12: Final[MsgspecCodec[a.Event]] = MsgspecCodec(a.Event)
+codec_12: Final[MsgspecCodec[a.EventRef]] = MsgspecCodec(a.EventRef)
 """Codec of /paths/~1events~1stream/get response_body (response 200 application/jsonl)."""

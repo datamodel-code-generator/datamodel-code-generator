@@ -404,9 +404,6 @@ MSGSPEC_VALIDATION_EXCLUDED_CASES: Final[dict[str, str]] = {
     "jsonschema/property_names_anyof_ref.json": (
         "msgspec conversion rejects unions containing multiple string Enum types"
     ),
-    "jsonschema/property_names_ref_enum.json": (
-        "msgspec conversion does not support generated property-name Enum key aliases"
-    ),
     "jsonschema/ref_type_has_null.json": (
         "msgspec 0.18 cannot evaluate generated null-only union aliases during conversion"
     ),
@@ -509,14 +506,6 @@ MSGSPEC_TYPE_STATEMENT_VALIDATION_EXCLUDED_CASES: Final[dict[str, str]] = {
     ),
     "jsonschema/unique_items_union_ref_mapping_root.json": (
         "msgspec conversion rejects unions containing multiple dict-like runtime types"
-    ),
-}
-MSGSPEC_LEGACY_ALIAS_VALIDATION_EXCLUDED_CASES: Final[dict[str, str]] = {
-    "jsonschema/compound_property_names/ref_then_any.json": (
-        "msgspec conversion cannot resolve forward references in assignment-based property-name aliases"
-    ),
-    "openapi/read_only_write_only_variant_graph.yaml::components.schemas.ForwardDictKeyMap": (
-        "msgspec conversion cannot resolve the forward reference of a dict value in an assignment-based alias"
     ),
 }
 BACKEND_FULL_MATRIX_EXCLUDED_CASES: Final[dict[PayloadBackend, dict[str, str]]] = {
@@ -749,7 +738,7 @@ def _msgspec_type_statement_exclusion_reason(
 ) -> str | None:
     """Return msgspec exclusions specific to the generated alias syntax."""
     if not target_python_version.has_type_statement:
-        return MSGSPEC_LEGACY_ALIAS_VALIDATION_EXCLUDED_CASES.get(case.id)
+        return None
     return MSGSPEC_TYPE_STATEMENT_VALIDATION_EXCLUDED_CASES.get(case.id)
 
 

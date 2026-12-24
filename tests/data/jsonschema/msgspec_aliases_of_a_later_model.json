@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "FolderRef": {
+      "$ref": "#/$defs/Folder"
+    },
+    "FolderList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Folder"
+      },
+      "minItems": 1
+    },
+    "FolderOrName": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Folder"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "HomeFolder": {
+      "description": "The folder a user starts in.",
+      "$ref": "#/$defs/Folder"
+    },
+    "Folder": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "parent": {
+          "$ref": "#/$defs/FolderRef"
+        },
+        "children": {
+          "$ref": "#/$defs/FolderList"
+        },
+        "target": {
+          "$ref": "#/$defs/FolderOrName"
+        },
+        "home": {
+          "$ref": "#/$defs/HomeFolder"
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/Folder"
+}

@@ -8,11 +8,12 @@ from typing import TypeAlias
 
 from msgspec import UNSET, Struct, UnsetType
 
-Model: TypeAlias = "A"
-
 
 class A(Struct):
     a: UnsetType = UNSET
+
+
+Model: TypeAlias = A
 
 
 class B(Struct):

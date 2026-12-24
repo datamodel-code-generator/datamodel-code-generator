@@ -1,0 +1,8 @@
+{
+  "value": {
+    "a": 1,
+    "other": 2
+  },
+  "cached": true,
+  "acceptance_exclusion": null
+}

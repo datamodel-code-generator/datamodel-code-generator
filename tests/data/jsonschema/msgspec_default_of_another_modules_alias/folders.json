@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "HomeFolder": {
+      "description": "The folder a user starts in.",
+      "$ref": "#/$defs/Folder"
+    },
+    "Folder": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "parent": {
+          "$ref": "#/$defs/HomeFolder"
+        }
+      }
+    }
+  }
+}

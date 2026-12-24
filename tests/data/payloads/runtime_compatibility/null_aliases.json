@@ -34,5 +34,26 @@
       {},
       []
     ]
+  },
+  "jsonschema/compound_property_names/ref_then_any.json": {
+    "valid": {
+      "a": 1,
+      "other": 2
+    },
+    "invalid": [
+      0,
+      "",
+      []
+    ]
+  },
+  "openapi/read_only_write_only_variant_graph.yaml::components.schemas.ForwardDictKeyMap": {
+    "valid": {},
+    "invalid": [
+      {
+        "a": "b"
+      },
+      0,
+      []
+    ]
   }
 }

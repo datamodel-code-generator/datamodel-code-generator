@@ -1030,6 +1030,11 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
         return _alias_values_written(self.data_type, self, None)
 
     @property
+    def _joined_alias_end(self) -> DataType | None:
+        """Return the type the hint writes in place of an alias chain whose constraints the field joins: none here."""
+        return None
+
+    @property
     def _alias_body_named_types(self) -> list[DataType]:
         """The types naming a model that the hint writes from the values of aliases (``_hint_alias_values``)."""
         named: list[DataType] = []
@@ -4621,6 +4626,19 @@ def _hint_body_named_types(field: DataModelFieldBase) -> list[DataType]:
     The field's backend decides them (``DataModelFieldBase._alias_body_named_types``) once its hint is decided.
     """
     return field._alias_body_named_types  # noqa: SLF001
+
+
+def _joined_alias_end(field: DataModelFieldBase) -> DataType | None:
+    """Return the end of the alias chain whose constraints a field joins, which its hint writes in place of the chain.
+
+    The field's backend decides it (``DataModelFieldBase._joined_alias_end``); None where the hint names the alias.
+    """
+    return field._joined_alias_end  # ruff: ignore[private-member-access]
+
+
+def _read_by_msgspec(model_type: type[DataModel]) -> bool:
+    """Return whether msgspec reads the output (``_READ_BY_MSGSPEC``): it takes a plain alias as its runtime value."""
+    return model_type._READ_BY_MSGSPEC  # ruff: ignore[private-member-access]
 
 
 def _hint_types_beyond_fields(model: DataModel) -> Iterator[DataType]:

@@ -1,0 +1,10 @@
+.Model valid: Folder(name='a', parent=Folder(name='b', parent=UNSET, children=UNSET, target=UNSET, home=UNSET), children=[Folder(name='c', parent=UNSET, children=UNSET, target=UNSET, home=UNSET)], target='d', home=Folder(name='e', parent=UNSET, children=UNSET, target=UNSET, home=UNSET))
+.Model invalid: rejected, Expected `str`, got `int` - at `$.name`
+.FolderRef valid: Folder(name='a', parent=Folder(name='b', parent=UNSET, children=UNSET, target=UNSET, home=UNSET), children=[Folder(name='c', parent=UNSET, children=UNSET, target=UNSET, home=UNSET)], target='d', home=Folder(name='e', parent=UNSET, children=UNSET, target=UNSET, home=UNSET))
+.FolderRef invalid: rejected, Object missing required field `name`
+.FolderList valid: [Folder(name='a', parent=Folder(name='b', parent=UNSET, children=UNSET, target=UNSET, home=UNSET), children=[Folder(name='c', parent=UNSET, children=UNSET, target=UNSET, home=UNSET)], target='d', home=Folder(name='e', parent=UNSET, children=UNSET, target=UNSET, home=UNSET))]
+.FolderList invalid: rejected, Expected `array` of length >= 1
+.FolderOrName valid: Folder(name='a', parent=Folder(name='b', parent=UNSET, children=UNSET, target=UNSET, home=UNSET), children=[Folder(name='c', parent=UNSET, children=UNSET, target=UNSET, home=UNSET)], target='d', home=Folder(name='e', parent=UNSET, children=UNSET, target=UNSET, home=UNSET))
+.FolderOrName invalid: rejected, Expected `str | object`, got `int`
+.HomeFolder valid: Folder(name='a', parent=Folder(name='b', parent=UNSET, children=UNSET, target=UNSET, home=UNSET), children=[Folder(name='c', parent=UNSET, children=UNSET, target=UNSET, home=UNSET)], target='d', home=Folder(name='e', parent=UNSET, children=UNSET, target=UNSET, home=UNSET))
+.HomeFolder invalid: rejected, Object missing required field `name` - at `$.home`

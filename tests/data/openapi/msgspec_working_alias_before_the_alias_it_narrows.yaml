@@ -1,0 +1,24 @@
+openapi: 3.0.3
+info:
+  title: Shifts
+  version: '1'
+paths: {}
+components:
+  schemas:
+    Worker:
+      type: object
+      properties:
+        name:
+          type: string
+        team:
+          $ref: '#/components/schemas/Pair'
+    Team:
+      anyOf:
+        - $ref: '#/components/schemas/Pair'
+      minItems: 1
+    Pair:
+      type: array
+      minItems: 2
+      maxItems: 2
+      items:
+        $ref: '#/components/schemas/Worker'

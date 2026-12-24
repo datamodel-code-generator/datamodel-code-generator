@@ -7,11 +7,12 @@ from typing import TypeAlias, Union
 
 from msgspec import UNSET, Struct, UnsetType
 
-Model: TypeAlias = "Event"
-
-
-EventRef: TypeAlias = "Event"
-
 
 class Event(Struct):
     parent: Union[EventRef, UnsetType] = UNSET
+
+
+Model: TypeAlias = Event
+
+
+EventRef: TypeAlias = Event

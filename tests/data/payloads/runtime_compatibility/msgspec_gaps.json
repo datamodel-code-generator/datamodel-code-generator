@@ -5,7 +5,7 @@
   },
   "jsonschema/compound_property_names/enum_refs.json": {
     "valid": {},
-    "error": "Type unions may not contain more than one str enum type|Type 'ForwardRef"
+    "error": "Type unions may not contain more than one str enum type"
   },
   "jsonschema/compound_property_names/extra_enum_disjoint.json": {
     "valid": {},

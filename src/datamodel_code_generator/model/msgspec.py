@@ -87,6 +87,7 @@ from datamodel_code_generator.model.base import (
     _find_base_classes,
     _forbids_unknown_fields_marked,
     _has_opaque_custom_base,
+    _hint_alias_values,
     _is_instance_field,
     _keeps_stripped_place,
     _library_base_class,
@@ -1785,16 +1786,14 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
 
         msgspec refuses a constraint set twice on one type (``gt`` and ``ge`` share a side): each shared one goes at
         the value that checks all (the tighter bound or length, the conjoined pattern or the field's with a warning,
-        the least common multiple). None where they share none, or where an alias lives in another module.
+        the least common multiple). None where they share none. The end is the one the hint writes in place of the
+        chain where it does (``_joined_alias_end``).
         """
         constrained = self.constraints is not None and self.constraints.has_constraints
         if not self.use_annotated or not (constrained or self.extras.keys() & _applicability.META_SCHEMA_KEYWORDS):
             return None
-        hint = self._hint_data_type()
-        members = self._non_none_members(hint) if self._field_has_top_level_none() else [hint]
+        members = self._non_none_members(self.data_type) if self._field_has_top_level_none() else [self.data_type]
         end, aliases = self._constraint_chain(members[0]) if len(members) == 1 else (None, ())
-        if len({field.parent.module_name if field.parent else None for field in (self, *aliases)}) > 1:
-            return None
         taken = self._meta_keywords(end) if end is not None and end.reference is None else frozenset()
         chain = [
             (key, value)
@@ -1834,7 +1833,13 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
             Omitted("constraint:pattern", p, "backend-cannot-express", Why(_UNJOINED_PATTERN, "pattern"), warns=True)
             for p in untaken
         )
-        return end
+        return self._annotated_base_data_type(joint=False) if _hint_alias_values(self) else end
+
+    @property
+    @override
+    def _joined_alias_end(self) -> DataType | None:
+        """Return the end of the alias chain whose constraints the field joins (``_join_alias_chain``)."""
+        return self._join_alias_chain()
 
     def _normalized_meta_constraints(self, declared: dict[str, Any], omitted: list[Omitted]) -> dict[str, Kwarg]:
         """Return the constraints ``Meta(...)`` writes, normalized for the field's numeric type, merging collisions.

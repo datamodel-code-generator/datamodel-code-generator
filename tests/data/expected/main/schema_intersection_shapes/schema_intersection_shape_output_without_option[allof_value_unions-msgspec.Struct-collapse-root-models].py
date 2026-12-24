@@ -230,8 +230,8 @@ class Model(Struct):
     via_union_field: ViaUnionField1 | ViaUnionField2 | UnsetType = UNSET
 
 
-Loop: TypeAlias = "Loop2"
-
-
 class Loop2(Loop1):
     pass
+
+
+Loop: TypeAlias = Loop2

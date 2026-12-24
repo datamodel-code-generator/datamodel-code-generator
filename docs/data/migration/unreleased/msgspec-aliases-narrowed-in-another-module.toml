@@ -1,0 +1,78 @@
+[[change]]
+id = "msgspec-aliases-narrowed-in-another-module"
+category = "default-fix"
+title = "Critical bug fix: a msgspec type alias that narrows an alias of another module has one Meta with the limits of both"
+summary = "This is a critical bug fix that cannot be made without changing the generated file. In msgspec.Struct output of several modules, an alias whose schema is an `anyOf` with one `$ref` and a limit, such as `minItems`, had that limit twice where the alias it names, in another module, sets it too. msgspec takes a limit once, so decoding the alias, or a class with a field of it, raised a TypeError. The alias, or a field hint that wrote both, now has one `Meta` with the stricter limits: `MoreTags: TypeAlias = Annotated[a.Tags, Meta(min_length=2)]` is now `MoreTags: TypeAlias = Annotated[list[a.Tag], Meta(min_length=2)]`. The module imports what that type names, and an alias that already worked keeps its text. With `--reuse-model --reuse-scope tree`, aliases that are equal now are merged as other equal models are, so one of the names can be gone from its module. What to do: regenerate once; until then a `--check` run in CI reports the file."
+refs = ["#8471", "#8225", "#7977"]
+decision = ["#8471"]
+kind = "default-output"
+action = "review"
+affects = { output_model_types = ["msgspec.Struct"] }
+before = "MoreTags: TypeAlias = Annotated[a.Tags, Meta(min_length=2)]"
+after = "MoreTags: TypeAlias = Annotated[list[a.Tag], Meta(min_length=2)]"
+source = "release-note"
+covers = [
+    "main/msgspec_aliases_decode/msgspec_aliases_decode[narrowed-in-split-files].payloads.txt",
+    "main/msgspec_aliases_decode/msgspec_aliases_decode[narrowed-in-split-files]/",
+    "main/msgspec_aliases_decode/msgspec_aliases_decode[narrowed].payloads.txt",
+    "main/msgspec_aliases_decode/msgspec_aliases_decode[narrowed]/",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_msgspec~0e113efc.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_msgspec~3524c3bc.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_msgspec~84584e7a.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_msgspec~8f3ce2be.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_msgspec~b94da14f.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_msgspec~d7168ec1.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_msgspec~e81ba6f4.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_msgspec~eaa66f81.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~0a1c7d87.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~339bf8c6.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~4e767bec.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~64128331.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~9aafa989.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~b7807ae7.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~d81e7206.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~f2edff51.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_msg~1d11ec88.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_msg~23998116.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_msg~67408a30.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_msg~7306f347.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_msg~7d9ce0f6.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_msg~8c257eec.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_msg~f44b4718.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_msg~fd61d282.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~0dcd8d5f.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~145fa676.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~5825598e.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~7d3f8bfb.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~bd6ba1b6.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~c96a6a8f.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~cf9a70e2.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~deeb80d1.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_msgspec_alia~2d5e2e79.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_msgspec_alia~330d075b.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_msgspec_alia~85ab70d4.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_msgspec_alia~93aa11b3.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_msgspec_alia~a1e775c6.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_msgspec_alia~c7104780.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_msgspec_alia~cb88e9c0.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_msgspec_alia~e174b355.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_msgspec_alia~f77df35a.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_msgspec_alias_na~29d84ef8.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_msgspec_alias_na~8af96b4a.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_msgspec_alias_na~d0d16fac.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_msgspec_alias_na~fef66f33.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_msgspec_aliases_~0485fa51.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_msgspec_aliases_~6a2e783c.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_msgspec_aliases_~ad46c4c6.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_msgspec_aliases_~b101f642.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_msgspec_aliases_~cb1a2a06.errors.txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/openapi/msgspec_alias_narrowing_an_alias_of_another_file.yaml",
+    "tests/data/openapi/msgspec_aliases_narrowing_another_modules_alias.yaml",
+]
+backends = ["msgspec.Struct"]
+options = "*"
+aspects = ["constraints", "type"]

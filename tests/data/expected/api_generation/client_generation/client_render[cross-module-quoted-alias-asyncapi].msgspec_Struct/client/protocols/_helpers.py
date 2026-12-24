@@ -43,7 +43,7 @@ class ChatWebsocket:
         *,
         ws_options: WSOptions | None = None,
         options: RequestOptions | None = None,
-    ) -> WebSocketSession[a.Event, a.Event]:
+    ) -> WebSocketSession[a.EventRef, a.EventRef]:
         """Open the WebSocket of channel /chat, returning once its handshake got a valid 101."""
         return connect_socket(
             self._core,

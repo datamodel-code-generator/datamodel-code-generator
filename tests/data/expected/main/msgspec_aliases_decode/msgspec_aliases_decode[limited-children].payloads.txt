@@ -1,0 +1,6 @@
+.Children valid: [Node(name='a', children=[Node(name=UNSET, children=[])]), Node(name='a', children=[Node(name=UNSET, children=[])])]
+.Children invalid: rejected, Expected `array` of length <= 2
+.Node valid: Node(name='a', children=[Node(name=UNSET, children=[])])
+.Node invalid: rejected, Expected `array` of length <= 2 - at `$.children`
+.NodeList valid: [Node(name='a', children=[Node(name=UNSET, children=[])]), Node(name='a', children=[Node(name=UNSET, children=[])]), Node(name='a', children=[Node(name=UNSET, children=[])])]
+.NodeList invalid: rejected, Expected `array` of length <= 3

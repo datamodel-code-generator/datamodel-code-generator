@@ -1,0 +1,12 @@
+authors.FirstBook valid: Book(author=Author(first=UNSET, books=[Book(author=Author(first=UNSET, books=UNSET), series=UNSET)]), series=[Book(author=Author(first=UNSET, books=UNSET), series=UNSET), Book(author=Author(first=UNSET, books=UNSET), series=UNSET)])
+authors.FirstBook invalid: rejected, Expected `object`, got `int` - at `$.author`
+authors.BookList valid: [Book(author=Author(first=UNSET, books=[Book(author=Author(first=UNSET, books=UNSET), series=UNSET)]), series=[Book(author=Author(first=UNSET, books=UNSET), series=UNSET), Book(author=Author(first=UNSET, books=UNSET), series=UNSET)])]
+authors.BookList invalid: rejected, Expected `array` of length >= 1
+authors.Author valid: Author(first=Book(author=Author(first=UNSET, books=[Book(author=Author(first=UNSET, books=UNSET), series=UNSET)]), series=[Book(author=Author(first=UNSET, books=UNSET), series=UNSET), Book(author=Author(first=UNSET, books=UNSET), series=UNSET)]), books=[Book(author=Author(first=UNSET, books=[Book(author=Author(first=UNSET, books=UNSET), series=UNSET)]), series=[Book(author=Author(first=UNSET, books=UNSET), series=UNSET), Book(author=Author(first=UNSET, books=UNSET), series=UNSET)])])
+authors.Author invalid: rejected, Expected `array` of length >= 1 - at `$.books`
+books.MainAuthor valid: Author(first=Book(author=Author(first=UNSET, books=[Book(author=Author(first=UNSET, books=UNSET), series=UNSET)]), series=[Book(author=Author(first=UNSET, books=UNSET), series=UNSET), Book(author=Author(first=UNSET, books=UNSET), series=UNSET)]), books=UNSET)
+books.MainAuthor invalid: rejected, Expected `object`, got `int` - at `$.first`
+books.Series valid: [Book(author=Author(first=UNSET, books=[Book(author=Author(first=UNSET, books=UNSET), series=UNSET)]), series=[Book(author=Author(first=UNSET, books=UNSET), series=UNSET), Book(author=Author(first=UNSET, books=UNSET), series=UNSET)]), Book(author=Author(first=UNSET, books=UNSET), series=UNSET)]
+books.Series invalid: rejected, Expected `array` of length >= 2
+books.Book valid: Book(author=Author(first=UNSET, books=[Book(author=Author(first=UNSET, books=UNSET), series=UNSET)]), series=[Book(author=Author(first=UNSET, books=UNSET), series=UNSET), Book(author=Author(first=UNSET, books=UNSET), series=UNSET)])
+books.Book invalid: rejected, Expected `array` of length >= 2 - at `$.series`

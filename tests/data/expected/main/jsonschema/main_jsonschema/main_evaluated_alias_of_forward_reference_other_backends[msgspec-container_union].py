@@ -7,17 +7,18 @@ from typing import Optional, TypeAlias, Union
 
 from msgspec import UNSET, Struct, UnsetType
 
-Model: TypeAlias = "Event"
-
-
-EventRef: TypeAlias = "Event"
-
-
-Again: TypeAlias = EventRef
-
 
 class Event(Struct):
     parent: dict[str, Optional[EventRef]] | UnsetType = UNSET
     items: list[Union[EventRef, int]] | None | UnsetType = UNSET
     nested: Union[EventRef, int, str, UnsetType] = UNSET
     again: list[Union[Again, str]] | UnsetType = UNSET
+
+
+Model: TypeAlias = Event
+
+
+EventRef: TypeAlias = Event
+
+
+Again: TypeAlias = EventRef
