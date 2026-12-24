@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "/schemas/owner",
+  "title": "Owner",
+  "type": "object",
+  "properties": {
+    "pet": {
+      "oneOf": [
+        {
+          "$ref": "cat.json"
+        },
+        {
+          "$ref": "dog.json"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind",
+        "mapping": {
+          "c": "/schemas/pets/cat",
+          "d": "/schemas/pets/dog"
+        }
+      }
+    }
+  }
+}

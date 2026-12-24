@@ -1,0 +1,36 @@
+{
+  "asyncapi": "2.6.0",
+  "info": {
+    "title": "Groups",
+    "version": "1.0.0"
+  },
+  "channels": {
+    "groups": {
+      "publish": {
+        "message": {
+          "payload": {
+            "type": "object",
+            "properties": {
+              "group": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Group": {
+        "$id": "urn:example:spec:group",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

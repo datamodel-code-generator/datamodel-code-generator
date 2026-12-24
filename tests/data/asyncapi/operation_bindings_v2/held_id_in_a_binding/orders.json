@@ -1,0 +1,35 @@
+{
+  "asyncapi": "2.6.0",
+  "info": {
+    "title": "Orders",
+    "version": "1.0.0"
+  },
+  "channels": {
+    "orders": {
+      "publish": {
+        "message": {
+          "payload": {
+            "type": "object",
+            "properties": {
+              "order": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "bindings": {
+          "kafka": {
+            "groupId": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "$ref": "urn:example:spec:group"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:example:twice:base",
+  "title": "Base",
+  "type": "object",
+  "properties": {
+    "own": {
+      "$ref": "#facet"
+    }
+  },
+  "$defs": {
+    "First": {
+      "$anchor": "facet",
+      "type": "object",
+      "properties": {
+        "first": {
+          "type": "string"
+        }
+      }
+    },
+    "Second": {
+      "$anchor": "facet",
+      "type": "object",
+      "properties": {
+        "second": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -347,6 +347,22 @@ def test_main_asyncapi_v2_operation_bindings_with_a_missing_file(output_file: Pa
     )
 
 
+def test_main_asyncapi_v2_operation_bindings_with_the_urn_of_another_input(output_dir: Path) -> None:
+    """Leave out a binding schema that refers to a URN, also where another input declares it as an `$id` (#7967)."""
+    with capture_warnings() as recorded:
+        run_main_case(
+            output_dir,
+            ASYNC_API_DATA_PATH / "operation_bindings_v2" / "held_id_in_a_binding",
+            "asyncapi",
+            [*PY310_TARGET_ARGS, "--disable-timestamp"],
+        )
+    assert_warnings_contain(
+        recorded,
+        "A schema of the traits and bindings of an AsyncAPI operation is left out: $ref file not found: ",
+        "urn:example:spec:group",
+    )
+
+
 def test_main_asyncapi_multi_format_schema_objects(output_file: Path) -> None:
     run_main_case(output_file, ASYNC_API_DATA_PATH / "multi-format-schemas.yaml", "asyncapi", PY310_TARGET_ARGS)
 

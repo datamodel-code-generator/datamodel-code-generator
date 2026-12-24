@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:example:spec:base",
+  "title": "Base",
+  "type": "object",
+  "properties": {
+    "producer": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "BaseFacet": {
+      "$anchor": "facet",
+      "type": "object",
+      "properties": {
+        "schemaURL": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count"
+      ]
+    }
+  }
+}

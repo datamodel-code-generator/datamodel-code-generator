@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:example:bundle:base",
+  "title": "Base",
+  "type": "object",
+  "properties": {
+    "producer": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "BaseFacet": {
+      "$anchor": "facet",
+      "type": "object",
+      "properties": {
+        "schemaURL": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count"
+      ]
+    },
+    "Other": {
+      "$id": "urn:example:bundle:other",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        }
+      },
+      "$defs": {
+        "OtherFacet": {
+          "$anchor": "facet",
+          "type": "object",
+          "properties": {
+            "other": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/spec/owners/units/Unit.json",
+  "title": "Unit",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    }
+  }
+}

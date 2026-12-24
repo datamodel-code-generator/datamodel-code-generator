@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/tree/facets/1-1-0/Nested.json",
+  "title": "Nested",
+  "type": "object",
+  "properties": {
+    "pointer": {
+      "$ref": "../../2-0-2/Base.json#/$defs/BaseFacet"
+    },
+    "anchor": {
+      "$ref": "../../2-0-2/Base.json#facet"
+    },
+    "document": {
+      "$ref": "../../2-0-2/Base.json"
+    }
+  }
+}

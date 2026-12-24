@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/spec/users/user.json",
+  "title": "User",
+  "type": "object",
+  "properties": {
+    "person": {
+      "$ref": "../person.json"
+    },
+    "address": {
+      "$ref": "../no_such_file.json"
+    }
+  }
+}

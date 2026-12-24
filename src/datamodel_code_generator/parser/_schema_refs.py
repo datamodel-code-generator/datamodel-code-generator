@@ -584,7 +584,7 @@ def compute_ref_key(
     if _is_plain_name_fragment(ref):
         ref = plain_name_ref(parser, ref, pointer)
     key = parser.model_resolver.resolve_ref(ref)
-    if (location := held_resource_location(parser, key)) is not None:
+    if (location := held_resource_location(parser, key, ref, loads=loads)) is not None:
         return RefKey(location_ref(parser, location), location)
     if loads or graph.known(schema_resource_document(parser, [document_part(key)])).tree is not None:
         key = parser._read_schema_key(key)
