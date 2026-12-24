@@ -205,6 +205,14 @@ quote = "msgspec cannot decode the union|numbered collisions"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
+test = "tests/main/jsonschema/test_extra_items_string_alias.py::test_extra_items_of_a_string_alias_and_a_class"
+kind = "on-purpose"
+objects = ["model:Condition", "model:Defaults", "model:Expression", "model:Limits", "model:Overrides", "model:Rules", "model:Stages", "model:Triggers"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Pydantic builds none of these classes, quoted or not: it does not look up the names in the module of the TypedDict."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
 test = "tests/main/jsonschema/test_infer_union_discriminators.py::test_infer_union_discriminators"
 kind = "on-purpose"
 objects = ["model:Drawing", "model:Duplicate", "model:Event", "model:Mixed", "model:Pipeline", "model:Shape"]

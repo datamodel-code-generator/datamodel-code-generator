@@ -1,0 +1,18 @@
+[[change]]
+id = "quote-extra-items-of-string-aliases"
+category = "crash-fix"
+title = "A TypedDict whose extra_items join a string type alias and a class imports"
+summary = "For Python 3.10 and 3.11, type aliases that refer to each other are written with a string (Condition: TypeAlias = \"Expression\"). A TypedDict written after such an alias, in its module or another one, with extra_items=Condition | bool failed at import with TypeError. The type is now written as a string, extra_items='Condition | bool'. This applies where the first two members of the written union are such an alias and a generated class, a builtin type or None, also inside a list or a dict. Modules that import today do not change. Not covered, so still failing at import: such an alias beside an imported class (Condition | Decimal), an alias of a list or of a plain type, or a second alias of this kind, and one that comes third (bool | int | Condition), which fails before Python 3.14."
+refs = ["#8477", "#8416"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/jsonschema/extra_items_string_alias/extra_items_of_a_string_alias_and_a_class[3.10].py",
+    "main/jsonschema/extra_items_string_alias/extra_items_of_a_string_alias_and_a_class[3.11].py",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/extra_items_string_alias.json"]
+backends = ["typing.TypedDict"]
+options = "*"
