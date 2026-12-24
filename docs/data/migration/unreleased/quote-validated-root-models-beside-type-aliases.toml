@@ -1,0 +1,41 @@
+[[change]]
+id = "quote-validated-root-models-beside-type-aliases"
+category = "crash-fix"
+title = "A root model with schema validator rules beside type aliases imports"
+summary = "With --use-type-alias and --schema-validator-type pydantic-v2, a schema with a validator rule on its root, such as uniqueItems or contains, is written as a RootModel class. The bases of that class name its root type, and a class, type alias or enum that the module defines later was named there without quotes, so the module failed at import with NameError. Such a name is quoted now. Class and field names are the same. A name that --additional-imports binds stays as it is, and so does the root type where no base names it (RootModel[Any]) or where a custom RootModel.jinja2 template writes the class. A name that only a --custom-file-header binds is quoted too, and the module behaves the same."
+refs = ["#8468", "#8389"]
+kind = "experimental"
+action = "none"
+affects = { experimental = ["cli-option.generate-schema-validators", "cli-option.schema-validator-type"] }
+source = "release-note"
+covers = [
+    "main/jsonschema/root_model_type_alias_cycles/main_jsonschema_validated_root_model_base_names[custom-template].py",
+    "main/jsonschema/root_model_type_alias_cycles/main_jsonschema_validated_root_model_base_names[enum-member-literal].py",
+    "main/jsonschema/root_model_type_alias_cycles/main_jsonschema_validated_root_model_base_names[names-kept-unquoted].py",
+    "main/jsonschema/root_model_type_alias_cycles/main_jsonschema_validated_root_model_base_names[sequence-interface].py",
+    "main/jsonschema/root_model_type_alias_cycles/main_jsonschema_validated_root_model_beside_type_aliases[keep-model-order].py",
+    "main/jsonschema/root_model_type_alias_cycles/main_jsonschema_validated_root_model_beside_type_aliases[settled-order].py",
+    "main/jsonschema/root_model_type_alias_cycles/main_jsonschema_validated_root_model_same_short_name_keep_model_order/",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/unique_items_root_model_beside_type_aliases.json"]
+backends = ["pydantic_v2.BaseModel"]
+options = [
+    ["--use-type-alias", "--schema-validator-type", "pydantic-v2"],
+    ["--use-type-alias", "--schema-validator-type", "pydantic-v2", "--keep-model-order"],
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/unique_items_root_model_same_short_name.json"]
+backends = ["pydantic_v2.BaseModel"]
+options = [["--use-type-alias", "--schema-validator-type", "pydantic-v2", "--keep-model-order"]]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/unique_items_root_model_base_names.json"]
+backends = ["pydantic_v2.BaseModel"]
+options = [
+    ["--use-type-alias", "--schema-validator-type", "pydantic-v2", "--keep-model-order", "--additional-imports", "decimal.Decimal,http.HTTPStatus", "--read-const-beside-enum", "--use-subclass-enum"],
+    ["--use-type-alias", "--schema-validator-type", "pydantic-v2", "--keep-model-order", "--use-root-model-sequence-interface"],
+    ["--use-type-alias", "--schema-validator-type", "pydantic-v2", "--keep-model-order", "--read-const-beside-enum", "--use-subclass-enum", "--collapse-root-models"],
+]

@@ -3503,6 +3503,11 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
         """Return whether a type hidden by a field of the class needs string annotations on native deferred targets."""
         return True
 
+    @property
+    def _evaluates_root_type(self) -> bool:
+        """Whether a base of the class names its root type, which the class statement then evaluates."""
+        return False
+
     def fields_evaluated_at_definition(self) -> Sequence[DataModelFieldBase]:  # noqa: PLR6301
         """Return the fields whose types the statement that defines the model evaluates as it runs.
 
@@ -4307,6 +4312,11 @@ def _redeclared_fields(model: DataModel) -> Sequence[DataModelFieldBase]:
     that cannot build it.
     """
     return model._internal_template_data.get(_REDECLARED_FIELDS_KEY, ())  # noqa: SLF001
+
+
+def _class_evaluates_root_type(model: DataModel) -> bool:
+    """Return whether a base of a model's class names its root type (``DataModel._evaluates_root_type``)."""
+    return model._evaluates_root_type  # noqa: SLF001
 
 
 def _hint_body_types(field: DataModelFieldBase) -> Mapping[int, tuple[DataType, DataType]]:

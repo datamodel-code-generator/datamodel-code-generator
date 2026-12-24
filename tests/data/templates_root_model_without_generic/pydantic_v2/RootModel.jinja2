@@ -1,0 +1,11 @@
+class {{ class_name }}({% if schema_runtime_validation_use_base %}{{ schema_runtime_validation_base_class_name }}, {% endif %}{{ base_class }}):
+{%- if config %}
+{%- filter indent(4) %}
+{% include 'ConfigDict.jinja2' %}
+{%- endfilter %}
+{%- endif %}
+{%- for line in class_body_lines %}
+    {{ line }}
+{%- endfor %}
+{%- include 'schema_runtime_validation.jinja2' %}
+    root: {{ fields[0].type_hint }}
