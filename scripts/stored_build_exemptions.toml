@@ -3523,3 +3523,12 @@ objects = ["pkg.annotations:Counter"]
 errors = ["NameBoundTwice"]
 quote = "nothing in ``annotations.py`` reads the additional import"
 reason = "every module writes an additional import, and nothing in this one reads it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_root_model_type_alias_cycles.py::test_main_jsonschema_validated_root_model_base_names"
+params = "names-kept-unquoted"
+kind = "on-purpose"
+objects = ["model:Decimal", "model:HTTPStatus"]
+errors = ["NameBoundTwice"]
+quote = "an imported HTTPStatus where Accepted writes its member"
+reason = "released output keeps a root type that reads an additional import where a later class of the module has its name (#8389)"

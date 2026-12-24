@@ -12,9 +12,10 @@ from datamodel_code_generator._graph_links import type_children
 from datamodel_code_generator._reference_graph import EdgeKind, GraphSnapshot, walk_graph
 from datamodel_code_generator._requirements import pydantic_target_meets, python_target_meets
 from datamodel_code_generator.model._decisions.union_assembly import FLATTENED, MemberFacts, assemble_union
-from datamodel_code_generator.model.base import DataModel, _model_key_of_model
+from datamodel_code_generator.model.base import DataModel, _class_evaluates_root_type, _model_key_of_model
 from datamodel_code_generator.model.type_alias import TypeAliasBase, TypeStatement
 from datamodel_code_generator.parser._imports_plan import ImportProducer
+from datamodel_code_generator.parser._passes._import_binding import shared_import_bindings
 from datamodel_code_generator.parser._passes._shared import (
     _context_models,
     _forward_enum_member_literals,
@@ -468,7 +469,7 @@ def update_module_type_aliases(parser: RenderPrepHost, state: _PreparedModule[An
         defers_recursive_containers=pydantic_target_meets(
             "pydantic.type_alias_module_namespace", parser.target_pydantic_version
         ),
-        graph_builder=parser._graph_builder,
+        graph_builder=parser.generation_store.builder(),
         inlined_holders=parser.generation_store.index.inlined_holders_of,
         hidden_type_names=_hidden_type_names if parser._quotes_hidden_types else lambda _: (),
         quotes_forward_enum_member_literals=parser._quotes_hidden_types,
@@ -499,6 +500,34 @@ def keep_string_alias_names_out_of_union_operator(
             for data_type in field.data_type.all_data_types:
                 if data_type.names_string_alias:
                     disable_union_operator_for_forward_ref(data_type, builder, inlined_holders)
+
+
+def quote_root_types_beside_type_aliases(parser: RenderPrepHost, state: _FinalizeState[ModuleContextView]) -> None:
+    """Quote the later models that the root types of the ``RootModel`` classes beside type aliases name.
+
+    ``update_type_aliases`` leaves them, as whether a base of such a class names its root type is final only once its
+    config is (``finalize_type_alias_users``). Without one, only the annotation names the models, and Python or Pydantic
+    resolves it later. A name that ``--additional-imports`` binds is bound as the class statement runs.
+    """
+    if parser.pydantic_v2_root_model_type is not None:
+        return
+    graph_builder, inlined_holders = parser.generation_store.builder(), parser.generation_store.index.inlined_holders_of
+    imported = shared_import_bindings(parser.imports)
+    for ctx in state.contexts:
+        positions: _ModelPositions | None = None
+        for index, model in enumerate(ctx.models):
+            if not _class_evaluates_root_type(model):
+                continue
+            positions = positions or _ModelPositions(ctx.models, "type aliases", imported)
+            for field in model.fields:
+                quote_forward_enum_member_literals(
+                    field, positions, index, graph_builder, inlined_holders, use_typing_generics=False
+                )
+                for data_type, name in field_forward_references(
+                    field, model, positions, index, quotes_type_statements=True
+                ):
+                    graph_builder.name_reference(data_type, f'"{name}"')
+                    disable_union_operator_for_forward_ref(data_type, graph_builder, inlined_holders)
 
 
 def prepare_type_alias_fields(parser: RenderPrepHost, state: _FinalizeState[Any]) -> None:

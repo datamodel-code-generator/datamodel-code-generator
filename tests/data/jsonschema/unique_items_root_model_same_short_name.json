@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "v1.Contact": {"type": "object", "required": ["email"], "properties": {"email": {"type": "string"}}},
+    "v2.Assignees": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/v1.Contact"}},
+    "v2.Contact": {
+      "type": "object",
+      "required": ["email"],
+      "properties": {"email": {"type": "string"}, "assignees": {"$ref": "#/$defs/v2.Assignees"}}
+    },
+    "v2.Parts": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/v2.Product"}},
+    "v2.Product": {"type": "object", "required": ["sku"], "properties": {"sku": {"type": "string"}}},
+    "v2.Ticket": {
+      "type": "object",
+      "properties": {"owner": {"$ref": "#/$defs/v2.Contact"}, "parts": {"$ref": "#/$defs/v2.Parts"}}
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "lines": {"$ref": "#/$defs/Lines"},
+    "menu": {"$ref": "#/$defs/Entries"},
+    "note": {"$ref": "#/$defs/Note"}
+  },
+  "$defs": {
+    "Lines": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/Product"}},
+    "Product": {"type": "object", "required": ["sku"], "properties": {"sku": {"type": "string"}}},
+    "Entries": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/Entry"}},
+    "Entry": {
+      "type": "object",
+      "required": ["label"],
+      "properties": {"label": {"type": "string"}, "children": {"$ref": "#/$defs/Entries"}}
+    },
+    "Note": {"type": "string", "maxLength": 80}
+  }
+}

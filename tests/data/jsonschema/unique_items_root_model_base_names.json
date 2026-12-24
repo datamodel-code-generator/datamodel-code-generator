@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Accepted": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/HTTPStatus"}},
+    "Amounts": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/Decimal"}},
+    "Badges": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/Sale"}},
+    "Code": {"type": "integer", "enum": [200, 202], "x-enum-varnames": ["OK", "ACCEPTED"]},
+    "Decimal": {"type": "object", "required": ["value"], "properties": {"value": {"type": "string"}}},
+    "HTTPStatus": {"$ref": "#/$defs/Code", "const": 202},
+    "Label": {"type": "string", "enum": ["new", "sale"]},
+    "Report": {
+      "type": "object",
+      "properties": {
+        "accepted": {"$ref": "#/$defs/Accepted"},
+        "amounts": {"$ref": "#/$defs/Amounts"},
+        "badges": {"$ref": "#/$defs/Badges"},
+        "sinks": {"$ref": "#/$defs/Sinks"}
+      }
+    },
+    "Sale": {"$ref": "#/$defs/Label", "const": "sale"},
+    "Sinks": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"anyOf": [{"$ref": "#/$defs/Stream"}, {"$ref": "#/$defs/Target"}]}
+    },
+    "Stream": {"type": "object", "x-python-type": "logging.Logger"},
+    "Target": {"type": "object", "required": ["url"], "properties": {"url": {"type": "string"}}}
+  }
+}

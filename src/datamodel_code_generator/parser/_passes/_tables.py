@@ -377,6 +377,11 @@ FINALIZE_SEGMENTS: tuple[StepLike[PipelineHost, _FinalizeState[Any]], ...] = (
             ),
             PassSpec("finalize_type_alias_users", late(backend_config.finalize_type_alias_users)),
             PassSpec(
+                "quote_root_types_beside_type_aliases",
+                late(type_aliases.quote_root_types_beside_type_aliases),
+                when=lambda self, _: self.generate_schema_validators,
+            ),
+            PassSpec(
                 "decide_nested_model_default_factories",
                 late(defaults.decide_nested_model_default_factories),
                 when=lambda self, _: self.use_default_factory_for_optional_nested_models,

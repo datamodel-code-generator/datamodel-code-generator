@@ -1327,7 +1327,8 @@ def definition_reads(
     inherited ones included (``fields_evaluated_at_definition``); any other type alias evaluates its value, a root
     model of ``root_model_type`` its root type (``_is_pydantic_v2_root_model``), and a class its annotations when
     ``evaluates_annotations`` tells that the module does not defer them. A read of the model's own fields returns its
-    ``fields`` list itself. ``row`` keeps what a pass read before (``DefinitionReadsRow``).
+    ``fields`` list itself. ``row`` keeps what a pass read before (``DefinitionReadsRow``). The ``RootModel`` classes
+    beside type aliases are read once their bases are final (``DataModel._evaluates_root_type``).
     """
     if row == "legacy-class-body-without-alias-values":
         return model.fields if _is_pydantic_v2_root_model(model, root_model_type) else None
@@ -2445,10 +2446,11 @@ another module as one of the module.
 class _ModelPositions:
     """The position of each model in the model list of a module, by model key, by path and by class name."""
 
-    __slots__ = ("_keyed", "_names", "_positions", "paths")
+    __slots__ = ("_bound", "_keyed", "_names", "_positions", "paths")
 
-    def __init__(self, models: list[DataModel], site: str) -> None:
-        """Index ``models``, which ``site`` names in a violation."""
+    def __init__(self, models: list[DataModel], site: str, bound: Collection[str] = ()) -> None:
+        """Index ``models``, which ``site`` names in a violation; an import binds the names of ``bound`` before them."""
+        self._bound = bound
         self._keyed = keyed_models(models, site)
         self._positions = {model_key_of(model.reference): index for index, model in enumerate(models)}
         self._names = {model.class_name: index for index, model in enumerate(models)}
@@ -2478,7 +2480,7 @@ class _ModelPositions:
         The module defines such a model only once the model at ``index`` is defined: a forward reference, or one to
         the model itself.
         """
-        return self.rank(reference, view=view) >= index
+        return self.rank(reference, view=view) >= index and reference.short_name not in self._bound
 
     def forward_name(
         self,

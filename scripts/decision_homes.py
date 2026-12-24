@@ -2029,13 +2029,17 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         decision=(
             "which fields the statement that defines a model evaluates as the module runs: none of a `type` statement, "
             "which defers its value; the fields of the functional TypedDict's dict literal, the inherited ones "
-            "included; the value of any other type alias and the root type of a Pydantic root model; and the "
-            "annotations of a class where the module does not defer them (row `definition`); the passes that order the "
+            "included; the value of any other type alias and the root type of a Pydantic root model, which beside type "
+            "aliases counts only where a base of the class names it (`_evaluates_root_type`); and the annotations of "
+            "a class where the module does not defer them (row `definition`); the passes that order the "
             "models of a module or check what it evaluates read less or more (rows "
             "`legacy-class-body-without-alias-values`, `legacy-keep-order-type-statement`, "
             "`legacy-evaluated-without-root-model`)"
         ),
-        homes=(Home("parser/_passes/_shared.py", "definition_reads"),),
+        homes=(
+            Home("parser/_passes/_shared.py", "definition_reads"),
+            Home("model/pydantic_v2/root_model.py", "RootModel._evaluates_root_type"),
+        ),
     ),
     DecisionHome(
         decision=(

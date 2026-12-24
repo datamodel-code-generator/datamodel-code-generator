@@ -292,6 +292,18 @@ class RootModel(BaseModel):
 
     @property
     @override
+    def _evaluates_root_type(self) -> bool:
+        """Whether a base of the class names the root type, final once the config and the sequence interface are.
+
+        The generic does unless it is ``Any`` (``_keep_string_pattern_aliases_out_of_bases``), and the sequence
+        interface names the items. The bases that a custom template writes are not known.
+        """
+        return not self._uses_custom_root_template and (
+            _STRING_PATTERN_ALIAS_REACHED_TEMPLATE_DATA_KEY not in self._internal_template_data or self.has_length
+        )
+
+    @property
+    @override
     def has_length(self) -> bool:
         """Whether the root model writes the sequence interface, whose ``__len__`` gives the length of the root value.
 
