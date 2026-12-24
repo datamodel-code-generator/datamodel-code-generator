@@ -1457,7 +1457,7 @@ def _prepare_generation_config(config: GenerateConfig, caller_cwd: Path) -> tupl
     """Return the config of a run, the directory of its output and its settings path.
 
     The run's own config holds the text of the custom file header, read here once: a pipe yields it only once. A file
-    that cannot be opened is left to the step that needs its text, which reports it.
+    that cannot be read is left to the step that needs its text, which reads it again and reports it.
     """
     from datamodel_code_generator._config_fields import CALLER_RELATIVE_PATH_FIELDS  # noqa: PLC0415
     from datamodel_code_generator._option_rules import (  # noqa: PLC0415
@@ -1476,14 +1476,14 @@ def _prepare_generation_config(config: GenerateConfig, caller_cwd: Path) -> tupl
 
     _validate_output_datetime_class(config.output_model_type, config.output_datetime_class)
     _validate_alias_generator(config.output_model_type, config.alias_generator)
+    header, header_path = config.custom_file_header, config.custom_file_header_path
     try:
-        header = _read_custom_file_header(config.custom_file_header, config.custom_file_header_path, config.encoding)
-    except Error as exc:
-        if not isinstance(exc.__cause__, OSError):
+        header = _read_custom_file_header(header, header_path, config.encoding)
+    except Error:
+        if header_path is not None and header_path.is_fifo():
             raise
-    else:
-        if header is not config.custom_file_header:
-            config = config.model_copy(update={"custom_file_header": header})
+    if header is not config.custom_file_header:
+        config = config.model_copy(update={"custom_file_header": header})
     emit_settings_path = _settings_path_from(caller_cwd, config.settings_path)
     return config, output_context_path, emit_settings_path
 
@@ -1563,8 +1563,6 @@ def _prepare_directory_input(input_: _GenerationInput, config: GenerateConfig) -
         custom_header = _read_custom_file_header(
             config.custom_file_header, config.custom_file_header_path, config.encoding
         )
-        if custom_header is not config.custom_file_header:
-            config.custom_file_header = custom_header
         if custom_header:
             recognition_header = (
                 custom_header.rstrip("\r\n")

@@ -163,17 +163,37 @@ def test_custom_file_header_path_dev_stdin_reads_a_pipe(
     assert_output("".join(f"{line}\n" for line in sorted(first_lines)))
 
 
+@needs("posix")
+def test_undecodable_custom_file_header_from_a_pipe(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A piped custom file header that `--encoding` cannot decode stops the run: no later step can read it again."""
+    monkeypatch.chdir(tmp_path)
+    with _stdin_pipe("# caf\u00e9\n".encode("latin-1")):
+        run_main_with_args(
+            [
+                *("--input", str(PERSON), "--input-file-type", "jsonschema", "--output", "out.py"),
+                *("--custom-file-header-path", "/dev/stdin"),
+            ],
+            expected_exit=Exit.ERROR,
+            capsys=capsys,
+            expected_stderr_contains="Unable to read custom file header /dev/",
+        )
+
+
+@pytest.mark.parametrize("header", ["missing.txt", "latin-1.txt"])
 @pytest.mark.parametrize("source", ["person.json", "schemas"])
 def test_recommend_options_reads_no_custom_file_header(
-    source: str, tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+    source: str, header: str, tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """`--recommend-options` generates its candidates without the custom file header, so its file may be missing."""
+    """`--recommend-options` generates its candidates without the custom file header, so its file may be unreadable."""
     monkeypatch.chdir(tmp_path)
+    Path("latin-1.txt").write_bytes("# caf\u00e9\n".encode("latin-1"))
     for path in (Path("person.json"), Path("schemas", "person.json")):
         path.parent.mkdir(exist_ok=True)
         path.write_bytes(PERSON.read_bytes())
     run_main_with_args([
-        *("--input", source, "--input-file-type", "jsonschema", "--custom-file-header-path", "missing.txt"),
+        *("--input", source, "--input-file-type", "jsonschema", "--custom-file-header-path", header),
         *("--recommend-options", "full"),
     ])
     assert_output("".join(line for line in capsys.readouterr().out.splitlines(keepends=True) if "candidate" in line))

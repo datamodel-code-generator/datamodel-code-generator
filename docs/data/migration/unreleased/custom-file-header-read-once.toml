@@ -2,7 +2,7 @@
 id = "custom-file-header-read-once"
 category = "crash-fix"
 title = "A generated client or server takes its custom file header from a pipe"
-summary = "A run read `--custom-file-header-path` once for the models and again for the files of a generated client or server. A pipe such as `/dev/stdin` or a process substitution yields its text only once, so those files got the default header, and a run with a named pipe did not end. The file is now read once for all of them, before the input, so a header that `--encoding` cannot decode stops the run before the notices about the input."
+summary = "A run read `--custom-file-header-path` once for the models and again for the files of a generated client or server. A pipe such as `/dev/stdin` or a process substitution yields its text only once, so those files got the default header, and a run with a named pipe did not end. The file is now read once for all of them."
 refs = ["#8393", "#8465"]
 kind = "default-output"
 action = "none"
@@ -10,6 +10,8 @@ source = "release-note"
 covers = [
     "main/run_paths/custom_file_header_path_dev_stdin_reads_a_pipe[model].txt",
     "main/run_paths/custom_file_header_path_dev_stdin_reads_a_pipe[target].txt",
-    "main/run_paths/recommend_options_reads_no_custom_file_header[person.json].txt",
-    "main/run_paths/recommend_options_reads_no_custom_file_header[schemas].txt",
+    "main/run_paths/recommend_options_reads_no_custom_file_header[person.json-latin-1.txt].txt",
+    "main/run_paths/recommend_options_reads_no_custom_file_header[person.json-missing.txt].txt",
+    "main/run_paths/recommend_options_reads_no_custom_file_header[schemas-latin-1.txt].txt",
+    "main/run_paths/recommend_options_reads_no_custom_file_header[schemas-missing.txt].txt",
 ]
