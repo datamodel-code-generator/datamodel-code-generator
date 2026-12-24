@@ -64,7 +64,7 @@ _DRAFT_FLAG_CHANGES: tuple[tuple[JsonSchemaVersion, dict[str, Any]], ...] = (
             "property_names": True,
         },
     ),
-    (JsonSchemaVersion.Draft7, {"read_only_write_only": True}),
+    (JsonSchemaVersion.Draft7, {"read_only_write_only": True, "if_then_else": True}),
     (
         JsonSchemaVersion.Draft201909,
         {
@@ -227,16 +227,19 @@ class JsonSchemaFeatures:
             status="partial",
         ),
     )
-    # --- Unsupported features ---
     if_then_else: bool = field(
         default=False,
         metadata=FeatureMetadata(
             introduced="Draft 7",
             doc_name="if/then/else",
-            description="Conditional schema validation",
-            status="not_supported",
+            description=(
+                "`--generate-schema-validators` checks the required names, groups and property schemas of the branches "
+                "that value, object, allOf, anyOf, oneOf, not and local $ref keywords describe"
+            ),
+            status="partial",
         ),
     )
+    # --- Unsupported features ---
     content_encoding: bool = field(
         default=False,
         metadata=FeatureMetadata(

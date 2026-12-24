@@ -26531,22 +26531,46 @@ exclusiveMaximum, multipleOf, required, properties, additionalProperties,
 minProperties, maxProperties, allOf, anyOf, oneOf, not and a `$ref` within the
 same document besides metadata; an item counts once, however many members of an
 anyOf it matches. A contains with any other keyword (such as `patternProperties`
-or `format`) gets no count check, nor does one that reads property names under
-`--allow-population-by-field-name`. One with anyOf, oneOf or not gets none with
-`--no-alias`, `--use-serialization-alias`, `--external-ref-mapping` or a custom
-schema runtime validation helper template, nor in a tuple (`prefixItems`), in a
-definition written as a type alias or in one that stays a root model under
+or `format`) or a multipleOf that is not an integer gets no count check, nor
+does one that reads property names under `--allow-population-by-field-name`. One
+with anyOf, oneOf or not gets none with `--no-alias`,
+`--use-serialization-alias`, `--external-ref-mapping` or a custom schema runtime
+validation helper template, nor in a tuple (`prefixItems`), in a definition
+written as a type alias or in one that stays a root model under
 `--collapse-root-models`, nor, in OpenAPI 3.1 without
 `--read-schema-version-per-document`, with keywords beside a `$ref`. An item
 that is not a JSON value, such as a model instance, may match, so it never gets
 an array rejected.
+The schemas that the then and else branches of an object model give to its
+properties are checked, beyond the bounds above, where the if, the branch and
+the schemas they reference hold only what a contains may hold. Each
+if/then/else is checked against the whole input, so its error stands at the
+model, not at the property, and JSON types are strict there: "7" is no integer.
+A null counts as a property that may be unset, since a dump writes None for one,
+and a value that is not a JSON value may match. An input that gives an aliased
+property of the model itself by its field name is not checked. The values inside
+a property are read by the names of the schema, so one with field names, as in a
+dump without `by_alias`, can be refused. A dump also holds the defaults of the
+unset fields and lacks a property that only a branch declares, where the model
+drops it: it is refused where the branch refuses such a default or requires such
+a property. The branches are not checked with `--no-alias`, `--alias-generator`,
+`--use-serialization-alias`, a list of aliases for a name,
+`--external-ref-mapping`, `--type-overrides`,
+`--read-only-write-only-model-type` or a custom schema runtime validation helper
+template, nor, in OpenAPI 3.1 without `--read-schema-version-per-document`, with
+keywords beside a `$ref`. With `--allow-population-by-field-name` those that
+read names inside a property, or a name that the class spells otherwise, are not
+checked.
 A warning names the rules of the schema that no generated validator checks, or
-checks only in part, such as a `dependentRequired` or a `then` branch with a
-`pattern`, with the first places of each. It names a contains with anyOf, oneOf
+checks only in part, such as a `dependentRequired` or a `then` branch with
+`items`, with the first places of each. It names a contains with anyOf, oneOf
 or not in a definition too, which the class of the definition checks but a
 property can take without that class. The warning does not find every such rule.
-For example, it leaves out that only one branch of a `oneOf` typed as a union
-matches, the `propertyNames` of a map, and value and type keywords in allOf
+For example, it leaves out a then or else that a class checks where a value is
+typed without that class, such as the values of a map that can also be null, or
+the mapping that a `$ref` with other keywords beside it can become. It also
+leaves out that only one branch of a `oneOf` typed as a union matches, the
+`propertyNames` of a map, and value and type keywords in allOf
 members and unions.
 This feature is experimental and may change as JSON Schema coverage is expanded.
 

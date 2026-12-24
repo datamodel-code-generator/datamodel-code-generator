@@ -138,7 +138,6 @@ if TYPE_CHECKING:
         UniqueItemsPathStep,
     )
     from datamodel_code_generator.parser._schema_graph import _TargetNode
-    from datamodel_code_generator.parser.schema_version import JsonSchemaFeatures
     from datamodel_code_generator.reference import ModelKey, Reference
 
 
@@ -214,16 +213,15 @@ def note_rules(
 def warn_unchecked_rules(rule_checks: dict[SchemaLocation, bool]) -> None:
     """Name in one warning the rules ``note_rules`` recorded that no generated validator checks, or checks in part.
 
-    It has a part per keyword with its first places in parse order, without a rule inside another one it names and a
-    ``contains`` with a union that each class with it checks.
+    It has a part per keyword with its first places in parse order, without a rule inside another one, which is read
+    whole or named, and a ``contains`` with a union that each class with it checks.
     """
     notes = {(place.document, *place.tokens): checked for place, checked in rule_checks.items()}
     unions = {(*at, "contains") for *at, note in notes if note == _CHECKED and (*at, _PASSED) not in notes}
     unchecked = [path for path, read in notes.items() if not read and path not in unions]
-    known = set(unchecked)
     places: dict[str, list[str]] = {}
     for path in unchecked:
-        if not any(path[:end] in known for end in range(2, len(path))):
+        if not any(path[:end] in notes for end in range(2, len(path))):
             document, *holder, keyword = path
             places.setdefault(keyword, []).append(named_location(SchemaLocation(document, tuple(holder)), ""))
     if places:
@@ -1383,9 +1381,9 @@ def _contains_rule(parser: SchemaValidatorsHost, obj: JsonSchemaObject, path: Un
     """
     if RULE_PARTS["contains"] in obj.extras:
         return None
-    features = parser._features_at(obj)
+    matchers = _SchemaMatchers(parser, obj, _RULE_KEYWORDS["contains"])
     min_contains, max_contains = _value_keywords.get_contains_count_constraints(
-        obj, counts_defined=features.contains_counts
+        obj, counts_defined=matchers.features.contains_counts
     )
     if (
         _value_keywords.contains_matches_every_item(parser, obj)
@@ -1394,11 +1392,10 @@ def _contains_rule(parser: SchemaValidatorsHost, obj: JsonSchemaObject, path: Un
     ):
         note_rules(parser, obj, read=("contains",))
         return None
-    keywords, config = _RULE_KEYWORDS["contains"], parser.config
+    config = parser.config
     unread = config.no_alias or config.use_serialization_alias or config.external_ref_mapping
     if not unread and not _overrides_runtime_validation_helper(parser.custom_template_dir):
-        keywords |= _CONTAINS_UNION_KEYWORDS
-    matchers = _SchemaMatchers(parser, features, keywords)
+        matchers.keywords |= _CONTAINS_UNION_KEYWORDS
     if not isinstance(matcher := matchers.read(schema=contains), tuple):
         return None
     rule = ContainsRule(
@@ -1414,24 +1411,37 @@ def _contains_rule(parser: SchemaValidatorsHost, obj: JsonSchemaObject, path: Un
     return None if rule.has_unions and matchers.drops_siblings else rule
 
 
+def _holds_names(value: object) -> bool:
+    """Return whether a constant in ``value`` is or holds an object with a key."""
+    if isinstance(value, dict):
+        return bool(value)
+    return isinstance(value, (list, tuple)) and any(map(_holds_names, value))
+
+
 class _SchemaMatchers:
     """Reads the schemas of one rule as the matchers its generated check runs: nested (keyword, value) pairs.
 
-    ``keywords`` are those the rule may read (``_RULE_KEYWORDS``) and ``features`` those of the draft that reads it. A
+    ``keywords`` are those the rule may read (``_RULE_KEYWORDS``) and ``features`` those of the draft of ``holder``. A
     ``("$ref", index)`` pair names ``targets[index]``, the matcher of a ``$ref`` target, in the order they are first
     read; ``indexes`` finds it by schema graph node, so that a target read twice, or by itself, is built once.
     ``drops_siblings``: the keywords beside a ``$ref`` apply in the parsed document, but not in the draft that reads it.
+    With ``whole``, as for the conditions of a class, no such ``$ref`` is read. The ``names`` of a reader are the
+    property names that key the value also under ``--allow-population-by-field-name``: the input of a class has the
+    names of its fields without another name, a value inside a property none, so a target may be read once for each.
     """
 
-    def __init__(self, parser: SchemaValidatorsHost, features: JsonSchemaFeatures, keywords: frozenset[str]) -> None:
+    def __init__(self, parser: SchemaValidatorsHost, holder: JsonSchemaObject, keywords: frozenset[str]) -> None:
         self.parser = parser
-        self.features = features
+        self.features = parser._features_at(holder)
         self.keywords = keywords
         self.targets: list[ContainsMatcher | bool] = []
-        self.indexes: dict[_TargetNode, int] = {}
+        self.indexes: dict[tuple[_TargetNode, bool], int] = {}
         self.drops_siblings = False
+        self.whole = False
 
-    def read(self, *, schema: JsonSchemaObject | bool, in_resource: bool = False) -> ContainsMatcher | bool | None:
+    def read(
+        self, *, schema: JsonSchemaObject | bool, in_resource: bool = False, names: AbstractSet[str] = frozenset()
+    ) -> ContainsMatcher | bool | None:
         """Return the matcher of ``schema``, None where the rule cannot check it, or a schema in it, exactly.
 
         That is so where it writes a keyword beyond ``keywords`` or a value no pair holds. A boolean schema is itself,
@@ -1446,18 +1456,19 @@ class _SchemaMatchers:
         in_resource = in_resource or schema.id is not None
         target: ContainsMatcher = ()
         if schema.ref:
-            if (index := self._target_index(schema.ref, in_resource=in_resource)) is None:
+            if (index := self._target_index(schema.ref, in_resource=in_resource, names=names)) is None:
                 return None
             target = (("$ref", index),)
             if not reads_ref_siblings(self.parser, schema):
-                self.drops_siblings |= reads_ref_siblings(
+                drops_siblings = reads_ref_siblings(
                     self.parser, schema, legacy="parsed-document"
                 ) and not _is_empty_property_schema(schema, allowed_keywords=frozenset({"ref"}))
-                return target
+                self.drops_siblings |= drops_siblings
+                return None if drops_siblings and self.whole else target
         if (
             not _is_empty_property_schema(schema, allowed_keywords=self.keywords)
             or (values := self._value_pairs(schema)) is None
-            or (objects := self._object_pairs(schema, in_resource=in_resource)) is None
+            or (objects := self._object_pairs(schema, in_resource=in_resource, names=names)) is None
         ):
             return None
         return (*target, *values, *objects)
@@ -1467,7 +1478,8 @@ class _SchemaMatchers:
 
         Those are a const the draft does not define, an enum that ``--ignore-enum-constraints`` drops, a pattern
         Python's ``re`` rejects and a ``multipleOf`` that is no integer (float division and the mathematical multiple
-        disagree). An integral ``multipleOf`` is the integer it spells.
+        disagree). An integral ``multipleOf`` is the integer it spells. With ``whole``, a constant that holds the names
+        of an object has none under ``--allow-population-by-field-name``, which lets the value spell them otherwise.
         """
         matcher: list[tuple[str, object]] = []
         if schema.type is not None:
@@ -1491,21 +1503,26 @@ class _SchemaMatchers:
                 matcher.append((keyword, int(value)))
             else:
                 matcher.append((keyword, value))
-        return tuple(matcher)
+        by_field_name = self.whole and self.parser.config.allow_population_by_field_name
+        return None if by_field_name and _holds_names(matcher) else tuple(matcher)
 
-    def _object_pairs(self, schema: JsonSchemaObject, *, in_resource: bool) -> ContainsMatcher | None:
+    def _object_pairs(
+        self, schema: JsonSchemaObject, *, in_resource: bool, names: AbstractSet[str]
+    ) -> ContainsMatcher | None:
         """Return the pairs of the object keywords and ``allOf``, None where a subschema has no exact matcher.
 
         ``properties`` has a matcher per name, ``additionalProperties`` the names of the same schema's ``properties``
         and the matcher of the other keys, and ``allOf``, ``anyOf``, ``oneOf`` and ``not`` a matcher per member. Under
         ``--allow-population-by-field-name`` a value may be keyed by field names, so a schema that reads property names
-        (``required``, ``properties``) gives None.
+        (``required``, ``properties``) beyond ``names`` gives None.
         """
-        if (schema.required or schema.properties) and self.parser.config.allow_population_by_field_name:
+        written = {*schema.required, *(schema.properties or ())}
+        if self.parser.config.allow_population_by_field_name and not written <= names:
             return None
-        read = partial(self.read, in_resource=in_resource)
-        properties = tuple((name, read(schema=subschema)) for name, subschema in (schema.properties or {}).items())
-        additional = True if schema.additionalProperties is None else read(schema=schema.additionalProperties)
+        inside = partial(self.read, in_resource=in_resource)
+        read = partial(inside, names=names)
+        properties = tuple((name, inside(schema=subschema)) for name, subschema in (schema.properties or {}).items())
+        additional = True if schema.additionalProperties is None else inside(schema=schema.additionalProperties)
         negated = get_conditional_schema(self.parser, schema, "not")
         groups = {"allOf": schema.allOf, "anyOf": schema.anyOf, "oneOf": schema.oneOf, "not": [negated]}
         members = {key: tuple(read(schema=item) for item in group if item is not None) for key, group in groups.items()}
@@ -1524,7 +1541,7 @@ class _SchemaMatchers:
             if present
         )
 
-    def _target_index(self, ref: str, *, in_resource: bool) -> int | None:
+    def _target_index(self, ref: str, *, in_resource: bool, names: AbstractSet[str]) -> int | None:
         """Return the index in ``targets`` of the target of a local ``ref``, None where it has no exact matcher.
 
         Nor has a target in a document other than that of ``ref``, or a ``ref`` in a subschema with its own ``$id``,
@@ -1533,11 +1550,13 @@ class _SchemaMatchers:
         parser = self.parser
         if in_resource or _schema_refs.get_ref_type(ref) != _schema_refs.JSONReference.LOCAL:
             return None
-        node = _schema_refs.key_node(parser, _schema_refs.ref_path(parser, ref))
-        if (index := self.indexes.get(node)) is None:
-            index = self.indexes[node] = len(self.targets)
+        key = _schema_refs.key_node(parser, _schema_refs.ref_path(parser, ref)), bool(names)
+        if (index := self.indexes.get(key)) is None:
+            index = self.indexes[key] = len(self.targets)
             self.targets.append(())
-            if (matcher := self.read(schema=_schema_refs.load_ref_schema_object(parser, ref))) is None:
+            if (matcher := self.read(schema=_schema_refs.load_ref_schema_object(parser, ref), names=names)) is None:
+                del self.targets[index:]
+                self.indexes = {key: at for key, at in self.indexes.items() if at < index}
                 return None
             self.targets[index] = matcher
         return index
@@ -2140,6 +2159,7 @@ def add_schema_validators(  # noqa: PLR0917
         add_conditional_bounds_validator(parser, reference_path, site, names_by_property)
         add_conditional_group_rules_validator(parser, reference_path, site, names_by_property)
         if root_type is None:
+            add_conditional_matcher_validator(parser, reference_path, site, fields)
             add_property_count_validator(parser, reference_path, site)
             branches = {getattr(member, "schema_location", None) for member in (*site.anyOf, *site.oneOf)}
             if site.schema_location not in branches:
@@ -2387,21 +2407,91 @@ def _branch_bounds(
     parser: SchemaValidatorsHost, branch: JsonSchemaObject, names_by_property: Mapping[str, tuple[str, ...]]
 ) -> ConditionalBounds:
     bounds: list[tuple[tuple[str, ...], BoundKeyword, int | float]] = []
+    if _narrows_property(parser, branch, {}):
+        note_rules(parser, branch, unread=("",))
     for source in _bound_sources(parser, branch):
         for property_name, property_schema in (source.properties or {}).items():
             if not isinstance(property_schema, JsonSchemaObject):
-                if property_schema is False:
-                    note_rules(parser, branch, unread=("",))
                 continue
             input_names = _input_names(names_by_property, property_name)
             for property_source in _bound_sources(parser, property_schema):
-                if not _is_empty_property_schema(property_source, allowed_keywords=_BRANCH_PROPERTY_KEYWORDS):
-                    note_rules(parser, branch, unread=("",))
                 limits = _constraint_values(property_source, _BOUND_KEYWORDS, as_numbers=True)
                 for keyword in _BOUND_KEYWORDS:
                     if keyword in limits and (bound := (input_names, keyword, limits[keyword])) not in bounds:
                         bounds.append(bound)
     return tuple(bounds)
+
+
+def _narrows_property(
+    parser: SchemaValidatorsHost, branch: JsonSchemaObject, declared: Mapping[str, JsonSchemaObject | bool]
+) -> bool:
+    """Return whether ``branch`` gives a property more than bounds and the ``type`` it has in ``declared``."""
+
+    def is_checked(name: str, part: JsonSchemaObject) -> bool:
+        is_typed = part.type == getattr(declared.get(name), "type", None)
+        return _is_empty_property_schema(
+            part, allowed_keywords=_BRANCH_PROPERTY_KEYWORDS | ({"type"} if is_typed else set())
+        )
+
+    return any(
+        schema is False or not all(is_checked(name, part) for part in _bound_sources(parser, schema))
+        for source in _bound_sources(parser, branch)
+        for name, schema in (source.properties or {}).items()
+        if schema is not True
+    )
+
+
+def add_conditional_matcher_validator(
+    parser: SchemaValidatorsHost, reference_path: str, obj: JsonSchemaObject, fields: Sequence[DataModelFieldBase]
+) -> None:
+    """Register each if/then/else of ``obj`` that narrows a property as one matcher of the input of its class.
+
+    It is a rule of the ``contains`` table without counts: a ``then`` is the anyOf of the branch and the ``not`` of its
+    ``if``, an ``else`` that of the branch and the ``if``. The warning names what the matcher does not read, and each
+    such branch where a class takes other names or types than the schema writes, lacks members (Request, Response) or
+    stands on a helper of another run. A base in another document brings its own rule (``join_base_rules``).
+    """
+    config = parser.config
+    if (
+        any((config.no_alias, config.alias_generator, config.use_serialization_alias, config.external_ref_mapping))
+        or any((config.type_overrides, config.read_only_write_only_model_type))
+        or any(isinstance(alias, list) for alias in (config.aliases or {}).values())
+        or _overrides_runtime_validation_helper(parser.custom_template_dir)
+    ):
+        return
+    matchers = _SchemaMatchers(parser, obj, _RULE_KEYWORDS["contains"] | _CONTAINS_UNION_KEYWORDS)
+    matchers.whole = True
+    names = {
+        name
+        for field in (fields if config.allow_population_by_field_name else ())
+        if (name := _field_source_name(field)) and field_input_names(parser, field) == (name,)
+    }
+    rules: list[tuple[str, object]] = []
+    for source, scope in iter_scoped_schema_validation_sources(parser, obj):
+        if scope is None or scope or RULE_PARTS["if"] in source.extras or not matchers.features.if_then_else:
+            continue
+        condition = get_conditional_schema(parser, source, "if")
+        if (
+            condition is None
+            or not any(
+                _narrows_property(parser, branch, obj.properties or {})
+                for branch in iter_conditional_branches(parser, source)
+            )
+            or (selects := matchers.read(schema=condition, names=names)) is None
+        ):
+            continue
+        others = {"then": (("not", (selects,)),), "else": selects}
+        asked = {
+            keyword: matchers.read(schema=branch, names=names)
+            for keyword in others
+            if (branch := get_conditional_schema(parser, source, keyword)) is not None
+        }
+        if read := [keyword for keyword, matcher in asked.items() if matcher is not None]:
+            rules += [("anyOf", (others[keyword], asked[keyword])) for keyword in read]
+            note_rules(parser, source, read=("if", *read), unread=asked)
+    if rules:
+        rule = ContainsRule((), tuple(rules), min_contains=None, max_contains=None, refs=tuple(matchers.targets))
+        _register_path_rules(parser, reference_path, [rule], frozenset())
 
 
 def _bound_sources(

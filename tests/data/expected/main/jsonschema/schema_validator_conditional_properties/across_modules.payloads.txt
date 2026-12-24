@@ -1,0 +1,12 @@
+Crate {'kind': 'text', 'entry': 'abc'}: accepted
+Crate {'kind': 'text', 'entry': 'abcd'}: rejected
+Crate {'kind': 'text', 'entry': 1}: rejected
+Crate {'kind': 'x', 'entry': 1}: accepted
+Crate {'tags': ['y']}: rejected
+Crate {'tags': ['x']}: accepted
+Rack {'kind': 'text', 'entry': 'abc'}: accepted
+Rack {'kind': 'text', 'entry': 'abcd'}: rejected
+Rack {'kind': 'text', 'entry': 1}: rejected
+Rack {'kind': 'x', 'entry': 1}: accepted
+Rack {'tags': ['y']}: rejected
+Rack {'tags': ['x']}: accepted

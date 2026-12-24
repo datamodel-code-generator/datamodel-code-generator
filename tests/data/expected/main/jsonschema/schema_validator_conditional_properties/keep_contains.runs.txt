@@ -1,0 +1,2 @@
+[]: rejected accepted accepted
+['if', 'then']: rejected accepted accepted

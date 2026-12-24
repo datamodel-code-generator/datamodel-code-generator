@@ -161,6 +161,7 @@ def test_jsonschema_features_draft7() -> None:
             read_only_write_only=True,
             recursive_ref=False,
             dynamic_ref=False,
+            if_then_else=True,
         )
     )
 
@@ -174,6 +175,7 @@ def test_jsonschema_features_2019_09() -> None:
             boolean_schemas=True,
             id_field="$id",
             contains_counts=True,
+            if_then_else=True,
             definitions_key="$defs",
             exclusive_as_number=True,
             read_only_write_only=True,
@@ -195,6 +197,7 @@ def test_jsonschema_features_2020_12() -> None:
             id_field="$id",
             definitions_key="$defs",
             contains_counts=True,
+            if_then_else=True,
             exclusive_as_number=True,
             read_only_write_only=True,
             anchor=True,
@@ -215,6 +218,7 @@ def test_jsonschema_features_auto() -> None:
             id_field="$id",
             definitions_key="$defs",
             contains_counts=True,
+            if_then_else=True,
             exclusive_as_number=True,
             read_only_write_only=True,
             anchor=True,
@@ -260,6 +264,7 @@ def test_openapi_features_v31() -> None:
             id_field="$id",
             definitions_key="$defs",
             contains_counts=True,
+            if_then_else=True,
             webhooks=True,
             ref_sibling_keywords=True,
             exclusive_as_number=True,
@@ -284,6 +289,7 @@ def test_openapi_features_auto() -> None:
             id_field="$id",
             definitions_key="$defs",
             contains_counts=True,
+            if_then_else=True,
             webhooks=True,
             ref_sibling_keywords=True,
             exclusive_as_number=True,

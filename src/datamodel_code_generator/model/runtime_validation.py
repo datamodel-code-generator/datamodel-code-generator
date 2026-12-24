@@ -293,6 +293,7 @@ _CONTAINS_UNION_KEYWORDS: Final = frozenset({"anyOf", "oneOf", "not"})
 class ContainsRule:
     """Runtime rule that counts the items of the array at ``path`` that ``matcher`` accepts.
 
+    Without counts it is the rule of the if/then/elses of a class: the value at ``path`` itself must match.
     ``matcher`` holds the keywords of the ``contains`` schema as (keyword, value) pairs; the count must be at least
     ``min_contains`` and at most ``max_contains`` where each is set. A subschema of an object keyword is a matcher or a
     boolean, and a ``("$ref", index)`` pair names ``refs[index]``, the matcher or boolean of its target. ``key`` writes

@@ -1,0 +1,7 @@
+{'branch': {'kind': 'a', 'size': {}}}: accepted
+{'branch': {'kind': 'a', 'size': {'unit': 'kg'}}}: accepted
+{'condition': {'size': {}, 'other': 1}}: accepted
+{'condition': {'size': {'unit': 'kg'}, 'other': 1}}: accepted
+{'condition': {'size': {'unit': 'kg'}, 'other': 'x'}}: accepted
+{'other': {'kind': 'a', 'other': 1}}: rejected
+{'other': {'kind': 'a', 'other': {}}}: accepted

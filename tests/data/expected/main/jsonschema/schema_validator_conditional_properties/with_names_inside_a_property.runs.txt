@@ -1,0 +1,14 @@
+ {"Status": "x", "Kind": "h"}: rejected 
+ {"Status": "x", "Kind": "home"}: accepted 
+ {"Kind": "home", "Parcel": {"Status": "sent"}}: accepted 
+ {"Kind": "home", "Parcel": {"Slot": 1}}: rejected 
+ {"Kind": "work", "Parcel": {"Status": "open"}}: rejected 
+ {"Kind": "home", "Parcel_1": {"Status_1": "sent"}}: accepted 
+ {"Kind": "work", "Parcel_1": {"Status_1": "sent"}}: accepted 
+--allow-population-by-field-name {"Status": "x", "Kind": "h"}: rejected then at inside.json#/allOf/1, inside.json#/allOf/2.
+--allow-population-by-field-name {"Status": "x", "Kind": "home"}: accepted then at inside.json#/allOf/1, inside.json#/allOf/2.
+--allow-population-by-field-name {"Kind": "home", "Parcel": {"Status": "sent"}}: accepted then at inside.json#/allOf/1, inside.json#/allOf/2.
+--allow-population-by-field-name {"Kind": "home", "Parcel": {"Slot": 1}}: accepted then at inside.json#/allOf/1, inside.json#/allOf/2.
+--allow-population-by-field-name {"Kind": "work", "Parcel": {"Status": "open"}}: accepted then at inside.json#/allOf/1, inside.json#/allOf/2.
+--allow-population-by-field-name {"Kind": "home", "Parcel_1": {"Status_1": "sent"}}: accepted then at inside.json#/allOf/1, inside.json#/allOf/2.
+--allow-population-by-field-name {"Kind": "work", "Parcel_1": {"Status_1": "sent"}}: accepted then at inside.json#/allOf/1, inside.json#/allOf/2.

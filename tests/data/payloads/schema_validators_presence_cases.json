@@ -850,7 +850,7 @@
         }
       }
     ],
-    "error": "int_parsing"
+    "error": "value_error"
   },
   "schema_validators_either_outcome_additional_schema": {
     "model": "Config",
@@ -872,7 +872,7 @@
         }
       }
     ],
-    "error": "int_type"
+    "error": "value_error"
   },
   "schema_validators_either_outcome_pattern_match": {
     "model": "Config",
@@ -931,7 +931,7 @@
         "flag": 2
       }
     ],
-    "error": "enum"
+    "error": "value_error"
   },
   "schema_validators_either_outcome_all_of_properties": {
     "model": "Config",
@@ -953,7 +953,7 @@
         }
       }
     ],
-    "error": "int_type"
+    "error": "value_error"
   },
   "schema_validators_either_outcome_all_of_closed": {
     "model": "Config",
@@ -994,7 +994,7 @@
         ]
       }
     ],
-    "error": "int_type"
+    "error": "value_error"
   },
   "schema_validators_either_outcome_all_of_ref": {
     "model": "Config",
@@ -1014,7 +1014,7 @@
         "port": "x"
       }
     ],
-    "error": "int_parsing"
+    "error": "value_error"
   },
   "schema_validators_either_outcome_ref_only": {
     "model": "Config",
@@ -1036,7 +1036,7 @@
         ]
       }
     ],
-    "error": "int_type"
+    "error": "value_error"
   },
   "schema_validators_either_outcome_all_of_only": {
     "model": "Config",
@@ -1056,7 +1056,7 @@
         "port": "x"
       }
     ],
-    "error": "int_parsing"
+    "error": "value_error"
   },
   "schema_validators_either_outcome_ref_and_all_of": {
     "model": "Config",
@@ -1078,6 +1078,6 @@
         ]
       }
     ],
-    "error": "int_type"
+    "error": "value_error"
   }
 }

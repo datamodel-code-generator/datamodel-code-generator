@@ -1,0 +1,11 @@
+current : rejected/accepted 
+current --no-alias: accepted/accepted then at current.json#.
+current --alias-generator: accepted/accepted then at current.json#.
+current --use-serialization-alias: accepted/accepted then at current.json#.
+current --allow-population-by-field-name: accepted/accepted then at current.json#.
+current --aliases: accepted/accepted then at current.json#.
+current --external-ref-mapping: accepted/accepted then at current.json#.
+current --type-overrides: accepted/accepted then at current.json#.
+current --read-only-write-only-model-type: accepted/accepted then at current.json#.
+current --custom-template-dir: accepted/accepted then at current.json#.
+draft6 : accepted/accepted then at draft6.json#.

@@ -1829,6 +1829,7 @@ def _has_conditions(runtime_validation: SchemaRuntimeValidation) -> bool:
 _CORE_RULE_FACTS: frozenset[str] = frozenset({
     *_CORE_RULE_GROUP_FACTS,
     "has_contains_unions",
+    "has_contains_conditions",
     "has_conditions",
     "has_json_value",
     "has_conditional_json_equality",
@@ -1920,6 +1921,11 @@ def _helper_template_facts(
         ),
         "has_contains_unions": any(
             rule.has_unions for runtime_validation in runtime_validations for rule in runtime_validation.contains
+        ),
+        "has_contains_conditions": any(
+            rule.min_contains is rule.max_contains is None
+            for runtime_validation in runtime_validations
+            for rule in runtime_validation.contains
         ),
         "has_unique_items": any(runtime_validation.unique_items for runtime_validation in runtime_validations),
         "has_unique_items_regex_paths": any(
@@ -3410,6 +3416,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
                 render_contains_validation_base,
                 matches_with_pydantic_core=matches_with_pydantic_core,
                 reads_unions=facts["has_contains_unions"],
+                reads_conditions=facts["has_contains_conditions"],
             ),
             partial(render_required_group_paths_validation_base, matches_with_pydantic_core=matches_with_pydantic_core),
         )

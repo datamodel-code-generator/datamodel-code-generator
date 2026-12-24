@@ -79,6 +79,25 @@ class _JsonSchemaRuntimeValidationBase(_JsonSchemaRuntimeValidationBaseCore):
         counts: tuple[object, ...],
     ) -> None:
         if position == len(path):
+            if counts[1] is counts[2] is None:
+                matcher, _, _, refs = counts
+                aliased = {
+                    name
+                    for name, field in cls.model_fields.items()
+                    if field.alias not in (None, name)
+                }
+                if isinstance(value, dict) and not aliased.isdisjoint(value):
+                    return
+                if (
+                    cls._json_schema_contains_matches(
+                        cls._json_schema_open_nulls(value), matcher, refs
+                    )
+                    is False
+                ):
+                    raise ValueError(
+                        'Expected the input to match the then or else that its if selects'
+                    )
+                return
             if not isinstance(value, (list, tuple)):
                 return
             matcher, min_contains, max_contains, refs = counts
@@ -163,6 +182,27 @@ class _JsonSchemaRuntimeValidationBase(_JsonSchemaRuntimeValidationBaseCore):
                         return
 
     @classmethod
+    def _json_schema_open_nulls(cls, value: Any) -> Any:
+        if isinstance(value, (list, tuple)):
+            return [
+                item if item is None else cls._json_schema_open_nulls(item)
+                for item in value
+            ]
+        if isinstance(value, dict) or isinstance(value, _Mapping):
+            names = {
+                (
+                    name.value if isinstance(name, _Enum) else name
+                ): cls._json_schema_open_nulls(item)
+                for name, item in value.items()
+            }
+            return names if all(isinstance(name, str) for name in names) else object()
+        return (
+            ...
+            if value is None or type(value).__name__.lower() == 'sentinel'
+            else value
+        )
+
+    @classmethod
     def _json_schema_contains_matches(
         cls, item: Any, matcher: tuple[tuple[str, Any], ...], refs: tuple[Any, ...]
     ) -> bool | None:
@@ -200,6 +240,8 @@ class _JsonSchemaRuntimeValidationBase(_JsonSchemaRuntimeValidationBaseCore):
     def _json_schema_contains_match(
         cls, item: Any, matcher: Any, refs: tuple[Any, ...]
     ) -> bool | None:
+        if item is ...:
+            return cls._json_schema_contains_match(None, matcher, refs) or None
         if isinstance(matcher, bool):
             return matcher
         return cls._json_schema_contains_all(
@@ -217,6 +259,17 @@ class _JsonSchemaRuntimeValidationBase(_JsonSchemaRuntimeValidationBaseCore):
         string = isinstance(item, str)
         mapping = isinstance(item, dict)
         match keyword:
+            case 'required' | 'minProperties' | 'maxProperties' if mapping and any(
+                value is ... for value in item.values()
+            ):
+                answers = {
+                    cls._json_schema_contains_keyword(names, keyword, expected, refs)
+                    for names in (
+                        dict.fromkeys(item),
+                        {name: 0 for name, value in item.items() if value is not ...},
+                    )
+                }
+                return answers.pop() if len(answers) == 1 else None
             case '$ref':
                 answers, key = refs[-1], (id(item), expected)
                 if key not in answers:
@@ -342,6 +395,34 @@ class Item(BaseModel):
 
 class Probe(_JsonSchemaRuntimeValidationBase):
     __json_schema_contains__: ClassVar[tuple[tuple[object, ...], ...]] = (
+        (
+            (),
+            (
+                (
+                    (
+                        'anyOf',
+                        (
+                            (('not', ((('required', ('fixed',)),),)),),
+                            (('properties', (('duration', (('$ref', 0),)),)),),
+                        ),
+                    ),
+                ),
+                None,
+                None,
+                (
+                    (
+                        ('type', ('object',)),
+                        (
+                            'properties',
+                            (
+                                ('kind', (('type', ('string',)),)),
+                                ('note', (('type', ('string',)),)),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        ),
         (
             (('choice',),),
             (

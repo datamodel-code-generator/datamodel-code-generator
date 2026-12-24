@@ -1,0 +1,58 @@
+{"issue": {"fixed": true, "duration": 42}} (invalid): rejected/rejected
+{"issue": {"fixed": false, "duration": {"kind": 1}}} (invalid): rejected/rejected
+{"issue": {"fixed": true, "duration": {"kind": "a", "note": "x"}}} (valid): accepted/accepted
+{"issue": {"fixed": true}} (valid): accepted/accepted
+{"issue": {"duration": 42}} (valid): accepted/accepted
+{"values": {"user-kind": "code", "value": "abc"}} (valid): accepted/accepted
+{"values": {"user-kind": "code", "value": "abcd"}} (invalid): rejected/rejected
+{"values": {"user-kind": "code", "value": "A"}} (invalid): rejected/rejected
+{"values": {"user-kind": "code", "value": 1}} (invalid): rejected/rejected
+{"values": {"user-kind": "count", "value": 1}} (valid): accepted/accepted
+{"values": {"user-kind": "count", "value": "1"}} (invalid): rejected/rejected
+{"values": {"user-kind": "count"}} (invalid): rejected/rejected
+{"values": {"user-kind": "box", "value": {"size": 2, "label": "x"}}} (valid): accepted/accepted
+{"values": {"user-kind": "box", "value": {"size": 0}}} (invalid): rejected/rejected
+{"values": {"user-kind": "box", "value": {"label": "x"}}} (invalid): rejected/rejected
+{"values": {"user-kind": "box", "value": {"size": 2, "label": "x", "other": 1}}} (invalid): rejected/rejected
+{"values": {"value": "abc"}} (invalid): rejected/rejected
+{"unions": {"strict": true, "target": {"kind": "a", "note": "x"}}} (valid): accepted/accepted
+{"unions": {"strict": true, "target": "one"}} (valid): accepted/accepted
+{"unions": {"strict": true, "target": "all"}} (invalid): rejected/rejected
+{"unions": {"strict": true, "target": 1}} (invalid): rejected/rejected
+{"unions": {"strict": false, "target": "one"}} (invalid): rejected/rejected
+{"unions": {"target": 1}} (valid): accepted/accepted
+{"forbidden": {"open": false}} (valid): accepted/accepted
+{"forbidden": {"open": false, "hours": 1}} (invalid): rejected/rejected
+{"forbidden": {"open": true, "hours": 1}} (valid): accepted/accepted
+{"forbidden": {"hours": 1}} (valid): accepted/accepted
+{"open": {"unit": "kg", "amount": 1}} (valid): accepted/accepted
+{"open": {"unit": "kg", "amount": "1"}} (invalid): rejected/rejected
+{"open": {"amount": "1"}} (invalid): rejected/rejected
+{"open": {"unit": "g", "amount": "1"}} (valid): accepted/accepted
+{"open": {"unit": "g"}} (invalid): rejected/rejected
+{"open": {}} (valid): accepted/accepted
+{"several": {"level": 1, "size": 3}} (valid): accepted/accepted
+{"several": {"level": 1, "size": "3"}} (invalid): rejected/rejected
+{"several": {"level": 2, "size": 3}} (invalid): rejected/rejected
+{"several": {"level": 2, "size": 5}} (valid): accepted/accepted
+{"several": {"size": "3"}} (valid): accepted/accepted
+{"extended": {"fixed": true, "duration": 42, "note": "x"}} (invalid): rejected/rejected
+{"extended": {"duration": 42, "note": "x"}} (valid): accepted/accepted
+{"extended": {"duration": 42, "note": 1}} (invalid): rejected/rejected
+{"extended": {"fixed": true, "note": 1}} (valid): accepted/accepted
+{"ruled": {"mode": "item", "entry": 3}} (invalid): rejected/rejected
+{"ruled": {"mode": "item", "entry": {"kind": "a", "note": "x"}}} (valid): accepted/accepted
+{"ruled": {"mode": "x", "entry": 3}} (valid): accepted/accepted
+{"split": {"left": 1, "mode": "text", "entry": 1}} (invalid): rejected/rejected
+{"split": {"right": 1, "mode": "text", "entry": 1}} (invalid): rejected/rejected
+{"split": {"right": 1, "mode": "text", "entry": "x"}} (valid): accepted/accepted
+{"split": {"left": 1, "entry": 1}} (valid): accepted/accepted
+{"bounded": {"mode": "many", "count": 5}} (valid): accepted/accepted
+{"bounded": {"mode": "many", "count": 4}} (invalid): rejected/rejected
+{"bounded": {"count": 4}} (valid): accepted/accepted
+{"partly": {"mode": "list", "tags": "x"}} (invalid): accepted/accepted
+{"partly": {"mode": "list", "tags": ["x"]}} (valid): accepted/accepted
+{"partly": {"mode": "x", "tags": ["x"]}} (invalid): rejected/rejected
+{"partly": {"mode": "x", "tags": "x"}} (valid): accepted/accepted
+{"unread": {"tags": ["a", "b"], "size": "x"}} (invalid): accepted/accepted
+{"unread": {"tags": ["a"], "size": "x"}} (valid): accepted/accepted
