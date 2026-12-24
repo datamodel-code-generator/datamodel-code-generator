@@ -154,6 +154,7 @@ from datamodel_code_generator.parser._tag_plan import TagPlanHost
 from datamodel_code_generator.python_literal import stable_repr
 from datamodel_code_generator.reference import field_origin_of, named_schema_location, type_origin_of
 from datamodel_code_generator.types import (
+    NONE,
     _is_plain_leaf,
     _is_plain_none,
     _known_type_path,
@@ -161,6 +162,7 @@ from datamodel_code_generator.types import (
     _qualified_type_path,
     _standard_type_path,
     _written_member,
+    union_members,
     written_union_members,
 )
 
@@ -2942,22 +2944,49 @@ def name_final_classes_of_additional_properties(state: _FinalizeState[Any]) -> N
 
 
 def _binds_named_classes(model: DataModel, positions: Mapping[int, tuple[ModulePath, int]]) -> bool:
-    """Return whether every class the additional properties type of ``model`` names is bound as the model is defined.
+    """Return whether the class statement of ``model`` can evaluate the type of its additional properties.
 
+    Every class the type names is bound by then, and no ``|`` joins a string first (``_joins_string_and_class``). A
+    union in a union is written as members of the outer one, so it joins nothing itself.
     ``positions`` gives the module of each written model and its place there. A class of another module is bound by
     the import at the top of the module, which ``check_import_reads`` reads as the module runs; one of the same module
     only where the module declares it before the model, and one that no module writes nowhere.
     """
     if (own := positions.get(id(model))) is None or (data_type := model.additional_properties_type) is None:
         return False
-    for nested in data_type.all_data_types:
+    nested_types = tuple(data_type.all_data_types)
+    unions = (nested for nested in nested_types if nested.is_union)
+    spread = {id(member) for union in unions for member in union.data_types if union_members(member)}
+    for nested in nested_types:
         if (reference := nested.reference) is None:
+            if id(nested) not in spread and _joins_string_and_class(nested):
+                return False
             continue
         if (position := positions.get(id(reference.source))) is None or (
             position[0] == own[0] and position[1] >= own[1]
         ):
             return False
     return True
+
+
+def _joins_string_and_class(data_type: DataType) -> bool:
+    """Return whether ``|`` joins the name of a string alias and a class first, which raises on every Python.
+
+    A typing form (``Literal["a"]``) joins a string, and on Python 3.14 so does the union of two classes before it.
+    """
+    members = {member.type_hint: member for member in written_union_members(data_type.data_types)}
+    first = sorted(members, key=NONE.__eq__)[:2]
+    strings = [hint for hint in first if members[hint].names_string_alias]
+    classes = [
+        hint
+        for hint in first
+        if (
+            not isinstance(reference.source, TypeAliasBase)
+            if (reference := members[hint].reference)
+            else is_builtin_type_name(hint.split()[0].partition("[")[0], data_type.python_version.version_key)
+        )
+    ]
+    return data_type.use_union_operator and len(strings) == len(classes) == 1
 
 
 def refresh_sequence_interface_after_renames(state: _FinalizeState[Any]) -> None:

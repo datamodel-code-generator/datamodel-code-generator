@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rules",
+  "type": "object",
+  "properties": {
+    "version": {"type": "integer"},
+    "limits": {"$ref": "#/$defs/Limits"},
+    "defaults": {"$ref": "#/$defs/Defaults"},
+    "stages": {"$ref": "#/$defs/Stages"},
+    "triggers": {"$ref": "#/$defs/Triggers"},
+    "overrides": {"$ref": "#/$defs/Overrides"}
+  },
+  "additionalProperties": {"anyOf": [{"$ref": "#/$defs/Condition"}, {"type": "boolean"}]},
+  "$defs": {
+    "Condition": {"$ref": "#/$defs/Expression"},
+    "Expression": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"$ref": "#/$defs/Condition"}}]},
+    "Limits": {
+      "type": "object",
+      "properties": {"max": {"type": "integer"}},
+      "additionalProperties": {"type": "array", "items": {"anyOf": [{"type": "integer"}, {"$ref": "#/$defs/Condition"}]}}
+    },
+    "Defaults": {
+      "type": "object",
+      "properties": {"name": {"type": "string"}},
+      "additionalProperties": {"anyOf": [{"$ref": "#/$defs/Condition"}, {"type": "null"}]}
+    },
+    "Stages": {
+      "type": "object",
+      "properties": {"first": {"type": "string"}},
+      "additionalProperties": {"anyOf": [{"$ref": "#/$defs/Limits"}, {"$ref": "#/$defs/Condition"}]}
+    },
+    "Triggers": {
+      "type": "object",
+      "properties": {"manual": {"type": "boolean"}},
+      "additionalProperties": {"anyOf": [{"$ref": "#/$defs/Condition"}, {"const": "always"}, {"type": "boolean"}]}
+    },
+    "Overrides": {
+      "type": "object",
+      "properties": {"name": {"type": "string"}},
+      "additionalProperties": {"anyOf": [{"const": "always"}, {"anyOf": [{"$ref": "#/$defs/Condition"}, {"type": "null"}]}]}
+    }
+  }
+}
