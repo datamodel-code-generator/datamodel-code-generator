@@ -76,3 +76,13 @@ input = [
 backends = ["msgspec.Struct"]
 options = "*"
 aspects = ["constraints", "type"]
+
+[[change.cells]]
+input = [
+    "payload:openapi/msgspec_alias_narrowing_an_alias_of_another_file.yaml::*",
+    "payload:openapi/msgspec_aliases_narrowing_another_modules_alias.yaml::*",
+]
+backends = ["msgspec.Struct"]
+options = "*"
+input_file_type = "openapi"
+aspects = ["constraints", "type"]

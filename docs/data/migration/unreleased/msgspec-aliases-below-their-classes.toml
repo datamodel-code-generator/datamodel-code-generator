@@ -206,6 +206,7 @@ aspects = ["type"]
 
 [[change.cells]]
 input = [
+    "tests/data/jsonschema/inheritance_forward_ref.json",
     "tests/data/jsonschema/unique_items_root_model_beside_type_aliases.json",
     "tests/data/openapi/cross_module_evaluated_alias_model_default.yaml",
     "tests/data/openapi/cross_module_evaluated_alias_other_import.yaml",
