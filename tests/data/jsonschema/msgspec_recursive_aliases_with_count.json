@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "App",
+  "type": "object",
+  "properties": {
+    "section": {
+      "$ref": "#/$defs/Section"
+    }
+  },
+  "$defs": {
+    "Section": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "$ref": "#/$defs/Entries"
+          },
+          {
+            "$ref": "#/$defs/Section"
+          }
+        ]
+      }
+    },
+    "Entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "#/$defs/Section"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  }
+}

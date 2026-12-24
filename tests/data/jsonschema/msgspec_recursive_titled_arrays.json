@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "App",
+  "type": "object",
+  "properties": {
+    "rule": {
+      "$ref": "#/$defs/AllOf"
+    }
+  },
+  "$defs": {
+    "AllOf": {
+      "title": "AllOf",
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "#/$defs/AnyOf"
+          }
+        ]
+      }
+    },
+    "AnyOf": {
+      "title": "AnyOf",
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "#/$defs/AllOf"
+          }
+        ]
+      }
+    }
+  }
+}
