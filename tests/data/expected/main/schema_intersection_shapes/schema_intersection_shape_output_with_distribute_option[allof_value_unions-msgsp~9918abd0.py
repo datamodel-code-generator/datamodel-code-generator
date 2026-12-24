@@ -313,8 +313,8 @@ class Model(Struct):
     via_union_field: ViaUnionField2 | UnsetType = UNSET
 
 
-Loop: TypeAlias = Union["Loop2", Loop3]
-
-
 class Loop2(Loop1):
     pass
+
+
+Loop: TypeAlias = Union[Loop2, Loop3]

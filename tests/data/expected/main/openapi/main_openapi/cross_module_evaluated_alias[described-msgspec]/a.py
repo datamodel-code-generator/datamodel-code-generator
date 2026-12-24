@@ -7,17 +7,16 @@ from typing import Annotated, TypeAlias, Union
 
 from msgspec import UNSET, Meta, Struct, UnsetType, field
 
-EventRef: TypeAlias = Annotated["Event", Meta(description='The event.')]
-
-
-MaybeRef: TypeAlias = Union[
-    Annotated["Event", Meta(description='Maybe an event.')], None
-]
-
 
 class Event(Struct):
     parent: EventRef | UnsetType = UNSET
     name: str | UnsetType = UNSET
+
+
+EventRef: TypeAlias = Annotated[Event, Meta(description='The event.')]
+
+
+MaybeRef: TypeAlias = Union[Annotated[Event, Meta(description='Maybe an event.')], None]
 
 
 Events: TypeAlias = Annotated[list[EventRef], Meta(description='The events.')]

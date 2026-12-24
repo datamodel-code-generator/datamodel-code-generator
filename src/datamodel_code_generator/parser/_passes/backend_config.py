@@ -13,6 +13,7 @@ from datamodel_code_generator.model.base import (
     _class_body_fields,
     _hint_body_named_types,
     _hint_types_beyond_fields,
+    _joined_alias_end,
     set_item_models_keeping_builtin_hash,
 )
 from datamodel_code_generator.model.enum import Enum
@@ -104,12 +105,16 @@ def finalize_type_alias_users(parser: RenderPrepHost, state: _FinalizeState[Modu
         for field in (field for model in ctx.models for field in _class_body_fields(model)):
             root = field.data_type
             if _is_plain_leaf(root) and (
-                (ref := root.reference) is None
-                or not getattr(reused.get(id(ref), ref.source), "writes_evaluated_alias", False)
+                (ref := root.reference) is None or not getattr(reused.get(id(ref), ref.source), "IS_ALIAS", False)
             ):
                 continue
             members = members if members is not None else module_member_keys(parser, ctx.models, row="members")
-            if values := _hint_alias_values(field, reused, members, ctx.imports):
+            values = _hint_alias_values(field, reused, members, ctx.imports)
+            if (end := _joined_alias_end(field)) is not None and any(
+                held.reference and members.key_of(held.reference) not in members.models for held in end.all_data_types
+            ):
+                values |= {id(held.reference): end for held in root.all_data_types if held.reference}
+            if values:
                 builder.record_hint_alias_values(field, values)
     record_hint_body_types = builder.record_hint_body_types
     for field in (field for model in state.all_models for field in _class_body_fields(model)):

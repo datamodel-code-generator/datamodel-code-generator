@@ -106,12 +106,6 @@ ApiInlineObjectUnionResponseModel: TypeAlias = (
 )
 
 
-ApiForwardDictKeyMapRequestModel: TypeAlias = dict["ApiReadOnlyLeafRequestModel", str]
-
-
-ApiForwardDictKeyMapResponseModel: TypeAlias = dict["ApiReadOnlyLeafResponseModel", str]
-
-
 class ApiConditionalEnvelopeModel(Struct):
     kind: str
 
@@ -125,8 +119,14 @@ class ApiReadOnlyLeafRequestModel(Struct):
     pass
 
 
+ApiForwardDictKeyMapRequestModel: TypeAlias = dict[ApiReadOnlyLeafRequestModel, str]
+
+
 class ApiReadOnlyLeafResponseModel(Struct):
     id: int
+
+
+ApiForwardDictKeyMapResponseModel: TypeAlias = dict[ApiReadOnlyLeafResponseModel, str]
 
 
 class ApiForwardInlineWrapperRequestModel(Struct):

@@ -17,8 +17,8 @@ class SpanB(Struct):
     recur: list[Span]
 
 
-Either: TypeAlias = Union[SpanB, "Span"]
-
-
 class Span(Struct):
     recur: list[Either]
+
+
+Either: TypeAlias = Union[SpanB, Span]

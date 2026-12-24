@@ -1,0 +1,8 @@
+[[change]]
+id = "msgspec-aliases-below-their-classes-pass"
+category = "internal"
+title = "The msgspec pipeline runs a pass that writes aliases below the classes they name"
+covers = [
+    "main/generation_observation/generation_observation[DataModelType.MsgspecStruct].txt",
+    "parser/pipeline/trace_matches_golden[msgspec-tree-reuse].txt",
+]

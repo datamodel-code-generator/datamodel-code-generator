@@ -1,0 +1,6 @@
+user.User valid: User(home=Folder(name='home', parent=UNSET))
+user.User invalid: rejected, Expected `object`, got `int` - at `$.home`
+user.User valid: User(home=Folder(name=UNSET, parent=Folder(name='a', parent=UNSET)))
+user.User invalid: rejected, Expected `str`, got `int` - at `$.home.name`
+folders.HomeFolder valid: Folder(name='a', parent=UNSET)
+folders.HomeFolder invalid: rejected, Expected `str`, got `int` - at `$.name`

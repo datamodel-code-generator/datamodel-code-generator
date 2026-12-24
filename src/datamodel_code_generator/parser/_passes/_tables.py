@@ -18,7 +18,7 @@ from typing_extensions import Protocol
 
 from datamodel_code_generator._naming_hint import collecting_class_names
 from datamodel_code_generator.enums import DefaultValueType, ReuseScope
-from datamodel_code_generator.model.base import DataModel, _refresh_custom_template_paths
+from datamodel_code_generator.model.base import DataModel, _read_by_msgspec, _refresh_custom_template_paths
 from datamodel_code_generator.parser import _type_overrides
 from datamodel_code_generator.parser._facts import Phase
 from datamodel_code_generator.parser._passes import (
@@ -376,6 +376,13 @@ FINALIZE_SEGMENTS: tuple[StepLike[PipelineHost, _FinalizeState[Any]], ...] = (
                 when=lambda self, _: self.data_model_field_type.PREPARE_TYPE_ALIAS_FIELD is not None,
             ),
             PassSpec("finalize_type_alias_users", late(backend_config.finalize_type_alias_users)),
+            PassSpec(
+                "write_quoted_aliases_after_their_models",
+                late(type_aliases.write_quoted_aliases_after_their_models),
+                when=lambda self, state: (
+                    _read_by_msgspec(self.data_model_type) and state.config.use_deferred_annotations
+                ),
+            ),
             PassSpec(
                 "quote_root_types_beside_type_aliases",
                 late(type_aliases.quote_root_types_beside_type_aliases),

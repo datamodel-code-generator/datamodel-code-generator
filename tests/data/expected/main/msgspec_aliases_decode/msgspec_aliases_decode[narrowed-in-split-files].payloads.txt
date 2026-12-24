@@ -1,0 +1,6 @@
+lists.items.Items valid: [Item(name='a'), Item(name='a'), Item(name='a')]
+lists.items.Items invalid: rejected, Expected `array` of length <= 3
+stock.top_items.TopItems valid: [Item(name='a'), Item(name='a')]
+stock.top_items.TopItems invalid: rejected, Expected `array` of length <= 2
+stock.first_items.FirstItems valid: [Item(name='a')]
+stock.first_items.FirstItems invalid: rejected, Expected `array` of length <= 1

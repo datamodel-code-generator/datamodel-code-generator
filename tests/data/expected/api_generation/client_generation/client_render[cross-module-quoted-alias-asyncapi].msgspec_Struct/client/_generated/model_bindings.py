@@ -11,8 +11,8 @@ from models import a
 
 from .._runtime.model_codecs.msgspec_structs import MsgspecCodec
 
-codec_0: Final[MsgspecCodec[a.Event]] = MsgspecCodec(a.Event)
+codec_0: Final[MsgspecCodec[a.EventRef]] = MsgspecCodec(a.EventRef)
 """Codec of /channels/chat request_body (request application/json)."""
 
-codec_1: Final[MsgspecCodec[a.Event]] = MsgspecCodec(a.Event)
+codec_1: Final[MsgspecCodec[a.EventRef]] = MsgspecCodec(a.EventRef)
 """Codec of /channels/chat response_body (response application/json)."""

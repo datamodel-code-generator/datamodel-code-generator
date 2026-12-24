@@ -21,20 +21,20 @@ class Kind(Enum):
 PlainRef: TypeAlias = Plain
 
 
-EventRef: TypeAlias = "Event"
-
-
-EventList: TypeAlias = list["Event"]
-
-
-EventListOrNull: TypeAlias = Optional[list["Event"]]
-
-
-EventOrText: TypeAlias = Union["Event", str]
-
-
 class Event(Struct):
     parent: Union[EventRef, UnsetType] = UNSET
     children: EventList | UnsetType = UNSET
     other: EventOrText | UnsetType = UNSET
     name: str | UnsetType = UNSET
+
+
+EventRef: TypeAlias = Event
+
+
+EventList: TypeAlias = list[Event]
+
+
+EventListOrNull: TypeAlias = Optional[list[Event]]
+
+
+EventOrText: TypeAlias = Union[Event, str]

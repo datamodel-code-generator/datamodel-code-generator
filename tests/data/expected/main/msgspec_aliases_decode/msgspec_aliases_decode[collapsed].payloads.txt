@@ -1,0 +1,2 @@
+.TopCategories valid: [Category(name=UNSET, children=[Category(name=UNSET, children=UNSET), Category(name=UNSET, children=UNSET), Category(name=UNSET, children=UNSET)]), Category(name=UNSET, children=[Category(name=UNSET, children=UNSET), Category(name=UNSET, children=UNSET), Category(name=UNSET, children=UNSET)])]
+.TopCategories invalid: rejected, Expected `array` of length <= 2

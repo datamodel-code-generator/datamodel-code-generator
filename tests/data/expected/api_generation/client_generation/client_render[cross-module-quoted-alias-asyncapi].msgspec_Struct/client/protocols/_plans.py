@@ -14,11 +14,11 @@ from .._operations import OPERATION_0
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.websocket import ChannelPlan
 
-SOCKET_0: Final[ChannelPlan[a.Event, a.Event]] = ChannelPlan(
+SOCKET_0: Final[ChannelPlan[a.EventRef, a.EventRef]] = ChannelPlan(
     helper_id='chat',
     operation=OperationRef(pointer='/channels/chat'),
     call=OPERATION_0,
-    fingerprint='6a6a2416a2dd1318a80513156ca09c0aaebadd9df5bdc915a6e4aa520941c396',
+    fingerprint='b9f3fc13484b0b384ed42fa5a54381dbeaef4a5d15c57075ff7a689223e9ddea',
     encoder=model_bindings.codec_0,
     decoder=model_bindings.codec_1,
 )

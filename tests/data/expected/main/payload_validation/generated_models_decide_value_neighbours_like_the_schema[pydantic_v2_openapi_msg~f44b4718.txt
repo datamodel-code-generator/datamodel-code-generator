@@ -1,0 +1,4 @@
+[
+  "minLength \"aa\": invalid, model accepts",
+  "minLength \"aaa\": invalid, model accepts"
+]

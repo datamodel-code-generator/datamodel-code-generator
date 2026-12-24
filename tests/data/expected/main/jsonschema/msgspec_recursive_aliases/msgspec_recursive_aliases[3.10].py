@@ -27,8 +27,8 @@ A: TypeAlias = list["B"]
 B: TypeAlias = str | A
 
 
-Tree: TypeAlias = Union[int, "Node"]
-
-
 class Node(Struct):
     children: list[Tree]
+
+
+Tree: TypeAlias = Union[int, Node]

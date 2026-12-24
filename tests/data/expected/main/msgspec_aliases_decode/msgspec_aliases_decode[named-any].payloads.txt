@@ -1,0 +1,8 @@
+.Any valid: Any(typeUrl='a', value=UNSET, cause=None)
+.Any invalid: rejected, Expected `str`, got `int` - at `$.value`
+.Any valid: Any(typeUrl=UNSET, value=UNSET, cause=Any(typeUrl=UNSET, value=UNSET, cause=None))
+.Any invalid: rejected, Expected `object | null`, got `array` - at `$.cause`
+.Status valid: Status(code=UNSET, detail=None, reason=UNSET)
+.Status invalid: rejected, Expected `object | null`, got `int` - at `$.detail.cause`
+.Status valid: Status(code=UNSET, detail=UNSET, reason=[Item(name=UNSET, items=UNSET, reason=None)])
+.Status invalid: rejected, Expected `object | array | null`, got `int` - at `$.reason`

@@ -7,17 +7,18 @@ from typing import TypeAlias
 
 from msgspec import UNSET, Struct, UnsetType
 
-Model: TypeAlias = "Event"
-
-
-EventRef: TypeAlias = "Event"
-
-
-Again: TypeAlias = EventRef
-
 
 class Event(Struct):
     parent: dict[str, EventRef] | None | UnsetType = UNSET
     items: list[EventRef] | int | UnsetType = UNSET
     named: dict[str, EventRef] | str | UnsetType = UNSET
     again: list[Again] | None | UnsetType = UNSET
+
+
+Model: TypeAlias = Event
+
+
+EventRef: TypeAlias = Event
+
+
+Again: TypeAlias = EventRef

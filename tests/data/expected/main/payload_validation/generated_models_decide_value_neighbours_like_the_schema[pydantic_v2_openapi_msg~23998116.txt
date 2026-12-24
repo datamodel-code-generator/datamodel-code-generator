@@ -1,0 +1,5 @@
+[
+  "minimum 0: invalid, model accepts",
+  "minimum 1: invalid, model accepts",
+  "minimum 17: invalid, model accepts"
+]

@@ -7,8 +7,6 @@ from typing import TypeAlias
 
 from msgspec import UNSET, Struct, UnsetType
 
-Labels: TypeAlias = list["Label"]
-
 
 class Category(Struct):
     name: str | UnsetType = UNSET
@@ -16,6 +14,9 @@ class Category(Struct):
 
 class Label(Category):
     pass
+
+
+Labels: TypeAlias = list[Label]
 
 
 class Post(Struct):

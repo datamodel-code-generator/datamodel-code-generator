@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Status",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "integer"
+    },
+    "detail": {
+      "$ref": "#/$defs/OptionalAny"
+    },
+    "reason": {
+      "$ref": "#/$defs/Reason"
+    }
+  },
+  "$defs": {
+    "Items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Item"
+      }
+    },
+    "Reason": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Items"
+        },
+        {
+          "$ref": "#/$defs/Any"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "OptionalAny": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Any"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Any": {
+      "type": "object",
+      "properties": {
+        "typeUrl": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "cause": {
+          "$ref": "#/$defs/OptionalAny"
+        }
+      }
+    },
+    "Item": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "items": {
+          "$ref": "#/$defs/Items"
+        },
+        "reason": {
+          "$ref": "#/$defs/Reason"
+        }
+      }
+    }
+  }
+}

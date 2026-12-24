@@ -74,6 +74,7 @@ from datamodel_code_generator.model.base import (
     _find_base_classes,
     _merged_bindings,
     _model_key_of_model,
+    _read_by_msgspec,
 )
 from datamodel_code_generator.model.enum import Enum, Member, get_raw_enum_member_value
 from datamodel_code_generator.model.output import (
@@ -1703,7 +1704,7 @@ def alias_loop_failure(data_model_type: type[DataModel]) -> str | None:
     """
     if data_model_type._READ_BY_PYDANTIC:
         return "Pydantic cannot build"
-    if data_model_type._READ_BY_MSGSPEC:
+    if _read_by_msgspec(data_model_type):
         return "msgspec cannot decode"
     return None
 

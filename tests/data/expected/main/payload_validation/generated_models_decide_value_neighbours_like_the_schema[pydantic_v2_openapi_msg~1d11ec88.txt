@@ -1,0 +1,3 @@
+[
+  "maxItems [{\"name\": \"a\"}, {\"name\": \"a\"}, {\"name\": \"a\"}]: invalid, model accepts"
+]

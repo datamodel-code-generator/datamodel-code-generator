@@ -13,8 +13,8 @@ Model: TypeAlias = Any
 Nothing: TypeAlias = None
 
 
-EventRef: TypeAlias = "Event"
-
-
 class Event(Struct):
     parent: Union[EventRef, UnsetType] = UNSET
+
+
+EventRef: TypeAlias = Event

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "MainAuthor": {
+      "description": "The author named first.",
+      "$ref": "authors.json#/$defs/Author"
+    },
+    "Series": {
+      "anyOf": [
+        {
+          "$ref": "authors.json#/$defs/BookList"
+        }
+      ],
+      "minItems": 2
+    },
+    "Book": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "$ref": "#/$defs/MainAuthor",
+          "default": {}
+        },
+        "series": {
+          "$ref": "#/$defs/Series"
+        }
+      }
+    }
+  }
+}

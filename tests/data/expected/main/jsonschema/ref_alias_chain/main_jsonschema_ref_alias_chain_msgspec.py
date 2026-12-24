@@ -395,10 +395,10 @@ class RefAliasChain(Struct):
     open: Open0 | UnsetType = UNSET
 
 
-Entry: TypeAlias = Annotated["Loop1", Meta(max_length=5)]
-
-
 Loop1: TypeAlias = Annotated["Loop2", Meta(min_length=1)]
+
+
+Entry: TypeAlias = Annotated[Loop1, Meta(max_length=5)]
 
 
 Loop2: TypeAlias = Annotated[Loop1, Meta(min_length=2)]
