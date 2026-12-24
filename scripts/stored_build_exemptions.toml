@@ -308,6 +308,32 @@ quote = "msgspec cannot decode the enum IntThenStr: its values are neither all s
 reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
 
 [[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_msgspec_recursive_alias_with_count"
+params = "aliases_with_count"
+kind = "on-purpose"
+objects = ["model:App", "model:Entries", "model:Section"]
+errors = ["TypeError"]
+quote = "msgspec decodes no such alias, with or without the"
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_msgspec_recursive_alias_with_count"
+params = "titled_arrays"
+kind = "on-purpose"
+objects = ["model:AllOf", "model:AnyOf", "model:App"]
+errors = ["TypeError"]
+quote = "msgspec decodes no such alias, with or without the"
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_msgspec_recursive_alias_with_count_in_modules"
+kind = "on-purpose"
+objects = ["msgspec_recursive_alias_with_count_in_modules._internal:Entries", "msgspec_recursive_alias_with_count_in_modules._internal:Section", "msgspec_recursive_alias_with_count_in_modules.app:App"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the type aliases"
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
 test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_non_finite_enum_members"
 kind = "on-purpose"
 objects = ["model:Model"]

@@ -1772,7 +1772,7 @@ def _evaluated_alias_value(model: object, *, value_row: _AliasValueRow) -> DataT
     if not (fields := getattr(model, "fields", ())[:1]):
         return next(iter(getattr(model, "base_classes", ())), None)
     field = fields[0]
-    if value_row == "bare" and (field.annotated or field.field):
+    if value_row == "bare" and (field.needs_annotated_import or field.field):
         return None
     value = field.data_type
     if value_row == "whole" and (whole := field.alias_whole_value()) is not None:

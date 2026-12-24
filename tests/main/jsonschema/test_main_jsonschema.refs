@@ -7922,6 +7922,11 @@ default	main/jsonschema/main_jsonschema/msgspec_nullable_object_property[default
 default	main/jsonschema/main_jsonschema/msgspec_nullable_object_property[default].txt	= main/jsonschema/main_jsonschema/msgspec_nullable_object_property[annotated].txt
 strict-nullable	main/jsonschema/main_jsonschema/msgspec_nullable_object_property[strict-nullable].py	= main/jsonschema/main_jsonschema/msgspec_nullable_object_property[annotated].py
 strict-nullable	main/jsonschema/main_jsonschema/msgspec_nullable_object_property[strict-nullable].txt	= main/jsonschema/main_jsonschema/msgspec_nullable_object_property[annotated].txt
+[test_main_jsonschema_msgspec_recursive_alias_with_count]
+aliases_with_count	main/jsonschema/main_jsonschema/msgspec_recursive_alias_with_count[aliases_with_count].py
+titled_arrays	main/jsonschema/main_jsonschema/msgspec_recursive_alias_with_count[titled_arrays].py
+[test_main_jsonschema_msgspec_recursive_alias_with_count_in_modules]
+	main/jsonschema/main_jsonschema/msgspec_recursive_alias_with_count_in_modules/
 [test_main_jsonschema_msgspec_unset_fastpath]
 dataclass	main/jsonschema/main_jsonschema/msgspec_unset_fastpath[dataclass].py
 msgspec	main/jsonschema/main_jsonschema/msgspec_unset_fastpath[msgspec].py

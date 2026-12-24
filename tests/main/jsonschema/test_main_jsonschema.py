@@ -19307,6 +19307,36 @@ def test_main_jsonschema_type_alias_type_executes_forward_references(
     )
 
 
+@pytest.mark.parametrize("input_file", ["aliases_with_count", "titled_arrays"])
+def test_main_jsonschema_msgspec_recursive_alias_with_count(output_file: Path, input_file: str) -> None:
+    """Write the aliases with a ``Meta`` (a count, a title) that unions name on their way back to the alias (#8427).
+
+    msgspec decodes no such alias, with or without the ``Meta``, which it warns about; the module imports.
+    """
+    with pytest.warns(UserWarning, match=r"msgspec cannot decode the type alias(es)? \w+"):
+        _run_jsonschema(
+            output_file,
+            f"msgspec_recursive_{input_file}.json",
+            "--output-model-type",
+            "msgspec.Struct",
+            *_BUILTIN_NO_TS,
+            force_exec_validation=True,
+        )
+
+
+def test_main_jsonschema_msgspec_recursive_alias_with_count_in_modules(output_dir: Path) -> None:
+    """Write the aliases of two modules that name each other, each with a count, in the module both share (#8427)."""
+    with pytest.warns(UserWarning, match=r"msgspec cannot decode the type aliases \w+"):
+        _run_jsonschema(
+            output_dir,
+            "msgspec_recursive_aliases_with_count_modules",
+            "--output-model-type",
+            "msgspec.Struct",
+            *_BUILTIN_NO_TS,
+            force_exec_validation=True,
+        )
+
+
 def test_main_jsonschema_type_alias_type_recursive_exports(output_dir: Path) -> None:
     _run_jsonschema(
         output_dir,
