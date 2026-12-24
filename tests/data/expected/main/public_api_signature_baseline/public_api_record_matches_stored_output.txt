@@ -3687,6 +3687,8 @@ class GenerationStore
     @staticmethod
     def mark_root_model_subclass(model: DataModel) -> None
     @staticmethod
+    def set_schema_rules(model: DataModel, rules: SchemaRuntimeValidation, read: SchemaRuntimeValidation) -> None
+    @staticmethod
     def mark_serialized_as_any(model: DataModel, wrapped: bool) -> None
     @staticmethod
     def mark_target_null(data_type: DataType) -> None
@@ -3820,6 +3822,7 @@ class GraphBuilder
     def force_field_assignment(self, field_: DataModelFieldBase) -> None
     def mark_forward_references(self, model: DataModel) -> None
     def mark_root_model_subclass(self, model: DataModel) -> None
+    def set_schema_rules(self, model: DataModel, rules: SchemaRuntimeValidation, read: SchemaRuntimeValidation) -> None
     def mark_serialized_as_any(self, model: DataModel, wrapped: bool) -> None
     def mark_target_null(self, data_type: DataType) -> None
     def note_changed_models(self, *models: object) -> None
@@ -3901,7 +3904,7 @@ class ModelRename
     new_class_name: str
     scheme: RenameScheme | None
     reference_name: str
-NO_SITE_EFFECT: frozenset[str] = frozenset(<set of 60>)
+NO_SITE_EFFECT: frozenset[str] = frozenset(<set of 61>)
 OrderedSet: TypeAlias = dict[_OrderedSetItem, None]
     uses _OrderedSetItem = TypeVar('_OrderedSetItem')
 OwnerModels = typing.Any

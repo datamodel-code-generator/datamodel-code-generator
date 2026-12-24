@@ -12,13 +12,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Mapping
 
     from datamodel_code_generator.model.runtime_validation import (
-        ConditionalBoundsRule,
-        ConstantTypesRule,
-        ContainsRule,
-        PropertyCountRule,
-        RequiredGroupsPathRule,
+        ConditionalGroupRules,
         SchemaRuntimeValidation,
-        UniqueItemsRule,
     )
 
 _Model = TypeVar("_Model")
@@ -97,75 +92,59 @@ def _get_missing_capabilities(
     )
 
 
-def render_property_count_rule(rule: PropertyCountRule) -> str:
-    """Render a property-count class variable through ``class_body_lines``."""
-    return (
-        "__json_schema_property_count_rule__: ClassVar[tuple[Any, ...]] = "
-        f"({stable_repr(rule.min_properties)}, {stable_repr(rule.max_properties)})"
-    )
+def render_rule_tables(rules: SchemaRuntimeValidation) -> tuple[str, ...]:
+    """Render the tables of a class that its ``class_body_lines`` write; the template writes the other tables.
 
-
-def render_unique_items_rules(rules: Iterable[UniqueItemsRule]) -> tuple[str, ...]:
-    """Render raw uniqueItems paths through existing ``class_body_lines``."""
-    return _render_path_rules("__json_schema_unique_items__", (rule.path for rule in rules))
-
-
-def render_constant_types_rules(rules: Iterable[ConstantTypesRule]) -> tuple[str, ...]:
-    """Render the raw paths of the constant checks, each with its values, through ``class_body_lines``."""
-    return _render_path_rules("__json_schema_constant_types__", ((rule.path, rule.values) for rule in rules))
-
-
-def render_contains_rules(rules: Iterable[ContainsRule]) -> tuple[str, ...]:
-    """Render the raw path of each contains check with its matcher and its counts through ``class_body_lines``."""
-    return _render_path_rules(
-        "__json_schema_contains__",
-        ((rule.path, (rule.matcher, rule.min_contains, rule.max_contains, rule.refs)) for rule in rules),
-    )
-
-
-def render_conditional_bounds_rules(rules: Iterable[ConditionalBoundsRule]) -> tuple[str, ...]:
-    return _render_path_rules(
-        "__json_schema_conditional_bounds__",
-        ((rule.condition, rule.then_bounds, rule.else_bounds) for rule in rules),
-    )
-
-
-def render_required_group_paths_rules(rules: Iterable[RequiredGroupsPathRule]) -> tuple[str, ...]:
-    """Render the raw path of each group rule set with its group rules and its if/then/else group rules.
-
-    An if/then/else rule is written as the conditional required rows are, with the group rules of each branch
-    (``then_group_rules``, ``else_group_rules``) that the group evaluator of the core helper reads.
+    A row is the raw path or the condition of a rule and what is checked there. An if/then/else of group rules is
+    written as the conditional required rows are, with the group rules of each branch (``then_group_rules``,
+    ``else_group_rules``) that the group evaluator of the core helper reads.
     """
-    return _render_path_rules(
-        "__json_schema_required_groups_paths__",
+    tables: tuple[tuple[str, bool, list[tuple[object, ...]]], ...] = (
+        ("unique_items", rules.replace_unique_items, [rule.path for rule in rules.unique_items]),
+        ("constant_types", rules.replace_constant_types, [(rule.path, rule.values) for rule in rules.constant_types]),
         (
-            (
-                rule.path,
-                (
-                    rule.group_rules,
-                    tuple(
-                        {
-                            "condition": conditional.condition,
-                            "then_required_groups": (),
-                            "else_required_groups": (),
-                            "then_group_rules": conditional.then_rules,
-                            "else_group_rules": conditional.else_rules,
-                        }
-                        for conditional in rule.conditional_rules
-                    ),
-                ),
-            )
-            for rule in rules
+            "conditional_bounds",
+            False,
+            [(rule.condition, rule.then_bounds, rule.else_bounds) for rule in rules.conditional_bounds],
+        ),
+        (
+            "contains",
+            rules.replace_contains,
+            [(rule.path, (rule.matcher, rule.min_contains, rule.max_contains, rule.refs)) for rule in rules.contains],
+        ),
+        (
+            "required_groups_paths",
+            False,
+            [
+                (rule.path, (rule.group_rules, tuple(map(_conditional_group_row, rule.conditional_rules))))
+                for rule in rules.required_group_paths
+            ],
         ),
     )
+    lines = [
+        line
+        for name, replaces, rows in tables
+        if rows or replaces
+        for line in (
+            f"__json_schema_{name}__: ClassVar[tuple[tuple[object, ...], ...]] = (",
+            *(f"    {stable_repr(row)}," for row in rows),
+            ")\n",
+        )
+    ]
+    if (count := rules.property_count) is None:
+        return (*lines,)
+    limits = f"({stable_repr(count.min_properties)}, {stable_repr(count.max_properties)})"
+    return (f"__json_schema_property_count_rule__: ClassVar[tuple[Any, ...]] = {limits}", *lines)
 
 
-def _render_path_rules(name: str, rules: Iterable[tuple[object, ...]]) -> tuple[str, ...]:
-    return (
-        f"{name}: ClassVar[tuple[tuple[object, ...], ...]] = (",
-        *(f"    {stable_repr(rule)}," for rule in rules),
-        ")\n",
-    )
+def _conditional_group_row(rule: ConditionalGroupRules) -> dict[str, object]:
+    return {
+        "condition": rule.condition,
+        "then_required_groups": (),
+        "else_required_groups": (),
+        "then_group_rules": rule.then_rules,
+        "else_group_rules": rule.else_rules,
+    }
 
 
 def render_property_count_validation_base(class_name: str, base_class_name: str) -> str:

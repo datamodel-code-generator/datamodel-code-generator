@@ -227,6 +227,7 @@ warn_enums_admitting_other_values
 import_removed_reuse_canonicals
 import_renamed_types
 import_enum_member_literal_classes
+join_base_rules
 omit_untaken_union_constraints
 assign_forward_reference_fields
 assign_forward_reference_fields

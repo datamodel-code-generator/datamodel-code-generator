@@ -81,6 +81,7 @@ from datamodel_code_generator.model._decisions.union_assembly import MEMBER, Mem
 from datamodel_code_generator.model.base import (
     _BUILT_DEFAULT_KEY,
     _DEFAULT_NAMED_TYPES_KEY,
+    _HELPER_RULES_KEY,
     _HINT_ALIAS_VALUES_KEY,
     _HINT_BODY_TYPES_KEY,
     _UNBUILT_DEFAULT_KEY,
@@ -123,6 +124,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.model._decisions.literal_default import LiteralDefault
     from datamodel_code_generator.model.base import BaseClassDataType, DataModel, DataModelFieldBase, _BuiltModel
     from datamodel_code_generator.model.enum import Member
+    from datamodel_code_generator.model.runtime_validation import SchemaRuntimeValidation
     from datamodel_code_generator.parser._field_rows import FieldIdentity
     from datamodel_code_generator.parser._graph_ids import KeyedModels
     from datamodel_code_generator.parser._phases import DecisionOptions
@@ -247,6 +249,7 @@ NO_SITE_EFFECT: frozenset[str] = frozenset({
     "set_field_runtime_default",
     "set_inlined_discriminator",
     "set_module_models",
+    "set_schema_rules",
     "set_type_discriminator",
     "set_type_expressions",
     "take_explicit_field_extras",
@@ -1595,6 +1598,13 @@ class GenerationStore:  # noqa: PLR0904
         bump_model(model)
 
     @staticmethod
+    def set_schema_rules(model: DataModel, rules: SchemaRuntimeValidation, read: SchemaRuntimeValidation) -> None:
+        """Give a model the schema validator rules its class writes and those the helper of its module has to read."""
+        for key, value in (("schema_runtime_validation", rules), (_HELPER_RULES_KEY, read)):
+            model._set_internal_template_data(key, value)  # noqa: SLF001
+        bump_model(model)
+
+    @staticmethod
     def mark_serialized_as_any(model: DataModel, wrapped: bool) -> None:  # noqa: FBT001
         """Record whether a type naming ``model`` is wrapped in ``SerializeAsAny``, which the types naming it read."""
         model.serialized_as_any = wrapped
@@ -2697,6 +2707,10 @@ class GraphBuilder:
     def mark_root_model_subclass(self, model: DataModel) -> None:
         """Make a model a root model class, as the subclass of one it adds nothing to, through the store."""
         self._store.mark_root_model_subclass(model)
+
+    def set_schema_rules(self, model: DataModel, rules: SchemaRuntimeValidation, read: SchemaRuntimeValidation) -> None:
+        """Give a model the schema validator rules its class writes and those the helper of its module has to read."""
+        self._store.set_schema_rules(model, rules, read)
 
     def mark_serialized_as_any(self, model: DataModel, wrapped: bool) -> None:  # noqa: FBT001
         """Record whether a type naming ``model`` is wrapped in ``SerializeAsAny`` through the store."""

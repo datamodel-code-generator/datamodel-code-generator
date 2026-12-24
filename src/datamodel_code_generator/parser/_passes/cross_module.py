@@ -130,6 +130,9 @@ class CrossModuleHost(ReimportHost, GenerationStoreHost, Protocol):
     def _new_model(self, factory: Callable[..., DataModel | None], /, **kwargs: Any) -> DataModel | None:
         """Build a model with ``factory``, a model class or a model factory, for the run's target Python."""
 
+    def _join_base_rules(self, modules: Sequence[Sequence[DataModel]]) -> None:
+        """Make each class of ``modules`` check the schema validator rules its bases check."""
+
 
 class FlattenAcrossModulesHost(CrossModuleHost, FlattenHost, Protocol):
     """What making a model of any module declare the fields of its bases reads and writes of the parser."""
@@ -680,3 +683,8 @@ def apply_generic_base_class(parser: CrossModuleHost, run: CrossModuleRun) -> No
                 generic_base_class_import(module, first_root_module, base_class_ref.name, init=init),
                 _GENERIC_BASE_CLASS,
             )
+
+
+def join_base_rules(parser: CrossModuleHost, run: CrossModuleRun) -> None:
+    """Make each class check the schema validator rules its bases check, now that the bases are final."""
+    parser._join_base_rules([ctx.models for ctx in run.contexts])

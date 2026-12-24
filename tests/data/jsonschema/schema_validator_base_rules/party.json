@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Party",
+  "type": "object",
+  "properties": {
+    "address": {
+      "$ref": "#/$defs/Address"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "vat-id": {
+      "type": "string"
+    }
+  },
+  "if": {
+    "properties": {
+      "kind": {
+        "const": "firm"
+      }
+    },
+    "required": [
+      "kind"
+    ]
+  },
+  "then": {
+    "required": [
+      "vat-id"
+    ]
+  },
+  "$defs": {
+    "Address": {
+      "type": "object",
+      "properties": {
+        "street": {
+          "type": "string"
+        },
+        "po-box": {
+          "type": "string"
+        }
+      },
+      "not": {
+        "required": [
+          "street",
+          "po-box"
+        ]
+      }
+    }
+  }
+}

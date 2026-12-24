@@ -4357,6 +4357,10 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             self.extra_template_data[reference_path]["schema_runtime_validation"] = runtime_validation
         return runtime_validation
 
+    @override
+    def _join_base_rules(self, modules: Sequence[Sequence[DataModel]]) -> None:
+        _schema_validators.join_base_rules(self, modules)
+
     def _iter_schema_validation_sources(
         self,
         obj: JsonSchemaObject,

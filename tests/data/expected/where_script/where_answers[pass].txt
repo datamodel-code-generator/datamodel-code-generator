@@ -1,7 +1,7 @@
 exit status 0
 pass apply_generic_base_class
   CROSS_MODULE, scope global
-  neighbours: runs after import_enum_member_literal_classes, before omit_held_null
+  neighbours: runs after import_enum_member_literal_classes, before join_base_rules
   defined (1):
     src/datamodel_code_generator/parser/_passes/cross_module.py:<line> function apply_generic_base_class - Add the configured generic base class to the first ro...
   users (1):

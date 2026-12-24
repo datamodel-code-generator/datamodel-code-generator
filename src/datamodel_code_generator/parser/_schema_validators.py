@@ -11,12 +11,13 @@ from __future__ import annotations
 import dataclasses
 import math
 import re
+from collections import ChainMap, UserDict
 from functools import partial
 from itertools import chain
 from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeAlias, TypeVar, cast
 from warnings import warn
 
-from typing_extensions import Protocol
+from typing_extensions import Protocol, override
 
 from datamodel_code_generator._alias_generators import generate_alias
 from datamodel_code_generator._constraint_applicability import (
@@ -37,13 +38,20 @@ from datamodel_code_generator._json_schema import (
 from datamodel_code_generator._regex_syntax import python_rejects, schema_pattern_finds
 from datamodel_code_generator._url_redaction import named_location
 from datamodel_code_generator.enums import AliasGenerator
+from datamodel_code_generator.imports import IMPORT_ANY
 from datamodel_code_generator.model import DataModel
 from datamodel_code_generator.model.base import (
     _SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH,
     _field_source_name,
+    _find_base_classes,
+    _model_key_of_model,
     _overrides_runtime_validation_helper,
+    _walk_bases_first,
+    linearize_data_models,
 )
+from datamodel_code_generator.model.imports import IMPORT_CLASSVAR
 from datamodel_code_generator.model.runtime_validation import (
+    _CORE_TABLES,
     UNIQUE_ITEMS_ARRAY_TAIL_PATH_STEP,
     UNIQUE_ITEMS_MAPPING_ADDITIONAL_VALUES_PATH_STEP,
     UNIQUE_ITEMS_MAPPING_PATTERN_VALUES_PATH_STEP,
@@ -55,6 +63,7 @@ from datamodel_code_generator.model.runtime_validation import (
     ContainsRule,
     IndependentDeclaredPatternPropertiesRule,
     IndependentModelPatternPropertiesRule,
+    InputNames,
     PatternPropertiesRule,
     PropertyCountRule,
     RequiredGroupsPathRule,
@@ -62,6 +71,11 @@ from datamodel_code_generator.model.runtime_validation import (
     SchemaRuntimeValidation,
     UniqueItemsRule,
     _is_internal_schema_runtime_validation,
+    _make_internal_schema_runtime_validation,
+    _record_pattern_matcher,
+    _RuleTable,
+    _with_tables,
+    _written_tables,
     conditional_value_uses_json_equality,
 )
 from datamodel_code_generator.parser import _inherited_schemas, _schema_refs, _value_keywords
@@ -124,7 +138,7 @@ if TYPE_CHECKING:
     )
     from datamodel_code_generator.parser._schema_graph import _TargetNode
     from datamodel_code_generator.parser.schema_version import JsonSchemaFeatures
-    from datamodel_code_generator.reference import Reference
+    from datamodel_code_generator.reference import ModelKey, Reference
 
 
 class SchemaValidatorsHost(
@@ -137,6 +151,7 @@ class SchemaValidatorsHost(
     _pattern_validation_document_root: JsonSchemaObject | None
     ignore_enum_constraints: bool
     custom_template_dir: Path | None
+    untrusted_input: bool
     _ref_constant_values_cache: dict[int, tuple[JsonSchemaObject, tuple[object, ...] | None]]
     _root_pattern_string_constraints: JsonSchemaObject | None
     _rule_checks: dict[SchemaLocation, bool]
@@ -278,8 +293,29 @@ def _get_conditional_property_values(item: JsonSchemaObject | bool | None) -> tu
     return values or None
 
 
+class _PropertyNames(InputNames):
+    """The raw input names of a property in the class that holds a rule; a class that joins the rule writes its own."""
+
+    property_name: str
+
+    @classmethod
+    def of(cls, property_name: str, names: Iterable[str]) -> _PropertyNames:
+        (made := cls(names)).property_name = property_name
+        return made
+
+    @override
+    def __repr__(self) -> str:
+        return stable_repr(tuple(self))
+
+
+class _HolderNames(UserDict[str, InputNames]):
+    """The raw input names of each property of the class that holds a rule, marked with the property."""
+
+
 def _input_names(names_by_property: Mapping[str, tuple[str, ...]] | None, name: str) -> tuple[str, ...]:
     """Return the raw input names of a property, the property name itself where ``names_by_property`` has none."""
+    if isinstance(names_by_property, _HolderNames):
+        return names_by_property.get(name, _PropertyNames.of(name, (name,)))
     return (name,) if names_by_property is None else names_by_property.get(name, (name,))
 
 
@@ -430,7 +466,7 @@ def has_schema_validator_constraints(parser: SchemaValidatorsHost, obj: JsonSche
 
 def has_pattern_properties_validator(parser: SchemaValidatorsHost, obj: JsonSchemaObject) -> bool:
     return parser.generate_schema_validators and any(
-        source.patternProperties for source in parser._iter_schema_validation_sources(obj)
+        source.patternProperties for source in iter_schema_validation_sources(parser, obj)
     )
 
 
@@ -445,7 +481,8 @@ def has_core_schema_runtime_rules(runtime_validation: SchemaRuntimeValidation) -
 
 
 def has_property_count_validator(parser: SchemaValidatorsHost, obj: JsonSchemaObject) -> bool:
-    return get_property_count_rule(parser, obj) is not None
+    sources = iter_property_count_validation_sources(parser, obj)
+    return any(source.minProperties or source.maxProperties is not None for source in sources)
 
 
 def get_property_count_rule(parser: SchemaValidatorsHost, obj: JsonSchemaObject) -> PropertyCountRule | None:
@@ -455,7 +492,7 @@ def get_property_count_rule(parser: SchemaValidatorsHost, obj: JsonSchemaObject)
 
     min_properties: int | None = None
     max_properties: int | None = None
-    for source in iter_property_count_validation_sources(parser, obj):
+    for source in iter_property_count_validation_sources(parser, obj, chained=True):
         match source.minProperties:
             case int() as source_minimum if source_minimum > 0:
                 min_properties = source_minimum if min_properties is None else max(min_properties, source_minimum)
@@ -476,6 +513,8 @@ def iter_property_count_validation_sources(
     parser: SchemaValidatorsHost,
     obj: JsonSchemaObject,
     visited_refs: frozenset[_TargetNode] = frozenset(),
+    *,
+    chained: bool = False,
 ) -> Iterator[JsonSchemaObject]:
     """Yield count constraints from allOf, preserving JSON Schema $ref siblings.
 
@@ -485,7 +524,7 @@ def iter_property_count_validation_sources(
     ``iter_scoped_schema_validation_sources`` under that row, with each such member yielded as written.
     """
     for source, _ in iter_scoped_schema_validation_sources(
-        parser, obj, visited_refs, ref_siblings="as-written", sibling_yield="member", track_scope=False
+        parser, obj, visited_refs, ref_siblings="as-written", sibling_yield="member", track_scope=False, chained=chained
     ):
         yield source
 
@@ -540,7 +579,7 @@ def get_input_names_by_property(
     parser: SchemaValidatorsHost,
     fields: Sequence[DataModelFieldBase],
     base_classes: Sequence[Reference],
-) -> dict[str, tuple[str, ...]]:
+) -> _HolderNames:
     extra_name = parser.data_model_type.TYPED_EXTRA_FIELD_NAME
     names_by_property = {
         property_name: field_input_names(parser, field)
@@ -556,11 +595,11 @@ def get_input_names_by_property(
         for schema, _, _ in _inherited_schemas.iter_inherited_schema_objects(parser, [base_class], frozenset()):
             for property_name in schema.properties or ():
                 names_by_property.setdefault(property_name, (property_name,))
-    return names_by_property
+    return _HolderNames({name: _PropertyNames.of(name, names) for name, names in names_by_property.items()})
 
 
 def required_group_input_names(
-    groups: Sequence[Sequence[str]], names_by_property: dict[str, tuple[str, ...]]
+    groups: Sequence[Sequence[str]], names_by_property: Mapping[str, tuple[str, ...]]
 ) -> tuple[tuple[tuple[str, ...], ...], ...]:
     return tuple(tuple(_input_names(names_by_property, property_name) for property_name in group) for group in groups)
 
@@ -627,6 +666,7 @@ def iter_scoped_schema_validation_sources(
     ref_siblings: Literal["as-written", "first-read"] = "first-read",
     sibling_yield: Literal["member", "ref-less-copy", "applicator-copy"] = "ref-less-copy",
     track_scope: bool = True,
+    chained: bool = False,
 ) -> Iterator[tuple[JsonSchemaObject, str | None]]:
     """Yield the schema and its allOf sources with the document each was read from.
 
@@ -641,8 +681,12 @@ def iter_scoped_schema_validation_sources(
     ``parser/_all_of_values.py`` without ``--read-ref-siblings-in-closed-allof-members``) walks the copy only where the
     member has an applicator, ``if`` or a map keyword.
     Without ``track_scope`` every source keeps ``scope``.
+    With ``chained`` the ``$ref`` of the schema itself, and of each schema a ``$ref`` names, counts as an allOf member:
+    for the branches of an if, for patterns and for counts, which ``join_base_rules`` does not take from the bases.
     """
     yield obj, scope
+    if chained and include_references and obj.ref:
+        obj = obj.model_copy(update={"allOf": [parser._schema_object({"$ref": obj.ref}), *obj.allOf]})
     for node, node_visited_refs, node_scope, is_target in _iter_all_of_reads(
         parser,
         obj,
@@ -678,6 +722,7 @@ def iter_scoped_schema_validation_sources(
             ref_siblings=ref_siblings,
             sibling_yield=sibling_yield,
             track_scope=track_scope,
+            chained=chained,
         )
 
 
@@ -1014,9 +1059,89 @@ def _model_input_names(parser: SchemaValidatorsHost, model: DataModel) -> dict[s
     """Return the raw input names of each property the fields of ``model`` and its bases declare."""
     return {
         property_name: field_input_names(parser, field)
-        for field in model.iter_all_fields()
+        for field in {field.name: field for field in model.iter_all_fields()}.values()
         if (property_name := _field_source_name(field)) is not None
     }
+
+
+def _with_input_names(part: object, names: Mapping[str, tuple[str, ...]]) -> object:
+    """Return a rule, or a part of one, with the input names of its properties in ``names`` before those it has."""
+    if isinstance(part, _PropertyNames):
+        return _PropertyNames.of(part.property_name, dict.fromkeys((*names.get(part.property_name, ()), *part)))
+    if isinstance(part, tuple):
+        return tuple(_with_input_names(item, names) for item in part)
+    if not dataclasses.is_dataclass(part) or isinstance(part, type):
+        return part
+    fields = [field.name for field in dataclasses.fields(part) if field.init]
+    return dataclasses.replace(part, **{name: _with_input_names(getattr(part, name), names) for name in fields})
+
+
+def join_base_rules(parser: SchemaValidatorsHost, modules: Sequence[Sequence[DataModel]]) -> None:
+    """Make each class check the rules its bases check, by the input names the class takes.
+
+    The rules the parse derives from an allOf stay: a variant and a class split from a union have no base for them.
+    A class reads the first table of a kind in its method order by the first validator of the kind, that of a core
+    helper, which stands behind the last class of its module and holds the tables it knows empty. So a class writes a
+    table where the one it reads lacks a row of a base or names a property otherwise, and where that helper hides it
+    or does not know it (``taught``). It brings no helper or validator, and the classes under one with a base outside
+    the run stay as they are (``kept``): each could hide a table. patternProperties know the names of one class only.
+    """
+    walked = _walk_bases_first(chain.from_iterable(modules))
+    own = {_model_key_of_model(model): _written_tables(model.schema_runtime_validation) for model in walked}
+    if not any(own.values()):
+        return
+    module_of = {_model_key_of_model(model): index for index, models in enumerate(modules) for model in models}
+    helpers: dict[ModelKey, int | None] = {}
+    known: dict[tuple[int | None, str | None], set[_RuleTable]] = {}
+    for key, tables in own.items():
+        for table in tables:
+            known.setdefault((module_of.get(key), _CORE_TABLES.get(table[0])), set()).add(table)
+            if table[0] != "constant_types":
+                helpers[key] = module_of.get(key)
+    orders = [linearize_data_models([model]) for model in walked]
+    kept = {
+        _model_key_of_model(model)
+        for order in orders
+        if len({tuple(base.import_ for base in item.base_classes if base.import_) for item in order} - {()}) > 1
+        for model in order
+    }
+    written, taught, wanted = ({key: dict(tables) for key, tables in own.items()} for _ in range(3))
+
+    def join(model: DataModel, keys: list[ModelKey]) -> None:
+        read = ChainMap(*(written[key] for key in keys))
+        names = _model_input_names(parser, model) if read else {}
+        for table in (table for table in read if table[0] != "pattern_properties"):
+            replaces = getattr(model.schema_runtime_validation, f"replace_{table[0]}", False)
+            bases = [] if replaces else map(_model_key_of_model, _find_base_classes(model))
+            by_key: dict[object, object] = {}
+            for row in chain(read[table], *(wanted[base].get(table, ()) for base in bases)):
+                by_key.setdefault(_rule_key(row), _with_input_names(row, names))
+            rows = wanted[keys[0]][table] = [*by_key.values()]
+            validator = _CORE_TABLES.get(table[0])
+            last = {helpers[key]: key for key in keys if validator and known.get((helpers.get(key, -1), validator))}
+            reader = min(last.values(), key=keys.index, default=keys[-1])
+            tables = known[helpers[reader], validator] if validator else {table}
+            before = ChainMap(*(written[key] for key in keys[: keys.index(reader) + 1]))
+            if keys[0] in kept or (table in tables and rows == before.get(table)):
+                continue
+            written[keys[0]][table] = rows
+            if validator:
+                tables.add(table)
+                taught[reader][table] = [*taught[reader].get(table, ()), *rows]
+
+    for order in orders:
+        join(order[0], [*map(_model_key_of_model, order)])
+    store = parser._graph_builder
+    for model in walked:
+        key = _model_key_of_model(model)
+        if written[key] == own[key] == taught[key]:
+            continue
+        rules = model.schema_runtime_validation or _record_pattern_matcher(
+            _make_internal_schema_runtime_validation(), matches_with_pydantic_core=parser.untrusted_input
+        )
+        store.set_schema_rules(model, _with_tables(rules, written[key]), _with_tables(rules, taught[key]))
+        store.add_model_import(model, IMPORT_ANY)
+        store.add_model_import(model, IMPORT_CLASSVAR)
 
 
 def _holds_models(data_type: DataType | None) -> bool:
@@ -1533,11 +1658,11 @@ def pattern_rule_additional_properties(
 ) -> tuple[int, JsonSchemaObject, JsonSchemaObject] | Literal[False] | None:
     """Return what the patternProperties rules of ``obj`` do with the keys no pattern matches.
 
-    They type them by the first schema-valued additionalProperties of ``obj`` and then its allOf sources
-    (``_iter_schema_validation_sources``) as ``(index, source, value)``; ``False`` where that value is false written as
-    an allOf (``_is_false_all_of``): the rules forbid the keys; None where no source has one: the keys stay open.
+    They type them by the first schema-valued additionalProperties of ``obj`` and then its allOf sources, those behind
+    a ``$ref`` included, as ``(index, source, value)``; ``False`` where that value is false written as an allOf
+    (``_is_false_all_of``): the rules forbid the keys; None where no source has one: the keys stay open.
     """
-    for index, source in enumerate(parser._iter_schema_validation_sources(obj)):
+    for index, (source, _) in enumerate(iter_scoped_schema_validation_sources(parser, obj, chained=True)):
         if isinstance(additional_properties := source.additionalProperties, JsonSchemaObject):
             return False if _is_false_all_of(additional_properties) else (index, source, additional_properties)
     return None
@@ -1727,7 +1852,7 @@ def add_pattern_properties_validator(
     reference_path: str,
     obj: JsonSchemaObject,
     pattern_validators: tuple[list[tuple[str, DataType]], list[str], DataType | None, bool],
-    names_by_property: dict[str, tuple[str, ...]],
+    names_by_property: Mapping[str, tuple[str, ...]],
 ) -> None:
     """Register the patternProperties rule of ``obj`` and its allOf sources.
 
@@ -1781,7 +1906,7 @@ def add_required_groups_validator(
     reference_path: str,
     keyword: Literal["anyOf", "oneOf", "not"],
     groups: Sequence[Sequence[str]],
-    names_by_property: dict[str, tuple[str, ...]],
+    names_by_property: Mapping[str, tuple[str, ...]],
 ) -> None:
     """Register a required-property group runtime rule for keyword, deduplicated by what it writes (``_add_rule``)."""
     rule = RequiredGroupsRule(
@@ -1795,8 +1920,10 @@ def _rule_key(value: object) -> object:
     """Return the key two runtime rules share exactly when they write the same check.
 
     A JSON value is keyed under JSON equality (``json_value_key``: a boolean is no number, ``1`` is ``1.0``), a tuple
-    by its items and a rule by its fields.
+    by its items, a rule by its fields and the input names of a property of the class that holds it by the property.
     """
+    if isinstance(value, _PropertyNames):
+        return value.property_name
     if isinstance(value, tuple):
         return tuple(map(_rule_key, value))
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
@@ -1853,7 +1980,7 @@ def add_conditional_validator(
     parser: SchemaValidatorsHost,
     reference_path: str,
     obj: JsonSchemaObject,
-    names_by_property: dict[str, tuple[str, ...]],
+    names_by_property: Mapping[str, tuple[str, ...]],
 ) -> None:
     """Register the if/then/else required-property rule of ``obj``, deduplicated by what it writes (``_add_rule``)."""
     pair = _conditional_pair(
@@ -1874,7 +2001,7 @@ def add_conditional_group_rules_validator(
     parser: SchemaValidatorsHost,
     reference_path: str,
     obj: JsonSchemaObject,
-    names_by_property: dict[str, tuple[str, ...]],
+    names_by_property: Mapping[str, tuple[str, ...]],
 ) -> None:
     """Register the group rules the then and else of each if/then/else of ``obj`` and its allOf sources put.
 
@@ -1896,7 +2023,7 @@ def add_conditional_group_rules_validator(
 def _conditional_group_rules(
     parser: SchemaValidatorsHost,
     source: JsonSchemaObject,
-    names_by_property: dict[str, tuple[str, ...]],
+    names_by_property: Mapping[str, tuple[str, ...]],
     *,
     own_required: bool,
 ) -> ConditionalGroupRules | None:
@@ -1992,7 +2119,7 @@ def add_schema_validators(  # noqa: PLR0917
                 runtime_validation
             ) and has_core_schema_runtime_rules(runtime_validation)
             if include_references == has_core_rules:
-                for source in parser._iter_schema_validation_sources(site, include_references=include_references):
+                for source in iter_schema_validation_sources(parser, site, include_references=include_references):
                     if source is not site:
                         add_group_validators(parser, reference_path, source, names_by_property)
 
@@ -2001,7 +2128,7 @@ def add_group_validators(
     parser: SchemaValidatorsHost,
     reference_path: str,
     source: JsonSchemaObject,
-    names_by_property: dict[str, tuple[str, ...]],
+    names_by_property: Mapping[str, tuple[str, ...]],
 ) -> None:
     """Register the required-property groups of the oneOf, anyOf and not of ``source``, then its if/then/else."""
     for keyword, groups in _group_rules(parser, source):
@@ -2104,11 +2231,13 @@ def collect_pattern_property_validators(
     obj: JsonSchemaObject,
     path: list[str],
 ) -> tuple[list[tuple[str, DataType]], list[str], DataType | None, bool]:
+    """Collect the rules; those behind a ``$ref`` only beside others, as the table of a base knows more properties."""
     pattern_value_types: list[tuple[str, DataType]] = []
     rejected_patterns: list[str] = []
     allow_unmatched = True
 
-    for source_index, source in enumerate(parser._iter_schema_validation_sources(obj)):
+    sources = iter_scoped_schema_validation_sources(parser, obj, chained=has_pattern_properties_validator(parser, obj))
+    for source_index, (source, _) in enumerate(sources):
         if source.additionalProperties is False or source.unevaluatedProperties is False:
             allow_unmatched = False
         if not source.patternProperties:
@@ -2154,7 +2283,7 @@ def collect_pattern_property_validators(
 
 
 def pattern_checks_declared_key(
-    parser: SchemaValidatorsHost, obj: JsonSchemaObject, names_by_property: dict[str, tuple[str, ...]]
+    parser: SchemaValidatorsHost, obj: JsonSchemaObject, names_by_property: Mapping[str, tuple[str, ...]]
 ) -> bool:
     """Return whether a pattern matches a declared key and its schema adds an assertion to the declared schema.
 
@@ -2163,7 +2292,7 @@ def pattern_checks_declared_key(
     """
     declared: dict[str, list[tuple[object, str | None]]] = {}
     patterns: list[tuple[str, object, str | None]] = []
-    for source, scope in iter_scoped_schema_validation_sources(parser, obj):
+    for source, scope in iter_scoped_schema_validation_sources(parser, obj, chained=True):
         for property_name, schema in (source.properties or {}).items():
             declared.setdefault(property_name, []).append((_schema_dump(schema), scope))
         patterns.extend(
@@ -2191,7 +2320,7 @@ def add_conditional_bounds_validator(
     parser: SchemaValidatorsHost,
     reference_path: str,
     obj: JsonSchemaObject,
-    names_by_property: dict[str, tuple[str, ...]],
+    names_by_property: Mapping[str, tuple[str, ...]],
 ) -> None:
     """Register the numeric bounds the then and else of each if/then/else of ``obj`` and its allOf sources put.
 
@@ -2238,14 +2367,9 @@ def _bound_sources(
 
     The keywords beside a ``$ref`` count where they apply to it (``_ref_siblings_apply_to``).
     """
-    for source in iter_schema_validation_sources(parser, schema, visited_refs):
-        if not source.ref:
+    for source, _ in iter_scoped_schema_validation_sources(parser, schema, visited_refs, chained=True):
+        if not source.ref or reads_ref_siblings(parser, source):
             yield source
-            continue
-        if reads_ref_siblings(parser, source):
-            yield source
-        if (target := _schema_refs.unmapped_ref_target(parser, source.ref, visited_refs)) is not None:
-            yield from _bound_sources(parser, *target)
 
 
 def get_conditional_predicate(

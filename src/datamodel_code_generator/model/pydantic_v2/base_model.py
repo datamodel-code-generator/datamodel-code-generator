@@ -77,6 +77,7 @@ from datamodel_code_generator.model._render_plan import (
 )
 from datamodel_code_generator.model.base import (
     _COMPILED_PATTERN_KEY,
+    _HELPER_RULES_KEY,
     _MERGE_CONFIG_OF_GENERATED_BASES_TEMPLATE_DATA_KEY,
     _REDECLARED_FIELDS_KEY,
     ALL_MODEL,
@@ -129,6 +130,7 @@ from datamodel_code_generator.model.pydantic_v2._output_context import (
 from datamodel_code_generator.model.pydantic_v2._schema_runtime_validation import (
     INSTANCES_HELPER,
     render_core_rule_helpers,
+    render_rule_tables,
 )
 from datamodel_code_generator.model.pydantic_v2.imports import (
     IMPORT_ALIAS_CHOICES,
@@ -1698,8 +1700,9 @@ def _model_references(model: DataModel, base_classes: Iterable[BaseClassDataType
 
 
 def _internal_runtime_validation(model: DataModel) -> SchemaRuntimeValidation | None:
-    """Return the parser-owned runtime validation of a model, or None when it has none or the validation has no rule."""
-    validation = model._internal_template_data.get("schema_runtime_validation")  # noqa: SLF001
+    """Return the parser-owned rules of a model that the helper of its module has to read, or None where it has none."""
+    data = model._internal_template_data  # noqa: SLF001
+    validation = data.get(_HELPER_RULES_KEY, data.get("schema_runtime_validation"))
     return validation if _is_internal_schema_runtime_validation(validation) and validation else None
 
 
@@ -3573,51 +3576,19 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
         if runtime_validation is None:
             return
 
-        if (property_count_rule := runtime_validation.property_count) is not None:
-            from datamodel_code_generator.model.pydantic_v2._schema_runtime_validation import (  # noqa: PLC0415
-                render_property_count_rule,
-            )
-
-            property_count_line = render_property_count_rule(property_count_rule)
-            if property_count_line not in self._internal_template_data.get("class_body_lines", ()):
-                self._append_internal_template_data("class_body_lines", property_count_line)
-
-        from datamodel_code_generator.model.pydantic_v2._schema_runtime_validation import (  # noqa: PLC0415
-            render_conditional_bounds_rules,
-            render_constant_types_rules,
-            render_contains_rules,
-            render_required_group_paths_rules,
-            render_unique_items_rules,
-        )
-
-        rule_lines_by_kind = (
-            render_unique_items_rules(runtime_validation.unique_items)
-            if runtime_validation.unique_items or runtime_validation.replace_unique_items
-            else (),
-            render_constant_types_rules(runtime_validation.constant_types)
-            if runtime_validation.constant_types or runtime_validation.replace_constant_types
-            else (),
-            render_conditional_bounds_rules(runtime_validation.conditional_bounds)
-            if runtime_validation.conditional_bounds
-            else (),
-            render_contains_rules(runtime_validation.contains)
-            if runtime_validation.contains or runtime_validation.replace_contains
-            else (),
-            render_required_group_paths_rules(runtime_validation.required_group_paths)
-            if runtime_validation.required_group_paths
-            else (),
-        )
-        for rule_lines in rule_lines_by_kind:
-            if rule_lines and rule_lines[0] not in self._internal_template_data.get("class_body_lines", ()):
-                for line in rule_lines:
-                    self._append_internal_template_data("class_body_lines", line)
-
-        if runtime_validation.property_count is not None or any(rule_lines_by_kind):
+        if render_rule_tables(runtime_validation):
             self._additional_imports.append(IMPORT_ANY)
             self._additional_imports.append(IMPORT_CLASSVAR)
 
         for data_type in runtime_validation.data_types:
             self._additional_imports.extend(data_type.all_imports)
+
+    @override
+    def _render(self, *args: object, **kwargs: object) -> str:
+        """Render with the tables of the schema validator rules before the other lines of the class body."""
+        if (rules := self.schema_runtime_validation) is not None and (lines := render_rule_tables(rules)):
+            kwargs["class_body_lines"] = [*lines, *self._internal_template_data.get("class_body_lines", ())]
+        return super()._render(*args, **kwargs)
 
     def _process_validators(self) -> None:
         """Process validator definitions and prepare them for template rendering."""

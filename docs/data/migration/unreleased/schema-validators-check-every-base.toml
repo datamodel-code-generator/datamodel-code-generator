@@ -1,0 +1,31 @@
+[[change]]
+id = "schema-validators-check-every-base"
+category = "experimental"
+kind = "experimental"
+action = "review"
+title = "Schema validators check more rules of the bases of a class"
+summary = "With `--generate-schema-validators`, a class now checks more rules of the `$ref` members of its allOf, also in a direct call of one class of a split union. It missed the `not` and `if`/`then` rules of `required` after the first member, and `uniqueItems`, `contains` and `enum` or `const` values (a boolean is no number) from the allOf of a member declared later or the target of a `$ref` with keywords beside it; of the latter also bounds and counts. A member that is a union with a plain `object` alternative counts as its other alternatives, so a value only the plain one allows may now be refused. Still missed: a `oneOf` of `required` in a member, an `anyOf` of `required` in more than one member, most rules of a member that is itself an allOf with such an `anyOf` or `oneOf`, some `patternProperties`, and rules beside a base from another package, where two bases that share a base can also hide a rule checked before."
+refs = ["#8472"]
+decision = ["#8472"]
+source = "release-note"
+affects = { experimental = ["cli-option.generate-schema-validators", "cli-option.schema-validator-type"] }
+covers = [
+    "main/jsonschema/schema_validator_base_rules/keep_tables[hotel].payloads.txt",
+    "main/jsonschema/schema_validator_base_rules/keep_tables[hotel]/",
+    "main/jsonschema/schema_validator_base_rules/keep_tables[hotel_by_field_name].payloads.txt",
+    "main/jsonschema/schema_validator_base_rules/keep_tables[hotel_by_field_name]/",
+    "main/jsonschema/schema_validator_base_rules/keep_tables[visit].payloads.txt",
+    "main/jsonschema/schema_validator_base_rules/keep_tables[visit]/",
+    "main/jsonschema/schema_validator_base_rules/next_to_an_outside_base/",
+    "main/jsonschema/schema_validator_base_rules/of_a_mapped_file.py",
+    "main/jsonschema/schema_validator_base_rules/of_two_unions.py",
+    "main/jsonschema/schema_validator_base_rules/schema_validator_base_rules[default].payloads.txt",
+    "main/jsonschema/schema_validator_base_rules/schema_validator_base_rules[default]/",
+    "main/jsonschema/schema_validator_base_rules/schema_validator_base_rules[population_by_field_name].payloads.txt",
+    "main/jsonschema/schema_validator_base_rules/schema_validator_base_rules[population_by_field_name]/",
+    "main/jsonschema/schema_validator_base_rules/schema_validator_base_rules[preset].payloads.txt",
+    "main/jsonschema/schema_validator_base_rules/schema_validator_base_rules[preset]/",
+    "main/jsonschema/schema_validator_required_groups/sites[field_names].py",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_schema_va~74713327.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_schema_valida~91b3c15f.errors.txt",
+]

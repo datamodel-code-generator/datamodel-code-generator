@@ -267,6 +267,7 @@ key holds it, and the target binding takes it off to find the schema and the mod
 _UNTAKEN_CONSTRAINTS_KEY = "_untaken_constraints"
 _MEMBER_UNTAKEN_CONSTRAINTS_KEY = "_member_untaken_constraints"
 _OVERRIDDEN_CONSTRAINTS_KEY = "_overridden_constraints"
+_HELPER_RULES_KEY = "_schema_rules_of_helper"
 _RUNTIME_EXPRESSION_IMPORTS_FIELD_KEY = "_runtime_expression_imports"
 _EXTRA_TEMPLATE_DATA_MAPPING_ERROR = "extra template data must be a dictionary"
 _EXTRA_TEMPLATE_DATA_KEY_ERROR = "extra template data keys must be strings"
@@ -4030,8 +4031,8 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
         chain = _hash_chain((self,))[0]
         return dict_key_takes_root_type(
             chain=chain,
-            generated_checks=bool(self._internal_template_data.get("class_body_lines"))
-            or self.has_runtime_object_validation,
+            generated_checks=self.has_runtime_object_validation
+            or bool(self._internal_template_data.get("class_body_lines") or self.schema_runtime_validation),
             custom_root_template=chain[0].custom_template_dir and self._uses_custom_root_template,
         )
 
