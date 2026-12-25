@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Run",
+  "type": "object",
+  "properties": {
+    "tool": {"type": "string"},
+    "warning": {"$ref": "#/$defs/Warning"},
+    "steps": {"type": "array", "items": {"$ref": "#/$defs/Step"}},
+    "timeout": {"$ref": "#/$defs/TimeoutError"}
+  },
+  "required": ["tool"],
+  "$defs": {
+    "Step": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "outcome": {"anyOf": [{"$ref": "#/$defs/Exception"}, {"$ref": "#/$defs/Skipped"}]},
+        "notes": {"$ref": "#/$defs/Notes"}
+      }
+    },
+    "Skipped": {
+      "type": "object",
+      "properties": {"reason": {"type": "string"}, "step": {"$ref": "#/$defs/Step"}},
+      "required": ["reason"]
+    },
+    "Notes": {
+      "type": "object",
+      "properties": {"count": {"type": "integer"}},
+      "additionalProperties": {"$ref": "#/$defs/Warning"}
+    },
+    "Message": {"oneOf": [{"$ref": "#/$defs/Warning"}, {"type": "string"}]},
+    "Exception": {
+      "type": "object",
+      "properties": {
+        "kind": {"type": "string"},
+        "message": {"$ref": "#/$defs/Message"},
+        "innerExceptions": {"type": "array", "items": {"$ref": "#/$defs/Exception"}}
+      },
+      "required": ["kind"]
+    },
+    "TimeoutError": {
+      "allOf": [
+        {"$ref": "#/$defs/Exception"},
+        {"type": "object", "properties": {"seconds": {"type": "number"}}}
+      ]
+    },
+    "Warning": {
+      "type": "object",
+      "properties": {
+        "text": {"type": "string"},
+        "causes": {"type": "array", "items": {"$ref": "#/$defs/Message"}}
+      },
+      "required": ["text"]
+    }
+  }
+}

@@ -1193,7 +1193,8 @@ def test_preset_option_turned_off(
     The --no- form on the command line, or false (no items for an option that takes values) for the option in the
     pyproject.toml that selects the preset, gives the output of the 20261017 preset plus every option the dated presets
     after it add but that one; an alias of the option has a --no- form and a key too. An option of the preset that
-    turns the option on (``_options_implying``) is turned off with it, as the option would stay on beside it.
+    turns the option on (``_options_implying``) is turned off with it, as the option would stay on beside it. Without
+    ``--alias-classes-named-like-builtins`` Pydantic cannot import the module of its case.
     """
     left_out = {option, *_options_implying(option)}
     offs = [off, *(f"--no-{name.removeprefix('--')}" for name in _options_implying(option))]

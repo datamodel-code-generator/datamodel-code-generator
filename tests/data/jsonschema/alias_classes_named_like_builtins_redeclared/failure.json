@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Failure",
+  "allOf": [
+    {"$ref": "entry.json"},
+    {"type": "object", "properties": {"Cause": {"$ref": "#/$defs/Exception"}}}
+  ],
+  "$defs": {
+    "Exception": {"type": "object", "properties": {"Message": {"type": "string"}}}
+  }
+}

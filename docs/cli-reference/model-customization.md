@@ -4,6 +4,7 @@
 
 | Option | Description |
 |--------|-------------|
+| [`--alias-classes-named-like-builtins`](#alias-classes-named-like-builtins) | Name a class that has the name of a Python builtin by an ali... |
 | [`--alias-generator`](#alias-generator) | Use a Pydantic v2 alias generator in model_config. |
 | [`--allow-extra-fields`](#allow-extra-fields) | Allow extra fields in generated Pydantic models (extra='allo... |
 | [`--allow-leading-underscore-class-name`](#allow-leading-underscore-class-name) | Allow an explicitly specified root class name to start with ... |
@@ -105,6 +106,268 @@ Set the output model family and Python/Pydantic compatibility targets together.
 Reuse equivalent models and tune the scope or root-model behavior when schemas repeat.
 
 **Options:** [`--reuse-model`](#reuse-model), [`--reuse-scope`](#reuse-scope), [`--collapse-root-models`](#collapse-root-models)
+
+---
+
+## `--alias-classes-named-like-builtins` {#alias-classes-named-like-builtins}
+
+Name a class that has the name of a Python builtin by an alias where it can give the builtin.
+
+A schema type called `Exception`, `Warning` or `TimeoutError` becomes a class of that name. Until the module reaches the
+class, the name gives Python's builtin, so an annotation written before the class (`warning: Warning | None`) reads the
+builtin: Pydantic refuses it and the module cannot be imported, or it takes the builtin as the type of the field under
+`arbitrary_types_allowed`. With this option Pydantic models, dataclasses and msgspec Structs name each such class
+`<Name>_aliased` wherever they read it before it is bound, and `<Name>_aliased = <Name>` stands after the class. The
+option asks nothing about what a library accepts, so it also writes the alias in modules that work without it.
+
+A field that has the name of the class hides the class too (`Exception: Exception | None = None`), and the class bodies
+that it hides the class in read the class by the alias as well.
+
+The names of the classes do not change. `<Name>_aliased` is a new name in the module; where the module already has a
+class or a field of that name the alias is `<Name>_aliased_1`. Pydantic can name a `$defs` entry of the JSON schema
+after the alias.
+
+A run without the option, and the dated presets before 20261225, still write the module that cannot be imported.
+
+Three forms work without the option and not with it. On Python 3.14 with Pydantic 2.12.5, a Pydantic dataclass that
+inherits from another one and names a class written at or after it cannot be imported, whatever that class is called; a
+module of this form that imports today because Pydantic takes the builtin as the type, as it does `type`, or any builtin
+under `arbitrary_types_allowed`, stops importing. msgspec refuses a union of the class that it refuses for a class of
+any other name, such as one with another untagged Struct or a map, where it took the builtin before. And Pydantic before
+2.14 completes a Pydantic dataclass that reads itself through the alias, directly or through a type alias, only at its
+first use, as other dataclasses that it completes late, and can then fail to dump it (an error that names `MockValSer`):
+inside the `SerializeAsAny` of `--use-serialize-as-any`, in some unions of type aliases, and with Pydantic 2.12 in a
+field that can be `MISSING` (`--use-missing-sentinel`). Pydantic 2.14 dumps all of them.
+
+`--model-name-map` renames the classes instead.
+
+!!! tip "Usage"
+
+    ```bash
+    datamodel-codegen --input alias_classes_named_like_builtins.json --output-model-type pydantic_v2.BaseModel --alias-classes-named-like-builtins # (1)!
+    ```
+
+    1. :material-arrow-left: `--alias-classes-named-like-builtins` - the option documented here
+
+??? example "Examples"
+
+    **Input Schema:**
+
+    ```json
+    {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Run",
+      "type": "object",
+      "properties": {
+        "tool": {"type": "string"},
+        "warning": {"$ref": "#/$defs/Warning"},
+        "steps": {"type": "array", "items": {"$ref": "#/$defs/Step"}},
+        "timeout": {"$ref": "#/$defs/TimeoutError"}
+      },
+      "required": ["tool"],
+      "$defs": {
+        "Step": {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string"},
+            "outcome": {"anyOf": [{"$ref": "#/$defs/Exception"}, {"$ref": "#/$defs/Skipped"}]},
+            "notes": {"$ref": "#/$defs/Notes"}
+          }
+        },
+        "Skipped": {
+          "type": "object",
+          "properties": {"reason": {"type": "string"}, "step": {"$ref": "#/$defs/Step"}},
+          "required": ["reason"]
+        },
+        "Notes": {
+          "type": "object",
+          "properties": {"count": {"type": "integer"}},
+          "additionalProperties": {"$ref": "#/$defs/Warning"}
+        },
+        "Message": {"oneOf": [{"$ref": "#/$defs/Warning"}, {"type": "string"}]},
+        "Exception": {
+          "type": "object",
+          "properties": {
+            "kind": {"type": "string"},
+            "message": {"$ref": "#/$defs/Message"},
+            "innerExceptions": {"type": "array", "items": {"$ref": "#/$defs/Exception"}}
+          },
+          "required": ["kind"]
+        },
+        "TimeoutError": {
+          "allOf": [
+            {"$ref": "#/$defs/Exception"},
+            {"type": "object", "properties": {"seconds": {"type": "number"}}}
+          ]
+        },
+        "Warning": {
+          "type": "object",
+          "properties": {
+            "text": {"type": "string"},
+            "causes": {"type": "array", "items": {"$ref": "#/$defs/Message"}}
+          },
+          "required": ["text"]
+        }
+      }
+    }
+    ```
+
+    **Output:**
+
+    === "With Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  alias_classes_named_like_builtins.json
+
+        from __future__ import annotations
+
+        from typing import Dict
+
+        from pydantic import BaseModel, ConfigDict, RootModel
+
+
+        class Run(BaseModel):
+            tool: str
+            warning: Warning_aliased | None = None
+            steps: list[Step] | None = None
+            timeout: TimeoutError_aliased | None = None
+
+
+        class Step(BaseModel):
+            name: str | None = None
+            outcome: Exception_aliased | Skipped | None = None
+            notes: Notes | None = None
+
+
+        class Skipped(BaseModel):
+            reason: str
+            step: Step | None = None
+
+
+        class Notes(BaseModel):
+            model_config = ConfigDict(
+                extra='allow',
+            )
+            __annotations__ = {
+                '__pydantic_extra__': Dict[str, "Warning_aliased"],
+            }
+            count: int | None = None
+
+
+        class Exception(BaseModel):
+            kind: str
+            message: Message | None = None
+            innerExceptions: list[Exception] | None = None
+
+
+        Exception_aliased = Exception
+
+
+        class Warning(BaseModel):
+            text: str
+            causes: list[Message] | None = None
+
+
+        Warning_aliased = Warning
+
+
+        class TimeoutError(Exception):
+            seconds: float | None = None
+
+
+        TimeoutError_aliased = TimeoutError
+
+
+        class Message(RootModel[Warning | str]):
+            root: Warning | str
+
+
+        Run.model_rebuild()
+        Step.model_rebuild()
+        Skipped.model_rebuild()
+        Notes.model_rebuild()
+        Exception.model_rebuild()
+        Warning.model_rebuild()
+        TimeoutError.model_rebuild()
+        ```
+
+        <!-- fmt: on -->
+
+    === "Without Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  alias_classes_named_like_builtins.json
+
+        from __future__ import annotations
+
+        from typing import Dict
+
+        from pydantic import BaseModel, ConfigDict, RootModel
+
+
+        class Run(BaseModel):
+            tool: str
+            warning: Warning | None = None
+            steps: list[Step] | None = None
+            timeout: TimeoutError | None = None
+
+
+        class Step(BaseModel):
+            name: str | None = None
+            outcome: Exception | Skipped | None = None
+            notes: Notes | None = None
+
+
+        class Skipped(BaseModel):
+            reason: str
+            step: Step | None = None
+
+
+        class Notes(BaseModel):
+            model_config = ConfigDict(
+                extra='allow',
+            )
+            __annotations__ = {
+                '__pydantic_extra__': Dict[str, "Warning"],
+            }
+            count: int | None = None
+
+
+        class Exception(BaseModel):
+            kind: str
+            message: Message | None = None
+            innerExceptions: list[Exception] | None = None
+
+
+        class Warning(BaseModel):
+            text: str
+            causes: list[Message] | None = None
+
+
+        class TimeoutError(Exception):
+            seconds: float | None = None
+
+
+        class Message(RootModel[Warning | str]):
+            root: Warning | str
+
+
+        Run.model_rebuild()
+        Step.model_rebuild()
+        Skipped.model_rebuild()
+        Notes.model_rebuild()
+        Exception.model_rebuild()
+        Warning.model_rebuild()
+        TimeoutError.model_rebuild()
+        ```
+
+        <!-- fmt: on -->
 
 ---
 

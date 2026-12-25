@@ -1,0 +1,3 @@
+Run: TypeError
+Exception: {"kind":"io","message":{"text":"read"},"innerExceptions":[{"kind":"disk","message":"gone"}]}
+Warning: {"text":"slow","causes":["load",{"text":"disk"}]}

@@ -2505,6 +2505,8 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
 
     _field_name_bindings: FieldNameBindings | None = None
     _builtin_name_bindings: Mapping[str, str] | None = None
+    class_alias: str | None = None
+    """The name the module binds beside the class, which the models before its end write."""
     target_python_version: PythonVersion = NEWEST_TARGET
     """The target Python whose names the model writes from template data: the newest unless it was built for one."""
     reused_reference: Reference | None = None
@@ -3408,6 +3410,8 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
         binds only under the alias, so every model of the module writes them.
         """
         rendered = self._render_template(*args, **kwargs) + self._typename_property()
+        if self.class_alias is not None:
+            rendered += f"\n\n\n{self.class_alias} = {self.class_name}"
         field_loads = {} if self._field_name_bindings is None else self._field_name_bindings.loads
         if not (bindings := {**field_loads, **(self._builtin_name_bindings or {})}):
             return rendered

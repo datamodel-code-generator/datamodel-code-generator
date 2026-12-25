@@ -1,0 +1,3 @@
+LogEvent: {"Message":"stop","Error":{"Message":"read","Exception":{"Message":"disk","Exception":null,"Event":null},"Event":{"Message":"retry","Error":null,"Warning_1":"low","Threshold":"high"}},"Warning_1":"low","Threshold":"low"}
+Exception: {"Message":"read","Exception":{"Message":"disk","Exception":null,"Event":null},"Event":{"Message":"retry","Error":null,"Warning_1":"low","Threshold":"high"}}
+TimeoutError: {"Message":"read","Exception":{"Message":"disk","Exception":null,"Event":null},"Event":{"Message":"retry","Error":null,"Warning_1":"low","Threshold":"high"},"Seconds":2}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Report",
+  "type": "object",
+  "properties": {
+    "error": {"$ref": "#/$defs/Exception"},
+    "alias": {"$ref": "#/$defs/Exception_aliased"},
+    "warning": {"$ref": "#/$defs/Warning"},
+    "Warning_aliased": {"type": "boolean"}
+  },
+  "$defs": {
+    "Exception": {
+      "type": "object",
+      "properties": {"kind": {"type": "string"}, "report": {"$ref": "#"}},
+      "required": ["kind"]
+    },
+    "Exception_aliased": {
+      "type": "object",
+      "properties": {"name": {"type": "string"}, "of": {"$ref": "#/$defs/Exception"}},
+      "required": ["name"]
+    },
+    "Warning": {
+      "type": "object",
+      "properties": {"text": {"type": "string"}, "report": {"$ref": "#"}},
+      "required": ["text"]
+    }
+  }
+}

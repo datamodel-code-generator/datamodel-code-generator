@@ -577,9 +577,9 @@ def _incomplete_at_module_end(models: Sequence[DataModel], positions: _ModelPosi
     A class reads, as Pydantic builds it, the names of its field types and bases, and through them the models they
     name. It stays incomplete when those names reach a model at a later position, which the module binds only after
     the class, or the class itself through the value of a ``type`` statement, which Pydantic evaluates from the
-    module's globals before the class name is bound. An earlier class the walk meets is complete or in the result
-    already: a complete one reaches no model after it, so the walk does not enter it. ``positions`` indexes
-    ``models``.
+    module's globals before the class name is bound, or by its alias (``DataModel.class_alias``). An earlier class the
+    walk meets is complete or in the result already: a complete one reaches no model after it, so the walk does not
+    enter it. ``positions`` indexes ``models``.
     """
     models_by_key = positions.keyed.models
     incomplete: set[ModelKey] = set()
@@ -591,7 +591,7 @@ def _incomplete_at_module_end(models: Sequence[DataModel], positions: _ModelPosi
         while pending:
             reference, through_type_statement = pending.pop()
             if (position := positions.rank(reference, view="model-key")) > index or (
-                position == index and through_type_statement
+                position == index and (through_type_statement or model.class_alias is not None)
             ):
                 incomplete.add(model_key_of(model.reference))
                 break

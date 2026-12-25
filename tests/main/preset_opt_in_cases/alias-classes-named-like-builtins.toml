@@ -1,0 +1,5 @@
+option = "--alias-classes-named-like-builtins"
+input = "jsonschema/alias_classes_named_like_builtins.json"
+input_file_type = "jsonschema"
+args = ["--output-model-type", "pydantic_v2.BaseModel"]
+off_args = []

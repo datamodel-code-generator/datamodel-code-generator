@@ -2190,6 +2190,12 @@ class GenerationStore:  # noqa: PLR0904
         bump_node(data_type)
 
     @staticmethod
+    def bind_class_alias(model: DataModel, alias: str) -> None:
+        """Bind a second name of the class beside it."""
+        model.class_alias = alias
+        model.invalidate_render_caches()
+
+    @staticmethod
     def name_enum_member(field_: DataModelFieldBase, member: Member, alias: str | None) -> None:
         """Write the expression the enum member in the default of a field names its enum by, which the field sees."""
         member.alias = alias
@@ -2739,6 +2745,10 @@ class GraphBuilder:
     def name_reference(self, data_type: DataType, alias: str | None) -> None:
         """Write the expression a reference type names its model by through ``GenerationStore.name_reference``."""
         self._store.name_reference(data_type, alias)
+
+    def bind_class_alias(self, model: DataModel, alias: str) -> None:
+        """Bind a second name of the class beside it through ``GenerationStore.bind_class_alias``."""
+        self._store.bind_class_alias(model, alias)
 
     def name_enum_member(self, field_: DataModelFieldBase, member: Member, alias: str | None) -> None:
         """Write the expression the enum member in a default names its enum by through ``name_enum_member``."""

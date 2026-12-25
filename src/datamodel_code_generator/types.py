@@ -1946,9 +1946,9 @@ def _hints_in_one_string() -> Generator[None, None, None]:
 
 
 def _quoted_reference_name(node: DataType) -> str | None:
-    """Return the name of the model ``node`` names by that name quoted (``DataType._is_quoted_reference``), or None."""
-    if (reference := node.reference) is not None and node.alias == f'"{reference.short_name}"':
-        return reference.short_name
+    """Return the name ``node`` names its model by quoted (``DataType._is_quoted_reference``), or None."""
+    if node.reference is not None and (alias := node.alias) is not None and alias.startswith('"'):
+        return alias[1:-1]
     return None
 
 
