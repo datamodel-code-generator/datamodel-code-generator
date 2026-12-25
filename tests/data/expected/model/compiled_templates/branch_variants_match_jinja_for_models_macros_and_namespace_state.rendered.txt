@@ -809,7 +809,7 @@ next"""
         return "ok"
 
 === root_type_alias_empty
-Unicodeモデル = RootModel[]  # comment \ " {braces}
+Unicodeモデル = BaseModel  # comment \ " {braces}
 next
 
 === root_type_alias_field_docstring

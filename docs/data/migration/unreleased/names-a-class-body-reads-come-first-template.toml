@@ -1,0 +1,7 @@
+[[change]]
+id = "names-a-class-body-reads-come-first-template"
+category = "internal"
+title = "The template test of an empty root model alias shows the class it is an alias of"
+covers = [
+    "model/compiled_templates/branch_variants_match_jinja_for_models_macros_and_namespace_state.rendered.txt",
+]

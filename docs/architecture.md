@@ -885,7 +885,8 @@ new pass gets a table entry; `python -m scripts.where <pass>` prints where it ru
 | RENDER_PREPARATION | `assign_forward_reference_fields` | module |
 | RENDER_PREPARATION | `fix_constructor_field_ordering` | global |
 | RENDER_PREPARATION | `settle_module_unused_models` | global |
-| RENDER_PREPARATION | `unbind_hidden_type_fields` | module |
+| RENDER_PREPARATION | `unbind_hidden_type_fields` | global |
+| RENDER_PREPARATION | `define_enums_before_defaults` | global |
 | RENDER_PREPARATION | `update_type_aliases` | module |
 | RENDER_PREPARATION | `collect_live_models` | module |
 | RENDER_PREPARATION | `set_validate_default_on_fields` | module |

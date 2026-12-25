@@ -17,7 +17,6 @@ from collections import defaultdict
 from dataclasses import replace
 from functools import partial
 from itertools import chain
-from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Final, Literal, TypeAlias, cast, final, get_args
 
 from typing_extensions import Protocol, Unpack, override
@@ -151,6 +150,7 @@ from datamodel_code_generator.parser._passes._shared import (
     _written_type_names,
     additional_properties_holder,
     aliases_first,
+    assignment_facts_of,
     carried_model_identities,
     class_body_references,
     class_override_import,
@@ -3003,7 +3003,7 @@ def write_aliases_read_by_class_namespaces_after_their_classes(
                 targets[alias] = target
         follows.update(_alias_moves(ctx.models, targets))
     if follows:
-        _write_module_orders(parser, run, follows)
+        _write_module_orders(parser, run, partial(_beside_their_classes, classes=follows))
 
 
 def _alias_moves(models: list[DataModel], targets: Mapping[int, int]) -> dict[int, DataModel]:
@@ -3012,7 +3012,7 @@ def _alias_moves(models: list[DataModel], targets: Mapping[int, int]) -> dict[in
     ``targets`` gives, by position, the model each alias moves after: the last of those its value quotes by a name a
     class hides. An evaluated alias that names a moving alias, between that alias and the class it ends up after, moves
     right after it, as its value would name an alias written later. The result is ordered for
-    ``_after_their_classes``: an alias that moves after another moving alias comes after that alias.
+    ``_beside_their_classes``: an alias that moves after another moving alias comes after that alias.
     """
     after = dict(targets)
     pending = list(after)
@@ -3618,6 +3618,31 @@ def settle_update_actions(parser: RecursionFactsHost, listed_paths: Iterable[str
     )
 
 
+def define_enums_before_defaults(parser: ModuleOrderHost, run: ModulesRun) -> None:
+    """Write each enum before the first class of its module whose body evaluates a member of it for a default.
+
+    The assignment facts of a field, final once the hidden types are unbound, tell that default from one that a factory
+    returns later; a TypedDict and a type alias write none. Only the enum moves, as its class body names no other class.
+    """
+    readers: dict[int, DataModel] = {}
+    for ctx in run.contexts:
+        rank = _ModelPositions(ctx.models, "enum defaults").rank
+        for index, model in enumerate(ctx.models):
+            if model.IS_ALIAS or not model.SUPPORTS_DESERIALIZED_DEFAULT_VALUES:
+                continue
+            for field in model.fields:
+                for value in default if isinstance(default := field.default, list) else (default,):
+                    if (
+                        isinstance(value, Member)
+                        and (enum := rank(value.enum.reference)) > index
+                        and assignment_facts_of(model)(field).constructor_default == "value"
+                    ):
+                        readers.setdefault(id(ctx.models[enum]), model)
+
+    if readers:
+        _write_module_orders(parser, run, partial(_beside_their_classes, classes=readers, before=True))
+
+
 def _replace_aliases(
     parser: RuleAliasHost,
     run: ProcessingRun[Any, ModuleContextView, Any],
@@ -3629,7 +3654,9 @@ def _replace_aliases(
 
     ``follows`` maps the id of a replacement to the class it is written right after, in each list that holds both.
     """
-    _write_module_orders(parser, run, follows, replacements)
+    _write_module_orders(
+        parser, run, lambda models: _beside_their_classes([replacements.get(id(m), m) for m in models], follows)
+    )
     for model in aliases:
         parser._graph_builder.replace_model(model, replacements[id(model)])
     run.model_identities = carried_model_identities(run.model_identities, replacements)
@@ -3638,14 +3665,9 @@ def _replace_aliases(
 def _write_module_orders(
     parser: ModuleOrderHost,
     run: ModulesRun,
-    follows: Mapping[int, DataModel],
-    replacements: Mapping[int, DataModel] = MappingProxyType({}),
+    order: Callable[[list[DataModel]], list[DataModel]],
 ) -> None:
-    """Write every model list of the run with the models ``follows`` maps moved after their classes.
-
-    Each model of a list is first replaced by its replacement in ``replacements``, by its ``id``; ``follows`` maps the
-    ``id`` of a model as written to the class it is written right after (``_after_their_classes``).
-    """
+    """Write every model list of the run as ``order`` gives it."""
     prepared_modules = parser._prepared_modules
     for model_list in chain(
         (ctx.models for ctx in run.contexts),
@@ -3653,22 +3675,23 @@ def _write_module_orders(
         (prepared.model_list for prepared in prepared_modules),
         (prepared.model_list_before_override_removal for prepared in prepared_modules),
     ):
-        parser._graph_builder.set_module_models(
-            model_list, _after_their_classes([replacements.get(id(m), m) for m in model_list], follows)
-        )
+        parser._graph_builder.set_module_models(model_list, order(model_list))
 
 
-def _after_their_classes(models: list[DataModel], follows: Mapping[int, DataModel]) -> list[DataModel]:
-    """Return ``models`` with each one that ``follows`` maps to a class of ``models`` moved right after that class.
+def _beside_their_classes(
+    models: list[DataModel], classes: Mapping[int, DataModel], *, before: bool = False
+) -> list[DataModel]:
+    """Return ``models`` with each one that ``classes`` maps to a class of ``models`` moved right after that class.
 
-    The models move in the order of ``follows``, each after those that moved after the same class before it.
+    The models move in the order of ``classes``, each after those that moved after the same class before it. With
+    ``before`` they move right before the class, in the order they have in ``models``.
     """
     present = {id(model) for model in models}
-    movers = {key: model for model in models if (key := id(model)) in follows and id(follows[key]) in present}
+    movers = {key: model for model in models if (key := id(model)) in classes and id(classes[key]) in present}
     order = [model for model in models if id(model) not in movers]
-    for key in (key for key in follows if key in movers):
-        position = next(index for index, model in enumerate(order) if model is follows[key]) + 1
-        while position < len(order) and id(order[position]) in movers:
+    for key in movers if before else [key for key in classes if key in movers]:
+        position = next(index for index, model in enumerate(order) if model is classes[key]) + (not before)
+        while not before and position < len(order) and id(order[position]) in movers:
             position += 1
         order.insert(position, movers[key])
     return order

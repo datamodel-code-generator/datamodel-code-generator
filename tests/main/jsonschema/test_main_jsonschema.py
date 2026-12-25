@@ -20443,6 +20443,92 @@ def test_main_jsonschema_moved_model_named_by_its_place(
     assert_output(_decoded_package_verdicts(output_dir, backend, [decoded]), name="payloads")
 
 
+_DEFAULT_ROLE_PAYLOADS = [
+    ("team", "Account", ["{}", '{"role": "admin"}', '{"role": "owner"}']),
+    ("crew", "Crew", ["{}", '{"roles": ["guide"]}', '{"roles": ["owner"]}']),
+]
+_DEFAULT_USER_PAYLOADS = [("", "User", ["{}", '{"teams": [{"members": [{"role": "admin"}]}]}', '{"role": "owner"}'])]
+
+
+@pytest.mark.parametrize(
+    ("schema", "options", "decoded"),
+    [
+        pytest.param(
+            "reused_root_as_type_alias.json",
+            ("--output-model-type", "pydantic_v2.BaseModel", "--reuse-model", "--use-root-model-type-alias"),
+            [("shop", "Item", ['{"sku": "a", "code": "b"}', '{"code": "abcdef"}'])],
+            id="reused-root-alias",
+        ),
+        *(
+            pytest.param(
+                schema,
+                ("--output-model-type", output_model_type, "--set-default-enum-member", *options),
+                payloads,
+                id=f"{case}-{output_model_type}",
+            )
+            for case, schema, options, payloads in (
+                ("keep-order", "enum_default_above_its_enum.json", ("--keep-model-order",), _DEFAULT_ROLE_PAYLOADS),
+                ("module-cycle", "enum_default_in_module_cycle.json", (), _DEFAULT_USER_PAYLOADS),
+            )
+            for output_model_type in ("pydantic_v2.BaseModel", "dataclasses.dataclass", "msgspec.Struct")
+        ),
+    ],
+)
+def test_main_jsonschema_class_body_names_are_defined(
+    output_dir: Path, schema: str, options: tuple[str, ...], decoded: list[tuple[str, str, list[str]]]
+) -> None:
+    """Define each name that a class body reads before the class.
+
+    Each package had a module that could not be imported: the second of two equal roots was written as ``RootModel[]``
+    (#8488), and an enum default stood above its enum (#8484). The default of a required field is not written, so the
+    module ``invite`` keeps its order, and so does ``crew`` where a factory returns the list of members.
+    """
+    _run_jsonschema(output_dir, schema, *options, *_BUILTIN_NO_TS, force_exec_validation=True)
+    assert_output(_decoded_package_verdicts(output_dir, options[1], decoded), name="payloads")
+
+
+@pytest.mark.parametrize(
+    ("schema", "options", "decoded"),
+    [
+        pytest.param(
+            "enum_default_named_like_its_enum.json",
+            ("--output-model-type", "dataclasses.dataclass"),
+            ("", "User", ["{}", '{"Teams": [{"Members": [{"Role": "admin"}]}]}', '{"Role": "owner"}']),
+            id="factory-default",
+        ),
+        pytest.param(
+            "enum_default_in_module_cycle.json",
+            (
+                *("--output-model-type", "typing.TypedDict", "--set-default-enum-member"),
+                *("--enum-field-as-literal", "none"),
+            ),
+            ("", "User", ["{}", '{"teams": [{"members": [{"role": "admin"}]}]}', '{"role": "owner"}']),
+            id="unwritten-default",
+            marks=needs("typed-dict-validation"),
+        ),
+        *(
+            pytest.param(
+                "enum_default_beside_same_named_enum.json",
+                ("--output-model-type", output_model_type, "--set-default-enum-member", "--keep-model-order"),
+                ("billing", "Invoice", ["{}", '{"order_status": "closed"}', '{"order_status": "paid"}']),
+                id=f"enum-of-another-module-{output_model_type}",
+            )
+            for output_model_type in ("pydantic_v2.BaseModel", "dataclasses.dataclass", "msgspec.Struct")
+        ),
+    ],
+)
+def test_main_jsonschema_defined_class_body_names_stay(
+    output_dir: Path, schema: str, options: tuple[str, ...], decoded: tuple[str, str, list[str]]
+) -> None:
+    """Keep the class order of modules whose class bodies find each name they read.
+
+    A factory returns the default of a field named like its enum, a TypedDict writes no default, and a default that
+    names ``orders.Status`` does not wait for ``billing.Status``.
+    """
+    _run_jsonschema(output_dir, schema, *options, *_BUILTIN_NO_TS, force_exec_validation=True)
+    assert_output(_decoded_package_verdicts(output_dir, options[1], [decoded]), name="payloads")
+
+
 def test_main_jsonschema_reuse_scope_tree_enum(output_dir: Path) -> None:
     _run_jsonschema(output_dir, "reuse_scope_tree_enum", "--reuse-model", "--reuse-scope", "tree")
 

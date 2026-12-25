@@ -190,7 +190,7 @@ CHECKED_MODELS: Final[dict[str, Callable[[Any, Any], Sequence[Any]]]] = {
     "write_enum_member_tags_as_values": _context_models,
     "assign_forward_reference_fields": _model_list,
     "fix_constructor_field_ordering": _models_before_override_removal,
-    "unbind_hidden_type_fields": _model_list,
+    "unbind_hidden_type_fields": _context_models,
     "update_type_aliases": _model_list,
     "collect_live_models": _model_list,
     "set_validate_default_on_fields": _live_models,

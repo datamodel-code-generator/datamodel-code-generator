@@ -10,7 +10,7 @@
 
 {#- Use base_type_hint when regex_engine is set to avoid evaluating pattern before config is processed -#}
 {%- set use_base_type = config and config.regex_engine -%}
-{{ class_name }} = RootModel[{{get_type_hint(fields, use_base_type)}}]{% if comment is defined %}  # {{ comment }}{% endif %}
+{{ class_name }} = {% if fields %}RootModel[{{get_type_hint(fields, use_base_type)}}]{% else %}{{ base_class }}{% endif %}{% if comment is defined %}  # {{ comment }}{% endif %}
 {%- if description %}
 {{ description }}
 {%- elif fields and fields[0].docstring %}

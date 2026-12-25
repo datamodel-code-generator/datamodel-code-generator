@@ -43,6 +43,7 @@ from datamodel_code_generator.parser._passes._import_aliases import (
 )
 from datamodel_code_generator.parser._passes._shared import (
     InheritedFieldHost,
+    _context_models,
     override_required_field,
 )
 from datamodel_code_generator.parser._passes._state import _PYDANTIC_FLOORS
@@ -180,6 +181,10 @@ def _writes_unique_sets_in_modules(parser: PipelineHost, _: object) -> bool:
     return parser.use_unique_items_as_set and not parser.use_unique_items_as_set_by_value
 
 
+def _writes_enum_members_as_defaults(parser: PipelineHost, _: object) -> bool:
+    return parser.set_default_enum_member or DefaultValueType.Enum in parser.deserialize_default_value_types
+
+
 def _tags_structs(parser: PipelineHost, _: object) -> bool:
     return parser._tag_capabilities.struct_tags
 
@@ -264,9 +269,7 @@ MODULE_BODY: tuple[StepLike[PipelineHost, _ModuleState[Any]], ...] = (
     PassSpec(
         "set_default_enum_member",
         lambda self, s: modules.set_default_enum_member(self, s.model_list),
-        when=lambda self, _: (
-            self.set_default_enum_member or DefaultValueType.Enum in self.deserialize_default_value_types
-        ),
+        when=_writes_enum_members_as_defaults,
     ),
     PassSpec(
         "sort_models",
@@ -349,7 +352,6 @@ def _models_before_override_removal(parser: PipelineHost, _: object) -> list[Dat
 
 
 MODULE_RENDER_PREPARATION_BODY: tuple[StepLike[PipelineHost, _PreparedModule[Any]], ...] = (
-    PassSpec("unbind_hidden_type_fields", render_prep.unbind_hidden_type_fields),
     PassSpec("update_type_aliases", late(type_aliases.update_module_type_aliases)),
     PassSpec("collect_live_models", lambda _, s: render_prep.collect_live_models(s)),
     PassSpec(
@@ -361,7 +363,7 @@ MODULE_RENDER_PREPARATION_BODY: tuple[StepLike[PipelineHost, _PreparedModule[Any
         lambda self, s: constructor_order.warn_required_assignments_after_defaults(self, s.live_models),
     ),
 )
-"""The render preparation of one output module, after the constructor order of every module."""
+"""The render preparation of one output module, after the constructor order and the model order of every module."""
 
 
 FINALIZE_SEGMENTS: tuple[StepLike[PipelineHost, _FinalizeState[Any]], ...] = (
@@ -764,6 +766,15 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
             PassSpec(
                 "settle_module_unused_models",
                 lambda self, run: render_prep.settle_module_unused_models(self, self._prepared_modules, run),
+            ),
+            PassSpec(
+                "unbind_hidden_type_fields",
+                lambda self, run: render_prep.unbind_hidden_type_fields(self, _context_models(run.contexts)),
+            ),
+            PassSpec(
+                "define_enums_before_defaults",
+                late(modules.define_enums_before_defaults),
+                when=_writes_enum_members_as_defaults,
             ),
             ForEachModule(
                 "prepare_module_rendering",

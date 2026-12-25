@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "billing.Invoice": {
+      "type": "object",
+      "properties": {
+        "order_status": {
+          "$ref": "#/$defs/orders.Status",
+          "default": "open"
+        },
+        "total": {
+          "type": "integer"
+        }
+      }
+    },
+    "billing.Payment": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/billing.Status"
+        }
+      }
+    },
+    "billing.Status": {
+      "type": "string",
+      "enum": [
+        "paid",
+        "due"
+      ]
+    },
+    "orders.Status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "closed"
+      ]
+    }
+  }
+}

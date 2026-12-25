@@ -3,7 +3,7 @@ id = "split-fields-name-the-class-of-the-other-file"
 category = "decided-change"
 title = "A field in a file of its own names the class of the other file, not its own class"
 summary = "With --module-split-mode single and --disable-future-imports, a field whose type is a class of the same name in another file named the class it is in: `next: Optional[\"Next\"]`. It names the other class now: `next: next1.Next | None`. With --target-python-version 3.14 only msgspec output did this. These modules import today, so code that uses them can break. Python code that builds the nested value with the class of the same file, such as `Next(next=Next())`, is refused now: build it with the class of the other file, `Next(next=next1.Next())`, or pass a dict. Data is read by the schema of the field: a nested object keeps the fields of the other class instead of those of the outer one, and where the other class is an enum, the field accepts its members, which it refused, and refuses an object, which it accepted. The output without --disable-future-imports named the other class already."
-refs = ["#1", "#8483"]
+refs = ["#8527", "#8483"]
 decision = ["#8483"]
 kind = "default-output"
 action = "required"
