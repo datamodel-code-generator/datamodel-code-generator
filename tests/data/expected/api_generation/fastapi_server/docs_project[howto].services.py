@@ -44,3 +44,16 @@ class PhotosService(Protocol[PrincipalT_contra]):
         """
         Handle GET /pets/{petId}/photo.
         """
+
+    @abstractmethod
+    def describe_photo(
+        self,
+        *,
+        request: Request,
+        principal: PrincipalT_contra,
+        pet_id: int,
+        body: models.PhotoCaption,
+    ) -> models.Photo | HTTPResult[models.Photo | models.Problem] | Response:
+        """
+        Handle PATCH /pets/{petId}/photo.
+        """

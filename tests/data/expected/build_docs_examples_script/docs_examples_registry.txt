@@ -25,6 +25,8 @@ fastapi-server.howto.openapi: fastapi-server.md
 fastapi-server.howto.pyproject: fastapi-server.md
 fastapi-server.howto.services: fastapi-server.md
 fastapi-server.howto.errors: fastapi-server.md
+fastapi-server.howto.problems: fastapi-server.md
+fastapi-server.howto.problems-own-app: fastapi-server.md
 fastapi-server.howto.async: fastapi-server.md
 fastapi-server.howto.dependencies: fastapi-server.md
 fastapi-server.howto.authorize: fastapi-server.md

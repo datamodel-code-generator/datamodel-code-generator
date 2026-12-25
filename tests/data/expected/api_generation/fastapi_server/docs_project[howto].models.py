@@ -16,6 +16,22 @@ class PhotoUpload(BaseModel):
     caption: str | None = None
 
 
+class PhotoCaption(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    caption: str
+
+
+class Problem(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    type: str
+    status: int
+    detail: str
+
+
 class Photo(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -30,3 +46,6 @@ type PetsPetIdPhotoPutPathPetIdParameter = int
 
 
 type PetsPetIdPhotoGetPathPetIdParameter = int
+
+
+type PetsPetIdPhotoPatchPathPetIdParameter = int
