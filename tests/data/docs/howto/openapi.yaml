@@ -39,11 +39,42 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Photo"}
+    patch:
+      operationId: describePhoto
+      tags: [photos]
+      security:
+        - bearer: []
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PhotoCaption"}
+      responses:
+        "200":
+          description: The photo with its new caption.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Photo"}
+        "400": {$ref: "#/components/responses/Problem"}
+        "401": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
 components:
   securitySchemes:
     bearer:
       type: http
       scheme: bearer
+  responses:
+    Problem:
+      description: The request failed.
+      content:
+        application/problem+json:
+          schema: {$ref: "#/components/schemas/Problem"}
   schemas:
     PhotoUpload:
       type: object
@@ -51,6 +82,18 @@ components:
       properties:
         file: {type: string, format: binary}
         caption: {type: string}
+    PhotoCaption:
+      type: object
+      required: [caption]
+      properties:
+        caption: {type: string}
+    Problem:
+      type: object
+      required: [type, status, detail]
+      properties:
+        type: {type: string}
+        status: {type: integer}
+        detail: {type: string}
     Photo:
       type: object
       required: [petId, size, owner]

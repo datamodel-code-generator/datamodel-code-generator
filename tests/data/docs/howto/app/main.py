@@ -4,8 +4,15 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.security import HTTPAuthorizationCredentials
 
-from app.models import Photo, PhotoUpload
-from app.server import Credentials, RequirementSets, build_router, serve_source_openapi, validation_error_handler
+from app.models import Photo, PhotoCaption, PhotoUpload, Problem
+from app.server import (
+    Credentials,
+    HTTPResult,
+    RequirementSets,
+    build_router,
+    serve_source_openapi,
+    validation_error_handler,
+)
 from app.server.services import PhotosService
 
 USERS = {"secret-token": "alice"}
@@ -39,6 +46,14 @@ class Photos(PhotosService[str]):
     def get_photo(self, *, request: Request, pet_id: int) -> Photo:
         if (photo := self.store.photos.get((request.state.tenant, pet_id))) is None:
             raise HTTPException(404, f"Pet {pet_id} has no photo")
+        return photo
+
+    def describe_photo(
+        self, *, request: Request, principal: str, pet_id: int, body: PhotoCaption
+    ) -> Photo | HTTPResult[Problem]:
+        if (photo := self.store.photos.get((request.state.tenant, pet_id))) is None:
+            return HTTPResult(404, Problem(type="about:blank", status=404, detail=f"Pet {pet_id} has no photo"))
+        photo.caption = body.caption
         return photo
 
 

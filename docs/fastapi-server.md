@@ -457,7 +457,7 @@ uv run pytest test_app.py
 
 ## Implement the services
 
-The how-tos below build on a second project, a photo service, whose upload needs a bearer token:
+The how-tos below build on a second project, a photo service, whose changes need a bearer token:
 
 <!-- BEGIN AUTO-GENERATED DOC EXAMPLE: fastapi-server.howto.openapi -->
 <details>
@@ -507,11 +507,42 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Photo"}
+    patch:
+      operationId: describePhoto
+      tags: [photos]
+      security:
+        - bearer: []
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PhotoCaption"}
+      responses:
+        "200":
+          description: The photo with its new caption.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Photo"}
+        "400": {$ref: "#/components/responses/Problem"}
+        "401": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
 components:
   securitySchemes:
     bearer:
       type: http
       scheme: bearer
+  responses:
+    Problem:
+      description: The request failed.
+      content:
+        application/problem+json:
+          schema: {$ref: "#/components/schemas/Problem"}
   schemas:
     PhotoUpload:
       type: object
@@ -519,6 +550,18 @@ components:
       properties:
         file: {type: string, format: binary}
         caption: {type: string}
+    PhotoCaption:
+      type: object
+      required: [caption]
+      properties:
+        caption: {type: string}
+    Problem:
+      type: object
+      required: [type, status, detail]
+      properties:
+        type: {type: string}
+        status: {type: integer}
+        detail: {type: string}
     Photo:
       type: object
       required: [petId, size, owner]
@@ -596,6 +639,19 @@ class PhotosService(Protocol[PrincipalT_contra]):
     ) -> models.Photo | HTTPResult[models.Photo] | Response:
         """
         Handle GET /pets/{petId}/photo.
+        """
+
+    @abstractmethod
+    def describe_photo(
+        self,
+        *,
+        request: Request,
+        principal: PrincipalT_contra,
+        pet_id: int,
+        body: models.PhotoCaption,
+    ) -> models.Photo | HTTPResult[models.Photo | models.Problem] | Response:
+        """
+        Handle PATCH /pets/{petId}/photo.
         """
 ```
 
@@ -689,6 +745,81 @@ Raise FastAPI's `HTTPException` for an error the document does not describe. Fas
 
 For an error the document declares, return an `HTTPResult` instead, so the body follows the declared model. Any other
 exception answers an opaque `500`, as in any FastAPI application.
+
+### Send the errors the document declares
+
+A request without a token, with malformed JSON or with a missing field fails before the service method runs. FastAPI
+answers it with its own `application/json` body, also when the document declares another one, as `describePhoto` does
+with `application/problem+json`. To send the declared body, pass exception handlers to `create_app`:
+
+<!-- BEGIN AUTO-GENERATED DOC EXAMPLE: fastapi-server.howto.problems -->
+<!-- fmt: off -->
+
+```python
+async def problem(request: Request, error: Exception) -> Response:
+    headers = None
+    match error:
+        case HTTPException():
+            status, detail, headers = error.status_code, str(error.detail), error.headers
+        case RequestValidationError() if any(record["type"] == "json_invalid" for record in error.errors()):
+            status, detail = 400, "Malformed JSON"
+        case _:
+            status, detail = 422, "The request does not match the API"
+    body = Problem(type="about:blank", status=status, detail=detail)
+    return Response(body.model_dump_json(by_alias=True), status, headers, "application/problem+json")
+
+
+app = create_app(
+    photos=Photos(PhotoStore()),
+    authorize=authorize,
+    dependencies=[Depends(tenant)],
+    exception_handlers={HTTPException: problem, RequestValidationError: problem},
+)
+```
+
+<!-- fmt: on -->
+<!-- END AUTO-GENERATED DOC EXAMPLE: fastapi-server.howto.problems -->
+
+`Problem` is the generated model. `HTTPException` is the class of `starlette.exceptions`, which also covers the `404`
+of an unknown path; FastAPI's own class does not.
+
+| Request | Without the handlers | With the handlers |
+|---|---|---|
+| No token | `401 application/json` | `401 application/problem+json` |
+| Malformed JSON | `422 application/json` | `400 application/problem+json` |
+| Missing `caption` | `422 application/json` | `422 application/problem+json` |
+
+The `401` keeps its `WWW-Authenticate: Bearer` header because the handler passes `error.headers` on. Send fixed texts
+for validation errors: `str(error)` and `error.errors()` hold values of the request, which can be secrets.
+
+The handlers answer for the whole application. In an application with routes of its own, limit them to the generated
+routes:
+
+<!-- BEGIN AUTO-GENERATED DOC EXAMPLE: fastapi-server.howto.problems-own-app -->
+<!-- fmt: off -->
+
+```python
+router = build_router(photos=Photos(PhotoStore()), authorize=authorize, dependencies=[Depends(tenant)])
+
+
+async def generated_problem(request: Request, error: Exception) -> Response:
+    if request.scope.get("route") in router.routes:
+        return await problem(request, error)
+    if isinstance(error, HTTPException):
+        return await http_exception_handler(request, error)
+    return await validation_error_handler(request, error)
+
+
+own_app = FastAPI(exception_handlers={HTTPException: generated_problem, RequestValidationError: generated_problem})
+own_app.include_router(router)
+```
+
+<!-- fmt: on -->
+<!-- END AUTO-GENERATED DOC EXAMPLE: fastapi-server.howto.problems-own-app -->
+
+A service method needs no handler: it returns a declared error as an `HTTPResult`, as in [Raise errors](#raise-errors).
+If operations declare different bodies for the same status, choose the body in the handler:
+`request.scope["route"].operation_id` names the operation, and a request for an unknown path has no `"route"`.
 
 ### Async methods
 
@@ -894,8 +1025,15 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.security import HTTPAuthorizationCredentials
 
-from app.models import Photo, PhotoUpload
-from app.server import Credentials, RequirementSets, build_router, serve_source_openapi, validation_error_handler
+from app.models import Photo, PhotoCaption, PhotoUpload, Problem
+from app.server import (
+    Credentials,
+    HTTPResult,
+    RequirementSets,
+    build_router,
+    serve_source_openapi,
+    validation_error_handler,
+)
 from app.server.services import PhotosService
 
 
@@ -1683,7 +1821,8 @@ exception handler receives them, so FastAPI's default handler and a handler of y
 
 - `create_app` registers the handler, `validation_error_handler`, through FastAPI's `exception_handlers`. Pass
   your own `exception_handlers` to send other error bodies, for example ones without `loc` and `msg`; an entry
-  for `RequestValidationError` replaces the package's.
+  for `RequestValidationError` replaces the package's. See
+  [Send the errors the document declares](#send-the-errors-the-document-declares).
 - An application of your own that includes `build_router(...)` keeps FastAPI's default records, with `input` and
   `ctx`, unless you register the handler: `app.add_exception_handler(RequestValidationError,
   validation_error_handler)`, imported from the generated package.
