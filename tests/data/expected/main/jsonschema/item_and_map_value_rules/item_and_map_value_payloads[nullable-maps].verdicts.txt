@@ -1,0 +1,7 @@
+{"labels": {"a": "bc"}}: schema accepts, released accepts, kept accepts
+{"labels": {"a": "b"}}: schema rejects, released rejects, kept rejects
+{"labels": {"a": 1}}: schema rejects, released rejects, kept rejects
+{"labels": null}: schema accepts, released accepts, kept accepts
+{"groups": [{"a": "b"}, null]}: schema accepts, released accepts, kept accepts
+{"groups": [{"a": 1}]}: schema rejects, released rejects, kept rejects
+{"groups": [{}]}: schema rejects, released accepts, kept rejects

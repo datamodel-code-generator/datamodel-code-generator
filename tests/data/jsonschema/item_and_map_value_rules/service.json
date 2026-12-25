@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Service",
+  "type": "object",
+  "properties": {
+    "emails": {
+      "type": "array",
+      "items": {"type": "object", "properties": {"to": {"type": "string"}}, "maxItems": 3}
+    },
+    "labels": {
+      "type": "array",
+      "items": {"type": "object", "patternProperties": {"^[a-z]+$": {"type": "string"}}, "minProperties": 1}
+    },
+    "hosts": {"type": "object", "additionalProperties": {"type": "string", "format": "hostname"}}
+  }
+}

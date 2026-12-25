@@ -1,0 +1,15 @@
+{"sources": [{"path": "a"}]}: schema accepts, released accepts, kept accepts
+{"sources": [{"note": "a"}]}: schema accepts, released accepts, kept accepts
+{"sources": [{"note": 1}]}: schema rejects, released rejects, kept rejects
+{"sources": ["a"]}: schema accepts, released accepts, kept accepts
+{"sources": [""]}: schema rejects, released rejects, kept rejects
+{"links": [{"path": "a"}]}: schema accepts, released accepts, kept accepts
+{"links": [{"path": 1}]}: schema rejects, released accepts, kept rejects
+{"links": [{"note": 1}]}: schema accepts, released accepts, kept accepts
+{"links": [""]}: schema rejects, released rejects, kept rejects
+{"jobs": [{"test": {"run": "a"}}]}: schema accepts, released accepts, kept accepts
+{"jobs": [{"test": {}}]}: schema rejects, released rejects, kept rejects
+{"limits": {"x": "a.example"}}: schema accepts, released accepts, kept accepts
+{"limits": {"x": "a b"}}: schema rejects, released accepts, kept rejects
+{"limits": {}}: schema rejects, released rejects, kept rejects
+{"limits": null}: schema accepts, released accepts, kept accepts

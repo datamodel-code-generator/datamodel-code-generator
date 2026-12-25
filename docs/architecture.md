@@ -175,16 +175,16 @@ classDiagram
 
 | Config model | Field count | Purpose |
 | --- | ---: | --- |
-| `BaseGenerateConfig` | 304 | Shared generation options. |
-| `GenerateConfig` | 319 | Public `generate()` configuration. |
-| `ParserConfig` | 255 | Base parser dependency injection and parser options. |
-| `JSONSchemaParserConfig` | 257 | JSON Schema parser options. |
-| `OpenAPIParserConfig` | 269 | OpenAPI-specific parser options. |
-| `AsyncAPIParserConfig` | 272 | AsyncAPI-specific parser options. |
-| `XMLSchemaParserConfig` | 258 | XML Schema-specific parser options. |
-| `ProtobufParserConfig` | 258 | Protocol Buffers-specific parser options. |
-| `AvroParserConfig` | 257 | Avro-specific parser options. |
-| `GraphQLParserConfig` | 258 | GraphQL-specific parser options. |
+| `BaseGenerateConfig` | 305 | Shared generation options. |
+| `GenerateConfig` | 320 | Public `generate()` configuration. |
+| `ParserConfig` | 256 | Base parser dependency injection and parser options. |
+| `JSONSchemaParserConfig` | 258 | JSON Schema parser options. |
+| `OpenAPIParserConfig` | 270 | OpenAPI-specific parser options. |
+| `AsyncAPIParserConfig` | 273 | AsyncAPI-specific parser options. |
+| `XMLSchemaParserConfig` | 259 | XML Schema-specific parser options. |
+| `ProtobufParserConfig` | 259 | Protocol Buffers-specific parser options. |
+| `AvroParserConfig` | 258 | Avro-specific parser options. |
+| `GraphQLParserConfig` | 259 | GraphQL-specific parser options. |
 
 ### Formatter Names
 
@@ -1677,6 +1677,7 @@ A row is decided in one function, which hands the reading on as a value: the rat
 | `legacy-ref-target-null-type-only` | a reference reads only a `type` of null (or strict `nullable`) of its target, not a type list | keep |
 | `legacy-map-copied-nullable` | a `nullable` copied into a combined branch leaves its map without null (the owner kept it) | keep |
 | `legacy-item-null-by-form` | without `--keep-null-of-nullable-items`, under `--strict-nullable` an array item, a tuple item or a map value that is a scalar or an object keeps the null its `nullable` declares, and one that is an array, a map or an `allOf` of one `$ref` rejects null | keep |
+| `legacy-item-rules-by-value-keyword` | without `--keep-constraints-of-items-and-map-values`, or without `--field-constraints`, any value keyword of an array item, a tuple member or a union branch types it by a root model, which reads no `properties`, so an object that has some is a `dict[str, Any]` there and a class at a property (#6852), and `format: hostname`, which a property checks by its pattern, is a plain `str` (#8410) (`parser/_object_maps.py:item_declares_rules`) | keep |
 | `legacy-mixed-union-key-root-models` | without `--use-root-types-for-mixed-union-map-keys`, a map key that is a union with a member that is no RootModel (`str`, a `constr` call, a `Literal`, `Any`, an enum) keeps the RootModel class of its other members, which Pydantic cannot hash, so a key only the RootModel matches raises `TypeError`, and a key both match is read by the other member (`parser/_passes/modules.py:type_dict_keys_by_root_types`) | keep |
 | `legacy-redeclared-hiding-field-keeps-name` | without `--rename-redeclared-fields-hiding-types`, a field that a subclass redeclares keeps its name where the field of its base is renamed because it is named like its type (`Pet_1` with `alias='Pet'`), so the subclass holds two fields that read the key (`parser/_passes/modules.py:follow_hiding_field_renames`) | keep |
 | `legacy-field-hides-type-from-checkers` | without `--rename-fields-hiding-types-from-type-checkers`, a msgspec or dataclass field that the class body assigns keeps its name and its type's name where they are equal, which a type checker reads as the field (`parser/_passes/modules.py:renames_hiding_fields`) | keep |

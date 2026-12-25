@@ -1,0 +1,83 @@
+{"email": {"to": "a"}}: schema accepts, released accepts, kept accepts
+{"email": {"to": 1}}: schema rejects, released rejects, kept rejects
+{"emails": [{"to": "a"}]}: schema accepts, released accepts, kept accepts
+{"emails": [{"to": 1}]}: schema rejects, released rejects, kept rejects
+{"sources": [{"path": "a"}]}: schema accepts, released accepts, kept accepts
+{"sources": [{"path": 1}]}: schema rejects, released rejects, kept rejects
+{"sources": ["a"]}: schema accepts, released accepts, kept accepts
+{"sources": [""]}: schema rejects, released accepts, kept accepts
+{"steps": [{"run": "a"}]}: schema accepts, released accepts, kept accepts
+{"steps": [{"run": 1}]}: schema rejects, released accepts, kept accepts
+{"steps": ["ab"]}: schema accepts, released accepts, kept accepts
+{"steps": ["a"]}: schema rejects, released rejects, kept rejects
+{"position": ["a", {"line": 1}]}: schema accepts, released accepts, kept accepts
+{"position": ["a", {"line": "b"}]}: schema rejects, released accepts, kept accepts
+{"untyped": [{"id": "a"}]}: schema accepts, released accepts, kept accepts
+{"untyped": ["a"]}: schema accepts, released rejects, kept rejects
+{"untyped": [3]}: schema accepts, released rejects, kept rejects
+{"definitions": [{"text": "a"}]}: schema accepts, released accepts, kept accepts
+{"definitions": [{"note": "a"}]}: schema accepts, released accepts, kept accepts
+{"definitions": [{}]}: schema rejects, released accepts, kept accepts
+{"named_definitions": [{"text": "a"}]}: schema accepts, released accepts, kept accepts
+{"named_definitions": [{"note": 1}]}: schema accepts, released accepts, kept accepts
+{"named_definitions": [{"A": 1}]}: schema rejects, released accepts, kept accepts
+{"names_or_contacts": ["ab"]}: schema accepts, released accepts, kept accepts
+{"names_or_contacts": ["a"]}: schema rejects, released rejects, kept rejects
+{"names_or_contacts": [{"name": "a"}]}: schema accepts, released accepts, kept accepts
+{"names_or_contacts": [{"name": 1}]}: schema rejects, released accepts, kept accepts
+{"names_or_contacts": [{"phone": "1"}]}: schema accepts, released accepts, kept accepts
+{"label": {"a": "b"}}: schema accepts, released accepts, kept accepts
+{"label": {}}: schema rejects, released accepts, kept accepts
+{"label": {"a": "b", "c": "d"}}: schema rejects, released accepts, kept accepts
+{"label": {"A": "b"}}: schema rejects, released rejects, kept rejects
+{"labels": [{"a": "b"}]}: schema accepts, released accepts, kept accepts
+{"labels": [{}]}: schema rejects, released accepts, kept accepts
+{"labels": [{"a": "b", "c": "d"}]}: schema rejects, released accepts, kept accepts
+{"labels": [{"A": "b"}]}: schema rejects, released rejects, kept rejects
+{"labels_by_name": {"x": {"a": "b"}}}: schema accepts, released accepts, kept accepts
+{"labels_by_name": {"x": {}}}: schema rejects, released accepts, kept accepts
+{"labels_by_name": {"x": {"A": "b"}}}: schema rejects, released rejects, kept rejects
+{"untyped_labels": [{"a": "b"}]}: schema accepts, released accepts, kept accepts
+{"untyped_labels": [{}]}: schema rejects, released accepts, kept accepts
+{"owners": [{"team": "a", "lead": "b"}]}: schema accepts, released accepts, kept accepts
+{"owners": [{"team": "a"}]}: schema rejects, released accepts, kept rejects
+{"limits": [{"a": 1}]}: schema accepts, released accepts, kept accepts
+{"limits": [null]}: schema accepts, released accepts, kept accepts
+{"limits": [{}]}: schema rejects, released accepts, kept accepts
+{"limits_by_name": {"x": {"a": 1}}}: schema accepts, released accepts, kept accepts
+{"limits_by_name": {"x": null}}: schema accepts, released accepts, kept accepts
+{"limits_by_name": {"x": {}}}: schema rejects, released accepts, kept accepts
+{"host": "a.example"}: schema accepts, released accepts, kept accepts
+{"host": "a b"}: schema rejects, released rejects, kept rejects
+{"hosts": ["a.example"]}: schema accepts, released accepts, kept accepts
+{"hosts": ["a b"]}: schema rejects, released rejects, kept rejects
+{"hosts_by_zone": {"x": "a.example"}}: schema accepts, released accepts, kept accepts
+{"hosts_by_zone": {"x": "a b"}}: schema rejects, released rejects, kept rejects
+{"host_and_port": ["a.example", 1]}: schema accepts, released accepts, kept accepts
+{"host_and_port": ["a b", 1]}: schema rejects, released rejects, kept rejects
+{"host_or_port": "a.example"}: schema accepts, released accepts, kept accepts
+{"host_or_port": 1}: schema accepts, released accepts, kept accepts
+{"host_or_port": "a b"}: schema rejects, released rejects, kept rejects
+{"names_or_maps": ["a"]}: schema accepts, released accepts, kept accepts
+{"names_or_maps": [""]}: schema rejects, released rejects, kept rejects
+{"names_or_maps": [{"a": 1}]}: schema accepts, released accepts, kept accepts
+{"maps_or_states": ["on"]}: schema accepts, released accepts, kept accepts
+{"maps_or_states": ["no"]}: schema rejects, released rejects, kept rejects
+{"maps_or_states": [{"a": 1}]}: schema accepts, released accepts, kept accepts
+{"hosts_or_contacts": ["a.example"]}: schema accepts, released accepts, kept accepts
+{"hosts_or_contacts": ["long.example"]}: schema rejects, released accepts, kept accepts
+{"hosts_or_contacts": ["a b"]}: schema rejects, released rejects, kept rejects
+{"hosts_or_contacts": [{"name": "a"}]}: schema accepts, released accepts, kept accepts
+{"flags_or_contacts": [true]}: schema accepts, released accepts, kept accepts
+{"flags_or_contacts": [{"name": "a"}]}: schema accepts, released accepts, kept accepts
+{"flags_or_contacts": [{"name": 1}]}: schema rejects, released accepts, kept accepts
+{"names_or_rooms": ["a"]}: schema accepts, released accepts, kept accepts
+{"names_or_rooms": [{"floor": 1}]}: schema accepts, released accepts, kept accepts
+{"host_or_address": "a.example"}: schema accepts, released accepts, kept accepts
+{"host_or_address": "192.0.2.1"}: schema accepts, released accepts, kept accepts
+{"host_or_address": "a b"}: schema rejects, released rejects, kept rejects
+{"hosts_or_null": ["a.example"]}: schema accepts, released accepts, kept accepts
+{"hosts_or_null": [null]}: schema accepts, released accepts, kept accepts
+{"hosts_or_null": ["a b"]}: schema rejects, released rejects, kept rejects
+{"ids": ["12345678-1234-1234-1234-123456789012"]}: schema accepts, released accepts, kept accepts
+{"ids": ["a.example"]}: schema accepts, released rejects, kept rejects

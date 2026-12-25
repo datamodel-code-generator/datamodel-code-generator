@@ -1,0 +1,19 @@
+openapi: "3.0.3"
+info:
+  title: Contacts
+  version: "1.0"
+paths: {}
+components:
+  schemas:
+    Service:
+      type: object
+      properties:
+        emails:
+          type: array
+          items:
+            type: object
+            nullable: true
+            properties:
+              to:
+                type: string
+            maxItems: 3

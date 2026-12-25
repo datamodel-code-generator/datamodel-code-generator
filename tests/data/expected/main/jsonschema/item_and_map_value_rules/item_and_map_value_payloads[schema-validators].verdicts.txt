@@ -1,0 +1,17 @@
+{"hosts": {"primary": "a.example"}}: schema accepts, released accepts, kept accepts
+{"hosts": {"other": "a.example"}}: schema rejects, released rejects, kept rejects
+{"hosts": {"primary": "a b"}}: schema rejects, released accepts, kept rejects
+{"teams": {"main": {"lead": "a", "deputy": "b"}}}: schema accepts, released accepts, kept accepts
+{"teams": {"other": {"lead": "a", "deputy": "b"}}}: schema rejects, released rejects, kept rejects
+{"teams": {"main": {"lead": "a"}}}: schema rejects, released accepts, kept rejects
+{"folder": {"trees": {"root": {}}}}: schema accepts, released accepts, kept accepts
+{"folder": {"trees": {"other": {}}}}: schema rejects, released accepts, kept rejects
+{"owners": [{"team": "a", "lead": "b"}]}: schema accepts, released accepts, kept accepts
+{"owners": [{"team": "a"}]}: schema rejects, released accepts, kept rejects
+{"limits": [{"a": 1}]}: schema accepts, released accepts, kept accepts
+{"limits": [null]}: schema accepts, released accepts, kept accepts
+{"limits": [{}]}: schema rejects, released accepts, kept rejects
+{"labels": [{"a": "b"}]}: schema accepts, released accepts, kept accepts
+{"labels": [{}]}: schema rejects, released rejects, kept rejects
+{"labels": [{"a": "b", "c": "d"}]}: schema accepts, released accepts, kept accepts
+{"labels": [{"A": "b"}]}: schema accepts, released accepts, kept accepts

@@ -221,6 +221,24 @@ quote = "msgspec still cannot decode ``Drawing`` and the unions that keep their 
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
+test = "tests/main/jsonschema/test_item_and_map_value_rules.py::test_item_and_map_value_payloads"
+params = "pydantic"
+kind = "on-purpose"
+objects = ["model:MapsOrState"]
+errors = ["TypeError"]
+quote = "The length of ``maps_or_states`` and ``flags_or_contacts`` raises ``TypeError`` for some of their values with and without the option"
+reason = "the released output keeps a keyword beside a union with an enum or a boolean; the option does not change it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_item_and_map_value_rules.py::test_item_and_map_value_payloads"
+params = "collapsed"
+kind = "on-purpose"
+objects = ["model:FlagsOrContact", "model:MapsOrState"]
+errors = ["TypeError"]
+quote = "The length of ``maps_or_states`` and ``flags_or_contacts`` raises ``TypeError`` for some of their values with and without the option"
+reason = "the released output keeps a keyword beside a union with an enum or a boolean; the option does not change it"
+
+[[exempt]]
 test = "tests/main/jsonschema/test_literal_widened_values.py::test_float_const_bounds"
 params = "msgspec.Struct-annotated"
 kind = "on-purpose"

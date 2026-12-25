@@ -620,11 +620,41 @@ def _field_holds_literal(parser: ValueKeywordsHost, data_type: DataType | None) 
     )
 
 
-def has_effective_constraints(parser: ValueKeywordsHost, obj: JsonSchemaObject) -> bool:
-    if obj.properties or obj.patternProperties or obj.required:
+def writes_hostname_pattern(parser: ValueKeywordsHost, obj: JsonSchemaObject) -> bool:
+    """Return whether a field writes ``format: hostname`` as the pattern that the plain ``str`` of its type lacks."""
+    return (
+        parser.field_constraints
+        and obj.format == "hostname"
+        and not obj.custom_type_path
+        and non_null_types(declared_types(obj.type), distinct=True) == ["string"]
+    )
+
+
+def is_map(parser: ValueKeywordsHost, obj: JsonSchemaObject) -> bool:
+    """Return whether a schema is a map that holds its property counts itself where no field does.
+
+    ``--keep-constraints-of-items-and-map-values`` adds a map with required names and, where
+    --use-single-dict-for-object-maps writes it as one dict, one that also admits null and one with key patterns, with
+    or without a type; the class that --generate-schema-validators writes for key patterns holds the counts itself.
+    """
+    config = parser.config
+    keeps_counts = config.keep_constraints_of_items_and_map_values
+    one_dict = keeps_counts and config.use_single_dict_for_object_maps
+    key_patterns = one_dict and not config.generate_schema_validators
+    if obj.properties or (obj.required and not keeps_counts) or (obj.patternProperties and not key_patterns):
         return False
     if obj.is_object or obj.propertyNames is not None:
+        return True
+    if not one_dict or obj.ref or obj.allOf or is_union_schema(obj):
+        return False
+    return non_null_types(declared_types(obj.type)) == ["object"] or (obj.type is None and bool(obj.patternProperties))
+
+
+def has_effective_constraints(parser: ValueKeywordsHost, obj: JsonSchemaObject) -> bool:
+    if is_map(parser, obj):
         return bool(get_property_count_constraints(type(parser), obj))
+    if obj.properties or obj.patternProperties or obj.required:
+        return False
     if obj.is_array:
         return bool(obj.minItems is not None or obj.maxItems is not None or parser._get_array_items_constraints(obj))
 
@@ -645,7 +675,9 @@ def has_effective_constraints(parser: ValueKeywordsHost, obj: JsonSchemaObject) 
     )
     if constraint_fields is None:
         return False
-    return any(field in obj.model_fields_set for field in constraint_fields)
+    return any(field in obj.model_fields_set for field in constraint_fields) or (
+        parser.config.keep_constraints_of_items_and_map_values and writes_hostname_pattern(parser, obj)
+    )
 
 
 def accepts_number_constraints(parser: ValueKeywordsHost, types: Sequence[str], format_: str | None) -> bool:

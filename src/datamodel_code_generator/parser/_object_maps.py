@@ -11,14 +11,19 @@ from typing import TYPE_CHECKING, Any, Final, Literal, NamedTuple, cast
 
 from typing_extensions import Protocol
 
+from datamodel_code_generator._json_schema import declared_types, non_null_types
 from datamodel_code_generator._regex_syntax import literal_pattern_value, python_rejects
 from datamodel_code_generator._url_redaction import named_location
 from datamodel_code_generator.model.base import _with_field_origin
-from datamodel_code_generator.parser import _all_of_values, _lightweight_types
+from datamodel_code_generator.parser import _all_of_values, _lightweight_types, _rw_split, _value_keywords
 from datamodel_code_generator.parser._all_of_values import AllOfValuesHost
 from datamodel_code_generator.parser._naming import Composed, composed_name
 from datamodel_code_generator.parser._schema_object import _ANNOTATION_KEYWORDS, JsonSchemaObject, _dump_location
-from datamodel_code_generator.parser._schema_reading import _object_map_other_types, _with_ref_siblings
+from datamodel_code_generator.parser._schema_reading import (
+    _declares_key_keywords,
+    _object_map_other_types,
+    _with_ref_siblings,
+)
 from datamodel_code_generator.parser._site import reads_sites
 from datamodel_code_generator.parser.base import get_special_path
 from datamodel_code_generator.reference import SchemaLocation, unique_items_of
@@ -298,6 +303,70 @@ def legacy_object_maps(parser: ObjectMapsHost) -> frozenset[str]:
     if not parser.use_x_python_type_for_every_object:
         rows.add("legacy-object-x-python-type-skipped-by-map-sites")
     return frozenset(rows)
+
+
+def item_declares_rules(parser: ObjectMapsHost, obj: JsonSchemaObject, parent: JsonSchemaObject) -> bool:
+    """Return whether an item, a tuple member or a union branch of ``parent`` holds its rules on its own root model.
+
+    A root model reads no ``properties``, so an object that has some is its class instead where that class holds every
+    rule of the object and is read in its place. Pydantic raises ``TypeError`` for a class in a union whose keyword has
+    to stay for a member that is no class, plain string or number (``_union_constraints.py``), and msgspec decodes no
+    union of two objects. Without ``--keep-constraints-of-items-and-map-values``, or without --field-constraints, every
+    value keyword gives a root model and ``format: hostname`` none (row ``legacy-item-rules-by-value-keyword``).
+    """
+    row: Literal["rules-of-the-type", "legacy-item-rules-by-value-keyword"] = (
+        "rules-of-the-type"
+        if parser.config.keep_constraints_of_items_and_map_values and parser.field_constraints
+        else "legacy-item-rules-by-value-keyword"
+    )
+    if row == "legacy-item-rules-by-value-keyword":
+        return obj.has_constraint
+    if not obj.properties or obj.is_array or "object" not in declared_types(obj.type):
+        return obj.has_constraint or _value_keywords.writes_hostname_pattern(parser, obj)
+    members = [member for member in (*parent.anyOf, *parent.oneOf) if isinstance(member, JsonSchemaObject)]
+    object_count = sum("object" in (declared_types(member.type) or ["object"]) for member in members)
+    return obj.has_constraint and not (
+        _class_holds_rules(parser, obj)
+        and (object_count <= 1 or not parser.data_model_type.REQUIRES_TAGGED_UNION_DISCRIMINATOR)
+        and (
+            not parent.has_constraint
+            or all(
+                _class_holds_rules(parser, member)
+                if "object" in declared_types(member.type) and (member.properties or parent.properties)
+                else _schema_assertions(member).keys() == {"type"}
+                and non_null_types(declared_types(member.type)) in ([], ["string"], ["integer"], ["number"])
+                for member in members
+            )
+        )
+    )
+
+
+def _class_holds_rules(parser: ObjectMapsHost, obj: JsonSchemaObject) -> bool:
+    """Return whether the class of an object with ``properties`` holds each rule that its dict holds.
+
+    None holds the number or the names of its keys (``JsonSchemaParser._assemble_field_constraints``) or the null of a
+    ``nullable`` that is not read. The type of the keys it does not name, where the options give the dict one (a trial
+    parse, ``untyped_nullable_maps``, leaves it out), needs a typed extra field that Pydantic reads, or the
+    ``extra_items`` of a TypedDict, which build no class for an object there.
+    """
+    extra_values = parser.config.use_typed_nullable_map_values and _nullable_map_value_schema(
+        obj, beside_other_types=parser.use_typed_map_values_beside_other_types
+    )
+    return not (
+        _declares_key_keywords(obj)
+        or _value_keywords.get_property_count_constraints(type(parser), obj)
+        or (obj.nullable and not parser.config.strict_nullable)
+        or (
+            extra_values
+            and _schema_assertions(extra_values)
+            and not (
+                extra_values.ref
+                or not {"array", "object"}.intersection(declared_types(extra_values.type) or ["object"])
+                if _rw_split.writes_extra_items_type(parser)
+                else parser.config.extra_fields != "ignore" and typed_extra_field_schema(parser, obj)
+            )
+        )
+    )
 
 
 def typed_nullable_map_value_schema(parser: ObjectMapsHost, obj: JsonSchemaObject) -> JsonSchemaObject | None:

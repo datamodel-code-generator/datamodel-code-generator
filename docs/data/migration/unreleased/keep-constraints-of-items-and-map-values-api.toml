@@ -1,0 +1,14 @@
+[[change]]
+id = "keep-constraints-of-items-and-map-values-api"
+category = "api"
+title = "Config field for --keep-constraints-of-items-and-map-values"
+summary = "The option adds its config field keep_constraints_of_items_and_map_values (default False) to the generate config and the parser config. Calls written for earlier releases work unchanged."
+refs = ["#8517"]
+decision = ["#8517"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.config.GenerateConfig", "datamodel_code_generator.generate"] }
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]
