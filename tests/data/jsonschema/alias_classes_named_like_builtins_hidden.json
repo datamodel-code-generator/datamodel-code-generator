@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LogEvent",
+  "type": "object",
+  "properties": {
+    "Message": {"type": "string"},
+    "Error": {"$ref": "#/$defs/Exception"},
+    "Warning": {"$ref": "#/$defs/Warning", "default": "low"},
+    "Threshold": {"$ref": "#/$defs/Warning", "default": "high"}
+  },
+  "$defs": {
+    "Exception": {
+      "type": "object",
+      "properties": {
+        "Message": {"type": "string"},
+        "Exception": {"$ref": "#/$defs/Exception"},
+        "Event": {"$ref": "#"}
+      }
+    },
+    "TimeoutError": {
+      "allOf": [
+        {"$ref": "#/$defs/Exception"},
+        {"type": "object", "properties": {"Seconds": {"type": "integer"}}}
+      ]
+    },
+    "Warning": {"type": "string", "enum": ["low", "high"]}
+  }
+}

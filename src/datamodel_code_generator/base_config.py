@@ -540,6 +540,7 @@ class ConfigFields(BaseModel):
     treat_dot_as_module: bool | None = None
     strict_dotted_module_names: bool = False
     rename_submodules_hidden_by_classes: bool = False
+    alias_classes_named_like_builtins: bool = False
     use_exact_imports: bool = False
     use_type_checking_imports: bool | None = None
     keyword_only: bool = False

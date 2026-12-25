@@ -22,6 +22,7 @@ from typing_extensions import Protocol
 
 from datamodel_code_generator._constraint_applicability import MSGSPEC_OUTPUT, WIDENED_VALUES_KEY, int_beyond_values
 from datamodel_code_generator._container_kinds import ARRAYS, MAPPINGS, SLOT_CLASSES
+from datamodel_code_generator._format_types import NEWEST_TARGET
 from datamodel_code_generator._message_text import counted, english_list, for_count, listed_with_more
 from datamodel_code_generator._model_keys import model_key_of
 from datamodel_code_generator._module_paths import (
@@ -37,7 +38,7 @@ from datamodel_code_generator._module_paths import (
     written_path,
 )
 from datamodel_code_generator._python_syntax import holds_lone_surrogate
-from datamodel_code_generator._python_target_names import is_builtin_type_name
+from datamodel_code_generator._python_target_names import is_builtin_type_name, target_builtin_names
 from datamodel_code_generator._reference_graph import EdgeKind, GraphSnapshot, walk_graph
 from datamodel_code_generator._requirements import pydantic_floor, python_target_meets
 from datamodel_code_generator._shared_types import DefaultValueTypeWarning, Error
@@ -608,13 +609,14 @@ def _bind_module_field_names(
     field_names = {
         field.name for model in models for field in _class_body_fields(model) if field.name is not None
     } | inherited_names
+    aliased_classes = {model.class_name for model in models if model.class_alias is not None}
     shadowable_imports = {binding: key for key, binding in _import_bindings(imports) if binding in field_names}
     shadowable_imports.update(
         (name, ("builtins", name))
-        for name in sorted(field_names.difference(shadowable_imports))
+        for name in sorted(field_names.difference(shadowable_imports, aliased_classes))
         if is_builtin_type_name(name, target)
     )
-    class_names = (
+    class_names = aliased_classes | (
         {model.class_name for model in models}.intersection(inherited_names).difference(shadowable_imports)
         if module_names_of is not None and texts is not None
         else set()
@@ -622,11 +624,13 @@ def _bind_module_field_names(
     if not shadowable_imports and not class_names:
         return None
     collisions: set[str] = set()
+    class_collisions: list[set[str]] = []
     for index, model in enumerate(models):
-        collisions.update(
-            _model_field_name_collisions(model, None if texts is None else texts[index], shadowable_imports)
+        found = _model_field_name_collisions(
+            model, None if texts is None else texts[index], {*shadowable_imports, *aliased_classes}
         )
-    class_collisions: list[set[str]] = [set() for _ in models]
+        collisions.update(found.intersection(shadowable_imports))
+        class_collisions.append(found.difference(shadowable_imports))
     if module_names_of is not None and texts is not None:
         scope = _ModuleScope(
             module_names_of,
@@ -672,7 +676,7 @@ def _bind_module_field_names(
                     )
                 )
             collisions.update(found.intersection(shadowable_imports))
-            class_collisions[index] = found.difference(shadowable_imports)
+            class_collisions[index] |= found.difference(shadowable_imports)
     if not collisions and not any(class_collisions):
         return None
     reserved_names = _alias_reserved_names(
@@ -694,16 +698,13 @@ def _bind_module_field_names(
         ),
     )
     if collisions:
-        bindings = _alias_hidden_imports(
+        _alias_hidden_imports(
             models,
             imports,
             ledger,
             {name: bound for name, bound in shadowable_imports.items() if name in collisions},
             reserved_names,
         )
-        for model in models:
-            if not isinstance(model, TypeAliasBase):
-                model.set_field_name_bindings(bindings)
     return _alias_hidden_classes(models, class_collisions, reserved_names)
 
 
@@ -713,8 +714,8 @@ def _alias_hidden_imports(
     ledger: ModuleImportLedger,
     hidden_imports: Mapping[str, tuple[str | None, str]],
     reserved_names: set[str],
-) -> FieldNameBindings:
-    """Import each name of ``hidden_imports`` under an alias and return how the models write them."""
+) -> None:
+    """Import each name of ``hidden_imports`` under an alias, by which the classes write it."""
     type_alias_imports = {
         _import_key(import_) for model in models if isinstance(model, TypeAliasBase) for import_ in model.imports
     }
@@ -730,7 +731,10 @@ def _alias_hidden_imports(
         else:
             loads[name] = alias
             ledger.apply_alias(imports, aliased_import, _FIELD_NAME_BINDINGS)
-    return FieldNameBindings(expressions, loads)
+    bindings = FieldNameBindings(expressions, loads)
+    for model in models:
+        if not isinstance(model, TypeAliasBase):
+            model.set_field_name_bindings(bindings)
 
 
 def _alias_hidden_classes(
@@ -741,13 +745,14 @@ def _alias_hidden_classes(
     A model writes the alias of the classes its own annotations were evaluated through; the class keeps its name.
     """
     aliases = {name: _reserve_import_alias(name, reserved_names) for name in sorted(set().union(*class_collisions))}
+    aliases.update((model.class_name, model.class_alias) for model in models if model.class_alias is not None)
     for model, hidden in zip(models, class_collisions, strict=True):
         if hidden:
             model.set_field_name_bindings(FieldNameBindings({name: aliases[name] for name in hidden}, {}))
     return {
         index: f"{aliases[model.class_name]} = {model.class_name}"
         for index, model in enumerate(models)
-        if model.class_name in aliases
+        if model.class_name in aliases and model.class_alias is None
     }
 
 
@@ -2977,10 +2982,11 @@ def import_models_of_hidden_submodules(parser: ImportsHost[Any], state: _Finaliz
                 import_ledger=ledger,
                 hidden_modules=modules,
             )
+            builder = parser._graph_builder
             if data_type.reference is None:
-                parser._graph_builder.name_enum_member_literal_class(data_type, expression or reference.short_name)
+                builder.name_enum_member_literal_class(data_type, expression or reference.short_name)
             else:
-                parser._graph_builder.name_reference(data_type, expression or reference.short_name)
+                builder.name_reference(data_type, expression or reference.short_name)
         _follow_renamed_enum_references(parser, ctx.models, [data_type for _, data_type, *_ in users])
 
 
@@ -3049,6 +3055,38 @@ def _joins_string_and_class(data_type: DataType) -> bool:
         )
     ]
     return data_type.use_union_operator and len(strings) == len(classes) == 1
+
+
+def alias_classes_named_like_builtins(parser: ImportsHost[ContextT], state: _FinalizeState[ContextT]) -> None:
+    """Name each class that is named like a builtin through ``<Name>_aliased`` in the models written before it.
+
+    Until the module binds the class, its name gives the builtin; the alias, bound after the class, gives nothing
+    before that, so every library leaves a forward reference. A class reads itself that early where Python evaluates
+    the annotations (3.14), and a root model in its bases. A class whose name a field has gets the alias for the class
+    bodies in which the field hides it (``_bind_module_field_names``).
+    """
+    builtins = target_builtin_names(NEWEST_TARGET.version_key)
+    reads_itself_early = python_target_meets("python.deferred_annotations", parser.target_python_version.version_key)
+    field_names = {field.name for ctx in state.contexts for model in ctx.models for field in model.fields}
+    builder = parser._graph_builder
+    for ctx in state.contexts:
+        named = {id(model): (index, model) for index, model in enumerate(ctx.models) if model.class_name in builtins}
+        early = [
+            (data_type, found[1].class_name)
+            for index, model in enumerate(ctx.models)
+            for data_type in (_named_data_types(model) if named else ())
+            if (reference := data_type.reference) is not None
+            and (found := named.get(id(reference.source))) is not None
+            and found[0] > index - (reads_itself_early or model.IS_ROOT_MODEL)
+        ]
+        hidden = {model.class_name for _, model in named.values()}.intersection(field_names)
+        aliases = _reserved_aliases(ctx, parser.imports, sorted(hidden.union(name for _, name in early)), also=())
+        for data_type, name in early:
+            quote = '"' if (data_type.alias or "").startswith('"') else ""
+            builder.name_reference(data_type, f"{quote}{aliases[name]}{quote}")
+        for _, model in named.values():
+            if (alias := aliases.get(model.class_name)) is not None:
+                builder.bind_class_alias(model, alias)
 
 
 def refresh_sequence_interface_after_renames(state: _FinalizeState[Any]) -> None:

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Run",
+  "type": "object",
+  "properties": {
+    "last": {"$ref": "errors.json"},
+    "warnings": {"type": "array", "items": {"$ref": "#/$defs/Warning"}}
+  },
+  "$defs": {
+    "Warning": {
+      "type": "object",
+      "properties": {"text": {"type": "string"}, "run": {"$ref": "#"}},
+      "required": ["text"]
+    }
+  }
+}

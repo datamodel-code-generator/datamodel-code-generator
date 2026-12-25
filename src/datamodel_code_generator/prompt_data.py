@@ -8,6 +8,7 @@ from __future__ import annotations
 # Option descriptions extracted from cli_doc markers
 OPTION_DESCRIPTIONS: dict[str, str] = {
     "--additional-imports": "Add custom imports to generated output files.",
+    "--alias-classes-named-like-builtins": "Name a class that has the name of a Python builtin by an alias where it...",
     "--alias-generator": "Use a Pydantic v2 alias generator in model_config.",
     "--aliases": "Apply custom field and class name aliases via inline JSON or a JSON file path.",
     "--all-exports-collision-strategy": "Handle name collisions when exporting recursive module hierarchies.",

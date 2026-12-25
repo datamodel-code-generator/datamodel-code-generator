@@ -11,7 +11,7 @@ This documentation is auto-generated from test cases.
 | 📁 [Base Options](base-options.md) | 27 | Input/output configuration |
 | 🔧 [Typing Customization](typing-customization.md) | 73 | Type annotation and import behavior |
 | 🏷️ [Field Customization](field-customization.md) | 49 | Field naming and docstring behavior |
-| 🏗️ [Model Customization](model-customization.md) | 85 | Model generation behavior |
+| 🏗️ [Model Customization](model-customization.md) | 86 | Model generation behavior |
 | 🎨 [Template Customization](template-customization.md) | 31 | Output formatting and custom rendering |
 | 📘 [OpenAPI-only Options](openapi-only-options.md) | 16 | OpenAPI-specific features |
 | 📋 [GraphQL-only Options](graphql-only-options.md) | 1 |  |
@@ -128,6 +128,7 @@ These links are generated from CLI option metadata and summarize options that im
 ### A {#a}
 
 - [`--additional-imports`](template-customization.md#additional-imports)
+- [`--alias-classes-named-like-builtins`](model-customization.md#alias-classes-named-like-builtins)
 - [`--alias-generator`](model-customization.md#alias-generator)
 - [`--aliases`](field-customization.md#aliases)
 - [`--all-exports-collision-strategy`](general-options.md#all-exports-collision-strategy)

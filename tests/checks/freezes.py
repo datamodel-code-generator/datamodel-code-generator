@@ -79,8 +79,14 @@ FREEZES: Final[dict[str, Freeze]] = {
     **_group(FreezePoint.B1, (_IMPORT_ALIASES, _PARSER, _BACKEND_CONFIG), "DataModel._additional_imports"),
     # The alias a type is written under: decided aliases, type alias bodies and the import collection's renames.
     **_group(FreezePoint.B1, (_IMPORT_ALIASES, _TYPE_ALIASES, _IMPORTS), "DataType.alias"),
-    # Import collection names enum member classes and builtins that a submodule hides.
-    **_group(FreezePoint.B1, (_IMPORTS,), "DataType.enum_member_literals", "DataModel._builtin_name_bindings"),
+    # Import collection names enum member classes, builtins that a submodule hides and classes named like builtins.
+    **_group(
+        FreezePoint.B1,
+        (_IMPORTS,),
+        "DataType.enum_member_literals",
+        "DataModel._builtin_name_bindings",
+        "DataModel.class_alias",
+    ),
     # The module render binds the field names that hide an import on the text it writes (#6526).
     **_group(FreezePoint.RENDER, (_IMPORTS,), "DataModel._field_name_bindings"),
 }

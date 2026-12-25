@@ -1,0 +1,14 @@
+[[change]]
+id = "alias-classes-named-like-builtins-api"
+category = "api"
+title = "Config field for --alias-classes-named-like-builtins"
+summary = "The option adds its config field alias_classes_named_like_builtins (default False) to the generate config and the parser config. Nothing is removed or changed."
+refs = ["#8520"]
+decision = ["#8520"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.config.GenerateConfig", "datamodel_code_generator.generate"] }
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]

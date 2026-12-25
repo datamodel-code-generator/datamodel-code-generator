@@ -1,0 +1,2 @@
+Batch: {"group":{"text":"all","batch":{"warning":{"text":"slow"}},"exceptions":[{"text":"disk"}]},"warning":{"text":"none"}}
+ExceptionGroup: {"text":"all","batch":{"warning":{"text":"slow"}},"exceptions":[{"text":"disk"}]}

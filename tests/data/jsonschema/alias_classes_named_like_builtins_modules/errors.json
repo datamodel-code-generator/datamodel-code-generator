@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Failure",
+  "type": "object",
+  "properties": {
+    "cause": {"$ref": "#/$defs/Exception"},
+    "during": {"$ref": "run.json"}
+  },
+  "$defs": {
+    "Exception": {
+      "type": "object",
+      "properties": {"kind": {"type": "string"}, "failure": {"$ref": "#"}},
+      "required": ["kind"]
+    }
+  }
+}

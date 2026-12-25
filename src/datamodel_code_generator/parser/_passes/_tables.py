@@ -464,6 +464,14 @@ FINALIZE_SEGMENTS: tuple[StepLike[PipelineHost, _FinalizeState[Any]], ...] = (
                 when=lambda _, state: state.with_import,
             ),
             PassSpec(
+                "alias_classes_named_like_builtins",
+                late(imports.alias_classes_named_like_builtins),
+                when=lambda self, _: (
+                    self.config.alias_classes_named_like_builtins
+                    and not self.data_model_type.SUPPORTS_TYPED_DICT_TOTAL_FALSE
+                ),
+            ),
+            PassSpec(
                 "name_final_classes_of_additional_properties",
                 lambda _, s: imports.name_final_classes_of_additional_properties(s),
             ),
