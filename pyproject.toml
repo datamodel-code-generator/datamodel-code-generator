@@ -614,6 +614,8 @@ covdefaults.subtract_omit = "*/__main__.py"
 [tool.inline-snapshot]
 default-flags = [ "short-report", "create" ]
 default-flags-tui = [ "short-report", "create" ]
+# When a run ends, inline-snapshot reads every .py file under test-dir to find external() calls. No test has one.
+test-dir = []
 
 [tool.pydantic-pycharm-plugin]
 ignore-init-method-arguments = true
