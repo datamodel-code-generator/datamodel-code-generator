@@ -30,7 +30,7 @@ input = [
     "tests/data/openapi/openapi_discriminated_oneof_allof_cycle.json",
 ]
 backends = ["msgspec.Struct"]
-options = [[], ["--use-msgspec-tagged-unions"]]
+options = "*"
 match = "msgspec cannot decode the discriminated union"
 
 [[change.cells]]
@@ -40,7 +40,7 @@ input = [
     "tests/data/openapi/discriminator_nested_variant_restated_tag/restated_optional_tag_across_modules.yaml",
 ]
 backends = ["msgspec.Struct"]
-options = [[], ["--use-msgspec-tagged-unions"]]
+options = "*"
 match = "msgspec cannot decode the discriminated union|first attempt: .*Modular references"
 
 [[change.cells]]
