@@ -68,16 +68,9 @@ def _mark_dataclass(value: object, required: Mapping[type[object], tuple[str, ..
         for name in dc_fields
         if (updated := _with_required_defaults(getattr(value, name), required)) is not getattr(value, name)
     }
-    raw_dict = getattr(value, "__dict__", {})
-    extra_attrs = {key: val for key, val in raw_dict.items() if key not in dc_fields}
-    new_extras = {key: _with_required_defaults(val, required) for key, val in extra_attrs.items()}
-    extras_changed = any(new_extras[key] is not extra_attrs[key] for key in extra_attrs)
-    if not dc_updates and not extras_changed:
+    if not dc_updates:
         return value
-    dc_clone = replace(value, **dc_updates)  # type: ignore[type-var]
-    if extra_attrs:
-        dc_clone.__dict__.update(new_extras)
-    return dc_clone
+    return replace(value, **dc_updates)  # type: ignore[type-var]
 
 
 def _with_required_defaults(
