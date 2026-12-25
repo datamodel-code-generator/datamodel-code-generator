@@ -1,0 +1,2 @@
+Stock {'shelf': {'bin': {'code': 'a'}}, 'tea': 3}: accepted
+Stock {'tea': 'three'}: rejected

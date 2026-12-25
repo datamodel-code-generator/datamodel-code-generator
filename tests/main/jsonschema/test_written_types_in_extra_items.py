@@ -222,6 +222,16 @@ def test_written_types_in_the_modules_of_a_package(
             {"Stock": [{"tea": {"north": 3}}, {"tea": {"west": 3}}]},
             id="class-of-this-module",
         ),
+        *(
+            pytest.param(
+                "shared_module",
+                (*COLLAPSE, *args),
+                "stock",
+                {"Stock": [{"shelf": {"bin": {"code": "a"}}, "tea": 3}, {"tea": "three"}]},
+                id=f"beside-its-class{suffix}",
+            )
+            for args, suffix in (((), ""), (("--use-exact-imports",), "-exact-imports"))
+        ),
         pytest.param(
             "taken_name",
             ("--type-overrides", '{"Point": "decimal.Decimal"}'),
@@ -236,7 +246,8 @@ def test_written_types_of_another_module(
 ) -> None:
     """A type of another module is written with the names of this one, also in modules that a merge writes as one.
 
-    The dict of ``Counts`` has the enum ``Region`` of the module that names ``Counts`` as its keys.
+    The dict of ``Counts`` has the enum ``Region`` of the module that names ``Counts`` as its keys. The import of the
+    other module goes with the last name: ``Shelf`` still names ``Bin`` where ``Stock`` no longer names ``Count``.
     """
     package = output_dir / "written_package"
     run_main_case(

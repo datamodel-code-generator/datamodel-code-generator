@@ -7,8 +7,6 @@ from enum import Enum
 
 from typing_extensions import NotRequired, TypedDict
 
-from . import counts
-
 
 class Region(Enum):
     north = 'north'

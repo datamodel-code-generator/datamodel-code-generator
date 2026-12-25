@@ -1,0 +1,14 @@
+[[change]]
+id = "use-written-types-in-extra-items-module-imports"
+extends = "use-written-types-in-extra-items"
+refs = ["#8527"]
+covers = [
+    "main/jsonschema/written_types_in_extra_items/written_types_in_the_modules_of_a_package[with-option]/",
+    "main/jsonschema/written_types_in_extra_items/written_types_of_another_module[beside-its-class-exact-imports].documents.txt",
+    "main/jsonschema/written_types_in_extra_items/written_types_of_another_module[beside-its-class-exact-imports]/",
+    "main/jsonschema/written_types_in_extra_items/written_types_of_another_module[beside-its-class].documents.txt",
+    "main/jsonschema/written_types_in_extra_items/written_types_of_another_module[beside-its-class]/",
+    "main/jsonschema/written_types_in_extra_items/written_types_of_another_module[class-of-this-module]/",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_written_t~c8309487.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_written_types~ac5085b3.errors.txt",
+]
