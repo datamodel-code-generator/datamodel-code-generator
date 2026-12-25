@@ -43,6 +43,7 @@ JsonConfigOptionName: TypeAlias = Literal[
     "--open-enum-base-class-map",
     "--serialization-aliases",
     "--server-body-modes",
+    "--server-dependency-arguments",
     "--server-handler-modes",
     "--server-operation-names",
     "--server-parameter-names",
@@ -136,6 +137,12 @@ class ServerPrimaryResponsesConfig(RootModel[dict[str, ServerPrimaryResponseConf
     model_config = ConfigDict(defer_build=True)
 
 
+class ServerDependencyArgumentsConfig(RootModel[dict[str, dict[str, str]]]):
+    """Import paths of the dependencies service methods receive, keyed by group key, then by argument name."""
+
+    model_config = ConfigDict(defer_build=True)
+
+
 class ServerParameterNamesConfig(RootModel[dict[str, dict[str, str]]]):
     """Server argument names keyed by operation reference, then by location and parameter name."""
 
@@ -155,6 +162,7 @@ JsonConfigStrictModel: TypeAlias = (
     | type[ServerHandlerModesConfig]
     | type[ServerBodyModesConfig]
     | type[ServerPrimaryResponsesConfig]
+    | type[ServerDependencyArgumentsConfig]
     | type[ServerParameterNamesConfig]
     | type[ValidatorsConfig]
 )
@@ -183,6 +191,9 @@ class JsonConfigSchemasPayload(BaseModel):
     open_enum_base_class_map: OpenEnumBaseClassMapConfig | None = Field(default=None, alias="open-enum-base-class-map")
     serialization_aliases: StringMappingConfig | None = Field(default=None, alias="serialization-aliases")
     server_body_modes: ServerBodyModesConfig | None = Field(default=None, alias="server-body-modes")
+    server_dependency_arguments: ServerDependencyArgumentsConfig | None = Field(
+        default=None, alias="server-dependency-arguments"
+    )
     server_handler_modes: ServerHandlerModesConfig | None = Field(default=None, alias="server-handler-modes")
     server_operation_names: StringMappingConfig | None = Field(default=None, alias="server-operation-names")
     server_parameter_names: ServerParameterNamesConfig | None = Field(default=None, alias="server-parameter-names")
@@ -402,6 +413,7 @@ class JsonConfigSpecs:
             validation_error_message='must be a JSON string mapping (e.g. {"key": "value", ...})',
         ),
         "server_body_modes": JsonConfigSpec("--server-body-modes", ServerBodyModesConfig),
+        "server_dependency_arguments": JsonConfigSpec("--server-dependency-arguments", ServerDependencyArgumentsConfig),
         "server_handler_modes": JsonConfigSpec("--server-handler-modes", ServerHandlerModesConfig),
         "server_operation_names": JsonConfigSpec("--server-operation-names", StringMappingConfig),
         "server_parameter_names": JsonConfigSpec("--server-parameter-names", ServerParameterNamesConfig),

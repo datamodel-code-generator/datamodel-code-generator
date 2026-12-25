@@ -29,6 +29,7 @@ fastapi-server.howto.problems: fastapi-server.md
 fastapi-server.howto.problems-own-app: fastapi-server.md
 fastapi-server.howto.async: fastapi-server.md
 fastapi-server.howto.dependencies: fastapi-server.md
+fastapi-server.howto.injected: fastapi-server.md
 fastapi-server.howto.authorize: fastapi-server.md
 fastapi-server.howto.app: fastapi-server.md
 fastapi-server.howto.notice: fastapi-server.md

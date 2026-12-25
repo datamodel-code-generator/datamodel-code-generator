@@ -67,6 +67,10 @@
     "browser_supported": false,
     "unsupported_reason": "Server and client packages are not generated in the browser playground."
   },
+  "server_dependency_arguments": {
+    "browser_supported": false,
+    "unsupported_reason": "Server and client packages are not generated in the browser playground."
+  },
   "server_handler_mode": {
     "browser_supported": false,
     "unsupported_reason": "Server and client packages are not generated in the browser playground."

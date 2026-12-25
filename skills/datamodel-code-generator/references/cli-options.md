@@ -541,6 +541,7 @@ Server and client generation alongside the models (experimental).
 - `--server-primary-responses`: The declared response a bare return value takes, per operation, as inline JSON or a JSON file path: an object with "status_code" and an optional "media_type" for each operation reference (experimental).
 - `--server-operation-names`: Service method names per operation reference as inline JSON or a JSON file path (experimental).
 - `--server-router-names`: Router group names keyed by group key, such as tag:pets, as inline JSON or a JSON file path (experimental).
+- `--server-dependency-arguments`: Dependencies FastAPI resolves for every service method of a router group: dotted paths of Annotated dependencies by argument name, keyed by group key such as tag:pets, as inline JSON or a JSON file path (experimental).
 - `--server-parameter-names`: Argument names per operation reference, each keyed by location and name such as query:limit, as inline JSON or a JSON file path (experimental).
 - `--generate-client`: Generate an HTTPX2 client package for the models; the --client-* options configure it (experimental). Choices: `httpx2`.
 - `--client-output`: Directory of the generated client package (experimental).

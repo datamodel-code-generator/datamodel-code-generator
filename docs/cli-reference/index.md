@@ -16,7 +16,7 @@ This documentation is auto-generated from test cases.
 | 📘 [OpenAPI-only Options](openapi-only-options.md) | 16 | OpenAPI-specific features |
 | 📋 [GraphQL-only Options](graphql-only-options.md) | 1 |  |
 | ⚙️ [General Options](general-options.md) | 28 | Utilities and meta options |
-| 🚀 [Target Generation Options](target-generation-options.md) | 28 | Server and client generation with the models (experimental) |
+| 🚀 [Target Generation Options](target-generation-options.md) | 29 | Server and client generation with the models (experimental) |
 | 📝 [Utility Options](utility-options.md) | 16 | Help, version, debug options |
 
 ## 🎯 Focused Topics
@@ -108,6 +108,7 @@ These links are generated from CLI option metadata and summarize options that im
 | [`--generate-server`](target-generation-options.md#generate-server) | Conflicts | Always | [`--generate-client`](target-generation-options.md#generate-client) | `--generate-server` can not be used with `--generate-client`. |
 | [`--server-body-mode`](target-generation-options.md#server-body-mode) | Requires | Always | [`--generate-server`](target-generation-options.md#generate-server) | `--server-body-mode` requires `--generate-server fastapi`. |
 | [`--server-body-modes`](target-generation-options.md#server-body-modes) | Requires | Always | [`--generate-server`](target-generation-options.md#generate-server) | `--server-body-modes` requires `--generate-server fastapi`. |
+| [`--server-dependency-arguments`](target-generation-options.md#server-dependency-arguments) | Requires | Always | [`--generate-server`](target-generation-options.md#generate-server) | `--server-dependency-arguments` requires `--generate-server fastapi`. |
 | [`--server-handler-mode`](target-generation-options.md#server-handler-mode) | Requires | Always | [`--generate-server`](target-generation-options.md#generate-server) | `--server-handler-mode` requires `--generate-server fastapi`. |
 | [`--server-handler-modes`](target-generation-options.md#server-handler-modes) | Requires | Always | [`--generate-server`](target-generation-options.md#generate-server) | `--server-handler-modes` requires `--generate-server fastapi`. |
 | [`--server-include-request`](target-generation-options.md#server-include-request) | Requires | Always | [`--generate-server`](target-generation-options.md#generate-server) | `--server-include-request` requires `--generate-server fastapi`. |
@@ -417,6 +418,7 @@ These links are generated from CLI option metadata and summarize options that im
 - [`--serialization-aliases`](field-customization.md#serialization-aliases)
 - [`--server-body-mode`](target-generation-options.md#server-body-mode)
 - [`--server-body-modes`](target-generation-options.md#server-body-modes)
+- [`--server-dependency-arguments`](target-generation-options.md#server-dependency-arguments)
 - [`--server-handler-mode`](target-generation-options.md#server-handler-mode)
 - [`--server-handler-modes`](target-generation-options.md#server-handler-modes)
 - [`--server-include-request`](target-generation-options.md#server-include-request)

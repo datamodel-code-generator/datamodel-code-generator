@@ -361,6 +361,7 @@ class BaseGenerateConfig(ConfigFields):
     server_primary_responses: NotRequired[Mapping[str, Any] | None]
     server_operation_names: NotRequired[Mapping[str, str] | None]
     server_router_names: NotRequired[Mapping[str, str] | None]
+    server_dependency_arguments: NotRequired[Mapping[str, Mapping[str, str]] | None]
     server_parameter_names: NotRequired[Mapping[str, Mapping[str, str]] | None]
     generate_client: NotRequired[ClientType | None]
     client_output: NotRequired[Path | None]

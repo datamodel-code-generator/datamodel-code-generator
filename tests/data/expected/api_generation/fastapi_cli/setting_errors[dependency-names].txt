@@ -1,0 +1,1 @@
+Error: /paths/~1pets/get: --server-dependency-arguments and --server-parameter-names or --aliases give two arguments of GET /pets the name 'db'

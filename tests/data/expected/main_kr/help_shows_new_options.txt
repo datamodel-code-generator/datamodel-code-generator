@@ -2229,6 +2229,12 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         path, keyed by operation reference; overrides
                         --server-body-mode for matched operations
                         (experimental).
+  --server-dependency-arguments SERVER_DEPENDENCY_ARGUMENTS
+                        Dependencies FastAPI resolves for every service method
+                        of a router group: dotted paths of Annotated
+                        dependencies by argument name, keyed by group key such
+                        as tag:pets, as inline JSON or a JSON file path
+                        (experimental).
   --server-handler-mode {sync,async}
                         Make service methods plain functions (default) or
                         coroutine functions (experimental).

@@ -676,6 +676,7 @@ class BaseGenerateConfig(ConfigFields):
     server_primary_responses: Mapping[str, Any] | None = None
     server_operation_names: Mapping[str, str] | None = None
     server_router_names: Mapping[str, str] | None = None
+    server_dependency_arguments: Mapping[str, Mapping[str, str]] | None = None
     server_parameter_names: Mapping[str, Mapping[str, str]] | None = None
     generate_client: ClientType | None = None
     client_output: Path | None = None

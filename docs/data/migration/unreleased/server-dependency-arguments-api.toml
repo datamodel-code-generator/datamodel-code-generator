@@ -1,0 +1,14 @@
+[[change]]
+id = "server-dependency-arguments-api"
+category = "api"
+title = "Config field for --server-dependency-arguments"
+summary = "The option adds its config field server_dependency_arguments (default None) to the generate config, and an argument of that name with the same default to generate. Calls written for earlier releases work as before."
+refs = ["#8526"]
+decision = ["#8476"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.config.GenerateConfig", "datamodel_code_generator.generate"] }
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]

@@ -1,10 +1,10 @@
-from fastapi import Depends, FastAPI, Request
+from fastapi import FastAPI, Request
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import Response
 from starlette.exceptions import HTTPException
 
-from app.main import Photos, PhotoStore, authorize, tenant
+from app.main import Photos, PhotoStore, authorize
 from app.models import Problem
 from app.server import build_router, create_app, validation_error_handler
 
@@ -25,11 +25,10 @@ async def problem(request: Request, error: Exception) -> Response:
 app = create_app(
     photos=Photos(PhotoStore()),
     authorize=authorize,
-    dependencies=[Depends(tenant)],
     exception_handlers={HTTPException: problem, RequestValidationError: problem},
 )
 
-router = build_router(photos=Photos(PhotoStore()), authorize=authorize, dependencies=[Depends(tenant)])
+router = build_router(photos=Photos(PhotoStore()), authorize=authorize)
 
 
 async def generated_problem(request: Request, error: Exception) -> Response:

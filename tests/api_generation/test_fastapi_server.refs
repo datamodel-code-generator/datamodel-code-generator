@@ -31,6 +31,9 @@ tutorial	api_generation/fastapi_server/docs_project[tutorial].services.py
 	api_generation/fastapi_server/docs_tutorial_client.files.txt
 	api_generation/fastapi_server/docs_tutorial_client.notice.txt	= api_generation/fastapi_server/docs_client_howto.notice.txt
 	api_generation/fastapi_server/docs_tutorial_client.sync.py
+[test_fastapi_dependencies]
+async	api_generation/fastapi_server/fastapi_dependencies[async].txt
+sync	api_generation/fastapi_server/fastapi_dependencies[sync].txt	= api_generation/fastapi_server/fastapi_dependencies[async].txt
 [test_fastapi_entrypoint]
 	api_generation/fastapi_server/fastapi_entrypoint.report.txt
 	api_generation/fastapi_server/fastapi_entrypoint.stubs/
@@ -56,6 +59,8 @@ later-routes	api_generation/fastapi_server/fastapi_openapi[later-routes].txt
 missing-document	api_generation/fastapi_server/fastapi_openapi[missing-document].txt
 own-applications	api_generation/fastapi_server/fastapi_openapi[own-applications].txt
 prefixes	api_generation/fastapi_server/fastapi_openapi[prefixes].txt
+[test_fastapi_path_dependency]
+	api_generation/fastapi_server/fastapi_path_dependency.txt
 [test_fastapi_readme_examples]
 	api_generation/fastapi_server/fastapi_readme_examples.txt
 [test_fastapi_required_discriminator]

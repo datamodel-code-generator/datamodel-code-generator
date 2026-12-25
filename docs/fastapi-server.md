@@ -584,14 +584,14 @@ It adds two settings to the quick start's table, explained in [Async methods](#a
 
 ```toml
 [tool.datamodel-codegen]
-server-include-request = true
+server-dependency-arguments = '{"tag:photos": {"tenant": "app.deps.TenantDep"}}'
 server-handler-modes = '{"/paths/~1pets~1{petId}~1photo/put": "async"}'
 ```
 
 <!-- fmt: on -->
 <!-- END AUTO-GENERATED DOC EXAMPLE: fastapi-server.howto.pyproject -->
 
-Its service Protocol takes the request, the authenticated principal, and an async upload:
+Its service Protocol takes the authenticated principal, the tenant of the request, and an async upload:
 
 <!-- BEGIN AUTO-GENERATED DOC EXAMPLE: fastapi-server.howto.services -->
 <!-- fmt: off -->
@@ -605,7 +605,7 @@ from abc import abstractmethod
 from typing import Protocol
 
 from app import models
-from fastapi import Request
+from app.deps import TenantDep
 from fastapi.responses import Response
 from typing_extensions import TypeVar
 
@@ -621,8 +621,8 @@ class PhotosService(Protocol[PrincipalT_contra]):
     async def upload_photo(
         self,
         *,
-        request: Request,
         principal: PrincipalT_contra,
+        tenant: TenantDep,
         pet_id: int,
         body: models.PhotoUpload,
     ) -> models.Photo | HTTPResult[models.Photo] | Response:
@@ -634,7 +634,7 @@ class PhotosService(Protocol[PrincipalT_contra]):
     def get_photo(
         self,
         *,
-        request: Request,
+        tenant: TenantDep,
         pet_id: int,
     ) -> models.Photo | HTTPResult[models.Photo] | Response:
         """
@@ -645,8 +645,8 @@ class PhotosService(Protocol[PrincipalT_contra]):
     def describe_photo(
         self,
         *,
-        request: Request,
         principal: PrincipalT_contra,
+        tenant: TenantDep,
         pet_id: int,
         body: models.PhotoCaption,
     ) -> models.Photo | HTTPResult[models.Photo | models.Problem] | Response:
@@ -735,8 +735,8 @@ Raise FastAPI's `HTTPException` for an error the document does not describe. Fas
 <!-- fmt: off -->
 
 ```python
-    def get_photo(self, *, request: Request, pet_id: int) -> Photo:
-        if (photo := self.store.photos.get((request.state.tenant, pet_id))) is None:
+    def get_photo(self, *, tenant: str, pet_id: int) -> Photo:
+        if (photo := self.store.photos.get((tenant, pet_id))) is None:
             raise HTTPException(404, f"Pet {pet_id} has no photo")
         return photo
 ```
@@ -773,7 +773,6 @@ async def problem(request: Request, error: Exception) -> Response:
 app = create_app(
     photos=Photos(PhotoStore()),
     authorize=authorize,
-    dependencies=[Depends(tenant)],
     exception_handlers={HTTPException: problem, RequestValidationError: problem},
 )
 ```
@@ -800,7 +799,7 @@ routes:
 <!-- fmt: off -->
 
 ```python
-router = build_router(photos=Photos(PhotoStore()), authorize=authorize, dependencies=[Depends(tenant)])
+router = build_router(photos=Photos(PhotoStore()), authorize=authorize)
 
 
 async def generated_problem(request: Request, error: Exception) -> Response:
@@ -834,9 +833,9 @@ operations, as the photo service does for its upload:
 <!-- fmt: off -->
 
 ```python
-    async def upload_photo(self, *, request: Request, principal: str, pet_id: int, body: PhotoUpload) -> Photo:
+    async def upload_photo(self, *, principal: str, tenant: str, pet_id: int, body: PhotoUpload) -> Photo:
         photo = Photo(pet_id=pet_id, size=len(body.file), owner=principal, caption=body.caption)
-        self.store.photos[request.state.tenant, pet_id] = photo
+        self.store.photos[tenant, pet_id] = photo
         return photo
 ```
 
@@ -849,23 +848,39 @@ plain method for an `async` operation and a coroutine function for a `sync` one.
 
 ### The request and per-request dependencies
 
-`build_router` takes FastAPI dependencies for every route as `dependencies`, which `create_app` passes to `FastAPI`,
-and both take `operation_dependencies` for single operations, keyed by service method name, such as
-`{"get_photo": [Depends(audit)]}`. The dependencies run before the method, but what they return never reaches it.
-
-Give a service what it needs in one of two ways. Pass long-lived objects, such as a store or a database client, to
-its constructor. For values of the request, generate with
-[`--server-include-request`](cli-reference/target-generation-options.md#server-include-request), so that every method
-receives the Starlette request as the keyword `request`, and let a dependency put values in `request.state`:
+Give a service what it needs in one of two ways. Pass long-lived objects, such as a store or a database client, to its
+constructor. For values of the request, such as a database session or the tenant, write a FastAPI dependency, name it
+with an `Annotated` alias, and let
+[`--server-dependency-arguments`](cli-reference/target-generation-options.md#server-dependency-arguments) pass its value
+to the methods. The how-to project keeps its dependency in `app/deps.py`:
 
 <!-- BEGIN AUTO-GENERATED DOC EXAMPLE: fastapi-server.howto.dependencies -->
 <!-- fmt: off -->
 
 ```python
-def tenant(request: Request, x_tenant: Annotated[str, Header()] = "public") -> None:
-    request.state.tenant = x_tenant
+from typing import Annotated
+
+from fastapi import Depends, Header
 
 
+def tenant(x_tenant: Annotated[str, Header()] = "public") -> str:
+    return x_tenant
+
+
+TenantDep = Annotated[str, Depends(tenant)]
+```
+
+<!-- fmt: on -->
+<!-- END AUTO-GENERATED DOC EXAMPLE: fastapi-server.howto.dependencies -->
+
+The option maps a group of operations, such as `tag:photos`, to the arguments its methods take and the dotted path of
+the alias of each. The generated router declares `tenant: TenantDep` for FastAPI to resolve, and passes the value on.
+The Protocol declares the same argument, which type checkers read as the type the alias annotates, here `str`:
+
+<!-- BEGIN AUTO-GENERATED DOC EXAMPLE: fastapi-server.howto.injected -->
+<!-- fmt: off -->
+
+```python
 class PhotoStore:
     def __init__(self) -> None:
         self.photos: dict[tuple[str, int], Photo] = {}
@@ -875,18 +890,72 @@ class Photos(PhotosService[str]):
     def __init__(self, store: PhotoStore) -> None:
         self.store = store
 
-
-app = FastAPI()
-app.include_router(build_router(photos=Photos(PhotoStore()), authorize=authorize, dependencies=[Depends(tenant)]))
-app.add_exception_handler(RequestValidationError, validation_error_handler)
-serve_source_openapi(app)
+    def get_photo(self, *, tenant: str, pet_id: int) -> Photo:
+        if (photo := self.store.photos.get((tenant, pet_id))) is None:
+            raise HTTPException(404, f"Pet {pet_id} has no photo")
+        return photo
 ```
 
 <!-- fmt: on -->
-<!-- END AUTO-GENERATED DOC EXAMPLE: fastapi-server.howto.dependencies -->
+<!-- END AUTO-GENERATED DOC EXAMPLE: fastapi-server.howto.injected -->
 
-`tenant` reads a header the document does not declare and stores it for the methods, which keep the photos of each
-tenant apart.
+`tenant` reads a header the document does not declare, and the methods keep the photos of each tenant apart. A database
+session works the same way. With SQLAlchemy, `app/deps.py` holds:
+
+```python
+from collections.abc import Iterator
+from typing import Annotated
+
+from fastapi import Depends
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
+engine = create_engine("sqlite:///items.db")
+
+
+def get_db() -> Iterator[Session]:
+    with Session(engine) as session:
+        yield session
+
+
+SessionDep = Annotated[Session, Depends(get_db)]
+```
+
+and `pyproject.toml` names it for each group whose methods need one:
+
+```toml
+[tool.datamodel-codegen.server-dependency-arguments]
+"tag:items" = { db = "app.deps.SessionDep" }
+"tag:users" = { db = "app.deps.SessionDep" }
+```
+
+These are ordinary FastAPI dependencies: one request resolves an alias once, so a route dependency and the method get
+the same session, a generator closes it after the response is sent, streamed rows included, and
+`app.dependency_overrides[get_db]` replaces it in tests. A request that `authorize` refuses opens no session, unless a
+route dependency takes one: route dependencies run first. FastAPI's own types, such as `fastapi.BackgroundTasks`, can be
+named too.
+
+- A method takes its arguments in the order `request`, `principal`, the dependencies as the setting lists them, the
+  parameters, and the body.
+- `self`, `request`, `principal`, `body`, and `media_type` cannot name a dependency. A parameter of the document with
+  the name of a dependency takes a number, such as `db_1`; one that `--server-parameter-names` or `--aliases` gives
+  that name stops the run with an error.
+- The generated package imports the path, so the module of the alias must not import the server package: keep the
+  dependencies in a module of their own.
+- Generation does not import the path, so it cannot check that it names a dependency. For a path that is none, FastAPI
+  refuses a class such as `Session` as the routes are built, and makes a type such as `int`, or the function `get_db`
+  instead of its alias, a query parameter, which requests must send although the document does not declare it.
+- `create_app` and `build_router` refuse a service whose method does not take the argument, and type checkers report
+  it. The stubs in `services/` are written once, so add the argument to their methods when you add a dependency.
+
+For the raw request, generate with
+[`--server-include-request`](cli-reference/target-generation-options.md#server-include-request): every method receives
+the Starlette request as the keyword `request`, with what middleware or a dependency stored in `request.state`.
+
+For checks and side effects whose result no method needs, `build_router` takes FastAPI dependencies for every route as
+`dependencies`, which `create_app` passes to `FastAPI`, and both take `operation_dependencies` for single operations,
+keyed by service method name, such as `{"get_photo": [Depends(audit)]}`. They run before the method, but what they
+return never reaches it.
 
 ### Authenticate requests
 
@@ -908,7 +977,7 @@ def authorize(requirement_sets: RequirementSets, credentials: Credentials) -> st
 
 
 app = FastAPI()
-app.include_router(build_router(photos=Photos(PhotoStore()), authorize=authorize, dependencies=[Depends(tenant)]))
+app.include_router(build_router(photos=Photos(PhotoStore()), authorize=authorize))
 app.add_exception_handler(RequestValidationError, validation_error_handler)
 serve_source_openapi(app)
 ```
@@ -1022,7 +1091,7 @@ method then receives the raw Starlette request as the keyword `request` instead 
 <!-- fmt: off -->
 
 ```python
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.security import HTTPAuthorizationCredentials
 
@@ -1039,7 +1108,7 @@ from app.server.services import PhotosService
 
 
 app = FastAPI()
-app.include_router(build_router(photos=Photos(PhotoStore()), authorize=authorize, dependencies=[Depends(tenant)]))
+app.include_router(build_router(photos=Photos(PhotoStore()), authorize=authorize))
 app.add_exception_handler(RequestValidationError, validation_error_handler)
 serve_source_openapi(app)
 ```
@@ -1228,6 +1297,7 @@ work for them as well. Each option links to its examples in the CLI reference.
 | [`--server-primary-responses`](cli-reference/target-generation-options.md#server-primary-responses) | inferred | The response a bare return value takes: `status_code` and an optional `media_type` |
 | [`--server-operation-names`](cli-reference/target-generation-options.md#server-operation-names) | inferred | Service method names of single operations |
 | [`--server-router-names`](cli-reference/target-generation-options.md#server-router-names) | inferred | Group keys, such as `tag:pets` or `default`, to group names: router modules, service arguments, and `<Name>Service` Protocols |
+| [`--server-dependency-arguments`](cli-reference/target-generation-options.md#server-dependency-arguments) | none | Dependencies the methods of a group receive: group keys to argument names and the dotted paths of `Annotated` aliases, as the [how-to](#the-request-and-per-request-dependencies) shows |
 | [`--server-parameter-names`](cli-reference/target-generation-options.md#server-parameter-names) | inferred | Method argument names of single operations, keyed by location and name such as `query:limit` |
 
 On the command line, `--generate-server` requires `--server-output`, `--server-package`, and `--server-model-package`,
@@ -1246,15 +1316,15 @@ one declared first keeps `default` and the other takes a number, such as `defaul
 
 With `--server-layout single`, every operation is in the group `all`: one `routes.py`, one `Service` Protocol, and the
 argument `service=`. `--server-router-names '{"all": "store"}'` renames it, as other group keys are renamed, to
-`StoreService` and `store=`. A group key that matches no group stops the run with an error, as an operation reference
-that names no operation does.
+`StoreService` and `store=`. `--server-dependency-arguments` takes the same group keys. A group key that matches no group
+stops the run with an error, as an operation reference that names no operation does.
 
 `--server-parameter-names` keys an argument by its location, `path`, `query`, `querystring`, `header`, or `cookie`,
 and its wire name, such as `query:limit`.
 
 `--server-handler-modes`, `--server-body-modes`, `--server-primary-responses`, `--server-operation-names`,
-`--server-router-names`, and `--server-parameter-names` take a JSON object, inline or as the path of a JSON file, as
-`--aliases` does. In `pyproject.toml` they are tables, or JSON strings, as the [how-to project](#implement-the-services)
+`--server-router-names`, `--server-dependency-arguments`, and `--server-parameter-names` take a JSON object, inline or
+as the path of a JSON file, as `--aliases` does. In `pyproject.toml` they are tables, or JSON strings, as the [how-to project](#implement-the-services)
 writes `server-handler-modes`; `--generate-pyproject-config` writes them as JSON strings, and `--generate-cli-command`
 prints them as JSON, as for the model options that take JSON objects.
 
@@ -1813,10 +1883,10 @@ too, unless it calls `serve_source_openapi(app, prefix=..., metadata=...)`, impo
 with the prefix the router is included under and the description settings to replace.
 
 A path placeholder that is no ASCII identifier or is a keyword, that repeats, or whose name an argument of the
-endpoint already takes, such as `{request}`, is registered under a name of the route's own, such as `{dcg_p0}` for
-`{item-id}`, because Starlette matches a placeholder by an identifier. FastAPI's document shows that name for the
-placeholder and its parameter, and so do `request.path_params`, `url_path_for`, and the route path in FastAPI's log
-messages. The `loc` of a validation error does not: it names the parameter as the source document does.
+endpoint other than a dependency already takes, such as `{request}`, is registered under a name of the route's own,
+such as `{dcg_p0}` for `{item-id}`, because Starlette matches a placeholder by an identifier. FastAPI's document shows
+that name for the placeholder and its parameter, and so do `request.path_params`, `url_path_for`, and the route path in
+FastAPI's log messages. The `loc` of a validation error does not: it names the parameter as the source document does.
 
 ### Production settings
 

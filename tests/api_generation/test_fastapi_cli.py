@@ -28,6 +28,7 @@ from datamodel_code_generator import (
 from datamodel_code_generator.__main__ import Exit
 from datamodel_code_generator.format import Formatter
 from scripts.build_docs_examples import read_with_newest_preset
+from tests.capabilities import needs
 from tests.conftest import (
     assert_directory_content,
     assert_output,
@@ -712,6 +713,10 @@ def test_fastapi_cli_stdin(tmp_path: Path, capsys: pytest.CaptureFixture[str], m
     ("arguments", "message"),
     [
         ([*OPTIONS, "--server-layout", "single"], "--server-layout requires --generate-server"),
+        (
+            [*OPTIONS, "--server-dependency-arguments", '{"tag:pets": {"db": "app.deps.SessionDep"}}'],
+            "--server-dependency-arguments requires --generate-server",
+        ),
         ([*OPTIONS, "--no-server-include-request"], "--no-server-include-request requires --generate-server"),
         (
             [*OPTIONS, *PACKAGES, "--server-include-request"],
@@ -732,6 +737,7 @@ def test_fastapi_cli_stdin(tmp_path: Path, capsys: pytest.CaptureFixture[str], m
     ],
     ids=[
         "server-option",
+        "dependency-arguments",
         "negative-option",
         "server-options",
         "no-server-settings",
@@ -2262,6 +2268,10 @@ def test_fastapi_cli_config_values(form: str, tmp_path: Path, monkeypatch: pytes
             ["--server-parameter-names", '{"/paths/~1pets/get": "page_size"}'],
             "Invalid --server-parameter-names: /paths/~1pets/get: Input should be a valid dictionary",
         ),
+        (
+            ["--server-dependency-arguments", '{"tag:pets": "app.deps.SessionDep"}'],
+            "Invalid --server-dependency-arguments: tag:pets: Input should be a valid dictionary",
+        ),
     ],
     ids=[
         "not-object",
@@ -2273,6 +2283,7 @@ def test_fastapi_cli_config_values(form: str, tmp_path: Path, monkeypatch: pytes
         "name-type",
         "missing-file",
         "names-type",
+        "dependencies-type",
     ],
 )
 def test_fastapi_cli_json_errors(
@@ -2330,6 +2341,37 @@ def test_fastapi_cli_pyproject_json_error(
                 *("--server-body-modes", '{"other.yaml#/paths/~1pets/post": "request"}'),
             ],
             id="operations",
+        ),
+        pytest.param(
+            [
+                "--server-dependency-arguments",
+                json.dumps({
+                    "tag:pets": {
+                        "class": "app.deps.SessionDep",
+                        "db; import os": "app.deps.SessionDep",
+                        "request": "app.deps.SessionDep",
+                        "body": "app.deps.SessionDep",
+                        "__db": "app.deps.SessionDep",
+                        "db": "SessionDep",
+                        "session": ".deps.SessionDep",
+                        "user": "app.deps.class",
+                        "wide": "app.deps.\uff33essionDep",
+                        "tasks": "app.deps.SessionDep)\nimport os",
+                    }
+                }),
+            ],
+            id="dependencies",
+        ),
+        pytest.param(
+            ["--server-dependency-arguments", '{"pets": {"db": "app.deps.SessionDep"}}'],
+            id="dependency-groups",
+        ),
+        pytest.param(
+            [
+                *("--server-dependency-arguments", '{"tag:pets": {"db": "app.deps.SessionDep"}}'),
+                *("--server-parameter-names", '{"/paths/~1pets/get": {"query:limit": "db"}}'),
+            ],
+            id="dependency-names",
         ),
         pytest.param(
             [
@@ -2592,6 +2634,30 @@ location and name such as `query:limit` or `header:X-Request-Id`, to the argumen
                 golden_output="api_generation/fastapi_cli/options[server-parameter-names].server.py",
             ),
         ),
+        pytest.param(
+            ["--server-dependency-arguments", '{"tag:pets": {"db": "app.deps.SessionDep"}}'],
+            "services.py",
+            id="server-dependency-arguments",
+            marks=pytest.mark.cli_doc(
+                options=["--server-dependency-arguments"],
+                option_description="""Pass resolved FastAPI dependencies to service methods (experimental).
+
+The JSON object, inline or in a file, maps group keys, such as `tag:pets` for the operations whose first tag is
+`pets`, `default` for the operations without a tag, or `all` with `--server-layout single`, to objects that map an
+argument name to the dotted path of an `Annotated` dependency of the application, such as
+`SessionDep = Annotated[Session, Depends(get_db)]` in `app/deps.py`. FastAPI resolves the dependency for each request,
+and every method of the group receives its value as that keyword argument. The generated package imports the path, so
+its module must not import the server package. In pyproject.toml, `server-dependency-arguments` is a table, and a
+command-line value replaces the whole table.""",
+                input_schema=DOC_INPUT,
+                cli_args=[
+                    *DOC_OPTIONS,
+                    "--server-dependency-arguments",
+                    '{"tag:pets": {"db": "app.deps.SessionDep"}}',
+                ],
+                golden_output="api_generation/fastapi_cli/options[server-dependency-arguments].server.py",
+            ),
+        ),
     ],
 )
 def test_fastapi_cli_options(
@@ -2606,6 +2672,55 @@ def test_fastapi_cli_options(
         copy_files=[(CLI / "options.yaml", tmp_path / "options.yaml")],
     )
     assert_output((tmp_path / "server" / generated).read_text(encoding="utf-8"), name="server", suffix=".py")
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        pytest.param(["--target-python-version", "3.11"], id="py311"),
+        *(
+            pytest.param(["--target-python-version", f"3.{minor}"], id=f"py3{minor}", marks=needs("type-statements"))
+            for minor in range(12, 15)
+        ),
+        pytest.param(["--output-model-type", "pydantic_v2.dataclass"], id="dataclass"),
+        pytest.param(["--server-body-mode", "request"], id="request"),
+        pytest.param(["--server-handler-mode", "async"], id="async"),
+        pytest.param(["--server-layout", "single"], id="single"),
+        pytest.param(["--custom-template-dir", "templates"], id="templates"),
+        pytest.param([], id="pyproject"),
+    ],
+)
+def test_fastapi_cli_dependency_arguments(
+    arguments: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Pass the dependencies of the option, or of the pyproject.toml table, to every method of a group.
+
+    The query parameter `db` gives its name to the dependency.
+    """
+    monkeypatch.chdir(tmp_path)
+    shutil.copytree(SOURCE / "templates" / "roles", tmp_path / "templates")
+    groups = {
+        "all" if "single" in arguments else "tag:items": {
+            "db": "app.deps.SessionDep",
+            "tasks": "fastapi.BackgroundTasks",
+        }
+    }
+    inputs = [(SOURCE / "server-dependencies.yaml", tmp_path / "openapi.yaml")]
+    if arguments:
+        setting = ["--server-dependency-arguments", json.dumps(groups)]
+    else:
+        setting = []
+        inputs.append((CLI / "pyproject-dependencies.toml", tmp_path / "pyproject.toml"))
+    run_main_case(
+        Path("models.py"),
+        Path("openapi.yaml"),
+        "openapi",
+        [*OPTIONS, *SERVER, *arguments, *setting],
+        copy_files=inputs,
+    )
+    routes = "routes.py" if "single" in arguments else "routers/items.py"
+    for name, module in (("services", "services.py"), ("routes", routes)):
+        assert_output((tmp_path / "server" / module).read_text(encoding="utf-8"), name=name, suffix=".py")
 
 
 def test_fastapi_cli_failures(

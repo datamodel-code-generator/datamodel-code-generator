@@ -17,7 +17,9 @@ from datamodel_code_generator._target_config import (
 )
 from datamodel_code_generator._target_contract import parameter_name_key
 from datamodel_code_generator._target_naming import explicit_name
+from datamodel_code_generator._target_unicode import is_dotted_python_name, is_nfkc
 from datamodel_code_generator.enums import ServerBodyMode, ServerHandlerMode
+from datamodel_code_generator.python_literal import stable_repr
 
 if TYPE_CHECKING:
     from datamodel_code_generator._api_types import Diagnostic, OperationSelector
@@ -27,6 +29,7 @@ Layout: TypeAlias = Literal["routers", "single"]
 HandlerMode: TypeAlias = Literal["sync", "async"]
 BodyMode: TypeAlias = Literal["typed", "request"]
 
+RESERVED: Final = frozenset({"self", "request", "principal", "body", "media_type"})
 _HANDLER_MODES: Final = frozenset(mode.value for mode in ServerHandlerMode)
 _BODY_MODES: Final = frozenset(mode.value for mode in ServerBodyMode)
 
@@ -55,16 +58,15 @@ class FastAPIConfig(TargetConfig):
     primary_responses: Mapping[OperationSelector, ResponseChoice] = field(default_factory=lambda: MappingProxyType({}))
     operation_names: Mapping[OperationSelector, str] = field(default_factory=lambda: MappingProxyType({}))
     router_names: Mapping[str, str] = field(default_factory=lambda: MappingProxyType({}))
+    dependency_arguments: Mapping[str, Mapping[str, str]] = field(default_factory=lambda: MappingProxyType({}))
     parameter_names: Mapping[OperationSelector, Mapping[str, str]] = field(default_factory=lambda: MappingProxyType({}))
 
     def __post_init__(self) -> None:
         for name in ("handler_modes", "body_modes", "primary_responses", "operation_names", "router_names"):
             object.__setattr__(self, name, _frozen(getattr(self, name)))
-        object.__setattr__(
-            self,
-            "parameter_names",
-            MappingProxyType({key: _frozen(value) for key, value in self.parameter_names.items()}),
-        )
+        for name in ("parameter_names", "dependency_arguments"):
+            nested = {key: _frozen(value) for key, value in getattr(self, name).items()}
+            object.__setattr__(self, name, MappingProxyType(nested))
         TargetConfig.__post_init__(self)
 
     def _problems(self, target_python_version: PythonVersion) -> Iterator[Diagnostic]:
@@ -80,6 +82,18 @@ class FastAPIConfig(TargetConfig):
         )
         if not _names(self.router_names, target_python_version):
             yield _diagnostic("E_CONFIG_VALUE", "router_names", "router_names must map group keys to identifiers")
+        for key, arguments in self.dependency_arguments.items():
+            for name, path in arguments.items():
+                dotted = "." in path and is_nfkc(path, target_python_version)
+                if name in RESERVED or not explicit_name(name, target_python_version):
+                    reserved = ", ".join(sorted(RESERVED))
+                    rule = f"name an argument: use an NFKC identifier without a leading __, other than {reserved}"
+                elif not (dotted and is_dotted_python_name(path, target_python_version)):
+                    rule = f"take {stable_repr(path)}: give a dotted path in NFKC form such as app.deps.SessionDep"
+                else:
+                    continue
+                message = f"dependency_arguments[{stable_repr(key)}][{stable_repr(name)}] cannot {rule}"
+                yield _diagnostic("E_CONFIG_VALUE", "dependency_arguments", message)
 
 
 def _is_mapping(value: object) -> TypeIs[Mapping[object, object]]:

@@ -10,6 +10,7 @@ import pytest
 from datamodel_code_generator import DataModelType
 from tests.api_generation.support.fastapi_typing import (
     fastapi_bodies_report,
+    fastapi_dependencies_typing_report,
     fastapi_extras_report,
     fastapi_missing_report,
     fastapi_parameters_report,
@@ -65,6 +66,11 @@ def test_fastapi_typing_required_defaults(tmp_path: Path) -> None:
 def test_fastapi_typing_parameters(tmp_path: Path) -> None:
     _require_enabled()
     assert_output(fastapi_parameters_report(tmp_path))
+
+
+def test_fastapi_typing_dependencies(tmp_path: Path) -> None:
+    _require_enabled()
+    assert_output(fastapi_dependencies_typing_report(tmp_path))
 
 
 def test_fastapi_typing_updates(tmp_path: Path) -> None:

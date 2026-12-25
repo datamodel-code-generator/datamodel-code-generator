@@ -973,8 +973,8 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
     def parameter(
         self, module: Module, spec: OperationSpec, argument: Argument, plan: str, principal: str
     ) -> Parameter:
-        if argument.kind == "request":
-            return Parameter("request", module.name("fastapi", "Request"))
+        if argument.kind in {"request", "dependency"}:
+            return Parameter(argument.name, self.surface(module, spec, argument, principal))
         if argument.kind == "principal":
             annotated, depends = module.name("typing", "Annotated"), module.name("fastapi", "Depends")
             return Parameter(
@@ -1080,6 +1080,8 @@ class ServerRenderer(RoleRenderer):  # ruff: ignore[too-many-public-methods]
                 return _parameter_type(module, argument.parameter)
             case "media_type":
                 return module.optional("str")
+            case "dependency" if argument.dependency is not None:
+                return module.name(*argument.dependency)
             case _:
                 pass
         body = spec.body
