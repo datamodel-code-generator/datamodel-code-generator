@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Totals",
+  "type": "object",
+  "properties": {
+    "note": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "Counts": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "stock.json#/$defs/Region"
+      },
+      "additionalProperties": {
+        "type": "integer"
+      }
+    }
+  }
+}
