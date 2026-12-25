@@ -1,0 +1,2 @@
+{"payment": {"iban": "DE02"}, "ship_to": 3}: accepted Order(payment=Payment(iban='DE02'), ship_to=3)
+{"payment": {}}: rejected ValidationError

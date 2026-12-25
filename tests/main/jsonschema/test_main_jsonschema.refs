@@ -7912,6 +7912,23 @@ pydantic-v2-schema-validators	main/jsonschema/main_jsonschema/module_import_name
 	main/jsonschema/main_jsonschema/module_import_named_like_builtin_package_keeps_local_names/
 [test_main_jsonschema_module_import_named_like_builtin_type_alias]
 	main/jsonschema/main_jsonschema/module_import_named_like_builtin_type_alias/
+[test_main_jsonschema_moved_model_named_by_its_place]
+collapse	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[collapse].payloads.txt
+collapse	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[collapse]/
+collapse-msgspec	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[collapse-msgspec].payloads.txt	= main/jsonschema/main_jsonschema/moved_model_named_by_its_place[collapse].payloads.txt
+collapse-msgspec	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[collapse-msgspec]/
+rename-type	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[rename-type].payloads.txt
+rename-type	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[rename-type]/
+reuse	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse].payloads.txt
+reuse	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse]/
+reuse-tree	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse-tree].payloads.txt
+reuse-tree	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse-tree]/
+reuse-tree-dataclass	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse-tree-dataclass].payloads.txt	= main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse-tree].payloads.txt
+reuse-tree-dataclass	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[reuse-tree-dataclass]/
+split	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[split].payloads.txt
+split	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[split]/
+split-dataclass	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[split-dataclass].payloads.txt
+split-dataclass	main/jsonschema/main_jsonschema/moved_model_named_by_its_place[split-dataclass]/
 [test_main_jsonschema_msgspec_enum_value_base_kept]
 	main/jsonschema/main_jsonschema/msgspec_enum_value_base_kept.decoded.txt
 	main/jsonschema/main_jsonschema/msgspec_enum_value_base_kept.py

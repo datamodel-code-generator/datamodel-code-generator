@@ -1745,7 +1745,7 @@ A row is decided in one function, which hands the reading on as a value: the rat
 | `legacy-keyless-reference-by-path` | a reference that no model was built with names the model at its path | keep |
 | `legacy-module-follows-path` | module entries follow paths | keep |
 | `legacy-keep-order-short-name` | a false dependency on a same-named model of another module | keep |
-| `legacy-forward-by-name` | the quoted forward references of render preparation and the update actions of a module find a model's position by its short name, so the update actions also count a same-named model of another module | keep |
+| `legacy-forward-by-name` | the quoted schema validator rule types and the update actions of a module find a model's position by its short name, so the update actions also count a same-named model of another module | keep |
 | `legacy-replaced-root-shares-path` | a collapsed root and its inner model name each other | keep |
 | `legacy-nested-factory-at-read` | the assignment is read with the nested factories it has then, before L6 records the recursive paths | keep |
 | `legacy-nested-factory-order-before-nullability` | a Pydantic dataclass under `--strip-default-none` keeps the required-fields answer of the first read | keep |

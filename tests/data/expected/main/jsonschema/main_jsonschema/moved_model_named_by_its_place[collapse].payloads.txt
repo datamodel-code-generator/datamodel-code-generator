@@ -1,0 +1,2 @@
+{"Currency": "EUR", "BaseCurrency": "USD"}: accepted Account(currency='EUR', base_currency='USD')
+{"BaseCurrency": "EURO"}: rejected ValidationError

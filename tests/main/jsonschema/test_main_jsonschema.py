@@ -20369,6 +20369,80 @@ def test_main_jsonschema_reused_model_moved_into_internal(output_dir: Path, outp
     assert_output(_decoded_package_verdicts(output_dir, output_model_type, decoded), name="payloads")
 
 
+_ORDER_PAYLOADS = ("order", "Order", ['{"payment": {"iban": "DE02"}, "ship_to": 3}', '{"payment": {}}'])
+_DOCUMENT_PAYLOADS = (
+    "",
+    "Document",
+    ['{"sections": [{"title": "a", "author": {"name": "b"}}]}', '{"sections": [{"author": {"name": 1}}]}'],
+)
+_ACCOUNT_PAYLOADS = ("shop", "Account", ['{"Currency": "EUR", "BaseCurrency": "USD"}', '{"BaseCurrency": "EURO"}'])
+
+
+@pytest.mark.parametrize(
+    ("schema", "options", "decoded"),
+    [
+        pytest.param(
+            "split_unions_of_inline_classes.json", ("--module-split-mode", "single"), _ORDER_PAYLOADS, id="split"
+        ),
+        pytest.param(
+            "split_unions_of_inline_classes.json",
+            ("--module-split-mode", "single", "--output-model-type", "dataclasses.dataclass"),
+            _ORDER_PAYLOADS,
+            id="split-dataclass",
+        ),
+        pytest.param(
+            "reused_model_in_module_cycle.json",
+            ("--reuse-model", "--disable-future-imports", "--target-python-version", "3.11"),
+            _DOCUMENT_PAYLOADS,
+            id="reuse",
+        ),
+        pytest.param(
+            "shared_model_beside_module_cycle.json",
+            ("--reuse-model", "--reuse-scope", "tree"),
+            ("billing", "Address", ['{"street": "a"}', '{"street": 1}']),
+            id="reuse-tree",
+        ),
+        pytest.param(
+            "shared_model_beside_module_cycle.json",
+            ("--reuse-model", "--reuse-scope", "tree", "--output-model-type", "dataclasses.dataclass"),
+            ("billing", "Address", ['{"street": "a"}', '{"street": 1}']),
+            id="reuse-tree-dataclass",
+        ),
+        pytest.param(
+            "renamed_type_as_base_and_field.json",
+            ("--field-type-collision-strategy", "rename-type"),
+            ("web", "Office", ['{"street": "a", "floor": 1}', '{"street": 1}']),
+            id="rename-type",
+        ),
+        pytest.param(
+            "collapsed_root_named_like_its_property.json",
+            ("--preset", "standard-py311-20261222"),
+            _ACCOUNT_PAYLOADS,
+            id="collapse",
+        ),
+        pytest.param(
+            "collapsed_root_named_like_its_property.json",
+            ("--preset", "standard-py311-20261222", "--output-model-type", "msgspec.Struct"),
+            _ACCOUNT_PAYLOADS,
+            id="collapse-msgspec",
+        ),
+    ],
+)
+def test_main_jsonschema_moved_model_named_by_its_place(
+    output_dir: Path, schema: str, options: tuple[str, ...], decoded: tuple[str, str, list[str]]
+) -> None:
+    """Import and name a model where a pass left it: split, reused, shared, renamed or collapsed.
+
+    Each package failed at import or as soon as it validated a value: a class named like the root of another module
+    was read as that root (#8483), a reuse subclass and a shared model kept the module they were made for (#8491,
+    #8486), a base class kept its old name beside a field of the same class (#8489), and an import used twice was
+    forgotten with its first use (#8485).
+    """
+    _run_jsonschema(output_dir, schema, *options, *_BUILTIN_NO_TS, force_exec_validation=True)
+    backend = options[options.index("--output-model-type") + 1] if "--output-model-type" in options else ""
+    assert_output(_decoded_package_verdicts(output_dir, backend, [decoded]), name="payloads")
+
+
 def test_main_jsonschema_reuse_scope_tree_enum(output_dir: Path) -> None:
     _run_jsonschema(output_dir, "reuse_scope_tree_enum", "--reuse-model", "--reuse-scope", "tree")
 

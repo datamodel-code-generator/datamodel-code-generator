@@ -2423,10 +2423,10 @@ PositionView: TypeAlias = Literal["by-key", "model-key", "legacy-forward-by-name
 
 ``by-key`` takes the model of the list that the reference keys (`KeyedModels.key_of`). ``model-key`` takes the model
 whose model key the reference has, with no path fallback (row ``legacy-keyless-reference-by-path`` does not apply), as
-the forward test of RootModel aliases reads it. Row ``legacy-forward-by-name``
-takes the last model of the list whose class name is the reference's short name, as the quoting of forward references
-in render preparation and the update actions of a module read it, so the update actions also count a same-named model of
-another module as one of the module.
+the quoting of forward references and the forward test of RootModel aliases read it. Row ``legacy-forward-by-name``
+takes the last model of the list whose class name is the reference's short name, as the quoting of schema validator rule
+types and the update actions of a module read it, so the update actions also count a same-named model of another module
+as one of the module.
 """
 
 
@@ -2473,40 +2473,28 @@ class _ModelPositions:
     def forward_name(
         self,
         data_type: DataType,
-        model: DataModel,
         index: int,
         hidden_names: Collection[str | None] = (),
         *,
         quotes_type_statements: bool = False,
     ) -> str | None:
-        """Return the name the module quotes ``data_type`` by in an annotation of ``model``, at ``index``, or None.
+        """Return the name the module quotes ``data_type`` by in an annotation of the model at ``index``, or None.
 
-        It quotes a type that names a model of the model's module declared at or after the model (row
-        ``legacy-forward-by-name``) by the model's class name, and one whose name is in ``hidden_names`` as if declared
-        later. A model that moved here from another module is found by its model key, for a value the module evaluates
-        on every Python (``definition_reads``): the annotations of a class keep it unquoted. A ``type`` statement counts
-        only with ``quotes_type_statements``, for a type that the module evaluates as it runs: its value is deferred,
-        but its name is bound only when the statement runs, and a deferred annotation reaches the name later.
+        It quotes a type that names a model of the module's list declared at or after the model, found by its model key,
+        by the model's class name, and one whose name is in ``hidden_names`` as if declared later. A ``type`` statement
+        counts only with ``quotes_type_statements``, for a type that the module evaluates as it runs: its value is
+        deferred, but its name is bound only when the statement runs, and a deferred annotation reaches the name later.
         ``update_type_aliases`` quotes by it, and the move of an alias whose string a class reads asks it for the
         alias's value.
         """
-        if (
-            not (reference := data_type.reference)
-            or not isinstance(source := reference.source, DataModel)
-            or (
-                (moved := source.module_path != model.module_path)
-                and (self.rank(reference, view="model-key") < 0 or not (model.IS_ROOT_MODEL or definition_reads(model)))
-            )
-        ):
+        if not (reference := data_type.reference) or not isinstance(source := reference.source, DataModel):
             return None
         name = reference.short_name
         if name in hidden_names and not data_type.alias:
             return name
         if isinstance(source, TypeStatement) and not quotes_type_statements:
             return None
-        if moved:
-            return name if self.names_at_or_after(reference, index, view="model-key") else None
-        return name if self.names_at_or_after(reference, index, view="legacy-forward-by-name") else None
+        return name if self.names_at_or_after(reference, index, view="model-key") else None
 
 
 def _derived_models(models: Iterable[DataModel]) -> dict[ModelKey, list[DataModel]]:

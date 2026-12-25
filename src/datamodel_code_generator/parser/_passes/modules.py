@@ -2588,8 +2588,8 @@ class _AliasStringReads:
     """The names the classes of a module read through the string parts of the module's plain aliases.
 
     A plain alias (``EventRef: TypeAlias = Annotated["Event", ...]``, ``writes_evaluated_alias``) is its value at
-    runtime. A name in it that the module's order quotes (the alias comes first: ``update_type_aliases`` quotes by row
-    ``legacy-forward-by-name``) is a string, which a library that does not resolve string annotations from the module
+    runtime. A name in it that the module's order quotes (the alias comes first: ``_ModelPositions.forward_name``) is a
+    string, which a library that does not resolve string annotations from the module
     (``RESOLVES_STRING_ANNOTATIONS_FROM_MODULE``) resolves in the namespace of the class whose annotation names the
     alias, where a field bound to that name is found first. The value walker of the aliases (``_alias_quoted_names``,
     row ``first-argument``) reads the names through the aliases of the module; a string of another module's alias is
@@ -2670,7 +2670,7 @@ def _quoted_by_order(positions: _ModelPositions, alias: object, held: DataType) 
     """
     if not isinstance(alias, DataModel) or (index := positions.get(alias.reference)) is None:
         return None
-    return positions.forward_name(held, alias, index, quotes_type_statements=True)
+    return positions.forward_name(held, index, quotes_type_statements=True)
 
 
 def same_named_fields(parser: ModulesHost, model: DataModel) -> list[DataModelFieldBase]:

@@ -1,0 +1,2 @@
+{"sections": [{"title": "a", "author": {"name": "b"}}]}: accepted Document(title=None, sections=[Section(title='a', sections=None, author=User(name='b', documents=None))], author=None)
+{"sections": [{"author": {"name": 1}}]}: rejected ValidationError

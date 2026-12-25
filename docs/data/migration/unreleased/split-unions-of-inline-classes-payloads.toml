@@ -1,0 +1,10 @@
+[[change]]
+id = "split-unions-of-inline-classes-payloads"
+category = "harness"
+title = "A schema with unions of inline classes joins the payload tests"
+summary = "The payload tests generate the new test schema into one file, which the package writes the same as before."
+refs = ["#1"]
+covers = [
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_split_unions_of_inline_classes.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_split_unions_of_inline_classes.json].errors.txt",
+]

@@ -1,0 +1,2 @@
+{"street": "a"}: accepted Address(street='a')
+{"street": 1}: rejected ValidationError

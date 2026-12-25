@@ -1554,11 +1554,12 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
     LegacyRow(
         "legacy-forward-by-name",
         (
-            "the quoted forward references of render preparation and the update actions of a module find a model's "
-            "position by its short name, so the update actions also count a same-named model of another module"
+            "the quoted schema validator rule types and the update actions of a module find a model's position by its "
+            "short name, so the update actions also count a same-named model of another module"
         ),
         witness=(
-            "--input tests/data/malformed/dangling_local_ref.json --input-file-type jsonschema --formatters builtin"
+            "--input tests/data/openapi/circular_imports_type_statement_cycle.yaml --input-file-type openapi "
+            "--output-model-type pydantic_v2.BaseModel --formatters builtin"
         ),
     ),
     LegacyRow(
